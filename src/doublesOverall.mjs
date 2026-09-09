@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Adapted from @slippi/slippi-js (https://github.com/project-slippi/slippi-js),
+// common/stats/overall.esm.js — Copyright (c) Project Slippi contributors,
+// licensed LGPL-3.0-or-later. This file is a derivative work distributed
+// under the same license; see LICENSE.
+//
+// Patched generateOverallStats — fixes the #72 gap flagged in the writeup:
+// upstream's conversionCount/totalDamage/damagePerOpening/successfulConversions
+// filter conversions by `conversion.playerIndex !== playerIndex` (i.e. "any
+// conversion where I wasn't the victim"), which in doubles also counts
+// conversions your OWN teammate did to the opposing team as "your" openings.
+// killCount and totalDamage happen to already be scoped correctly (they key
+// off the resolved attacker, not just "not the victim"), but conversionCount
+// itself — the denominator for damagePerOpening and successfulConversions —
+// is inflated by team-mate conversions. This mirrors the team-aware
+// opponentIndices computation the sibling neutralWinRatio/counterHitRatio/
+// beneficialTradeRatio fields already use, and applies it consistently.
+
+export function generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount }) {
+  const inputsByPlayer = {};
+  inputs.forEach((i) => (inputsByPlayer[i.playerIndex] = i));
+
+  const conversionsByPlayer = {};
+  const conversionsByPlayerByOpening = {};
+  conversions.forEach((c) => {
+    const key = c.moves[0]?.playerIndex ?? -1;
+    (conversionsByPlayer[key] ??= []).push(c);
+  });
+  Object.entries(conversionsByPlayer).forEach(([key, convs]) => {
+    const byOpening = {};
+    convs.forEach((c) => (byOpening[c.openingType] ??= []).push(c));
+    conversionsByPlayerByOpening[key] = byOpening;
+  });
+
+  const gameMinutes = playableFrameCount / 3600;
+
+  return settings.players.map((player) => {
+    const playerIndex = player.playerIndex;
+    const playerInputs = inputsByPlayer[String(playerIndex)];
+    const inputCounts = {
+      buttons: playerInputs?.buttonInputCount ?? 0,
+      triggers: playerInputs?.triggerInputCount ?? 0,
+      cstick: playerInputs?.cstickInputCount ?? 0,
+      joystick: playerInputs?.joystickInputCount ?? 0,
+      total: playerInputs?.inputCount ?? 0,
+    };
+
+    const opponentIndices = settings.players
+      .filter((opp) => opp.playerIndex !== playerIndex && (!settings.isTeams || opp.teamId !== player.teamId))
+      .map((opp) => opp.playerIndex);
+
+    let conversionCount = 0;
+    let successfulConversionCount = 0;
+    let totalDamage = 0;
+    let killCount = 0;
+
+    conversions
+      // The fix: only count conversions done to an actual opponent, not a
+      // teammate — same team-aware filter already used for the opening-type
+      // ratios below, applied to the raw counts too.
+      .filter((conversion) => opponentIndices.includes(conversion.playerIndex))
+      .forEach((conversion) => {
+        conversionCount++;
+        if (conversion.didKill && conversion.lastHitBy === playerIndex) {
+          killCount += 1;
+        }
+        if (conversion.moves.length > 1 && conversion.moves[0]?.playerIndex === playerIndex) {
+          successfulConversionCount++;
+        }
+        conversion.moves.forEach((move) => {
+          if (move.playerIndex === playerIndex) {
+            totalDamage += move.damage;
+          }
+        });
+      });
+
+    return {
+      playerIndex,
+      inputCounts,
+      conversionCount,
+      totalDamage,
+      killCount,
+      successfulConversions: getRatio(successfulConversionCount, conversionCount),
+      inputsPerMinute: getRatio(inputCounts.total, gameMinutes),
+      digitalInputsPerMinute: getRatio(inputCounts.buttons, gameMinutes),
+      openingsPerKill: getRatio(conversionCount, killCount),
+      damagePerOpening: getRatio(totalDamage, conversionCount),
+      neutralWinRatio: getOpeningRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices, "neutral-win"),
+      counterHitRatio: getOpeningRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices, "counter-attack"),
+      beneficialTradeRatio: getBeneficialTradeRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices),
+    };
+  });
+}
+
+function getRatio(count, total) {
+  return { count, total, ratio: total ? count / total : undefined };
+}
+
+function getOpeningRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices, type) {
+  const openings = conversionsByPlayerByOpening[String(playerIndex)]?.[type] ?? [];
+  const opponentOpenings = opponentIndices.flatMap((i) => conversionsByPlayerByOpening[String(i)]?.[type] ?? []);
+  return getRatio(openings.length, openings.length + opponentOpenings.length);
+}
+
+function getBeneficialTradeRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices) {
+  const playerTrades = conversionsByPlayerByOpening[String(playerIndex)]?.["trade"] ?? [];
+  const opponentTrades = opponentIndices.flatMap((i) => conversionsByPlayerByOpening[String(i)]?.["trade"] ?? []);
+  const benefitsPlayer = [];
+  const len = Math.min(playerTrades.length, opponentTrades.length);
+  for (let i = 0; i < len; i++) {
+    const playerConversion = playerTrades[i];
+    const opponentConversion = opponentTrades[i];
+    if (playerConversion && opponentConversion) {
+      const playerDamage = playerConversion.currentPercent - playerConversion.startPercent;
+      const opponentDamage = opponentConversion.currentPercent - opponentConversion.startPercent;
+      if (playerConversion.didKill && !opponentConversion.didKill) {
+        benefitsPlayer.push(playerConversion);
+      } else if (playerDamage > opponentDamage) {
+        benefitsPlayer.push(playerConversion);
+      }
+    }
+  }
+  return getRatio(benefitsPlayer.length, playerTrades.length);
+}

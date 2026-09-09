@@ -1,0 +1,18 @@
+{
+  "name": "slippi-doubles-stats",
+  "version": "0.1.0",
+  "description": "Real conversion/combo/kill stats for doubles Slippi replays — reconstructs attacker attribution downstream, without touching the game or the replay format. Upstream @slippi/slippi-js hard-gates its stats computers to exactly 2 players; this doesn't.",
+  "type": "module",
+  "bin": {
+    "slippi-doubles-stats": "./cli.mjs"
+  },
+  "scripts": {
+    "regression-test": "node scripts/regression-test.mjs",
+    "verify-ground-truth": "node scripts/verify-ground-truth.mjs"
+  },
+  "keywords": ["slippi", "melee", "smash", "doubles", "stats", "slp"],
+  "license": "LGPL-3.0-or-later",
+  "dependencies": {
+    "@slippi/slippi-js": "^9.1.3"
+  }
+}

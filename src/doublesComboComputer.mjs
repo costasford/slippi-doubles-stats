@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Adapted from @slippi/slippi-js (https://github.com/project-slippi/slippi-js),
+// common/stats/combos.esm.js — Copyright (c) Project Slippi contributors,
+// licensed LGPL-3.0-or-later. This file is a derivative work distributed
+// under the same license; see LICENSE.
+//
+// Doubles-aware combo computer. Same restructuring as
+// doublesConversionComputer.mjs — per-victim state, per-hit attacker
+// resolution instead of a fixed permutation — applied to
+// @slippi/slippi-js's ComboComputer / handleComboCompute.
+
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, didLoseStock, isDead, Timers } from "@slippi/slippi-js/node";
+import { resolveAttacker } from "./resolveAttacker.mjs";
+
+export class DoublesComboComputer {
+  playerIndices = [];
+  characterByIndex = new Map();
+  combos = [];
+  state = new Map();
+  settings;
+
+  setup(settings) {
+    this.settings = settings;
+    this.playerIndices = settings.players.map((p) => p.playerIndex);
+    this.characterByIndex = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
+    this.combos = [];
+    this.state = new Map();
+    this.playerIndices.forEach((victimIndex) => {
+      this.state.set(victimIndex, {
+        combo: undefined,
+        move: undefined,
+        resetCounter: 0,
+        lastHitAnimation: undefined,
+        lastAttackerIndex: undefined,
+      });
+    });
+  }
+
+  processFrame(frame, allFrames) {
+    this.playerIndices.forEach((victimIndex) => {
+      const state = this.state.get(victimIndex);
+      if (state) {
+        handleDoublesComboCompute(allFrames, state, victimIndex, this.playerIndices, this.characterByIndex, frame, this.combos);
+      }
+    });
+  }
+
+  fetch() {
+    return this.combos;
+  }
+}
+
+function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, characterByIndex, frame, combos) {
+  const currentFrameNumber = frame.frame;
+  const victimFrame = frame.players[victimIndex].post;
+  const prevFrameNumber = currentFrameNumber - 1;
+  const prevFrame = frames[prevFrameNumber];
+  const prevVictimFrame = prevFrame ? prevFrame.players[victimIndex].post : undefined;
+
+  const victimStateId = victimFrame.actionStateId;
+  const victimIsDamaged = isDamaged(victimStateId);
+  const victimIsGrabbed = isGrabbed(victimStateId);
+  const victimIsCommandGrabbed = isCommandGrabbed(victimStateId);
+  const damageTaken = prevVictimFrame ? calcDamageTaken(victimFrame, prevVictimFrame) : 0;
+
+  let resolved = null;
+  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed)) {
+    resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex);
+  }
+
+  if (resolved) {
+    const attackerFrame = frame.players[resolved.index].post;
+    const prevAttackerFrame = prevFrame ? prevFrame.players[resolved.index].post : undefined;
+    const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || resolved.index !== state.lastAttackerIndex;
+    const actionCounter = attackerFrame.actionStateCounter;
+    const prevActionCounter = prevAttackerFrame ? prevAttackerFrame.actionStateCounter : 0;
+    const actionFrameCounterReset = actionCounter < prevActionCounter;
+    if (actionChangedSinceHit || actionFrameCounterReset) {
+      state.lastHitAnimation = undefined;
+    }
+  }
+
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed) {
+    if (!state.combo) {
+      state.combo = {
+        playerIndex: victimIndex,
+        startFrame: currentFrameNumber,
+        endFrame: undefined,
+        startPercent: prevVictimFrame ? (prevVictimFrame.percent ?? 0) : 0,
+        currentPercent: victimFrame.percent ?? 0,
+        endPercent: undefined,
+        moves: [],
+        didKill: false,
+        lastHitBy: resolved ? resolved.index : null,
+      };
+      combos.push(state.combo);
+    }
+    if (damageTaken) {
+      if (resolved && state.lastHitAnimation == null) {
+        state.move = {
+          playerIndex: resolved.index,
+          attackerMethod: resolved.method,
+          frame: currentFrameNumber,
+          moveId: frame.players[resolved.index].post.lastAttackLanded,
+          hitCount: 0,
+          damage: 0,
+        };
+        state.combo.moves.push(state.move);
+      } else if (!resolved && (!state.move || state.move.playerIndex !== null)) {
+        state.move = { playerIndex: null, attackerMethod: null, frame: currentFrameNumber, moveId: null, hitCount: 0, damage: 0 };
+        state.combo.moves.push(state.move);
+      }
+      if (state.move) {
+        state.move.hitCount += 1;
+        state.move.damage += damageTaken;
+      }
+      if (resolved) {
+        const prevAttackerFrame = prevFrame ? prevFrame.players[resolved.index].post : undefined;
+        state.lastHitAnimation = prevAttackerFrame ? prevAttackerFrame.actionStateId : undefined;
+        state.lastAttackerIndex = resolved.index;
+      }
+      if (state.combo.lastHitBy == null && resolved) {
+        state.combo.lastHitBy = resolved.index;
+      }
+    }
+  }
+
+  if (!state.combo) return;
+
+  const victimIsTeching = isTeching(victimStateId);
+  const victimIsDowned = isDown(victimStateId);
+  const victimDidLoseStock = prevVictimFrame && didLoseStock(victimFrame, prevVictimFrame);
+  const victimIsDying = isDead(victimStateId);
+  if (!victimDidLoseStock) {
+    state.combo.currentPercent = victimFrame.percent ?? 0;
+  }
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsTeching || victimIsDowned || victimIsDying) {
+    state.resetCounter = 0;
+  } else {
+    state.resetCounter += 1;
+  }
+
+  let shouldTerminate = false;
+  if (victimDidLoseStock) {
+    state.combo.didKill = true;
+    shouldTerminate = true;
+  }
+  if (state.resetCounter > Timers.COMBO_STRING_RESET_FRAMES) {
+    shouldTerminate = true;
+  }
+  if (shouldTerminate) {
+    state.combo.endFrame = victimFrame.frame;
+    state.combo.endPercent = prevVictimFrame ? (prevVictimFrame.percent ?? 0) : 0;
+    state.combo = undefined;
+    state.move = undefined;
+    state.lastAttackerIndex = undefined;
+  }
+}

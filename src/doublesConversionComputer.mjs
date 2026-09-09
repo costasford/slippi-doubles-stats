@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Adapted from @slippi/slippi-js (https://github.com/project-slippi/slippi-js),
+// common/stats/conversions.esm.js — Copyright (c) Project Slippi contributors,
+// licensed LGPL-3.0-or-later. This file is a derivative work distributed
+// under the same license; see LICENSE.
+//
+// Doubles-aware conversion computer.
+//
+// Ported from @slippi/slippi-js's ConversionComputer / handleConversionCompute
+// (common/stats/conversions.esm.js), restructured around one state slot per
+// VICTIM instead of one per fixed (player, opponent) permutation. The
+// original assumes a single, unchanging opponent identity per slot — true
+// by construction in singles, false in doubles (a punish can be started by
+// one player and finished by their teammate). Attacker identity is now
+// resolved per hit via resolveAttacker() instead of being baked into the
+// permutation.
+//
+// Known, deliberate divergence from upstream: when a hit can't be resolved
+// to a specific attacker (zero-knockback, ambiguous pairing), the move is
+// still recorded — the conversion/percent/reset-timer bookkeeping doesn't
+// need an attacker identity — but with playerIndex: null and
+// attackerMethod: null, rather than guessing. See Root Cause / Possible
+// fixes in the writeup for why forcing an attribution there is unsafe.
+
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, didLoseStock, Timers } from "@slippi/slippi-js/node";
+import { resolveAttacker } from "./resolveAttacker.mjs";
+
+export class DoublesConversionComputer {
+  playerIndices = [];
+  characterByIndex = new Map();
+  conversions = [];
+  state = new Map();
+  metadata = { lastEndFrameByOppIdx: {} };
+  settings;
+  unresolvedHitCount = 0;
+  resolvedHitCount = 0;
+
+  setup(settings) {
+    this.settings = settings;
+    this.playerIndices = settings.players.map((p) => p.playerIndex);
+    this.characterByIndex = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
+    this.conversions = [];
+    this.state = new Map();
+    this.metadata = { lastEndFrameByOppIdx: {} };
+    this.unresolvedHitCount = 0;
+    this.resolvedHitCount = 0;
+    this.playerIndices.forEach((victimIndex) => {
+      this.state.set(victimIndex, {
+        conversion: undefined,
+        move: undefined,
+        resetCounter: 0,
+        lastHitAnimation: undefined,
+        lastAttackerIndex: undefined,
+      });
+    });
+  }
+
+  processFrame(frame, allFrames) {
+    this.playerIndices.forEach((victimIndex) => {
+      const state = this.state.get(victimIndex);
+      if (state) {
+        handleDoublesConversionCompute(allFrames, state, victimIndex, this.playerIndices, this.characterByIndex, frame, this.conversions, this);
+      }
+    });
+  }
+
+  fetch() {
+    this._populateConversionTypes();
+    return this.conversions;
+  }
+
+  _populateConversionTypes() {
+    const conversionsToHandle = this.conversions.filter((c) => c.openingType === "unknown");
+    const groupedByStartFrame = {};
+    conversionsToHandle.forEach((c) => {
+      (groupedByStartFrame[c.startFrame] ??= []).push(c);
+    });
+    const sortedConversions = Object.values(groupedByStartFrame).sort((a, b) => (a[0]?.startFrame ?? 0) - (b[0]?.startFrame ?? 0));
+    sortedConversions.forEach((convs) => {
+      const isTrade = convs.length >= 2;
+      convs.forEach((conversion) => {
+        this.metadata.lastEndFrameByOppIdx[conversion.playerIndex] = conversion.endFrame;
+        if (isTrade) {
+          conversion.openingType = "trade";
+          return;
+        }
+        const moves = conversion.moves;
+        const lastMove = moves[moves.length - 1];
+        const oppEndFrame = this.metadata.lastEndFrameByOppIdx[lastMove ? lastMove.playerIndex : conversion.playerIndex];
+        const isCounterAttack = oppEndFrame && oppEndFrame > conversion.startFrame;
+        conversion.openingType = isCounterAttack ? "counter-attack" : "neutral-win";
+      });
+    });
+  }
+}
+
+function handleDoublesConversionCompute(frames, state, victimIndex, playerIndices, characterByIndex, frame, conversions, computer) {
+  const currentFrameNumber = frame.frame;
+  const victimFrame = frame.players[victimIndex].post;
+  const prevFrameNumber = currentFrameNumber - 1;
+  const prevFrame = frames[prevFrameNumber];
+  const prevVictimFrame = prevFrame ? prevFrame.players[victimIndex].post : undefined;
+
+  const victimStateId = victimFrame.actionStateId;
+  const victimIsDamaged = isDamaged(victimStateId);
+  const victimIsGrabbed = isGrabbed(victimStateId);
+  const victimIsCommandGrabbed = isCommandGrabbed(victimStateId);
+  const damageTaken = prevVictimFrame ? calcDamageTaken(victimFrame, prevVictimFrame) : 0;
+
+  // Resolve who (if anyone) hit this victim on this frame, before we touch
+  // any per-attacker animation bookkeeping.
+  let resolved = null;
+  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed)) {
+    resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex);
+    if (resolved) computer.resolvedHitCount++;
+    else computer.unresolvedHitCount++;
+  }
+
+  // New-move detection mirrors upstream: reset lastHitAnimation once the
+  // resolved attacker's own animation moves on. If we can't identify an
+  // attacker this frame, we can't do fine-grained animation tracking for
+  // them — fall back to "same move as last time" rather than guessing.
+  if (resolved) {
+    const attackerFrame = frame.players[resolved.index].post;
+    const prevAttackerFrame = prevFrame ? prevFrame.players[resolved.index].post : undefined;
+    const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || resolved.index !== state.lastAttackerIndex;
+    const actionCounter = attackerFrame.actionStateCounter;
+    const prevActionCounter = prevAttackerFrame ? prevAttackerFrame.actionStateCounter : 0;
+    const actionFrameCounterReset = actionCounter < prevActionCounter;
+    if (actionChangedSinceHit || actionFrameCounterReset) {
+      state.lastHitAnimation = undefined;
+    }
+  }
+
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed) {
+    if (!state.conversion) {
+      state.conversion = {
+        playerIndex: victimIndex,
+        lastHitBy: resolved ? resolved.index : null,
+        startFrame: currentFrameNumber,
+        endFrame: undefined,
+        startPercent: prevVictimFrame ? (prevVictimFrame.percent ?? 0) : 0,
+        currentPercent: victimFrame.percent ?? 0,
+        endPercent: undefined,
+        moves: [],
+        didKill: false,
+        openingType: "unknown",
+      };
+      conversions.push(state.conversion);
+    }
+    if (damageTaken) {
+      if (resolved && state.lastHitAnimation == null) {
+        state.move = {
+          playerIndex: resolved.index,
+          attackerMethod: resolved.method,
+          frame: currentFrameNumber,
+          moveId: frame.players[resolved.index].post.lastAttackLanded,
+          hitCount: 0,
+          damage: 0,
+        };
+        state.conversion.moves.push(state.move);
+      } else if (!resolved && (!state.move || state.move.playerIndex !== null)) {
+        // Starting (or continuing into) an unresolved stretch — keep it as
+        // its own move entry rather than silently folding it into a
+        // resolved attacker's tally.
+        state.move = { playerIndex: null, attackerMethod: null, frame: currentFrameNumber, moveId: null, hitCount: 0, damage: 0 };
+        state.conversion.moves.push(state.move);
+      }
+      if (state.move) {
+        state.move.hitCount += 1;
+        state.move.damage += damageTaken;
+      }
+      if (resolved) {
+        const prevAttackerFrame = prevFrame ? prevFrame.players[resolved.index].post : undefined;
+        state.lastHitAnimation = prevAttackerFrame ? prevAttackerFrame.actionStateId : undefined;
+        state.lastAttackerIndex = resolved.index;
+      }
+      // First resolved attacker in a conversion "owns" lastHitBy, matching
+      // upstream semantics (used for killCount attribution in overall
+      // stats) — but keep it updated if it was null and we've now resolved
+      // someone.
+      if (state.conversion.lastHitBy == null && resolved) {
+        state.conversion.lastHitBy = resolved.index;
+      }
+    }
+  }
+
+  if (!state.conversion) return false;
+
+  const victimInControl = isInControl(victimStateId);
+  const victimDidLoseStock = prevVictimFrame && didLoseStock(victimFrame, prevVictimFrame);
+  if (!victimDidLoseStock) {
+    state.conversion.currentPercent = victimFrame.percent ?? 0;
+  }
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed) {
+    state.resetCounter = 0;
+  }
+  const shouldStartResetCounter = state.resetCounter === 0 && victimInControl;
+  const shouldContinueResetCounter = state.resetCounter > 0;
+  if (shouldStartResetCounter || shouldContinueResetCounter) {
+    state.resetCounter += 1;
+  }
+
+  let shouldTerminate = false;
+  if (victimDidLoseStock) {
+    state.conversion.didKill = true;
+    shouldTerminate = true;
+  }
+  if (state.resetCounter > Timers.PUNISH_RESET_FRAMES) {
+    shouldTerminate = true;
+  }
+  if (shouldTerminate) {
+    state.conversion.endFrame = victimFrame.frame;
+    state.conversion.endPercent = prevVictimFrame ? (prevVictimFrame.percent ?? 0) : 0;
+    state.conversion = undefined;
+    state.move = undefined;
+    state.lastAttackerIndex = undefined;
+  }
+  return shouldTerminate;
+}
