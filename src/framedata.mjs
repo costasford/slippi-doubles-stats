@@ -82,22 +82,46 @@ const UNIVERSAL_MOVE_KEYS = {
   222: ["dthrow"],
 };
 
-// Some character-specific specials have more than one action-state ID for
-// the *same* move (e.g. separate grounded/aerial-into-ground variants),
-// and the vendored framedata only ever recorded one of them. Each entry
-// here is confirmed against real replay data: the uncovered state's own
-// observed duration matches the aliased move's real totalFrames, AND a
-// real unresolved hit's actionStateCounter landed exactly inside one of
-// its confirmed hit-frame windows using that SAME counter baseline — not
-// assumed from the state numbers or move identity alone. (Fox/Falco's
-// Firefox/Firebird charge states 0x168/0x169 were tested against this
-// same mechanism and rejected: they're a later sub-phase of the same move
-// with a different counter baseline than the confirmed 0x133/0x134 data,
-// so that one stays handled by the dedicated proximity+state check in
-// resolveAttacker.mjs instead of a false alias here.)
-const MOVE_STATE_ALIASES = {
-  Mario: { 349: "0x12d", 350: "0x12e" }, // Mario Tornado (confirmed via SSBWiki: 79-frame duration match + exact hit-frame-window match)
-};
+// Character-specific specials are keyed by *subaction index*, not by action
+// state — which is easy to miss, because for some characters those indices
+// render as hex strings ("0x127" is just subaction 295) that look exactly
+// like state ids. They are not: Fox's specials are subactions 295-320 while
+// his real special states run 342-372. Other characters (Marth, Samus) key
+// the same data under readable names instead — `uspecial`, `sspecial_1`,
+// `dspecial_hit` — so a state-id lookup silently found nothing for them and
+// made a fully-populated moveset look like missing data.
+//
+// Converting between the two is a fixed offset of 47, derived rather than
+// fitted: Marth's up-B is observed at state 368 and `uspecial` is subaction
+// 321, and the same offset independently lands Jigglypuff's side-B on the
+// entry whose hit windows match its measured timings 100%, and Fox's state
+// 360 on a frame-1 hitbox — the Shine, agreeing with both SSBWiki and the
+// frame-1 timing measured from real replays.
+//
+// Universal moves (jabs, tilts, smashes, aerials, grabs, throws) are NOT
+// offset this way; they have their own state ids and are handled by
+// UNIVERSAL_MOVE_KEYS above, which takes precedence.
+const SPECIAL_STATE_OFFSET = 47;
+
+const UNIVERSAL_KEYS = new Set(Object.values(UNIVERSAL_MOVE_KEYS).flat());
+
+// character -> subactionIndex -> move entry, for special moves only.
+const specialsBySubaction = new Map();
+function getSpecialEntry(characterName, actionStateId) {
+  const moves = framedata[characterName];
+  if (!moves) return null;
+  let index = specialsBySubaction.get(characterName);
+  if (!index) {
+    index = new Map();
+    for (const [key, move] of Object.entries(moves)) {
+      if (UNIVERSAL_KEYS.has(key)) continue;
+      if (typeof move?.subactionIndex !== "number") continue;
+      index.set(move.subactionIndex, move);
+    }
+    specialsBySubaction.set(characterName, index);
+  }
+  return index.get(actionStateId - SPECIAL_STATE_OFFSET) ?? null;
+}
 
 /**
  * The damage each hitbox of the move behind this action state deals, as a
@@ -111,12 +135,13 @@ const MOVE_STATE_ALIASES = {
 export function getMoveDamageRange(characterName, actionStateId) {
   const moves = framedata[characterName];
   if (!moves) return null;
-  const alias = MOVE_STATE_ALIASES[characterName]?.[actionStateId];
-  const keys = UNIVERSAL_MOVE_KEYS[actionStateId] ?? [alias ?? "0x" + actionStateId.toString(16)];
+  const entries = UNIVERSAL_MOVE_KEYS[actionStateId]
+    ? UNIVERSAL_MOVE_KEYS[actionStateId].map((key) => moves[key])
+    : [getSpecialEntry(characterName, actionStateId)];
   let min = Infinity;
   let max = 0;
-  for (const key of keys) {
-    for (const hitbox of moves[key]?.hitboxes ?? []) {
+  for (const move of entries) {
+    for (const hitbox of move?.hitboxes ?? []) {
       if (typeof hitbox?.damage !== "number") continue;
       min = Math.min(min, hitbox.damage);
       max = Math.max(max, hitbox.damage);
@@ -133,18 +158,18 @@ export function getMoveDamageRange(characterName, actionStateId) {
  * state ID via UNIVERSAL_MOVE_KEYS), a character-specific special (looked
  * up directly by its own hex state ID, the same key format framedata.json
  * already uses for those moves), or a confirmed alias to another state
- * that has the real data (see MOVE_STATE_ALIASES).
+ * that has the real data (see SPECIAL_STATE_OFFSET).
  *
  * @returns {{ totalFrames: number, start: number, end: number }[]}
  */
 export function getMoveHitFrameWindows(characterName, actionStateId) {
   const moves = framedata[characterName];
   if (!moves) return [];
-  const alias = MOVE_STATE_ALIASES[characterName]?.[actionStateId];
-  const keys = UNIVERSAL_MOVE_KEYS[actionStateId] ?? [alias ?? "0x" + actionStateId.toString(16)];
+  const entries = UNIVERSAL_MOVE_KEYS[actionStateId]
+    ? UNIVERSAL_MOVE_KEYS[actionStateId].map((key) => moves[key])
+    : [getSpecialEntry(characterName, actionStateId)];
   const windows = [];
-  for (const key of keys) {
-    const move = moves[key];
+  for (const move of entries) {
     if (!move?.hitFrames?.length) continue;
     for (const { start, end } of move.hitFrames) {
       windows.push({ totalFrames: move.totalFrames, start, end });
