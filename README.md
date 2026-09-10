@@ -28,12 +28,29 @@ players, hence the hard gate.
 - **`src/resolveAttacker.mjs`** — per-frame attacker resolution: trust the
   raw `lastHitBy` field when it's already valid; for exactly 2 players, fall
   back to the same "only one other player" elimination upstream uses; for 3+
-  players, pair the victim's held-state (pummel/throw/command-grab) against
-  the one attacker-side player in the matching state. If none of that
-  resolves cleanly (zero-knockback, ambiguous pairing), the hit is left
-  **genuinely unresolved** rather than guessed — forcing an attribution there
-  would be wrong often enough to matter, since the same sentinel value is
-  also the *correct* value for real non-player damage.
+  players, pair the victim's held-state (grab/pummel/throw/command-grab)
+  against the attacker-side player(s) in a matching state. Doubles allows
+  two unrelated grabs at once, so a match isn't automatically unique — when
+  it isn't, two further tiebreakers apply, both sourced from real recorded
+  game data rather than guesses: (1) which candidate's own `lastAttackLanded`
+  just changed this frame (flags whose attack just registered a hit), and
+  (2) for sustained multi-hit pummels, where each candidate's
+  `actionStateCounter` lands modulo their own character's real pummel
+  animation length against that character's real pummel hit-frame (see
+  `src/framedata.mjs`) — since pummel timing is character-specific and
+  `lastAttackLanded` only flags the *first* hit in a mashed sequence. A
+  projectile item (laser, needle, etc.) that vanished exactly on the
+  victim's position this frame, with time left before its own natural
+  expiry, is checked too — team attack is always on in doubles, and these
+  items are confirmed to disappear on hit. If none of that resolves cleanly
+  (zero-knockback, still-ambiguous pairing), the hit is left **genuinely
+  unresolved** rather than guessed — forcing an attribution there would be
+  wrong often enough to matter, since the same sentinel value is also the
+  *correct* value for real non-player damage.
+- **`src/framedata.mjs`** / **`src/data/framedata.json`** — vendored copy of
+  `@slippi/slippi-js`'s own per-character move animation data (see the
+  license note at the top of `framedata.mjs` for why it's copied in rather
+  than imported at runtime).
 - **`src/doublesConversionComputer.mjs`**, **`doublesComboComputer.mjs`** —
   vendored + restructured copies of upstream's computers: one state slot per
   *victim* instead of per fixed (attacker, victim) pair, with the attacker
@@ -74,11 +91,37 @@ kill count, and total damage dealt.
 npm run regression-test
 ```
 
-**Not yet validated**: broader real-world doubles coverage. `doubles.slp` is
-a small, curated 135-frame fixture — it resolves 100% of hits because it was
-built to hit exactly the cases this technique covers. Point the CLI at a
-larger set of real doubles replays to get a true resolution-rate reading —
-see the `resolution` block in the output.
+**Held-out accuracy** — the important one. Resolving a lot of hits is
+easy; resolving them *correctly* is the whole point, and "it produced an
+answer" is not evidence the answer is right. Most damage frames carry a
+valid raw `lastHitBy` — the game itself saying who landed the hit — so
+those are labelled examples. `scripts/validate-precision.mjs` masks that
+field on each one in turn, asks the resolver to work the attacker out from
+everything else, and compares its answer against the truth it never saw:
+
+```
+node scripts/validate-precision.mjs D:\Slippi\doubles --limit 200
+```
+
+That measures each method's real precision, and it has repeatedly changed
+the design rather than just decorating it: a hitlag-based rule that fired
+confidently scored **11.8%** and was deleted outright; the special-move
+checks were mis-firing until they were reordered behind move timing;
+move-timing itself went from 97.9% to 98.9% once its matches were sanity
+checked against each move's real hitbox damage. Any new rule should be
+justified this way before it ships.
+
+**Real-world coverage** — run against every real doubles replay in one
+user's own collection (5,362 files, `scripts/batch-test-real-replays.mjs`):
+zero crashes, zero unparseable files, 99.93% of damage frames resolved to a
+real attacker. The one file that fell well below that average (32.8%) traced
+to a specific gap (missing item-thrown-projectile attribution) rather than a
+flaw in the core approach, and is now fully resolved after the fix; ongoing
+refinement is tracked by re-running `scripts/diagnose-unresolved-sample.mjs`
+against real data and fixing what it finds, not by assuming coverage.
+`doubles.slp` (the curated ground-truth fixture above) resolves 100% of
+hits because it was built to hit exactly the cases this technique covers —
+it's the real replay collection that stress-tests the long tail.
 
 ## CLI
 

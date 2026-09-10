@@ -1,0 +1,22 @@
+[
+  {
+    "file": "Game_20220912T180523.slp",
+    "frame": 2363,
+    "victimIndex": 1,
+    "victimChar": "Fox",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 56.9
+  },
+  {
+    "file": "Game_20221121T210220.slp",
+    "frame": 481,
+    "victimIndex": 0,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 77,
+    "rawLastHitBy": 6,
+    "damage": 1.89,
+    "percentBefore": 24.1
+  }
+]

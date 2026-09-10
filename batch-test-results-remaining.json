@@ -1,0 +1,16 @@
+{
+  "ok": 4612,
+  "crashed": 0,
+  "noSettings": 0,
+  "totalResolved": 678767,
+  "totalUnresolved": 588,
+  "crashes": [],
+  "lowResolutionFiles": [
+    {
+      "file": "D:\\Slippi\\doubles\\Game_20221123T134318.slp",
+      "resolvedHitCount": 21,
+      "unresolvedHitCount": 43,
+      "pct": "32.8"
+    }
+  ]
+}

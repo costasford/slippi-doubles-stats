@@ -1,0 +1,642 @@
+[
+  {
+    "file": "Game_20221121T210220.slp",
+    "frame": 481,
+    "victimIndex": 0,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 77,
+    "rawLastHitBy": 6,
+    "damage": 1.89,
+    "percentBefore": 24.1
+  },
+  {
+    "file": "Game_20221214T233159.slp",
+    "frame": 10490,
+    "victimIndex": 1,
+    "victimChar": "Fox",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 168.2
+  },
+  {
+    "file": "Game_20221222T143731.slp",
+    "frame": 1086,
+    "victimIndex": 3,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 21
+  },
+  {
+    "file": "Game_20221222T155738.slp",
+    "frame": 8243,
+    "victimIndex": 2,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 85,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 150.7
+  },
+  {
+    "file": "Game_20221227T202939.slp",
+    "frame": 8601,
+    "victimIndex": 3,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 85,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 111.1
+  },
+  {
+    "file": "Game_20230101T224710.slp",
+    "frame": 4531,
+    "victimIndex": 3,
+    "victimChar": "Peach",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 2.8
+  },
+  {
+    "file": "Game_20230102T000552.slp",
+    "frame": 5186,
+    "victimIndex": 3,
+    "victimChar": "Marth",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 0.91,
+    "percentBefore": 36.3
+  },
+  {
+    "file": "Game_20230102T012555.slp",
+    "frame": 2139,
+    "victimIndex": 2,
+    "victimChar": "Sheik",
+    "victimStateId": 275,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 141.6
+  },
+  {
+    "file": "Game_20230104T213503.slp",
+    "frame": 872,
+    "victimIndex": 1,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 227,
+    "rawLastHitBy": 6,
+    "damage": 1.17,
+    "percentBefore": 42.3
+  },
+  {
+    "file": "Game_20230108T104522.slp",
+    "frame": 423,
+    "victimIndex": 0,
+    "victimChar": "Fox",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 1.5,
+    "percentBefore": 3
+  },
+  {
+    "file": "Game_20230108T115125.slp",
+    "frame": 8545,
+    "victimIndex": 2,
+    "victimChar": "Samus",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 85.4
+  },
+  {
+    "file": "Game_20230111T140039.slp",
+    "frame": 2392,
+    "victimIndex": 1,
+    "victimChar": "Falco",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.76,
+    "percentBefore": 91.5
+  },
+  {
+    "file": "Game_20230111T140039.slp",
+    "frame": 2419,
+    "victimIndex": 1,
+    "victimChar": "Falco",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.52,
+    "percentBefore": 94.3
+  },
+  {
+    "file": "Game_20230111T140341.slp",
+    "frame": 7613,
+    "victimIndex": 1,
+    "victimChar": "Sheik",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 0
+  },
+  {
+    "file": "Game_20230111T152643.slp",
+    "frame": 13277,
+    "victimIndex": 3,
+    "victimChar": "Luigi",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.64,
+    "percentBefore": 46.7
+  },
+  {
+    "file": "Game_20230111T153656.slp",
+    "frame": 7009,
+    "victimIndex": 3,
+    "victimChar": "Marth",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.76,
+    "percentBefore": 91.4
+  },
+  {
+    "file": "Game_20230111T154653.slp",
+    "frame": 7837,
+    "victimIndex": 3,
+    "victimChar": "Captain Falcon",
+    "victimStateId": 82,
+    "rawLastHitBy": 6,
+    "damage": 6,
+    "percentBefore": 3
+  },
+  {
+    "file": "Game_20230116T014813.slp",
+    "frame": 6393,
+    "victimIndex": 3,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 226,
+    "rawLastHitBy": 6,
+    "damage": 2,
+    "percentBefore": 16
+  },
+  {
+    "file": "Game_20230406T145026.slp",
+    "frame": 4683,
+    "victimIndex": 0,
+    "victimChar": "Sheik",
+    "victimStateId": 275,
+    "rawLastHitBy": 6,
+    "damage": 5,
+    "percentBefore": 91.8
+  },
+  {
+    "file": "Game_20230406T154340.slp",
+    "frame": 744,
+    "victimIndex": 2,
+    "victimChar": "Sheik",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 6
+  },
+  {
+    "file": "Game_20250414T232253.slp",
+    "frame": 3197,
+    "victimIndex": 2,
+    "victimChar": "Falco",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 0.85,
+    "percentBefore": 55.9
+  },
+  {
+    "file": "Game_20250417T210855.slp",
+    "frame": 2593,
+    "victimIndex": 1,
+    "victimChar": "Falco",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 6.5,
+    "percentBefore": 17.5
+  },
+  {
+    "file": "Game_20250418T223024.slp",
+    "frame": 1806,
+    "victimIndex": 0,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 51.9
+  },
+  {
+    "file": "Game_20250421T203433.slp",
+    "frame": 6681,
+    "victimIndex": 1,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 85,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 31.4
+  },
+  {
+    "file": "Game_20250421T204010.slp",
+    "frame": 2250,
+    "victimIndex": 1,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 85,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 148.4
+  },
+  {
+    "file": "Game_20250424T210542.slp",
+    "frame": 2272,
+    "victimIndex": 2,
+    "victimChar": "Fox",
+    "victimStateId": 275,
+    "rawLastHitBy": 6,
+    "damage": 5,
+    "percentBefore": 92.6
+  },
+  {
+    "file": "Game_20250424T212550.slp",
+    "frame": 3901,
+    "victimIndex": 3,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 63.1
+  },
+  {
+    "file": "Game_20250425T155857.slp",
+    "frame": 10198,
+    "victimIndex": 3,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 77,
+    "rawLastHitBy": 6,
+    "damage": 2.38,
+    "percentBefore": 86.6
+  },
+  {
+    "file": "Game_20260709T181358.slp",
+    "frame": 5615,
+    "victimIndex": 3,
+    "victimChar": "Samus",
+    "victimStateId": 80,
+    "rawLastHitBy": 6,
+    "damage": 9.5,
+    "percentBefore": 18.7
+  },
+  {
+    "file": "Game_20260713T141413.slp",
+    "frame": 1305,
+    "victimIndex": 3,
+    "victimChar": "Marth",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 107.9
+  },
+  {
+    "file": "Game_20260714T211158.slp",
+    "frame": 142,
+    "victimIndex": 3,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 2,
+    "percentBefore": 3
+  },
+  {
+    "file": "Game_20260714T212726.slp",
+    "frame": 3758,
+    "victimIndex": 1,
+    "victimChar": "Marth",
+    "victimStateId": 80,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 5.5
+  },
+  {
+    "file": "Game_20260718T131732.slp",
+    "frame": 484,
+    "victimIndex": 0,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 2.73,
+    "percentBefore": 14
+  },
+  {
+    "file": "Game_20260718T140856.slp",
+    "frame": 8077,
+    "victimIndex": 2,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 2.32,
+    "percentBefore": 93.5
+  },
+  {
+    "file": "Game_20260720T161315.slp",
+    "frame": 932,
+    "victimIndex": 3,
+    "victimChar": "Fox",
+    "victimStateId": 193,
+    "rawLastHitBy": 6,
+    "damage": 5.92,
+    "percentBefore": 56
+  },
+  {
+    "file": "Game_20260730T142652.slp",
+    "frame": 1534,
+    "victimIndex": 3,
+    "victimChar": "Marth",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 64.1
+  },
+  {
+    "file": "Game_20260805T214612.slp",
+    "frame": 5340,
+    "victimIndex": 1,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 54.5
+  },
+  {
+    "file": "Game_20210225T143439.slp",
+    "frame": 8338,
+    "victimIndex": 3,
+    "victimChar": "Fox",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.16,
+    "percentBefore": 30.2
+  },
+  {
+    "file": "Game_20210225T143439.slp",
+    "frame": 8372,
+    "victimIndex": 3,
+    "victimChar": "Fox",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.01,
+    "percentBefore": 32.4
+  },
+  {
+    "file": "Game_20220327T003411.slp",
+    "frame": 2889,
+    "victimIndex": 0,
+    "victimChar": "Sheik",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 68.2
+  },
+  {
+    "file": "Game_20220413T233113.slp",
+    "frame": 6307,
+    "victimIndex": 3,
+    "victimChar": "Falco",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 5.4,
+    "percentBefore": 30.2
+  },
+  {
+    "file": "Game_20220423T225730.slp",
+    "frame": 7635,
+    "victimIndex": 0,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 226,
+    "rawLastHitBy": 6,
+    "damage": 2,
+    "percentBefore": 39.7
+  },
+  {
+    "file": "Game_20220426T214040.slp",
+    "frame": 4785,
+    "victimIndex": 1,
+    "victimChar": "Fox",
+    "victimStateId": 82,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 70.5
+  },
+  {
+    "file": "Game_20220427T222347.slp",
+    "frame": 8537,
+    "victimIndex": 1,
+    "victimChar": "Peach",
+    "victimStateId": 80,
+    "rawLastHitBy": 6,
+    "damage": 4.75,
+    "percentBefore": 40.6
+  },
+  {
+    "file": "Game_20220503T003941.slp",
+    "frame": 3906,
+    "victimIndex": 2,
+    "victimChar": "Sheik",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 6.5,
+    "percentBefore": 4.7
+  },
+  {
+    "file": "Game_20220504T204246.slp",
+    "frame": 424,
+    "victimIndex": 2,
+    "victimChar": "Fox",
+    "victimStateId": 229,
+    "rawLastHitBy": 6,
+    "damage": 14,
+    "percentBefore": 3
+  },
+  {
+    "file": "Game_20220504T205904.slp",
+    "frame": 4978,
+    "victimIndex": 1,
+    "victimChar": "Peach",
+    "victimStateId": 227,
+    "rawLastHitBy": 6,
+    "damage": 0.91,
+    "percentBefore": 43.4
+  },
+  {
+    "file": "Game_20220504T205904.slp",
+    "frame": 4984,
+    "victimIndex": 1,
+    "victimChar": "Peach",
+    "victimStateId": 227,
+    "rawLastHitBy": 6,
+    "damage": 0.91,
+    "percentBefore": 44.3
+  },
+  {
+    "file": "Game_20220529T210634.slp",
+    "frame": 3882,
+    "victimIndex": 1,
+    "victimChar": "Sheik",
+    "victimStateId": 226,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 11.6
+  },
+  {
+    "file": "Game_20220529T211219.slp",
+    "frame": 562,
+    "victimIndex": 3,
+    "victimChar": "Sheik",
+    "victimStateId": 82,
+    "rawLastHitBy": 6,
+    "damage": 2.34,
+    "percentBefore": 33.7
+  },
+  {
+    "file": "Game_20220531T202131.slp",
+    "frame": 3190,
+    "victimIndex": 1,
+    "victimChar": "Fox",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 84.4
+  },
+  {
+    "file": "Game_20220602T184451.slp",
+    "frame": 486,
+    "victimIndex": 2,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 6
+  },
+  {
+    "file": "Game_20220602T192232.slp",
+    "frame": 3383,
+    "victimIndex": 0,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 85,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 23.4
+  },
+  {
+    "file": "Game_20220602T192232.slp",
+    "frame": 9111,
+    "victimIndex": 0,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 17.7
+  },
+  {
+    "file": "Game_20220602T192603.slp",
+    "frame": 598,
+    "victimIndex": 0,
+    "victimChar": "Donkey Kong",
+    "victimStateId": 85,
+    "rawLastHitBy": 6,
+    "damage": 10,
+    "percentBefore": 0
+  },
+  {
+    "file": "Game_20220602T200147.slp",
+    "frame": 1501,
+    "victimIndex": 3,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 266,
+    "rawLastHitBy": 6,
+    "damage": 2.91,
+    "percentBefore": 19
+  },
+  {
+    "file": "Game_20220612T204148.slp",
+    "frame": 6972,
+    "victimIndex": 2,
+    "victimChar": "Fox",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 9
+  },
+  {
+    "file": "Game_20220615T225020.slp",
+    "frame": 1454,
+    "victimIndex": 1,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 81.9
+  },
+  {
+    "file": "Game_20220615T225020.slp",
+    "frame": 1458,
+    "victimIndex": 1,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 0.91,
+    "percentBefore": 82.9
+  },
+  {
+    "file": "Game_20220615T225020.slp",
+    "frame": 1462,
+    "victimIndex": 1,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 0.91,
+    "percentBefore": 83.8
+  },
+  {
+    "file": "Game_20220615T225020.slp",
+    "frame": 1466,
+    "victimIndex": 1,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 0.91,
+    "percentBefore": 84.7
+  },
+  {
+    "file": "Game_20220711T144308.slp",
+    "frame": 290,
+    "victimIndex": 1,
+    "victimChar": "Marth",
+    "victimStateId": 77,
+    "rawLastHitBy": 6,
+    "damage": 9,
+    "percentBefore": 15
+  },
+  {
+    "file": "Game_20220909T010217.slp",
+    "frame": 9478,
+    "victimIndex": 3,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 1.82,
+    "percentBefore": 77.5
+  },
+  {
+    "file": "Game_20221123T152514.slp",
+    "frame": 1898,
+    "victimIndex": 0,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 9
+  }
+]

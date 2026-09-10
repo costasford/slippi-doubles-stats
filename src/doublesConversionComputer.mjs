@@ -100,6 +100,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   const victimFrame = frame.players[victimIndex].post;
   const prevFrameNumber = currentFrameNumber - 1;
   const prevFrame = frames[prevFrameNumber];
+  const prevPrevFrame = frames[currentFrameNumber - 2];
   const prevVictimFrame = prevFrame ? prevFrame.players[victimIndex].post : undefined;
 
   const victimStateId = victimFrame.actionStateId;
@@ -112,19 +113,28 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   // any per-attacker animation bookkeeping.
   let resolved = null;
   if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed)) {
-    resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex);
+    resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, currentFrameNumber);
     if (resolved) computer.resolvedHitCount++;
     else computer.unresolvedHitCount++;
   }
+  // Self-damage (resolved.method === "self") is a real, known cause — it
+  // counts toward resolvedHitCount above — but it isn't a valid "attacker"
+  // for conversion/opening/kill bookkeeping below: a conversion's
+  // playerIndex is already the victim, so an attacker equal to the victim
+  // would corrupt the "opening against an opponent" invariant
+  // generateDoublesOverallStats relies on (it would inflate some other
+  // player's conversionCount with an opening they had nothing to do with).
+  // Treat it like an unresolved hit for every purpose below.
+  const attributed = resolved && resolved.index !== victimIndex ? resolved : null;
 
   // New-move detection mirrors upstream: reset lastHitAnimation once the
-  // resolved attacker's own animation moves on. If we can't identify an
-  // attacker this frame, we can't do fine-grained animation tracking for
-  // them — fall back to "same move as last time" rather than guessing.
-  if (resolved) {
-    const attackerFrame = frame.players[resolved.index].post;
-    const prevAttackerFrame = prevFrame ? prevFrame.players[resolved.index].post : undefined;
-    const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || resolved.index !== state.lastAttackerIndex;
+  // attributed attacker's own animation moves on. If we can't identify one
+  // this frame, we can't do fine-grained animation tracking for them —
+  // fall back to "same move as last time" rather than guessing.
+  if (attributed) {
+    const attackerFrame = frame.players[attributed.index].post;
+    const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;
+    const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || attributed.index !== state.lastAttackerIndex;
     const actionCounter = attackerFrame.actionStateCounter;
     const prevActionCounter = prevAttackerFrame ? prevAttackerFrame.actionStateCounter : 0;
     const actionFrameCounterReset = actionCounter < prevActionCounter;
@@ -137,7 +147,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
     if (!state.conversion) {
       state.conversion = {
         playerIndex: victimIndex,
-        lastHitBy: resolved ? resolved.index : null,
+        lastHitBy: attributed ? attributed.index : null,
         startFrame: currentFrameNumber,
         endFrame: undefined,
         startPercent: prevVictimFrame ? (prevVictimFrame.percent ?? 0) : 0,
@@ -150,20 +160,20 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
       conversions.push(state.conversion);
     }
     if (damageTaken) {
-      if (resolved && state.lastHitAnimation == null) {
+      if (attributed && state.lastHitAnimation == null) {
         state.move = {
-          playerIndex: resolved.index,
-          attackerMethod: resolved.method,
+          playerIndex: attributed.index,
+          attackerMethod: attributed.method,
           frame: currentFrameNumber,
-          moveId: frame.players[resolved.index].post.lastAttackLanded,
+          moveId: frame.players[attributed.index].post.lastAttackLanded,
           hitCount: 0,
           damage: 0,
         };
         state.conversion.moves.push(state.move);
-      } else if (!resolved && (!state.move || state.move.playerIndex !== null)) {
-        // Starting (or continuing into) an unresolved stretch — keep it as
-        // its own move entry rather than silently folding it into a
-        // resolved attacker's tally.
+      } else if (!attributed && (!state.move || state.move.playerIndex !== null)) {
+        // Starting (or continuing into) an unresolved-or-self stretch —
+        // keep it as its own move entry rather than silently folding it
+        // into an attributed attacker's tally.
         state.move = { playerIndex: null, attackerMethod: null, frame: currentFrameNumber, moveId: null, hitCount: 0, damage: 0 };
         state.conversion.moves.push(state.move);
       }
@@ -171,17 +181,17 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
         state.move.hitCount += 1;
         state.move.damage += damageTaken;
       }
-      if (resolved) {
-        const prevAttackerFrame = prevFrame ? prevFrame.players[resolved.index].post : undefined;
+      if (attributed) {
+        const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;
         state.lastHitAnimation = prevAttackerFrame ? prevAttackerFrame.actionStateId : undefined;
-        state.lastAttackerIndex = resolved.index;
+        state.lastAttackerIndex = attributed.index;
       }
-      // First resolved attacker in a conversion "owns" lastHitBy, matching
-      // upstream semantics (used for killCount attribution in overall
-      // stats) — but keep it updated if it was null and we've now resolved
-      // someone.
-      if (state.conversion.lastHitBy == null && resolved) {
-        state.conversion.lastHitBy = resolved.index;
+      // First attributed attacker in a conversion "owns" lastHitBy,
+      // matching upstream semantics (used for killCount attribution in
+      // overall stats) — but keep it updated if it was null and we've now
+      // attributed someone.
+      if (state.conversion.lastHitBy == null && attributed) {
+        state.conversion.lastHitBy = attributed.index;
       }
     }
   }

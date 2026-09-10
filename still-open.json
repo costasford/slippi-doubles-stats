@@ -1,0 +1,227 @@
+[
+  {
+    "file": "Game_20221214T233159.slp",
+    "frame": 10490,
+    "victimIndex": 1,
+    "victimChar": "Fox",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 1,
+    "percentBefore": 168.2,
+    "context": [
+      "P0(Marth) st=183 ctr=25 lal=12 lhb=1 d=33.9",
+      "P2(Sheik) st=348 ctr=21 lal=18 lhb=6 d=33.4",
+      "P3(Sheik) st=38 ctr=7 lal=15 lhb=0 d=136.2"
+    ]
+  },
+  {
+    "file": "Game_20230108T104522.slp",
+    "frame": 423,
+    "victimIndex": 0,
+    "victimChar": "Fox",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 1.5,
+    "percentBefore": 3,
+    "context": [
+      "P1(Sheik) st=348 ctr=18 lal=18 lhb=6 d=37.9",
+      "P2(Jigglypuff) st=87 ctr=29 lal=14 lhb=3 d=55.0",
+      "P3(Jigglypuff) st=24 ctr=3 lal=14 lhb=6 d=79.0"
+    ]
+  },
+  {
+    "file": "Game_20230108T115125.slp",
+    "frame": 8545,
+    "victimIndex": 2,
+    "victimChar": "Samus",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 85.4,
+    "context": [
+      "P0(Jigglypuff) st=261 ctr=9 lal=14 lhb=2 d=33.8",
+      "P1(Fox) st=342 ctr=5 lal=18 lhb=6 d=4.5",
+      "P3(Sheik) st=42 ctr=2 lal=18 lhb=6 d=39.2"
+    ]
+  },
+  {
+    "file": "Game_20230111T140039.slp",
+    "frame": 2419,
+    "victimIndex": 1,
+    "victimChar": "Falco",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.52,
+    "percentBefore": 94.3,
+    "context": [
+      "P0(Marth) st=56 ctr=20 lal=53 lhb=6 d=109.8",
+      "P2(Ice Climbers) st=14 ctr=11 lal=56 lhb=6 d=7.6",
+      "P3(Captain Falcon) st=74 ctr=15 lal=13 lhb=6 d=91.4"
+    ]
+  },
+  {
+    "file": "Game_20230111T152643.slp",
+    "frame": 13277,
+    "victimIndex": 3,
+    "victimChar": "Luigi",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.64,
+    "percentBefore": 46.7,
+    "context": [
+      "P0(Ness) st=43 ctr=27 lal=20 lhb=6 d=82.7",
+      "P1(Sheik) st=38 ctr=4 lal=1 lhb=3 d=161.6",
+      "P2(Ice Climbers) st=234 ctr=5 lal=56 lhb=6 d=7.2"
+    ]
+  },
+  {
+    "file": "Game_20230111T153656.slp",
+    "frame": 7009,
+    "victimIndex": 3,
+    "victimChar": "Marth",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 2.76,
+    "percentBefore": 91.4,
+    "context": [
+      "P0(Ness) st=88 ctr=29 lal=13 lhb=3 d=51.7",
+      "P1(Sheik) st=12 ctr=10 lal=0 lhb=6 d=111.2",
+      "P2(Ice Climbers) st=88 ctr=29 lal=52 lhb=3 d=41.8"
+    ]
+  },
+  {
+    "file": "Game_20230111T154653.slp",
+    "frame": 7837,
+    "victimIndex": 3,
+    "victimChar": "Captain Falcon",
+    "victimStateId": 82,
+    "rawLastHitBy": 6,
+    "damage": 6,
+    "percentBefore": 3,
+    "context": [
+      "P0(Ness) st=239 ctr=27 lal=13 lhb=2 d=33.8",
+      "P1(Sheik) st=348 ctr=32 lal=18 lhb=3 d=54.8",
+      "P2(Ice Climbers) st=212 ctr=3 lal=56 lhb=6 d=24.3"
+    ]
+  },
+  {
+    "file": "Game_20250417T210855.slp",
+    "frame": 2593,
+    "victimIndex": 1,
+    "victimChar": "Falco",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 6.5,
+    "percentBefore": 17.5,
+    "context": [
+      "P0(Sheik) st=42 ctr=0 lal=1 lhb=6 d=9.7",
+      "P2(Marth) st=24 ctr=0 lal=17 lhb=6 d=19.3",
+      "P3(Jigglypuff) st=74 ctr=26 lal=17 lhb=6 d=10.1"
+    ]
+  },
+  {
+    "file": "Game_20250425T155857.slp",
+    "frame": 10198,
+    "victimIndex": 3,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 77,
+    "rawLastHitBy": 6,
+    "damage": 2.38,
+    "percentBefore": 86.6,
+    "context": [
+      "P0(Donkey Kong) st=382 ctr=35 lal=20 lhb=6 d=20.4",
+      "P1(Sheik) st=179 ctr=-1 lal=9 lhb=2 d=25.5",
+      "P2(Peach) st=14 ctr=15 lal=1 lhb=6 d=79.2"
+    ]
+  },
+  {
+    "file": "Game_20260714T212726.slp",
+    "frame": 3758,
+    "victimIndex": 1,
+    "victimChar": "Marth",
+    "victimStateId": 80,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 5.5,
+    "context": [
+      "P0(Ganondorf) st=212 ctr=5 lal=1 lhb=3 d=44.2",
+      "P2(Fox) st=15 ctr=1 lal=18 lhb=6 d=64.9",
+      "P3(Jigglypuff) st=71 ctr=0 lal=14 lhb=6 d=16.6"
+    ]
+  },
+  {
+    "file": "Game_20260718T140856.slp",
+    "frame": 8077,
+    "victimIndex": 2,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 2.32,
+    "percentBefore": 93.5,
+    "context": [
+      "P0(Marth) st=88 ctr=29 lal=8 lhb=2 d=48.9",
+      "P1(Fox) st=63 ctr=15 lal=13 lhb=6 d=39.9",
+      "P3(Fox) st=364 ctr=0 lal=21 lhb=6 d=7.4"
+    ]
+  },
+  {
+    "file": "Game_20220327T003411.slp",
+    "frame": 2889,
+    "victimIndex": 0,
+    "victimChar": "Sheik",
+    "victimStateId": 228,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 68.2,
+    "context": [
+      "P1(Jigglypuff) st=372 ctr=9 lal=17 lhb=2 d=19.8",
+      "P2(Ice Climbers) st=252 ctr=1 lal=12 lhb=0 d=43.8",
+      "P3(Fox) st=25 ctr=3 lal=13 lhb=2 d=20.6"
+    ]
+  },
+  {
+    "file": "Game_20220503T003941.slp",
+    "frame": 3906,
+    "victimIndex": 2,
+    "victimChar": "Sheik",
+    "victimStateId": 79,
+    "rawLastHitBy": 6,
+    "damage": 6.5,
+    "percentBefore": 4.7,
+    "context": [
+      "P0(Fox) st=86 ctr=1 lal=17 lhb=1 d=4.4",
+      "P1(Falco) st=76 ctr=4 lal=9 lhb=0 d=16.7",
+      "P3(Jigglypuff) st=66 ctr=4 lal=14 lhb=1 d=12.0"
+    ]
+  },
+  {
+    "file": "Game_20220602T200147.slp",
+    "frame": 1501,
+    "victimIndex": 3,
+    "victimChar": "Jigglypuff",
+    "victimStateId": 266,
+    "rawLastHitBy": 6,
+    "damage": 2.91,
+    "percentBefore": 19,
+    "context": [
+      "P0(Donkey Kong) st=352 ctr=2 lal=52 lhb=6 d=11.7",
+      "P1(Link) st=65 ctr=15 lal=13 lhb=6 d=4.6",
+      "P2(Fox) st=40 ctr=2 lal=20 lhb=6 d=32.7"
+    ]
+  },
+  {
+    "file": "Game_20220612T204148.slp",
+    "frame": 6972,
+    "victimIndex": 2,
+    "victimChar": "Fox",
+    "victimStateId": 76,
+    "rawLastHitBy": 6,
+    "damage": 3,
+    "percentBefore": 9,
+    "context": [
+      "P0(Jigglypuff) st=181 ctr=0 lal=13 lhb=6 d=7.9",
+      "P1(Fox) st=42 ctr=4 lal=18 lhb=6 d=54.1",
+      "P3(Marth) st=27 ctr=21 lal=0 lhb=6 d=44.0"
+    ]
+  }
+]

@@ -16,43 +16,515 @@
 // resolution for held states, so a doubles-aware computer can substitute a
 // real identity for that assumption instead of guessing.
 
-import { State } from "@slippi/slippi-js/node";
+import { State, characters } from "@slippi/slippi-js/node";
+import { getPummelHitFrame, getMoveHitFrameWindows, getMoveDamageRange } from "./framedata.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
+//
+// CAPTURE_START..CAPTURE_END (0xdf-0xe8) covers every sub-state of "actively
+// being held by a grab" — the initial grab-connect reaction as well as each
+// repeated pummel tick, not just one specific pummel frame — so it's
+// matched as a range against the attacker's own GRAB..PUMMEL range
+// (0xd4-0xda, which includes one unnamed transitional frame right before a
+// throw is chosen), rather than one hardcoded state pair.
+const HELD_RANGE = [State.CAPTURE_START ?? 0xdf, State.CAPTURE_END ?? 0xe8];
+// GRAB..THROW_DOWN (0xd4-0xde): confirmed against real replay data that a
+// throw's own "holding" sub-state (0xda-0xde, before the dedicated
+// THROWN_* victim range at 0xef-0xf2 even applies) can last well over 20
+// frames and deal its own damage tick mid-hold — not just an instantaneous
+// release — so it's a valid candidate state alongside plain grab/pummel.
+const GRABBING_RANGE = [State.GRAB ?? 0xd4, State.THROW_DOWN ?? 0xde];
+// How many frames back to search for a grabbing-range candidate who's
+// since moved on, when nobody's currently in it (see the "just released"
+// search below) — generous because confirmed real lag has grown each time
+// a new case surfaced (1 frame for a throw's release, 2 for a dair
+// landing, 3 for an Ice Climbers hold releasing into shield).
+const JUST_RELEASED_LOOKBACK = 10;
 const PAIRS = {
-  [State.GRAB_PUMMELED ?? 0xe4]: { attackerStates: [State.GRAB_WAIT, State.PUMMEL] },
   0xef: { attackerStates: [State.THROW_FORWARD] }, // THROWN_FORWARD
   0xf0: { attackerStates: [State.THROW_BACK] }, // THROWN_BACK
   0xf1: { attackerStates: [State.THROW_UP] }, // THROWN_UP
   0xf2: { attackerStates: [State.THROW_DOWN] }, // THROWN_DOWN
 };
+// Fox/Falco special-move states that put a hitbox on anyone standing too
+// close, without the victim's lastHitBy ever updating.
+//
+// These are two different moves, and it took real data to tell them apart.
+// 0x133/0x134 are the Up-B (Firefox / Firebird) charge: SSBWiki describes
+// flames that damage anyone near the charging player, and the vendored
+// framedata carries exactly that timing — looping hits on frames 20, 22,
+// 24 ... 34. 0x169/0x168 were originally assumed to be the grounded half
+// of the same move; they are not. Cross-referencing every labelled hit's
+// attacker state against the standardised move id the game records shows
+// 0x168 carrying "Down B" on 100% of 90 hits — it's the Shine. Measuring
+// the counter values at which those hits land gives exactly frame 1,
+// matching SSBWiki's "the hitbox is active only on frame 1" for Reflector.
+const FOX_SPECIAL_HITBOX_STATES = [0x133, 0x134, 0x168, 0x169];
+const FOX_CHAR_ID = 2;
+const FALCO_CHAR_ID = 20;
+const FOX_SPECIAL_HITBOX_RADIUS = 20;
+
+// Mario's Cape / Dr. Mario's Super Sheet, identified the same empirical
+// way as the Blaster states: these are the states Mario is in when he
+// spawns the cape entity (item type 83) in real replays. It's a real
+// hitbox (7-10% depending on spacing and whether it's grounded) that,
+// like the other special-move hitboxes here, can land without the
+// victim's lastHitBy ever updating.
+const MARIO_CHAR_ID = 8;
+const DR_MARIO_CHAR_ID = 22;
+const CAPE_STATES = [0x159, 0x15a];
+const CAPE_RADIUS = 20;
+// Cape hits for 7-10% depending on spacing; staling can drive that well
+// down but never up, so anything outside this band wasn't the cape.
+const CAPE_MIN_DAMAGE = 2.0;
+const CAPE_MAX_DAMAGE = 11.5;
+
 const CAPTURE_CAPTAIN = 0x113;
+// The state a Falcon/Ganon sits in while holding a Falcon Dive / Dark Dive
+// catch — see the CAPTURE_CAPTAIN branch below for how this was identified.
+const FALCON_DIVE_HOLD_STATE = 0x163;
 const CAPTAIN_FALCON_CHAR_ID = 0;
 const GANONDORF_CHAR_ID = 25;
 const UP_B_MOVE_ID = 20;
 
+function inRange(value, [lo, hi]) {
+  return value >= lo && value <= hi;
+}
+
+/**
+ * Doubles allows two unrelated grabs to be happening at once (confirmed:
+ * "double grabs happen all the time"), so simply counting how many other
+ * players are mid-grab isn't enough — that can find two real grabbers, only
+ * one of whom is actually holding *this* victim. When that happens, break
+ * the tie using each candidate's own lastAttackLanded: it changes on the
+ * exact frame that player's own attack (a pummel, a throw) just registered
+ * a hit, so a candidate whose lastAttackLanded just changed this frame is
+ * the one who just did something to someone — and only one victim just
+ * took damage on this frame, so if exactly one candidate's own hit-landed
+ * marker just flipped, that's the real attacker, not a guess.
+ */
+function disambiguateByFreshHit(candidates, frame, prevFrame) {
+  if (candidates.length <= 1) return candidates;
+  if (!prevFrame) return candidates;
+  const freshlyLanded = candidates.filter((otherIdx) => {
+    const post = frame.players[otherIdx]?.post;
+    const prevPost = prevFrame.players[otherIdx]?.post;
+    return post && prevPost && post.lastAttackLanded !== prevPost.lastAttackLanded;
+  });
+  return freshlyLanded.length === 1 ? freshlyLanded : candidates;
+}
+
+const PUMMEL_STATE = State.PUMMEL ?? 0xd9;
+
+/**
+ * lastAttackLanded/actionStateCounter only flag the *first* pummel hit
+ * after a grab connects — during a sustained multi-pummel loop (attacker
+ * stays in PUMMEL the whole time, mashing for repeat hits) neither field
+ * changes on each subsequent tick, so two simultaneous sustained pummels
+ * can still be ambiguous after disambiguateByFreshHit. Break that tie using
+ * the real per-character pummel animation data (vendored in
+ * src/data/framedata.json, see framedata.mjs): each character's pummel
+ * hitbox is only active on a specific frame (or frames) of their own
+ * pummel loop, and actionStateCounter tracks elapsed frames within that
+ * loop without resetting between repeats — so `actionStateCounter %
+ * totalFrames` tells you exactly where in the loop this candidate is right
+ * now. Only a candidate whose current loop position lands on their own
+ * character's hit-frame could possibly be the one who just connected.
+ */
+function disambiguateByPummelHitFrame(candidates, frame, characterByIndex) {
+  if (candidates.length <= 1) return candidates;
+  const matching = candidates.filter((otherIdx) => {
+    const other = frame.players[otherIdx]?.post;
+    if (!other || other.actionStateId !== PUMMEL_STATE) return false;
+    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    const hitFrame = info && getPummelHitFrame(info.name);
+    if (!hitFrame) return false;
+    const loopFrame = other.actionStateCounter % hitFrame.totalFrames;
+    return loopFrame >= hitFrame.start && loopFrame <= hitFrame.end;
+  });
+  return matching.length === 1 ? matching : candidates;
+}
+
+const THROW_STATES = [State.THROW_FORWARD ?? 0xdb, State.THROW_BACK ?? 0xdc, State.THROW_UP ?? 0xdd, State.THROW_DOWN ?? 0xde];
+// Victim-side counterpart of each throw, in the same order — a player mid
+// THROW_FORWARD has *their* victim in THROWN_FORWARD, and so on.
+const THROWN_STATES = [0xef, 0xf0, 0xf1, 0xf2];
+
+/**
+ * A grabber can only hold one person. So when two players are both in the
+ * grab family and only one of them can actually be holding this victim,
+ * whoever is provably busy with somebody else is out: a candidate mid-throw
+ * has a matching THROWN_* victim somewhere, and if that victim isn't the
+ * one we're resolving, they're occupied. Confirmed against real replay
+ * data — e.g. a Fox in THROW_FORWARD while the Marth he'd thrown sat in
+ * THROWN_FORWARD taking the throw's damage, alongside a Sheik genuinely
+ * pummelling the victim we were actually resolving.
+ *
+ * Also prefers hold-family states (grab/grab-wait/pummel) over throw
+ * states generally when the victim is still in the capture range rather
+ * than a THROWN_* state, since a throw that had already released this
+ * victim would have moved them out of it. Both are preferences, not hard
+ * filters: like every other disambiguator here they only narrow an
+ * already-ambiguous set, so a lone candidate is never second-guessed.
+ */
+function disambiguateByGrabOccupancy(candidates, frame, victimIndex, playerIndices) {
+  if (candidates.length <= 1) return candidates;
+  const notBusyElsewhere = candidates.filter((otherIdx) => {
+    const other = frame.players[otherIdx]?.post;
+    if (!other) return false;
+    const throwSlot = THROW_STATES.indexOf(other.actionStateId);
+    if (throwSlot === -1) return true; // not mid-throw, can't be busy this way
+    const thrownState = THROWN_STATES[throwSlot];
+    // Is somebody *other* than our victim in the matching thrown state?
+    return !playerIndices.some((idx) => idx !== victimIndex && idx !== otherIdx && frame.players[idx]?.post?.actionStateId === thrownState);
+  });
+  if (notBusyElsewhere.length === 1) return notBusyElsewhere;
+  const pool = notBusyElsewhere.length ? notBusyElsewhere : candidates;
+  if (pool.length <= 1) return pool;
+  const holding = pool.filter((otherIdx) => !THROW_STATES.includes(frame.players[otherIdx]?.post?.actionStateId));
+  return holding.length === 1 ? holding : pool;
+}
+
+// A grabbed player is physically held by their captor, so a "grabber"
+// standing well outside arm's reach of this victim is holding somebody
+// else (or whiffing a grab entirely). Only used to break a tie that
+// survived every other check, and only when one candidate is clearly
+// nearer rather than marginally so.
+const GRAB_PROXIMITY_RATIO = 0.6;
+
+function disambiguateByGrabProximity(candidates, frame, victimIndex) {
+  if (candidates.length <= 1) return candidates;
+  const victimPost = frame.players[victimIndex]?.post;
+  if (!victimPost) return candidates;
+  const ranked = candidates
+    .map((otherIdx) => {
+      const other = frame.players[otherIdx]?.post;
+      if (!other) return null;
+      const dx = other.positionX - victimPost.positionX;
+      const dy = other.positionY - victimPost.positionY;
+      return { otherIdx, dist: Math.sqrt(dx * dx + dy * dy) };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.dist - b.dist);
+  if (ranked.length < 2) return candidates;
+  return ranked[0].dist <= ranked[1].dist * GRAB_PROXIMITY_RATIO ? [ranked[0].otherIdx] : candidates;
+}
+
+// How close (in-game units) a vanished item's last known position has to be
+// to the victim's last known position to count as "that's what hit them."
+// Tuned against real teammate-laser/needle hits in doubles replays, which
+// landed within ~1-8 units; kept generous to allow for the one-frame lag
+// between an item's last-seen position and the actual collision point.
+const ITEM_HIT_RADIUS = 15;
+// Items already this close to their own expiration weren't "cut short by a
+// hit" — they were about to disappear on their own regardless, so a vanish
+// this close to naturally timing out isn't good evidence of a collision.
+const ITEM_NATURAL_EXPIRY_THRESHOLD = 2;
+
+/**
+ * Doubles has team attack on at all times, so any player's projectile
+ * (laser, needle, turnip, etc.) can land on any other player, teammate or
+ * not — and per confirmed in-game behavior, those projectiles disappear on
+ * hit (a stuck/landed Sheik needle is the one exception, and it deals no
+ * further damage once stuck, so it never triggers this path). If an item
+ * that belonged to some other player was sitting right on top of the
+ * victim and then vanished the same frame the victim took damage — instead
+ * of simply ticking down toward its own expiration — that's the recorded
+ * mechanical cause, not a guess.
+ */
+function resolveViaItem(frame, prevFrame, victimIndex, playerIndices) {
+  if (!prevFrame) return null;
+  const victimPrevPost = prevFrame.players[victimIndex]?.post;
+  if (!victimPrevPost) return null;
+
+  const prevItems = prevFrame.items ?? [];
+  if (prevItems.length === 0) return null;
+  const currentItemIds = new Set((frame.items ?? []).map((item) => item.spawnId));
+
+  const owners = new Set();
+  for (const item of prevItems) {
+    if (currentItemIds.has(item.spawnId)) continue; // still around — didn't cause this hit
+    if (item.owner === victimIndex || !playerIndices.includes(item.owner)) continue;
+    if (item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue; // was expiring anyway
+    const dx = item.positionX - victimPrevPost.positionX;
+    const dy = item.positionY - victimPrevPost.positionY;
+    if (Math.sqrt(dx * dx + dy * dy) <= ITEM_HIT_RADIUS) owners.add(item.owner);
+  }
+
+  // More than one other player's item vanished right on top of the victim
+  // this frame: which one actually connected is ambiguous — don't guess.
+  if (owners.size === 1) return { index: [...owners][0], method: "item" };
+  return null;
+}
+
+/**
+ * See FOX_SPECIAL_HITBOX_STATES above. Restricted narrowly to the one
+ * character/state combination this is actually confirmed for, plus
+ * proximity — this is a specific move mechanic, not a general "whoever's
+ * nearby" rule.
+ */
+function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex) {
+  const victimPost = frame.players[victimIndex]?.post;
+  if (!victimPost) return null;
+  const prevVictimPost = prevFrame?.players[victimIndex]?.post;
+  const others = playerIndices.filter((i) => i !== victimIndex);
+  const candidates = [];
+  for (const otherIdx of others) {
+    const other = frame.players[otherIdx]?.post;
+    if (!other) continue;
+    const charId = characterByIndex.get(otherIdx);
+    const dx = other.positionX - victimPost.positionX;
+    const dy = other.positionY - victimPost.positionY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const isCharging =
+      (charId === FOX_CHAR_ID || charId === FALCO_CHAR_ID) && FOX_SPECIAL_HITBOX_STATES.includes(other.actionStateId) && dist <= FOX_SPECIAL_HITBOX_RADIUS;
+    const capeDamage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
+    const isCaping =
+      (charId === MARIO_CHAR_ID || charId === DR_MARIO_CHAR_ID) &&
+      CAPE_STATES.includes(other.actionStateId) &&
+      dist <= CAPE_RADIUS &&
+      capeDamage !== null &&
+      capeDamage >= CAPE_MIN_DAMAGE &&
+      capeDamage <= CAPE_MAX_DAMAGE;
+    if (isCharging || isCaping) candidates.push({ otherIdx, dist, method: isCharging ? "fox-special" : "cape" });
+  }
+  if (candidates.length === 1) return { index: candidates[0].otherIdx, method: candidates[0].method };
+  // Two different special-move hitboxes both plausibly reaching this victim
+  // (a Firefox charge and a Cape, say) is a genuine coin flip unless one of
+  // them is clearly the nearer of the two — and guessing wrong here is
+  // worse than leaving the hit open, so only a decisive distance gap counts.
+  if (candidates.length > 1) {
+    const ranked = candidates.sort((a, b) => a.dist - b.dist);
+    if (ranked[0].dist <= ranked[1].dist * GRAB_PROXIMITY_RATIO) {
+      return { index: ranked[0].otherIdx, method: ranked[0].method };
+    }
+  }
+  return null;
+}
+
+// Fox/Falco Blaster states, identified empirically rather than assumed:
+// scanning real replays for the frame each laser item (type 54 for Fox,
+// 55 for Falco) first appears and recording the shooter's action state at
+// that moment gives exactly these two. Blaster deals 3% per shot and,
+// per SSBWiki, produces no hitstun and no flinch — which is precisely why
+// these hits leave no trace in the victim's state, no lastHitBy update,
+// and no lastAttackLanded change on the shooter. The shot itself often
+// spawns and connects inside a single frame at close range, so the item
+// never appears in any frame snapshot for resolveViaItem to catch either.
+// What *is* still checkable: the shooter is genuinely mid-Blaster, the
+// damage is within a single shot's 3% (staling only ever reduces it), and
+// the victim is actually in the shot's path — lasers travel horizontally
+// at a fixed height, in the direction the shooter faces.
+const LASER_FIRE_STATES = [0x156, 0x159];
+const LASER_MAX_DAMAGE = 3.01;
+const LASER_Y_OFFSET = 7.7;
+const LASER_VERTICAL_TOLERANCE = 15;
+
+function resolveViaLaser(frame, prevFrame, victimIndex, playerIndices, characterByIndex) {
+  if (!prevFrame) return null;
+  const victimPost = frame.players[victimIndex]?.post;
+  const prevVictimPost = prevFrame.players[victimIndex]?.post;
+  if (!victimPost || !prevVictimPost) return null;
+  const damage = victimPost.percent - prevVictimPost.percent;
+  if (!(damage > 0) || damage > LASER_MAX_DAMAGE) return null;
+
+  const others = playerIndices.filter((i) => i !== victimIndex);
+  const candidates = others.filter((otherIdx) => {
+    const other = frame.players[otherIdx]?.post;
+    if (!other || !LASER_FIRE_STATES.includes(other.actionStateId)) return false;
+    const charId = characterByIndex.get(otherIdx);
+    if (charId !== FOX_CHAR_ID && charId !== FALCO_CHAR_ID) return false;
+    // Victim has to be on the side the shooter is facing...
+    const dx = victimPost.positionX - other.positionX;
+    if (dx * other.facingDirection <= 0) return false;
+    // ...and standing in the horizontal lane the shot travels along.
+    return Math.abs(other.positionY + LASER_Y_OFFSET - victimPost.positionY) <= LASER_VERTICAL_TOLERANCE;
+  });
+  if (candidates.length === 1) return { index: candidates[0], method: "laser" };
+  return null;
+}
+
+// Melee hitbox reach varies a lot by move (a sourspot jab barely extends
+// past the character model; a disjointed sword swing or a big aerial can
+// reach well beyond it) — kept generous since the real safeguard against a
+// false match here is the exact hit-frame timing check, not proximity.
+const MOVE_HIT_FRAME_RADIUS = 30;
+
+/**
+ * General multi-hit-move version of disambiguateByPummelHitFrame: for
+ * whatever move each nearby other player's current action state
+ * corresponds to (see getMoveHitFrameWindows), check whether their
+ * actionStateCounter modulo that move's own totalFrames lands on one of
+ * that move's *real* hit-frame windows right now. Real per-character
+ * animation data, not a guess — confirmed against real replay data (e.g.
+ * Jigglypuff's dair, whose hitFrames include a window at exactly frame
+ * 11-12, matching a real unresolved hit at counter=11).
+ */
+function isOnHitFrame(characterName, post) {
+  const windows = getMoveHitFrameWindows(characterName, post.actionStateId);
+  return windows.some(({ totalFrames, start, end }) => {
+    const loopFrame = post.actionStateCounter % totalFrames;
+    return loopFrame >= start && loopFrame <= end;
+  });
+}
+
+// How many frames the visible damage tick can trail the attacker's actual
+// hit-frame window by. Confirmed real lags run 0-4 frames (a dair whose
+// window closed as the attacker landed; an up-smash whose window ended
+// four frames before the victim's percent moved) — the delay scales with
+// hitlag, so a stronger hit shows up later.
+const MOVE_TIMING_LOOKBACK = 4;
+
+// Staling only ever reduces a hit's damage, and repeated use drives it a
+// long way down — so allow plenty of room under a move's book value, but
+// barely any above it.
+const MOVE_DAMAGE_FLOOR = 0.25;
+const MOVE_DAMAGE_CEILING = 1.15;
+
+function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const frame = frames?.[frameNumber];
+  const victimPost = frame?.players[victimIndex]?.post;
+  if (!victimPost) return null;
+  const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  const damage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
+  const others = playerIndices.filter((i) => i !== victimIndex);
+  const candidates = others.filter((otherIdx) => {
+    const other = frame.players[otherIdx]?.post;
+    if (!other) return false;
+    const dx = other.positionX - victimPost.positionX;
+    const dy = other.positionY - victimPost.positionY;
+    if (Math.sqrt(dx * dx + dy * dy) > MOVE_HIT_FRAME_RADIUS) return false;
+    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    if (!info) return false;
+    for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
+      const past = frames[frameNumber - k]?.players[otherIdx]?.post;
+      if (!past || !isOnHitFrame(info.name, past)) continue;
+      // A move only explains this tick if it could have dealt it: a
+      // 12%-hitbox move didn't produce a 1% tick, staled or not.
+      const range = damage === null ? null : getMoveDamageRange(info.name, past.actionStateId);
+      if (range && (damage < range.min * MOVE_DAMAGE_FLOOR || damage > range.max * MOVE_DAMAGE_CEILING)) continue;
+      return true;
+    }
+    return false;
+  });
+  let chosen = null;
+  if (candidates.length === 1) chosen = candidates[0];
+  else {
+    const narrowed = disambiguateByGrabProximity(candidates, frame, victimIndex);
+    if (narrowed.length === 1) chosen = narrowed[0];
+  }
+  if (chosen === null) return null;
+  // Being mid-move on a real hit frame makes someone a plausible attacker,
+  // not the only one: measured against the game's own attribution, when
+  // this picked wrong it was usually because somebody markedly closer
+  // actually landed the hit (their own move often having no frame data to
+  // match on). If another player is right on top of the victim while our
+  // candidate is at arm's length, that's not a confident call.
+  const chosenPost = frame.players[chosen].post;
+  const chosenDist = Math.hypot(chosenPost.positionX - victimPost.positionX, chosenPost.positionY - victimPost.positionY);
+  for (const otherIdx of others) {
+    if (otherIdx === chosen) continue;
+    const post = frame.players[otherIdx]?.post;
+    if (!post) continue;
+    const dist = Math.hypot(post.positionX - victimPost.positionX, post.positionY - victimPost.positionY);
+    if (dist < chosenDist * GRAB_PROXIMITY_RATIO) return null;
+  }
+  return { index: chosen, method: "move-timing" };
+}
+
+
+/**
+ * A trade — two attacks connecting on each other the same frame — leaves
+ * one side's raw lastHitBy perfectly valid (whichever player's hit
+ * happened to land cleanly outside any stale-prone state) while the other
+ * side's stays stale, even though both are demonstrably real hits. When
+ * that happens, the valid side is independent proof: if some other player
+ * took fresh damage on this exact frame *and their own raw lastHitBy
+ * already resolves to this victim* — i.e. they're independently on record
+ * saying "this victim hit me, right now" — then this victim's own
+ * simultaneous, otherwise-unexplained damage is almost certainly the
+ * other half of that same trade. This is different from the hitlag-freeze
+ * co-victim problem below: there, a shared freeze proves two players are
+ * linked to some collision but not to *each other*, and nothing rules out
+ * a third, unrelated cause (a laser clipping both of them). Here, the
+ * other player's own confirmed, freshly-resolved attacker identity *is*
+ * this victim — that's not a coincidence to guard against, it's the
+ * mechanism.
+ *
+ * One guard is still needed: "this victim hit me" doesn't by itself prove
+ * "and I hit them back" — the victim's own simultaneous damage could have
+ * come from a third player entirely. Trading attacks means being within
+ * each other's reach, so a supposed trade partner standing well across
+ * the stage is not the explanation.
+ */
+const TRADE_RADIUS = 30;
+const TRADE_LANDED_LOOKBACK = 4;
+
+function resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices) {
+  const frame = frames?.[frameNumber];
+  const prevFrame = frames?.[frameNumber - 1];
+  if (!frame || !prevFrame) return null;
+  const victimPost = frame.players[victimIndex]?.post;
+  if (!victimPost) return null;
+  const others = playerIndices.filter((i) => i !== victimIndex);
+  const candidates = others.filter((otherIdx) => {
+    const post = frame.players[otherIdx]?.post;
+    const prevPost = prevFrame.players[otherIdx]?.post;
+    if (!post || !prevPost) return false;
+    if (post.percent === prevPost.percent) return false; // not also a fresh victim this frame
+    if (post.lastHitBy !== victimIndex) return false;
+    const dx = post.positionX - victimPost.positionX;
+    const dy = post.positionY - victimPost.positionY;
+    if (Math.sqrt(dx * dx + dy * dy) > TRADE_RADIUS) return false;
+    // "You hit me" is not "I hit you back". For this to be a trade rather
+    // than a third party hitting our victim at the same moment, the partner
+    // has to have actually landed something themselves just now — their own
+    // lastAttackLanded flipping is the game recording exactly that.
+    for (let k = 1; k <= TRADE_LANDED_LOOKBACK; k++) {
+      const past = frames[frameNumber - k]?.players[otherIdx]?.post;
+      if (past && past.lastAttackLanded !== post.lastAttackLanded) return true;
+    }
+    return false;
+  });
+  if (candidates.length === 1) return { index: candidates[0], method: "trade" };
+  return null;
+}
+
+
 /**
  * Resolve who actually caused a victim's damage on this frame.
  *
- * @returns {{ index: number, method: "raw" | "paired" } | null}
+ * @returns {{ index: number, method: "raw" | "paired" | "item" } | null}
  *   null means genuinely unresolved (e.g. zero-knockback, or an ambiguous
  *   pairing match) — callers should NOT force-attribute in that case; see
  *   "Possible fixes" in the writeup on why that's unsafe.
  */
-export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex) {
+export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   const victimPost = frame.players[victimIndex]?.post;
   if (!victimPost) return null;
 
-  // Prefer the raw field when it's already a valid player index — current
-  // master's own behavior for the cases it already gets right.
-  const raw = victimPost.lastHitBy;
-  if (raw !== null && raw !== undefined && playerIndices.includes(raw) && raw !== victimIndex) {
-    return { index: raw, method: "raw" };
-  }
+  const prevFrame = frames?.[frameNumber - 1];
+  const prevPrevFrame = frames?.[frameNumber - 2];
 
   const stateId = victimPost.actionStateId;
   const others = playerIndices.filter((i) => i !== victimIndex);
+
+  // Prefer the raw field when it's already a valid player index — current
+  // master's own behavior for the cases it already gets right. This
+  // includes raw === victimIndex when there's more than one other player:
+  // self-damage (e.g. Young Link's own bomb exploding on him for 2-7%) is a
+  // real Melee mechanic, confirmed against real replay data, not evidence
+  // of staleness — excluding it just discarded good data for no reason.
+  // In singles specifically, keep matching upstream's own unconditional
+  // "assume the other player" behavior exactly (it never reads lastHitBy
+  // at all, self-damage included) rather than diverging for a case
+  // upstream doesn't special-case either — that's a parity concern, not a
+  // correctness improvement, in the one-other-player case.
+  const raw = victimPost.lastHitBy;
+  if (raw !== null && raw !== undefined && playerIndices.includes(raw) && (raw !== victimIndex || others.length > 1)) {
+    return { index: raw, method: raw === victimIndex ? "self" : "raw" };
+  }
 
   // Exactly 2 players: this isn't a guess, it's elimination — matches
   // upstream's own singles semantics (ConversionComputer never even reads
@@ -63,27 +535,119 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     return { index: others[0], method: "trivial-singles" };
   }
 
-  const pair = PAIRS[stateId];
-  if (pair) {
-    const candidates = others.filter((otherIdx) => {
+  let paired = null;
+
+  if (inRange(stateId, HELD_RANGE)) {
+    // Being held doesn't make the grabber the only person who can hurt you
+    // — the whole point of holding someone in doubles is that your partner
+    // gets to hit them. Measured against the game's own attribution, every
+    // case this branch used to get wrong looked like that: victim held,
+    // credit given to the grabber, while the real damage came from a third
+    // player mid-fair/bair/uair/dair. So if somebody is demonstrably on an
+    // active hit frame of a real move, that outranks "whoever is holding
+    // them" — a pummel still wins on its own merits, since pummels have
+    // hit-frame data of their own to match on.
+    const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
+    if (struck) return struck;
+    let candidates = others.filter((otherIdx) => {
       const other = frame.players[otherIdx]?.post;
-      return other && pair.attackerStates.includes(other.actionStateId);
+      return other && inRange(other.actionStateId, GRABBING_RANGE);
     });
-    if (candidates.length === 1) return { index: candidates[0], method: "paired" };
-    return null; // 0 or >1 candidates — genuinely unresolved, don't guess
+    candidates = disambiguateByFreshHit(candidates, frame, prevFrame);
+    candidates = disambiguateByPummelHitFrame(candidates, frame, characterByIndex);
+    candidates = disambiguateByGrabOccupancy(candidates, frame, victimIndex, playerIndices);
+    candidates = disambiguateByGrabProximity(candidates, frame, victimIndex);
+    if (candidates.length === 1) {
+      paired = { index: candidates[0], method: "paired" };
+    } else if (candidates.length === 0 && frames) {
+      // Nobody's in the grabbing range *this* frame — but a throw's release
+      // (the actual damage-dealing moment, confirmed against real replay
+      // data to land after a 20+ frame hold) can coincide with the
+      // attacker's own state having already moved on, and that lag isn't
+      // fixed: confirmed real cases have needed anywhere from 1 to 3
+      // frames of reach (a throw's release, a dair landing, an Ice
+      // Climbers hold that released into shield a few frames before the
+      // victim's own pummel tick became visible). Rather than hardcode a
+      // depth that the next real case just exceeds again, search back up
+      // to JUST_RELEASED_LOOKBACK frames for whoever was last in the
+      // grabbing range — as long as nobody else also qualifies, that's the
+      // recorded cause, not a guess.
+      const justReleased = others.filter((otherIdx) => {
+        const other = frame.players[otherIdx]?.post;
+        if (!other || inRange(other.actionStateId, GRABBING_RANGE)) return false;
+        for (let k = 1; k <= JUST_RELEASED_LOOKBACK; k++) {
+          const past = frames[frameNumber - k]?.players[otherIdx]?.post;
+          if (past && inRange(past.actionStateId, GRABBING_RANGE)) return true;
+        }
+        return false;
+      });
+      if (justReleased.length === 1) paired = { index: justReleased[0], method: "paired" };
+    }
+  } else {
+    const pair = PAIRS[stateId];
+    if (pair) {
+      let candidates = others.filter((otherIdx) => {
+        const other = frame.players[otherIdx]?.post;
+        return other && pair.attackerStates.includes(other.actionStateId);
+      });
+      candidates = disambiguateByFreshHit(candidates, frame, prevFrame);
+      if (candidates.length === 1) paired = { index: candidates[0], method: "paired" };
+    } else if (stateId === CAPTURE_CAPTAIN) {
+      // Falcon Dive / Dark Dive: the captor sits in FALCON_DIVE_HOLD_STATE
+      // while holding their catch. Learned empirically — scanning real
+      // replays for the frame a victim first enters CAPTURE_CAPTAIN and
+      // recording who's adjacent gives this state every time, at a
+      // distance of essentially zero (they're literally held). Much more
+      // reliable than the lastAttackLanded check below, which is sticky
+      // and goes stale (real cases here had it reading 16 and 17, not the
+      // up-B's own move id, even mid-hold).
+      const holding = others.filter((otherIdx) => {
+        const other = frame.players[otherIdx]?.post;
+        const isFalconFamily = [CAPTAIN_FALCON_CHAR_ID, GANONDORF_CHAR_ID].includes(characterByIndex.get(otherIdx));
+        return other && isFalconFamily && other.actionStateId === FALCON_DIVE_HOLD_STATE;
+      });
+      if (holding.length === 1) paired = { index: holding[0], method: "paired" };
+    }
+    if (!paired && stateId === CAPTURE_CAPTAIN) {
+      // Two Falcons (or a Falcon and a Ganon) in the same doubles match is
+      // completely normal, and lastAttackLanded is sticky — it keeps
+      // whatever the last landed move ID was until the next one lands, so
+      // an unrelated earlier knee from a *different* Falcon-family player
+      // can coincidentally still read UP_B_MOVE_ID here too. Same fix as
+      // everywhere else this shows up: only a candidate whose
+      // lastAttackLanded *just* changed to it this frame is good evidence.
+      let candidates = others.filter((otherIdx) => {
+        const other = frame.players[otherIdx]?.post;
+        const isFalconFamily = [CAPTAIN_FALCON_CHAR_ID, GANONDORF_CHAR_ID].includes(characterByIndex.get(otherIdx));
+        return other && isFalconFamily && other.lastAttackLanded === UP_B_MOVE_ID;
+      });
+      candidates = disambiguateByFreshHit(candidates, frame, prevFrame);
+      if (candidates.length === 1) paired = { index: candidates[0], method: "paired" };
+    }
   }
 
-  if (stateId === CAPTURE_CAPTAIN) {
-    const candidates = others.filter((otherIdx) => {
-      const other = frame.players[otherIdx]?.post;
-      const isFalconFamily = [CAPTAIN_FALCON_CHAR_ID, GANONDORF_CHAR_ID].includes(characterByIndex.get(otherIdx));
-      return other && isFalconFamily && other.lastAttackLanded === UP_B_MOVE_ID;
-    });
-    if (candidates.length === 1) return { index: candidates[0], method: "paired" };
-    return null;
-  }
+  if (paired) return paired;
 
-  // Zero-knockback and everything else in the long tail: no attacker-side
-  // state to pair against. Open, by design — see Root Cause in the writeup.
-  return null;
+  // Nothing state-specific explained it — zero-knockback, an ambiguous
+  // pairing match, or a held-state candidate search that came up empty
+  // (e.g. the attacker already moved on to their next state by the exact
+  // frame the damage tick registers). Fall through the general signals,
+  // strongest first.
+  //
+  // The order matters, and it isn't guesswork: masking the game's own
+  // lastHitBy on thousands of frames where it *was* valid, then asking
+  // these to work the attacker out unaided, measures each one's real
+  // precision. Directly-confirmed evidence (the other half of a trade, a
+  // projectile item, a move's own hit-frame timing) scores 89-99%, so
+  // those go first. The special-move hitbox checks are inference from
+  // character + state + reach, and measurably mis-fire when a plain move
+  // also explains the hit — so they only get a say once move timing has
+  // found nothing.
+  return (
+    resolveViaItem(frame, prevFrame, victimIndex, playerIndices) ??
+    resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) ??
+    resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices) ??
+    resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex) ??
+    resolveViaLaser(frame, prevFrame, victimIndex, playerIndices, characterByIndex)
+  );
 }

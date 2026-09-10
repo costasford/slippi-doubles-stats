@@ -56,6 +56,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
   const victimFrame = frame.players[victimIndex].post;
   const prevFrameNumber = currentFrameNumber - 1;
   const prevFrame = frames[prevFrameNumber];
+  const prevPrevFrame = frames[currentFrameNumber - 2];
   const prevVictimFrame = prevFrame ? prevFrame.players[victimIndex].post : undefined;
 
   const victimStateId = victimFrame.actionStateId;
@@ -66,13 +67,18 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
 
   let resolved = null;
   if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed)) {
-    resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex);
+    resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, currentFrameNumber);
   }
+  // See doublesConversionComputer.mjs for why self-damage (resolved.method
+  // === "self") is excluded from attacker attribution here even though
+  // it's a real, known cause: an attacker equal to the victim would
+  // corrupt combo.playerIndex/lastHitBy semantics the same way.
+  const attributed = resolved && resolved.index !== victimIndex ? resolved : null;
 
-  if (resolved) {
-    const attackerFrame = frame.players[resolved.index].post;
-    const prevAttackerFrame = prevFrame ? prevFrame.players[resolved.index].post : undefined;
-    const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || resolved.index !== state.lastAttackerIndex;
+  if (attributed) {
+    const attackerFrame = frame.players[attributed.index].post;
+    const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;
+    const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || attributed.index !== state.lastAttackerIndex;
     const actionCounter = attackerFrame.actionStateCounter;
     const prevActionCounter = prevAttackerFrame ? prevAttackerFrame.actionStateCounter : 0;
     const actionFrameCounterReset = actionCounter < prevActionCounter;
@@ -92,22 +98,22 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
         endPercent: undefined,
         moves: [],
         didKill: false,
-        lastHitBy: resolved ? resolved.index : null,
+        lastHitBy: attributed ? attributed.index : null,
       };
       combos.push(state.combo);
     }
     if (damageTaken) {
-      if (resolved && state.lastHitAnimation == null) {
+      if (attributed && state.lastHitAnimation == null) {
         state.move = {
-          playerIndex: resolved.index,
-          attackerMethod: resolved.method,
+          playerIndex: attributed.index,
+          attackerMethod: attributed.method,
           frame: currentFrameNumber,
-          moveId: frame.players[resolved.index].post.lastAttackLanded,
+          moveId: frame.players[attributed.index].post.lastAttackLanded,
           hitCount: 0,
           damage: 0,
         };
         state.combo.moves.push(state.move);
-      } else if (!resolved && (!state.move || state.move.playerIndex !== null)) {
+      } else if (!attributed && (!state.move || state.move.playerIndex !== null)) {
         state.move = { playerIndex: null, attackerMethod: null, frame: currentFrameNumber, moveId: null, hitCount: 0, damage: 0 };
         state.combo.moves.push(state.move);
       }
@@ -115,13 +121,13 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
         state.move.hitCount += 1;
         state.move.damage += damageTaken;
       }
-      if (resolved) {
-        const prevAttackerFrame = prevFrame ? prevFrame.players[resolved.index].post : undefined;
+      if (attributed) {
+        const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;
         state.lastHitAnimation = prevAttackerFrame ? prevAttackerFrame.actionStateId : undefined;
-        state.lastAttackerIndex = resolved.index;
+        state.lastAttackerIndex = attributed.index;
       }
-      if (state.combo.lastHitBy == null && resolved) {
-        state.combo.lastHitBy = resolved.index;
+      if (state.combo.lastHitBy == null && attributed) {
+        state.combo.lastHitBy = attributed.index;
       }
     }
   }

@@ -1,0 +1,3887 @@
+{
+  "Sheik|344": {
+    "count": 371,
+    "dmgMin": 2.1,
+    "dmgMax": 6,
+    "distP90": 96.3,
+    "distMax": 129.2
+  },
+  "Sheik|66": {
+    "count": 384,
+    "dmgMin": 6.5,
+    "dmgMax": 25,
+    "distP90": 20.6,
+    "distMax": 31.4
+  },
+  "Sheik|44": {
+    "count": 73,
+    "dmgMin": 3.56,
+    "dmgMax": 4,
+    "distP90": 22.2,
+    "distMax": 29.2
+  },
+  "Jigglypuff|66": {
+    "count": 1477,
+    "dmgMin": 1,
+    "dmgMax": 12,
+    "distP90": 18,
+    "distMax": 208.5
+  },
+  "Samus|56": {
+    "count": 6,
+    "dmgMin": 12,
+    "dmgMax": 13,
+    "distP90": 23.5,
+    "distMax": 23.5
+  },
+  "Sheik|50": {
+    "count": 119,
+    "dmgMin": 6.37,
+    "dmgMax": 10,
+    "distP90": 11.6,
+    "distMax": 14.9
+  },
+  "Jigglypuff|219": {
+    "count": 129,
+    "dmgMin": 6,
+    "dmgMax": 13,
+    "distP90": 14.1,
+    "distMax": 27.5
+  },
+  "Marth|65": {
+    "count": 290,
+    "dmgMin": 3.28,
+    "dmgMax": 10,
+    "distP90": 20.7,
+    "distMax": 29.8
+  },
+  "Jigglypuff|67": {
+    "count": 893,
+    "dmgMin": 1,
+    "dmgMax": 13.92,
+    "distP90": 21.9,
+    "distMax": 48.9
+  },
+  "Sheik|67": {
+    "count": 403,
+    "dmgMin": 3.64,
+    "dmgMax": 18.2,
+    "distP90": 22.1,
+    "distMax": 30.1
+  },
+  "Sheik|244": {
+    "count": 1,
+    "dmgMin": 2.88,
+    "dmgMax": 2.88,
+    "distP90": 84.9,
+    "distMax": 84.9
+  },
+  "Marth|368": {
+    "count": 140,
+    "dmgMin": 5.67,
+    "dmgMax": 13,
+    "distP90": 28.9,
+    "distMax": 33.9
+  },
+  "Jigglypuff|364": {
+    "count": 343,
+    "dmgMin": 1,
+    "dmgMax": 17,
+    "distP90": 20.9,
+    "distMax": 140.5
+  },
+  "Marth|66": {
+    "count": 466,
+    "dmgMin": 6.04,
+    "dmgMax": 13,
+    "distP90": 24.8,
+    "distMax": 32.2
+  },
+  "Samus|60": {
+    "count": 9,
+    "dmgMin": 12.74,
+    "dmgMax": 14,
+    "distP90": 24.9,
+    "distMax": 24.9
+  },
+  "Samus|64": {
+    "count": 12,
+    "dmgMin": 8,
+    "dmgMax": 16,
+    "distP90": 21.9,
+    "distMax": 25
+  },
+  "Marth|67": {
+    "count": 75,
+    "dmgMin": 9,
+    "dmgMax": 13,
+    "distP90": 24.9,
+    "distMax": 29.6
+  },
+  "Jigglypuff|217": {
+    "count": 17,
+    "dmgMin": 2.22,
+    "dmgMax": 3,
+    "distP90": 23.4,
+    "distMax": 23.7
+  },
+  "Sheik|53": {
+    "count": 198,
+    "dmgMin": 5.25,
+    "dmgMax": 7,
+    "distP90": 24.7,
+    "distMax": 30.9
+  },
+  "Sheik|64": {
+    "count": 277,
+    "dmgMin": 6.11,
+    "dmgMax": 13.56,
+    "distP90": 18.5,
+    "distMax": 27.8
+  },
+  "Marth|88": {
+    "count": 56,
+    "dmgMin": 1,
+    "dmgMax": 16,
+    "distP90": 28.7,
+    "distMax": 172.1
+  },
+  "Sheik|89": {
+    "count": 16,
+    "dmgMin": 2.58,
+    "dmgMax": 13.44,
+    "distP90": 30.3,
+    "distMax": 30.8
+  },
+  "Sheik|32": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 214,
+    "distMax": 214
+  },
+  "Sheik|222": {
+    "count": 41,
+    "dmgMin": 2.76,
+    "dmgMax": 6,
+    "distP90": 2.8,
+    "distMax": 8.9
+  },
+  "Samus|65": {
+    "count": 22,
+    "dmgMin": 8.4,
+    "dmgMax": 14,
+    "distP90": 16,
+    "distMax": 17.3
+  },
+  "Sheik|237": {
+    "count": 5,
+    "dmgMin": 4,
+    "dmgMax": 19,
+    "distP90": 25.3,
+    "distMax": 25.3
+  },
+  "Marth|50": {
+    "count": 37,
+    "dmgMin": 6,
+    "dmgMax": 12,
+    "distP90": 27.2,
+    "distMax": 32.3
+  },
+  "Sheik|65": {
+    "count": 122,
+    "dmgMin": 7.47,
+    "dmgMax": 14,
+    "distP90": 16.7,
+    "distMax": 22.1
+  },
+  "Marth|57": {
+    "count": 186,
+    "dmgMin": 6.3,
+    "dmgMax": 17.2,
+    "distP90": 31.8,
+    "distMax": 35.5
+  },
+  "Sheik|359": {
+    "count": 27,
+    "dmgMin": 10.08,
+    "dmgMax": 12,
+    "distP90": 20.7,
+    "distMax": 24.8
+  },
+  "Samus|57": {
+    "count": 7,
+    "dmgMin": 13.3,
+    "dmgMax": 14,
+    "distP90": 25.7,
+    "distMax": 25.7
+  },
+  "Marth|68": {
+    "count": 101,
+    "dmgMin": 8.28,
+    "dmgMax": 13,
+    "distP90": 27.3,
+    "distMax": 34.6
+  },
+  "Jigglypuff|60": {
+    "count": 228,
+    "dmgMin": 1,
+    "dmgMax": 27,
+    "distP90": 17.1,
+    "distMax": 195.1
+  },
+  "Samus|67": {
+    "count": 5,
+    "dmgMin": 9.1,
+    "dmgMax": 14,
+    "distP90": 18.1,
+    "distMax": 18.1
+  },
+  "Samus|44": {
+    "count": 4,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 18.6,
+    "distMax": 18.6
+  },
+  "Sheik|219": {
+    "count": 34,
+    "dmgMin": 1.82,
+    "dmgMax": 6,
+    "distP90": 13.3,
+    "distMax": 37.9
+  },
+  "Sheik|348": {
+    "count": 160,
+    "dmgMin": 2.1,
+    "dmgMax": 5.82,
+    "distP90": 73.1,
+    "distMax": 114.3
+  },
+  "Marth|222": {
+    "count": 68,
+    "dmgMin": 4.55,
+    "dmgMax": 6,
+    "distP90": 6.4,
+    "distMax": 16.6
+  },
+  "Marth|219": {
+    "count": 144,
+    "dmgMin": 3.32,
+    "dmgMax": 6,
+    "distP90": 10.5,
+    "distMax": 40.6
+  },
+  "Jigglypuff|69": {
+    "count": 719,
+    "dmgMin": 1,
+    "dmgMax": 13.84,
+    "distP90": 20.5,
+    "distMax": 191
+  },
+  "Samus|62": {
+    "count": 1,
+    "dmgMin": 13,
+    "dmgMax": 13,
+    "distP90": 21.4,
+    "distMax": 21.4
+  },
+  "Jigglypuff|56": {
+    "count": 54,
+    "dmgMin": 8,
+    "dmgMax": 9,
+    "distP90": 15.8,
+    "distMax": 21.2
+  },
+  "Jigglypuff|68": {
+    "count": 226,
+    "dmgMin": 5.1,
+    "dmgMax": 12,
+    "distP90": 16.6,
+    "distMax": 19.7
+  },
+  "Sheik|57": {
+    "count": 47,
+    "dmgMin": 6.96,
+    "dmgMax": 8,
+    "distP90": 23.2,
+    "distMax": 29.1
+  },
+  "Jigglypuff|25": {
+    "count": 5,
+    "dmgMin": 1,
+    "dmgMax": 6,
+    "distP90": 251.2,
+    "distMax": 251.2
+  },
+  "Marth|60": {
+    "count": 745,
+    "dmgMin": 1,
+    "dmgMax": 25.15,
+    "distP90": 34.4,
+    "distMax": 208.7
+  },
+  "Samus|25": {
+    "count": 2,
+    "dmgMin": 12,
+    "dmgMax": 12,
+    "distP90": 56.7,
+    "distMax": 56.7
+  },
+  "Samus|66": {
+    "count": 8,
+    "dmgMin": 4.15,
+    "dmgMax": 5,
+    "distP90": 23.3,
+    "distMax": 23.3
+  },
+  "Marth|347": {
+    "count": 19,
+    "dmgMin": 6.51,
+    "dmgMax": 12,
+    "distP90": 32.1,
+    "distMax": 39.6
+  },
+  "Jigglypuff|86": {
+    "count": 54,
+    "dmgMin": 1.66,
+    "dmgMax": 14.84,
+    "distP90": 22.1,
+    "distMax": 28.4
+  },
+  "Marth|90": {
+    "count": 19,
+    "dmgMin": 2,
+    "dmgMax": 14,
+    "distP90": 30,
+    "distMax": 31.4
+  },
+  "Samus|50": {
+    "count": 3,
+    "dmgMin": 13,
+    "dmgMax": 13,
+    "distP90": 12.5,
+    "distMax": 12.5
+  },
+  "Marth|349": {
+    "count": 56,
+    "dmgMin": 2.8,
+    "dmgMax": 4,
+    "distP90": 28.5,
+    "distMax": 36.6
+  },
+  "Marth|56": {
+    "count": 371,
+    "dmgMin": 5.6,
+    "dmgMax": 13,
+    "distP90": 28.7,
+    "distMax": 38.2
+  },
+  "Samus|68": {
+    "count": 8,
+    "dmgMin": 0.91,
+    "dmgMax": 3.64,
+    "distP90": 17.9,
+    "distMax": 17.9
+  },
+  "Jigglypuff|50": {
+    "count": 66,
+    "dmgMin": 6,
+    "dmgMax": 12,
+    "distP90": 16,
+    "distMax": 25
+  },
+  "Jigglypuff|372": {
+    "count": 77,
+    "dmgMin": 12.74,
+    "dmgMax": 28,
+    "distP90": 9.6,
+    "distMax": 13.6
+  },
+  "Marth|69": {
+    "count": 281,
+    "dmgMin": 1,
+    "dmgMax": 15,
+    "distP90": 19.3,
+    "distMax": 228.8
+  },
+  "Samus|352": {
+    "count": 1,
+    "dmgMin": 12,
+    "dmgMax": 12,
+    "distP90": 17.4,
+    "distMax": 17.4
+  },
+  "Samus|20": {
+    "count": 1,
+    "dmgMin": 10.92,
+    "dmgMax": 10.92,
+    "distP90": 20.6,
+    "distMax": 20.6
+  },
+  "Samus|354": {
+    "count": 27,
+    "dmgMin": 0.88,
+    "dmgMax": 1,
+    "distP90": 17.9,
+    "distMax": 19.9
+  },
+  "Sheik|256": {
+    "count": 2,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 12.7,
+    "distMax": 12.7
+  },
+  "Jigglypuff|65": {
+    "count": 325,
+    "dmgMin": 1,
+    "dmgMax": 12,
+    "distP90": 18.1,
+    "distMax": 121.4
+  },
+  "Samus|346": {
+    "count": 6,
+    "dmgMin": 3,
+    "dmgMax": 25,
+    "distP90": 65.4,
+    "distMax": 65.4
+  },
+  "Samus|14": {
+    "count": 1,
+    "dmgMin": 10.01,
+    "dmgMax": 10.01,
+    "distP90": 77.5,
+    "distMax": 77.5
+  },
+  "Samus|344": {
+    "count": 2,
+    "dmgMin": 12,
+    "dmgMax": 12,
+    "distP90": 108.5,
+    "distMax": 108.5
+  },
+  "Sheik|220": {
+    "count": 30,
+    "dmgMin": 1.82,
+    "dmgMax": 6,
+    "distP90": 17.8,
+    "distMax": 35.4
+  },
+  "Samus|353": {
+    "count": 34,
+    "dmgMin": 0.88,
+    "dmgMax": 2,
+    "distP90": 12.3,
+    "distMax": 16
+  },
+  "Marth|358": {
+    "count": 64,
+    "dmgMin": 3.32,
+    "dmgMax": 8,
+    "distP90": 23.9,
+    "distMax": 29
+  },
+  "Samus|356": {
+    "count": 1,
+    "dmgMin": 4,
+    "dmgMax": 4,
+    "distP90": 4.3,
+    "distMax": 4.3
+  },
+  "Samus|342": {
+    "count": 1,
+    "dmgMin": 3.64,
+    "dmgMax": 3.64,
+    "distP90": 4.3,
+    "distMax": 4.3
+  },
+  "Marth|86": {
+    "count": 24,
+    "dmgMin": 3.4,
+    "dmgMax": 10,
+    "distP90": 21.7,
+    "distMax": 25.9
+  },
+  "Marth|87": {
+    "count": 7,
+    "dmgMin": 6.37,
+    "dmgMax": 10,
+    "distP90": 30.8,
+    "distMax": 30.8
+  },
+  "Sheik|217": {
+    "count": 16,
+    "dmgMin": 1,
+    "dmgMax": 3,
+    "distP90": 17.7,
+    "distMax": 181.7
+  },
+  "Sheik|187": {
+    "count": 8,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 29.1,
+    "distMax": 29.1
+  },
+  "Samus|217": {
+    "count": 1,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 11.4,
+    "distMax": 11.4
+  },
+  "Samus|222": {
+    "count": 2,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 8.7,
+    "distMax": 8.7
+  },
+  "Jigglypuff|87": {
+    "count": 88,
+    "dmgMin": 1,
+    "dmgMax": 17,
+    "distP90": 25.9,
+    "distMax": 345.1
+  },
+  "Marth|91": {
+    "count": 10,
+    "dmgMin": 1,
+    "dmgMax": 13.89,
+    "distP90": 318.4,
+    "distMax": 318.4
+  },
+  "Sheik|68": {
+    "count": 90,
+    "dmgMin": 8.01,
+    "dmgMax": 12,
+    "distP90": 19.7,
+    "distMax": 23.5
+  },
+  "Jigglypuff|85": {
+    "count": 47,
+    "dmgMin": 1.82,
+    "dmgMax": 13,
+    "distP90": 20.6,
+    "distMax": 22.9
+  },
+  "Samus|69": {
+    "count": 3,
+    "dmgMin": 7.28,
+    "dmgMax": 16,
+    "distP90": 15.4,
+    "distMax": 15.4
+  },
+  "Samus|348": {
+    "count": 2,
+    "dmgMin": 23.5,
+    "dmgMax": 25,
+    "distP90": 26.4,
+    "distMax": 26.4
+  },
+  "Marth|44": {
+    "count": 51,
+    "dmgMin": 3.64,
+    "dmgMax": 8,
+    "distP90": 28,
+    "distMax": 33.2
+  },
+  "Sheik|257": {
+    "count": 8,
+    "dmgMin": 7.76,
+    "dmgMax": 8,
+    "distP90": 24.5,
+    "distMax": 24.5
+  },
+  "Sheik|69": {
+    "count": 55,
+    "dmgMin": 8.8,
+    "dmgMax": 11.5,
+    "distP90": 15.2,
+    "distMax": 20.8
+  },
+  "Samus|53": {
+    "count": 3,
+    "dmgMin": 10,
+    "dmgMax": 10,
+    "distP90": 23.7,
+    "distMax": 23.7
+  },
+  "Marth|217": {
+    "count": 68,
+    "dmgMin": 2.49,
+    "dmgMax": 3,
+    "distP90": 15.2,
+    "distMax": 21.5
+  },
+  "Samus|86": {
+    "count": 1,
+    "dmgMin": 0.92,
+    "dmgMax": 0.92,
+    "distP90": 11.4,
+    "distMax": 11.4
+  },
+  "Samus|29": {
+    "count": 1,
+    "dmgMin": 25,
+    "dmgMax": 25,
+    "distP90": 120.4,
+    "distMax": 120.4
+  },
+  "Sheik|42": {
+    "count": 27,
+    "dmgMin": 2.28,
+    "dmgMax": 3,
+    "distP90": 76,
+    "distMax": 107.8
+  },
+  "Sheik|195": {
+    "count": 5,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 21.9,
+    "distMax": 21.9
+  },
+  "Samus|88": {
+    "count": 1,
+    "dmgMin": 16,
+    "dmgMax": 16,
+    "distP90": 17.7,
+    "distMax": 17.7
+  },
+  "Samus|58": {
+    "count": 1,
+    "dmgMin": 16.84,
+    "dmgMax": 16.84,
+    "distP90": 9.5,
+    "distMax": 9.5
+  },
+  "Marth|79": {
+    "count": 21,
+    "dmgMin": 4,
+    "dmgMax": 15,
+    "distP90": 29.3,
+    "distMax": 33.5
+  },
+  "Jigglypuff|370": {
+    "count": 108,
+    "dmgMin": 13.16,
+    "dmgMax": 30.73,
+    "distP90": 7.8,
+    "distMax": 23.1
+  },
+  "Samus|43": {
+    "count": 1,
+    "dmgMin": 4.65,
+    "dmgMax": 4.65,
+    "distP90": 53.8,
+    "distMax": 53.8
+  },
+  "Jigglypuff|362": {
+    "count": 50,
+    "dmgMin": 1,
+    "dmgMax": 18,
+    "distP90": 12.5,
+    "distMax": 243.9
+  },
+  "Marth|53": {
+    "count": 117,
+    "dmgMin": 6.3,
+    "dmgMax": 13,
+    "distP90": 31.4,
+    "distMax": 37.8
+  },
+  "Sheik|38": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 266.5,
+    "distMax": 266.5
+  },
+  "Jigglypuff|29": {
+    "count": 9,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 160.8,
+    "distMax": 160.8
+  },
+  "Jigglypuff|253": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 138.6,
+    "distMax": 138.6
+  },
+  "Sheik|63": {
+    "count": 27,
+    "dmgMin": 6.54,
+    "dmgMax": 17.77,
+    "distP90": 17.3,
+    "distMax": 20.5
+  },
+  "Sheik|358": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 89.9,
+    "distMax": 89.9
+  },
+  "Jigglypuff|20": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 277.6,
+    "distMax": 277.6
+  },
+  "Falco|66": {
+    "count": 3,
+    "dmgMin": 7.28,
+    "dmgMax": 9,
+    "distP90": 22.1,
+    "distMax": 22.1
+  },
+  "Falco|67": {
+    "count": 97,
+    "dmgMin": 1,
+    "dmgMax": 15,
+    "distP90": 18.6,
+    "distMax": 211.4
+  },
+  "Sheik|90": {
+    "count": 9,
+    "dmgMin": 3,
+    "dmgMax": 13,
+    "distP90": 21.9,
+    "distMax": 21.9
+  },
+  "Marth|221": {
+    "count": 20,
+    "dmgMin": 3.68,
+    "dmgMax": 6,
+    "distP90": 25.4,
+    "distMax": 31.3
+  },
+  "Falco|69": {
+    "count": 86,
+    "dmgMin": 7.92,
+    "dmgMax": 12,
+    "distP90": 15.6,
+    "distMax": 19.3
+  },
+  "Falco|360": {
+    "count": 21,
+    "dmgMin": 7.36,
+    "dmgMax": 8,
+    "distP90": 10.1,
+    "distMax": 18.7
+  },
+  "Falco|68": {
+    "count": 7,
+    "dmgMin": 6,
+    "dmgMax": 9.2,
+    "distP90": 20.3,
+    "distMax": 20.3
+  },
+  "Sheik|355": {
+    "count": 8,
+    "dmgMin": 11.04,
+    "dmgMax": 12,
+    "distP90": 23.8,
+    "distMax": 23.8
+  },
+  "Sheik|356": {
+    "count": 2,
+    "dmgMin": 10.08,
+    "dmgMax": 10.92,
+    "distP90": 13.7,
+    "distMax": 13.7
+  },
+  "Falco|44": {
+    "count": 6,
+    "dmgMin": 3.68,
+    "dmgMax": 4,
+    "distP90": 19.5,
+    "distMax": 19.5
+  },
+  "Falco|20": {
+    "count": 18,
+    "dmgMin": 2.1,
+    "dmgMax": 3,
+    "distP90": 76.8,
+    "distMax": 104.4
+  },
+  "Falco|25": {
+    "count": 10,
+    "dmgMin": 2.28,
+    "dmgMax": 3,
+    "distP90": 97.6,
+    "distMax": 97.6
+  },
+  "Falco|86": {
+    "count": 8,
+    "dmgMin": 2.46,
+    "dmgMax": 16,
+    "distP90": 16.2,
+    "distMax": 16.2
+  },
+  "Sheik|91": {
+    "count": 10,
+    "dmgMin": 2.13,
+    "dmgMax": 13.02,
+    "distP90": 128.1,
+    "distMax": 128.1
+  },
+  "Jigglypuff|91": {
+    "count": 11,
+    "dmgMin": 2,
+    "dmgMax": 14,
+    "distP90": 19.6,
+    "distMax": 19.9
+  },
+  "Marth|89": {
+    "count": 6,
+    "dmgMin": 2,
+    "dmgMax": 13,
+    "distP90": 28.4,
+    "distMax": 28.4
+  },
+  "Falco|65": {
+    "count": 20,
+    "dmgMin": 8.19,
+    "dmgMax": 12,
+    "distP90": 22.1,
+    "distMax": 23.1
+  },
+  "Falco|88": {
+    "count": 4,
+    "dmgMin": 8.19,
+    "dmgMax": 13.05,
+    "distP90": 27.8,
+    "distMax": 27.8
+  },
+  "Falco|17": {
+    "count": 1,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 29.9,
+    "distMax": 29.9
+  },
+  "Jigglypuff|371": {
+    "count": 26,
+    "dmgMin": 14,
+    "dmgMax": 28,
+    "distP90": 9.5,
+    "distMax": 13.8
+  },
+  "Falco|50": {
+    "count": 4,
+    "dmgMin": 6,
+    "dmgMax": 9,
+    "distP90": 13.4,
+    "distMax": 13.4
+  },
+  "Falco|42": {
+    "count": 34,
+    "dmgMin": 2.28,
+    "dmgMax": 3,
+    "distP90": 50.9,
+    "distMax": 84
+  },
+  "Sheik|84": {
+    "count": 4,
+    "dmgMin": 11,
+    "dmgMax": 14,
+    "distP90": 19.3,
+    "distMax": 19.3
+  },
+  "Jigglypuff|89": {
+    "count": 28,
+    "dmgMin": 1.66,
+    "dmgMax": 15.98,
+    "distP90": 28.6,
+    "distMax": 40.8
+  },
+  "Falco|89": {
+    "count": 4,
+    "dmgMin": 9,
+    "dmgMax": 10.92,
+    "distP90": 29.3,
+    "distMax": 29.3
+  },
+  "Falco|356": {
+    "count": 3,
+    "dmgMin": 16,
+    "dmgMax": 16,
+    "distP90": 19,
+    "distMax": 19
+  },
+  "Sheik|45": {
+    "count": 23,
+    "dmgMin": 2.58,
+    "dmgMax": 3,
+    "distP90": 20.8,
+    "distMax": 25.4
+  },
+  "Marth|199": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 183.9,
+    "distMax": 183.9
+  },
+  "Marth|80": {
+    "count": 13,
+    "dmgMin": 2,
+    "dmgMax": 14,
+    "distP90": 30.3,
+    "distMax": 33.1
+  },
+  "Sheik|86": {
+    "count": 21,
+    "dmgMin": 4.98,
+    "dmgMax": 13,
+    "distP90": 22,
+    "distMax": 22.3
+  },
+  "Jigglypuff|343": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 113.7,
+    "distMax": 113.7
+  },
+  "Falco|56": {
+    "count": 22,
+    "dmgMin": 7.83,
+    "dmgMax": 9,
+    "distP90": 18.6,
+    "distMax": 25
+  },
+  "Falco|365": {
+    "count": 8,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 12.2,
+    "distMax": 12.2
+  },
+  "Falco|64": {
+    "count": 19,
+    "dmgMin": 8,
+    "dmgMax": 21.87,
+    "distP90": 22,
+    "distMax": 24.7
+  },
+  "Falco|26": {
+    "count": 2,
+    "dmgMin": 2.73,
+    "dmgMax": 2.76,
+    "distP90": 90.1,
+    "distMax": 90.1
+  },
+  "Falco|220": {
+    "count": 4,
+    "dmgMin": 1.82,
+    "dmgMax": 2,
+    "distP90": 42.9,
+    "distMax": 42.9
+  },
+  "Sheik|56": {
+    "count": 27,
+    "dmgMin": 3.64,
+    "dmgMax": 8,
+    "distP90": 21.6,
+    "distMax": 24.4
+  },
+  "Captain Falcon|65": {
+    "count": 60,
+    "dmgMin": 4.55,
+    "dmgMax": 19,
+    "distP90": 20.3,
+    "distMax": 24.7
+  },
+  "Captain Falcon|50": {
+    "count": 10,
+    "dmgMin": 7,
+    "dmgMax": 11,
+    "distP90": 14.6,
+    "distMax": 14.6
+  },
+  "Marth|85": {
+    "count": 13,
+    "dmgMin": 4,
+    "dmgMax": 13,
+    "distP90": 20.7,
+    "distMax": 24.7
+  },
+  "Fox|86": {
+    "count": 39,
+    "dmgMin": 1,
+    "dmgMax": 15,
+    "distP90": 19.8,
+    "distMax": 22.9
+  },
+  "Captain Falcon|67": {
+    "count": 59,
+    "dmgMin": 6.88,
+    "dmgMax": 14,
+    "distP90": 21.1,
+    "distMax": 25.3
+  },
+  "Captain Falcon|68": {
+    "count": 125,
+    "dmgMin": 1,
+    "dmgMax": 13,
+    "distP90": 22.9,
+    "distMax": 82.7
+  },
+  "Fox|69": {
+    "count": 772,
+    "dmgMin": 1.54,
+    "dmgMax": 3,
+    "distP90": 15.3,
+    "distMax": 24
+  },
+  "Captain Falcon|44": {
+    "count": 26,
+    "dmgMin": 1.78,
+    "dmgMax": 6.94,
+    "distP90": 18.2,
+    "distMax": 23.1
+  },
+  "Fox|219": {
+    "count": 44,
+    "dmgMin": 2.58,
+    "dmgMax": 6,
+    "distP90": 24.5,
+    "distMax": 32.6
+  },
+  "Captain Falcon|45": {
+    "count": 20,
+    "dmgMin": 2.67,
+    "dmgMax": 3,
+    "distP90": 22.3,
+    "distMax": 25.2
+  },
+  "Captain Falcon|56": {
+    "count": 1,
+    "dmgMin": 13,
+    "dmgMax": 13,
+    "distP90": 26.1,
+    "distMax": 26.1
+  },
+  "Fox|67": {
+    "count": 962,
+    "dmgMin": 5.49,
+    "dmgMax": 16.9,
+    "distP90": 17.5,
+    "distMax": 25.1
+  },
+  "Captain Falcon|69": {
+    "count": 169,
+    "dmgMin": 7.36,
+    "dmgMax": 16,
+    "distP90": 19.1,
+    "distMax": 28.3
+  },
+  "Fox|90": {
+    "count": 24,
+    "dmgMin": 1.82,
+    "dmgMax": 18,
+    "distP90": 17.6,
+    "distMax": 19.4
+  },
+  "Fox|56": {
+    "count": 130,
+    "dmgMin": 5.49,
+    "dmgMax": 20.37,
+    "distP90": 17.8,
+    "distMax": 23
+  },
+  "Captain Falcon|222": {
+    "count": 42,
+    "dmgMin": 6,
+    "dmgMax": 7,
+    "distP90": 10.9,
+    "distMax": 23.1
+  },
+  "Fox|57": {
+    "count": 48,
+    "dmgMin": 9.1,
+    "dmgMax": 10,
+    "distP90": 23.3,
+    "distMax": 28.3
+  },
+  "Fox|183": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 169.5,
+    "distMax": 169.5
+  },
+  "Captain Falcon|356": {
+    "count": 26,
+    "dmgMin": 9.12,
+    "dmgMax": 10.92,
+    "distP90": 13.8,
+    "distMax": 15.6
+  },
+  "Captain Falcon|66": {
+    "count": 133,
+    "dmgMin": 1,
+    "dmgMax": 18,
+    "distP90": 16,
+    "distMax": 167.8
+  },
+  "Jigglypuff|221": {
+    "count": 125,
+    "dmgMin": 6,
+    "dmgMax": 11,
+    "distP90": 10.5,
+    "distMax": 45.8
+  },
+  "Fox|365": {
+    "count": 234,
+    "dmgMin": 3.3,
+    "dmgMax": 12.89,
+    "distP90": 14.1,
+    "distMax": 17.9
+  },
+  "Fox|360": {
+    "count": 560,
+    "dmgMin": 2.3,
+    "dmgMax": 8.45,
+    "distP90": 13.1,
+    "distMax": 21.3
+  },
+  "Fox|44": {
+    "count": 132,
+    "dmgMin": 3.64,
+    "dmgMax": 4,
+    "distP90": 20.7,
+    "distMax": 25.5
+  },
+  "Marth|64": {
+    "count": 83,
+    "dmgMin": 7.48,
+    "dmgMax": 21.87,
+    "distP90": 30.3,
+    "distMax": 34.6
+  },
+  "Captain Falcon|89": {
+    "count": 8,
+    "dmgMin": 6,
+    "dmgMax": 18,
+    "distP90": 24.9,
+    "distMax": 24.9
+  },
+  "Fox|88": {
+    "count": 36,
+    "dmgMin": 1,
+    "dmgMax": 15.73,
+    "distP90": 21.9,
+    "distMax": 177.7
+  },
+  "Captain Falcon|46": {
+    "count": 2,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 13.4,
+    "distMax": 13.4
+  },
+  "Captain Falcon|88": {
+    "count": 4,
+    "dmgMin": 5.82,
+    "dmgMax": 17.64,
+    "distP90": 19.6,
+    "distMax": 19.6
+  },
+  "Captain Falcon|219": {
+    "count": 2,
+    "dmgMin": 4,
+    "dmgMax": 6,
+    "distP90": 15,
+    "distMax": 15
+  },
+  "Fox|68": {
+    "count": 305,
+    "dmgMin": 1,
+    "dmgMax": 20.2,
+    "distP90": 17.6,
+    "distMax": 87.2
+  },
+  "Fox|85": {
+    "count": 41,
+    "dmgMin": 1.82,
+    "dmgMax": 15,
+    "distP90": 17.9,
+    "distMax": 22.1
+  },
+  "Fox|65": {
+    "count": 366,
+    "dmgMin": 6.5,
+    "dmgMax": 12,
+    "distP90": 15.3,
+    "distMax": 24.8
+  },
+  "Fox|220": {
+    "count": 226,
+    "dmgMin": 1.6,
+    "dmgMax": 6,
+    "distP90": 35,
+    "distMax": 51.9
+  },
+  "Captain Falcon|350": {
+    "count": 38,
+    "dmgMin": 6.16,
+    "dmgMax": 7,
+    "distP90": 22.9,
+    "distMax": 24.8
+  },
+  "Fox|221": {
+    "count": 642,
+    "dmgMin": 1.52,
+    "dmgMax": 6,
+    "distP90": 47.1,
+    "distMax": 66.1
+  },
+  "Captain Falcon|220": {
+    "count": 2,
+    "dmgMin": 4,
+    "dmgMax": 4,
+    "distP90": 21,
+    "distMax": 21
+  },
+  "Fox|50": {
+    "count": 85,
+    "dmgMin": 4.15,
+    "dmgMax": 7,
+    "distP90": 17.3,
+    "distMax": 21.1
+  },
+  "Fox|63": {
+    "count": 395,
+    "dmgMin": 1,
+    "dmgMax": 27,
+    "distP90": 19.8,
+    "distMax": 141.5
+  },
+  "Fox|39": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 173,
+    "distMax": 173
+  },
+  "Fox|356": {
+    "count": 136,
+    "dmgMin": 10.64,
+    "dmgMax": 14,
+    "distP90": 15.3,
+    "distMax": 19.4
+  },
+  "Fox|64": {
+    "count": 21,
+    "dmgMin": 7.5,
+    "dmgMax": 20.51,
+    "distP90": 22,
+    "distMax": 22.3
+  },
+  "Captain Falcon|85": {
+    "count": 10,
+    "dmgMin": 5.52,
+    "dmgMax": 18,
+    "distP90": 19.3,
+    "distMax": 19.3
+  },
+  "Captain Falcon|221": {
+    "count": 17,
+    "dmgMin": 3,
+    "dmgMax": 6,
+    "distP90": 17.4,
+    "distMax": 18.6
+  },
+  "Jigglypuff|220": {
+    "count": 97,
+    "dmgMin": 6,
+    "dmgMax": 10,
+    "distP90": 12.2,
+    "distMax": 39.1
+  },
+  "Fox|87": {
+    "count": 12,
+    "dmgMin": 2,
+    "dmgMax": 15,
+    "distP90": 15.3,
+    "distMax": 30.4
+  },
+  "Captain Falcon|53": {
+    "count": 5,
+    "dmgMin": 11,
+    "dmgMax": 11,
+    "distP90": 27.4,
+    "distMax": 27.4
+  },
+  "Fox|351": {
+    "count": 5,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 46.3,
+    "distMax": 46.3
+  },
+  "Fox|187": {
+    "count": 50,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 25.1,
+    "distMax": 27.6
+  },
+  "Jigglypuff|369": {
+    "count": 35,
+    "dmgMin": 13.16,
+    "dmgMax": 28,
+    "distP90": 7.6,
+    "distMax": 12.3
+  },
+  "Fox|195": {
+    "count": 30,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 19.7,
+    "distMax": 23
+  },
+  "Jigglypuff|90": {
+    "count": 65,
+    "dmgMin": 1,
+    "dmgMax": 17,
+    "distP90": 18.8,
+    "distMax": 23.4
+  },
+  "Fox|83": {
+    "count": 4,
+    "dmgMin": 5,
+    "dmgMax": 23.18,
+    "distP90": 21.8,
+    "distMax": 21.8
+  },
+  "Fox|45": {
+    "count": 25,
+    "dmgMin": 3.76,
+    "dmgMax": 4,
+    "distP90": 14.8,
+    "distMax": 16.8
+  },
+  "Captain Falcon|91": {
+    "count": 2,
+    "dmgMin": 2,
+    "dmgMax": 5.52,
+    "distP90": 18.4,
+    "distMax": 18.4
+  },
+  "Marth|220": {
+    "count": 32,
+    "dmgMin": 3.68,
+    "dmgMax": 6,
+    "distP90": 9.9,
+    "distMax": 31.5
+  },
+  "Fox|60": {
+    "count": 48,
+    "dmgMin": 10.92,
+    "dmgMax": 17.29,
+    "distP90": 20.1,
+    "distMax": 23.1
+  },
+  "Fox|179": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 180.5,
+    "distMax": 180.5
+  },
+  "Captain Falcon|86": {
+    "count": 7,
+    "dmgMin": 5.46,
+    "dmgMax": 18,
+    "distP90": 24.5,
+    "distMax": 24.5
+  },
+  "Captain Falcon|63": {
+    "count": 2,
+    "dmgMin": 8.1,
+    "dmgMax": 11.05,
+    "distP90": 20.6,
+    "distMax": 20.6
+  },
+  "Fox|66": {
+    "count": 48,
+    "dmgMin": 4.55,
+    "dmgMax": 7,
+    "distP90": 17.8,
+    "distMax": 19.9
+  },
+  "Fox|89": {
+    "count": 28,
+    "dmgMin": 1,
+    "dmgMax": 15,
+    "distP90": 18.8,
+    "distMax": 163.7
+  },
+  "Marth|372": {
+    "count": 33,
+    "dmgMin": 6.23,
+    "dmgMax": 7,
+    "distP90": 25,
+    "distMax": 27.9
+  },
+  "Jigglypuff|64": {
+    "count": 15,
+    "dmgMin": 12,
+    "dmgMax": 12,
+    "distP90": 17.5,
+    "distMax": 20.2
+  },
+  "Marth|370": {
+    "count": 54,
+    "dmgMin": 5.88,
+    "dmgMax": 7,
+    "distP90": 22.4,
+    "distMax": 28.1
+  },
+  "Marth|78": {
+    "count": 4,
+    "dmgMin": 5,
+    "dmgMax": 20,
+    "distP90": 30.4,
+    "distMax": 30.4
+  },
+  "Jigglypuff|187": {
+    "count": 12,
+    "dmgMin": 6,
+    "dmgMax": 8,
+    "distP90": 21.4,
+    "distMax": 34.6
+  },
+  "Marth|63": {
+    "count": 8,
+    "dmgMin": 8,
+    "dmgMax": 18,
+    "distP90": 31.7,
+    "distMax": 31.7
+  },
+  "Marth|256": {
+    "count": 6,
+    "dmgMin": 6,
+    "dmgMax": 8,
+    "distP90": 26.3,
+    "distMax": 26.3
+  },
+  "Fox|55": {
+    "count": 3,
+    "dmgMin": 9,
+    "dmgMax": 9,
+    "distP90": 15.8,
+    "distMax": 15.8
+  },
+  "Mario|68": {
+    "count": 171,
+    "dmgMin": 4.56,
+    "dmgMax": 11,
+    "distP90": 19.2,
+    "distMax": 25.5
+  },
+  "Mario|67": {
+    "count": 147,
+    "dmgMin": 7.11,
+    "dmgMax": 11,
+    "distP90": 18.8,
+    "distMax": 29.4
+  },
+  "Mario|65": {
+    "count": 129,
+    "dmgMin": 6.96,
+    "dmgMax": 12,
+    "distP90": 15,
+    "distMax": 23.3
+  },
+  "Mario|56": {
+    "count": 71,
+    "dmgMin": 6.64,
+    "dmgMax": 8,
+    "distP90": 19.9,
+    "distMax": 22.8
+  },
+  "Mario|343": {
+    "count": 27,
+    "dmgMin": 3.9,
+    "dmgMax": 6,
+    "distP90": 74.6,
+    "distMax": 82.2
+  },
+  "Mario|348": {
+    "count": 276,
+    "dmgMin": 0.76,
+    "dmgMax": 7,
+    "distP90": 17.2,
+    "distMax": 50.4
+  },
+  "Mario|222": {
+    "count": 29,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 3.3,
+    "distMax": 10.2
+  },
+  "Sheik|82": {
+    "count": 6,
+    "dmgMin": 3,
+    "dmgMax": 10,
+    "distP90": 28.4,
+    "distMax": 28.4
+  },
+  "Mario|44": {
+    "count": 118,
+    "dmgMin": 2.55,
+    "dmgMax": 7.5,
+    "distP90": 20.1,
+    "distMax": 26.5
+  },
+  "Mario|69": {
+    "count": 384,
+    "dmgMin": 0.91,
+    "dmgMax": 6,
+    "distP90": 17.7,
+    "distMax": 78
+  },
+  "Mario|74": {
+    "count": 25,
+    "dmgMin": 1.62,
+    "dmgMax": 1.9,
+    "distP90": 12.5,
+    "distMax": 13.1
+  },
+  "Mario|64": {
+    "count": 288,
+    "dmgMin": 7.84,
+    "dmgMax": 30,
+    "distP90": 20.4,
+    "distMax": 29.9
+  },
+  "Mario|60": {
+    "count": 109,
+    "dmgMin": 9,
+    "dmgMax": 24.06,
+    "distP90": 25.4,
+    "distMax": 31.9
+  },
+  "Sheik|79": {
+    "count": 4,
+    "dmgMin": 6,
+    "dmgMax": 9.4,
+    "distP90": 13,
+    "distMax": 13
+  },
+  "Mario|86": {
+    "count": 8,
+    "dmgMin": 1.82,
+    "dmgMax": 12,
+    "distP90": 23.1,
+    "distMax": 23.1
+  },
+  "Mario|66": {
+    "count": 93,
+    "dmgMin": 7.5,
+    "dmgMax": 15,
+    "distP90": 19.1,
+    "distMax": 27.1
+  },
+  "Mario|187": {
+    "count": 8,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 20.6,
+    "distMax": 20.6
+  },
+  "Mario|256": {
+    "count": 3,
+    "dmgMin": 10,
+    "dmgMax": 10,
+    "distP90": 25.8,
+    "distMax": 25.8
+  },
+  "Mario|91": {
+    "count": 8,
+    "dmgMin": 1,
+    "dmgMax": 19.65,
+    "distP90": 26.9,
+    "distMax": 26.9
+  },
+  "Marth|187": {
+    "count": 44,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 27.1,
+    "distMax": 33.8
+  },
+  "Mario|45": {
+    "count": 38,
+    "dmgMin": 1.9,
+    "dmgMax": 2,
+    "distP90": 17.5,
+    "distMax": 20.6
+  },
+  "Mario|46": {
+    "count": 30,
+    "dmgMin": 4.55,
+    "dmgMax": 5,
+    "distP90": 18.5,
+    "distMax": 22.9
+  },
+  "Mario|257": {
+    "count": 13,
+    "dmgMin": 6,
+    "dmgMax": 8,
+    "distP90": 20,
+    "distMax": 26.5
+  },
+  "Mario|89": {
+    "count": 3,
+    "dmgMin": 8.8,
+    "dmgMax": 11,
+    "distP90": 14.6,
+    "distMax": 14.6
+  },
+  "Mario|219": {
+    "count": 33,
+    "dmgMin": 6,
+    "dmgMax": 9,
+    "distP90": 12.3,
+    "distMax": 18.5
+  },
+  "Mario|87": {
+    "count": 7,
+    "dmgMin": 1,
+    "dmgMax": 8,
+    "distP90": 268.5,
+    "distMax": 268.5
+  },
+  "Mario|27": {
+    "count": 5,
+    "dmgMin": 1,
+    "dmgMax": 6,
+    "distP90": 247.3,
+    "distMax": 247.3
+  },
+  "Mario|221": {
+    "count": 17,
+    "dmgMin": 7.84,
+    "dmgMax": 8,
+    "distP90": 12.1,
+    "distMax": 14.4
+  },
+  "Mario|220": {
+    "count": 54,
+    "dmgMin": 6,
+    "dmgMax": 12,
+    "distP90": 20,
+    "distMax": 33.2
+  },
+  "Marth|237": {
+    "count": 6,
+    "dmgMin": 9,
+    "dmgMax": 23,
+    "distP90": 32.8,
+    "distMax": 32.8
+  },
+  "Jigglypuff|44": {
+    "count": 20,
+    "dmgMin": 2.73,
+    "dmgMax": 4.37,
+    "distP90": 17.8,
+    "distMax": 21.4
+  },
+  "Jigglypuff|45": {
+    "count": 12,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 18.4,
+    "distMax": 18.9
+  },
+  "Mario|50": {
+    "count": 8,
+    "dmgMin": 6.37,
+    "dmgMax": 9,
+    "distP90": 7.2,
+    "distMax": 7.2
+  },
+  "Mario|63": {
+    "count": 14,
+    "dmgMin": 15,
+    "dmgMax": 15,
+    "distP90": 13.3,
+    "distMax": 20.4
+  },
+  "Mario|53": {
+    "count": 19,
+    "dmgMin": 8.19,
+    "dmgMax": 9,
+    "distP90": 27.7,
+    "distMax": 29.5
+  },
+  "Marth|257": {
+    "count": 31,
+    "dmgMin": 5.52,
+    "dmgMax": 8,
+    "distP90": 22.1,
+    "distMax": 26.3
+  },
+  "Mario|29": {
+    "count": 10,
+    "dmgMin": 5.64,
+    "dmgMax": 6,
+    "distP90": 72.4,
+    "distMax": 72.4
+  },
+  "Sheik|80": {
+    "count": 2,
+    "dmgMin": 5.95,
+    "dmgMax": 8,
+    "distP90": 23.2,
+    "distMax": 23.2
+  },
+  "Mario|88": {
+    "count": 14,
+    "dmgMin": 0.93,
+    "dmgMax": 15.68,
+    "distP90": 30,
+    "distMax": 30.3
+  },
+  "Mario|344": {
+    "count": 22,
+    "dmgMin": 5.34,
+    "dmgMax": 6,
+    "distP90": 48.1,
+    "distMax": 59.9
+  },
+  "Sheik|27": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 84.5,
+    "distMax": 84.5
+  },
+  "Marth|18": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 149.9,
+    "distMax": 149.9
+  },
+  "Luigi|69": {
+    "count": 24,
+    "dmgMin": 1,
+    "dmgMax": 16,
+    "distP90": 20.6,
+    "distMax": 110.5
+  },
+  "Luigi|65": {
+    "count": 19,
+    "dmgMin": 6.8,
+    "dmgMax": 15,
+    "distP90": 17.6,
+    "distMax": 22.1
+  },
+  "Luigi|66": {
+    "count": 11,
+    "dmgMin": 10.92,
+    "dmgMax": 12,
+    "distP90": 19.4,
+    "distMax": 21.9
+  },
+  "Mario|346": {
+    "count": 8,
+    "dmgMin": 4.92,
+    "dmgMax": 9,
+    "distP90": 86,
+    "distMax": 86
+  },
+  "Luigi|60": {
+    "count": 5,
+    "dmgMin": 13,
+    "dmgMax": 17.77,
+    "distP90": 18.9,
+    "distMax": 18.9
+  },
+  "Jigglypuff|76": {
+    "count": 11,
+    "dmgMin": 3,
+    "dmgMax": 17,
+    "distP90": 12.3,
+    "distMax": 15.4
+  },
+  "Luigi|50": {
+    "count": 8,
+    "dmgMin": 1.82,
+    "dmgMax": 2,
+    "distP90": 19.4,
+    "distMax": 19.4
+  },
+  "Luigi|352": {
+    "count": 8,
+    "dmgMin": 7,
+    "dmgMax": 25,
+    "distP90": 16.5,
+    "distMax": 16.5
+  },
+  "Luigi|88": {
+    "count": 1,
+    "dmgMin": 17,
+    "dmgMax": 17,
+    "distP90": 6.7,
+    "distMax": 6.7
+  },
+  "Luigi|91": {
+    "count": 1,
+    "dmgMin": 11,
+    "dmgMax": 11,
+    "distP90": 9.7,
+    "distMax": 9.7
+  },
+  "Luigi|358": {
+    "count": 2,
+    "dmgMin": 9,
+    "dmgMax": 9,
+    "distP90": 13.4,
+    "distMax": 13.4
+  },
+  "Marth|367": {
+    "count": 10,
+    "dmgMin": 6.37,
+    "dmgMax": 13,
+    "distP90": 24,
+    "distMax": 24
+  },
+  "Luigi|64": {
+    "count": 19,
+    "dmgMin": 14.45,
+    "dmgMax": 17,
+    "distP90": 19.7,
+    "distMax": 22.5
+  },
+  "Luigi|222": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 3.9,
+    "distMax": 3.9
+  },
+  "Luigi|357": {
+    "count": 2,
+    "dmgMin": 9,
+    "dmgMax": 10.92,
+    "distP90": 15.8,
+    "distMax": 15.8
+  },
+  "Luigi|67": {
+    "count": 3,
+    "dmgMin": 11,
+    "dmgMax": 11,
+    "distP90": 15.9,
+    "distMax": 15.9
+  },
+  "Mario|350": {
+    "count": 14,
+    "dmgMin": 0.91,
+    "dmgMax": 6,
+    "distP90": 56,
+    "distMax": 76.9
+  },
+  "Fox|91": {
+    "count": 13,
+    "dmgMin": 1.86,
+    "dmgMax": 14,
+    "distP90": 19.6,
+    "distMax": 20.2
+  },
+  "Fox|82": {
+    "count": 9,
+    "dmgMin": 6.3,
+    "dmgMax": 17.28,
+    "distP90": 22.2,
+    "distMax": 22.2
+  },
+  "Fox|354": {
+    "count": 128,
+    "dmgMin": 1,
+    "dmgMax": 4,
+    "distP90": 16.4,
+    "distMax": 29.2
+  },
+  "Mario|58": {
+    "count": 18,
+    "dmgMin": 8.83,
+    "dmgMax": 19,
+    "distP90": 22.2,
+    "distMax": 23.3
+  },
+  "Fox|352": {
+    "count": 17,
+    "dmgMin": 6.72,
+    "dmgMax": 7,
+    "distP90": 22.3,
+    "distMax": 29.4
+  },
+  "Fox|25": {
+    "count": 5,
+    "dmgMin": 1,
+    "dmgMax": 1.92,
+    "distP90": 219.6,
+    "distMax": 219.6
+  },
+  "Mario|20": {
+    "count": 3,
+    "dmgMin": 5.16,
+    "dmgMax": 6,
+    "distP90": 59.9,
+    "distMax": 59.9
+  },
+  "Marth|45": {
+    "count": 7,
+    "dmgMin": 4,
+    "dmgMax": 6,
+    "distP90": 30.4,
+    "distMax": 30.4
+  },
+  "Marth|20": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 311.1,
+    "distMax": 311.1
+  },
+  "Marth|39": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 164.2,
+    "distMax": 164.2
+  },
+  "Fox|257": {
+    "count": 19,
+    "dmgMin": 6,
+    "dmgMax": 8,
+    "distP90": 17.1,
+    "distMax": 19.4
+  },
+  "Marth|343": {
+    "count": 17,
+    "dmgMin": 7,
+    "dmgMax": 22,
+    "distP90": 27.2,
+    "distMax": 33.7
+  },
+  "Jigglypuff|257": {
+    "count": 8,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 18.3,
+    "distMax": 18.3
+  },
+  "Fox|362": {
+    "count": 3,
+    "dmgMin": 3.8,
+    "dmgMax": 8.64,
+    "distP90": 50,
+    "distMax": 50
+  },
+  "Marth|25": {
+    "count": 3,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 249,
+    "distMax": 249
+  },
+  "Jigglypuff|212": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 147.2,
+    "distMax": 147.2
+  },
+  "Fox|178": {
+    "count": 1,
+    "dmgMin": 2.49,
+    "dmgMax": 2.49,
+    "distP90": 101.3,
+    "distMax": 101.3
+  },
+  "Fox|42": {
+    "count": 6,
+    "dmgMin": 1,
+    "dmgMax": 2.73,
+    "distP90": 248.8,
+    "distMax": 248.8
+  },
+  "Mario|345": {
+    "count": 4,
+    "dmgMin": 8,
+    "dmgMax": 10,
+    "distP90": 23.4,
+    "distMax": 23.4
+  },
+  "Mario|85": {
+    "count": 11,
+    "dmgMin": 1,
+    "dmgMax": 15,
+    "distP90": 20,
+    "distMax": 23.9
+  },
+  "Fox|349": {
+    "count": 3,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 21.7,
+    "distMax": 21.7
+  },
+  "Fox|51": {
+    "count": 2,
+    "dmgMin": 9,
+    "dmgMax": 9,
+    "distP90": 22.7,
+    "distMax": 22.7
+  },
+  "Luigi|356": {
+    "count": 7,
+    "dmgMin": 0.95,
+    "dmgMax": 1,
+    "distP90": 18.4,
+    "distMax": 18.4
+  },
+  "Luigi|257": {
+    "count": 3,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 25,
+    "distMax": 25
+  },
+  "Fox|79": {
+    "count": 6,
+    "dmgMin": 4,
+    "dmgMax": 18,
+    "distP90": 21.8,
+    "distMax": 21.8
+  },
+  "Luigi|355": {
+    "count": 1,
+    "dmgMin": 24,
+    "dmgMax": 24,
+    "distP90": 6.3,
+    "distMax": 6.3
+  },
+  "Luigi|25": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 51.4,
+    "distMax": 51.4
+  },
+  "Luigi|221": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 16.5,
+    "distMax": 16.5
+  },
+  "Luigi|85": {
+    "count": 3,
+    "dmgMin": 12,
+    "dmgMax": 14.1,
+    "distP90": 16.7,
+    "distMax": 16.7
+  },
+  "Jigglypuff|63": {
+    "count": 40,
+    "dmgMin": 12.04,
+    "dmgMax": 15.63,
+    "distP90": 16.9,
+    "distMax": 21.3
+  },
+  "Fox|53": {
+    "count": 11,
+    "dmgMin": 8.19,
+    "dmgMax": 9,
+    "distP90": 21.8,
+    "distMax": 26
+  },
+  "Mario|349": {
+    "count": 48,
+    "dmgMin": 0.83,
+    "dmgMax": 5,
+    "distP90": 11.9,
+    "distMax": 21.4
+  },
+  "Luigi|44": {
+    "count": 5,
+    "dmgMin": 2.94,
+    "dmgMax": 3,
+    "distP90": 27.2,
+    "distMax": 27.2
+  },
+  "Luigi|45": {
+    "count": 4,
+    "dmgMin": 1.96,
+    "dmgMax": 2,
+    "distP90": 21.7,
+    "distMax": 21.7
+  },
+  "Fox|342": {
+    "count": 1,
+    "dmgMin": 2.49,
+    "dmgMax": 2.49,
+    "distP90": 98.1,
+    "distMax": 98.1
+  },
+  "Jigglypuff|53": {
+    "count": 10,
+    "dmgMin": 10,
+    "dmgMax": 10,
+    "distP90": 15.3,
+    "distMax": 15.3
+  },
+  "Luigi|46": {
+    "count": 3,
+    "dmgMin": 5,
+    "dmgMax": 5,
+    "distP90": 13.6,
+    "distMax": 13.6
+  },
+  "Fox|348": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 29.4,
+    "distMax": 29.4
+  },
+  "Mario|195": {
+    "count": 3,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 21.6,
+    "distMax": 21.6
+  },
+  "Luigi|83": {
+    "count": 1,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 8.6,
+    "distMax": 8.6
+  },
+  "Luigi|68": {
+    "count": 1,
+    "dmgMin": 13,
+    "dmgMax": 13,
+    "distP90": 3.3,
+    "distMax": 3.3
+  },
+  "Luigi|219": {
+    "count": 2,
+    "dmgMin": 6,
+    "dmgMax": 8,
+    "distP90": 19.2,
+    "distMax": 19.2
+  },
+  "Luigi|89": {
+    "count": 2,
+    "dmgMin": 15,
+    "dmgMax": 30.2,
+    "distP90": 13.1,
+    "distMax": 13.1
+  },
+  "Mario|90": {
+    "count": 9,
+    "dmgMin": 1.84,
+    "dmgMax": 15.2,
+    "distP90": 22,
+    "distMax": 22
+  },
+  "Luigi|256": {
+    "count": 1,
+    "dmgMin": 10,
+    "dmgMax": 10,
+    "distP90": 18.2,
+    "distMax": 18.2
+  },
+  "Luigi|14": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 131.8,
+    "distMax": 131.8
+  },
+  "Luigi|74": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 162.6,
+    "distMax": 162.6
+  },
+  "Fox|345": {
+    "count": 3,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 97.6,
+    "distMax": 97.6
+  },
+  "Mario|62": {
+    "count": 8,
+    "dmgMin": 13,
+    "dmgMax": 17,
+    "distP90": 21.3,
+    "distMax": 21.3
+  },
+  "Jigglypuff|222": {
+    "count": 4,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 3.8,
+    "distMax": 3.8
+  },
+  "Mario|39": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 95.3,
+    "distMax": 95.3
+  },
+  "Mario|55": {
+    "count": 1,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 8.3,
+    "distMax": 8.3
+  },
+  "Mario|79": {
+    "count": 5,
+    "dmgMin": 2.79,
+    "dmgMax": 18,
+    "distP90": 20.6,
+    "distMax": 20.6
+  },
+  "Fox|80": {
+    "count": 5,
+    "dmgMin": 1.82,
+    "dmgMax": 16.38,
+    "distP90": 27.9,
+    "distMax": 27.9
+  },
+  "Mario|43": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 6,
+    "distP90": 180.2,
+    "distMax": 180.2
+  },
+  "Jigglypuff|341": {
+    "count": 3,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 166.7,
+    "distMax": 166.7
+  },
+  "Mario|18": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 141.9,
+    "distMax": 141.9
+  },
+  "Jigglypuff|263": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 94.1,
+    "distMax": 94.1
+  },
+  "Mario|80": {
+    "count": 5,
+    "dmgMin": 8,
+    "dmgMax": 18,
+    "distP90": 23.4,
+    "distMax": 23.4
+  },
+  "Pikachu|63": {
+    "count": 23,
+    "dmgMin": 6.44,
+    "dmgMax": 19.1,
+    "distP90": 17.7,
+    "distMax": 22
+  },
+  "Pikachu|68": {
+    "count": 18,
+    "dmgMin": 3.64,
+    "dmgMax": 4,
+    "distP90": 20.5,
+    "distMax": 21.8
+  },
+  "Pikachu|69": {
+    "count": 17,
+    "dmgMin": 10.92,
+    "dmgMax": 12,
+    "distP90": 22.7,
+    "distMax": 22.8
+  },
+  "Pikachu|67": {
+    "count": 12,
+    "dmgMin": 8.19,
+    "dmgMax": 12,
+    "distP90": 19.6,
+    "distMax": 21.9
+  },
+  "Pikachu|179": {
+    "count": 3,
+    "dmgMin": 7,
+    "dmgMax": 10,
+    "distP90": 95.2,
+    "distMax": 95.2
+  },
+  "Pikachu|44": {
+    "count": 50,
+    "dmgMin": 1.1,
+    "dmgMax": 6.55,
+    "distP90": 21.6,
+    "distMax": 24.4
+  },
+  "Marth|351": {
+    "count": 10,
+    "dmgMin": 3.75,
+    "dmgMax": 5,
+    "distP90": 28.6,
+    "distMax": 28.6
+  },
+  "Pikachu|64": {
+    "count": 277,
+    "dmgMin": 0.91,
+    "dmgMax": 3.54,
+    "distP90": 15.1,
+    "distMax": 24.8
+  },
+  "Pikachu|53": {
+    "count": 16,
+    "dmgMin": 6.64,
+    "dmgMax": 8,
+    "distP90": 21.3,
+    "distMax": 21.4
+  },
+  "Marth|14": {
+    "count": 4,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 261.4,
+    "distMax": 261.4
+  },
+  "Pikachu|88": {
+    "count": 6,
+    "dmgMin": 1.82,
+    "dmgMax": 12,
+    "distP90": 62.3,
+    "distMax": 62.3
+  },
+  "Pikachu|66": {
+    "count": 5,
+    "dmgMin": 1.82,
+    "dmgMax": 2,
+    "distP90": 26.7,
+    "distMax": 26.7
+  },
+  "Pikachu|15": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 59.6,
+    "distMax": 59.6
+  },
+  "Pikachu|221": {
+    "count": 6,
+    "dmgMin": 4.6,
+    "dmgMax": 5,
+    "distP90": 13.4,
+    "distMax": 13.4
+  },
+  "Pikachu|65": {
+    "count": 30,
+    "dmgMin": 7.92,
+    "dmgMax": 12,
+    "distP90": 14.3,
+    "distMax": 16
+  },
+  "Pikachu|25": {
+    "count": 5,
+    "dmgMin": 1,
+    "dmgMax": 7,
+    "distP90": 129,
+    "distMax": 129
+  },
+  "Pikachu|341": {
+    "count": 6,
+    "dmgMin": 6.44,
+    "dmgMax": 10,
+    "distP90": 64.8,
+    "distMax": 64.8
+  },
+  "Mario|76": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 2.73,
+    "distP90": 18.7,
+    "distMax": 18.7
+  },
+  "Pikachu|51": {
+    "count": 2,
+    "dmgMin": 9,
+    "dmgMax": 9,
+    "distP90": 17.4,
+    "distMax": 17.4
+  },
+  "Pikachu|83": {
+    "count": 1,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 23.9,
+    "distMax": 23.9
+  },
+  "Pikachu|233": {
+    "count": 1,
+    "dmgMin": 6.58,
+    "dmgMax": 6.58,
+    "distP90": 80.2,
+    "distMax": 80.2
+  },
+  "Pikachu|60": {
+    "count": 9,
+    "dmgMin": 16.74,
+    "dmgMax": 21,
+    "distP90": 36.8,
+    "distMax": 36.8
+  },
+  "Pikachu|357": {
+    "count": 5,
+    "dmgMin": 1.82,
+    "dmgMax": 3,
+    "distP90": 9.6,
+    "distMax": 9.6
+  },
+  "Pikachu|50": {
+    "count": 7,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 17.4,
+    "distMax": 17.4
+  },
+  "Mario|217": {
+    "count": 6,
+    "dmgMin": 2.73,
+    "dmgMax": 3,
+    "distP90": 16.3,
+    "distMax": 16.3
+  },
+  "Pikachu|364": {
+    "count": 2,
+    "dmgMin": 10,
+    "dmgMax": 10,
+    "distP90": 77.1,
+    "distMax": 77.1
+  },
+  "Captain Falcon|357": {
+    "count": 4,
+    "dmgMin": 9,
+    "dmgMax": 15,
+    "distP90": 11.1,
+    "distMax": 11.1
+  },
+  "Jigglypuff|363": {
+    "count": 13,
+    "dmgMin": 11.44,
+    "dmgMax": 13,
+    "distP90": 18.1,
+    "distMax": 18.9
+  },
+  "Captain Falcon|57": {
+    "count": 11,
+    "dmgMin": 11.04,
+    "dmgMax": 12,
+    "distP90": 25.5,
+    "distMax": 26.8
+  },
+  "Jigglypuff|252": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 89.6,
+    "distMax": 89.6
+  },
+  "Jigglypuff|84": {
+    "count": 2,
+    "dmgMin": 10.79,
+    "dmgMax": 11.28,
+    "distP90": 21.9,
+    "distMax": 21.9
+  },
+  "Captain Falcon|14": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 163.5,
+    "distMax": 163.5
+  },
+  "Mario|253": {
+    "count": 3,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 152.6,
+    "distMax": 152.6
+  },
+  "Pikachu|85": {
+    "count": 2,
+    "dmgMin": 3.64,
+    "dmgMax": 3.68,
+    "distP90": 12.3,
+    "distMax": 12.3
+  },
+  "Pikachu|87": {
+    "count": 1,
+    "dmgMin": 21,
+    "dmgMax": 21,
+    "distP90": 21.9,
+    "distMax": 21.9
+  },
+  "Marth|83": {
+    "count": 1,
+    "dmgMin": 12.74,
+    "dmgMax": 12.74,
+    "distP90": 21.9,
+    "distMax": 21.9
+  },
+  "Pikachu|86": {
+    "count": 2,
+    "dmgMin": 11.16,
+    "dmgMax": 12,
+    "distP90": 17.9,
+    "distMax": 17.9
+  },
+  "Pikachu|74": {
+    "count": 11,
+    "dmgMin": 3.32,
+    "dmgMax": 4,
+    "distP90": 14.4,
+    "distMax": 20.3
+  },
+  "Marth|344": {
+    "count": 5,
+    "dmgMin": 28,
+    "dmgMax": 28,
+    "distP90": 31.9,
+    "distMax": 31.9
+  },
+  "Pikachu|219": {
+    "count": 1,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 9.3,
+    "distMax": 9.3
+  },
+  "Marth|195": {
+    "count": 6,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 20.2,
+    "distMax": 20.2
+  },
+  "Marth|29": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 167.3,
+    "distMax": 167.3
+  },
+  "Young Link|44": {
+    "count": 6,
+    "dmgMin": 2,
+    "dmgMax": 3,
+    "distP90": 44.5,
+    "distMax": 44.5
+  },
+  "Roy|56": {
+    "count": 2,
+    "dmgMin": 9,
+    "dmgMax": 10,
+    "distP90": 8.9,
+    "distMax": 8.9
+  },
+  "Young Link|56": {
+    "count": 12,
+    "dmgMin": 6.88,
+    "dmgMax": 8,
+    "distP90": 21.3,
+    "distMax": 21.4
+  },
+  "Roy|367": {
+    "count": 3,
+    "dmgMin": 1.82,
+    "dmgMax": 4.55,
+    "distP90": 7.7,
+    "distMax": 7.7
+  },
+  "Young Link|64": {
+    "count": 10,
+    "dmgMin": 6,
+    "dmgMax": 13,
+    "distP90": 25.4,
+    "distMax": 25.4
+  },
+  "Young Link|60": {
+    "count": 15,
+    "dmgMin": 2,
+    "dmgMax": 11.96,
+    "distP90": 29,
+    "distMax": 29.5
+  },
+  "Roy|60": {
+    "count": 6,
+    "dmgMin": 9.96,
+    "dmgMax": 21.45,
+    "distP90": 31.5,
+    "distMax": 31.5
+  },
+  "Young Link|53": {
+    "count": 3,
+    "dmgMin": 11,
+    "dmgMax": 12,
+    "distP90": 15.7,
+    "distMax": 15.7
+  },
+  "Roy|368": {
+    "count": 3,
+    "dmgMin": 0.91,
+    "dmgMax": 2,
+    "distP90": 28.6,
+    "distMax": 28.6
+  },
+  "Young Link|350": {
+    "count": 6,
+    "dmgMin": 1.86,
+    "dmgMax": 15.61,
+    "distP90": 48,
+    "distMax": 48
+  },
+  "Young Link|14": {
+    "count": 8,
+    "dmgMin": 1.8,
+    "dmgMax": 8.19,
+    "distP90": 66.4,
+    "distMax": 66.4
+  },
+  "Roy|257": {
+    "count": 2,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 27.4,
+    "distMax": 27.4
+  },
+  "Young Link|356": {
+    "count": 20,
+    "dmgMin": 0.83,
+    "dmgMax": 2.73,
+    "distP90": 15.7,
+    "distMax": 20.8
+  },
+  "Young Link|66": {
+    "count": 6,
+    "dmgMin": 6.72,
+    "dmgMax": 12,
+    "distP90": 16.8,
+    "distMax": 16.8
+  },
+  "Young Link|65": {
+    "count": 2,
+    "dmgMin": 7.76,
+    "dmgMax": 12,
+    "distP90": 13.9,
+    "distMax": 13.9
+  },
+  "Young Link|68": {
+    "count": 5,
+    "dmgMin": 12,
+    "dmgMax": 15,
+    "distP90": 20.2,
+    "distMax": 20.2
+  },
+  "Roy|64": {
+    "count": 1,
+    "dmgMin": 21,
+    "dmgMax": 21,
+    "distP90": 20.7,
+    "distMax": 20.7
+  },
+  "Young Link|108": {
+    "count": 1,
+    "dmgMin": 5.47,
+    "dmgMax": 5.47,
+    "distP90": 40.9,
+    "distMax": 40.9
+  },
+  "Roy|370": {
+    "count": 2,
+    "dmgMin": 13,
+    "dmgMax": 13,
+    "distP90": 12.7,
+    "distMax": 12.7
+  },
+  "Young Link|67": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 10.4,
+    "distMax": 10.4
+  },
+  "Young Link|341": {
+    "count": 7,
+    "dmgMin": 8.19,
+    "dmgMax": 10.92,
+    "distP90": 37.5,
+    "distMax": 37.5
+  },
+  "Young Link|85": {
+    "count": 1,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 40.7,
+    "distMax": 40.7
+  },
+  "Roy|187": {
+    "count": 2,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 16.6,
+    "distMax": 16.6
+  },
+  "Young Link|357": {
+    "count": 8,
+    "dmgMin": 1.82,
+    "dmgMax": 3,
+    "distP90": 26.2,
+    "distMax": 26.2
+  },
+  "Young Link|221": {
+    "count": 1,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 18.1,
+    "distMax": 18.1
+  },
+  "Roy|69": {
+    "count": 1,
+    "dmgMin": 9,
+    "dmgMax": 9,
+    "distP90": 12.4,
+    "distMax": 12.4
+  },
+  "Young Link|69": {
+    "count": 4,
+    "dmgMin": 14,
+    "dmgMax": 17,
+    "distP90": 13.6,
+    "distMax": 13.6
+  },
+  "Jigglypuff|195": {
+    "count": 1,
+    "dmgMin": 14,
+    "dmgMax": 14,
+    "distP90": 7,
+    "distMax": 7
+  },
+  "Young Link|346": {
+    "count": 2,
+    "dmgMin": 9,
+    "dmgMax": 14.7,
+    "distP90": 78.9,
+    "distMax": 78.9
+  },
+  "Young Link|63": {
+    "count": 2,
+    "dmgMin": 1.84,
+    "dmgMax": 3.04,
+    "distP90": 23.2,
+    "distMax": 23.2
+  },
+  "Sheik|88": {
+    "count": 15,
+    "dmgMin": 0.91,
+    "dmgMax": 13,
+    "distP90": 64.2,
+    "distMax": 158.2
+  },
+  "Young Link|360": {
+    "count": 1,
+    "dmgMin": 5,
+    "dmgMax": 5,
+    "distP90": 8.9,
+    "distMax": 8.9
+  },
+  "Young Link|353": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 247.9,
+    "distMax": 247.9
+  },
+  "Young Link|199": {
+    "count": 1,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 23.1,
+    "distMax": 23.1
+  },
+  "Sheik|85": {
+    "count": 10,
+    "dmgMin": 7.28,
+    "dmgMax": 14,
+    "distP90": 22.8,
+    "distMax": 22.8
+  },
+  "Young Link|87": {
+    "count": 1,
+    "dmgMin": 1.96,
+    "dmgMax": 1.96,
+    "distP90": 49,
+    "distMax": 49
+  },
+  "Young Link|29": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 74.1,
+    "distMax": 74.1
+  },
+  "Young Link|45": {
+    "count": 1,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 17.2,
+    "distMax": 17.2
+  },
+  "Young Link|179": {
+    "count": 1,
+    "dmgMin": 1.9,
+    "dmgMax": 1.9,
+    "distP90": 18.6,
+    "distMax": 18.6
+  },
+  "Sheik|60": {
+    "count": 32,
+    "dmgMin": 4.71,
+    "dmgMax": 10.18,
+    "distP90": 19.3,
+    "distMax": 21.9
+  },
+  "Young Link|0": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 291.8,
+    "distMax": 291.8
+  },
+  "Young Link|222": {
+    "count": 1,
+    "dmgMin": 4,
+    "dmgMax": 4,
+    "distP90": 3.4,
+    "distMax": 3.4
+  },
+  "Sheik|17": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 198.2,
+    "distMax": 198.2
+  },
+  "Marth|16": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 195.6,
+    "distMax": 195.6
+  },
+  "Ice Climbers|64": {
+    "count": 5,
+    "dmgMin": 9.6,
+    "dmgMax": 12,
+    "distP90": 25.4,
+    "distMax": 25.4
+  },
+  "Ice Climbers|86": {
+    "count": 1,
+    "dmgMin": 12,
+    "dmgMax": 12,
+    "distP90": 3.9,
+    "distMax": 3.9
+  },
+  "Ice Climbers|60": {
+    "count": 6,
+    "dmgMin": 13.3,
+    "dmgMax": 19.14,
+    "distP90": 30.2,
+    "distMax": 30.2
+  },
+  "Ice Climbers|73": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 24.5,
+    "distMax": 24.5
+  },
+  "Ice Climbers|57": {
+    "count": 1,
+    "dmgMin": 5,
+    "dmgMax": 5,
+    "distP90": 6.9,
+    "distMax": 6.9
+  },
+  "Ice Climbers|222": {
+    "count": 2,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 9.7,
+    "distMax": 9.7
+  },
+  "Ice Climbers|69": {
+    "count": 1,
+    "dmgMin": 9,
+    "dmgMax": 9,
+    "distP90": 9.5,
+    "distMax": 9.5
+  },
+  "Ice Climbers|90": {
+    "count": 1,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 8.3,
+    "distMax": 8.3
+  },
+  "Ice Climbers|53": {
+    "count": 1,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 18.5,
+    "distMax": 18.5
+  },
+  "Ice Climbers|56": {
+    "count": 2,
+    "dmgMin": 0.91,
+    "dmgMax": 1,
+    "distP90": 3.5,
+    "distMax": 3.5
+  },
+  "Ice Climbers|16": {
+    "count": 1,
+    "dmgMin": 10.92,
+    "dmgMax": 10.92,
+    "distP90": 13.9,
+    "distMax": 13.9
+  },
+  "Ice Climbers|257": {
+    "count": 2,
+    "dmgMin": 6,
+    "dmgMax": 8,
+    "distP90": 31.7,
+    "distMax": 31.7
+  },
+  "Ice Climbers|67": {
+    "count": 3,
+    "dmgMin": 10.92,
+    "dmgMax": 12,
+    "distP90": 16.8,
+    "distMax": 16.8
+  },
+  "Ice Climbers|65": {
+    "count": 1,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 14.5,
+    "distMax": 14.5
+  },
+  "Marth|15": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 232.3,
+    "distMax": 232.3
+  },
+  "Marth|27": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 277.6,
+    "distMax": 277.6
+  },
+  "Sheik|25": {
+    "count": 3,
+    "dmgMin": 1,
+    "dmgMax": 2.28,
+    "distP90": 163.7,
+    "distMax": 163.7
+  },
+  "Jigglypuff|57": {
+    "count": 3,
+    "dmgMin": 10,
+    "dmgMax": 10,
+    "distP90": 23.8,
+    "distMax": 23.8
+  },
+  "Marth|76": {
+    "count": 2,
+    "dmgMin": 8,
+    "dmgMax": 14,
+    "distP90": 23.7,
+    "distMax": 23.7
+  },
+  "Mario|237": {
+    "count": 1,
+    "dmgMin": 9,
+    "dmgMax": 9,
+    "distP90": 22.4,
+    "distMax": 22.4
+  },
+  "Fox|237": {
+    "count": 1,
+    "dmgMin": 16.56,
+    "dmgMax": 16.56,
+    "distP90": 10.9,
+    "distMax": 10.9
+  },
+  "Captain Falcon|60": {
+    "count": 12,
+    "dmgMin": 18.2,
+    "dmgMax": 24.77,
+    "distP90": 14.1,
+    "distMax": 14.5
+  },
+  "Captain Falcon|355": {
+    "count": 21,
+    "dmgMin": 4.15,
+    "dmgMax": 5,
+    "distP90": 4.1,
+    "distMax": 13.5
+  },
+  "Mario|51": {
+    "count": 6,
+    "dmgMin": 10,
+    "dmgMax": 10,
+    "distP90": 21.9,
+    "distMax": 21.9
+  },
+  "Fox|20": {
+    "count": 12,
+    "dmgMin": 1,
+    "dmgMax": 1.82,
+    "distP90": 215.6,
+    "distMax": 237.9
+  },
+  "Mario|16": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 26.8,
+    "distMax": 26.8
+  },
+  "Mario|15": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 50.7,
+    "distMax": 50.7
+  },
+  "Fox|48": {
+    "count": 35,
+    "dmgMin": 0.76,
+    "dmgMax": 1,
+    "distP90": 16.4,
+    "distMax": 19.8
+  },
+  "Fox|355": {
+    "count": 1,
+    "dmgMin": 14,
+    "dmgMax": 14,
+    "distP90": 10.8,
+    "distMax": 10.8
+  },
+  "Marth|77": {
+    "count": 1,
+    "dmgMin": 6.84,
+    "dmgMax": 6.84,
+    "distP90": 20.2,
+    "distMax": 20.2
+  },
+  "Marth|350": {
+    "count": 2,
+    "dmgMin": 3.9,
+    "dmgMax": 3.9,
+    "distP90": 28.6,
+    "distMax": 28.6
+  },
+  "Mario|21": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 51.6,
+    "distMax": 51.6
+  },
+  "Sheik|221": {
+    "count": 4,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 24.8,
+    "distMax": 24.8
+  },
+  "Jigglypuff|71": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 165.6,
+    "distMax": 165.6
+  },
+  "Sheik|349": {
+    "count": 1,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 45,
+    "distMax": 45
+  },
+  "Mario|26": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 65.5,
+    "distMax": 65.5
+  },
+  "Mario|83": {
+    "count": 1,
+    "dmgMin": 16,
+    "dmgMax": 16,
+    "distP90": 23.9,
+    "distMax": 23.9
+  },
+  "Jigglypuff|88": {
+    "count": 6,
+    "dmgMin": 6,
+    "dmgMax": 13,
+    "distP90": 24.6,
+    "distMax": 24.6
+  },
+  "Sheik|15": {
+    "count": 1,
+    "dmgMin": 2.97,
+    "dmgMax": 2.97,
+    "distP90": 127.3,
+    "distMax": 127.3
+  },
+  "Jigglypuff|42": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 224.1,
+    "distMax": 224.1
+  },
+  "Captain Falcon|347": {
+    "count": 4,
+    "dmgMin": 23,
+    "dmgMax": 27,
+    "distP90": 26.8,
+    "distMax": 26.8
+  },
+  "Captain Falcon|187": {
+    "count": 10,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 23.8,
+    "distMax": 23.8
+  },
+  "Captain Falcon|77": {
+    "count": 2,
+    "dmgMin": 2,
+    "dmgMax": 7,
+    "distP90": 17.9,
+    "distMax": 17.9
+  },
+  "Captain Falcon|58": {
+    "count": 3,
+    "dmgMin": 21,
+    "dmgMax": 21,
+    "distP90": 9.9,
+    "distMax": 9.9
+  },
+  "Captain Falcon|257": {
+    "count": 6,
+    "dmgMin": 9.5,
+    "dmgMax": 10,
+    "distP90": 22.5,
+    "distMax": 22.5
+  },
+  "Captain Falcon|43": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 141.6,
+    "distMax": 141.6
+  },
+  "Captain Falcon|195": {
+    "count": 5,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 18.7,
+    "distMax": 18.7
+  },
+  "Sheik|352": {
+    "count": 1,
+    "dmgMin": 5,
+    "dmgMax": 5,
+    "distP90": 25.6,
+    "distMax": 25.6
+  },
+  "Captain Falcon|352": {
+    "count": 4,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 21.9,
+    "distMax": 21.9
+  },
+  "Captain Falcon|80": {
+    "count": 1,
+    "dmgMin": 6.37,
+    "dmgMax": 6.37,
+    "distP90": 10.7,
+    "distMax": 10.7
+  },
+  "Sheik|360": {
+    "count": 1,
+    "dmgMin": 12,
+    "dmgMax": 12,
+    "distP90": 2.3,
+    "distMax": 2.3
+  },
+  "Marth|342": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 128.8,
+    "distMax": 128.8
+  },
+  "Mario|25": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 122.8,
+    "distMax": 122.8
+  },
+  "Marth|214": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 168.4,
+    "distMax": 168.4
+  },
+  "Fox|222": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 4.9,
+    "distMax": 4.9
+  },
+  "Fox|197": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 232.3,
+    "distMax": 232.3
+  },
+  "Fox|14": {
+    "count": 7,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 244.8,
+    "distMax": 244.8
+  },
+  "Mario|24": {
+    "count": 2,
+    "dmgMin": 5.58,
+    "dmgMax": 6,
+    "distP90": 64.2,
+    "distMax": 64.2
+  },
+  "Mario|14": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 62.5,
+    "distMax": 62.5
+  },
+  "Jigglypuff|51": {
+    "count": 2,
+    "dmgMin": 10,
+    "dmgMax": 10,
+    "distP90": 14.2,
+    "distMax": 14.2
+  },
+  "Captain Falcon|64": {
+    "count": 6,
+    "dmgMin": 16,
+    "dmgMax": 18,
+    "distP90": 29.1,
+    "distMax": 29.1
+  },
+  "Sheik|87": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 7.3,
+    "distMax": 7.3
+  },
+  "Captain Falcon|217": {
+    "count": 2,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 16.1,
+    "distMax": 16.1
+  },
+  "Captain Falcon|90": {
+    "count": 4,
+    "dmgMin": 13.6,
+    "dmgMax": 18,
+    "distP90": 16.8,
+    "distMax": 16.8
+  },
+  "Jigglypuff|342": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 74.6,
+    "distMax": 74.6
+  },
+  "Jigglypuff|80": {
+    "count": 2,
+    "dmgMin": 3,
+    "dmgMax": 6,
+    "distP90": 22.1,
+    "distMax": 22.1
+  },
+  "Fox|76": {
+    "count": 1,
+    "dmgMin": 15,
+    "dmgMax": 15,
+    "distP90": 19.8,
+    "distMax": 19.8
+  },
+  "Fox|217": {
+    "count": 8,
+    "dmgMin": 2.94,
+    "dmgMax": 3,
+    "distP90": 14.7,
+    "distMax": 14.7
+  },
+  "Sheik|83": {
+    "count": 3,
+    "dmgMin": 3,
+    "dmgMax": 7,
+    "distP90": 32.7,
+    "distMax": 32.7
+  },
+  "Fox|27": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 164.9,
+    "distMax": 164.9
+  },
+  "Fox|15": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 58.5,
+    "distMax": 58.5
+  },
+  "Captain Falcon|256": {
+    "count": 2,
+    "dmgMin": 7.28,
+    "dmgMax": 8,
+    "distP90": 26.1,
+    "distMax": 26.1
+  },
+  "Fox|191": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 160.3,
+    "distMax": 160.3
+  },
+  "Falco|18": {
+    "count": 3,
+    "dmgMin": 2.88,
+    "dmgMax": 3,
+    "distP90": 57.1,
+    "distMax": 57.1
+  },
+  "Falco|24": {
+    "count": 12,
+    "dmgMin": 2.28,
+    "dmgMax": 3,
+    "distP90": 74.6,
+    "distMax": 94.7
+  },
+  "Falco|85": {
+    "count": 5,
+    "dmgMin": 7.92,
+    "dmgMax": 16,
+    "distP90": 25.3,
+    "distMax": 25.3
+  },
+  "Falco|345": {
+    "count": 17,
+    "dmgMin": 2.58,
+    "dmgMax": 3,
+    "distP90": 83.3,
+    "distMax": 101.6
+  },
+  "Falco|351": {
+    "count": 2,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 38.8,
+    "distMax": 38.8
+  },
+  "Jigglypuff|77": {
+    "count": 6,
+    "dmgMin": 3,
+    "dmgMax": 18,
+    "distP90": 11.3,
+    "distMax": 11.3
+  },
+  "Falco|219": {
+    "count": 4,
+    "dmgMin": 3,
+    "dmgMax": 6,
+    "distP90": 19.7,
+    "distMax": 19.7
+  },
+  "Falco|187": {
+    "count": 3,
+    "dmgMin": 5.46,
+    "dmgMax": 6,
+    "distP90": 18.7,
+    "distMax": 18.7
+  },
+  "Falco|178": {
+    "count": 1,
+    "dmgMin": 2.67,
+    "dmgMax": 2.67,
+    "distP90": 62.4,
+    "distMax": 62.4
+  },
+  "Falco|60": {
+    "count": 15,
+    "dmgMin": 2.52,
+    "dmgMax": 23.24,
+    "distP90": 23.6,
+    "distMax": 33.1
+  },
+  "Fox|201": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 197.9,
+    "distMax": 197.9
+  },
+  "Fox|256": {
+    "count": 1,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 3.9,
+    "distMax": 3.9
+  },
+  "Fox|24": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 201.8,
+    "distMax": 201.8
+  },
+  "Fox|18": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 218.4,
+    "distMax": 218.4
+  },
+  "Jigglypuff|78": {
+    "count": 1,
+    "dmgMin": 2.73,
+    "dmgMax": 2.73,
+    "distP90": 24.6,
+    "distMax": 24.6
+  },
+  "Jigglypuff|43": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 191.7,
+    "distMax": 191.7
+  },
+  "Fox|353": {
+    "count": 9,
+    "dmgMin": 1.82,
+    "dmgMax": 2,
+    "distP90": 16.6,
+    "distMax": 16.6
+  },
+  "Fox|242": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 111.8,
+    "distMax": 111.8
+  },
+  "Jigglypuff|24": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 143.6,
+    "distMax": 143.6
+  },
+  "Fox|77": {
+    "count": 1,
+    "dmgMin": 9,
+    "dmgMax": 9,
+    "distP90": 15.4,
+    "distMax": 15.4
+  },
+  "Falco|346": {
+    "count": 2,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 84.2,
+    "distMax": 84.2
+  },
+  "Sheik|253": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 312.9,
+    "distMax": 312.9
+  },
+  "Sheik|48": {
+    "count": 20,
+    "dmgMin": 0.83,
+    "dmgMax": 1,
+    "distP90": 28.7,
+    "distMax": 30.1
+  },
+  "Sheik|182": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 28.4,
+    "distMax": 28.4
+  },
+  "Jigglypuff|82": {
+    "count": 1,
+    "dmgMin": 8,
+    "dmgMax": 8,
+    "distP90": 14.3,
+    "distMax": 14.3
+  },
+  "Falco|15": {
+    "count": 2,
+    "dmgMin": 2.55,
+    "dmgMax": 2.91,
+    "distP90": 52.7,
+    "distMax": 52.7
+  },
+  "Falco|344": {
+    "count": 2,
+    "dmgMin": 2.58,
+    "dmgMax": 3,
+    "distP90": 91.2,
+    "distMax": 91.2
+  },
+  "Falco|90": {
+    "count": 3,
+    "dmgMin": 12,
+    "dmgMax": 15,
+    "distP90": 21.9,
+    "distMax": 21.9
+  },
+  "Falco|79": {
+    "count": 1,
+    "dmgMin": 16,
+    "dmgMax": 16,
+    "distP90": 11.1,
+    "distMax": 11.1
+  },
+  "Falco|87": {
+    "count": 1,
+    "dmgMin": 2.73,
+    "dmgMax": 2.73,
+    "distP90": 29.8,
+    "distMax": 29.8
+  },
+  "Falco|57": {
+    "count": 6,
+    "dmgMin": 2.34,
+    "dmgMax": 13,
+    "distP90": 23.4,
+    "distMax": 23.4
+  },
+  "Falco|352": {
+    "count": 2,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 14.4,
+    "distMax": 14.4
+  },
+  "Falco|63": {
+    "count": 1,
+    "dmgMin": 12.29,
+    "dmgMax": 12.29,
+    "distP90": 27.5,
+    "distMax": 27.5
+  },
+  "Falco|45": {
+    "count": 1,
+    "dmgMin": 4,
+    "dmgMax": 4,
+    "distP90": 9.6,
+    "distMax": 9.6
+  },
+  "Falco|342": {
+    "count": 1,
+    "dmgMin": 2.73,
+    "dmgMax": 2.73,
+    "distP90": 9.9,
+    "distMax": 9.9
+  },
+  "Falco|222": {
+    "count": 5,
+    "dmgMin": 1.82,
+    "dmgMax": 2.82,
+    "distP90": 7,
+    "distMax": 7
+  },
+  "Marth|82": {
+    "count": 3,
+    "dmgMin": 2,
+    "dmgMax": 6,
+    "distP90": 16.4,
+    "distMax": 16.4
+  },
+  "Sheik|20": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 152,
+    "distMax": 152
+  },
+  "Sheik|342": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 157.5,
+    "distMax": 157.5
+  },
+  "Fox|0": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 279.8,
+    "distMax": 279.8
+  },
+  "Sheik|178": {
+    "count": 1,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 42,
+    "distMax": 42
+  },
+  "Sheik|29": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 134.1,
+    "distMax": 134.1
+  },
+  "Captain Falcon|18": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 153.3,
+    "distMax": 153.3
+  },
+  "Marth|74": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 154.8,
+    "distMax": 154.8
+  },
+  "Sheik|24": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 136.7,
+    "distMax": 136.7
+  },
+  "Pikachu|80": {
+    "count": 1,
+    "dmgMin": 2,
+    "dmgMax": 2,
+    "distP90": 6.8,
+    "distMax": 6.8
+  },
+  "Pikachu|90": {
+    "count": 3,
+    "dmgMin": 2,
+    "dmgMax": 4,
+    "distP90": 12.4,
+    "distMax": 12.4
+  },
+  "Pikachu|55": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 21.4,
+    "distMax": 21.4
+  },
+  "Pikachu|91": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 24.4,
+    "distMax": 24.4
+  },
+  "Jigglypuff|180": {
+    "count": 1,
+    "dmgMin": 7,
+    "dmgMax": 7,
+    "distP90": 79.6,
+    "distMax": 79.6
+  },
+  "Pikachu|187": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 13.5,
+    "distMax": 13.5
+  },
+  "Sheik|78": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 114.3,
+    "distMax": 114.3
+  },
+  "Jigglypuff|256": {
+    "count": 4,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 23.6,
+    "distMax": 23.6
+  },
+  "Pikachu|360": {
+    "count": 5,
+    "dmgMin": 9.1,
+    "dmgMax": 10,
+    "distP90": 130.4,
+    "distMax": 130.4
+  },
+  "Pikachu|72": {
+    "count": 1,
+    "dmgMin": 3.64,
+    "dmgMax": 3.64,
+    "distP90": 3.7,
+    "distMax": 3.7
+  },
+  "Jigglypuff|254": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 128.3,
+    "distMax": 128.3
+  },
+  "Pikachu|256": {
+    "count": 1,
+    "dmgMin": 6,
+    "dmgMax": 6,
+    "distP90": 18.2,
+    "distMax": 18.2
+  },
+  "Pikachu|79": {
+    "count": 1,
+    "dmgMin": 1.82,
+    "dmgMax": 1.82,
+    "distP90": 9.2,
+    "distMax": 9.2
+  },
+  "Marth|297": {
+    "count": 2,
+    "dmgMin": 11,
+    "dmgMax": 11,
+    "distP90": 27.6,
+    "distMax": 27.6
+  },
+  "Pikachu|178": {
+    "count": 2,
+    "dmgMin": 1,
+    "dmgMax": 7,
+    "distP90": 138.3,
+    "distMax": 138.3
+  },
+  "Pikachu|89": {
+    "count": 1,
+    "dmgMin": 3,
+    "dmgMax": 3,
+    "distP90": 13,
+    "distMax": 13
+  },
+  "Pikachu|342": {
+    "count": 2,
+    "dmgMin": 9.2,
+    "dmgMax": 10,
+    "distP90": 18.5,
+    "distMax": 18.5
+  },
+  "Pikachu|16": {
+    "count": 1,
+    "dmgMin": 6.51,
+    "dmgMax": 6.51,
+    "distP90": 51.9,
+    "distMax": 51.9
+  },
+  "Pikachu|181": {
+    "count": 1,
+    "dmgMin": 1,
+    "dmgMax": 1,
+    "distP90": 199,
+    "distMax": 199
+  },
+  "Marth|353": {
+    "count": 1,
+    "dmgMin": 8.1,
+    "dmgMax": 8.1,
+    "distP90": 17.5,
+    "distMax": 17.5
+  },
+  "Marth|352": {
+    "count": 1,
+    "dmgMin": 4.98,
+    "dmgMax": 4.98,
+    "distP90": 3.6,
+    "distMax": 3.6
+  }
+}

@@ -18,7 +18,7 @@ const frames = game.getFrames();
 for (const target of [919, 925, 931, 937, 3598, 5433]) {
   const frame = frames[target];
   const victim = frame.players[3].post;
-  const resolved = resolveAttacker(frame, 3, playerIndices, characterByIndex);
+  const resolved = resolveAttacker(frame, 3, playerIndices, characterByIndex, frames, target);
   console.log(
     `frame ${target}: victim P3 state=0x${victim.actionStateId.toString(16)} percent=${victim.percent?.toFixed(2)} raw lastHitBy=${victim.lastHitBy}` +
       ` -> resolved=${resolved ? "P" + resolved.index + " (" + resolved.method + ")" : "UNRESOLVED"}`,
