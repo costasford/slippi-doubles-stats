@@ -18,24 +18,6 @@
     "victimSt": 85
   },
   {
-    "method": "move-timing",
-    "dmg": 6.72,
-    "guessSt": 66,
-    "guessDist": 5.2,
-    "truthSt": 368,
-    "truthDist": 26,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
-    "dmg": 10,
-    "guessSt": 372,
-    "guessDist": 6.2,
-    "truthSt": 65,
-    "truthDist": 19.2,
-    "victimSt": 80
-  },
-  {
     "method": "projectile",
     "dmg": 2,
     "guessSt": 90,
@@ -43,15 +25,6 @@
     "truthSt": 353,
     "truthDist": 12.3,
     "victimSt": 90
-  },
-  {
-    "method": "move-timing",
-    "dmg": 11.96,
-    "guessSt": 88,
-    "guessDist": 1.3,
-    "truthSt": 91,
-    "truthDist": 14.1,
-    "victimSt": 91
   },
   {
     "method": "move-timing",
@@ -109,15 +82,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 3,
-    "guessSt": 74,
-    "guessDist": 5.9,
-    "truthSt": 69,
-    "truthDist": 11.8,
-    "victimSt": 76
-  },
-  {
-    "method": "move-timing",
     "dmg": 13,
     "guessSt": 67,
     "guessDist": 8.9,
@@ -154,33 +118,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 6.37,
-    "guessSt": 71,
-    "guessDist": 7.4,
-    "truthSt": 66,
-    "truthDist": 12.9,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
-    "dmg": 9,
-    "guessSt": 237,
-    "guessDist": 9,
-    "truthSt": 237,
-    "truthDist": 17.7,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
-    "dmg": 11.96,
-    "guessSt": 56,
-    "guessDist": 6.9,
-    "truthSt": 364,
-    "truthDist": 21.1,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
     "dmg": 9,
     "guessSt": 67,
     "guessDist": 20.2,
@@ -208,30 +145,12 @@
   },
   {
     "method": "move-timing",
-    "dmg": 13,
-    "guessSt": 65,
-    "guessDist": 5.7,
-    "truthSt": 69,
-    "truthDist": 10.6,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
     "dmg": 16,
     "guessSt": 72,
     "guessDist": 25.3,
     "truthSt": 64,
     "truthDist": 33.7,
     "victimSt": 91
-  },
-  {
-    "method": "move-timing",
-    "dmg": 13,
-    "guessSt": 70,
-    "guessDist": 5.5,
-    "truthSt": 66,
-    "truthDist": 18.8,
-    "victimSt": 88
   },
   {
     "method": "item",
@@ -241,24 +160,6 @@
     "truthSt": 66,
     "truthDist": 16.8,
     "victimSt": 87
-  },
-  {
-    "method": "move-timing",
-    "dmg": 12,
-    "guessSt": 60,
-    "guessDist": 4.1,
-    "truthSt": 67,
-    "truthDist": 16.2,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 2,
-    "guessSt": 56,
-    "guessDist": 12.3,
-    "truthSt": 69,
-    "truthDist": 21.1,
-    "victimSt": 85
   },
   {
     "method": "move-timing",
@@ -308,15 +209,6 @@
   {
     "method": "move-timing",
     "dmg": 11,
-    "guessSt": 369,
-    "guessDist": 10.8,
-    "truthSt": 68,
-    "truthDist": 19.4,
-    "victimSt": 85
-  },
-  {
-    "method": "move-timing",
-    "dmg": 11,
     "guessSt": 66,
     "guessDist": 25.4,
     "truthSt": 352,
@@ -352,15 +244,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 11.16,
-    "guessSt": 60,
-    "guessDist": 6.5,
-    "truthSt": 67,
-    "truthDist": 21.2,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
     "dmg": 10,
     "guessSt": 87,
     "guessDist": 6.2,
@@ -369,22 +252,13 @@
     "victimSt": 86
   },
   {
-    "method": "move-timing",
+    "method": "cape",
     "dmg": 3.68,
-    "guessSt": 66,
-    "guessDist": 5.9,
+    "guessSt": 346,
+    "guessDist": 14.4,
     "truthSt": 349,
     "truthDist": 20.1,
     "victimSt": 86
-  },
-  {
-    "method": "paired",
-    "dmg": 3.5,
-    "guessSt": 215,
-    "guessDist": 22.2,
-    "truthSt": 66,
-    "truthDist": 15.5,
-    "victimSt": 223
   },
   {
     "method": "move-timing",
@@ -421,15 +295,6 @@
     "truthSt": 87,
     "truthDist": 11.3,
     "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 7,
-    "guessSt": 85,
-    "guessDist": 9.5,
-    "truthSt": 368,
-    "truthDist": 16.2,
-    "victimSt": 86
   },
   {
     "method": "trade",
@@ -469,15 +334,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 11.05,
-    "guessSt": 372,
-    "guessDist": 6.5,
-    "truthSt": 53,
-    "truthDist": 27.5,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
     "dmg": 12,
     "guessSt": 69,
     "guessDist": 21.5,
@@ -502,15 +358,6 @@
     "truthSt": 89,
     "truthDist": 11.7,
     "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 3.56,
-    "guessSt": 79,
-    "guessDist": 5.5,
-    "truthSt": 44,
-    "truthDist": 11.9,
-    "victimSt": 85
   },
   {
     "method": "move-timing",
@@ -573,33 +420,6 @@
     "guessDist": 20.7,
     "truthSt": 344,
     "truthDist": 67,
-    "victimSt": 85
-  },
-  {
-    "method": "move-timing",
-    "dmg": 9,
-    "guessSt": 89,
-    "guessDist": 14,
-    "truthSt": 56,
-    "truthDist": 28.7,
-    "victimSt": 89
-  },
-  {
-    "method": "move-timing",
-    "dmg": 9,
-    "guessSt": 86,
-    "guessDist": 1.9,
-    "truthSt": 69,
-    "truthDist": 8.3,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 4,
-    "guessSt": 364,
-    "guessDist": 6.1,
-    "truthSt": 65,
-    "truthDist": 13.1,
     "victimSt": 85
   },
   {
@@ -694,24 +514,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 9,
-    "guessSt": 71,
-    "guessDist": 8.7,
-    "truthSt": 65,
-    "truthDist": 22.6,
-    "victimSt": 79
-  },
-  {
-    "method": "move-timing",
-    "dmg": 7,
-    "guessSt": 64,
-    "guessDist": 14.2,
-    "truthSt": 368,
-    "truthDist": 24.1,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
     "dmg": 8,
     "guessSt": 67,
     "guessDist": 13.1,
@@ -784,29 +586,11 @@
   },
   {
     "method": "move-timing",
-    "dmg": 16,
-    "guessSt": 60,
-    "guessDist": 2.2,
-    "truthSt": 64,
-    "truthDist": 13.6,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
     "dmg": 2,
     "guessSt": 53,
     "guessDist": 6.3,
     "truthSt": 90,
     "truthDist": 10.2,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 13,
-    "guessSt": 87,
-    "guessDist": 7.4,
-    "truthSt": 64,
-    "truthDist": 13,
     "victimSt": 88
   },
   {
@@ -834,15 +618,6 @@
     "guessDist": 18,
     "truthSt": 344,
     "truthDist": 44.5,
-    "victimSt": 85
-  },
-  {
-    "method": "move-timing",
-    "dmg": 2,
-    "guessSt": 44,
-    "guessDist": 8.9,
-    "truthSt": 69,
-    "truthDist": 19.7,
     "victimSt": 85
   },
   {
@@ -901,24 +676,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 12,
-    "guessSt": 88,
-    "guessDist": 11.1,
-    "truthSt": 56,
-    "truthDist": 24.4,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
-    "dmg": 14,
-    "guessSt": 91,
-    "guessDist": 4.5,
-    "truthSt": 60,
-    "truthDist": 13.4,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
     "dmg": 6,
     "guessSt": 63,
     "guessDist": 9.2,
@@ -943,15 +700,6 @@
     "truthSt": 352,
     "truthDist": 20.5,
     "victimSt": 90
-  },
-  {
-    "method": "move-timing",
-    "dmg": 15.2,
-    "guessSt": 88,
-    "guessDist": 5.4,
-    "truthSt": 69,
-    "truthDist": 10.4,
-    "victimSt": 88
   },
   {
     "method": "move-timing",
@@ -982,33 +730,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 5.52,
-    "guessSt": 68,
-    "guessDist": 8.6,
-    "truthSt": 66,
-    "truthDist": 14.4,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 17,
-    "guessSt": 87,
-    "guessDist": 7.1,
-    "truthSt": 60,
-    "truthDist": 17.8,
-    "victimSt": 89
-  },
-  {
-    "method": "move-timing",
-    "dmg": 12,
-    "guessSt": 60,
-    "guessDist": 6.4,
-    "truthSt": 68,
-    "truthDist": 11.1,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
     "dmg": 2,
     "guessSt": 60,
     "guessDist": 22.3,
@@ -1023,15 +744,6 @@
     "guessDist": 6.3,
     "truthSt": 221,
     "truthDist": 19.7,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
-    "dmg": 4,
-    "guessSt": 76,
-    "guessDist": 10.6,
-    "truthSt": 79,
-    "truthDist": 21.8,
     "victimSt": 86
   },
   {
@@ -1126,15 +838,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 8.82,
-    "guessSt": 60,
-    "guessDist": 5.7,
-    "truthSt": 67,
-    "truthDist": 10.8,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
     "dmg": 6,
     "guessSt": 67,
     "guessDist": 26.9,
@@ -1162,6 +865,15 @@
   },
   {
     "method": "move-timing",
+    "dmg": 1.82,
+    "guessSt": 69,
+    "guessDist": 17.3,
+    "truthSt": 85,
+    "truthDist": 12.9,
+    "victimSt": 85
+  },
+  {
+    "method": "move-timing",
     "dmg": 14,
     "guessSt": 371,
     "guessDist": 23.3,
@@ -1180,38 +892,11 @@
   },
   {
     "method": "move-timing",
-    "dmg": 9.3,
-    "guessSt": 88,
-    "guessDist": 6.9,
-    "truthSt": 66,
-    "truthDist": 14.2,
-    "victimSt": 91
-  },
-  {
-    "method": "fox-special",
-    "dmg": 5.74,
-    "guessSt": 361,
-    "guessDist": 12.8,
-    "truthSt": 66,
-    "truthDist": 14.2,
-    "victimSt": 91
-  },
-  {
-    "method": "move-timing",
     "dmg": 4.65,
     "guessSt": 364,
     "guessDist": 10.6,
     "truthSt": 365,
     "truthDist": 10.6,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 11.28,
-    "guessSt": 65,
-    "guessDist": 14.8,
-    "truthSt": 67,
-    "truthDist": 25,
     "victimSt": 88
   },
   {
@@ -1248,6 +933,15 @@
     "guessDist": 11.8,
     "truthSt": 67,
     "truthDist": 20,
+    "victimSt": 88
+  },
+  {
+    "method": "move-timing",
+    "dmg": 6,
+    "guessSt": 63,
+    "guessDist": 18.3,
+    "truthSt": 90,
+    "truthDist": 11.3,
     "victimSt": 88
   },
   {
@@ -1299,15 +993,6 @@
     "method": "move-timing",
     "dmg": 6,
     "guessSt": 67,
-    "guessDist": 5.9,
-    "truthSt": 44,
-    "truthDist": 25.8,
-    "victimSt": 77
-  },
-  {
-    "method": "move-timing",
-    "dmg": 6,
-    "guessSt": 67,
     "guessDist": 5.5,
     "truthSt": 88,
     "truthDist": 11.3,
@@ -1342,15 +1027,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 13,
-    "guessSt": 369,
-    "guessDist": 12.7,
-    "truthSt": 66,
-    "truthDist": 27.8,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
     "dmg": 3,
     "guessSt": 72,
     "guessDist": 9.2,
@@ -1360,30 +1036,12 @@
   },
   {
     "method": "move-timing",
-    "dmg": 14,
-    "guessSt": 69,
-    "guessDist": 10.5,
-    "truthSt": 67,
-    "truthDist": 20.9,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
     "dmg": 7,
     "guessSt": 64,
     "guessDist": 27.6,
     "truthSt": 368,
     "truthDist": 31.5,
     "victimSt": 87
-  },
-  {
-    "method": "move-timing",
-    "dmg": 3,
-    "guessSt": 75,
-    "guessDist": 10.3,
-    "truthSt": 45,
-    "truthDist": 25.4,
-    "victimSt": 83
   },
   {
     "method": "item",
@@ -1449,15 +1107,6 @@
     "victimSt": 90
   },
   {
-    "method": "move-timing",
-    "dmg": 15.62,
-    "guessSt": 90,
-    "guessDist": 7.5,
-    "truthSt": 63,
-    "truthDist": 14.5,
-    "victimSt": 90
-  },
-  {
     "method": "trade",
     "dmg": 6,
     "guessSt": 87,
@@ -1483,15 +1132,6 @@
     "truthSt": 66,
     "truthDist": 18.7,
     "victimSt": 82
-  },
-  {
-    "method": "move-timing",
-    "dmg": 7,
-    "guessSt": 72,
-    "guessDist": 9.7,
-    "truthSt": 63,
-    "truthDist": 20.2,
-    "victimSt": 78
   },
   {
     "method": "move-timing",
@@ -1576,33 +1216,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 13,
-    "guessSt": 369,
-    "guessDist": 7.4,
-    "truthSt": 66,
-    "truthDist": 21.7,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 12.22,
-    "guessSt": 87,
-    "guessDist": 7.8,
-    "truthSt": 69,
-    "truthDist": 18.8,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
-    "dmg": 12.22,
-    "guessSt": 87,
-    "guessDist": 7.8,
-    "truthSt": 69,
-    "truthDist": 13.8,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
     "dmg": 5.74,
     "guessSt": 237,
     "guessDist": 19.1,
@@ -1675,24 +1288,6 @@
   },
   {
     "method": "move-timing",
-    "dmg": 16.49,
-    "guessSt": 369,
-    "guessDist": 13,
-    "truthSt": 60,
-    "truthDist": 23.8,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
-    "dmg": 13,
-    "guessSt": 87,
-    "guessDist": 7.3,
-    "truthSt": 364,
-    "truthDist": 20.9,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
     "dmg": 6,
     "guessSt": 88,
     "guessDist": 10.6,
@@ -1726,24 +1321,6 @@
     "truthSt": 257,
     "truthDist": 15.3,
     "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 12.48,
-    "guessSt": 87,
-    "guessDist": 7.2,
-    "truthSt": 66,
-    "truthDist": 15.4,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
-    "dmg": 6,
-    "guessSt": 64,
-    "guessDist": 6.8,
-    "truthSt": 66,
-    "truthDist": 25.1,
-    "victimSt": 86
   },
   {
     "method": "move-timing",
@@ -1789,15 +1366,6 @@
     "truthSt": 66,
     "truthDist": 14.1,
     "victimSt": 80
-  },
-  {
-    "method": "move-timing",
-    "dmg": 4,
-    "guessSt": 64,
-    "guessDist": 4.1,
-    "truthSt": 44,
-    "truthDist": 23.1,
-    "victimSt": 86
   },
   {
     "method": "move-timing",
@@ -1861,24 +1429,6 @@
     "truthSt": 67,
     "truthDist": 22.5,
     "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 3.76,
-    "guessSt": 66,
-    "guessDist": 4.7,
-    "truthSt": 349,
-    "truthDist": 25.1,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
-    "dmg": 11,
-    "guessSt": 66,
-    "guessDist": 7,
-    "truthSt": 69,
-    "truthDist": 14.5,
-    "victimSt": 90
   },
   {
     "method": "move-timing",
@@ -2053,66 +1603,12 @@
   },
   {
     "method": "move-timing",
-    "dmg": 6.02,
-    "guessSt": 64,
-    "guessDist": 8.9,
-    "truthSt": 66,
-    "truthDist": 15.6,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
-    "dmg": 13.58,
-    "guessSt": 70,
-    "guessDist": 8.2,
-    "truthSt": 60,
-    "truthDist": 23.2,
-    "victimSt": 88
-  },
-  {
-    "method": "move-timing",
-    "dmg": 9,
-    "guessSt": 67,
-    "guessDist": 4.7,
-    "truthSt": 53,
-    "truthDist": 24.9,
-    "victimSt": 79
-  },
-  {
-    "method": "move-timing",
     "dmg": 3,
     "guessSt": 360,
     "guessDist": 1.3,
     "truthSt": 344,
     "truthDist": 23.8,
     "victimSt": 79
-  },
-  {
-    "method": "move-timing",
-    "dmg": 7,
-    "guessSt": 86,
-    "guessDist": 7,
-    "truthSt": 85,
-    "truthDist": 15.2,
-    "victimSt": 86
-  },
-  {
-    "method": "move-timing",
-    "dmg": 12.35,
-    "guessSt": 64,
-    "guessDist": 7.7,
-    "truthSt": 66,
-    "truthDist": 16.7,
-    "victimSt": 87
-  },
-  {
-    "method": "move-timing",
-    "dmg": 14,
-    "guessSt": 88,
-    "guessDist": 5.8,
-    "truthSt": 60,
-    "truthDist": 29.9,
-    "victimSt": 91
   },
   {
     "method": "fox-special",
@@ -2251,38 +1747,11 @@
   },
   {
     "method": "move-timing",
-    "dmg": 7,
-    "guessSt": 50,
-    "guessDist": 10.2,
-    "truthSt": 368,
-    "truthDist": 22.2,
-    "victimSt": 91
-  },
-  {
-    "method": "move-timing",
-    "dmg": 9,
-    "guessSt": 64,
-    "guessDist": 5.6,
-    "truthSt": 67,
-    "truthDist": 15.6,
-    "victimSt": 85
-  },
-  {
-    "method": "move-timing",
     "dmg": 8.19,
     "guessSt": 73,
     "guessDist": 6.9,
     "truthSt": 65,
     "truthDist": 17.6,
-    "victimSt": 85
-  },
-  {
-    "method": "move-timing",
-    "dmg": 3,
-    "guessSt": 79,
-    "guessDist": 4.6,
-    "truthSt": 44,
-    "truthDist": 8.3,
     "victimSt": 85
   }
 ]

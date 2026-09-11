@@ -109,6 +109,25 @@ function allow(result) {
   return result && !DISABLED_METHODS.has(result.method) ? result : null;
 }
 
+// Candidate-change hook, same spirit as SDS_DISABLE_METHODS above. Set
+// SDS_EXPERIMENTS to a comma-separated list to run a proposed change
+// through the accuracy harness without making it the default. Every
+// variant here is off unless explicitly named, so normal use is
+// unaffected, and one only becomes the default once it measures better
+// than the baseline it is competing against — the learned attack-state and
+// hit-frame tables both looked obviously right and both lost on
+// measurement, which is why proposals live here until they win.
+const EXPERIMENTS = new Set(
+  (process.env.SDS_EXPERIMENTS ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean),
+);
+
+function experiment(name) {
+  return EXPERIMENTS.has(name);
+}
+
 /**
  * Doubles allows two unrelated grabs to be happening at once (confirmed:
  * "double grabs happen all the time"), so simply counting how many other
@@ -130,6 +149,49 @@ function disambiguateByFreshHit(candidates, frame, prevFrame) {
     return post && prevPost && post.lastAttackLanded !== prevPost.lastAttackLanded;
   });
   return freshlyLanded.length === 1 ? freshlyLanded : candidates;
+}
+
+/**
+ * disambiguateByFreshHit, with the precondition it quietly assumes made
+ * explicit — for the move-timing branch, which is the one place that
+ * precondition doesn't hold on its own.
+ *
+ * A lastAttackLanded flip only proves something when a flip is *expected*
+ * for the hit being resolved. The grab branches above satisfy that: a
+ * throw or a grab connecting is one discrete event. Move timing does not,
+ * because it routinely resolves hits 2..N of a sustained move, and this
+ * field flags only the *first* hit of one — the same blind spot
+ * disambiguateByPummelHitFrame exists to work around for pummels.
+ *
+ * Measured: crediting the candidate who flipped cost a real Mario Tornado
+ * hit (state 349: twelve hit windows across a 79-frame animation, 1-3%
+ * each). On tick 2 of that tornado its owner's marker sat still while a
+ * second Mario's Cape flipped, so the flip "proved" the wrong Mario. The
+ * frame data separates the two cleanly, so use it: a candidate whose
+ * current move has more than one hit window cannot be expected to flip,
+ * and their silence is not evidence against them. Narrow only when every
+ * candidate being excluded is a single-hit move.
+ */
+function disambiguateByFreshHitUnlessSustained(candidates, frame, prevFrame, characterByIndex) {
+  if (candidates.length <= 1) return candidates;
+  if (!prevFrame) return candidates;
+  const flipped = [];
+  const silent = [];
+  for (const otherIdx of candidates) {
+    const post = frame.players[otherIdx]?.post;
+    const prevPost = prevFrame.players[otherIdx]?.post;
+    if (post && prevPost && post.lastAttackLanded !== prevPost.lastAttackLanded) flipped.push(otherIdx);
+    else silent.push(otherIdx);
+  }
+  if (flipped.length !== 1) return candidates;
+  for (const otherIdx of silent) {
+    const post = frame.players[otherIdx]?.post;
+    if (!post) continue;
+    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    if (!info) continue;
+    if (getMoveHitFrameWindows(info.name, post.actionStateId).length > 1) return candidates;
+  }
+  return flipped;
 }
 
 const PUMMEL_STATE = State.PUMMEL ?? 0xd9;
@@ -438,7 +500,29 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   let chosen = null;
   if (candidates.length === 1) chosen = candidates[0];
   else {
-    const narrowed = disambiguateByGrabProximity(candidates, frame, victimIndex);
+    // Proximity is the weakest tie-break in this file, and it is the only
+    // one this branch currently uses. Measured, 172 of its 223
+    // mis-attributions had the wrongly-credited player standing closer to
+    // the victim than the real attacker — which is what a distance
+    // tie-break does when both candidates are genuinely mid-move. A
+    // candidate's lastAttackLanded flipping is the game itself recording
+    // that they just connected, and every grab branch above already
+    // prefers it over distance for exactly that reason.
+    // Measured on 28,460 labelled hits: preferring the fresh hit over
+    // distance took this branch from 223 mis-attributions to 165, took the
+    // grab branch that calls it to a clean 100%, and resolved 160 hits
+    // that previously went unexplained — 254 total errors down to 195.
+    //
+    // A wider window loses. Searching the full MOVE_TIMING_LOOKBACK span
+    // for the flip instead of just the previous frame scored 205, because
+    // a candidate who landed a hit on somebody *else* three frames ago
+    // qualifies too, so the filter narrows confidently to the wrong
+    // player. Strictness beats reach here.
+    const prevFrame = frames?.[frameNumber - 1];
+    let narrowed = experiment("sustained-move-guard")
+      ? disambiguateByFreshHitUnlessSustained(candidates, frame, prevFrame, characterByIndex)
+      : disambiguateByFreshHit(candidates, frame, prevFrame);
+    if (narrowed.length !== 1) narrowed = disambiguateByGrabProximity(narrowed, frame, victimIndex);
     if (narrowed.length === 1) chosen = narrowed[0];
   }
   if (chosen === null) return null;
@@ -672,6 +756,25 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   // character + state + reach, and measurably mis-fire when a plain move
   // also explains the hit — so they only get a say once move timing has
   // found nothing.
+  // Projectile proximity stays last, and that was tested rather than
+  // assumed. 23 of move timing's mis-attributions credit someone who could
+  // not physically have reached the victim — a median 50.8 units away,
+  // further than any hitbox in Melee — while the true attacker's own item
+  // sat about 7 units away on that very frame, usually a Sheik needle,
+  // which unlike a laser stays on stage instead of vanishing on contact.
+  // Ordering alone caused those: the rule that explains them sits three
+  // positions below the rule that mis-explains them.
+  //
+  // Promoting it still loses, twice over. Above resolveViaItem it scored
+  // 258 errors against a 254 baseline, stealing 258 attributions from a
+  // rule backed by an item that provably vanished on the victim. Placed
+  // correctly, between item and move timing, it removed exactly the ~20
+  // impossible-reach errors predicted (move timing 165 -> 145) and then
+  // gave back more than it took: firing that much more often, projectile
+  // went from 4 wrong to 25 and its precision fell 98.4% -> 91.7%, for a
+  // net 195 -> 196. The diagnosis was right and the remedy still isn't
+  // worth it, so the physically-impossible cases stay on the books rather
+  // than be traded for a larger, quieter set of wrong answers.
   return (
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices)) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
