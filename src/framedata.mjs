@@ -17,6 +17,7 @@
 // start, end, hitboxes }], hitboxes: [{ damage, ... }], ... } } }.
 
 import framedata from "./data/framedata.json" with { type: "json" };
+import ssbwiki from "./data/framedata-ssbwiki.json" with { type: "json" };
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
 // but the frame data keys them separately as Popo (the one you control)
@@ -175,7 +176,9 @@ export function getMoveDamageRange(characterName, actionStateId) {
       max = Math.max(max, hitbox.damage);
     }
   }
-  return max > 0 ? { min: min === Infinity ? max : min, max } : null;
+  if (max > 0) return { min: min === Infinity ? max : min, max };
+  // Moves the vendored data has nothing for — see the SSBWiki supplement below.
+  return getSupplementalDamageRange(characterName, actionStateId);
 }
 
 /**
@@ -203,5 +206,44 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
       windows.push({ totalFrames: move.totalFrames, start, end });
     }
   }
-  return windows;
+  // Moves the vendored data has nothing for — see the SSBWiki supplement below.
+  return windows.length ? windows : getSupplementalHitFrameWindows(characterName, actionStateId);
+}
+
+// Floor (getup) and edge (ledge) attacks are absent from the vendored frame
+// data for every character. SSBWiki's per-move Melee pages fill them in —
+// scripts/fetch-ssbwiki-getup-ledge.mjs reads them and records the page
+// revision behind every entry. The wiki numbers frames exactly as the
+// replays count them: on 589 real hits from these moves, the attacker's
+// action counter on the damage frame was inside the wiki's window every
+// time, none a frame early or late. The states are confirmed both by
+// libmelee's action names and by the move the game records on real hits.
+//
+// Measured with these filled in: over the first 400 replays, 511 labelled
+// hits went from wrong or unresolved to right (500 of them previously
+// unresolved), against 6 new wrong answers and 1 right answer lost; on
+// replays 401-600 they added 253 right answers and cut 7 wrong ones.
+const SUPPLEMENTAL_STATE_MOVES = {
+  187: "floor_attack_back", // GROUND_ATTACK_UP: getting up from lying face up
+  195: "floor_attack_front", // GETUP_ATTACK: getting up from lying face down
+  257: "edge_attack_fast", // EDGE_ATTACK_QUICK: under 100%
+  256: "edge_attack_slow", // EDGE_ATTACK_SLOW: 100% and over
+};
+
+function supplementalEntry(characterName, actionStateId) {
+  const move = SUPPLEMENTAL_STATE_MOVES[actionStateId];
+  return move ? (ssbwiki.characters[characterName]?.[move] ?? null) : null;
+}
+
+/** Hit windows for a move the vendored data lacks, in getMoveHitFrameWindows' shape. */
+function getSupplementalHitFrameWindows(characterName, actionStateId) {
+  const entry = supplementalEntry(characterName, actionStateId);
+  if (!entry?.windows?.length || !entry.totalFrames) return [];
+  return entry.windows.map(({ start, end }) => ({ totalFrames: entry.totalFrames, start, end }));
+}
+
+/** Damage range for a move the vendored data lacks; null where the wiki gives none. */
+function getSupplementalDamageRange(characterName, actionStateId) {
+  const entry = supplementalEntry(characterName, actionStateId);
+  return entry?.damage ? { min: entry.damage.min, max: entry.damage.max } : null;
 }

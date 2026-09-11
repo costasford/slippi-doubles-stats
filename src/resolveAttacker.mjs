@@ -428,6 +428,52 @@ function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndi
   return null;
 }
 
+// A Sheik needle marks the moment it connects. Followed frame to frame, a
+// needle spawns flying (item state 0, 4 units a frame, a 30-frame timer);
+// when it hits something it switches to state 4 — slowed to about 2.35 units
+// a frame, its timer reset to 120 — and stays on screen rather than
+// vanishing, which is why the vanish-based item rule never sees these hits.
+// Measured over 400 doubles files: a flying needle making that switch within
+// 15 units of a victim, within a frame of the damage, belonged to the player
+// the game credits 477 times out of 488 (97.7%). A stuck needle knocked loose
+// by someone else's attack (state 2 to 4) pointed the wrong way all 4 times,
+// so only a needle that was flying — or appears already bounced — counts.
+//
+// It runs straight after the item rule and ahead of move timing, because
+// this is the needle recording its own hit rather than an inference from
+// animation timing. Measured: over the first 400 replays it fixed 22 hits
+// and turned no correct answer wrong or unresolved, and it was right on 716
+// of the 717 hits it claimed across 600.
+const NEEDLE_FLYING_STATE = 0;
+const NEEDLE_BOUNCED_STATE = 4;
+const NEEDLE_HIT_RADIUS = 15;
+const NEEDLE_HIT_WINDOW = 1;
+
+function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices) {
+  const victimPost = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!victimPost || !prevVictimPost) return null;
+  // A needle deals 3%, and staling only lowers it.
+  const damage = victimPost.percent - prevVictimPost.percent;
+  if (!(damage > 0) || damage > PROJECTILE_MAX_DAMAGE) return null;
+  const owners = new Set();
+  for (let t = frameNumber - NEEDLE_HIT_WINDOW; t <= frameNumber + NEEDLE_HIT_WINDOW; t++) {
+    const now = frames[t];
+    const victimAt = now?.players[victimIndex]?.post;
+    if (!victimAt) continue;
+    const before = frames[t - 1]?.items ?? [];
+    const flyingBefore = new Set(before.filter((it) => it.typeId === SHEIK_NEEDLE_ITEM && it.state === NEEDLE_FLYING_STATE).map((it) => it.spawnId));
+    const seenBefore = new Set(before.map((it) => it.spawnId));
+    for (const it of now.items ?? []) {
+      if (it.typeId !== SHEIK_NEEDLE_ITEM || it.state !== NEEDLE_BOUNCED_STATE) continue;
+      if (!flyingBefore.has(it.spawnId) && seenBefore.has(it.spawnId)) continue;
+      if (it.owner === victimIndex || !playerIndices.includes(it.owner)) continue;
+      if (Math.hypot(it.positionX - victimAt.positionX, it.positionY - victimAt.positionY) <= NEEDLE_HIT_RADIUS) owners.add(it.owner);
+    }
+  }
+  return owners.size === 1 ? { index: [...owners][0], method: "needle" } : null;
+}
+
 // Melee hitbox reach varies a lot by move (a sourspot jab barely extends
 // past the character model; a disjointed sword swing or a big aerial can
 // reach well beyond it) — kept generous since the real safeguard against a
@@ -924,6 +970,7 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   // rule its precision doesn't ship.
   return (
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices)) ??
+    allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??

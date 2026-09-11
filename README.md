@@ -38,13 +38,23 @@ players, hence the hard gate.
     throwing somebody else. A partner striking a held victim outranks the
     player merely holding them.
   - **Move timing** — is someone on a real active frame of their current
-    move (per-character frame data), within reach, with a move whose hitbox
-    damage fits the damage taken? When two players qualify, the one whose
-    `lastAttackLanded` just flipped wins over the one merely standing closer.
+    move, within reach, with a move whose hitbox damage fits the damage
+    taken? Frame data comes from slippi-js, with getup and ledge attacks
+    filled in from SSBWiki. Two doubles situations are handled explicitly.
+    An attacker hit on the very frame they connected is recorded already in
+    hitstun, so their attack never shows on an active frame; looking one
+    frame past their last pre-hit state finds it. And a swing that already
+    hit the victim, with no chance at a new hitbox since, is ruled out,
+    because a hitbox hits a given player once per activation. When two
+    players still qualify, the one whose `lastAttackLanded` just flipped wins
+    over the one merely standing closer.
   - **Items and projectiles** — an owned projectile that vanished on the
-    victim this frame, or one still within reach on the side its owner is
-    facing for a needle-sized hit. Team attack is always on in doubles, so a
-    teammate's laser counts.
+    victim; a Sheik needle switching into its "just hit" state right beside
+    the victim (a needle that connects bounces off rather than vanishing);
+    or, for a needle-sized hit, a shot still in flight within reach on the
+    side its owner is facing. A needle that missed and stuck in the stage
+    can't hit anyone, so stuck needles are ignored. Team attack is always on
+    in doubles, so a teammate's laser counts.
   - **Trades**, and a few special moves gated on their own frame data
     (Fox/Falco's Shine, Mario's Cape).
 
@@ -57,7 +67,10 @@ players, hence the hard gate.
 - **`src/framedata.mjs`** / **`src/data/framedata.json`** — vendored copy of
   `@slippi/slippi-js`'s own per-character move animation data (see the
   license note at the top of `framedata.mjs` for why it's copied in rather
-  than imported at runtime).
+  than imported at runtime). **`src/data/framedata-ssbwiki.json`** fills in
+  the floor and edge attacks that data lacks, read from SSBWiki's per-move
+  Melee pages by `scripts/fetch-ssbwiki-getup-ledge.mjs` with the page
+  revision recorded for every entry; the vendored file itself is untouched.
 - **`src/doublesConversionComputer.mjs`**, **`doublesComboComputer.mjs`** —
   vendored + restructured copies of upstream's computers: one state slot per
   *victim* instead of per fixed (attacker, victim) pair, with the attacker
@@ -111,17 +124,18 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.36%** of the time
-— 68,657 correct, 445 wrong. With the game's answer hidden it declines
-about a fifth of those hits rather than guess; in normal use they carry a
-valid `lastHitBy` and never reach the fallbacks at all.
+labelled hits), the resolver's own answers are right **99.43%** of the time
+— 69,456 correct, 400 wrong. With the game's answer hidden it declines
+just under a fifth of those hits rather than guess; in normal use they
+carry a valid `lastHitBy` and never reach the fallbacks at all.
 
 The figure that matters more is the one on replays no change was developed
 against. Changes are built and tuned on the first 400 replays, and replays
 401–600 (a 600-file run minus a 400-file run) are held out. There the
-resolver scores **99.40%**, with errors down 24% against 22% on the
-development set — the difference between a real mechanism and a rule fitted
-to its own evidence.
+resolver scores **99.49%**. A change is only kept if it holds up there as
+well: the most recent round cut errors by 14% on those unseen replays,
+against 8% on the ones it was developed on — the difference between a real
+mechanism and a rule fitted to its own evidence.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
@@ -134,8 +148,10 @@ outright. A Shine rule keyed on state and distance alone scored 56.5% on
 unseen replays until it was gated on the move's own frame data. A rule
 excluding swings that had already hit the victim was rebuilt three times,
 from a version that cost 221 correct attributions on the development set
-to one that costs none. Any new rule should be justified this way before it
-ships.
+to one that costs none. SSBWiki's getup and ledge attack windows went in
+only after checking them against 589 real hits, every one of which landed
+inside the wiki's window. Any new rule should be justified this way before
+it ships.
 
 **Real-world coverage** — run against every real doubles replay in one
 user's own collection (5,362 files, `scripts/batch-test-real-replays.mjs`):
@@ -178,6 +194,10 @@ LGPL-3.0-or-later, matching `@slippi/slippi-js`. Several files in `src/` are
 directly adapted from that project's source (see the license header at the
 top of each) and are derivative works under the same license; original files
 in this project are licensed the same way for consistency. See `LICENSE`.
+
+`src/data/framedata-ssbwiki.json` records frame data from SmashWiki
+(ssbwiki.com), whose content is licensed CC BY-SA; every entry names the
+page revision it was read from.
 
 None of this is affiliated with, endorsed by, or submitted to Project
 Slippi — it's independent analysis of publicly available, MIT/LGPL-licensed

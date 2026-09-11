@@ -338,25 +338,6 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221121T214041.slp",
-    "frame": 10047,
-    "method": "move-timing",
-    "dmg": 3,
-    "victim": "P2(Young Link)",
-    "victimSt": 85,
-    "guess": "P1(Jigglypuff)",
-    "guessSt": 67,
-    "guessDist": 23,
-    "truth": "P0(Sheik)",
-    "truthSt": 348,
-    "truthDist": 50.8,
-    "truthItem": {
-      "d": 14.394111226099133,
-      "framesBack": 0,
-      "typeId": 79
-    }
-  },
-  {
     "file": "Game_20221121T214432.slp",
     "frame": 5002,
     "method": "move-timing",
@@ -373,21 +354,6 @@
   },
   {
     "file": "Game_20221121T214432.slp",
-    "frame": 8060,
-    "method": "move-timing",
-    "dmg": 8,
-    "victim": "P0(Sheik)",
-    "victimSt": 87,
-    "guess": "P1(Jigglypuff)",
-    "guessSt": 71,
-    "guessDist": 19.6,
-    "truth": "P3(Marth)",
-    "truthSt": 257,
-    "truthDist": 13.4,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221121T214432.slp",
     "frame": 8388,
     "method": "move-timing",
     "dmg": 11.48,
@@ -400,25 +366,6 @@
     "truthSt": 60,
     "truthDist": 22.7,
     "truthItem": null
-  },
-  {
-    "file": "Game_20221121T214952.slp",
-    "frame": 1330,
-    "method": "move-timing",
-    "dmg": 2.73,
-    "victim": "P1(Jigglypuff)",
-    "victimSt": 85,
-    "guess": "P3(Marth)",
-    "guessSt": 358,
-    "guessDist": 20.7,
-    "truth": "P0(Sheik)",
-    "truthSt": 344,
-    "truthDist": 67,
-    "truthItem": {
-      "d": 11.50979100279753,
-      "framesBack": 0,
-      "typeId": 79
-    }
   },
   {
     "file": "Game_20221121T220958.slp",
@@ -534,40 +481,6 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221121T222007.slp",
-    "frame": 2162,
-    "method": "move-timing",
-    "dmg": 8,
-    "victim": "P2(Mario)",
-    "victimSt": 88,
-    "guess": "P1(Sheik)",
-    "guessSt": 67,
-    "guessDist": 13.1,
-    "truth": "P3(Marth)",
-    "truthSt": 257,
-    "truthDist": 21.4,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221121T222216.slp",
-    "frame": 197,
-    "method": "move-timing",
-    "dmg": 2.49,
-    "victim": "P0(Jigglypuff)",
-    "victimSt": 85,
-    "guess": "P3(Marth)",
-    "guessSt": 65,
-    "guessDist": 20.8,
-    "truth": "P1(Sheik)",
-    "truthSt": 348,
-    "truthDist": 77.8,
-    "truthItem": {
-      "d": 6.278013013722393,
-      "framesBack": 0,
-      "typeId": 79
-    }
-  },
-  {
     "file": "Game_20221121T222216.slp",
     "frame": 9544,
     "method": "move-timing",
@@ -645,25 +558,6 @@
     "truthSt": 60,
     "truthDist": 30.4,
     "truthItem": null
-  },
-  {
-    "file": "Game_20221121T224021.slp",
-    "frame": 1516,
-    "method": "move-timing",
-    "dmg": 2.73,
-    "victim": "P3(Marth)",
-    "victimSt": 85,
-    "guess": "P2(Mario)",
-    "guessSt": 65,
-    "guessDist": 18,
-    "truth": "P0(Sheik)",
-    "truthSt": 344,
-    "truthDist": 44.5,
-    "truthItem": {
-      "d": 7.968842097543187,
-      "framesBack": 0,
-      "typeId": 79
-    }
   },
   {
     "file": "Game_20221121T224345.slp",
@@ -903,21 +797,6 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221126T161809.slp",
-    "frame": 4419,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P0(Fox)",
-    "victimSt": 89,
-    "guess": "P1(Jigglypuff)",
-    "guessSt": 68,
-    "guessDist": 27.1,
-    "truth": "P2(Captain Falcon)",
-    "truthSt": 187,
-    "truthDist": 21.4,
-    "truthItem": null
-  },
-  {
     "file": "Game_20221126T174318.slp",
     "frame": 1698,
     "method": "move-timing",
@@ -945,21 +824,6 @@
     "truth": "P2(Fox)",
     "truthSt": 356,
     "truthDist": 15.9,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221126T175102.slp",
-    "frame": 4309,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P3(Jigglypuff)",
-    "victimSt": 87,
-    "guess": "P1(Fox)",
-    "guessSt": 67,
-    "guessDist": 26.9,
-    "truth": "P2(Fox)",
-    "truthSt": 187,
-    "truthDist": 25.1,
     "truthItem": null
   },
   {
@@ -1305,25 +1169,6 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221203T004028.slp",
-    "frame": 2952,
-    "method": "move-timing",
-    "dmg": 2.73,
-    "victim": "P2(Jigglypuff)",
-    "victimSt": 85,
-    "guess": "P1(Marth)",
-    "guessSt": 368,
-    "guessDist": 20.4,
-    "truth": "P3(Sheik)",
-    "truthSt": 42,
-    "truthDist": 64,
-    "truthItem": {
-      "d": 11.628812270725188,
-      "framesBack": 1,
-      "typeId": 79
-    }
-  },
-  {
     "file": "Game_20221203T004635.slp",
     "frame": 9242,
     "method": "move-timing",
@@ -1336,6 +1181,21 @@
     "truth": "P2(Jigglypuff)",
     "truthSt": 66,
     "truthDist": 18.7,
+    "truthItem": null
+  },
+  {
+    "file": "Game_20221203T005437.slp",
+    "frame": 5617,
+    "method": "move-timing",
+    "dmg": 7,
+    "victim": "P3(Jigglypuff)",
+    "victimSt": 86,
+    "guess": "P1(Captain Falcon)",
+    "guessSt": 257,
+    "guessDist": 23.2,
+    "truth": "P2(Marth)",
+    "truthSt": 347,
+    "truthDist": 32.1,
     "truthItem": null
   },
   {
@@ -1399,25 +1259,6 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221203T011532.slp",
-    "frame": 5467,
-    "method": "move-timing",
-    "dmg": 3,
-    "victim": "P2(Marth)",
-    "victimSt": 76,
-    "guess": "P3(Jigglypuff)",
-    "guessSt": 71,
-    "guessDist": 16.4,
-    "truth": "P1(Sheik)",
-    "truthSt": 344,
-    "truthDist": 33.6,
-    "truthItem": {
-      "d": 12.649435180786387,
-      "framesBack": 0,
-      "typeId": 79
-    }
-  },
-  {
     "file": "Game_20221203T011843.slp",
     "frame": 2789,
     "method": "move-timing",
@@ -1479,21 +1320,6 @@
     "truth": "P3(Fox)",
     "truthSt": 187,
     "truthDist": 20.5,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221206T150702.slp",
-    "frame": 7237,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P1(Fox)",
-    "victimSt": 88,
-    "guess": "P0(Fox)",
-    "guessSt": 237,
-    "guessDist": 16.6,
-    "truth": "P3(Fox)",
-    "truthSt": 195,
-    "truthDist": 13.5,
     "truthItem": null
   },
   {
@@ -1704,25 +1530,6 @@
     "truthItem": {
       "d": 16.157126214613086,
       "framesBack": 1,
-      "typeId": 79
-    }
-  },
-  {
-    "file": "Game_20221207T185503.slp",
-    "frame": 76,
-    "method": "move-timing",
-    "dmg": 2.73,
-    "victim": "P1(Peach)",
-    "victimSt": 82,
-    "guess": "P3(Fox)",
-    "guessSt": 74,
-    "guessDist": 9.6,
-    "truth": "P0(Sheik)",
-    "truthSt": 42,
-    "truthDist": 52,
-    "truthItem": {
-      "d": 3.1100314720579703,
-      "framesBack": 0,
       "typeId": 79
     }
   },
@@ -1979,40 +1786,6 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221210T170017.slp",
-    "frame": 4517,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P3(Jigglypuff)",
-    "victimSt": 87,
-    "guess": "P0(Sheik)",
-    "guessSt": 87,
-    "guessDist": 3.4,
-    "truth": "P1(Captain Falcon)",
-    "truthSt": 187,
-    "truthDist": 5.3,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221210T170348.slp",
-    "frame": 171,
-    "method": "move-timing",
-    "dmg": 3,
-    "victim": "P2(Luigi)",
-    "victimSt": 79,
-    "guess": "P3(Jigglypuff)",
-    "guessSt": 66,
-    "guessDist": 17.5,
-    "truth": "P0(Sheik)",
-    "truthSt": 344,
-    "truthDist": 84.8,
-    "truthItem": {
-      "d": 7.294377062987361,
-      "framesBack": 0,
-      "typeId": 79
-    }
-  },
-  {
     "file": "Game_20221210T170613.slp",
     "frame": 2823,
     "method": "move-timing",
@@ -2184,25 +1957,6 @@
     "truthSt": 356,
     "truthDist": 12.9,
     "truthItem": null
-  },
-  {
-    "file": "Game_20221211T212829.slp",
-    "frame": 3596,
-    "method": "move-timing",
-    "dmg": 3,
-    "victim": "P0(Fox)",
-    "victimSt": 85,
-    "guess": "P3(Falco)",
-    "guessSt": 74,
-    "guessDist": 5.1,
-    "truth": "P2(Sheik)",
-    "truthSt": 344,
-    "truthDist": 30.9,
-    "truthItem": {
-      "d": 10.836502527554961,
-      "framesBack": 0,
-      "typeId": 79
-    }
   },
   {
     "file": "Game_20221211T213055.slp",
@@ -2423,21 +2177,6 @@
     }
   },
   {
-    "file": "Game_20221212T154723.slp",
-    "frame": 7936,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P2(Marth)",
-    "victimSt": 89,
-    "guess": "P1(Jigglypuff)",
-    "guessSt": 72,
-    "guessDist": 8.8,
-    "truth": "P3(Captain Falcon)",
-    "truthSt": 187,
-    "truthDist": 24.6,
-    "truthItem": null
-  },
-  {
     "file": "Game_20221212T154959.slp",
     "frame": 1167,
     "method": "move-timing",
@@ -2474,21 +2213,6 @@
       "framesBack": 0,
       "typeId": 99
     }
-  },
-  {
-    "file": "Game_20221212T155556.slp",
-    "frame": 4689,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P0(Falco)",
-    "victimSt": 88,
-    "guess": "P1(Jigglypuff)",
-    "guessSt": 66,
-    "guessDist": 22.7,
-    "truth": "P2(Marth)",
-    "truthSt": 187,
-    "truthDist": 29.4,
-    "truthItem": null
   },
   {
     "file": "Game_20221212T155832.slp",
@@ -2533,21 +2257,6 @@
     "truth": "P3(Fox)",
     "truthSt": 80,
     "truthDist": 9.2,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221212T161453.slp",
-    "frame": 2675,
-    "method": "move-timing",
-    "dmg": 5.46,
-    "victim": "P0(Sheik)",
-    "victimSt": 89,
-    "guess": "P2(Luigi)",
-    "guessSt": 64,
-    "guessDist": 18.5,
-    "truth": "P3(Fox)",
-    "truthSt": 187,
-    "truthDist": 17,
     "truthItem": null
   },
   {
@@ -2600,6 +2309,21 @@
     }
   },
   {
+    "file": "Game_20221212T171458.slp",
+    "frame": 4539,
+    "method": "move-timing",
+    "dmg": 2,
+    "victim": "P2(Fox)",
+    "victimSt": 88,
+    "guess": "P1(Marth)",
+    "guessSt": 257,
+    "guessDist": 2.7,
+    "truth": "P3(Marth)",
+    "truthSt": 88,
+    "truthDist": 8.9,
+    "truthItem": null
+  },
+  {
     "file": "Game_20221212T172456.slp",
     "frame": 2036,
     "method": "move-timing",
@@ -2634,21 +2358,6 @@
     }
   },
   {
-    "file": "Game_20221212T172944.slp",
-    "frame": 7594,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P2(Fox)",
-    "victimSt": 89,
-    "guess": "P0(Jigglypuff)",
-    "guessSt": 87,
-    "guessDist": 3.5,
-    "truth": "P1(Marth)",
-    "truthSt": 187,
-    "truthDist": 19.9,
-    "truthItem": null
-  },
-  {
     "file": "Game_20221212T173522.slp",
     "frame": 2749,
     "method": "move-timing",
@@ -2676,21 +2385,6 @@
     "truth": "P1(Marth)",
     "truthSt": 60,
     "truthDist": 32.9,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221212T174039.slp",
-    "frame": 1819,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P3(Falco)",
-    "victimSt": 87,
-    "guess": "P0(Jigglypuff)",
-    "guessSt": 66,
-    "guessDist": 20.2,
-    "truth": "P1(Marth)",
-    "truthSt": 195,
-    "truthDist": 15,
     "truthItem": null
   },
   {
@@ -2741,25 +2435,6 @@
     "truthSt": 222,
     "truthDist": 3.3,
     "truthItem": null
-  },
-  {
-    "file": "Game_20221213T225957.slp",
-    "frame": 38,
-    "method": "move-timing",
-    "dmg": 2.73,
-    "victim": "P0(Jigglypuff)",
-    "victimSt": 85,
-    "guess": "P1(Marth)",
-    "guessSt": 71,
-    "guessDist": 21.1,
-    "truth": "P3(Sheik)",
-    "truthSt": 344,
-    "truthDist": 84.2,
-    "truthItem": {
-      "d": 4.614452997539063,
-      "framesBack": 0,
-      "typeId": 79
-    }
   },
   {
     "file": "Game_20221213T230249.slp",
@@ -2860,42 +2535,19 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221213T231457.slp",
-    "frame": 1194,
+    "file": "Game_20221214T225643.slp",
+    "frame": 3838,
     "method": "move-timing",
-    "dmg": 3,
-    "victim": "P1(Captain Falcon)",
-    "victimSt": 79,
-    "guess": "P0(Jigglypuff)",
-    "guessSt": 66,
-    "guessDist": 21.7,
+    "dmg": 6,
+    "victim": "P2(Marth)",
+    "victimSt": 88,
+    "guess": "P0(Marth)",
+    "guessSt": 257,
+    "guessDist": 9.7,
     "truth": "P3(Sheik)",
-    "truthSt": 344,
-    "truthDist": 84.7,
-    "truthItem": {
-      "d": 7.283295719273267,
-      "framesBack": 0,
-      "typeId": 79
-    }
-  },
-  {
-    "file": "Game_20221213T231457.slp",
-    "frame": 1196,
-    "method": "move-timing",
-    "dmg": 3,
-    "victim": "P1(Captain Falcon)",
-    "victimSt": 82,
-    "guess": "P0(Jigglypuff)",
-    "guessSt": 66,
-    "guessDist": 23,
-    "truth": "P3(Sheik)",
-    "truthSt": 344,
-    "truthDist": 84.7,
-    "truthItem": {
-      "d": 7.283295719273267,
-      "framesBack": 0,
-      "typeId": 79
-    }
+    "truthSt": 87,
+    "truthDist": 7.2,
+    "truthItem": null
   },
   {
     "file": "Game_20221214T225942.slp",
@@ -3090,25 +2742,6 @@
     "truthItem": {
       "d": 14.438074096968146,
       "framesBack": 1,
-      "typeId": 79
-    }
-  },
-  {
-    "file": "Game_20221214T233522.slp",
-    "frame": 6523,
-    "method": "move-timing",
-    "dmg": 2.73,
-    "victim": "P0(Marth)",
-    "victimSt": 85,
-    "guess": "P2(Sheik)",
-    "guessSt": 65,
-    "guessDist": 22.6,
-    "truth": "P3(Sheik)",
-    "truthSt": 344,
-    "truthDist": 53.4,
-    "truthItem": {
-      "d": 9.45073549256368,
-      "framesBack": 0,
       "typeId": 79
     }
   },
@@ -3340,25 +2973,6 @@
   },
   {
     "file": "Game_20221216T173041.slp",
-    "frame": 99,
-    "method": "move-timing",
-    "dmg": 2.73,
-    "victim": "P0(Marth)",
-    "victimSt": 79,
-    "guess": "P3(Peach)",
-    "guessSt": 50,
-    "guessDist": 24.2,
-    "truth": "P2(Sheik)",
-    "truthSt": 344,
-    "truthDist": 86.8,
-    "truthItem": {
-      "d": 8.712319735357083,
-      "framesBack": 0,
-      "typeId": 79
-    }
-  },
-  {
-    "file": "Game_20221216T173041.slp",
     "frame": 1483,
     "method": "move-timing",
     "dmg": 6,
@@ -3585,23 +3199,19 @@
     }
   },
   {
-    "file": "Game_20221216T180632.slp",
-    "frame": 94,
+    "file": "Game_20221216T181810.slp",
+    "frame": 7132,
     "method": "move-timing",
-    "dmg": 2.73,
-    "victim": "P3(Fox)",
-    "victimSt": 85,
-    "guess": "P0(Marth)",
-    "guessSt": 69,
-    "guessDist": 28.1,
-    "truth": "P2(Sheik)",
-    "truthSt": 344,
-    "truthDist": 84.8,
-    "truthItem": {
-      "d": 13.17297838038487,
-      "framesBack": 0,
-      "typeId": 79
-    }
+    "dmg": 6,
+    "victim": "P0(Marth)",
+    "victimSt": 88,
+    "guess": "P2(Jigglypuff)",
+    "guessSt": 257,
+    "guessDist": 18.4,
+    "truth": "P1(Captain Falcon)",
+    "truthSt": 88,
+    "truthDist": 14,
+    "truthItem": null
   },
   {
     "file": "Game_20221216T182122.slp",
@@ -3684,21 +3294,6 @@
   },
   {
     "file": "Game_20221217T212218.slp",
-    "frame": 4947,
-    "method": "move-timing",
-    "dmg": 8,
-    "victim": "P1(Jigglypuff)",
-    "victimSt": 87,
-    "guess": "P2(Fox)",
-    "guessSt": 57,
-    "guessDist": 19,
-    "truth": "P3(Marth)",
-    "truthSt": 257,
-    "truthDist": 19.7,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221217T212218.slp",
     "frame": 6243,
     "method": "move-timing",
     "dmg": 2,
@@ -3743,21 +3338,6 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221217T212655.slp",
-    "frame": 4697,
-    "method": "move-timing",
-    "dmg": 6,
-    "victim": "P2(Fox)",
-    "victimSt": 87,
-    "guess": "P1(Jigglypuff)",
-    "guessSt": 71,
-    "guessDist": 14.8,
-    "truth": "P0(Peach)",
-    "truthSt": 187,
-    "truthDist": 17.7,
-    "truthItem": null
-  },
-  {
     "file": "Game_20221217T213540.slp",
     "frame": 1014,
     "method": "move-timing",
@@ -3771,6 +3351,44 @@
     "truthSt": 219,
     "truthDist": 12.3,
     "truthItem": null
+  },
+  {
+    "file": "Game_20221217T215241.slp",
+    "frame": 4753,
+    "method": "move-timing",
+    "dmg": 3,
+    "victim": "P2(Fox)",
+    "victimSt": 85,
+    "guess": "P3(Marth)",
+    "guessSt": 187,
+    "guessDist": 24.1,
+    "truth": "P1(Sheik)",
+    "truthSt": 344,
+    "truthDist": 68.1,
+    "truthItem": {
+      "d": 16.85811493421558,
+      "framesBack": 1,
+      "typeId": 79
+    }
+  },
+  {
+    "file": "Game_20221217T215241.slp",
+    "frame": 4756,
+    "method": "move-timing",
+    "dmg": 3,
+    "victim": "P2(Fox)",
+    "victimSt": 85,
+    "guess": "P3(Marth)",
+    "guessSt": 187,
+    "guessDist": 24.1,
+    "truth": "P1(Sheik)",
+    "truthSt": 344,
+    "truthDist": 68.1,
+    "truthItem": {
+      "d": 16.50805981422549,
+      "framesBack": 1,
+      "typeId": 79
+    }
   },
   {
     "file": "Game_20221217T215453.slp",
@@ -3920,25 +3538,6 @@
     "truthItem": null
   },
   {
-    "file": "Game_20221217T224239.slp",
-    "frame": 62,
-    "method": "move-timing",
-    "dmg": 3,
-    "victim": "P2(Jigglypuff)",
-    "victimSt": 76,
-    "guess": "P1(Falco)",
-    "guessSt": 69,
-    "guessDist": 27,
-    "truth": "P0(Sheik)",
-    "truthSt": 344,
-    "truthDist": 84.8,
-    "truthItem": {
-      "d": 8.40786828262951,
-      "framesBack": 7,
-      "typeId": 79
-    }
-  },
-  {
     "file": "Game_20221217T224656.slp",
     "frame": 1872,
     "method": "move-timing",
@@ -3985,21 +3584,6 @@
     "truth": "P2(Jigglypuff)",
     "truthSt": 87,
     "truthDist": 10.7,
-    "truthItem": null
-  },
-  {
-    "file": "Game_20221217T225455.slp",
-    "frame": 2944,
-    "method": "move-timing",
-    "dmg": 7.52,
-    "victim": "P3(Pikachu)",
-    "victimSt": 88,
-    "guess": "P2(Jigglypuff)",
-    "guessSt": 68,
-    "guessDist": 18.7,
-    "truth": "P1(Falco)",
-    "truthSt": 257,
-    "truthDist": 17,
     "truthItem": null
   }
 ]
