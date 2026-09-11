@@ -50,17 +50,24 @@ const PAIRS = {
 // Fox/Falco special-move states that put a hitbox on anyone standing too
 // close, without the victim's lastHitBy ever updating.
 //
-// These are two different moves, and it took real data to tell them apart.
-// 0x133/0x134 are the Up-B (Firefox / Firebird) charge: SSBWiki describes
-// flames that damage anyone near the charging player, and the vendored
-// framedata carries exactly that timing — looping hits on frames 20, 22,
-// 24 ... 34. 0x169/0x168 were originally assumed to be the grounded half
-// of the same move; they are not. Cross-referencing every labelled hit's
-// attacker state against the standardised move id the game records shows
-// 0x168 carrying "Down B" on 100% of 90 hits — it's the Shine. Measuring
-// the counter values at which those hits land gives exactly frame 1,
-// matching SSBWiki's "the hitbox is active only on frame 1" for Reflector.
-const FOX_SPECIAL_HITBOX_STATES = [0x133, 0x134, 0x168, 0x169];
+// Only 0x168 belongs here, and checking the vendored data against the list
+// is what showed it. Cross-referencing every labelled hit's attacker state
+// against the standardised move id the game records shows 0x168 carrying
+// "Down B" on 100% of 90 hits — it's the Shine — and the frame data backs
+// that exactly: a 3-frame animation whose hitbox lives on frame 1, dealing
+// 5% for Fox and 8% for Falco, matching SSBWiki's "active only on frame 1"
+// for Reflector.
+//
+// The other three were wrong. 0x169 has an entry but no hit windows and no
+// hitboxes at all, so it cannot legitimately deal damage, yet it accounted
+// for 5 of this rule's 24 mis-attributions over 400 files. 0x133/0x134
+// have no entry whatsoever: at SPECIAL_STATE_OFFSET they would be
+// subactions 260/261, below the 295-320 band where Fox's specials actually
+// live, so they were never special states under this file's own mapping. A
+// previous version of this comment claimed the framedata carried looping
+// Firefox-charge hits on frames 20, 22, 24 ... 34 for them; it does not,
+// and nothing in the vendored data supports it.
+const FOX_SPECIAL_HITBOX_STATES = [0x168];
 const FOX_CHAR_ID = 2;
 const FALCO_CHAR_ID = 20;
 const FOX_SPECIAL_HITBOX_RADIUS = 20;
@@ -294,16 +301,34 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
     const dx = other.positionX - victimPost.positionX;
     const dy = other.positionY - victimPost.positionY;
     const dist = Math.sqrt(dx * dx + dy * dy);
+    const info = characters.getCharacterInfo(charId);
+    const damage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
+    // Gate the Shine the way the Cape below was always gated. State and
+    // distance alone credited any Fox parked in a held Shine for whatever
+    // happened near him: measured over 400 files this rule scored 69.6%,
+    // and only 56.5% on replays it had never been tuned against, with hits
+    // of 12%, 14%, even 18.5% attributed to a 5% move. Both gates come
+    // straight from the frame data — the hitbox exists on frame 1 of 3, and
+    // its damage is known — so this is the same evidence move timing
+    // already uses to refuse those hits one step earlier in the chain.
+    const shineRange = info != null ? getMoveDamageRange(info.name, other.actionStateId) : null;
     const isCharging =
-      (charId === FOX_CHAR_ID || charId === FALCO_CHAR_ID) && FOX_SPECIAL_HITBOX_STATES.includes(other.actionStateId) && dist <= FOX_SPECIAL_HITBOX_RADIUS;
-    const capeDamage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
+      (charId === FOX_CHAR_ID || charId === FALCO_CHAR_ID) &&
+      FOX_SPECIAL_HITBOX_STATES.includes(other.actionStateId) &&
+      dist <= FOX_SPECIAL_HITBOX_RADIUS &&
+      info != null &&
+      isOnHitFrame(info.name, other) &&
+      damage !== null &&
+      shineRange !== null &&
+      damage >= shineRange.min * MOVE_DAMAGE_FLOOR &&
+      damage <= shineRange.max * MOVE_DAMAGE_CEILING;
     const isCaping =
       (charId === MARIO_CHAR_ID || charId === DR_MARIO_CHAR_ID) &&
       CAPE_STATES.includes(other.actionStateId) &&
       dist <= CAPE_RADIUS &&
-      capeDamage !== null &&
-      capeDamage >= CAPE_MIN_DAMAGE &&
-      capeDamage <= CAPE_MAX_DAMAGE;
+      damage !== null &&
+      damage >= CAPE_MIN_DAMAGE &&
+      damage <= CAPE_MAX_DAMAGE;
     if (isCharging || isCaping) candidates.push({ otherIdx, dist, method: isCharging ? "fox-special" : "cape" });
   }
   if (candidates.length === 1) return { index: candidates[0].otherIdx, method: candidates[0].method };
