@@ -1,0 +1,143 @@
+// Which labelled hits does a change actually flip?
+//
+// The accuracy harness reports totals per variant, which hides what a
+// decision turns on: a change that fixes 116 errors and breaks 35 correct
+// attributions nets the same headline as one that fixes 81 and breaks
+// nothing. This resolves every labelled hit under two configurations in the
+// same process and lists the transitions — right to wrong, right to
+// unresolved, wrong to right — with enough context to go and look.
+//
+// Each configuration gets its own instance of the resolver: ES modules are
+// cached per URL, so importing with a distinct query string evaluates the
+// module afresh, and it reads SDS_EXPERIMENTS at evaluation time.
+//
+// Usage: node scripts/diff-variants.mjs <folder> --a "" --b "spent-exclusion" [--limit N] [--show N]
+
+import fs from "node:fs";
+import path from "node:path";
+import { SlippiGame, characters, isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js/node";
+
+const root = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "D:/Slippi/doubles";
+const opt = (flag, dflt) => {
+  const i = process.argv.indexOf(flag);
+  return i !== -1 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : dflt;
+};
+const LIMIT = Number(opt("--limit", 400));
+const SHOW = Number(opt("--show", 20));
+const A_EXPERIMENTS = opt("--a", "");
+const B_EXPERIMENTS = opt("--b", "");
+const INVALID_SENTINEL = 6;
+
+async function resolverWith(tag, experiments) {
+  process.env.SDS_EXPERIMENTS = experiments;
+  const url = new URL(`../src/resolveAttacker.mjs?variant=${tag}`, import.meta.url);
+  return (await import(url.href)).resolveAttacker;
+}
+const resolveA = await resolverWith("a", A_EXPERIMENTS);
+const resolveB = await resolverWith("b", B_EXPERIMENTS);
+
+function walk(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else if (entry.name.toLowerCase().endsWith(".slp")) out.push(full);
+  }
+  return out;
+}
+
+const outcome = (got, truth) => (got == null ? "unresolved" : got.index === truth ? "right" : "wrong");
+
+const summary = { fixed: 0, broke: 0, rightToUnresolved: 0, wrongToUnresolved: 0, unresolvedToWrong: 0, wrongToOtherWrong: 0 };
+const transitions = new Map();
+const samples = new Map();
+const lostByTrueMove = new Map();
+
+for (const file of walk(root).slice(0, LIMIT)) {
+  let settings, frames;
+  try {
+    const game = new SlippiGame(file);
+    settings = game.getSettings();
+    if (!settings?.players || settings.players.length < 3) continue;
+    frames = game.getFrames();
+  } catch {
+    continue;
+  }
+  const idxs = settings.players.map((p) => p.playerIndex);
+  const cbi = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
+  const charName = (i) => characters.getCharacterInfo(cbi.get(i))?.name ?? "?";
+  const keys = Object.keys(frames)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  for (const k of keys) {
+    const f = frames[k];
+    const prev = frames[k - 1];
+    if (!f?.players || !prev?.players) continue;
+    if (!idxs.every((i) => f.players[i]?.post && prev.players[i]?.post)) continue;
+
+    for (const v of idxs) {
+      const po = f.players[v].post;
+      const dmg = calcDamageTaken(po, prev.players[v].post);
+      if (!dmg) continue;
+      const st = po.actionStateId;
+      if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st))) continue;
+      const truth = po.lastHitBy;
+      if (truth == null || !idxs.includes(truth) || truth === v) continue;
+
+      po.lastHitBy = INVALID_SENTINEL;
+      let a;
+      let b;
+      try {
+        a = resolveA(f, v, idxs, cbi, frames, k);
+        b = resolveB(f, v, idxs, cbi, frames, k);
+      } finally {
+        po.lastHitBy = truth;
+      }
+      const oa = outcome(a, truth);
+      const ob = outcome(b, truth);
+      if (oa === ob && a?.index === b?.index) continue;
+
+      if (oa !== "right" && ob === "right") summary.fixed++;
+      else if (oa === "right" && ob === "wrong") summary.broke++;
+      else if (oa === "right" && ob === "unresolved") summary.rightToUnresolved++;
+      else if (oa === "wrong" && ob === "unresolved") summary.wrongToUnresolved++;
+      else if (oa === "unresolved" && ob === "wrong") summary.unresolvedToWrong++;
+      else if (oa === "wrong" && ob === "wrong") summary.wrongToOtherWrong++;
+
+      const key = `${oa} (${a?.method ?? "none"})  ->  ${ob} (${b?.method ?? "none"})`;
+      transitions.set(key, (transitions.get(key) || 0) + 1);
+      const tp = f.players[truth].post;
+      const row =
+        `${path.basename(file)} f${k}  victim P${v} ${charName(v)} st=${st} dmg=${dmg.toFixed(2)}  ` +
+        `truth P${truth} ${charName(truth)} st=${tp.actionStateId}  ` +
+        `A:${a ? `P${a.index} ${charName(a.index)}` : "-"}  B:${b ? `P${b.index} ${charName(b.index)}` : "-"}`;
+      if (!samples.has(key)) samples.set(key, []);
+      if (samples.get(key).length < SHOW) samples.get(key).push(row);
+      if (oa === "right" && ob !== "right") {
+        const move = `${charName(truth)} st=${tp.actionStateId}`;
+        lostByTrueMove.set(move, (lostByTrueMove.get(move) || 0) + 1);
+      }
+    }
+  }
+}
+
+console.log(`A = [${A_EXPERIMENTS || "default"}]   B = [${B_EXPERIMENTS || "default"}]   ${LIMIT} files\n`);
+console.log(`fixed (A wrong or unresolved -> B right):  ${summary.fixed}`);
+console.log(`broke (A right -> B wrong):                 ${summary.broke}`);
+console.log(`lost  (A right -> B unresolved):            ${summary.rightToUnresolved}`);
+console.log(`wrong -> unresolved:                        ${summary.wrongToUnresolved}`);
+console.log(`unresolved -> wrong:                        ${summary.unresolvedToWrong}`);
+console.log(`wrong -> a different wrong answer:          ${summary.wrongToOtherWrong}`);
+
+console.log("\ntransitions:");
+for (const [key, n] of [...transitions.entries()].sort((x, y) => y[1] - x[1])) console.log(`  ${String(n).padStart(5)}  ${key}`);
+
+console.log("\ntrue attacker's move, where A was right and B is not:");
+for (const [move, n] of [...lostByTrueMove.entries()].sort((x, y) => y[1] - x[1])) console.log(`  ${String(n).padStart(4)}  ${move}`);
+
+for (const [key, rows] of samples) {
+  if (!key.startsWith("right")) continue;
+  console.log(`\n--- ${key} ---`);
+  for (const r of rows) console.log(`  ${r}`);
+}
