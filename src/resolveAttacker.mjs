@@ -493,6 +493,25 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // the narrowing that buys the other 59. It also drags the grab branch
     // back off 100%, since that branch calls this one directly. One known,
     // explained error beats a broad rule that quietly costs 23 more.
+    // Widening as a *fallback* rather than a replacement — strict check
+    // first, the 4-frame window only when nobody flipped on the damage
+    // frame — is the obvious repair for that, and it fails too: 401 errors
+    // against 391 over 400 files, and 588 against 577 over 600.
+    //
+    // The reason to reject it is instability, not weakness. What it
+    // converts out of the fall-through runs -1 correct / +10 wrong over the
+    // first 400 files, then +10 correct / +1 wrong over the next 200 — the
+    // same rule, adjacent samples, near-zero and then near-perfect. Across
+    // all 600 it nets +9 correct and +11 wrong, a coin flip against a
+    // resolver averaging 99.2%, so every case it claims dilutes the rest
+    // while the totals get worse. A signal that swings that far between
+    // samples is not one to build on whichever way the next sample lands,
+    // and a single slice would have argued convincingly for either verdict.
+    //
+    // It does leave the residual unexplained. The errors whose true
+    // attacker is already in a damage state by the time the percent moves
+    // are not simply cases of the flip trailing the tick, or this would
+    // have caught them consistently rather than half the time.
     const prevFrame = frames?.[frameNumber - 1];
     let narrowed = disambiguateByFreshHit(candidates, frame, prevFrame);
     if (narrowed.length !== 1) narrowed = disambiguateByGrabProximity(narrowed, frame, victimIndex);
