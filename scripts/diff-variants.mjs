@@ -11,10 +11,21 @@
 // cached per URL, so importing with a distinct query string evaluates the
 // module afresh, and it reads SDS_EXPERIMENTS at evaluation time.
 //
-// Usage: node scripts/diff-variants.mjs <folder> --a "" --b "spent-exclusion" [--limit N] [--show N]
+// The experiment flags only reach resolveAttacker.mjs itself; both instances
+// share one framedata.mjs. To diff a change to the frame data, load one side
+// from another copy of src/ with --a-src / --b-src: every module in a copy,
+// framedata.mjs and its JSON included, is a separate instance. To compare the
+// working tree against the last commit:
+//   mkdir -p .cache/head && git archive HEAD src | tar -x -C .cache/head
+//   node scripts/diff-variants.mjs <folder> --a-src .cache/head/src
+// Keep the copy inside the project, so its import of @slippi/slippi-js still
+// finds node_modules.
+//
+// Usage: node scripts/diff-variants.mjs <folder> --a "" --b "spent-exclusion" [--a-src dir] [--b-src dir] [--limit N] [--show N]
 
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { SlippiGame, characters, isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js/node";
 
 const root = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "D:/Slippi/doubles";
@@ -26,15 +37,18 @@ const LIMIT = Number(opt("--limit", 400));
 const SHOW = Number(opt("--show", 20));
 const A_EXPERIMENTS = opt("--a", "");
 const B_EXPERIMENTS = opt("--b", "");
+const A_SRC = opt("--a-src", "");
+const B_SRC = opt("--b-src", "");
 const INVALID_SENTINEL = 6;
 
-async function resolverWith(tag, experiments) {
+async function resolverWith(tag, experiments, srcDir) {
   process.env.SDS_EXPERIMENTS = experiments;
-  const url = new URL(`../src/resolveAttacker.mjs?variant=${tag}`, import.meta.url);
+  const base = srcDir ? pathToFileURL(path.resolve(srcDir) + path.sep) : new URL("../src/", import.meta.url);
+  const url = new URL(`resolveAttacker.mjs?variant=${tag}`, base);
   return (await import(url.href)).resolveAttacker;
 }
-const resolveA = await resolverWith("a", A_EXPERIMENTS);
-const resolveB = await resolverWith("b", B_EXPERIMENTS);
+const resolveA = await resolverWith("a", A_EXPERIMENTS, A_SRC);
+const resolveB = await resolverWith("b", B_EXPERIMENTS, B_SRC);
 
 function walk(dir) {
   const out = [];
@@ -122,7 +136,8 @@ for (const file of walk(root).slice(0, LIMIT)) {
   }
 }
 
-console.log(`A = [${A_EXPERIMENTS || "default"}]   B = [${B_EXPERIMENTS || "default"}]   ${LIMIT} files\n`);
+const describe = (experiments, src) => `[${experiments || "default"}]${src ? ` from ${src}` : ""}`;
+console.log(`A = ${describe(A_EXPERIMENTS, A_SRC)}   B = ${describe(B_EXPERIMENTS, B_SRC)}   ${LIMIT} files\n`);
 console.log(`fixed (A wrong or unresolved -> B right):  ${summary.fixed}`);
 console.log(`broke (A right -> B wrong):                 ${summary.broke}`);
 console.log(`lost  (A right -> B unresolved):            ${summary.rightToUnresolved}`);
