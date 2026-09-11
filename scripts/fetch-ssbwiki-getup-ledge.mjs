@@ -11,6 +11,14 @@
 // no summarising step to transcribe them wrongly, checks the strip against
 // the table, and records the exact page revision every entry came from.
 //
+// About half the cast has no page for some of these moves. Their character
+// page ("<Character> (SSBM)") still lists every move's damage in its moveset
+// table — the MovesetTable template's floorfdmg, floorbdmg, edgefdmg and
+// edgesdmg fields — so those are recorded too, with that page's revision,
+// and framedata.mjs uses them only where the move's own page gives no damage.
+// Frame windows for the moves with no page come from libmelee instead
+// (scripts/extract-libmelee-getup-ledge.mjs).
+//
 // Writes src/data/framedata-ssbwiki.json. The vendored
 // src/data/framedata.json stays byte-for-byte slippi-js's.
 //
@@ -35,6 +43,13 @@ const MOVES = {
   floor_attack_back: "Floor attack (back)",
   edge_attack_fast: "Edge attack (fast)",
   edge_attack_slow: "Edge attack (slow)",
+};
+// The character page's moveset table field giving each move's damage.
+const TABLE_FIELDS = {
+  floor_attack_front: "floorfdmg",
+  floor_attack_back: "floorbdmg",
+  edge_attack_fast: "edgefdmg",
+  edge_attack_slow: "edgesdmg",
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -113,6 +128,16 @@ function parseDamage(wikitext) {
   return values.length ? { min: Math.min(...values), max: Math.max(...values) } : null;
 }
 
+// One moveset table field, "6% (body), 8% (legs)" -> 6-8, keeping the
+// field's own text for the record.
+function parseTableDamage(wikitext, field) {
+  const m = new RegExp(`^\\|\\s*${field}\\s*=(.*)$`, "m").exec(wikitext);
+  if (!m) return null;
+  const text = m[1].trim();
+  const values = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:[-–]\s*(\d+(?:\.\d+)?))?\s*%/g)].flatMap((x) => (x[2] ? [Number(x[1]), Number(x[2])] : [Number(x[1])]));
+  return { text, min: values.length ? Math.min(...values) : null, max: values.length ? Math.max(...values) : null };
+}
+
 const sameWindows = (a, b) => a.length === b.length && a.every((w, i) => w.start === b[i].start && w.end === b[i].end);
 
 const out = {
@@ -120,11 +145,14 @@ const out = {
   fetched: new Date().toISOString(),
   moves: MOVES,
   characters: {},
+  movesetTables: {},
 };
 const report = [];
+const tableReport = [];
 
 for (const character of CHARACTERS) {
-  const titles = Object.values(MOVES).map((move) => `${character} (SSBM)/${move}`);
+  const characterTitle = `${character} (SSBM)`;
+  const titles = [...Object.values(MOVES).map((move) => `${character} (SSBM)/${move}`), characterTitle];
   let pages;
   try {
     pages = await fetchPages(titles);
@@ -160,12 +188,51 @@ for (const character of CHARACTERS) {
     const note = !strip ? "  (no frame strip — timing table only)" : !table ? "  (no timing table to cross-check)" : agrees ? "" : "  !! strip and table disagree";
     report.push(`${label} windows=[${w}] total=${strip?.totalFrames ?? table?.animationLength ?? "?"} dmg=${damage ? `${damage.min}-${damage.max}` : "?"}${note}`);
   }
+
+  const characterPage = pages.get(characterTitle);
+  const characterRevision = characterPage?.revisions?.[0];
+  const characterText = characterRevision?.slots?.main?.content;
+  if (!characterPage || characterPage.missing || !characterText) {
+    tableReport.push(`${character.padEnd(17)} no character page`);
+  } else {
+    const damage = Object.fromEntries(Object.entries(TABLE_FIELDS).map(([key, field]) => [key, parseTableDamage(characterText, field)]));
+    out.movesetTables[character] = {
+      page: characterPage.title,
+      revision: characterRevision.revid,
+      permalink: `https://www.ssbwiki.com/index.php?oldid=${characterRevision.revid}`,
+      damage,
+    };
+    for (const [key, d] of Object.entries(damage)) {
+      const pageDamage = out.characters[character][key]?.damage;
+      const parsed = d && d.min !== null;
+      const note = !parsed
+        ? "  !! no damage parsed"
+        : !pageDamage
+          ? ""
+          : pageDamage.min === d.min && pageDamage.max === d.max
+            ? "  (the move's page agrees)"
+            : `  !! the move's page says ${pageDamage.min}-${pageDamage.max}`;
+      tableReport.push(`${character.padEnd(17)} ${key.padEnd(19)} ${d ? `"${d.text}"` : "(field missing)"}${parsed ? ` -> ${d.min}-${d.max}` : ""}${note}`);
+    }
+  }
   await sleep(DELAY_MS);
 }
 
 fs.writeFileSync(OUT, JSON.stringify(out, null, 2) + "\n", "utf8");
 for (const line of report) console.log(line);
 const entries = Object.values(out.characters).flatMap((c) => Object.values(c));
-console.log(`\n${entries.length} entries written to src/data/framedata-ssbwiki.json`);
+console.log(`\n${entries.length} move pages written to src/data/framedata-ssbwiki.json`);
 console.log(`  strip and table agree: ${entries.filter((e) => e.stripAndTableAgree).length}`);
 console.log(`  no windows parsed:     ${entries.filter((e) => !e.windows.length).length}`);
+
+console.log("\nmoveset table damage, from each character's page:");
+for (const line of tableReport) console.log(line);
+const tableDamage = Object.entries(out.movesetTables).flatMap(([character, t]) => Object.entries(t.damage).map(([key, d]) => ({ character, key, d })));
+const parsed = tableDamage.filter(({ d }) => d && d.min !== null);
+const both = parsed.filter(({ character, key }) => out.characters[character]?.[key]?.damage);
+const agree = both.filter(({ character, key, d }) => {
+  const p = out.characters[character][key].damage;
+  return p.min === d.min && p.max === d.max;
+});
+console.log(`\ncharacter pages read: ${Object.keys(out.movesetTables).length}; moves with table damage: ${parsed.length} of ${CHARACTERS.length * Object.keys(MOVES).length}`);
+console.log(`where the move's own page also gives damage: ${both.length}, the same range: ${agree.length}`);

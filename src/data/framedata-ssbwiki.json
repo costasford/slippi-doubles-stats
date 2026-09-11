@@ -1,6 +1,6 @@
 {
   "source": "SmashWiki (https://www.ssbwiki.com), content licensed CC BY-SA. Each entry records the page and revision it was read from.",
-  "fetched": "2026-09-11T14:40:24.845Z",
+  "fetched": "2026-09-11T21:13:32.676Z",
   "moves": {
     "floor_attack_front": "Floor attack (front)",
     "floor_attack_back": "Floor attack (back)",
@@ -1018,6 +1018,710 @@
           "max": 8
         },
         "stripAndTableAgree": true
+      }
+    }
+  },
+  "movesetTables": {
+    "Captain Falcon": {
+      "page": "Captain Falcon (SSBM)",
+      "revision": 2060033,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2060033",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        },
+        "edge_attack_slow": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        }
+      }
+    },
+    "Donkey Kong": {
+      "page": "Donkey Kong (SSBM)",
+      "revision": 2053386,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "Fox": {
+      "page": "Fox (SSBM)",
+      "revision": 2059580,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059580",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6% (body), 8% (legs)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "6% (body), 8% (legs)",
+          "min": 6,
+          "max": 8
+        }
+      }
+    },
+    "Mr. Game & Watch": {
+      "page": "Mr. Game & Watch (SSBM)",
+      "revision": 2058661,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2058661",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6% (body), 8% (bell)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "6% (body), 8% (bell)",
+          "min": 6,
+          "max": 8
+        }
+      }
+    },
+    "Kirby": {
+      "page": "Kirby (SSBM)",
+      "revision": 2060127,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2060127",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_slow": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        }
+      }
+    },
+    "Bowser": {
+      "page": "Bowser (SSBM)",
+      "revision": 2054851,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2054851",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "12%",
+          "min": 12,
+          "max": 12
+        },
+        "edge_attack_fast": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "Link": {
+      "page": "Link (SSBM)",
+      "revision": 2060092,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2060092",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        }
+      }
+    },
+    "Luigi": {
+      "page": "Luigi (SSBM)",
+      "revision": 2055800,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055800",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6% (body), 8% (legs)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "Mario": {
+      "page": "Mario (SSBM)",
+      "revision": 2056529,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2056529",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6% (body), 8% (legs)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "Marth": {
+      "page": "Marth (SSBM)",
+      "revision": 2059682,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059682",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8% (sword), 6% (hilt)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "8% (sword), 6% (hilt)",
+          "min": 6,
+          "max": 8
+        }
+      }
+    },
+    "Mewtwo": {
+      "page": "Mewtwo (SSBM)",
+      "revision": 2045185,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2045185",
+      "damage": {
+        "floor_attack_front": {
+          "text": "7% (tail), 5% (sides)",
+          "min": 5,
+          "max": 7
+        },
+        "floor_attack_back": {
+          "text": "6% (tail), 5% (sides)",
+          "min": 5,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6% (body), 8% (tail)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "Ness": {
+      "page": "Ness (SSBM)",
+      "revision": 2059562,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059562",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "Peach": {
+      "page": "Peach (SSBM)",
+      "revision": 2054986,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2054986",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6% (front hit), 8%/6% (back hit legs/body)",
+          "min": 6,
+          "max": 8
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_slow": {
+          "text": "10% (feet), 8% (body)",
+          "min": 8,
+          "max": 10
+        }
+      }
+    },
+    "Pikachu": {
+      "page": "Pikachu (SSBM)",
+      "revision": 2055762,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055762",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        }
+      }
+    },
+    "Ice Climbers": {
+      "page": "Ice Climbers (SSBM)",
+      "revision": 2038165,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2038165",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6% (body), 8% (hammer)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "8% (body), 10% (hammer)",
+          "min": 8,
+          "max": 10
+        }
+      }
+    },
+    "Jigglypuff": {
+      "page": "Jigglypuff (SSBM)",
+      "revision": 2045470,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2045470",
+      "damage": {
+        "floor_attack_front": {
+          "text": "8% (foot), 6% (body)",
+          "min": 6,
+          "max": 8
+        },
+        "floor_attack_back": {
+          "text": "8% (foot), 6% (body)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_fast": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_slow": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        }
+      }
+    },
+    "Samus": {
+      "page": "Samus (SSBM)",
+      "revision": 2059583,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059583",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        },
+        "edge_attack_slow": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "Yoshi": {
+      "page": "Yoshi (SSBM)",
+      "revision": 2059564,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059564",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_slow": {
+          "text": "12%",
+          "min": 12,
+          "max": 12
+        }
+      }
+    },
+    "Zelda": {
+      "page": "Zelda (SSBM)",
+      "revision": 2054716,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2054716",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6% (front hit), 8%/6% (back hit legs/body)",
+          "min": 6,
+          "max": 8
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_slow": {
+          "text": "10% (arm), 8% (body)",
+          "min": 8,
+          "max": 10
+        }
+      }
+    },
+    "Sheik": {
+      "page": "Sheik (SSBM)",
+      "revision": 2059888,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059888",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "6% (body), 8% (arm)",
+          "min": 6,
+          "max": 8
+        }
+      }
+    },
+    "Falco": {
+      "page": "Falco (SSBM)",
+      "revision": 2059195,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059195",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6% (body), 8% (legs)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "6% (body), 8% (legs)",
+          "min": 6,
+          "max": 8
+        }
+      }
+    },
+    "Young Link": {
+      "page": "Young Link (SSBM)",
+      "revision": 2052292,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2052292",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        }
+      }
+    },
+    "Dr. Mario": {
+      "page": "Dr. Mario (SSBM)",
+      "revision": 2052932,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2052932",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "6% (body), 8% (legs)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "Roy": {
+      "page": "Roy (SSBM)",
+      "revision": 2051471,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2051471",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8% (sword), 6% (hilt)",
+          "min": 6,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "8% (sword), 6% (hilt)",
+          "min": 6,
+          "max": 8
+        }
+      }
+    },
+    "Pichu": {
+      "page": "Pichu (SSBM)",
+      "revision": 2051987,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2051987",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        },
+        "edge_attack_slow": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        }
+      }
+    },
+    "Ganondorf": {
+      "page": "Ganondorf (SSBM)",
+      "revision": 2060107,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2060107",
+      "damage": {
+        "floor_attack_front": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "floor_attack_back": {
+          "text": "6%",
+          "min": 6,
+          "max": 6
+        },
+        "edge_attack_fast": {
+          "text": "10%",
+          "min": 10,
+          "max": 10
+        },
+        "edge_attack_slow": {
+          "text": "8%",
+          "min": 8,
+          "max": 8
+        }
       }
     }
   }

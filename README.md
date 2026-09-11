@@ -40,14 +40,15 @@ players, hence the hard gate.
   - **Move timing** — is someone on a real active frame of their current
     move, within reach, with a move whose hitbox damage fits the damage
     taken? Frame data comes from slippi-js, with getup and ledge attacks
-    filled in from SSBWiki. Two doubles situations are handled explicitly.
-    An attacker hit on the very frame they connected is recorded already in
-    hitstun, so their attack never shows on an active frame; looking one
-    frame past their last pre-hit state finds it. And a swing that already
-    hit the victim, with no chance at a new hitbox since, is ruled out,
-    because a hitbox hits a given player once per activation. When two
-    players still qualify, the one whose `lastAttackLanded` just flipped wins
-    over the one merely standing closer.
+    filled in from SSBWiki and libmelee. Two doubles situations are handled
+    explicitly. An attacker hit on the very frame they connected is
+    recorded already in hitstun, so their attack never shows on an active
+    frame; looking one frame past their last pre-hit state finds it. And a
+    swing that already hit the victim, with no chance at a new hitbox
+    since, is ruled out, because a hitbox hits a given player once per
+    activation. When two players still qualify, the one whose
+    `lastAttackLanded` just flipped wins over the one merely standing
+    closer.
   - **Items and projectiles** — an owned projectile that vanished on the
     victim; a Sheik needle switching into its "just hit" state right beside
     the victim (a needle that connects bounces off rather than vanishing);
@@ -67,10 +68,16 @@ players, hence the hard gate.
 - **`src/framedata.mjs`** / **`src/data/framedata.json`** — vendored copy of
   `@slippi/slippi-js`'s own per-character move animation data (see the
   license note at the top of `framedata.mjs` for why it's copied in rather
-  than imported at runtime). **`src/data/framedata-ssbwiki.json`** fills in
-  the floor and edge attacks that data lacks, read from SSBWiki's per-move
-  Melee pages by `scripts/fetch-ssbwiki-getup-ledge.mjs` with the page
-  revision recorded for every entry; the vendored file itself is untouched.
+  than imported at runtime). The floor and edge attacks that data lacks are
+  filled in from two sources, SSBWiki first. **`src/data/framedata-ssbwiki.json`**
+  holds SSBWiki's per-move Melee pages, plus the damage each character's
+  page lists in its moveset table, read by
+  `scripts/fetch-ssbwiki-getup-ledge.mjs` with the page revision recorded
+  for every entry. **`src/data/framedata-libmelee.json`** covers the 52
+  moves the wiki has no page for — all of Sheik's, for one — from libmelee's
+  frame-by-frame recording of the running game, extracted at a pinned
+  commit by `scripts/extract-libmelee-getup-ledge.mjs`. The vendored file
+  itself is untouched.
 - **`src/doublesConversionComputer.mjs`**, **`doublesComboComputer.mjs`** —
   vendored + restructured copies of upstream's computers: one state slot per
   *victim* instead of per fixed (attacker, victim) pair, with the attacker
@@ -125,7 +132,7 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 
 Across the first 600 replays of one real doubles collection (86,020
 labelled hits), the resolver's own answers are right **99.43%** of the time
-— 69,456 correct, 400 wrong. With the game's answer hidden it declines
+— 69,691 correct, 401 wrong. With the game's answer hidden it declines
 just under a fifth of those hits rather than guess; in normal use they
 carry a valid `lastHitBy` and never reach the fallbacks at all.
 
@@ -133,14 +140,16 @@ The figure that matters more is the one on replays no change was developed
 against. Changes are built and tuned on the first 400 replays, and replays
 401–600 (a 600-file run minus a 400-file run) are held out. There the
 resolver scores **99.49%**. A change is only kept if it holds up there as
-well: the most recent round cut errors by 14% on those unseen replays,
-against 8% on the ones it was developed on — the difference between a real
-mechanism and a rule fitted to its own evidence.
+well. The needle round cut errors by 14% on those unseen replays, against
+8% on the ones it was developed on — the difference between a real
+mechanism and a rule fitted to its own evidence — and the round after it
+answered 84 more unseen hits without a single new wrong answer there.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
 resolves every labelled hit under two settings and lists each one that
-flipped.
+flipped. It can load one side from a copy of the last commit, which is how
+a change to the frame data gets diffed.
 
 This has repeatedly changed the design rather than just decorating it. A
 hitlag-based rule that fired confidently scored **11.8%** and was deleted
@@ -150,8 +159,10 @@ excluding swings that had already hit the victim was rebuilt three times,
 from a version that cost 221 correct attributions on the development set
 to one that costs none. SSBWiki's getup and ledge attack windows went in
 only after checking them against 589 real hits, every one of which landed
-inside the wiki's window. Any new rule should be justified this way before
-it ships.
+inside the wiki's window; libmelee's windows for the moves the wiki has no
+page for went through the same check on 180 more, and the two sources agree
+on 50 of the 51 moves both have. Any new rule should be justified this way
+before it ships.
 
 **Real-world coverage** — run against every real doubles replay in one
 user's own collection (5,362 files, `scripts/batch-test-real-replays.mjs`):
@@ -198,6 +209,10 @@ in this project are licensed the same way for consistency. See `LICENSE`.
 `src/data/framedata-ssbwiki.json` records frame data from SmashWiki
 (ssbwiki.com), whose content is licensed CC BY-SA; every entry names the
 page revision it was read from.
+
+`src/data/framedata-libmelee.json` is extracted from libmelee's
+`melee/framedata.csv` (github.com/altf4/libmelee), licensed LGPL-3.0; the
+file records the commit it was read from.
 
 None of this is affiliated with, endorsed by, or submitted to Project
 Slippi — it's independent analysis of publicly available, MIT/LGPL-licensed

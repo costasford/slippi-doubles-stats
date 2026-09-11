@@ -1,0 +1,1300 @@
+{
+  "source": "libmelee (https://github.com/altf4/libmelee), licensed LGPL-3.0: melee/framedata.csv, recorded frame by frame from the running game. A frame counts as active when any of the character's four hitbox slots is. Used only where SSBWiki has no page for the move.",
+  "commit": "ef679270ff95f0d42339dcdf1608282a35023349",
+  "file": "melee/framedata.csv",
+  "extracted": "2026-09-11T21:02:59.909Z",
+  "moves": {
+    "floor_attack_back": "action state 187 (GROUND_ATTACK_UP)",
+    "floor_attack_front": "action state 195 (GETUP_ATTACK)",
+    "edge_attack_slow": "action state 256 (EDGE_ATTACK_SLOW)",
+    "edge_attack_fast": "action state 257 (EDGE_ATTACK_QUICK)"
+  },
+  "characters": {
+    "Mario": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 40,
+            "end": 44
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 36
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Fox": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 19
+          },
+          {
+            "start": 24,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 57,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 25,
+            "end": 34
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Captain Falcon": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 37,
+            "end": 40
+          }
+        ],
+        "totalFrames": 68,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 29
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Donkey Kong": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 6,
+            "end": 7
+          },
+          {
+            "start": 18,
+            "end": 19
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 37,
+            "end": 49
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 9,
+            "end": 16
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Kirby": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 24
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 43,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 23
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "no page"
+      }
+    },
+    "Bowser": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 18,
+            "end": 19
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 10,
+            "end": 11
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 44,
+            "end": 48
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 7,
+            "end": 34
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Link": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 15,
+            "end": 16
+          },
+          {
+            "start": 24,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 50,
+            "end": 55
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 27,
+            "end": 29
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Sheik": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 19
+          },
+          {
+            "start": 24,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 16,
+            "end": 17
+          },
+          {
+            "start": 20,
+            "end": 21
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 57,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 25,
+            "end": 34
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "no page"
+      }
+    },
+    "Ness": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 39,
+            "end": 41
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 36
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "no page"
+      }
+    },
+    "Peach": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 19
+          },
+          {
+            "start": 25,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 44,
+            "end": 47
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 10,
+            "end": 14
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Ice Climbers": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 6,
+            "end": 11
+          },
+          {
+            "start": 21,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 39,
+            "end": 42
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 27,
+            "end": 30
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "no page"
+      }
+    },
+    "Pikachu": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 13,
+            "end": 14
+          },
+          {
+            "start": 18,
+            "end": 19
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 23,
+            "end": 24
+          }
+        ],
+        "totalFrames": 50,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 54,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 22,
+            "end": 24
+          }
+        ],
+        "totalFrames": 53,
+        "ssbwiki": "no page"
+      }
+    },
+    "Samus": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 38,
+            "end": 40
+          }
+        ],
+        "totalFrames": 68,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 27
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Yoshi": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 13,
+            "end": 14
+          },
+          {
+            "start": 19,
+            "end": 20
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 14,
+            "end": 15
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 33,
+            "end": 37
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 23
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "no page"
+      }
+    },
+    "Jigglypuff": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 43,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 23
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Mewtwo": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 18,
+            "end": 31
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 35
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 50,
+            "end": 52
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 26,
+            "end": 30
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "no page"
+      }
+    },
+    "Luigi": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 40,
+            "end": 44
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 36
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Marth": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 23
+          },
+          {
+            "start": 30,
+            "end": 31
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 22,
+            "end": 23
+          },
+          {
+            "start": 27,
+            "end": 28
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 27
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Zelda": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 19
+          },
+          {
+            "start": 25,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 34,
+            "end": 39
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 27,
+            "end": 30
+          }
+        ],
+        "totalFrames": 53,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Young Link": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 15,
+            "end": 16
+          },
+          {
+            "start": 24,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 50,
+            "end": 55
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 27,
+            "end": 29
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Dr. Mario": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 40,
+            "end": 44
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 36
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Falco": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 19
+          },
+          {
+            "start": 24,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 57,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 25,
+            "end": 34
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Pichu": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 13,
+            "end": 14
+          },
+          {
+            "start": 18,
+            "end": 19
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 23,
+            "end": 24
+          }
+        ],
+        "totalFrames": 50,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 54,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 22,
+            "end": 24
+          }
+        ],
+        "totalFrames": 53,
+        "ssbwiki": "different windows: SSBWiki 21-24"
+      }
+    },
+    "Mr. Game & Watch": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 33,
+            "end": 34
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 32,
+            "end": 33
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 55,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 42,
+            "end": 47
+          }
+        ],
+        "totalFrames": 55,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Ganondorf": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 37,
+            "end": 40
+          }
+        ],
+        "totalFrames": 68,
+        "ssbwiki": "same windows"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 29
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "same windows"
+      }
+    },
+    "Roy": {
+      "floor_attack_back": {
+        "windows": [
+          {
+            "start": 20,
+            "end": 23
+          },
+          {
+            "start": 30,
+            "end": 31
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "floor_attack_front": {
+        "windows": [
+          {
+            "start": 22,
+            "end": 23
+          },
+          {
+            "start": 27,
+            "end": 28
+          }
+        ],
+        "totalFrames": 49,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_slow": {
+        "windows": [
+          {
+            "start": 38,
+            "end": 41
+          }
+        ],
+        "totalFrames": 68,
+        "ssbwiki": "no page"
+      },
+      "edge_attack_fast": {
+        "windows": [
+          {
+            "start": 24,
+            "end": 27
+          }
+        ],
+        "totalFrames": 54,
+        "ssbwiki": "no page"
+      }
+    }
+  }
+}

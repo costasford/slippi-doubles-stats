@@ -18,6 +18,7 @@
 
 import framedata from "./data/framedata.json" with { type: "json" };
 import ssbwiki from "./data/framedata-ssbwiki.json" with { type: "json" };
+import libmelee from "./data/framedata-libmelee.json" with { type: "json" };
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
 // but the frame data keys them separately as Popo (the one you control)
@@ -177,7 +178,7 @@ export function getMoveDamageRange(characterName, actionStateId) {
     }
   }
   if (max > 0) return { min: min === Infinity ? max : min, max };
-  // Moves the vendored data has nothing for — see the SSBWiki supplement below.
+  // Moves the vendored data has nothing for — see the getup and ledge supplement below.
   return getSupplementalDamageRange(characterName, actionStateId);
 }
 
@@ -206,23 +207,44 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
       windows.push({ totalFrames: move.totalFrames, start, end });
     }
   }
-  // Moves the vendored data has nothing for — see the SSBWiki supplement below.
+  // Moves the vendored data has nothing for — see the getup and ledge supplement below.
   return windows.length ? windows : getSupplementalHitFrameWindows(characterName, actionStateId);
 }
 
 // Floor (getup) and edge (ledge) attacks are absent from the vendored frame
-// data for every character. SSBWiki's per-move Melee pages fill them in —
-// scripts/fetch-ssbwiki-getup-ledge.mjs reads them and records the page
-// revision behind every entry. The wiki numbers frames exactly as the
-// replays count them: on 589 real hits from these moves, the attacker's
-// action counter on the damage frame was inside the wiki's window every
-// time, none a frame early or late. The states are confirmed both by
-// libmelee's action names and by the move the game records on real hits.
+// data for every character. Two sources fill in their timing, SSBWiki first:
 //
-// Measured with these filled in: over the first 400 replays, 511 labelled
-// hits went from wrong or unresolved to right (500 of them previously
-// unresolved), against 6 new wrong answers and 1 right answer lost; on
-// replays 401-600 they added 253 right answers and cut 7 wrong ones.
+// - SSBWiki's per-move Melee pages, read by scripts/fetch-ssbwiki-getup-ledge.mjs
+//   with the page revision recorded for every entry. The wiki numbers frames
+//   exactly as the replays count them: on 589 real hits from these moves, the
+//   attacker's action counter on the damage frame was inside the wiki's window
+//   every time, none a frame early or late.
+// - libmelee's frame-by-frame recording of the running game
+//   (scripts/extract-libmelee-getup-ledge.mjs), for the 52 moves the wiki has
+//   no page for — all of Sheik's, Kirby's, Pikachu's and Roy's, Falco's and
+//   Jigglypuff's floor attacks, and more. It numbers frames the same way: of
+//   the 51 of these moves both sources have, they agree on 50, and on the one
+//   they don't (Pichu's fast edge attack) the wiki's window is used.
+//
+// Damage comes from SSBWiki either way: the move's own page, or, for a move
+// without one, the damage its character's page lists in the moveset table.
+//
+// The states are confirmed both by libmelee's action names and by the move
+// the game records on real hits.
+//
+// Measured with the SSBWiki pages filled in: over the first 400 replays, 511
+// labelled hits went from wrong or unresolved to right (500 of them
+// previously unresolved), against 6 new wrong answers and 1 right answer
+// lost; on replays 401-600 they added 253 right answers and cut 7 wrong ones.
+//
+// Measured with libmelee's windows and the moveset-table damage added: over
+// the first 400 replays, 151 labelled hits went from unresolved to right and
+// none broke, against 2 new wrong answers — hits of 2.0% and 2.6% credited to
+// a getup attack that deals 6-8%, which only the damage check's allowance for
+// staling lets through. On replays 401-600, 86 more went right and none went
+// wrong; the 2 right answers lost there were Samus's back floor attack
+// dealing 8% on its first hit, where her moveset table lists only 6% (its own
+// page has no hitbox data yet).
 const SUPPLEMENTAL_STATE_MOVES = {
   187: "floor_attack_back", // GROUND_ATTACK_UP: getting up from lying face up
   195: "floor_attack_front", // GETUP_ATTACK: getting up from lying face down
@@ -230,20 +252,28 @@ const SUPPLEMENTAL_STATE_MOVES = {
   256: "edge_attack_slow", // EDGE_ATTACK_SLOW: 100% and over
 };
 
-function supplementalEntry(characterName, actionStateId) {
+// The timing entry for a move the vendored data lacks: SSBWiki's page for
+// it, else libmelee's recording.
+function supplementalTiming(characterName, actionStateId) {
   const move = SUPPLEMENTAL_STATE_MOVES[actionStateId];
-  return move ? (ssbwiki.characters[characterName]?.[move] ?? null) : null;
+  if (!move) return null;
+  for (const source of [ssbwiki.characters, libmelee.characters]) {
+    const entry = source[characterName]?.[move];
+    if (entry?.windows?.length && entry.totalFrames) return entry;
+  }
+  return null;
 }
 
 /** Hit windows for a move the vendored data lacks, in getMoveHitFrameWindows' shape. */
 function getSupplementalHitFrameWindows(characterName, actionStateId) {
-  const entry = supplementalEntry(characterName, actionStateId);
-  if (!entry?.windows?.length || !entry.totalFrames) return [];
-  return entry.windows.map(({ start, end }) => ({ totalFrames: entry.totalFrames, start, end }));
+  const entry = supplementalTiming(characterName, actionStateId);
+  return entry ? entry.windows.map(({ start, end }) => ({ totalFrames: entry.totalFrames, start, end })) : [];
 }
 
-/** Damage range for a move the vendored data lacks; null where the wiki gives none. */
+/** Damage range for a move the vendored data lacks: its SSBWiki page, else the character page's moveset table. */
 function getSupplementalDamageRange(characterName, actionStateId) {
-  const entry = supplementalEntry(characterName, actionStateId);
-  return entry?.damage ? { min: entry.damage.min, max: entry.damage.max } : null;
+  const move = SUPPLEMENTAL_STATE_MOVES[actionStateId];
+  if (!move) return null;
+  const damage = ssbwiki.characters[characterName]?.[move]?.damage ?? ssbwiki.movesetTables?.[characterName]?.damage?.[move];
+  return damage?.min != null && damage?.max ? { min: damage.min, max: damage.max } : null;
 }
