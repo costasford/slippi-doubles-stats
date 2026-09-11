@@ -109,25 +109,6 @@ function allow(result) {
   return result && !DISABLED_METHODS.has(result.method) ? result : null;
 }
 
-// Candidate-change hook, same spirit as SDS_DISABLE_METHODS above. Set
-// SDS_EXPERIMENTS to a comma-separated list to run a proposed change
-// through the accuracy harness without making it the default. Every
-// variant here is off unless explicitly named, so normal use is
-// unaffected, and one only becomes the default once it measures better
-// than the baseline it is competing against — the learned attack-state and
-// hit-frame tables both looked obviously right and both lost on
-// measurement, which is why proposals live here until they win.
-const EXPERIMENTS = new Set(
-  (process.env.SDS_EXPERIMENTS ?? "")
-    .split(",")
-    .map((name) => name.trim())
-    .filter(Boolean),
-);
-
-function experiment(name) {
-  return EXPERIMENTS.has(name);
-}
-
 /**
  * Doubles allows two unrelated grabs to be happening at once (confirmed:
  * "double grabs happen all the time"), so simply counting how many other
@@ -149,49 +130,6 @@ function disambiguateByFreshHit(candidates, frame, prevFrame) {
     return post && prevPost && post.lastAttackLanded !== prevPost.lastAttackLanded;
   });
   return freshlyLanded.length === 1 ? freshlyLanded : candidates;
-}
-
-/**
- * disambiguateByFreshHit, with the precondition it quietly assumes made
- * explicit — for the move-timing branch, which is the one place that
- * precondition doesn't hold on its own.
- *
- * A lastAttackLanded flip only proves something when a flip is *expected*
- * for the hit being resolved. The grab branches above satisfy that: a
- * throw or a grab connecting is one discrete event. Move timing does not,
- * because it routinely resolves hits 2..N of a sustained move, and this
- * field flags only the *first* hit of one — the same blind spot
- * disambiguateByPummelHitFrame exists to work around for pummels.
- *
- * Measured: crediting the candidate who flipped cost a real Mario Tornado
- * hit (state 349: twelve hit windows across a 79-frame animation, 1-3%
- * each). On tick 2 of that tornado its owner's marker sat still while a
- * second Mario's Cape flipped, so the flip "proved" the wrong Mario. The
- * frame data separates the two cleanly, so use it: a candidate whose
- * current move has more than one hit window cannot be expected to flip,
- * and their silence is not evidence against them. Narrow only when every
- * candidate being excluded is a single-hit move.
- */
-function disambiguateByFreshHitUnlessSustained(candidates, frame, prevFrame, characterByIndex) {
-  if (candidates.length <= 1) return candidates;
-  if (!prevFrame) return candidates;
-  const flipped = [];
-  const silent = [];
-  for (const otherIdx of candidates) {
-    const post = frame.players[otherIdx]?.post;
-    const prevPost = prevFrame.players[otherIdx]?.post;
-    if (post && prevPost && post.lastAttackLanded !== prevPost.lastAttackLanded) flipped.push(otherIdx);
-    else silent.push(otherIdx);
-  }
-  if (flipped.length !== 1) return candidates;
-  for (const otherIdx of silent) {
-    const post = frame.players[otherIdx]?.post;
-    if (!post) continue;
-    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
-    if (!info) continue;
-    if (getMoveHitFrameWindows(info.name, post.actionStateId).length > 1) return candidates;
-  }
-  return flipped;
 }
 
 const PUMMEL_STATE = State.PUMMEL ?? 0xd9;
@@ -518,10 +456,20 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // a candidate who landed a hit on somebody *else* three frames ago
     // qualifies too, so the filter narrows confidently to the wrong
     // player. Strictness beats reach here.
+    //
+    // Known cost, accepted deliberately: lastAttackLanded flags only the
+    // *first* hit of a sustained move, so on tick 2 of a Mario Tornado
+    // (state 349, twelve hit windows over 79 frames) its owner sits silent
+    // while a second Mario's Cape flips, and the flip credits the wrong
+    // Mario. That is one error. Guarding against it — declining to narrow
+    // whenever an excluded candidate's move has several hit windows —
+    // fixes exactly that case and scores 218, because multi-hit moves are
+    // ubiquitous in Melee, so the guard fires nearly everywhere and blocks
+    // the narrowing that buys the other 59. It also drags the grab branch
+    // back off 100%, since that branch calls this one directly. One known,
+    // explained error beats a broad rule that quietly costs 23 more.
     const prevFrame = frames?.[frameNumber - 1];
-    let narrowed = experiment("sustained-move-guard")
-      ? disambiguateByFreshHitUnlessSustained(candidates, frame, prevFrame, characterByIndex)
-      : disambiguateByFreshHit(candidates, frame, prevFrame);
+    let narrowed = disambiguateByFreshHit(candidates, frame, prevFrame);
     if (narrowed.length !== 1) narrowed = disambiguateByGrabProximity(narrowed, frame, victimIndex);
     if (narrowed.length === 1) chosen = narrowed[0];
   }
