@@ -226,8 +226,10 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
 //   the 51 of these moves both sources have, they agree on 50, and on the one
 //   they don't (Pichu's fast edge attack) the wiki's window is used.
 //
-// Damage comes from SSBWiki either way: the move's own page, or, for a move
-// without one, the damage its character's page lists in the moveset table.
+// Damage comes from SSBWiki: the move's own page, or, for a move without
+// damage there, the damage its character's page lists in the moveset table —
+// except where the game's own replays show that table is incomplete
+// (MEASURED_DAMAGE below).
 //
 // The states are confirmed both by libmelee's action names and by the move
 // the game records on real hits.
@@ -243,8 +245,10 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
 // a getup attack that deals 6-8%, which only the damage check's allowance for
 // staling lets through. On replays 401-600, 86 more went right and none went
 // wrong; the 2 right answers lost there were Samus's back floor attack
-// dealing 8% on its first hit, where her moveset table lists only 6% (its own
-// page has no hitbox data yet).
+// dealing 8% on its first hit, where her moveset table lists only 6%.
+// Replays outside both slices confirmed the 8% (MEASURED_DAMAGE below); with
+// it corrected, those two came back right and nothing else changed on either
+// slice.
 const SUPPLEMENTAL_STATE_MOVES = {
   187: "floor_attack_back", // GROUND_ATTACK_UP: getting up from lying face up
   195: "floor_attack_front", // GETUP_ATTACK: getting up from lying face down
@@ -270,10 +274,24 @@ function getSupplementalHitFrameWindows(characterName, actionStateId) {
   return entry ? entry.windows.map(({ start, end }) => ({ totalFrames: entry.totalFrames, start, end })) : [];
 }
 
-/** Damage range for a move the vendored data lacks: its SSBWiki page, else the character page's moveset table. */
+// Where a move's own SSBWiki page gives no damage and the game's replays show
+// the damage its character's moveset table lists is incomplete. Samus's back
+// floor attack deals 8% on its first hit and 6% on its second, where the table
+// says only 6% (the move's page says it needs hitbox data). Measured with
+// scripts/probe-getup-damage.mjs on replays 601-5362, outside both scored
+// slices: counter 19-20, 8.00% x19 and 7.76% x2 (8% staled once); counter
+// 28-29, 6.00% x4. Her other floor and edge attacks match their table values.
+const MEASURED_DAMAGE = {
+  Samus: { floor_attack_back: { min: 6, max: 8 } },
+};
+
+/** Damage range for a move the vendored data lacks: its SSBWiki page, else what the replays measure, else the character page's moveset table. */
 function getSupplementalDamageRange(characterName, actionStateId) {
   const move = SUPPLEMENTAL_STATE_MOVES[actionStateId];
   if (!move) return null;
-  const damage = ssbwiki.characters[characterName]?.[move]?.damage ?? ssbwiki.movesetTables?.[characterName]?.damage?.[move];
+  const damage =
+    ssbwiki.characters[characterName]?.[move]?.damage ??
+    MEASURED_DAMAGE[characterName]?.[move] ??
+    ssbwiki.movesetTables?.[characterName]?.damage?.[move];
   return damage?.min != null && damage?.max ? { min: damage.min, max: damage.max } : null;
 }

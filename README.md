@@ -76,8 +76,11 @@ players, hence the hard gate.
   for every entry. **`src/data/framedata-libmelee.json`** covers the 52
   moves the wiki has no page for — all of Sheik's, for one — from libmelee's
   frame-by-frame recording of the running game, extracted at a pinned
-  commit by `scripts/extract-libmelee-getup-ledge.mjs`. The vendored file
-  itself is untouched.
+  commit by `scripts/extract-libmelee-getup-ledge.mjs`. Where the game's own
+  replays show a moveset table undercounts a move (Samus's back floor attack
+  deals 8% on its first hit, not 6%), `framedata.mjs` records the measured
+  damage and the replays it was measured on. The vendored file itself is
+  untouched.
 - **`src/doublesConversionComputer.mjs`**, **`doublesComboComputer.mjs`** —
   vendored + restructured copies of upstream's computers: one state slot per
   *victim* instead of per fixed (attacker, victim) pair, with the attacker
@@ -132,7 +135,7 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 
 Across the first 600 replays of one real doubles collection (86,020
 labelled hits), the resolver's own answers are right **99.43%** of the time
-— 69,691 correct, 401 wrong. With the game's answer hidden it declines
+— 69,693 correct, 401 wrong. With the game's answer hidden it declines
 just under a fifth of those hits rather than guess; in normal use they
 carry a valid `lastHitBy` and never reach the fallbacks at all.
 
@@ -143,7 +146,7 @@ resolver scores **99.49%**. A change is only kept if it holds up there as
 well. The needle round cut errors by 14% on those unseen replays, against
 8% on the ones it was developed on — the difference between a real
 mechanism and a rule fitted to its own evidence — and the round after it
-answered 84 more unseen hits without a single new wrong answer there.
+answered 86 more unseen hits without a single new wrong answer there.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
