@@ -120,9 +120,22 @@ const SPECIAL_STATE_OFFSET = 47;
 
 const UNIVERSAL_KEYS = new Set(Object.values(UNIVERSAL_MOVE_KEYS).flat());
 
+// Every special entry in the vendored data sits at subaction 295 or above —
+// state 342 or above once offset — so no real special lookup falls below this.
+const LOWEST_SPECIAL_STATE = 342;
+
 // character -> subactionIndex -> move entry, for special moves only.
 const specialsBySubaction = new Map();
 function getSpecialEntry(characterName, actionStateId) {
+  // Without this, the offset lookup was also reached by every non-special
+  // state, and three of them landed on real entries: grab, dash grab and
+  // pummel (subactions 242, 243, 245) surfaced as states 289, 290 and 292 —
+  // which libmelee names CAPTURE_WAIT_KIRBY, THROWN_KIRBY_STAR and
+  // THROWN_KIRBY, a player being swallowed or spat out by Kirby, with no
+  // hitbox of their own. Measured over 400 doubles files: nobody was ever in
+  // those states, so this changed no answer there. It matters for any replay
+  // with a Kirby in it.
+  if (actionStateId < LOWEST_SPECIAL_STATE) return null;
   const moves = movesFor(characterName);
   if (!moves) return null;
   let index = specialsBySubaction.get(characterName);
