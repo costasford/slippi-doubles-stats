@@ -345,6 +345,52 @@ function resolveViaLaser(frame, prevFrame, victimIndex, playerIndices, character
   return null;
 }
 
+// Projectile hits that leave no trace on either player.
+//
+// Sheik's needles and the Spacies' Blaster deal damage through an *item*,
+// not a character hitbox — which is why those specials carry no hit-frame
+// data at all (Sheik: 0 of 22 entries) and why move timing can never see
+// them. The replay does record what's needed though: every live projectile
+// carries its owner. resolveViaItem only catches the ones that vanish on
+// the hit frame, and plenty don't line up that way.
+//
+// Proximity alone is not enough, and measuring says so: "this player owns
+// an item near the victim" scores 83.9% against the game's own attribution
+// — a Sheik camping needles has one on screen almost permanently, so it
+// accuses her of everything. Two gates fix that, both from documented
+// behaviour: a needle deals 3% flat (SSBWiki) and staling only reduces it,
+// and a projectile travels away from its owner, so the victim has to be on
+// the side they're facing. Gated, the same rule measures 97.0%.
+const PROJECTILE_RADIUS = 20;
+const PROJECTILE_MAX_DAMAGE = 3.05;
+
+function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices) {
+  if (!prevFrame) return null;
+  const victimPost = frame.players[victimIndex]?.post;
+  const prevVictimPost = prevFrame.players[victimIndex]?.post;
+  if (!victimPost || !prevVictimPost) return null;
+  const damage = victimPost.percent - prevVictimPost.percent;
+  if (!(damage > 0) || damage > PROJECTILE_MAX_DAMAGE) return null;
+
+  const items = frame.items ?? [];
+  if (!items.length) return null;
+
+  const owners = new Set();
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex) continue;
+    const other = frame.players[otherIdx]?.post;
+    if (!other) continue;
+    // The shot travels away from its owner, so the victim must be ahead of them.
+    if ((victimPost.positionX - other.positionX) * other.facingDirection <= 0) continue;
+    const hasNearbyShot = items.some(
+      (item) => item.owner === otherIdx && Math.hypot(item.positionX - victimPost.positionX, item.positionY - victimPost.positionY) <= PROJECTILE_RADIUS,
+    );
+    if (hasNearbyShot) owners.add(otherIdx);
+  }
+  if (owners.size === 1) return { index: [...owners][0], method: "projectile" };
+  return null;
+}
+
 // Melee hitbox reach varies a lot by move (a sourspot jab barely extends
 // past the character model; a disjointed sword swing or a big aerial can
 // reach well beyond it) — kept generous since the real safeguard against a
@@ -648,6 +694,7 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) ??
     resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices) ??
     resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex) ??
-    resolveViaLaser(frame, prevFrame, victimIndex, playerIndices, characterByIndex)
+    resolveViaLaser(frame, prevFrame, victimIndex, playerIndices, characterByIndex) ??
+    resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices)
   );
 }

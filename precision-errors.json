@@ -36,6 +36,15 @@
     "victimSt": 80
   },
   {
+    "method": "projectile",
+    "dmg": 2,
+    "guessSt": 90,
+    "guessDist": 13.5,
+    "truthSt": 353,
+    "truthDist": 12.3,
+    "victimSt": 90
+  },
+  {
     "method": "move-timing",
     "dmg": 11.96,
     "guessSt": 88,
@@ -457,6 +466,15 @@
     "truthSt": 56,
     "truthDist": 8.9,
     "victimSt": 86
+  },
+  {
+    "method": "projectile",
+    "dmg": 0.91,
+    "guessSt": 350,
+    "guessDist": 45.8,
+    "truthSt": 368,
+    "truthDist": 28.6,
+    "victimSt": 90
   },
   {
     "method": "move-timing",
@@ -1260,6 +1278,15 @@
     "victimSt": 88
   },
   {
+    "method": "projectile",
+    "dmg": 2.79,
+    "guessSt": 88,
+    "guessDist": 9.3,
+    "truthSt": 20,
+    "truthDist": 104.4,
+    "victimSt": 78
+  },
+  {
     "method": "move-timing",
     "dmg": 3,
     "guessSt": 370,
@@ -1474,6 +1501,15 @@
     "truthSt": 219,
     "truthDist": 32.3,
     "victimSt": 89
+  },
+  {
+    "method": "projectile",
+    "dmg": 1.66,
+    "guessSt": 212,
+    "guessDist": 33.8,
+    "truthSt": 86,
+    "truthDist": 23,
+    "victimSt": 79
   },
   {
     "method": "move-timing",
