@@ -306,15 +306,6 @@
     "victimSt": 76
   },
   {
-    "method": "laser",
-    "dmg": 2,
-    "guessSt": 342,
-    "guessDist": 103.3,
-    "truthSt": 45,
-    "truthDist": 21.7,
-    "victimSt": 85
-  },
-  {
     "method": "move-timing",
     "dmg": 11,
     "guessSt": 369,
@@ -439,15 +430,6 @@
     "truthSt": 368,
     "truthDist": 16.2,
     "victimSt": 86
-  },
-  {
-    "method": "paired",
-    "dmg": 5.16,
-    "guessSt": 217,
-    "guessDist": 10.7,
-    "truthSt": 66,
-    "truthDist": 18.7,
-    "victimSt": 225
   },
   {
     "method": "trade",
@@ -936,15 +918,6 @@
     "victimSt": 87
   },
   {
-    "method": "paired",
-    "dmg": 5.53,
-    "guessSt": 213,
-    "guessDist": 7.3,
-    "truthSt": 60,
-    "truthDist": 18.5,
-    "victimSt": 223
-  },
-  {
     "method": "move-timing",
     "dmg": 6,
     "guessSt": 63,
@@ -1314,15 +1287,6 @@
     "victimSt": 88
   },
   {
-    "method": "laser",
-    "dmg": 2.58,
-    "guessSt": 345,
-    "guessDist": 31.7,
-    "truthSt": 348,
-    "truthDist": 11.8,
-    "victimSt": 85
-  },
-  {
     "method": "move-timing",
     "dmg": 2.73,
     "guessSt": 368,
@@ -1519,51 +1483,6 @@
     "truthSt": 66,
     "truthDist": 18.7,
     "victimSt": 82
-  },
-  {
-    "method": "paired",
-    "dmg": 1,
-    "guessSt": 217,
-    "guessDist": 11.1,
-    "truthSt": 64,
-    "truthDist": 21.2,
-    "victimSt": 225
-  },
-  {
-    "method": "paired",
-    "dmg": 0.91,
-    "guessSt": 217,
-    "guessDist": 11.2,
-    "truthSt": 64,
-    "truthDist": 21.3,
-    "victimSt": 225
-  },
-  {
-    "method": "paired",
-    "dmg": 0.91,
-    "guessSt": 217,
-    "guessDist": 11.2,
-    "truthSt": 64,
-    "truthDist": 21.3,
-    "victimSt": 225
-  },
-  {
-    "method": "paired",
-    "dmg": 0.91,
-    "guessSt": 217,
-    "guessDist": 11.2,
-    "truthSt": 64,
-    "truthDist": 21.3,
-    "victimSt": 225
-  },
-  {
-    "method": "paired",
-    "dmg": 0.91,
-    "guessSt": 217,
-    "guessDist": 10.6,
-    "truthSt": 64,
-    "truthDist": 21.7,
-    "victimSt": 225
   },
   {
     "method": "move-timing",

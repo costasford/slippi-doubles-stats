@@ -92,6 +92,23 @@ function inRange(value, [lo, hi]) {
   return value >= lo && value <= hi;
 }
 
+// Ablation hook for the accuracy harness. Set SDS_DISABLE_METHODS to a
+// comma-separated list of method names ("laser", "trade", ...) to measure
+// what a rule is really contributing — both the accuracy it buys and the
+// real hits it is the only thing resolving. A rule can look weak on
+// precision and still be load-bearing, so this exists to check rather than
+// assume before removing one. Unset in normal use, where it does nothing.
+const DISABLED_METHODS = new Set(
+  (process.env.SDS_DISABLE_METHODS ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean),
+);
+
+function allow(result) {
+  return result && !DISABLED_METHODS.has(result.method) ? result : null;
+}
+
 /**
  * Doubles allows two unrelated grabs to be happening at once (confirmed:
  * "double grabs happen all the time"), so simply counting how many other
@@ -303,48 +320,6 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
   return null;
 }
 
-// Fox/Falco Blaster states, identified empirically rather than assumed:
-// scanning real replays for the frame each laser item (type 54 for Fox,
-// 55 for Falco) first appears and recording the shooter's action state at
-// that moment gives exactly these two. Blaster deals 3% per shot and,
-// per SSBWiki, produces no hitstun and no flinch — which is precisely why
-// these hits leave no trace in the victim's state, no lastHitBy update,
-// and no lastAttackLanded change on the shooter. The shot itself often
-// spawns and connects inside a single frame at close range, so the item
-// never appears in any frame snapshot for resolveViaItem to catch either.
-// What *is* still checkable: the shooter is genuinely mid-Blaster, the
-// damage is within a single shot's 3% (staling only ever reduces it), and
-// the victim is actually in the shot's path — lasers travel horizontally
-// at a fixed height, in the direction the shooter faces.
-const LASER_FIRE_STATES = [0x156, 0x159];
-const LASER_MAX_DAMAGE = 3.01;
-const LASER_Y_OFFSET = 7.7;
-const LASER_VERTICAL_TOLERANCE = 15;
-
-function resolveViaLaser(frame, prevFrame, victimIndex, playerIndices, characterByIndex) {
-  if (!prevFrame) return null;
-  const victimPost = frame.players[victimIndex]?.post;
-  const prevVictimPost = prevFrame.players[victimIndex]?.post;
-  if (!victimPost || !prevVictimPost) return null;
-  const damage = victimPost.percent - prevVictimPost.percent;
-  if (!(damage > 0) || damage > LASER_MAX_DAMAGE) return null;
-
-  const others = playerIndices.filter((i) => i !== victimIndex);
-  const candidates = others.filter((otherIdx) => {
-    const other = frame.players[otherIdx]?.post;
-    if (!other || !LASER_FIRE_STATES.includes(other.actionStateId)) return false;
-    const charId = characterByIndex.get(otherIdx);
-    if (charId !== FOX_CHAR_ID && charId !== FALCO_CHAR_ID) return false;
-    // Victim has to be on the side the shooter is facing...
-    const dx = victimPost.positionX - other.positionX;
-    if (dx * other.facingDirection <= 0) return false;
-    // ...and standing in the horizontal lane the shot travels along.
-    return Math.abs(other.positionY + LASER_Y_OFFSET - victimPost.positionY) <= LASER_VERTICAL_TOLERANCE;
-  });
-  if (candidates.length === 1) return { index: candidates[0], method: "laser" };
-  return null;
-}
-
 // Projectile hits that leave no trace on either player.
 //
 // Sheik's needles and the Spacies' Blaster deal damage through an *item*,
@@ -432,6 +407,12 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   const frame = frames?.[frameNumber];
   const victimPost = frame?.players[victimIndex]?.post;
   if (!victimPost) return null;
+  // A held victim is a special case for the closeness veto below. Whoever
+  // is holding them is by definition the nearest player, but holding is
+  // not hitting — so letting their proximity veto a real striker is how
+  // the grabber ends up wrongly credited for a partner's aerial. Measured:
+  // every remaining mis-attribution in the grab branch was exactly this.
+  const victimIsHeld = inRange(victimPost.actionStateId, HELD_RANGE);
   const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   const damage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
   const others = playerIndices.filter((i) => i !== victimIndex);
@@ -473,6 +454,8 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (otherIdx === chosen) continue;
     const post = frame.players[otherIdx]?.post;
     if (!post) continue;
+    // Don't let the person holding the victim veto the person hitting them.
+    if (victimIsHeld && inRange(post.actionStateId, GRABBING_RANGE)) continue;
     const dist = Math.hypot(post.positionX - victimPost.positionX, post.positionY - victimPost.positionY);
     if (dist < chosenDist * GRAB_PROXIMITY_RATIO) return null;
   }
@@ -672,7 +655,7 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     }
   }
 
-  if (paired) return paired;
+  if (paired && allow(paired)) return paired;
 
   // Nothing state-specific explained it — zero-knockback, an ambiguous
   // pairing match, or a held-state candidate search that came up empty
@@ -690,11 +673,10 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   // also explains the hit — so they only get a say once move timing has
   // found nothing.
   return (
-    resolveViaItem(frame, prevFrame, victimIndex, playerIndices) ??
-    resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) ??
-    resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices) ??
-    resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex) ??
-    resolveViaLaser(frame, prevFrame, victimIndex, playerIndices, characterByIndex) ??
-    resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices)
+    allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices)) ??
+    allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+    allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
+    allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
+    allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices))
   );
 }
