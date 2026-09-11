@@ -116,6 +116,26 @@ function allow(result) {
   return result && !DISABLED_METHODS.has(result.method) ? result : null;
 }
 
+// Candidate-change hook for the accuracy harness, same spirit as
+// SDS_DISABLE_METHODS: name experiments in SDS_EXPERIMENTS (comma
+// separated) to run a proposed change without making it the default. Off
+// unless named. A proposal only becomes the default once it measures better
+// than the baseline, including on replays it wasn't developed against —
+// scripts/diff-variants.mjs compares two settings hit by hit. Nothing is
+// gated on it right now: every proposal it has carried either became the
+// default or was deleted, with its measurements recorded where it would
+// have lived.
+const EXPERIMENTS = new Set(
+  (process.env.SDS_EXPERIMENTS ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean),
+);
+
+function experiment(name) {
+  return EXPERIMENTS.has(name);
+}
+
 /**
  * Doubles allows two unrelated grabs to be happening at once (confirmed:
  * "double grabs happen all the time"), so simply counting how many other
@@ -364,6 +384,23 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
 const PROJECTILE_RADIUS = 20;
 const PROJECTILE_MAX_DAMAGE = 3.05;
 
+// A Sheik needle that misses sticks in the stage and never deals damage
+// again — it can be hit, but it can't hit anyone. The replay records the
+// difference exactly: across 400 doubles files, needles in item state 2
+// never move (154,643 frames, 0.0% moving), while every other needle state
+// is in flight. Near a victim, 68% of needles belonging to a player the game
+// says did NOT land the hit are stuck ones; 95% of the real attacker's
+// needles on needle-sized hits are flying. Here in the chain, ignoring
+// stuck ones removes 6 wrong attributions and 11 that were right only by
+// coincidence — credit handed out on the strength of a needle that could not
+// have hit anyone.
+const SHEIK_NEEDLE_ITEM = 79;
+const ITEM_AT_REST_SPEED = 0.05;
+
+function isStuckNeedle(item) {
+  return item.typeId === SHEIK_NEEDLE_ITEM && Math.hypot(item.velocityX ?? 0, item.velocityY ?? 0) <= ITEM_AT_REST_SPEED;
+}
+
 function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices) {
   if (!prevFrame) return null;
   const victimPost = frame.players[victimIndex]?.post;
@@ -372,7 +409,7 @@ function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndi
   const damage = victimPost.percent - prevVictimPost.percent;
   if (!(damage > 0) || damage > PROJECTILE_MAX_DAMAGE) return null;
 
-  const items = frame.items ?? [];
+  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item));
   if (!items.length) return null;
 
   const owners = new Set();
@@ -428,6 +465,84 @@ const MOVE_TIMING_LOOKBACK = 4;
 const MOVE_DAMAGE_FLOOR = 0.25;
 const MOVE_DAMAGE_CEILING = 1.15;
 
+// How far back to look for a swing having already connected with the victim.
+const SPENT_LOOKBACK = 20;
+const DAMAGE_RANGE = [State.DAMAGE_START ?? 0x4b, State.DAMAGE_END ?? 0x5b];
+
+/**
+ * Has this player's current swing already connected with the victim?
+ *
+ * In a doubles pile-up a swing can still be visibly active beside the
+ * victim after it has already hit them — Mario frozen in the hitlag of a
+ * down smash that hit Jigglypuff four frames earlier, say — and then
+ * connect with somebody else. Move timing sees an active hitbox next to the
+ * victim and credits it. But a hitbox hits a given player once per
+ * activation. So if this player's hitbox already hit the victim, and from
+ * that moment to this one they have had no chance at a new hitbox — still
+ * frozen on the same frame of the move, still inside a single-hit move's
+ * one hit window, or knocked into a damage animation and still in it —
+ * then it cannot be what hit the victim now.
+ */
+function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, characterName) {
+  // Two bodies share this index. Nana repeats Popo's attack a few frames
+  // behind him, so a second hit on the same victim is exactly what a real
+  // Ice Climbers swing produces. Measured: treating them like anyone else
+  // wrongly spent 66 correct attributions, including three held victims the
+  // grab branch then credited to the grabber.
+  if (characterName === "Ice Climbers") return false;
+  // The most recent earlier hit on this victim credited to this player.
+  let hitFrame = null;
+  for (let t = frameNumber - 1; t > frameNumber - SPENT_LOOKBACK; t--) {
+    const victim = frames[t]?.players[victimIndex]?.post;
+    const victimBefore = frames[t - 1]?.players[victimIndex]?.post;
+    if (victim && victimBefore && victim.percent > victimBefore.percent && victim.lastHitBy === otherIdx) {
+      hitFrame = t;
+      break;
+    }
+  }
+  if (hitFrame === null) return false;
+  const hitWith = frames[hitFrame]?.players[otherIdx]?.post;
+  // A throw damages the thrown player outside any hitbox window, and can do
+  // so in more than one step, so the one-hit reasoning doesn't apply.
+  if (!hitWith || THROW_STATES.includes(hitWith.actionStateId)) return false;
+  const windows = getMoveHitFrameWindows(characterName, hitWith.actionStateId);
+  if (!windows.length) return false;
+  // Only a single-window move is one hitbox for its whole window. Multi-hit
+  // moves refresh their hitboxes, and not always where the frame data puts
+  // the windows: Mario's Up B connected on counters 8, 9 and 11 — twice
+  // inside its listed 8-9 window, and once at 11, where the frame data lists
+  // no window at all.
+  const single = windows.length === 1 ? windows[0] : null;
+  const inSingle = (counter) => {
+    if (!single) return false;
+    const f = counter % single.totalFrames;
+    return f >= single.start && f <= single.end;
+  };
+  let knockedOut = false;
+  for (let t = hitFrame + 1; t <= frameNumber; t++) {
+    const now = frames[t]?.players[otherIdx]?.post;
+    const before = frames[t - 1]?.players[otherIdx]?.post;
+    if (!now || !before) return false;
+    const inDamage = inRange(now.actionStateId, DAMAGE_RANGE);
+    if (knockedOut) {
+      // Out of hitstun and acting again before the tick: could be a new hitbox.
+      if (!inDamage) return false;
+      continue;
+    }
+    if (inDamage) {
+      knockedOut = true;
+      continue;
+    }
+    // A new action can carry its own hitbox — Mario's dair spent on the
+    // victim, then his landing hitting them on its first frame.
+    if (now.actionStateId !== hitWith.actionStateId || now.actionStateCounter < before.actionStateCounter) return false;
+    const sameHitbox =
+      now.actionStateCounter === hitWith.actionStateCounter || (inSingle(hitWith.actionStateCounter) && inSingle(now.actionStateCounter));
+    if (!sameHitbox) return false;
+  }
+  return true;
+}
+
 function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const frame = frames?.[frameNumber];
   const victimPost = frame?.players[victimIndex]?.post;
@@ -458,10 +573,37 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       if (range && (damage < range.min * MOVE_DAMAGE_FLOOR || damage > range.max * MOVE_DAMAGE_CEILING)) continue;
       return true;
     }
+    // A player hit on this very frame is recorded in a damage animation, so
+    // if their own attack connected on the same frame it never shows up on
+    // an active frame at all — and doubles produces exactly that constantly:
+    // the attacker's move lands on the victim while a third player's lands
+    // on the attacker. Measured: in 40 of 42 errors whose credited attacker
+    // was in hitstun on the tick, that attacker was invisible to every check
+    // above. Their last pre-hit state, one frame on, is where their attack
+    // actually was.
+    const before = frames[frameNumber - 1]?.players[otherIdx]?.post;
+    if (before && other.percent > before.percent) {
+      const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
+      if (isOnHitFrame(info.name, projected)) {
+        const range = damage === null ? null : getMoveDamageRange(info.name, projected.actionStateId);
+        if (!range || (damage >= range.min * MOVE_DAMAGE_FLOOR && damage <= range.max * MOVE_DAMAGE_CEILING)) return true;
+      }
+    }
     return false;
   });
+  // A swing that already hit the victim, with no chance at a new hitbox
+  // since, can't be what hit them now (see swingAlreadyHitVictim) — so it
+  // neither counts as a candidate nor gets to veto one below. On its own
+  // this fixed 133 of the 400-file chunk's hits and did not turn a single
+  // correct attribution wrong or unresolved.
+  const spent = new Set();
+  for (const otherIdx of others) {
+    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    if (info && swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, info.name)) spent.add(otherIdx);
+  }
+  const live = candidates.filter((otherIdx) => !spent.has(otherIdx));
   let chosen = null;
-  if (candidates.length === 1) chosen = candidates[0];
+  if (live.length === 1) chosen = live[0];
   else {
     // Proximity is the weakest tie-break in this file, and it is the only
     // one this branch currently uses. Measured, 172 of its 223
@@ -482,11 +624,14 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // qualifies too, so the filter narrows confidently to the wrong
     // player. Strictness beats reach here.
     //
-    // Known cost, accepted deliberately: lastAttackLanded flags only the
-    // *first* hit of a sustained move, so on tick 2 of a Mario Tornado
-    // (state 349, twelve hit windows over 79 frames) its owner sits silent
-    // while a second Mario's Cape flips, and the flip credits the wrong
-    // Mario. That is one error. Guarding against it — declining to narrow
+    // Known cost, accepted deliberately at the time: lastAttackLanded flags
+    // only the *first* hit of a sustained move, so on tick 2 of a Mario
+    // Tornado (state 349 — the game records Down B for all 48 of its hits
+    // across 60 games) its owner sits silent while a second Mario's Cape
+    // flips, and the flip credits the wrong Mario. That is one error — since
+    // fixed without any guard, by the spent-swing check above, which lets
+    // move timing answer it before the Cape rule is ever asked.
+    // Guarding against it directly — declining to narrow
     // whenever an excluded candidate's move has several hit windows —
     // fixes exactly that case and scores 218, because multi-hit moves are
     // ubiquitous in Melee, so the guard fires nearly everywhere and blocks
@@ -513,7 +658,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // are not simply cases of the flip trailing the tick, or this would
     // have caught them consistently rather than half the time.
     const prevFrame = frames?.[frameNumber - 1];
-    let narrowed = disambiguateByFreshHit(candidates, frame, prevFrame);
+    let narrowed = disambiguateByFreshHit(live, frame, prevFrame);
     if (narrowed.length !== 1) narrowed = disambiguateByGrabProximity(narrowed, frame, victimIndex);
     if (narrowed.length === 1) chosen = narrowed[0];
   }
@@ -532,6 +677,8 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (!post) continue;
     // Don't let the person holding the victim veto the person hitting them.
     if (victimIsHeld && inRange(post.actionStateId, GRABBING_RANGE)) continue;
+    // Nor a swing already spent on the victim: it is accounted for.
+    if (spent.has(otherIdx)) continue;
     const dist = Math.hypot(post.positionX - victimPost.positionX, post.positionY - victimPost.positionY);
     if (dist < chosenDist * GRAB_PROXIMITY_RATIO) return null;
   }
@@ -767,6 +914,14 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   // net 195 -> 196. The diagnosis was right and the remedy still isn't
   // worth it, so the physically-impossible cases stay on the books rather
   // than be traded for a larger, quieter set of wrong answers.
+  //
+  // Retested once stuck needles could be ignored, since those were the
+  // likeliest source of the extra errors. On its own the promotion then
+  // pays (391 -> 372 over 400 files). On top of the exchange fixes in move
+  // timing it no longer does: it moves a handful of answers either way
+  // (plus or minus three, depending on which version was measured) while
+  // dropping projectile precision from 98.7% to 95.5%. Noise that costs a
+  // rule its precision doesn't ship.
   return (
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices)) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??

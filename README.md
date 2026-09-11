@@ -107,16 +107,35 @@ field on each one in turn, asks the resolver to work the attacker out from
 everything else, and compares its answer against the truth it never saw:
 
 ```
-node scripts/validate-precision.mjs D:\Slippi\doubles --limit 200
+node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
-That measures each method's real precision, and it has repeatedly changed
-the design rather than just decorating it: a hitlag-based rule that fired
-confidently scored **11.8%** and was deleted outright; the special-move
-checks were mis-firing until they were reordered behind move timing;
-move-timing itself went from 97.9% to 98.9% once its matches were sanity
-checked against each move's real hitbox damage. Any new rule should be
-justified this way before it ships.
+Across the first 600 replays of one real doubles collection (86,020
+labelled hits), the resolver's own answers are right **99.36%** of the time
+— 68,657 correct, 445 wrong. With the game's answer hidden it declines
+about a fifth of those hits rather than guess; in normal use they carry a
+valid `lastHitBy` and never reach the fallbacks at all.
+
+The figure that matters more is the one on replays no change was developed
+against. Changes are built and tuned on the first 400 replays, and replays
+401–600 (a 600-file run minus a 400-file run) are held out. There the
+resolver scores **99.40%**, with errors down 24% against 22% on the
+development set — the difference between a real mechanism and a rule fitted
+to its own evidence.
+
+Totals can hide what a change actually does: fixing 116 hits while breaking
+35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
+resolves every labelled hit under two settings and lists each one that
+flipped.
+
+This has repeatedly changed the design rather than just decorating it. A
+hitlag-based rule that fired confidently scored **11.8%** and was deleted
+outright. A Shine rule keyed on state and distance alone scored 56.5% on
+unseen replays until it was gated on the move's own frame data. A rule
+excluding swings that had already hit the victim was rebuilt three times,
+from a version that cost 221 correct attributions on the development set
+to one that costs none. Any new rule should be justified this way before it
+ships.
 
 **Real-world coverage** — run against every real doubles replay in one
 user's own collection (5,362 files, `scripts/batch-test-real-replays.mjs`):
