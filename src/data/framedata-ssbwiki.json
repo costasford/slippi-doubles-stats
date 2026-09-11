@@ -1,0 +1,1024 @@
+{
+  "source": "SmashWiki (https://www.ssbwiki.com), content licensed CC BY-SA. Each entry records the page and revision it was read from.",
+  "fetched": "2026-09-11T14:40:24.845Z",
+  "moves": {
+    "floor_attack_front": "Floor attack (front)",
+    "floor_attack_back": "Floor attack (back)",
+    "edge_attack_fast": "Edge attack (fast)",
+    "edge_attack_slow": "Edge attack (slow)"
+  },
+  "characters": {
+    "Captain Falcon": {
+      "floor_attack_front": {
+        "page": "Captain Falcon (SSBM)/Floor attack (front)",
+        "revision": 1983494,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1983494",
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Captain Falcon (SSBM)/Floor attack (back)",
+        "revision": 1983493,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1983493",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Captain Falcon (SSBM)/Edge attack (fast)",
+        "revision": 1939438,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1939438",
+        "windows": [
+          {
+            "start": 24,
+            "end": 29
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Captain Falcon (SSBM)/Edge attack (slow)",
+        "revision": 2059016,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059016",
+        "windows": [
+          {
+            "start": 37,
+            "end": 40
+          }
+        ],
+        "totalFrames": 68,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Donkey Kong": {
+      "floor_attack_front": {
+        "page": "Donkey Kong (SSBM)/Floor attack (front)",
+        "revision": 1942005,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1942005",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Donkey Kong (SSBM)/Floor attack (back)",
+        "revision": 1942134,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1942134",
+        "windows": [
+          {
+            "start": 6,
+            "end": 7
+          },
+          {
+            "start": 18,
+            "end": 19
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Donkey Kong (SSBM)/Edge attack (fast)",
+        "revision": 1941380,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1941380",
+        "windows": [
+          {
+            "start": 9,
+            "end": 16
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Donkey Kong (SSBM)/Edge attack (slow)",
+        "revision": 1942006,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1942006",
+        "windows": [
+          {
+            "start": 37,
+            "end": 49
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Fox": {
+      "floor_attack_front": {
+        "page": "Fox (SSBM)/Floor attack (front)",
+        "revision": 1977327,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1977327",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Fox (SSBM)/Floor attack (back)",
+        "revision": 1977328,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1977328",
+        "windows": [
+          {
+            "start": 17,
+            "end": 19
+          },
+          {
+            "start": 24,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Fox (SSBM)/Edge attack (fast)",
+        "revision": 1943317,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1943317",
+        "windows": [
+          {
+            "start": 25,
+            "end": 34
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Fox (SSBM)/Edge attack (slow)",
+        "revision": 1976280,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1976280",
+        "windows": [
+          {
+            "start": 57,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Mr. Game & Watch": {
+      "edge_attack_fast": {
+        "page": "Mr. Game & Watch (SSBM)/Edge attack (fast)",
+        "revision": 1932999,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932999",
+        "windows": [
+          {
+            "start": 42,
+            "end": 47
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Kirby": {},
+    "Bowser": {
+      "floor_attack_front": {
+        "page": "Bowser (SSBM)/Floor attack (front)",
+        "revision": 2023103,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2023103",
+        "windows": [
+          {
+            "start": 10,
+            "end": 11
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Bowser (SSBM)/Floor attack (back)",
+        "revision": 2023105,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2023105",
+        "windows": [
+          {
+            "start": 18,
+            "end": 19
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Bowser (SSBM)/Edge attack (fast)",
+        "revision": 1941343,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1941343",
+        "windows": [
+          {
+            "start": 7,
+            "end": 34
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Bowser (SSBM)/Edge attack (slow)",
+        "revision": 1942009,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1942009",
+        "windows": [
+          {
+            "start": 44,
+            "end": 48
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Link": {
+      "edge_attack_fast": {
+        "page": "Link (SSBM)/Edge attack (fast)",
+        "revision": 1932621,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932621",
+        "windows": [
+          {
+            "start": 27,
+            "end": 29
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Luigi": {
+      "floor_attack_front": {
+        "page": "Luigi (SSBM)/Floor attack (front)",
+        "revision": 2057350,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2057350",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Luigi (SSBM)/Floor attack (back)",
+        "revision": 2057351,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2057351",
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Luigi (SSBM)/Edge attack (fast)",
+        "revision": 1932616,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932616",
+        "windows": [
+          {
+            "start": 24,
+            "end": 36
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Mario": {
+      "floor_attack_front": {
+        "page": "Mario (SSBM)/Floor attack (front)",
+        "revision": 1975970,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1975970",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 50,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Mario (SSBM)/Floor attack (back)",
+        "revision": 1975876,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1975876",
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 50,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Mario (SSBM)/Edge attack (fast)",
+        "revision": 1939029,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1939029",
+        "windows": [
+          {
+            "start": 24,
+            "end": 36
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Mario (SSBM)/Edge attack (slow)",
+        "revision": 1939030,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1939030",
+        "windows": [
+          {
+            "start": 40,
+            "end": 44
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Marth": {
+      "floor_attack_front": {
+        "page": "Marth (SSBM)/Floor attack (front)",
+        "revision": 1978567,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1978567",
+        "windows": [
+          {
+            "start": 22,
+            "end": 23
+          },
+          {
+            "start": 27,
+            "end": 28
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Marth (SSBM)/Floor attack (back)",
+        "revision": 1988436,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1988436",
+        "windows": [
+          {
+            "start": 20,
+            "end": 23
+          },
+          {
+            "start": 30,
+            "end": 31
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Marth (SSBM)/Edge attack (fast)",
+        "revision": 1932477,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932477",
+        "windows": [
+          {
+            "start": 24,
+            "end": 27
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Marth (SSBM)/Edge attack (slow)",
+        "revision": 1975241,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1975241",
+        "windows": [
+          {
+            "start": 38,
+            "end": 41
+          }
+        ],
+        "totalFrames": 68,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Mewtwo": {},
+    "Ness": {
+      "floor_attack_front": {
+        "page": "Ness (SSBM)/Floor attack (front)",
+        "revision": 1932215,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932215",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Ness (SSBM)/Floor attack (back)",
+        "revision": 1932216,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932216",
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Peach": {
+      "floor_attack_front": {
+        "page": "Peach (SSBM)/Floor attack (front)",
+        "revision": 1931846,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1931846",
+        "windows": [
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Peach (SSBM)/Floor attack (back)",
+        "revision": 1931845,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1931845",
+        "windows": [
+          {
+            "start": 17,
+            "end": 19
+          },
+          {
+            "start": 25,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Peach (SSBM)/Edge attack (fast)",
+        "revision": 1941356,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1941356",
+        "windows": [
+          {
+            "start": 10,
+            "end": 14
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Peach (SSBM)/Edge attack (slow)",
+        "revision": 1947221,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1947221",
+        "windows": [
+          {
+            "start": 44,
+            "end": 47
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 8,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Pikachu": {},
+    "Ice Climbers": {},
+    "Jigglypuff": {
+      "edge_attack_fast": {
+        "page": "Jigglypuff (SSBM)/Edge attack (fast)",
+        "revision": 1932620,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932620",
+        "windows": [
+          {
+            "start": 19,
+            "end": 23
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Samus": {
+      "floor_attack_front": {
+        "page": "Samus (SSBM)/Floor attack (front)",
+        "revision": 1989888,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1989888",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 25,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Samus (SSBM)/Floor attack (back)",
+        "revision": 1989791,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1989791",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Samus (SSBM)/Edge attack (fast)",
+        "revision": 1939786,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1939786",
+        "windows": [
+          {
+            "start": 24,
+            "end": 27
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Samus (SSBM)/Edge attack (slow)",
+        "revision": 1990003,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1990003",
+        "windows": [
+          {
+            "start": 38,
+            "end": 40
+          }
+        ],
+        "totalFrames": 68,
+        "damage": null,
+        "stripAndTableAgree": true
+      }
+    },
+    "Yoshi": {},
+    "Zelda": {
+      "edge_attack_fast": {
+        "page": "Zelda (SSBM)/Edge attack (fast)",
+        "revision": 1935820,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1935820",
+        "windows": [
+          {
+            "start": 27,
+            "end": 30
+          }
+        ],
+        "totalFrames": 53,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Sheik": {},
+    "Falco": {
+      "edge_attack_fast": {
+        "page": "Falco (SSBM)/Edge attack (fast)",
+        "revision": 1943318,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1943318",
+        "windows": [
+          {
+            "start": 25,
+            "end": 34
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Falco (SSBM)/Edge attack (slow)",
+        "revision": 1988438,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1988438",
+        "windows": [
+          {
+            "start": 57,
+            "end": 59
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Young Link": {
+      "edge_attack_fast": {
+        "page": "Young Link (SSBM)/Edge attack (fast)",
+        "revision": 1939685,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1939685",
+        "windows": [
+          {
+            "start": 27,
+            "end": 29
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Young Link (SSBM)/Edge attack (slow)",
+        "revision": 1939686,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1939686",
+        "windows": [
+          {
+            "start": 50,
+            "end": 55
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Dr. Mario": {
+      "floor_attack_back": {
+        "page": "Dr. Mario (SSBM)/Floor attack (back)",
+        "revision": 1975879,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1975879",
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 25
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Dr. Mario (SSBM)/Edge attack (fast)",
+        "revision": 1932618,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932618",
+        "windows": [
+          {
+            "start": 24,
+            "end": 36
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Roy": {},
+    "Pichu": {
+      "edge_attack_fast": {
+        "page": "Pichu (SSBM)/Edge attack (fast)",
+        "revision": 1930678,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1930678",
+        "windows": [
+          {
+            "start": 21,
+            "end": 24
+          }
+        ],
+        "totalFrames": 53,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Ganondorf": {
+      "floor_attack_front": {
+        "page": "Ganondorf (SSBM)/Floor attack (front)",
+        "revision": 2059014,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059014",
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "floor_attack_back": {
+        "page": "Ganondorf (SSBM)/Floor attack (back)",
+        "revision": 1985622,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1985622",
+        "windows": [
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_fast": {
+        "page": "Ganondorf (SSBM)/Edge attack (fast)",
+        "revision": 1932607,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1932607",
+        "windows": [
+          {
+            "start": 24,
+            "end": 29
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "edge_attack_slow": {
+        "page": "Ganondorf (SSBM)/Edge attack (slow)",
+        "revision": 2059015,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059015",
+        "windows": [
+          {
+            "start": 37,
+            "end": 40
+          }
+        ],
+        "totalFrames": 68,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    }
+  }
+}
