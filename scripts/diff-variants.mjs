@@ -136,8 +136,11 @@ for (const [key, n] of [...transitions.entries()].sort((x, y) => y[1] - x[1])) c
 console.log("\ntrue attacker's move, where A was right and B is not:");
 for (const [move, n] of [...lostByTrueMove.entries()].sort((x, y) => y[1] - x[1])) console.log(`  ${String(n).padStart(4)}  ${move}`);
 
+// Samples for everything that got worse: a right answer lost, or a wrong
+// answer the change now gives — including one wrong answer swapped for
+// another, which is still a wrong answer the change chose.
 for (const [key, rows] of samples) {
-  if (!key.startsWith("right")) continue;
+  if (!key.startsWith("right") && !key.includes("->  wrong")) continue;
   console.log(`\n--- ${key} ---`);
   for (const r of rows) console.log(`  ${r}`);
 }
