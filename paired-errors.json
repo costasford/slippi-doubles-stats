@@ -7,50 +7,5 @@
     "dmg": 3.5,
     "guess": "P3(Marth) st=215 d=22.2",
     "truth": "P0(Jigglypuff) st=66 d=15.5"
-  },
-  {
-    "file": "Game_20221206T153859.slp",
-    "frame": 1024,
-    "victim": "P2(Jigglypuff)",
-    "victimSt": 225,
-    "dmg": 5.5,
-    "guess": "P1(Sheik) st=216 d=8.1",
-    "truth": "P0(Ice Climbers) st=67 d=7.6"
-  },
-  {
-    "file": "Game_20221206T153859.slp",
-    "frame": 1030,
-    "victim": "P2(Jigglypuff)",
-    "victimSt": 225,
-    "dmg": 5,
-    "guess": "P1(Sheik) st=216 d=8.1",
-    "truth": "P0(Ice Climbers) st=67 d=6.5"
-  },
-  {
-    "file": "Game_20221206T153859.slp",
-    "frame": 1068,
-    "victim": "P2(Jigglypuff)",
-    "victimSt": 225,
-    "dmg": 5.22,
-    "guess": "P1(Sheik) st=216 d=8.1",
-    "truth": "P0(Ice Climbers) st=64 d=15.0"
-  },
-  {
-    "file": "Game_20221206T153859.slp",
-    "frame": 1075,
-    "victim": "P2(Jigglypuff)",
-    "victimSt": 225,
-    "dmg": 4.8,
-    "guess": "P1(Sheik) st=216 d=8.1",
-    "truth": "P0(Ice Climbers) st=64 d=15.0"
-  },
-  {
-    "file": "Game_20221206T155511.slp",
-    "frame": 7723,
-    "victim": "P2(Jigglypuff)",
-    "victimSt": 223,
-    "dmg": 5.46,
-    "guess": "P1(Sheik) st=215 d=14.9",
-    "truth": "P0(Ice Climbers) st=67 d=14.1"
   }
 ]

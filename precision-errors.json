@@ -505,12 +505,12 @@
   },
   {
     "method": "move-timing",
-    "dmg": 7,
-    "guessSt": 69,
-    "guessDist": 21.4,
-    "truthSt": 73,
-    "truthDist": 24.5,
-    "victimSt": 87
+    "dmg": 3.56,
+    "guessSt": 79,
+    "guessDist": 5.5,
+    "truthSt": 44,
+    "truthDist": 11.9,
+    "victimSt": 85
   },
   {
     "method": "move-timing",
@@ -1810,6 +1810,15 @@
   },
   {
     "method": "move-timing",
+    "dmg": 11.83,
+    "guessSt": 60,
+    "guessDist": 11.2,
+    "truthSt": 88,
+    "truthDist": 19.2,
+    "victimSt": 85
+  },
+  {
+    "method": "move-timing",
     "dmg": 12,
     "guessSt": 67,
     "guessDist": 22.1,
@@ -1825,51 +1834,6 @@
     "truthSt": 21,
     "truthDist": 46,
     "victimSt": 85
-  },
-  {
-    "method": "move-timing",
-    "dmg": 10,
-    "guessSt": 86,
-    "guessDist": 14.4,
-    "truthSt": 66,
-    "truthDist": 18.2,
-    "victimSt": 86
-  },
-  {
-    "method": "paired",
-    "dmg": 5.5,
-    "guessSt": 216,
-    "guessDist": 8.1,
-    "truthSt": 67,
-    "truthDist": 7.6,
-    "victimSt": 225
-  },
-  {
-    "method": "paired",
-    "dmg": 5,
-    "guessSt": 216,
-    "guessDist": 8.1,
-    "truthSt": 67,
-    "truthDist": 6.5,
-    "victimSt": 225
-  },
-  {
-    "method": "paired",
-    "dmg": 5.22,
-    "guessSt": 216,
-    "guessDist": 8.1,
-    "truthSt": 64,
-    "truthDist": 15,
-    "victimSt": 225
-  },
-  {
-    "method": "paired",
-    "dmg": 4.8,
-    "guessSt": 216,
-    "guessDist": 8.1,
-    "truthSt": 64,
-    "truthDist": 15,
-    "victimSt": 225
   },
   {
     "method": "move-timing",
@@ -1926,15 +1890,6 @@
     "victimSt": 85
   },
   {
-    "method": "paired",
-    "dmg": 5.46,
-    "guessSt": 215,
-    "guessDist": 14.9,
-    "truthSt": 67,
-    "truthDist": 14.1,
-    "victimSt": 223
-  },
-  {
     "method": "move-timing",
     "dmg": 4,
     "guessSt": 67,
@@ -1942,15 +1897,6 @@
     "truthSt": 346,
     "truthDist": 15,
     "victimSt": 87
-  },
-  {
-    "method": "move-timing",
-    "dmg": 10.92,
-    "guessSt": 79,
-    "guessDist": 8.8,
-    "truthSt": 86,
-    "truthDist": 13.1,
-    "victimSt": 80
   },
   {
     "method": "move-timing",

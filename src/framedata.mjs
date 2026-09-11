@@ -18,6 +18,21 @@
 
 import framedata from "./data/framedata.json" with { type: "json" };
 
+// slippi-js reports the climbers as a single character, "Ice Climbers",
+// but the frame data keys them separately as Popo (the one you control)
+// and Nana (the partner). Every other character's name matches between
+// the two sources; this is the only one that doesn't, and because a name
+// miss returns nothing rather than erroring, it silently blanked all 65
+// Ice Climbers moves — every lookup for them came back "no frame data",
+// which is exactly how a real bair ended up invisible to move timing.
+const FRAMEDATA_NAME_OVERRIDES = {
+  "Ice Climbers": "Popo",
+};
+
+function movesFor(characterName) {
+  return framedata[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
+}
+
 /**
  * Where, within a character's own pummel animation loop, their pummel
  * hitbox is active — used to disambiguate two simultaneous, sustained
@@ -29,7 +44,7 @@ import framedata from "./data/framedata.json" with { type: "json" };
  * @returns {{ totalFrames: number, start: number, end: number } | null}
  */
 export function getPummelHitFrame(characterName) {
-  const moves = framedata[characterName];
+  const moves = movesFor(characterName);
   const pummel = moves?.pummel;
   if (!pummel || !pummel.hitFrames?.length) return null;
   const { start, end } = pummel.hitFrames[0];
@@ -108,7 +123,7 @@ const UNIVERSAL_KEYS = new Set(Object.values(UNIVERSAL_MOVE_KEYS).flat());
 // character -> subactionIndex -> move entry, for special moves only.
 const specialsBySubaction = new Map();
 function getSpecialEntry(characterName, actionStateId) {
-  const moves = framedata[characterName];
+  const moves = movesFor(characterName);
   if (!moves) return null;
   let index = specialsBySubaction.get(characterName);
   if (!index) {
@@ -133,7 +148,7 @@ function getSpecialEntry(characterName, actionStateId) {
  * @returns {{ min: number, max: number } | null}
  */
 export function getMoveDamageRange(characterName, actionStateId) {
-  const moves = framedata[characterName];
+  const moves = movesFor(characterName);
   if (!moves) return null;
   const entries = UNIVERSAL_MOVE_KEYS[actionStateId]
     ? UNIVERSAL_MOVE_KEYS[actionStateId].map((key) => moves[key])
@@ -163,7 +178,7 @@ export function getMoveDamageRange(characterName, actionStateId) {
  * @returns {{ totalFrames: number, start: number, end: number }[]}
  */
 export function getMoveHitFrameWindows(characterName, actionStateId) {
-  const moves = framedata[characterName];
+  const moves = movesFor(characterName);
   if (!moves) return [];
   const entries = UNIVERSAL_MOVE_KEYS[actionStateId]
     ? UNIVERSAL_MOVE_KEYS[actionStateId].map((key) => moves[key])
