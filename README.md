@@ -25,28 +25,35 @@ players, hence the hard gate.
 
 ## What this does differently
 
-- **`src/resolveAttacker.mjs`** — per-frame attacker resolution: trust the
-  raw `lastHitBy` field when it's already valid; for exactly 2 players, fall
-  back to the same "only one other player" elimination upstream uses; for 3+
-  players, pair the victim's held-state (grab/pummel/throw/command-grab)
-  against the attacker-side player(s) in a matching state. Doubles allows
-  two unrelated grabs at once, so a match isn't automatically unique — when
-  it isn't, two further tiebreakers apply, both sourced from real recorded
-  game data rather than guesses: (1) which candidate's own `lastAttackLanded`
-  just changed this frame (flags whose attack just registered a hit), and
-  (2) for sustained multi-hit pummels, where each candidate's
-  `actionStateCounter` lands modulo their own character's real pummel
-  animation length against that character's real pummel hit-frame (see
-  `src/framedata.mjs`) — since pummel timing is character-specific and
-  `lastAttackLanded` only flags the *first* hit in a mashed sequence. A
-  projectile item (laser, needle, etc.) that vanished exactly on the
-  victim's position this frame, with time left before its own natural
-  expiry, is checked too — team attack is always on in doubles, and these
-  items are confirmed to disappear on hit. If none of that resolves cleanly
-  (zero-knockback, still-ambiguous pairing), the hit is left **genuinely
-  unresolved** rather than guessed — forcing an attribution there would be
-  wrong often enough to matter, since the same sentinel value is also the
-  *correct* value for real non-player damage.
+- **`src/resolveAttacker.mjs`** — per-frame attacker resolution. Trust the
+  raw `lastHitBy` when it's already valid; for exactly 2 players, fall back
+  to the same "only one other player" elimination upstream uses. For 3+
+  players, work the attacker out from evidence already in the replay,
+  strongest first:
+  - **Held and thrown victims** — pair the victim's grab/pummel/throw state
+    against whoever is in the matching attacker state. Doubles allows two
+    grabs at once, so ties are broken with recorded data: whose own
+    `lastAttackLanded` just changed, where each candidate sits in their own
+    character's pummel loop (`src/framedata.mjs`), and who is provably busy
+    throwing somebody else. A partner striking a held victim outranks the
+    player merely holding them.
+  - **Move timing** — is someone on a real active frame of their current
+    move (per-character frame data), within reach, with a move whose hitbox
+    damage fits the damage taken? When two players qualify, the one whose
+    `lastAttackLanded` just flipped wins over the one merely standing closer.
+  - **Items and projectiles** — an owned projectile that vanished on the
+    victim this frame, or one still within reach on the side its owner is
+    facing for a needle-sized hit. Team attack is always on in doubles, so a
+    teammate's laser counts.
+  - **Trades**, and a few special moves gated on their own frame data
+    (Fox/Falco's Shine, Mario's Cape).
+
+  If nothing is decisive, the hit is left **genuinely unresolved** (`null`)
+  rather than guessed — forcing an attribution there would be wrong often
+  enough to matter, since the same sentinel value is also the *correct*
+  value for real non-player damage. Every rule, and its place in that order,
+  was measured against held-out labelled hits before it shipped (see
+  *Held-out accuracy* below).
 - **`src/framedata.mjs`** / **`src/data/framedata.json`** — vendored copy of
   `@slippi/slippi-js`'s own per-character move animation data (see the
   license note at the top of `framedata.mjs` for why it's copied in rather
