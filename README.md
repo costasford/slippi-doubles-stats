@@ -52,7 +52,9 @@ players, hence the hard gate.
     player: a hitbox that connects freezes its owner as well as its victim,
     and the replay records both. And a thrown fighter is itself a hitbox,
     owned by the thrower — whoever they're flung into is hit, and the game
-    credits the thrower.
+    credits the thrower — from the very frame they're let go, when the
+    thrown player freezes with whatever they hit while taking no more than
+    the throw's own release damage.
   - **Move timing** — is someone on a real active frame of their current
     move, within reach, with a move whose hitbox damage fits the damage
     taken? Frame data comes from slippi-js, with getup and ledge attacks
@@ -65,8 +67,9 @@ players, hence the hard gate.
     frame; looking one frame past their last pre-hit state finds it. And a
     swing that already hit the victim, with no chance at a new hitbox
     since, is ruled out, because a hitbox hits a given player once per
-    activation. When two players still qualify, the one whose
-    `lastAttackLanded` just flipped wins over the one merely standing
+    activation. When two players still qualify, the one whose own hitbox
+    connected — frozen on that frame without being hit — wins, then the one
+    whose `lastAttackLanded` just flipped, over the one merely standing
     closer.
   - **Items and projectiles** — an owned projectile that vanished on the
     victim; a Sheik needle switching into its "just hit" state right beside
@@ -77,6 +80,13 @@ players, hence the hard gate.
     in doubles, so a teammate's laser counts.
   - **Trades**, and a few special moves gated on their own frame data
     (Fox/Falco's Shine, Mario's Cape).
+  - **The attacker's freeze**, asked last: the one player within reach
+    whose own hitbox connected on that frame. It stands aside when their
+    freeze could be something else — a player hit mid-attack on the same
+    frame (a trade), a clank, a shield that froze, another player's
+    projectile beside the victim — or when they froze for less time than
+    the victim by more than an electric hit allows, since an attacker
+    freezes as long as the victim of their hit.
 
   If nothing is decisive, the hit is left **genuinely unresolved** (`null`)
   rather than guessed — forcing an attribution there would be wrong often
@@ -158,17 +168,17 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.65%** of the time
-— 76,190 correct, 264 wrong. With the game's answer hidden it declines
-about one in nine of those hits rather than guess — and some of those were
-never hits: a player off-screen in the magnifying glass takes 1% a second,
-which the game credits to whoever last hit them. In normal use they carry a
-valid `lastHitBy` and never reach the fallbacks at all.
+labelled hits), the resolver's own answers are right **99.70%** of the time
+— 80,879 correct, 246 wrong. With the game's answer hidden it declines
+under 6% of those hits rather than guess — and some of those were never
+hits: a player off-screen in the magnifying glass takes 1% a second, which
+the game credits to whoever last hit them. In normal use they carry a valid
+`lastHitBy` and never reach the fallbacks at all.
 
 The figure that matters more is the one on replays no change was developed
 against. Changes are built and tuned on the first 400 replays, and replays
 401–600 are held out (`scripts/diff-variants.mjs --from 400 --limit 600`
-runs them on their own). There the resolver scores **99.68%**. A change is
+runs them on their own). There the resolver scores **99.72%**. A change is
 only kept if it holds up there as well. The needle round cut errors by 14% on those unseen replays, against
 8% on the ones it was developed on — the difference between a real
 mechanism and a rule fitted to its own evidence. The getup and ledge data
@@ -178,7 +188,10 @@ unseen, 280 to 254 in development) without breaking a single right answer.
 Reading special moves through the decomp's tables, and crediting throws and
 thrown fighters to the thrower, then cut wrong answers by another 26% on the
 unseen replays (110 to 81) and 28% in development (254 to 183), while
-answering over 6,000 more hits.
+answering over 6,000 more hits. Reading each hit's freezes came next — a
+hitbox that connects freezes its owner as well as the fighter it hits, and
+the replays record both — which halved the share of hits left open, to
+under 6%, and cut wrong answers again, to 77 unseen and 169 in development.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
