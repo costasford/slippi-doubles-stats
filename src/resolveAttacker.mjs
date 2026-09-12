@@ -912,6 +912,51 @@ function throwHitboxConnected(frames, frameNumber, throwerIdx, pair) {
   return !!now && pair.attackerStates.includes(now.actionStateId) && connectedThisFrame(frames, frameNumber, throwerIdx) === true;
 }
 
+// A thrown fighter is itself a hitbox. Melee gives every fighter a thrown
+// hitbox (x1064_thrownHitbox in the decomp) that is switched on when they're
+// thrown, owned by whoever threw them, and switched off once their knockback
+// slows below a common-data speed (ftCo_Damage.c). Anyone the flying fighter
+// runs into is hit, and the hit is credited to the thrower (ftcoll.c) — the
+// thrown player's own teammate included; only the thrower is exempt. The
+// flying fighter freezes in hitlag on that frame without taking damage. Over
+// the first 400 replays, 180 labelled hits had a recently thrown fighter in
+// reach frozen like that and the game credited the thrower; in the 39 that
+// didn't, someone was attacking the victim themselves
+// (scripts/probe-thrown-hits.mjs) — so this only gets asked once move timing
+// has found nobody. Measured: 146 labelled hits went right over the first 400
+// replays and 66 over replays 401-600, all of them previously unresolved, and
+// nothing else changed.
+const THROWN_COLLISION_LOOKBACK = 30;
+const THROWN_COLLISION_RADIUS = 30;
+function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices) {
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  // The victim was really hit this frame: their hitlag started fresh.
+  if (!now || !before || now.hitlagRemaining == null || noFreshHitlag(now, before)) return null;
+  const throwers = new Set();
+  for (const flyerIdx of playerIndices) {
+    if (flyerIdx === victimIndex) continue;
+    const flyer = frames[frameNumber].players[flyerIdx]?.post;
+    const flyerBefore = frames[frameNumber - 1].players[flyerIdx]?.post;
+    if (!flyer || !flyerBefore || flyer.percent > flyerBefore.percent) continue;
+    if (flyer.hitlagRemaining == null || noFreshHitlag(flyer, flyerBefore)) continue;
+    if (Math.hypot(flyer.positionX - now.positionX, flyer.positionY - now.positionY) > THROWN_COLLISION_RADIUS) continue;
+    // Thrown within the lookback, and tumbling ever since.
+    for (let t = frameNumber - 1; t >= frameNumber - THROWN_COLLISION_LOOKBACK; t--) {
+      const state = frames[t]?.players[flyerIdx]?.post?.actionStateId;
+      if (state == null) break;
+      const pair = PAIRS[state];
+      if (pair) {
+        const by = playerIndices.filter((i) => i !== flyerIdx && pair.attackerStates.includes(frames[t].players[i]?.post?.actionStateId));
+        if (by.length === 1 && by[0] !== victimIndex) throwers.add(by[0]);
+        break;
+      }
+      if (!inRange(state, DAMAGE_RANGE)) break;
+    }
+  }
+  return throwers.size === 1 ? { index: [...throwers][0], method: "thrown" } : null;
+}
+
 // Grab release. When a player holding someone takes knockback, Melee lets go
 // of the held player by hitting them with a hitbox of the holder's own and
 // credits the holder (ftCo_800DCFD4 in the decomp). Its damage is fixed by
@@ -1157,6 +1202,7 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices)) ??
     allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+    allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices))
