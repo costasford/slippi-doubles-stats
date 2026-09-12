@@ -17,7 +17,7 @@
 // real identity for that assumption instead of guessing.
 
 import { State, characters } from "@slippi/slippi-js/node";
-import { getPummelHitFrame, getMoveHitFrameWindows, getMoveDamageRange } from "./framedata.mjs";
+import { getPummelHitFrame, getMoveHitFrameWindows, getMoveDamageRange, getThrowReleaseDamage } from "./framedata.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -895,7 +895,7 @@ function noFreshHitlag(now, before) {
 // right — 2,285 of them previously unresolved, 29 previously credited by move
 // timing to someone else — and none broke; on replays 401-600, 1,111 more
 // went right and none broke.
-function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices) {
+function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const prevFrame = frames?.[frameNumber - 1];
   const before = prevFrame?.players[victimIndex]?.post;
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
@@ -911,7 +911,7 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices)
   if (candidates.length > 1) candidates = disambiguateByGrabProximity(candidates, prevFrame, victimIndex);
   if (candidates.length !== 1) return null;
   const thrower = candidates[0];
-  if (!noFreshHitlag(now, before) && !throwHitboxConnected(frames, frameNumber, thrower, pair)) return null;
+  if (!noFreshHitlag(now, before) && !throwHitboxConnected(frames, frameNumber, thrower, pair) && !releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thrower, characterByIndex)) return null;
   return { index: thrower, method: "throw" };
 }
 
@@ -929,6 +929,50 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices)
 function throwHitboxConnected(frames, frameNumber, throwerIdx, pair) {
   const now = frames[frameNumber]?.players[throwerIdx]?.post;
   return !!now && pair.attackerStates.includes(now.actionStateId) && connectedThisFrame(frames, frameNumber, throwerIdx) === true;
+}
+
+// The thrown player can also freeze on the release
+// frame without anybody hitting them. Their flying body is a hitbox of the
+// thrower's (see resolveViaThrownCollision), and when it hits a shield or a
+// bystander on that very frame they freeze with it. Two of the 11 releases
+// the rule turned down while the freeze veto was measured, looked at frame by
+// frame, were that: the thrown player took exactly the throw's own release
+// damage — 3% from Sheik's down throw, 3% from Captain Falcon's up throw —
+// and froze with a shield or a bystander their body had just hit.
+//
+// Taking no more than the release damage isn't enough on its own: over
+// replays 401-600 that fixed 38 labelled hits but gave 4 wrong answers, each a
+// thrown player hit by somebody else's attack for less than a big release
+// (Mario's, Luigi's and Jigglypuff's throws). So it also needs what the body
+// hit — a shield that froze on this frame, or a bystander hit on it, within
+// reach — and nobody in reach frozen by a hit of their own, which a third
+// party's attack would leave. With those, replays 401-600 gave 35 right and 1
+// wrong: a Jigglypuff hit on the very frame her own attack caught the thrown
+// player. So a player in reach hit mid-attack on that frame leaves it open
+// too. Measured with that, on top of the freeze rules: 56 labelled hits
+// right over the first 400 replays and 20 over replays 401-600, none broken
+// and no new wrong answers.
+const RELEASE_ATTACKER_RADIUS = 45;
+function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, throwerIdx, characterByIndex) {
+  const now = frames[frameNumber].players[victimIndex].post;
+  const before = frames[frameNumber - 1].players[victimIndex].post;
+  const info = characters.getCharacterInfo(characterByIndex.get(throwerIdx));
+  const release = info ? getThrowReleaseDamage(info.name, frames[frameNumber - 1].players[throwerIdx]?.post?.actionStateId) : null;
+  if (release === null || now.percent - before.percent > release + 0.01) return false;
+  let struck = false;
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex || otherIdx === throwerIdx) continue;
+    const other = frames[frameNumber].players[otherIdx]?.post;
+    const otherBefore = frames[frameNumber - 1].players[otherIdx]?.post;
+    if (!other || !otherBefore) continue;
+    const dist = Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY);
+    if (dist <= RELEASE_ATTACKER_RADIUS && connectedThisFrame(frames, frameNumber, otherIdx) === true) return false;
+    // Hit on this frame mid-attack: they may have caught the thrown player as
+    // they were caught themselves, a trade the freeze can't show.
+    if (dist <= RELEASE_ATTACKER_RADIUS && other.percent > otherBefore.percent && isAttackState(otherBefore.actionStateId)) return false;
+    if (dist <= THROWN_COLLISION_RADIUS && freshHitlag(other, otherBefore) && (inRange(other.actionStateId, GUARD_RANGE) || other.percent > otherBefore.percent)) struck = true;
+  }
+  return struck;
 }
 
 // A thrown fighter is itself a hitbox. Melee gives every fighter a thrown
@@ -1288,7 +1332,7 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   if (paired && allow(paired)) return paired;
 
   // A thrown player just let go took the throw's damage — see resolveViaThrowRelease.
-  const thrown = allow(resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices));
+  const thrown = allow(resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
   if (thrown) return thrown;
 
   // A held player just let go, with damage but no hitlag, was hit by the

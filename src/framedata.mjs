@@ -54,6 +54,17 @@ export function getPummelHitFrame(characterName) {
   return { totalFrames: pummel.totalFrames, start, end };
 }
 
+// The damage a throw's release deals the thrown player. It isn't a hitbox:
+// the vendored data keeps it in each throw's `throw` field, with the release's
+// angle and knockback.
+const THROW_MOVE_KEYS = { 219: "fthrow", 220: "bthrow", 221: "uthrow", 222: "dthrow" };
+
+/** The damage the throw in this (throw) action state deals on release, or null. */
+export function getThrowReleaseDamage(characterName, throwState) {
+  const move = movesFor(characterName)?.[THROW_MOVE_KEYS[throwState]];
+  return typeof move?.throw?.damage === "number" ? move.throw.damage : null;
+}
+
 // actionStateId -> candidate move-name(s) in framedata, for the universal
 // (non-character-specific) attack range confirmed against the real
 // @slippi/slippi-js State enum (ATTACK_JAB1=44 through AERIAL_DAIR=69),
