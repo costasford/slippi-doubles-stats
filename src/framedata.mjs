@@ -100,6 +100,48 @@ const UNIVERSAL_MOVE_KEYS = {
   222: ["dthrow"],
 };
 
+// Some of a character's own action states play a common animation rather than
+// one of their own, and a few of those are real attacks with the ordinary
+// move's hitboxes: Peach's float aerials are states 344-348 playing the
+// ordinary aerials, Ness's smash attacks are states 341, 342 and 345, and
+// most of Mr. Game & Watch's normals are states 341-349. The decomp's
+// motion-state tables name the animation each state plays
+// (src/data/special-states.json, commonStates); these read the character's
+// ordinary move data for it.
+//
+// Measured: over the first 400 replays, 555 labelled hits went right — 550 of
+// them hits nothing had explained — and none broke; on replays 401-600, 189
+// more went right and none broke. The three right answers lost and the two
+// new wrong ones are all the same thing: a Peach float aerial on an active
+// frame near the victim without having hit anything, let through by the
+// damage check's allowance for staling. It tied with the real attacker, or
+// took a hit whose attacker move timing couldn't see — a Samus forward aerial,
+// whose vendored windows sit two frames late, and a Marth forward smash from
+// 34 units away.
+const COMMON_SUBMOTION_MOVES = {
+  Attack11: ["jab1"],
+  Attack100Start: ["rapidjabs_start"],
+  Attack100Loop: ["rapidjabs_loop"],
+  Attack100End: ["rapidjabs_end"],
+  AttackDash: ["dashattack"],
+  AttackLw3: ["dtilt"],
+  AttackS4: ["fsmash_h", "fsmash_mh", "fsmash_m", "fsmash_ml", "fsmash_l"],
+  AttackHi4: ["usmash"],
+  AttackLw4: ["dsmash"],
+  AttackAirN: ["nair"],
+  AttackAirF: ["fair"],
+  AttackAirB: ["bair"],
+  AttackAirHi: ["upair"],
+  AttackAirLw: ["dair"],
+};
+
+/** The ordinary move keys for a state: universal by state id, or a character's own state that plays a common attack animation. */
+function universalKeys(characterName, actionStateId) {
+  if (UNIVERSAL_MOVE_KEYS[actionStateId]) return UNIVERSAL_MOVE_KEYS[actionStateId];
+  const common = specialStates.characters[characterName]?.commonStates?.[actionStateId];
+  return (common && COMMON_SUBMOTION_MOVES[common]) ?? null;
+}
+
 // Character-specific specials are keyed by *subaction index*, not by action
 // state — which is easy to miss, because for some characters those indices
 // render as hex strings ("0x127" is just subaction 295) that look exactly
@@ -197,9 +239,8 @@ function getSpecialEntry(characterName, actionStateId) {
 export function getMoveDamageRange(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves) return null;
-  const entries = UNIVERSAL_MOVE_KEYS[actionStateId]
-    ? UNIVERSAL_MOVE_KEYS[actionStateId].map((key) => moves[key])
-    : [getSpecialEntry(characterName, actionStateId)];
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
   let min = Infinity;
   let max = 0;
   for (const move of entries) {
@@ -229,9 +270,8 @@ export function getMoveDamageRange(characterName, actionStateId) {
 export function getMoveHitFrameWindows(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves) return [];
-  const entries = UNIVERSAL_MOVE_KEYS[actionStateId]
-    ? UNIVERSAL_MOVE_KEYS[actionStateId].map((key) => moves[key])
-    : [getSpecialEntry(characterName, actionStateId)];
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
   const windows = [];
   for (const move of entries) {
     if (!move?.hitFrames?.length) continue;
