@@ -57,20 +57,36 @@ players, hence the hard gate.
     the throw's own release damage.
   - **Move timing** — is someone on a real active frame of their current
     move, within reach, with a move whose hitbox damage fits the damage
-    taken? Frame data comes from slippi-js, with getup and ledge attacks
-    filled in from SSBWiki and libmelee. Each special move is matched to its
+    taken? Staling takes at most 45% off a move (SSBWiki, "Stale Moves"), so
+    a hit below 55% of the move's weakest hitbox isn't that move's; a hit on
+    a held or thrown player from anyone but the holder is halved again, as
+    the replays show. Frame data comes from slippi-js, with getup and ledge
+    attacks filled in from SSBWiki and libmelee, and SSBWiki's windows used
+    wherever real hits show the vendored ones wrong — Samus's aerials, Rest
+    on frame 1, Firefox in flight. Each special move is matched to its
     animation through the character's own motion-state table in Melee's
     decomp, and states that play an ordinary attack's animation — Peach's
-    float aerials — read that attack's data. Two doubles situations are
+    float aerials — read that attack's data. Several doubles situations are
     handled explicitly. An attacker hit on the very frame they connected is
     recorded already in hitstun, so their attack never shows on an active
-    frame; looking one frame past their last pre-hit state finds it. And a
+    frame; looking one frame past their last pre-hit state finds it — but a
+    player already in hitstun from an earlier hit has lost their attack. A
     swing that already hit the victim, with no chance at a new hitbox
     since, is ruled out, because a hitbox hits a given player once per
-    activation. When two players still qualify, the one whose own hitbox
-    connected — frozen on that frame without being hit — wins, then the one
-    whose `lastAttackLanded` just flipped, over the one merely standing
-    closer.
+    activation. And when the victim froze, a candidate who didn't freeze
+    with them didn't land it — a hitbox that connects freezes its owner too
+    — except a thrower on the frame a throw lets go, which freezes nobody on
+    the throwing side. When two players still qualify, the one whose own
+    hitbox connected — frozen on that frame without being hit — wins, then
+    the one whose `lastAttackLanded` just flipped, over the one merely
+    standing closer; and a closer player who connected with nothing doesn't
+    outrank one frozen by a hit of their own.
+  - **Phantom hits** — a hitbox that reaches less than 0.01 units into a
+    hurtbox deals half damage, freezes only the fighter it hits, and holds
+    that damage back until their freeze runs out (SSBWiki, "Glancing
+    blow"). So the damage lands on a frame no hitbox touched, a whole freeze
+    after the attack; it's read on the frame the freeze began instead, with
+    the damage doubled back.
   - **Items and projectiles** — an owned projectile that vanished on the
     victim; a Sheik needle switching into its "just hit" state right beside
     the victim (a needle that connects bounces off rather than vanishing);
@@ -102,8 +118,21 @@ players, hence the hard gate.
   (github.com/doldecomp/melee), read into **`src/data/special-states.json`**
   at a pinned commit by `scripts/extract-decomp-special-states.mjs`; the
   fixed state-to-animation offset used before put 746 of the cast's special
-  states on the wrong animation. The floor and edge attacks that data lacks are
-  filled in from two sources, SSBWiki first. **`src/data/framedata-ssbwiki.json`**
+  states on the wrong animation. Where real hits show the vendored hit
+  windows wrong, SSBWiki's are used instead:
+  **`src/data/framedata-ssbwiki-moves.json`** holds every character's
+  aerials, tilts, smashes and dash attack from SSBWiki's per-move pages,
+  read by `scripts/fetch-ssbwiki-standard-moves.mjs` with each page's
+  revision, and `framedata.mjs` lists the moves whose real hits side with
+  the wiki — checked on replays outside both scored slices — along with the
+  specials the vendored data mistimes or lacks (Rest, the Cape, Firefox),
+  each with its source. SSBWiki also supplies the landing hitboxes a few
+  aerials swing on the first frames of their landing lag — Pikachu's back
+  aerial lands a 4% hit there — in
+  **`src/data/framedata-ssbwiki-landing.json`**, read by
+  `scripts/fetch-ssbwiki-landing-hitboxes.mjs`. The floor and edge attacks
+  that data lacks are filled in from two sources, SSBWiki first.
+  **`src/data/framedata-ssbwiki.json`**
   holds SSBWiki's per-move Melee pages, plus the damage each character's
   page lists in its moveset table, read by
   `scripts/fetch-ssbwiki-getup-ledge.mjs` with the page revision recorded
@@ -168,9 +197,9 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.70%** of the time
-— 80,879 correct, 246 wrong. With the game's answer hidden it declines
-under 6% of those hits rather than guess — and some of those were never
+labelled hits), the resolver's own answers are right **99.85%** of the time
+— 81,068 correct, 124 wrong. With the game's answer hidden it declines
+5.6% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
 `lastHitBy` and never reach the fallbacks at all.
@@ -178,20 +207,26 @@ the game credits to whoever last hit them. In normal use they carry a valid
 The figure that matters more is the one on replays no change was developed
 against. Changes are built and tuned on the first 400 replays, and replays
 401–600 are held out (`scripts/diff-variants.mjs --from 400 --limit 600`
-runs them on their own). There the resolver scores **99.72%**. A change is
-only kept if it holds up there as well. The needle round cut errors by 14% on those unseen replays, against
-8% on the ones it was developed on — the difference between a real
-mechanism and a rule fitted to its own evidence. The getup and ledge data
-then answered 86 more unseen hits without adding a wrong one, and the grab
-release rule cut wrong answers by 9% on both sets of replays (121 to 110
-unseen, 280 to 254 in development) without breaking a single right answer.
-Reading special moves through the decomp's tables, and crediting throws and
-thrown fighters to the thrower, then cut wrong answers by another 26% on the
-unseen replays (110 to 81) and 28% in development (254 to 183), while
-answering over 6,000 more hits. Reading each hit's freezes came next — a
-hitbox that connects freezes its owner as well as the fighter it hits, and
-the replays record both — which halved the share of hits left open, to
-under 6%, and cut wrong answers again, to 77 unseen and 169 in development.
+runs them on their own). There the resolver scores **99.85%**. A change is
+only kept if it holds up there as well. The needle round cut errors by 14%
+on those unseen replays, against 8% on the ones it was developed on — the
+difference between a real mechanism and a rule fitted to its own evidence.
+The getup and ledge data then answered 86 more unseen hits without adding a
+wrong one, and the grab release rule cut wrong answers by 9% on both sets of
+replays (121 to 110 unseen, 280 to 254 in development) without breaking a
+single right answer. Reading special moves through the decomp's tables, and
+crediting throws and thrown fighters to the thrower, then cut wrong answers
+by another 26% on the unseen replays (110 to 81) and 28% in development
+(254 to 183), while answering over 6,000 more hits. Reading each hit's
+freezes came next — a hitbox that connects freezes its owner as well as the
+fighter it hits, and the replays record both — which halved the share of
+hits left open, to under 6%, and cut wrong answers again, to 77 unseen and
+169 in development. Three changes then halved them once more, to 41 unseen
+and 83 in development: phantom hits (half damage that Melee holds back
+until the victim's freeze runs out), a staling floor that credits a move
+only with damage it could deal, and tighter move timing. No right answer
+turned wrong on either set; one hit nothing had answered before went to the
+wrong player.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
@@ -254,9 +289,10 @@ directly adapted from that project's source (see the license header at the
 top of each) and are derivative works under the same license; original files
 in this project are licensed the same way for consistency. See `LICENSE`.
 
-`src/data/framedata-ssbwiki.json` records frame data from SmashWiki
-(ssbwiki.com), whose content is licensed CC BY-SA; every entry names the
-page revision it was read from.
+`src/data/framedata-ssbwiki.json`, `src/data/framedata-ssbwiki-moves.json`
+and `src/data/framedata-ssbwiki-landing.json` record frame data from
+SmashWiki (ssbwiki.com), whose content is licensed CC BY-SA; every entry
+names the page revision it was read from.
 
 `src/data/framedata-libmelee.json` is extracted from libmelee's
 `melee/framedata.csv` (github.com/altf4/libmelee), licensed LGPL-3.0; the
