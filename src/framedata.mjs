@@ -19,6 +19,7 @@
 import framedata from "./data/framedata.json" with { type: "json" };
 import ssbwiki from "./data/framedata-ssbwiki.json" with { type: "json" };
 import libmelee from "./data/framedata-libmelee.json" with { type: "json" };
+import specialStates from "./data/special-states.json" with { type: "json" };
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
 // but the frame data keys them separately as Popo (the one you control)
@@ -102,42 +103,73 @@ const UNIVERSAL_MOVE_KEYS = {
 // Character-specific specials are keyed by *subaction index*, not by action
 // state — which is easy to miss, because for some characters those indices
 // render as hex strings ("0x127" is just subaction 295) that look exactly
-// like state ids. They are not: Fox's specials are subactions 295-320 while
-// his real special states run 342-372. Other characters (Marth, Samus) key
-// the same data under readable names instead — `uspecial`, `sspecial_1`,
+// like state ids. They are not: Fox's specials are subactions 295-326 while
+// his special states run 341-375. Other characters (Marth, Samus) key the
+// same data under readable names instead — `uspecial`, `sspecial_1`,
 // `dspecial_hit` — so a state-id lookup silently found nothing for them and
 // made a fully-populated moveset look like missing data.
 //
-// Converting between the two is a fixed offset of 47, derived rather than
-// fitted: Marth's up-B is observed at state 368 and `uspecial` is subaction
-// 321, and the same offset independently lands Jigglypuff's side-B on the
-// entry whose hit windows match its measured timings 100%, and Fox's state
-// 360 on a frame-1 hitbox — the Shine, agreeing with both SSBWiki and the
-// frame-1 timing measured from real replays.
+// Which subaction a special state plays comes from the character's own
+// motion-state table in Melee's decomp, read into src/data/special-states.json
+// by scripts/extract-decomp-special-states.mjs. A fixed offset of 47 stood in
+// for it until the tables showed how rarely that held: it put 746 of the
+// cast's special states on the wrong animation, usually the one next door —
+// a grounded move reading its aerial version's data, or one phase of a move
+// reading another's. The offset isn't even constant within one character:
+// Fox's lasers start at state 341 on submotion 295, his Illusion runs 347-352
+// on 301-306, and his Shine is state 360 on 313. It had passed its checks
+// against real hits because the animation next door is usually the same
+// move's other version, with near-identical timing; of those checks, only
+// the Shine was genuinely right. Young Link gave it away: in state 356 he's on
+// the ground, the game records his move as Up B, and he hits every three
+// frames for 1% — his grounded Spin Attack, submotion 308 — while the offset
+// sent that state to his aerial one.
+//
+// The offset survives only as a fallback for a character with no table.
+//
+// Measured against the offset: over the first 400 replays, the tables fixed
+// 1,303 labelled hits — 1,282 of them hits nothing had explained — and broke
+// none, while 5 right answers and 15 wrong ones went unresolved. On replays
+// 401-600 they fixed 675 more, broke one and lost four. Five of the nine
+// right answers lost are Mario's and Dr. Mario's aerial neutral B (state
+// 344): a fireball or pill that hits on the frame it appears, counter 14,
+// never shows up in the replay's item list, and the offset only credited
+// those by reading the Cape's timing into that state. The other four, and the
+// one broken, are a special now read from its real data that was on an
+// active frame beside the victim without hitting anything, tying with the
+// real attacker or claiming a projectile's hit.
 //
 // Universal moves (jabs, tilts, smashes, aerials, grabs, throws) are NOT
-// offset this way; they have their own state ids and are handled by
+// looked up this way; they have their own state ids and are handled by
 // UNIVERSAL_MOVE_KEYS above, which takes precedence.
 const SPECIAL_STATE_OFFSET = 47;
 
 const UNIVERSAL_KEYS = new Set(Object.values(UNIVERSAL_MOVE_KEYS).flat());
 
 // Every special entry in the vendored data sits at subaction 295 or above —
-// state 342 or above once offset — so no real special lookup falls below this.
+// state 342 or above under the old offset — so no real special lookup falls
+// below this.
 const LOWEST_SPECIAL_STATE = 342;
+
+/** The subaction a character's special action state plays, or null for a state that isn't one. */
+function specialSubaction(characterName, actionStateId) {
+  const table = specialStates.characters[characterName]?.states;
+  if (table) return table[actionStateId] ?? null;
+  // Without this guard the offset lookup was also reached by every
+  // non-special state, and three of them landed on real entries: grab, dash
+  // grab and pummel (subactions 242, 243, 245) surfaced as states 289, 290
+  // and 292 — which libmelee names CAPTURE_WAIT_KIRBY, THROWN_KIRBY_STAR and
+  // THROWN_KIRBY, a player being swallowed or spat out by Kirby, with no
+  // hitbox of their own. The decomp tables list only a character's own
+  // states, so they can't do that at all.
+  return actionStateId >= LOWEST_SPECIAL_STATE ? actionStateId - SPECIAL_STATE_OFFSET : null;
+}
 
 // character -> subactionIndex -> move entry, for special moves only.
 const specialsBySubaction = new Map();
 function getSpecialEntry(characterName, actionStateId) {
-  // Without this, the offset lookup was also reached by every non-special
-  // state, and three of them landed on real entries: grab, dash grab and
-  // pummel (subactions 242, 243, 245) surfaced as states 289, 290 and 292 —
-  // which libmelee names CAPTURE_WAIT_KIRBY, THROWN_KIRBY_STAR and
-  // THROWN_KIRBY, a player being swallowed or spat out by Kirby, with no
-  // hitbox of their own. Measured over 400 doubles files: nobody was ever in
-  // those states, so this changed no answer there. It matters for any replay
-  // with a Kirby in it.
-  if (actionStateId < LOWEST_SPECIAL_STATE) return null;
+  const subaction = specialSubaction(characterName, actionStateId);
+  if (subaction === null) return null;
   const moves = movesFor(characterName);
   if (!moves) return null;
   let index = specialsBySubaction.get(characterName);
@@ -150,7 +182,7 @@ function getSpecialEntry(characterName, actionStateId) {
     }
     specialsBySubaction.set(characterName, index);
   }
-  return index.get(actionStateId - SPECIAL_STATE_OFFSET) ?? null;
+  return index.get(subaction) ?? null;
 }
 
 /**
