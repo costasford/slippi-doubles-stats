@@ -18,6 +18,7 @@
 
 import framedata from "./data/framedata.json" with { type: "json" };
 import ssbwiki from "./data/framedata-ssbwiki.json" with { type: "json" };
+import ssbwikiMoves from "./data/framedata-ssbwiki-moves.json" with { type: "json" };
 import libmelee from "./data/framedata-libmelee.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
 
@@ -153,6 +154,86 @@ function universalKeys(characterName, actionStateId) {
   return (common && COMMON_SUBMOTION_MOVES[common]) ?? null;
 }
 
+// Where the vendored hit windows are wrong. scripts/audit-hit-windows.mjs reads
+// the frame each move really hits on from the replays — the attacker's
+// animation counter on the frame their hitlag starts — and
+// scripts/compare-hit-windows.mjs sets SSBWiki's windows beside the vendored
+// ones (src/data/framedata-ssbwiki-moves.json, each entry with its page
+// revision). Both were run on replays 601-1400, outside the scored slices. For
+// these moves the real hits side with SSBWiki:
+// - Samus's forward aerial: all 289 real hits land on frames only SSBWiki
+//   lists (4-5, 11-12, 18-19, 25-26, 30-31); the vendored data has them two
+//   frames later, and a sixth hit.
+// - Link's neutral aerial: the vendored data is missing its late hit, frames
+//   6-39, where 23 of its 29 real hits land.
+// - Ten looping moves whose vendored data carries one hit more at the end
+//   than SSBWiki's page, and not one real hit lands on it: Captain Falcon's up
+//   aerial (948 hits), Mario's (907) and Dr. Mario's (87) down aerials,
+//   Jigglypuff's (2,414) and Peach's (234) down aerials, Samus's up aerial
+//   (205), Pikachu's down smash (213), Bowser's down smash (77), Mewtwo's
+//   neutral aerial (64) and Ness's forward aerial (67). Moves with fewer than
+//   50 real hits keep the vendored data, whichever way the pattern points.
+// Where the sources disagree the other way — the wiki's page wrong, or its
+// frame strip one the fetch can't read — the vendored data stays.
+const SSBWIKI_WINDOW_MOVES = {
+  Samus: ["fair", "upair"],
+  Link: ["nair"],
+  "Captain Falcon": ["upair"],
+  Mario: ["dair"],
+  "Dr. Mario": ["dair"],
+  Jigglypuff: ["dair"],
+  Peach: ["dair"],
+  Pikachu: ["dsmash"],
+  Bowser: ["dsmash"],
+  Mewtwo: ["nair"],
+  Ness: ["fair"],
+};
+
+// The same for special moves, keyed by subaction, each checked against the
+// frames real hits land on in replays 601-1400:
+// - Jigglypuff's Rest (subactions 323-326: grounded and aerial, each facing
+//   way) hits on frame 1 — SSBWiki, "Jigglypuff (SSBM)/Down special",
+//   revision 2040013: a one-frame hitbox, then 248 frames of lag — where the
+//   vendored data says frame 2, so move timing could never see a Rest. All 918
+//   real Rest hits landed on frame 1.
+// - Mario's grounded Cape (subaction 297) hits on frames 12-14 (SSBWiki,
+//   "Mario (SSBM)/Side special", revision 2057859, and libmelee agree); the
+//   vendored data starts it a frame late, and 25 real hits landed on frame 12.
+// - Fox's Firefox and Falco's Fire Bird once they launch (subaction 309): the
+//   vendored entry has the damage, 14% and 16%, but no window at all. The
+//   hitbox is out the whole way — 30 frames for Fox, 22 for Falco (SSBWiki,
+//   the "Up special" pages, revisions 2016029 and 1925443; libmelee has it on
+//   every frame) — and real hits land on every counter of the state from 0:
+//   556 of Fox's over 0-29, 66 of Falco's over 0-21.
+// - Donkey Kong's aerial Spinning Kong (subaction 332): libmelee has it out on
+//   frames 2-5 and 11-66, and so do the replays — 74 of its 681 real hits land
+//   on frames 2-3, before the vendored data's first window.
+// - The Ice Climbers' aerial Squall Hammer (subaction 299) hits on frames 12,
+//   14, 17, 20, 23, 27, 31, 35, 41, 47 and 55 (libmelee); the vendored data
+//   lists only 12 and 15, and all 22 real hits land on libmelee's frames.
+const SPECIAL_WINDOW_CORRECTIONS = {
+  Jigglypuff: Object.fromEntries([323, 324, 325, 326].map((sub) => [sub, { totalFrames: 249, hitFrames: [{ start: 1, end: 1 }] }])),
+  Mario: { 297: { totalFrames: 35, hitFrames: [{ start: 12, end: 14 }] } },
+  Fox: { 309: { totalFrames: 30, hitFrames: [{ start: 0, end: 29 }] } },
+  Falco: { 309: { totalFrames: 22, hitFrames: [{ start: 0, end: 21 }] } },
+  "Donkey Kong": { 332: { totalFrames: 81, hitFrames: [{ start: 2, end: 5 }, { start: 11, end: 66 }] } },
+  "Ice Climbers": { 299: { totalFrames: 78, hitFrames: [12, 14, 17, 20, 23, 27, 31, 35, 41, 47, 55].map((f) => ({ start: f, end: f })) } },
+};
+
+/** A universal move's entry, with SSBWiki's windows where those are the right ones. */
+function correctedMove(characterName, key, move) {
+  if (!move || !SSBWIKI_WINDOW_MOVES[characterName]?.includes(key)) return move;
+  const wiki = ssbwikiMoves.characters[characterName]?.[key];
+  if (!wiki?.windows?.length || !wiki.totalFrames) return move;
+  return { ...move, totalFrames: wiki.totalFrames, hitFrames: wiki.windows };
+}
+
+/** A special move's entry, with its corrected windows where it has some. */
+function correctedSpecial(characterName, move) {
+  const fix = move ? SPECIAL_WINDOW_CORRECTIONS[characterName]?.[move.subactionIndex] : null;
+  return fix ? { ...move, ...fix } : move;
+}
+
 // Character-specific specials are keyed by *subaction index*, not by action
 // state — which is easy to miss, because for some characters those indices
 // render as hex strings ("0x127" is just subaction 295) that look exactly
@@ -282,7 +363,7 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves) return [];
   const keys = universalKeys(characterName, actionStateId);
-  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
+  const entries = keys ? keys.map((key) => correctedMove(characterName, key, moves[key])) : [correctedSpecial(characterName, getSpecialEntry(characterName, actionStateId))];
   const windows = [];
   for (const move of entries) {
     if (!move?.hitFrames?.length) continue;

@@ -340,7 +340,7 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
       isOnHitFrame(info.name, other) &&
       damage !== null &&
       shineRange !== null &&
-      damage >= shineRange.min * MOVE_DAMAGE_FLOOR &&
+      damage >= minimumDamage(shineRange, prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) : false) &&
       damage <= shineRange.max * MOVE_DAMAGE_CEILING;
     const isCaping =
       (charId === MARIO_CHAR_ID || charId === DR_MARIO_CHAR_ID) &&
@@ -505,11 +505,40 @@ function isOnHitFrame(characterName, post) {
 // hitlag, so a stronger hit shows up later.
 const MOVE_TIMING_LOOKBACK = 4;
 
-// Staling only ever reduces a hit's damage, and repeated use drives it a
-// long way down — so allow plenty of room under a move's book value, but
-// barely any above it.
-const MOVE_DAMAGE_FLOOR = 0.25;
+// Staling only ever reduces a hit's damage, so allow barely any room above a
+// move's book value — and below it, exactly as much as staling can take.
+// Melee's stale-move queue holds a player's last nine moves, and each slot a
+// move occupies takes 9%, 8%, ... down to 1% off its damage — 45% at the very
+// most, and Melee has no freshness bonus (SSBWiki, "Stale Moves"). So no hit
+// lands below 55% of its move's book value. The one exception in play: a hit
+// on a held player from anyone but the one holding them is scaled down again,
+// by a common-data factor SSBWiki gives as half (ftcoll.c, x128). The replays
+// show it for a player being thrown as well, and for one grabbed on the very
+// frame the hit lands: a Sheik forward aerial dealt a thrown Marth 6.50, half
+// its 13, while the same swing dealt Donkey Kong, who wasn't held, the full
+// 13; a Captain Falcon back aerial dealt a Jigglypuff being pulled into
+// Luigi's grab 4.00, half of 8. (A phantom hit deals half as well, but lands
+// only as the victim's freeze runs out — see resolveViaPhantomHit.)
+//
+// The floor used to be a quarter of the book value, room enough to credit
+// moves with hits they couldn't have dealt. Measured at 55%: over the first
+// 400 replays 15 labelled hits went right and 25 wrong answers were left
+// open, none broken. The 10 right answers lost had all been right by chance,
+// credited to the right player through a move whose own hitboxes couldn't
+// have dealt the damage: phantom hits (now resolveViaPhantomHit's), landing
+// hitboxes the frame data has no entry for, a Peach turnip, a Falco laser, a
+// magnifying-glass tick and a throw's release. Over replays 401-600, 9 right
+// and 13 wrong answers left open; the 2 right answers lost were both phantom
+// hits.
 const MOVE_DAMAGE_CEILING = 1.15;
+const STALE_DAMAGE_FLOOR = 0.55;
+const HELD_DAMAGE_SCALE = 0.5;
+
+/** The least damage a move whose weakest hitbox deals range.min could have done on this hit. */
+function minimumDamage(range, heldByAnother) {
+  // A hair under, for float rounding in the recorded percent.
+  return range.min * STALE_DAMAGE_FLOOR * (heldByAnother ? HELD_DAMAGE_SCALE : 1) - 0.01;
+}
 
 // How far back to look for a swing having already connected with the victim.
 const SPENT_LOOKBACK = 20;
@@ -640,6 +669,119 @@ function ownFreezePossible(state) {
   return !(inRange(state, GRABBING_RANGE) && state !== PUMMEL_STATE && !THROW_STATES.includes(state));
 }
 
+// Is this player frozen by a hit of their own — their hitlag starting on this
+// frame, or counting down from a frame it started on without their being hit?
+// A hitbox stays out while its owner is frozen and can catch a second player
+// a frame or more after the first. Reading only a freeze that starts on the
+// damage frame, the freeze veto lost 27 right answers over the first 400
+// replays, and the four melee ones looked at were all a second victim hit
+// while the attacker was still frozen from the first: a Jigglypuff forward
+// aerial that caught Marth and then Mario a frame later, a Fox up tilt through
+// both Foxes, a Peach neutral aerial. False if they're neither frozen nor hit;
+// null where it can't be told, as for connectedThisFrame.
+const OWN_HITLAG_LOOKBACK = 40;
+function ownHitlag(frames, frameNumber, playerIdx) {
+  const leader = frozenByOwnHit(frames, frameNumber, playerIdx, "players");
+  if (leader === true) return true;
+  const nana = frames[frameNumber]?.followers?.[playerIdx] ? frozenByOwnHit(frames, frameNumber, playerIdx, "followers") : false;
+  if (nana === true) return true;
+  return leader === null || nana === null ? null : false;
+}
+
+function frozenByOwnHit(frames, frameNumber, playerIdx, group) {
+  const post = (t) => frames[t]?.[group]?.[playerIdx]?.post;
+  const now = post(frameNumber);
+  const before = post(frameNumber - 1);
+  if (!now || !before || now.hitlagRemaining == null || now.percent > before.percent) return null;
+  if (!ownFreezePossible(now.actionStateId)) return null;
+  if (now.hitlagRemaining <= 0) return false;
+  // Back through the countdown to the frame this freeze started.
+  for (let t = frameNumber; t > frameNumber - OWN_HITLAG_LOOKBACK; t--) {
+    const cur = post(t);
+    const prev = post(t - 1);
+    if (!cur || !prev || prev.hitlagRemaining == null || cur.percent > prev.percent) return null;
+    if (freshHitlag(cur, prev)) return ownFreezePossible(cur.actionStateId) ? true : null;
+  }
+  return null;
+}
+
+// A phantom hit — Melee's glancing blow, a hitbox reaching less than 0.01
+// units into a hurtbox — deals half damage with no knockback, freezes the
+// fighter it hits but not its owner, and holds the damage back until the
+// victim's freeze runs out (SSBWiki, "Glancing blow", rev 1985669).
+// So that damage lands on a frame no hitbox touched, a whole freeze after the
+// attack: a Marth down smash froze a Sheik for 4 frames without moving her
+// percent, and the 5.50 — half its 11 — came on the frame she thawed. Read
+// there, move timing looks at the attack four or five frames late; this
+// reads it on the frame the freeze began instead, with the damage doubled
+// back. That frame must have carried no damage of its own, or only a throw's
+// release, which freezes no one (SSBWiki, "Hitlag", rev 2053724) — anything
+// else froze the victim itself, and the damage now is a laser or a tick that
+// happened to land as the freeze ran out. Nor can the victim have hit
+// anybody there: then the freeze was their own.
+//
+// Over the first 400 replays, 68 labelled hits landed that way — as a freeze
+// that began without damage ran out, credited to whoever the game credited
+// when it began — against 3 credited to someone else
+// (scripts/probe-deferred-damage.mjs). Measured as built: 2 labelled hits
+// right over the first 400 replays and 2 over replays 401-600, nothing else
+// changed. Most phantom hits were already right by chance, the attacker still
+// in the same move a few frames on; the 55% damage floor (minimumDamage)
+// takes those chance answers away, and this gives them back for the right
+// reason.
+function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(now.percent > before.percent)) return null;
+  const doubled = (now.percent - before.percent) * 2;
+  // Back through the countdown to the frame this freeze began.
+  let start = frameNumber - 1;
+  for (;;) {
+    const cur = frames[start]?.players[victimIndex]?.post;
+    const prev = frames[start - 1]?.players[victimIndex]?.post;
+    if (!cur || !prev || prev.hitlagRemaining == null || start <= frameNumber - OWN_HITLAG_LOOKBACK) return null;
+    if (freshHitlag(cur, prev)) break;
+    start--;
+  }
+  const victimThen = frames[start].players[victimIndex].post;
+  const victimBefore = frames[start - 1].players[victimIndex].post;
+  // Only a throw's own release may share that frame, and only as much damage
+  // as the release itself deals: allowing any damage on a thrown player's
+  // frame took a Fox's 1.82 back-throw laser, landing as a 20% hit's freeze
+  // ran out, and gave it to another Fox mid-move.
+  if (victimThen.percent > victimBefore.percent) {
+    const pair = PAIRS[victimBefore.actionStateId];
+    const throwers = pair ? playerIndices.filter((i) => i !== victimIndex && pair.attackerStates.includes(frames[start - 1].players[i]?.post?.actionStateId)) : [];
+    if (throwers.length !== 1) return null;
+    const info = characters.getCharacterInfo(characterByIndex.get(throwers[0]));
+    const release = info ? getThrowReleaseDamage(info.name, frames[start - 1].players[throwers[0]].post.actionStateId) : null;
+    if (release === null || victimThen.percent - victimBefore.percent > release + 0.01) return null;
+  }
+  const others = playerIndices.filter((i) => i !== victimIndex);
+  for (const otherIdx of others) {
+    const other = frames[start].players[otherIdx]?.post;
+    const otherBefore = frames[start - 1].players[otherIdx]?.post;
+    if (!other || !otherBefore) continue;
+    const near = Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY) <= MOVE_HIT_FRAME_RADIUS;
+    if (near && freshHitlag(other, otherBefore) && (other.percent > otherBefore.percent || inRange(other.actionStateId, GUARD_RANGE))) return null;
+  }
+  const candidates = others.filter((otherIdx) => {
+    const other = frames[start].players[otherIdx]?.post;
+    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    if (!other || !info) return false;
+    if (Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY) > MOVE_HIT_FRAME_RADIUS) return false;
+    for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
+      const past = frames[start - k]?.players[otherIdx]?.post;
+      if (!past || !isOnHitFrame(info.name, past)) continue;
+      const range = getMoveDamageRange(info.name, past.actionStateId);
+      if (range && (doubled < minimumDamage(range, false) || doubled > range.max * MOVE_DAMAGE_CEILING)) continue;
+      return true;
+    }
+    return false;
+  });
+  return candidates.length === 1 ? { index: candidates[0], method: "phantom" } : null;
+}
+
 function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const frame = frames?.[frameNumber];
   const victimPost = frame?.players[victimIndex]?.post;
@@ -651,6 +793,36 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   // every remaining mis-attribution in the grab branch was exactly this.
   const victimIsHeld = inRange(victimPost.actionStateId, HELD_RANGE);
   const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  // Held when the hit landed, for the damage check: anyone but the holder
+  // deals a held player reduced damage (see HELD_DAMAGE_SCALE) — a player
+  // being thrown too, and one grabbed on this very frame. Not a thrown player
+  // let go on this frame by a thrower still in the throw and unhurt, though:
+  // that damage is the throw's own release, which nobody's attack cut short.
+  // Scaled anyway, a Sheik up throw's 2% release on her thrown Jigglypuff
+  // passed for half of the other Sheik's back aerial.
+  const thrownPair = prevVictimPost && THROWN_STATES.includes(prevVictimPost.actionStateId) ? PAIRS[prevVictimPost.actionStateId] : null;
+  const letGoByThrow =
+    !!thrownPair &&
+    !THROWN_STATES.includes(victimPost.actionStateId) &&
+    playerIndices.some((otherIdx) => {
+      if (otherIdx === victimIndex) return false;
+      const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
+      const is = frame.players[otherIdx]?.post;
+      return !!was && !!is && thrownPair.attackerStates.includes(was.actionStateId) && is.actionStateId === was.actionStateId && !(is.percent > was.percent);
+    });
+  const victimWasHeld =
+    (prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) || (!!thrownPair && !letGoByThrow) : false) || inRange(victimPost.actionStateId, HELD_RANGE);
+  // A hitbox really connected with the victim on this frame: they froze.
+  const victimFroze = prevVictimPost ? freshHitlag(victimPost, prevVictimPost) : false;
+  // Every hitbox that connects freezes the fighter it hits, so it's tempting
+  // to rule move timing out of any damage that started no new hitlag — a
+  // laser's, a release's. Tried and dropped: over the first 400 replays that
+  // lost 59 right answers against 2 fixed and 2 broken, and over replays
+  // 401-600 it lost 32 with none fixed. A hit landing while the victim is
+  // still frozen from the one before can reset their hitlag to exactly the
+  // value the countdown was about to reach — Fox's multi-hit aerials and his
+  // Shine do it constantly — and a phantom hit's damage lands with no freeze
+  // of its own.
   const damage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
   const others = playerIndices.filter((i) => i !== victimIndex);
   const candidates = others.filter((otherIdx) => {
@@ -661,13 +833,26 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (Math.sqrt(dx * dx + dy * dy) > MOVE_HIT_FRAME_RADIUS) return false;
     const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
     if (!info) return false;
+    const heldByAnother = victimWasHeld && !inRange(frames[frameNumber - 1]?.players[otherIdx]?.post?.actionStateId ?? -1, GRABBING_RANGE);
+    // A player already in a damage animation, and not hit on this frame, lost
+    // whatever attack they had when that earlier hit landed, so looking back
+    // into it can't explain a hit now. (Hit on this very frame, they're still
+    // considered below.) A Fox tumbling from an earlier hit was made a
+    // candidate by the lookback into his Firefox from before he was hit, then
+    // won on proximity over the Marth who'd landed it. Measured: 5 labelled
+    // hits right over the first 400 replays and 2 wrong answers left open, the
+    // one right answer lost a phantom hit move timing had only matched by
+    // chance (see resolveViaPhantomHit); over replays 401-600, 3 right and
+    // nothing else changed.
+    const beforeHere = frames[frameNumber - 1]?.players[otherIdx]?.post;
+    if (inRange(other.actionStateId, DAMAGE_RANGE) && !(beforeHere && other.percent > beforeHere.percent)) return false;
     for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
       const past = frames[frameNumber - k]?.players[otherIdx]?.post;
       if (!past || !isOnHitFrame(info.name, past)) continue;
       // A move only explains this tick if it could have dealt it: a
       // 12%-hitbox move didn't produce a 1% tick, staled or not.
       const range = damage === null ? null : getMoveDamageRange(info.name, past.actionStateId);
-      if (range && (damage < range.min * MOVE_DAMAGE_FLOOR || damage > range.max * MOVE_DAMAGE_CEILING)) continue;
+      if (range && (damage < minimumDamage(range, heldByAnother) || damage > range.max * MOVE_DAMAGE_CEILING)) continue;
       return true;
     }
     // A player hit on this very frame is recorded in a damage animation, so
@@ -683,7 +868,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
       if (isOnHitFrame(info.name, projected)) {
         const range = damage === null ? null : getMoveDamageRange(info.name, projected.actionStateId);
-        if (!range || (damage >= range.min * MOVE_DAMAGE_FLOOR && damage <= range.max * MOVE_DAMAGE_CEILING)) return true;
+        if (!range || (damage >= minimumDamage(range, heldByAnother) && damage <= range.max * MOVE_DAMAGE_CEILING)) return true;
       }
     }
     return false;
@@ -698,7 +883,24 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
     if (info && swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, info.name)) spent.add(otherIdx);
   }
-  const live = candidates.filter((otherIdx) => !spent.has(otherIdx));
+  let live = candidates.filter((otherIdx) => !spent.has(otherIdx));
+  // A hitbox connected with the victim, so a candidate who isn't frozen by a
+  // hit of their own didn't land it (see ownHitlag) — except the thrower on
+  // the frame a throw lets go. A release freezes nobody on the throwing side,
+  // but the thrown player can freeze on that frame all the same: their flying
+  // body hits a bystander and freezes with them (see
+  // resolveViaThrownCollision), or the throw's own hitbox lands a phantom hit
+  // (a Jigglypuff forward throw froze its Pikachu for 4 frames while
+  // Jigglypuff never froze). Vetoing throwers as well lost 4 labelled releases
+  // over the first 400 replays and 2 over replays 401-600, and with the
+  // thrower gone, gave a Sheik up throw's release to the other Sheik there.
+  // Measured as built: over the first 400 replays 21 labelled hits went right
+  // and 48 wrong answers were left open, none broken, and the one right answer
+  // lost was a Peach turnip that move timing had credited to her forward tilt
+  // by chance; over replays 401-600, 12 right and 14 wrong answers left open,
+  // nothing lost.
+  const throwingVictim = (otherIdx) => !!thrownPair && thrownPair.attackerStates.includes(frames[frameNumber - 1]?.players[otherIdx]?.post?.actionStateId);
+  if (victimFroze) live = live.filter((otherIdx) => throwingVictim(otherIdx) || ownHitlag(frames, frameNumber, otherIdx) !== false);
   let chosen = null;
   if (live.length === 1) chosen = live[0];
   else {
@@ -775,6 +977,12 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (narrowed.length === 1) chosen = narrowed[0];
   }
   if (chosen === null) return null;
+  // When the chosen player froze by a hit of their own, a closer player who
+  // connected with nothing doesn't cast doubt on them (see ownHitlag).
+  // Measured: 38 labelled hits right over the first 400 replays — 35 left
+  // open before, 3 wrong — and 19 over replays 401-600, nothing broken or
+  // lost.
+  const chosenConnected = ownHitlag(frames, frameNumber, chosen) === true;
   // Being mid-move on a real hit frame makes someone a plausible attacker,
   // not the only one: measured against the game's own attribution, when
   // this picked wrong it was usually because somebody markedly closer
@@ -791,6 +999,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (victimIsHeld && inRange(post.actionStateId, GRABBING_RANGE)) continue;
     // Nor a swing already spent on the victim: it is accounted for.
     if (spent.has(otherIdx)) continue;
+    if (chosenConnected && ownHitlag(frames, frameNumber, otherIdx) === false) continue;
     const dist = Math.hypot(post.positionX - victimPost.positionX, post.positionY - victimPost.positionY);
     if (dist < chosenDist * GRAB_PROXIMITY_RATIO) return null;
   }
@@ -953,6 +1162,13 @@ function throwHitboxConnected(frames, frameNumber, throwerIdx, pair) {
 // right over the first 400 replays and 20 over replays 401-600, none broken
 // and no new wrong answers.
 const RELEASE_ATTACKER_RADIUS = 45;
+// A grab that hasn't become a pummel or a throw — reaching, pulling in,
+// holding, letting go — has no hitbox of its own, so a player hit in one
+// caught nobody. A Sheik reaching for a grab was hit by a thrown Fox's body on
+// the frame Sheik's down throw let him go, and the trade guard below turned
+// the release down. Measured: 4 labelled releases right over the first 400
+// replays and 1 over replays 401-600, nothing else changed.
+const GRAB_ONLY_STATES = [0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xda]; // Catch, CatchPull, CatchDash, CatchDashPull, CatchWait, CatchCut
 function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, throwerIdx, characterByIndex) {
   const now = frames[frameNumber].players[victimIndex].post;
   const before = frames[frameNumber - 1].players[victimIndex].post;
@@ -969,7 +1185,8 @@ function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thro
     if (dist <= RELEASE_ATTACKER_RADIUS && connectedThisFrame(frames, frameNumber, otherIdx) === true) return false;
     // Hit on this frame mid-attack: they may have caught the thrown player as
     // they were caught themselves, a trade the freeze can't show.
-    if (dist <= RELEASE_ATTACKER_RADIUS && other.percent > otherBefore.percent && isAttackState(otherBefore.actionStateId)) return false;
+    const attacking = isAttackState(otherBefore.actionStateId) && !GRAB_ONLY_STATES.includes(otherBefore.actionStateId);
+    if (dist <= RELEASE_ATTACKER_RADIUS && other.percent > otherBefore.percent && attacking) return false;
     if (dist <= THROWN_COLLISION_RADIUS && freshHitlag(other, otherBefore) && (inRange(other.actionStateId, GUARD_RANGE) || other.percent > otherBefore.percent)) struck = true;
   }
   return struck;
@@ -1339,6 +1556,11 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   // release rather than by anyone's attack — see resolveViaGrabRelease.
   const released = allow(resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices));
   if (released) return released;
+
+  // Half a hit's damage, held back until the victim's freeze ran out — see
+  // resolveViaPhantomHit.
+  const phantom = allow(resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+  if (phantom) return phantom;
 
   // Nothing state-specific explained it — zero-knockback, an ambiguous
   // pairing match, or a held-state candidate search that came up empty
