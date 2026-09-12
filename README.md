@@ -43,11 +43,24 @@ players, hence the hard gate.
     player, so that hit comes with no hitlag, which is what tells it apart
     from an attack that catches both players; that one freezes them, and
     stays with whoever landed it.
+  - **Throws** — a throw's damage lands on the frame it lets go, when the
+    thrown player is already in a damage animation, so the pairing is read a
+    frame earlier. A thrown player caught by somebody else's attack
+    mid-throw freezes in hitlag and a release doesn't, which keeps those
+    apart. Where a throw swings a hitbox of its own as it lets go
+    (Jigglypuff's forward throw), the thrower freezes along with the thrown
+    player: a hitbox that connects freezes its owner as well as its victim,
+    and the replay records both. And a thrown fighter is itself a hitbox,
+    owned by the thrower — whoever they're flung into is hit, and the game
+    credits the thrower.
   - **Move timing** — is someone on a real active frame of their current
     move, within reach, with a move whose hitbox damage fits the damage
     taken? Frame data comes from slippi-js, with getup and ledge attacks
-    filled in from SSBWiki and libmelee. Two doubles situations are handled
-    explicitly. An attacker hit on the very frame they connected is
+    filled in from SSBWiki and libmelee. Each special move is matched to its
+    animation through the character's own motion-state table in Melee's
+    decomp, and states that play an ordinary attack's animation — Peach's
+    float aerials — read that attack's data. Two doubles situations are
+    handled explicitly. An attacker hit on the very frame they connected is
     recorded already in hitstun, so their attack never shows on an active
     frame; looking one frame past their last pre-hit state finds it. And a
     swing that already hit the victim, with no chance at a new hitbox
@@ -74,7 +87,12 @@ players, hence the hard gate.
 - **`src/framedata.mjs`** / **`src/data/framedata.json`** — vendored copy of
   `@slippi/slippi-js`'s own per-character move animation data (see the
   license note at the top of `framedata.mjs` for why it's copied in rather
-  than imported at runtime). The floor and edge attacks that data lacks are
+  than imported at runtime). Which animation each special state plays comes
+  from the character's motion-state table in the Melee decomp
+  (github.com/doldecomp/melee), read into **`src/data/special-states.json`**
+  at a pinned commit by `scripts/extract-decomp-special-states.mjs`; the
+  fixed state-to-animation offset used before put 746 of the cast's special
+  states on the wrong animation. The floor and edge attacks that data lacks are
   filled in from two sources, SSBWiki first. **`src/data/framedata-ssbwiki.json`**
   holds SSBWiki's per-move Melee pages, plus the damage each character's
   page lists in its moveset table, read by
@@ -140,21 +158,27 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.48%** of the time
-— 69,833 correct, 364 wrong. With the game's answer hidden it declines
-just under a fifth of those hits rather than guess; in normal use they
-carry a valid `lastHitBy` and never reach the fallbacks at all.
+labelled hits), the resolver's own answers are right **99.65%** of the time
+— 76,190 correct, 264 wrong. With the game's answer hidden it declines
+about one in nine of those hits rather than guess — and some of those were
+never hits: a player off-screen in the magnifying glass takes 1% a second,
+which the game credits to whoever last hit them. In normal use they carry a
+valid `lastHitBy` and never reach the fallbacks at all.
 
 The figure that matters more is the one on replays no change was developed
 against. Changes are built and tuned on the first 400 replays, and replays
-401–600 (a 600-file run minus a 400-file run) are held out. There the
-resolver scores **99.54%**. A change is only kept if it holds up there as
-well. The needle round cut errors by 14% on those unseen replays, against
+401–600 are held out (`scripts/diff-variants.mjs --from 400 --limit 600`
+runs them on their own). There the resolver scores **99.68%**. A change is
+only kept if it holds up there as well. The needle round cut errors by 14% on those unseen replays, against
 8% on the ones it was developed on — the difference between a real
 mechanism and a rule fitted to its own evidence. The getup and ledge data
 then answered 86 more unseen hits without adding a wrong one, and the grab
 release rule cut wrong answers by 9% on both sets of replays (121 to 110
 unseen, 280 to 254 in development) without breaking a single right answer.
+Reading special moves through the decomp's tables, and crediting throws and
+thrown fighters to the thrower, then cut wrong answers by another 26% on the
+unseen replays (110 to 81) and 28% in development (254 to 183), while
+answering over 6,000 more hits.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
@@ -223,6 +247,10 @@ page revision it was read from.
 
 `src/data/framedata-libmelee.json` is extracted from libmelee's
 `melee/framedata.csv` (github.com/altf4/libmelee), licensed LGPL-3.0; the
+file records the commit it was read from.
+
+`src/data/special-states.json` is read from the per-character motion-state
+tables of the Melee decompilation project (github.com/doldecomp/melee); the
 file records the commit it was read from.
 
 None of this is affiliated with, endorsed by, or submitted to Project
