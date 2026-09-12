@@ -8,7 +8,8 @@
 // truth it never saw. That gives a real precision figure per method,
 // rather than only knowing how often each rule fires.
 //
-// Usage: node scripts/validate-precision.mjs <folder> [--limit N]
+// Usage: node scripts/validate-precision.mjs <folder> [--from N] [--limit N]
+// (--from 400 --limit 600 scores replays 401-600 on their own.)
 
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +19,8 @@ import { resolveAttacker } from "../src/resolveAttacker.mjs";
 const root = process.argv[2];
 const limitArg = process.argv.indexOf("--limit");
 const LIMIT = limitArg !== -1 ? Number(process.argv[limitArg + 1]) : 60;
+const fromArg = process.argv.indexOf("--from");
+const FROM = fromArg !== -1 ? Number(process.argv[fromArg + 1]) : 0;
 const INVALID_SENTINEL = 6;
 
 function walk(dir) {
@@ -36,7 +39,7 @@ let labelled = 0;
 let unresolved = 0;
 const realWorld = { total: 0, unresolved: 0, byMethod: new Map(), samples: [] };
 
-for (const file of walk(root).slice(0, LIMIT)) {
+for (const file of walk(root).slice(FROM, LIMIT)) {
   let game, settings, frames;
   try {
     game = new SlippiGame(file);
@@ -107,7 +110,7 @@ for (const file of walk(root).slice(0, LIMIT)) {
           const gp = f.players[guess.index].post;
           const tp = f.players[truth].post;
           const d = (a, b) => Math.hypot(a.positionX - b.positionX, a.positionY - b.positionY);
-          errorSamples.push({ method, dmg: Number(dmg.toFixed(2)), guessSt: gp.actionStateId, guessDist: Number(d(gp, post).toFixed(1)), truthSt: tp.actionStateId, truthDist: Number(d(tp, post).toFixed(1)), victimSt: st });
+          errorSamples.push({ file: path.basename(file), frame: k, victim: v, truth, guess: guess.index, method, dmg: Number(dmg.toFixed(2)), guessSt: gp.actionStateId, guessDist: Number(d(gp, post).toFixed(1)), truthSt: tp.actionStateId, truthDist: Number(d(tp, post).toFixed(1)), victimSt: st });
         }
       }
     }
