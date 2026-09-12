@@ -789,6 +789,16 @@ function resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndic
   return null;
 }
 
+// No new hit landed on this player this frame: they have no hitlag, or only
+// hitlag left over from an earlier hit, still counting down a frame at a time
+// — which a fresh hit resets instead. Replays from before Slippi 3.8.0 don't
+// record hitlag, so nothing can be told from them either way.
+function noFreshHitlag(now, before) {
+  if (now.hitlagRemaining == null) return false;
+  if (now.hitlagRemaining === 0) return true;
+  return before.hitlagRemaining != null && now.hitlagRemaining === before.hitlagRemaining - 1;
+}
+
 // Grab release. When a player holding someone takes knockback, Melee lets go
 // of the held player by hitting them with a hitbox of the holder's own and
 // credits the holder (ftCo_800DCFD4 in the decomp). Its damage is fixed by
@@ -805,8 +815,10 @@ function resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndic
 //
 // Replays from before Slippi 3.8.0 don't record hitlag, and without it a
 // release can't be told from a hit that catches both players, so those are
-// left alone. So are releases where the held player still has hitlag left
-// from a pummel or from being pulled in (10 over the first 400 replays).
+// left alone. A held player can still have hitlag left over from a pummel or
+// from being pulled in; that counts down a frame at a time, which a new hit
+// doesn't, so it's allowed — 6 more right answers over the first 400 replays
+// and 3 over replays 401-600, with nothing broken.
 //
 // Checked before it was built: over the first 400 replays, all 96 releases
 // with no hitlag on the held player were credited by the game to the holder,
@@ -820,7 +832,9 @@ function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) 
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   if (!now || !before) return null;
   if (!inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE)) return null;
-  if (now.hitlagRemaining == null || now.hitlagRemaining > 0) return null;
+  // Hitlag left over from a pummel or from being pulled in, still counting
+  // down frame by frame, is not a new hit.
+  if (!noFreshHitlag(now, before)) return null;
   let holder = null;
   let nearest = Infinity;
   for (const otherIdx of playerIndices) {
