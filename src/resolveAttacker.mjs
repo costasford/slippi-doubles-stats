@@ -629,10 +629,14 @@ function connectedThisFrame(frames, frameNumber, playerIdx) {
 }
 
 // Whether a fresh freeze in this state could be the player's own hit landing:
-// not in a damage animation, not shielding, and not holding someone without
+// not in a damage animation, not shielding, not recoiling from a clank
+// (ReboundStop and Rebound, states 237 and 238: two attacks that collide
+// freeze both players without either landing — a sword can clank with one
+// opponent's attack while hitting the other), and not holding someone without
 // pummelling or throwing them.
+const REBOUND_STATES = [0xed, 0xee];
 function ownFreezePossible(state) {
-  if (inRange(state, DAMAGE_RANGE) || inRange(state, GUARD_RANGE)) return false;
+  if (inRange(state, DAMAGE_RANGE) || inRange(state, GUARD_RANGE) || REBOUND_STATES.includes(state)) return false;
   return !(inRange(state, GRABBING_RANGE) && state !== PUMMEL_STATE && !THROW_STATES.includes(state));
 }
 
@@ -751,7 +755,22 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // are not simply cases of the flip trailing the tick, or this would
     // have caught them consistently rather than half the time.
     const prevFrame = frames?.[frameNumber - 1];
-    let narrowed = disambiguateByFreshHit(live, frame, prevFrame);
+    // Of two players on an active frame beside the victim, the one whose
+    // hitbox connected froze on this frame (see connectedThisFrame). Only a
+    // candidate known not to have connected is ruled out by it: one hit on
+    // this frame may have landed their own hit as well, frozen by both.
+    // Ruling those out too cost 16 right answers over the first 400 replays;
+    // in 15 of them the real attacker was hit on the very frame their own hit
+    // landed. And only a freeze starting on this very frame counts: also
+    // counting one still running down from an earlier hit did a little worse
+    // there — 94 fixed instead of 100, and a right answer lost. Measured as
+    // built: 100 labelled hits right over the first 400 replays that nothing
+    // had answered, and 13 wrong answers withdrawn; on replays 401-600, 64
+    // right and 4 withdrawn; nothing broken on either.
+    let narrowed = live;
+    const connected = live.map((otherIdx) => connectedThisFrame(frames, frameNumber, otherIdx));
+    if (connected.filter((c) => c === true).length === 1 && !connected.includes(null)) narrowed = [live[connected.indexOf(true)]];
+    if (narrowed.length !== 1) narrowed = disambiguateByFreshHit(live, frame, prevFrame);
     if (narrowed.length !== 1) narrowed = disambiguateByGrabProximity(narrowed, frame, victimIndex);
     if (narrowed.length === 1) chosen = narrowed[0];
   }
@@ -938,7 +957,16 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
     if (flyerIdx === victimIndex) continue;
     const flyer = frames[frameNumber].players[flyerIdx]?.post;
     const flyerBefore = frames[frameNumber - 1].players[flyerIdx]?.post;
-    if (!flyer || !flyerBefore || flyer.percent > flyerBefore.percent) continue;
+    if (!flyer || !flyerBefore) continue;
+    // Damage on this frame means the flyer was hit rather than doing the
+    // hitting — unless they were let go this very frame, which lands the
+    // throw's own damage on them. Over the first 400 replays, 180 hits on a
+    // bystander came on the release frame; allowing it put 111 more labelled
+    // hits right there and 46 over replays 401-600, against 3 new wrong
+    // answers, each an attack that caught the thrown fighter on that same
+    // frame.
+    const letGoNow = THROWN_STATES.includes(flyerBefore.actionStateId);
+    if (flyer.percent > flyerBefore.percent && !letGoNow) continue;
     if (flyer.hitlagRemaining == null || noFreshHitlag(flyer, flyerBefore)) continue;
     if (Math.hypot(flyer.positionX - now.positionX, flyer.positionY - now.positionY) > THROWN_COLLISION_RADIUS) continue;
     // Thrown within the lookback, and tumbling ever since.
@@ -955,6 +983,118 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
     }
   }
   return throwers.size === 1 ? { index: [...throwers][0], method: "thrown" } : null;
+}
+
+// When nothing before it explained the hit, the one player
+// within reach whose own hitbox connected on this frame (see
+// connectedThisFrame). A fighter tumbling, held or being thrown has no hitbox
+// of their own to connect with, but a thrown fighter's body does, and it
+// freezes without taking damage when it hits someone — that hit is the
+// thrower's (resolveViaThrownCollision) — so none of them count.
+//
+// First measured asked right after move timing: over the first 400 replays
+// it answered 3,757 labelled hits nothing else had and got 28 wrong. Most of
+// those were trades — the real attacker hit by someone else on the very frame
+// their own hit landed, frozen by both, and so invisible here — which is why
+// a player hit on this frame in the middle of an attack of their own leaves
+// it open. The rest were projectile hits taken from the rules after it, with
+// someone nearby frozen by a hit of their own on somebody else; so it's now
+// asked last.
+//
+// Measured that way on the first 400 replays: 3,317 labelled hits right,
+// none broken, 15 wrong. Five were the clank partner of a Marth whose sword
+// hit someone while clanking with them (a clank is no longer read as a hit
+// landing — see ownFreezePossible), three a thrown fighter hitting a bystander
+// on the release frame (now the thrower's, by resolveViaThrownCollision), four a
+// projectile or a special that doesn't freeze its owner beside someone frozen
+// by a hit on somebody else, and three a Marth sword hit from beyond reach
+// beside someone frozen by something else. So it also stands aside when a
+// shield froze within the frozen player's reach — hitting a shield freezes
+// the attacker too — or another player's projectile is beside the victim.
+//
+// Measured with those guards, on top of the thrown-release-frame fix: 3,058
+// right and 10 wrong over the first 400 replays, 1,388 right and 4 wrong on
+// replays 401-600, nothing broken on either — 99.7% on the hits it answers,
+// above the resolver's own average. Seven of the 14 wrong had the real
+// attacker in a clank rebound on the damage frame (they had clanked with
+// somebody as their hit landed) and credited another player frozen on that
+// frame, so a rebound near the victim now leaves it open as well. Five were
+// a Marth forward smash landing from beyond reach.
+//
+// With the rebound guard, replays 401-600 gave 1,386 right and 2 wrong, both
+// a Marth forward smash from beyond reach while somebody in reach froze from
+// a hit of their own — and in both that freeze was shorter than the
+// victim's, 5 frames against 9 and 3 against 8, where the Marth's matched the
+// victim's exactly. An attacker freezes as long as the victim of their hit
+// (the victim longer only for an electric hit, 1.5 times), and for the
+// longest of them when one swing hits several players; so a freeze shorter
+// than the victim's, beyond that, was for some other hit.
+//
+// It only ever turns away the one player the rule would credit. Used to drop
+// short freezes from among several frozen players, it traded those two wrong
+// answers for two others on replays 401-600, both a victim hit by two players
+// on the same frame — a Falco shine and a Sheik forward aerial for 19.71%, a
+// Pikachu down smash and a Marth up B for 8.82% — where the victim froze as
+// long as the stronger hit, the game credited the other, and dropping that
+// one left the rule a single, wrong, answer. Two players frozen together
+// leaves it open, as a double hit should.
+const FREEZE_ITEM_RADIUS = 30;
+const FREEZE_REBOUND_RADIUS = 60;
+function freezeLongEnough(frames, frameNumber, playerIdx, victimHitlag) {
+  const lag = Math.max(frames[frameNumber]?.players[playerIdx]?.post?.hitlagRemaining ?? 0, frames[frameNumber]?.followers?.[playerIdx]?.post?.hitlagRemaining ?? 0);
+  return victimHitlag <= Math.floor(lag * 1.5);
+}
+const ATTACK_STATE_RANGES = [
+  [44, 74], // standard attacks and their landing hitboxes
+  [212, 222], // grabs, pummels and throws
+];
+// From 341 up, action states are each character's own — their specials, and a
+// few more — so any of them may be an attack.
+const LOWEST_CHARACTER_STATE = 341;
+const ATTACK_STATES = [187, 195, 256, 257]; // floor and edge attacks
+function isAttackState(state) {
+  return state >= LOWEST_CHARACTER_STATE || ATTACK_STATES.includes(state) || ATTACK_STATE_RANGES.some((range) => inRange(state, range));
+}
+function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices) {
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before || !freshHitlag(now, before)) return null;
+  const froze = [];
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex) continue;
+    const other = frames[frameNumber].players[otherIdx]?.post;
+    const otherBefore = frames[frameNumber - 1].players[otherIdx]?.post;
+    if (!other || !otherBefore) continue;
+    if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > MOVE_HIT_FRAME_RADIUS) continue;
+    // Hit on this frame mid-attack: they may have landed this hit themselves.
+    if (other.percent > otherBefore.percent) {
+      if (isAttackState(otherBefore.actionStateId)) return null;
+      continue;
+    }
+    const state = other.actionStateId;
+    if (inRange(state, DAMAGE_RANGE) || inRange(state, HELD_RANGE) || THROWN_STATES.includes(state)) continue;
+    if (connectedThisFrame(frames, frameNumber, otherIdx) === true) froze.push(otherIdx);
+  }
+  if (froze.length !== 1) return null;
+  const chosen = froze[0];
+  if (!freezeLongEnough(frames, frameNumber, chosen, now.hitlagRemaining)) return null;
+  const chosenPost = frames[frameNumber].players[chosen].post;
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex || otherIdx === chosen) continue;
+    const other = frames[frameNumber].players[otherIdx]?.post;
+    const otherBefore = frames[frameNumber - 1].players[otherIdx]?.post;
+    if (!other || !otherBefore) continue;
+    // Somebody near the victim recoiling from a clank: they clanked as their
+    // hit landed, and the frozen player may have frozen from the clank.
+    if (REBOUND_STATES.includes(other.actionStateId) && Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) <= FREEZE_REBOUND_RADIUS) return null;
+    if (!inRange(other.actionStateId, GUARD_RANGE) || !freshHitlag(other, otherBefore)) continue;
+    if (Math.hypot(other.positionX - chosenPost.positionX, other.positionY - chosenPost.positionY) <= MOVE_HIT_FRAME_RADIUS) return null;
+  }
+  for (const item of [...(frames[frameNumber].items ?? []), ...(frames[frameNumber - 1]?.items ?? [])]) {
+    if (item.owner == null || item.owner === chosen || !playerIndices.includes(item.owner)) continue;
+    if (Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) <= FREEZE_ITEM_RADIUS) return null;
+  }
+  return { index: chosen, method: "freeze" };
 }
 
 // Grab release. When a player holding someone takes knockback, Melee lets go
@@ -1205,6 +1345,7 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
-    allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices))
+    allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices)) ??
+    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices))
   );
 }
