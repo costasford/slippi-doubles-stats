@@ -88,12 +88,20 @@ players, hence the hard gate.
     after the attack; it's read on the frame the freeze began instead, with
     the damage doubled back.
   - **Items and projectiles** — an owned projectile that vanished on the
-    victim; a Sheik needle switching into its "just hit" state right beside
-    the victim (a needle that connects bounces off rather than vanishing);
-    or, for a needle-sized hit, a shot still in flight within reach on the
-    side its owner is facing. A needle that missed and stuck in the stage
-    can't hit anyone, so stuck needles are ignored. Team attack is always on
-    in doubles, so a teammate's laser counts.
+    victim, as long as the hit is no bigger than that projectile deals: a
+    laser's 3%, a fireball's 6%, a Stitch Face turnip's 38%, each from
+    SSBWiki, with half as much again for a projectile a reflector sent back.
+    A Sheik needle switching into its "just hit" state right beside the
+    victim (a needle that connects bounces off rather than vanishing), and
+    other projectiles that record their hit without vanishing: a turnip
+    bouncing off, Fox's and Falco's Illusion afterimages, Sheik's Vanish
+    going off, a Samus missile or bomb exploding, Young Link's boomerang
+    turning back. The lasers Fox and Falco fire at the player they've just
+    thrown go to the thrower. And, for a needle-sized hit, a shot still in
+    flight within reach on the side its owner is facing. A needle that
+    missed and stuck in the stage can't hit anyone, so stuck needles are
+    ignored. Team attack is always on in doubles, so a teammate's laser
+    counts.
   - **Trades**, and a few special moves gated on their own frame data
     (Fox/Falco's Shine, Mario's Cape).
   - **The attacker's freeze**, asked last: the one player within reach
@@ -197,9 +205,9 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.85%** of the time
-— 81,068 correct, 124 wrong. With the game's answer hidden it declines
-5.6% of those hits rather than guess — and some of those were never
+labelled hits), the resolver's own answers are right **99.89%** of the time
+— 82,063 correct, 87 wrong. With the game's answer hidden it declines
+4.5% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
 `lastHitBy` and never reach the fallbacks at all.
@@ -207,7 +215,7 @@ the game credits to whoever last hit them. In normal use they carry a valid
 The figure that matters more is the one on replays no change was developed
 against. Changes are built and tuned on the first 400 replays, and replays
 401–600 are held out (`scripts/diff-variants.mjs --from 400 --limit 600`
-runs them on their own). There the resolver scores **99.85%**. A change is
+runs them on their own). There the resolver scores **99.92%**. A change is
 only kept if it holds up there as well. The needle round cut errors by 14%
 on those unseen replays, against 8% on the ones it was developed on — the
 difference between a real mechanism and a rule fitted to its own evidence.
@@ -226,7 +234,12 @@ and 83 in development: phantom hits (half damage that Melee holds back
 until the victim's freeze runs out), a staling floor that credits a move
 only with damage it could deal, and tighter move timing. No right answer
 turned wrong on either set; one hit nothing had answered before went to the
-wrong player.
+wrong player. Reading more of the projectiles then answered nearly a
+thousand more hits and cut wrong answers again, to 23 unseen and 64 in
+development: a projectile is credited with no more damage than it deals,
+and turnips, the Illusion afterimages, Sheik's Vanish, Samus's missiles and
+bombs, Young Link's boomerang and the lasers Fox and Falco fire after a
+throw are read from their own records of a hit.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
