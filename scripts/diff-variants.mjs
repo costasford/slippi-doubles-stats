@@ -21,7 +21,10 @@
 // Keep the copy inside the project, so its import of @slippi/slippi-js still
 // finds node_modules.
 //
-// Usage: node scripts/diff-variants.mjs <folder> --a "" --b "spent-exclusion" [--a-src dir] [--b-src dir] [--limit N] [--show N]
+// The replays no change was developed against, 401-600, run on their own with
+// --from 400 --limit 600.
+//
+// Usage: node scripts/diff-variants.mjs <folder> --a "" --b "spent-exclusion" [--a-src dir] [--b-src dir] [--from N] [--limit N] [--show N]
 
 import fs from "node:fs";
 import path from "node:path";
@@ -33,6 +36,7 @@ const opt = (flag, dflt) => {
   const i = process.argv.indexOf(flag);
   return i !== -1 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : dflt;
 };
+const FROM = Number(opt("--from", 0));
 const LIMIT = Number(opt("--limit", 400));
 const SHOW = Number(opt("--show", 20));
 const A_EXPERIMENTS = opt("--a", "");
@@ -67,7 +71,7 @@ const transitions = new Map();
 const samples = new Map();
 const lostByTrueMove = new Map();
 
-for (const file of walk(root).slice(0, LIMIT)) {
+for (const file of walk(root).slice(FROM, LIMIT)) {
   let settings, frames;
   try {
     const game = new SlippiGame(file);
@@ -137,7 +141,7 @@ for (const file of walk(root).slice(0, LIMIT)) {
 }
 
 const describe = (experiments, src) => `[${experiments || "default"}]${src ? ` from ${src}` : ""}`;
-console.log(`A = ${describe(A_EXPERIMENTS, A_SRC)}   B = ${describe(B_EXPERIMENTS, B_SRC)}   ${LIMIT} files\n`);
+console.log(`A = ${describe(A_EXPERIMENTS, A_SRC)}   B = ${describe(B_EXPERIMENTS, B_SRC)}   ${FROM ? `files ${FROM + 1}-${LIMIT}` : `${LIMIT} files`}\n`);
 console.log(`fixed (A wrong or unresolved -> B right):  ${summary.fixed}`);
 console.log(`broke (A right -> B wrong):                 ${summary.broke}`);
 console.log(`lost  (A right -> B unresolved):            ${summary.rightToUnresolved}`);
