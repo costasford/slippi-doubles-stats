@@ -789,6 +789,55 @@ function resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndic
   return null;
 }
 
+// Grab release. When a player holding someone takes knockback, Melee lets go
+// of the held player by hitting them with a hitbox of the holder's own and
+// credits the holder (ftCo_800DCFD4 in the decomp). Its damage is fixed by
+// who was holding — 6% from Jigglypuff, Sheik, Peach and the Ice Climbers, 2%
+// from Marth, Fox, Mario, Luigi, Captain Falcon, Falco and Pikachu over the
+// first 400 replays — and because nothing actually connects with the held
+// player, it comes with no hitlag, where any real hitbox freezes whoever it
+// hits. So a player who was held a frame ago, has just been let go, and took
+// damage without hitlag was hit by the release. Before this, those hits went
+// to whoever had just hit the holder — standing right there on an active
+// frame, exactly who move timing picks — or went unresolved. A hit that
+// catches both players does freeze the held one, so it stays with whoever
+// landed it, as the game has it.
+//
+// Replays from before Slippi 3.8.0 don't record hitlag, and without it a
+// release can't be told from a hit that catches both players, so those are
+// left alone. So are releases where the held player still has hitlag left
+// from a pummel or from being pulled in (10 over the first 400 replays).
+//
+// Checked before it was built: over the first 400 replays, all 96 releases
+// with no hitlag on the held player were credited by the game to the holder,
+// and none to anyone else (scripts/probe-grab-release.mjs). Measured: there,
+// 94 labelled hits went right — 68 previously unresolved, 26 previously
+// wrong — and nothing broke; on replays 401-600, 46 more went right, 11 of
+// them previously wrong, again with nothing broken. Wrong answers fell by 9%
+// on both.
+function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) {
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before) return null;
+  if (!inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE)) return null;
+  if (now.hitlagRemaining == null || now.hitlagRemaining > 0) return null;
+  let holder = null;
+  let nearest = Infinity;
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex) continue;
+    const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
+    if (!was || !inRange(was.actionStateId, GRABBING_RANGE)) continue;
+    const dist = Math.hypot(was.positionX - before.positionX, was.positionY - before.positionY);
+    if (dist < nearest) {
+      nearest = dist;
+      holder = otherIdx;
+    }
+  }
+  if (holder === null) return null;
+  const holderNow = frames[frameNumber]?.players[holder]?.post;
+  if (!holderNow || inRange(holderNow.actionStateId, GRABBING_RANGE)) return null;
+  return { index: holder, method: "release" };
+}
 
 /**
  * Resolve who actually caused a victim's damage on this frame.
@@ -925,6 +974,11 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   }
 
   if (paired && allow(paired)) return paired;
+
+  // A held player just let go, with damage but no hitlag, was hit by the
+  // release rather than by anyone's attack — see resolveViaGrabRelease.
+  const released = allow(resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices));
+  if (released) return released;
 
   // Nothing state-specific explained it — zero-knockback, an ambiguous
   // pairing match, or a held-state candidate search that came up empty

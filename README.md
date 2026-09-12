@@ -36,7 +36,13 @@ players, hence the hard gate.
     `lastAttackLanded` just changed, where each candidate sits in their own
     character's pummel loop (`src/framedata.mjs`), and who is provably busy
     throwing somebody else. A partner striking a held victim outranks the
-    player merely holding them.
+    player merely holding them. The exception is a grab release: when the
+    holder is hit, the game lets go of the held player with a fixed hit of
+    the holder's own — 6% or 2%, depending on who is holding — and credits
+    the holder, and so does this. Nothing actually connects with the held
+    player, so that hit comes with no hitlag, which is what tells it apart
+    from an attack that catches both players; that one freezes them, and
+    stays with whoever landed it.
   - **Move timing** — is someone on a real active frame of their current
     move, within reach, with a move whose hitbox damage fits the damage
     taken? Frame data comes from slippi-js, with getup and ledge attacks
@@ -134,19 +140,21 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.43%** of the time
-— 69,693 correct, 401 wrong. With the game's answer hidden it declines
+labelled hits), the resolver's own answers are right **99.48%** of the time
+— 69,833 correct, 364 wrong. With the game's answer hidden it declines
 just under a fifth of those hits rather than guess; in normal use they
 carry a valid `lastHitBy` and never reach the fallbacks at all.
 
 The figure that matters more is the one on replays no change was developed
 against. Changes are built and tuned on the first 400 replays, and replays
 401–600 (a 600-file run minus a 400-file run) are held out. There the
-resolver scores **99.49%**. A change is only kept if it holds up there as
+resolver scores **99.54%**. A change is only kept if it holds up there as
 well. The needle round cut errors by 14% on those unseen replays, against
 8% on the ones it was developed on — the difference between a real
-mechanism and a rule fitted to its own evidence — and the round after it
-answered 86 more unseen hits without a single new wrong answer there.
+mechanism and a rule fitted to its own evidence. The getup and ledge data
+then answered 86 more unseen hits without adding a wrong one, and the grab
+release rule cut wrong answers by 9% on both sets of replays (121 to 110
+unseen, 280 to 254 in development) without breaking a single right answer.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`

@@ -66,9 +66,18 @@ and Pikachu dealt exactly 2%. A direct hit on a held player looks different:
 Melee halves it (`ftcoll.c`), which is why a Rest on a held player shows up
 as 14%.
 
+Marth's percent moves once, from 22.1% to 28.1%, and then holds while he
+lands and does a getup attack; nothing else touches him. The tell is
+hitlag: on that frame Jigglypuff and Mario each freeze for 6 frames, while
+Marth freezes for none, because the release hit never actually connects
+with him.
+
 So the mistake here was the tool's. Move timing saw Mario's bair on an
 active frame within reach and credited him, which would count the damage
-against the teammate he was freeing. The same mistake accounts for about 27
-of the resolver's wrong answers over those 400 replays, and 74 more of these
-releases go unresolved. `scripts/audit-held-labels.mjs` and
-`scripts/probe-held-hits.mjs` found them.
+against the teammate he was freeing. Over those 400 replays, releases were
+getting either that wrong answer or none at all
+(`scripts/audit-held-labels.mjs`, `scripts/probe-held-hits.mjs`,
+`scripts/probe-grab-release.mjs`). The resolver now has a release rule — a
+held player let go with damage but no hitlag was hit by the release, and
+the holder gets the credit — and this hit resolves to Jigglypuff via
+`release`.
