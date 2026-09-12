@@ -21,6 +21,7 @@ import ssbwiki from "./data/framedata-ssbwiki.json" with { type: "json" };
 import ssbwikiMoves from "./data/framedata-ssbwiki-moves.json" with { type: "json" };
 import libmelee from "./data/framedata-libmelee.json" with { type: "json" };
 import ssbwikiLanding from "./data/framedata-ssbwiki-landing.json" with { type: "json" };
+import moveReach from "./data/move-reach.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
@@ -374,6 +375,14 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
   }
   // Moves the vendored data has nothing for — see the getup and ledge supplement below.
   return windows.length ? windows : getSupplementalHitFrameWindows(characterName, actionStateId);
+}
+
+// How far from the victim this action state's move has been seen to connect,
+// body to body, where that passes the 30 units move timing allowed every move
+// (src/data/move-reach.json, built by scripts/build-move-reach.mjs from
+// replays outside both scored slices); null for any other.
+export function getMoveReach(characterName, actionStateId) {
+  return moveReach.characters?.[characterName]?.[actionStateId] ?? null;
 }
 
 // Floor (getup) and edge (ledge) attacks are absent from the vendored frame

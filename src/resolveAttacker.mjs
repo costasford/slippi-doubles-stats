@@ -17,7 +17,7 @@
 // real identity for that assumption instead of guessing.
 
 import { State, characters } from "@slippi/slippi-js/node";
-import { getPummelHitFrame, getMoveHitFrameWindows, getMoveDamageRange, getThrowReleaseDamage } from "./framedata.mjs";
+import { getPummelHitFrame, getMoveHitFrameWindows, getMoveDamageRange, getMoveReach, getThrowReleaseDamage } from "./framedata.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -121,10 +121,10 @@ function allow(result) {
 // separated) to run a proposed change without making it the default. Off
 // unless named. A proposal only becomes the default once it measures better
 // than the baseline, including on replays it wasn't developed against —
-// scripts/diff-variants.mjs compares two settings hit by hit. Nothing is
-// gated on it right now: every proposal it has carried either became the
-// default or was deleted, with its measurements recorded where it would
-// have lived.
+// scripts/diff-variants.mjs compares two settings hit by hit. Every proposal
+// it has carried so far either became the default or was deleted, with its
+// measurements recorded where it would have lived. Nothing is gated on it at
+// the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -688,7 +688,9 @@ function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
 // Melee hitbox reach varies a lot by move (a sourspot jab barely extends
 // past the character model; a disjointed sword swing or a big aerial can
 // reach well beyond it) — kept generous since the real safeguard against a
-// false match here is the exact hit-frame timing check, not proximity.
+// false match here is the exact hit-frame timing check, not proximity. This
+// is the reach every move gets; moves seen to connect from farther away have
+// their own in getMoveReach (src/data/move-reach.json).
 const MOVE_HIT_FRAME_RADIUS = 30;
 
 /**
@@ -980,10 +982,11 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
     const other = frames[start].players[otherIdx]?.post;
     const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
     if (!other || !info) return false;
-    if (Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY) > MOVE_HIT_FRAME_RADIUS) return false;
+    const dist = Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY);
     for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
       const past = frames[start - k]?.players[otherIdx]?.post;
-      if (!past || !isOnHitFrame(info.name, past)) continue;
+      // As far as the move reaches (see resolveViaMoveHitFrame).
+      if (!past || dist > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, past.actionStateId) ?? 0) || !isOnHitFrame(info.name, past)) continue;
       const range = getMoveDamageRange(info.name, past.actionStateId);
       if (range && (doubled < minimumDamage(range, false) || doubled > range.max * MOVE_DAMAGE_CEILING)) continue;
       return true;
@@ -1041,9 +1044,17 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (!other) return false;
     const dx = other.positionX - victimPost.positionX;
     const dy = other.positionY - victimPost.positionY;
-    if (Math.sqrt(dx * dx + dy * dy) > MOVE_HIT_FRAME_RADIUS) return false;
+    const dist = Math.sqrt(dx * dx + dy * dy);
     const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
     if (!info) return false;
+    // A move reaches as far as it has been seen to connect (getMoveReach), and
+    // never less than MOVE_HIT_FRAME_RADIUS: a Marth forward smash lands from
+    // 42 units. Measured: 301 labelled hits right over the first 200 replays
+    // that nothing had answered, and 2 wrong answers withdrawn, for one right
+    // answer left open — a three-way exchange on one frame, where a Marth
+    // forward smash 42 units off, landing on someone else, became a second
+    // suspect; on replays 401-600, 265 more right, nothing broken or lost.
+    const reach = (state) => Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0);
     const heldByAnother = victimWasHeld && !inRange(frames[frameNumber - 1]?.players[otherIdx]?.post?.actionStateId ?? -1, GRABBING_RANGE);
     // A player already in a damage animation, and not hit on this frame, lost
     // whatever attack they had when that earlier hit landed, so looking back
@@ -1059,7 +1070,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (inRange(other.actionStateId, DAMAGE_RANGE) && !(beforeHere && other.percent > beforeHere.percent)) return false;
     for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
       const past = frames[frameNumber - k]?.players[otherIdx]?.post;
-      if (!past || !isOnHitFrame(info.name, past)) continue;
+      if (!past || dist > reach(past.actionStateId) || !isOnHitFrame(info.name, past)) continue;
       // A move only explains this tick if it could have dealt it: a
       // 12%-hitbox move didn't produce a 1% tick, staled or not.
       const range = damage === null ? null : getMoveDamageRange(info.name, past.actionStateId);
@@ -1077,7 +1088,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     const before = frames[frameNumber - 1]?.players[otherIdx]?.post;
     if (before && other.percent > before.percent) {
       const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
-      if (isOnHitFrame(info.name, projected)) {
+      if (dist <= reach(projected.actionStateId) && isOnHitFrame(info.name, projected)) {
         const range = damage === null ? null : getMoveDamageRange(info.name, projected.actionStateId);
         if (!range || (damage >= minimumDamage(range, heldByAnother) && damage <= range.max * MOVE_DAMAGE_CEILING)) return true;
       }
@@ -1438,7 +1449,33 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
     // answers, each an attack that caught the thrown fighter on that same
     // frame.
     const letGoNow = THROWN_STATES.includes(flyerBefore.actionStateId);
-    if (flyer.percent > flyerBefore.percent && !letGoNow) continue;
+    // Nor when it was the victim's own attack that hit the flyer on this
+    // frame: they traded, and its body still landed. Sheik threw her teammate
+    // Jigglypuff into the other Jigglypuff's forward smash: the smash took
+    // 15.98 off the flyer and the flyer's body 6.00 off the smasher, credited
+    // to Sheik, and with the flyer skipped the trade rule gave it to the
+    // flyer. A flyer hit on this frame froze from that hit, though, which
+    // doesn't show its body landing, so anyone else beside the victim who
+    // connected on this frame explains the hit just as well: Sheik threw Fox
+    // into Peach's side B as Mario's down aerial caught her for 2.00, Mario
+    // frozen 3 frames with her 3. So does anyone beside the victim hit on
+    // this frame in the middle of an attack, who may have landed it as they
+    // were caught, as the freeze rule reads them: Fox threw Samus into
+    // Sheik's neutral aerial as Luigi's and Sheik's traded, 15.00 to Sheik
+    // and 14.00 to Luigi, and the game gave Sheik's to Luigi. Measured: 3
+    // labelled hits right over the first 200 replays, 7 over replays 201-400
+    // and 3 over 401-600, 12 of the 13 wrong before; nothing broken. Without
+    // the guards the Mario hit went to Sheik and the Luigi hit to Fox; the
+    // second one also leaves open two hits, one each over 1-200 and 201-400,
+    // that the rule answered rightly without it, as they were before.
+    const struckBeside = (i) => {
+      const post = frames[frameNumber].players[i]?.post;
+      const was = frames[frameNumber - 1].players[i]?.post;
+      if (!post || !was || Math.hypot(post.positionX - now.positionX, post.positionY - now.positionY) > MOVE_HIT_FRAME_RADIUS) return false;
+      return connectedThisFrame(frames, frameNumber, i) === true || (post.percent > was.percent && isAttackState(was.actionStateId));
+    };
+    const tradedWithVictim = flyer.lastHitBy === victimIndex && !playerIndices.some((i) => i !== victimIndex && i !== flyerIdx && struckBeside(i));
+    if (flyer.percent > flyerBefore.percent && !letGoNow && !tradedWithVictim) continue;
     if (flyer.hitlagRemaining == null || noFreshHitlag(flyer, flyerBefore)) continue;
     if (Math.hypot(flyer.positionX - now.positionX, flyer.positionY - now.positionY) > THROWN_COLLISION_RADIUS) continue;
     // Thrown within the lookback, and tumbling ever since.
@@ -1527,17 +1564,32 @@ const ATTACK_STATES = [187, 195, 256, 257]; // floor and edge attacks
 function isAttackState(state) {
   return state >= LOWEST_CHARACTER_STATE || ATTACK_STATES.includes(state) || ATTACK_STATE_RANGES.some((range) => inRange(state, range));
 }
-function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices) {
+function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   if (!now || !before || !freshHitlag(now, before)) return null;
+  // A player reaches as far as their move has been seen to connect
+  // (getMoveReach, as in resolveViaMoveHitFrame) — in the state they froze
+  // in, or the one they were in a frame ago if a hit on this frame knocked
+  // them out of it — and never less than MOVE_HIT_FRAME_RADIUS; the shield
+  // guard below reaches as far. Measured: 344 labelled hits right over the
+  // first 200 replays that nothing had answered, and 299 over replays
+  // 401-600, none broken. Three it had answered are left open, each a Marth
+  // forward smash: twice it landed on the victim and on a shield 30-34 units
+  // off at once, all frozen alike, so the shield may be what froze him; once
+  // his teammate, another Marth, froze in a special (state 368) within its
+  // reach on that frame, and landed it on the victim the next.
+  const reachOf = (playerIdx, ...states) => {
+    const info = characters.getCharacterInfo(characterByIndex?.get(playerIdx));
+    return info ? Math.max(MOVE_HIT_FRAME_RADIUS, ...states.map((state) => getMoveReach(info.name, state) ?? 0)) : MOVE_HIT_FRAME_RADIUS;
+  };
   const froze = [];
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex) continue;
     const other = frames[frameNumber].players[otherIdx]?.post;
     const otherBefore = frames[frameNumber - 1].players[otherIdx]?.post;
     if (!other || !otherBefore) continue;
-    if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > MOVE_HIT_FRAME_RADIUS) continue;
+    if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reachOf(otherIdx, other.actionStateId, otherBefore.actionStateId)) continue;
     // Hit on this frame mid-attack: they may have landed this hit themselves.
     if (other.percent > otherBefore.percent) {
       if (isAttackState(otherBefore.actionStateId)) return null;
@@ -1551,6 +1603,8 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
   const chosen = froze[0];
   if (!freezeLongEnough(frames, frameNumber, chosen, now.hitlagRemaining)) return null;
   const chosenPost = frames[frameNumber].players[chosen].post;
+  // A shield the chosen player's move could reach may be what they froze on.
+  const chosenReach = reachOf(chosen, chosenPost.actionStateId);
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex || otherIdx === chosen) continue;
     const other = frames[frameNumber].players[otherIdx]?.post;
@@ -1560,7 +1614,7 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
     // hit landed, and the frozen player may have frozen from the clank.
     if (REBOUND_STATES.includes(other.actionStateId) && Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) <= FREEZE_REBOUND_RADIUS) return null;
     if (!inRange(other.actionStateId, GUARD_RANGE) || !freshHitlag(other, otherBefore)) continue;
-    if (Math.hypot(other.positionX - chosenPost.positionX, other.positionY - chosenPost.positionY) <= MOVE_HIT_FRAME_RADIUS) return null;
+    if (Math.hypot(other.positionX - chosenPost.positionX, other.positionY - chosenPost.positionY) <= chosenReach) return null;
   }
   for (const item of [...(frames[frameNumber].items ?? []), ...(frames[frameNumber - 1]?.items ?? [])]) {
     if (item.owner == null || item.owner === chosen || !playerIndices.includes(item.owner)) continue;
@@ -1825,6 +1879,6 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices)) ??
-    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices))
+    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex))
   );
 }

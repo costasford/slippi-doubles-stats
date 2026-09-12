@@ -205,17 +205,19 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.89%** of the time
-— 82,063 correct, 87 wrong. With the game's answer hidden it declines
-4.5% of those hits rather than guess — and some of those were never
+labelled hits), the resolver's own answers are right **99.91%** of the time
+— 83,055 correct, 71 wrong. With the game's answer hidden it declines
+3.4% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
 `lastHitBy` and never reach the fallbacks at all.
 
 The figure that matters more is the one on replays no change was developed
-against. Changes are built and tuned on the first 400 replays, and replays
-401–600 are held out (`scripts/diff-variants.mjs --from 400 --limit 600`
-runs them on their own). There the resolver scores **99.92%**. A change is
+against. Changes are built and tuned on the first 200 replays, widened to
+the first 400 when a case needs more examples, and replays 401–600 are held
+out (`scripts/diff-variants.mjs --from 400 --limit 600` runs them on their
+own); data drawn from the replays themselves comes only from replays past
+600. There the resolver scores **99.93%**. A change is
 only kept if it holds up there as well. The needle round cut errors by 14%
 on those unseen replays, against 8% on the ones it was developed on — the
 difference between a real mechanism and a rule fitted to its own evidence.
@@ -239,7 +241,18 @@ thousand more hits and cut wrong answers again, to 23 unseen and 64 in
 development: a projectile is credited with no more damage than it deals,
 and turnips, the Illusion afterimages, Sheik's Vanish, Samus's missiles and
 bombs, Young Link's boomerang and the lasers Fox and Falco fire after a
-throw are read from their own records of a hit.
+throw are read from their own records of a hit. Reading how far each move
+reaches came next. Move timing, phantom hits and the freeze rule had only
+ever looked for an attacker within 30 units of the victim, and a Marth
+forward smash lands from 42: `scripts/probe-move-reach.mjs` measures, on
+replays past 600, how far apart attacker and victim were on every hit that
+connected cleanly, and each move now reaches as far as its third farthest
+such hit (`src/data/move-reach.json`), so a single stray can't stretch it.
+With a thrown fighter's body credited to the thrower even when the victim's
+own attack hits it on that frame, that answered close to a thousand more
+hits and cut wrong answers to 20 unseen and 51 in development. No right
+answer turned wrong; five are left open instead, each with a second player
+in reach frozen on the same frame.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
