@@ -277,7 +277,61 @@ const ITEM_NATURAL_EXPIRY_THRESHOLD = 2;
  * of simply ticking down toward its own expiration — that's the recorded
  * mechanical cause, not a guess.
  */
-function resolveViaItem(frame, prevFrame, victimIndex, playerIndices) {
+// The most each projectile can deal, from SSBWiki's move pages. A projectile
+// that vanished on the victim can't have dealt more than that, so a bigger
+// hit on the same frame was somebody's attack: a Fox laser vanished on a
+// Falco the frame a Marth forward smash hit him for 20.84, and the rule
+// credited the Fox. Type ids are read from the replays, by whose items they
+// are and what their hits deal (scripts/probe-item-hits.mjs); a type not
+// listed here is left uncapped. Measured, the cap only ever turning an answer
+// down: over the first 400 replays 12 labelled hits the item rule had given
+// to the wrong player went right through move timing and 5 more were left
+// open, none broken; over replays 401-600, 9 went right and 8 were left open.
+// The 3 and 1 right answers lost were a thrown fighter's body that a
+// vanishing laser had credited to the thrower by chance, and two needles that
+// hit as they spawned (see resolveViaItem).
+const ITEM_MAX_DAMAGE = {
+  54: 3, // Fox's laser — "Fox (SSBM)/Neutral special", rev 1911180
+  55: 3, // Falco's laser — "Falco (SSBM)/Neutral special", rev 1440249
+  74: 3, // Fox's throw lasers — "Fox (SSBM)/Up throw" rev 1700321, "Back throw" rev 1929062, "Down throw" rev 2056887
+  75: 3, // Falco's throw lasers — "Falco (SSBM)/Up throw" rev 1562722, "Back throw" rev 2055945, "Down throw" rev 1562727
+  79: 3, // Sheik's needles — see resolveViaNeedleHit
+  48: 6, // Mario's fireball — "Mario (SSBM)/Neutral special", rev 2057843
+  105: 6, // Luigi's fireball — "Luigi (SSBM)/Neutral special", rev 1930256
+  106: 5, // the Ice Climbers' Ice Shot — "Ice Climbers (SSBM)/Neutral special", rev 2056913
+  85: 12, // Sheik's Vanish — "Sheik (SSBM)/Up special", rev 1937873
+  93: 4, // Samus's bomb — "Samus (SSBM)/Down special", rev 2058451
+  94: 25, // Samus's Charge Shot, fully charged — "Samus (SSBM)/Neutral special", rev 2058440
+  95: 12, // Samus's Super Missile — "Samus (SSBM)/Side special", rev 2058443
+  89: 10, // Pikachu's Thunder Jolt: 7% grounded, 10% aerial — "Pikachu (SSBM)/Neutral special", rev 1982910
+  90: 10,
+  56: 7, // Fox's Illusion — "Fox (SSBM)/Side special", rev 1958827
+  57: 7, // Falco's Phantasm — "Falco (SSBM)/Side special", rev 1937761
+  99: 38, // Peach's turnips: 30% for the Stitch Face, and up to 8% more thrown hard — "Vegetable", rev 2057388
+  61: 11, // Young Link's boomerang — "Young Link (SSBM)/Side special", rev 2058972
+};
+
+// A reflector sends a projectile back as its own at 1.5 times the damage
+// ("Fox (SSBM)/Down special", rev 1970258; "Falco (SSBM)/Down special", rev
+// 2041805), and the replay records the reflector as the item's new owner, so
+// each change of owner along an item's path is one reflection.
+const ITEM_REFLECT_MULTIPLIER = 1.5;
+const ITEM_OWNER_LOOKBACK = 240;
+function reflections(frames, frameNumber, spawnId, owner) {
+  let count = 0;
+  let current = owner;
+  for (let t = frameNumber - 2; t >= frameNumber - ITEM_OWNER_LOOKBACK; t--) {
+    const earlier = frames[t]?.items?.find((it) => it.spawnId === spawnId);
+    if (!earlier) break;
+    if (earlier.owner !== current) {
+      count++;
+      current = earlier.owner;
+    }
+  }
+  return count;
+}
+
+function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber) {
   if (!prevFrame) return null;
   const victimPrevPost = prevFrame.players[victimIndex]?.post;
   if (!victimPrevPost) return null;
@@ -285,21 +339,54 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices) {
   const prevItems = prevFrame.items ?? [];
   if (prevItems.length === 0) return null;
   const currentItemIds = new Set((frame.items ?? []).map((item) => item.spawnId));
+  const most = (item) => (ITEM_MAX_DAMAGE[item.typeId] ?? Infinity) * (frames ? ITEM_REFLECT_MULTIPLIER ** reflections(frames, frameNumber, item.spawnId, item.owner) : 1);
 
-  const owners = new Set();
+  // Each owner whose items vanished on the victim, and the most those items
+  // could have dealt between them (two Fox lasers landing together deal 3.64).
+  const owners = new Map();
   for (const item of prevItems) {
     if (currentItemIds.has(item.spawnId)) continue; // still around — didn't cause this hit
     if (item.owner === victimIndex || !playerIndices.includes(item.owner)) continue;
     if (item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue; // was expiring anyway
+    // A needle stuck in the stage can't hit anyone; one knocked loose by an
+    // attack vanishes on the frame that attack lands.
+    if (isStuckNeedle(item)) continue;
     const dx = item.positionX - victimPrevPost.positionX;
     const dy = item.positionY - victimPrevPost.positionY;
-    if (Math.sqrt(dx * dx + dy * dy) <= ITEM_HIT_RADIUS) owners.add(item.owner);
+    if (Math.sqrt(dx * dx + dy * dy) <= ITEM_HIT_RADIUS) owners.set(item.owner, (owners.get(item.owner) ?? 0) + most(item));
   }
 
   // More than one other player's item vanished right on top of the victim
   // this frame: which one actually connected is ambiguous — don't guess.
-  if (owners.size === 1) return { index: [...owners][0], method: "item" };
-  return null;
+  if (owners.size !== 1) return null;
+  const [[owner, vanished]] = owners;
+  // Sheik's needles come in bursts, and two or three land together: some
+  // vanish, some bounce off. So the same owner's needles that bounced off the
+  // victim on this frame count too, read where they ended up as well as where
+  // they were, since a needle covers 4 units a frame. Capped at the vanished
+  // needles alone, 11 right answers over the first 400 replays were turned
+  // down — needles landing two or three at a time for 5.46% to 6.50% — and a
+  // 12th was Sheik's own needle sent back by a Fox's Shine for 3.80 (see
+  // reflections); the bounced needles and the reflection got back ten of the
+  // twelve. The other two had a needle that appeared right on the victim and
+  // hit on the frame it spawned, which never shows in the item list, like
+  // Mario's point-blank fireballs (see framedata.mjs). Allowing any needle hit
+  // two needles' damage got those two back but let a wrong answer through on
+  // each slice, so the cap counts only the needles that show.
+  let cap = vanished;
+  const victimNow = frame.players[victimIndex]?.post;
+  const before = new Map(prevItems.map((item) => [item.spawnId, item]));
+  for (const item of frame.items ?? []) {
+    if (item.owner !== owner || item.typeId !== SHEIK_NEEDLE_ITEM || item.state !== NEEDLE_BOUNCED_STATE) continue;
+    const was = before.get(item.spawnId);
+    if (!was || was.state !== NEEDLE_FLYING_STATE) continue;
+    const dWas = Math.hypot(was.positionX - victimPrevPost.positionX, was.positionY - victimPrevPost.positionY);
+    const dNow = victimNow ? Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY) : Infinity;
+    if (Math.min(dWas, dNow) > ITEM_HIT_RADIUS) continue;
+    cap += most(item);
+  }
+  if (victimNow && victimNow.percent - victimPrevPost.percent > cap * MOVE_DAMAGE_CEILING + 0.01) return null;
+  return { index: owner, method: "item" };
 }
 
 /**
@@ -472,6 +559,130 @@ function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices) {
     }
   }
   return owners.size === 1 ? { index: [...owners][0], method: "needle" } : null;
+}
+
+// Projectiles that record their own hit without vanishing. Measured: 360
+// labelled hits right over the first 400 replays — 359 left open before, one
+// wrong — and 154 over replays 401-600, nothing broken or lost.
+// The item rule catches a projectile that vanishes on the victim, and the
+// needle rule a needle that bounces off. Others stay out and change state
+// instead, or appear right on the victim, and over the first 400 replays
+// their owner was the player the game credited nearly every time
+// (scripts/probe-item-hits.mjs): a Peach turnip going from flight (state 2)
+// to bouncing off (state 1) within reach of the victim, 110 of 112; Fox's
+// Illusion afterimage beside the victim, 80 of 80, and Falco's, 37 of 38;
+// Sheik's Vanish explosion appearing on the victim, 90 of 91; a Samus missile
+// turning into its explosion (1 to 3), 56 of 56, and her bomb, 9 of 9; Young
+// Link's boomerang turning back off the victim (2 to 3), 6 of 6. Asked, like
+// the needle rule, ahead of move timing: this is the projectile's own record
+// of the hit. The victim must have frozen, and the damage must fit what the
+// projectile deals (ITEM_MAX_DAMAGE).
+const ITEM_HIT_SIGNATURES = {
+  99: ["2->1", "0->1"], // Peach's turnip bouncing off
+  56: ["1", "new->1"], // Fox's Illusion afterimage
+  57: ["1", "new->1"], // Falco's Phantasm afterimage
+  85: ["new->0"], // Sheik's Vanish explosion
+  95: ["1->3", "new->3"], // Samus's missile exploding
+  93: ["1->3"], // Samus's bomb exploding
+  61: ["2->3"], // Young Link's boomerang turning back
+};
+const ITEM_SIGNATURE_RADIUS = 20;
+
+function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices) {
+  const now = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const victimNow = now?.players[victimIndex]?.post;
+  const victimBefore = prev?.players[victimIndex]?.post;
+  if (!victimNow || !victimBefore || !freshHitlag(victimNow, victimBefore)) return null;
+  const damage = victimNow.percent - victimBefore.percent;
+  if (!(damage > 0)) return null;
+  const before = new Map((prev.items ?? []).map((item) => [item.spawnId, item]));
+  const owners = new Map();
+  for (const item of now.items ?? []) {
+    const signatures = ITEM_HIT_SIGNATURES[item.typeId];
+    if (!signatures || item.owner === victimIndex || !playerIndices.includes(item.owner)) continue;
+    const was = before.get(item.spawnId);
+    const change = !was ? `new->${item.state}` : was.state === item.state ? `${item.state}` : `${was.state}->${item.state}`;
+    if (!signatures.includes(change)) continue;
+    const dNow = Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY);
+    const dBefore = was ? Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY) : Infinity;
+    if (Math.min(dNow, dBefore) > ITEM_SIGNATURE_RADIUS) continue;
+    owners.set(item.owner, (owners.get(item.owner) ?? 0) + (ITEM_MAX_DAMAGE[item.typeId] ?? Infinity));
+  }
+  if (owners.size !== 1) return null;
+  const [[owner, most]] = owners;
+  if (damage > most * MOVE_DAMAGE_CEILING + 0.01) return null;
+  return { index: owner, method: "item-signature" };
+}
+
+// Throw lasers. Measured: 288 labelled hits right over the first 400 replays
+// — 287 left open before, one wrong — and 173 over replays 401-600, nothing
+// broken or lost. Without the check on the victim's freeze below it answered
+// four more right across both slices, and gave the one wrong answer it
+// describes.
+//
+// Fox and Falco shoot lasers at the player they've just thrown
+// — during their up, back and down throws — and each is an item of its own
+// (types 74 and 75) dealing 2-3% ("Fox (SSBM)/Up throw", rev 1700321; "Back
+// throw", rev 1929062; "Falco (SSBM)/Up throw", rev 1562722; "Back throw",
+// rev 2055945). The projectile rules miss them: the shots fly up or behind
+// the thrower, not the way they face, and they rarely vanish on the victim.
+// Over the first 400 replays, 345 labelled hits left unresolved were these,
+// mostly 1.82% on the thrown player with the thrower still throwing
+// (scripts/classify-unresolved-labelled.mjs). So a hit no bigger than the
+// lasers out could deal goes to a thrower with lasers in reach of the player
+// they threw.
+const THROW_LASER_TYPES = [74, 75]; // Fox's, Falco's
+const FALCO_THROW_LASER = 75;
+const THROW_LASER_RADIUS = 30;
+const THROW_LASER_LOOKBACK = 60;
+function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
+  const now = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const victimNow = now?.players[victimIndex]?.post;
+  const victimBefore = prev?.players[victimIndex]?.post;
+  if (!victimNow || !victimBefore) return null;
+  const damage = victimNow.percent - victimBefore.percent;
+  if (!(damage > 0)) return null;
+  // Each owner's throw lasers in reach of the victim, now or a frame ago.
+  const lasers = new Map();
+  const flinching = new Set(); // owners with one of Falco's among them
+  const collect = (items, victimPost) => {
+    for (const item of items ?? []) {
+      if (!THROW_LASER_TYPES.includes(item.typeId) || item.owner === victimIndex || !playerIndices.includes(item.owner)) continue;
+      if (Math.hypot(item.positionX - victimPost.positionX, item.positionY - victimPost.positionY) > THROW_LASER_RADIUS) continue;
+      if (!lasers.has(item.owner)) lasers.set(item.owner, new Set());
+      lasers.get(item.owner).add(item.spawnId);
+      if (item.typeId === FALCO_THROW_LASER) flinching.add(item.owner);
+    }
+  };
+  collect(now.items, victimNow);
+  collect(prev.items, victimBefore);
+  // Fox's lasers don't make their victim flinch, and Falco's do: over the
+  // first 400 replays about 99% of the hits of Fox's lasers left the victim
+  // unfrozen (scripts/probe-item-hits.mjs). So a victim who froze with only
+  // Fox's lasers about was caught by something else — a second Fox's attack
+  // landed 2.67 on a Marth amid the thrower's lasers and froze him, and the
+  // lasers took the credit.
+  const victimFroze = freshHitlag(victimNow, victimBefore);
+  const owners = [...lasers.keys()].filter((owner) => {
+    if (victimFroze && !flinching.has(owner)) return false;
+    // Still throwing: the lasers are fired during the throw.
+    const ownerNow = now.players[owner]?.post;
+    if (!ownerNow || !THROW_STATES.includes(ownerNow.actionStateId)) return false;
+    // And the victim is the player they threw.
+    for (let t = frameNumber - 1; t >= frameNumber - THROW_LASER_LOOKBACK; t--) {
+      const victimThen = frames[t]?.players[victimIndex]?.post;
+      const ownerThen = frames[t]?.players[owner]?.post;
+      if (!victimThen || !ownerThen) return false;
+      const pair = PAIRS[victimThen.actionStateId];
+      if (pair) return pair.attackerStates.includes(ownerThen.actionStateId);
+    }
+    return false;
+  });
+  if (owners.length !== 1) return null;
+  if (damage > lasers.get(owners[0]).size * ITEM_MAX_DAMAGE[74] * MOVE_DAMAGE_CEILING + 0.01) return null;
+  return { index: owners[0], method: "throw-laser" };
 }
 
 // Melee hitbox reach varies a lot by move (a sourspot jab barely extends
@@ -1605,8 +1816,10 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   // dropping projectile precision from 98.7% to 95.5%. Noise that costs a
   // rule its precision doesn't ship.
   return (
-    allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices)) ??
+    allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
     allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+    allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
+    allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
