@@ -25,10 +25,9 @@
 // Usage: node scripts/fetch-ssbwiki-getup-ledge.mjs
 
 import fs from "node:fs";
+import { fetchPages, parseFrameStrip, parseTimingTable, parseDamage, sameWindows } from "./lib-ssbwiki.mjs";
 
 const OUT = new URL("../src/data/framedata-ssbwiki.json", import.meta.url);
-const API = "https://www.ssbwiki.com/api.php";
-const USER_AGENT = "slippi-doubles-stats frame-data lookup (personal research)";
 const DELAY_MS = 300;
 
 // Named exactly as slippi-js's characters.getCharacterInfo() reports them,
@@ -54,80 +53,6 @@ const TABLE_FIELDS = {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function fetchPages(titles) {
-  const params = new URLSearchParams({
-    action: "query",
-    prop: "revisions",
-    rvprop: "ids|content",
-    rvslots: "main",
-    format: "json",
-    formatversion: "2",
-    redirects: "1",
-    titles: titles.join("|"),
-  });
-  const res = await fetch(`${API}?${params}`, { headers: { "User-Agent": USER_AGENT } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  // Follow the wiki's own title normalisation and redirects back to what was asked for.
-  const resolved = new Map(titles.map((t) => [t, t]));
-  for (const hop of [...(data.query?.normalized ?? []), ...(data.query?.redirects ?? [])]) {
-    for (const [asked, current] of resolved) if (current === hop.from) resolved.set(asked, hop.to);
-  }
-  const pages = new Map((data.query?.pages ?? []).map((p) => [p.title, p]));
-  return new Map(titles.map((t) => [t, pages.get(resolved.get(t))]));
-}
-
-// Walk the frame strip's first row (the one carrying hitboxes), turning
-// segment counts into 1-indexed frame windows.
-function parseFrameStrip(wikitext) {
-  const start = wikitext.indexOf("{{FrameStripStart}}");
-  if (start === -1) return null;
-  const end = wikitext.indexOf("{{FrameStripEnd}}", start);
-  const block = wikitext.slice(start, end === -1 ? undefined : end);
-  const row = block.split("\n").find((line) => line.includes("{{FrameStrip|") && /t=Hitbox/i.test(line));
-  if (!row) return null;
-  const windows = [];
-  let frame = 0;
-  for (const m of row.matchAll(/\{\{FrameStrip\|([^}]*)\}\}/g)) {
-    const fields = Object.fromEntries(
-      m[1].split("|").map((kv) => {
-        const i = kv.indexOf("=");
-        return [kv.slice(0, i).trim(), kv.slice(i + 1).trim()];
-      }),
-    );
-    const count = Number(fields.c);
-    if (!Number.isFinite(count)) return null;
-    if (/^hitbox$/i.test(fields.t)) windows.push({ start: frame + 1, end: frame + count });
-    frame += count;
-  }
-  return { windows, totalFrames: frame };
-}
-
-// The timing table states the same windows in words ("Back hit | 20-21").
-function parseTimingTable(wikitext) {
-  const i = wikitext.indexOf("==Timing==");
-  if (i === -1) return null;
-  const close = wikitext.indexOf("|}", i);
-  const table = wikitext.slice(i, close === -1 ? undefined : close);
-  const rows = [...table.matchAll(/!\s*([^\n]+)\n\|\s*([^\n]+)/g)].map((m) => [m[1].trim(), m[2].trim()]);
-  const windows = [];
-  for (const [label, value] of rows) {
-    if (!/hit/i.test(label)) continue;
-    for (const part of value.split(",")) {
-      const r = /^(\d+)\s*(?:[-–]\s*(\d+))?$/.exec(part.trim());
-      if (r) windows.push({ start: Number(r[1]), end: Number(r[2] ?? r[1]) });
-    }
-  }
-  windows.sort((a, b) => a.start - b.start);
-  const length = rows.find(([label]) => /animation length/i.test(label));
-  return { windows, animationLength: length ? Number.parseInt(length[1], 10) : null };
-}
-
-function parseDamage(wikitext) {
-  const values = [...wikitext.matchAll(/\|\s*damage\s*=\s*([\d.]+)\s*%/g)].map((m) => Number(m[1]));
-  return values.length ? { min: Math.min(...values), max: Math.max(...values) } : null;
-}
-
 // One moveset table field, "6% (body), 8% (legs)" -> 6-8, keeping the
 // field's own text for the record.
 function parseTableDamage(wikitext, field) {
@@ -137,8 +62,6 @@ function parseTableDamage(wikitext, field) {
   const values = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:[-–]\s*(\d+(?:\.\d+)?))?\s*%/g)].flatMap((x) => (x[2] ? [Number(x[1]), Number(x[2])] : [Number(x[1])]));
   return { text, min: values.length ? Math.min(...values) : null, max: values.length ? Math.max(...values) : null };
 }
-
-const sameWindows = (a, b) => a.length === b.length && a.every((w, i) => w.start === b[i].start && w.end === b[i].end);
 
 const out = {
   source: "SmashWiki (https://www.ssbwiki.com), content licensed CC BY-SA. Each entry records the page and revision it was read from.",

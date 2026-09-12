@@ -1,0 +1,6242 @@
+{
+  "source": "SmashWiki (https://www.ssbwiki.com), content licensed CC BY-SA. Each entry records the page and revision it was read from.",
+  "fetched": "2026-09-12T03:55:45.764Z",
+  "moves": {
+    "nair": "Neutral aerial",
+    "fair": "Forward aerial",
+    "bair": "Back aerial",
+    "upair": "Up aerial",
+    "dair": "Down aerial",
+    "ftilt": "Forward tilt",
+    "utilt": "Up tilt",
+    "dtilt": "Down tilt",
+    "fsmash": "Forward smash",
+    "usmash": "Up smash",
+    "dsmash": "Down smash",
+    "dashattack": "Dash attack"
+  },
+  "characters": {
+    "Captain Falcon": {
+      "nair": {
+        "page": "Captain Falcon (SSBM)/Neutral aerial",
+        "revision": 2056884,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2056884",
+        "windows": [
+          {
+            "start": 7,
+            "end": 12
+          },
+          {
+            "start": 20,
+            "end": 29
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 5,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Captain Falcon (SSBM)/Forward aerial",
+        "revision": 2034956,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2034956",
+        "windows": [
+          {
+            "start": 14,
+            "end": 16
+          },
+          {
+            "start": 17,
+            "end": 30
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 3,
+          "max": 18
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Captain Falcon (SSBM)/Back aerial",
+        "revision": 2034954,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2034954",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          },
+          {
+            "start": 14,
+            "end": 17
+          }
+        ],
+        "totalFrames": 35,
+        "damage": {
+          "min": 8,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Captain Falcon (SSBM)/Up aerial",
+        "revision": 2034965,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2034965",
+        "windows": [
+          {
+            "start": 6,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 13
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 6,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Captain Falcon (SSBM)/Down aerial",
+        "revision": 2027556,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2027556",
+        "windows": [
+          {
+            "start": 16,
+            "end": 20
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 16,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Captain Falcon (SSBM)/Forward tilt",
+        "revision": 1537370,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1537370",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 10,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Captain Falcon (SSBM)/Up tilt",
+        "revision": 1539130,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1539130",
+        "windows": [
+          {
+            "start": 17,
+            "end": 21
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Captain Falcon (SSBM)/Down tilt",
+        "revision": 1537366,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1537366",
+        "windows": [
+          {
+            "start": 10,
+            "end": 15
+          }
+        ],
+        "totalFrames": 35,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Captain Falcon (SSBM)/Forward smash",
+        "revision": 2026681,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2026681",
+        "windows": [
+          {
+            "start": 18,
+            "end": 21
+          }
+        ],
+        "totalFrames": 64,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Captain Falcon (SSBM)/Up smash",
+        "revision": 1660392,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1660392",
+        "windows": [
+          {
+            "start": 21,
+            "end": 22
+          },
+          {
+            "start": 27,
+            "end": 28
+          }
+        ],
+        "totalFrames": 54,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Captain Falcon (SSBM)/Down smash",
+        "revision": 1537360,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1537360",
+        "windows": [
+          {
+            "start": 19,
+            "end": 22
+          },
+          {
+            "start": 29,
+            "end": 32
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Captain Falcon (SSBM)/Dash attack",
+        "revision": 1952261,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952261",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 16
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Donkey Kong": {
+      "nair": {
+        "page": "Donkey Kong (SSBM)/Neutral aerial",
+        "revision": 1728387,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1728387",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          },
+          {
+            "start": 14,
+            "end": 26
+          }
+        ],
+        "totalFrames": 43,
+        "damage": {
+          "min": 10,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Donkey Kong (SSBM)/Forward aerial",
+        "revision": 2030297,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2030297",
+        "windows": [
+          {
+            "start": 25,
+            "end": 26
+          },
+          {
+            "start": 27,
+            "end": 29
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 16,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Donkey Kong (SSBM)/Back aerial",
+        "revision": 1966076,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1966076",
+        "windows": [
+          {
+            "start": 7,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 15
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Donkey Kong (SSBM)/Up aerial",
+        "revision": 1962959,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1962959",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 14,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Donkey Kong (SSBM)/Down aerial",
+        "revision": 1728388,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1728388",
+        "windows": [
+          {
+            "start": 18,
+            "end": 23
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 13,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Donkey Kong (SSBM)/Forward tilt",
+        "revision": 1655174,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1655174",
+        "windows": [
+          {
+            "start": 8,
+            "end": 11
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 9,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Donkey Kong (SSBM)/Up tilt",
+        "revision": 1395243,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1395243",
+        "windows": [
+          {
+            "start": 6,
+            "end": 13
+          }
+        ],
+        "totalFrames": 40,
+        "damage": {
+          "min": 9,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Donkey Kong (SSBM)/Down tilt",
+        "revision": 1930958,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1930958",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          }
+        ],
+        "totalFrames": 22,
+        "damage": {
+          "min": 7,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Donkey Kong (SSBM)/Forward smash",
+        "revision": 1930258,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1930258",
+        "windows": [
+          {
+            "start": 23,
+            "end": 24
+          }
+        ],
+        "totalFrames": 54,
+        "damage": null,
+        "stripAndTableAgree": false
+      },
+      "usmash": {
+        "page": "Donkey Kong (SSBM)/Up smash",
+        "revision": 1655159,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1655159",
+        "windows": [
+          {
+            "start": 14,
+            "end": 16
+          }
+        ],
+        "totalFrames": 53,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Donkey Kong (SSBM)/Down smash",
+        "revision": 1389252,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389252",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          }
+        ],
+        "totalFrames": 55,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Donkey Kong (SSBM)/Dash attack",
+        "revision": 1992469,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1992469",
+        "windows": [
+          {
+            "start": 9,
+            "end": 12
+          },
+          {
+            "start": 13,
+            "end": 20
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 9,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Fox": {
+      "nair": {
+        "page": "Fox (SSBM)/Neutral aerial",
+        "revision": 1952087,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952087",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 31
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Fox (SSBM)/Forward aerial",
+        "revision": 2055840,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2055840",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          }
+        ],
+        "totalFrames": 8,
+        "damage": {
+          "min": 3,
+          "max": 7
+        },
+        "stripAndTableAgree": false
+      },
+      "bair": {
+        "page": "Fox (SSBM)/Back aerial",
+        "revision": 1728383,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1728383",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 19
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 9,
+          "max": 15
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Fox (SSBM)/Up aerial",
+        "revision": 2059709,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059709",
+        "windows": [
+          {
+            "start": 8,
+            "end": 9
+          },
+          {
+            "start": 11,
+            "end": 14
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 5,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Fox (SSBM)/Down aerial",
+        "revision": 1940996,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1940996",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          }
+        ],
+        "totalFrames": 31,
+        "damage": {
+          "min": 2,
+          "max": 3
+        },
+        "stripAndTableAgree": false
+      },
+      "ftilt": {
+        "page": "Fox (SSBM)/Forward tilt",
+        "revision": 1943032,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1943032",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "totalFrames": 26,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Fox (SSBM)/Up tilt",
+        "revision": 1655106,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1655106",
+        "windows": [
+          {
+            "start": 5,
+            "end": 11
+          }
+        ],
+        "totalFrames": 23,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Fox (SSBM)/Down tilt",
+        "revision": 1655105,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1655105",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Fox (SSBM)/Forward smash",
+        "revision": 1655114,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1655114",
+        "windows": [
+          {
+            "start": 12,
+            "end": 16
+          },
+          {
+            "start": 17,
+            "end": 21
+          }
+        ],
+        "totalFrames": 39,
+        "damage": null,
+        "stripAndTableAgree": false
+      },
+      "usmash": {
+        "page": "Fox (SSBM)/Up smash",
+        "revision": 1989597,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1989597",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 17
+          }
+        ],
+        "totalFrames": 41,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Fox (SSBM)/Down smash",
+        "revision": 2016028,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2016028",
+        "windows": [
+          {
+            "start": 6,
+            "end": 10
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Fox (SSBM)/Dash attack",
+        "revision": 2017758,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2017758",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 17
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 5,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Mr. Game & Watch": {
+      "nair": {
+        "page": "Mr. Game & Watch (SSBM)/Neutral aerial",
+        "revision": 1980823,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1980823",
+        "windows": [
+          {
+            "start": 20,
+            "end": 29
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 16,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Mr. Game & Watch (SSBM)/Forward aerial",
+        "revision": 1851842,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1851842",
+        "windows": [
+          {
+            "start": 10,
+            "end": 12
+          },
+          {
+            "start": 13,
+            "end": 32
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 6,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Mr. Game & Watch (SSBM)/Back aerial",
+        "revision": 1985252,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1985252",
+        "windows": [
+          {
+            "start": 10,
+            "end": 12
+          },
+          {
+            "start": 13,
+            "end": 15
+          },
+          {
+            "start": 16,
+            "end": 18
+          },
+          {
+            "start": 19,
+            "end": 21
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 3,
+          "max": 5
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Mr. Game & Watch (SSBM)/Up aerial",
+        "revision": 1392947,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392947",
+        "windows": [
+          {
+            "start": 7,
+            "end": 16
+          },
+          {
+            "start": 21,
+            "end": 22
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Mr. Game & Watch (SSBM)/Down aerial",
+        "revision": 1938699,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1938699",
+        "windows": [
+          {
+            "start": 12,
+            "end": 12
+          },
+          {
+            "start": 13,
+            "end": 38
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Mr. Game & Watch (SSBM)/Forward tilt",
+        "revision": 1911081,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1911081",
+        "windows": [
+          {
+            "start": 13,
+            "end": 30
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Mr. Game & Watch (SSBM)/Up tilt",
+        "revision": 1392933,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392933",
+        "windows": [
+          {
+            "start": 9,
+            "end": 29
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Mr. Game & Watch (SSBM)/Down tilt",
+        "revision": 1997058,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1997058",
+        "windows": [
+          {
+            "start": 6,
+            "end": 13
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Mr. Game & Watch (SSBM)/Forward smash",
+        "revision": 1851850,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1851850",
+        "windows": [
+          {
+            "start": 13,
+            "end": 16
+          },
+          {
+            "start": 17,
+            "end": 33
+          }
+        ],
+        "totalFrames": 44,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Mr. Game & Watch (SSBM)/Up smash",
+        "revision": 2034646,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2034646",
+        "windows": [
+          {
+            "start": 24,
+            "end": 28
+          }
+        ],
+        "totalFrames": 45,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Mr. Game & Watch (SSBM)/Down smash",
+        "revision": 2034645,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2034645",
+        "windows": [
+          {
+            "start": 15,
+            "end": 19
+          }
+        ],
+        "totalFrames": 34,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Mr. Game & Watch (SSBM)/Dash attack",
+        "revision": 1950079,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950079",
+        "windows": [
+          {
+            "start": 6,
+            "end": 29
+          }
+        ],
+        "totalFrames": 37,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Kirby": {
+      "nair": {
+        "page": "Kirby (SSBM)/Neutral aerial",
+        "revision": 2055946,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2055946",
+        "windows": [
+          {
+            "start": 10,
+            "end": 17
+          },
+          {
+            "start": 18,
+            "end": 29
+          },
+          {
+            "start": 30,
+            "end": 34
+          }
+        ],
+        "totalFrames": 79,
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Kirby (SSBM)/Forward aerial",
+        "revision": 2017759,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2017759",
+        "windows": [
+          {
+            "start": 10,
+            "end": 11
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 25,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 3,
+          "max": 8
+        },
+        "stripAndTableAgree": false
+      },
+      "bair": {
+        "page": "Kirby (SSBM)/Back aerial",
+        "revision": 2032920,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2032920",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 20
+          }
+        ],
+        "totalFrames": 43,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Kirby (SSBM)/Up aerial",
+        "revision": 1952677,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952677",
+        "windows": [
+          {
+            "start": 11,
+            "end": 13
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 15,
+          "max": 15
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Kirby (SSBM)/Down aerial",
+        "revision": 2017903,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2017903",
+        "windows": [
+          {
+            "start": 18,
+            "end": 19
+          },
+          {
+            "start": 21,
+            "end": 22
+          },
+          {
+            "start": 24,
+            "end": 25
+          },
+          {
+            "start": 27,
+            "end": 28
+          },
+          {
+            "start": 30,
+            "end": 31
+          },
+          {
+            "start": 33,
+            "end": 34
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 2,
+          "max": 3
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Kirby (SSBM)/Forward tilt",
+        "revision": 2016022,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2016022",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "totalFrames": 32,
+        "damage": {
+          "min": 11,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Kirby (SSBM)/Up tilt",
+        "revision": 1395248,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1395248",
+        "windows": [
+          {
+            "start": 4,
+            "end": 4
+          },
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "totalFrames": 23,
+        "damage": {
+          "min": 6,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Kirby (SSBM)/Down tilt",
+        "revision": 1395246,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1395246",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Kirby (SSBM)/Forward smash",
+        "revision": 2016024,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2016024",
+        "windows": [
+          {
+            "start": 13,
+            "end": 15
+          },
+          {
+            "start": 16,
+            "end": 21
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Kirby (SSBM)/Up smash",
+        "revision": 1875867,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1875867",
+        "windows": [
+          {
+            "start": 13,
+            "end": 13
+          },
+          {
+            "start": 14,
+            "end": 15
+          },
+          {
+            "start": 16,
+            "end": 23
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Kirby (SSBM)/Down smash",
+        "revision": 2016025,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2016025",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 22
+          }
+        ],
+        "totalFrames": 55,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Kirby (SSBM)/Dash attack",
+        "revision": 2016023,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2016023",
+        "windows": [
+          {
+            "start": 10,
+            "end": 16
+          },
+          {
+            "start": 17,
+            "end": 44
+          }
+        ],
+        "totalFrames": 63,
+        "damage": {
+          "min": 5,
+          "max": 9
+        },
+        "stripAndTableAgree": false
+      }
+    },
+    "Bowser": {
+      "nair": {
+        "page": "Bowser (SSBM)/Neutral aerial",
+        "revision": 1998718,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1998718",
+        "windows": [
+          {
+            "start": 8,
+            "end": 23
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Bowser (SSBM)/Forward aerial",
+        "revision": 1643623,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1643623",
+        "windows": [
+          {
+            "start": 8,
+            "end": 11
+          }
+        ],
+        "totalFrames": 45,
+        "damage": {
+          "min": 11,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Bowser (SSBM)/Back aerial",
+        "revision": 1655175,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1655175",
+        "windows": [
+          {
+            "start": 9,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 17
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Bowser (SSBM)/Up aerial",
+        "revision": 2016567,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2016567",
+        "windows": [
+          {
+            "start": 22,
+            "end": 25
+          }
+        ],
+        "totalFrames": 47,
+        "damage": {
+          "min": 17,
+          "max": 17
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Bowser (SSBM)/Down aerial",
+        "revision": 1949149,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1949149",
+        "windows": [
+          {
+            "start": 14,
+            "end": 15
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 23,
+            "end": 24
+          },
+          {
+            "start": 26,
+            "end": 27
+          },
+          {
+            "start": 29,
+            "end": 30
+          },
+          {
+            "start": 32,
+            "end": 33
+          },
+          {
+            "start": 35,
+            "end": 36
+          },
+          {
+            "start": 38,
+            "end": 39
+          }
+        ],
+        "totalFrames": 79,
+        "damage": {
+          "min": 2,
+          "max": 3
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Bowser (SSBM)/Forward tilt",
+        "revision": 1434005,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1434005",
+        "windows": [
+          {
+            "start": 12,
+            "end": 16
+          }
+        ],
+        "totalFrames": 52,
+        "damage": {
+          "min": 11,
+          "max": 15
+        },
+        "stripAndTableAgree": false
+      },
+      "utilt": {
+        "page": "Bowser (SSBM)/Up tilt",
+        "revision": 1434007,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1434007",
+        "windows": [
+          {
+            "start": 7,
+            "end": 10
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Bowser (SSBM)/Down tilt",
+        "revision": 1521400,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1521400",
+        "windows": [
+          {
+            "start": 14,
+            "end": 18
+          },
+          {
+            "start": 27,
+            "end": 31
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 10,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Bowser (SSBM)/Forward smash",
+        "revision": 2034422,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2034422",
+        "windows": [
+          {
+            "start": 29,
+            "end": 33
+          }
+        ],
+        "totalFrames": 69,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Bowser (SSBM)/Up smash",
+        "revision": 1666358,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1666358",
+        "windows": [
+          {
+            "start": 16,
+            "end": 21
+          },
+          {
+            "start": 30,
+            "end": 30
+          }
+        ],
+        "totalFrames": 59,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Bowser (SSBM)/Down smash",
+        "revision": 1942753,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1942753",
+        "windows": [
+          {
+            "start": 14,
+            "end": 15
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 23,
+            "end": 24
+          },
+          {
+            "start": 26,
+            "end": 27
+          },
+          {
+            "start": 29,
+            "end": 30
+          },
+          {
+            "start": 32,
+            "end": 32
+          }
+        ],
+        "totalFrames": 69,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Bowser (SSBM)/Dash attack",
+        "revision": 1952260,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952260",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          },
+          {
+            "start": 14,
+            "end": 17
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 8,
+          "max": 11
+        },
+        "stripAndTableAgree": false
+      }
+    },
+    "Link": {
+      "nair": {
+        "page": "Link (SSBM)/Neutral aerial",
+        "revision": 1570758,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1570758",
+        "windows": [
+          {
+            "start": 4,
+            "end": 5
+          },
+          {
+            "start": 6,
+            "end": 39
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Link (SSBM)/Forward aerial",
+        "revision": 2034126,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2034126",
+        "windows": [
+          {
+            "start": 14,
+            "end": 16
+          },
+          {
+            "start": 30,
+            "end": 33
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 8,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Link (SSBM)/Back aerial",
+        "revision": 1394171,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394171",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          },
+          {
+            "start": 18,
+            "end": 23
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Link (SSBM)/Up aerial",
+        "revision": 1949591,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1949591",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 49
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 12,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Link (SSBM)/Down aerial",
+        "revision": 2002902,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2002902",
+        "windows": [
+          {
+            "start": 13,
+            "end": 15
+          },
+          {
+            "start": 16,
+            "end": 64
+          }
+        ],
+        "totalFrames": 89,
+        "damage": {
+          "min": 19,
+          "max": 22
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Link (SSBM)/Forward tilt",
+        "revision": 1389805,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389805",
+        "windows": [
+          {
+            "start": 16,
+            "end": 19
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 13,
+          "max": 15
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Link (SSBM)/Up tilt",
+        "revision": 1737685,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1737685",
+        "windows": [
+          {
+            "start": 9,
+            "end": 15
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Link (SSBM)/Down tilt",
+        "revision": 1389807,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389807",
+        "windows": [
+          {
+            "start": 14,
+            "end": 16
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 11,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Link (SSBM)/Forward smash",
+        "revision": 2050702,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2050702",
+        "windows": [
+          {
+            "start": 15,
+            "end": 18
+          }
+        ],
+        "totalFrames": 78,
+        "damage": null,
+        "stripAndTableAgree": false
+      },
+      "usmash": {
+        "page": "Link (SSBM)/Up smash",
+        "revision": 1434011,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1434011",
+        "windows": [
+          {
+            "start": 11,
+            "end": 15
+          },
+          {
+            "start": 26,
+            "end": 28
+          },
+          {
+            "start": 41,
+            "end": 43
+          }
+        ],
+        "totalFrames": 60,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Link (SSBM)/Down smash",
+        "revision": 1492931,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1492931",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          },
+          {
+            "start": 21,
+            "end": 23
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Link (SSBM)/Dash attack",
+        "revision": 1952287,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952287",
+        "windows": [
+          {
+            "start": 7,
+            "end": 12
+          }
+        ],
+        "totalFrames": 53,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Luigi": {
+      "nair": {
+        "page": "Luigi (SSBM)/Neutral aerial",
+        "revision": 1832193,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1832193",
+        "windows": [
+          {
+            "start": 3,
+            "end": 6
+          },
+          {
+            "start": 7,
+            "end": 31
+          }
+        ],
+        "totalFrames": 45,
+        "damage": {
+          "min": 8,
+          "max": 15
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Luigi (SSBM)/Forward aerial",
+        "revision": 2057348,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2057348",
+        "windows": [
+          {
+            "start": 7,
+            "end": 10
+          }
+        ],
+        "totalFrames": 34,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Luigi (SSBM)/Back aerial",
+        "revision": 1934577,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1934577",
+        "windows": [
+          {
+            "start": 6,
+            "end": 17
+          }
+        ],
+        "totalFrames": 28,
+        "damage": {
+          "min": 11,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Luigi (SSBM)/Up aerial",
+        "revision": 1388725,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388725",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Luigi (SSBM)/Down aerial",
+        "revision": 1983582,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1983582",
+        "windows": [
+          {
+            "start": 10,
+            "end": 14
+          }
+        ],
+        "totalFrames": 32,
+        "damage": {
+          "min": 16,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Luigi (SSBM)/Forward tilt",
+        "revision": 1934512,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1934512",
+        "windows": [
+          {
+            "start": 4,
+            "end": 8
+          }
+        ],
+        "totalFrames": 32,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Luigi (SSBM)/Up tilt",
+        "revision": 1721738,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1721738",
+        "windows": [
+          {
+            "start": 4,
+            "end": 13
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": false
+      },
+      "dtilt": {
+        "page": "Luigi (SSBM)/Down tilt",
+        "revision": 2049388,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2049388",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "totalFrames": 34,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Luigi (SSBM)/Forward smash",
+        "revision": 1388694,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388694",
+        "windows": [
+          {
+            "start": 12,
+            "end": 13
+          }
+        ],
+        "totalFrames": 41,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Luigi (SSBM)/Up smash",
+        "revision": 1388698,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388698",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          }
+        ],
+        "totalFrames": 39,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Luigi (SSBM)/Down smash",
+        "revision": 2041634,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2041634",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          },
+          {
+            "start": 14,
+            "end": 15
+          }
+        ],
+        "totalFrames": 37,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Luigi (SSBM)/Dash attack",
+        "revision": 1952288,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952288",
+        "windows": [
+          {
+            "start": 4,
+            "end": 4
+          },
+          {
+            "start": 10,
+            "end": 10
+          },
+          {
+            "start": 16,
+            "end": 16
+          },
+          {
+            "start": 22,
+            "end": 22
+          },
+          {
+            "start": 29,
+            "end": 29
+          },
+          {
+            "start": 37,
+            "end": 37
+          }
+        ],
+        "totalFrames": 63,
+        "damage": {
+          "min": 2,
+          "max": 2
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Mario": {
+      "nair": {
+        "page": "Mario (SSBM)/Neutral aerial",
+        "revision": 1473911,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1473911",
+        "windows": [
+          {
+            "start": 3,
+            "end": 6
+          },
+          {
+            "start": 7,
+            "end": 32
+          }
+        ],
+        "totalFrames": 45,
+        "damage": {
+          "min": 8,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Mario (SSBM)/Forward aerial",
+        "revision": 1936259,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1936259",
+        "windows": [
+          {
+            "start": 18,
+            "end": 22
+          }
+        ],
+        "totalFrames": 74,
+        "damage": {
+          "min": 15,
+          "max": 15
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Mario (SSBM)/Back aerial",
+        "revision": 1934566,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1934566",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 17
+          }
+        ],
+        "totalFrames": 28,
+        "damage": {
+          "min": 9,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Mario (SSBM)/Up aerial",
+        "revision": 1388098,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388098",
+        "windows": [
+          {
+            "start": 4,
+            "end": 9
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 11,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Mario (SSBM)/Down aerial",
+        "revision": 1949212,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1949212",
+        "windows": [
+          {
+            "start": 10,
+            "end": 11
+          },
+          {
+            "start": 13,
+            "end": 14
+          },
+          {
+            "start": 16,
+            "end": 17
+          },
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 22,
+            "end": 23
+          },
+          {
+            "start": 25,
+            "end": 26
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 38,
+        "damage": {
+          "min": 2,
+          "max": 2
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Mario (SSBM)/Forward tilt",
+        "revision": 2004746,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2004746",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "totalFrames": 32,
+        "damage": {
+          "min": 8,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Mario (SSBM)/Up tilt",
+        "revision": 1388083,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388083",
+        "windows": [
+          {
+            "start": 4,
+            "end": 12
+          }
+        ],
+        "totalFrames": 30,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Mario (SSBM)/Down tilt",
+        "revision": 1388085,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388085",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "totalFrames": 34,
+        "damage": {
+          "min": 8,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Mario (SSBM)/Forward smash",
+        "revision": 1963914,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1963914",
+        "windows": [
+          {
+            "start": 12,
+            "end": 16
+          }
+        ],
+        "totalFrames": 41,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Mario (SSBM)/Up smash",
+        "revision": 1388072,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388072",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          }
+        ],
+        "totalFrames": 39,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Mario (SSBM)/Down smash",
+        "revision": 1949679,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1949679",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          },
+          {
+            "start": 14,
+            "end": 14
+          }
+        ],
+        "totalFrames": 37,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Mario (SSBM)/Dash attack",
+        "revision": 1952290,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952290",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 25
+          }
+        ],
+        "totalFrames": 48,
+        "damage": {
+          "min": 7,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Marth": {
+      "nair": {
+        "page": "Marth (SSBM)/Neutral aerial",
+        "revision": 2034463,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2034463",
+        "windows": [
+          {
+            "start": 6,
+            "end": 7
+          },
+          {
+            "start": 15,
+            "end": 21
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 4,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Marth (SSBM)/Forward aerial",
+        "revision": 977579,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=977579",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          }
+        ],
+        "totalFrames": 32,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": false
+      },
+      "bair": {
+        "page": "Marth (SSBM)/Back aerial",
+        "revision": 809668,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=809668",
+        "windows": [
+          {
+            "start": 7,
+            "end": 11
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Marth (SSBM)/Up aerial",
+        "revision": 1394872,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394872",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "totalFrames": 45,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Marth (SSBM)/Down aerial",
+        "revision": 1599873,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1599873",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Marth (SSBM)/Forward tilt",
+        "revision": 867117,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=867117",
+        "windows": [
+          {
+            "start": 7,
+            "end": 10
+          }
+        ],
+        "totalFrames": 35,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Marth (SSBM)/Up tilt",
+        "revision": 1789848,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1789848",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 12
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 8,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Marth (SSBM)/Down tilt",
+        "revision": 587647,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=587647",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 8,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Marth (SSBM)/Forward smash",
+        "revision": 1924542,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1924542",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Marth (SSBM)/Up smash",
+        "revision": 1436027,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1436027",
+        "windows": [
+          {
+            "start": 13,
+            "end": 16
+          }
+        ],
+        "totalFrames": 54,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Marth (SSBM)/Down smash",
+        "revision": 1978566,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1978566",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          },
+          {
+            "start": 20,
+            "end": 22
+          }
+        ],
+        "totalFrames": 64,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Marth (SSBM)/Dash attack",
+        "revision": 2039075,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2039075",
+        "windows": [
+          {
+            "start": 12,
+            "end": 15
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Mewtwo": {
+      "nair": {
+        "page": "Mewtwo (SSBM)/Neutral aerial",
+        "revision": 1392900,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392900",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          },
+          {
+            "start": 9,
+            "end": 10
+          },
+          {
+            "start": 13,
+            "end": 14
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 21,
+            "end": 22
+          },
+          {
+            "start": 25,
+            "end": 26
+          },
+          {
+            "start": 29,
+            "end": 30
+          },
+          {
+            "start": 33,
+            "end": 34
+          },
+          {
+            "start": 37,
+            "end": 38
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 1,
+          "max": 4
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Mewtwo (SSBM)/Forward aerial",
+        "revision": 1392901,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392901",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 14,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Mewtwo (SSBM)/Back aerial",
+        "revision": 1392902,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392902",
+        "windows": [
+          {
+            "start": 12,
+            "end": 15
+          }
+        ],
+        "totalFrames": 31,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Mewtwo (SSBM)/Up aerial",
+        "revision": 1392909,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392909",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          }
+        ],
+        "totalFrames": 37,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Mewtwo (SSBM)/Down aerial",
+        "revision": 1764236,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1764236",
+        "windows": [
+          {
+            "start": 18,
+            "end": 21
+          }
+        ],
+        "totalFrames": 57,
+        "damage": {
+          "min": 14,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Mewtwo (SSBM)/Forward tilt",
+        "revision": 2029922,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2029922",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          }
+        ],
+        "totalFrames": 31,
+        "damage": {
+          "min": 5,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Mewtwo (SSBM)/Up tilt",
+        "revision": 1394885,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394885",
+        "windows": [
+          {
+            "start": 6,
+            "end": 6
+          },
+          {
+            "start": 7,
+            "end": 11
+          }
+        ],
+        "totalFrames": 31,
+        "damage": {
+          "min": 5,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Mewtwo (SSBM)/Down tilt",
+        "revision": 1668339,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1668339",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 5,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Mewtwo (SSBM)/Forward smash",
+        "revision": 2056093,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2056093",
+        "windows": [
+          {
+            "start": 18,
+            "end": 19
+          }
+        ],
+        "totalFrames": 59,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Mewtwo (SSBM)/Up smash",
+        "revision": 1392890,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392890",
+        "windows": [
+          {
+            "start": 9,
+            "end": 10
+          },
+          {
+            "start": 13,
+            "end": 14
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 21,
+            "end": 22
+          },
+          {
+            "start": 25,
+            "end": 26
+          },
+          {
+            "start": 29,
+            "end": 30
+          },
+          {
+            "start": 33,
+            "end": 34
+          }
+        ],
+        "totalFrames": 74,
+        "damage": null,
+        "stripAndTableAgree": false
+      },
+      "dsmash": {
+        "page": "Mewtwo (SSBM)/Down smash",
+        "revision": 1392891,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392891",
+        "windows": [
+          {
+            "start": 20,
+            "end": 21
+          }
+        ],
+        "totalFrames": 59,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Mewtwo (SSBM)/Dash attack",
+        "revision": 1950078,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950078",
+        "windows": [
+          {
+            "start": 10,
+            "end": 14
+          },
+          {
+            "start": 15,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 6,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Ness": {
+      "nair": {
+        "page": "Ness (SSBM)/Neutral aerial",
+        "revision": 1550734,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1550734",
+        "windows": [
+          {
+            "start": 5,
+            "end": 12
+          },
+          {
+            "start": 13,
+            "end": 23
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 8,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Ness (SSBM)/Forward aerial",
+        "revision": 1550735,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1550735",
+        "windows": [
+          {
+            "start": 8,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 13
+          },
+          {
+            "start": 14,
+            "end": 16
+          },
+          {
+            "start": 17,
+            "end": 19
+          },
+          {
+            "start": 20,
+            "end": 21
+          }
+        ],
+        "totalFrames": 41,
+        "damage": {
+          "min": 2,
+          "max": 5
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Ness (SSBM)/Back aerial",
+        "revision": 1550737,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1550737",
+        "windows": [
+          {
+            "start": 10,
+            "end": 11
+          },
+          {
+            "start": 12,
+            "end": 19
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 10,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Ness (SSBM)/Up aerial",
+        "revision": 1550738,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1550738",
+        "windows": [
+          {
+            "start": 8,
+            "end": 11
+          }
+        ],
+        "totalFrames": 45,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Ness (SSBM)/Down aerial",
+        "revision": 1394919,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394919",
+        "windows": [
+          {
+            "start": 20,
+            "end": 28
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Ness (SSBM)/Forward tilt",
+        "revision": 1724512,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1724512",
+        "windows": [
+          {
+            "start": 7,
+            "end": 11
+          }
+        ],
+        "totalFrames": 34,
+        "damage": {
+          "min": 10,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Ness (SSBM)/Up tilt",
+        "revision": 1724410,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1724410",
+        "windows": [
+          {
+            "start": 5,
+            "end": 9
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Ness (SSBM)/Down tilt",
+        "revision": 1724517,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1724517",
+        "windows": [
+          {
+            "start": 3,
+            "end": 5
+          }
+        ],
+        "totalFrames": 13,
+        "damage": {
+          "min": 3,
+          "max": 3
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Ness (SSBM)/Forward smash",
+        "revision": 1930504,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1930504",
+        "windows": [
+          {
+            "start": 16,
+            "end": 17
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Ness (SSBM)/Up smash",
+        "revision": 1724414,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1724414",
+        "windows": [
+          {
+            "start": 12,
+            "end": 14
+          },
+          {
+            "start": 15,
+            "end": 31
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 4,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Ness (SSBM)/Down smash",
+        "revision": 2059763,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059763",
+        "windows": [
+          {
+            "start": 12,
+            "end": 12
+          },
+          {
+            "start": 13,
+            "end": 31
+          }
+        ],
+        "totalFrames": 61,
+        "damage": {
+          "min": 4,
+          "max": 11
+        },
+        "stripAndTableAgree": false
+      },
+      "dashattack": {
+        "page": "Ness (SSBM)/Dash attack",
+        "revision": 2059765,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059765",
+        "windows": [
+          {
+            "start": 8,
+            "end": 8
+          },
+          {
+            "start": 15,
+            "end": 15
+          },
+          {
+            "start": 22,
+            "end": 22
+          }
+        ],
+        "totalFrames": 41,
+        "damage": {
+          "min": 4,
+          "max": 5
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Peach": {
+      "nair": {
+        "page": "Peach (SSBM)/Neutral aerial",
+        "revision": 1336084,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1336084",
+        "windows": [
+          {
+            "start": 3,
+            "end": 6
+          },
+          {
+            "start": 7,
+            "end": 23
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 9,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Peach (SSBM)/Forward aerial",
+        "revision": 1937650,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1937650",
+        "windows": [
+          {
+            "start": 16,
+            "end": 20
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 15,
+          "max": 15
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Peach (SSBM)/Back aerial",
+        "revision": 1983495,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1983495",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 22
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Peach (SSBM)/Up aerial",
+        "revision": 1647292,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1647292",
+        "windows": [
+          {
+            "start": 7,
+            "end": 11
+          }
+        ],
+        "totalFrames": 36,
+        "damage": {
+          "min": 11,
+          "max": 14
+        },
+        "stripAndTableAgree": false
+      },
+      "dair": {
+        "page": "Peach (SSBM)/Down aerial",
+        "revision": 1392629,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392629",
+        "windows": [
+          {
+            "start": 12,
+            "end": 13
+          },
+          {
+            "start": 18,
+            "end": 19
+          },
+          {
+            "start": 24,
+            "end": 25
+          },
+          {
+            "start": 30,
+            "end": 31
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 3,
+          "max": 3
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Peach (SSBM)/Forward tilt",
+        "revision": 2054075,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2054075",
+        "windows": [
+          {
+            "start": 9,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 16
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 6,
+          "max": 13
+        },
+        "stripAndTableAgree": false
+      },
+      "utilt": {
+        "page": "Peach (SSBM)/Up tilt",
+        "revision": 1876708,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1876708",
+        "windows": [
+          {
+            "start": 9,
+            "end": 13
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Peach (SSBM)/Down tilt",
+        "revision": 1939197,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1939197",
+        "windows": [
+          {
+            "start": 12,
+            "end": 13
+          }
+        ],
+        "totalFrames": 27,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Peach (SSBM)/Forward smash",
+        "revision": 2012125,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2012125",
+        "windows": [
+          {
+            "start": 15,
+            "end": 18
+          }
+        ],
+        "totalFrames": 47,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Peach (SSBM)/Up smash",
+        "revision": 1876712,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1876712",
+        "windows": [
+          {
+            "start": 13,
+            "end": 22
+          }
+        ],
+        "totalFrames": 44,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Peach (SSBM)/Down smash",
+        "revision": 1745664,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1745664",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          }
+        ],
+        "totalFrames": 23,
+        "damage": null,
+        "stripAndTableAgree": false
+      },
+      "dashattack": {
+        "page": "Peach (SSBM)/Dash attack",
+        "revision": 1950080,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950080",
+        "windows": [
+          {
+            "start": 7,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 20
+          }
+        ],
+        "totalFrames": 37,
+        "damage": {
+          "min": 7,
+          "max": 12
+        },
+        "stripAndTableAgree": false
+      }
+    },
+    "Pikachu": {
+      "nair": {
+        "page": "Pikachu (SSBM)/Neutral aerial",
+        "revision": 1469794,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1469794",
+        "windows": [
+          {
+            "start": 3,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 28
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Pikachu (SSBM)/Forward aerial",
+        "revision": 1735463,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1735463",
+        "windows": [
+          {
+            "start": 10,
+            "end": 12
+          },
+          {
+            "start": 14,
+            "end": 16
+          },
+          {
+            "start": 18,
+            "end": 20
+          },
+          {
+            "start": 22,
+            "end": 24
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 2,
+          "max": 2
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Pikachu (SSBM)/Back aerial",
+        "revision": 1392249,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392249",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 37
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 4,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Pikachu (SSBM)/Up aerial",
+        "revision": 809680,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=809680",
+        "windows": [
+          {
+            "start": 3,
+            "end": 4
+          },
+          {
+            "start": 5,
+            "end": 6
+          },
+          {
+            "start": 7,
+            "end": 8
+          }
+        ],
+        "totalFrames": 27,
+        "damage": {
+          "min": 4,
+          "max": 4
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Pikachu (SSBM)/Down aerial",
+        "revision": 2059155,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059155",
+        "windows": [
+          {
+            "start": 14,
+            "end": 26
+          }
+        ],
+        "totalFrames": 57,
+        "damage": {
+          "min": 4,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Pikachu (SSBM)/Forward tilt",
+        "revision": 1392191,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392191",
+        "windows": [
+          {
+            "start": 5,
+            "end": 14
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 7,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Pikachu (SSBM)/Up tilt",
+        "revision": 1392192,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392192",
+        "windows": [
+          {
+            "start": 7,
+            "end": 14
+          }
+        ],
+        "totalFrames": 23,
+        "damage": {
+          "min": 6,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Pikachu (SSBM)/Down tilt",
+        "revision": 1392193,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392193",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          }
+        ],
+        "totalFrames": 21,
+        "damage": {
+          "min": 7,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Pikachu (SSBM)/Forward smash",
+        "revision": 1394951,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394951",
+        "windows": [
+          {
+            "start": 16,
+            "end": 17
+          },
+          {
+            "start": 18,
+            "end": 20
+          },
+          {
+            "start": 21,
+            "end": 22
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": false
+      },
+      "usmash": {
+        "page": "Pikachu (SSBM)/Up smash",
+        "revision": 2005379,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2005379",
+        "windows": [
+          {
+            "start": 8,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 13
+          },
+          {
+            "start": 14,
+            "end": 17
+          }
+        ],
+        "totalFrames": 43,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Pikachu (SSBM)/Down smash",
+        "revision": 2052321,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2052321",
+        "windows": [
+          {
+            "start": 7,
+            "end": 8
+          },
+          {
+            "start": 10,
+            "end": 11
+          },
+          {
+            "start": 13,
+            "end": 14
+          },
+          {
+            "start": 16,
+            "end": 17
+          },
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 22,
+            "end": 23
+          },
+          {
+            "start": 25,
+            "end": 25
+          }
+        ],
+        "totalFrames": 54,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Pikachu (SSBM)/Dash attack",
+        "revision": 1950860,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950860",
+        "windows": [
+          {
+            "start": 5,
+            "end": 16
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Ice Climbers": {
+      "nair": {
+        "page": "Ice Climbers (SSBM)/Neutral aerial",
+        "revision": 1392756,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392756",
+        "windows": [
+          {
+            "start": 6,
+            "end": 23
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Ice Climbers (SSBM)/Forward aerial",
+        "revision": 1392757,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392757",
+        "windows": [
+          {
+            "start": 19,
+            "end": 22
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 9,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Ice Climbers (SSBM)/Back aerial",
+        "revision": 1392758,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392758",
+        "windows": [
+          {
+            "start": 8,
+            "end": 11
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 11,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Ice Climbers (SSBM)/Up aerial",
+        "revision": 1392759,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392759",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 23
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Ice Climbers (SSBM)/Down aerial",
+        "revision": 1937608,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1937608",
+        "windows": [
+          {
+            "start": 3,
+            "end": 52
+          }
+        ],
+        "totalFrames": 65,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Ice Climbers (SSBM)/Forward tilt",
+        "revision": 1392744,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392744",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          }
+        ],
+        "totalFrames": 31,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Ice Climbers (SSBM)/Up tilt",
+        "revision": 1392745,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392745",
+        "windows": [
+          {
+            "start": 8,
+            "end": 9
+          },
+          {
+            "start": 11,
+            "end": 12
+          },
+          {
+            "start": 14,
+            "end": 15
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 23,
+            "end": 24
+          },
+          {
+            "start": 26,
+            "end": 26
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 1,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Ice Climbers (SSBM)/Down tilt",
+        "revision": 1448483,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1448483",
+        "windows": [
+          {
+            "start": 8,
+            "end": 11
+          }
+        ],
+        "totalFrames": 34,
+        "damage": {
+          "min": 5,
+          "max": 5
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Ice Climbers (SSBM)/Forward smash",
+        "revision": 1394122,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394122",
+        "windows": [
+          {
+            "start": 13,
+            "end": 14
+          }
+        ],
+        "totalFrames": 47,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Ice Climbers (SSBM)/Up smash",
+        "revision": 1908306,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1908306",
+        "windows": [
+          {
+            "start": 14,
+            "end": 18
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Ice Climbers (SSBM)/Down smash",
+        "revision": 1392749,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392749",
+        "windows": [
+          {
+            "start": 6,
+            "end": 11
+          }
+        ],
+        "totalFrames": 39,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Ice Climbers (SSBM)/Dash attack",
+        "revision": 1952284,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952284",
+        "windows": [
+          {
+            "start": 11,
+            "end": 12
+          }
+        ],
+        "totalFrames": 41,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Jigglypuff": {
+      "nair": {
+        "page": "Jigglypuff (SSBM)/Neutral aerial",
+        "revision": 1392456,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392456",
+        "windows": [
+          {
+            "start": 6,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 28
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Jigglypuff (SSBM)/Forward aerial",
+        "revision": 1915395,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1915395",
+        "windows": [
+          {
+            "start": 7,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 22
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Jigglypuff (SSBM)/Back aerial",
+        "revision": 1748922,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1748922",
+        "windows": [
+          {
+            "start": 9,
+            "end": 12
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Jigglypuff (SSBM)/Up aerial",
+        "revision": 1911832,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1911832",
+        "windows": [
+          {
+            "start": 9,
+            "end": 12
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Jigglypuff (SSBM)/Down aerial",
+        "revision": 1394963,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394963",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          },
+          {
+            "start": 8,
+            "end": 9
+          },
+          {
+            "start": 11,
+            "end": 12
+          },
+          {
+            "start": 14,
+            "end": 15
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 20,
+            "end": 21
+          },
+          {
+            "start": 23,
+            "end": 24
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 2,
+          "max": 2
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Jigglypuff (SSBM)/Forward tilt",
+        "revision": 1392442,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392442",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          }
+        ],
+        "totalFrames": 27,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Jigglypuff (SSBM)/Up tilt",
+        "revision": 1915394,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1915394",
+        "windows": [
+          {
+            "start": 8,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 14
+          }
+        ],
+        "totalFrames": 23,
+        "damage": {
+          "min": 8,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Jigglypuff (SSBM)/Down tilt",
+        "revision": 1392448,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392448",
+        "windows": [
+          {
+            "start": 10,
+            "end": 12
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Jigglypuff (SSBM)/Forward smash",
+        "revision": 2059090,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059090",
+        "windows": [
+          {
+            "start": 12,
+            "end": 15
+          },
+          {
+            "start": 16,
+            "end": 20
+          }
+        ],
+        "totalFrames": 44,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Jigglypuff (SSBM)/Up smash",
+        "revision": 2059691,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059691",
+        "windows": [
+          {
+            "start": 7,
+            "end": 10
+          }
+        ],
+        "totalFrames": 54,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Jigglypuff (SSBM)/Down smash",
+        "revision": 1392452,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392452",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          }
+        ],
+        "totalFrames": 54,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Jigglypuff (SSBM)/Dash attack",
+        "revision": 1952285,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952285",
+        "windows": [
+          {
+            "start": 4,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 14
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 8,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Samus": {
+      "nair": {
+        "page": "Samus (SSBM)/Neutral aerial",
+        "revision": 1651609,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651609",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 29
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Samus (SSBM)/Forward aerial",
+        "revision": 1651625,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651625",
+        "windows": [
+          {
+            "start": 4,
+            "end": 5
+          },
+          {
+            "start": 11,
+            "end": 12
+          },
+          {
+            "start": 18,
+            "end": 19
+          },
+          {
+            "start": 25,
+            "end": 26
+          },
+          {
+            "start": 30,
+            "end": 31
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 5,
+          "max": 5
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Samus (SSBM)/Back aerial",
+        "revision": 1390392,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1390392",
+        "windows": [
+          {
+            "start": 9,
+            "end": 12
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Samus (SSBM)/Up aerial",
+        "revision": 1996165,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1996165",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          },
+          {
+            "start": 8,
+            "end": 9
+          },
+          {
+            "start": 11,
+            "end": 12
+          },
+          {
+            "start": 14,
+            "end": 15
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 20,
+            "end": 21
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 1,
+          "max": 4
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Samus (SSBM)/Down aerial",
+        "revision": 1651611,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651611",
+        "windows": [
+          {
+            "start": 18,
+            "end": 22
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 16,
+          "max": 16
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Samus (SSBM)/Forward tilt",
+        "revision": 1651612,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651612",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          }
+        ],
+        "totalFrames": 31,
+        "damage": {
+          "min": 9,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Samus (SSBM)/Up tilt",
+        "revision": 1651619,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651619",
+        "windows": [
+          {
+            "start": 14,
+            "end": 17
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 12,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Samus (SSBM)/Down tilt",
+        "revision": 1390380,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1390380",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 14,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Samus (SSBM)/Forward smash",
+        "revision": 1651629,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651629",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          }
+        ],
+        "totalFrames": 43,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Samus (SSBM)/Up smash",
+        "revision": 1984437,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1984437",
+        "windows": [
+          {
+            "start": 12,
+            "end": 14
+          },
+          {
+            "start": 16,
+            "end": 18
+          },
+          {
+            "start": 20,
+            "end": 22
+          },
+          {
+            "start": 24,
+            "end": 26
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 59,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Samus (SSBM)/Down smash",
+        "revision": 2040584,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2040584",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          },
+          {
+            "start": 14,
+            "end": 16
+          }
+        ],
+        "totalFrames": 48,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Samus (SSBM)/Dash attack",
+        "revision": 1950082,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950082",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 16
+          }
+        ],
+        "totalFrames": 37,
+        "damage": {
+          "min": 9,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Yoshi": {
+      "nair": {
+        "page": "Yoshi (SSBM)/Neutral aerial",
+        "revision": 1394994,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394994",
+        "windows": [
+          {
+            "start": 3,
+            "end": 5
+          },
+          {
+            "start": 6,
+            "end": 33
+          }
+        ],
+        "totalFrames": 47,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Yoshi (SSBM)/Forward aerial",
+        "revision": 1392021,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392021",
+        "windows": [
+          {
+            "start": 19,
+            "end": 21
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 17,
+          "max": 17
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Yoshi (SSBM)/Back aerial",
+        "revision": 1392023,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392023",
+        "windows": [
+          {
+            "start": 10,
+            "end": 12
+          },
+          {
+            "start": 16,
+            "end": 18
+          },
+          {
+            "start": 23,
+            "end": 25
+          },
+          {
+            "start": 28,
+            "end": 30
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 4,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Yoshi (SSBM)/Up aerial",
+        "revision": 1428163,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1428163",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Yoshi (SSBM)/Down aerial",
+        "revision": 1395640,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1395640",
+        "windows": [
+          {
+            "start": 18,
+            "end": 18
+          },
+          {
+            "start": 20,
+            "end": 20
+          },
+          {
+            "start": 22,
+            "end": 22
+          },
+          {
+            "start": 24,
+            "end": 24
+          },
+          {
+            "start": 26,
+            "end": 26
+          },
+          {
+            "start": 28,
+            "end": 28
+          },
+          {
+            "start": 30,
+            "end": 30
+          },
+          {
+            "start": 32,
+            "end": 32
+          },
+          {
+            "start": 34,
+            "end": 34
+          },
+          {
+            "start": 36,
+            "end": 36
+          },
+          {
+            "start": 38,
+            "end": 38
+          },
+          {
+            "start": 40,
+            "end": 40
+          },
+          {
+            "start": 42,
+            "end": 42
+          },
+          {
+            "start": 44,
+            "end": 44
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 3,
+          "max": 4
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Yoshi (SSBM)/Forward tilt",
+        "revision": 1394992,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394992",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 11,
+          "max": 13
+        },
+        "stripAndTableAgree": false
+      },
+      "utilt": {
+        "page": "Yoshi (SSBM)/Up tilt",
+        "revision": 1394993,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394993",
+        "windows": [
+          {
+            "start": 8,
+            "end": 12
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Yoshi (SSBM)/Down tilt",
+        "revision": 1968725,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1968725",
+        "windows": [
+          {
+            "start": 8,
+            "end": 10
+          }
+        ],
+        "totalFrames": 23,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Yoshi (SSBM)/Forward smash",
+        "revision": 2015996,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2015996",
+        "windows": [
+          {
+            "start": 14,
+            "end": 16
+          }
+        ],
+        "totalFrames": 47,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Yoshi (SSBM)/Up smash",
+        "revision": 2016021,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2016021",
+        "windows": [
+          {
+            "start": 11,
+            "end": 15
+          }
+        ],
+        "totalFrames": 43,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Yoshi (SSBM)/Down smash",
+        "revision": 1392005,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392005",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          },
+          {
+            "start": 21,
+            "end": 22
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Yoshi (SSBM)/Dash attack",
+        "revision": 1950083,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950083",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          },
+          {
+            "start": 14,
+            "end": 23
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 8,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Zelda": {
+      "nair": {
+        "page": "Zelda (SSBM)/Neutral aerial",
+        "revision": 1455839,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1455839",
+        "windows": [
+          {
+            "start": 6,
+            "end": 7
+          },
+          {
+            "start": 10,
+            "end": 11
+          },
+          {
+            "start": 14,
+            "end": 15
+          },
+          {
+            "start": 18,
+            "end": 19
+          },
+          {
+            "start": 22,
+            "end": 23
+          },
+          {
+            "start": 26,
+            "end": 27
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 2,
+          "max": 5
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Zelda (SSBM)/Forward aerial",
+        "revision": 1975971,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1975971",
+        "windows": [
+          {
+            "start": 8,
+            "end": 11
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Zelda (SSBM)/Back aerial",
+        "revision": 2012494,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2012494",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "totalFrames": 35,
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Zelda (SSBM)/Up aerial",
+        "revision": 1392844,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392844",
+        "windows": [
+          {
+            "start": 14,
+            "end": 16
+          }
+        ],
+        "totalFrames": 54,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Zelda (SSBM)/Down aerial",
+        "revision": 1393941,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1393941",
+        "windows": [
+          {
+            "start": 14,
+            "end": 17
+          }
+        ],
+        "totalFrames": 43,
+        "damage": {
+          "min": 7,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Zelda (SSBM)/Forward tilt",
+        "revision": 1392809,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392809",
+        "windows": [
+          {
+            "start": 12,
+            "end": 15
+          }
+        ],
+        "totalFrames": 37,
+        "damage": {
+          "min": 11,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Zelda (SSBM)/Up tilt",
+        "revision": 1392812,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392812",
+        "windows": [
+          {
+            "start": 10,
+            "end": 24
+          }
+        ],
+        "totalFrames": 43,
+        "damage": {
+          "min": 11,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Zelda (SSBM)/Down tilt",
+        "revision": 1392811,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392811",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "totalFrames": 31,
+        "damage": {
+          "min": 7,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Zelda (SSBM)/Forward smash",
+        "revision": 1392827,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392827",
+        "windows": [
+          {
+            "start": 16,
+            "end": 16
+          },
+          {
+            "start": 18,
+            "end": 18
+          },
+          {
+            "start": 20,
+            "end": 20
+          },
+          {
+            "start": 22,
+            "end": 22
+          },
+          {
+            "start": 24,
+            "end": 24
+          }
+        ],
+        "totalFrames": 39,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Zelda (SSBM)/Up smash",
+        "revision": 1548039,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1548039",
+        "windows": [
+          {
+            "start": 5,
+            "end": 5
+          },
+          {
+            "start": 7,
+            "end": 7
+          },
+          {
+            "start": 9,
+            "end": 9
+          },
+          {
+            "start": 11,
+            "end": 11
+          },
+          {
+            "start": 13,
+            "end": 13
+          },
+          {
+            "start": 15,
+            "end": 15
+          },
+          {
+            "start": 24,
+            "end": 24
+          },
+          {
+            "start": 26,
+            "end": 26
+          },
+          {
+            "start": 28,
+            "end": 28
+          },
+          {
+            "start": 30,
+            "end": 30
+          },
+          {
+            "start": 32,
+            "end": 32
+          },
+          {
+            "start": 34,
+            "end": 34
+          }
+        ],
+        "totalFrames": 56,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Zelda (SSBM)/Down smash",
+        "revision": 1969342,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1969342",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 13,
+            "end": 16
+          }
+        ],
+        "totalFrames": 39,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Zelda (SSBM)/Dash attack",
+        "revision": 1950086,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950086",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 13
+          }
+        ],
+        "totalFrames": 37,
+        "damage": {
+          "min": 7,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Sheik": {
+      "nair": {
+        "page": "Sheik (SSBM)/Neutral aerial",
+        "revision": 1651630,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651630",
+        "windows": [
+          {
+            "start": 3,
+            "end": 6
+          },
+          {
+            "start": 7,
+            "end": 30
+          }
+        ],
+        "totalFrames": 48,
+        "damage": {
+          "min": 9,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Sheik (SSBM)/Forward aerial",
+        "revision": 1473968,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1473968",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Sheik (SSBM)/Back aerial",
+        "revision": 1970346,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1970346",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 19
+          }
+        ],
+        "totalFrames": 38,
+        "damage": {
+          "min": 6,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Sheik (SSBM)/Up aerial",
+        "revision": 1341096,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1341096",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 20
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 8,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Sheik (SSBM)/Down aerial",
+        "revision": 1473724,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1473724",
+        "windows": [
+          {
+            "start": 15,
+            "end": 33
+          }
+        ],
+        "totalFrames": 48,
+        "damage": {
+          "min": 11,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Sheik (SSBM)/Forward tilt",
+        "revision": 1724515,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1724515",
+        "windows": [
+          {
+            "start": 5,
+            "end": 10
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 7,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Sheik (SSBM)/Up tilt",
+        "revision": 2005875,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2005875",
+        "windows": [
+          {
+            "start": 5,
+            "end": 10
+          },
+          {
+            "start": 19,
+            "end": 24
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 4,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Sheik (SSBM)/Down tilt",
+        "revision": 1913984,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1913984",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Sheik (SSBM)/Forward smash",
+        "revision": 1392784,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392784",
+        "windows": [
+          {
+            "start": 12,
+            "end": 12
+          },
+          {
+            "start": 27,
+            "end": 29
+          }
+        ],
+        "totalFrames": 50,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Sheik (SSBM)/Up smash",
+        "revision": 2056526,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2056526",
+        "windows": [
+          {
+            "start": 12,
+            "end": 12
+          },
+          {
+            "start": 14,
+            "end": 16
+          }
+        ],
+        "totalFrames": 47,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Sheik (SSBM)/Down smash",
+        "revision": 1651635,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651635",
+        "windows": [
+          {
+            "start": 5,
+            "end": 9
+          },
+          {
+            "start": 16,
+            "end": 19
+          },
+          {
+            "start": 22,
+            "end": 24
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 10,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Sheik (SSBM)/Dash attack",
+        "revision": 1952355,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952355",
+        "windows": [
+          {
+            "start": 6,
+            "end": 6
+          },
+          {
+            "start": 7,
+            "end": 12
+          }
+        ],
+        "totalFrames": 37,
+        "damage": {
+          "min": 7,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Falco": {
+      "nair": {
+        "page": "Falco (SSBM)/Neutral aerial",
+        "revision": 1930482,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1930482",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 31
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Falco (SSBM)/Forward aerial",
+        "revision": 1473220,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1473220",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          }
+        ],
+        "totalFrames": 8,
+        "damage": {
+          "min": 3,
+          "max": 9
+        },
+        "stripAndTableAgree": false
+      },
+      "bair": {
+        "page": "Falco (SSBM)/Back aerial",
+        "revision": 1651640,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1651640",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 19
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 9,
+          "max": 15
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Falco (SSBM)/Up aerial",
+        "revision": 2031216,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2031216",
+        "windows": [
+          {
+            "start": 8,
+            "end": 9
+          },
+          {
+            "start": 11,
+            "end": 14
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 6,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Falco (SSBM)/Down aerial",
+        "revision": 1988924,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1988924",
+        "windows": [
+          {
+            "start": 5,
+            "end": 14
+          },
+          {
+            "start": 15,
+            "end": 24
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Falco (SSBM)/Forward tilt",
+        "revision": 1943034,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1943034",
+        "windows": [
+          {
+            "start": 5,
+            "end": 9
+          }
+        ],
+        "totalFrames": 26,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Falco (SSBM)/Up tilt",
+        "revision": 662326,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=662326",
+        "windows": [
+          {
+            "start": 5,
+            "end": 11
+          }
+        ],
+        "totalFrames": 23,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Falco (SSBM)/Down tilt",
+        "revision": 809657,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=809657",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 13,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Falco (SSBM)/Forward smash",
+        "revision": 1660394,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1660394",
+        "windows": [
+          {
+            "start": 12,
+            "end": 16
+          },
+          {
+            "start": 17,
+            "end": 21
+          }
+        ],
+        "totalFrames": 39,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Falco (SSBM)/Up smash",
+        "revision": 1728385,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1728385",
+        "windows": [
+          {
+            "start": 7,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 15
+          }
+        ],
+        "totalFrames": 43,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Falco (SSBM)/Down smash",
+        "revision": 809656,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=809656",
+        "windows": [
+          {
+            "start": 6,
+            "end": 10
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Falco (SSBM)/Dash attack",
+        "revision": 1952264,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952264",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 17
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 6,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Young Link": {
+      "nair": {
+        "page": "Young Link (SSBM)/Neutral aerial",
+        "revision": 1725427,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1725427",
+        "windows": [
+          {
+            "start": 4,
+            "end": 5
+          },
+          {
+            "start": 6,
+            "end": 27
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 8,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Young Link (SSBM)/Forward aerial",
+        "revision": 1389928,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389928",
+        "windows": [
+          {
+            "start": 14,
+            "end": 16
+          },
+          {
+            "start": 17,
+            "end": 33
+          }
+        ],
+        "totalFrames": 55,
+        "damage": {
+          "min": 5,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Young Link (SSBM)/Back aerial",
+        "revision": 1389929,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389929",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          },
+          {
+            "start": 18,
+            "end": 23
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Young Link (SSBM)/Up aerial",
+        "revision": 1666901,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1666901",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 49
+          }
+        ],
+        "totalFrames": 69,
+        "damage": {
+          "min": 15,
+          "max": 15
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Young Link (SSBM)/Down aerial",
+        "revision": 2058960,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2058960",
+        "windows": [
+          {
+            "start": 13,
+            "end": 15
+          },
+          {
+            "start": 16,
+            "end": 64
+          }
+        ],
+        "totalFrames": 89,
+        "damage": {
+          "min": 14,
+          "max": 21
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Young Link (SSBM)/Forward tilt",
+        "revision": 1389849,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389849",
+        "windows": [
+          {
+            "start": 11,
+            "end": 13
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 10,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Young Link (SSBM)/Up tilt",
+        "revision": 1394172,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394172",
+        "windows": [
+          {
+            "start": 13,
+            "end": 15
+          }
+        ],
+        "totalFrames": 41,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": false
+      },
+      "dtilt": {
+        "page": "Young Link (SSBM)/Down tilt",
+        "revision": 1389853,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389853",
+        "windows": [
+          {
+            "start": 14,
+            "end": 16
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 7,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Young Link (SSBM)/Forward smash",
+        "revision": 1389894,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389894",
+        "windows": [],
+        "totalFrames": null,
+        "damage": null,
+        "stripAndTableAgree": false
+      },
+      "usmash": {
+        "page": "Young Link (SSBM)/Up smash",
+        "revision": 1394175,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394175",
+        "windows": [
+          {
+            "start": 11,
+            "end": 14
+          },
+          {
+            "start": 26,
+            "end": 28
+          },
+          {
+            "start": 40,
+            "end": 42
+          },
+          {
+            "start": 43,
+            "end": 44
+          }
+        ],
+        "totalFrames": 60,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Young Link (SSBM)/Down smash",
+        "revision": 1551130,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1551130",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          },
+          {
+            "start": 21,
+            "end": 23
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Young Link (SSBM)/Dash attack",
+        "revision": 1950085,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950085",
+        "windows": [
+          {
+            "start": 7,
+            "end": 12
+          }
+        ],
+        "totalFrames": 53,
+        "damage": {
+          "min": 10,
+          "max": 11
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Dr. Mario": {
+      "nair": {
+        "page": "Dr. Mario (SSBM)/Neutral aerial",
+        "revision": 1473142,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1473142",
+        "windows": [
+          {
+            "start": 3,
+            "end": 19
+          },
+          {
+            "start": 20,
+            "end": 31
+          }
+        ],
+        "totalFrames": 45,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Dr. Mario (SSBM)/Forward aerial",
+        "revision": 1934557,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1934557",
+        "windows": [
+          {
+            "start": 18,
+            "end": 22
+          }
+        ],
+        "totalFrames": 74,
+        "damage": {
+          "min": 16,
+          "max": 17
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Dr. Mario (SSBM)/Back aerial",
+        "revision": 1010147,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1010147",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          },
+          {
+            "start": 9,
+            "end": 16
+          }
+        ],
+        "totalFrames": 28,
+        "damage": {
+          "min": 7,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Dr. Mario (SSBM)/Up aerial",
+        "revision": 1388347,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388347",
+        "windows": [
+          {
+            "start": 4,
+            "end": 9
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 10,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Dr. Mario (SSBM)/Down aerial",
+        "revision": 1473229,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1473229",
+        "windows": [
+          {
+            "start": 10,
+            "end": 11
+          },
+          {
+            "start": 13,
+            "end": 14
+          },
+          {
+            "start": 16,
+            "end": 17
+          },
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 22,
+            "end": 23
+          },
+          {
+            "start": 25,
+            "end": 26
+          },
+          {
+            "start": 28,
+            "end": 29
+          }
+        ],
+        "totalFrames": 38,
+        "damage": {
+          "min": 3,
+          "max": 3
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Dr. Mario (SSBM)/Forward tilt",
+        "revision": 1934506,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1934506",
+        "windows": [
+          {
+            "start": 4,
+            "end": 8
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 7,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Dr. Mario (SSBM)/Up tilt",
+        "revision": 1922451,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1922451",
+        "windows": [
+          {
+            "start": 4,
+            "end": 4
+          },
+          {
+            "start": 5,
+            "end": 13
+          }
+        ],
+        "totalFrames": 30,
+        "damage": {
+          "min": 8,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Dr. Mario (SSBM)/Down tilt",
+        "revision": 1922453,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1922453",
+        "windows": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "totalFrames": 34,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Dr. Mario (SSBM)/Forward smash",
+        "revision": 1810502,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1810502",
+        "windows": [
+          {
+            "start": 12,
+            "end": 16
+          }
+        ],
+        "totalFrames": 41,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Dr. Mario (SSBM)/Up smash",
+        "revision": 1010146,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1010146",
+        "windows": [
+          {
+            "start": 9,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 11
+          }
+        ],
+        "totalFrames": 39,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Dr. Mario (SSBM)/Down smash",
+        "revision": 1949675,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1949675",
+        "windows": [
+          {
+            "start": 5,
+            "end": 6
+          },
+          {
+            "start": 14,
+            "end": 15
+          }
+        ],
+        "totalFrames": 47,
+        "damage": null,
+        "stripAndTableAgree": false
+      },
+      "dashattack": {
+        "page": "Dr. Mario (SSBM)/Dash attack",
+        "revision": 1952263,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952263",
+        "windows": [
+          {
+            "start": 6,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 25
+          }
+        ],
+        "totalFrames": 43,
+        "damage": {
+          "min": 8,
+          "max": 9
+        },
+        "stripAndTableAgree": false
+      }
+    },
+    "Roy": {
+      "nair": {
+        "page": "Roy (SSBM)/Neutral aerial",
+        "revision": 1388991,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388991",
+        "windows": [
+          {
+            "start": 7,
+            "end": 8
+          },
+          {
+            "start": 17,
+            "end": 20
+          }
+        ],
+        "totalFrames": 57,
+        "damage": {
+          "min": 4,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Roy (SSBM)/Forward aerial",
+        "revision": 1388992,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388992",
+        "windows": [
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "totalFrames": 38,
+        "damage": {
+          "min": 5,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Roy (SSBM)/Back aerial",
+        "revision": 1389003,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1389003",
+        "windows": [
+          {
+            "start": 8,
+            "end": 10
+          }
+        ],
+        "totalFrames": 45,
+        "damage": {
+          "min": 6,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Roy (SSBM)/Up aerial",
+        "revision": 1388994,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1388994",
+        "windows": [
+          {
+            "start": 5,
+            "end": 10
+          }
+        ],
+        "totalFrames": 52,
+        "damage": {
+          "min": 6,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Roy (SSBM)/Down aerial",
+        "revision": 1759962,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1759962",
+        "windows": [
+          {
+            "start": 7,
+            "end": 10
+          }
+        ],
+        "totalFrames": 68,
+        "damage": {
+          "min": 6,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Roy (SSBM)/Forward tilt",
+        "revision": 1424924,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1424924",
+        "windows": [
+          {
+            "start": 9,
+            "end": 13
+          }
+        ],
+        "totalFrames": 40,
+        "damage": {
+          "min": 7,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Roy (SSBM)/Up tilt",
+        "revision": 1394481,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394481",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 13
+          }
+        ],
+        "totalFrames": 45,
+        "damage": {
+          "min": 6,
+          "max": 10
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Roy (SSBM)/Down tilt",
+        "revision": 1394482,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394482",
+        "windows": [
+          {
+            "start": 8,
+            "end": 10
+          }
+        ],
+        "totalFrames": 57,
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Roy (SSBM)/Forward smash",
+        "revision": 1931471,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1931471",
+        "windows": [
+          {
+            "start": 12,
+            "end": 14
+          }
+        ],
+        "totalFrames": 57,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Roy (SSBM)/Up smash",
+        "revision": 2005381,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2005381",
+        "windows": [
+          {
+            "start": 15,
+            "end": 16
+          },
+          {
+            "start": 17,
+            "end": 18
+          },
+          {
+            "start": 19,
+            "end": 20
+          },
+          {
+            "start": 21,
+            "end": 22
+          },
+          {
+            "start": 23,
+            "end": 24
+          }
+        ],
+        "totalFrames": 62,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Roy (SSBM)/Down smash",
+        "revision": 1665318,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1665318",
+        "windows": [
+          {
+            "start": 6,
+            "end": 8
+          },
+          {
+            "start": 23,
+            "end": 25
+          }
+        ],
+        "totalFrames": 74,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Roy (SSBM)/Dash attack",
+        "revision": 1990194,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1990194",
+        "windows": [
+          {
+            "start": 12,
+            "end": 15
+          }
+        ],
+        "totalFrames": 57,
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Pichu": {
+      "nair": {
+        "page": "Pichu (SSBM)/Neutral aerial",
+        "revision": 2037091,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2037091",
+        "windows": [
+          {
+            "start": 3,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 28
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 9,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Pichu (SSBM)/Forward aerial",
+        "revision": 1951201,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1951201",
+        "windows": [
+          {
+            "start": 10,
+            "end": 12
+          },
+          {
+            "start": 14,
+            "end": 16
+          },
+          {
+            "start": 18,
+            "end": 20
+          },
+          {
+            "start": 22,
+            "end": 24
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 2,
+          "max": 2
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Pichu (SSBM)/Back aerial",
+        "revision": 2037092,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2037092",
+        "windows": [
+          {
+            "start": 4,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 37
+          }
+        ],
+        "totalFrames": 59,
+        "damage": {
+          "min": 9,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "upair": {
+        "page": "Pichu (SSBM)/Up aerial",
+        "revision": 2037110,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2037110",
+        "windows": [
+          {
+            "start": 4,
+            "end": 5
+          },
+          {
+            "start": 6,
+            "end": 7
+          },
+          {
+            "start": 8,
+            "end": 9
+          }
+        ],
+        "totalFrames": 27,
+        "damage": {
+          "min": 4,
+          "max": 4
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Pichu (SSBM)/Down aerial",
+        "revision": 1951194,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1951194",
+        "windows": [
+          {
+            "start": 14,
+            "end": 26
+          }
+        ],
+        "totalFrames": 57,
+        "damage": {
+          "min": 4,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Pichu (SSBM)/Forward tilt",
+        "revision": 1950857,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950857",
+        "windows": [
+          {
+            "start": 5,
+            "end": 14
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 7,
+          "max": 9
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Pichu (SSBM)/Up tilt",
+        "revision": 1951546,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1951546",
+        "windows": [
+          {
+            "start": 7,
+            "end": 14
+          }
+        ],
+        "totalFrames": 23,
+        "damage": {
+          "min": 6,
+          "max": 6
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Pichu (SSBM)/Down tilt",
+        "revision": 1394933,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1394933",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          }
+        ],
+        "totalFrames": 21,
+        "damage": {
+          "min": 7,
+          "max": 7
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Pichu (SSBM)/Forward smash",
+        "revision": 2059205,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059205",
+        "windows": [
+          {
+            "start": 16,
+            "end": 18
+          },
+          {
+            "start": 19,
+            "end": 21
+          },
+          {
+            "start": 22,
+            "end": 24
+          },
+          {
+            "start": 25,
+            "end": 27
+          },
+          {
+            "start": 28,
+            "end": 30
+          },
+          {
+            "start": 31,
+            "end": 33
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Pichu (SSBM)/Up smash",
+        "revision": 1931814,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1931814",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          }
+        ],
+        "totalFrames": 43,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Pichu (SSBM)/Down smash",
+        "revision": 1842751,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1842751",
+        "windows": [
+          {
+            "start": 7,
+            "end": 13
+          }
+        ],
+        "totalFrames": 54,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Pichu (SSBM)/Dash attack",
+        "revision": 1950859,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1950859",
+        "windows": [
+          {
+            "start": 5,
+            "end": 16
+          }
+        ],
+        "totalFrames": 49,
+        "damage": {
+          "min": 8,
+          "max": 8
+        },
+        "stripAndTableAgree": true
+      }
+    },
+    "Ganondorf": {
+      "nair": {
+        "page": "Ganondorf (SSBM)/Neutral aerial",
+        "revision": 1951527,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1951527",
+        "windows": [
+          {
+            "start": 7,
+            "end": 8
+          },
+          {
+            "start": 16,
+            "end": 17
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fair": {
+        "page": "Ganondorf (SSBM)/Forward aerial",
+        "revision": 2035079,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2035079",
+        "windows": [
+          {
+            "start": 14,
+            "end": 19
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 17,
+          "max": 17
+        },
+        "stripAndTableAgree": true
+      },
+      "bair": {
+        "page": "Ganondorf (SSBM)/Back aerial",
+        "revision": 2037181,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2037181",
+        "windows": [
+          {
+            "start": 10,
+            "end": 15
+          }
+        ],
+        "totalFrames": 34,
+        "damage": {
+          "min": 16,
+          "max": 16
+        },
+        "stripAndTableAgree": false
+      },
+      "upair": {
+        "page": "Ganondorf (SSBM)/Up aerial",
+        "revision": 2035075,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2035075",
+        "windows": [
+          {
+            "start": 6,
+            "end": 10
+          },
+          {
+            "start": 11,
+            "end": 13
+          },
+          {
+            "start": 14,
+            "end": 16
+          }
+        ],
+        "totalFrames": 33,
+        "damage": {
+          "min": 6,
+          "max": 13
+        },
+        "stripAndTableAgree": true
+      },
+      "dair": {
+        "page": "Ganondorf (SSBM)/Down aerial",
+        "revision": 2059004,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059004",
+        "windows": [
+          {
+            "start": 16,
+            "end": 20
+          }
+        ],
+        "totalFrames": 44,
+        "damage": {
+          "min": 21,
+          "max": 22
+        },
+        "stripAndTableAgree": true
+      },
+      "ftilt": {
+        "page": "Ganondorf (SSBM)/Forward tilt",
+        "revision": 1983269,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1983269",
+        "windows": [
+          {
+            "start": 9,
+            "end": 11
+          }
+        ],
+        "totalFrames": 29,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      },
+      "utilt": {
+        "page": "Ganondorf (SSBM)/Up tilt",
+        "revision": 1832142,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1832142",
+        "windows": [
+          {
+            "start": 81,
+            "end": 83
+          }
+        ],
+        "totalFrames": 114,
+        "damage": {
+          "min": 27,
+          "max": 27
+        },
+        "stripAndTableAgree": true
+      },
+      "dtilt": {
+        "page": "Ganondorf (SSBM)/Down tilt",
+        "revision": 2018997,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2018997",
+        "windows": [
+          {
+            "start": 10,
+            "end": 12
+          }
+        ],
+        "totalFrames": 35,
+        "damage": {
+          "min": 12,
+          "max": 12
+        },
+        "stripAndTableAgree": true
+      },
+      "fsmash": {
+        "page": "Ganondorf (SSBM)/Forward smash",
+        "revision": 1585998,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1585998",
+        "windows": [
+          {
+            "start": 20,
+            "end": 24
+          }
+        ],
+        "totalFrames": 66,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "usmash": {
+        "page": "Ganondorf (SSBM)/Up smash",
+        "revision": 2005380,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2005380",
+        "windows": [
+          {
+            "start": 21,
+            "end": 23
+          },
+          {
+            "start": 26,
+            "end": 29
+          }
+        ],
+        "totalFrames": 54,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dsmash": {
+        "page": "Ganondorf (SSBM)/Down smash",
+        "revision": 1685495,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1685495",
+        "windows": [
+          {
+            "start": 19,
+            "end": 22
+          },
+          {
+            "start": 29,
+            "end": 32
+          }
+        ],
+        "totalFrames": 49,
+        "damage": null,
+        "stripAndTableAgree": true
+      },
+      "dashattack": {
+        "page": "Ganondorf (SSBM)/Dash attack",
+        "revision": 1952266,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1952266",
+        "windows": [
+          {
+            "start": 7,
+            "end": 9
+          },
+          {
+            "start": 10,
+            "end": 16
+          }
+        ],
+        "totalFrames": 39,
+        "damage": {
+          "min": 10,
+          "max": 14
+        },
+        "stripAndTableAgree": true
+      }
+    }
+  }
+}
