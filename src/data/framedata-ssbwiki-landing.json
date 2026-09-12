@@ -1,0 +1,257 @@
+{
+  "source": "SmashWiki (https://www.ssbwiki.com), content licensed CC BY-SA. Each entry records the page and revision it was read from.",
+  "fetched": "2026-09-12T10:20:03.208Z",
+  "landingStates": {
+    "nair": 70,
+    "fair": 71,
+    "bair": 72,
+    "upair": 73,
+    "dair": 74
+  },
+  "characters": {
+    "Mr. Game & Watch": {
+      "bair": {
+        "page": "Mr. Game & Watch (SSBM)/Back aerial",
+        "revision": 1985252,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1985252",
+        "landingState": 72,
+        "windows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "totalFrames": 18,
+        "lcancelWindows": [],
+        "lcancelTotalFrames": null,
+        "damage": {
+          "min": 3,
+          "max": 3
+        }
+      },
+      "dair": {
+        "page": "Mr. Game & Watch (SSBM)/Down aerial",
+        "revision": 1938699,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1938699",
+        "landingState": 74,
+        "windows": [
+          {
+            "start": 2,
+            "end": 2
+          }
+        ],
+        "totalFrames": 20,
+        "lcancelWindows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "lcancelTotalFrames": 10,
+        "damage": {
+          "min": 6,
+          "max": 6
+        }
+      }
+    },
+    "Kirby": {
+      "fair": {
+        "page": "Kirby (SSBM)/Forward aerial",
+        "revision": 2017759,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2017759",
+        "landingState": 71,
+        "windows": [
+          {
+            "start": 1,
+            "end": 3
+          }
+        ],
+        "totalFrames": 20,
+        "lcancelWindows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "lcancelTotalFrames": 10,
+        "damage": {
+          "min": 3,
+          "max": 3
+        }
+      },
+      "dair": {
+        "page": "Kirby (SSBM)/Down aerial",
+        "revision": 2017903,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2017903",
+        "landingState": 74,
+        "windows": [
+          {
+            "start": 1,
+            "end": 2
+          }
+        ],
+        "totalFrames": 20,
+        "lcancelWindows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "lcancelTotalFrames": 10,
+        "damage": {
+          "min": 2,
+          "max": 2
+        }
+      }
+    },
+    "Bowser": {
+      "dair": {
+        "page": "Bowser (SSBM)/Down aerial",
+        "revision": 1949149,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1949149",
+        "landingState": 74,
+        "windows": [
+          {
+            "start": 1,
+            "end": 8
+          }
+        ],
+        "totalFrames": 40,
+        "lcancelWindows": [
+          {
+            "start": 1,
+            "end": 4
+          }
+        ],
+        "lcancelTotalFrames": 20,
+        "damage": {
+          "min": 2,
+          "max": 2
+        }
+      }
+    },
+    "Mario": {
+      "dair": {
+        "page": "Mario (SSBM)/Down aerial",
+        "revision": 1949212,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1949212",
+        "landingState": 74,
+        "windows": [
+          {
+            "start": 1,
+            "end": 2
+          }
+        ],
+        "totalFrames": 23,
+        "lcancelWindows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "lcancelTotalFrames": 11,
+        "damage": {
+          "min": 2,
+          "max": 2
+        }
+      }
+    },
+    "Mewtwo": {
+      "nair": {
+        "page": "Mewtwo (SSBM)/Neutral aerial",
+        "revision": 1392900,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392900",
+        "landingState": 70,
+        "windows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "totalFrames": 26,
+        "lcancelWindows": [],
+        "lcancelTotalFrames": 13,
+        "damage": {
+          "min": 4,
+          "max": 4
+        }
+      }
+    },
+    "Pikachu": {
+      "bair": {
+        "page": "Pikachu (SSBM)/Back aerial",
+        "revision": 1392249,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1392249",
+        "landingState": 72,
+        "windows": [
+          {
+            "start": 1,
+            "end": 2
+          }
+        ],
+        "totalFrames": 30,
+        "lcancelWindows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "lcancelTotalFrames": 15,
+        "damage": {
+          "min": 4,
+          "max": 4
+        }
+      },
+      "dair": {
+        "page": "Pikachu (SSBM)/Down aerial",
+        "revision": 2059155,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059155",
+        "landingState": 74,
+        "windows": [
+          {
+            "start": 1,
+            "end": 2
+          }
+        ],
+        "totalFrames": 40,
+        "lcancelWindows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "lcancelTotalFrames": 20,
+        "damage": {
+          "min": 4,
+          "max": 4
+        }
+      }
+    },
+    "Pichu": {
+      "dair": {
+        "page": "Pichu (SSBM)/Down aerial",
+        "revision": 1951194,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=1951194",
+        "landingState": 74,
+        "windows": [
+          {
+            "start": 1,
+            "end": 2
+          }
+        ],
+        "totalFrames": 26,
+        "lcancelWindows": [
+          {
+            "start": 1,
+            "end": 1
+          }
+        ],
+        "lcancelTotalFrames": 13,
+        "damage": {
+          "min": 4,
+          "max": 4
+        }
+      }
+    }
+  }
+}

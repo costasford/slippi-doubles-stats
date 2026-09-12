@@ -20,6 +20,7 @@ import framedata from "./data/framedata.json" with { type: "json" };
 import ssbwiki from "./data/framedata-ssbwiki.json" with { type: "json" };
 import ssbwikiMoves from "./data/framedata-ssbwiki-moves.json" with { type: "json" };
 import libmelee from "./data/framedata-libmelee.json" with { type: "json" };
+import ssbwikiLanding from "./data/framedata-ssbwiki-landing.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
@@ -432,8 +433,44 @@ function supplementalTiming(characterName, actionStateId) {
   return null;
 }
 
+// Landing hitboxes: a few aerials strike again on the first frames of their
+// landing lag — Pikachu's back aerial for 4% on frames 1-2, frame 1 if
+// L-cancelled. The replay records those hits in the landing state (70-74,
+// LandingAirN to LandingAirLw), which the vendored data has no entry for, so
+// move timing read them through its lookback into the aerial, with the
+// aerial's damage: a Game & Watch took exactly 4.00 from that landing while it
+// was weighed against the back aerial's 9-12%. SSBWiki's aerial pages give
+// each landing hitbox's frames and damage (src/data/framedata-ssbwiki-landing.json,
+// read by scripts/fetch-ssbwiki-landing-hitboxes.mjs, with page revisions).
+// Unlike the getup and ledge attacks, a landing state counts its first frame
+// as 0: over replays 601-1400, Mario's down aerial landing hit 55 times on
+// counter 0 and once on 1, Mewtwo's neutral aerial landing 10 times on 0, and
+// Pikachu's down aerial landing 7 times on 0 and once on 1 — the wiki's
+// frames 1-2. The normal and L-cancelled frames are merged; the normal
+// landing's length loops the count.
+const LANDING_STATE_AERIALS = { 70: "nair", 71: "fair", 72: "bair", 73: "upair", 74: "dair" };
+
+function landingHitbox(characterName, actionStateId) {
+  const aerial = LANDING_STATE_AERIALS[actionStateId];
+  const entry = aerial ? ssbwikiLanding.characters[characterName]?.[aerial] : null;
+  return entry?.windows?.length && entry.totalFrames ? entry : null;
+}
+
 /** Hit windows for a move the vendored data lacks, in getMoveHitFrameWindows' shape. */
 function getSupplementalHitFrameWindows(characterName, actionStateId) {
+  const landing = landingHitbox(characterName, actionStateId);
+  if (landing) {
+    const counters = new Set();
+    for (const { start, end } of [...landing.windows, ...(landing.lcancelWindows ?? [])]) for (let f = start; f <= end; f++) counters.add(f - 1);
+    const sorted = [...counters].sort((a, b) => a - b);
+    const windows = [];
+    for (const c of sorted) {
+      const last = windows[windows.length - 1];
+      if (last && c === last.end + 1) last.end = c;
+      else windows.push({ totalFrames: landing.totalFrames, start: c, end: c });
+    }
+    return windows;
+  }
   const entry = supplementalTiming(characterName, actionStateId);
   return entry ? entry.windows.map(({ start, end }) => ({ totalFrames: entry.totalFrames, start, end })) : [];
 }
@@ -449,8 +486,10 @@ const MEASURED_DAMAGE = {
   Samus: { floor_attack_back: { min: 6, max: 8 } },
 };
 
-/** Damage range for a move the vendored data lacks: its SSBWiki page, else what the replays measure, else the character page's moveset table. */
+/** Damage range for a move the vendored data lacks: a landing hitbox's, else its SSBWiki page, else what the replays measure, else the character page's moveset table. */
 function getSupplementalDamageRange(characterName, actionStateId) {
+  const landing = landingHitbox(characterName, actionStateId);
+  if (landing) return landing.damage ? { min: landing.damage.min, max: landing.damage.max } : null;
   const move = SUPPLEMENTAL_STATE_MOVES[actionStateId];
   if (!move) return null;
   const damage =
