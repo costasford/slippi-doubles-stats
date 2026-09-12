@@ -514,6 +514,7 @@ const MOVE_DAMAGE_CEILING = 1.15;
 // How far back to look for a swing having already connected with the victim.
 const SPENT_LOOKBACK = 20;
 const DAMAGE_RANGE = [State.DAMAGE_START ?? 0x4b, State.DAMAGE_END ?? 0x5b];
+const GUARD_RANGE = [State.GUARD_START ?? 0xb2, State.GUARD_END ?? 0xb6];
 
 /**
  * Has this player's current swing already connected with the victim?
@@ -587,6 +588,52 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
     if (!sameHitbox) return false;
   }
   return true;
+}
+
+// Hitlag that started on this frame, not hitlag left over and counting down.
+function freshHitlag(now, before) {
+  return !!now && now.hitlagRemaining != null && now.hitlagRemaining > 0 && !noFreshHitlag(now, before ?? {});
+}
+
+// When a hitbox connects, Melee freezes its owner as well as the fighter it
+// hit: "both the attacker and target are frozen in place for a certain number
+// of frames; the attacker in the frame when they landed the hit" (SSBWiki,
+// "Hitlag"). So a player whose own hitlag starts on the damage frame, without
+// their having taken damage on it, has just connected with something, and a
+// player with none has connected with nothing — nothing of their own body,
+// anyway: a projectile doesn't freeze whoever fired it. Either climber of an
+// Ice Climbers pair can be the one frozen. Null where it can't be told: replays
+// from before Slippi 3.8.0 record no hitlag, and a player hit on the same frame
+// is frozen by that hit regardless — as is a thrower when somebody hits the
+// player they're throwing, which knocks them out of the throw into a damage
+// animation, frozen for as long as the hit's victim, with no damage. A shield
+// that's hit freezes whoever holds it up, too, and a held player who's hit
+// freezes whoever is holding them; neither is a hit of their own. Over the
+// first 400 replays, a shielder in shield stun was the frozen bystander beside
+// a victim at least 454 times (scripts/probe-attacker-freeze.mjs).
+//
+// An earlier rule that credited whoever was frozen alongside the victim scored
+// 11.8% and was deleted (NOTABLE-FINDS.md). It read hitlag left over from an
+// earlier hit as a new one, and a second victim of the same attack as its
+// attacker; this reads neither.
+function connectedThisFrame(frames, frameNumber, playerIdx) {
+  const now = frames[frameNumber]?.players[playerIdx]?.post;
+  const before = frames[frameNumber - 1]?.players[playerIdx]?.post;
+  if (!now || !before || now.hitlagRemaining == null || now.percent > before.percent) return null;
+  if (!ownFreezePossible(now.actionStateId)) return null;
+  if (freshHitlag(now, before)) return true;
+  const nana = frames[frameNumber]?.followers?.[playerIdx]?.post;
+  const nanaBefore = frames[frameNumber - 1]?.followers?.[playerIdx]?.post;
+  if (nana && nanaBefore && !(nana.percent > nanaBefore.percent) && ownFreezePossible(nana.actionStateId) && freshHitlag(nana, nanaBefore)) return true;
+  return false;
+}
+
+// Whether a fresh freeze in this state could be the player's own hit landing:
+// not in a damage animation, not shielding, and not holding someone without
+// pummelling or throwing them.
+function ownFreezePossible(state) {
+  if (inRange(state, DAMAGE_RANGE) || inRange(state, GUARD_RANGE)) return false;
+  return !(inRange(state, GRABBING_RANGE) && state !== PUMMEL_STATE && !THROW_STATES.includes(state));
 }
 
 function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
@@ -799,6 +846,72 @@ function noFreshHitlag(now, before) {
   return before.hitlagRemaining != null && now.hitlagRemaining === before.hitlagRemaining - 1;
 }
 
+// A throw lands its damage on the frame it lets go of the thrown player, and
+// on that frame the game has already moved them into a damage animation — so
+// the pairing in resolveAttacker, which reads the victim's state on the damage
+// frame, never matched it. Over the first 400 replays that left 2,374
+// labelled throws unresolved and 38 credited to someone standing nearby
+// (scripts/probe-throw-errors.mjs); in every one the victim was in a thrown
+// state the frame before, and the thrower was still throwing. So read the
+// pairing one frame earlier: a player who was being thrown a frame ago took
+// this damage from whoever was throwing them — unless something else hit
+// them.
+//
+// Something often does. Read that way alone, the pairing fixed 2,413 labelled
+// hits over the first 400 replays but gave 95 new wrong answers, every one a
+// thrown player caught mid-throw by somebody else's attack: an aerial, a
+// smash, a Rest, a Shine. Those freeze the thrown player in hitlag, and the
+// throw's own release doesn't — it launches them without any — so the damage
+// goes to the thrower when no new hitlag started on that frame. Gated on that
+// alone, the pairing fixed 2,116 labelled hits over the first 400 replays and
+// broke none. The one exception is the throw's own hitbox: a few throws swing
+// one on the very frame they let go — Jigglypuff's forward throw lands a 7%
+// hitbox with its 5% release, 12% in all, and freezes the victim for 5 frames
+// in 214 of its 218 releases (scripts/probe-throw-release.mjs). A hitbox that
+// connects freezes its owner too, so a fresh hit still goes to the thrower when
+// they froze with the thrown player and are still throwing — see
+// throwHitboxConnected.
+//
+// Measured as built: over the first 400 replays, 2,316 labelled hits went
+// right — 2,285 of them previously unresolved, 29 previously credited by move
+// timing to someone else — and none broke; on replays 401-600, 1,111 more
+// went right and none broke.
+function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices) {
+  const prevFrame = frames?.[frameNumber - 1];
+  const before = prevFrame?.players[victimIndex]?.post;
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const pair = before ? PAIRS[before.actionStateId] : null;
+  if (!pair || !now || now.hitlagRemaining == null) return null;
+  let candidates = playerIndices.filter((otherIdx) => {
+    if (otherIdx === victimIndex) return false;
+    const other = prevFrame.players[otherIdx]?.post;
+    return other && pair.attackerStates.includes(other.actionStateId);
+  });
+  // Two players throwing the same way at once: the thrown player is carried
+  // by their own thrower, so only a decisively nearer one counts.
+  if (candidates.length > 1) candidates = disambiguateByGrabProximity(candidates, prevFrame, victimIndex);
+  if (candidates.length !== 1) return null;
+  const thrower = candidates[0];
+  if (!noFreshHitlag(now, before) && !throwHitboxConnected(frames, frameNumber, thrower, pair)) return null;
+  return { index: thrower, method: "throw" };
+}
+
+// Did the throw's own hitbox connect with the thrown player as it let go of
+// them? Then the thrower froze on that frame too (see connectedThisFrame) and
+// is still throwing. Deciding it instead by whether the throw was on one of
+// its own hit frames fixed 200 more labelled hits over the first 400 replays
+// but gave 11 wrong answers, every one a thrown player hit by somebody else
+// while the throw's window happened to be open — eight of them Sheik's, whose
+// throws all carry a hitbox. The freeze keeps the 200 and tells the 11 apart.
+// In nine the thrower was caught by the same attack and took damage; in the
+// other two the hit on the player being thrown knocked the thrower out of the
+// throw into a flinch animation, frozen but undamaged. The one who really
+// landed each hit froze cleanly on that frame, every time.
+function throwHitboxConnected(frames, frameNumber, throwerIdx, pair) {
+  const now = frames[frameNumber]?.players[throwerIdx]?.post;
+  return !!now && pair.attackerStates.includes(now.actionStateId) && connectedThisFrame(frames, frameNumber, throwerIdx) === true;
+}
+
 // Grab release. When a player holding someone takes knockback, Melee lets go
 // of the held player by hitting them with a hitbox of the holder's own and
 // credits the holder (ftCo_800DCFD4 in the decomp). Its damage is fixed by
@@ -988,6 +1101,10 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   }
 
   if (paired && allow(paired)) return paired;
+
+  // A thrown player just let go took the throw's damage — see resolveViaThrowRelease.
+  const thrown = allow(resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices));
+  if (thrown) return thrown;
 
   // A held player just let go, with damage but no hitlag, was hit by the
   // release rather than by anyone's attack — see resolveViaGrabRelease.
