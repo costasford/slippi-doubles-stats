@@ -1,0 +1,149 @@
+// Accuracy test on the hits the tool exists for, using the game's own answer.
+//
+// scripts/validate-precision.mjs can only score the resolver where the replay
+// already names the attacker — a valid lastHitBy — because a broken hit has
+// no answer to check against. Replays recorded by Slippi 3.16.0 or later do
+// have one: the game's attack-instance record (attackerByInstance in
+// src/resolveAttacker.mjs) names who hit a player even where lastHitBy has
+// gone stale. So on those replays this takes the instance's answer as the
+// truth for every damage frame it names someone on — labelled and broken
+// hits alike — hides both lastHitBy and the instance from the resolver
+// (instance resolution disabled), asks the rules to work the attacker out
+// from everything else, and scores them separately on labelled and broken
+// hits, per method. It also counts how often the instance and a valid
+// lastHitBy disagree, which should be never. Every error goes to
+// instance-errors.json in the working directory.
+//
+// Usage: node scripts/validate-instance-truth.mjs <folder> [--from N] [--limit N]
+
+import fs from "node:fs";
+import path from "node:path";
+
+process.env.SDS_DISABLE_METHODS = [process.env.SDS_DISABLE_METHODS, "instance"].filter(Boolean).join(",");
+const { SlippiGame, isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } = await import("@slippi/slippi-js/node");
+const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
+
+const root = process.argv[2];
+const opt = (name, fallback) => {
+  const i = process.argv.indexOf(name);
+  return i !== -1 ? Number(process.argv[i + 1]) : fallback;
+};
+const FROM = opt("--from", 0);
+const LIMIT = opt("--limit", Infinity);
+const INVALID_SENTINEL = 6;
+const atLeast = (version, min) => {
+  const a = String(version).split(".").map(Number);
+  const b = min.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((a[i] ?? 0) !== b[i]) return (a[i] ?? 0) > b[i];
+  return true;
+};
+
+function walk(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else if (entry.name.toLowerCase().endsWith(".slp")) out.push(full);
+  }
+  return out;
+}
+
+const kinds = {
+  labelled: { hits: 0, noTruth: 0, unresolved: 0, byMethod: new Map() },
+  broken: { hits: 0, noTruth: 0, unresolved: 0, byMethod: new Map() },
+};
+let games = 0;
+let instanceDisagreesWithLastHitBy = 0;
+const disagreementSamples = [];
+const errors = [];
+
+for (const file of walk(root).slice(FROM, LIMIT)) {
+  let settings, frames;
+  try {
+    const game = new SlippiGame(file);
+    settings = game.getSettings();
+    if (!settings?.players || settings.players.length < 3 || !atLeast(settings.slpVersion, "3.16.0")) continue;
+    frames = game.getFrames();
+  } catch {
+    continue;
+  }
+  games++;
+  const base = path.basename(file);
+  const idxs = settings.players.map((p) => p.playerIndex);
+  const charByIdx = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
+  for (const k of Object.keys(frames).map(Number).sort((a, b) => a - b)) {
+    const f = frames[k];
+    const prev = frames[k - 1];
+    if (!f?.players || !prev?.players) continue;
+    if (!idxs.every((i) => f.players[i]?.post && prev.players[i]?.post)) continue;
+    for (const v of idxs) {
+      const post = f.players[v].post;
+      const prevPost = prev.players[v].post;
+      const dmg = calcDamageTaken(post, prevPost);
+      if (!dmg) continue;
+      const st = post.actionStateId;
+      if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st))) continue;
+      const raw = post.lastHitBy;
+      const labelled = raw !== null && raw !== undefined && idxs.includes(raw) && raw !== v;
+      const kind = labelled ? kinds.labelled : kinds.broken;
+      kind.hits++;
+      const truth = attackerByInstance(frames, k, v, idxs);
+      if (truth === null) {
+        kind.noTruth++;
+        continue;
+      }
+      if (labelled && truth !== raw) {
+        instanceDisagreesWithLastHitBy++;
+        if (disagreementSamples.length < 100) disagreementSamples.push(`${base} f${k} victim P${v} lastHitBy=${raw} instance=${truth} dmg=${dmg.toFixed(2)}`);
+      }
+      // Hide both answers on this one frame; everything else stays as recorded.
+      const originalRaw = post.lastHitBy;
+      const originalInstance = post.instanceHitBy;
+      post.lastHitBy = INVALID_SENTINEL;
+      post.instanceHitBy = 0;
+      let guess = null;
+      try {
+        guess = resolveAttacker(f, v, idxs, charByIdx, frames, k);
+      } finally {
+        post.lastHitBy = originalRaw;
+        post.instanceHitBy = originalInstance;
+      }
+      if (!guess) {
+        kind.unresolved++;
+        continue;
+      }
+      if (!kind.byMethod.has(guess.method)) kind.byMethod.set(guess.method, { correct: 0, wrong: 0 });
+      const e = kind.byMethod.get(guess.method);
+      if (guess.index === truth) e.correct++;
+      else {
+        e.wrong++;
+        const gp = f.players[guess.index]?.post;
+        const tp = f.players[truth]?.post;
+        const d = (a, b) => (a && b ? Number(Math.hypot(a.positionX - b.positionX, a.positionY - b.positionY).toFixed(1)) : null);
+        errors.push({ file: base, frame: k, victim: v, kind: labelled ? "labelled" : "broken", truth, guess: guess.index, method: guess.method, dmg: Number(dmg.toFixed(2)), victimSt: st, guessSt: gp?.actionStateId, guessDist: d(gp, post), truthSt: tp?.actionStateId, truthDist: d(tp, post) });
+      }
+    }
+  }
+}
+
+console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded by Slippi 3.16.0 or later`);
+console.log(`instance names someone other than a valid lastHitBy: ${instanceDisagreesWithLastHitBy}`);
+for (const s of disagreementSamples) console.log(`  ${s}`);
+for (const [name, kind] of Object.entries(kinds)) {
+  const scored = kind.hits - kind.noTruth;
+  let correct = 0;
+  let wrong = 0;
+  for (const e of kind.byMethod.values()) {
+    correct += e.correct;
+    wrong += e.wrong;
+  }
+  console.log(`\n${name} hits: ${kind.hits}, the instance names the attacker on ${scored}`);
+  console.log(`  rules answer ${correct + wrong} (${scored ? ((100 * (correct + wrong)) / scored).toFixed(1) : 0}%), leave ${kind.unresolved} open`);
+  console.log(`  method            correct   wrong   precision`);
+  for (const [method, e] of [...kind.byMethod].sort((a, b) => b[1].correct + b[1].wrong - (a[1].correct + a[1].wrong))) {
+    console.log(`  ${method.padEnd(16)} ${String(e.correct).padStart(7)} ${String(e.wrong).padStart(7)}   ${((100 * e.correct) / (e.correct + e.wrong)).toFixed(2)}%`);
+  }
+  console.log(`  ${"ALL".padEnd(16)} ${String(correct).padStart(7)} ${String(wrong).padStart(7)}   ${correct + wrong ? ((100 * correct) / (correct + wrong)).toFixed(2) : "n/a"}%`);
+}
+fs.writeFileSync("instance-errors.json", JSON.stringify(errors, null, 2), "utf8");
+console.log(`\n${errors.length} errors written to instance-errors.json`);

@@ -22,6 +22,7 @@ import ssbwikiMoves from "./data/framedata-ssbwiki-moves.json" with { type: "jso
 import libmelee from "./data/framedata-libmelee.json" with { type: "json" };
 import ssbwikiLanding from "./data/framedata-ssbwiki-landing.json" with { type: "json" };
 import moveReach from "./data/move-reach.json" with { type: "json" };
+import spentSpan from "./data/spent-span-moves.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
@@ -403,6 +404,14 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
 // replays outside both scored slices); null for any other.
 export function getMoveReach(characterName, actionStateId) {
   return moveReach.characters?.[characterName]?.[actionStateId] ?? null;
+}
+
+// Whether this action state's hit windows, running back to back, are one hit
+// list, so its late hitboxes can't hit anyone its clean ones did
+// (src/data/spent-span-moves.json, built by scripts/build-spent-span.mjs from
+// replays outside both scored slices).
+export function isOneHitListMove(characterName, actionStateId) {
+  return !!spentSpan.characters?.[characterName]?.includes(actionStateId);
 }
 
 // Floor (getup) and edge (ledge) attacks are absent from the vendored frame

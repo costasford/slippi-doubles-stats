@@ -1,0 +1,120 @@
+{
+  "source": "scripts/probe-swing-rehits.mjs over replays 601-1000, replays 1001-1400 (outside both scored slices); built by scripts/build-spent-span.mjs",
+  "rule": "action states listed with 2+ hit windows running back to back as one span, with at least 20 clean hits and none that hit the same player twice in one swing",
+  "characters": {
+    "Jigglypuff": [
+      50,
+      53,
+      56,
+      60,
+      65,
+      66
+    ],
+    "Fox": [
+      50,
+      53,
+      60,
+      63,
+      65,
+      67
+    ],
+    "Sheik": [
+      50,
+      67,
+      68
+    ],
+    "Falco": [
+      50,
+      53,
+      60,
+      63,
+      65,
+      67,
+      69
+    ],
+    "Captain Falcon": [
+      46,
+      50,
+      53,
+      66,
+      67,
+      68
+    ],
+    "Marth": [
+      56,
+      367,
+      368
+    ],
+    "Peach": [
+      50,
+      53,
+      65,
+      67,
+      344,
+      346
+    ],
+    "Donkey Kong": [
+      65,
+      66,
+      67
+    ],
+    "Mario": [
+      51,
+      53,
+      58,
+      60,
+      65,
+      67
+    ],
+    "Yoshi": [
+      50,
+      60,
+      65
+    ],
+    "Samus": [
+      50,
+      53,
+      55,
+      60,
+      65
+    ],
+    "Ganondorf": [
+      50,
+      53,
+      68
+    ],
+    "Dr. Mario": [
+      53,
+      60,
+      65,
+      67
+    ],
+    "Young Link": [
+      65,
+      66,
+      68,
+      69
+    ],
+    "Luigi": [
+      53,
+      60,
+      65,
+      355
+    ],
+    "Pikachu": [
+      63,
+      65,
+      68
+    ],
+    "Link": [
+      65,
+      356
+    ],
+    "Ness": [
+      67
+    ],
+    "Bowser": [
+      53
+    ]
+  }
+}

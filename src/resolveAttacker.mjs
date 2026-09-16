@@ -17,7 +17,7 @@
 // real identity for that assumption instead of guessing.
 
 import { State, characters } from "@slippi/slippi-js/node";
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveReach, getThrowReleaseDamage } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveReach, getThrowReleaseDamage, isOneHitListMove } from "./framedata.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -812,7 +812,23 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
   // the windows: Mario's Up B connected on counters 8, 9 and 11 — twice
   // inside its listed 8-9 window, and once at 11, where the frame data lists
   // no window at all.
-  const single = windows.length === 1 ? windows[0] : null;
+  // A move whose windows run back to back — a clean hit, then
+  // a late one — is one hitbox across them too, when its late hitboxes take
+  // over the clean ones' list of who they've hit, as ftColl_800768A0
+  // (src/melee/ft/ftcoll.c) has a hitbox spawned while one of its group is
+  // still out do. A move's script can start a new group or clear the list
+  // instead, and the frame data doesn't show which, so only moves the replays
+  // show never hitting a player twice in one swing are read this way
+  // (isOneHitListMove) — Sheik's neutral aerial isn't one. Sheik's back aerial,
+  // 4-7 then 8-19, already spent on a Falco, stayed a suspect when Marth's
+  // forward smash hit him and took the credit. Measured: 5 labelled hits right
+  // over the first 200 replays, one of them wrong before, and a wrong answer
+  // left open; 3 over replays 401-600; nothing broken or lost on either.
+  const span =
+    windows.length > 1 && isOneHitListMove(characterName, hitWith.actionStateId)
+      ? { totalFrames: windows[0].totalFrames, start: Math.min(...windows.map((w) => w.start)), end: Math.max(...windows.map((w) => w.end)) }
+      : null;
+  const single = windows.length === 1 ? windows[0] : span;
   const inSingle = (counter) => {
     if (!single) return false;
     const f = counter % single.totalFrames;
@@ -1838,6 +1854,55 @@ function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) 
  *   pairing match) — callers should NOT force-attribute in that case; see
  *   "Possible fixes" in the writeup on why that's unsafe.
  */
+// The game's own record of the attack that hit. Melee numbers every new attack
+// from one counter shared by all fighters and items
+// (plStale_IncrementAttackInstance in src/melee/pl/plstale.c), keeps it on
+// the fighter (x206C_attack_instance) and the item (xD8C_attack_instance), and
+// stores the one that last hit a fighter. From Slippi 3.16.0 the replay
+// carries all three: each player's "Instance ID" (post-frame 0x53, a serial
+// id for each new action state across all fighters), the "Instance Hit By"
+// of the attack that last hit them (0x51), and each item's instance, inherited
+// from its owner (0x2B). So whoever carried the victim's instance-hit-by — a
+// player, Nana for the Ice Climbers, or the owner of an item carrying it — is
+// who hit them, even where lastHitBy has gone stale. Replays from before
+// 3.16.0 have no instance, and this answers nothing for them.
+const instanceIndexes = new WeakMap(); // frames -> { fighters, items }: Map(instance id -> Set(player index))
+function instanceIndex(frames, playerIndices) {
+  let index = instanceIndexes.get(frames);
+  if (index) return index;
+  index = { fighters: new Map(), items: new Map() };
+  const add = (map, id, playerIdx) => {
+    if (!id) return;
+    if (!map.has(id)) map.set(id, new Set());
+    map.get(id).add(playerIdx);
+  };
+  for (const frame of Object.values(frames)) {
+    for (const playerIdx of playerIndices) {
+      add(index.fighters, frame?.players?.[playerIdx]?.post?.instanceId, playerIdx);
+      add(index.fighters, frame?.followers?.[playerIdx]?.post?.instanceId, playerIdx);
+    }
+    for (const item of frame?.items ?? []) {
+      if (item.owner != null && playerIndices.includes(item.owner)) add(index.items, item.instanceId, item.owner);
+    }
+  }
+  instanceIndexes.set(frames, index);
+  return index;
+}
+
+/** The player the game's attack-instance record names as having hit the victim on this frame, or null. */
+export function attackerByInstance(frames, frameNumber, victimIndex, playerIndices) {
+  const instance = frames?.[frameNumber]?.players[victimIndex]?.post?.instanceHitBy;
+  if (!instance) return null;
+  const { fighters, items } = instanceIndex(frames, playerIndices);
+  // A fighter's own instance names them. An item only inherits one, and keeps
+  // it when it passes to a new owner — a Fox laser caught in Mr. Game &
+  // Watch's bucket — so an item's owner answers only for an instance no
+  // fighter ever carried. Over 1,057 replays recorded by 3.18 and 3.19, the
+  // only two instances carried by two players were exactly that.
+  const carriers = fighters.get(instance) ?? items.get(instance);
+  return carriers?.size === 1 ? [...carriers][0] : null;
+}
+
 export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   const victimPost = frame.players[victimIndex]?.post;
   if (!victimPost) return null;
@@ -1872,6 +1937,10 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   if (others.length === 1) {
     return { index: others[0], method: "trivial-singles" };
   }
+
+  // Where the replay records it, the game's own answer (attackerByInstance).
+  const byInstance = frames ? attackerByInstance(frames, frameNumber, victimIndex, playerIndices) : null;
+  if (byInstance !== null && allow({ index: byInstance, method: "instance" })) return { index: byInstance, method: "instance" };
 
   let paired = null;
 

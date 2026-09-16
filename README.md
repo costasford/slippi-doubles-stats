@@ -30,6 +30,19 @@ players, hence the hard gate.
   to the same "only one other player" elimination upstream uses. For 3+
   players, work the attacker out from evidence already in the replay,
   strongest first:
+  - **The game's own record, where the replay has it** — Melee numbers every
+    attack it starts from one counter shared by all fighters and items, and
+    remembers which one last hit each fighter
+    (`plStale_IncrementAttackInstance` in the decomp). From Slippi 3.16.0
+    the replay records it — each player's instance id and "instance hit by",
+    and each item's inherited instance — so the fighter who carried the
+    victim's instance-hit-by, or for an instance no fighter carried the
+    owner of the item that did, is who hit them, even where `lastHitBy` has
+    gone stale. Across the 1,203 replays in one collection recorded by 3.17
+    to 3.19 it never once named a different player from a valid
+    `lastHitBy` (about 206,000 hits), and it names the attacker for 98% of
+    the broken ones. Older replays don't carry it; everything below is how
+    those are resolved.
   - **Held and thrown victims** — pair the victim's grab/pummel/throw state
     against whoever is in the matching attacker state. Doubles allows two
     grabs at once, so ties are broken with recorded data: whose own
@@ -207,8 +220,8 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.92%** of the time
-— 83,085 correct, 65 wrong. With the game's answer hidden it declines
+labelled hits), the resolver's own answers are right **99.93%** of the time
+— 83,097 correct, 60 wrong. With the game's answer hidden it declines
 3.3% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
@@ -262,6 +275,31 @@ bystander is the one frozen exactly as long as that bystander; a pummel,
 which does hit bystanders, is only a suspect for its 3% (every character's
 "(SSBM)/Pummel" page); and a thrown fighter's body stands aside only for a
 real trade partner of the victim. Again no right answer turned wrong.
+Counting a move whose clean and late hitboxes run back to back as one
+swing, for the 76 moves the replays show never hitting a player twice in
+one (`src/data/spent-span-moves.json`), then took development's wrong
+answers to 41, with the unseen replays' at 19 and nothing broken.
+
+**The hits it exists for** — labelled hits can only measure the resolver
+where the game already had the answer. Replays recorded by Slippi 3.16.0 or
+later carry the game's own attack record, which names the attacker on the
+broken hits too, so `scripts/validate-instance-truth.mjs` takes it as the
+truth, hides both it and `lastHitBy` from the resolver, and scores the rules
+on labelled and broken hits apart:
+
+```
+node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2800
+```
+
+Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
+2026 — years after the replays the rules were built on — the rules are
+right on **99.90%** of labelled hits (103,356 correct, 107 wrong), in line
+with the older replays. On the broken hits they score **97.18%** (1,793
+correct, 52 wrong): the first measure of the hits this tool exists for, and
+most of the gap is the grab rule, still too often crediting whoever holds a
+player for a third party's hit. On those replays the rules don't have to
+guess — the game's record answers — but on every older replay they're all
+there is, which is what the next rules are measured against.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
