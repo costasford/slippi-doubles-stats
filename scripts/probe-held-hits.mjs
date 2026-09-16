@@ -20,7 +20,8 @@
 //     pummel landing on the same frame.
 //   - Held player hit by someone other than the holder (331): credited to
 //     the hitter, at a fraction of the move's damage — ftcoll.c scales a hit
-//     on a held player by a common-data factor, which SSBWiki gives as half.
+//     on a held player by a common-data factor (p_ftCommonData->x128), half
+//     in these replays.
 //     If that halved hit is small and the holder is hit too, the release
 //     damage is added on top.
 //

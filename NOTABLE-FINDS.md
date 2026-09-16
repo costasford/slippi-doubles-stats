@@ -13,8 +13,9 @@ collection — kept here for reference (and bragging rights).
 Fox's Blaster shot clips both his own teammate (Jigglypuff) and the
 opponent (Mario) on the exact same frame, purely because of how close
 together they were standing — both take the same 2.0% chip damage
-simultaneously. Blaster produces no hitstun and no `lastAttackLanded`
-update (confirmed via SSBWiki), so the attacker's side of the replay shows
+simultaneously. Blaster produces no hitstun ("Fox (SSBM)/Neutral special",
+rev 1911180) and no `lastAttackLanded` update, so the attacker's side of the
+replay shows
 nothing at all. The victims' side splits: Mario's `lastHitBy` reads Fox on
 that frame, while Jigglypuff's carries an invalid index — one of the broken
 hits this tool exists for. Half of one laser is attributed by the game and

@@ -1,8 +1,8 @@
 // Measure real hit frames for moves the vendored framedata doesn't cover.
 //
-// SSBWiki lists frame data relative to a move's own start, which doesn't
-// necessarily line up with the actionStateCounter this resolver actually
-// compares against. So instead of transcribing it, measure the thing we
+// SSBWiki's Melee move pages list frame data relative to a move's own start,
+// which doesn't necessarily line up with the actionStateCounter this resolver
+// actually compares against. So instead of transcribing it, measure the thing we
 // need directly: every labelled hit (one the game itself attributes) tells
 // us an attacker's character, action state, and exactly what their counter
 // read when the damage landed. Aggregated, that IS the hit-frame table,

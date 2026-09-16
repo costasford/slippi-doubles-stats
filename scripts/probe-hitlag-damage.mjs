@@ -1,9 +1,12 @@
 // Does a hit's freeze follow from its damage?
 //
-// Melee sets hitlag from the damage dealt: floor(floor(floor(d/3 + 3) * e) * c),
-// e = 1.5 for electric hits and c = 2/3 for a crouch-cancelling victim, both
-// the victim's only (SSBWiki, "Hitlag"); the attacker freezes for the plain
-// value, the longest of them when one swing hits several players. If that holds
+// Melee sets hitlag from the damage dealt with ftCommon_CalcHitlag
+// (src/melee/ft/ftcommon.c in the decomp): (int)((int)(dmg * x198 + x19C) *
+// mul), taken again by x1A0 for a fighter in Squat or SquatWait, x198 and x19C
+// being common data — a third and 3 in the replays. ftCo_Damage.c makes the
+// same call for the attacker on the damage applied, so the attacker freezes
+// for the plain value, the longest of them when one swing hits several
+// players. If that holds
 // in the replays, the victim's freeze says how big the hit that froze them was,
 // and each candidate's own freeze says whether they landed that hit — useful for
 // telling apart two players who both connected on the same frame, and for

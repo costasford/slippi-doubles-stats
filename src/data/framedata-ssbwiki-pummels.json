@@ -1,0 +1,712 @@
+{
+  "source": "SmashWiki (https://www.ssbwiki.com), content licensed CC BY-SA. Each entry records the page and revision it was read from.",
+  "fetched": "2026-09-12T22:36:58.092Z",
+  "move": "Pummel",
+  "characters": {
+    "Captain Falcon": {
+      "page": "Captain Falcon (SSBM)/Pummel",
+      "revision": 2055895,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055895",
+      "windows": [
+        {
+          "start": 5,
+          "end": 5
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Donkey Kong": {
+      "page": "Donkey Kong (SSBM)/Pummel",
+      "revision": 2055909,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055909",
+      "windows": [
+        {
+          "start": 10,
+          "end": 11
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Fox": {
+      "page": "Fox (SSBM)/Pummel",
+      "revision": 2055889,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055889",
+      "windows": [
+        {
+          "start": 5,
+          "end": 5
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Mr. Game & Watch": {
+      "page": "Mr. Game & Watch (SSBM)/Pummel",
+      "revision": 2055914,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055914",
+      "windows": [
+        {
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "totalFrames": 30,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Kirby": {
+      "page": "Kirby (SSBM)/Pummel",
+      "revision": 2055920,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055920",
+      "windows": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "totalFrames": 30,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Bowser": {
+      "page": "Bowser (SSBM)/Pummel",
+      "revision": 2055921,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055921",
+      "windows": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Link": {
+      "page": "Link (SSBM)/Pummel",
+      "revision": 2055911,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055911",
+      "windows": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "totalFrames": 25,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Luigi": {
+      "page": "Luigi (SSBM)/Pummel",
+      "revision": 2055900,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055900",
+      "windows": [
+        {
+          "start": 17,
+          "end": 17
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Mario": {
+      "page": "Mario (SSBM)/Pummel",
+      "revision": 2055905,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055905",
+      "windows": [
+        {
+          "start": 17,
+          "end": 17
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Marth": {
+      "page": "Marth (SSBM)/Pummel",
+      "revision": 2055892,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055892",
+      "windows": [
+        {
+          "start": 7,
+          "end": 7
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Mewtwo": {
+      "page": "Mewtwo (SSBM)/Pummel",
+      "revision": 2055917,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055917",
+      "windows": [
+        {
+          "start": 12,
+          "end": 12
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Ness": {
+      "page": "Ness (SSBM)/Pummel",
+      "revision": 2055915,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055915",
+      "windows": [
+        {
+          "start": 16,
+          "end": 16
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Peach": {
+      "page": "Peach (SSBM)/Pummel",
+      "revision": 2055893,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055893",
+      "windows": [
+        {
+          "start": 13,
+          "end": 15
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Pikachu": {
+      "page": "Pikachu (SSBM)/Pummel",
+      "revision": 2055907,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055907",
+      "windows": [
+        {
+          "start": 3,
+          "end": 3
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Ice Climbers": {
+      "page": "Ice Climbers (SSBM)/Pummel",
+      "revision": 2055897,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055897",
+      "windows": [
+        {
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "totalFrames": 25,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Jigglypuff": {
+      "page": "Jigglypuff (SSBM)/Pummel",
+      "revision": 2055896,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055896",
+      "windows": [
+        {
+          "start": 11,
+          "end": 12
+        }
+      ],
+      "totalFrames": 30,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Samus": {
+      "page": "Samus (SSBM)/Pummel",
+      "revision": 2055910,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055910",
+      "windows": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Yoshi": {
+      "page": "Yoshi (SSBM)/Pummel",
+      "revision": 2055898,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055898",
+      "windows": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Zelda": {
+      "page": "Zelda (SSBM)/Pummel",
+      "revision": 2055918,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055918",
+      "windows": [
+        {
+          "start": 7,
+          "end": 9
+        }
+      ],
+      "totalFrames": 25,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Sheik": {
+      "page": "Sheik (SSBM)/Pummel",
+      "revision": 2055894,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055894",
+      "windows": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Falco": {
+      "page": "Falco (SSBM)/Pummel",
+      "revision": 2055890,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055890",
+      "windows": [
+        {
+          "start": 5,
+          "end": 5
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Young Link": {
+      "page": "Young Link (SSBM)/Pummel",
+      "revision": 2055912,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055912",
+      "windows": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "totalFrames": 25,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Dr. Mario": {
+      "page": "Dr. Mario (SSBM)/Pummel",
+      "revision": 2055904,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055904",
+      "windows": [
+        {
+          "start": 17,
+          "end": 17
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Roy": {
+      "page": "Roy (SSBM)/Pummel",
+      "revision": 2055916,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055916",
+      "windows": [
+        {
+          "start": 7,
+          "end": 7
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Pichu": {
+      "page": "Pichu (SSBM)/Pummel",
+      "revision": 2055919,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055919",
+      "windows": [
+        {
+          "start": 3,
+          "end": 3
+        }
+      ],
+      "totalFrames": 24,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": true
+    },
+    "Ganondorf": {
+      "page": "Ganondorf (SSBM)/Pummel",
+      "revision": 2055913,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055913",
+      "windows": [
+        {
+          "start": 5,
+          "end": 5
+        }
+      ],
+      "totalFrames": 25,
+      "damage": {
+        "min": 3,
+        "max": 3
+      },
+      "stripAndTableAgree": false
+    }
+  },
+  "missingPages": [],
+  "movesetTables": {
+    "Captain Falcon": {
+      "page": "Captain Falcon (SSBM)",
+      "revision": 2060033,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2060033",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Donkey Kong": {
+      "page": "Donkey Kong (SSBM)",
+      "revision": 2053386,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Fox": {
+      "page": "Fox (SSBM)",
+      "revision": 2059580,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059580",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Mr. Game & Watch": {
+      "page": "Mr. Game & Watch (SSBM)",
+      "revision": 2058661,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2058661",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Kirby": {
+      "page": "Kirby (SSBM)",
+      "revision": 2060127,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2060127",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Bowser": {
+      "page": "Bowser (SSBM)",
+      "revision": 2054851,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2054851",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Link": {
+      "page": "Link (SSBM)",
+      "revision": 2060092,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2060092",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Luigi": {
+      "page": "Luigi (SSBM)",
+      "revision": 2055800,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055800",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Mario": {
+      "page": "Mario (SSBM)",
+      "revision": 2056529,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2056529",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Marth": {
+      "page": "Marth (SSBM)",
+      "revision": 2059682,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059682",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Mewtwo": {
+      "page": "Mewtwo (SSBM)",
+      "revision": 2045185,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2045185",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Ness": {
+      "page": "Ness (SSBM)",
+      "revision": 2059562,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059562",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Peach": {
+      "page": "Peach (SSBM)",
+      "revision": 2054986,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2054986",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Pikachu": {
+      "page": "Pikachu (SSBM)",
+      "revision": 2055762,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2055762",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Ice Climbers": {
+      "page": "Ice Climbers (SSBM)",
+      "revision": 2038165,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2038165",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Jigglypuff": {
+      "page": "Jigglypuff (SSBM)",
+      "revision": 2045470,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2045470",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Samus": {
+      "page": "Samus (SSBM)",
+      "revision": 2059583,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059583",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Yoshi": {
+      "page": "Yoshi (SSBM)",
+      "revision": 2059564,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059564",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Zelda": {
+      "page": "Zelda (SSBM)",
+      "revision": 2054716,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2054716",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Sheik": {
+      "page": "Sheik (SSBM)",
+      "revision": 2059888,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059888",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Falco": {
+      "page": "Falco (SSBM)",
+      "revision": 2059195,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2059195",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Young Link": {
+      "page": "Young Link (SSBM)",
+      "revision": 2052292,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2052292",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Dr. Mario": {
+      "page": "Dr. Mario (SSBM)",
+      "revision": 2052932,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2052932",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Roy": {
+      "page": "Roy (SSBM)",
+      "revision": 2051471,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2051471",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    },
+    "Pichu": {
+      "page": "Pichu (SSBM)",
+      "revision": 2051987,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2051987",
+      "damage": {
+        "text": "3% (pummel), 1% recoil",
+        "min": 1,
+        "max": 3
+      }
+    },
+    "Ganondorf": {
+      "page": "Ganondorf (SSBM)",
+      "revision": 2060107,
+      "permalink": "https://www.ssbwiki.com/index.php?oldid=2060107",
+      "damage": {
+        "text": "3%",
+        "min": 3,
+        "max": 3
+      }
+    }
+  }
+}

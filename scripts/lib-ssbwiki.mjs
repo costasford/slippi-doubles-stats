@@ -1,6 +1,7 @@
-// Reading Melee frame data from SSBWiki's per-move pages, shared by the
-// scripts that fetch it (fetch-ssbwiki-getup-ledge.mjs,
-// fetch-ssbwiki-standard-moves.mjs).
+// Reading Melee frame data from SSBWiki's per-move Melee pages ("<Character>
+// (SSBM)/<move>"), shared by the scripts that fetch it
+// (fetch-ssbwiki-getup-ledge.mjs, fetch-ssbwiki-standard-moves.mjs,
+// fetch-ssbwiki-landing-hitboxes.mjs, fetch-ssbwiki-pummels.mjs).
 //
 // Each page's source encodes the move's timing as a frame strip — consecutive
 // {{FrameStrip|t=Lag|c=19}}{{FrameStrip|t=Hitbox|c=2}} segments — alongside a

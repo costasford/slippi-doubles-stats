@@ -57,7 +57,8 @@ players, hence the hard gate.
     the throw's own release damage.
   - **Move timing** — is someone on a real active frame of their current
     move, within reach, with a move whose hitbox damage fits the damage
-    taken? Staling takes at most 45% off a move (SSBWiki, "Stale Moves"), so
+    taken? Staling takes at most 45% off a move (the decomp's stale-move
+    queue of nine, its slots as the replays show them), so
     a hit below 55% of the move's weakest hitbox isn't that move's; a hit on
     a held or thrown player from anyone but the holder is halved again, as
     the replays show. Frame data comes from slippi-js, with getup and ledge
@@ -81,16 +82,17 @@ players, hence the hard gate.
     the one whose `lastAttackLanded` just flipped, over the one merely
     standing closer; and a closer player who connected with nothing doesn't
     outrank one frozen by a hit of their own.
-  - **Phantom hits** — a hitbox that reaches less than 0.01 units into a
-    hurtbox deals half damage, freezes only the fighter it hits, and holds
-    that damage back until their freeze runs out (SSBWiki, "Glancing
-    blow"). So the damage lands on a frame no hitbox touched, a whole freeze
-    after the attack; it's read on the frame the freeze began instead, with
-    the damage doubled back.
+  - **Phantom hits** — a hitbox that only just reaches a hurtbox deals half
+    damage (ftColl_80076ED8 in the decomp), freezes only the fighter it
+    hits, and holds that damage back until their freeze runs out, as the
+    replays show. So the damage lands on a frame no hitbox touched, a whole
+    freeze after the attack; it's read on the frame the freeze began
+    instead, with the damage doubled back.
   - **Items and projectiles** — an owned projectile that vanished on the
     victim, as long as the hit is no bigger than that projectile deals: a
-    laser's 3%, a fireball's 6%, a Stitch Face turnip's 38%, each from
-    SSBWiki, with half as much again for a projectile a reflector sent back.
+    laser's 3%, a fireball's 6%, a Stitch Face turnip's 30% plus what its
+    throw adds, each from SSBWiki's Melee pages, with half as much again for
+    a projectile a reflector sent back.
     A Sheik needle switching into its "just hit" state right beside the
     victim (a needle that connects bounces off rather than vanishing), and
     other projectiles that record their hit without vanishing: a turnip
@@ -205,9 +207,9 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.91%** of the time
-— 83,055 correct, 71 wrong. With the game's answer hidden it declines
-3.4% of those hits rather than guess — and some of those were never
+labelled hits), the resolver's own answers are right **99.92%** of the time
+— 83,085 correct, 65 wrong. With the game's answer hidden it declines
+3.3% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
 `lastHitBy` and never reach the fallbacks at all.
@@ -252,7 +254,14 @@ With a thrown fighter's body credited to the thrower even when the victim's
 own attack hits it on that frame, that answered close to a thousand more
 hits and cut wrong answers to 20 unseen and 51 in development. No right
 answer turned wrong; five are left open instead, each with a second player
-in reach frozen on the same frame.
+in reach frozen on the same frame. Reading what a freeze says about who
+landed a hit then took wrong answers to 19 unseen and 46 in development:
+two attacks that clank freeze each fighter by its own move's damage (the
+decomp's clank handler), so of the two, the one whose attack also caught a
+bystander is the one frozen exactly as long as that bystander; a pummel,
+which does hit bystanders, is only a suspect for its 3% (every character's
+"(SSBM)/Pummel" page); and a thrown fighter's body stands aside only for a
+real trade partner of the victim. Again no right answer turned wrong.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`
@@ -315,10 +324,11 @@ directly adapted from that project's source (see the license header at the
 top of each) and are derivative works under the same license; original files
 in this project are licensed the same way for consistency. See `LICENSE`.
 
-`src/data/framedata-ssbwiki.json`, `src/data/framedata-ssbwiki-moves.json`
-and `src/data/framedata-ssbwiki-landing.json` record frame data from
-SmashWiki (ssbwiki.com), whose content is licensed CC BY-SA; every entry
-names the page revision it was read from.
+`src/data/framedata-ssbwiki.json`, `src/data/framedata-ssbwiki-moves.json`,
+`src/data/framedata-ssbwiki-landing.json` and
+`src/data/framedata-ssbwiki-pummels.json` record frame data from SmashWiki
+(ssbwiki.com), whose content is licensed CC BY-SA; every entry names the
+Melee page revision it was read from.
 
 `src/data/framedata-libmelee.json` is extracted from libmelee's
 `melee/framedata.csv` (github.com/altf4/libmelee), licensed LGPL-3.0; the

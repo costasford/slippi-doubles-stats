@@ -17,7 +17,7 @@
 // real identity for that assumption instead of guessing.
 
 import { State, characters } from "@slippi/slippi-js/node";
-import { getPummelHitFrame, getMoveHitFrameWindows, getMoveDamageRange, getMoveReach, getThrowReleaseDamage } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveReach, getThrowReleaseDamage } from "./framedata.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -55,8 +55,9 @@ const PAIRS = {
 // against the standardised move id the game records shows 0x168 carrying
 // "Down B" on 100% of 90 hits — it's the Shine — and the frame data backs
 // that exactly: a 3-frame animation whose hitbox lives on frame 1, dealing
-// 5% for Fox and 8% for Falco, matching SSBWiki's "active only on frame 1"
-// for Reflector.
+// 5% for Fox and 8% for Falco, as the Melee pages' hitbox and timing tables
+// have it ("Fox (SSBM)/Down special", rev 1970258; "Falco (SSBM)/Down
+// special", rev 2041805).
 //
 // The other three were wrong. 0x169 has an entry but no hit windows and no
 // hitboxes at all, so it cannot legitimately deal damage, yet it accounted
@@ -307,7 +308,10 @@ const ITEM_MAX_DAMAGE = {
   90: 10,
   56: 7, // Fox's Illusion — "Fox (SSBM)/Side special", rev 1958827
   57: 7, // Falco's Phantasm — "Falco (SSBM)/Side special", rev 1937761
-  99: 38, // Peach's turnips: 30% for the Stitch Face, and up to 8% more thrown hard — "Vegetable", rev 2057388
+  // Peach's turnips: 30% for the Stitch Face, and thrown, the face's damage
+  // less 0.4 plus 3 times the turnip's speed ("Peach (SSBM)/Down special",
+  // rev 2056240); 38 allows a throw at up to speed 2.8.
+  99: 38,
   61: 11, // Young Link's boomerang — "Young Link (SSBM)/Side special", rev 2058972
 };
 
@@ -465,7 +469,8 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
 // an item near the victim" scores 83.9% against the game's own attribution
 // — a Sheik camping needles has one on screen almost permanently, so it
 // accuses her of everything. Two gates fix that, both from documented
-// behaviour: a needle deals 3% flat (SSBWiki) and staling only reduces it,
+// behaviour: a needle deals 3% ("Sheik (SSBM)", rev 2059888, its moveset
+// table) and staling only reduces it,
 // and a projectile travels away from its owner, so the victim has to be on
 // the side they're facing. Gated, the same rule measures 97.0%.
 const PROJECTILE_RADIUS = 20;
@@ -720,12 +725,18 @@ const MOVE_TIMING_LOOKBACK = 4;
 
 // Staling only ever reduces a hit's damage, so allow barely any room above a
 // move's book value — and below it, exactly as much as staling can take.
-// Melee's stale-move queue holds a player's last nine moves, and each slot a
-// move occupies takes 9%, 8%, ... down to 1% off its damage — 45% at the very
-// most, and Melee has no freshness bonus (SSBWiki, "Stale Moves"). So no hit
-// lands below 55% of its move's book value. The one exception in play: a hit
-// on a held player from anyone but the one holding them is scaled down again,
-// by a common-data factor SSBWiki gives as half (ftcoll.c, x128). The replays
+// Melee's stale-move queue holds a player's last nine moves: ft_80089118
+// (src/melee/ft/ft_0881.c) walks nine entries of the table and, for each one
+// holding the move, takes that slot's value off its damage — it never adds
+// any, so Melee has no freshness bonus. The values are fighter data the game
+// loads (Fighter_804D6548) rather than code, and the replays show them
+// falling a percent a slot: a 3% pummel lands for 2.73, 2.49 and 2.28, 9%, 8%
+// and 7% off, and for 1.95, 35% off after five
+// (scripts/probe-pummel-bystanders.mjs). Nine slots take 45% at the very
+// most, so no hit lands below 55% of its move's book value. The one exception
+// in play: a hit on a held player from anyone but the one holding them is
+// scaled down again, by a common-data factor (ftcoll.c: damage *=
+// p_ftCommonData->x128) that the replays show is half. The replays
 // show it for a player being thrown as well, and for one grabbed on the very
 // frame the hit lands: a Sheik forward aerial dealt a thrown Marth 6.50, half
 // its 13, while the same swing dealt Donkey Kong, who wasn't held, the full
@@ -838,9 +849,10 @@ function freshHitlag(now, before) {
 }
 
 // When a hitbox connects, Melee freezes its owner as well as the fighter it
-// hit: "both the attacker and target are frozen in place for a certain number
-// of frames; the attacker in the frame when they landed the hit" (SSBWiki,
-// "Hitlag"). So a player whose own hitlag starts on the damage frame, without
+// hit, on that same frame: ftCo_Damage.c sets the attacker's hitlag with
+// ftCommon_CalcHitlag (src/melee/ft/ftcommon.c) from the damage just applied
+// to the victim, as the victim's own is set. So a player whose own hitlag
+// starts on the damage frame, without
 // their having taken damage on it, has just connected with something, and a
 // player with none has connected with nothing — nothing of their own body,
 // anyway: a projectile doesn't freeze whoever fired it. Either climber of an
@@ -882,6 +894,29 @@ function ownFreezePossible(state) {
   return !(inRange(state, GRABBING_RANGE) && state !== PUMMEL_STATE && !THROW_STATES.includes(state));
 }
 
+// Did this player's own fresh freeze on this frame (or Nana's) come from the
+// same damage as the victim's fresh hitlag? Melee computes both with
+// ftCommon_CalcHitlag (src/melee/ft/ftcommon.c): (int)((int)(dmg * x198 +
+// x19C) * mul), and that again times x1A0 for a fighter in Squat or
+// SquatWait; the attacker's is the same call with the damage applied to the
+// victim, their own motion state and their own multiplier (ftCo_Damage.c). So
+// the two are equal, unless the victim was crouching, which only shortens
+// theirs. Multipliers that differ between the two match neither, which leaves
+// the choice to whatever is asked next.
+const SQUAT_STATES = [0x27, 0x28]; // Squat, SquatWait
+function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, victimBefore) {
+  const victimHitlag = victimNow?.hitlagRemaining;
+  if (victimHitlag == null) return false;
+  const crouched = SQUAT_STATES.includes(victimBefore?.actionStateId);
+  for (const group of ["players", "followers"]) {
+    const now = frames[frameNumber]?.[group]?.[playerIdx]?.post;
+    const before = frames[frameNumber - 1]?.[group]?.[playerIdx]?.post;
+    if (!now || !before || now.percent > before.percent || !freshHitlag(now, before)) continue;
+    if (now.hitlagRemaining === victimHitlag || (crouched && victimHitlag < now.hitlagRemaining)) return true;
+  }
+  return false;
+}
+
 // Is this player frozen by a hit of their own — their hitlag starting on this
 // frame, or counting down from a frame it started on without their being hit?
 // A hitbox stays out while its owner is frozen and can catch a second player
@@ -918,17 +953,19 @@ function frozenByOwnHit(frames, frameNumber, playerIdx, group) {
   return null;
 }
 
-// A phantom hit — Melee's glancing blow, a hitbox reaching less than 0.01
-// units into a hurtbox — deals half damage with no knockback, freezes the
-// fighter it hits but not its owner, and holds the damage back until the
-// victim's freeze runs out (SSBWiki, "Glancing blow", rev 1985669).
+// A phantom hit — a hitbox that only just reaches a hurtbox, closer than a
+// common-data distance (ftColl_80076ED8 in src/melee/ft/ftcoll.c:
+// coll_distance below p_ftCommonData->x7A8) — deals half damage (0.5f * dmg)
+// with no knockback and logs the damage rather than applying it; the replays
+// show it freezing the fighter it hits but not its owner, and the damage
+// landing when that freeze runs out.
 // So that damage lands on a frame no hitbox touched, a whole freeze after the
 // attack: a Marth down smash froze a Sheik for 4 frames without moving her
 // percent, and the 5.50 — half its 11 — came on the frame she thawed. Read
 // there, move timing looks at the attack four or five frames late; this
 // reads it on the frame the freeze began instead, with the damage doubled
 // back. That frame must have carried no damage of its own, or only a throw's
-// release, which freezes no one (SSBWiki, "Hitlag", rev 2053724) — anything
+// release, which lands without freezing anyone (see resolveViaThrowRelease) — anything
 // else froze the victim itself, and the damage now is a laser or a tick that
 // happened to land as the freeze ran out. Nor can the victim have hit
 // anybody there: then the freeze was their own.
@@ -997,6 +1034,9 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
 }
 
 function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  // Candidates there only through an attack that clanked on this frame (see
+  // the clank rule below).
+  const clankProjected = new Set();
   const frame = frames?.[frameNumber];
   const victimPost = frame?.players[victimIndex]?.post;
   if (!victimPost) return null;
@@ -1086,11 +1126,19 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // above. Their last pre-hit state, one frame on, is where their attack
     // actually was.
     const before = frames[frameNumber - 1]?.players[otherIdx]?.post;
-    if (before && other.percent > before.percent) {
+    // A fighter whose attack clanked on this very frame is recorded already
+    // recoiling (ReboundStop), which hides an attack that hit a bystander as
+    // it clanked just the same; their last state before the clank, one frame
+    // on, is where it was.
+    const clankedNow = !!before && REBOUND_STATES.includes(other.actionStateId) && !REBOUND_STATES.includes(before.actionStateId);
+    if (before && (other.percent > before.percent || clankedNow)) {
       const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
       if (dist <= reach(projected.actionStateId) && isOnHitFrame(info.name, projected)) {
         const range = damage === null ? null : getMoveDamageRange(info.name, projected.actionStateId);
-        if (!range || (damage >= minimumDamage(range, heldByAnother) && damage <= range.max * MOVE_DAMAGE_CEILING)) return true;
+        if (!range || (damage >= minimumDamage(range, heldByAnother) && damage <= range.max * MOVE_DAMAGE_CEILING)) {
+          if (!(other.percent > before.percent)) clankProjected.add(otherIdx);
+          return true;
+        }
       }
     }
     return false;
@@ -1123,8 +1171,49 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   // nothing lost.
   const throwingVictim = (otherIdx) => !!thrownPair && thrownPair.attackerStates.includes(frames[frameNumber - 1]?.players[otherIdx]?.post?.actionStateId);
   if (victimFroze) live = live.filter((otherIdx) => throwingVictim(otherIdx) || ownHitlag(frames, frameNumber, otherIdx) !== false);
+  // Two attacks that clank freeze both fighters, each by its
+  // own hitbox's damage — ftColl_8007699C in src/melee/ft/ftcoll.c and its
+  // inlineA1 keep the larger of a fighter's own clanking damages — and a
+  // clanking move still hits a bystander on that frame. The fighter who hit
+  // the victim froze by the same damage the victim did
+  // (freezeMatchesVictimHitlag). So among candidates where one is recoiling
+  // from a clank, the one whose freeze matches the victim's landed the hit,
+  // and a recoiling fighter whose freeze doesn't — frozen by its own move —
+  // can't veto it below. Four of the 31 wrong answers over the first 200
+  // replays were this, each credited to the nearer of the two: Mario's
+  // forward tilt froze 6 with Fox's 6 as Jigglypuff, clanking with it, froze
+  // 7 four and a half units from Fox. Measured: 11 labelled hits right over
+  // the first 200 replays, the four clanks among them and 7 nothing had
+  // answered, and 6 over replays 401-600, one of them wrong before; nothing
+  // broken or lost on either. Before a candidate there only through a clank
+  // had to be singled out that way, it could win just by being the only
+  // candidate. That gave a wrong answer over replays 401-600 — a clank
+  // partner credited while the attacker it clanked with hit the victim from
+  // just out of reach — for one more right answer and one more wrong one
+  // left open there, and one right answer fewer over the first 200.
+  const recoiling = (otherIdx) => REBOUND_STATES.includes(frame.players[otherIdx]?.post?.actionStateId);
+  const clankFrozen = new Set();
+  let clankChosen = null;
+  if (victimFroze && live.some(recoiling)) {
+    const matches = (otherIdx) => freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, victimPost, prevVictimPost);
+    const matched = live.filter(matches);
+    // Two fighters recoil from every clank, and a freeze that matches the
+    // victim's for both of them can't say which one hit the victim.
+    const matchedRecoiling = others.filter((otherIdx) => recoiling(otherIdx) && matches(otherIdx));
+    if (matched.length === 1 && matchedRecoiling.every((otherIdx) => otherIdx === matched[0])) {
+      clankChosen = matched[0];
+      for (const otherIdx of others) {
+        if (otherIdx !== clankChosen && recoiling(otherIdx) && !matches(otherIdx)) clankFrozen.add(otherIdx);
+      }
+    } else {
+      // A candidate there only because their attack clanked on this frame has
+      // nothing else to show for the hit.
+      live = live.filter((otherIdx) => !clankProjected.has(otherIdx));
+    }
+  }
   let chosen = null;
   if (live.length === 1) chosen = live[0];
+  else if (clankChosen !== null) chosen = clankChosen;
   else {
     // Proximity is the weakest tie-break in this file, and it is the only
     // one this branch currently uses. Measured, 172 of its 223
@@ -1221,6 +1310,8 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (victimIsHeld && inRange(post.actionStateId, GRABBING_RANGE)) continue;
     // Nor a swing already spent on the victim: it is accounted for.
     if (spent.has(otherIdx)) continue;
+    // Nor a fighter frozen by a clank of their own (the clank rule above).
+    if (clankFrozen.has(otherIdx)) continue;
     if (chosenConnected && ownHitlag(frames, frameNumber, otherIdx) === false) continue;
     const dist = Math.hypot(post.positionX - victimPost.positionX, post.positionY - victimPost.positionY);
     if (dist < chosenDist * GRAB_PROXIMITY_RATIO) return null;
@@ -1404,7 +1495,9 @@ function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thro
     const otherBefore = frames[frameNumber - 1].players[otherIdx]?.post;
     if (!other || !otherBefore) continue;
     const dist = Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY);
-    if (dist <= RELEASE_ATTACKER_RADIUS && connectedThisFrame(frames, frameNumber, otherIdx) === true) return false;
+    // Frozen by a hit of their own that could have dealt this damage
+    // (frozenMoveDamageRange, by resolveViaAttackerFreeze).
+    if (dist <= RELEASE_ATTACKER_RADIUS && connectedThisFrame(frames, frameNumber, otherIdx) === true && freezeCouldDeal(frames, frameNumber, otherIdx, characterByIndex, now.percent - before.percent, false)) return false;
     // Hit on this frame mid-attack: they may have caught the thrown player as
     // they were caught themselves, a trade the freeze can't show.
     const attacking = isAttackState(otherBefore.actionStateId) && !GRAB_ONLY_STATES.includes(otherBefore.actionStateId);
@@ -1465,33 +1558,51 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
     // and 14.00 to Luigi, and the game gave Sheik's to Luigi. Measured: 3
     // labelled hits right over the first 200 replays, 7 over replays 201-400
     // and 3 over 401-600, 12 of the 13 wrong before; nothing broken. Without
-    // the guards the Mario hit went to Sheik and the Luigi hit to Fox; the
-    // second one also leaves open two hits, one each over 1-200 and 201-400,
-    // that the rule answered rightly without it, as they were before.
+    // the guards the Mario hit went to Sheik and the Luigi hit to Fox. Taken
+    // for anyone hit mid-attack, the second guard also left open two hits the
+    // rule had answered rightly, one each over 1-200 and 201-400; held to the
+    // victim's trade partners (below), it answers the one over 201-400 again,
+    // and still leaves the other open, where it was the victim who had hit
+    // the player caught mid-attack.
     const struckBeside = (i) => {
       const post = frames[frameNumber].players[i]?.post;
       const was = frames[frameNumber - 1].players[i]?.post;
       if (!post || !was || Math.hypot(post.positionX - now.positionX, post.positionY - now.positionY) > MOVE_HIT_FRAME_RADIUS) return false;
-      return connectedThisFrame(frames, frameNumber, i) === true || (post.percent > was.percent && isAttackState(was.actionStateId));
+      if (connectedThisFrame(frames, frameNumber, i) === true) return true;
+      // Hit mid-attack only stands for having traded with the victim when it
+      // was the victim who hit them — the reciprocal trade rule's own
+      // evidence; a player caught mid-attack by somebody else says nothing
+      // about the victim. Nana counts for the Ice Climbers. Measured: 1
+      // labelled hit right over replays 201-400 that had been left open, and
+      // nothing else changed there or over replays 1-200 and 401-600.
+      const tradedMidAttack = (p, w) => !!p && !!w && p.percent > w.percent && isAttackState(w.actionStateId) && p.lastHitBy === victimIndex;
+      return tradedMidAttack(post, was) || tradedMidAttack(frames[frameNumber].followers?.[i]?.post, frames[frameNumber - 1].followers?.[i]?.post);
     };
-    const tradedWithVictim = flyer.lastHitBy === victimIndex && !playerIndices.some((i) => i !== victimIndex && i !== flyerIdx && struckBeside(i));
+    const thrower = throwerOf(frames, frameNumber, flyerIdx, playerIndices);
+    // Nor the thrower, whose own connecting would credit the same player.
+    const tradedWithVictim = flyer.lastHitBy === victimIndex && !playerIndices.some((i) => i !== victimIndex && i !== flyerIdx && i !== thrower && struckBeside(i));
     if (flyer.percent > flyerBefore.percent && !letGoNow && !tradedWithVictim) continue;
     if (flyer.hitlagRemaining == null || noFreshHitlag(flyer, flyerBefore)) continue;
     if (Math.hypot(flyer.positionX - now.positionX, flyer.positionY - now.positionY) > THROWN_COLLISION_RADIUS) continue;
-    // Thrown within the lookback, and tumbling ever since.
-    for (let t = frameNumber - 1; t >= frameNumber - THROWN_COLLISION_LOOKBACK; t--) {
-      const state = frames[t]?.players[flyerIdx]?.post?.actionStateId;
-      if (state == null) break;
-      const pair = PAIRS[state];
-      if (pair) {
-        const by = playerIndices.filter((i) => i !== flyerIdx && pair.attackerStates.includes(frames[t].players[i]?.post?.actionStateId));
-        if (by.length === 1 && by[0] !== victimIndex) throwers.add(by[0]);
-        break;
-      }
-      if (!inRange(state, DAMAGE_RANGE)) break;
-    }
+    if (thrower !== null && thrower !== victimIndex) throwers.add(thrower);
   }
   return throwers.size === 1 ? { index: [...throwers][0], method: "thrown" } : null;
+}
+
+// Who threw this player, when they were thrown within the lookback and have
+// been tumbling ever since; null otherwise, or when it can't be told.
+function throwerOf(frames, frameNumber, flyerIdx, playerIndices) {
+  for (let t = frameNumber - 1; t >= frameNumber - THROWN_COLLISION_LOOKBACK; t--) {
+    const state = frames[t]?.players[flyerIdx]?.post?.actionStateId;
+    if (state == null) return null;
+    const pair = PAIRS[state];
+    if (pair) {
+      const by = playerIndices.filter((i) => i !== flyerIdx && pair.attackerStates.includes(frames[t].players[i]?.post?.actionStateId));
+      return by.length === 1 ? by[0] : null;
+    }
+    if (!inRange(state, DAMAGE_RANGE)) return null;
+  }
+  return null;
 }
 
 // When nothing before it explained the hit, the one player
@@ -1564,6 +1675,44 @@ const ATTACK_STATES = [187, 195, 256, 257]; // floor and edge attacks
 function isAttackState(state) {
   return state >= LOWEST_CHARACTER_STATE || ATTACK_STATES.includes(state) || ATTACK_STATE_RANGES.some((range) => inRange(state, range));
 }
+// A pummeler frozen by a hit of their own is only a suspect for damage a
+// pummel could have dealt. Pummels land on bystanders as well as the held
+// player — over replays 601-1000, 45 of the 46 labelled hits within reach of a
+// pummeler freezing on that frame were the pummel
+// (scripts/probe-pummel-bystanders.mjs) — but every Melee pummel deals 3%
+// ("<Character> (SSBM)/Pummel" for all 26 characters, each page's revision in
+// src/data/framedata-ssbwiki-pummels.json, written by
+// scripts/fetch-ssbwiki-pummels.mjs), and not 3.68: Marth's back throw let
+// Fox go for 3.68 as Jigglypuff pummelled Mario beside them, and her freeze
+// both turned the throw rule down and gave the freeze rule a wrong answer.
+// Measured: that hit right over the first 200 replays, now the throw rule's,
+// and nothing else changed there or over replays 401-600.
+//
+// Holding every move whose damage the frame data knows to its range as well
+// left 44 right answers open over the first 200 replays and 37 over replays
+// 401-600, nothing gained: a charged smash attack or special deals more than
+// the frame data's uncharged damage — a Fox up smash for 24.61, a Marth
+// Shield Breaker for 22 — so only pummels are held to it.
+function frozenMoveDamageRange(characterName, state) {
+  return state === PUMMEL_STATE ? getPummelDamageRange(characterName) : null;
+}
+// Could this player's own fresh freeze on this frame (or Nana's) have come
+// from dealing the victim this damage? True wherever it can't be told.
+function freezeCouldDeal(frames, frameNumber, playerIdx, characterByIndex, damage, heldByAnother) {
+  const info = characters.getCharacterInfo(characterByIndex?.get(playerIdx));
+  if (!info) return true;
+  const states = [];
+  for (const group of ["players", "followers"]) {
+    const now = frames[frameNumber]?.[group]?.[playerIdx]?.post;
+    const before = frames[frameNumber - 1]?.[group]?.[playerIdx]?.post;
+    if (now && before && !(now.percent > before.percent) && ownFreezePossible(now.actionStateId) && freshHitlag(now, before)) states.push(now.actionStateId);
+  }
+  if (!states.length) return true;
+  return states.some((state) => {
+    const range = frozenMoveDamageRange(info.name, state);
+    return !range || (damage >= minimumDamage(range, heldByAnother) && damage <= range.max * MOVE_DAMAGE_CEILING);
+  });
+}
 function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
@@ -1602,6 +1751,10 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
   if (froze.length !== 1) return null;
   const chosen = froze[0];
   if (!freezeLongEnough(frames, frameNumber, chosen, now.hitlagRemaining)) return null;
+  // Only damage their move could have dealt (frozenMoveDamageRange). A thrown
+  // victim's damage can include the throw's release, so it isn't checked.
+  const heldByAnother = inRange(before.actionStateId, HELD_RANGE) && !inRange(frames[frameNumber - 1].players[chosen]?.post?.actionStateId ?? -1, GRABBING_RANGE);
+  if (!THROWN_STATES.includes(before.actionStateId) && !freezeCouldDeal(frames, frameNumber, chosen, characterByIndex, now.percent - before.percent, heldByAnother)) return null;
   const chosenPost = frames[frameNumber].players[chosen].post;
   // A shield the chosen player's move could reach may be what they froze on.
   const chosenReach = reachOf(chosen, chosenPost.actionStateId);

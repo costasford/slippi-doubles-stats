@@ -57,6 +57,25 @@ export function getPummelHitFrame(characterName) {
   return { totalFrames: pummel.totalFrames, start, end };
 }
 
+/**
+ * The damage a character's pummel deals, as a {min, max} range in
+ * getMoveDamageRange's shape, or null where the data has none. Pummelling
+ * (state 217) isn't a state getMoveDamageRange reads. Every character's is 3%
+ * in the vendored data, as on each "<Character> (SSBM)/Pummel" page and in
+ * each "<Character> (SSBM)" moveset table
+ * (src/data/framedata-ssbwiki-pummels.json).
+ */
+export function getPummelDamageRange(characterName) {
+  let min = Infinity;
+  let max = 0;
+  for (const hitbox of movesFor(characterName)?.pummel?.hitboxes ?? []) {
+    if (typeof hitbox?.damage !== "number") continue;
+    min = Math.min(min, hitbox.damage);
+    max = Math.max(max, hitbox.damage);
+  }
+  return max > 0 ? { min, max } : null;
+}
+
 // The damage a throw's release deals the thrown player. It isn't a hitbox:
 // the vendored data keeps it in each throw's `throw` field, with the release's
 // angle and knockback.
@@ -204,7 +223,8 @@ const SSBWIKI_WINDOW_MOVES = {
 // - Fox's Firefox and Falco's Fire Bird once they launch (subaction 309): the
 //   vendored entry has the damage, 14% and 16%, but no window at all. The
 //   hitbox is out the whole way — 30 frames for Fox, 22 for Falco (SSBWiki,
-//   the "Up special" pages, revisions 2016029 and 1925443; libmelee has it on
+//   "Fox (SSBM)/Up special" and "Falco (SSBM)/Up special", revisions 2016029
+//   and 1925443; libmelee has it on
 //   every frame) — and real hits land on every counter of the state from 0:
 //   556 of Fox's over 0-29, 66 of Falco's over 0-21.
 // - Donkey Kong's aerial Spinning Kong (subaction 332): libmelee has it out on
