@@ -18,7 +18,7 @@
 
 import { State, characters } from "@slippi/slippi-js/node";
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove } from "./framedata.mjs";
-import { createStaleMoves, moveIdOf } from "./staleMoves.mjs";
+import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -295,8 +295,13 @@ const ITEM_NATURAL_EXPIRY_THRESHOLD = 2;
 const ITEM_MAX_DAMAGE = {
   54: 3, // Fox's laser — "Fox (SSBM)/Neutral special", rev 1911180
   55: 3, // Falco's laser — "Falco (SSBM)/Neutral special", rev 1440249
-  74: 3, // Fox's throw lasers — "Fox (SSBM)/Up throw" rev 1700321, "Back throw" rev 1929062, "Down throw" rev 2056887
-  75: 3, // Falco's throw lasers — "Falco (SSBM)/Up throw" rev 1562722, "Back throw" rev 2055945, "Down throw" rev 1562727
+  // Fox's and Falco's Blasters — the guns, out while their lasers fly (see
+  // resolveViaThrowLaser): capped at a laser's 3%, which a throw's lasers
+  // don't pass — "Fox (SSBM)/Up throw" rev 1700321, "Back throw" rev 1929062,
+  // "Down throw" rev 2056887; "Falco (SSBM)/Up throw" rev 1562722, "Back throw"
+  // rev 2055945, "Down throw" rev 1562727
+  74: 3,
+  75: 3,
   79: 3, // Sheik's needles — see resolveViaNeedleHit
   48: 6, // Mario's fireball — "Mario (SSBM)/Neutral special", rev 2057843
   105: 6, // Luigi's fireball — "Luigi (SSBM)/Neutral special", rev 1930256
@@ -628,18 +633,22 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
 // describes.
 //
 // Fox and Falco shoot lasers at the player they've just thrown
-// — during their up, back and down throws — and each is an item of its own
-// (types 74 and 75) dealing 2-3% ("Fox (SSBM)/Up throw", rev 1700321; "Back
-// throw", rev 1929062; "Falco (SSBM)/Up throw", rev 1562722; "Back throw",
-// rev 2055945). The projectile rules miss them: the shots fly up or behind
-// the thrower, not the way they face, and they rarely vanish on the victim.
+// — during their up, back and down throws — dealing 2% each ("Fox (SSBM)/Up
+// throw", rev 1700321; "Back throw", rev 1929062; "Falco (SSBM)/Up throw", rev
+// 1562722; "Back throw", rev 2055945; "Falco (SSBM)/Down throw"). What this
+// reads is the Blaster they fire them from: an item of its own, out beside the
+// thrown player while they shoot (types 74 and 75 — It_Kind_Fox_Blaster and
+// It_Kind_Falco_Blaster in the decomp's item kinds, which sit 18 below the
+// replays' ids — not the lasers, which are 54 and 55). The projectile rules
+// miss these hits: the shots fly up or behind the thrower, not the way they
+// face, and they rarely vanish on the victim.
 // Over the first 400 replays, 345 labelled hits left unresolved were these,
 // mostly 1.82% on the thrown player with the thrower still throwing
 // (scripts/classify-unresolved-labelled.mjs). So a hit no bigger than the
 // lasers out could deal goes to a thrower with lasers in reach of the player
 // they threw.
-const THROW_LASER_TYPES = [74, 75]; // Fox's, Falco's
-const FALCO_THROW_LASER = 75;
+const THROW_LASER_TYPES = [74, 75]; // Fox's and Falco's Blasters
+const FALCO_THROW_LASER = 75; // Falco's Blaster
 const THROW_LASER_RADIUS = 30;
 const THROW_LASER_LOOKBACK = 60;
 function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
@@ -1973,6 +1982,86 @@ const EXACT_DAMAGE_TOLERANCE = 0.011;
 const SMASH_CHARGE_BOUND = 1.4;
 const SMASH_MOVE_IDS = [10, 11, 12];
 
+// A projectile's owner doesn't freeze when it hits,
+// so a projectile that vanished near the victim on this frame, or is still
+// beside them, is a suspect too, dealing its own whole-number damage times its
+// owner's stale factor when it appeared (it_80272460 fixes it then) — halved on
+// a held or thrown player, whoever owns it: "all lasers that hit the thrown
+// opponent during the throw deal half damage" ("Falco (SSBM)/Down throw").
+// Each character's own projectiles, by the item type the replays record (the
+// decomp's item kinds, 18 below: It_Kind_Fox_Laser is the replays' 54), with
+// the damage their Melee pages give — which the replays over the tuning files
+// match (scripts/probe-stale-damage.mjs --items): Fox's and Falco's lasers
+// deal 3% from the Blaster ("Fox (SSBM)/Neutral special", "Falco
+// (SSBM)/Neutral special"; 1,551 of Falco's 1,574 laser hits) and 2% fired
+// from a throw ("Fox (SSBM)/Up throw", "Falco (SSBM)/Down throw"); Sheik's
+// needles 3% ("Sheik (SSBM)"; 1,392 of 1,418) and Vanish 12% ("Sheik
+// (SSBM)/Up special"); Samus's bomb 4% ("Samus (SSBM)/Down special") and
+// missiles 5% homing or 12% super ("Samus (SSBM)/Side special"); the Illusion
+// and Phantasm afterimages 7%; Mario's and Luigi's fireballs 6% and Dr. Mario's
+// pill 8% (their "Neutral special" pages); Pikachu's Thunder Jolt 7% grounded
+// or 10% aerial ("Pikachu (SSBM)/Neutral special"). Not the Blasters
+// themselves (74, 75), which are Fox's and Falco's guns, nor Samus's grapple
+// beam (96), whose recorded position is at Samus's end of it. A projectile
+// sent back by a reflector changes owner and damage, and isn't read here.
+//
+// A projectile that hits on the frame it's fired never shows in the item
+// list, so its shooter counts as a suspect too, mid-move, facing the victim and
+// within 60 units (FIRING_MOVES). And src/staleMoves.mjs counts those shots,
+// and doesn't take a Blaster for what it fired: a Fox firing thirteen lasers
+// into a held Jigglypuff had had all thirteen counted as one push, so the laser
+// that followed didn't fit.
+//
+// Measured against the attack-instance record: over the tuning files, the
+// broken hits the rules got wrong fell from 4 to 1 (a Samus grapple beam,
+// whose position isn't where it hits), labelled unchanged, none new; over the
+// 700 held-out games of files 2101-2800, broken 16 to 8 and labelled 94 to 85,
+// none new — nearly all a needle or laser of 1.1% to 1.5% on a held player,
+// credited to the holder; the Wii games stayed at 100%. Nothing changed over
+// replays 1-600.
+const PROJECTILE_DAMAGES = {
+  Fox: { 54: "laser", 56: [7] },
+  Falco: { 55: "laser", 57: [7] },
+  Sheik: { 79: [3], 80: [3], 85: [12] },
+  Samus: { 93: [4], 95: [5, 12] },
+  Mario: { 48: [6] },
+  Luigi: { 105: [6] },
+  "Dr. Mario": { 49: [8] },
+  Pikachu: { 89: [7, 10], 90: [7, 10] },
+};
+const THROW_MOVE_IDS = [53, 54, 55, 56];
+const EXACT_ITEM_RADIUS = 25;
+const EXACT_VANISHED_ITEM_RADIUS = 60;
+
+// The same damages by the move that fires them, for a projectile that hit on
+// the frame it was fired, which the item list never shows (see FIRING_MOVES).
+const FIRING_DAMAGES = {
+  Fox: { 18: [3], 53: [2], 54: [2], 55: [2], 56: [2] },
+  Falco: { 18: [3], 53: [2], 54: [2], 55: [2], 56: [2] },
+  Sheik: { 18: [3] },
+  Mario: { 18: [6] },
+  Luigi: { 18: [6] },
+  "Dr. Mario": { 18: [8] },
+  Pikachu: { 18: [7, 10] },
+  Samus: { 19: [5, 12], 21: [4] },
+};
+
+function projectileDamages(characterName, typeId, spawnMoveId) {
+  const entry = PROJECTILE_DAMAGES[characterName]?.[typeId];
+  if (entry === "laser") return THROW_MOVE_IDS.includes(spawnMoveId) ? [2] : [3];
+  return entry ?? null;
+}
+
+function damageFitsExactly(damage, damages, factors, scale, smash) {
+  return factors.some((f) =>
+    damages.some((dmg) => {
+      const expected = Math.fround(dmg * f) * scale;
+      if (Math.abs(expected - damage) <= EXACT_DAMAGE_TOLERANCE) return true;
+      return smash && damage >= expected - EXACT_DAMAGE_TOLERANCE && damage <= expected * SMASH_CHARGE_BOUND + EXACT_DAMAGE_TOLERANCE;
+    }),
+  );
+}
+
 function hitboxDamages(characterName, state) {
   if (state === PUMMEL_STATE) {
     const range = getPummelDamageRange(characterName);
@@ -1991,7 +2080,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   const damage = now.percent - before.percent;
   if (!(damage > 0)) return null;
   const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId);
-  const fits = [];
+  const fits = new Set();
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex) continue;
     const other = frames[frameNumber].players[otherIdx]?.post;
@@ -2015,17 +2104,58 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame }),
     ].filter((f) => f !== null);
-    const smash = SMASH_MOVE_IDS.includes(moveId);
-    const fitsExactly = factors.some((f) =>
-      damages.some((dmg) => {
-        const expected = Math.fround(dmg * f) * scale;
-        if (Math.abs(expected - damage) <= EXACT_DAMAGE_TOLERANCE) return true;
-        return smash && damage >= expected - EXACT_DAMAGE_TOLERANCE && damage <= expected * SMASH_CHARGE_BOUND + EXACT_DAMAGE_TOLERANCE;
-      }),
-    );
-    if (fitsExactly) fits.push(otherIdx);
+    if (damageFitsExactly(damage, damages, factors, scale, SMASH_MOVE_IDS.includes(moveId))) fits.add(otherIdx);
   }
-  return fits.length === 1 ? { index: fits[0], method: "exact-damage" } : null;
+  {
+    const nowItems = frames[frameNumber].items ?? [];
+    const beforeItems = frames[frameNumber - 1].items ?? [];
+    const present = new Set(nowItems.map((item) => item.spawnId));
+    const earlier = new Set(beforeItems.map((item) => item.spawnId));
+    // Near the victim the frame before (one that vanished on the hit can have
+    // been a frame's flight away), or fired on this very frame and already
+    // beside them.
+    const suspects = [
+      ...beforeItems.map((item) => ({ item, vanished: !present.has(item.spawnId), dist: Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY) })),
+      ...nowItems.filter((item) => !earlier.has(item.spawnId)).map((item) => ({ item, vanished: false, dist: Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) })),
+    ];
+    for (const { item, vanished, dist } of suspects) {
+      const owner = item.owner;
+      if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || fits.has(owner)) continue;
+      const info = characters.getCharacterInfo(characterByIndex?.get(owner));
+      if (!info || !PROJECTILE_DAMAGES[info.name]?.[item.typeId] || isStuckNeedle(item)) continue;
+      if (vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue;
+      if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) continue;
+      if (reflections(frames, frameNumber, item.spawnId, owner) > 0) continue;
+      const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+      if (!spawn || spawn.owner !== owner) continue;
+      const factors = [
+        staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+        staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+      ].filter((f) => f !== null);
+      if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId), factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+    }
+    // A shot fired and landed on this very frame: its shooter mid-move, facing
+    // the victim and close enough.
+    for (const shooterIdx of playerIndices) {
+      if (shooterIdx === victimIndex || fits.has(shooterIdx)) continue;
+      const shooter = frames[frameNumber].players[shooterIdx]?.post;
+      const info = characters.getCharacterInfo(characterByIndex?.get(shooterIdx));
+      if (!shooter || !info || !FIRING_DAMAGES[info.name]) continue;
+      if (Math.hypot(shooter.positionX - now.positionX, shooter.positionY - now.positionY) > FIRING_RADIUS) continue;
+      if ((now.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) continue;
+      for (const post of [shooter, frames[frameNumber - 1].players[shooterIdx]?.post]) {
+        const moveId = post ? moveIdOf(info.name, post.actionStateId) : null;
+        const damages = FIRING_DAMAGES[info.name][moveId];
+        if (!damages || !FIRING_MOVES[info.name]?.includes(moveId)) continue;
+        const factor = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, shooterIdx, moveId);
+        if (factor !== null && damageFitsExactly(damage, damages, [factor], held ? HELD_DAMAGE_SCALE : 1, false)) {
+          fits.add(shooterIdx);
+          break;
+        }
+      }
+    }
+  }
+  return fits.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
 }
 
 /** The player the game's attack-instance record names as having hit the victim on this frame, or null. */

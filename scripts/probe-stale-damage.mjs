@@ -90,6 +90,11 @@ const restartTally = new Map();
 // the resolver with the instance record switched off — and score it by the
 // same instance-named attackers (column "simulated").
 const SIMULATE = process.argv.includes("--simulate");
+// --items: for every projectile hit, the whole-number damage it divides out to
+// (at spawn, now, or before its own push, in that order), by character, item
+// type and move — what a projectile's exact damage has to be read from.
+const ITEMS = process.argv.includes("--items");
+const itemBases = new Map(); // "character type T move M" -> Map(base or "x.xx?" -> count)
 let simulatorFor = null;
 if (SIMULATE) {
   process.env.SDS_DISABLE_METHODS = [process.env.SDS_DISABLE_METHODS, "instance"].filter(Boolean).join(",");
@@ -409,6 +414,14 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
           ok,
         };
         pushes.push({ attacker, moveId, pushKey });
+        if (ITEMS && projectile) {
+          const ik = `${character} type ${projectile.typeId} move ${moveId}`;
+          if (!itemBases.has(ik)) itemBases.set(ik, new Map());
+          const whole = [factor.spawn, factor.now, factor.before].find((f) => f !== null && wholeNumber(d / (f * scale)));
+          const label = whole !== undefined ? String(Math.round(d / (whole * scale))) : `${(d / ((factor.spawn ?? factor.now) * scale)).toFixed(2)}?`;
+          const bases = itemBases.get(ik);
+          bases.set(label, (bases.get(label) ?? 0) + 1);
+        }
         if (CANDIDATES && moveId !== 1) {
           const attackerFits = damageFits(character, origin.state, [factor.now, factor.before, factor.spawn], scale, d);
           if (attackerFits !== null) {
@@ -499,6 +512,14 @@ if (CANDIDATES) {
   for (const [label, t] of [["all scored hits", tells.all], ["broken hits (lastHitBy invalid)", tells.broken], ["held player, not by the holder", tells.held]]) {
     console.log(`  ${label}: ${t.hits} with hitbox data; the attacker's move fits ${t.attackerFits} (${pct(t.attackerFits, t.hits)})`);
     console.log(`    another player mid-attack within ${CANDIDATE_RADIUS}: ${t.withOthers}; one of them fits too ${t.otherFits} (${pct(t.otherFits, t.withOthers)}); the attacker fits and nobody else does ${t.attackerAlone} (${pct(t.attackerAlone, t.withOthers)})`);
+  }
+}
+if (ITEMS) {
+  console.log("\nprojectile hits by the whole-number damage they divide out to (a value with ? divided out to no whole number):");
+  for (const [ik, bases] of [...itemBases].sort((a, b) => [...b[1].values()].reduce((s, n) => s + n, 0) - [...a[1].values()].reduce((s, n) => s + n, 0))) {
+    const total = [...bases.values()].reduce((s, n) => s + n, 0);
+    const shown = [...bases].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([base, n]) => `${base} x${n}`);
+    console.log(`  ${ik} (${total}): ${shown.join(", ")}${bases.size > 12 ? `, ... ${bases.size - 12} more` : ""}`);
   }
 }
 if (RESTARTS) {

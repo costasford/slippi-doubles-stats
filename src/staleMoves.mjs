@@ -61,6 +61,27 @@ const VANISHED_PROJECTILE_RADIUS = 60;
 // rather than the move that made them: whatever Peach pulls from the ground
 // (a turnip, or a Bob-omb) and the bombs Link and Young Link pull out.
 const THROWN_ITEM_TYPES = new Set([99]);
+// Items that are a character's weapon rather than anything it fires, never
+// the projectile that hit: Fox's and Falco's Blasters and Link's and Young
+// Link's bows (It_Kind_Fox_Blaster, _Falco_Blaster, _Link_Bow, _CLink_Bow in the
+// decomp's item kinds, 18 below the ids the replays record). A Fox's Blaster
+// sat beside the player his lasers were hitting for 120 frames, and taken for
+// the projectile, every laser counted as the same one.
+const WEAPON_ITEM_TYPES = new Set([74, 75, 76, 77]);
+// A projectile that hits on the frame it's fired never shows in the replay's
+// item list, and a laser freezes nobody. What shows is its shooter, mid-move,
+// facing the player it hit: the moves that fire one, by character.
+export const FIRING_MOVES = {
+  Fox: [18, 53, 54, 55, 56],
+  Falco: [18, 53, 54, 55, 56],
+  Sheik: [18],
+  Mario: [18],
+  Luigi: [18],
+  "Dr. Mario": [18],
+  Pikachu: [18],
+  Samus: [19, 21],
+};
+export const FIRING_RADIUS = 60;
 const PULLING_MOVES = { Peach: [21], Link: [21], "Young Link": [21] };
 // How far back from a projectile's first frame to look for the move that made
 // it: a laser can first show up after its owner has left the Blaster.
@@ -216,6 +237,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     const pushes = [];
     if (frame?.players && prev?.players) {
       const present = new Set((frame.items ?? []).map((item) => item?.spawnId));
+      const previous = new Set((prev.items ?? []).map((item) => item?.spawnId));
       // A fighter frozen by a hit of their own starting on this frame.
       const frozeFresh = (p) => {
         const now = frame.players[p]?.post;
@@ -231,28 +253,45 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const raw = post.lastHitBy;
           let attacker = game.playerIndices.includes(raw) && !(raw === v && group === "players") ? raw : null;
           // The projectile that hit: one its owner lost on this frame, nearest
-          // the victim, or else one still beside them.
+          // the victim, or else one beside them — still there, or fired on this
+          // very frame.
           const projectileOf = (owner) => {
             let best = null;
             let bestScore = Infinity;
-            for (const item of prev.items ?? []) {
-              if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner)) continue;
-              const dist = Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY);
-              const vanished = !present.has(item.spawnId);
-              if (dist > (vanished ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS)) continue;
+            const consider = (item, dist, vanished) => {
+              if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId)) return;
+              if (dist > (vanished ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS)) return;
               const score = (vanished ? 0 : 1000) + dist;
               if (score < bestScore) {
                 bestScore = score;
                 best = item;
               }
+            };
+            for (const item of prev.items ?? []) consider(item, Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY), !present.has(item.spawnId));
+            for (const item of frame.items ?? []) {
+              if (previous.has(item.spawnId)) continue;
+              consider(item, Math.hypot(item.positionX - post.positionX, item.positionY - post.positionY), false);
             }
             return best;
           };
           const throwRelease = THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING);
           const note = (what) => trace?.({ frame: j, victim: v, group, attacker, damage: post.percent - before.percent, what });
+          // A shooter mid-move, facing the victim and close enough for what they
+          // fired on this frame to have hit on it (see FIRING_MOVES).
+          const firing = (p) => {
+            const shooter = frame.players[p]?.post;
+            if (!shooter || Math.hypot(shooter.positionX - post.positionX, shooter.positionY - post.positionY) > FIRING_RADIUS) return null;
+            if ((post.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) return null;
+            for (const t of [j, j - 1]) {
+              const at = game.sims.get(`players${p}`)?.byFrame.get(t);
+              if (at && FIRING_MOVES[game.names.get(p)]?.includes(at.moveId)) return at;
+            }
+            return null;
+          };
           if (attacker === null) {
             const someoneFroze = game.playerIndices.some((p) => p !== v && frozeFresh(p));
-            if (group !== "players" || !(freshFreeze || someoneFroze || projectileOf(null))) {
+            const someoneFiring = game.playerIndices.some((p) => p !== v && firing(p));
+            if (group !== "players" || !(freshFreeze || someoneFroze || someoneFiring || projectileOf(null))) {
               note("broken, no sign of a hit");
               continue;
             }
@@ -268,6 +307,15 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             const spawn = game.spawns.get(item.spawnId);
             if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance });
             note(spawn ? `projectile type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${spawn.thrown ? " (thrown item, no push)" : ""}` : `projectile type ${item.typeId} with no spawn record`);
+            continue;
+          }
+          // A projectile fired and landed on this frame, which the item list
+          // never shows: the shot's own attack instance (each Blaster shot is a
+          // new one).
+          const shot = attackerFroze || freshFreeze || throwRelease ? null : firing(attacker);
+          if (shot) {
+            pushes.push({ player: attacker, moveId: shot.moveId, key: shot.instance });
+            note(`unseen projectile, shooter in state ${shot.state} move ${shot.moveId} instance ${shot.instance}`);
             continue;
           }
           // A hit shows as the victim freezing, or the attacker (a Shine landing

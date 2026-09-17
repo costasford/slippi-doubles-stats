@@ -12,7 +12,8 @@
 // from everything else, and scores them separately on labelled and broken
 // hits, per method. It also counts how often the instance and a valid
 // lastHitBy disagree, which should be never. Every error goes to
-// instance-errors.json in the working directory.
+// instance-errors.json in the working directory, and every broken hit the
+// rules leave open, with the attacker the game names, to instance-open.json.
 //
 // Usage: node scripts/validate-instance-truth.mjs <folder> [--from N] [--limit N]
 
@@ -56,6 +57,7 @@ let games = 0;
 let instanceDisagreesWithLastHitBy = 0;
 const disagreementSamples = [];
 const errors = [];
+const open = [];
 
 for (const file of walk(root).slice(FROM, LIMIT)) {
   let settings, frames;
@@ -110,6 +112,13 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       }
       if (!guess) {
         kind.unresolved++;
+        // Broken hits left open are hits the tool exists for, unanswered:
+        // recorded with who the game says landed them.
+        if (!labelled) {
+          const tp = f.players[truth]?.post;
+          const was = prev.players[truth]?.post;
+          open.push({ file: base, frame: k, victim: v, truth, dmg: Number(dmg.toFixed(2)), victimSt: st, victimHitlag: post.hitlagRemaining, truthSt: tp?.actionStateId, truthStBefore: was?.actionStateId, truthHitlag: tp?.hitlagRemaining, truthDist: tp ? Number(Math.hypot(tp.positionX - post.positionX, tp.positionY - post.positionY).toFixed(1)) : null });
+        }
         continue;
       }
       if (!kind.byMethod.has(guess.method)) kind.byMethod.set(guess.method, { correct: 0, wrong: 0 });
@@ -147,3 +156,5 @@ for (const [name, kind] of Object.entries(kinds)) {
 }
 fs.writeFileSync("instance-errors.json", JSON.stringify(errors, null, 2), "utf8");
 console.log(`\n${errors.length} errors written to instance-errors.json`);
+fs.writeFileSync("instance-open.json", JSON.stringify(open, null, 2), "utf8");
+console.log(`${open.length} broken hits left open written to instance-open.json`);

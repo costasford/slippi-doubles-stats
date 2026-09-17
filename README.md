@@ -71,7 +71,13 @@ players, hence the hard gate.
     (`src/staleMoves.mjs`), the one player who connected on that frame whose
     move comes out to exactly the damage taken is the attacker: a Pikachu's
     jab, staled nine times, deals a held player 2% × 0.55 × 0.5 = 0.55, which
-    no pummel can.
+    no pummel can. A projectile's owner doesn't freeze, so projectiles are
+    read the same way — one that vanished near the victim, or is still
+    beside them, dealing its Melee page's damage (a laser's 3%, 2% fired from
+    a throw, a needle's 3%) times its owner's stale factor when it appeared,
+    halved on a held or thrown player whoever owns it. One that hits on the
+    frame it's fired never shows in the replay, so its shooter, mid-shot and
+    facing the victim, counts instead.
   - **Throws** — a throw's damage lands on the frame it lets go, when the
     thrown player is already in a damage animation, so the pairing is read a
     frame earlier. A thrown player caught by somebody else's attack
@@ -191,7 +197,7 @@ players, hence the hard gate.
   hitbox would deal on any frame can be worked out.
   `scripts/probe-stale-damage.mjs` checks it against replays that name every
   attacker: over 140 games recorded by Slippi 3.19, a hit's damage divided by
-  the rebuilt table's stale factor came out a whole hitbox damage for 97.9%
+  the rebuilt table's stale factor came out a whole hitbox damage for 98.0%
   of hits, against 52.0% with staling ignored.
 - **`src/doublesConversionComputer.mjs`**, **`doublesComboComputer.mjs`** —
   vendored + restructured copies of upstream's computers: one state slot per
@@ -325,9 +331,9 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.91%** of labelled hits (103,392 correct, 94 wrong), in line
-with the older replays. On the broken hits they score **99.13%** (1,829
-correct, 16 wrong). That first measure of the hits this tool exists for
+right on **99.92%** of labelled hits (103,401 correct, 85 wrong), in line
+with the older replays. On the broken hits they score **99.57%** (1,837
+correct, 8 wrong). That first measure of the hits this tool exists for
 had come in at 97.18% (52 wrong), and most of the gap was hits on a player
 being held: a needle or a laser that vanished on them, credited to whoever
 held them, and real pummels credited to a bystander mid-swing beside them.
@@ -338,9 +344,12 @@ carry the record, the two took the broken hits' wrong answers there from 49
 to 13 without adding one; on the held-out games, from 52 to 19, turning one
 right answer wrong — a Fox's shine on a Ganondorf held by a Pikachu, which
 froze with him on its own pummel's hit frame. Reading each hit's exact
-damage then took them from 13 to 4 on the 497 games — the 4 left are
+damage then took them from 13 to 4 on the 497 games — the 4 left were
 projectiles, whose owner doesn't freeze — and from 19 to 16 on the held-out
-games, with no new wrong answer on either. Six in-person games recorded on a
+games, with no new wrong answer on either. Reading projectiles' exact damage
+too took them to 1 on the 497 games and to 8 on the held-out ones, again
+with none new: nearly all a needle or a laser of 1.1% to 1.5% on a held
+player, credited to the holder. Six in-person games recorded on a
 Wii score 100% on both throughout. On those replays the rules don't
 have to guess — the game's record answers — but on every older replay
 they're all there is, which is what the next rules are measured against.
