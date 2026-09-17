@@ -221,7 +221,7 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 
 Across the first 600 replays of one real doubles collection (86,020
 labelled hits), the resolver's own answers are right **99.93%** of the time
-— 83,097 correct, 60 wrong. With the game's answer hidden it declines
+— 83,099 correct, 58 wrong. With the game's answer hidden it declines
 3.3% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
@@ -279,6 +279,9 @@ Counting a move whose clean and late hitboxes run back to back as one
 swing, for the 76 moves the replays show never hitting a player twice in
 one (`src/data/spent-span-moves.json`), then took development's wrong
 answers to 41, with the unseen replays' at 19 and nothing broken.
+Telling a held player's hits apart from whoever holds them — built where the
+game's own record could measure it, below — then took development's to 39,
+again with nothing broken, and left the unseen replays untouched.
 
 **The hits it exists for** — labelled hits can only measure the resolver
 where the game already had the answer. Replays recorded by Slippi 3.16.0 or
@@ -293,13 +296,22 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.90%** of labelled hits (103,356 correct, 107 wrong), in line
-with the older replays. On the broken hits they score **97.18%** (1,793
-correct, 52 wrong): the first measure of the hits this tool exists for, and
-most of the gap is the grab rule, still too often crediting whoever holds a
-player for a third party's hit. On those replays the rules don't have to
-guess — the game's record answers — but on every older replay they're all
-there is, which is what the next rules are measured against.
+right on **99.91%** of labelled hits (103,390 correct, 96 wrong), in line
+with the older replays. On the broken hits they score **98.97%** (1,826
+correct, 19 wrong). That first measure of the hits this tool exists for
+had come in at 97.18% (52 wrong), and most of the gap was hits on a player
+being held: a needle or a laser that vanished on them, credited to whoever
+held them, and real pummels credited to a bystander mid-swing beside them.
+So a held player's hit is now read from a projectile's own record of it
+first, and a pummel is known by its hit frame, the freeze it leaves on the
+pummeler and its 3%. Built on the other 497 games in the collection that
+carry the record, the two took the broken hits' wrong answers there from 49
+to 13 without adding one; on the held-out games they turned one right
+answer wrong — a Fox's shine on a Ganondorf held by a Pikachu, which froze
+with him on its own pummel's hit frame. Six in-person games recorded on a
+Wii score 100% on both, before and after. On those replays the rules don't
+have to guess — the game's record answers — but on every older replay
+they're all there is, which is what the next rules are measured against.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking
 35 nets the same as fixing 81 and breaking none. `scripts/diff-variants.mjs`

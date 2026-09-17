@@ -1889,6 +1889,52 @@ function instanceIndex(frames, playerIndices) {
   return index;
 }
 
+// The one player beside a held victim whose pummel landed on this frame (see
+// the held branch of resolveAttacker), or null.
+const PUMMEL_REACH = 20;
+function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByIndex) {
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before) return null;
+  // Frozen on this frame, and on their pummel's own hit frame
+  // (getPummelHitFrame, as disambiguateByPummelHitFrame reads it): a holder
+  // also freezes when somebody else hits the player they hold, pummel or not.
+  // A Jigglypuff at counter 7 of her pummel, whose hitbox is out on 10-11,
+  // froze as a thrown Falco's body hit the Luigi she held for 3.00 — its 6,
+  // halved — credited to the Marth who had thrown him.
+  const pummelers = others.filter((otherIdx) => {
+    const other = frames[frameNumber].players[otherIdx]?.post;
+    if (other?.actionStateId !== PUMMEL_STATE || Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > PUMMEL_REACH) return false;
+    const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+    const hitFrame = info && getPummelHitFrame(info.name);
+    if (!hitFrame) return false;
+    const loopFrame = other.actionStateCounter % hitFrame.totalFrames;
+    return loopFrame >= hitFrame.start && loopFrame <= hitFrame.end && connectedThisFrame(frames, frameNumber, otherIdx) === true;
+  });
+  if (pummelers.length !== 1) return null;
+  // Nor when somebody else within their move's reach of the victim connected
+  // on this frame too, frozen as long as the victim (freezeMatchesVictimHitlag
+  // — the freeze follows the damage applied, halved or not): their hit,
+  // halved on a held player, can fit a staled pummel as well — a jab that
+  // dealt 2.00 did. Frozen by a hit on somebody else, they don't count: a
+  // Marth back aerial landing elsewhere stood a real pummel down.
+  const alsoConnected = others.some((otherIdx) => {
+    if (otherIdx === pummelers[0] || connectedThisFrame(frames, frameNumber, otherIdx) !== true) return false;
+    if (!freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, now, before)) return false;
+    const other = frames[frameNumber].players[otherIdx]?.post;
+    const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
+    const otherInfo = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+    const reach = Math.max(MOVE_HIT_FRAME_RADIUS, otherInfo ? (getMoveReach(otherInfo.name, other.actionStateId) ?? 0) : 0, otherInfo && was ? (getMoveReach(otherInfo.name, was.actionStateId) ?? 0) : 0);
+    return Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) <= reach;
+  });
+  if (alsoConnected) return null;
+  const info = characters.getCharacterInfo(characterByIndex?.get(pummelers[0]));
+  const range = info ? getPummelDamageRange(info.name) : null;
+  const damage = now.percent - before.percent;
+  if (!range || damage < minimumDamage(range, false) || damage > range.max * MOVE_DAMAGE_CEILING) return null;
+  return pummelers[0];
+}
+
 /** The player the game's attack-instance record names as having hit the victim on this frame, or null. */
 export function attackerByInstance(frames, frameNumber, victimIndex, playerIndices) {
   const instance = frames?.[frameNumber]?.players[victimIndex]?.post?.instanceHitBy;
@@ -1954,6 +2000,46 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     // active hit frame of a real move, that outranks "whoever is holding
     // them" — a pummel still wins on its own merits, since pummels have
     // hit-frame data of their own to match on.
+    //
+    // A pummel that lands freezes the pummeler on that frame, like any
+    // hitbox, and deals the pummel's own damage — 3% for every character,
+    // staled, and never halved, since it's the holder's
+    // (getPummelDamageRange). So when exactly one player right beside the
+    // held victim is pummelling, on their pummel's hit frame, froze fresh on
+    // this frame, and the damage fits their pummel, the pummel landed
+    // (pummelThatLanded); move timing is not asked, as it had credited a
+    // bystander on an active frame for real pummels. It's asked before the
+    // item rules below, too: a needle that hits a held player is halved, and
+    // one of them took the credit for a 3.00 pummel.
+    //
+    // Then a projectile that hits a held player is its owner's hit like any
+    // other, halved like any hit from someone other than the holder (ftcoll.c
+    // scales it by p_ftCommonData->x128), so the rules that read an item's
+    // own record of a hit are asked before move timing and before the grab
+    // pairing that would credit the holder.
+    //
+    // Measured against the game's attack-instance record, on replays recorded
+    // by Slippi 3.18 and 3.19 (scripts/validate-instance-truth.mjs): of the
+    // broken hits the rules got wrong over the tuning files, 49 — about 30 of
+    // them a needle or laser that vanished on a held player, credited to
+    // whoever held them, 7 a real pummel credited to a bystander — fell to
+    // 13, with none new; over the 700 held-out games of files 2101-2800, 52
+    // fell to 19 and the labelled hits' wrong answers from 102 to 96. The
+    // held-out games' one new wrong answer was a Fox's Shine on a Ganondorf a
+    // Pikachu held, for 2.02, freezing the Pikachu with him on its pummel's
+    // hit frame. The Shine is electric, so it froze Ganondorf half again as
+    // long as Fox (4 frames against 3), and the check for a second hit landing
+    // with a pummel, which asks for equal freezes, passed Fox over. Over
+    // replays 1-600, which carry no attack-instance record, 2 labelled hits
+    // went right in development and nothing else changed.
+    const pummeler = pummelThatLanded(frames, frameNumber, victimIndex, others, characterByIndex);
+    if (pummeler !== null && allow({ index: pummeler, method: "paired" })) return { index: pummeler, method: "paired" };
+    const byItem =
+      allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
+      allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+      allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
+      allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices));
+    if (byItem) return byItem;
     const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
     if (struck) return struck;
     let candidates = others.filter((otherIdx) => {
