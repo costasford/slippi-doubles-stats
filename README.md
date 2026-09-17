@@ -253,8 +253,8 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 
 Across the first 600 replays of one real doubles collection (86,020
 labelled hits), the resolver's own answers are right **99.93%** of the time
-— 83,101 correct, 56 wrong. With the game's answer hidden it declines
-3.3% of those hits rather than guess — and some of those were never
+— 84,736 correct, 56 wrong. With the game's answer hidden it declines
+1.4% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
 `lastHitBy` and never reach the fallbacks at all.
@@ -316,7 +316,14 @@ game's own record could measure it, below — then took development's to 39,
 again with nothing broken, and left the unseen replays untouched. Reading
 each hit's exact damage off the rebuilt stale-move tables then took the
 unseen replays' wrong answers to 17, with development's still at 39 and
-nothing broken.
+nothing broken. Exact damage then took over the hits the rules had declined
+outright: a player Donkey Kong is carrying, a phantom hit read from the frame
+its freeze began, and a last pass over whatever nothing else answered, where
+one player's move or projectile fits the damage exactly, the victim froze on
+the frame, and the move's own hitboxes were out. That answered 1,638 hits
+across the 600 replays — 445, 587 and 606 by slice, the last of those unseen —
+without a single wrong answer or a right one lost, taking the share declined
+from 3.3% to 1.4%.
 
 **The hits it exists for** — labelled hits can only measure the resolver
 where the game already had the answer. Replays recorded by Slippi 3.16.0 or
@@ -331,7 +338,7 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.92%** of labelled hits (103,401 correct, 85 wrong), in line
+right on **99.92%** of labelled hits (105,303 correct, 86 wrong), in line
 with the older replays. On the broken hits they score **99.57%** (1,837
 correct, 8 wrong). That first measure of the hits this tool exists for
 had come in at 97.18% (52 wrong), and most of the gap was hits on a player
@@ -349,9 +356,16 @@ projectiles, whose owner doesn't freeze — and from 19 to 16 on the held-out
 games, with no new wrong answer on either. Reading projectiles' exact damage
 too took them to 1 on the 497 games and to 8 on the held-out ones, again
 with none new: nearly all a needle or a laser of 1.1% to 1.5% on a held
-player, credited to the holder. Six in-person games recorded on a
-Wii score 100% on both throughout. On those replays the rules don't
-have to guess — the game's record answers — but on every older replay
+player, credited to the holder. The same technique then took over the broken
+hits the rules had declined outright, and none are left on the games it was
+built on: 1,423 of 1,423 answered on one set of 700 and 301 of 301 on the
+other, where 5 had stayed open. On the held-out games 1,845 of 1,846 are
+answered, with the broken hits' score unmoved at 99.57% and no new wrong
+answer, and 1,902 more labelled hits answered for one new wrong one — a 3%
+hit from Peach's parasol, a move the vendored frame data has no entry for,
+which only a Sheik's needle in flight fit exactly. Six in-person games
+recorded on a Wii score 100% on both throughout. On those replays the rules
+don't have to guess — the game's record answers — but on every older replay
 they're all there is, which is what the next rules are measured against.
 
 Totals can hide what a change actually does: fixing 116 hits while breaking

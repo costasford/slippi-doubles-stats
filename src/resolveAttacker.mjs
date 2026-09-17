@@ -2068,18 +2068,59 @@ function hitboxDamages(characterName, state) {
     return range ? [...new Set([range.min, range.max])] : [];
   }
   const damages = new Set(getMoveHitboxDamages(characterName, state) ?? []);
+  // Moves the vendored data has no hitboxes for — the floor and edge attacks,
+  // whose damage comes from SSBWiki or libmelee (getMoveDamageRange): a Marth's
+  // edge attack for 8 was left open because nothing here could speak for it.
+  if (damages.size === 0) {
+    const range = getMoveDamageRange(characterName, state);
+    if (range) {
+      damages.add(range.min);
+      damages.add(range.max);
+    }
+  }
   const release = THROW_STATES.includes(state) ? getThrowReleaseDamage(characterName, state) : null;
   if (release) damages.add(release);
   return [...damages];
 }
 
-function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+// A player on Donkey Kong's shoulders or thrown from them is held as much as
+// a grabbed one — the decomp's common motion states name them ShoulderedWait,
+// ShoulderedWalk and ShoulderedTurn (266-270) and ThrownFF, ThrownFB,
+// ThrownFHi and ThrownFLw (271-274) — so a third party's hit on them is
+// halved like one on a grabbed player, and the Donkey Kong carrying them is
+// the holder. Measured on the 700 games this was built on (replays
+// 1401-2100): both broken hits left open on a carried player went right —
+// 5.16% on one on Donkey Kong's shoulders and 3.18% on one he had just
+// thrown — with nothing else changed there or on replays 1-600.
+const SHOULDERED_RANGE = [266, 270];
+const CARGO_THROWN_RANGE = [271, 274];
+const CARGO_RELEASE_RADIUS = 30;
+function carried(state) {
+  return inRange(state, SHOULDERED_RANGE) || inRange(state, CARGO_THROWN_RANGE);
+}
+
+function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge = true, requireHitFrame = false } = {}) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   if (!now || !before) return null;
   const damage = now.percent - before.percent;
   if (!(damage > 0)) return null;
-  const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId);
+  const cargo = carried(before.actionStateId) || carried(now.actionStateId);
+  const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId) || cargo;
+  // A cargo throw lets go with damage of its own — 8% forward and back, 7% up,
+  // 6% down ("Donkey Kong (SSBM)", his Kong Karry row) — which the vendored
+  // data has no entry for, and which freezes nobody, as any release. So when a
+  // player thrown from Donkey Kong's shoulders takes damage without freezing
+  // and he's right there, stand aside rather than credit a bystander: a Captain
+  // Falcon's neutral aerial took his cargo down throw's 3.00 that way. A player
+  // caught by somebody else's attack mid-throw does freeze, and is read below.
+  if (inRange(before.actionStateId, CARGO_THROWN_RANGE) && !freshHitlag(now, before)) {
+    for (const otherIdx of playerIndices) {
+      if (otherIdx === victimIndex || characters.getCharacterInfo(characterByIndex?.get(otherIdx))?.name !== "Donkey Kong") continue;
+      const was = frames[frameNumber - 1].players[otherIdx]?.post;
+      if (was && Math.hypot(was.positionX - before.positionX, was.positionY - before.positionY) <= CARGO_RELEASE_RADIUS) return null;
+    }
+  }
   const fits = new Set();
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex) continue;
@@ -2091,20 +2132,48 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     if (connectedThisFrame(frames, frameNumber, otherIdx) === true) stateFrame = frameNumber;
     else if (other.percent > was.percent && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
     else continue;
-    const state = (stateFrame === frameNumber ? other : was).actionStateId;
+    const at = stateFrame === frameNumber ? other : was;
+    const state = at.actionStateId;
     const moveId = moveIdOf(info.name, state);
     if (moveId === null || moveId === 1) continue;
+    // Where nothing else spoke for the hit, a freeze and the damage alone are
+    // thin: a Marth mid-swing beside a Falco took a Fox's drill for 3.00 that
+    // way. So there the move has to be on an active frame of its own, as move
+    // timing asks (projecting the state one frame on for a player hit as they
+    // connected, which is how their own hitbox goes unseen), and the victim has
+    // to have frozen on this frame, since a hitbox that connects freezes them —
+    // a Sheik on an active frame took a hit on a Marth who was still frozen
+    // from the hit before. A projectile, which freezes nobody, is read below
+    // without either.
+    if (requireHitFrame && (!freshHitlag(now, before) || !isOnHitFrame(info.name, stateFrame === frameNumber ? at : { actionStateId: state, actionStateCounter: at.actionStateCounter + 1 }))) continue;
     const reach = Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0);
     if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reach) continue;
     const damages = hitboxDamages(info.name, state);
     if (!damages.length) continue;
-    const holding = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE);
+    const holding = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE) || (cargo && info.name === "Donkey Kong");
     const scale = held && !holding ? HELD_DAMAGE_SCALE : 1;
     const factors = [
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame }),
     ].filter((f) => f !== null);
-    if (damageFitsExactly(damage, damages, factors, scale, SMASH_MOVE_IDS.includes(moveId))) fits.add(otherIdx);
+    if (damageFitsExactly(damage, damages, factors, scale, allowCharge && SMASH_MOVE_IDS.includes(moveId))) fits.add(otherIdx);
+  }
+  // A throw's release deals its damage without freezing the thrower, so the
+  // one throwing this player is a suspect of its own: a Marth's back throw for
+  // 10 went to the other Marth, mid-attack beside them, for want of one.
+  const thrownPair = PAIRS[before.actionStateId];
+  if (thrownPair) {
+    for (const otherIdx of playerIndices) {
+      if (otherIdx === victimIndex || fits.has(otherIdx)) continue;
+      const was = frames[frameNumber - 1].players[otherIdx]?.post;
+      const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+      if (!was || !info || !thrownPair.attackerStates.includes(was.actionStateId)) continue;
+      const release = getThrowReleaseDamage(info.name, was.actionStateId);
+      const moveId = moveIdOf(info.name, was.actionStateId);
+      if (release === null || moveId === null) continue;
+      const factor = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId);
+      if (factor !== null && damageFitsExactly(damage, [release], [factor], 1, false)) fits.add(otherIdx);
+    }
   }
   {
     const nowItems = frames[frameNumber].items ?? [];
@@ -2153,6 +2222,64 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
           break;
         }
       }
+    }
+  }
+  return fits.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
+}
+
+// A phantom hit's half damage lands as the freeze it started runs out (see
+// resolveViaPhantomHit), and exact damage reads it on the frame that freeze
+// began: the one player on an active frame of their move within reach there —
+// a phantom doesn't freeze its attacker, so not necessarily frozen — or who
+// connected there, whose move's damage times their stale factor, halved again
+// on a held player, halves to exactly the damage taken. resolveViaPhantomHit
+// stands aside when a player beside the victim froze on that frame, for the
+// victim's own attack against a shield; a Falco's Shine that grazed a Sheik
+// for a phantom 4.00 (8% halved) while it hit a Jigglypuff's shield, and one
+// that grazed a Captain Falcon for 3.96 while it hit a Fox, were left open by
+// it. Measured on the same 700 games: both went right, with nothing else
+// changed on any slice.
+function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(now.percent > before.percent)) return null;
+  const damage = now.percent - before.percent;
+  let start = frameNumber - 1;
+  for (;;) {
+    const cur = frames[start]?.players[victimIndex]?.post;
+    const prev = frames[start - 1]?.players[victimIndex]?.post;
+    if (!cur || !prev || prev.hitlagRemaining == null || start <= frameNumber - OWN_HITLAG_LOOKBACK) return null;
+    if (freshHitlag(cur, prev)) break;
+    start--;
+  }
+  const victimThen = frames[start].players[victimIndex].post;
+  const victimBefore = frames[start - 1].players[victimIndex].post;
+  // A freeze that began with damage of its own wasn't a phantom hit's.
+  if (victimThen.percent > victimBefore.percent) return null;
+  const held = inRange(victimBefore.actionStateId, HELD_RANGE) || inRange(victimThen.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimBefore.actionStateId);
+  const fits = new Set();
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex) continue;
+    const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+    const other = frames[start].players[otherIdx]?.post;
+    if (!info || !other) continue;
+    const dist = Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY);
+    for (let k = 0; k <= MOVE_TIMING_LOOKBACK && !fits.has(otherIdx); k++) {
+      const past = frames[start - k]?.players[otherIdx]?.post;
+      if (!past) continue;
+      const connected = k === 0 && connectedThisFrame(frames, start, otherIdx) === true;
+      if (!connected && !isOnHitFrame(info.name, past)) continue;
+      if (dist > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, past.actionStateId) ?? 0)) continue;
+      const moveId = moveIdOf(info.name, past.actionStateId);
+      if (moveId === null || moveId === 1) continue;
+      const damages = hitboxDamages(info.name, past.actionStateId);
+      if (!damages.length) continue;
+      const holding = inRange(past.actionStateId, GRABBING_RANGE);
+      const factors = [
+        staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId),
+        staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame: start - k }),
+      ].filter((f) => f !== null);
+      if (damageFitsExactly(damage, damages, factors, 0.5 * (held && !holding ? HELD_DAMAGE_SCALE : 1), SMASH_MOVE_IDS.includes(moveId))) fits.add(otherIdx);
     }
   }
   return fits.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
@@ -2304,6 +2431,11 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
       if (justReleased.length === 1) paired = { index: justReleased[0], method: "paired" };
     }
   } else {
+    // A player on Donkey Kong's shoulders (see resolveViaExactDamage).
+    if (frames && carried(stateId)) {
+      const exactCargo = allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+      if (exactCargo) return exactCargo;
+    }
     const pair = PAIRS[stateId];
     // A player being thrown is hit by somebody else's attack as readily as a
     // held one (see resolveViaExactDamage).
@@ -2365,6 +2497,10 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   // resolveViaPhantomHit.
   const phantom = allow(resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
   if (phantom) return phantom;
+  if (frames) {
+    const phantomExact = allow(resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+    if (phantomExact) return phantomExact;
+  }
 
   // Nothing state-specific explained it — zero-knockback, an ambiguous
   // pairing match, or a held-state candidate search that came up empty
@@ -2418,6 +2554,19 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices)) ??
-    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex))
+    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+    // Whatever nothing above answered, when exactly one player's move or
+    // projectile fits the damage exactly (see resolveViaExactDamage) — a Fox
+    // laser that vanished 17.6 units from a tumbling Sheik for 3% x 0.83 =
+    // 2.49, beyond the item rule's reach. A charged smash is no use here:
+    // anything from its damage to 1.4 times it fits, which is how a Marth's
+    // forward smash took a Fox's up smash for 24.38, so here a smash has to
+    // fit uncharged, the victim has to have frozen on the frame, and the
+    // move has to be on one of its own hit frames. Measured: 1,638 labelled
+    // hits the rules had declined on replays 1-600 (445, 587 and 606 across
+    // the three slices) went right, none broken and no new wrong answer; on
+    // the 700 games this was built on it answered 1,330 more labelled hits
+    // and that laser.
+    (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null)
   );
 }

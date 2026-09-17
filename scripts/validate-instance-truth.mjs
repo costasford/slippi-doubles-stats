@@ -54,6 +54,9 @@ const kinds = {
   broken: { hits: 0, noTruth: 0, unresolved: 0, byMethod: new Map() },
 };
 let games = 0;
+let selfRecorded = 0;
+let selfDisagrees = 0;
+const unrecorded = { broken: [] };
 let instanceDisagreesWithLastHitBy = 0;
 const disagreementSamples = [];
 const errors = [];
@@ -86,7 +89,36 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const st = post.actionStateId;
       if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st))) continue;
       const raw = post.lastHitBy;
+      // A player's own attack landing on them (Link's bomb) is recorded as
+      // such, and the resolver takes that as it is ("self"), so it's neither a
+      // labelled hit for the rules to reconstruct nor a broken one.
+      if (raw === v && idxs.includes(raw)) {
+        selfRecorded++;
+        const truth = attackerByInstance(frames, k, v, idxs);
+        if (truth !== null && truth !== v) selfDisagrees++;
+        continue;
+      }
       const labelled = raw !== null && raw !== undefined && idxs.includes(raw) && raw !== v;
+      // Damage the game recorded no hit for: the victim's instance-hit-by is
+      // unchanged, they didn't freeze fresh, and no freeze ran out (a phantom
+      // hit's half damage lands as the freeze it started ends). What the
+      // instance names then is left over from an earlier hit — a Donkey Kong
+      // who lost the player on his shoulders took 10% with the record still
+      // naming a Marth's attack from long before. The record can come a frame
+      // ahead of the damage: a Captain Falcon's Falcon Dive records its catch
+      // as it grabs, and deals its 5% on the next frame. Counted apart, not
+      // scored — for broken hits only: a labelled hit's valid lastHitBy agrees
+      // with the instance every time, and a hit landing again on a victim
+      // still frozen (a Fox's multi-hit aerial) can leave both the instance and
+      // the freeze looking unchanged.
+      const hl = post.hitlagRemaining ?? 0;
+      const prevHl = prevPost.hitlagRemaining ?? 0;
+      const twoBack = frames[k - 2]?.players[v]?.post;
+      const recorded = post.instanceHitBy !== prevPost.instanceHitBy || (twoBack && prevPost.instanceHitBy !== twoBack.instanceHitBy) || (hl > 0 && !(prevHl > 0 && hl < prevHl)) || (prevHl > 0 && hl === 0);
+      if (!recorded && !labelled) {
+        unrecorded.broken.push({ file: base, frame: k, victim: v, dmg: Number(dmg.toFixed(2)), victimSt: st, lastHitBy: raw });
+        continue;
+      }
       const kind = labelled ? kinds.labelled : kinds.broken;
       kind.hits++;
       const truth = attackerByInstance(frames, k, v, idxs);
@@ -137,6 +169,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
 
 console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded by Slippi 3.16.0 or later`);
 console.log(`instance names someone other than a valid lastHitBy: ${instanceDisagreesWithLastHitBy}`);
+console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${selfRecorded}; the instance names someone else on ${selfDisagrees}`);
+console.log(`broken hits with no hit recorded (not scored): ${unrecorded.broken.length} (written to instance-unrecorded.json)`);
 for (const s of disagreementSamples) console.log(`  ${s}`);
 for (const [name, kind] of Object.entries(kinds)) {
   const scored = kind.hits - kind.noTruth;
@@ -158,3 +192,4 @@ fs.writeFileSync("instance-errors.json", JSON.stringify(errors, null, 2), "utf8"
 console.log(`\n${errors.length} errors written to instance-errors.json`);
 fs.writeFileSync("instance-open.json", JSON.stringify(open, null, 2), "utf8");
 console.log(`${open.length} broken hits left open written to instance-open.json`);
+fs.writeFileSync("instance-unrecorded.json", JSON.stringify(unrecorded.broken, null, 2), "utf8");
