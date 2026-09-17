@@ -6,9 +6,14 @@ combo/kill/damage stats, including for doubles, which upstream
 empty conversions/combos for anything but exactly 2 players).
 
 This implements "Option A" from a root-cause writeup on why `lastHitBy`
-(the field this whole problem traces back to) goes stale in doubles:
+(the field this whole problem traces back to) goes blank in doubles:
 reconstruct the attacker downstream, from fields already in every replay,
-without touching the game or the replay format.
+without touching the game or the replay format. `lastHitBy` is Melee's KO
+credit, not a record of hits: the game clears it when a grab connects
+(`ftColl_80078754` in the decomp) and nothing that hits the held or thrown
+player sets it again until the throw or release, so a pummel, or a partner's
+attack on the player being held, lands with no attacker named. Where it does
+name one it's right, so it's trusted as is; this fills in the blanks.
 
 **Status: independent research / prototype.** Not affiliated with or
 endorsed by Project Slippi. Not yet submitted anywhere.
@@ -30,15 +35,16 @@ players, hence the hard gate.
   to the same "only one other player" elimination upstream uses. For 3+
   players, work the attacker out from evidence already in the replay,
   strongest first:
-  - **The game's own record, where the replay has it** — Melee numbers every
-    attack it starts from one counter shared by all fighters and items, and
-    remembers which one last hit each fighter
-    (`plStale_IncrementAttackInstance` in the decomp). From Slippi 3.16.0
-    the replay records it — each player's instance id and "instance hit by",
-    and each item's inherited instance — so the fighter who carried the
-    victim's instance-hit-by, or for an instance no fighter carried the
-    owner of the item that did, is who hit them, even where `lastHitBy` has
-    gone stale. Across the 1,203 replays in one collection recorded by 3.17
+  - **The game's own record, where the replay has it** — Melee's stats code
+    numbers every attack a fighter starts from one counter shared by all
+    fighters (`ft_800895E0` in the decomp), and stamps the number of the
+    attack that hit a fighter on them on every hit, a grab or a hit on a held
+    player included (`pl_80038144`). From Slippi 3.16.0 the replay records it
+    — each player's instance id and "instance hit by", and each item's
+    instance, taken from its owner — so the fighter who carried the victim's
+    instance-hit-by, or for an instance no fighter carried the owner of the
+    item that did, is who hit them, even where `lastHitBy` is blank. Across
+    the 1,203 replays in one collection recorded by 3.17
     to 3.19 it never once named a different player from a valid
     `lastHitBy` (about 206,000 hits), and it names the attacker for 98% of
     the broken ones. Older replays don't carry it; everything below is how

@@ -1855,18 +1855,20 @@ function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) 
  *   pairing match) — callers should NOT force-attribute in that case; see
  *   "Possible fixes" in the writeup on why that's unsafe.
  */
-// The game's own record of the attack that hit. Melee numbers every new attack
-// from one counter shared by all fighters and items
-// (plStale_IncrementAttackInstance in src/melee/pl/plstale.c), keeps it on
-// the fighter (x206C_attack_instance) and the item (xD8C_attack_instance), and
-// stores the one that last hit a fighter. From Slippi 3.16.0 the replay
-// carries all three: each player's "Instance ID" (post-frame 0x53, a serial
-// id for each new action state across all fighters), the "Instance Hit By"
-// of the attack that last hit them (0x51), and each item's instance, inherited
-// from its owner (0x2B). So whoever carried the victim's instance-hit-by — a
-// player, Nana for the Ice Climbers, or the owner of an item carrying it — is
-// who hit them, even where lastHitBy has gone stale. Replays from before
-// 3.16.0 have no instance, and this answers nothing for them.
+// The game's own record of the attack that hit. Melee's stats code numbers every
+// attack a fighter starts from one counter shared by all fighters
+// (plAttack_80037B08, from ft_800895E0 as the fighter changes state; kept at
+// fp->x2074.x2088) and stamps the number of the attack that hit a fighter on
+// them on every hit (pl_80038144 in src/melee/pl/pltrick.c, fp->dmg.x18ec) —
+// a grab, and every hit on a held player, included, where lastHitBy, which is
+// Melee's KO credit, is left blank (the grab clears it: ftColl_80078754). From
+// Slippi 3.16.0 the replay carries them (Recording/SendGamePostFrame.asm reads
+// both offsets): each player's "Instance ID" (post-frame 0x53), the "Instance
+// Hit By" of the attack that last hit them (0x51), and each item's instance,
+// taken from its owner (0x2B). So whoever carried the victim's
+// instance-hit-by — a player, Nana for the Ice Climbers, or the owner of an
+// item carrying it — is who hit them, even where lastHitBy is blank. Replays
+// from before 3.16.0 have no instance, and this answers nothing for them.
 const instanceIndexes = new WeakMap(); // frames -> { fighters, items }: Map(instance id -> Set(player index))
 function instanceIndex(frames, playerIndices) {
   let index = instanceIndexes.get(frames);

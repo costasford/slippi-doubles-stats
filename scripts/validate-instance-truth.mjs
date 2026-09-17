@@ -4,8 +4,8 @@
 // already names the attacker — a valid lastHitBy — because a broken hit has
 // no answer to check against. Replays recorded by Slippi 3.16.0 or later do
 // have one: the game's attack-instance record (attackerByInstance in
-// src/resolveAttacker.mjs) names who hit a player even where lastHitBy has
-// gone stale. So on those replays this takes the instance's answer as the
+// src/resolveAttacker.mjs) names who hit a player even where lastHitBy is
+// blank. So on those replays this takes the instance's answer as the
 // truth for every damage frame it names someone on — labelled and broken
 // hits alike — hides both lastHitBy and the instance from the resolver
 // (instance resolution disabled), asks the rules to work the attacker out
