@@ -384,9 +384,9 @@ Melee page revision it was read from.
 `melee/framedata.csv` (github.com/altf4/libmelee), licensed LGPL-3.0; the
 file records the commit it was read from.
 
-`src/data/special-states.json` is read from the per-character motion-state
-tables of the Melee decompilation project (github.com/doldecomp/melee); the
-file records the commit it was read from.
+`src/data/special-states.json` and `src/data/move-ids.json` are read from the
+motion-state tables of the Melee decompilation project
+(github.com/doldecomp/melee); each file records the commit it was read from.
 
 None of this is affiliated with, endorsed by, or submitted to Project
 Slippi — it's independent analysis of publicly available, MIT/LGPL-licensed

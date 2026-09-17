@@ -370,6 +370,21 @@ export function getMoveDamageRange(characterName, actionStateId) {
   return getSupplementalDamageRange(characterName, actionStateId);
 }
 
+/** Every distinct damage this action state's move's hitboxes deal, before staling or charge, or null where the vendored data has none. */
+export function getMoveHitboxDamages(characterName, actionStateId) {
+  const moves = movesFor(characterName);
+  if (!moves) return null;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
+  const damages = new Set();
+  for (const move of entries) {
+    for (const hitbox of move?.hitboxes ?? []) {
+      if (typeof hitbox?.damage === "number" && hitbox.damage > 0) damages.add(hitbox.damage);
+    }
+  }
+  return damages.size ? [...damages].sort((a, b) => a - b) : null;
+}
+
 /**
  * General version of getPummelHitFrame: every real hit-frame window
  * (there can be several, for multi-hit moves like Jigglypuff's dair or
