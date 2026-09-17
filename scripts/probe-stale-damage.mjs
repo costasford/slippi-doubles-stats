@@ -85,6 +85,21 @@ const CANDIDATES = process.argv.includes("--candidates");
 // only tell a replay older than 3.16.0 has.
 const RESTARTS = process.argv.includes("--restarts");
 const restartTally = new Map();
+// --simulate: also build each table the way an older replay has to — from
+// src/staleMoves.mjs, whose hits come from lastHitBy and, for broken hits,
+// the resolver with the instance record switched off — and score it by the
+// same instance-named attackers (column "simulated").
+const SIMULATE = process.argv.includes("--simulate");
+let simulatorFor = null;
+if (SIMULATE) {
+  process.env.SDS_DISABLE_METHODS = [process.env.SDS_DISABLE_METHODS, "instance"].filter(Boolean).join(",");
+  const { resolveAttacker } = await import("../src/resolveAttacker.mjs");
+  const { createStaleMoves } = await import("../src/staleMoves.mjs");
+  simulatorFor = (base) =>
+    createStaleMoves(resolveAttacker, {
+      trace: base === traceFile ? (t) => (t.attacker === tracePlayer || t.attacker === null) && console.log(`  sim f${t.frame} victim ${t.group === "followers" ? "Nana " : ""}P${t.victim} by ${t.attacker === null ? "?" : `P${t.attacker}`} dmg ${t.damage.toFixed(2)}: ${t.what}`) : null,
+    });
+}
 const CANDIDATE_RADIUS = 60;
 const CHARGE_BOUND = 1.4;
 const DAMAGE_TOLERANCE = 0.011;
@@ -193,13 +208,14 @@ function damageFits(character, state, factors, scale, d) {
 const tellTally = () => ({ hits: 0, attackerFits: 0, withOthers: 0, otherFits: 0, attackerAlone: 0 });
 const tells = { all: tellTally(), broken: tellTally(), held: tellTally() };
 
-const VARIANTS = ["now", "before", "spawn", "any", "ignoring"];
+const VARIANTS = ["now", "before", "spawn", "any", "ignoring", "simulated"];
 const tally = () => Object.fromEntries([["hits", 0], ...VARIANTS.map((v) => [v, 0])]);
 const totals = { all: tally(), staled: tally(), fresh: tally(), secondHit: tally(), fighter: tally(), item: tally(), held: tally(), smash: tally() };
 const neverStales = tally();
 const byMove = new Map();
 const skipped = { noTruth: 0, noFreshHit: 0, unknownMove: 0, selfHit: 0 };
 const samples = [];
+const simulatedSamples = [];
 const records = [];
 let games = 0;
 let damageFrames = 0;
@@ -223,6 +239,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   const base = path.basename(file);
   const idxs = settings.players.map((p) => p.playerIndex);
   const nameByIdx = new Map(settings.players.map((p) => [p.playerIndex, characters.getCharacterInfo(p.characterId)?.name ?? "?"]));
+  const charByIdx = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
+  const simulator = simulatorFor ? simulatorFor(base) : null;
   const tables = new Map(idxs.map((p) => [p, new StaleTable()]));
   // Slippi instance id -> what carried it last: player, group, frame, state,
   // move id, and the simulated staling instance.
@@ -359,6 +377,19 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         const ok = {};
         for (const v of ["now", "before", "spawn", "ignoring"]) ok[v] = factor[v] !== null && wholeNumber(d / (factor[v] * scale));
         ok.any = ok.now || ok.before || ok.spawn;
+        ok.simulated = false;
+        if (simulator) {
+          const simulated = [
+            simulator.factor(frames, k, idxs, charByIdx, attacker, moveId),
+            simulator.factor(frames, k, idxs, charByIdx, attacker, moveId, { beforeOwnAttack: true, stateFrame: origin.frame, group: origin.group }),
+            projectile && itemSpawn.has(projectile.spawnId) ? simulator.factorAt(frames, itemSpawn.get(projectile.spawnId), k, idxs, charByIdx, attacker, moveId) : null,
+          ];
+          ok.simulated = simulated.some((x) => x !== null && wholeNumber(d / (x * scale)));
+          factor.simulated = simulated.map((x) => (x === null ? null : Number(x.toFixed(4))));
+          if (ok.any && !ok.simulated && simulatedSamples.length < SAMPLES) {
+            simulatedSamples.push(`  ${base} f${k} victim P${v} by P${attacker} ${character} st ${origin.state} move ${moveId}${projectile ? " item" : ""} dmg ${d.toFixed(4)} scale ${scale}\n      instance-built [${recentMoves(table).join(",")}]\n      simulated      [${(simulator.recent(frames, k, idxs, charByIdx, attacker) ?? []).join(",")}]`);
+          }
+        }
         const r = {
           file: base,
           frame: k,
@@ -371,7 +402,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
           moveId,
           damage: Number(d.toFixed(4)),
           scale,
-          factor: Object.fromEntries(Object.entries(factor).map(([n, x]) => [n, x === null ? null : Number(x.toFixed(4))])),
+          factor: Object.fromEntries(Object.entries(factor).map(([n, x]) => [n, x === null || Array.isArray(x) ? x : Number(x.toFixed(4))])),
           secondHit: table.beforePush.has(pushKey),
           labelled: idxs.includes(post.lastHitBy) && post.lastHitBy !== v,
           recent: recentMoves(table),
@@ -448,8 +479,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
 
 const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(2)}%` : "n/a");
 const cell = (a, b) => `${String(a).padStart(7)} ${pct(a, b).padStart(7)}`;
-const header = `  ${"".padEnd(36)} ${"hits".padStart(7)}   ${"table now".padStart(15)}   ${"before own push".padStart(15)}   ${"at spawn".padStart(15)}   ${"any of these".padStart(15)}   ${"ignoring staling".padStart(16)}`;
-const line = (label, t) => `  ${label.padEnd(36)} ${String(t.hits).padStart(7)}   ${cell(t.now, t.hits)}   ${cell(t.before, t.hits)}   ${cell(t.spawn, t.hits)}   ${cell(t.any, t.hits)}   ${cell(t.ignoring, t.hits)}`;
+const header = `  ${"".padEnd(36)} ${"hits".padStart(7)}   ${"table now".padStart(15)}   ${"before own push".padStart(15)}   ${"at spawn".padStart(15)}   ${"any of these".padStart(15)}   ${"ignoring staling".padStart(16)}${SIMULATE ? `   ${"simulated".padStart(15)}` : ""}`;
+const line = (label, t) => `  ${label.padEnd(36)} ${String(t.hits).padStart(7)}   ${cell(t.now, t.hits)}   ${cell(t.before, t.hits)}   ${cell(t.spawn, t.hits)}   ${cell(t.any, t.hits)}   ${cell(t.ignoring, t.hits)}${SIMULATE ? `   ${cell(t.simulated, t.hits)}` : ""}`;
 console.log(`replays ${FROM + 1}-${Number.isFinite(LIMIT) ? LIMIT : "end"} of ${root}: ${games} games recorded by Slippi 3.16.0 or later`);
 console.log(`damage frames ${damageFrames}; skipped: no attacker named ${skipped.noTruth}, no fresh hit (ticks, late phantom damage) ${skipped.noFreshHit}, own projectile ${skipped.selfHit}, no move id ${skipped.unknownMove}\n`);
 console.log("hits whose damage divides out to a whole number:");
@@ -489,6 +520,10 @@ console.log(`\nsamples no table explains (smashes left out), first ${samples.len
 for (const r of samples) {
   const fac = `${r.factor.now}/${r.factor.before}${r.factor.spawn !== null ? `/${r.factor.spawn}` : ""}`;
   console.log(`  ${r.file} f${r.frame} victim ${r.victimGroup === "followers" ? "Nana " : ""}P${r.victim} by P${r.attacker} ${r.character} st ${r.state} move ${r.moveId}${r.kind === "item" ? " item" : ""}${r.secondHit ? " 2nd" : ""} dmg ${r.damage} scale ${r.scale} factors ${fac} -> ${(r.damage / (r.factor.now * r.scale)).toFixed(4)} (ignoring ${(r.damage / r.scale).toFixed(4)}) recent [${r.recent.join(",")}]`);
+}
+if (SIMULATE) {
+  console.log(`\nhits the instance-built table explains and the simulated one doesn't, first ${simulatedSamples.length}:`);
+  for (const s of simulatedSamples) console.log(s);
 }
 if (OUT) {
   fs.writeFileSync(OUT, JSON.stringify(records), "utf8");

@@ -68,14 +68,23 @@ for (const [name, want] of [["FtMoveId_Default", 1], ["FtMoveId_Attack11", 2], [
   if (moveIds.get(name) !== want) throw new Error(`${name} resolved to ${moveIds.get(name)}, expected ${want}`);
 }
 
+// A state whose animation loops by design — a charge, a hold, a fall — keeps
+// its attack when its counter starts over; any other state starting over from
+// its last frame has been entered again. Named so in the decomp's tables:
+// Sheik's SpecialNLoop, Samus's SpecialNHold, Luigi's SpecialAirSHold,
+// Peach's ItemParasolFall.
+const LOOPING_NAME = /Loop|Hold|Wait|Fall/;
+
 // Each table entry: "// <prefix>_MS_<Name> = <state>" then the submotion, the
 // flags and the move-id field, one per line.
 function readTable(text) {
   const states = {};
+  const loops = [];
   const unresolved = [];
   for (const m of text.matchAll(/\/\/\s*\w+_MS_(\w+)\s*=\s*(\d+)\s*\n\s*[^,\n]+,\s*\n\s*[^,\n]+,\s*\n\s*([^,\n]+),/g)) {
     const [, msName, stateStr, field] = m;
     const state = Number(stateStr);
+    if (LOOPING_NAME.test(msName)) loops.push(state);
     const symbol = /FtMoveId_\w+/.exec(field)?.[0];
     if (symbol && moveIds.has(symbol)) {
       states[state] = moveIds.get(symbol);
@@ -88,20 +97,22 @@ function readTable(text) {
     }
     unresolved.push(`${state} ${msName}: ${field.trim()}`);
   }
-  return { states, unresolved };
+  return { states, loops, unresolved };
 }
 
 const out = {
-  source: `Melee decomp (https://github.com/${REPO}) at commit ${commit}: enum FtMoveId (src/melee/ft/forward.h), the common motion-state table (src/melee/ft/ftmotionstates.c) and each character's (src/melee/ft/kinds/<character>/<character>.c). Maps each action state to the move id Melee stales it by.`,
+  source: `Melee decomp (https://github.com/${REPO}) at commit ${commit}: enum FtMoveId (src/melee/ft/forward.h), the common motion-state table (src/melee/ft/ftmotionstates.c) and each character's (src/melee/ft/kinds/<character>/<character>.c). Maps each action state to the move id Melee stales it by; loopStates lists the states named as loops, holds, waits or falls.`,
   commit,
   extracted: new Date().toISOString(),
   moveIds: Object.fromEntries(moveIds),
   common: {},
   characters: {},
+  loopStates: { common: [], characters: {} },
 };
 const report = [];
 const common = readTable((await source("src/melee/ft/ftmotionstates.c")) ?? "");
 out.common = common.states;
+out.loopStates.common = common.loops;
 report.push(`common            ${Object.keys(common.states).length} states${common.unresolved.length ? `; unresolved ${common.unresolved.join("; ")}` : ""}`);
 for (const [state, want] of [[44, 2], [65, 13], [217, 52], [219, 53]]) {
   if (out.common[state] !== want) throw new Error(`common state ${state} has move id ${out.common[state]}, expected ${want}`);
@@ -112,8 +123,9 @@ for (const [dir, character] of Object.entries(KINDS)) {
     report.push(`${character.padEnd(17)} no table at ${dir}/${dir.toLowerCase()}.c`);
     continue;
   }
-  const { states, unresolved } = readTable(text);
+  const { states, loops, unresolved } = readTable(text);
   out.characters[character] = states;
+  out.loopStates.characters[character] = loops;
   report.push(`${character.padEnd(17)} ${Object.keys(states).length} states${unresolved.length ? `; unresolved ${unresolved.join("; ")}` : ""}`);
 }
 

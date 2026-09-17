@@ -1,7 +1,7 @@
 {
-  "source": "Melee decomp (https://github.com/doldecomp/melee) at commit 194350655ef3c2c301359fc06487227098732f71: enum FtMoveId (src/melee/ft/forward.h), the common motion-state table (src/melee/ft/ftmotionstates.c) and each character's (src/melee/ft/kinds/<character>/<character>.c). Maps each action state to the move id Melee stales it by.",
-  "commit": "194350655ef3c2c301359fc06487227098732f71",
-  "extracted": "2026-09-17T01:12:58.978Z",
+  "source": "Melee decomp (https://github.com/doldecomp/melee) at commit 04e283aeac7b4d76894ff6f13b1b03b94a563faa: enum FtMoveId (src/melee/ft/forward.h), the common motion-state table (src/melee/ft/ftmotionstates.c) and each character's (src/melee/ft/kinds/<character>/<character>.c). Maps each action state to the move id Melee stales it by; loopStates lists the states named as loops, holds, waits or falls.",
+  "commit": "04e283aeac7b4d76894ff6f13b1b03b94a563faa",
+  "extracted": "2026-09-17T15:17:40.852Z",
   "moveIds": {
     "FtMoveId_None": 0,
     "FtMoveId_Default": 1,
@@ -1348,6 +1348,204 @@
       "370": 21,
       "371": 21,
       "372": 21
+    }
+  },
+  "loopStates": {
+    "common": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      13,
+      14,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      40,
+      43,
+      48,
+      145,
+      146,
+      147,
+      174,
+      184,
+      192,
+      206,
+      216,
+      224,
+      227,
+      246,
+      253,
+      266,
+      280,
+      285,
+      289,
+      293,
+      295,
+      298,
+      306,
+      307,
+      311,
+      329,
+      338
+    ],
+    "characters": {
+      "Mario": [],
+      "Fox": [
+        342,
+        345,
+        353,
+        354,
+        358,
+        361,
+        366
+      ],
+      "Captain Falcon": [],
+      "Donkey Kong": [
+        341,
+        347,
+        350,
+        351,
+        357,
+        360,
+        370,
+        375,
+        384
+      ],
+      "Kirby": [
+        354,
+        359,
+        372,
+        377,
+        402,
+        405,
+        408,
+        424,
+        427,
+        436,
+        437,
+        440,
+        441,
+        456,
+        461,
+        468,
+        472,
+        477,
+        485,
+        493,
+        497,
+        501,
+        502,
+        506,
+        507,
+        515,
+        518,
+        521,
+        524,
+        531,
+        535
+      ],
+      "Bowser": [],
+      "Link": [
+        345,
+        348
+      ],
+      "Sheik": [
+        342,
+        346
+      ],
+      "Ness": [
+        349,
+        353,
+        359,
+        363,
+        368,
+        373
+      ],
+      "Peach": [
+        342,
+        343,
+        370
+      ],
+      "Ice Climbers": [],
+      "Pikachu": [
+        344,
+        349,
+        360,
+        361,
+        364,
+        365
+      ],
+      "Samus": [
+        344
+      ],
+      "Yoshi": [
+        342,
+        357,
+        358,
+        361,
+        362
+      ],
+      "Jigglypuff": [
+        348,
+        356
+      ],
+      "Mewtwo": [
+        342,
+        343,
+        347,
+        348
+      ],
+      "Luigi": [
+        344,
+        350
+      ],
+      "Marth": [
+        342,
+        346
+      ],
+      "Zelda": [
+        344,
+        347
+      ],
+      "Young Link": [
+        345,
+        348
+      ],
+      "Dr. Mario": [],
+      "Falco": [
+        342,
+        345,
+        353,
+        354,
+        358,
+        361,
+        366
+      ],
+      "Pichu": [
+        344,
+        349,
+        360,
+        361,
+        364,
+        365
+      ],
+      "Mr. Game & Watch": [
+        343
+      ],
+      "Ganondorf": [],
+      "Roy": [
+        342,
+        346
+      ]
     }
   }
 }

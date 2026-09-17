@@ -17,7 +17,8 @@
 // real identity for that assumption instead of guessing.
 
 import { State, characters } from "@slippi/slippi-js/node";
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveReach, getThrowReleaseDamage, isOneHitListMove } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove } from "./framedata.mjs";
+import { createStaleMoves, moveIdOf } from "./staleMoves.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -1935,6 +1936,96 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
   return pummelers[0];
 }
 
+// Whoever holds a player, or is throwing them, freezes when
+// somebody else's hit lands on that player, so a freeze doesn't tell the holder
+// from the hitter. Damage does, exactly. A hitbox deals its whole-number damage
+// times its owner's stale factor (src/staleMoves.mjs, which rebuilds each
+// player's stale-move table the way Melee keeps it), halved on a held or thrown
+// player unless it's the holder's (ftcoll.c, p_ftCommonData->x128), and a
+// smash up to 1.4 times more for charge. Over replays recorded by Slippi 3.19,
+// whose attack-instance record names every attacker, the recorded damage
+// divided out exactly for the true attacker on 98% of hits, and on all 13
+// broken hits the rules still got wrong on the tuning files — a Pikachu's jab,
+// staled nine times, dealing a held player 2% x 0.55 x 0.5 = 0.55, which no
+// pummel can deal (scripts/probe-stale-damage.mjs). So of the players who
+// connected on this frame within their move's reach — frozen fresh by a hit of
+// their own, or hit on it mid-attack — the one whose move's damage fits
+// exactly is the attacker, when exactly one fits.
+//
+// The tables don't need the instance record: src/staleMoves.mjs builds them
+// from lastHitBy and, for a broken hit, this resolver's own answer. Over 140
+// games recorded by Slippi 3.19 the recorded damage divided out exactly with
+// its tables for 97.9% of hits, against 98.5% with tables built from the
+// record and 52.0% with staling ignored.
+//
+// Asked after move timing for a held player, and before the pairing for one
+// being thrown. Measured against the attack-instance record
+// (scripts/validate-instance-truth.mjs): over the tuning files, the broken hits
+// the rules got wrong fell from 13 to 4 and the labelled from 54 to 53, none
+// new — the 4 left are projectiles, whose owner doesn't freeze; over the 700
+// held-out games of files 2101-2800, broken 19 to 16 and labelled 96 to 94,
+// none new; the six Wii games stayed at 100%. On replays 1-600, which carry no
+// record, 2 labelled hits went right over 401-600 and nothing else changed.
+const staleMoves = createStaleMoves(resolveAttacker);
+const EXACT_DAMAGE_TOLERANCE = 0.011;
+const SMASH_CHARGE_BOUND = 1.4;
+const SMASH_MOVE_IDS = [10, 11, 12];
+
+function hitboxDamages(characterName, state) {
+  if (state === PUMMEL_STATE) {
+    const range = getPummelDamageRange(characterName);
+    return range ? [...new Set([range.min, range.max])] : [];
+  }
+  const damages = new Set(getMoveHitboxDamages(characterName, state) ?? []);
+  const release = THROW_STATES.includes(state) ? getThrowReleaseDamage(characterName, state) : null;
+  if (release) damages.add(release);
+  return [...damages];
+}
+
+function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before) return null;
+  const damage = now.percent - before.percent;
+  if (!(damage > 0)) return null;
+  const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId);
+  const fits = [];
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex) continue;
+    const other = frames[frameNumber].players[otherIdx]?.post;
+    const was = frames[frameNumber - 1].players[otherIdx]?.post;
+    const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+    if (!other || !was || !info) continue;
+    let stateFrame;
+    if (connectedThisFrame(frames, frameNumber, otherIdx) === true) stateFrame = frameNumber;
+    else if (other.percent > was.percent && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
+    else continue;
+    const state = (stateFrame === frameNumber ? other : was).actionStateId;
+    const moveId = moveIdOf(info.name, state);
+    if (moveId === null || moveId === 1) continue;
+    const reach = Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0);
+    if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reach) continue;
+    const damages = hitboxDamages(info.name, state);
+    if (!damages.length) continue;
+    const holding = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE);
+    const scale = held && !holding ? HELD_DAMAGE_SCALE : 1;
+    const factors = [
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame }),
+    ].filter((f) => f !== null);
+    const smash = SMASH_MOVE_IDS.includes(moveId);
+    const fitsExactly = factors.some((f) =>
+      damages.some((dmg) => {
+        const expected = Math.fround(dmg * f) * scale;
+        if (Math.abs(expected - damage) <= EXACT_DAMAGE_TOLERANCE) return true;
+        return smash && damage >= expected - EXACT_DAMAGE_TOLERANCE && damage <= expected * SMASH_CHARGE_BOUND + EXACT_DAMAGE_TOLERANCE;
+      }),
+    );
+    if (fitsExactly) fits.push(otherIdx);
+  }
+  return fits.length === 1 ? { index: fits[0], method: "exact-damage" } : null;
+}
+
 /** The player the game's attack-instance record names as having hit the victim on this frame, or null. */
 export function attackerByInstance(frames, frameNumber, victimIndex, playerIndices) {
   const instance = frames?.[frameNumber]?.players[victimIndex]?.post?.instanceHitBy;
@@ -2042,6 +2133,10 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     if (byItem) return byItem;
     const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
     if (struck) return struck;
+    if (frames) {
+      const exact = allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+      if (exact) return exact;
+    }
     let candidates = others.filter((otherIdx) => {
       const other = frame.players[otherIdx]?.post;
       return other && inRange(other.actionStateId, GRABBING_RANGE);
@@ -2078,6 +2173,10 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     }
   } else {
     const pair = PAIRS[stateId];
+    // A player being thrown is hit by somebody else's attack as readily as a
+    // held one (see resolveViaExactDamage).
+    const exact = pair && frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
+    if (exact) return exact;
     if (pair) {
       let candidates = others.filter((otherIdx) => {
         const other = frame.players[otherIdx]?.post;
