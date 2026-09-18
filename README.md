@@ -252,8 +252,8 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (86,020
-labelled hits), the resolver's own answers are right **99.93%** of the time
-— 84,749 correct, 56 wrong. With the game's answer hidden it declines
+labelled hits), the resolver's own answers are right **99.97%** of the time
+— 84,784 correct, 29 wrong. With the game's answer hidden it declines
 1.4% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
@@ -264,7 +264,7 @@ against. Changes are built and tuned on the first 200 replays, widened to
 the first 400 when a case needs more examples, and replays 401–600 are held
 out (`scripts/diff-variants.mjs --from 400 --limit 600` runs them on their
 own); data drawn from the replays themselves comes only from replays past
-600. There the resolver scores **99.94%**. A change is
+600. There the resolver scores **99.97%** (28,428 right, 9 wrong). A change is
 only kept if it holds up there as well. The needle round cut errors by 14%
 on those unseen replays, against 8% on the ones it was developed on — the
 difference between a real mechanism and a rule fitted to its own evidence.
@@ -340,7 +340,15 @@ for one. Over 400 replays outside every scored slice, 80 of those hits had
 been left open and 4 given to the wrong player; all 84 are now right. Together
 they answered 13 more hits over the 600 replays, 9 of them unseen, and
 75 more on the games the game's own record can measure, taking two wrong
-answers with them and adding none.
+answers with them and adding none. Asking that check before move timing rather
+than after it — a move or a projectile fitting the damage exactly is better
+evidence than timing and reach, and where two players fit it stands aside and
+the rules below still answer — then took 35 more hits right over the 600
+replays, 11 of them unseen, without breaking one or leaving one open that had
+been answered. Most had been move timing's own; the rest the projectile,
+thrown, trade and Shine rules'. On the replays the game's own record can
+score, wrong answers fell from 52 to 27 over the 1,400 it was built on and
+from 93 to 58 over the 700 held out.
 
 **The hits it exists for** — labelled hits can only measure the resolver
 where the game already had the answer. Replays recorded by Slippi 3.16.0 or
@@ -355,9 +363,9 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.92%** of labelled hits (105,322 correct, 85 wrong), in line
-with the older replays. On the broken hits they score **99.57%** (1,837
-correct, 8 wrong). That first measure of the hits this tool exists for
+right on **99.95%** of labelled hits (105,365 correct, 51 wrong), in line
+with the older replays. On the broken hits they score **99.62%** (1,838
+correct, 7 wrong). That first measure of the hits this tool exists for
 had come in at 97.18% (52 wrong), and most of the gap was hits on a player
 being held: a needle or a laser that vanished on them, credited to whoever
 held them, and real pummels credited to a bystander mid-swing beside them.

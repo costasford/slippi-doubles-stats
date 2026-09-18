@@ -136,8 +136,9 @@ function allow(result) {
 // than the baseline, including on replays it wasn't developed against —
 // scripts/diff-variants.mjs compares two settings hit by hit. Every proposal
 // it has carried so far either became the default or was deleted, with its
-// measurements recorded where it would have lived. Nothing is gated on it at
-// the moment.
+// measurements recorded where it would have lived — the latest of each being
+// exact damage asked before move timing, and allowing a hit its whole damage
+// on the frame the victim is let go. Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -2120,43 +2121,6 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   if (!(damage > 0)) return null;
   const cargo = carried(before.actionStateId) || carried(now.actionStateId);
   const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId) || cargo;
-  // A cargo throw lets go with damage of its own — 8% forward and back, 7% up,
-  // 6% down ("Donkey Kong (SSBM)", his Kong Karry row, and the same on 64 real
-  // hits over replays 601-1000) — which freezes nobody, as any release does.
-  // The damage lands as the player leaves his shoulders, so it is his if his
-  // own throw's damage fits: the throw he is in names which one it is (PAIRS,
-  // above). Where it doesn't fit, stand aside rather than credit a bystander —
-  // a Captain Falcon's neutral aerial took a cargo down throw's 3.00 that way,
-  // half of its 6% on a player the game still had captured. A player caught by
-  // somebody else's attack mid-throw does freeze, and is read below.
-  if (inRange(before.actionStateId, CARGO_THROWN_RANGE) && !freshHitlag(now, before)) {
-    // Only the throw this player is actually in the middle of: the state they
-    // are being thrown from names it (PAIRS, above), so a teammate throwing
-    // somebody else nearby can't be fitted to their damage by coincidence.
-    const cargoStates = PAIRS[before.actionStateId]?.attackerStates ?? [];
-    const throwers = [];
-    for (const otherIdx of playerIndices) {
-      if (otherIdx === victimIndex) continue;
-      const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
-      const was = frames[frameNumber - 1].players[otherIdx]?.post;
-      if (!info || !was || !cargoStates.includes(was.actionStateId)) continue;
-      if (Math.hypot(was.positionX - before.positionX, was.positionY - before.positionY) > CARGO_RELEASE_RADIUS) continue;
-      const release = getThrowReleaseDamage(info.name, was.actionStateId);
-      const moveId = moveIdOf(info.name, was.actionStateId);
-      if (release === null || moveId === null) continue;
-      const factor = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId);
-      if (factor === null) continue;
-      // Half of it where the game still had the player captured as it landed.
-      if (damageFitsExactly(damage, [release], [factor], 1, false) || damageFitsExactly(damage, [release], [factor], HELD_DAMAGE_SCALE, false)) throwers.push(otherIdx);
-    }
-    if (throwers.length === 1) return { index: throwers[0], method: "exact-damage" };
-    if (throwers.length) return null;
-    for (const otherIdx of playerIndices) {
-      if (otherIdx === victimIndex || characters.getCharacterInfo(characterByIndex?.get(otherIdx))?.name !== "Donkey Kong") continue;
-      const was = frames[frameNumber - 1].players[otherIdx]?.post;
-      if (was && Math.hypot(was.positionX - before.positionX, was.positionY - before.positionY) <= CARGO_RELEASE_RADIUS) return null;
-    }
-  }
   const fits = new Set();
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex) continue;
@@ -2167,6 +2131,12 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     let stateFrame;
     if (connectedThisFrame(frames, frameNumber, otherIdx) === true) stateFrame = frameNumber;
     else if (other.percent > was.percent && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
+    // A swing that clanked is still a swing. Two attacks that collide put both
+    // players in ReboundStop, which has no move behind it, so the sword that
+    // caught a bystander on its way is invisible here and the damage goes to
+    // whoever else fits — a Marth's forward smash that clanked lost 8.00 that
+    // way, and another 4.00. The swing itself is the frame before.
+    else if (REBOUND_STATES.includes(other.actionStateId) && !REBOUND_STATES.includes(was.actionStateId) && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
     else continue;
     const at = stateFrame === frameNumber ? other : was;
     const state = at.actionStateId;
@@ -2187,12 +2157,20 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     const damages = hitboxDamages(info.name, state);
     if (!damages.length) continue;
     const holding = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE) || (cargo && info.name === "Donkey Kong");
-    const scale = held && !holding ? HELD_DAMAGE_SCALE : 1;
+    // Halved on a held player, whoever landed it. Allowing the whole damage on
+    // the frame they are let go — free by the time it lands — was tried and
+    // deleted: it answered one more hit over the 1,400 tuning games, changed
+    // no error on either of them, and did nothing at all over the first 200
+    // replays. The hit that suggested it, a Fox's Shine taking a Sheik for
+    // 5.00 as a Marth threw her down, turned out to be the stale-move
+    // simulator's doing — it had the Shine at 0.78 where the game had it
+    // fresh — and no scale fits that.
+    const scales = held && !holding ? [HELD_DAMAGE_SCALE] : [1];
     const factors = [
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame }),
     ].filter((f) => f !== null);
-    if (damageFitsExactly(damage, damages, factors, scale, allowCharge && SMASH_MOVE_IDS.includes(moveId))) fits.add(otherIdx);
+    if (scales.some((scale) => damageFitsExactly(damage, damages, factors, scale, allowCharge && SMASH_MOVE_IDS.includes(moveId)))) fits.add(otherIdx);
   }
   // A throw's release deals its damage without freezing the thrower, so the
   // one throwing this player is a suspect of its own: a Marth's back throw for
@@ -2585,24 +2563,38 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
+    // Exactly one player's move or projectile fitting the damage exactly (see
+    // resolveViaExactDamage) is better evidence than anything below, so it is
+    // asked before them rather than after. A charged smash is no use to it:
+    // anything from its damage to 1.4 times it fits, which is how a Marth's
+    // forward smash took a Fox's up smash for 24.38 — so a smash has to fit
+    // uncharged, the victim has to have frozen on the frame, and the move has
+    // to be on one of its own hit frames. Where two players fit, it stands
+    // aside and the rules below answer, so it costs nothing on the hits it
+    // can't decide: the share of hits answered barely moves.
+    //
+    // Measured as a last resort, asked after everything: 1,638 labelled hits
+    // the rules had declined over replays 1-600 (445, 587 and 606 across the
+    // three slices) went right, none broken and no new wrong answer; on the
+    // 700 games it was built on, 1,330 more labelled hits and a Fox laser
+    // that had vanished 17.6 units from a tumbling Sheik for 3% x 0.83 = 2.49.
+    //
+    // Measured asked first: over replays 1-600, 35 more hits right — 9, 15
+    // and 11 across the three slices, the last of those unseen — with nothing
+    // broken and nothing that had been answered left open; most were move
+    // timing's, the rest the projectile, thrown, trade and fox-special rules'.
+    // Over the 1,400 tuning games wrong answers went from 52 to 27, and over
+    // 700 held-out games from 93 to 58: 38 gone, 3 new, and exact damage
+    // itself right on 89,321 of 89,324. The three are all one shape — a
+    // player hit in the middle of an attack of their own is a suspect here,
+    // since their hitbox may have landed as they were caught, and asked first
+    // that can outrank the real attacker where only their damage fits.
+    (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices)) ??
-    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
-    // Whatever nothing above answered, when exactly one player's move or
-    // projectile fits the damage exactly (see resolveViaExactDamage) — a Fox
-    // laser that vanished 17.6 units from a tumbling Sheik for 3% x 0.83 =
-    // 2.49, beyond the item rule's reach. A charged smash is no use here:
-    // anything from its damage to 1.4 times it fits, which is how a Marth's
-    // forward smash took a Fox's up smash for 24.38, so here a smash has to
-    // fit uncharged, the victim has to have frozen on the frame, and the
-    // move has to be on one of its own hit frames. Measured: 1,638 labelled
-    // hits the rules had declined on replays 1-600 (445, 587 and 606 across
-    // the three slices) went right, none broken and no new wrong answer; on
-    // the 700 games this was built on it answered 1,330 more labelled hits
-    // and that laser.
-    (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null)
+    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex))
   );
 }
