@@ -21,6 +21,8 @@ import ssbwiki from "./data/framedata-ssbwiki.json" with { type: "json" };
 import ssbwikiMoves from "./data/framedata-ssbwiki-moves.json" with { type: "json" };
 import libmelee from "./data/framedata-libmelee.json" with { type: "json" };
 import ssbwikiLanding from "./data/framedata-ssbwiki-landing.json" with { type: "json" };
+import ssbwikiStates from "./data/framedata-ssbwiki-states.json" with { type: "json" };
+import libmeleeStates from "./data/framedata-libmelee-states.json" with { type: "json" };
 import moveReach from "./data/move-reach.json" with { type: "json" };
 import spentSpan from "./data/spent-span-moves.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
@@ -85,7 +87,12 @@ const THROW_MOVE_KEYS = { 219: "fthrow", 220: "bthrow", 221: "uthrow", 222: "dth
 /** The damage the throw in this (throw) action state deals on release, or null. */
 export function getThrowReleaseDamage(characterName, throwState) {
   const move = movesFor(characterName)?.[THROW_MOVE_KEYS[throwState]];
-  return typeof move?.throw?.damage === "number" ? move.throw.damage : null;
+  if (typeof move?.throw?.damage === "number") return move.throw.damage;
+  // Donkey Kong throws the player on his shoulders from states of his own,
+  // which the vendored data has no entry of any kind for; their damage comes
+  // from his page's Kong Karry row (see the character-state supplement below).
+  const state = ssbwikiStates.characters[characterName]?.[throwState]?.damage;
+  return state && state.min === state.max ? state.min : null;
 }
 
 // actionStateId -> candidate move-name(s) in framedata, for the universal
@@ -382,7 +389,12 @@ export function getMoveHitboxDamages(characterName, actionStateId) {
       if (typeof hitbox?.damage === "number" && hitbox.damage > 0) damages.add(hitbox.damage);
     }
   }
-  return damages.size ? [...damages].sort((a, b) => a - b) : null;
+  if (damages.size) return [...damages].sort((a, b) => a - b);
+  // A move with its own action state that the vendored data has no entry for
+  // (see the character-state supplement below): every damage its moveset table
+  // lists, which is one per hitbox.
+  const values = ssbwikiStates.characters[characterName]?.[actionStateId]?.damage?.values;
+  return values?.length ? [...values] : null;
 }
 
 /**
@@ -509,6 +521,39 @@ function landingHitbox(characterName, actionStateId) {
   return entry?.windows?.length && entry.totalFrames ? entry : null;
 }
 
+// Moves that play a character's own animation and have no vendored entry at
+// all: the decomp's motion-state table names the animation each of their
+// states plays (src/data/special-states.json) and the vendored data has
+// nothing at that subaction. Peach's forward smash is three of them — she
+// swings a golf club, a frying pan or a tennis racket (AttackS4Club,
+// AttackS4Pan, AttackS4Racket, 349-351) — so move timing had never seen her
+// forward smash; her parasol (ItemParasolOpen and ItemParasolFall, 369-370)
+// is another, and it cost a held-out hit, 3% on a Falco that only a Sheik's
+// needle in flight could be fitted to. Link's and Young Link's second forward
+// smash swing (AttackS42, 341) and the three grab aerials — Samus's Grappling
+// Beam and their Hookshot (AirCatch, 357 and 360) — are the rest.
+//
+// Damage comes from each character's Melee page, the moveset table's own
+// field for the move (scripts/fetch-ssbwiki-character-states.mjs, with page
+// revisions); timing from libmelee's recording, since SSBWiki has no per-move
+// page for any of them (scripts/extract-libmelee-states.mjs). Both agree with
+// what the replays show over replays 601-1400: Peach's forward smashes hit for
+// 13.00 and 17.00 (club), 17.00 (pan) and 12.00 (racket) on counters 16-18,
+// her parasol for 3.00 on 10-15, Samus's beam for 4.00 on 9-16, Link's
+// Hookshot 6.00 and Young Link's 5.00 on 10-13, and their second swing 16.38
+// (18 x 0.91, one stale step) and 12.00 on 10-13.
+//
+// Donkey Kong's cargo throws (ThrowFF 361 to ThrowAirFLw 368) sit in the same
+// table with damage and no window at all: the throw deals its 8%, 7% or 6% on
+// release, with no hitbox and no freeze, so it is read through
+// getThrowReleaseDamage above and the pairing in src/resolveAttacker.mjs
+// rather than by timing.
+function characterStateEntry(characterName, actionStateId) {
+  const damage = ssbwikiStates.characters[characterName]?.[actionStateId];
+  const timing = libmeleeStates.characters[characterName]?.[actionStateId];
+  return damage || timing ? { damage, timing } : null;
+}
+
 /** Hit windows for a move the vendored data lacks, in getMoveHitFrameWindows' shape. */
 function getSupplementalHitFrameWindows(characterName, actionStateId) {
   const landing = landingHitbox(characterName, actionStateId);
@@ -524,7 +569,7 @@ function getSupplementalHitFrameWindows(characterName, actionStateId) {
     }
     return windows;
   }
-  const entry = supplementalTiming(characterName, actionStateId);
+  const entry = supplementalTiming(characterName, actionStateId) ?? characterStateEntry(characterName, actionStateId)?.timing;
   return entry ? entry.windows.map(({ start, end }) => ({ totalFrames: entry.totalFrames, start, end })) : [];
 }
 
@@ -543,6 +588,8 @@ const MEASURED_DAMAGE = {
 function getSupplementalDamageRange(characterName, actionStateId) {
   const landing = landingHitbox(characterName, actionStateId);
   if (landing) return landing.damage ? { min: landing.damage.min, max: landing.damage.max } : null;
+  const state = characterStateEntry(characterName, actionStateId)?.damage?.damage;
+  if (state) return { min: state.min, max: state.max };
   const move = SUPPLEMENTAL_STATE_MOVES[actionStateId];
   if (!move) return null;
   const damage =

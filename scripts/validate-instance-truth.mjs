@@ -104,7 +104,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       // hit's half damage lands as the freeze it started ends). What the
       // instance names then is left over from an earlier hit — a Donkey Kong
       // who lost the player on his shoulders took 10% with the record still
-      // naming a Marth's attack from long before. The record can come a frame
+      // naming a Marth's attack from long before, which is the game charging
+      // him for the breakout ("Donkey Kong (SSBM)", Kong Karry: 10%). The record can come a frame
       // ahead of the damage: a Captain Falcon's Falcon Dive records its catch
       // as it grabs, and deals its 5% on the next frame. Counted apart, not
       // scored — for broken hits only: a labelled hit's valid lastHitBy agrees

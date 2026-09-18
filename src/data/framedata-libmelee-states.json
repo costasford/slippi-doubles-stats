@@ -1,0 +1,126 @@
+{
+  "source": "libmelee (https://github.com/altf4/libmelee), licensed LGPL-3.0: melee/framedata.csv, recorded frame by frame from the running game. A frame counts as active when any of the character's four hitbox slots is. Used for the moves with their own action state that the vendored frame data has no entry for, and SSBWiki no page for.",
+  "commit": "ef679270ff95f0d42339dcdf1608282a35023349",
+  "file": "melee/framedata.csv",
+  "extracted": "2026-09-17T21:36:11.459Z",
+  "characters": {
+    "Peach": {
+      "349": {
+        "move": "fsmash_club",
+        "decompState": "ftPe_MS_AttackS4Club",
+        "windows": [
+          {
+            "start": 15,
+            "end": 18
+          }
+        ],
+        "totalFrames": 47
+      },
+      "350": {
+        "move": "fsmash_pan",
+        "decompState": "ftPe_MS_AttackS4Pan",
+        "windows": [
+          {
+            "start": 15,
+            "end": 18
+          }
+        ],
+        "totalFrames": 47
+      },
+      "351": {
+        "move": "fsmash_racket",
+        "decompState": "ftPe_MS_AttackS4Racket",
+        "windows": [
+          {
+            "start": 15,
+            "end": 18
+          }
+        ],
+        "totalFrames": 47
+      },
+      "369": {
+        "move": "parasol_open",
+        "decompState": "ftPe_MS_ItemParasolOpen",
+        "windows": [
+          {
+            "start": 10,
+            "end": 15
+          }
+        ],
+        "totalFrames": 15
+      },
+      "370": {
+        "move": "parasol_fall",
+        "decompState": "ftPe_MS_ItemParasolFall",
+        "windows": [
+          {
+            "start": 1,
+            "end": 100
+          }
+        ],
+        "totalFrames": 100
+      }
+    },
+    "Samus": {
+      "357": {
+        "move": "grab_aerial",
+        "decompState": "ftSs_MS_AirCatch",
+        "windows": [
+          {
+            "start": 9,
+            "end": 27
+          }
+        ],
+        "totalFrames": 56
+      }
+    },
+    "Link": {
+      "341": {
+        "move": "fsmash2",
+        "decompState": "ftLk_MS_AttackS42",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          }
+        ],
+        "totalFrames": 59
+      },
+      "360": {
+        "move": "grab_aerial",
+        "decompState": "ftLk_MS_AirCatch",
+        "windows": [
+          {
+            "start": 10,
+            "end": 17
+          }
+        ],
+        "totalFrames": 59
+      }
+    },
+    "Young Link": {
+      "341": {
+        "move": "fsmash2",
+        "decompState": "ftLk_MS_AttackS42",
+        "windows": [
+          {
+            "start": 10,
+            "end": 13
+          }
+        ],
+        "totalFrames": 39
+      },
+      "360": {
+        "move": "grab_aerial",
+        "decompState": "ftLk_MS_AirCatch",
+        "windows": [
+          {
+            "start": 10,
+            "end": 14
+          }
+        ],
+        "totalFrames": 59
+      }
+    }
+  }
+}

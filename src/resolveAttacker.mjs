@@ -47,6 +47,17 @@ const PAIRS = {
   0xf0: { attackerStates: [State.THROW_BACK] }, // THROWN_BACK
   0xf1: { attackerStates: [State.THROW_UP] }, // THROWN_UP
   0xf2: { attackerStates: [State.THROW_DOWN] }, // THROWN_DOWN
+  // Donkey Kong throwing the player he carries: they play the common ThrownF*
+  // states (271-274) while he plays his own, on the ground and in the air (the
+  // decomp's ftDk_MS_ThrowFF 361 to ThrowFLw 364 and ThrowAirFF 365 to
+  // ThrowAirFLw 368). The throw deals its damage on release, freezing nobody,
+  // so nothing else can speak for it — 8% forward and back, 7% up, 6% down
+  // ("Donkey Kong (SSBM)", his Kong Karry row, and the same figures on 64 real
+  // hits over replays 601-1000).
+  271: { attackerStates: [361, 365] },
+  272: { attackerStates: [362, 366] },
+  273: { attackerStates: [363, 367] },
+  274: { attackerStates: [364, 368] },
 };
 // Fox/Falco special-move states that put a hitbox on anyone standing too
 // close, without the victim's lastHitBy ever updating.
@@ -1567,7 +1578,9 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
     // hits right there and 46 over replays 401-600, against 3 new wrong
     // answers, each an attack that caught the thrown fighter on that same
     // frame.
-    const letGoNow = THROWN_STATES.includes(flyerBefore.actionStateId);
+    // A player thrown from Donkey Kong's shoulders is let go the same way,
+    // taking the cargo throw's own damage as their body lands on somebody.
+    const letGoNow = THROWN_STATES.includes(flyerBefore.actionStateId) || inRange(flyerBefore.actionStateId, CARGO_THROWN_RANGE);
     // Nor when it was the victim's own attack that hit the flyer on this
     // frame: they traded, and its body still landed. Sheik threw her teammate
     // Jigglypuff into the other Jigglypuff's forward smash: the smash took
@@ -2108,13 +2121,36 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   const cargo = carried(before.actionStateId) || carried(now.actionStateId);
   const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId) || cargo;
   // A cargo throw lets go with damage of its own — 8% forward and back, 7% up,
-  // 6% down ("Donkey Kong (SSBM)", his Kong Karry row) — which the vendored
-  // data has no entry for, and which freezes nobody, as any release. So when a
-  // player thrown from Donkey Kong's shoulders takes damage without freezing
-  // and he's right there, stand aside rather than credit a bystander: a Captain
-  // Falcon's neutral aerial took his cargo down throw's 3.00 that way. A player
-  // caught by somebody else's attack mid-throw does freeze, and is read below.
+  // 6% down ("Donkey Kong (SSBM)", his Kong Karry row, and the same on 64 real
+  // hits over replays 601-1000) — which freezes nobody, as any release does.
+  // The damage lands as the player leaves his shoulders, so it is his if his
+  // own throw's damage fits: the throw he is in names which one it is (PAIRS,
+  // above). Where it doesn't fit, stand aside rather than credit a bystander —
+  // a Captain Falcon's neutral aerial took a cargo down throw's 3.00 that way,
+  // half of its 6% on a player the game still had captured. A player caught by
+  // somebody else's attack mid-throw does freeze, and is read below.
   if (inRange(before.actionStateId, CARGO_THROWN_RANGE) && !freshHitlag(now, before)) {
+    // Only the throw this player is actually in the middle of: the state they
+    // are being thrown from names it (PAIRS, above), so a teammate throwing
+    // somebody else nearby can't be fitted to their damage by coincidence.
+    const cargoStates = PAIRS[before.actionStateId]?.attackerStates ?? [];
+    const throwers = [];
+    for (const otherIdx of playerIndices) {
+      if (otherIdx === victimIndex) continue;
+      const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+      const was = frames[frameNumber - 1].players[otherIdx]?.post;
+      if (!info || !was || !cargoStates.includes(was.actionStateId)) continue;
+      if (Math.hypot(was.positionX - before.positionX, was.positionY - before.positionY) > CARGO_RELEASE_RADIUS) continue;
+      const release = getThrowReleaseDamage(info.name, was.actionStateId);
+      const moveId = moveIdOf(info.name, was.actionStateId);
+      if (release === null || moveId === null) continue;
+      const factor = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId);
+      if (factor === null) continue;
+      // Half of it where the game still had the player captured as it landed.
+      if (damageFitsExactly(damage, [release], [factor], 1, false) || damageFitsExactly(damage, [release], [factor], HELD_DAMAGE_SCALE, false)) throwers.push(otherIdx);
+    }
+    if (throwers.length === 1) return { index: throwers[0], method: "exact-damage" };
+    if (throwers.length) return null;
     for (const otherIdx of playerIndices) {
       if (otherIdx === victimIndex || characters.getCharacterInfo(characterByIndex?.get(otherIdx))?.name !== "Donkey Kong") continue;
       const was = frames[frameNumber - 1].players[otherIdx]?.post;

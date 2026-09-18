@@ -1,0 +1,291 @@
+{
+  "source": "SmashWiki (https://www.ssbwiki.com), content licensed CC BY-SA. Each entry records the page and revision it was read from.",
+  "fetched": "2026-09-18T00:54:23.320Z",
+  "characters": {
+    "Peach": {
+      "349": {
+        "move": "fsmash_club",
+        "field": "fsmashdmg",
+        "text": "17%/13%",
+        "damage": {
+          "min": 13,
+          "max": 17,
+          "values": [
+            13,
+            17
+          ]
+        },
+        "page": "Peach (SSBM)",
+        "revision": 2061198,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2061198"
+      },
+      "350": {
+        "move": "fsmash_pan",
+        "field": "fsmashdmg",
+        "text": "17%/15%",
+        "damage": {
+          "min": 15,
+          "max": 17,
+          "values": [
+            15,
+            17
+          ]
+        },
+        "page": "Peach (SSBM)",
+        "revision": 2061198,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2061198"
+      },
+      "351": {
+        "move": "fsmash_racket",
+        "field": "fsmashdmg",
+        "text": "12%",
+        "damage": {
+          "min": 12,
+          "max": 12,
+          "values": [
+            12
+          ]
+        },
+        "page": "Peach (SSBM)",
+        "revision": 2061198,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2061198"
+      },
+      "369": {
+        "move": "parasol_open",
+        "field": "usdmg",
+        "text": "3%",
+        "damage": {
+          "min": 3,
+          "max": 3,
+          "values": [
+            3
+          ]
+        },
+        "page": "Peach (SSBM)",
+        "revision": 2061198,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2061198"
+      },
+      "370": {
+        "move": "parasol_fall",
+        "field": "usdmg",
+        "text": "3%",
+        "damage": {
+          "min": 3,
+          "max": 3,
+          "values": [
+            3
+          ]
+        },
+        "page": "Peach (SSBM)",
+        "revision": 2061198,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2061198"
+      }
+    },
+    "Samus": {
+      "357": {
+        "move": "grab_aerial",
+        "field": "zairdmg",
+        "text": "4%",
+        "damage": {
+          "min": 4,
+          "max": 4,
+          "values": [
+            4
+          ]
+        },
+        "page": "Samus (SSBM)",
+        "revision": 2059583,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2059583"
+      }
+    },
+    "Donkey Kong": {
+      "361": {
+        "move": "cargo_throw_forward",
+        "field": "fthrowdmg",
+        "text": "8%",
+        "damage": {
+          "min": 8,
+          "max": 8,
+          "values": [
+            8
+          ]
+        },
+        "page": "Donkey Kong (SSBM)",
+        "revision": 2053386,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386"
+      },
+      "362": {
+        "move": "cargo_throw_back",
+        "field": "fthrowdmg",
+        "text": "8%",
+        "damage": {
+          "min": 8,
+          "max": 8,
+          "values": [
+            8
+          ]
+        },
+        "page": "Donkey Kong (SSBM)",
+        "revision": 2053386,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386"
+      },
+      "363": {
+        "move": "cargo_throw_up",
+        "field": "fthrowdmg",
+        "text": "7%",
+        "damage": {
+          "min": 7,
+          "max": 7,
+          "values": [
+            7
+          ]
+        },
+        "page": "Donkey Kong (SSBM)",
+        "revision": 2053386,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386"
+      },
+      "364": {
+        "move": "cargo_throw_down",
+        "field": "fthrowdmg",
+        "text": "6%",
+        "damage": {
+          "min": 6,
+          "max": 6,
+          "values": [
+            6
+          ]
+        },
+        "page": "Donkey Kong (SSBM)",
+        "revision": 2053386,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386"
+      },
+      "365": {
+        "move": "cargo_throw_air_forward",
+        "field": "fthrowdmg",
+        "text": "8%",
+        "damage": {
+          "min": 8,
+          "max": 8,
+          "values": [
+            8
+          ]
+        },
+        "page": "Donkey Kong (SSBM)",
+        "revision": 2053386,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386"
+      },
+      "366": {
+        "move": "cargo_throw_air_back",
+        "field": "fthrowdmg",
+        "text": "8%",
+        "damage": {
+          "min": 8,
+          "max": 8,
+          "values": [
+            8
+          ]
+        },
+        "page": "Donkey Kong (SSBM)",
+        "revision": 2053386,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386"
+      },
+      "367": {
+        "move": "cargo_throw_air_up",
+        "field": "fthrowdmg",
+        "text": "7%",
+        "damage": {
+          "min": 7,
+          "max": 7,
+          "values": [
+            7
+          ]
+        },
+        "page": "Donkey Kong (SSBM)",
+        "revision": 2053386,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386"
+      },
+      "368": {
+        "move": "cargo_throw_air_down",
+        "field": "fthrowdmg",
+        "text": "6%",
+        "damage": {
+          "min": 6,
+          "max": 6,
+          "values": [
+            6
+          ]
+        },
+        "page": "Donkey Kong (SSBM)",
+        "revision": 2053386,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2053386"
+      }
+    },
+    "Link": {
+      "341": {
+        "move": "fsmash2",
+        "field": "fsmash2dmg",
+        "text": "18% (tip), 20% (body)",
+        "damage": {
+          "min": 18,
+          "max": 20,
+          "values": [
+            18,
+            20
+          ]
+        },
+        "page": "Link (SSBM)",
+        "revision": 2060092,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2060092"
+      },
+      "360": {
+        "move": "grab_aerial",
+        "field": "zairdmg",
+        "text": "6%",
+        "damage": {
+          "min": 6,
+          "max": 6,
+          "values": [
+            6
+          ]
+        },
+        "page": "Link (SSBM)",
+        "revision": 2060092,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2060092"
+      }
+    },
+    "Young Link": {
+      "341": {
+        "move": "fsmash2",
+        "field": "fsmash2dmg",
+        "text": "9% (tip), 11% (body), 12% (base & arm)",
+        "damage": {
+          "min": 9,
+          "max": 12,
+          "values": [
+            9,
+            11,
+            12
+          ]
+        },
+        "page": "Young Link (SSBM)",
+        "revision": 2061087,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2061087"
+      },
+      "360": {
+        "move": "grab_aerial",
+        "field": "zairdmg",
+        "text": "5%",
+        "damage": {
+          "min": 5,
+          "max": 5,
+          "values": [
+            5
+          ]
+        },
+        "page": "Young Link (SSBM)",
+        "revision": 2061087,
+        "permalink": "https://www.ssbwiki.com/index.php?oldid=2061087"
+      }
+    }
+  }
+}

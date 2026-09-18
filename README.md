@@ -253,7 +253,7 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 
 Across the first 600 replays of one real doubles collection (86,020
 labelled hits), the resolver's own answers are right **99.93%** of the time
-— 84,736 correct, 56 wrong. With the game's answer hidden it declines
+— 84,749 correct, 56 wrong. With the game's answer hidden it declines
 1.4% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
@@ -323,7 +323,24 @@ one player's move or projectile fits the damage exactly, the victim froze on
 the frame, and the move's own hitboxes were out. That answered 1,638 hits
 across the 600 replays — 445, 587 and 606 by slice, the last of those unseen —
 without a single wrong answer or a right one lost, taking the share declined
-from 3.3% to 1.4%.
+from 3.3% to 1.4%. Then the moves the frame data had never had at all. A move
+that plays a character's own animation is found by the animation the decomp
+names for its action state, and for some of those states there is nothing
+there: Peach's forward smash is three of them — a golf club, a frying pan and
+a tennis racket, whichever the game picks — so move timing had never seen her
+forward smash, and nor had it seen her parasol, Link's and Young Link's second
+forward smash swing, or the three grab aerials. Each one's damage comes from
+its character's Melee page and its frames from libmelee's recording of the
+running game, and the replays agree with both: her parasol hits on counters
+10-15, where libmelee has it out for 10-15, for the 3% her page lists. Donkey
+Kong's cargo throws went in on damage alone — the player he carries is thrown
+by states of his own, and the throw deals its 8%, 7% or 6% as it lets go, with
+no hitbox and no freeze, so nothing in the rules had ever been able to speak
+for one. Over 400 replays outside every scored slice, 80 of those hits had
+been left open and 4 given to the wrong player; all 84 are now right. Together
+they answered 13 more hits over the 600 replays, 9 of them unseen, and
+75 more on the games the game's own record can measure, taking two wrong
+answers with them and adding none.
 
 **The hits it exists for** — labelled hits can only measure the resolver
 where the game already had the answer. Replays recorded by Slippi 3.16.0 or
@@ -338,7 +355,7 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.92%** of labelled hits (105,303 correct, 86 wrong), in line
+right on **99.92%** of labelled hits (105,322 correct, 85 wrong), in line
 with the older replays. On the broken hits they score **99.57%** (1,837
 correct, 8 wrong). That first measure of the hits this tool exists for
 had come in at 97.18% (52 wrong), and most of the gap was hits on a player
@@ -362,8 +379,9 @@ built on: 1,423 of 1,423 answered on one set of 700 and 301 of 301 on the
 other, where 5 had stayed open. On the held-out games 1,845 of 1,846 are
 answered, with the broken hits' score unmoved at 99.57% and no new wrong
 answer, and 1,902 more labelled hits answered for one new wrong one — a 3%
-hit from Peach's parasol, a move the vendored frame data has no entry for,
-which only a Sheik's needle in flight fit exactly. Six in-person games
+hit from Peach's parasol, a move the vendored frame data had no entry for,
+which only a Sheik's needle in flight fit exactly. Filling that gap, above,
+put it right: hers is now one of the moves the rules can see. Six in-person games
 recorded on a Wii score 100% on both throughout. On those replays the rules
 don't have to guess — the game's record answers — but on every older replay
 they're all there is, which is what the next rules are measured against.
