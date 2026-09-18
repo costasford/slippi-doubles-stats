@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "file": "Game_20221214T233159.slp",
+    "frame": 10490,
+    "victimIndex": 1,
+    "victimStateId": 79,
+    "damage": 1,
+    "rawLastHitBy": 6
+  }
+]
