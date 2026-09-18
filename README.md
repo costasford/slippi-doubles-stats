@@ -253,7 +253,7 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 
 Across the first 600 replays of one real doubles collection (86,020
 labelled hits), the resolver's own answers are right **99.97%** of the time
-— 84,784 correct, 29 wrong. With the game's answer hidden it declines
+— 84,787 correct, 29 wrong. With the game's answer hidden it declines
 1.4% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
@@ -363,9 +363,16 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.95%** of labelled hits (105,365 correct, 51 wrong), in line
+right on **99.95%** of labelled hits (105,371 correct, 51 wrong), in line
 with the older replays. On the broken hits they score **99.62%** (1,838
-correct, 7 wrong). That first measure of the hits this tool exists for
+correct, 7 wrong). Every projectile a character's Melee page gives a figure
+for is now read by damage: Sheik's chain, Peach's parasol, Samus's Grappling
+Beam, Ness's PK Fire, PK Thunder and yo-yo, Dr. Mario's sheet, Link's bomb and
+Game & Watch's parachute went in together, on the damages 700 replays measure
+for each, and answered 21 more hits on the tuning games, 6 held out and 3 over
+the older replays without a wrong answer among them. Peach's turnips are still
+out: their damage runs with the speed they are thrown at, so there is no
+figure to fit. That first measure of the hits this tool exists for
 had come in at 97.18% (52 wrong), and most of the gap was hits on a player
 being held: a needle or a laser that vanished on them, credited to whoever
 held them, and real pummels credited to a bystander mid-swing beside them.

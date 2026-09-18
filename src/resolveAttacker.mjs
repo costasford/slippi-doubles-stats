@@ -2033,15 +2033,33 @@ const SMASH_MOVE_IDS = [10, 11, 12];
 // none new — nearly all a needle or laser of 1.1% to 1.5% on a held player,
 // credited to the holder; the Wii games stayed at 100%. Nothing changed over
 // replays 1-600.
+// Each character's own Melee page gives these, in the field for the move that
+// makes them, and scripts/probe-stale-damage.mjs --items measures what every
+// projectile hit over 700 replays divides out to. The two agree move for move,
+// so what is here is what both say: Sheik's chain 3% and 5% at the tip
+// ("ssdmg"), 26 hits; Peach's parasol 5% on its first hit and 1% after
+// ("usdmg"), 124 hits; Samus's Grappling Beam 4% ("zairdmg"), 19; Ness's PK
+// Fire 2% and 3% ("ssdmg"), 16; his yo-yo 4% charging, 6% and 7% on the
+// attacks, 9% and 11% on the startups ("usmashdmg", "dsmashdmg"), 17; his PK
+// Thunder's head 8% ("usdmg"), 10; Dr. Mario's sheet 10% and 12% ("ssdmg"),
+// 12; Link's bomb 4% on the explosion ("dsdmg"), 12 — its contact damage runs
+// 1% to 7.2% with the speed it is thrown at, so only the explosion is a
+// figure; and Game & Watch's parachute 6% ("usdmg"), 6. Peach's turnips are
+// left out for the same reason as Link's bomb on contact, and Samus's charge
+// shot because 3% to 25% is whatever it was charged to.
 const PROJECTILE_DAMAGES = {
   Fox: { 54: "laser", 56: [7] },
   Falco: { 55: "laser", 57: [7] },
-  Sheik: { 79: [3], 80: [3], 85: [12] },
-  Samus: { 93: [4], 95: [5, 12] },
+  Sheik: { 79: [3], 80: [3], 85: [12], 97: [3, 5] },
+  Samus: { 93: [4], 95: [5, 12], 96: [4] },
   Mario: { 48: [6] },
   Luigi: { 105: [6] },
-  "Dr. Mario": { 49: [8] },
+  "Dr. Mario": { 49: [8], 84: [10, 12] },
   Pikachu: { 89: [7, 10], 90: [7, 10] },
+  Peach: { 103: [1, 5] },
+  Ness: { 67: [2, 3], 69: [8], 102: [4, 6, 7, 9, 11] },
+  Link: { 58: [4] },
+  "Mr. Game & Watch": { 124: [6] },
 };
 const THROW_MOVE_IDS = [53, 54, 55, 56];
 const EXACT_ITEM_RADIUS = 25;
@@ -2170,7 +2188,9 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame }),
     ].filter((f) => f !== null);
-    if (scales.some((scale) => damageFitsExactly(damage, damages, factors, scale, allowCharge && SMASH_MOVE_IDS.includes(moveId)))) fits.add(otherIdx);
+    if (scales.some((scale) => damageFitsExactly(damage, damages, factors, scale, allowCharge && SMASH_MOVE_IDS.includes(moveId)))) {
+      fits.add(otherIdx);
+    }
   }
   // A throw's release deals its damage without freezing the thrower, so the
   // one throwing this player is a suspect of its own: a Marth's back throw for
@@ -2238,6 +2258,15 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       }
     }
   }
+  // Where the damage fits more than one player, it stays open. Ranking them —
+  // a player whose hitbox connected over one who only might have landed theirs
+  // as they were caught — was tried and deleted: it answered one more hit over
+  // the 700 tuning games and turned three right answers wrong, and did nothing
+  // at all over the other 140. The three say why the ranking is backwards: the
+  // true attacker was in a damage state each time, so they were the player
+  // caught mid-attack, and their swing had landed. A trade looks exactly like
+  // this, and the player who is visibly frozen is as often the one who was
+  // hit as the one who hit.
   return fits.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
 }
 
