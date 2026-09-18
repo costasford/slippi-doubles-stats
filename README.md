@@ -407,10 +407,11 @@ before it ships.
 
 **Real-world coverage** — run against every real doubles replay in one
 user's own collection (5,362 files, `scripts/batch-test-real-replays.mjs`):
-zero crashes, zero unparseable files, 99.93% of damage frames resolved to a
-real attacker. The one file that fell well below that average (32.8%) traced
-to a specific gap (missing item-thrown-projectile attribution) rather than a
-flaw in the core approach, and is now fully resolved after the fix; ongoing
+zero crashes, zero unparseable files, and 790,510 of 790,523 damage frames
+resolved to a real attacker — every one but 13 in the whole collection, with
+no file under 90%. The file that once fell to 32.8% traced to a specific gap
+(missing item-thrown-projectile attribution) rather than a flaw in the core
+approach, and is now fully resolved; ongoing
 refinement is tracked by re-running `scripts/diagnose-unresolved-sample.mjs`
 against real data and fixing what it finds, not by assuming coverage.
 `doubles.slp` (the curated ground-truth fixture above) resolves 100% of
