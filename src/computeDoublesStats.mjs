@@ -5,6 +5,7 @@ import { DoublesConversionComputer } from "./doublesConversionComputer.mjs";
 import { DoublesComboComputer } from "./doublesComboComputer.mjs";
 import { DoublesStockComputer, DoublesInputComputer, DoublesActionsComputer } from "./doublesSimpleComputers.mjs";
 import { generateDoublesOverallStats } from "./doublesOverall.mjs";
+import { computeKnockouts } from "./doublesKnockouts.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -55,7 +56,8 @@ export function computeDoublesStats(game) {
   const lastFrameNumber = frameKeys[frameKeys.length - 1];
   const playableFrameCount = lastFrameNumber != null ? lastFrameNumber - Math.min(...frameKeys) + 1 : 0;
 
-  const overall = generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount });
+  const knockouts = computeKnockouts(frames, frameKeys, settings);
+  const overall = generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount, knockouts });
   const gameEnd = game.getGameEnd();
 
   return {
@@ -64,6 +66,7 @@ export function computeDoublesStats(game) {
     stocks,
     conversions,
     combos,
+    knockouts,
     actionCounts,
     overall,
     gameComplete: gameEnd != null,

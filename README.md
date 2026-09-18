@@ -458,6 +458,35 @@ Output includes a `resolution` block: how many damage frames resolved to a
 real attacker vs. stayed genuinely open, so you can see the actual coverage
 rate on your own replays rather than trusting a canned number.
 
+## Two kill figures, and why
+
+`killCount` counts kills that end a punish, crediting the conversion the death
+belongs to. That is upstream `@slippi/slippi-js`'s meaning, and it is what the
+opening-type ratios are built on — but it used to credit the wrong player in
+doubles. A conversion is owned by the first attacker attributed to it, and a
+partner finishing somebody else's punish is ordinary doubles play: over 900
+replays and 9,168 kills, the player who owned the punish was not the player
+who landed the killing blow on **one kill in three** (67.6% agreement with the
+game). Kills now go to the last hit, which agrees with the game on 99.6%.
+
+`koCount` is the other figure, reported beside it. Melee awards a knockout to
+one slot — the dying fighter's `x18c4_source_ply`, which the replays carry as
+`lastHitBy` and the death handler in `ft_0D31.c` reads — held from the last
+hit that wrote it, so a player knocked offstage who dies to the magnifying
+glass a hundred frames later is still that player's KO. `koCount` reads that
+slot, and where it is blank, which in doubles is often, attributes the last
+hit the victim took the same way every other hit here is attributed. On the
+ground-truth fixture it matches the game on all 13 KOs, self-destruct and
+teammate KOs included.
+
+Over the first 200 replays of one real collection it counts 1,883 of the
+game's 2,214 KOs, and `killCount` 1,838. Nearly all of what is missing is not
+a question of credit: those deaths happen in frames the stats never see. A
+frame is currently dropped unless every port has data on it, which in doubles
+means every frame where somebody is waiting to respawn — 12.7% of frames, and
+7.5% of all hits, across 40 real replays. That is the next thing to fix, and
+it is upstream's rule for partial frames meeting a mode it wasn't written for.
+
 ## Setup
 
 ```

@@ -17,7 +17,7 @@
 // opponentIndices computation the sibling neutralWinRatio/counterHitRatio/
 // beneficialTradeRatio fields already use, and applies it consistently.
 
-export function generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount }) {
+export function generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount, knockouts }) {
   const inputsByPlayer = {};
   inputs.forEach((i) => (inputsByPlayer[i.playerIndex] = i));
 
@@ -54,6 +54,9 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
     let successfulConversionCount = 0;
     let totalDamage = 0;
     let killCount = 0;
+    // Every KO the game would credit this player with, on the other team —
+    // see src/doublesKnockouts.mjs for why this is not killCount.
+    const koCount = (knockouts ?? []).filter((ko) => ko.killerIndex === playerIndex && opponentIndices.includes(ko.victimIndex)).length;
 
     conversions
       // The fix: only count conversions done to an actual opponent, not a
@@ -62,7 +65,9 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
       .filter((conversion) => opponentIndices.includes(conversion.playerIndex))
       .forEach((conversion) => {
         conversionCount++;
-        if (conversion.didKill && conversion.lastHitBy === playerIndex) {
+        // The game's own credit, which in doubles is not the player the
+        // punish belongs to — see killedBy in doublesConversionComputer.
+        if (conversion.didKill && (conversion.killedBy ?? conversion.lastHitBy) === playerIndex) {
           killCount += 1;
         }
         if (conversion.moves.length > 1 && conversion.moves[0]?.playerIndex === playerIndex) {
@@ -81,6 +86,7 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
       conversionCount,
       totalDamage,
       killCount,
+      koCount,
       successfulConversions: getRatio(successfulConversionCount, conversionCount),
       inputsPerMinute: getRatio(inputCounts.total, gameMinutes),
       digitalInputsPerMinute: getRatio(inputCounts.buttons, gameMinutes),
