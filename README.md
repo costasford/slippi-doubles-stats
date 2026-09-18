@@ -253,7 +253,7 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 
 Across the first 600 replays of one real doubles collection (86,020
 labelled hits), the resolver's own answers are right **99.97%** of the time
-— 84,787 correct, 29 wrong. With the game's answer hidden it declines
+— 84,790 correct, 26 wrong. With the game's answer hidden it declines
 1.4% of those hits rather than guess — and some of those were never
 hits: a player off-screen in the magnifying glass takes 1% a second, which
 the game credits to whoever last hit them. In normal use they carry a valid
@@ -264,7 +264,7 @@ against. Changes are built and tuned on the first 200 replays, widened to
 the first 400 when a case needs more examples, and replays 401–600 are held
 out (`scripts/diff-variants.mjs --from 400 --limit 600` runs them on their
 own); data drawn from the replays themselves comes only from replays past
-600. There the resolver scores **99.97%** (28,428 right, 9 wrong). A change is
+600. There the resolver scores **99.97%** (28,429 right, 10 wrong). A change is
 only kept if it holds up there as well. The needle round cut errors by 14%
 on those unseen replays, against 8% on the ones it was developed on — the
 difference between a real mechanism and a rule fitted to its own evidence.
@@ -363,7 +363,7 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.95%** of labelled hits (105,371 correct, 51 wrong), in line
+right on **99.96%** of labelled hits (105,396 correct, 44 wrong), in line
 with the older replays. On the broken hits they score **99.62%** (1,838
 correct, 7 wrong). Every projectile a character's Melee page gives a figure
 for is now read by damage: Sheik's chain, Peach's parasol, Samus's Grappling
@@ -372,7 +372,19 @@ Game & Watch's parachute went in together, on the damages 700 replays measure
 for each, and answered 21 more hits on the tuning games, 6 held out and 3 over
 the older replays without a wrong answer among them. Peach's turnips are still
 out: their damage runs with the speed they are thrown at, so there is no
-figure to fit. That first measure of the hits this tool exists for
+figure to fit. The damage check then moved above the item rules as well as
+above move timing, since where an item rule is wrong the true attacker is
+almost always swinging at the victim while the player it credits stands 40 to
+130 units away. That is the first change here that isn't free: it took wrong
+answers from 27 to 23 over the tuning games and from 58 to 51 over the
+held-out ones, and over replays 1-600 it put 5 right and 3 wrong. All three
+are the same hit shape — an item vanished beside the victim without being what
+hit them, and the damage suited somebody else — and four ways of standing
+aside for them were tried and measured; the one that survived rules an item in
+where what the victim lost falls inside what that item can deal, which is how
+a Samus's charge shot stopped going to a Sheik's needles.
+
+That first measure of the hits this tool exists for
 had come in at 97.18% (52 wrong), and most of the gap was hits on a player
 being held: a needle or a laser that vanished on them, credited to whoever
 held them, and real pummels credited to a bystander mid-swing beside them.

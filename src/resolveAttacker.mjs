@@ -2044,9 +2044,20 @@ const SMASH_MOVE_IDS = [10, 11, 12];
 // Thunder's head 8% ("usdmg"), 10; Dr. Mario's sheet 10% and 12% ("ssdmg"),
 // 12; Link's bomb 4% on the explosion ("dsdmg"), 12 — its contact damage runs
 // 1% to 7.2% with the speed it is thrown at, so only the explosion is a
-// figure; and Game & Watch's parachute 6% ("usdmg"), 6. Peach's turnips are
-// left out for the same reason as Link's bomb on contact, and Samus's charge
-// shot because 3% to 25% is whatever it was charged to.
+// figure; and Game & Watch's parachute 6% ("usdmg"), 6. Yoshi's thrown egg
+// 10% on the ground and 12% in the air ("usdmg") is here on his page and one
+// real hit of 10.00 over the older replays: no Yoshi plays in the games that
+// carry the game's own record, so the tally has nothing to say about him.
+//
+// Three are left out for want of a figure rather than a source. Samus's
+// charge shot is 3% to 25%, whatever it was charged to. Link's bomb on
+// contact runs with the speed it is thrown at, where its explosion is fixed.
+// And Peach's turnips: the decomp gives each of her eight turnip types its
+// own damage and its own odds of being pulled (itPeachTurnipAttributes, and
+// the turnip carries its pick in xDDC_damage), but the throw scales it again
+// — over 700 replays their hits divide out to 6.16, 6.17, 6.20, 6.42, 6.78,
+// 6.94, 7.54, 8.03, 8.12 and the rest, one base stretched continuously to
+// about 1.35 times itself. A range that wide fits too much to be evidence.
 const PROJECTILE_DAMAGES = {
   Fox: { 54: "laser", 56: [7] },
   Falco: { 55: "laser", 57: [7] },
@@ -2060,7 +2071,19 @@ const PROJECTILE_DAMAGES = {
   Ness: { 67: [2, 3], 69: [8], 102: [4, 6, 7, 9, 11] },
   Link: { 58: [4] },
   "Mr. Game & Watch": { 124: [6] },
+  Yoshi: { 86: [10, 12] },
 };
+// What the projectiles with no single figure can deal, for ruling them in
+// rather than out. Samus's charge shot is 3% to 25% by how long it was held
+// ("nsdmg", and 3, 5, 8, 11, 14, 18, 21 and 25 all show up over 700 replays);
+// Peach's turnips 6% to 8.2%, one of the decomp's eight damages stretched by
+// the speed she throws it at (itPeachTurnipAttributes); Link's and Young
+// Link's bombs 1% to 7.2% on contact the same way ("dsdmg"), where their
+// explosion is a figure and is in the table above.
+// Keyed by the item, not by whoever owns it: a turnip deals a turnip's damage
+// whoever threw it, and anybody can pick one up — the one that started this
+// was a Jigglypuff's.
+const PROJECTILE_RANGES = { 94: [3, 25], 99: [6, 8.2], 58: [1, 7.2], 59: [1, 7.2] };
 const THROW_MOVE_IDS = [53, 54, 55, 56];
 const EXACT_ITEM_RADIUS = 25;
 const EXACT_VANISHED_ITEM_RADIUS = 60;
@@ -2140,6 +2163,9 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   const cargo = carried(before.actionStateId) || carried(now.actionStateId);
   const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId) || cargo;
   const fits = new Set();
+  // Owners of an item beside the victim that could have dealt this damage but
+  // has no single figure to fit (see PROJECTILE_RANGES below).
+  const ranged = new Set();
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex) continue;
     const other = frames[frameNumber].players[otherIdx]?.post;
@@ -2225,10 +2251,33 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       const owner = item.owner;
       if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || fits.has(owner)) continue;
       const info = characters.getCharacterInfo(characterByIndex?.get(owner));
-      if (!info || !PROJECTILE_DAMAGES[info.name]?.[item.typeId] || isStuckNeedle(item)) continue;
+      if (!info || isStuckNeedle(item)) continue;
+      // An item with no single figure can still be ruled in. Where what the victim lost falls inside what that item
+      // can deal, it could have been the one, so the damage is no longer
+      // evidence for anybody else and the hit is left to the item rules,
+      // which have the item itself to go on. A Jigglypuff's turnip took a
+      // Marth for 7.00 and went to a Pikachu, whose Thunder Jolt is 7%; a
+      // Samus's charge shot took a Fox for 3.00 and went to a Sheik, whose
+      // needles are 3%. Barring on any item with no figure, rather than only
+      // where its range covers the damage, was tried first and deleted: it
+      // cost a right answer, fixed none, and undid the promotion above
+      // entirely. Measured: the charge shot's hit came back right over
+      // replays 201-400, and nothing else moved on any slice.
+      const range = PROJECTILE_RANGES[item.typeId];
+      if (range && dist <= (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS) && !(vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD)) {
+        const scaled = damage / (held ? HELD_DAMAGE_SCALE : 1);
+        if (scaled >= range[0] - EXACT_DAMAGE_TOLERANCE && scaled <= range[1] + EXACT_DAMAGE_TOLERANCE) ranged.add(owner);
+      }
+      if (!PROJECTILE_DAMAGES[info.name]?.[item.typeId]) continue;
       if (vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue;
       if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) continue;
       if (reflections(frames, frameNumber, item.spawnId, owner) > 0) continue;
+      // An item is only read here for the player who made it. One that has
+      // changed hands — a Pikachu's Thunder Jolt that came off a Jigglypuff
+      // as hers and took a Marth for 7.00, where the hit went to the Pikachu
+      // beside him whose own jolt is 7% too — was let through and taken
+      // unstaled, and it changed nothing over the first 200 replays or the
+      // unseen ones. Whatever leaves that hit wrong, it isn't this.
       const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
       if (!spawn || spawn.owner !== owner) continue;
       const factors = [
@@ -2267,7 +2316,9 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   // caught mid-attack, and their swing had landed. A trade looks exactly like
   // this, and the player who is visibly frozen is as often the one who was
   // hit as the one who hit.
-  return fits.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
+  if (fits.size !== 1) return null;
+  const only = [...fits][0];
+  return [...ranged].some((owner) => owner !== only) ? null : { index: only, method: "exact-damage" };
 }
 
 // A phantom hit's half damage lands as the freeze it started runs out (see
@@ -2588,6 +2639,22 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   // dropping projectile precision from 98.7% to 95.5%. Noise that costs a
   // rule its precision doesn't ship.
   return (
+    // The item rules answer before the damage check would, and where they are
+    // wrong the true attacker is almost always swinging at the victim while
+    // the player they credit stands 40 to 130 units away, holding an item
+    // that happens to be near. So the damage check is asked first here too.
+    // It can only take a hit off them where the owner's own item damage
+    // doesn't fit and somebody else's move does, since two fits leave it
+    // open. Promoting projectile proximity to this spot was tried twice and
+    // lost both times (below); this is a different rule with a different
+    // claim. Measured: over the 1,400 tuning games wrong answers went from 27
+    // to 23, and over 700 held-out games from 58 to 51 — 8 gone, 1 new, each
+    // of the 8 a hit where the credited player stood 42 to 113 units off.
+    // Over replays 1-600 it put 5 right and 3 wrong, all three of them hits
+    // where an item vanished beside the victim and the damage suited somebody
+    // else; four ways of standing aside for those were tried and none held
+    // (see the item branch of resolveViaExactDamage).
+    (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null) ??
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
     allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??

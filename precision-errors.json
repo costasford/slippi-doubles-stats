@@ -1,33 +1,5 @@
 [
   {
-    "file": "Game_20220912T183920.slp",
-    "frame": 5297,
-    "victim": 3,
-    "truth": 2,
-    "guess": 1,
-    "method": "item",
-    "dmg": 13,
-    "guessSt": 88,
-    "guessDist": 9.9,
-    "truthSt": 60,
-    "truthDist": 18.9,
-    "victimSt": 87
-  },
-  {
-    "file": "Game_20221121T210220.slp",
-    "frame": 4247,
-    "victim": 0,
-    "truth": 3,
-    "guess": 2,
-    "method": "item",
-    "dmg": 3,
-    "guessSt": 79,
-    "guessDist": 10.2,
-    "truthSt": 44,
-    "truthDist": 12.5,
-    "victimSt": 76
-  },
-  {
     "file": "Game_20221121T213409.slp",
     "frame": 8611,
     "victim": 1,
@@ -40,48 +12,6 @@
     "truthSt": 66,
     "truthDist": 19.2,
     "victimSt": 87
-  },
-  {
-    "file": "Game_20221121T213840.slp",
-    "frame": 208,
-    "victim": 0,
-    "truth": 3,
-    "guess": 2,
-    "method": "item",
-    "dmg": 10,
-    "guessSt": 80,
-    "guessDist": 12.7,
-    "truthSt": 56,
-    "truthDist": 8.9,
-    "victimSt": 86
-  },
-  {
-    "file": "Game_20221121T214711.slp",
-    "frame": 6969,
-    "victim": 1,
-    "truth": 3,
-    "guess": 2,
-    "method": "item",
-    "dmg": 9,
-    "guessSt": 15,
-    "guessDist": 10.1,
-    "truthSt": 53,
-    "truthDist": 19.7,
-    "victimSt": 77
-  },
-  {
-    "file": "Game_20221121T225324.slp",
-    "frame": 4510,
-    "victim": 3,
-    "truth": 1,
-    "guess": 2,
-    "method": "item",
-    "dmg": 10.08,
-    "guessSt": 89,
-    "guessDist": 6.1,
-    "truthSt": 66,
-    "truthDist": 4.5,
-    "victimSt": 83
   },
   {
     "file": "Game_20221126T155956.slp",
@@ -124,6 +54,20 @@
     "truthSt": 78,
     "truthDist": 24.6,
     "victimSt": 79
+  },
+  {
+    "file": "Game_20221203T010035.slp",
+    "frame": 73,
+    "victim": 2,
+    "truth": 3,
+    "guess": 1,
+    "method": "exact-damage",
+    "dmg": 7,
+    "guessSt": 212,
+    "guessDist": 27.9,
+    "truthSt": 180,
+    "truthDist": 79.6,
+    "victimSt": 78
   },
   {
     "file": "Game_20221206T152801.slp",
@@ -362,6 +306,20 @@
     "truthSt": 76,
     "truthDist": 80.9,
     "victimSt": 75
+  },
+  {
+    "file": "Game_20221221T163443.slp",
+    "frame": 27,
+    "victim": 1,
+    "truth": 3,
+    "guess": 2,
+    "method": "exact-damage",
+    "dmg": 3,
+    "guessSt": 42,
+    "guessDist": 50.2,
+    "truthSt": 366,
+    "truthDist": 38.6,
+    "victimSt": 90
   },
   {
     "file": "Game_20221221T164618.slp",
