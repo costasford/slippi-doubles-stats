@@ -85,10 +85,14 @@ for (const file of walk(root).slice(0, LIMIT)) {
     const f = frames[k];
     const prev = frames[k - 1];
     if (!f?.players || !prev?.players) continue;
-    if (!idxs.every((i) => f.players[i]?.post && prev.players[i]?.post)) continue;
+    // Each victim on their own frames: an all-ports rule here would throw
+    // away every hit landed while anybody was waiting to respawn, which is
+    // what it used to do — see scripts/validate-instance-truth.mjs.
     for (const v of idxs) {
       const po = P(k, v);
-      const dmg = calcDamageTaken(po, P(k - 1, v));
+      const pp = P(k - 1, v);
+      if (!po || !pp) continue;
+      const dmg = calcDamageTaken(po, pp);
       if (!dmg) continue;
       if (!(isDamaged(po.actionStateId) || isGrabbed(po.actionStateId) || isCommandGrabbed(po.actionStateId))) continue;
       const truth = po.lastHitBy;
@@ -102,6 +106,7 @@ for (const file of walk(root).slice(0, LIMIT)) {
         if (t === v) continue;
         const now = P(k, t);
         const before = P(k - 1, t);
+        if (!now || !before) continue; // dead and waiting to respawn
         if (now.percent > before.percent || !(now.hitlagRemaining > 0)) continue;
         const dist = Math.hypot(now.positionX - po.positionX, now.positionY - po.positionY);
         if (dist > REACH) continue;

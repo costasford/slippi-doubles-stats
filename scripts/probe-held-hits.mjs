@@ -107,10 +107,13 @@ for (const file of walk(root).slice(0, LIMIT)) {
     const f = frames[k];
     const prev = frames[k - 1];
     if (!f?.players || !prev?.players) continue;
-    if (!idxs.every((i) => f.players[i]?.post && prev.players[i]?.post)) continue;
+    // Each victim on their own frames: an all-ports rule here would throw
+    // away every hit landed while anybody was waiting to respawn, which is
+    // what it used to do — see scripts/validate-instance-truth.mjs.
     for (const v of idxs) {
       const po = P(k, v);
       const pp = P(k - 1, v);
+      if (!po || !pp) continue;
       const dmg = calcDamageTaken(po, pp);
       if (!dmg) continue;
       if (!(isDamaged(po.actionStateId) || isGrabbed(po.actionStateId) || isCommandGrabbed(po.actionStateId))) continue;
@@ -118,7 +121,8 @@ for (const file of walk(root).slice(0, LIMIT)) {
 
       // The holder: whoever was grabbing just before, nearest the victim.
       const grabbers = idxs
-        .filter((t) => t !== v && inRange(P(k - 1, t).actionStateId, GRABBING))
+        // Somebody dead and waiting to respawn is nobody's holder.
+        .filter((t) => t !== v && P(k - 1, t) && inRange(P(k - 1, t).actionStateId, GRABBING))
         .sort((a, b) => Math.hypot(P(k - 1, a).positionX - pp.positionX, P(k - 1, a).positionY - pp.positionY) - Math.hypot(P(k - 1, b).positionX - pp.positionX, P(k - 1, b).positionY - pp.positionY));
       const holder = grabbers[0] ?? null;
       const truth = po.lastHitBy;
@@ -151,7 +155,8 @@ for (const file of walk(root).slice(0, LIMIT)) {
       g.victimAfter.set(po.actionStateId, (g.victimAfter.get(po.actionStateId) || 0) + 1);
 
       const alsoHit = idxs
-        .filter((t) => t !== v)
+        // Somebody who is not on the frame took no damage on it.
+        .filter((t) => t !== v && P(k, t) && P(k - 1, t))
         .map((t) => ({ t, d: calcDamageTaken(P(k, t), P(k - 1, t)), by: P(k, t).lastHitBy }))
         .filter((x) => x.d > 0);
       const holderHit = holder !== null ? alsoHit.find((x) => x.t === holder) : null;
@@ -163,7 +168,8 @@ for (const file of walk(root).slice(0, LIMIT)) {
 
       // Everyone else within reach, and what they were doing.
       const nearby = idxs
-        .filter((t) => t !== v && t !== holder)
+        // Somebody not on the frame is not nearby.
+        .filter((t) => t !== v && t !== holder && P(k, t) && P(k - 1, t))
         .filter((t) => Math.hypot(P(k, t).positionX - po.positionX, P(k, t).positionY - po.positionY) <= REACH)
         .map((t) => {
           const now = P(k, t);

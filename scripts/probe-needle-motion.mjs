@@ -109,11 +109,14 @@ for (const file of walk(root).slice(0, LIMIT)) {
 
     const prev = frames[k - 1];
     if (!f?.players || !prev?.players) continue;
-    if (!idxs.every((i) => f.players[i]?.post && prev.players[i]?.post)) continue;
-
+    // Each victim on their own frames: an all-ports rule here would throw
+    // away every hit landed while anybody was waiting to respawn, which is
+    // what it used to do — see scripts/validate-instance-truth.mjs.
     for (const v of idxs) {
-      const vp = f.players[v].post;
-      const dmg = calcDamageTaken(vp, prev.players[v].post);
+      const vp = f.players[v]?.post;
+      const before = prev.players[v]?.post;
+      if (!vp || !before) continue;
+      const dmg = calcDamageTaken(vp, before);
       if (!dmg) continue;
       const st = vp.actionStateId;
       if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st))) continue;

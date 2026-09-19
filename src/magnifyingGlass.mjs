@@ -16,16 +16,20 @@
 // damage dealt, with the percent a punish spans reading higher than the moves
 // inside it.
 //
-// The test is three conditions, and over 40 replays it picks out 262 frames:
-// the percent rose by exactly one, there is no hitlag, and the victim is in
-// none of the states being hit puts them in. Every one of those 262 is
-// airborne and far outside the play area — the ones near the middle of the
-// stage horizontally are 135 to 205 units above it, off the top of the screen
-// instead of the side — and every tick that follows another in the same spell
-// comes exactly 60 frames after it, which is the once-a-second the rule says.
-// Twelve other frames in the same replays took exactly one point of damage
-// with hitlag: those are real hits, a move so stale it has decayed to Melee's
-// one-point floor, and the hitlag keeps them out.
+// The test is three conditions: the percent rose by exactly one, there is no
+// hitlag, and the victim is in none of the states being hit puts them in.
+// Over 40 replays it picks out 215 frames. All but one are airborne, and 207
+// of the 215 are more than a hundred units from the middle of the stage in x
+// or in y — off the side of the screen or off the top of it. Every tick that
+// follows another in the same spell comes exactly 60 frames after it, 45 of
+// 45, which is the once-a-second the rule says. Frames that took exactly one
+// point of damage *with* hitlag are real hits, a move so stale it has decayed
+// to Melee's one-point floor, and the hitlag keeps them out.
+//
+// "The states being hit puts them in" is upstream's isDamaged and friends,
+// which is what the conversion computer asks too, so the two agree on what
+// counts as a hit. Worth knowing that it includes DamageFall, the tumble
+// after hitstun: a tick that lands on a tumbling player is not counted here.
 //
 // What this deliberately misses, and why. A tick can land while its victim is
 // still in hitstun, since a player knocked off the stage is in the glass some

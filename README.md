@@ -517,10 +517,11 @@ moves against them.
   the camera is charged a point of damage a second for staying away. It is the
   only damage in the game with no attacker behind it. Three conditions pick it
   out: the percent rose by exactly one, there is no hitlag, and the victim is
-  in none of the states being hit puts them in. Over 40 replays that is 262
-  frames, every one airborne and far outside the play area, and every tick
-  following another in the same spell comes exactly 60 frames after it. It is
-  reported in the `resolution` block so the gap it leaves has a name. The
+  in none of the states being hit puts them in. Over 40 replays that is 215
+  frames, all but one airborne and 207 of them more than a hundred units from
+  the middle of the stage, and every tick following another in the same spell
+  comes exactly 60 frames after it, 45 of 45. It is reported in the
+  `resolution` block so the gap it leaves has a name. The
   third condition costs a few ticks that land while their victim is still
   tumbling, and keeps them: hitlag is not proof of a hit — one damage frame
   in seven that the game names an attacker for carries none — so a test

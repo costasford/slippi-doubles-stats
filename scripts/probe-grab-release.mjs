@@ -88,10 +88,13 @@ for (const file of walk(root).slice(0, LIMIT)) {
     const f = frames[k];
     const prev = frames[k - 1];
     if (!f?.players || !prev?.players) continue;
-    if (!idxs.every((i) => f.players[i]?.post && prev.players[i]?.post)) continue;
+    // Each victim on their own frames: an all-ports rule here would throw
+    // away every hit landed while anybody was waiting to respawn, which is
+    // what it used to do — see scripts/validate-instance-truth.mjs.
     for (const v of idxs) {
       const po = P(k, v);
       const pp = P(k - 1, v);
+      if (!po || !pp) continue;
       const dmg = calcDamageTaken(po, pp);
       if (!dmg) continue;
       if (!(isDamaged(po.actionStateId) || isGrabbed(po.actionStateId) || isCommandGrabbed(po.actionStateId))) continue;
@@ -99,7 +102,8 @@ for (const file of walk(root).slice(0, LIMIT)) {
 
       // The holder: whoever was grabbing just before, nearest the victim.
       const dist = (t) => Math.hypot(P(k - 1, t).positionX - pp.positionX, P(k - 1, t).positionY - pp.positionY);
-      const holder = idxs.filter((t) => t !== v && inRange(P(k - 1, t).actionStateId, GRABBING)).sort((a, b) => dist(a) - dist(b))[0] ?? null;
+      // Somebody dead and waiting to respawn is nobody's holder.
+      const holder = idxs.filter((t) => t !== v && P(k - 1, t) && inRange(P(k - 1, t).actionStateId, GRABBING)).sort((a, b) => dist(a) - dist(b))[0] ?? null;
       const truth = po.lastHitBy;
       const relation = truth != null && idxs.includes(truth) && truth !== v ? (truth === holder ? "holder" : "third party") : "no valid credit";
       const ended = holder !== null && !inRange(P(k, holder).actionStateId, GRABBING);

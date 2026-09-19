@@ -75,11 +75,15 @@ for (const file of walk(root).slice(0, LIMIT)) {
       const st = f.players[i]?.post?.actionStateId;
       if (LEAKED_STATES.has(st)) exposure.set(`${name(i)} in state ${st}`, (exposure.get(`${name(i)} in state ${st}`) || 0) + 1);
     }
-    if (!prev?.players || !idxs.every((i) => f.players[i]?.post && prev.players[i]?.post)) continue;
-
+    if (!prev?.players) continue;
+    // Each victim on their own frames: an all-ports rule here would throw
+    // away every hit landed while anybody was waiting to respawn, which is
+    // what it used to do — see scripts/validate-instance-truth.mjs.
     for (const v of idxs) {
-      const po = f.players[v].post;
-      const dmg = calcDamageTaken(po, prev.players[v].post);
+      const po = f.players[v]?.post;
+      const before = prev.players[v]?.post;
+      if (!po || !before) continue;
+      const dmg = calcDamageTaken(po, before);
       if (!dmg) continue;
       const st = po.actionStateId;
       if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st))) continue;
