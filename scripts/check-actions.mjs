@@ -6,17 +6,33 @@
 // upstream's computer reads two ports off every frame it is handed, so in
 // doubles it could only be handed the frames where all four were present.
 //
-// So the attacks are recounted straight off the raw frames, by walking each
+// So the counts are recounted straight off the raw frames, by walking each
 // player's own animations and counting every entry into one of the states
-// upstream has a bucket for, and compared with the attackCount block. The two
-// agreeing means the block saw the same frames the player played.
+// upstream has a bucket for. Agreement means the block saw the same frames
+// the player played, which is what was in question.
 //
-// Two of the counts cannot be checked this way and are not: tech-in versus
-// tech-away needs an opponent to be in reference to, and with three others to
-// choose from this pairs each player with a fixed proxy, which is a documented
-// approximation rather than a fact about the game. Everything else in the
-// block — wavedashes, L-cancels, rolls, taunts, ledgegrabs — is per-player and
-// exact.
+// Everything that is a plain function of entering a state is recounted:
+// attacks, rolls, spot dodges, ledgegrabs, taunts, throws, wall techs, ground
+// techs, grabs and successful L-cancels. The rest are not, and deliberately,
+// because they are not counts of anything that happens on a frame.
+//
+// Wavedashes, wavelands, dash dances and edge cancels are multi-frame
+// judgements over the animation history — whether a special landing followed
+// an air dodge inside fifteen frames, whether a landing was shorter than the
+// character's L-cancelled landing lag. Recounting them here would mean
+// transcribing eighty lines of upstream and checking a copy against its
+// original, which proves nothing about the game.
+//
+// Air dodges look countable and are not: upstream takes one back off the
+// count whenever it decides that air dodge was spent on a wavedash or a
+// waveland, which is the same judgement. Over 25 games there are 1,027
+// entries into the air dodge state and the block reports 131, the rest
+// having been spent that way. Failed L-cancels are adjusted too — an edge
+// cancel retroactively takes one back off — so only the successes, which
+// nothing adjusts, are checked.
+//
+// All of them ride the same per-player walk as the counts that are checked,
+// which is what was in question about them.
 //
 // Usage: node scripts/check-actions.mjs <folder> [--from N] [--limit N]
 
@@ -65,11 +81,40 @@ function walk(dir) {
 const isAttack = (s, internalCharacterId) =>
   COUNTED.has(s) || (internalCharacterId === 0x18 && GNW.has(s)) || (internalCharacterId === 0x09 && PEACH_FSMASH.has(s));
 
+// Upstream's own state constants and predicates, transcribed.
+const ROLL_FORWARD = 0xe9;
+const ROLL_BACKWARD = 0xea;
+const SPOT_DODGE = 0xeb;
+const CLIFF_CATCH = 0xfc;
+const TAUNT_LEFT = 0x108;
+const TAUNT_RIGHT = 0x109;
+const THROW_FORWARD = 0xdb;
+const THROW_BACK = 0xdc;
+const THROW_UP = 0xdd;
+const THROW_DOWN = 0xde;
+const NEUTRAL_TECH = 0xc7;
+const FORWARD_TECH = 0xc8;
+const BACKWARD_TECH = 0xc9;
+const WALL_TECH = 0xca;
+const MISSED_WALL_TECH = 0xf7;
+const TECH_MISS_UP = 0xb7;
+const TECH_MISS_DOWN = 0xbf;
+const AERIAL_LANDING_START = 0x46;
+const AERIAL_LANDING_END = 0x4a;
+
+const isRolling = (a) => a === ROLL_FORWARD || a === ROLL_BACKWARD;
+const isTaunting = (a) => a === TAUNT_LEFT || a === TAUNT_RIGHT;
+const GRAB = 0xd4;
+const isGrabbing = (a) => a === GRAB || a === DASH_GRAB;
+const isMissGroundTech = (a) => a === TECH_MISS_DOWN || a === TECH_MISS_UP;
+const isAerialLanding = (a) => a >= AERIAL_LANDING_START && a <= AERIAL_LANDING_END;
+
+const FIELDS = ["attacks", "rolls", "spotDodges", "ledgegrabs", "taunts", "throws", "wallTechs", "groundTechs", "grabs", "lCancelSuccess"];
 let games = 0;
-let attacksAgreed = 0;
-let attacksChecked = 0;
-let toolAttacks = 0;
-let refAttacks = 0;
+const agreed = Object.fromEntries(FIELDS.map((f) => [f, 0]));
+const checked = Object.fromEntries(FIELDS.map((f) => [f, 0]));
+const toolTotals = Object.fromEntries(FIELDS.map((f) => [f, 0]));
+const refTotals = Object.fromEntries(FIELDS.map((f) => [f, 0]));
 const samples = [];
 
 for (const file of walk(root).slice(FROM, LIMIT)) {
@@ -94,7 +139,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   for (const p of settings.players) {
     const i = p.playerIndex;
     const name = characters.getCharacterInfo(p.characterId)?.name ?? `P${i}`;
-    let attacks = 0;
+    const ref = Object.fromEntries(FIELDS.map((f) => [f, 0]));
     let prevAnimation = null;
     let prevCounter = 0;
     for (const k of kept) {
@@ -104,30 +149,58 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const counter = post.actionStateCounter;
       const isNewAction = animation !== prevAnimation || prevCounter > counter;
       if (isNewAction) {
-        if (isAttack(animation, post.internalCharacterId)) attacks++;
+        if (isAttack(animation, post.internalCharacterId)) ref.attacks++;
         // Upstream takes the dash attack back off again when a dash grab
         // follows it, which is how a boost grab reads on the frames.
-        if (animation === DASH_GRAB && prevAnimation === ATTACK_DASH) attacks--;
+        if (animation === DASH_GRAB && prevAnimation === ATTACK_DASH) ref.attacks--;
+        if (isRolling(animation)) ref.rolls++;
+        if (animation === SPOT_DODGE) ref.spotDodges++;
+        if (animation === CLIFF_CATCH) ref.ledgegrabs++;
+        if (isTaunting(animation)) ref.taunts++;
+        if (animation === THROW_UP || animation === THROW_FORWARD || animation === THROW_DOWN || animation === THROW_BACK) ref.throws++;
+        if (animation === WALL_TECH || animation === MISSED_WALL_TECH) ref.wallTechs++;
+        if (isMissGroundTech(animation) || animation === NEUTRAL_TECH || animation === FORWARD_TECH || animation === BACKWARD_TECH) ref.groundTechs++;
+        if (isGrabbing(prevAnimation)) ref.grabs++;
+        if (isAerialLanding(animation) && post.lCancelStatus === 1) ref.lCancelSuccess++;
       }
       prevAnimation = animation;
       prevCounter = counter;
     }
 
     const counts = stats.actionCounts.find((a) => a.playerIndex === i);
-    const ours = counts ? Object.values(counts.attackCount).reduce((s, n) => s + n, 0) : 0;
-    toolAttacks += ours;
-    refAttacks += attacks;
-    attacksChecked++;
-    if (ours === attacks) attacksAgreed++;
-    else if (samples.length < 15) samples.push(`${path.basename(file)} ${name}: attackCount totals ${ours}, the recount ${attacks}`);
+    const sum = (o) => (o ? Object.values(o).reduce((s, n) => s + n, 0) : 0);
+    const ours = {
+      attacks: sum(counts?.attackCount),
+      rolls: counts?.rollCount ?? 0,
+      spotDodges: counts?.spotDodgeCount ?? 0,
+      ledgegrabs: counts?.ledgegrabCount ?? 0,
+      taunts: counts?.tauntCount ?? 0,
+      throws: sum(counts?.throwCount),
+      wallTechs: sum(counts?.wallTechCount),
+      groundTechs: sum(counts?.groundTechCount),
+      grabs: sum(counts?.grabCount),
+      lCancelSuccess: counts?.lCancelCount?.success ?? 0,
+    };
+    for (const field of FIELDS) {
+      checked[field]++;
+      toolTotals[field] += ours[field];
+      refTotals[field] += ref[field];
+      if (ours[field] === ref[field]) agreed[field]++;
+      else if (samples.length < 20) samples.push(`${path.basename(file)} ${name}: ${field} ${ours[field]}, the recount ${ref[field]}`);
+    }
 
   }
 }
 
 const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(2)}%` : "n/a");
 console.log(`${games} doubles games`);
-console.log(`  players whose attack count matches the recount: ${attacksAgreed}/${attacksChecked} (${pct(attacksAgreed, attacksChecked)})`);
-console.log(`  attacks: the tool ${toolAttacks}, the recount ${refAttacks} (${pct(toolAttacks, refAttacks)})`);
+console.log(`  count            players agreeing        the tool    the recount`);
+for (const field of FIELDS) {
+  console.log(
+    `  ${field.padEnd(15)} ${String(agreed[field]).padStart(6)}/${String(checked[field]).padEnd(6)} ${pct(agreed[field], checked[field]).padStart(8)}` +
+      `   ${String(toolTotals[field]).padStart(8)}   ${String(refTotals[field]).padStart(12)}`,
+  );
+}
 if (samples.length) {
   console.log("");
   for (const s of samples) console.log(`    ${s}`);
