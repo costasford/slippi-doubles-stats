@@ -44,9 +44,9 @@
 // check catches are a held or thrown victim credited to whoever had hold of
 // them, which is the largest single class of error left.
 //
-// It cannot be made to choose, and that was worth finding out. Letting it hand
-// the hit to the one player whose landed attack went unused is net negative in
-// every form tried, over 17 games with one error in them:
+// It cannot be made to choose, and why not took two wrong answers to reach.
+// Letting it hand the hit to the one player whose landed attack went unused
+// is net negative in every form tried, over 17 games:
 //
 //   credited lacks lastAttackLanded, one other has it   fires 19, fixes 1, breaks 18
 //   credited has no signature of any kind                fires 10, fixes 0, breaks 10
@@ -55,17 +55,35 @@
 //
 // and widening the window only widens the damage: at +-3 frames it fires 43
 // and breaks 42, at +-6 it breaks 56, at +-10 it breaks 82 and fixes nothing.
-// A wider window gives the other players more chance to hold an unused
-// signature without giving the credited player any more chance to show one.
 //
-// The premise is what fails. On those 18 breaks the player who really landed
-// the hit showed: nothing at all x9, a combo counter that moved x4, a freeze
-// without damage x3, an item of theirs on the victim x2. Half the time a
-// fighter lands a hit and their own frame carries no trace of it. That is not
-// a threshold to tune — the evidence is missing, not ambiguous — and it is not
-// the projectiles it looks like it should be, which are 2 of the 18. So the
-// attacker's side of the event is worth something as a place to look and
-// nothing as a reason to move a hit from one player to another.
+// The first explanation for that was that the evidence is missing — on those
+// 18 breaks the player who really landed the hit showed nothing at all nine
+// times. That reasoning is wrong, and the mistake is worth keeping written
+// down: those 18 are selected for the credited player having no signature, so
+// of course they are full of attackers without one. Measured over every hit
+// the record names an attacker for instead of over the ones a check fired on,
+// the true attacker's own frame shows something 93.34% of the time — a
+// lastAttackLanded change on 67%, a freeze without damage on 77%, a combo
+// counter moving on 27% — and on 90.29% of hits exactly one player other than
+// the victim shows anything at all. The evidence is neither missing nor
+// ubiquitous. It is present and it is specific.
+//
+// What fails is the shape of the override. It fires only where the credited
+// player lacks a signature, which is to say it fires exactly in the 7% blind
+// spot where this evidence is worst, and nowhere else.
+//
+// Asked straight out as a rule of its own — the one player showing a signature
+// is the attacker — it is right 99.46% of the time on the 90% of hits where
+// there is exactly one. That is genuinely good and still not good enough: the
+// rules as they stand are right 99.66% on those same hits. Head to head the
+// signature fixes 9 and breaks 15. Broken down by the rule it would be
+// overriding, it loses to every one of them — thrown -8, exact-damage -4,
+// throw, item and release -1 each — and wins in exactly one place, on the
+// hits the resolver answers with nothing at all: 9 right, 0 broken, because
+// there is no answer there to break.
+//
+// So the attacker's side of the event is not a better answer than the rules
+// have. It is an answer where they have none.
 //
 // Usage: node scripts/check-consistency.mjs <folder> [--from N] [--limit N]
 
