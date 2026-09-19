@@ -255,12 +255,10 @@ everything else, and compares its answer against the truth it never saw:
 node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
-Across the first 600 replays of one real doubles collection (86,020
+Across the first 600 replays of one real doubles collection (92,934
 labelled hits), the resolver's own answers are right **99.97%** of the time
-— 84,790 correct, 26 wrong. With the game's answer hidden it declines
-1.4% of those hits rather than guess — and some of those were never
-hits: a player off-screen in the magnifying glass takes 1% a second, which
-the game credits to whoever last hit them. In normal use they carry a valid
+— 91,583 correct, 29 wrong. With the game's answer hidden it declines
+1.4% of those hits rather than guess. In normal use they carry a valid
 `lastHitBy` and never reach the fallbacks at all.
 
 The figure that matters more is the one on replays no change was developed
@@ -522,7 +520,11 @@ moves against them.
   in none of the states being hit puts them in. Over 40 replays that is 262
   frames, every one airborne and far outside the play area, and every tick
   following another in the same spell comes exactly 60 frames after it. It is
-  reported in the `resolution` block so the gap it leaves has a name.
+  reported in the `resolution` block so the gap it leaves has a name. The
+  third condition costs a few ticks that land while their victim is still
+  tumbling, and keeps them: hitlag is not proof of a hit — one damage frame
+  in seven that the game names an attacker for carries none — so a test
+  without it would take real hits off real attackers to catch them.
 - **Flinchless hits** (`src/doublesFlinchless.mjs`) — Fox's blaster puts
   nobody in hitstun by design, so a player lasered at neutral takes the damage
   while standing, walking or mid-aerial, in no damage state, and every

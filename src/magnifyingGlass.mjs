@@ -26,6 +26,25 @@
 // Twelve other frames in the same replays took exactly one point of damage
 // with hitlag: those are real hits, a move so stale it has decayed to Melee's
 // one-point floor, and the hitlag keeps them out.
+//
+// What this deliberately misses, and why. A tick can land while its victim is
+// still in hitstun, since a player knocked off the stage is in the glass some
+// time before they stop tumbling, and the third condition then rules it out:
+// over 40 replays 57 frames took exactly one point with no hitlag while the
+// victim was in a damage state, 54 of them far outside the play area, and 11
+// are provably ticks — each exactly 60 frames before a confirmed one.
+//
+// The third condition still earns its place, because the other two do not
+// settle it: hitlag is not proof of a hit. Of 3,344 damage frames the game's
+// own attack-instance record names an attacker for, 467 — one in seven —
+// carry no hitlag at all, and 84 of those are exactly one point. So a test
+// that dropped the victim's state would take a real hit away from the player
+// who landed it about as often as it caught a tick.
+//
+// Missing a tick costs little: it stays on the victim's percent as a hit, and
+// the attacker it goes to is whoever last hit them, which is who the game's
+// own lastHitBy names on that frame anyway. Taking a real hit off a real
+// attacker would cost a good deal more, so this errs the cheap way.
 
 import { isDamaged, isGrabbed, isCommandGrabbed } from "@slippi/slippi-js/node";
 
