@@ -2419,6 +2419,73 @@ export function attackerByInstance(frames, frameNumber, victimIndex, playerIndic
   return carriers?.size === 1 ? [...carriers][0] : null;
 }
 
+// How far either side of the damage to look for the attacker's own record of
+// having landed it. One frame: the damage and the record can be a frame
+// apart, and widening it past that only lets more players qualify.
+const SIGNATURE_WINDOW = 1;
+
+/**
+ * Did this player's own frame say they connected with something?
+ *
+ * Every other rule here reads the victim and ranks the players around them.
+ * This reads the other side of the same event: Melee writes to the attacker
+ * too when a hitbox lands, moving lastAttackLanded, freezing them, and
+ * ticking their combo counter.
+ *
+ * A freeze only counts when they took no damage themselves, because being hit
+ * freezes you as well — and in doubles so does having somebody you are holding
+ * hit by a third party, which is what made a holder look like an attacker for
+ * most of the time this was being worked out.
+ */
+function landedSomething(frames, frameNumber, playerIndex) {
+  for (let k = frameNumber - SIGNATURE_WINDOW; k <= frameNumber + SIGNATURE_WINDOW; k++) {
+    const now = frames?.[k]?.players?.[playerIndex]?.post;
+    const before = frames?.[k - 1]?.players?.[playerIndex]?.post;
+    if (!now || !before) continue;
+    const tookDamage = (now.percent ?? 0) - (before.percent ?? 0) > 0;
+    if (now.lastAttackLanded !== before.lastAttackLanded && now.lastAttackLanded) return true;
+    if (!tookDamage && (now.hitlagRemaining ?? 0) > 0 && !((before.hitlagRemaining ?? 0) > 0)) return true;
+    if ((now.currentComboCount ?? 0) > (before.currentComboCount ?? 0)) return true;
+  }
+  return false;
+}
+
+/**
+ * The last resort: if exactly one other player's own frame says they landed
+ * something, it was them.
+ *
+ * This is deliberately the weakest rule here and deliberately the last one
+ * asked, because it is only ever better than nothing. Asked as a rule of its
+ * own over the 357 tuning games it is right on 99.43% of the 89.6% of hits
+ * where exactly one player shows a signature — which is as good as everything
+ * above it put together, and not better: on those same hits the rules score
+ * 99.46%, and letting this override them costs 349 right answers to win 10.
+ * Against each rule individually it loses too, exact damage by 55, throws by
+ * 26, releases by 24.
+ *
+ * Where it wins is where there is nothing to lose to. Of 300 hits over those
+ * games that every rule above declined, it names the attacker on 279, and it
+ * cannot break an answer that was never given. It carries its own method name
+ * so that anything reading these stats can tell a hit that was worked out
+ * from one that was merely the only player who could have thrown it.
+ *
+ * It has one blind spot and the decomp names it exactly. ftColl_800763C0
+ * writes the attacker's side of a hit only when they have no combo victim yet
+ * or the person they hit is the combo victim they already had; otherwise it
+ * writes nothing, and ftColl_800764DC holds that victim until the victim's own
+ * combo timer runs out. So an attacker already working on one player leaves no
+ * trace when they hit another, which in doubles happens constantly. Over 17
+ * games, of 218 hits whose true attacker showed nothing at all, 213 had a live
+ * combo count. This rule cannot see those, and where it answers anyway it can
+ * answer with the wrong player.
+ */
+function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices) {
+  if (!frames) return null;
+  const showing = playerIndices.filter((i) => i !== victimIndex && landedSomething(frames, frameNumber, i));
+  if (showing.length !== 1) return null;
+  return { index: showing[0], method: "signature" };
+}
+
 export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   const victimPost = frame.players[victimIndex]?.post;
   if (!victimPost) return null;
@@ -2717,6 +2784,8 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices)) ??
-    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex))
+    allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+    // Last of all, and only ever instead of nothing — see above.
+    allow(resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices))
   );
 }

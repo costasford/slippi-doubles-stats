@@ -75,7 +75,33 @@
 //
 // What fails is the shape of the override. It fires only where the credited
 // player lacks a signature, which is to say it fires exactly in the 7% blind
-// spot where this evidence is worst, and nowhere else.
+// spot where this evidence is worst, and nowhere else.//
+// Why the silence, and it is not randomness. ftColl_800763C0 in the decomp is
+// the routine that writes the attacker's side of a hit, and it writes nothing
+// unless the fighter has no combo victim yet or the person they just hit is
+// the combo victim they already had:
+//
+//     if (fp_x2094 == NULL) { fp->x208C = attack_id; fp->x2090 = 1;
+//                             fp->x2094 = victim; }
+//     else if (fp_x2094 == victim) { ...increment... }
+//     // otherwise nothing is written at all
+//
+// and ftColl_800764DC only clears that combo victim once the victim's own
+// combo timer has run out. So from the moment you hit one player until their
+// timer expires, every hit you land on anybody else leaves no trace on you:
+// no lastAttackLanded, no combo counter, nothing. In doubles that is not an
+// edge case, it is Tuesday.
+//
+// Measured against the replays over 17 games: of 218 hits where the true
+// attacker's frame shows nothing at all, 213 — 97.7% — had a live combo count
+// on them, and 121 of those had their previous hit on a different player. The
+// blind spot is the decomp's condition, and it is visible in the replay,
+// since currentComboCount is recorded per player.
+//
+// Which closes the question rather than leaving it open: add "and the credited
+// player has no live combo count" to the override and it stops firing
+// altogether — 0 times in 3,250 hits. Every case it ever fired on was an
+// attacker the game had deliberately stopped recording.
 //
 // Asked straight out as a rule of its own — the one player showing a signature
 // is the attacker — it is right 99.46% of the time on the 90% of hits where
