@@ -432,6 +432,83 @@ page for went through the same check on 180 more, and the two sources agree
 on 50 of the 51 moves both have. Any new rule should be justified this way
 before it ships.
 
+**Every other number, against the game's own record** — attribution is the
+hard part, so it got the attention, and the blocks around it went a long time
+without anyone checking them. Four of them now have an audit apiece, each
+reading the answer straight off the raw frames rather than off a plausible
+story, and each of them found something.
+
+```
+node scripts/check-stocks.mjs D:\Slippi\doubles --limit 400
+node scripts/check-inputs.mjs D:\Slippi\doubles --limit 200
+node scripts/check-actions.mjs D:\Slippi\doubles --limit 200
+node scripts/check-combos.mjs D:\Slippi\doubles --limit 30
+```
+
+- **`stocks`** — every death, its frame, the percent it happened at and the
+  animation it happened in, against the frames themselves. Over 400 games:
+  4,747 deaths of 4,747, 831 stocks still open of 831, and the right count,
+  frame, percent and animation on every one, with nothing to report in any
+  game. It used to miss one death in six.
+- **Input counts** — recounted off the raw frames under upstream's own
+  definition. 800 of 800 players over 200 games, 774,907 inputs of 774,907.
+  They used to be 8.9% short.
+- **Action counts** — every attack recounted the same way. 160 of 160 players,
+  9,934 attacks of 9,934. They used to be 5.4% short.
+- **Combos and conversions** — where a punish starts and ends is a judgement,
+  and there is nothing to check a judgement against. What can be checked is
+  that the judgement loses nothing and invents nothing, and over 30 games it
+  now does neither: 4,716 of 4,716 hits inside exactly one combo and exactly
+  one conversion, 120 of 120 players whose moves count every hit the game
+  gave them and carry every point of it, 2,777 of 2,777 combos starting on
+  the percent the game had the victim at, 2,770 of 2,770 whose moves add up
+  to the percent they span, and the `resolution` block accounting for every
+  hit in every game.
+
+Three of those four were wrong for the same reason, and it is the reason most
+things in this project have been wrong: a definition that is correct for two
+players and breaks with a third.
+
+- Upstream's stock, input and action computers read every port off the frame
+  they are handed, and off the one before it, without checking it is there —
+  safe in singles, where it always is. In doubles a port is absent for as long
+  as its player is dead, so they could only be handed the frames where all
+  four were present, and they stopped counting for everybody every time
+  anybody died: 15.4% of deaths, 8.9% of inputs and 5.4% of attacks, with
+  `inputsPerMinute` dividing by the whole game regardless. Each player is now
+  walked over their own frames.
+- A fall in a player's stock count is not a death. In teams a player out of
+  stocks can be handed one by their partner, and it is the partner's count
+  that falls. Over 120 replays the count falls 1,501 times for 1,433 deaths —
+  one fall in twenty-two is a stock changing hands, and 61 of those 120 games
+  have at least one. Where the dying player is the one handed a stock the fall
+  also comes as much as 131 frames after the death it stands for. A death is
+  the victim entering a dying action state, which is what `ft_0D31.c` puts a
+  KO'd fighter into.
+
+Two kinds of damage turned out not to belong in a punish at all, and finding
+out what they were is what closed the gap between a victim's percent and the
+moves against them.
+
+- **The magnifying glass** (`src/magnifyingGlass.mjs`) — a fighter who leaves
+  the camera is charged a point of damage a second for staying away. It is the
+  only damage in the game with no attacker behind it. Three conditions pick it
+  out: the percent rose by exactly one, there is no hitlag, and the victim is
+  in none of the states being hit puts them in. Over 40 replays that is 262
+  frames, every one airborne and far outside the play area, and every tick
+  following another in the same spell comes exactly 60 frames after it. It is
+  reported in the `resolution` block so the gap it leaves has a name.
+- **Flinchless hits** (`src/doublesFlinchless.mjs`) — Fox's blaster puts
+  nobody in hitstun by design, so a player lasered at neutral takes the damage
+  while standing, walking or mid-aerial, in no damage state, and every
+  computer in the chain looked straight past it. That is 1.25% of all damage
+  dealt, about seven hits a game, and unlike the magnifying glass it belongs
+  to somebody. It is collected on its own rather than folded into conversions,
+  because a laser is not an opening and does not extend a punish. Against the
+  game's own attack-instance record, with both that record and `lastHitBy`
+  hidden from the resolver, it names an attacker on all 111 of them over one
+  slice and the rules answer 108 and get 108 right, with no new rule needed.
+
 **Real-world coverage** — run against every real doubles replay in one
 user's own collection (5,362 files, `scripts/batch-test-real-replays.mjs`):
 zero crashes, zero unparseable files, and 869,122 of 869,153 damage frames
@@ -458,7 +535,10 @@ node cli.mjs path/to/replay.slp --out out.json
 
 Output includes a `resolution` block: how many damage frames resolved to a
 real attacker vs. stayed genuinely open, so you can see the actual coverage
-rate on your own replays rather than trusting a canned number.
+rate on your own replays rather than trusting a canned number. It also
+reports the two kinds of damage that sit outside every punish — what the
+magnifying glass took off each player, and how many flinchless hits landed
+and how many of those found an attacker.
 
 ## Two kill figures, and why
 
