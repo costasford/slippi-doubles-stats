@@ -110,6 +110,11 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
         moves: [],
         didKill: false,
         lastHitBy: attributed ? attributed.index : null,
+        // Who the game would credit a KO to if this ends in one: the last
+        // player to have hit them, which in doubles is often not the player
+        // the combo belongs to. Same field, same reason, as in
+        // doublesConversionComputer.
+        killedBy: attributed ? attributed.index : null,
       };
       combos.push(state.combo);
     }
@@ -140,6 +145,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
       if (state.combo.lastHitBy == null && attributed) {
         state.combo.lastHitBy = attributed.index;
       }
+      if (attributed) state.combo.killedBy = attributed.index;
     }
   }
 

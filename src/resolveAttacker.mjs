@@ -2402,6 +2402,19 @@ export function attackerByInstance(frames, frameNumber, victimIndex, playerIndic
   // Watch's bucket — so an item's owner answers only for an instance no
   // fighter ever carried. Over 1,057 replays recorded by 3.18 and 3.19, the
   // only two instances carried by two players were exactly that.
+  //
+  // Some instances are carried by nobody at all, and no amount of looking
+  // harder finds them: the index above already reads every frame of the game.
+  // Melee numbers attacks from one counter (plAttack_80037B08), so an id can
+  // be handed out and then never appear in a frame's snapshot — the fighter's
+  // instance moved on again within the same frame, or it belonged to a
+  // projectile that hit on the frame it was fired and so never reached the
+  // item list at all. In Game_20250412T204644 a Fox took 6% from instance
+  // 2625, which nothing in the replay ever carries, while 2624 and 2626 sit
+  // on two different players. lastHitBy names the attacker there plainly, and
+  // the rules follow it; it is only this record that cannot say. Measured
+  // through scripts/check-damage-totals.mjs, where it is 46 damage in 357
+  // games that the record leaves unattributed and the stats attribute: 0.01%.
   const carriers = fighters.get(instance) ?? items.get(instance);
   return carriers?.size === 1 ? [...carriers][0] : null;
 }
