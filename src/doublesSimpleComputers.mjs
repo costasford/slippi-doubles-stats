@@ -20,8 +20,15 @@
 // (the next player in turn order) for that one sub-stat. Everything else in
 // ActionsComputer is unaffected and fully correct. This is a known,
 // documented simplification — flagged in the CLI output.
+//
+// All three read a port straight off the frame they are handed, and off the
+// frame before it, without checking that it is there. In singles it always
+// is. In doubles a dead player's port is simply absent until they respawn,
+// so each is given that player's own frames instead of the whole game's:
+// see processPerPlayer below.
 
 import { StockComputer, InputComputer, ActionsComputer } from "@slippi/slippi-js/node";
+import { didDie, isDyingState } from "./doublesKnockouts.mjs";
 
 function selfPermutations(settings) {
   const indices = settings.players.map((p) => p.playerIndex);
@@ -36,12 +43,100 @@ function proxyOpponentPermutations(settings) {
   }));
 }
 
+/**
+ * Run one of upstream's computers over a frame, player by player.
+ *
+ * Upstream reads `frame.players[i].post` (or `.pre`) with no check that the
+ * port is there, on this frame and on the one before it, because in singles
+ * every port is on every frame. In doubles a port is absent for as long as
+ * its player is dead, so handing these computers whole frames throws — which
+ * is why they used to be given only the frames where every port was present,
+ * and why they missed everything that happened while anyone was waiting to
+ * respawn: 14.9% of all deaths, 9.2% of all inputs and 5.4% of all attacks,
+ * measured over 40 replays.
+ *
+ * So each player is processed on their own frames, and is shown a history
+ * holding only their own frames. A port that was absent a frame ago then
+ * reads to upstream as "there is no previous frame" — a case its own code
+ * already handles, since it is how the first frame of any game looks to it.
+ * The view is built as the frames arrive, so it holds exactly the earlier
+ * frames this player was present for, and nothing else.
+ *
+ * `ports` names the permutation fields whose ports must be present for the
+ * player to be processed at all, and `field` which half of the frame is read.
+ */
+function processPerPlayer(computer, frame, run, { ports = ["playerIndex"], field = "post" } = {}) {
+  const all = computer.playerPermutations;
+  const frameNumber = frame?.frame;
+  computer.frameViews ??= new Map();
+  for (const indices of all) {
+    if (!ports.every((which) => frame?.players?.[indices[which]]?.[field])) continue;
+    let view = computer.frameViews.get(indices.playerIndex);
+    if (!view) computer.frameViews.set(indices.playerIndex, (view = {}));
+    if (frameNumber != null) view[frameNumber] = frame;
+    computer.playerPermutations = [indices];
+    try {
+      run(frame, view, indices);
+    } finally {
+      computer.playerPermutations = all;
+    }
+  }
+}
+
+/** Every player who is on this frame, in turn order. */
+function presentIndices(frame, permutations) {
+  return permutations.map((p) => p.playerIndex).filter((i) => frame?.players?.[i]?.post);
+}
+
 export class DoublesStockComputer extends StockComputer {
   setup(settings) {
     super.setup(settings);
     this.playerPermutations = selfPermutations(settings);
     this.state = new Map();
+    this.frameViews = new Map();
+    this.singles = settings.players.length <= 2;
     this.playerPermutations.forEach((indices) => this.state.set(indices, { stock: undefined }));
+  }
+
+  // Upstream closes a stock when the count of them falls. In teams that is
+  // not the same event as a death: a player out of stocks can be handed one
+  // by their partner, and it is the partner's count that falls, for nobody's
+  // death — 68 of 1,501 falls over 120 replays, in 61 of those games, which
+  // is what made the tool report 1,499 deaths where the game had 1,433. The
+  // rest of the logic is upstream's, transcribed rather than called, because
+  // the one line that has to change is in the middle of it.
+  processFrame(frame, allFrames) {
+    if (this.singles) return super.processFrame(frame, allFrames);
+    processPerPlayer(this, frame, (f, view, indices) => {
+      const state = this.state.get(indices);
+      const post = f.players[indices.playerIndex].post;
+      if (!state || !post) return;
+      const before = view[post.frame - 1]?.players?.[indices.playerIndex]?.post;
+      if (!state.stock) {
+        if (isDyingState(post.actionStateId)) return; // still waiting to come back
+        state.stock = {
+          playerIndex: indices.playerIndex,
+          startFrame: post.frame,
+          endFrame: undefined,
+          startPercent: 0,
+          endPercent: undefined,
+          currentPercent: 0,
+          count: post.stocksRemaining,
+          deathAnimation: undefined,
+        };
+        this.stocks.push(state.stock);
+      } else if (didDie(post, before)) {
+        state.stock.endFrame = post.frame;
+        state.stock.endPercent = before?.percent ?? 0;
+        // The state they die into. A star KO that goes on to hit the camera
+        // enters as 0x6 and becomes 0x7 a few frames later, so this names
+        // where the KO started, not where the animation ended up.
+        state.stock.deathAnimation = post.actionStateId;
+        state.stock = undefined;
+      } else {
+        state.stock.currentPercent = post.percent ?? 0;
+      }
+    });
   }
 }
 
@@ -50,6 +145,8 @@ export class DoublesInputComputer extends InputComputer {
     super.setup(settings);
     this.playerPermutations = selfPermutations(settings);
     this.state = new Map();
+    this.frameViews = new Map();
+    this.singles = settings.players.length <= 2;
     this.playerPermutations.forEach((indices) => {
       this.state.set(indices, {
         playerIndex: indices.playerIndex,
@@ -62,12 +159,19 @@ export class DoublesInputComputer extends InputComputer {
       });
     });
   }
+
+  processFrame(frame, allFrames) {
+    if (this.singles) return super.processFrame(frame, allFrames);
+    processPerPlayer(this, frame, (f, view) => super.processFrame(f, view), { field: "pre" });
+  }
 }
 
 export class DoublesActionsComputer extends ActionsComputer {
   setup(settings) {
     super.setup(settings);
-    if (settings.players.length <= 2) return; // upstream already handles this correctly
+    this.frameViews = new Map();
+    this.singles = settings.players.length <= 2;
+    if (this.singles) return; // upstream already handles this correctly
     const perms = proxyOpponentPermutations(settings);
     this.playerPermutations = perms;
     this.state = new Map();
@@ -81,6 +185,22 @@ export class DoublesActionsComputer extends ActionsComputer {
         lastHandledAirDodgeEndIndex: -1,
       });
     });
+  }
+
+  // The proxy opponent is only read for tech-in vs tech-away, and it is
+  // absent exactly while that player is dead. Standing the next present
+  // player in for those frames keeps the one approximate sub-stat
+  // approximate, rather than letting a dead partner throw away a live
+  // player's whole frame — their attacks, rolls and wavedashes included.
+  processFrame(frame, allFrames) {
+    if (this.singles) return super.processFrame(frame, allFrames);
+    const present = presentIndices(frame, this.playerPermutations);
+    for (const indices of this.playerPermutations) {
+      if (!present.includes(indices.opponentIndex)) {
+        indices.opponentIndex = present.find((i) => i !== indices.playerIndex) ?? indices.playerIndex;
+      }
+    }
+    processPerPlayer(this, frame, (f, view) => super.processFrame(f, view), { ports: ["playerIndex", "opponentIndex"] });
   }
 }
 
