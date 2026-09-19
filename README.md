@@ -347,7 +347,7 @@ the rules below still answer — then took 35 more hits right over the 600
 replays, 11 of them unseen, without breaking one or leaving one open that had
 been answered. Most had been move timing's own; the rest the projectile,
 thrown, trade and Shine rules'. On the replays the game's own record can
-score, wrong answers fell from 52 to 27 over the 1,400 it was built on and
+score, wrong answers fell from 52 to 27 over the 497 it was built on and
 from 93 to 58 over the 700 held out.
 
 **The hits it exists for** — labelled hits can only measure the resolver

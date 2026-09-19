@@ -1076,7 +1076,7 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
 // does send its victim away from whoever landed it — 92.94% of 107,758
 // labelled hits over 800 replays, rising to 97.4% only beyond 50 units apart,
 // which is nearly all of the way to a signal and not the rest of it. Taken as
-// a way of telling two candidates apart it fixed one error over the 1,400
+// a way of telling two candidates apart it fixed one error over the 497
 // tuning games (two players clanked, and the victim flew away from one of
 // them), changed nothing at all over 700 of them, and cost a right answer
 // over the first 200 replays, where the truth was a Sheik mid-throw — a
@@ -2156,7 +2156,7 @@ function hitboxDamages(characterName, state) {
 // ShoulderedWalk and ShoulderedTurn (266-270) and ThrownFF, ThrownFB,
 // ThrownFHi and ThrownFLw (271-274) — so a third party's hit on them is
 // halved like one on a grabbed player, and the Donkey Kong carrying them is
-// the holder. Measured on the 700 games this was built on (replays
+// the holder. Measured on the 357 games this was built on (replays
 // 1401-2100): both broken hits left open on a carried player went right —
 // 5.16% on one on Donkey Kong's shoulders and 3.18% on one he had just
 // thrown — with nothing else changed there or on replays 1-600.
@@ -2216,7 +2216,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     const holding = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE) || (cargo && info.name === "Donkey Kong");
     // Halved on a held player, whoever landed it. Allowing the whole damage on
     // the frame they are let go — free by the time it lands — was tried and
-    // deleted: it answered one more hit over the 1,400 tuning games, changed
+    // deleted: it answered one more hit over the 497 tuning games, changed
     // no error on either of them, and did nothing at all over the first 200
     // replays. The hit that suggested it, a Fox's Shine taking a Sheik for
     // 5.00 as a Marth threw her down, turned out to be the stale-move
@@ -2323,7 +2323,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   // Where the damage fits more than one player, it stays open. Ranking them —
   // a player whose hitbox connected over one who only might have landed theirs
   // as they were caught — was tried and deleted: it answered one more hit over
-  // the 700 tuning games and turned three right answers wrong, and did nothing
+  // the 357 tuning games and turned three right answers wrong, and did nothing
   // at all over the other 140. The three say why the ranking is backwards: the
   // true attacker was in a damage state each time, so they were the player
   // caught mid-attack, and their swing had landed. A trade looks exactly like
@@ -2344,7 +2344,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
 // victim's own attack against a shield; a Falco's Shine that grazed a Sheik
 // for a phantom 4.00 (8% halved) while it hit a Jigglypuff's shield, and one
 // that grazed a Captain Falcon for 3.96 while it hit a Fox, were left open by
-// it. Measured on the same 700 games: both went right, with nothing else
+// it. Measured on the same 357 games: both went right, with nothing else
 // changed on any slice.
 function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
@@ -2660,7 +2660,7 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     // doesn't fit and somebody else's move does, since two fits leave it
     // open. Promoting projectile proximity to this spot was tried twice and
     // lost both times (below); this is a different rule with a different
-    // claim. Measured: over the 1,400 tuning games wrong answers went from 27
+    // claim. Measured: over the 497 tuning games wrong answers went from 27
     // to 23, and over 700 held-out games from 58 to 51 — 8 gone, 1 new, each
     // of the 8 a hit where the credited player stood 42 to 113 units off.
     // Over replays 1-600 it put 5 right and 3 wrong, all three of them hits
@@ -2685,14 +2685,14 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     // Measured as a last resort, asked after everything: 1,638 labelled hits
     // the rules had declined over replays 1-600 (445, 587 and 606 across the
     // three slices) went right, none broken and no new wrong answer; on the
-    // 700 games it was built on, 1,330 more labelled hits and a Fox laser
+    // 357 games it was built on, 1,330 more labelled hits and a Fox laser
     // that had vanished 17.6 units from a tumbling Sheik for 3% x 0.83 = 2.49.
     //
     // Measured asked first: over replays 1-600, 35 more hits right — 9, 15
     // and 11 across the three slices, the last of those unseen — with nothing
     // broken and nothing that had been answered left open; most were move
     // timing's, the rest the projectile, thrown, trade and fox-special rules'.
-    // Over the 1,400 tuning games wrong answers went from 52 to 27, and over
+    // Over the 497 tuning games wrong answers went from 52 to 27, and over
     // 700 held-out games from 93 to 58: 38 gone, 3 new, and exact damage
     // itself right on 89,321 of 89,324. The three are all one shape — a
     // player hit in the middle of an attack of their own is a suspect here,

@@ -17,14 +17,14 @@
 //
 // The record is the best truth there is — over ~206k hits it has never named
 // anyone but a valid lastHitBy — but it is the game's bookkeeping, not an
-// oracle. Once in 1,400 games it credits an attack for damage that attack did
+// oracle. Once in 497 games it credits an attack for damage that attack did
 // not deal: a Fox's Shine hit a Marth in the middle of his down throw, the
 // throw let go anyway and dealt its own 5% to the Sheik he was holding, and
 // the game stamped that 5% with the Shine's attack instance (the Shine's own
 // hit on the Marth, 4.00, is the same instance on the same frame, its 5%
 // staled to 0.80). The rules answer the Marth there, which is where the
 // damage came from, and are scored wrong for it. Counted with
-// .cache/probe-interrupted-throws.mjs: twice over the 2,100 tuning games, once
+// .cache/probe-interrupted-throws.mjs: twice over the 497 tuning games, once
 // with the full signature. Too rare to score around, and left as it is.
 //
 // Usage: node scripts/validate-instance-truth.mjs <folder> [--from N] [--limit N]
