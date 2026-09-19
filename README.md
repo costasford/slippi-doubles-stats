@@ -542,7 +542,11 @@ zero crashes, zero unparseable files, and 869,122 of 869,153 damage frames
 resolved to a real attacker — every one but 31 in the whole collection, with
 no file under 90%. That count of damage frames is 78,630 higher than the same
 sweep before the frames where somebody is respawning were kept, which is the
-tenth of the game that had been going unseen. The file that once fell to 32.8% traced to a specific gap
+tenth of the game that had been going unseen. Swept again after the audit
+above, on all 5,362 files, it comes out at the same 869,122 of 869,153 with
+no crash and nothing unparseable — flinchless hits are carried by their own
+block and the magnifying glass by the resolution block, so neither moves this
+figure and it stays comparable with the sweeps before them. The file that once fell to 32.8% traced to a specific gap
 (missing item-thrown-projectile attribution) rather than a flaw in the core
 approach, and is now fully resolved; ongoing
 refinement is tracked by re-running `scripts/diagnose-unresolved-sample.mjs`
