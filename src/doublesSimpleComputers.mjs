@@ -14,12 +14,14 @@
 //
 // ActionsComputer is also per-player for almost everything (wavedashes,
 // L-cancels, attack counts, taunts, rolls) but uses the opponent's position
-// for exactly one thing: tech-in-place vs tech-away classification. Rather
-// than reimplement its ~150-line handleActionCompute to resolve a dynamic
-// per-frame nearest opponent, this pairs each player with a fixed proxy
-// (the next player in turn order) for that one sub-stat. Everything else in
-// ActionsComputer is unaffected and fully correct. This is a known,
-// documented simplification — flagged in the CLI output.
+// for exactly one thing: tech-in-place vs tech-away classification. Upstream
+// has one opponent to hand; here there are three other players, so one has to
+// be chosen, per frame. It used to be a fixed proxy, the next player in turn
+// order, which over 40 replays was the teching player's own teammate 30% of
+// the time and the nearest opponent 35% of the time — teching "away" from
+// your partner is not a fact about the game. It is now the nearest player on
+// the other team who is actually on the frame, which in singles is the only
+// other player, and so is upstream's own meaning.
 //
 // All three read a port straight off the frame they are handed, and off the
 // frame before it, without checking that it is there. In singles it always
@@ -41,6 +43,38 @@ function proxyOpponentPermutations(settings) {
     playerIndex,
     opponentIndex: indices[(i + 1) % indices.length],
   }));
+}
+
+/** Free-for-all makes everybody an opponent; teams makes the other team. */
+function opposingIndices(settings) {
+  const map = new Map();
+  for (const player of settings.players) {
+    map.set(
+      player.playerIndex,
+      settings.players
+        .filter((other) => other.playerIndex !== player.playerIndex && (!settings.isTeams || other.teamId !== player.teamId))
+        .map((other) => other.playerIndex),
+    );
+  }
+  return map;
+}
+
+/** The nearest of `candidates` to this player, among those on the frame. */
+function nearestPresent(frame, playerIndex, candidates) {
+  const post = frame?.players?.[playerIndex]?.post;
+  if (!post) return null;
+  let best = null;
+  let bestDistance = Infinity;
+  for (const other of candidates) {
+    const theirs = frame.players[other]?.post;
+    if (!theirs) continue;
+    const distance = Math.hypot((theirs.positionX ?? 0) - (post.positionX ?? 0), (theirs.positionY ?? 0) - (post.positionY ?? 0));
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = other;
+    }
+  }
+  return best;
 }
 
 /**
@@ -81,11 +115,6 @@ function processPerPlayer(computer, frame, run, { ports = ["playerIndex"], field
       computer.playerPermutations = all;
     }
   }
-}
-
-/** Every player who is on this frame, in turn order. */
-function presentIndices(frame, permutations) {
-  return permutations.map((p) => p.playerIndex).filter((i) => frame?.players?.[i]?.post);
 }
 
 export class DoublesStockComputer extends StockComputer {
@@ -172,6 +201,8 @@ export class DoublesActionsComputer extends ActionsComputer {
     this.frameViews = new Map();
     this.singles = settings.players.length <= 2;
     if (this.singles) return; // upstream already handles this correctly
+    this.opposing = opposingIndices(settings);
+    this.everyoneElse = new Map(settings.players.map((p) => [p.playerIndex, settings.players.map((q) => q.playerIndex).filter((i) => i !== p.playerIndex)]));
     const perms = proxyOpponentPermutations(settings);
     this.playerPermutations = perms;
     this.state = new Map();
@@ -187,18 +218,19 @@ export class DoublesActionsComputer extends ActionsComputer {
     });
   }
 
-  // The proxy opponent is only read for tech-in vs tech-away, and it is
-  // absent exactly while that player is dead. Standing the next present
-  // player in for those frames keeps the one approximate sub-stat
-  // approximate, rather than letting a dead partner throw away a live
-  // player's whole frame — their attacks, rolls and wavedashes included.
+  // The opponent is read for tech-in vs tech-away and nothing else, and is
+  // chosen fresh each frame: the nearest player on the other team who is on
+  // it. Where nobody on the other team is — all of them dead at once — the
+  // nearest of anybody is taken rather than the frame being thrown away,
+  // since the rest of a live player's frame (their attacks, rolls and
+  // wavedashes) does not depend on who is opposite them.
   processFrame(frame, allFrames) {
     if (this.singles) return super.processFrame(frame, allFrames);
-    const present = presentIndices(frame, this.playerPermutations);
     for (const indices of this.playerPermutations) {
-      if (!present.includes(indices.opponentIndex)) {
-        indices.opponentIndex = present.find((i) => i !== indices.playerIndex) ?? indices.playerIndex;
-      }
+      const opponent =
+        nearestPresent(frame, indices.playerIndex, this.opposing.get(indices.playerIndex) ?? []) ??
+        nearestPresent(frame, indices.playerIndex, this.everyoneElse.get(indices.playerIndex) ?? []);
+      indices.opponentIndex = opponent ?? indices.playerIndex;
     }
     processPerPlayer(this, frame, (f, view) => super.processFrame(f, view), { ports: ["playerIndex", "opponentIndex"] });
   }

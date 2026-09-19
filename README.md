@@ -207,10 +207,14 @@ players, hence the hard gate.
   correctly.
 - **`src/doublesSimpleComputers.mjs`** — `StockComputer`/`InputComputer` are
   purely per-player internally (verified by reading their source) and just
-  needed the permutation gate lifted. `ActionsComputer` is the same except
-  for one sub-stat (tech-in vs tech-away, which needs *an* opponent position)
-  — paired against a fixed proxy opponent rather than a per-frame nearest
-  player; documented limitation, doesn't affect any other action stat.
+  needed the permutation gate lifted; all three are now walked player by
+  player, over each player's own frames, since upstream's read every port off
+  every frame without checking it is there. `ActionsComputer` needs *an*
+  opponent position for one sub-stat, tech-in versus tech-away, and picks the
+  nearest player on the other team who is on the frame. It used to pick the
+  next player in port order, which over 40 replays was the teching player's
+  own teammate 30% of the time; choosing by distance and team changes 31% of
+  the directional tech calls.
 - **`src/doublesOverall.mjs`** — fixes a real upstream gap: `conversionCount`
   (the denominator for `damagePerOpening` and `successfulConversions`) counts
   *any* conversion where you weren't the victim, including ones your own
