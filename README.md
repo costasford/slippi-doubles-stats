@@ -434,9 +434,11 @@ before it ships.
 
 **Real-world coverage** — run against every real doubles replay in one
 user's own collection (5,362 files, `scripts/batch-test-real-replays.mjs`):
-zero crashes, zero unparseable files, and 790,510 of 790,523 damage frames
-resolved to a real attacker — every one but 13 in the whole collection, with
-no file under 90%. The file that once fell to 32.8% traced to a specific gap
+zero crashes, zero unparseable files, and 869,122 of 869,153 damage frames
+resolved to a real attacker — every one but 31 in the whole collection, with
+no file under 90%. That count of damage frames is 78,630 higher than the same
+sweep before the frames where somebody is respawning were kept, which is the
+tenth of the game that had been going unseen. The file that once fell to 32.8% traced to a specific gap
 (missing item-thrown-projectile attribution) rather than a flaw in the core
 approach, and is now fully resolved; ongoing
 refinement is tracked by re-running `scripts/diagnose-unresolved-sample.mjs`
