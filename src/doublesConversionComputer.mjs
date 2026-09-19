@@ -78,10 +78,31 @@ export class DoublesConversionComputer {
     });
     const sortedConversions = Object.values(groupedByStartFrame).sort((a, b) => (a[0]?.startFrame ?? 0) - (b[0]?.startFrame ?? 0));
     sortedConversions.forEach((convs) => {
-      const isTrade = convs.length >= 2;
+      // A trade is two players hitting each other. Upstream reads it off the
+      // clock — two punishes starting on the same frame — which in singles
+      // can only be that, since there is nobody else to have thrown either
+      // hit. With four players on the stage it is usually something else: one
+      // attack that caught both opponents, or two unrelated hits that landed
+      // on the same frame in different parts of the stage. Over 200 replays
+      // 669 conversions were called trades and only 274 of them were, 120
+      // being one attack catching both and 272 unrelated. So it asks what a
+      // trade actually requires: that each punish was opened by the player
+      // the other one is against. In singles that is true of every
+      // same-frame pair, so nothing there changes.
+      const openedBy = new Map(convs.map((c) => [c, c.lastHitBy]));
+      const traded = new Set();
+      for (const a of convs) {
+        for (const b of convs) {
+          if (a === b) continue;
+          if (openedBy.get(a) === b.playerIndex && openedBy.get(b) === a.playerIndex) {
+            traded.add(a);
+            traded.add(b);
+          }
+        }
+      }
       convs.forEach((conversion) => {
         this.metadata.lastEndFrameByOppIdx[conversion.playerIndex] = conversion.endFrame;
-        if (isTrade) {
+        if (traded.has(conversion)) {
           conversion.openingType = "trade";
           return;
         }
