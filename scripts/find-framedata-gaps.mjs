@@ -6,7 +6,7 @@
 // up empty most often are exactly the moves worth sourcing real frame data
 // for — they're the ones move-timing is currently blind to.
 //
-// Usage: node scripts/find-framedata-gaps.mjs <folder> [--limit N]
+// Usage: node scripts/find-framedata-gaps.mjs <folder> [--from N] [--limit N]
 
 import fs from "node:fs";
 import path from "node:path";
@@ -16,6 +16,8 @@ import { getMoveHitFrameWindows } from "../src/framedata.mjs";
 const root = process.argv[2];
 const limitArg = process.argv.indexOf("--limit");
 const LIMIT = limitArg !== -1 ? Number(process.argv[limitArg + 1]) : 40;
+const fromArg = process.argv.indexOf("--from");
+const FROM = fromArg !== -1 ? Number(process.argv[fromArg + 1]) : 0;
 const LOOKBACK = 4;
 
 function walk(dir) {
@@ -31,7 +33,7 @@ function walk(dir) {
 const missing = new Map();
 const covered = new Map();
 
-for (const file of walk(root).slice(0, LIMIT)) {
+for (const file of walk(root).slice(FROM, LIMIT)) {
   let game, settings, frames;
   try {
     game = new SlippiGame(file);

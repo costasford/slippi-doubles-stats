@@ -1071,6 +1071,19 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
   return candidates.length === 1 ? { index: candidates[0], method: "phantom" } : null;
 }
 
+// Which way the hit sent them was tried and deleted. The replays carry the
+// knockback the attack imparted (post.selfInducedSpeeds.attackX), and a hit
+// does send its victim away from whoever landed it — 92.94% of 107,758
+// labelled hits over 800 replays, rising to 97.4% only beyond 50 units apart,
+// which is nearly all of the way to a signal and not the rest of it. Taken as
+// a way of telling two candidates apart it fixed one error over the 1,400
+// tuning games (two players clanked, and the victim flew away from one of
+// them), changed nothing at all over 700 of them, and cost a right answer
+// over the first 200 replays, where the truth was a Sheik mid-throw — a
+// thrown player's motion comes from the throw, not from being knocked away.
+// Asked after the other ways of narrowing candidates down it did nothing
+// whatever, since those pick wrongly with confidence rather than giving up.
+// Wrong one hit in fourteen is below anything else the rules here lean on.
 function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   // Candidates there only through an attack that clanked on this frame (see
   // the clank rule below).
