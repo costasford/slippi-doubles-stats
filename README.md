@@ -367,9 +367,26 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.96%** of labelled hits (105,396 correct, 44 wrong), in line
-with the older replays. On the broken hits they score **99.62%** (1,838
-correct, 7 wrong). Every projectile a character's Melee page gives a figure
+right on **99.96%** of labelled hits (113,934 correct, 48 wrong), in line
+with the older replays. On the broken hits they score **99.34%** (3,783
+correct, 25 wrong), and on flinchless hits **99.95%** (1,887 correct, 1
+wrong).
+
+Those are not the figures this section used to carry, and what changed is
+what the harness looks at rather than how well the rules do. It skipped any
+frame where a port was missing, and a port is missing for as long as its
+player is dead; and it stopped at the same damage-state test the conversion
+computer used, so a hit on a player in mid-throw was not a hit it scored.
+Over 150 of these games it saw 23,377 hits and passed over 1,353 more for a
+missing port, 472 for a thrown victim and 621 flinchless ones — a tenth of
+the game, never measured. The broken figure is the one that moves, and
+almost all of the move is the throws: of the broken hits in those games, 442
+were ones it already saw, 73 were behind a missing port, and 414 were on a
+thrown victim, because a throw wipes `lastHitBy` and leaves the hit broken
+by definition. They are also the hardest hits in the game to attribute — 24
+of the 25 wrong answers are a held or thrown victim credited to whoever had
+hold of them — so the score on them is a real score on a harder population,
+not a regression on the old one. Every projectile a character's Melee page gives a figure
 for is now read by damage: Sheik's chain, Peach's parasol, Samus's Grappling
 Beam, Ness's PK Fire, PK Thunder and yo-yo, Dr. Mario's sheet, Link's bomb and
 Game & Watch's parachute went in together, on the damages 700 replays measure
@@ -488,7 +505,11 @@ players and breaks with a third.
   have at least one. Where the dying player is the one handed a stock the fall
   also comes as much as 131 frames after the death it stands for. A death is
   the victim entering a dying action state, which is what `ft_0D31.c` puts a
-  KO'd fighter into.
+  KO'd fighter into. Re-checked against the game's own KO credit on the new
+  definition, `koCount` matches it on 604 of 604 KOs over 60 games and on
+  every one of the 240 per-player totals — the earlier check of that figure
+  read stock falls on both sides, so it would have agreed even if both were
+  wrong.
 
 Two kinds of damage turned out not to belong in a punish at all, and finding
 out what they were is what closed the gap between a victim's percent and the
