@@ -33,9 +33,42 @@ import { resolveAttacker } from "./resolveAttacker.mjs";
 // frames is five seconds, past any real killing blow.
 const KILL_LOOKBACK = 300;
 
-/** Did this player lose a stock on this frame? */
-function lostStock(post, before) {
+// Every action state a KO'd fighter can be in, from ft_0D31.c: DeadDown
+// through DeadUpFallHitCameraIce, 0x0..0xa.
+const DYING_FIRST = 0x0;
+const DYING_LAST = 0xa;
+
+/**
+ * Did this player die on this frame?
+ *
+ * Not "did their stock count fall", which is the obvious test and is wrong in
+ * teams: a player out of stocks can be given one by their partner, and it is
+ * the partner's count that falls, with nobody dying for it. Over 120 replays
+ * the count falls 1,501 times for 1,433 deaths — 68 of those falls, one in
+ * every 22, is a stock changing hands, and half the games have at least one.
+ * Entering a dying state is the death itself, and it is also when it happens:
+ * the count can fall on the same frame or, when the stock is handed over,
+ * a hundred frames later.
+ *
+ * It also catches a KO the game never finished booking — someone star-KO'd
+ * as their opponent quits, whose stock count never falls because the match
+ * ends mid-animation. That is a death by every other measure, so it is
+ * counted, but it is the one case where this parts from upstream's answer,
+ * and singles keeps upstream's answer exactly.
+ */
+/** Upstream's test, kept for singles so its answers stay upstream's exactly. */
+export function lostStock(post, before) {
   return !!post && !!before && post.stocksRemaining != null && before.stocksRemaining != null && post.stocksRemaining < before.stocksRemaining;
+}
+
+export function didDie(post, before) {
+  if (!post || !before) return false;
+  return isDyingState(post.actionStateId) && !isDyingState(before.actionStateId);
+}
+
+/** Is this one of the states a KO'd fighter is in? */
+export function isDyingState(actionStateId) {
+  return actionStateId >= DYING_FIRST && actionStateId <= DYING_LAST;
 }
 
 /**
@@ -48,12 +81,14 @@ export function computeKnockouts(frames, frameKeys, settings) {
   const characterByIndex = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
   const knockouts = [];
 
+  const died = playerIndices.length > 2 ? didDie : lostStock;
+
   for (const frameNumber of frameKeys) {
     const frame = frames[frameNumber];
     const prev = frames[frameNumber - 1];
     if (!frame?.players || !prev?.players) continue;
     for (const victimIndex of playerIndices) {
-      if (!lostStock(frame.players[victimIndex]?.post, prev.players[victimIndex]?.post)) continue;
+      if (!died(frame.players[victimIndex]?.post, prev.players[victimIndex]?.post)) continue;
       knockouts.push({
         frame: frameNumber,
         victimIndex,

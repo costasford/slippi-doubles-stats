@@ -21,6 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../src/computeDoublesStats.mjs";
+import { didDie } from "../src/doublesKnockouts.mjs";
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -82,7 +83,9 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     for (const k of Object.keys(frames).map(Number).sort((a, b) => a - b)) {
       const post = frames[k]?.players[p]?.post;
       if (!post) continue;
-      if (prev !== null && post.stocksRemaining < prev) {
+      // A death, not a fall in the stock count: in teams the count also
+      // falls on whoever hands a partner a stock. See src/doublesKnockouts.
+      if (didDie(post, prev)) {
         for (let j = k; j >= k - LOOKBACK; j--) {
           const raw = frames[j]?.players[p]?.post?.lastHitBy;
           if (raw === undefined || raw === null) continue;
@@ -93,7 +96,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
           if (raw === p) break;
         }
       }
-      prev = post.stocksRemaining;
+      prev = post;
     }
   }
   for (const [i, overall] of Object.entries(stats.overall ?? {})) {

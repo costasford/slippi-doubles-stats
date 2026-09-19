@@ -23,7 +23,8 @@
 // attackerMethod: null, rather than guessing. See Root Cause / Possible
 // fixes in the writeup for why forcing an attribution there is unsafe.
 
-import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, didLoseStock, Timers } from "@slippi/slippi-js/node";
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, Timers } from "@slippi/slippi-js/node";
+import { didDie, lostStock } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 
 export class DoublesConversionComputer {
@@ -256,8 +257,15 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   if (!state.conversion) return false;
 
   const victimInControl = isInControl(victimStateId);
-  const victimDidLoseStock = prevVictimFrame && didLoseStock(victimFrame, prevVictimFrame);
-  if (!victimDidLoseStock) {
+  // Upstream ends the punish when the victim's stock count falls. In teams
+  // that count also falls on the partner who hands over a stock, so a punish
+  // on a perfectly alive player would end in a kill nobody scored; and when
+  // the dying player is the one handed a stock, the fall comes a hundred
+  // frames after the death it is standing for. The death itself is the
+  // victim entering a dying state — see didDie. Singles keeps upstream's
+  // test, where no stock ever changes hands and the two agree anyway.
+  const victimDied = prevVictimFrame && (playerIndices.length > 2 ? didDie : lostStock)(victimFrame, prevVictimFrame);
+  if (!victimDied) {
     state.conversion.currentPercent = victimFrame.percent ?? 0;
   }
   if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown) {
@@ -270,7 +278,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   }
 
   let shouldTerminate = false;
-  if (victimDidLoseStock) {
+  if (victimDied) {
     state.conversion.didKill = true;
     shouldTerminate = true;
   }

@@ -10,7 +10,8 @@
 // resolution instead of a fixed permutation — applied to
 // @slippi/slippi-js's ComboComputer / handleComboCompute.
 
-import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, didLoseStock, isDead, Timers } from "@slippi/slippi-js/node";
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, isDead, Timers } from "@slippi/slippi-js/node";
+import { didDie, lostStock } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 
 export class DoublesComboComputer {
@@ -153,9 +154,11 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
 
   const victimIsTeching = isTeching(victimStateId);
   const victimIsDowned = isDown(victimStateId);
-  const victimDidLoseStock = prevVictimFrame && didLoseStock(victimFrame, prevVictimFrame);
+  // The death, not the fall in the stock count that usually accompanies it:
+  // see didDie, and the note on the same line in the conversion computer.
+  const victimDied = prevVictimFrame && (playerIndices.length > 2 ? didDie : lostStock)(victimFrame, prevVictimFrame);
   const victimIsDying = isDead(victimStateId);
-  if (!victimDidLoseStock) {
+  if (!victimDied) {
     state.combo.currentPercent = victimFrame.percent ?? 0;
   }
   if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown || victimIsTeching || victimIsDowned || victimIsDying) {
@@ -165,7 +168,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
   }
 
   let shouldTerminate = false;
-  if (victimDidLoseStock) {
+  if (victimDied) {
     state.combo.didKill = true;
     shouldTerminate = true;
   }
