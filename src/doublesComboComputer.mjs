@@ -84,8 +84,11 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
   const attributed = resolved && resolved.index !== victimIndex ? resolved : null;
 
   if (attributed) {
-    const attackerFrame = frame.players[attributed.index].post;
-    const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;
+    // The attacker can be absent from the frame before this one, having been
+    // waiting to respawn and come back on it (see computeDoublesStats).
+    const attackerFrame = frame.players[attributed.index]?.post;
+    const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index]?.post : undefined;
+    if (!attackerFrame) return false;
     const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || attributed.index !== state.lastAttackerIndex;
     const actionCounter = attackerFrame.actionStateCounter;
     const prevActionCounter = prevAttackerFrame ? prevAttackerFrame.actionStateCounter : 0;
@@ -116,7 +119,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
           playerIndex: attributed.index,
           attackerMethod: attributed.method,
           frame: currentFrameNumber,
-          moveId: frame.players[attributed.index].post.lastAttackLanded,
+          moveId: frame.players[attributed.index]?.post?.lastAttackLanded,
           hitCount: 0,
           damage: 0,
         };

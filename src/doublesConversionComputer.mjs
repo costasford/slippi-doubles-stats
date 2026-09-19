@@ -174,8 +174,12 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   // this frame, we can't do fine-grained animation tracking for them —
   // fall back to "same move as last time" rather than guessing.
   if (attributed) {
-    const attackerFrame = frame.players[attributed.index].post;
-    const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;
+    const attackerFrame = frame.players[attributed.index]?.post;
+    // The attacker can be absent from the frame before this one: they were
+    // waiting to respawn and came back on it. Those frames are kept now (see
+    // computeDoublesStats), so nothing here may assume both frames have them.
+    const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index]?.post : undefined;
+    if (!attackerFrame) return false;
     const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || attributed.index !== state.lastAttackerIndex;
     const actionCounter = attackerFrame.actionStateCounter;
     const prevActionCounter = prevAttackerFrame ? prevAttackerFrame.actionStateCounter : 0;
@@ -217,7 +221,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
           playerIndex: attributed.index,
           attackerMethod: attributed.method,
           frame: currentFrameNumber,
-          moveId: frame.players[attributed.index].post.lastAttackLanded,
+          moveId: frame.players[attributed.index]?.post?.lastAttackLanded,
           hitCount: 0,
           damage: 0,
         };
@@ -234,7 +238,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
         state.move.damage += damageTaken;
       }
       if (attributed) {
-        const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;
+        const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index]?.post : undefined;
         state.lastHitAnimation = prevAttackerFrame ? prevAttackerFrame.actionStateId : undefined;
         state.lastAttackerIndex = attributed.index;
       }
