@@ -97,11 +97,16 @@ export class DoublesConversionComputer {
 
 function handleDoublesConversionCompute(frames, state, victimIndex, playerIndices, characterByIndex, frame, conversions, computer) {
   const currentFrameNumber = frame.frame;
-  const victimFrame = frame.players[victimIndex].post;
+  // A port with no data on this frame is a player waiting to respawn — the
+  // frames they are absent for are kept now, since the other three are still
+  // playing (see computeDoublesStats). There is nothing to compute for the
+  // player who isn't there.
+  const victimFrame = frame.players[victimIndex]?.post;
+  if (!victimFrame) return false;
   const prevFrameNumber = currentFrameNumber - 1;
   const prevFrame = frames[prevFrameNumber];
   const prevPrevFrame = frames[currentFrameNumber - 2];
-  const prevVictimFrame = prevFrame ? prevFrame.players[victimIndex].post : undefined;
+  const prevVictimFrame = prevFrame ? prevFrame.players[victimIndex]?.post : undefined;
 
   const victimStateId = victimFrame.actionStateId;
   const victimIsDamaged = isDamaged(victimStateId);

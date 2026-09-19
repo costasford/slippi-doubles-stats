@@ -53,11 +53,14 @@ export class DoublesComboComputer {
 
 function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, characterByIndex, frame, combos) {
   const currentFrameNumber = frame.frame;
-  const victimFrame = frame.players[victimIndex].post;
+  // Nothing to compute for a player who isn't on this frame: they are dead and
+  // waiting to respawn (see computeDoublesStats).
+  const victimFrame = frame.players[victimIndex]?.post;
+  if (!victimFrame) return false;
   const prevFrameNumber = currentFrameNumber - 1;
   const prevFrame = frames[prevFrameNumber];
   const prevPrevFrame = frames[currentFrameNumber - 2];
-  const prevVictimFrame = prevFrame ? prevFrame.players[victimIndex].post : undefined;
+  const prevVictimFrame = prevFrame ? prevFrame.players[victimIndex]?.post : undefined;
 
   const victimStateId = victimFrame.actionStateId;
   const victimIsDamaged = isDamaged(victimStateId);

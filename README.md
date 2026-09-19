@@ -479,13 +479,19 @@ hit the victim took the same way every other hit here is attributed. On the
 ground-truth fixture it matches the game on all 13 KOs, self-destruct and
 teammate KOs included.
 
-Over the first 200 replays of one real collection it counts 1,883 of the
-game's 2,214 KOs, and `killCount` 1,838. Nearly all of what is missing is not
-a question of credit: those deaths happen in frames the stats never see. A
-frame is currently dropped unless every port has data on it, which in doubles
-means every frame where somebody is waiting to respawn — 12.7% of frames, and
-7.5% of all hits, across 40 real replays. That is the next thing to fix, and
-it is upstream's rule for partial frames meeting a mode it wasn't written for.
+Over the first 200 replays of one real collection it counts **2,214 of the
+game's 2,214 KOs**, and every player's KO total matches — 800 of 800. It did
+not, until the frames were fixed. A frame used to be dropped unless every port
+had data on it, which is upstream's guard against partially-populated frames
+during the pre-game countdown; in doubles it also throws out every frame where
+somebody is waiting to respawn, which was 12.7% of frames and 7.5% of all hits
+across 40 real replays, along with 306 deaths over these 200. The two cases
+are told apart by when they happen — nobody can die before everyone has
+spawned — so frames are now kept from the first fully populated one onward,
+and a port missing after that is a dead player rather than an absent one.
+Singles keeps the old rule exactly, so parity with upstream is untouched, and
+upstream's own stock, input and action computers keep being given only the
+frames they expect.
 
 ## Setup
 
