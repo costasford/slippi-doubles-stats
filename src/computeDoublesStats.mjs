@@ -106,7 +106,7 @@ export function computeDoublesStats(game) {
       magnifyingGlass,
       flinchlessHitCount: flinchlessHits.length,
       flinchlessUnresolvedCount: flinchlessHits.filter((hit) => hit.playerIndex == null).length,
-      note: "unresolvedHitCount = damage frames with no clean attacker-side pairing (zero-knockback, ambiguous, or long-tail cases) — see Root Cause in the writeup. Those hits are still counted toward percent/conversion tracking, with playerIndex: null. magnifyingGlass is damage nobody dealt: a point a second charged to anyone who leaves the camera, which no move carries because no move landed it — see src/magnifyingGlass.mjs.",
+      note: "unresolvedHitCount = damage frames with no clean attacker-side pairing (zero-knockback, ambiguous, or long-tail cases) — see Root Cause in the writeup. Those hits are still counted toward percent/conversion tracking, with playerIndex: null. magnifyingGlass is damage nobody dealt: a point a second charged to anyone who leaves the camera, which no move carries because no move landed it — see src/magnifyingGlass.mjs. flinchlessHitCount is hits that put the victim in no damage state, which are in no punish and are carried by the flinchlessHits block instead — see src/doublesFlinchless.mjs.",
     },
   };
 }
