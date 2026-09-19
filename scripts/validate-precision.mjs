@@ -59,11 +59,18 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     const f = frames[k];
     const prev = frames[k - 1];
     if (!f?.players || !prev?.players) continue;
-    if (!idxs.every((i) => f.players[i]?.post && prev.players[i]?.post)) continue;
+    // No all-ports rule here. Requiring every port on the frame and the one
+    // before it is the same mistake the stats computers made: in doubles a
+    // port is absent for as long as its player is dead, so it threw away
+    // every hit landed while anybody was waiting to respawn — 6.75% of all
+    // hits over one slice, 221 of 3,275, every one of which the instance
+    // record names an attacker for. Each victim is checked on their own
+    // frames instead.
 
     for (const v of idxs) {
-      const post = f.players[v].post;
-      const prevPost = prev.players[v].post;
+      const post = f.players[v]?.post;
+      const prevPost = prev.players[v]?.post;
+      if (!post || !prevPost) continue;
       const dmg = calcDamageTaken(post, prevPost);
       if (!dmg) continue;
       const st = post.actionStateId;

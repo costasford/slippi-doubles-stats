@@ -453,8 +453,8 @@ node scripts/check-combos.mjs D:\Slippi\doubles --limit 30
 - **Input counts** — recounted off the raw frames under upstream's own
   definition. 800 of 800 players over 200 games, 774,907 inputs of 774,907.
   They used to be 8.9% short.
-- **Action counts** — every attack recounted the same way. 160 of 160 players,
-  9,934 attacks of 9,934. They used to be 5.4% short.
+- **Action counts** — every attack recounted the same way. 800 of 800 players
+  over 200 games, 51,071 attacks of 51,071. They used to be 5.4% short.
 - **Combos and conversions** — where a punish starts and ends is a judgement,
   and there is nothing to check a judgement against. What can be checked is
   that the judgement loses nothing and invents nothing, and over 30 games it
