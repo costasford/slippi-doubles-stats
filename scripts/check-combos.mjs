@@ -18,12 +18,20 @@
 // hits are counted through hitCount, and a move's own frame is only expected
 // to be the first hit of it.
 //
+// One class of damage is not a hit at all and is held out of the comparison:
+// the magnifying glass, a point a second charged to anyone who leaves the
+// camera (src/magnifyingGlass.mjs). It is real damage on the victim's percent
+// that no move can carry, because no move landed it, so counting it as a hit
+// the combos ought to hold would be counting the stats wrong for being right.
+// It is reported on its own line instead.
+//
 // Usage: node scripts/check-combos.mjs <folder> [--from N] [--limit N]
 
 import fs from "node:fs";
 import path from "node:path";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../src/computeDoublesStats.mjs";
+import { isMagnifyingGlassTick } from "../src/magnifyingGlass.mjs";
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -50,6 +58,7 @@ const tally = {
   inOneCombo: 0,
   inOneConversion: 0,
   hitCounts: { ok: 0, checked: 0 },
+  glass: { damage: 0, ticks: 0, total: 0 },
   damageTotal: { ok: 0, checked: 0 },
   startPercent: { ok: 0, checked: 0 },
   endPercent: { ok: 0, checked: 0 },
@@ -84,8 +93,10 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   const kept = started == null ? [] : keys.filter((k) => k >= started && settings.players.some((p) => frames[k]?.players?.[p.playerIndex]?.post));
 
   // Every frame each player's percent went up, and by how much. This is the
-  // game's own account of the hits they took; nothing is reconstructed.
+  // game's own account of the hits they took; nothing is reconstructed. The
+  // magnifying glass is set aside, since nobody hit them for it.
   const hitsByVictim = new Map(settings.players.map((p) => [p.playerIndex, new Map()]));
+  const glassByVictim = new Map(settings.players.map((p) => [p.playerIndex, new Map()]));
   const percentAt = new Map(settings.players.map((p) => [p.playerIndex, new Map()]));
   for (const p of settings.players) {
     const i = p.playerIndex;
@@ -96,10 +107,19 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       if (!post) continue;
       percentAt.get(i).set(k, post.percent ?? 0);
       if (prev != null && prevNumber === k - 1) {
-        const taken = (post.percent ?? 0) - prev;
-        if (taken > 0) hitsByVictim.get(i).set(k, taken);
+        const taken = (post.percent ?? 0) - (prev.percent ?? 0);
+        if (taken > 0) {
+          tally.glass.total += taken;
+          if (isMagnifyingGlassTick(post, prev)) {
+            glassByVictim.get(i).set(k, taken);
+            tally.glass.ticks++;
+            tally.glass.damage += taken;
+          } else {
+            hitsByVictim.get(i).set(k, taken);
+          }
+        }
       }
-      prev = post.percent ?? 0;
+      prev = post;
       prevNumber = k;
     }
   }
@@ -148,7 +168,11 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       if (c.endFrame != null && c.moves.length) {
         tally.movesSum.checked++;
         const sum = c.moves.reduce((s, m) => s + m.damage, 0);
-        const span = (c.endPercent ?? 0) - (c.startPercent ?? 0);
+        // The span is what the game did to them over the punish, which
+        // includes any magnifying glass ticks inside it; the moves are what
+        // the other players did.
+        const glassInside = [...glassByVictim.get(i).entries()].filter(([f]) => f > c.startFrame && f <= c.endFrame).reduce((t, [, d]) => t + d, 0);
+        const span = (c.endPercent ?? 0) - (c.startPercent ?? 0) - glassInside;
         if (Math.abs(sum - span) < EPS) tally.movesSum.ok++;
         else note(`${name} ${charOf(i)} combo at ${c.startFrame}: moves total ${sum.toFixed(2)}, start-to-end ${span.toFixed(2)}`);
       }
@@ -156,7 +180,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   }
 
   // The resolution block should account for every damage frame the conversion
-  // computer saw, resolved or not.
+  // computer saw, resolved or not — the magnifying glass aside, which reaches
+  // no computer because the victim is in no damage state for it.
   tally.resolution.checked++;
   const totalHits = [...hitsByVictim.values()].reduce((s, m) => s + m.size, 0);
   const counted = (stats.resolution?.resolvedHitCount ?? 0) + (stats.resolution?.unresolvedHitCount ?? 0);
@@ -173,6 +198,9 @@ console.log(`  players whose moves carry every point: ${tally.damageTotal.ok}/${
 console.log(`  combo startPercent:  ${tally.startPercent.ok}/${tally.startPercent.checked} (${pct(tally.startPercent.ok, tally.startPercent.checked)})`);
 console.log(`  combo moves sum to its span: ${tally.movesSum.ok}/${tally.movesSum.checked} (${pct(tally.movesSum.ok, tally.movesSum.checked)})`);
 console.log(`  games whose resolution block accounts for every hit: ${tally.resolution.ok}/${tally.resolution.checked}`);
+console.log(
+  `  held out as the magnifying glass: ${tally.glass.damage.toFixed(0)} damage over ${tally.glass.ticks} ticks, of ${tally.glass.total.toFixed(0)} dealt (${pct(tally.glass.damage, tally.glass.total)})`,
+);
 if (samples.length) {
   console.log("");
   for (const s of samples) console.log(`    ${s}`);
