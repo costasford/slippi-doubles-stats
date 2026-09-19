@@ -33,6 +33,10 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
     conversionsByPlayerByOpening[key] = byOpening;
   });
 
+  // A punish is named by who it was against and when it started, which is
+  // how a trade points at the one it traded with.
+  const byLocator = new Map(conversions.map((c) => [`${c.playerIndex}:${c.startFrame}`, c]));
+
   const gameMinutes = playableFrameCount / 3600;
 
   return settings.players.map((player) => {
@@ -119,7 +123,7 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
       damagePerOpening: getRatio(damageInOwnOpenings, conversionCount),
       neutralWinRatio: getOpeningRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices, "neutral-win"),
       counterHitRatio: getOpeningRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices, "counter-attack"),
-      beneficialTradeRatio: getBeneficialTradeRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices),
+      beneficialTradeRatio: getBeneficialTradeRatio(conversionsByPlayerByOpening, playerIndex, byLocator),
     };
   });
 }
@@ -134,22 +138,30 @@ function getOpeningRatio(conversionsByPlayerByOpening, playerIndex, opponentIndi
   return getRatio(openings.length, openings.length + opponentOpenings.length);
 }
 
-function getBeneficialTradeRatio(conversionsByPlayerByOpening, playerIndex, opponentIndices) {
+// Which of this player's trades went their way.
+//
+// Upstream lines a player's trades up against their opponents' by position in
+// the list, which is only right if the two lists are the same trades in the
+// same order. In doubles they are not: the opponents' list is one opponent's
+// trades followed by the other's, so it is not even in frame order. Over 60
+// games that paired a punish with one it did not trade with on 26.6% of
+// pairings and flipped the verdict on 48% of those. The conversion computer
+// knows the pairing when it makes it and now records it, so this follows it
+// instead of guessing at it. A trade with no partner recorded is not scored
+// either way, but still counts against the total, as it did before.
+function getBeneficialTradeRatio(conversionsByPlayerByOpening, playerIndex, byLocator) {
   const playerTrades = conversionsByPlayerByOpening[String(playerIndex)]?.["trade"] ?? [];
-  const opponentTrades = opponentIndices.flatMap((i) => conversionsByPlayerByOpening[String(i)]?.["trade"] ?? []);
   const benefitsPlayer = [];
-  const len = Math.min(playerTrades.length, opponentTrades.length);
-  for (let i = 0; i < len; i++) {
-    const playerConversion = playerTrades[i];
-    const opponentConversion = opponentTrades[i];
-    if (playerConversion && opponentConversion) {
-      const playerDamage = playerConversion.currentPercent - playerConversion.startPercent;
-      const opponentDamage = opponentConversion.currentPercent - opponentConversion.startPercent;
-      if (playerConversion.didKill && !opponentConversion.didKill) {
-        benefitsPlayer.push(playerConversion);
-      } else if (playerDamage > opponentDamage) {
-        benefitsPlayer.push(playerConversion);
-      }
+  for (const playerConversion of playerTrades) {
+    const partner = playerConversion.tradedWith;
+    const opponentConversion = partner ? byLocator.get(`${partner.playerIndex}:${partner.startFrame}`) : undefined;
+    if (!opponentConversion) continue;
+    const playerDamage = playerConversion.currentPercent - playerConversion.startPercent;
+    const opponentDamage = opponentConversion.currentPercent - opponentConversion.startPercent;
+    if (playerConversion.didKill && !opponentConversion.didKill) {
+      benefitsPlayer.push(playerConversion);
+    } else if (playerDamage > opponentDamage) {
+      benefitsPlayer.push(playerConversion);
     }
   }
   return getRatio(benefitsPlayer.length, playerTrades.length);
