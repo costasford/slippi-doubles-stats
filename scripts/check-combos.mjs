@@ -18,12 +18,14 @@
 // hits are counted through hitCount, and a move's own frame is only expected
 // to be the first hit of it.
 //
-// One class of damage is not a hit at all and is held out of the comparison:
-// the magnifying glass, a point a second charged to anyone who leaves the
-// camera (src/magnifyingGlass.mjs). It is real damage on the victim's percent
-// that no move can carry, because no move landed it, so counting it as a hit
-// the combos ought to hold would be counting the stats wrong for being right.
-// It is reported on its own line instead.
+// Two classes of damage are not in the combos and should not be, and both are
+// held out of the comparison and reported on their own lines. The magnifying
+// glass (src/magnifyingGlass.mjs) is a point a second charged to anyone who
+// leaves the camera, and nobody dealt it. Flinchless hits
+// (src/doublesFlinchless.mjs) put the victim in no damage state, so they are
+// in no punish — a laser at neutral is damage dealt and not an opening — and
+// they are carried in the flinchlessHits block instead, which this checks
+// accounts for all of them.
 //
 // Usage: node scripts/check-combos.mjs <folder> [--from N] [--limit N]
 
@@ -32,6 +34,7 @@ import path from "node:path";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../src/computeDoublesStats.mjs";
 import { isMagnifyingGlassTick } from "../src/magnifyingGlass.mjs";
+import { isBeingHit } from "../src/doublesFlinchless.mjs";
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -59,6 +62,7 @@ const tally = {
   inOneConversion: 0,
   hitCounts: { ok: 0, checked: 0 },
   glass: { damage: 0, ticks: 0, total: 0 },
+  flinchless: { damage: 0, hits: 0, booked: 0, attributed: 0 },
   damageTotal: { ok: 0, checked: 0 },
   startPercent: { ok: 0, checked: 0 },
   endPercent: { ok: 0, checked: 0 },
@@ -110,10 +114,17 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         const taken = (post.percent ?? 0) - (prev.percent ?? 0);
         if (taken > 0) {
           tally.glass.total += taken;
-          if (isMagnifyingGlassTick(post, prev)) {
+          if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, prev)) {
             glassByVictim.get(i).set(k, taken);
             tally.glass.ticks++;
             tally.glass.damage += taken;
+          } else if (!isBeingHit(post.actionStateId)) {
+            glassByVictim.get(i).set(k, taken); // out of the punish spans too
+            tally.flinchless.hits++;
+            tally.flinchless.damage += taken;
+            const booked = stats.flinchlessHits.find((h) => h.frame === k && h.victimIndex === i);
+            if (booked) tally.flinchless.booked++;
+            if (booked?.playerIndex != null) tally.flinchless.attributed++;
           } else {
             hitsByVictim.get(i).set(k, taken);
           }
@@ -169,9 +180,10 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         tally.movesSum.checked++;
         const sum = c.moves.reduce((s, m) => s + m.damage, 0);
         // The span is what the game did to them over the punish, which
-        // includes any magnifying glass ticks inside it; the moves are what
-        // the other players did.
-        const glassInside = [...glassByVictim.get(i).entries()].filter(([f]) => f > c.startFrame && f <= c.endFrame).reduce((t, [, d]) => t + d, 0);
+        // includes anything that landed inside it that the punish does not
+        // carry — the magnifying glass, and any flinchless hit; the moves are
+        // the punish itself.
+        const glassInside = [...glassByVictim.get(i).entries()].filter(([f]) => f > c.startFrame && f < c.endFrame).reduce((t, [, d]) => t + d, 0);
         const span = (c.endPercent ?? 0) - (c.startPercent ?? 0) - glassInside;
         if (Math.abs(sum - span) < EPS) tally.movesSum.ok++;
         else note(`${name} ${charOf(i)} combo at ${c.startFrame}: moves total ${sum.toFixed(2)}, start-to-end ${span.toFixed(2)}`);
@@ -200,6 +212,9 @@ console.log(`  combo moves sum to its span: ${tally.movesSum.ok}/${tally.movesSu
 console.log(`  games whose resolution block accounts for every hit: ${tally.resolution.ok}/${tally.resolution.checked}`);
 console.log(
   `  held out as the magnifying glass: ${tally.glass.damage.toFixed(0)} damage over ${tally.glass.ticks} ticks, of ${tally.glass.total.toFixed(0)} dealt (${pct(tally.glass.damage, tally.glass.total)})`,
+);
+console.log(
+  `  held out as flinchless: ${tally.flinchless.damage.toFixed(0)} damage over ${tally.flinchless.hits} hits (${pct(tally.flinchless.damage, tally.glass.total)}), of which the flinchlessHits block holds ${tally.flinchless.booked} and names an attacker on ${tally.flinchless.attributed}`,
 );
 if (samples.length) {
   console.log("");

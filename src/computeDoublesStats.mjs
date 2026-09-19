@@ -7,6 +7,7 @@ import { DoublesStockComputer, DoublesInputComputer, DoublesActionsComputer } fr
 import { generateDoublesOverallStats } from "./doublesOverall.mjs";
 import { computeKnockouts } from "./doublesKnockouts.mjs";
 import { countMagnifyingGlass } from "./magnifyingGlass.mjs";
+import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -84,7 +85,8 @@ export function computeDoublesStats(game) {
 
   const knockouts = computeKnockouts(frames, frameKeys, settings);
   const magnifyingGlass = countMagnifyingGlass(frames, frameKeys, settings);
-  const overall = generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount, knockouts });
+  const flinchlessHits = computeFlinchlessHits(frames, frameKeys, settings);
+  const overall = generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount, knockouts, flinchlessHits });
   const gameEnd = game.getGameEnd();
 
   return {
@@ -94,6 +96,7 @@ export function computeDoublesStats(game) {
     conversions,
     combos,
     knockouts,
+    flinchlessHits,
     actionCounts,
     overall,
     gameComplete: gameEnd != null,
@@ -101,6 +104,8 @@ export function computeDoublesStats(game) {
       resolvedHitCount: conversionComputer.resolvedHitCount,
       unresolvedHitCount: conversionComputer.unresolvedHitCount,
       magnifyingGlass,
+      flinchlessHitCount: flinchlessHits.length,
+      flinchlessUnresolvedCount: flinchlessHits.filter((hit) => hit.playerIndex == null).length,
       note: "unresolvedHitCount = damage frames with no clean attacker-side pairing (zero-knockback, ambiguous, or long-tail cases) — see Root Cause in the writeup. Those hits are still counted toward percent/conversion tracking, with playerIndex: null. magnifyingGlass is damage nobody dealt: a point a second charged to anyone who leaves the camera, which no move carries because no move landed it — see src/magnifyingGlass.mjs.",
     },
   };

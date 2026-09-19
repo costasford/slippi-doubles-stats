@@ -18,6 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlippiGame, characters, isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../src/computeDoublesStats.mjs";
+import { isBeingHit } from "../src/doublesFlinchless.mjs";
+import { isMagnifyingGlassTick } from "../src/magnifyingGlass.mjs";
 import { attackerByInstance } from "../src/resolveAttacker.mjs";
 
 const root = process.argv[2];
@@ -75,12 +77,14 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const before = prev.players[v]?.post;
       if (!post || !before) continue;
       const dmg = calcDamageTaken(post, before);
-      if (!dmg) continue;
-      // A throw's damage lands while its victim is in a thrown state, which is
-      // none of these three — it still counts as damage that player dealt.
-      const st = post.actionStateId;
-      const thrown = (st >= 239 && st <= 242) || (st >= 271 && st <= 274);
-      if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st) || thrown)) continue;
+      // Positive, since a respawn puts the percent back to nothing.
+      if (!(dmg > 0)) continue;
+      // Every frame the game gave somebody damage, whatever state they were
+      // in for it: a throw's damage lands while its victim is being thrown,
+      // and a laser's lands while they are doing anything at all, both of
+      // them damage somebody dealt. The one thing left out is the magnifying
+      // glass, which nobody dealt — src/magnifyingGlass.mjs.
+      if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, before)) continue;
       const attacker = attackerByInstance(frames, k, v, idxs);
       if (attacker === null || attacker === v) continue;
       if (teamOf.get(attacker) === teamOf.get(v)) continue;

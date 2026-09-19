@@ -17,7 +17,7 @@
 // opponentIndices computation the sibling neutralWinRatio/counterHitRatio/
 // beneficialTradeRatio fields already use, and applies it consistently.
 
-export function generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount, knockouts }) {
+export function generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount, knockouts, flinchlessHits }) {
   const inputsByPlayer = {};
   inputs.forEach((i) => (inputsByPlayer[i.playerIndex] = i));
 
@@ -49,6 +49,13 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
     const opponentIndices = settings.players
       .filter((opp) => opp.playerIndex !== playerIndex && (!settings.isTeams || opp.teamId !== player.teamId))
       .map((opp) => opp.playerIndex);
+
+    // Damage from hits that put nobody in hitstun, and so sit in no punish:
+    // a laser at neutral is damage dealt and not an opening. See
+    // src/doublesFlinchless.mjs.
+    const flinchlessDamage = (flinchlessHits ?? [])
+      .filter((hit) => hit.playerIndex === playerIndex && opponentIndices.includes(hit.victimIndex))
+      .reduce((sum, hit) => sum + hit.damage, 0);
 
     let conversionCount = 0;
     let successfulConversionCount = 0;
@@ -101,7 +108,8 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
       playerIndex,
       inputCounts,
       conversionCount,
-      totalDamage,
+      totalDamage: totalDamage + flinchlessDamage,
+      flinchlessDamage,
       killCount,
       koCount,
       successfulConversions: getRatio(successfulConversionCount, conversionCount),

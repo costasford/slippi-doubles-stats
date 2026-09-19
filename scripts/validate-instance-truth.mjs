@@ -33,8 +33,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 process.env.SDS_DISABLE_METHODS = [process.env.SDS_DISABLE_METHODS, "instance"].filter(Boolean).join(",");
-const { SlippiGame, isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } = await import("@slippi/slippi-js/node");
+const { SlippiGame, calcDamageTaken } = await import("@slippi/slippi-js/node");
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
+const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
+const { isMagnifyingGlassTick } = await import("../src/magnifyingGlass.mjs");
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -64,6 +66,12 @@ function walk(dir) {
 const kinds = {
   labelled: { hits: 0, noTruth: 0, unresolved: 0, byMethod: new Map() },
   broken: { hits: 0, noTruth: 0, unresolved: 0, byMethod: new Map() },
+  // Hits that put the victim in no damage state at all — a laser at neutral,
+  // a hit on someone lying on the ground. Every harness here used to stop at
+  // the same gate the conversion computer did and never see them; they are
+  // 1.4% of the damage in a game. Scored on their own because they are a
+  // different population, not because they are held to a different standard.
+  flinchless: { hits: 0, noTruth: 0, unresolved: 0, byMethod: new Map() },
 };
 let games = 0;
 let selfRecorded = 0;
@@ -97,9 +105,14 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const post = f.players[v].post;
       const prevPost = prev.players[v].post;
       const dmg = calcDamageTaken(post, prevPost);
-      if (!dmg) continue;
+      // Positive, not merely non-zero: a respawn drops the percent back to
+      // nothing, and until this harness looked past the damage states that
+      // read as a frame with a hundred-odd points of "damage" on it.
+      if (!(dmg > 0)) continue;
       const st = post.actionStateId;
-      if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st))) continue;
+      const flinchless = !isBeingHit(st);
+      // Damage with no attacker to find: see src/magnifyingGlass.mjs.
+      if (flinchless && isMagnifyingGlassTick(post, prevPost)) continue;
       const raw = post.lastHitBy;
       // A player's own attack landing on them (Link's bomb) is recorded as
       // such, and the resolver takes that as it is ("self"), so it's neither a
@@ -128,11 +141,13 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const prevHl = prevPost.hitlagRemaining ?? 0;
       const twoBack = frames[k - 2]?.players[v]?.post;
       const recorded = post.instanceHitBy !== prevPost.instanceHitBy || (twoBack && prevPost.instanceHitBy !== twoBack.instanceHitBy) || (hl > 0 && !(prevHl > 0 && hl < prevHl)) || (prevHl > 0 && hl === 0);
-      if (!recorded && !labelled) {
+      // The test above is for a hit that froze its victim, which a flinchless
+      // one by definition did not, so it is not asked of them.
+      if (!recorded && !labelled && !flinchless) {
         unrecorded.broken.push({ file: base, frame: k, victim: v, dmg: Number(dmg.toFixed(2)), victimSt: st, lastHitBy: raw });
         continue;
       }
-      const kind = labelled ? kinds.labelled : kinds.broken;
+      const kind = flinchless ? kinds.flinchless : labelled ? kinds.labelled : kinds.broken;
       kind.hits++;
       const truth = attackerByInstance(frames, k, v, idxs);
       if (truth === null) {
@@ -159,7 +174,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         kind.unresolved++;
         // Broken hits left open are hits the tool exists for, unanswered:
         // recorded with who the game says landed them.
-        if (!labelled) {
+        if (!labelled && !flinchless) {
           const tp = f.players[truth]?.post;
           const was = prev.players[truth]?.post;
           open.push({ file: base, frame: k, victim: v, truth, dmg: Number(dmg.toFixed(2)), victimSt: st, victimHitlag: post.hitlagRemaining, truthSt: tp?.actionStateId, truthStBefore: was?.actionStateId, truthHitlag: tp?.hitlagRemaining, truthDist: tp ? Number(Math.hypot(tp.positionX - post.positionX, tp.positionY - post.positionY).toFixed(1)) : null });
@@ -174,7 +189,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         const gp = f.players[guess.index]?.post;
         const tp = f.players[truth]?.post;
         const d = (a, b) => (a && b ? Number(Math.hypot(a.positionX - b.positionX, a.positionY - b.positionY).toFixed(1)) : null);
-        errors.push({ file: base, frame: k, victim: v, kind: labelled ? "labelled" : "broken", truth, guess: guess.index, method: guess.method, dmg: Number(dmg.toFixed(2)), victimSt: st, guessSt: gp?.actionStateId, guessDist: d(gp, post), truthSt: tp?.actionStateId, truthDist: d(tp, post) });
+        errors.push({ file: base, frame: k, victim: v, kind: flinchless ? "flinchless" : labelled ? "labelled" : "broken", truth, guess: guess.index, method: guess.method, dmg: Number(dmg.toFixed(2)), victimSt: st, guessSt: gp?.actionStateId, guessDist: d(gp, post), truthSt: tp?.actionStateId, truthDist: d(tp, post) });
       }
     }
   }
