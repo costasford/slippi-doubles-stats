@@ -84,6 +84,16 @@ function printSummary({ file, settings, stats, error }) {
   const resolvedPct = totalHits ? ((resolvedHitCount / totalHits) * 100).toFixed(1) : "0.0";
   console.log(`  attacker resolution: ${resolvedHitCount}/${totalHits} damage frames resolved (${resolvedPct}%), ${unresolvedHitCount} genuinely open`);
 
+  // The two kinds of damage that sit in no punish: hits that put nobody in
+  // hitstun, and the magnifying glass, which nobody landed at all.
+  const { magnifyingGlass, flinchlessHitCount, flinchlessUnresolvedCount } = stats.resolution;
+  if (flinchlessHitCount || magnifyingGlass?.ticks) {
+    console.log(
+      `  outside every punish: ${flinchlessHitCount} flinchless hits, ${flinchlessHitCount - flinchlessUnresolvedCount} of them attributed; ` +
+        `${magnifyingGlass?.damage ?? 0}% to the magnifying glass over ${magnifyingGlass?.ticks ?? 0} ticks`,
+    );
+  }
+
   console.log(`  conversions: ${stats.conversions.length}, combos: ${stats.combos.length}`);
   console.log("  overall:");
   stats.overall.forEach((o) => {
