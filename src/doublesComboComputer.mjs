@@ -66,10 +66,15 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
   const victimIsDamaged = isDamaged(victimStateId);
   const victimIsGrabbed = isGrabbed(victimStateId);
   const victimIsCommandGrabbed = isCommandGrabbed(victimStateId);
+  // A player being thrown counts as a target with three or more players, the
+  // same as in doublesConversionComputer — hitting the opponent your partner
+  // is throwing is ordinary doubles play, and a combo shouldn't end or skip a
+  // hit because of it. Two players keep upstream's reading.
+  const victimIsThrown = playerIndices.length > 2 && ((victimStateId >= 0xef && victimStateId <= 0xf2) || (victimStateId >= 271 && victimStateId <= 274));
   const damageTaken = prevVictimFrame ? calcDamageTaken(victimFrame, prevVictimFrame) : 0;
 
   let resolved = null;
-  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed)) {
+  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown)) {
     resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, currentFrameNumber);
   }
   // See doublesConversionComputer.mjs for why self-damage (resolved.method
@@ -90,7 +95,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
     }
   }
 
-  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed) {
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown) {
     if (!state.combo) {
       state.combo = {
         playerIndex: victimIndex,
@@ -144,7 +149,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
   if (!victimDidLoseStock) {
     state.combo.currentPercent = victimFrame.percent ?? 0;
   }
-  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsTeching || victimIsDowned || victimIsDying) {
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown || victimIsTeching || victimIsDowned || victimIsDying) {
     state.resetCounter = 0;
   } else {
     state.resetCounter += 1;

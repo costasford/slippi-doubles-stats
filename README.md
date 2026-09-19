@@ -493,6 +493,20 @@ Singles keeps the old rule exactly, so parity with upstream is untouched, and
 upstream's own stock, input and action computers keep being given only the
 frames they expect.
 
+Damage had a third case of the same kind. It only counted when its victim was
+in a damaged, grabbed or command-grabbed state — right for singles, where a
+throw lands its damage after its victim has left the thrown state and nobody
+else is there to hit them during it. With three or more players somebody is:
+hitting the opponent your partner is throwing is ordinary doubles play, and
+that damage belonged to nobody. `scripts/check-damage-totals.mjs` sums every
+damage frame under the attacker the game's own record names, and said 469,231
+over the 357 tuning games where the stats said 465,629. With those hits
+counted the stats give 469,277, and 1,413 of 1,428 player totals match
+exactly; over the 700 held-out games, 910,920 against 910,826 with 2,776 of
+2,800 matching. The small surplus is damage the record itself cannot pin on a
+player — it names the attack instance, but no player still carries that
+instance by then, while `lastHitBy` names them plainly.
+
 ## Setup
 
 ```
