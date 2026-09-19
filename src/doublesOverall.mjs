@@ -59,14 +59,23 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
     const koCount = (knockouts ?? []).filter((ko) => ko.killerIndex === playerIndex && opponentIndices.includes(ko.victimIndex)).length;
 
     conversions
-      // The fix: only count conversions done to an actual opponent, not a
-      // teammate — same team-aware filter already used for the opening-type
-      // ratios below, applied to the raw counts too.
+      // Conversions done to an actual opponent, not a teammate — the same
+      // team-aware filter the opening-type ratios below use.
       .filter((conversion) => opponentIndices.includes(conversion.playerIndex))
       .forEach((conversion) => {
-        conversionCount++;
-        // The game's own credit, which in doubles is not the player the
-        // punish belongs to — see killedBy in doublesConversionComputer.
+        // An opening is this player's when they opened it. Counting every
+        // conversion an opponent suffered gives both teammates the same
+        // number, which is their team's openings and not theirs: over the
+        // ground-truth fixture that reads 32 for a Captain Falcon who opened
+        // 14 of them and 32 for the Ganondorf beside him who opened 10, and
+        // openingsPerKill then divides a team's openings by one player's
+        // kills. In singles every conversion against your only opponent is
+        // yours, and one with nobody attributed to it is still yours, so
+        // there the count is unchanged.
+        if (conversion.lastHitBy === playerIndex || (conversion.lastHitBy == null && opponentIndices.length === 1)) conversionCount++;
+        // Kills and damage are not the opener's: the game credits a KO to
+        // whoever landed the last hit (see killedBy), and damage to whoever
+        // dealt it, whosever punish it was.
         if (conversion.didKill && (conversion.killedBy ?? conversion.lastHitBy) === playerIndex) {
           killCount += 1;
         }
