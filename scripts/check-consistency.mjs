@@ -44,6 +44,29 @@
 // check catches are a held or thrown victim credited to whoever had hold of
 // them, which is the largest single class of error left.
 //
+// It cannot be made to choose, and that was worth finding out. Letting it hand
+// the hit to the one player whose landed attack went unused is net negative in
+// every form tried, over 17 games with one error in them:
+//
+//   credited lacks lastAttackLanded, one other has it   fires 19, fixes 1, breaks 18
+//   credited has no signature of any kind                fires 10, fixes 0, breaks 10
+//   the same, that other within 40 units                 fires  7, fixes 0, breaks  7
+//   the same, that other nearer than the credited player fires  7, fixes 0, breaks  7
+//
+// and widening the window only widens the damage: at +-3 frames it fires 43
+// and breaks 42, at +-6 it breaks 56, at +-10 it breaks 82 and fixes nothing.
+// A wider window gives the other players more chance to hold an unused
+// signature without giving the credited player any more chance to show one.
+//
+// The premise is what fails. On those 18 breaks the player who really landed
+// the hit showed: nothing at all x9, a combo counter that moved x4, a freeze
+// without damage x3, an item of theirs on the victim x2. Half the time a
+// fighter lands a hit and their own frame carries no trace of it. That is not
+// a threshold to tune — the evidence is missing, not ambiguous — and it is not
+// the projectiles it looks like it should be, which are 2 of the 18. So the
+// attacker's side of the event is worth something as a place to look and
+// nothing as a reason to move a hit from one player to another.
+//
 // Usage: node scripts/check-consistency.mjs <folder> [--from N] [--limit N]
 
 import fs from "node:fs";
@@ -133,6 +156,12 @@ const detectors = {
   "one player credited twice, another's signature unused": { flaggedWrong: 0, flaggedRight: 0 },
 };
 
+// What would happen if the check did not merely flag but chose: where it
+// fires and names exactly one player whose landed hit went unused, hand them
+// the hit. A detector that flags well can still be a bad rule, because the
+// hits it flags are overwhelmingly ones the resolver already got right.
+const chooser = { fires: 0, oneCandidate: 0, fixes: 0, stillWrong: 0, breaks: 0 };
+
 let games = 0;
 let scored = 0;
 let wrong = 0;
@@ -217,6 +246,18 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       flag("credited a player who landed nothing while another's went unused", !sig.attackLanded && unconsumedLanded.length > 0);
       flag("the same, with that other player within 40 units", !sig.attackLanded && near.length > 0);
       flag("one player credited twice, another's signature unused", (credited.get(h.guess) ?? 0) > 1 && unconsumed.length > 0);
+
+      if (!sig.attackLanded && unconsumedLanded.length > 0) {
+        chooser.fires++;
+        const candidates = near.length ? near : unconsumedLanded;
+        if (candidates.length === 1) {
+          chooser.oneCandidate++;
+          const proposal = candidates[0];
+          if (!isWrong) chooser.breaks++;
+          else if (proposal === h.truth) chooser.fixes++;
+          else chooser.stillWrong++;
+        }
+      }
     }
   }
 }
@@ -240,6 +281,13 @@ for (const [name, d] of Object.entries(detectors)) {
       `${pct(d.flaggedWrong, wrong).padStart(9)} ${(enrichment ? enrichment.toFixed(1) + "x" : "-").padStart(12)}`,
   );
 }
+console.log(`\n  if the check chose instead of flagging:`);
+console.log(`    it fires on ${chooser.fires} hits, and names exactly one player on ${chooser.oneCandidate}`);
+console.log(`      wrong answers it would put right:   ${chooser.fixes}`);
+console.log(`      wrong answers it would leave wrong: ${chooser.stillWrong}`);
+console.log(`      right answers it would break:       ${chooser.breaks}`);
+console.log(`      net: ${chooser.fixes - chooser.breaks > 0 ? "+" : ""}${chooser.fixes - chooser.breaks}`);
+
 if (samples.length) {
   console.log("\n  wrong answers the sharpest check flags:");
   for (const s of samples) console.log(`    ${s}`);
