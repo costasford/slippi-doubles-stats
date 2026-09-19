@@ -29,10 +29,15 @@
 // these are detectors and are scored as detectors, on the 357 tuning games
 // where the record does give an answer — 62,602 hits with 28 wrong:
 //
-//   any signature unconsumed         flags 3.40% of hits, catches 53.6%, 15.8x
-//   a lastAttackLanded unconsumed    flags 1.43% of hits, catches 46.4%, 32.5x
-//   the conjunction below            flags 0.59% of hits, catches 35.7%, 60.4x
-//   the conjunction within 40 units  flags 0.41% of hits, catches 28.6%, 69.6x
+//                                    tuning, 28 wrong     held out, 74 wrong
+//   any signature unconsumed         3.40%, 53.6%, 15.8x  3.38%, 64.9%, 19.2x
+//   a lastAttackLanded unconsumed    1.43%, 46.4%, 32.5x  1.38%, 47.3%, 34.2x
+//   the conjunction below            0.59%, 35.7%, 60.4x  0.55%, 37.8%, 69.2x
+//   the conjunction within 40 units  0.41%, 28.6%, 69.6x  0.40%, 32.4%, 81.0x
+//
+// The held-out column is the one to read: 700 games nothing here was built
+// against, where every detector holds its enrichment and each of them catches
+// a little more than it did on the games it was measured on first.
 //
 // Enrichment, not precision, is the yardstick: on a resolver that is right
 // 99.96% of the time, a detector flagging 1% of hits is mostly flagging
@@ -77,10 +82,16 @@
 // there is exactly one. That is genuinely good and still not good enough: the
 // rules as they stand are right 99.66% on those same hits. Head to head the
 // signature fixes 9 and breaks 15. Broken down by the rule it would be
-// overriding, it loses to every one of them — thrown -8, exact-damage -4,
-// throw, item and release -1 each — and wins in exactly one place, on the
-// hits the resolver answers with nothing at all: 9 right, 0 broken, because
-// there is no answer there to break.
+// overriding, it loses to every one of them and wins in exactly one place, on
+// the hits the resolver answers with nothing at all. Over the 357 tuning
+// games: exact-damage -55, throw -26, release -24, move-timing -7, item -6,
+// needle -1, against +279 on the 300 hits that had no answer — 279 of them
+// right, none broken, because there is nothing there to break. Overriding
+// wholesale is -349 on tuning and -596 on the held-out games.
+//
+// Which leaves one thing this evidence is good for, and it is not what it
+// looked like at the start: filling in hits the rules decline, at 93%, where
+// today there is nothing at all.
 //
 // So the attacker's side of the event is not a better answer than the rules
 // have. It is an answer where they have none.
