@@ -112,12 +112,28 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   const victimIsDamaged = isDamaged(victimStateId);
   const victimIsGrabbed = isGrabbed(victimStateId);
   const victimIsCommandGrabbed = isCommandGrabbed(victimStateId);
+  // A player being thrown is none of those three, and with three or more
+  // players they are a target like any other: hitting the opponent your
+  // partner is throwing is ordinary play, and that damage belonged to nobody
+  // here. Over 357 games carrying the game's own record it comes to 3,602% of
+  // damage dealt, up to 35 in a single game for one player.
+  //
+  // Two players keeps upstream's reading, where a thrown player is nobody's
+  // target and only the throw itself — which lands its damage after they have
+  // left the thrown state — counts. That is not merely for parity's sake: the
+  // one singles replay in the fixtures where this changes anything is Sheik
+  // against the Ice Climbers, where Nana is a third body on the field and hit
+  // Popo for 6% while he was being thrown. Whether that is Sheik's damage is
+  // exactly the question this rule answers differently for doubles, and it is
+  // upstream's to answer for singles. ThrownF* 239-242, and 271-274 off Donkey
+  // Kong's shoulders.
+  const victimIsThrown = playerIndices.length > 2 && ((victimStateId >= 0xef && victimStateId <= 0xf2) || (victimStateId >= 271 && victimStateId <= 274));
   const damageTaken = prevVictimFrame ? calcDamageTaken(victimFrame, prevVictimFrame) : 0;
 
   // Resolve who (if anyone) hit this victim on this frame, before we touch
   // any per-attacker animation bookkeeping.
   let resolved = null;
-  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed)) {
+  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown)) {
     resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, currentFrameNumber);
     if (resolved) computer.resolvedHitCount++;
     else computer.unresolvedHitCount++;
@@ -148,7 +164,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
     }
   }
 
-  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed) {
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown) {
     if (!state.conversion) {
       state.conversion = {
         playerIndex: victimIndex,
@@ -219,7 +235,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   if (!victimDidLoseStock) {
     state.conversion.currentPercent = victimFrame.percent ?? 0;
   }
-  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed) {
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown) {
     state.resetCounter = 0;
   }
   const shouldStartResetCounter = state.resetCounter === 0 && victimInControl;

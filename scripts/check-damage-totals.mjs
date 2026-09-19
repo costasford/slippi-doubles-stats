@@ -76,8 +76,11 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       if (!post || !before) continue;
       const dmg = calcDamageTaken(post, before);
       if (!dmg) continue;
+      // A throw's damage lands while its victim is in a thrown state, which is
+      // none of these three — it still counts as damage that player dealt.
       const st = post.actionStateId;
-      if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st))) continue;
+      const thrown = (st >= 239 && st <= 242) || (st >= 271 && st <= 274);
+      if (!(isDamaged(st) || isGrabbed(st) || isCommandGrabbed(st) || thrown)) continue;
       const attacker = attackerByInstance(frames, k, v, idxs);
       if (attacker === null || attacker === v) continue;
       if (teamOf.get(attacker) === teamOf.get(v)) continue;
