@@ -2450,6 +2450,32 @@ function landedSomething(frames, frameNumber, playerIndex) {
   return false;
 }
 
+/** How far back to look for who a player's live combo is with. */
+const COMBO_LOOKBACK = 90;
+
+/**
+ * Is this player's running combo with this victim?
+ *
+ * The combo victim the game keeps (x2094) is not in the replay, so it is
+ * found the way everything else here is: the last frame this player showed
+ * they landed something is the last hit they took credit for, and whoever
+ * took damage on that frame is who their combo is with.
+ */
+function comboIsWith(frames, frameNumber, playerIndex, victimIndex) {
+  for (let k = frameNumber - 1; k >= frameNumber - COMBO_LOOKBACK; k--) {
+    const now = frames?.[k]?.players?.[playerIndex]?.post;
+    const before = frames?.[k - 1]?.players?.[playerIndex]?.post;
+    if (!now || !before) continue;
+    const landed = (now.lastAttackLanded !== before.lastAttackLanded && now.lastAttackLanded) || (now.currentComboCount ?? 0) > (before.currentComboCount ?? 0);
+    if (!landed) continue;
+    const theirs = frames[k]?.players?.[victimIndex]?.post;
+    const theirsBefore = frames[k - 1]?.players?.[victimIndex]?.post;
+    if (!theirs || !theirsBefore) return false;
+    return (theirs.percent ?? 0) - (theirsBefore.percent ?? 0) > 0;
+  }
+  return false;
+}
+
 /**
  * The last resort: if exactly one other player's own frame says they landed
  * something, it was them.
@@ -2483,7 +2509,28 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
   if (!frames) return null;
   const showing = playerIndices.filter((i) => i !== victimIndex && landedSomething(frames, frameNumber, i));
   if (showing.length !== 1) return null;
-  return { index: showing[0], method: "signature" };
+  // Nobody else may be mid-combo on somebody other than this victim. A
+  // fighter already working on one player records nothing when they hit
+  // another (ftColl_800763C0), so such a player can be the real attacker with
+  // the evidence switched off, and the single signature found here belongs to
+  // somebody who hit a third person. A player whose combo is with this victim
+  // is not a danger: their combo counter moves for it, so they are visible.
+  //
+  // Asking only "is anybody mid-combo" is the same condition over-applied,
+  // and in a four-player game it is nearly always true: it cut this rule from
+  // 355 answers to 11 over replays 1-600.
+  const hidden = playerIndices.some((i) => {
+    if (i === victimIndex || i === showing[0]) return false;
+    if (!((frames[frameNumber]?.players?.[i]?.post?.currentComboCount ?? 0) > 0)) return false;
+    return !comboIsWith(frames, frameNumber, i, victimIndex);
+  });
+  // Both answers are given, under names that say how much they are worth.
+  // Where nobody's evidence is switched off, the single signature is right
+  // 97.5% of the time over replays 1-600 (39 of 40); where somebody mid-combo
+  // on a third player could be the real attacker unseen, it is right 85.1%
+  // (268 of 315). Refusing the second would trade 268 right answers away to
+  // avoid 47 wrong ones, so it is answered and labelled instead.
+  return { index: showing[0], method: hidden ? "signature-contested" : "signature" };
 }
 
 export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
