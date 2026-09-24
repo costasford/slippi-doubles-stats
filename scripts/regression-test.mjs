@@ -5,6 +5,7 @@
 // gets right.
 
 import { SlippiGame } from "@slippi/slippi-js/node";
+import assert from "node:assert/strict";
 import { computeDoublesStats } from "../src/computeDoublesStats.mjs";
 
 const files = ["slp/sheik_vs_ics_yoshis.slp", "slp/pummel.slp", "slp/throwGrab.slp"];
@@ -45,4 +46,5 @@ for (const file of files) {
     console.log(`  ${match ? "OK  " : "DIFF"} ${label}: official=${expected} ours=${actual}`);
   }
   console.log(allMatch ? "  ==> MATCH" : "  ==> MISMATCH (see above)");
+  assert.ok(allMatch, `${file} differs from upstream`);
 }

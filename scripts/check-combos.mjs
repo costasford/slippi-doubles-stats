@@ -114,7 +114,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         const taken = (post.percent ?? 0) - (prev.percent ?? 0);
         if (taken > 0) {
           tally.glass.total += taken;
-          if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, prev)) {
+          if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, prev, { frames, frameNumber: k, playerIndex: i })) {
             glassByVictim.get(i).set(k, taken);
             tally.glass.ticks++;
             tally.glass.damage += taken;

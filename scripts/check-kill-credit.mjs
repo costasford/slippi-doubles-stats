@@ -52,6 +52,10 @@ let realKills = 0;
 let punishKills = 0;
 const totalSamples = [];
 let selfDestructs = 0;
+// Deaths where the game itself names nobody: its slot held the sentinel, or
+// the victim's own port. The tool goes beyond the game on some of these on
+// purpose, so they are reported rather than scored.
+let blankAtDeath = 0;
 let noCredit = 0;
 const agree = { credited: 0, last: 0 };
 const disagree = { credited: 0, last: 0 };
@@ -73,9 +77,22 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   const idxs = settings.players.map((p) => p.playerIndex);
   const nameOf = (i) => (i === null || i === undefined ? "nobody" : (characters.getCharacterInfo(settings.players.find((x) => x.playerIndex === i)?.characterId)?.name ?? `P${i}`));
   // End to end: the kill counts the tool reports against the game's own, one
-  // KO per death to whoever the victim's lastHitBy named — counting only kills
-  // on the other team, which is the scope the stats themselves use (a player
-  // who KOs their own partner is not credited with a kill there).
+  // KO per death to whoever the victim's lastHitBy named at the death —
+  // counting only kills on the other team, which is the scope the stats
+  // themselves use (a player who KOs their own partner is not credited with a
+  // kill there).
+  //
+  // The slot is read at the death and nowhere else. This used to scan back up
+  // to 300 frames for an older still-valid value, which is not what Melee
+  // does — ft_0D31.c reads x18c4_source_ply once, at the death, and credits
+  // nobody if it holds the sentinel — and it was also exactly what
+  // src/doublesKnockouts did, so the two agreed by sharing a method rather
+  // than by being right. A reference that runs the algorithm it is checking
+  // cannot find a fault in it.
+  //
+  // Deaths whose slot is blank are counted apart rather than folded in. The
+  // game names nobody on those, and a figure that quietly credits somebody
+  // there is not the game's count of anything.
   const teamOf = new Map(settings.players.map((p) => [p.playerIndex, p.teamId]));
   const gameKills = new Map(idxs.map((i) => [i, 0]));
   for (const p of idxs) {
@@ -86,14 +103,11 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       // A death, not a fall in the stock count: in teams the count also
       // falls on whoever hands a partner a stock. See src/doublesKnockouts.
       if (didDie(post, prev)) {
-        for (let j = k; j >= k - LOOKBACK; j--) {
-          const raw = frames[j]?.players[p]?.post?.lastHitBy;
-          if (raw === undefined || raw === null) continue;
-          if (raw !== INVALID && idxs.includes(raw) && raw !== p) {
-            if (teamOf.get(raw) !== teamOf.get(p)) gameKills.set(raw, gameKills.get(raw) + 1);
-            break;
-          }
-          if (raw === p) break;
+        const raw = post.lastHitBy;
+        if (raw !== INVALID && raw !== null && raw !== undefined && idxs.includes(raw) && raw !== p) {
+          if (teamOf.get(raw) !== teamOf.get(p)) gameKills.set(raw, gameKills.get(raw) + 1);
+        } else {
+          blankAtDeath++;
         }
       }
       prev = post;
@@ -118,8 +132,13 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     const victim = conversion.playerIndex;
     const end = conversion.endFrame;
     deaths++;
-    // The game's own credit: the last valid lastHitBy this victim carried
-    // before the stock went. A grab wipes it to 6, and so does the death.
+    // Not the game's credit — the last valid lastHitBy this victim carried at
+    // any point before the stock went, which is a different and looser thing.
+    // A grab wipes the slot to 6, and so does the death, so this reaches back
+    // past both. It answers "did the punish end on whoever had most recently
+    // hit them", which is what the two figures below are about; the strict
+    // question, what the game itself would credit, is the death-frame read in
+    // the KO count above.
     let credited = null;
     for (let k = end; k >= end - LOOKBACK; k--) {
       const raw = frames[k]?.players[victim]?.post?.lastHitBy;
@@ -159,6 +178,7 @@ for (const key of ["credited", "last"]) {
 }
 console.log(`
 KOs counted: the tool's koCount ${toolKills}, the game ${realKills} — ${realKills ? ((100 * toolKills) / realKills).toFixed(1) : 0}% of them`);
+console.log(`deaths where the game's own slot named nobody at the death (not scored): ${blankAtDeath}`);
 console.log(`its punish-scoped killCount, for comparison: ${punishKills} (${realKills ? ((100 * punishKills) / realKills).toFixed(1) : 0}%)`);
 console.log(`per-player KO totals against the game's own: ${totalsRight} right, ${totalsWrong} wrong`);
 for (const t of totalSamples) console.log(`  ${t}`);

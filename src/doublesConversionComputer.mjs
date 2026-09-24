@@ -90,7 +90,7 @@ export class DoublesConversionComputer {
       // trade actually requires: that each punish was opened by the player
       // the other one is against. In singles that is true of every
       // same-frame pair, so nothing there changes.
-      const openedBy = new Map(convs.map((c) => [c, c.lastHitBy]));
+      const openedBy = new Map(convs.map((c) => [c, Object.hasOwn(c, "openerIndex") ? c.openerIndex : c.lastHitBy]));
       const traded = new Map();
       for (const a of convs) {
         for (const b of convs) {
@@ -203,6 +203,8 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
       state.conversion = {
         playerIndex: victimIndex,
         lastHitBy: attributed ? attributed.index : null,
+        openerIndex: attributed ? attributed.index : null,
+        openerMethod: attributed ? attributed.method : null,
         startFrame: currentFrameNumber,
         endFrame: undefined,
         startPercent: prevVictimFrame ? (prevVictimFrame.percent ?? 0) : 0,
@@ -251,10 +253,9 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
         state.lastHitAnimation = prevAttackerFrame ? prevAttackerFrame.actionStateId : undefined;
         state.lastAttackerIndex = attributed.index;
       }
-      // First attributed attacker in a conversion "owns" lastHitBy,
-      // matching upstream semantics (used for killCount attribution in
-      // overall stats) — but keep it updated if it was null and we've now
-      // attributed someone.
+      // Keep lastHitBy for backward compatibility with existing output. The
+      // stable openerIndex above never changes: a later resolved hit must not
+      // turn an unresolved first hit into somebody else's opening.
       if (state.conversion.lastHitBy == null && attributed) {
         state.conversion.lastHitBy = attributed.index;
       }

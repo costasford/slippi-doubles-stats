@@ -120,12 +120,16 @@ export function computeKnockouts(frames, frameKeys, settings) {
 // upwards: a KO the game calls a self-destruct can have somebody's name on it.
 function killerOf(frames, deathFrame, victimIndex, playerIndices, characterByIndex) {
   const INVALID = 6;
-  for (let k = deathFrame; k >= deathFrame - KILL_LOOKBACK; k--) {
-    const raw = frames[k]?.players[victimIndex]?.post?.lastHitBy;
-    if (raw === undefined || raw === null) continue;
-    if (raw === victimIndex) return null;
-    if (raw !== INVALID && playerIndices.includes(raw)) return raw;
-  }
+  // The value on the death frame is Melee's live KO-credit slot. Do not scan
+  // backwards for an older valid value after this slot has been cleared: a
+  // grab or a hit on a held player can replace the real killing hit with the
+  // invalid sentinel, and an earlier attacker's stale value must not win.
+  const deathCredit = frames[deathFrame]?.players[victimIndex]?.post?.lastHitBy;
+  if (deathCredit === victimIndex) return null;
+  if (deathCredit !== null && deathCredit !== undefined && deathCredit !== INVALID && playerIndices.includes(deathCredit)) return deathCredit;
+
+  // The death slot is blank. Resolve the newest damage event instead of
+  // crossing it to find a stale raw value from an older exchange.
   for (let k = deathFrame; k >= deathFrame - KILL_LOOKBACK; k--) {
     const frame = frames[k];
     const prev = frames[k - 1];

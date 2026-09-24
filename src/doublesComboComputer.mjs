@@ -111,6 +111,8 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
         moves: [],
         didKill: false,
         lastHitBy: attributed ? attributed.index : null,
+        openerIndex: attributed ? attributed.index : null,
+        openerMethod: attributed ? attributed.method : null,
         // Who the game would credit a KO to if this ends in one: the last
         // player to have hit them, which in doubles is often not the player
         // the combo belongs to. Same field, same reason, as in

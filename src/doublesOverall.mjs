@@ -24,7 +24,7 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
   const conversionsByPlayer = {};
   const conversionsByPlayerByOpening = {};
   conversions.forEach((c) => {
-    const key = c.moves[0]?.playerIndex ?? -1;
+    const key = openerIndexOf(c) ?? -1;
     (conversionsByPlayer[key] ??= []).push(c);
   });
   Object.entries(conversionsByPlayer).forEach(([key, convs]) => {
@@ -84,14 +84,15 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
         // kills. In singles every conversion against your only opponent is
         // yours, and one with nobody attributed to it is still yours, so
         // there the count is unchanged.
-        if (conversion.lastHitBy === playerIndex || (conversion.lastHitBy == null && opponentIndices.length === 1)) conversionCount++;
+        const openerIndex = openerIndexOf(conversion);
+        if (openerIndex === playerIndex || (openerIndex == null && opponentIndices.length === 1)) conversionCount++;
         // Kills and damage are not the opener's: the game credits a KO to
         // whoever landed the last hit (see killedBy), and damage to whoever
         // dealt it, whosever punish it was.
         if (conversion.didKill && (conversion.killedBy ?? conversion.lastHitBy) === playerIndex) {
           killCount += 1;
         }
-        if (conversion.moves.length > 1 && conversion.moves[0]?.playerIndex === playerIndex) {
+        if (conversion.moves.length > 1 && openerIndex === playerIndex) {
           successfulConversionCount++;
         }
         conversion.moves.forEach((move) => {
@@ -103,7 +104,7 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
             // inside a punish their partner opened, and counting that against
             // their own openings overstates them by about a third. In singles
             // every conversion is your own, so the two are the same number.
-            if (conversion.lastHitBy === playerIndex || (conversion.lastHitBy == null && opponentIndices.length === 1)) damageInOwnOpenings += move.damage;
+            if (openerIndex === playerIndex || (openerIndex == null && opponentIndices.length === 1)) damageInOwnOpenings += move.damage;
           }
         });
       });
@@ -126,6 +127,10 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
       beneficialTradeRatio: getBeneficialTradeRatio(conversionsByPlayerByOpening, playerIndex, byLocator),
     };
   });
+}
+
+function openerIndexOf(conversion) {
+  return Object.hasOwn(conversion, "openerIndex") ? conversion.openerIndex : (conversion.moves[0]?.playerIndex ?? conversion.lastHitBy ?? null);
 }
 
 function getRatio(count, total) {

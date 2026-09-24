@@ -150,6 +150,12 @@ function experiment(name) {
   return EXPERIMENTS.has(name);
 }
 
+// Conversion, combo, knockout and flinchless passes ask the same question for
+// the same frame. Cache completed answers per replay. Raw and instance values
+// are part of the key so validation harnesses remain safe when they mask a
+// victim's lastHitBy temporarily.
+const resolutionCache = new WeakMap();
+
 /**
  * Doubles allows two unrelated grabs to be happening at once (confirmed:
  * "double grabs happen all the time"), so simply counting how many other
@@ -2533,7 +2539,7 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
   return { index: showing[0], method: hidden ? "signature-contested" : "signature" };
 }
 
-export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
+function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   const victimPost = frame.players[victimIndex]?.post;
   if (!victimPost) return null;
 
@@ -2825,7 +2831,6 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     // player hit in the middle of an attack of their own is a suspect here,
     // since their hitbox may have landed as they were caught, and asked first
     // that can outrank the real attacker where only their damage fits.
-    (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
@@ -2835,4 +2840,21 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
     // Last of all, and only ever instead of nothing — see above.
     allow(resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices))
   );
+}
+
+export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
+  if (!frames || typeof frames !== "object") {
+    return resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
+  }
+  let cache = resolutionCache.get(frames);
+  if (!cache) {
+    cache = new Map();
+    resolutionCache.set(frames, cache);
+  }
+  const victim = frame?.players?.[victimIndex]?.post;
+  const key = `${frameNumber}:${victimIndex}:${victim?.lastHitBy ?? "null"}:${victim?.instanceHitBy ?? "null"}`;
+  if (cache.has(key)) return cache.get(key);
+  const result = resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
+  cache.set(key, result);
+  return result;
 }

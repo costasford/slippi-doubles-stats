@@ -66,7 +66,7 @@ export function computeFlinchlessHits(frames, frameKeys, settings) {
       const damage = calcDamageTaken(post, before);
       if (!(damage > 0)) continue;
       if (isBeingHit(post.actionStateId)) continue;
-      if (isMagnifyingGlassTick(post, before)) continue;
+      if (isMagnifyingGlassTick(post, before, { frames, frameNumber, playerIndex: victimIndex })) continue;
       const attributed = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
       hits.push({
         frame: frameNumber,

@@ -119,7 +119,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const st = post.actionStateId;
       const flinchless = !isBeingHit(st);
       // Damage with no attacker to find: see src/magnifyingGlass.mjs.
-      if (flinchless && isMagnifyingGlassTick(post, prevPost)) continue;
+      if (flinchless && isMagnifyingGlassTick(post, prevPost, { frames, frameNumber: k, playerIndex: v })) continue;
       const raw = post.lastHitBy;
       // A player's own attack landing on them (Link's bomb) is recorded as
       // such, and the resolver takes that as it is ("self"), so it's neither a

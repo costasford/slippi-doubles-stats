@@ -16,13 +16,14 @@
 // damage dealt, with the percent a punish spans reading higher than the moves
 // inside it.
 //
-// The test is three conditions: the percent rose by exactly one, there is no
-// hitlag, and the victim is in none of the states being hit puts them in.
-// Over 40 replays it picks out 215 frames. All but one are airborne, and 207
-// of the 215 are more than a hundred units from the middle of the stage in x
-// or in y — off the side of the screen or off the top of it. Every tick that
-// follows another in the same spell comes exactly 60 frames after it, 45 of
-// 45, which is the once-a-second the rule says. Frames that took exactly one
+// Three conditions define a candidate: the percent rose by exactly one, there
+// is no hitlag, and the victim is in none of the states being hit puts them in.
+// A production classification also requires the fighter to be more than 100
+// units from stage center, or another candidate exactly 60 frames away. Over
+// 40 replays the original candidate test picked out 215 frames. All but one
+// are airborne, 207 are more than a hundred units from the middle of the
+// stage, and every tick following another in the same spell comes exactly 60
+// frames after it, 45 of 45. Frames that took exactly one
 // point of damage *with* hitlag are real hits, a move so stale it has decayed
 // to Melee's one-point floor, and the hitlag keeps them out.
 //
@@ -38,8 +39,9 @@
 // victim was in a damage state, 54 of them far outside the play area, and 11
 // are provably ticks — each exactly 60 frames before a confirmed one.
 //
-// The third condition still earns its place, because the other two do not
-// settle it: hitlag is not proof of a hit. Of 3,344 damage frames the game's
+// The state and position/cadence conditions earn their place because damage
+// and hitlag alone do not settle it: hitlag is not proof of a hit. Of 3,344
+// damage frames the game's
 // own attack-instance record names an attacker for, 467 — one in seven —
 // carry no hitlag at all, and 84 of those are exactly one point. So a test
 // that dropped the victim's state would take a real hit away from the player
@@ -57,7 +59,20 @@ const EPSILON = 0.001;
 
 /** The states being hit puts a fighter in, thrown included (doubles only). */
 function beingHit(actionStateId) {
-  return isDamaged(actionStateId) || isGrabbed(actionStateId) || isCommandGrabbed(actionStateId) || (actionStateId >= 239 && actionStateId <= 242);
+  return (
+    isDamaged(actionStateId) ||
+    isGrabbed(actionStateId) ||
+    isCommandGrabbed(actionStateId) ||
+    (actionStateId >= 239 && actionStateId <= 242) ||
+    (actionStateId >= 271 && actionStateId <= 274)
+  );
+}
+
+function isTickShape(post, before) {
+  if (!post || !before) return false;
+  if (Math.abs((post.percent ?? 0) - (before.percent ?? 0) - TICK_DAMAGE) > EPSILON) return false;
+  if ((post.hitlagRemaining ?? 0) !== 0) return false;
+  return !beingHit(post.actionStateId);
 }
 
 /**
@@ -66,11 +81,22 @@ function beingHit(actionStateId) {
  * @param {object} post this frame's post-frame for the player
  * @param {object} before the previous frame's, or undefined
  */
-export function isMagnifyingGlassTick(post, before) {
-  if (!post || !before) return false;
-  if (Math.abs((post.percent ?? 0) - (before.percent ?? 0) - TICK_DAMAGE) > EPSILON) return false;
-  if ((post.hitlagRemaining ?? 0) !== 0) return false;
-  return !beingHit(post.actionStateId);
+export function isMagnifyingGlassTick(post, before, context = null) {
+  if (!isTickShape(post, before)) return false;
+  if (!context?.frames || context.frameNumber == null || context.playerIndex == null) return true;
+
+  // A single 1% no-hitlag event near the stage is not enough evidence. Real
+  // flinchless attacks can share that shape. Confirm either an off-camera
+  // position or another tick exactly one second away in the same spell.
+  const farFromStage = Math.abs(post.positionX ?? 0) > 100 || Math.abs(post.positionY ?? 0) > 100;
+  if (farFromStage) return true;
+  for (const offset of [-60, 60]) {
+    const at = context.frameNumber + offset;
+    const nearby = context.frames[at]?.players?.[context.playerIndex]?.post;
+    const nearbyBefore = context.frames[at - 1]?.players?.[context.playerIndex]?.post;
+    if (isTickShape(nearby, nearbyBefore)) return true;
+  }
+  return false;
 }
 
 /**
@@ -87,7 +113,7 @@ export function countMagnifyingGlass(frames, frameKeys, settings) {
     for (const frameNumber of frameKeys) {
       const post = frames[frameNumber]?.players?.[index]?.post;
       const before = frames[frameNumber - 1]?.players?.[index]?.post;
-      if (isMagnifyingGlassTick(post, before)) {
+      if (isMagnifyingGlassTick(post, before, { frames, frameNumber, playerIndex: index })) {
         ticks++;
         byPlayer[index] += TICK_DAMAGE;
       }

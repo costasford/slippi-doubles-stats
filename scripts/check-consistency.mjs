@@ -250,7 +250,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       if (!post || !prevPost) continue;
       const dmg = calcDamageTaken(post, prevPost);
       if (!(dmg > 0)) continue;
-      if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, prevPost)) continue;
+      if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, prevPost, { frames, frameNumber: k, playerIndex: v })) continue;
       const truth = attackerByInstance(frames, k, v, idxs);
       if (truth === null || truth === v) continue;
       const originalRaw = post.lastHitBy;

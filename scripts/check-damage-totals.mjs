@@ -84,7 +84,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       // and a laser's lands while they are doing anything at all, both of
       // them damage somebody dealt. The one thing left out is the magnifying
       // glass, which nobody dealt — src/magnifyingGlass.mjs.
-      if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, before)) continue;
+      if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, before, { frames, frameNumber: k, playerIndex: v })) continue;
       const attacker = attackerByInstance(frames, k, v, idxs);
       if (attacker === null || attacker === v) continue;
       if (teamOf.get(attacker) === teamOf.get(v)) continue;

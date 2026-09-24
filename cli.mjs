@@ -10,21 +10,39 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { SlippiGame } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "./src/computeDoublesStats.mjs";
 
-const args = process.argv.slice(2);
-const target = args.find((a) => !a.startsWith("--"));
-const asJson = args.includes("--json");
-const outIdx = args.indexOf("--out");
-const outFile = outIdx !== -1 ? args[outIdx + 1] : null;
-
-if (!target) {
-  console.error("usage: node cli.mjs <replay.slp | folder> [--json] [--out file.json]");
-  process.exit(1);
+let parsed;
+try {
+  parsed = parseArgs({
+    args: process.argv.slice(2),
+    allowPositionals: true,
+    strict: true,
+    options: {
+      json: { type: "boolean", default: false },
+      out: { type: "string", short: "o" },
+    },
+  });
+} catch (error) {
+  fail(error.message);
 }
 
-const stat = fs.statSync(target);
+if (parsed.positionals.length !== 1) fail("Provide exactly one replay or folder path.");
+const [target] = parsed.positionals;
+const asJson = parsed.values.json;
+const outFile = parsed.values.out ?? null;
+
+let stat;
+try {
+  stat = fs.statSync(target);
+} catch (error) {
+  fail(`Unable to read ${target}: ${error.code === "ENOENT" ? "path does not exist" : error.message}`);
+}
+
+if (!stat.isDirectory() && path.extname(target).toLowerCase() !== ".slp") fail(`Expected a .slp replay or folder, received ${target}`);
+if (outFile && path.resolve(outFile) === path.resolve(target)) fail("The output path must not overwrite the input replay.");
 const files = stat.isDirectory()
   ? fs
       .readdirSync(target)
@@ -33,8 +51,7 @@ const files = stat.isDirectory()
   : [target];
 
 if (files.length === 0) {
-  console.error(`No .slp files found at ${target}`);
-  process.exit(1);
+  fail(`No .slp files found at ${target}`);
 }
 
 const results = [];
@@ -64,6 +81,13 @@ if (asJson || outFile) {
   }
 } else {
   results.forEach((r) => printSummary(r));
+}
+if (results.some((result) => result.error)) process.exitCode = 1;
+
+function fail(message) {
+  console.error(`error: ${message}`);
+  console.error("usage: node cli.mjs <replay.slp | folder> [--json] [--out file.json]");
+  process.exit(1);
 }
 
 function printSummary({ file, settings, stats, error }) {
