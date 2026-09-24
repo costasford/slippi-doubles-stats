@@ -1,0 +1,1309 @@
+{
+  "tally": {
+    "moves": 1139,
+    "compared": 506,
+    "agree": 465,
+    "differ": 41,
+    "missingFromVendored": 202,
+    "noHitboxesInVendored": 431,
+    "countMismatch": 39
+  },
+  "differences": [
+    {
+      "character": "Mario",
+      "move": "0x12c",
+      "index": 300,
+      "name": "PlyMario5K_Share_ACTION_SpecialAirHi_figatree",
+      "vendored": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "game": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "character": "Bowser",
+      "move": "0x132",
+      "index": 306,
+      "name": "PlyKoopa5K_Share_ACTION_SpecialAirSStart_figatree",
+      "vendored": [
+        4,
+        8,
+        10,
+        12
+      ],
+      "game": [
+        8,
+        10,
+        12
+      ]
+    },
+    {
+      "character": "Ness",
+      "move": "dsmash",
+      "index": 67,
+      "name": "PlyNess5K_Share_ACTION_AttackLw4_figatree",
+      "vendored": [
+        4,
+        7,
+        11
+      ],
+      "game": [
+        7,
+        11
+      ]
+    },
+    {
+      "character": "Luigi",
+      "move": "0x131",
+      "index": 305,
+      "name": "PlyLuigi5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        10,
+        25
+      ],
+      "game": [
+        10
+      ]
+    },
+    {
+      "character": "Luigi",
+      "move": "0x135",
+      "index": 309,
+      "name": "PlyLuigi5K_Share_ACTION_SpecialAirHi_figatree",
+      "vendored": [
+        1,
+        8,
+        20
+      ],
+      "game": [
+        1,
+        20
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "nspecial_end_air",
+      "index": 301,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirNEnd_figatree",
+      "vendored": [
+        7,
+        28
+      ],
+      "game": [
+        7
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "nspecial_end_full_air",
+      "index": 302,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirNEnd_figatree",
+      "vendored": [
+        4,
+        28
+      ],
+      "game": [
+        28
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "sspecial_1_air",
+      "index": 312,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirS1_figatree",
+      "vendored": [
+        4,
+        5
+      ],
+      "game": [
+        4
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "sspecial_2_U_air",
+      "index": 313,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirS2Hi_figatree",
+      "vendored": [
+        5,
+        6
+      ],
+      "game": [
+        5
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "sspecial_2_NSD_air",
+      "index": 314,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirS2Lw_figatree",
+      "vendored": [
+        5,
+        6
+      ],
+      "game": [
+        5
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "sspecial_3_U_air",
+      "index": 315,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirS3Hi_figatree",
+      "vendored": [
+        6,
+        10
+      ],
+      "game": [
+        6
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "sspecial_3_NS_air",
+      "index": 316,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirS3S_figatree",
+      "vendored": [
+        10,
+        12
+      ],
+      "game": [
+        10
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "sspecial_3_D_air",
+      "index": 317,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirS3Lw_figatree",
+      "vendored": [
+        10,
+        12,
+        14
+      ],
+      "game": [
+        12
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "sspecial_4_U_air",
+      "index": 318,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirS4Hi_figatree",
+      "vendored": [
+        10,
+        14
+      ],
+      "game": [
+        10
+      ]
+    },
+    {
+      "character": "Marth",
+      "move": "sspecial_4_D_air",
+      "index": 320,
+      "name": "PlyMars5K_Share_ACTION_SpecialAirS4Lw_figatree",
+      "vendored": [
+        3,
+        5,
+        6,
+        7,
+        10,
+        13
+      ],
+      "game": [
+        3,
+        5
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x128",
+      "index": 296,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirN_figatree",
+      "vendored": [
+        2,
+        5
+      ],
+      "game": [
+        5
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x12a",
+      "index": 298,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        4
+      ],
+      "game": [
+        2,
+        4
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x12b",
+      "index": 299,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        6
+      ],
+      "game": [
+        2,
+        6
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x12c",
+      "index": 300,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        8
+      ],
+      "game": [
+        2,
+        8
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x12d",
+      "index": 301,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        3
+      ],
+      "game": [
+        2,
+        3
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x12e",
+      "index": 302,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        12
+      ],
+      "game": [
+        2,
+        12
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x12f",
+      "index": 303,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        14
+      ],
+      "game": [
+        2,
+        14
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x130",
+      "index": 304,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        4
+      ],
+      "game": [
+        2,
+        4
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x131",
+      "index": 305,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialS_figatree",
+      "vendored": [
+        32
+      ],
+      "game": [
+        2,
+        32
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x132",
+      "index": 306,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        2,
+        3,
+        4,
+        6,
+        8
+      ],
+      "game": [
+        2
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x133",
+      "index": 307,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        3,
+        4,
+        6,
+        8
+      ],
+      "game": [
+        2,
+        4
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x134",
+      "index": 308,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        3,
+        6,
+        8
+      ],
+      "game": [
+        2,
+        6
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x135",
+      "index": 309,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        3,
+        8
+      ],
+      "game": [
+        2,
+        8
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x136",
+      "index": 310,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        3,
+        4,
+        6,
+        12,
+        14,
+        32
+      ],
+      "game": [
+        2,
+        3
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x137",
+      "index": 311,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        4,
+        6,
+        12,
+        14,
+        32
+      ],
+      "game": [
+        2,
+        12
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x138",
+      "index": 312,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        4,
+        6,
+        14,
+        32
+      ],
+      "game": [
+        2,
+        14
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x139",
+      "index": 313,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        4,
+        6,
+        32
+      ],
+      "game": [
+        2,
+        4
+      ]
+    },
+    {
+      "character": "Mr. Game & Watch",
+      "move": "0x13a",
+      "index": 314,
+      "name": "PlyGamewatch5K_Share_ACTION_SpecialAirS_figatree",
+      "vendored": [
+        6,
+        32
+      ],
+      "game": [
+        2,
+        32
+      ]
+    },
+    {
+      "character": "Roy",
+      "move": "0x12d",
+      "index": 301,
+      "name": "PlyEmblem5K_Share_ACTION_SpecialAirNEnd_figatree",
+      "vendored": [
+        6,
+        50
+      ],
+      "game": [
+        6
+      ]
+    },
+    {
+      "character": "Roy",
+      "move": "0x12e",
+      "index": 302,
+      "name": "PlyEmblem5K_Share_ACTION_SpecialAirNEnd_figatree",
+      "vendored": [
+        4,
+        5,
+        50
+      ],
+      "game": [
+        50
+      ]
+    },
+    {
+      "character": "Roy",
+      "move": "0x138",
+      "index": 312,
+      "name": "PlyEmblem5K_Share_ACTION_SpecialAirS1_figatree",
+      "vendored": [
+        4,
+        5,
+        6
+      ],
+      "game": [
+        4,
+        5
+      ]
+    },
+    {
+      "character": "Roy",
+      "move": "0x139",
+      "index": 313,
+      "name": "PlyEmblem5K_Share_ACTION_SpecialAirS2Hi_figatree",
+      "vendored": [
+        4,
+        6,
+        8,
+        10
+      ],
+      "game": [
+        4,
+        6
+      ]
+    },
+    {
+      "character": "Roy",
+      "move": "0x13a",
+      "index": 314,
+      "name": "PlyEmblem5K_Share_ACTION_SpecialAirS2Lw_figatree",
+      "vendored": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        10
+      ],
+      "game": [
+        4,
+        6
+      ]
+    },
+    {
+      "character": "Roy",
+      "move": "0x13c",
+      "index": 316,
+      "name": "PlyEmblem5K_Share_ACTION_SpecialAirS3S_figatree",
+      "vendored": [
+        3,
+        8,
+        10
+      ],
+      "game": [
+        8,
+        10
+      ]
+    },
+    {
+      "character": "Roy",
+      "move": "0x13d",
+      "index": 317,
+      "name": "PlyEmblem5K_Share_ACTION_SpecialAirS3Lw_figatree",
+      "vendored": [
+        3,
+        5,
+        10,
+        13
+      ],
+      "game": [
+        3,
+        5
+      ]
+    },
+    {
+      "character": "Roy",
+      "move": "0x140",
+      "index": 320,
+      "name": "PlyEmblem5K_Share_ACTION_SpecialAirS4Lw_figatree",
+      "vendored": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "game": [
+        3,
+        5
+      ]
+    }
+  ],
+  "missing": [
+    "Bowser 0x139 [313]: the game has 21%, the vendored data has no hitbox",
+    "Bowser 0x13a [314]: the game has 21%, the vendored data has no hitbox"
+  ],
+  "flagged": {
+    "onlyHitGrabbed": [
+      "Mario [245] PlyMario5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Bowser [245] PlyKoopa5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Bowser [302] PlyKoopa5K_Share_ACTION_SpecialSHit_figatree 4%",
+      "Bowser [303] PlyKoopa5K_Share_ACTION_SpecialSHit_figatree 4%",
+      "Bowser [304] PlyKoopa5K_Share_ACTION_SpecialSEndF_figatree 4%",
+      "Bowser [307] PlyKoopa5K_Share_ACTION_SpecialAirSHit_figatree 4%",
+      "Bowser [308] PlyKoopa5K_Share_ACTION_SpecialAirSHit_figatree 4%",
+      "Bowser [309] PlyKoopa5K_Share_ACTION_SpecialAirSEndF_figatree 4%",
+      "Link [245] PlyLink5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Sheik [245] PlySeak5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Ness [245] PlyNess5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Peach [245] PlyPeach5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Peach [245] PlyPeach5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Peach [245] PlyPeach5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Ice Climbers [245] PlyPopo5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Pikachu [245] PlyPikachu5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Yoshi [245] PlyYoshi5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Jigglypuff [245] PlyPurin5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Mewtwo [245] PlyMewtwo5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Luigi [245] PlyMario5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Marth [245] PlyMars5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Zelda [245] PlyZelda5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Young Link [245] PlyClink5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Dr. Mario [245] PlyDrmario5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Pichu [245] PlyPichu5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Mr. Game & Watch [245] PlyGamewatch5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Roy [245] PlyEmblem5K_Share_ACTION_CatchAttack_figatree 3%"
+    ],
+    "ignoreThrownFighters": [
+      "Mario [108] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Mario [109] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Mario [110] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Mario [111] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mario [112] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Mario [113] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Mario [114] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Mario [115] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mario [116] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Mario [117] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Mario [118] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Mario [119] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mario [120] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Mario [121] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Mario [122] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Mario [123] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mario [124] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Mario [125] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Mario [126] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Mario [127] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mario [128] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Mario [129] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Mario [130] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Mario [131] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mario [134] PlyMario5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Mario [149] PlyMario5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Mario [153] PlyMario5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Mario [177] PlyMario5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Mario [178] PlyMario5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Mario [179] PlyMario5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Mario [180] PlyMario5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Mario [181] PlyMario5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Mario [284]  6%",
+      "Mario [285]  6%",
+      "Bowser [108] PlyKoopa5K_Share_ACTION_Swing1_figatree 6%",
+      "Bowser [109] PlyKoopa5K_Share_ACTION_Swing3_figatree 6%",
+      "Bowser [110] PlyKoopa5K_Share_ACTION_Swing4_figatree 6%",
+      "Bowser [111] PlyKoopa5K_Share_ACTION_SwingDash_figatree 6%",
+      "Bowser [112] PlyKoopa5K_Share_ACTION_Swing1_figatree 6%",
+      "Bowser [113] PlyKoopa5K_Share_ACTION_Swing3_figatree 6%",
+      "Bowser [114] PlyKoopa5K_Share_ACTION_Swing4_figatree 6%",
+      "Bowser [115] PlyKoopa5K_Share_ACTION_SwingDash_figatree 6%",
+      "Bowser [116] PlyKoopa5K_Share_ACTION_Swing1_figatree 6%",
+      "Bowser [117] PlyKoopa5K_Share_ACTION_Swing3_figatree 6%",
+      "Bowser [118] PlyKoopa5K_Share_ACTION_Swing4_figatree 6%",
+      "Bowser [119] PlyKoopa5K_Share_ACTION_SwingDash_figatree 6%",
+      "Bowser [120] PlyKoopa5K_Share_ACTION_Swing1_figatree 6%",
+      "Bowser [121] PlyKoopa5K_Share_ACTION_Swing3_figatree 6%",
+      "Bowser [122] PlyKoopa5K_Share_ACTION_Swing4_figatree 6%",
+      "Bowser [123] PlyKoopa5K_Share_ACTION_SwingDash_figatree 6%",
+      "Bowser [124] PlyKoopa5K_Share_ACTION_Swing1_figatree 6%",
+      "Bowser [125] PlyKoopa5K_Share_ACTION_Swing3_figatree 6%",
+      "Bowser [126] PlyKoopa5K_Share_ACTION_Swing4_figatree 6%",
+      "Bowser [127] PlyKoopa5K_Share_ACTION_SwingDash_figatree 6%",
+      "Bowser [128] PlyKoopa5K_Share_ACTION_Swing1_figatree 6%",
+      "Bowser [129] PlyKoopa5K_Share_ACTION_Swing3_figatree 6%",
+      "Bowser [130] PlyKoopa5K_Share_ACTION_Swing4_figatree 6%",
+      "Bowser [131] PlyKoopa5K_Share_ACTION_SwingDash_figatree 6%",
+      "Bowser [134] PlyKoopa5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Bowser [149] PlyKoopa5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Bowser [153] PlyKoopa5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Bowser [177] PlyKoopa5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Bowser [178] PlyKoopa5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Bowser [179] PlyKoopa5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Bowser [180] PlyKoopa5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Bowser [181] PlyKoopa5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Bowser [284]  6%",
+      "Bowser [285]  6%",
+      "Link [108] PlyLink5K_Share_ACTION_Swing1_figatree 6%",
+      "Link [109] PlyLink5K_Share_ACTION_Swing3_figatree 6%",
+      "Link [110] PlyLink5K_Share_ACTION_Swing4_figatree 6%",
+      "Link [111] PlyLink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Link [112] PlyLink5K_Share_ACTION_Swing1_figatree 6%",
+      "Link [113] PlyLink5K_Share_ACTION_Swing3_figatree 6%",
+      "Link [114] PlyLink5K_Share_ACTION_Swing4_figatree 6%",
+      "Link [115] PlyLink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Link [116] PlyLink5K_Share_ACTION_Swing1_figatree 6%",
+      "Link [117] PlyLink5K_Share_ACTION_Swing3_figatree 6%",
+      "Link [118] PlyLink5K_Share_ACTION_Swing4_figatree 6%",
+      "Link [119] PlyLink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Link [120] PlyLink5K_Share_ACTION_Swing1_figatree 6%",
+      "Link [121] PlyLink5K_Share_ACTION_Swing3_figatree 6%",
+      "Link [122] PlyLink5K_Share_ACTION_Swing4_figatree 6%",
+      "Link [123] PlyLink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Link [124] PlyLink5K_Share_ACTION_Swing1_figatree 6%",
+      "Link [125] PlyLink5K_Share_ACTION_Swing3_figatree 6%",
+      "Link [126] PlyLink5K_Share_ACTION_Swing4_figatree 6%",
+      "Link [127] PlyLink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Link [128] PlyLink5K_Share_ACTION_Swing1_figatree 6%",
+      "Link [129] PlyLink5K_Share_ACTION_Swing3_figatree 6%",
+      "Link [130] PlyLink5K_Share_ACTION_Swing4_figatree 6%",
+      "Link [131] PlyLink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Link [134] PlyLink5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Link [149] PlyLink5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Link [153] PlyLink5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Link [177] PlyLink5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Link [178] PlyLink5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Link [179] PlyLink5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Link [180] PlyLink5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Link [181] PlyLink5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Link [284]  6%",
+      "Link [285]  6%",
+      "Sheik [108] PlySeak5K_Share_ACTION_Swing1_figatree 6%",
+      "Sheik [109] PlySeak5K_Share_ACTION_Swing3_figatree 6%",
+      "Sheik [111] PlySeak5K_Share_ACTION_SwingDash_figatree 6%",
+      "Sheik [112] PlySeak5K_Share_ACTION_Swing1_figatree 6%",
+      "Sheik [113] PlySeak5K_Share_ACTION_Swing3_figatree 6%",
+      "Sheik [114] PlySeak5K_Share_ACTION_Swing4_figatree 6%",
+      "Sheik [115] PlySeak5K_Share_ACTION_SwingDash_figatree 6%",
+      "Sheik [116] PlySeak5K_Share_ACTION_Swing1_figatree 6%",
+      "Sheik [117] PlySeak5K_Share_ACTION_Swing3_figatree 6%",
+      "Sheik [119] PlySeak5K_Share_ACTION_SwingDash_figatree 6%",
+      "Sheik [120] PlySeak5K_Share_ACTION_Swing1_figatree 6%",
+      "Sheik [121] PlySeak5K_Share_ACTION_Swing3_figatree 6%",
+      "Sheik [123] PlySeak5K_Share_ACTION_SwingDash_figatree 6%",
+      "Sheik [124] PlySeak5K_Share_ACTION_Swing1_figatree 6%",
+      "Sheik [125] PlySeak5K_Share_ACTION_Swing3_figatree 6%",
+      "Sheik [126] PlySeak5K_Share_ACTION_Swing4_figatree 6%",
+      "Sheik [127] PlySeak5K_Share_ACTION_SwingDash_figatree 6%",
+      "Sheik [128] PlySeak5K_Share_ACTION_Swing1_figatree 6%",
+      "Sheik [129] PlySeak5K_Share_ACTION_Swing3_figatree 6%",
+      "Sheik [130] PlySeak5K_Share_ACTION_Swing4_figatree 6%",
+      "Sheik [131] PlySeak5K_Share_ACTION_SwingDash_figatree 6%",
+      "Sheik [134] PlySeak5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Sheik [149] PlySeak5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Sheik [153] PlySeak5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Sheik [177] PlySeak5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Sheik [178] PlySeak5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Sheik [179] PlySeak5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Sheik [180] PlySeak5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Sheik [181] PlySeak5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Sheik [284]  6%",
+      "Sheik [285]  6%",
+      "Ness [108] PlyNess5K_Share_ACTION_Swing1_figatree 6%",
+      "Ness [109] PlyNess5K_Share_ACTION_Swing3_figatree 6%",
+      "Ness [110] PlyNess5K_Share_ACTION_Swing4_figatree 6%",
+      "Ness [111] PlyNess5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ness [112] PlyNess5K_Share_ACTION_Swing1_figatree 6%",
+      "Ness [113] PlyNess5K_Share_ACTION_Swing3_figatree 6%",
+      "Ness [114] PlyNess5K_Share_ACTION_Swing4_figatree 6%",
+      "Ness [115] PlyNess5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ness [116] PlyNess5K_Share_ACTION_Swing1_figatree 6%",
+      "Ness [117] PlyNess5K_Share_ACTION_Swing3_figatree 6%",
+      "Ness [118] PlyNess5K_Share_ACTION_Swing4_figatree 6%",
+      "Ness [119] PlyNess5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ness [120] PlyNess5K_Share_ACTION_Swing1_figatree 6%",
+      "Ness [121] PlyNess5K_Share_ACTION_Swing3_figatree 6%",
+      "Ness [122] PlyNess5K_Share_ACTION_Swing4_figatree 6%",
+      "Ness [123] PlyNess5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ness [124] PlyNess5K_Share_ACTION_Swing1_figatree 6%",
+      "Ness [125] PlyNess5K_Share_ACTION_Swing3_figatree 6%",
+      "Ness [126] PlyNess5K_Share_ACTION_Swing4_figatree 6%",
+      "Ness [127] PlyNess5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ness [128] PlyNess5K_Share_ACTION_Swing1_figatree 6%",
+      "Ness [129] PlyNess5K_Share_ACTION_Swing3_figatree 6%",
+      "Ness [130] PlyNess5K_Share_ACTION_Swing4_figatree 6%",
+      "Ness [131] PlyNess5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ness [134] PlyNess5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Ness [149] PlyNess5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Ness [153] PlyNess5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Ness [177] PlyNess5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Ness [178] PlyNess5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Ness [179] PlyNess5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Ness [180] PlyNess5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Ness [181] PlyNess5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Ness [284]  6%",
+      "Ness [285]  6%",
+      "Peach [108] PlyPeach5K_Share_ACTION_Swing1_figatree 6%",
+      "Peach [109] PlyPeach5K_Share_ACTION_Swing3_figatree 6%",
+      "Peach [110] PlyPeach5K_Share_ACTION_Swing4_figatree 6%",
+      "Peach [111] PlyPeach5K_Share_ACTION_SwingDash_figatree 6%",
+      "Peach [112] PlyPeach5K_Share_ACTION_Swing1_figatree 6%",
+      "Peach [113] PlyPeach5K_Share_ACTION_Swing3_figatree 6%",
+      "Peach [114] PlyPeach5K_Share_ACTION_Swing4_figatree 6%",
+      "Peach [115] PlyPeach5K_Share_ACTION_SwingDash_figatree 6%",
+      "Peach [116] PlyPeach5K_Share_ACTION_Swing1_figatree 6%",
+      "Peach [117] PlyPeach5K_Share_ACTION_Swing3_figatree 6%",
+      "Peach [118] PlyPeach5K_Share_ACTION_Swing4_figatree 6%",
+      "Peach [119] PlyPeach5K_Share_ACTION_SwingDash_figatree 6%",
+      "Peach [120] PlyPeach5K_Share_ACTION_Swing1_figatree 6%",
+      "Peach [121] PlyPeach5K_Share_ACTION_Swing3_figatree 6%",
+      "Peach [122] PlyPeach5K_Share_ACTION_Swing4_figatree 6%",
+      "Peach [123] PlyPeach5K_Share_ACTION_SwingDash_figatree 6%",
+      "Peach [124] PlyPeach5K_Share_ACTION_Swing1_figatree 6%",
+      "Peach [125] PlyPeach5K_Share_ACTION_Swing3_figatree 6%",
+      "Peach [126] PlyPeach5K_Share_ACTION_Swing4_figatree 6%",
+      "Peach [127] PlyPeach5K_Share_ACTION_SwingDash_figatree 6%",
+      "Peach [128] PlyPeach5K_Share_ACTION_Swing1_figatree 6%",
+      "Peach [129] PlyPeach5K_Share_ACTION_Swing3_figatree 6%",
+      "Peach [130] PlyPeach5K_Share_ACTION_Swing4_figatree 6%",
+      "Peach [131] PlyPeach5K_Share_ACTION_SwingDash_figatree 6%",
+      "Peach [134] PlyPeach5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Peach [149] PlyPeach5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Peach [153] PlyPeach5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Peach [177] PlyPeach5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Peach [178] PlyPeach5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Peach [179] PlyPeach5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Peach [180] PlyPeach5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Peach [181] PlyPeach5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Peach [284]  6%",
+      "Peach [285]  6%",
+      "Ice Climbers [108] PlyPopo5K_Share_ACTION_Swing1_figatree 6%",
+      "Ice Climbers [109] PlyPopo5K_Share_ACTION_Swing3_figatree 6%",
+      "Ice Climbers [110] PlyPopo5K_Share_ACTION_Swing4_figatree 6%",
+      "Ice Climbers [111] PlyPopo5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ice Climbers [112] PlyPopo5K_Share_ACTION_Swing1_figatree 6%",
+      "Ice Climbers [113] PlyPopo5K_Share_ACTION_Swing3_figatree 6%",
+      "Ice Climbers [114] PlyPopo5K_Share_ACTION_Swing4_figatree 6%",
+      "Ice Climbers [115] PlyPopo5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ice Climbers [116] PlyPopo5K_Share_ACTION_Swing1_figatree 6%",
+      "Ice Climbers [117] PlyPopo5K_Share_ACTION_Swing3_figatree 6%",
+      "Ice Climbers [118] PlyPopo5K_Share_ACTION_Swing4_figatree 6%",
+      "Ice Climbers [119] PlyPopo5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ice Climbers [120] PlyPopo5K_Share_ACTION_Swing1_figatree 6%",
+      "Ice Climbers [121] PlyPopo5K_Share_ACTION_Swing3_figatree 6%",
+      "Ice Climbers [122] PlyPopo5K_Share_ACTION_Swing4_figatree 6%",
+      "Ice Climbers [123] PlyPopo5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ice Climbers [124] PlyPopo5K_Share_ACTION_Swing1_figatree 6%",
+      "Ice Climbers [125] PlyPopo5K_Share_ACTION_Swing3_figatree 6%",
+      "Ice Climbers [126] PlyPopo5K_Share_ACTION_Swing4_figatree 6%",
+      "Ice Climbers [127] PlyPopo5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ice Climbers [128] PlyPopo5K_Share_ACTION_Swing1_figatree 6%",
+      "Ice Climbers [129] PlyPopo5K_Share_ACTION_Swing3_figatree 6%",
+      "Ice Climbers [130] PlyPopo5K_Share_ACTION_Swing4_figatree 6%",
+      "Ice Climbers [131] PlyPopo5K_Share_ACTION_SwingDash_figatree 6%",
+      "Ice Climbers [134] PlyPopo5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Ice Climbers [149] PlyPopo5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Ice Climbers [153] PlyPopo5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Ice Climbers [177] PlyPopo5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Ice Climbers [178] PlyPopo5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Ice Climbers [179] PlyPopo5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Ice Climbers [180] PlyPopo5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Ice Climbers [181] PlyPopo5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Ice Climbers [284]  6%",
+      "Ice Climbers [285]  6%",
+      "Pikachu [108] PlyPikachu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pikachu [109] PlyPikachu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pikachu [110] PlyPikachu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pikachu [111] PlyPikachu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pikachu [112] PlyPikachu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pikachu [113] PlyPikachu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pikachu [114] PlyPikachu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pikachu [115] PlyPikachu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pikachu [116] PlyPikachu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pikachu [117] PlyPikachu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pikachu [118] PlyPikachu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pikachu [119] PlyPikachu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pikachu [120] PlyPikachu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pikachu [121] PlyPikachu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pikachu [122] PlyPikachu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pikachu [123] PlyPikachu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pikachu [124] PlyPikachu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pikachu [125] PlyPikachu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pikachu [126] PlyPikachu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pikachu [127] PlyPikachu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pikachu [128] PlyPikachu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pikachu [129] PlyPikachu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pikachu [130] PlyPikachu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pikachu [131] PlyPikachu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pikachu [134] PlyPikachu5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Pikachu [149] PlyPikachu5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Pikachu [153] PlyPikachu5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Pikachu [177] PlyPikachu5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Pikachu [178] PlyPikachu5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Pikachu [179] PlyPikachu5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Pikachu [180] PlyPikachu5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Pikachu [181] PlyPikachu5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Pikachu [284]  6%",
+      "Pikachu [285]  6%",
+      "Samus [108] PlySamus5K_Share_ACTION_Swing1_figatree 6%",
+      "Samus [109] PlySamus5K_Share_ACTION_Swing3_figatree 6%",
+      "Samus [110] PlySamus5K_Share_ACTION_Swing4_figatree 6%",
+      "Samus [111] PlySamus5K_Share_ACTION_SwingDash_figatree 6%",
+      "Samus [112] PlySamus5K_Share_ACTION_Swing1_figatree 6%",
+      "Samus [113] PlySamus5K_Share_ACTION_Swing3_figatree 6%",
+      "Samus [114] PlySamus5K_Share_ACTION_Swing4_figatree 6%",
+      "Samus [115] PlySamus5K_Share_ACTION_SwingDash_figatree 6%",
+      "Samus [116] PlySamus5K_Share_ACTION_Swing1_figatree 6%",
+      "Samus [117] PlySamus5K_Share_ACTION_Swing3_figatree 6%",
+      "Samus [118] PlySamus5K_Share_ACTION_Swing4_figatree 6%",
+      "Samus [119] PlySamus5K_Share_ACTION_SwingDash_figatree 6%",
+      "Samus [120] PlySamus5K_Share_ACTION_Swing1_figatree 6%",
+      "Samus [121] PlySamus5K_Share_ACTION_Swing3_figatree 6%",
+      "Samus [122] PlySamus5K_Share_ACTION_Swing4_figatree 6%",
+      "Samus [123] PlySamus5K_Share_ACTION_SwingDash_figatree 6%",
+      "Samus [124] PlySamus5K_Share_ACTION_Swing1_figatree 6%",
+      "Samus [125] PlySamus5K_Share_ACTION_Swing3_figatree 6%",
+      "Samus [126] PlySamus5K_Share_ACTION_Swing4_figatree 6%",
+      "Samus [127] PlySamus5K_Share_ACTION_SwingDash_figatree 6%",
+      "Samus [128] PlySamus5K_Share_ACTION_Swing1_figatree 6%",
+      "Samus [129] PlySamus5K_Share_ACTION_Swing3_figatree 6%",
+      "Samus [130] PlySamus5K_Share_ACTION_Swing4_figatree 6%",
+      "Samus [131] PlySamus5K_Share_ACTION_SwingDash_figatree 6%",
+      "Samus [134] PlySamus5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Samus [149] PlySamus5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Samus [153] PlySamus5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Samus [177] PlySamus5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Samus [178] PlySamus5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Samus [179] PlySamus5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Samus [180] PlySamus5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Samus [181] PlySamus5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Samus [284]  6%",
+      "Samus [285]  6%",
+      "Yoshi [108] PlyYoshi5K_Share_ACTION_Swing1_figatree 6%",
+      "Yoshi [109] PlyYoshi5K_Share_ACTION_Swing3_figatree 6%",
+      "Yoshi [110] PlyYoshi5K_Share_ACTION_Swing4_figatree 6%",
+      "Yoshi [111] PlyYoshi5K_Share_ACTION_SwingDash_figatree 6%",
+      "Yoshi [112] PlyYoshi5K_Share_ACTION_Swing1_figatree 6%",
+      "Yoshi [113] PlyYoshi5K_Share_ACTION_Swing3_figatree 6%",
+      "Yoshi [114] PlyYoshi5K_Share_ACTION_Swing4_figatree 6%",
+      "Yoshi [115] PlyYoshi5K_Share_ACTION_SwingDash_figatree 6%",
+      "Yoshi [116] PlyYoshi5K_Share_ACTION_Swing1_figatree 6%",
+      "Yoshi [117] PlyYoshi5K_Share_ACTION_Swing3_figatree 6%",
+      "Yoshi [118] PlyYoshi5K_Share_ACTION_Swing4_figatree 6%",
+      "Yoshi [119] PlyYoshi5K_Share_ACTION_SwingDash_figatree 6%",
+      "Yoshi [121] PlyYoshi5K_Share_ACTION_Swing3_figatree 6%",
+      "Yoshi [122] PlyYoshi5K_Share_ACTION_Swing4_figatree 6%",
+      "Yoshi [123] PlyYoshi5K_Share_ACTION_SwingDash_figatree 6%",
+      "Yoshi [124] PlyYoshi5K_Share_ACTION_Swing1_figatree 6%",
+      "Yoshi [125] PlyYoshi5K_Share_ACTION_Swing3_figatree 6%",
+      "Yoshi [126] PlyYoshi5K_Share_ACTION_Swing4_figatree 6%",
+      "Yoshi [127] PlyYoshi5K_Share_ACTION_SwingDash_figatree 6%",
+      "Yoshi [128] PlyYoshi5K_Share_ACTION_Swing1_figatree 6%",
+      "Yoshi [129] PlyYoshi5K_Share_ACTION_Swing3_figatree 6%",
+      "Yoshi [130] PlyYoshi5K_Share_ACTION_Swing4_figatree 6%",
+      "Yoshi [131] PlyYoshi5K_Share_ACTION_SwingDash_figatree 6%",
+      "Yoshi [134] PlyYoshi5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Yoshi [149] PlyYoshi5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Yoshi [153] PlyYoshi5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Yoshi [177] PlyYoshi5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Yoshi [178] PlyYoshi5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Yoshi [179] PlyYoshi5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Yoshi [180] PlyYoshi5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Yoshi [181] PlyYoshi5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Yoshi [284]  6%",
+      "Yoshi [285]  6%",
+      "Jigglypuff [108] PlyPurin5K_Share_ACTION_Swing1_figatree 6%",
+      "Jigglypuff [109] PlyPurin5K_Share_ACTION_Swing3_figatree 6%",
+      "Jigglypuff [110] PlyPurin5K_Share_ACTION_Swing4_figatree 6%",
+      "Jigglypuff [111] PlyPurin5K_Share_ACTION_SwingDash_figatree 6%",
+      "Jigglypuff [112] PlyPurin5K_Share_ACTION_Swing1_figatree 6%",
+      "Jigglypuff [113] PlyPurin5K_Share_ACTION_Swing3_figatree 6%",
+      "Jigglypuff [114] PlyPurin5K_Share_ACTION_Swing4_figatree 6%",
+      "Jigglypuff [115] PlyPurin5K_Share_ACTION_SwingDash_figatree 6%",
+      "Jigglypuff [116] PlyPurin5K_Share_ACTION_Swing1_figatree 6%",
+      "Jigglypuff [117] PlyPurin5K_Share_ACTION_Swing3_figatree 6%",
+      "Jigglypuff [118] PlyPurin5K_Share_ACTION_Swing4_figatree 6%",
+      "Jigglypuff [119] PlyPurin5K_Share_ACTION_SwingDash_figatree 6%",
+      "Jigglypuff [120] PlyPurin5K_Share_ACTION_Swing1_figatree 6%",
+      "Jigglypuff [121] PlyPurin5K_Share_ACTION_Swing3_figatree 6%",
+      "Jigglypuff [122] PlyPurin5K_Share_ACTION_Swing4_figatree 6%",
+      "Jigglypuff [123] PlyPurin5K_Share_ACTION_SwingDash_figatree 6%",
+      "Jigglypuff [124] PlyPurin5K_Share_ACTION_Swing1_figatree 6%",
+      "Jigglypuff [125] PlyPurin5K_Share_ACTION_Swing3_figatree 6%",
+      "Jigglypuff [126] PlyPurin5K_Share_ACTION_Swing4_figatree 6%",
+      "Jigglypuff [127] PlyPurin5K_Share_ACTION_SwingDash_figatree 6%",
+      "Jigglypuff [128] PlyPurin5K_Share_ACTION_Swing1_figatree 6%",
+      "Jigglypuff [129] PlyPurin5K_Share_ACTION_Swing3_figatree 6%",
+      "Jigglypuff [130] PlyPurin5K_Share_ACTION_Swing4_figatree 6%",
+      "Jigglypuff [131] PlyPurin5K_Share_ACTION_SwingDash_figatree 6%",
+      "Jigglypuff [134] PlyPurin5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Jigglypuff [149] PlyPurin5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Jigglypuff [153] PlyPurin5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Jigglypuff [177] PlyPurin5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Jigglypuff [178] PlyPurin5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Jigglypuff [179] PlyPurin5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Jigglypuff [180] PlyPurin5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Jigglypuff [181] PlyPurin5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Jigglypuff [284]  6%",
+      "Jigglypuff [285]  6%",
+      "Mewtwo [108] PlyMewtwo5K_Share_ACTION_Swing1_figatree 6%",
+      "Mewtwo [109] PlyMewtwo5K_Share_ACTION_Swing3_figatree 6%",
+      "Mewtwo [110] PlyMewtwo5K_Share_ACTION_Swing4_figatree 6%",
+      "Mewtwo [112] PlyMewtwo5K_Share_ACTION_Swing1_figatree 6%",
+      "Mewtwo [113] PlyMewtwo5K_Share_ACTION_Swing3_figatree 6%",
+      "Mewtwo [114] PlyMewtwo5K_Share_ACTION_Swing4_figatree 6%",
+      "Mewtwo [116] PlyMewtwo5K_Share_ACTION_Swing1_figatree 6%",
+      "Mewtwo [117] PlyMewtwo5K_Share_ACTION_Swing3_figatree 6%",
+      "Mewtwo [118] PlyMewtwo5K_Share_ACTION_Swing4_figatree 6%",
+      "Mewtwo [120] PlyMewtwo5K_Share_ACTION_Swing1_figatree 6%",
+      "Mewtwo [121] PlyMewtwo5K_Share_ACTION_Swing3_figatree 6%",
+      "Mewtwo [122] PlyMewtwo5K_Share_ACTION_Swing4_figatree 6%",
+      "Mewtwo [124] PlyMewtwo5K_Share_ACTION_Swing1_figatree 6%",
+      "Mewtwo [125] PlyMewtwo5K_Share_ACTION_Swing3_figatree 6%",
+      "Mewtwo [126] PlyMewtwo5K_Share_ACTION_Swing4_figatree 6%",
+      "Mewtwo [128] PlyMewtwo5K_Share_ACTION_Swing1_figatree 6%",
+      "Mewtwo [129] PlyMewtwo5K_Share_ACTION_Swing3_figatree 6%",
+      "Mewtwo [130] PlyMewtwo5K_Share_ACTION_Swing4_figatree 6%",
+      "Mewtwo [134] PlyMewtwo5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Mewtwo [149] PlyMewtwo5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Mewtwo [153] PlyMewtwo5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Mewtwo [177] PlyMewtwo5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Mewtwo [178] PlyMewtwo5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Mewtwo [179] PlyMewtwo5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Mewtwo [180] PlyMewtwo5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Mewtwo [181] PlyMewtwo5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Mewtwo [284]  6%",
+      "Mewtwo [285]  6%",
+      "Luigi [108] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Luigi [109] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Luigi [110] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Luigi [111] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Luigi [112] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Luigi [113] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Luigi [114] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Luigi [115] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Luigi [116] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Luigi [117] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Luigi [118] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Luigi [119] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Luigi [120] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Luigi [121] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Luigi [122] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Luigi [123] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Luigi [124] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Luigi [125] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Luigi [126] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Luigi [127] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Luigi [128] PlyMario5K_Share_ACTION_Swing1_figatree 6%",
+      "Luigi [129] PlyMario5K_Share_ACTION_Swing3_figatree 6%",
+      "Luigi [130] PlyMario5K_Share_ACTION_Swing4_figatree 6%",
+      "Luigi [131] PlyMario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Luigi [134] PlyMario5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Luigi [149] PlyLuigi5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Luigi [153] PlyLuigi5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Luigi [177] PlyMario5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Luigi [178] PlyMario5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Luigi [179] PlyMario5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Luigi [180] PlyMario5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Luigi [181] PlyMario5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Luigi [284]  6%",
+      "Luigi [285]  6%",
+      "Marth [108] PlyMars5K_Share_ACTION_Swing1_figatree 6%",
+      "Marth [109] PlyMars5K_Share_ACTION_Swing3_figatree 6%",
+      "Marth [110] PlyMars5K_Share_ACTION_Swing4_figatree 6%",
+      "Marth [112] PlyMars5K_Share_ACTION_Swing1_figatree 6%",
+      "Marth [113] PlyMars5K_Share_ACTION_Swing3_figatree 6%",
+      "Marth [114] PlyMars5K_Share_ACTION_Swing4_figatree 6%",
+      "Marth [115] PlyMars5K_Share_ACTION_SwingDash_figatree 6%",
+      "Marth [116] PlyMars5K_Share_ACTION_Swing1_figatree 6%",
+      "Marth [117] PlyMars5K_Share_ACTION_Swing3_figatree 6%",
+      "Marth [118] PlyMars5K_Share_ACTION_Swing4_figatree 6%",
+      "Marth [119] PlyMars5K_Share_ACTION_SwingDash_figatree 6%",
+      "Marth [121] PlyMars5K_Share_ACTION_Swing3_figatree 6%",
+      "Marth [122] PlyMars5K_Share_ACTION_Swing4_figatree 6%",
+      "Marth [123] PlyMars5K_Share_ACTION_SwingDash_figatree 6%",
+      "Marth [124] PlyMars5K_Share_ACTION_Swing1_figatree 6%",
+      "Marth [125] PlyMars5K_Share_ACTION_Swing3_figatree 6%",
+      "Marth [126] PlyMars5K_Share_ACTION_Swing4_figatree 6%",
+      "Marth [127] PlyMars5K_Share_ACTION_SwingDash_figatree 6%",
+      "Marth [128] PlyMars5K_Share_ACTION_Swing1_figatree 6%",
+      "Marth [129] PlyMars5K_Share_ACTION_Swing3_figatree 6%",
+      "Marth [130] PlyMars5K_Share_ACTION_Swing4_figatree 6%",
+      "Marth [131] PlyMars5K_Share_ACTION_SwingDash_figatree 6%",
+      "Marth [134] PlyMars5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Marth [149] PlyMars5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Marth [153] PlyMars5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Marth [177] PlyMars5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Marth [178] PlyMars5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Marth [179] PlyMars5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Marth [180] PlyMars5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Marth [181] PlyMars5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Marth [284]  6%",
+      "Marth [285]  6%",
+      "Zelda [108] PlyZelda5K_Share_ACTION_Swing1_figatree 6%",
+      "Zelda [109] PlyZelda5K_Share_ACTION_Swing3_figatree 6%",
+      "Zelda [110] PlyZelda5K_Share_ACTION_Swing4_figatree 6%",
+      "Zelda [111] PlyZelda5K_Share_ACTION_SwingDash_figatree 6%",
+      "Zelda [112] PlyZelda5K_Share_ACTION_Swing1_figatree 6%",
+      "Zelda [113] PlyZelda5K_Share_ACTION_Swing3_figatree 6%",
+      "Zelda [114] PlyZelda5K_Share_ACTION_Swing4_figatree 6%",
+      "Zelda [115] PlyZelda5K_Share_ACTION_SwingDash_figatree 6%",
+      "Zelda [116] PlyZelda5K_Share_ACTION_Swing1_figatree 6%",
+      "Zelda [117] PlyZelda5K_Share_ACTION_Swing3_figatree 6%",
+      "Zelda [118] PlyZelda5K_Share_ACTION_Swing4_figatree 6%",
+      "Zelda [119] PlyZelda5K_Share_ACTION_SwingDash_figatree 6%",
+      "Zelda [120] PlyZelda5K_Share_ACTION_Swing1_figatree 6%",
+      "Zelda [121] PlyZelda5K_Share_ACTION_Swing3_figatree 6%",
+      "Zelda [122] PlyZelda5K_Share_ACTION_Swing4_figatree 6%",
+      "Zelda [123] PlyZelda5K_Share_ACTION_SwingDash_figatree 6%",
+      "Zelda [124] PlyZelda5K_Share_ACTION_Swing1_figatree 6%",
+      "Zelda [125] PlyZelda5K_Share_ACTION_Swing3_figatree 6%",
+      "Zelda [126] PlyZelda5K_Share_ACTION_Swing4_figatree 6%",
+      "Zelda [127] PlyZelda5K_Share_ACTION_SwingDash_figatree 6%",
+      "Zelda [128] PlyZelda5K_Share_ACTION_Swing1_figatree 6%",
+      "Zelda [129] PlyZelda5K_Share_ACTION_Swing3_figatree 6%",
+      "Zelda [130] PlyZelda5K_Share_ACTION_Swing4_figatree 6%",
+      "Zelda [131] PlyZelda5K_Share_ACTION_SwingDash_figatree 6%",
+      "Zelda [134] PlyZelda5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Zelda [149] PlyZelda5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Zelda [153] PlyZelda5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Zelda [177] PlyZelda5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Zelda [178] PlyZelda5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Zelda [179] PlyZelda5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Zelda [180] PlyZelda5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Zelda [181] PlyZelda5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Zelda [284]  6%",
+      "Zelda [285]  6%",
+      "Young Link [108] PlyClink5K_Share_ACTION_Swing1_figatree 6%",
+      "Young Link [109] PlyClink5K_Share_ACTION_Swing3_figatree 6%",
+      "Young Link [110] PlyClink5K_Share_ACTION_Swing4_figatree 6%",
+      "Young Link [111] PlyClink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Young Link [112] PlyClink5K_Share_ACTION_Swing1_figatree 6%",
+      "Young Link [113] PlyClink5K_Share_ACTION_Swing3_figatree 6%",
+      "Young Link [114] PlyClink5K_Share_ACTION_Swing4_figatree 6%",
+      "Young Link [115] PlyClink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Young Link [116] PlyClink5K_Share_ACTION_Swing1_figatree 6%",
+      "Young Link [117] PlyClink5K_Share_ACTION_Swing3_figatree 6%",
+      "Young Link [118] PlyClink5K_Share_ACTION_Swing4_figatree 6%",
+      "Young Link [119] PlyClink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Young Link [120] PlyClink5K_Share_ACTION_Swing1_figatree 6%",
+      "Young Link [121] PlyClink5K_Share_ACTION_Swing3_figatree 6%",
+      "Young Link [122] PlyClink5K_Share_ACTION_Swing4_figatree 6%",
+      "Young Link [123] PlyClink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Young Link [124] PlyClink5K_Share_ACTION_Swing1_figatree 6%",
+      "Young Link [125] PlyClink5K_Share_ACTION_Swing3_figatree 6%",
+      "Young Link [126] PlyClink5K_Share_ACTION_Swing4_figatree 6%",
+      "Young Link [127] PlyClink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Young Link [128] PlyClink5K_Share_ACTION_Swing1_figatree 6%",
+      "Young Link [129] PlyClink5K_Share_ACTION_Swing3_figatree 6%",
+      "Young Link [130] PlyClink5K_Share_ACTION_Swing4_figatree 6%",
+      "Young Link [131] PlyClink5K_Share_ACTION_SwingDash_figatree 6%",
+      "Young Link [134] PlyClink5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Young Link [149] PlyClink5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Young Link [153] PlyClink5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Young Link [177] PlyClink5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Young Link [178] PlyClink5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Young Link [179] PlyClink5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Young Link [180] PlyClink5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Young Link [181] PlyClink5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Young Link [284]  6%",
+      "Young Link [285]  6%",
+      "Dr. Mario [108] PlyDrmario5K_Share_ACTION_Swing1_figatree 6%",
+      "Dr. Mario [109] PlyDrmario5K_Share_ACTION_Swing3_figatree 6%",
+      "Dr. Mario [110] PlyDrmario5K_Share_ACTION_Swing4_figatree 6%",
+      "Dr. Mario [111] PlyDrmario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Dr. Mario [112] PlyDrmario5K_Share_ACTION_Swing1_figatree 6%",
+      "Dr. Mario [113] PlyDrmario5K_Share_ACTION_Swing3_figatree 6%",
+      "Dr. Mario [114] PlyDrmario5K_Share_ACTION_Swing4_figatree 6%",
+      "Dr. Mario [115] PlyDrmario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Dr. Mario [116] PlyDrmario5K_Share_ACTION_Swing1_figatree 6%",
+      "Dr. Mario [117] PlyDrmario5K_Share_ACTION_Swing3_figatree 6%",
+      "Dr. Mario [118] PlyDrmario5K_Share_ACTION_Swing4_figatree 6%",
+      "Dr. Mario [119] PlyDrmario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Dr. Mario [120] PlyDrmario5K_Share_ACTION_Swing1_figatree 6%",
+      "Dr. Mario [121] PlyDrmario5K_Share_ACTION_Swing3_figatree 6%",
+      "Dr. Mario [122] PlyDrmario5K_Share_ACTION_Swing4_figatree 6%",
+      "Dr. Mario [123] PlyDrmario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Dr. Mario [124] PlyDrmario5K_Share_ACTION_Swing1_figatree 6%",
+      "Dr. Mario [125] PlyDrmario5K_Share_ACTION_Swing3_figatree 6%",
+      "Dr. Mario [126] PlyDrmario5K_Share_ACTION_Swing4_figatree 6%",
+      "Dr. Mario [127] PlyDrmario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Dr. Mario [128] PlyDrmario5K_Share_ACTION_Swing1_figatree 6%",
+      "Dr. Mario [129] PlyDrmario5K_Share_ACTION_Swing3_figatree 6%",
+      "Dr. Mario [130] PlyDrmario5K_Share_ACTION_Swing4_figatree 6%",
+      "Dr. Mario [131] PlyDrmario5K_Share_ACTION_SwingDash_figatree 6%",
+      "Dr. Mario [134] PlyDrmario5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Dr. Mario [149] PlyDrmario5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Dr. Mario [153] PlyDrmario5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Dr. Mario [177] PlyDrmario5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Dr. Mario [178] PlyDrmario5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Dr. Mario [179] PlyDrmario5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Dr. Mario [180] PlyDrmario5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Dr. Mario [181] PlyDrmario5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Dr. Mario [284]  6%",
+      "Dr. Mario [285]  6%",
+      "Pichu [108] PlyPichu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pichu [109] PlyPichu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pichu [110] PlyPichu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pichu [111] PlyPichu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pichu [112] PlyPichu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pichu [113] PlyPichu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pichu [114] PlyPichu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pichu [115] PlyPichu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pichu [116] PlyPichu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pichu [117] PlyPichu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pichu [118] PlyPichu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pichu [119] PlyPichu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pichu [121] PlyPichu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pichu [122] PlyPichu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pichu [123] PlyPichu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pichu [124] PlyPichu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pichu [125] PlyPichu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pichu [126] PlyPichu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pichu [127] PlyPichu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pichu [128] PlyPichu5K_Share_ACTION_Swing1_figatree 6%",
+      "Pichu [129] PlyPichu5K_Share_ACTION_Swing3_figatree 6%",
+      "Pichu [130] PlyPichu5K_Share_ACTION_Swing4_figatree 6%",
+      "Pichu [131] PlyPichu5K_Share_ACTION_SwingDash_figatree 6%",
+      "Pichu [134] PlyPichu5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Pichu [149] PlyPichu5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Pichu [153] PlyPichu5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Pichu [177] PlyPichu5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Pichu [178] PlyPichu5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Pichu [179] PlyPichu5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Pichu [180] PlyPichu5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Pichu [181] PlyPichu5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Pichu [284]  6%",
+      "Pichu [285]  6%",
+      "Mr. Game & Watch [108] PlyGamewatch5K_Share_ACTION_Swing1_figatree 6%",
+      "Mr. Game & Watch [109] PlyGamewatch5K_Share_ACTION_Swing3_figatree 6%",
+      "Mr. Game & Watch [110] PlyGamewatch5K_Share_ACTION_Swing4_figatree 6%",
+      "Mr. Game & Watch [111] PlyGamewatch5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mr. Game & Watch [112] PlyGamewatch5K_Share_ACTION_Swing1_figatree 6%",
+      "Mr. Game & Watch [113] PlyGamewatch5K_Share_ACTION_Swing3_figatree 6%",
+      "Mr. Game & Watch [114] PlyGamewatch5K_Share_ACTION_Swing4_figatree 6%",
+      "Mr. Game & Watch [115] PlyGamewatch5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mr. Game & Watch [116] PlyGamewatch5K_Share_ACTION_Swing1_figatree 6%",
+      "Mr. Game & Watch [117] PlyGamewatch5K_Share_ACTION_Swing3_figatree 6%",
+      "Mr. Game & Watch [118] PlyGamewatch5K_Share_ACTION_Swing4_figatree 6%",
+      "Mr. Game & Watch [119] PlyGamewatch5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mr. Game & Watch [120] PlyGamewatch5K_Share_ACTION_Swing1_figatree 6%",
+      "Mr. Game & Watch [121] PlyGamewatch5K_Share_ACTION_Swing3_figatree 6%",
+      "Mr. Game & Watch [122] PlyGamewatch5K_Share_ACTION_Swing4_figatree 6%",
+      "Mr. Game & Watch [123] PlyGamewatch5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mr. Game & Watch [124] PlyGamewatch5K_Share_ACTION_Swing1_figatree 6%",
+      "Mr. Game & Watch [125] PlyGamewatch5K_Share_ACTION_Swing3_figatree 6%",
+      "Mr. Game & Watch [126] PlyGamewatch5K_Share_ACTION_Swing4_figatree 6%",
+      "Mr. Game & Watch [127] PlyGamewatch5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mr. Game & Watch [128] PlyGamewatch5K_Share_ACTION_Swing1_figatree 6%",
+      "Mr. Game & Watch [129] PlyGamewatch5K_Share_ACTION_Swing3_figatree 6%",
+      "Mr. Game & Watch [130] PlyGamewatch5K_Share_ACTION_Swing4_figatree 6%",
+      "Mr. Game & Watch [131] PlyGamewatch5K_Share_ACTION_SwingDash_figatree 6%",
+      "Mr. Game & Watch [134] PlyGamewatch5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Mr. Game & Watch [149] PlyGamewatch5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Mr. Game & Watch [153] PlyGamewatch5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Mr. Game & Watch [177] PlyGamewatch5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Mr. Game & Watch [178] PlyGamewatch5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Mr. Game & Watch [179] PlyGamewatch5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Mr. Game & Watch [180] PlyGamewatch5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Mr. Game & Watch [181] PlyGamewatch5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Mr. Game & Watch [284]  6%",
+      "Mr. Game & Watch [285]  6%",
+      "Roy [108] PlyEmblem5K_Share_ACTION_Swing1_figatree 6%",
+      "Roy [109] PlyEmblem5K_Share_ACTION_Swing3_figatree 6%",
+      "Roy [110] PlyEmblem5K_Share_ACTION_Swing4_figatree 6%",
+      "Roy [112] PlyEmblem5K_Share_ACTION_Swing1_figatree 6%",
+      "Roy [113] PlyEmblem5K_Share_ACTION_Swing3_figatree 6%",
+      "Roy [114] PlyEmblem5K_Share_ACTION_Swing4_figatree 6%",
+      "Roy [115] PlyEmblem5K_Share_ACTION_SwingDash_figatree 6%",
+      "Roy [116] PlyEmblem5K_Share_ACTION_Swing1_figatree 6%",
+      "Roy [117] PlyEmblem5K_Share_ACTION_Swing3_figatree 6%",
+      "Roy [118] PlyEmblem5K_Share_ACTION_Swing4_figatree 6%",
+      "Roy [119] PlyEmblem5K_Share_ACTION_SwingDash_figatree 6%",
+      "Roy [121] PlyEmblem5K_Share_ACTION_Swing3_figatree 6%",
+      "Roy [122] PlyEmblem5K_Share_ACTION_Swing4_figatree 6%",
+      "Roy [123] PlyEmblem5K_Share_ACTION_SwingDash_figatree 6%",
+      "Roy [124] PlyEmblem5K_Share_ACTION_Swing1_figatree 6%",
+      "Roy [125] PlyEmblem5K_Share_ACTION_Swing3_figatree 6%",
+      "Roy [126] PlyEmblem5K_Share_ACTION_Swing4_figatree 6%",
+      "Roy [127] PlyEmblem5K_Share_ACTION_SwingDash_figatree 6%",
+      "Roy [128] PlyEmblem5K_Share_ACTION_Swing1_figatree 6%",
+      "Roy [129] PlyEmblem5K_Share_ACTION_Swing3_figatree 6%",
+      "Roy [130] PlyEmblem5K_Share_ACTION_Swing4_figatree 6%",
+      "Roy [131] PlyEmblem5K_Share_ACTION_SwingDash_figatree 6%",
+      "Roy [134] PlyEmblem5K_Share_ACTION_ItemParasolOpen_figatree 6%",
+      "Roy [149] PlyEmblem5K_Share_ACTION_ItemScopeStart_figatree 6%",
+      "Roy [153] PlyEmblem5K_Share_ACTION_ItemScopeAirStart_figatree 6%",
+      "Roy [177] PlyEmblem5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Roy [178] PlyEmblem5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Roy [179] PlyEmblem5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Roy [180] PlyEmblem5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Roy [181] PlyEmblem5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Roy [284]  6%",
+      "Roy [285]  6%"
+    ]
+  }
+}

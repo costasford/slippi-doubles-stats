@@ -34,146 +34,199 @@
 // Usage: node scripts/extract-hitboxes.mjs <PlXx.dat> [--states 341,342]
 
 import fs from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const DATA = 0x20;
 const ENTRY_SIZE = 24;
 const CREATE_HITBOX = 11;
+// "Adjust Hitbox Damage", documented as code 12 in ftaction.c above
+// ftAction_8007162C: three bits of hitbox id then twenty-three of damage. A
+// move that creates a hitbox and then changes its damage deals both values,
+// and reading only the create command misses the smaller one.
+// Read deliberately, and deliberately not used. A move that creates a hitbox
+// and then adjusts it deals both values, so counting the adjusted one ought to
+// be more complete — and including it drops agreement with the vendored data
+// from 91.90% to 90.91%, which says the vendored source does not model it
+// either. Two transcriptions sharing a blind spot is not evidence the blind
+// spot is correct; it is a thing to settle against a third source before
+// either is trusted on a move that uses this command.
+const ADJUST_HITBOX_DAMAGE = 12;
 // ftAction_803C0870, lengths in words for ids 10 and up.
 const FIGHTER_CMD_WORDS = [
   5, 5, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 7, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 2, 1,
   4,
 ];
 // Subroutine and Goto carry a pointer in a second word.
-const GENERIC_WITH_POINTER = new Set([5, 7]);
+const SUBROUTINE = 5;
+const GOTO = 7;
+const GENERIC_WITH_POINTER = new Set([SUBROUTINE, GOTO]);
 
-const file = process.argv[2];
-if (!file) {
+// Hitbox element, the low bits of spawn_hitbox_4 after base knockback.
+const ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "screw", "poison", "sleep", "9", "10", "11", "grounded", "13", "14", "disabled", "ice"];
+
+/**
+ * Every hitbox a character's file creates, keyed by subaction index.
+ *
+ * @param {Buffer} data the contents of one Pl__.dat
+ * @returns {{ rootName: string, common: Map<number, object[]>, own: Map<number, object[]>, names: Map<number, string> }}
+ */
+export function extractHitboxes(data) {
+  const dataSize = data.readUInt32BE(0x04);
+  const relocCount = data.readUInt32BE(0x08);
+  const rootCount = data.readUInt32BE(0x0c);
+  const refCount = data.readUInt32BE(0x10);
+  const relocStart = DATA + dataSize;
+  const rootStart = relocStart + relocCount * 4;
+  const strStart = rootStart + (rootCount + refCount) * 8;
+
+  const at = (offset) => DATA + offset;
+  const str = (offset) => {
+    let end = strStart + offset;
+    while (end < data.length && data[end] !== 0) end++;
+    return data.subarray(strStart + offset, end).toString("latin1");
+  };
+  const symbol = (offset) => {
+    let end = at(offset);
+    while (end < relocStart && data[end] !== 0) end++;
+    return data.subarray(at(offset), end).toString("latin1");
+  };
+
+  let rootOffset = null;
+  let rootName = null;
+  for (let i = 0; i < rootCount; i++) {
+    const entry = rootStart + i * 8;
+    const name = str(data.readUInt32BE(entry + 4));
+    if (name.startsWith("ftData")) {
+      rootOffset = data.readUInt32BE(entry);
+      rootName = name;
+    }
+  }
+  if (rootOffset === null) return null;
+
+  const relocated = new Set();
+  for (let i = 0; i < relocCount; i++) relocated.add(data.readUInt32BE(relocStart + i * 4));
+
+  const bits = (word, from, width) => (word >>> (32 - from - width)) & ((1 << width) - 1);
+  const signed = (value, width) => (value & (1 << (width - 1)) ? value - (1 << width) : value);
+  const readHitbox = (offset) => {
+    const w0 = data.readUInt32BE(offset);
+    const w1 = data.readUInt32BE(offset + 4);
+    const w2 = data.readUInt32BE(offset + 8);
+    const w3 = data.readUInt32BE(offset + 12);
+    const w4 = data.readUInt32BE(offset + 16);
+    return {
+      id: bits(w0, 6, 3),
+      hitGroup: bits(w0, 9, 3),
+      onlyHitGrabbed: bits(w0, 12, 1) === 1,
+      bone: bits(w0, 13, 8),
+      damage: bits(w0, 22, 10),
+      size: bits(w1, 0, 16) / 256,
+      zOffset: signed(bits(w1, 16, 16), 16) / 256,
+      yOffset: signed(bits(w2, 0, 16), 16) / 256,
+      xOffset: signed(bits(w2, 16, 16), 16) / 256,
+      angle: bits(w3, 0, 9),
+      knockbackGrowth: bits(w3, 9, 9),
+      weightSetKnockback: bits(w3, 18, 9),
+      ignoreThrownFighters: bits(w3, 28, 1) === 1,
+      clank: bits(w3, 30, 1) === 1,
+      rebound: bits(w3, 31, 1) === 1,
+      baseKnockback: bits(w4, 0, 9),
+      element: ELEMENTS[bits(w4, 9, 5)] ?? String(bits(w4, 9, 5)),
+    };
+  };
+
+  // Follows Subroutine and Goto rather than stepping over them. Most of a
+  // character's multi-hit moves and nearly all of their specials keep their
+  // hitboxes in a subroutine, so a walk that only goes forwards finds the
+  // script and misses the move: skipping them lost 222 of 708 moves that the
+  // vendored data has a hitbox for, and gave every one of Marth's Dancing
+  // Blade stages the same four damages.
+  const walkScript = (start, found = [], seen = new Set(), depth = 0) => {
+    if (depth > 8) return found;
+    let offset = start;
+    for (let step = 0; step < 4096; step++) {
+      if (offset < DATA || offset + 4 > relocStart || seen.has(offset)) break;
+      seen.add(offset);
+      const word = data.readUInt32BE(offset);
+      const id = word >>> 26;
+      if (id === 0) break;
+      if (id === CREATE_HITBOX) found.push(readHitbox(offset));
+      if (GENERIC_WITH_POINTER.has(id)) {
+        const pointerField = offset + 4 - DATA;
+        const target = relocated.has(pointerField) ? at(data.readUInt32BE(offset + 4)) : null;
+        if (id === SUBROUTINE) {
+          if (target !== null) walkScript(target, found, seen, depth + 1);
+          offset += 8;
+          continue;
+        }
+        // Goto does not come back.
+        if (target === null) break;
+        offset = target;
+        continue;
+      }
+      if (id < 10) {
+        offset += 4;
+        continue;
+      }
+      const words = FIGHTER_CMD_WORDS[id - 10];
+      if (!words) break;
+      offset += words * 4;
+    }
+    return found;
+  };
+
+  const names = new Map();
+  const readTable = (fieldOffset) => {
+    const out = new Map();
+    if (!relocated.has(rootOffset + fieldOffset)) return out;
+    const tableOffset = data.readUInt32BE(at(rootOffset) + fieldOffset);
+    for (let index = 0; index < 512; index++) {
+      const base = tableOffset + index * ENTRY_SIZE;
+      if (at(base) + ENTRY_SIZE > relocStart) break;
+      const hasName = relocated.has(base);
+      const hasScript = relocated.has(base + 0x0c);
+      if (!hasName && !hasScript) break;
+      if (hasName) names.set(index, symbol(data.readUInt32BE(at(base))));
+      if (!hasScript) continue;
+      const hitboxes = walkScript(at(data.readUInt32BE(at(base + 0x0c))));
+      if (hitboxes.length) out.set(index, hitboxes);
+    }
+    return out;
+  };
+
+  return { rootName, common: readTable(0x0c), own: readTable(0x14), names };
+}
+
+// Only act as a command when run as one; this module is imported too.
+const invokedDirectly = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;
+const file = invokedDirectly ? process.argv[2] : null;
+if (invokedDirectly && !file) {
   console.error("usage: node scripts/extract-hitboxes.mjs <PlXx.dat> [--states 341,342]");
   process.exit(1);
 }
 const statesArg = process.argv.indexOf("--states");
 const wanted = statesArg !== -1 ? new Set(process.argv[statesArg + 1].split(",").map(Number)) : null;
 
-const data = fs.readFileSync(file);
-const dataSize = data.readUInt32BE(0x04);
-const relocCount = data.readUInt32BE(0x08);
-const rootCount = data.readUInt32BE(0x0c);
-const refCount = data.readUInt32BE(0x10);
-const relocStart = DATA + dataSize;
-const rootStart = relocStart + relocCount * 4;
-const strStart = rootStart + (rootCount + refCount) * 8;
-
-const at = (offset) => DATA + offset;
-const str = (offset) => {
-  let end = strStart + offset;
-  while (end < data.length && data[end] !== 0) end++;
-  return data.subarray(strStart + offset, end).toString("latin1");
-};
-
-let rootOffset = null;
-let rootName = null;
-for (let i = 0; i < rootCount; i++) {
-  const entry = rootStart + i * 8;
-  const name = str(data.readUInt32BE(entry + 4));
-  if (name.startsWith("ftData")) {
-    rootOffset = data.readUInt32BE(entry);
-    rootName = name;
-  }
-}
-if (rootOffset === null) {
+if (invokedDirectly) {
+const parsed = extractHitboxes(fs.readFileSync(file));
+if (!parsed) {
   console.error(`no ftData root in ${file}`);
   process.exit(1);
 }
-
-// Every offset in the file that holds a pointer. Reading one that is not
-// relocated would be reading an integer as an address.
-const relocated = new Set();
-for (let i = 0; i < relocCount; i++) relocated.add(data.readUInt32BE(relocStart + i * 4));
-
-const ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "screw", "poison", "sleep", "9", "10", "11", "grounded", "13", "14", "disabled", "ice", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"];
-
-/** Decode one id-11 command: five words, bit fields from spawn_hitbox_0..4. */
-function readHitbox(offset) {
-  const w0 = data.readUInt32BE(offset);
-  const w1 = data.readUInt32BE(offset + 4);
-  const w2 = data.readUInt32BE(offset + 8);
-  const w3 = data.readUInt32BE(offset + 12);
-  const w4 = data.readUInt32BE(offset + 16);
-  const bits = (word, from, width) => (word >>> (32 - from - width)) & ((1 << width) - 1);
-  const signed = (value, width) => (value & (1 << (width - 1)) ? value - (1 << width) : value);
-  return {
-    id: bits(w0, 6, 3),
-    hitGroup: bits(w0, 9, 3),
-    onlyHitGrabbed: bits(w0, 12, 1) === 1,
-    bone: bits(w0, 13, 8),
-    damage: bits(w0, 22, 10),
-    size: bits(w1, 0, 16) / 256,
-    zOffset: signed(bits(w1, 16, 16), 16) / 256,
-    yOffset: signed(bits(w2, 0, 16), 16) / 256,
-    xOffset: signed(bits(w2, 16, 16), 16) / 256,
-    angle: bits(w3, 0, 9),
-    knockbackGrowth: bits(w3, 9, 9),
-    weightSetKnockback: bits(w3, 18, 9),
-    ignoreThrownFighters: bits(w3, 28, 1) === 1,
-    clank: bits(w3, 30, 1) === 1,
-    rebound: bits(w3, 31, 1) === 1,
-    baseKnockback: bits(w4, 0, 9),
-    element: ELEMENTS[bits(w4, 9, 5)] ?? String(bits(w4, 9, 5)),
-  };
-}
-
-/** Walk a command stream, collecting every hitbox it creates. */
-function walkScript(start, seen = new Set()) {
-  const found = [];
-  let offset = start;
-  for (let step = 0; step < 4096; step++) {
-    if (offset < DATA || offset + 4 > relocStart || seen.has(offset)) break;
-    seen.add(offset);
-    const word = data.readUInt32BE(offset);
-    const id = word >>> 26;
-    if (id === 0) break; // end of script
-    if (id === CREATE_HITBOX) found.push({ offset, ...readHitbox(offset) });
-    if (id < 10) {
-      offset += GENERIC_WITH_POINTER.has(id) ? 8 : 4;
-      continue;
-    }
-    const words = FIGHTER_CMD_WORDS[id - 10];
-    if (!words) break;
-    offset += words * 4;
-  }
-  return found;
-}
-
-console.log(`${file}: root ${rootName} at data+0x${rootOffset.toString(16)}\n`);
-
-for (const [label, fieldOffset] of [
-  ["ftData+0x0C", 0x0c],
-  ["ftData+0x14", 0x14],
-]) {
-  const pointerAt = at(rootOffset) + fieldOffset;
-  if (!relocated.has(rootOffset + fieldOffset)) {
-    console.log(`${label}: not a relocated pointer — skipping`);
-    continue;
-  }
-  const tableOffset = data.readUInt32BE(pointerAt);
-  console.log(`${label}: table at data+0x${tableOffset.toString(16)}`);
-
+console.log(`${file}: root ${parsed.rootName}`);
+for (const [label, table] of [["shared motion states", parsed.common], ["the character's own", parsed.own]]) {
+  console.log(`
+${label}: ${table.size} entries create a hitbox`);
   let printed = 0;
-  let withScript = 0;
-  for (let index = 0; index < 512; index++) {
-    const entry = at(tableOffset) + index * ENTRY_SIZE;
-    if (entry + ENTRY_SIZE > relocStart) break;
-    const scriptFieldOffset = tableOffset + index * ENTRY_SIZE + 0x0c;
-    const nameFieldOffset = tableOffset + index * ENTRY_SIZE;
-    if (!relocated.has(nameFieldOffset) && !relocated.has(scriptFieldOffset)) break;
-    const name = relocated.has(nameFieldOffset) ? readSymbol(data.readUInt32BE(at(nameFieldOffset))) : "";
-    if (!relocated.has(scriptFieldOffset)) continue;
-    withScript++;
-    const hitboxes = walkScript(at(data.readUInt32BE(at(scriptFieldOffset))));
-    if (!hitboxes.length) continue;
+  for (const [index, hitboxes] of table) {
     if (wanted && !wanted.has(index)) continue;
+    if (!wanted && printed >= 12) {
+      console.log(`  ... stopping after 12`);
+      break;
+    }
     printed++;
-    console.log(`\n  [${index}] ${name}`);
+    console.log(`
+  [${index}] ${parsed.names.get(index) ?? ""}`);
     for (const h of hitboxes) {
       console.log(
         `      ${String(h.damage).padStart(3)}%  angle ${String(h.angle).padStart(3)}  kbg ${String(h.knockbackGrowth).padStart(3)}  ` +
@@ -181,17 +234,6 @@ for (const [label, fieldOffset] of [
           `${h.element}${h.onlyHitGrabbed ? "  only-hit-grabbed" : ""}${h.ignoreThrownFighters ? "  ignores-thrown" : ""}`,
       );
     }
-    if (printed >= 12 && !wanted) {
-      console.log(`\n  ... stopping after 12 of the entries that create hitboxes`);
-      break;
-    }
   }
-  console.log(`\n  ${withScript} entries carry a script`);
 }
-
-/** A symbol name lives in the data block, not the string table. */
-function readSymbol(offset) {
-  let end = at(offset);
-  while (end < relocStart && data[end] !== 0) end++;
-  return data.subarray(at(offset), end).toString("latin1");
 }
