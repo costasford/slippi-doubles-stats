@@ -75,15 +75,50 @@ That is damage, size, the three offsets, angle, knockback growth, weight-set
 knockback, base knockback and element — every number the wiki tables
 approximate, at the bit position the game reads it from.
 
-## What is still to do
+## The subaction table, and reading a script
 
-Locating the subaction table inside the fighter data. The decompilation has not
-named that field yet: `ftData` in `src/melee/ft/types.h` is largely `x1C`, `x20`,
-`x30` and friends, and the three that are named are animation joints (`x1C`,
-`x20`) and hurtboxes (`x30`). Two ways forward, and they check each other:
-read how `ftdata.c` uses the unnamed fields, or scan the data block for runs of
-well-formed commands and verify the ones found against a character whose moves
-we already have from the wiki.
+`ftdata.c` finds it. At line 1717 it walks `fp->ft_data->x14[i]`, and at 1743
+it indexes the same table by `msid` — the motion state. The entries are
+`Fighter_WaitAnimData` (`src/melee/ft/types.h`), 24 bytes each:
+
+```c
+typedef struct Fighter_WaitAnimData {
+    char* x0;         // archive symbol name
+    s32 x4;           // offset into the animation file
+    s32 x8;           // its size
+    CmdUnion* xC;     // the subaction script
+    s32 x10_animCurrFlags;
+    uintptr_t x14;    // the resolved animation pointer
+} Fighter_WaitAnimData;
+```
+
+`CmdUnion` is the union above. `ftData+0xC` holds the shared motion states and
+`ftData+0x14` the character's own; for Sheik that is 333 entries with a script
+and 16 respectively.
+
+The stream is read by `ftAction_8007349C`. Each command's first six bits are
+its id. Ids under 10 are the generic ones in `lbcommand.c` — timers, set loop,
+execute loop, subroutine, return, goto — one word each, except Subroutine and
+Goto, which carry a pointer in a second word. Ids from 10 up are the fighter
+commands, and their lengths in words are `ftAction_803C0870[id - 10]`. Id 0
+ends the script. Id 11 creates a hitbox: five words, `spawn_hitbox_0..4`.
+
+`scripts/extract-hitboxes.mjs` does all of this.
+
+## That it is being read correctly
+
+Run against `PlSk.dat` it finds 162 hitboxes, and the ones with a published
+figure agree with it: jab 1 4%, jab 2 3%, dash attack 10% into 7%, forward
+tilt 7%, up tilt 8% and 4%, down tilt 8%, forward smash 5% then 10%. The
+character's own table carries Sheik's needles at 3% slash, knockback growth
+34, base knockback 24 — one of the moves the vendored frame data has no entry
+for at all.
+
+The flags check the bit offsets, which nothing else would. Exactly one hitbox
+in the whole file has `only_hit_grabbed` set, and it is `CatchAttack` — the
+pummel, 3%, weight-set knockback 30. A hitbox that can only touch somebody you
+are already holding is the one place that bit belongs, and a wrong offset
+would have scattered it across unrelated moves instead of landing on that one.
 
 ## Why it is worth doing
 
