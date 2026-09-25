@@ -85,10 +85,41 @@ function beingHit(actionStateId) {
   );
 }
 
-function isTickShape(post, before) {
+/** Far enough out that the camera has left them behind. */
+function offCamera(post) {
+  return Math.abs(post?.positionX ?? 0) > 100 || Math.abs(post?.positionY ?? 0) > 100;
+}
+
+// The shape without the state test: exactly a point, and no hitlag.
+function isTickDamage(post, before) {
   if (!post || !before) return false;
   if (Math.abs((post.percent ?? 0) - (before.percent ?? 0) - TICK_DAMAGE) > EPSILON) return false;
-  if ((post.hitlagRemaining ?? 0) !== 0) return false;
+  return (post.hitlagRemaining ?? 0) === 0;
+}
+
+/** Somebody has hold of them: grabbed, held, or in the air from a throw. */
+function inSomebodysHands(actionStateId) {
+  return (
+    isGrabbed(actionStateId) ||
+    isCommandGrabbed(actionStateId) ||
+    (actionStateId >= 239 && actionStateId <= 242) ||
+    (actionStateId >= 271 && actionStateId <= 274)
+  );
+}
+
+function isTickShape(post, before) {
+  if (!isTickDamage(post, before)) return false;
+  // A player somebody has hold of is never this, wherever they are. Their
+  // damage has a source by definition, and a fighter being carried off the
+  // side of the screen is exactly the case that would otherwise be swept up.
+  if (inSomebodysHands(post.actionStateId)) return false;
+  // Past that, out beyond the camera the state does not matter. The glass
+  // charges a player it has left behind whatever they are doing, and being in
+  // hitstun does not stop it -- nor can anything reach them out there to do
+  // it instead. Three of these sat at (-211, 152), (-100, 205) and
+  // (-198, 179), taking their point with every other player 190 to 271 units
+  // away, and each was refused for being in a hit state.
+  if (offCamera(post)) return true;
   return !beingHit(post.actionStateId);
 }
 
