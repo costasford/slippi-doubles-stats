@@ -264,14 +264,27 @@ export function extractHitboxes(data) {
       }
       if (id === ASYNC) {
         // timer = value - frame_count, against a frame count that only ever
-        // goes up. So it waits until frame `value` if that is still ahead,
-        // and if the script is already past it the timer comes out negative
-        // and the command costs nothing. It never winds the clock back, which
-        // is what makes it usable inside a loop: the first time round it sets
-        // the frame, and every time after it is a no-op and the Syncs in the
-        // body carry the move forward. Reading it as an assignment gave every
-        // iteration of Mario's down aerial the same seven windows instead of
-        // the eight distinct ones the move has.
+        // goes up, so it waits until frame `value` -- and never winds the
+        // clock back, which is what makes it usable inside a loop.
+        //
+        // It costs nothing when the script is already past `value`: the timer
+        // comes out negative and the stream carries straight on.
+        //
+        // Making it cost a frame instead was tried, on the strength of Kirby's
+        // neutral aerial, whose vendored windows are 10-10, 11-17, 18-29 and
+        // 30-34 -- a one-frame window that only appears if the backwards
+        // Async after the create takes a frame. It is the wrong reading, and
+        // the move that shows it is Captain Falcon's up aerial: it creates its
+        // last two hitboxes on frame 14, then does Async 13, already past,
+        // then clears. Free, the clear lands on 14 and those hitboxes are
+        // never live. Costing a frame, they are live on 14 -- and 948 real
+        // hits of that move land only on frames 6 to 13, which is why
+        // src/framedata.mjs already corrects the vendored data for carrying a
+        // hit there.
+        //
+        // So Kirby's 10-10 is the transcription's own phantom, of exactly the
+        // kind this reader keeps finding, and taking it for evidence was
+        // taking a transcription for ground truth.
         frame = Math.max(frame, value);
         offset += 4;
         continue;

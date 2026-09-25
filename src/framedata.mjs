@@ -108,10 +108,17 @@ function discDamages(characterName, move) {
   if (!hitboxes) return null;
   const damages = new Set();
   for (const hitbox of hitboxes) {
-    if (typeof hitbox?.damage === "number") damages.add(hitbox.damage);
-    for (const window of hitbox.windows ?? []) {
-      if (typeof window?.damage === "number") damages.add(window.damage);
+    // What a hitbox deals is what it carries while it is out, which is not
+    // always what it was created with. Kirby's neutral aerial is created at
+    // 12% and adjusted before the hitbox is ever live, so its windows carry
+    // 10, 8 and 6 and the 12 never touches anybody; offering it would be
+    // offering a damage the move cannot deal.
+    const windows = (hitbox.windows ?? []).filter((window) => typeof window?.damage === "number");
+    if (windows.length) {
+      for (const window of windows) damages.add(window.damage);
+      continue;
     }
+    if (typeof hitbox?.damage === "number") damages.add(hitbox.damage);
   }
   return damages.size ? [...damages] : null;
 }
@@ -397,10 +404,16 @@ function discWindows(characterName, move) {
   const hitboxes = character?.[index]?.hitboxes;
   if (!hitboxes?.length) return null;
   const frames = new Set();
+  // A hitbox still out when the script stops runs to the end of the animation,
+  // which the script does not state; the animation length is the only thing
+  // that does. Dropping those windows instead would lose the move's whole
+  // active stretch -- 285 of them across the cast, though none in the moves
+  // wired below.
+  const openEnd = (move.totalFrames ?? 0) - 1;
   for (const hitbox of hitboxes) {
     for (const { start, end } of hitbox.windows ?? []) {
-      if (end == null) continue;
-      for (let f = start; f <= end; f++) frames.add(f);
+      const last = end == null ? openEnd : end;
+      for (let f = start; f <= last; f++) frames.add(f);
     }
   }
   if (!frames.size) return null;
