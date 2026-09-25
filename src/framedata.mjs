@@ -26,6 +26,7 @@ import libmeleeStates from "./data/framedata-libmelee-states.json" with { type: 
 import moveReach from "./data/move-reach.json" with { type: "json" };
 import spentSpan from "./data/spent-span-moves.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
+import disc from "./data/framedata-disc.json" with { type: "json" };
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
 // but the frame data keys them separately as Popo (the one you control)
@@ -40,6 +41,42 @@ const FRAMEDATA_NAME_OVERRIDES = {
 
 function movesFor(characterName) {
   return framedata[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
+}
+
+/**
+ * The hitboxes the game's own file creates for this move, where they are known.
+ *
+ * framedata.json records the subactionIndex every move was read from, and the
+ * disc data is keyed the same way, so a move can be looked up in the game's
+ * own script rather than in somebody's transcription of it.
+ *
+ * Over the 745 moves both describe, the two agree on damage for 705. Every
+ * one of the 40 that differ disagrees about how many hitboxes there are, never
+ * about what a hitbox deals, and the vendored list is the larger every time:
+ * every damage the game creates is already in it, 40 times out of 40. So
+ * preferring the disc here can only withdraw a candidate damage, never lose
+ * one the game really deals — which is why three runs of the instance-truth
+ * harness came back identical to the cell.
+ *
+ * 39 of the 40 are the transcription running past the end of a subaction's
+ * script into later ones: its aerial Judge at subaction 306 reads 2/4/6/8/3,
+ * which is subactions 306 to 310 taken one damage each, where Judge deals the
+ * same damage airborne as grounded and both sources agree grounded is
+ * 2, 4, 6, 8, 3, 12, 14, 4, 32. The disc returns exactly that. The fortieth is
+ * Ness's yo-yo down smash, three subactions under one animation name, which
+ * the vendored data unions and the game gives separate action states.
+ * See scripts/diff-hitbox-data.mjs and docs/hitbox-data-from-the-disc.md.
+ *
+ * Only damage and the fields beside it come from here. Hit windows do not:
+ * they would have to be derived from the same scripts' timers, and that needs
+ * the command that clears a hitbox, which the decompilation has not named.
+ */
+function discHitboxes(characterName, move) {
+  const index = move?.subactionIndex;
+  if (index == null) return null;
+  const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
+  const entry = character?.[index];
+  return entry?.hitboxes?.length ? entry.hitboxes : null;
 }
 
 /**
@@ -366,7 +403,7 @@ export function getMoveDamageRange(characterName, actionStateId) {
   let min = Infinity;
   let max = 0;
   for (const move of entries) {
-    for (const hitbox of move?.hitboxes ?? []) {
+    for (const hitbox of discHitboxes(characterName, move) ?? move?.hitboxes ?? []) {
       if (typeof hitbox?.damage !== "number") continue;
       min = Math.min(min, hitbox.damage);
       max = Math.max(max, hitbox.damage);
@@ -385,7 +422,7 @@ export function getMoveHitboxDamages(characterName, actionStateId) {
   const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
   const damages = new Set();
   for (const move of entries) {
-    for (const hitbox of move?.hitboxes ?? []) {
+    for (const hitbox of discHitboxes(characterName, move) ?? move?.hitboxes ?? []) {
       if (typeof hitbox?.damage === "number" && hitbox.damage > 0) damages.add(hitbox.damage);
     }
   }
