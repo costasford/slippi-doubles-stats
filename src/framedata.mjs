@@ -375,13 +375,23 @@ const SPECIAL_WINDOW_CORRECTIONS = {
 // frame earlier throughout, and Game & Watch's script runs 63 frames against
 // an 11-frame animation, so which number the action state counter wraps by is
 // an open question rather than a detail.
+//
+// State 355 is the grab at the start of Falcon Dive and Flame Choke
+// (SpecialHiCatch), and it is the clearest case in the cast. Over the same
+// replays, 118 hits of Captain Falcon's landed on counters 1, 2 and 15, 116
+// of them on 1; the windows in use are 3-4 and cover none of them, and the
+// script says 1-2. Ganondorf's 97 hits landed on counters 2, 6, 10 and 14,
+// 23 to 27 on each; the windows in use are 4, 8 and 12 and cover none of
+// them, and the script says 2, 6, 10 and 14 -- every hit, to the frame.
+// Both were two frames late and unusable for these moves.
 const DISC_WINDOW_MOVES = {
-  "Captain Falcon": [48],
+  "Captain Falcon": [48, 355],
   Fox: [48],
   Falco: [48],
   Sheik: [48],
   Link: [48],
   "Young Link": [48],
+  Ganondorf: [355],
 };
 
 /**
