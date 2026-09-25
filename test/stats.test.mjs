@@ -6,6 +6,7 @@ import { computeKnockouts } from "../src/doublesKnockouts.mjs";
 import { generateDoublesOverallStats } from "../src/doublesOverall.mjs";
 import { isMagnifyingGlassTick } from "../src/magnifyingGlass.mjs";
 import { resolveAttacker } from "../src/resolveAttacker.mjs";
+import { getMoveDamageRange, getMoveHitboxDamages } from "../src/framedata.mjs";
 import disc from "../src/data/framedata-disc.json" with { type: "json" };
 import framedata from "../src/data/framedata.json" with { type: "json" };
 
@@ -140,4 +141,25 @@ test("the disc data covers every subaction the vendored data indexes", () => {
     if (read < 0 || highest > read + TRAILING_WITHOUT_HITBOXES) short.push(`${character}: vendored indexes up to ${highest}, the disc data stops at ${read}`);
   }
   assert.deepEqual(short, [], "characters whose disc data stops short");
+});
+
+// Shield Breaker and Flare Blade have their damage written over every frame
+// of the release with a figure computed from the charge held
+// (ftmarsspecialn.c), so the small number in the file is where the move's
+// range starts and the fully-charged release's state holds where it ends.
+// Without this a part-charged Shield Breaker's real attacker gets refused,
+// which was the one hit in 45,656 that reading damages from the game's own
+// files got wrong.
+test("a charge move's range runs to its fully-charged damage", () => {
+  for (const [character, uncharged, full] of [["Marth", 7, 28], ["Roy", 6, 50]]) {
+    for (const state of [343, 347]) {
+      assert.deepEqual(getMoveDamageRange(character, state), { min: uncharged, max: full }, `${character} state ${state}`);
+      // The exact-damage set stays as declared: a part-charged release equals
+      // neither end, so it cannot be fitted exactly and must not appear to be.
+      assert.deepEqual(getMoveHitboxDamages(character, state), [uncharged], `${character} state ${state} exact set`);
+    }
+    for (const state of [344, 348]) {
+      assert.deepEqual(getMoveDamageRange(character, state), { min: full, max: full }, `${character} state ${state} is not rewritten`);
+    }
+  }
 });

@@ -284,6 +284,52 @@ and the script creates none. They stood out because a charge move's damage is
 not in the file, and every source that tried to put it there had to invent
 something.
 
+### Where the file carries both ends, and where it does not
+
+Shield Breaker is the case where the file answers the question itself. The
+release is two motion states, not one: `ftMs_MS_SpecialNEnd0` for a release
+that was not charged to full and `ftMs_MS_SpecialNEnd1` for one that was, and
+the rewrite above runs under `if (fp->cmd_vars[0] == 0)` -- only in the first.
+So the state that declares the small number is exactly the state whose damage
+is not that number, and the state next to it declares the largest the move can
+deal and is left alone. Grounded those are action states 343 and 344, aerial
+347 and 348, which hold Marth's 7 and 28 and Roy's 6 and 50. Roy's motion state
+table in `ftemblem.c` is Marth's callbacks entry for entry, which is why Flare
+Blade charges the same way and sits on the same states.
+
+`getMoveDamageRange` runs a state's declared damage up to its fully-charged
+counterpart's for those eight states. The exact-damage set is left as
+declared, because a part-charged release equals neither end and should not
+look like it does; recognising it is move timing's job, gated by the range.
+
+The other moves in the table look like they might take the same treatment and
+do not. Two of them show why:
+
+```c
+/* Giant Punch, ftdonkeyspecialn.c */
+fp->mv.dk.specialn.x10 + (fp->mv.dk.specialn.xC *
+                          donkey_attr->SpecialN.x30_DAMAGE_PER_SWING)
+
+/* Green Missile, ftluigispecials.c */
+fp->mv.lg.SpecialS.chargeFrames * sa->x14_LUIGI_GREENMISSILE_DAMAGE_SLOPE +
+                                  sa->x10_LUIGI_GREENMISSILE_DAMAGE_TILT
+```
+
+Both ceilings are in the character's attribute block, not in a second
+subaction. Donkey Kong does have a second `SpecialN` subaction declaring 18 and
+30, and Luigi a second `SpecialS` declaring 25, and either would make a
+plausible-looking ceiling -- but Luigi's 25 is the **misfire**, which the
+rewrite explicitly excludes with `!fp->mv.lg.SpecialS.isMisfire`, and taking it
+as a charge ceiling would be the same accident that made the vendored data
+right about Shield Breaker. A number that happens to be near the answer is not
+the answer.
+
+Those ceilings are reachable. `ftData+0x4` is `ext_attr`, the character's own
+attribute block, and the decompilation names the fields with their offsets --
+`x30_DAMAGE_PER_SWING`, `x14_LUIGI_GREENMISSILE_DAMAGE_SLOPE`,
+`x10_LUIGI_GREENMISSILE_DAMAGE_TILT`. Reading it is a separate extraction with
+its own checks, and until it exists these moves keep the range they have.
+
 ## Why it is worth doing
 
 Not only to fill the 24 frame-data gaps behind errors that are left. The damage

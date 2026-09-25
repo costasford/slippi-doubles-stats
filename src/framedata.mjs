@@ -394,6 +394,57 @@ function getSpecialEntry(characterName, actionStateId) {
   return index.get(subaction) ?? null;
 }
 
+// Moves whose damage the game writes at runtime, so that the figure in the
+// file is a placeholder rather than what the hitbox deals.
+//
+// ftmarsspecialn.c walks the live hitboxes every frame of the release and
+// overwrites each one's damage:
+//
+//     ftColl_8007ABD0(&fp->x914[i],
+//         (float) (da->x4 + fp->mv.ms.specialn.cur_frame / 30 * da->x8), gobj);
+//
+// a base attribute plus an increment for every 30 frames of charge held. It
+// runs under `if (fp->cmd_vars[0] == 0)`, the branch for a release that was
+// not charged to full, which is motion state SpecialNEnd0 -- so the state
+// that declares the small number is exactly the state whose damage is not
+// that number. The fully-charged release, SpecialNEnd1, is a separate state
+// and is not rewritten, so its declared damage stands.
+//
+// Both ends are therefore in the file, on the two states: grounded 343 and
+// 344, aerial 347 and 348, which are Marth's 7 and 28 and Roy's 6 and 50.
+// Roy's motion state table (ftemblem.c) is Marth's callbacks entry for entry,
+// which is why Flare Blade charges the same way and sits on the same states.
+//
+// Measured: without this, a Falco taking 12.00 from a part-charged aerial
+// Shield Breaker had its real attacker refused, because move timing weighed
+// 12 against a range of 7 to 7 (Game_20250418T223553.slp frame 325). It was
+// the only hit in 45,656 that preferring the game's own damages got wrong.
+//
+// The vendored transcription passed that hit by accident: its reader ran off
+// the end of subaction 301 into 302 and the value it wrongly collected was
+// the fully-charged one, so its range came out 7 to 28 for the wrong reason.
+//
+// Only the exact-damage set stays as declared. A part-charged release deals
+// something between the two ends and equals neither, so it cannot be fitted
+// exactly and should not be; it is move timing, gated by this range, that has
+// to recognise it.
+const CHARGE_RELEASE_STATES = {
+  Marth: { 343: 344, 347: 348 },
+  Roy: { 343: 344, 347: 348 },
+};
+
+/** The fully-charged counterpart's damage, for a state the game rewrites at runtime. */
+function chargedCeiling(characterName, actionStateId) {
+  const charged = CHARGE_RELEASE_STATES[characterName]?.[actionStateId];
+  if (charged == null) return null;
+  const entry = getSpecialEntry(characterName, charged);
+  let max = 0;
+  for (const hitbox of discHitboxes(characterName, entry) ?? entry?.hitboxes ?? []) {
+    if (typeof hitbox?.damage === "number") max = Math.max(max, hitbox.damage);
+  }
+  return max > 0 ? max : null;
+}
+
 /**
  * The damage each hitbox of the move behind this action state deals, as a
  * {min, max} range — used as a sanity check on hit-frame matches, since a
@@ -417,7 +468,11 @@ export function getMoveDamageRange(characterName, actionStateId) {
       max = Math.max(max, hitbox.damage);
     }
   }
-  if (max > 0) return { min: min === Infinity ? max : min, max };
+  if (max > 0) {
+    // A charge move's declared damage is where its range starts, not where it ends.
+    const ceiling = chargedCeiling(characterName, actionStateId);
+    return { min: min === Infinity ? max : min, max: ceiling != null && ceiling > max ? ceiling : max };
+  }
   // Moves the vendored data has nothing for — see the getup and ledge supplement below.
   return getSupplementalDamageRange(characterName, actionStateId);
 }
