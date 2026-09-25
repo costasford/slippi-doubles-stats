@@ -120,6 +120,37 @@ pummel, 3%, weight-set knockback 30. A hitbox that can only touch somebody you
 are already holding is the one place that bit belongs, and a wrong offset
 would have scattered it across unrelated moves instead of landing on that one.
 
+## Against the vendored data, all 26 characters
+
+`src/data/framedata.json` records the `subactionIndex` every move was read
+from, which is how hitboxes come out of `Pl__.dat`, so the two join with
+nothing in between. `scripts/diff-hitbox-data.mjs` does it. Of 506 moves with
+hitboxes on both sides, 473 agree on damage exactly and 33 do not.
+
+**Every one of the 33 is the vendored data, and it is one fault.** They are all
+aerial specials, and they have a shape: each entry holds its own damage plus
+the damages of the entries that follow it. Game & Watch's aerial Judge reads
+`2/3/4/6/8`, then `3/4/6/8`, then `3/6/8`, then `3/8` — shrinking suffixes.
+Marth's aerial Dancing Blade reads `4/5`, `5/6`, `5/6`, `6/10`, `10/12`. That
+is a parser running off the end of one subaction into the next.
+
+It can be settled without appealing to anything outside the two sources. Judge
+deals the same damage in the air as on the ground, and so does Dancing Blade.
+Both sources agree on the grounded values — Judge `2, 4, 6, 8, 3, 12, 14, 4,
+32`, Dancing Blade `4, 5, 5, 6, 10, 12, 10, 14` — and the extraction returns
+exactly those numbers for the aerial subactions, while the vendored data does
+not. The aerial figures must equal the grounded ones, so the extraction is
+right and the vendored data is wrong on all 33.
+
+This reader had the same fault first, twice, and both are worth keeping written
+down because they are the reason to distrust a number before checking it.
+Stepping over `Subroutine` rather than following it lost 222 of 708 moves and
+gave every stage of Dancing Blade the same four damages. Walking past `Return`
+instead of stopping read whatever script happened to lie next in the file,
+which put a 2% hitbox belonging to another move into all nine Judge numbers.
+Agreement went 90.74% to 91.90% to 93.48% as each was fixed, and the residue
+after that was not ours.
+
 ## Why it is worth doing
 
 Not only to fill the 24 frame-data gaps behind errors that are left. The damage

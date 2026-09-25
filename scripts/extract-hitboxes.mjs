@@ -58,6 +58,11 @@ const FIGHTER_CMD_WORDS = [
 ];
 // Subroutine and Goto carry a pointer in a second word.
 const SUBROUTINE = 5;
+// Return ends the stream it is in and hands control back to the caller.
+// Walking past it reads whatever script happens to sit next in the file: that
+// is what put a 2% hitbox belonging to another move into all nine of Game &
+// Watch's Judge numbers.
+const RETURN = 6;
 const GOTO = 7;
 const GENERIC_WITH_POINTER = new Set([SUBROUTINE, GOTO]);
 
@@ -149,7 +154,7 @@ export function extractHitboxes(data) {
       seen.add(offset);
       const word = data.readUInt32BE(offset);
       const id = word >>> 26;
-      if (id === 0) break;
+      if (id === 0 || id === RETURN) break;
       if (id === CREATE_HITBOX) found.push(readHitbox(offset));
       if (GENERIC_WITH_POINTER.has(id)) {
         const pointerField = offset + 4 - DATA;
