@@ -230,14 +230,17 @@ export function extractHitboxes(data) {
     let loopsBackAt = null;
     let truncated = false;
 
+    // A window carries the damage that was on the hitbox while it was open,
+    // which is not always the damage the create command gave it.
     const close = (open, endFrame) => {
       const entry = byOffset.get(open.offset);
       if (!entry) return;
+      if (endFrame != null && endFrame < open.start) return;
       if (entry.windows.length >= MAX_WINDOWS) {
         truncated = true;
         return;
       }
-      entry.windows.push({ start: open.start, end: endFrame });
+      entry.windows.push({ start: open.start, end: endFrame, damage: open.damage });
     };
 
     for (let step = 0; step < MAX_STEPS; step++) {
@@ -319,7 +322,7 @@ export function extractHitboxes(data) {
       if (id === WAIT_FOR_ANIM) break;
       if (id === CREATE_HITBOX) {
         if (!byOffset.has(offset)) {
-          byOffset.set(offset, { hitbox: readHitbox(offset), windows: [] });
+          byOffset.set(offset, { hitbox: readHitbox(offset), windows: [], adjusted: new Set() });
           order.push(offset);
         }
         const slot = byOffset.get(offset).hitbox.id;
@@ -327,8 +330,30 @@ export function extractHitboxes(data) {
         // that is already occupied ends what was there.
         const previous = live.get(slot);
         if (previous) close(previous, frame - 1);
-        live.set(slot, { offset, start: frame });
+        live.set(slot, { offset, start: frame, damage: byOffset.get(offset).hitbox.damage });
         offset += FIGHTER_CMD_WORDS[id - 10] * 4;
+        continue;
+      }
+      // Sets a live hitbox's damage to something else. lb/types.h gives it
+      // opcode 6, idx 3, value 23, and ftAction_8007162C does
+      // ftColl_8007ABD0(&fp->x914[idx], value) -- the same call a charge move
+      // uses. A move that creates a hitbox and then adjusts it deals both
+      // figures, so the second one is recorded against the create command it
+      // changes. Whether to count it is a question for the diff, not for here.
+      if (id === ADJUST_HITBOX_DAMAGE) {
+        const slot = bits(word, 6, 3);
+        const open = live.get(slot);
+        const damage = bits(word, 9, 23);
+        if (open && damage !== open.damage) {
+          // The hitbox stays out; what it deals changes. That is a clean hit
+          // becoming a late one, and it is two windows, not one: Link's up
+          // aerial is 16% from frame 5 and 12% from frame 8, out until 49.
+          close(open, frame - 1);
+          live.set(slot, { offset: open.offset, start: frame, damage });
+          const entry = byOffset.get(open.offset);
+          if (entry) entry.adjusted.add(damage);
+        }
+        offset += 4;
         continue;
       }
       if (id === CLEAR_HITBOXES) {
@@ -349,7 +374,10 @@ export function extractHitboxes(data) {
     // ends, and the script does not say when that is; null says so.
     for (const open of live.values()) close(open, null);
     return {
-      hitboxes: order.map((offset) => ({ ...byOffset.get(offset).hitbox, windows: byOffset.get(offset).windows })),
+      hitboxes: order.map((offset) => {
+        const entry = byOffset.get(offset);
+        return { ...entry.hitbox, windows: entry.windows, adjustedDamages: [...entry.adjusted].filter((d) => d > 0).sort((a, b) => a - b) };
+      }),
       // How far the script ran, where it starts over, and whether it was cut
       // off at MAX_FRAME rather than stopping on its own.
       frames: frame,
