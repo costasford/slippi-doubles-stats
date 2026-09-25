@@ -2511,10 +2511,40 @@ function comboIsWith(frames, frameNumber, playerIndex, victimIndex) {
  * combo count. This rule cannot see those, and where it answers anyway it can
  * answer with the wrong player.
  */
+/**
+ * Whoever threw this player, if they are in the air because somebody threw
+ * them and it can be said who.
+ *
+ * A thrown fighter is a projectile with a body: when it lands on somebody the
+ * collision freezes both of them, and the thrown player takes no damage from
+ * it. That is precisely the shape landedSomething reads as having connected --
+ * fresh hitlag without damage -- so a flying body looks like an attacker, and
+ * the signature rule credited it. The game credits the thrower.
+ *
+ * PAIRS already holds the mapping, each thrown state against the throw states
+ * that produce it, Donkey Kong's cargo throws included.
+ */
+function throwerBehind(frames, frameNumber, candidateIdx, victimIndex, playerIndices) {
+  const post = frames?.[frameNumber]?.players?.[candidateIdx]?.post;
+  const pair = post ? PAIRS[post.actionStateId] : null;
+  if (!pair) return undefined;
+  const throwers = playerIndices.filter((i) => {
+    if (i === candidateIdx || i === victimIndex) return false;
+    const other = frames[frameNumber]?.players?.[i]?.post;
+    return !!other && pair.attackerStates.includes(other.actionStateId);
+  });
+  return throwers.length === 1 ? throwers[0] : null;
+}
+
 function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices) {
   if (!frames) return null;
   const showing = playerIndices.filter((i) => i !== victimIndex && landedSomething(frames, frameNumber, i));
   if (showing.length !== 1) return null;
+  // undefined: not a thrown body. null: thrown, and whose cannot be told, so
+  // there is no answer here rather than the wrong one.
+  const thrower = throwerBehind(frames, frameNumber, showing[0], victimIndex, playerIndices);
+  if (thrower === null) return null;
+  if (thrower !== undefined) return { index: thrower, method: "thrown-signature" };
   // Nobody else may be mid-combo on somebody other than this victim. A
   // fighter already working on one player records nothing when they hit
   // another (ftColl_800763C0), so such a player can be the real attacker with
