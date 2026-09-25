@@ -194,3 +194,18 @@ test("hit windows read from the game's scripts match the known pummel frames", (
   const odd = Object.keys(disc.characters).filter((c) => window(c, PUMMEL_SUBACTION).length !== 1);
   assert.deepEqual(odd, [], "characters whose pummel is not one stretch of frames");
 });
+
+// A hitbox does not have to keep the damage it was created with: command 12
+// sets a live one's damage to something else, which is how a clean hit
+// becomes a late one. These four are confirmed on the frames and figures of
+// real hits, and every late figure is one no other source in this project
+// carries -- the vendored data reads the command as a window boundary and
+// keeps only the damage the hitbox started with.
+test("a hitbox that changes damage offers both figures", () => {
+  assert.deepEqual(getMoveHitboxDamages("Link", 68), [12, 16]);
+  assert.deepEqual(getMoveHitboxDamages("Young Link", 68), [12, 15]);
+  assert.deepEqual(getMoveDamageRange("Link", 69), { min: 19, max: 22 });
+  assert.deepEqual(getMoveDamageRange("Young Link", 69), { min: 14, max: 21 });
+  // A move whose hitboxes never change keeps exactly what it was created with.
+  assert.deepEqual(getMoveHitboxDamages("Fox", 65), [9, 12]);
+});

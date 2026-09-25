@@ -78,6 +78,44 @@ const DISC_DISABLED = process.env.SDS_DISABLE_DISC === "1";
  * they would have to be derived from the same scripts' timers, and that needs
  * the command that clears a hitbox, which the decompilation has not named.
  */
+/**
+ * Every damage a move's hitboxes deal, including the ones they change to.
+ *
+ * A hitbox does not have to keep the damage it was created with. Command 12
+ * sets a live hitbox's damage to something else (ftAction_8007162C), which is
+ * how a clean hit becomes a late one, and the extraction splits the window
+ * there so each stretch of frames carries what the hitbox dealt over it. Six
+ * moves in the cast do this, and the second figure is in no other source: the
+ * vendored data reads the command as a window boundary -- its windows for
+ * Link's up aerial are 5-7 and 8-49, exactly where the damage changes -- and
+ * then keeps only the damage the hitbox started with.
+ *
+ * Confirmed on the frames and figures of real hits over replays 600-999:
+ *
+ *   Link up aerial      16% at counter 5, 12% at 19
+ *   Young Link up air   15% at 5, 6, 7;  12% at 9, 11, 13, 14, 16, 21, 32
+ *   Link down aerial    22% at 15;       19% at 19, 21, 24, 25, 30, 39
+ *   Young Link dair     14% at 13, 14;   17% at 18 through 36
+ *
+ * Every one of those late figures is exact and none of them is in the vendored
+ * data. Yoshi's dash attack and Kirby's down smash are the other two and
+ * neither turned up a late hit in 400 games, so they rest on the command
+ * alone; the command is not in doubt, only how often those two moves land
+ * late.
+ */
+function discDamages(characterName, move) {
+  const hitboxes = discHitboxes(characterName, move);
+  if (!hitboxes) return null;
+  const damages = new Set();
+  for (const hitbox of hitboxes) {
+    if (typeof hitbox?.damage === "number") damages.add(hitbox.damage);
+    for (const window of hitbox.windows ?? []) {
+      if (typeof window?.damage === "number") damages.add(window.damage);
+    }
+  }
+  return damages.size ? [...damages] : null;
+}
+
 function discHitboxes(characterName, move) {
   if (DISC_DISABLED) return null;
   const index = move?.subactionIndex;
@@ -544,10 +582,11 @@ export function getMoveDamageRange(characterName, actionStateId) {
   let min = Infinity;
   let max = 0;
   for (const move of entries) {
-    for (const hitbox of discHitboxes(characterName, move) ?? move?.hitboxes ?? []) {
-      if (typeof hitbox?.damage !== "number") continue;
-      min = Math.min(min, hitbox.damage);
-      max = Math.max(max, hitbox.damage);
+    const damages = discDamages(characterName, move) ?? (move?.hitboxes ?? []).map((hitbox) => hitbox?.damage);
+    for (const damage of damages) {
+      if (typeof damage !== "number") continue;
+      min = Math.min(min, damage);
+      max = Math.max(max, damage);
     }
   }
   if (max > 0) {
@@ -567,8 +606,9 @@ export function getMoveHitboxDamages(characterName, actionStateId) {
   const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
   const damages = new Set();
   for (const move of entries) {
-    for (const hitbox of discHitboxes(characterName, move) ?? move?.hitboxes ?? []) {
-      if (typeof hitbox?.damage === "number" && hitbox.damage > 0) damages.add(hitbox.damage);
+    const found = discDamages(characterName, move) ?? (move?.hitboxes ?? []).map((hitbox) => hitbox?.damage);
+    for (const damage of found) {
+      if (typeof damage === "number" && damage > 0) damages.add(damage);
     }
   }
   if (damages.size) return [...damages].sort((a, b) => a - b);
