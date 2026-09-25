@@ -1819,6 +1819,14 @@ function freezeCouldDeal(frames, frameNumber, playerIdx, characterByIndex, damag
   if (!states.length) return true;
   return states.some((state) => {
     const range = frozenMoveDamageRange(info.name, state);
+    // The ceiling here was tried without and measured as a no-op: over the
+    // first 600 replays, every cell of the run came back identical. The 87
+    // open hits whose damage does not fit their attacker's move are all over
+    // the maximum, so relaxing it looked like the fix and was not -- those
+    // frames are stopped earlier, and freezeLongEnough rejects the ones where
+    // the victim's freeze is longer than the attacker's, correctly, because a
+    // 2% jab did not cause a 7-frame freeze. Left as it was rather than
+    // carrying a loosened guard that buys nothing.
     return !range || (damage >= minimumDamage(range, heldByAnother) && damage <= range.max * MOVE_DAMAGE_CEILING);
   });
 }
@@ -2700,15 +2708,17 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   //
   // Answered rather than declined. Returning null said "no idea", which is
   // the same thing this function says about a hit it genuinely cannot work
-  // out, and the two are not the same: one is a gap and the other is a fact
-  // about the game. The answer is that nobody dealt it, and it is given under
-  // its own name so a caller can tell the difference.
+  // out, and the two are not the same: one is a gap and the other is a cause.
   //
-  // The index is null because there is no attacker, so every caller that
-  // wants one has to check for it. The method is the mechanic rather than a
-  // category like "environmental": the magnifying glass is the only damage in
-  // the game established here as having no attacker, and a broader name would
-  // claim stage hazards and the like that have not been looked at.
+  // Something dealt every point of damage in this game. For these frames the
+  // something is the magnifying glass, which is a rule of the game rather than
+  // a fighter, so the answer carries the cause in `method` and a null `index`
+  // -- no player, not no reason. Every caller that wants a player has to check
+  // for one.
+  //
+  // The method names the mechanic rather than a category like "environmental"
+  // because the mechanic is what was established. Hazards are a real cause too
+  // and would get their own name here once something is known about them.
   if (playerIndices.length > 2 && isMagnifyingGlassTick(victimPost, frames?.[frameNumber - 1]?.players?.[victimIndex]?.post, { frames, frameNumber, playerIndex: victimIndex })) {
     return { index: null, method: "magnifying-glass" };
   }

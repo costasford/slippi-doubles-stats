@@ -110,11 +110,11 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         unresolved++;
         continue;
       }
-      // A hit the rules say nobody dealt. Scoring it against lastHitBy would
-      // be scoring it against a name the game left there from an earlier hit:
-      // the magnifying glass sets no attacker, so the slot still holds whoever
-      // last really connected, a median 128 frames earlier. Neither right nor
-      // wrong, so it is counted apart and named.
+      // A hit with a cause but no player behind it. Scoring it against
+      // lastHitBy would be scoring it against a name the game left there from
+      // an earlier hit: the magnifying glass sets no attacker, so the slot
+      // still holds whoever last really connected, a median 128 frames
+      // earlier. Neither right nor wrong, so it is counted apart and named.
       if (guess.index == null) {
         noAttacker.set(guess.method, (noAttacker.get(guess.method) ?? 0) + 1);
         continue;
@@ -139,7 +139,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
 const noAttackerTotal = [...noAttacker.values()].reduce((a, b) => a + b, 0);
 console.log(`labelled damage frames: ${labelled}`);
 if (noAttackerTotal) {
-  console.log(`damage the rules say nobody dealt (not scored): ${noAttackerTotal} (${[...noAttacker].map(([k, n]) => `${k} ${n}`).join(", ")})`);
+  console.log(`damage with a cause but no player (not scored): ${noAttackerTotal} (${[...noAttacker].map(([k, n]) => `${k} ${n}`).join(", ")})`);
 }
 console.log(`left unresolved by fallbacks: ${unresolved} (${((unresolved / labelled) * 100).toFixed(1)}%)\n`);
 console.log("method            correct   wrong   precision");
