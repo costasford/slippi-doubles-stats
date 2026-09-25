@@ -1402,6 +1402,18 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
  * each other's reach, so a supposed trade partner standing well across
  * the stage is not the explanation.
  */
+// The move id a fighter's record falls back to, which is not a move. In
+// src/data/move-ids.json it is what the dying states map to -- states 0, 1 and
+// 2 -- and nothing that attacks maps to it, so a fighter whose
+// lastAttackLanded reads 1 has not just landed anything. It turns up when a
+// record is cleared, which is what being hit does.
+//
+// Two rules read a change of lastAttackLanded as the game recording a hit.
+// Both were counting the clear as one, so a player who had just been hit
+// looked like a player who had just connected: 20 to 1 on one frame, 17 to 1
+// on another, both while taking damage.
+const NO_MOVE = 1;
+
 const TRADE_RADIUS = 30;
 const TRADE_LANDED_LOOKBACK = 4;
 
@@ -1425,6 +1437,7 @@ function resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndic
     // than a third party hitting our victim at the same moment, the partner
     // has to have actually landed something themselves just now — their own
     // lastAttackLanded flipping is the game recording exactly that.
+    if (post.lastAttackLanded === NO_MOVE) return false;
     for (let k = 1; k <= TRADE_LANDED_LOOKBACK; k++) {
       const past = frames[frameNumber - k]?.players[otherIdx]?.post;
       if (past && past.lastAttackLanded !== post.lastAttackLanded) return true;
