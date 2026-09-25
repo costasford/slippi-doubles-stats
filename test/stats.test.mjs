@@ -163,3 +163,34 @@ test("a charge move's range runs to its fully-charged damage", () => {
     }
   }
 });
+
+// A window is the frames between a create-hitbox command and the clear that
+// ends it, run against the script's own timers. Both pummels below are frames
+// the vendored data, SSBWiki's pummel pages and the extraction all agree on,
+// and they check the two shapes that matter: a one-frame window, and one that
+// stays out longer than it takes to appear.
+test("hit windows read from the game's scripts match the known pummel frames", () => {
+  // Merged across hitboxes: a move can put several out at once, and Peach's
+  // pummel is three, one per bone, all live over the same frames. What is
+  // being checked is when the move can hit, not how many capsules do it.
+  const window = (character, subaction) => {
+    const hitboxes = disc.characters[character]?.[subaction]?.hitboxes ?? [];
+    const frames = new Set();
+    for (const hitbox of hitboxes) for (const { start, end } of hitbox.windows ?? []) for (let f = start; f <= (end ?? start); f++) frames.add(f);
+    const ranges = [];
+    for (const f of [...frames].sort((a, b) => a - b)) {
+      const last = ranges[ranges.length - 1];
+      if (last && f === last.end + 1) last.end = f;
+      else ranges.push({ start: f, end: f });
+    }
+    return ranges;
+  };
+  assert.deepEqual(window("Fox", PUMMEL_SUBACTION), [{ start: 4, end: 4 }]);
+  assert.deepEqual(window("Jigglypuff", PUMMEL_SUBACTION), [{ start: 10, end: 11 }]);
+  assert.deepEqual(window("Peach", PUMMEL_SUBACTION), [{ start: 13, end: 15 }]);
+  // Every pummel is one stretch of frames. More than one would mean a stray
+  // clear inside the move; none would mean the clear was missed entirely and
+  // the hitbox was left running to the end of the animation.
+  const odd = Object.keys(disc.characters).filter((c) => window(c, PUMMEL_SUBACTION).length !== 1);
+  assert.deepEqual(odd, [], "characters whose pummel is not one stretch of frames");
+});

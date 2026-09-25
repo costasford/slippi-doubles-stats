@@ -80,6 +80,33 @@ const FIGHTER_CMD_WORDS = [
   1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 7, 4, 1, 1, 1, 1,
   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 2, 1, 4,
 ];
+// The generic commands, from lbcommand.c. Their values are the low 26 bits.
+//   Command_01 SynchronousTimer   info->timer += value        wait value frames
+//   Command_02 AsynchronousTimer  info->timer = value - frame_count
+//                                                             wait until frame value
+//   Command_03 SetLoop            pushes the next command and a count
+//   Command_04 ExecuteLoop        decrements, jumps back while the count holds
+//   Command_08 SetTimerAnimation  info->timer = F32_MAX       wait out the animation
+const SYNC = 1;
+const ASYNC = 2;
+const SET_LOOP = 3;
+const EXEC_LOOP = 4;
+const WAIT_FOR_ANIM = 8;
+const VALUE_MASK = 0x03ffffff;
+
+// Clears every hitbox the fighter has out. ftaction.c's command table is
+// ordered from id 10, and its seventh entry is ftAction_800717D8, whose whole
+// body is ftColl_8007AFF8(gobj) -- which loops the fighter's x914 hitbox array
+// calling lbColl_80008428 on each. It takes no operand, which is why it is one
+// word. The position is checkable rather than assumed: the same table's second
+// and third entries are the create-hitbox and set-hitbox-damage commands,
+// both already identified from the data.
+//
+// This is the command whose absence kept hit windows second-hand. With it, a
+// window is the frames between a create and the clear that ends it, and the
+// frames come from the timers above.
+const CLEAR_HITBOXES = 16;
+
 // Subroutine and Goto carry a pointer in a second word.
 const SUBROUTINE = 5;
 // Return ends the stream it is in and hands control back to the caller.
@@ -164,33 +191,128 @@ export function extractHitboxes(data) {
     };
   };
 
-  // Follows Subroutine and Goto rather than stepping over them. Most of a
-  // character's multi-hit moves and nearly all of their specials keep their
-  // hitboxes in a subroutine, so a walk that only goes forwards finds the
-  // script and misses the move: skipping them lost 222 of 708 moves that the
-  // vendored data has a hitbox for, and gave every one of Marth's Dancing
-  // Blade stages the same four damages.
-  const walkScript = (start, found = [], seen = new Set(), depth = 0) => {
-    if (depth > 8) return found;
+  // Runs the script rather than reading it.
+  //
+  // Which frames a hitbox is out on is not written down anywhere in the file.
+  // It is the state of a small program: the timers move an animation frame
+  // counter, create-hitbox puts a hitbox in one of the fighter's slots, and
+  // clear-hitboxes takes them all back out again. So the frames come from
+  // executing the thing, which also means following Subroutine and Goto and
+  // going round loops the number of times the loop says.
+  //
+  // Following Subroutine rather than stepping over it was already necessary
+  // for the damages -- most multi-hit moves and nearly all specials keep their
+  // hitboxes in one, and skipping them lost 222 of 708 moves. Loops are new
+  // here, and they matter for the same reason: a move that hits every few
+  // frames is a loop around one create and one clear, and walking it once
+  // gives one window where the move has eight.
+  //
+  // A create-hitbox command is reported once however many times it executes,
+  // in the order first reached, so the damages this returns are exactly the
+  // damages the plain walk returned. Its windows are one per execution.
+  const MAX_STEPS = 20000;
+  const MAX_STACK = 32;
+  const runScript = (start) => {
+    const order = [];
+    const byOffset = new Map();
+    const live = new Map();
+    const stack = [];
+    let frame = 0;
     let offset = start;
-    for (let step = 0; step < 4096; step++) {
-      if (offset < DATA || offset + 4 > relocStart || seen.has(offset)) break;
-      seen.add(offset);
+
+    const close = (open, endFrame) => {
+      const entry = byOffset.get(open.offset);
+      if (entry) entry.windows.push({ start: open.start, end: endFrame });
+    };
+
+    for (let step = 0; step < MAX_STEPS; step++) {
+      if (offset < DATA || offset + 4 > relocStart) break;
       const word = data.readUInt32BE(offset);
       const id = word >>> 26;
-      if (id === 0 || id === RETURN) break;
-      if (id === CREATE_HITBOX) found.push(readHitbox(offset));
-      if (GENERIC_WITH_POINTER.has(id)) {
+      const value = word & VALUE_MASK;
+
+      if (id === 0) break;
+      if (id === RETURN) {
+        let top = stack.pop();
+        while (top && top.kind !== "sub") top = stack.pop();
+        if (!top) break;
+        offset = top.offset;
+        continue;
+      }
+      if (id === SYNC) {
+        frame += value;
+        offset += 4;
+        continue;
+      }
+      if (id === ASYNC) {
+        // timer = value - frame_count, against a frame count that only ever
+        // goes up. So it waits until frame `value` if that is still ahead,
+        // and if the script is already past it the timer comes out negative
+        // and the command costs nothing. It never winds the clock back, which
+        // is what makes it usable inside a loop: the first time round it sets
+        // the frame, and every time after it is a no-op and the Syncs in the
+        // body carry the move forward. Reading it as an assignment gave every
+        // iteration of Mario's down aerial the same seven windows instead of
+        // the eight distinct ones the move has.
+        frame = Math.max(frame, value);
+        offset += 4;
+        continue;
+      }
+      if (id === SET_LOOP) {
+        if (stack.length < MAX_STACK) stack.push({ kind: "loop", body: offset + 4, count: value });
+        offset += 4;
+        continue;
+      }
+      if (id === EXEC_LOOP) {
+        const top = stack[stack.length - 1];
+        if (top && top.kind === "loop") {
+          top.count -= 1;
+          if (top.count > 0) {
+            offset = top.body;
+            continue;
+          }
+          stack.pop();
+        }
+        offset += 4;
+        continue;
+      }
+      if (id === SUBROUTINE || id === GOTO) {
         const pointerField = offset + 4 - DATA;
         const target = relocated.has(pointerField) ? at(data.readUInt32BE(offset + 4)) : null;
         if (id === SUBROUTINE) {
-          if (target !== null) walkScript(target, found, seen, depth + 1);
-          offset += 8;
+          if (target === null || stack.length >= MAX_STACK) {
+            offset += 8;
+            continue;
+          }
+          stack.push({ kind: "sub", offset: offset + 8 });
+          offset = target;
           continue;
         }
         // Goto does not come back.
         if (target === null) break;
         offset = target;
+        continue;
+      }
+      // Waits out the rest of the animation, so nothing after it runs.
+      if (id === WAIT_FOR_ANIM) break;
+      if (id === CREATE_HITBOX) {
+        if (!byOffset.has(offset)) {
+          byOffset.set(offset, { hitbox: readHitbox(offset), windows: [] });
+          order.push(offset);
+        }
+        const slot = byOffset.get(offset).hitbox.id;
+        // A fighter has a fixed set of hitbox slots, so creating one in a slot
+        // that is already occupied ends what was there.
+        const previous = live.get(slot);
+        if (previous) close(previous, frame - 1);
+        live.set(slot, { offset, start: frame });
+        offset += FIGHTER_CMD_WORDS[id - 10] * 4;
+        continue;
+      }
+      if (id === CLEAR_HITBOXES) {
+        for (const open of live.values()) close(open, frame - 1);
+        live.clear();
+        offset += 4;
         continue;
       }
       if (id < 10) {
@@ -201,7 +323,10 @@ export function extractHitboxes(data) {
       if (!words) break;
       offset += words * 4;
     }
-    return found;
+    // A hitbox still out when the script stops stays out until the animation
+    // ends, and the script does not say when that is; null says so.
+    for (const open of live.values()) close(open, null);
+    return order.map((offset) => ({ ...byOffset.get(offset).hitbox, windows: byOffset.get(offset).windows }));
   };
 
   // How many entries the array holds, from where the next one starts.
@@ -223,7 +348,7 @@ export function extractHitboxes(data) {
     if (at(base) + ENTRY_SIZE > relocStart) break;
     if (relocated.has(base)) names.set(index, symbol(data.readUInt32BE(at(base))));
     if (!relocated.has(base + 0x0c)) continue;
-    const hitboxes = walkScript(at(data.readUInt32BE(at(base + 0x0c))));
+    const hitboxes = runScript(at(data.readUInt32BE(at(base + 0x0c))));
     if (hitboxes.length) subactions.set(index, hitboxes);
   }
 

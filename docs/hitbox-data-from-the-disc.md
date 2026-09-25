@@ -330,6 +330,77 @@ attribute block, and the decompilation names the fields with their offsets --
 `x10_LUIGI_GREENMISSILE_DAMAGE_TILT`. Reading it is a separate extraction with
 its own checks, and until it exists these moves keep the range they have.
 
+## Hit windows, which were never actually out of reach
+
+This document used to say that hit windows could not come from the disc,
+because getting them right needs the command that clears a hitbox and the
+decompilation had not named it. The decompilation had not named it in the
+sense of giving it a symbol with a word like "clear" in it. It had named it
+in the only sense that matters.
+
+`ftAction_803C06E8` is an ordered table of command handlers starting at id 10,
+and the mapping is checkable rather than assumed: its second and third entries
+are the create-hitbox and set-hitbox-damage commands, both already identified
+from the data. Its seventh entry is `ftAction_800717D8`, whose whole body is
+
+```c
+ftColl_8007AFF8(gobj);
+```
+
+and `ftColl_8007AFF8` loops the fighter's entire `x914` hitbox array calling
+`lbColl_80008428` on each one. It takes no operand, which is why the length
+table gives it one word. That is command **id 16**, and it clears every hitbox
+the fighter has out.
+
+With it, a window is the frames between a create and the clear that ends it,
+and the frames come from the timers in the same script (`lbcommand.c`):
+
+- `Command_01` SynchronousTimer, `timer += value` -- wait `value` frames.
+- `Command_02` AsynchronousTimer, `timer = value - frame_count` -- wait until
+  frame `value`. Against a frame count that only goes up, so once the script is
+  past `value` the timer comes out negative and the command costs nothing. It
+  never winds the clock back, which is what makes it usable inside a loop.
+- `Command_03` / `Command_04` SetLoop and ExecuteLoop, which is how a move that
+  hits every few frames is written.
+
+So the walk had to become an interpreter: run the script, carry a frame
+counter, follow subroutines and go round loops as many times as the loop says.
+A create-hitbox command is still reported once however many times it runs, so
+the damages come out exactly as before -- 745 comparable moves, 705 agreeing,
+unchanged by the rewrite.
+
+### What the windows say
+
+Against the windows this project actually uses -- the vendored ones with the
+SSBWiki and libmelee corrections already applied -- 784 moves compare and
+**624 agree exactly (79.59%)**. Of the 160 that do not, 108 are the script
+producing *fewer* frames and 26 producing *more*.
+
+Both directions have been checked against the replays, which is the only thing
+that settles them.
+
+**Where the script has fewer.** Mario's down aerial: the script gives seven
+windows, the data eight. `src/framedata.mjs` already records that the eighth
+takes none of 907 real hits, and the same for Captain Falcon's up aerial over
+948. Those corrections took a measurement over 800 replays to find. The script
+produces them from the file, for free, without being told.
+
+**Where the script has more.** Captain Falcon's rapid jab loop: the vendored
+data has one window, frames 4-5, and the script has five -- 4-5, 12-13, 20-21,
+28-29, 35-36 -- in a 39-frame animation. Over replays 600-899 the real hits
+land at counters 4, 5, 12, 20, 28, 29 and 36. Every window the script derived
+is confirmed, and the data in use explains 10 of 32 hits. Sheik's is the same
+shape, hits at 2, 3, 8, 14, 20, 26, 27 and 32.
+
+That is a real gap in what move timing can currently see, and it is the looping
+moves generally, because a transcription that reads a loop once describes one
+iteration of a move that has five.
+
+The windows are emitted into `src/data/framedata-disc.json` and are not yet
+used. Switching over means settling the rest of the 160 the same way -- against
+the frames real hits land on, group by group -- and the two groups above are
+the two ends of it, not the whole of it.
+
 ## Why it is worth doing
 
 Not only to fill the 24 frame-data gaps behind errors that are left. The damage

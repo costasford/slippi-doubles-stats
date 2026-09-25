@@ -14,12 +14,15 @@
 // nothing here models yet — keyed by character and subaction index, which is
 // how framedata.json already records where each move came from.
 //
-// What it deliberately does not emit is hit windows. Those come from the
-// timer commands in the same script, and getting them right needs the
-// semantics of the command that clears a hitbox, which the decompilation has
-// not named yet. Guessing at it would put a number nobody has checked
-// underneath a rule that is checked, so windows keep coming from where they
-// come from now. See docs/hitbox-data-from-the-disc.md.
+// It emits hit windows too, which it could not until the command that clears
+// a hitbox was identified -- id 16, ftAction_800717D8, whose body is
+// ftColl_8007AFF8(gobj), a loop over the fighter's whole hitbox array. A
+// window is then the frames between a create and the clear that ends it, with
+// the frames coming from the timer commands in the same script. They are
+// emitted but not yet used: 79.59% of them match the windows this project
+// already uses, and the rest have to be settled against the replays one group
+// at a time before anything is switched over.
+// See docs/hitbox-data-from-the-disc.md.
 //
 // Usage: node scripts/build-framedata-disc.mjs <disc image> [--out path]
 
@@ -105,6 +108,11 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
         element: h.element,
         onlyHitGrabbed: h.onlyHitGrabbed,
         ignoreThrownFighters: h.ignoreThrownFighters,
+        // The frames this hitbox is out on, one entry per time the create
+        // command runs. An end of null is a hitbox still out when the script
+        // stops, which stays out until the animation ends -- a length the
+        // script does not state.
+        windows: h.windows,
       })),
     };
     moves++;
