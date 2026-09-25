@@ -256,17 +256,27 @@ node scripts/validate-precision.mjs D:\Slippi\doubles --limit 400
 ```
 
 Across the first 600 replays of one real doubles collection (92,934
-labelled hits), the resolver's own answers are right **99.97%** of the time
-— 91,583 correct, 29 wrong. With the game's answer hidden it declines
-1.4% of those hits rather than guess. In normal use they carry a valid
+labelled hits), the resolver's own answers are right **99.92%** of the time
+— 91,891 correct, 76 wrong. With the game's answer hidden it declines
+1.0% of those hits rather than guess. In normal use they carry a valid
 `lastHitBy` and never reach the fallbacks at all.
+
+That precision is down from 99.97% and the hits answered are up, which is one
+trade rather than two numbers. The attacker-side signature — reading what the
+candidate's own move did on the frame, where the victim's record is blank —
+answers 313 of these hits at 85.0%, and 47 of the 76 wrong answers are its.
+Without it those hits are not right, they are declined. Whether that is the
+right exchange is a judgement about what the tool is for, and it is made
+deliberately here: a wrong answer that can be found and understood is worth
+more than a blank that cannot.
 
 The figure that matters more is the one on replays no change was developed
 against. Changes are built and tuned on the first 200 replays, widened to
 the first 400 when a case needs more examples, and replays 401–600 are held
 out (`scripts/diff-variants.mjs --from 400 --limit 600` runs them on their
 own); data drawn from the replays themselves comes only from replays past
-600. There the resolver scores **99.97%** (28,429 right, 10 wrong). A change is
+600. There the resolver scores **99.91%** (30,696 right, 28 wrong), declining
+0.9%. A change is
 only kept if it holds up there as well. The needle round cut errors by 14%
 on those unseen replays, against 8% on the ones it was developed on — the
 difference between a real mechanism and a rule fitted to its own evidence.
