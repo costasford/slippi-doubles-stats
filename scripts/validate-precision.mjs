@@ -36,6 +36,9 @@ function walk(dir) {
 const stats = new Map(); // method -> {correct, wrong}
 const errorSamples = [];
 let labelled = 0;
+// Hits answered with "nobody", by the mechanic named. Not scored: the game's
+// own record still names somebody on these, from earlier.
+const noAttacker = new Map();
 let unresolved = 0;
 const realWorld = { total: 0, unresolved: 0, byMethod: new Map(), samples: [] };
 
@@ -107,6 +110,15 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         unresolved++;
         continue;
       }
+      // A hit the rules say nobody dealt. Scoring it against lastHitBy would
+      // be scoring it against a name the game left there from an earlier hit:
+      // the magnifying glass sets no attacker, so the slot still holds whoever
+      // last really connected, a median 128 frames earlier. Neither right nor
+      // wrong, so it is counted apart and named.
+      if (guess.index == null) {
+        noAttacker.set(guess.method, (noAttacker.get(guess.method) ?? 0) + 1);
+        continue;
+      }
       const method = guess.method;
       if (!stats.has(method)) stats.set(method, { correct: 0, wrong: 0 });
       const e = stats.get(method);
@@ -124,7 +136,11 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   }
 }
 
+const noAttackerTotal = [...noAttacker.values()].reduce((a, b) => a + b, 0);
 console.log(`labelled damage frames: ${labelled}`);
+if (noAttackerTotal) {
+  console.log(`damage the rules say nobody dealt (not scored): ${noAttackerTotal} (${[...noAttacker].map(([k, n]) => `${k} ${n}`).join(", ")})`);
+}
 console.log(`left unresolved by fallbacks: ${unresolved} (${((unresolved / labelled) * 100).toFixed(1)}%)\n`);
 console.log("method            correct   wrong   precision");
 let totC = 0;

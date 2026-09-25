@@ -165,8 +165,12 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   let resolved = null;
   if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown)) {
     resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, currentFrameNumber);
-    if (resolved) computer.resolvedHitCount++;
-    else computer.unresolvedHitCount++;
+    // Three outcomes, not two. A hit with an attacker is resolved; a hit
+    // nobody dealt is neither resolved nor unresolved and is reported in the
+    // magnifyingGlass block instead, where it used to be counted twice --
+    // once there and once as a hit this could not explain.
+    if (resolved?.index != null) computer.resolvedHitCount++;
+    else if (!resolved) computer.unresolvedHitCount++;
   }
   // Self-damage (resolved.method === "self") is a real, known cause — it
   // counts toward resolvedHitCount above — but it isn't a valid "attacker"
@@ -176,7 +180,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   // generateDoublesOverallStats relies on (it would inflate some other
   // player's conversionCount with an opening they had nothing to do with).
   // Treat it like an unresolved hit for every purpose below.
-  const attributed = resolved && resolved.index !== victimIndex ? resolved : null;
+  const attributed = resolved && resolved.index != null && resolved.index !== victimIndex ? resolved : null;
 
   // New-move detection mirrors upstream: reset lastHitAnimation once the
   // attributed attacker's own animation moves on. If we can't identify one

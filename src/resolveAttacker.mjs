@@ -182,6 +182,11 @@ function disambiguateByFreshHit(candidates, frame, prevFrame) {
 
 const PUMMEL_STATE = State.PUMMEL ?? 0xd9;
 
+// The second climber, as src/data/framedata.json keys her. slippi-js reports
+// the pair as one character, "Ice Climbers", which FRAMEDATA_NAME_OVERRIDES
+// resolves to Popo; Nana has her own entry and her own file on the disc.
+const FOLLOWER_NAME = "Nana";
+
 /**
  * lastAttackLanded/actionStateCounter only flag the *first* pummel hit
  * after a grab connects — during a sustained multi-pummel loop (attacker
@@ -1164,6 +1169,37 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // one right answer lost a phantom hit move timing had only matched by
     // chance (see resolveViaPhantomHit); over replays 401-600, 3 right and
     // nothing else changed.
+    // The other climber, before anything else, and only ever as an extra
+    // chance: every line below this block is untouched, and a slot with no
+    // follower never enters it.
+    //
+    // A player slot can be two fighters. The climbers report Popo in the
+    // player's post frame and Nana in the follower's, and everything here --
+    // the distance, the reach, the action state, the move's damage -- is read
+    // off Popo. Nana attacks on her own and the game credits the slot for what
+    // she lands, so all four are being read off the wrong climber whenever the
+    // hit was hers. Over the first 600 replays she is nearer the victim than
+    // Popo on 244 of the 715 hits credited to a climbers slot, and on 38 of
+    // them Popo is in a state that cannot attack at all.
+    //
+    // She has her own framedata entry, so her windows, damages and reach are
+    // her own rather than Popo's.
+    const nanaNow = frame.followers?.[otherIdx]?.post;
+    if (nanaNow) {
+      const nanaDist = Math.hypot(nanaNow.positionX - victimPost.positionX, nanaNow.positionY - victimPost.positionY);
+      const nanaBefore = frames[frameNumber - 1]?.followers?.[otherIdx]?.post;
+      const nanaLostIt = inRange(nanaNow.actionStateId, DAMAGE_RANGE) && !(nanaBefore && nanaNow.percent > nanaBefore.percent);
+      if (!nanaLostIt) {
+        const nanaReach = (state) => Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(FOLLOWER_NAME, state) ?? 0);
+        for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
+          const past = frames[frameNumber - k]?.followers?.[otherIdx]?.post;
+          if (!past || nanaDist > nanaReach(past.actionStateId) || !isOnHitFrame(FOLLOWER_NAME, past)) continue;
+          const range = damage === null ? null : getMoveDamageRange(FOLLOWER_NAME, past.actionStateId);
+          if (range && (damage < minimumDamage(range, heldByAnother) || damage > range.max * MOVE_DAMAGE_CEILING)) continue;
+          return true;
+        }
+      }
+    }
     const beforeHere = frames[frameNumber - 1]?.players[otherIdx]?.post;
     if (inRange(other.actionStateId, DAMAGE_RANGE) && !(beforeHere && other.percent > beforeHere.percent)) return false;
     for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
@@ -2166,7 +2202,11 @@ function hitboxDamages(characterName, state) {
       damages.add(range.max);
     }
   }
-  const release = THROW_STATES.includes(state) ? getThrowReleaseDamage(characterName, state) : null;
+  // Asked of every state, not just the four ordinary throws: a command grab's
+  // release is a throw with no hitbox, and gating the question on THROW_STATES
+  // meant never asking it about one. A state with nothing to release still
+  // answers null.
+  const release = getThrowReleaseDamage(characterName, state);
   if (release) damages.add(release);
   return [...damages];
 }
@@ -2457,15 +2497,25 @@ const SIGNATURE_WINDOW = 1;
  * hit by a third party, which is what made a holder look like an attacker for
  * most of the time this was being worked out.
  */
+/** The signature on one body: did this fighter just land something? */
+function bodyLandedSomething(now, before) {
+  if (!now || !before) return false;
+  const tookDamage = (now.percent ?? 0) - (before.percent ?? 0) > 0;
+  if (now.lastAttackLanded !== before.lastAttackLanded && now.lastAttackLanded) return true;
+  if (!tookDamage && (now.hitlagRemaining ?? 0) > 0 && !((before.hitlagRemaining ?? 0) > 0)) return true;
+  return (now.currentComboCount ?? 0) > (before.currentComboCount ?? 0);
+}
+
 function landedSomething(frames, frameNumber, playerIndex) {
   for (let k = frameNumber - SIGNATURE_WINDOW; k <= frameNumber + SIGNATURE_WINDOW; k++) {
-    const now = frames?.[k]?.players?.[playerIndex]?.post;
-    const before = frames?.[k - 1]?.players?.[playerIndex]?.post;
-    if (!now || !before) continue;
-    const tookDamage = (now.percent ?? 0) - (before.percent ?? 0) > 0;
-    if (now.lastAttackLanded !== before.lastAttackLanded && now.lastAttackLanded) return true;
-    if (!tookDamage && (now.hitlagRemaining ?? 0) > 0 && !((before.hitlagRemaining ?? 0) > 0)) return true;
-    if ((now.currentComboCount ?? 0) > (before.currentComboCount ?? 0)) return true;
+    if (bodyLandedSomething(frames?.[k]?.players?.[playerIndex]?.post, frames?.[k - 1]?.players?.[playerIndex]?.post)) return true;
+    // A player slot can be two fighters. The climbers report Popo in the
+    // player's post frame and Nana in the follower's, she attacks on her own,
+    // and the game credits the slot for what she lands -- so a rule that reads
+    // only the player's post frame is reading the wrong climber whenever the
+    // hit was hers. Over the first 600 replays 5 of the 39 remaining wrong
+    // answers are a hit the game credits to a climbers slot.
+    if (bodyLandedSomething(frames?.[k]?.followers?.[playerIndex]?.post, frames?.[k - 1]?.followers?.[playerIndex]?.post)) return true;
   }
   return false;
 }
@@ -2647,8 +2697,20 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // and broke that parity. In doubles there is no upstream to match and the
   // project already reports these ticks apart, as damage nobody dealt, so
   // there is nothing to keep consistent with.
+  //
+  // Answered rather than declined. Returning null said "no idea", which is
+  // the same thing this function says about a hit it genuinely cannot work
+  // out, and the two are not the same: one is a gap and the other is a fact
+  // about the game. The answer is that nobody dealt it, and it is given under
+  // its own name so a caller can tell the difference.
+  //
+  // The index is null because there is no attacker, so every caller that
+  // wants one has to check for it. The method is the mechanic rather than a
+  // category like "environmental": the magnifying glass is the only damage in
+  // the game established here as having no attacker, and a broader name would
+  // claim stage hazards and the like that have not been looked at.
   if (playerIndices.length > 2 && isMagnifyingGlassTick(victimPost, frames?.[frameNumber - 1]?.players?.[victimIndex]?.post, { frames, frameNumber, playerIndex: victimIndex })) {
-    return null;
+    return { index: null, method: "magnifying-glass" };
   }
 
   const prevFrame = frames?.[frameNumber - 1];

@@ -152,7 +152,7 @@ function killerOf(frames, deathFrame, victimIndex, playerIndices, characterByInd
     const state = post.actionStateId;
     if (!(isDamaged(state) || isGrabbed(state) || isCommandGrabbed(state))) continue;
     const attributed = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, k);
-    if (!attributed || attributed.index === victimIndex) return null;
+    if (!attributed || attributed.index == null || attributed.index === victimIndex) return null;
     return attributed.index;
   }
   return null;

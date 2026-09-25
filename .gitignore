@@ -4,3 +4,4 @@ node_modules/
 stats-out.json
 results.json
 instance-*.json
+declines.json

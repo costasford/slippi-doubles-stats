@@ -84,20 +84,6 @@
     "victimSt": 88
   },
   {
-    "file": "Game_20221206T153531.slp",
-    "frame": 5464,
-    "victim": 3,
-    "truth": 0,
-    "guess": 1,
-    "method": "signature-contested",
-    "dmg": 4,
-    "guessSt": 53,
-    "guessDist": 20.5,
-    "truthSt": 21,
-    "truthDist": 46,
-    "victimSt": 85
-  },
-  {
     "file": "Game_20221206T154300.slp",
     "frame": 6455,
     "victim": 3,
@@ -124,20 +110,6 @@
     "truthSt": 219,
     "truthDist": 16.9,
     "victimSt": 88
-  },
-  {
-    "file": "Game_20221206T160851.slp",
-    "frame": 4843,
-    "victim": 2,
-    "truth": 0,
-    "guess": 1,
-    "method": "signature-contested",
-    "dmg": 12,
-    "guessSt": 68,
-    "guessDist": 28.3,
-    "truthSt": 64,
-    "truthDist": 16.7,
-    "victimSt": 87
   },
   {
     "file": "Game_20221207T200431.slp",
@@ -222,20 +194,6 @@
     "truthSt": 53,
     "truthDist": 34.9,
     "victimSt": 89
-  },
-  {
-    "file": "Game_20221214T225643.slp",
-    "frame": 3717,
-    "victim": 0,
-    "truth": 1,
-    "guess": 3,
-    "method": "signature-contested",
-    "dmg": 2,
-    "guessSt": 79,
-    "guessDist": 3.4,
-    "truthSt": 88,
-    "truthDist": 10.6,
-    "victimSt": 79
   },
   {
     "file": "Game_20221215T162307.slp",

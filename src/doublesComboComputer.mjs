@@ -82,7 +82,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
   // === "self") is excluded from attacker attribution here even though
   // it's a real, known cause: an attacker equal to the victim would
   // corrupt combo.playerIndex/lastHitBy semantics the same way.
-  const attributed = resolved && resolved.index !== victimIndex ? resolved : null;
+  const attributed = resolved && resolved.index != null && resolved.index !== victimIndex ? resolved : null;
 
   if (attributed) {
     // The attacker can be absent from the frame before this one, having been

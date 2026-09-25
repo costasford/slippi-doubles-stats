@@ -178,6 +178,16 @@ const THROW_MOVE_KEYS = { 219: "fthrow", 220: "bthrow", 221: "uthrow", 222: "dth
 export function getThrowReleaseDamage(characterName, throwState) {
   const move = movesFor(characterName)?.[THROW_MOVE_KEYS[throwState]];
   if (typeof move?.throw?.damage === "number") return move.throw.damage;
+  // A command grab lets go the same way. Falcon Dive catches somebody and then
+  // goes off, and the going off is a throw release: subaction 310 is
+  // SpecialHiThrow and it creates no hitbox in the game's own files, so every
+  // rule that looks for one finds nothing and the hit goes unanswered. The
+  // vendored data has carried its figure all along, in the same `throw` field
+  // the four ordinary throws use -- 12%, which is what 26 measured hits come
+  // to, every one of them 12 times a stale factor: 10.92, 9.96, 10.08, 10.20,
+  // 10.44, 9.12.
+  const special = getSpecialEntry(characterName, throwState);
+  if (typeof special?.throw?.damage === "number") return special.throw.damage;
   // Donkey Kong throws the player on his shoulders from states of his own,
   // which the vendored data has no entry of any kind for; their damage comes
   // from his page's Kong Karry row (see the character-state supplement below).
@@ -340,7 +350,20 @@ const SSBWIKI_WINDOW_MOVES = {
 // - The Ice Climbers' aerial Squall Hammer (subaction 299) hits on frames 12,
 //   14, 17, 20, 23, 27, 31, 35, 41, 47 and 55 (libmelee); the vendored data
 //   lists only 12 and 15, and all 22 real hits land on libmelee's frames.
+// - Falcon Dive and Flame Choke, once they have caught somebody (subaction
+//   310, SpecialHiThrow, action state 356). The catch goes off, and the going
+//   off is a throw release rather than a hitbox: the subaction creates none in
+//   the game's own files, so the vendored entry has no window and every rule
+//   looking for an active frame found nothing. Its damage was there all along
+//   in the same `throw` field the four ordinary throws use, 12% for Captain
+//   Falcon and 15% for Ganondorf, and 26 declined hits came to exactly 12
+//   times a stale factor: 10.92, 9.96, 10.08, 10.20, 10.44, 9.12.
+//   The frame comes from the replays, the way the getup and ledge windows do:
+//   over 300 replays, all 29 of Captain Falcon's and all 4 of Ganondorf's land
+//   on counter 0, the first frame of the throw.
 const SPECIAL_WINDOW_CORRECTIONS = {
+  "Captain Falcon": { 310: { totalFrames: 59, hitFrames: [{ start: 0, end: 0 }] } },
+  Ganondorf: { 310: { totalFrames: 59, hitFrames: [{ start: 0, end: 0 }] } },
   Jigglypuff: Object.fromEntries([323, 324, 325, 326].map((sub) => [sub, { totalFrames: 249, hitFrames: [{ start: 1, end: 1 }] }])),
   Mario: { 297: { totalFrames: 35, hitFrames: [{ start: 12, end: 14 }] } },
   Fox: { 309: { totalFrames: 30, hitFrames: [{ start: 0, end: 29 }] } },
@@ -627,6 +650,10 @@ export function getMoveDamageRange(characterName, actionStateId) {
     const ceiling = chargedCeiling(characterName, actionStateId);
     return { min: min === Infinity ? max : min, max: ceiling != null && ceiling > max ? ceiling : max };
   }
+  // A release with no hitbox behind it -- a command grab going off, which
+  // deals its damage the way a throw does.
+  const release = getThrowReleaseDamage(characterName, actionStateId);
+  if (typeof release === "number") return { min: release, max: release };
   // Moves the vendored data has nothing for — see the getup and ledge supplement below.
   return getSupplementalDamageRange(characterName, actionStateId);
 }
