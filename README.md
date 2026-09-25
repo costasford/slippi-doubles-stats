@@ -535,15 +535,28 @@ moves against them.
   the camera is charged a point of damage a second for staying away. It is the
   only damage in the game with no attacker behind it. Three conditions pick it
   out: the percent rose by exactly one, there is no hitlag, and the victim is
-  in none of the states being hit puts them in. Over 40 replays that is 215
-  frames, all but one airborne and 207 of them more than a hundred units from
-  the middle of the stage, and every tick following another in the same spell
-  comes exactly 60 frames after it, 45 of 45. It is reported in the
-  `resolution` block so the gap it leaves has a name. The
-  third condition costs a few ticks that land while their victim is still
-  tumbling, and keeps them: hitlag is not proof of a hit — one damage frame
-  in seven that the game names an attacker for carries none — so a test
-  without it would take real hits off real attackers to catch them.
+  in none of the states being hit puts them in — except tumbling, which is
+  not being hit. Over 40 replays that is 215 frames, all but one airborne and
+  207 of them more than a hundred units from the middle of the stage, and
+  every tick following another in the same spell comes exactly 60 frames after
+  it, 45 of 45.
+
+  The tumbling exception was measured in, and it is the commonest case there
+  is: `DAMAGE_FALL` is where a fighter sits for as long as it takes them to
+  fly off the screen, which is exactly where the glass finds them, and
+  slippi-js counts that state as damaged. Excluding it refused a player at
+  149.77% sent to (199.6, 118.2) taking their point on the way out. Allowing
+  it cut wrong answers on replays 401-600 from 22 to 17 and cost one right
+  answer, which is the risk this condition guards against, materialising once:
+  hitlag is not proof of a hit — one damage frame in seven that the game names
+  an attacker for carries none — so a test with no condition at all would take
+  real hits off real attackers to catch these.
+
+  In doubles the resolver now declines these frames outright rather than
+  naming somebody for damage nobody dealt; in singles it does not, because
+  upstream credits that damage to whoever `lastHitBy` still names and singles
+  output has to match upstream exactly. It is reported in the `resolution`
+  block either way, so the gap it leaves has a name.
 - **Flinchless hits** (`src/doublesFlinchless.mjs`) — Fox's blaster puts
   nobody in hitstun by design, so a player lasered at neutral takes the damage
   while standing, walking or mid-aerial, in no damage state, and every

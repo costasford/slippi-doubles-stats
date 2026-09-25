@@ -28,9 +28,21 @@ import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi
 import { resolveAttacker } from "./resolveAttacker.mjs";
 
 // How far back to look for the hit that killed them. Melee's own credit
-// expires on a grounded timer (p_ftCommonData->x814) rather than a fixed
-// count, and a player knocked off the top can fall a long way first; 300
-// frames is five seconds, past any real killing blow.
+// expires on a grounded timer rather than a fixed count from the hit, and a
+// player knocked off the top can fall a long way first; 300 frames is five
+// seconds, past any real killing blow.
+//
+// The timer is 60 frames, one second, and it runs from landing rather than
+// from the hit. fighter.c arms it when a fighter enters a grounded motion
+// state whose x9_b1 flag is set and the timer is not already running
+// (fp->dmg.x18C8 = p_ftCommonData->x814), counts it down every frame, and
+// clears fp->dmg.x18c4_source_ply to 6 when it reaches zero. Every fighter
+// hit disarms it again (ftcoll.c sets x18C8 to -1), so it only runs once a
+// victim has landed and is free. Measured over 100 replays on the 3,890 times
+// a valid credit went blank with a landing to measure from: 1,425 of them at
+// exactly 60 frames, the next commonest value 94. The countdown is not gated
+// on staying grounded, which is why 3,515 more went blank in the air -- armed
+// on the ground, expired on the way back up.
 const KILL_LOOKBACK = 300;
 
 // Every action state a KO'd fighter can be in, from ft_0D31.c: DeadDown
