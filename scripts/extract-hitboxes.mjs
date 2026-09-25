@@ -124,7 +124,7 @@ const ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "sc
  * Every hitbox a character's file creates, keyed by subaction index.
  *
  * @param {Buffer} data the contents of one Pl__.dat
- * @returns {{ rootName: string, count: number, subactions: Map<number, object[]>, names: Map<number, string> }}
+ * @returns {{ rootName: string, count: number, subactions: Map<number, object[]>, scripts: Map<number, object>, names: Map<number, string> }}
  */
 export function extractHitboxes(data) {
   const dataSize = data.readUInt32BE(0x04);
@@ -212,6 +212,14 @@ export function extractHitboxes(data) {
   // damages the plain walk returned. Its windows are one per execution.
   const MAX_STEPS = 20000;
   const MAX_STACK = 32;
+  // How many windows one create-hitbox command may contribute. Some loops
+  // are not really loops: Mewtwo's Shadow Ball charge is written as SetLoop
+  // with a count in the thousands, because it runs until the player lets go
+  // of B, and running it out gave that one subaction 3,333 windows reaching
+  // frame 16,662. Its windows repeat, so the first several describe the move
+  // and the rest are noise. Sheik's rapid jab, the longest real case, needs
+  // six. The walk itself is not cut short, so the damages are untouched.
+  const MAX_WINDOWS = 16;
   const runScript = (start) => {
     const order = [];
     const byOffset = new Map();
@@ -219,10 +227,17 @@ export function extractHitboxes(data) {
     const stack = [];
     let frame = 0;
     let offset = start;
+    let loopsBackAt = null;
+    let truncated = false;
 
     const close = (open, endFrame) => {
       const entry = byOffset.get(open.offset);
-      if (entry) entry.windows.push({ start: open.start, end: endFrame });
+      if (!entry) return;
+      if (entry.windows.length >= MAX_WINDOWS) {
+        truncated = true;
+        return;
+      }
+      entry.windows.push({ start: open.start, end: endFrame });
     };
 
     for (let step = 0; step < MAX_STEPS; step++) {
@@ -290,6 +305,13 @@ export function extractHitboxes(data) {
         }
         // Goto does not come back.
         if (target === null) break;
+        // A Goto pointing at an earlier offset is often the script starting
+        // itself over, which is how a held or repeating state is written --
+        // but just as often it is a jump into a block that happens to sit
+        // earlier in the file. Stopping on it cost 100 moves their hitboxes,
+        // so it is noted and followed, and the bound on recorded windows
+        // below is what keeps a real loop from running away.
+        if (target <= offset && loopsBackAt === null) loopsBackAt = frame;
         offset = target;
         continue;
       }
@@ -326,7 +348,14 @@ export function extractHitboxes(data) {
     // A hitbox still out when the script stops stays out until the animation
     // ends, and the script does not say when that is; null says so.
     for (const open of live.values()) close(open, null);
-    return order.map((offset) => ({ ...byOffset.get(offset).hitbox, windows: byOffset.get(offset).windows }));
+    return {
+      hitboxes: order.map((offset) => ({ ...byOffset.get(offset).hitbox, windows: byOffset.get(offset).windows })),
+      // How far the script ran, where it starts over, and whether it was cut
+      // off at MAX_FRAME rather than stopping on its own.
+      frames: frame,
+      loopsBackAt,
+      truncated,
+    };
   };
 
   // How many entries the array holds, from where the next one starts.
@@ -339,6 +368,7 @@ export function extractHitboxes(data) {
   // moveset, while the agreement figure was computed over what survived.
   const names = new Map();
   const subactions = new Map();
+  const scripts = new Map();
   const tableOffset = data.readUInt32BE(at(rootOffset) + 0x0c);
   const nextTable = data.readUInt32BE(at(rootOffset) + 0x14);
   const span = nextTable - tableOffset;
@@ -348,11 +378,12 @@ export function extractHitboxes(data) {
     if (at(base) + ENTRY_SIZE > relocStart) break;
     if (relocated.has(base)) names.set(index, symbol(data.readUInt32BE(at(base))));
     if (!relocated.has(base + 0x0c)) continue;
-    const hitboxes = runScript(at(data.readUInt32BE(at(base + 0x0c))));
-    if (hitboxes.length) subactions.set(index, hitboxes);
+    const script = runScript(at(data.readUInt32BE(at(base + 0x0c))));
+    scripts.set(index, { frames: script.frames, loopsBackAt: script.loopsBackAt, truncated: script.truncated });
+    if (script.hitboxes.length) subactions.set(index, script.hitboxes);
   }
 
-  return { rootName, count, subactions, names };
+  return { rootName, count, subactions, scripts, names };
 }
 
 // Only act as a command when run as one; this module is imported too.
