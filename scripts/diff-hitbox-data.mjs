@@ -19,11 +19,15 @@ if (!iso) {
   process.exit(1);
 }
 
-// The 26 the roster has, by the file each one's data lives in.
+// The 26 the roster has, by the file each one's data lives in. The climbers
+// are two files and the vendored data keys them the way the game's files do,
+// Popo and Nana, not as the single "Ice Climbers" slippi-js reports — naming
+// them the latter here meant 65 of their moves were read from the disc and
+// then compared against nothing.
 const CHARACTERS = {
   PlMr: "Mario", PlFx: "Fox", PlCa: "Captain Falcon", PlDk: "Donkey Kong",
   PlKb: "Kirby", PlKp: "Bowser", PlLk: "Link", PlSk: "Sheik",
-  PlNs: "Ness", PlPe: "Peach", PlPp: "Ice Climbers", PlPk: "Pikachu",
+  PlNs: "Ness", PlPe: "Peach", PlPp: "Popo", PlNn: "Nana", PlPk: "Pikachu",
   PlSs: "Samus", PlYs: "Yoshi", PlPr: "Jigglypuff", PlMt: "Mewtwo",
   PlLg: "Luigi", PlMs: "Marth", PlZd: "Zelda", PlCl: "Young Link",
   PlDr: "Dr. Mario", PlPc: "Pichu", PlGw: "Mr. Game & Watch",
@@ -80,7 +84,7 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
   }
   charactersRead++;
 
-  const byIndex = new Map([...parsed.common, ...parsed.own]);
+  const byIndex = parsed.subactions;
   for (const [index, hitboxes] of byIndex) {
     for (const h of hitboxes) {
       if (h.onlyHitGrabbed) flagged.onlyHitGrabbed.push(`${character} [${index}] ${parsed.names.get(index) ?? ""} ${h.damage}%`);

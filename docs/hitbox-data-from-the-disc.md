@@ -120,36 +120,102 @@ pummel, 3%, weight-set knockback 30. A hitbox that can only touch somebody you
 are already holding is the one place that bit belongs, and a wrong offset
 would have scattered it across unrelated moves instead of landing on that one.
 
-## Against the vendored data, all 26 characters
+## How long the array is, and what it cost to guess
+
+`ftData+0xC` is the array of `Fighter_WaitAnimData` that `subactionIndex`
+counts against — 187 of 187 named moves across four characters match its
+names, and none match the array at `ftData+0x14`, which holds an unrelated
+set. `struct ftData` states no length for either, and this reader guessed one:
+it walked until it met an entry with neither a name nor a script and stopped
+there.
+
+That guess is wrong, because a blank entry is an unused motion state, not the
+end. Fox's first blank is index **4**. So the read of Fox ended after four
+entries, and his pummel at 245, his lasers, his Shine and everything else came
+back as "the game's script creates no hitbox". Six characters came back
+completely empty that way — Fox, Falco, Captain Falcon, Ganondorf, Donkey Kong
+and Kirby, 175 moves — and five more were missing part of their moveset. The
+agreement figure was then computed over whatever had survived, and reported as
+covering all 26 characters.
+
+The length is in the file, not in a guess: the two arrays are adjacent
+allocations, so the first holds `(ftData+0x14 - ftData+0xC) / 24` entries. That
+divides exactly for all 27 files, and for eighteen of them it gives a number
+exactly one greater than the highest `subactionIndex` the vendored
+transcription ever recorded — two derivations that know nothing of each other,
+agreeing.
+
+Six pummels found it. Every character's pummel deals 3%, and 21 of the 27
+agreed with the vendored data on that while six produced no hitbox at all;
+those six were Fox and Falco, Captain Falcon and Ganondorf, Donkey Kong and
+Kirby. A dump of Fox's subaction 245 showed the 3% hitbox sitting there in
+plain sight, four commands into a five-command script.
+
+## Against the vendored data, all 27 files
 
 `src/data/framedata.json` records the `subactionIndex` every move was read
 from, which is how hitboxes come out of `Pl__.dat`, so the two join with
-nothing in between. `scripts/diff-hitbox-data.mjs` does it. Of 506 moves with
-hitboxes on both sides, 473 agree on damage exactly and 33 do not.
+nothing in between. `scripts/diff-hitbox-data.mjs` does it. Of **745 moves**
+with hitboxes on both sides, **705 agree on damage exactly (94.63%) and 40 do
+not** — and every one of the 40 disagrees about how many hitboxes there are,
+never about what a hitbox deals.
 
-**Every one of the 33 is the vendored data, and it is one fault.** They are all
-aerial specials, and they have a shape: each entry holds its own damage plus
-the damages of the entries that follow it. Game & Watch's aerial Judge reads
-`2/3/4/6/8`, then `3/4/6/8`, then `3/6/8`, then `3/8` — shrinking suffixes.
-Marth's aerial Dancing Blade reads `4/5`, `5/6`, `5/6`, `6/10`, `10/12`. That
-is a parser running off the end of one subaction into the next.
+Two checks say which source is wrong, and both are internal to the two sources:
 
-It can be settled without appealing to anything outside the two sources. Judge
-deals the same damage in the air as on the ground, and so does Dancing Blade.
-Both sources agree on the grounded values — Judge `2, 4, 6, 8, 3, 12, 14, 4,
-32`, Dancing Blade `4, 5, 5, 6, 10, 12, 10, 14` — and the extraction returns
-exactly those numbers for the aerial subactions, while the vendored data does
-not. The aerial figures must equal the grounded ones, so the extraction is
-right and the vendored data is wrong on all 33.
+**Every damage the game creates is already in the vendored list, 40 times out
+of 40.** So the vendored data is the larger of the two everywhere they differ,
+and moving to the disc can only withdraw a candidate damage, never lose one the
+game really deals.
 
-This reader had the same fault first, twice, and both are worth keeping written
-down because they are the reason to distrust a number before checking it.
-Stepping over `Subroutine` rather than following it lost 222 of 708 moves and
-gave every stage of Dancing Blade the same four damages. Walking past `Return`
-instead of stopping read whatever script happened to lie next in the file,
-which put a 2% hitbox belonging to another move into all nine Judge numbers.
-Agreement went 90.74% to 91.90% to 93.48% as each was fixed, and the residue
-after that was not ours.
+**39 of the 40 extra damages turn up in a later subaction of the same
+character.** That is a reader running past the end of a script, and it runs
+past more than one: Game & Watch's aerial Judge at subaction 306 reads
+`2/4/6/8/3`, which is subactions 306, 307, 308, 309 and 310 taken one damage
+each. Judge deals the same damage airborne as grounded, both sources agree that
+grounded is `2, 4, 6, 8, 3, 12, 14, 4, 32`, and the extraction returns exactly
+that for the aerial subactions while the vendored data does not — so the
+extraction is right, on an argument that needs nothing outside the two files.
+
+The fortieth is not that fault and is worth its own note. Ness's down smash is
+a yo-yo, and it is **three** subactions sharing one animation name: `AttackLw4`
+at 67 for the swing (11%, 7%), at 297 and 298 for what the yo-yo does after
+(4%, 7%). The vendored entry for `dsmash` carries `11/7/4`, which is those
+three unioned by name. Keying strictly by subaction gives state 64 only
+`11/7` — and loses nothing, because the later phases have action states of
+their own: 346 plays 297 and 347 plays 298. Unioning by name would have been
+the wrong repair: Judge is one animation across nine subactions too, and
+Marth's and Roy's `SpecialAirNEnd` is one across two, where 301 is the
+uncharged end and 302 the full charge — Roy's 50% Flare Blade.
+
+This reader had the running-past-the-end fault itself, twice, and they are
+worth keeping written down because they are the reason to distrust a number
+before checking it. Stepping over `Subroutine` rather than following it lost
+222 of 708 moves and gave every stage of Dancing Blade the same four damages.
+Walking past `Return` instead of stopping read whatever script happened to lie
+next in the file, which put a 2% hitbox belonging to another move into all nine
+Judge numbers. Then the array-length guess above hid six characters entirely.
+
+The fourth was in the command lengths. `ftAction_803C0870` holds 49 of them,
+one per command from id 10 to id 58, and this reader transcribed it by hand
+with an extra `1` inserted at index 44 — so every length after that point was
+one command's worth out of place. Command 56 was read as three words where it
+is two, and command 58 as one word where it is four. A walk that mis-sizes a
+command lands mid-command and reads a payload word as the next command's
+header, and from there it is reading noise.
+
+Four moves found it, by being the only ones left that the vendored data had a
+damage for and this reader had nothing at all for: Donkey Kong's and Game &
+Watch's down smashes, Pichu's up smash, Ganondorf's up tilt. Three of them
+carry command 56 and the fourth carries command 58. With the table corrected
+they read `16/16/14/14`, `10/10/16/16`, `16/16` and `27/27/27`, against
+vendored `14/16`, `10/16`, `16` and `27` — four independent confirmations from
+moves that were picked precisely because they disagreed.
+
+Each of the four faults was found by a check that did not share the assumption
+it was testing, which is the only kind that has ever caught anything here.
+Agreement went 93.48% to 94.54% to 94.63% across the last two, and the count of
+moves the vendored data has a hitbox for and this reader finds none went 202 to
+30 to 17.
 
 ## Why it is worth doing
 

@@ -11,11 +11,24 @@
 //   root nodes, string table. Its single root for a fighter is named ftData<X>
 //   and is a `struct ftData` (src/melee/ft/types.h).
 //
-//   ftData+0xC and ftData+0x14 are arrays of `Fighter_WaitAnimData`, one entry
-//   per motion state, 24 bytes each:
+//   ftData+0xC is an array of `Fighter_WaitAnimData`, one entry per motion
+//   state, 24 bytes each, and it is the one framedata.json's subactionIndex
+//   counts against — 187 of 187 named moves across four characters match its
+//   names and none match the array at ftData+0x14, which holds a different
+//   set of animations. Reading both and letting +0x14 win, as this did at
+//   first, overwrote real entries at low indices with unrelated ones.
 //       x0 char* archive symbol     x4 s32 animation offset
 //       x8 s32 animation size       xC CmdUnion* the subaction script
 //       x10 s32 flags               x14 the resolved animation pointer
+//
+//   `struct ftData` states no length for the array, so it comes from the
+//   file: the two arrays are adjacent allocations in the data block, so the
+//   first one holds (ftData+0x14 - ftData+0xC) / 24 entries. That divides
+//   exactly for all 27 files, and for eighteen of them the count it gives is
+//   exactly one more than the highest subactionIndex the vendored
+//   transcription ever recorded — two independent derivations of the same
+//   number. Entries inside it may be blank; a blank one is an unused motion
+//   state, not the end of the array.
 //
 //   The script is a command stream. Each command's first six bits are its id.
 //   Ids under 10 are the generic ones from lbcommand.c — timers, loops,
@@ -51,10 +64,21 @@ const CREATE_HITBOX = 11;
 // spot is correct; it is a thing to settle against a third source before
 // either is trusted on a move that uses this command.
 const ADJUST_HITBOX_DAMAGE = 12;
-// ftAction_803C0870, lengths in words for ids 10 and up.
+// ftAction_803C0870, lengths in words for ids 10 and up. It has exactly 49
+// entries, so 58 is the highest command there is and anything above it means
+// the walk has lost its place.
+//
+// Transcribed by hand the first time with an extra 1 inserted at index 44,
+// which shifted every length after it: command 56 read as 3 words where it is
+// 2, and command 58 as 1 word where it is 4. Both appear in real moves, and
+// the effect is that the walk lands mid-command and reads payload words as
+// command headers. It is why Donkey Kong's and Game & Watch's down smashes,
+// Pichu's up smash and Ganondorf's up tilt all came back with no hitbox at
+// all: the walk fell off the rails a command or two before reaching one.
 const FIGHTER_CMD_WORDS = [
-  5, 5, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 7, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 2, 1,
-  4,
+  5, 5, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 7, 4, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 2, 1, 4,
 ];
 // Subroutine and Goto carry a pointer in a second word.
 const SUBROUTINE = 5;
@@ -73,7 +97,7 @@ const ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "sc
  * Every hitbox a character's file creates, keyed by subaction index.
  *
  * @param {Buffer} data the contents of one Pl__.dat
- * @returns {{ rootName: string, common: Map<number, object[]>, own: Map<number, object[]>, names: Map<number, string> }}
+ * @returns {{ rootName: string, count: number, subactions: Map<number, object[]>, names: Map<number, string> }}
  */
 export function extractHitboxes(data) {
   const dataSize = data.readUInt32BE(0x04);
@@ -180,26 +204,30 @@ export function extractHitboxes(data) {
     return found;
   };
 
+  // How many entries the array holds, from where the next one starts.
+  // Stopping instead at the first blank entry — which is what this did — cost
+  // Fox every move he has: his first blank is index 4, so the read ended
+  // there and his pummel at 245, his lasers, his Shine, all of it, came back
+  // as "the game's script creates no hitbox". Six characters came back
+  // completely empty that way (Fox, Falco, Captain Falcon, Ganondorf, Donkey
+  // Kong and Kirby, 175 moves), and five more were missing part of their
+  // moveset, while the agreement figure was computed over what survived.
   const names = new Map();
-  const readTable = (fieldOffset) => {
-    const out = new Map();
-    if (!relocated.has(rootOffset + fieldOffset)) return out;
-    const tableOffset = data.readUInt32BE(at(rootOffset) + fieldOffset);
-    for (let index = 0; index < 512; index++) {
-      const base = tableOffset + index * ENTRY_SIZE;
-      if (at(base) + ENTRY_SIZE > relocStart) break;
-      const hasName = relocated.has(base);
-      const hasScript = relocated.has(base + 0x0c);
-      if (!hasName && !hasScript) break;
-      if (hasName) names.set(index, symbol(data.readUInt32BE(at(base))));
-      if (!hasScript) continue;
-      const hitboxes = walkScript(at(data.readUInt32BE(at(base + 0x0c))));
-      if (hitboxes.length) out.set(index, hitboxes);
-    }
-    return out;
-  };
+  const subactions = new Map();
+  const tableOffset = data.readUInt32BE(at(rootOffset) + 0x0c);
+  const nextTable = data.readUInt32BE(at(rootOffset) + 0x14);
+  const span = nextTable - tableOffset;
+  const count = span > 0 && span % ENTRY_SIZE === 0 ? span / ENTRY_SIZE : 0;
+  for (let index = 0; index < count; index++) {
+    const base = tableOffset + index * ENTRY_SIZE;
+    if (at(base) + ENTRY_SIZE > relocStart) break;
+    if (relocated.has(base)) names.set(index, symbol(data.readUInt32BE(at(base))));
+    if (!relocated.has(base + 0x0c)) continue;
+    const hitboxes = walkScript(at(data.readUInt32BE(at(base + 0x0c))));
+    if (hitboxes.length) subactions.set(index, hitboxes);
+  }
 
-  return { rootName, common: readTable(0x0c), own: readTable(0x14), names };
+  return { rootName, count, subactions, names };
 }
 
 // Only act as a command when run as one; this module is imported too.
@@ -218,10 +246,11 @@ if (!parsed) {
   console.error(`no ftData root in ${file}`);
   process.exit(1);
 }
-console.log(`${file}: root ${parsed.rootName}`);
-for (const [label, table] of [["shared motion states", parsed.common], ["the character's own", parsed.own]]) {
+console.log(`${file}: root ${parsed.rootName}, ${parsed.count} subactions`);
+{
+  const table = parsed.subactions;
   console.log(`
-${label}: ${table.size} entries create a hitbox`);
+${table.size} of them create a hitbox`);
   let printed = 0;
   for (const [index, hitboxes] of table) {
     if (wanted && !wanted.has(index)) continue;

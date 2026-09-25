@@ -1,12 +1,12 @@
 {
   "tally": {
-    "moves": 1139,
-    "compared": 506,
-    "agree": 473,
-    "differ": 33,
-    "missingFromVendored": 202,
-    "noHitboxesInVendored": 431,
-    "countMismatch": 33
+    "moves": 1225,
+    "compared": 745,
+    "agree": 705,
+    "differ": 40,
+    "missingFromVendored": 17,
+    "noHitboxesInVendored": 463,
+    "countMismatch": 40
   },
   "differences": [
     {
@@ -24,6 +24,46 @@
         1,
         3,
         5
+      ]
+    },
+    {
+      "character": "Captain Falcon",
+      "move": "fsmash_m",
+      "index": 62,
+      "name": "PlyCaptain5K_Share_ACTION_AttackS4S_figatree",
+      "vendored": [
+        19,
+        20
+      ],
+      "game": [
+        20
+      ]
+    },
+    {
+      "character": "Captain Falcon",
+      "move": "fsmash_l",
+      "index": 64,
+      "name": "PlyCaptain5K_Share_ACTION_AttackS4Lw_figatree",
+      "vendored": [
+        8,
+        14,
+        19
+      ],
+      "game": [
+        19
+      ]
+    },
+    {
+      "character": "Kirby",
+      "move": "nair",
+      "index": 68,
+      "name": "PlyKirby5K_Share_ACTION_AttackAirN_figatree",
+      "vendored": [
+        8,
+        12
+      ],
+      "game": [
+        12
       ]
     },
     {
@@ -56,6 +96,32 @@
       "game": [
         7,
         11
+      ]
+    },
+    {
+      "character": "Popo",
+      "move": "ftilt_l",
+      "index": 57,
+      "name": "PlyPopo5K_Share_ACTION_AttackS3Lw_figatree",
+      "vendored": [
+        1,
+        8
+      ],
+      "game": [
+        8
+      ]
+    },
+    {
+      "character": "Nana",
+      "move": "ftilt_l",
+      "index": 57,
+      "name": "",
+      "vendored": [
+        1,
+        8
+      ],
+      "game": [
+        8
       ]
     },
     {
@@ -369,6 +435,32 @@
       ]
     },
     {
+      "character": "Ganondorf",
+      "move": "fsmash_m",
+      "index": 62,
+      "name": "PlyGanon5K_Share_ACTION_AttackS4S_figatree",
+      "vendored": [
+        20,
+        22
+      ],
+      "game": [
+        22
+      ]
+    },
+    {
+      "character": "Ganondorf",
+      "move": "fsmash_l",
+      "index": 64,
+      "name": "PlyGanon5K_Share_ACTION_AttackS4Lw_figatree",
+      "vendored": [
+        20,
+        22
+      ],
+      "game": [
+        20
+      ]
+    },
+    {
       "character": "Roy",
       "move": "0x12d",
       "index": 301,
@@ -499,6 +591,10 @@
   "flagged": {
     "onlyHitGrabbed": [
       "Mario [245] PlyMario5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Fox [245] PlyFox5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Captain Falcon [245] PlyCaptain5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Donkey Kong [245] PlyDonkey5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Kirby [245] PlyKirby5K_Share_ACTION_CatchAttack_figatree 3%",
       "Bowser [245] PlyKoopa5K_Share_ACTION_CatchAttack_figatree 3%",
       "Bowser [302] PlyKoopa5K_Share_ACTION_SpecialSHit_figatree 4%",
       "Bowser [303] PlyKoopa5K_Share_ACTION_SpecialSHit_figatree 4%",
@@ -512,7 +608,8 @@
       "Peach [245] PlyPeach5K_Share_ACTION_CatchAttack_figatree 3%",
       "Peach [245] PlyPeach5K_Share_ACTION_CatchAttack_figatree 3%",
       "Peach [245] PlyPeach5K_Share_ACTION_CatchAttack_figatree 3%",
-      "Ice Climbers [245] PlyPopo5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Popo [245] PlyPopo5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Nana [245]  3%",
       "Pikachu [245] PlyPikachu5K_Share_ACTION_CatchAttack_figatree 3%",
       "Yoshi [245] PlyYoshi5K_Share_ACTION_CatchAttack_figatree 3%",
       "Jigglypuff [245] PlyPurin5K_Share_ACTION_CatchAttack_figatree 3%",
@@ -524,7 +621,9 @@
       "Dr. Mario [245] PlyDrmario5K_Share_ACTION_CatchAttack_figatree 3%",
       "Pichu [245] PlyPichu5K_Share_ACTION_CatchAttack_figatree 3%",
       "Mr. Game & Watch [245] PlyGamewatch5K_Share_ACTION_CatchAttack_figatree 3%",
-      "Roy [245] PlyEmblem5K_Share_ACTION_CatchAttack_figatree 3%"
+      "Ganondorf [245] PlyGanon5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Roy [245] PlyEmblem5K_Share_ACTION_CatchAttack_figatree 3%",
+      "Falco [245] PlyFalco5K_Share_ACTION_CatchAttack_figatree 3%"
     ],
     "ignoreThrownFighters": [
       "Mario [177] PlyMario5K_Share_ACTION_DamageFlyHi_figatree 6%",
@@ -532,6 +631,26 @@
       "Mario [179] PlyMario5K_Share_ACTION_DamageFlyLw_figatree 6%",
       "Mario [180] PlyMario5K_Share_ACTION_DamageFlyTop_figatree 6%",
       "Mario [181] PlyMario5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Fox [177] PlyFox5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Fox [178] PlyFox5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Fox [179] PlyFox5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Fox [180] PlyFox5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Fox [181] PlyFox5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Captain Falcon [177] PlyCaptain5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Captain Falcon [178] PlyCaptain5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Captain Falcon [179] PlyCaptain5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Captain Falcon [180] PlyCaptain5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Captain Falcon [181] PlyCaptain5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Donkey Kong [177] PlyDonkey5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Donkey Kong [178] PlyDonkey5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Donkey Kong [179] PlyDonkey5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Donkey Kong [180] PlyDonkey5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Donkey Kong [181] PlyDonkey5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Kirby [177] PlyKirby5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Kirby [178] PlyKirby5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Kirby [179] PlyKirby5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Kirby [180] PlyKirby5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Kirby [181] PlyKirby5K_Share_ACTION_DamageFlyRoll_figatree 6%",
       "Bowser [177] PlyKoopa5K_Share_ACTION_DamageFlyHi_figatree 6%",
       "Bowser [178] PlyKoopa5K_Share_ACTION_DamageFlyN_figatree 6%",
       "Bowser [179] PlyKoopa5K_Share_ACTION_DamageFlyLw_figatree 6%",
@@ -557,11 +676,16 @@
       "Peach [179] PlyPeach5K_Share_ACTION_DamageFlyLw_figatree 6%",
       "Peach [180] PlyPeach5K_Share_ACTION_DamageFlyTop_figatree 6%",
       "Peach [181] PlyPeach5K_Share_ACTION_DamageFlyRoll_figatree 6%",
-      "Ice Climbers [177] PlyPopo5K_Share_ACTION_DamageFlyHi_figatree 6%",
-      "Ice Climbers [178] PlyPopo5K_Share_ACTION_DamageFlyN_figatree 6%",
-      "Ice Climbers [179] PlyPopo5K_Share_ACTION_DamageFlyLw_figatree 6%",
-      "Ice Climbers [180] PlyPopo5K_Share_ACTION_DamageFlyTop_figatree 6%",
-      "Ice Climbers [181] PlyPopo5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Popo [177] PlyPopo5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Popo [178] PlyPopo5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Popo [179] PlyPopo5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Popo [180] PlyPopo5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Popo [181] PlyPopo5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Nana [177]  6%",
+      "Nana [178]  6%",
+      "Nana [179]  6%",
+      "Nana [180]  6%",
+      "Nana [181]  6%",
       "Pikachu [177] PlyPikachu5K_Share_ACTION_DamageFlyHi_figatree 6%",
       "Pikachu [178] PlyPikachu5K_Share_ACTION_DamageFlyN_figatree 6%",
       "Pikachu [179] PlyPikachu5K_Share_ACTION_DamageFlyLw_figatree 6%",
@@ -622,11 +746,21 @@
       "Mr. Game & Watch [179] PlyGamewatch5K_Share_ACTION_DamageFlyLw_figatree 6%",
       "Mr. Game & Watch [180] PlyGamewatch5K_Share_ACTION_DamageFlyTop_figatree 6%",
       "Mr. Game & Watch [181] PlyGamewatch5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Ganondorf [177] PlyGanon5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Ganondorf [178] PlyGanon5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Ganondorf [179] PlyGanon5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Ganondorf [180] PlyGanon5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Ganondorf [181] PlyGanon5K_Share_ACTION_DamageFlyRoll_figatree 6%",
       "Roy [177] PlyEmblem5K_Share_ACTION_DamageFlyHi_figatree 6%",
       "Roy [178] PlyEmblem5K_Share_ACTION_DamageFlyN_figatree 6%",
       "Roy [179] PlyEmblem5K_Share_ACTION_DamageFlyLw_figatree 6%",
       "Roy [180] PlyEmblem5K_Share_ACTION_DamageFlyTop_figatree 6%",
-      "Roy [181] PlyEmblem5K_Share_ACTION_DamageFlyRoll_figatree 6%"
+      "Roy [181] PlyEmblem5K_Share_ACTION_DamageFlyRoll_figatree 6%",
+      "Falco [177] PlyFalco5K_Share_ACTION_DamageFlyHi_figatree 6%",
+      "Falco [178] PlyFalco5K_Share_ACTION_DamageFlyN_figatree 6%",
+      "Falco [179] PlyFalco5K_Share_ACTION_DamageFlyLw_figatree 6%",
+      "Falco [180] PlyFalco5K_Share_ACTION_DamageFlyTop_figatree 6%",
+      "Falco [181] PlyFalco5K_Share_ACTION_DamageFlyRoll_figatree 6%"
     ]
   }
 }

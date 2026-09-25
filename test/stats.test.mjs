@@ -6,6 +6,16 @@ import { computeKnockouts } from "../src/doublesKnockouts.mjs";
 import { generateDoublesOverallStats } from "../src/doublesOverall.mjs";
 import { isMagnifyingGlassTick } from "../src/magnifyingGlass.mjs";
 import { resolveAttacker } from "../src/resolveAttacker.mjs";
+import disc from "../src/data/framedata-disc.json" with { type: "json" };
+import framedata from "../src/data/framedata.json" with { type: "json" };
+
+// Every character's grab attack lives at the same index in the shared part of
+// the animation array, and every one of them deals 3%.
+const PUMMEL_SUBACTION = 245;
+// How far past the last subaction that creates a hitbox a character's highest
+// vendored index may sit: the tail of the array is throws and item animations
+// that carry no hitbox, so the highest index with one is legitimately lower.
+const TRAILING_WITHOUT_HITBOXES = 40;
 
 test("six hand-verified doubles hits resolve exactly", () => {
   const game = new SlippiGame("slp/doubles.slp");
@@ -91,4 +101,43 @@ test("an unresolved first hit never becomes a later player's opening", () => {
   const overall = generateDoublesOverallStats({ settings, inputs: [], conversions, playableFrameCount: 60, knockouts: [], flinchlessHits: [] });
   assert.equal(overall.find((player) => player.playerIndex === 1).conversionCount, 0);
   assert.equal(overall.find((player) => player.playerIndex === 1).neutralWinRatio.total, 0);
+});
+
+// The disc data is read by a script that needs the game's files, so nothing
+// here can rebuild it. What it can do is check the committed result against a
+// fact known independently of it: every character in Melee pummels for 3%,
+// which the vendored data, SSBWiki's per-character pages and the extraction
+// all agree on. That is what caught the reader stopping at the first blank
+// entry in ftData's animation array — 21 characters came back with a 3%
+// pummel and six came back with no hitbox at all, and those six (Fox, Falco,
+// Captain Falcon, Ganondorf, Donkey Kong, Kirby) turned out to be missing
+// every move they have, not just the pummel.
+test("every character's pummel reads 3% from the game's own files", () => {
+  const characters = Object.keys(disc.characters);
+  assert.equal(characters.length, 27, "26 fighters plus Nana, who has her own file");
+  const missing = [];
+  for (const character of characters) {
+    const pummel = disc.characters[character][PUMMEL_SUBACTION];
+    const damages = [...new Set((pummel?.hitboxes ?? []).map((hitbox) => hitbox.damage))];
+    if (damages.length !== 1 || damages[0] !== 3) missing.push(`${character}: [${damages}]`);
+  }
+  assert.deepEqual(missing, [], "characters whose pummel is not a single 3% hitbox");
+});
+
+// The same reader, checked against the other thing known about it: the array
+// at ftData+0xC has to be long enough to hold every subaction the vendored
+// transcription ever recorded an index for, or moves are being dropped off
+// the end.
+test("the disc data covers every subaction the vendored data indexes", () => {
+  const short = [];
+  for (const [character, moves] of Object.entries(framedata)) {
+    const entry = disc.characters[character];
+    if (!entry) continue;
+    const highest = Math.max(-1, ...Object.values(moves).filter((move) => typeof move?.subactionIndex === "number").map((move) => move.subactionIndex));
+    const read = Math.max(-1, ...Object.keys(entry).map(Number));
+    // A trailing subaction need not create a hitbox, so this only checks that
+    // the read got far enough to have seen it.
+    if (read < 0 || highest > read + TRAILING_WITHOUT_HITBOXES) short.push(`${character}: vendored indexes up to ${highest}, the disc data stops at ${read}`);
+  }
+  assert.deepEqual(short, [], "characters whose disc data stops short");
 });
