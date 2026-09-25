@@ -28,20 +28,6 @@
     "victimSt": 275
   },
   {
-    "file": "Game_20221218T134633.slp",
-    "frame": 4656,
-    "victim": 1,
-    "truth": 2,
-    "guess": 0,
-    "method": "signature-contested",
-    "dmg": 1,
-    "guessSt": 60,
-    "guessDist": 183.6,
-    "truthSt": 18,
-    "truthDist": 222.3,
-    "victimSt": 38
-  },
-  {
     "file": "Game_20221218T140407.slp",
     "frame": 4969,
     "victim": 0,
@@ -112,20 +98,6 @@
     "victimSt": 87
   },
   {
-    "file": "Game_20221219T234624.slp",
-    "frame": 6631,
-    "victim": 1,
-    "truth": 2,
-    "guess": 0,
-    "method": "signature-contested",
-    "dmg": 1,
-    "guessSt": 69,
-    "guessDist": 243.1,
-    "truthSt": 29,
-    "truthDist": 136.8,
-    "victimSt": 38
-  },
-  {
     "file": "Game_20221220T202239.slp",
     "frame": 6787,
     "victim": 1,
@@ -138,20 +110,6 @@
     "truthSt": 348,
     "truthDist": 7,
     "victimSt": 85
-  },
-  {
-    "file": "Game_20221220T202239.slp",
-    "frame": 8161,
-    "victim": 3,
-    "truth": 1,
-    "guess": 2,
-    "method": "projectile",
-    "dmg": 1,
-    "guessSt": 25,
-    "guessDist": 171.7,
-    "truthSt": 67,
-    "truthDist": 57.3,
-    "victimSt": 38
   },
   {
     "file": "Game_20221220T204209.slp",
@@ -224,20 +182,6 @@
     "victimSt": 90
   },
   {
-    "file": "Game_20221221T175631.slp",
-    "frame": 2252,
-    "victim": 3,
-    "truth": 0,
-    "guess": 1,
-    "method": "signature-contested",
-    "dmg": 1,
-    "guessSt": 66,
-    "guessDist": 182.7,
-    "truthSt": 24,
-    "truthDist": 72.9,
-    "victimSt": 38
-  },
-  {
     "file": "Game_20221221T180922.slp",
     "frame": 3427,
     "victim": 2,
@@ -250,20 +194,6 @@
     "truthSt": 88,
     "truthDist": 18.2,
     "victimSt": 88
-  },
-  {
-    "file": "Game_20221221T181453.slp",
-    "frame": 6975,
-    "victim": 1,
-    "truth": 2,
-    "guess": 3,
-    "method": "signature-contested",
-    "dmg": 1,
-    "guessSt": 66,
-    "guessDist": 163.3,
-    "truthSt": 15,
-    "truthDist": 183.6,
-    "victimSt": 38
   },
   {
     "file": "Game_20221221T232713.slp",

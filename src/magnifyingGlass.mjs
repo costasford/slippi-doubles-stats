@@ -57,8 +57,25 @@ import { isDamaged, isGrabbed, isCommandGrabbed } from "@slippi/slippi-js/node";
 const TICK_DAMAGE = 1;
 const EPSILON = 0.001;
 
+// Tumbling after a hit, which is not the same as being hit.
+//
+// slippi-js counts DAMAGE_FALL as damaged, and for its purposes that is
+// right. Here it is not: DAMAGE_FALL is where a fighter sits for as long as
+// it takes them to fly off the screen, which is exactly where the magnifying
+// glass finds them. Refusing to read a tick in that state refused the
+// commonest case there is -- a player at 150% sent to (199.6, 118.2), well
+// past the blast zone's shoulder, taking their point of damage on the way
+// out with the attacker who sent them there still sitting in lastHitBy.
+//
+// The other two conditions are what keep it honest. A tick still has to be
+// exactly 1.00 with no hitlag, and still has to be either off-camera or one
+// of a pair a second apart, so a flinchless 1% landing on a tumbling player
+// is not swept up by this.
+const DAMAGE_FALL = 38;
+
 /** The states being hit puts a fighter in, thrown included (doubles only). */
 function beingHit(actionStateId) {
+  if (actionStateId === DAMAGE_FALL) return false;
   return (
     isDamaged(actionStateId) ||
     isGrabbed(actionStateId) ||

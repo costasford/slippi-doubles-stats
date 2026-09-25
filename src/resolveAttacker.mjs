@@ -19,6 +19,7 @@
 import { State, characters } from "@slippi/slippi-js/node";
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove } from "./framedata.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
+import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -2572,6 +2573,26 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
 function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   const victimPost = frame.players[victimIndex]?.post;
   if (!victimPost) return null;
+
+  // Damage nobody dealt. The magnifying glass charges a point a second to
+  // anyone who leaves the camera, and it names no attacker -- lastHitBy keeps
+  // whoever hit them last, which can be from much earlier in the stock. Every
+  // rule below is looking for who did this, and for these frames the answer is
+  // that nobody did. This was only ever counted and reported
+  // (countMagnifyingGlass in computeDoublesStats.mjs); the resolver had never
+  // been told, so it went looking and named somebody, which is how 13 of the
+  // 76 wrong answers over the first 600 replays are a point of damage charged
+  // to a player who was not involved.
+  //
+  // Doubles only, and not on principle. Upstream charges this damage to
+  // whoever lastHitBy still names, and singles output has to match upstream
+  // exactly -- declining it took 1.00 off a player's total in slp/throwGrab.slp
+  // and broke that parity. In doubles there is no upstream to match and the
+  // project already reports these ticks apart, as damage nobody dealt, so
+  // there is nothing to keep consistent with.
+  if (playerIndices.length > 2 && isMagnifyingGlassTick(victimPost, frames?.[frameNumber - 1]?.players?.[victimIndex]?.post, { frames, frameNumber, playerIndex: victimIndex })) {
+    return null;
+  }
 
   const prevFrame = frames?.[frameNumber - 1];
   const prevPrevFrame = frames?.[frameNumber - 2];
