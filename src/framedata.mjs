@@ -295,6 +295,88 @@ const SPECIAL_WINDOW_CORRECTIONS = {
   "Ice Climbers": { 299: { totalFrames: 78, hitFrames: [12, 14, 17, 20, 23, 27, 31, 35, 41, 47, 55].map((f) => ({ start: f, end: f })) } },
 };
 
+// Where a move's hit windows come from the game's own script rather than from
+// a transcription of it, by character and action state.
+//
+// State 48 is the rapid jab loop, and it is where a transcription that reads a
+// script once is least able to describe the move, because the loop is the
+// move. Nine characters have one. For eight of them the vendored data lists a
+// single window, the first, where running the script out finds five or six.
+// Sheik is the ninth: the vendored data already has all six of hers and the
+// script reproduces them exactly, which is the control -- where the
+// transcription read the whole loop, the two sources agree.
+//
+// Measured over replays 600-1399, outside both scored slices, on the 309 hits
+// that landed while the attacker was in state 48. Every one of them falls
+// inside a window the script produces, for every character that has any:
+//
+//   Captain Falcon  54 hits at counters 4, 5, 12, 20, 21, 28, 29, 35, 36
+//                   script 4-5, 12-13, 20-21, 28-29, 35-36 covers 54 of 54
+//                   vendored 4-5 covers 18
+//   Fox              9 hits at 2, 9, 16, 23, 24, 30     script 9 of 9, vendored 2
+//   Falco            9 hits at 2, 9, 16, 23, 30         script 9 of 9, vendored 3
+//   Young Link       8 hits at 2, 9, 16, 23, 30         script 8 of 8, vendored 2
+//   Sheik          229 hits at 2, 3, 8, 9, 14, 15, 20, 21, 26, 27, 32, 33
+//                   both sources cover all 229
+//
+// Link is here on his script rather than on his own hits, which the 800
+// replays hold none of: his rapid jab is the same subaction as Young Link's,
+// with the same windows and the same animation length, and Young Link's is
+// confirmed.
+//
+// Kirby, Mewtwo and Game & Watch are deliberately left out. No hits were
+// observed for any of them, and each differs from the vendored data in a way
+// that wants its own evidence: Kirby's and Mewtwo's script windows sit one
+// frame earlier throughout, and Game & Watch's script runs 63 frames against
+// an 11-frame animation, so which number the action state counter wraps by is
+// an open question rather than a detail.
+const DISC_WINDOW_MOVES = {
+  "Captain Falcon": [48],
+  Fox: [48],
+  Falco: [48],
+  Sheik: [48],
+  Link: [48],
+  "Young Link": [48],
+};
+
+/**
+ * The windows the game's own script produces for this move.
+ *
+ * A window is the frames between a create-hitbox command and the clear that
+ * ends it, run against the script's own timers (see
+ * scripts/extract-hitboxes.mjs). The modulus that isOnHitFrame wraps the
+ * action state counter by has to hold all of them: for eight of the nine
+ * rapid jabs the script stops just short of the vendored animation length and
+ * that length is right, but Game & Watch's script runs 63 frames against an
+ * 11-frame animation, because his animation loops several times over one pass
+ * of the script. Taking whichever is longer keeps the wrap from cutting a
+ * window off, and never shortens one that was already right.
+ */
+function discWindows(characterName, move) {
+  const index = move?.subactionIndex;
+  if (index == null) return null;
+  const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
+  const hitboxes = character?.[index]?.hitboxes;
+  if (!hitboxes?.length) return null;
+  const frames = new Set();
+  for (const hitbox of hitboxes) {
+    for (const { start, end } of hitbox.windows ?? []) {
+      if (end == null) continue;
+      for (let f = start; f <= end; f++) frames.add(f);
+    }
+  }
+  if (!frames.size) return null;
+  const sorted = [...frames].sort((a, b) => a - b);
+  const totalFrames = Math.max(move.totalFrames ?? 0, sorted[sorted.length - 1] + 1);
+  const windows = [];
+  for (const f of sorted) {
+    const last = windows[windows.length - 1];
+    if (last && f === last.end + 1) last.end = f;
+    else windows.push({ totalFrames, start: f, end: f });
+  }
+  return windows;
+}
+
 /** A universal move's entry, with SSBWiki's windows where those are the right ones. */
 function correctedMove(characterName, key, move) {
   if (!move || !SSBWIKI_WINDOW_MOVES[characterName]?.includes(key)) return move;
@@ -515,7 +597,15 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
   const keys = universalKeys(characterName, actionStateId);
   const entries = keys ? keys.map((key) => correctedMove(characterName, key, moves[key])) : [correctedSpecial(characterName, getSpecialEntry(characterName, actionStateId))];
   const windows = [];
+  const fromDisc = DISC_WINDOW_MOVES[characterName]?.includes(actionStateId) ?? false;
   for (const move of entries) {
+    if (fromDisc) {
+      const script = discWindows(characterName, move);
+      if (script) {
+        windows.push(...script);
+        continue;
+      }
+    }
     if (!move?.hitFrames?.length) continue;
     for (const { start, end } of move.hitFrames) {
       windows.push({ totalFrames: move.totalFrames, start, end });
