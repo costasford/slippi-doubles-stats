@@ -225,7 +225,18 @@ export function extractHitboxes(data) {
     const byOffset = new Map();
     const live = new Map();
     const stack = [];
-    let frame = 0;
+    // The script starts before the animation's first frame, not on it. A
+    // Sync of 5 issued at the top therefore lands on frame 4, and an Async of
+    // 4 still lands on 4 because it names the frame it waits for.
+    //
+    // Samus's forward aerial is what shows it: SetLoop 4 over Sync 5, create,
+    // Sync 2, clear. From frame 0 that gives 5-6, 12-13, 19-20, 26-27, and
+    // over 301 real hits it lands on 4, 5, 11, 12, 18, 19, 25, 26, 30 and 31 --
+    // which is what starting at -1 produces, and what SSBWiki lists. Every
+    // move already confirmed here is led by an Async and is untouched by it:
+    // the rapid jabs, both pummels, Link's up aerial, Captain Falcon's up
+    // aerial, Kirby's neutral aerial.
+    let frame = -1;
     let offset = start;
     let loopsBackAt = null;
     let truncated = false;
@@ -240,7 +251,8 @@ export function extractHitboxes(data) {
         truncated = true;
         return;
       }
-      entry.windows.push({ start: open.start, end: endFrame, damage: open.damage });
+      // A hitbox created before the animation's first frame is out from it.
+      entry.windows.push({ start: Math.max(0, open.start), end: endFrame, damage: open.damage });
     };
 
     for (let step = 0; step < MAX_STEPS; step++) {

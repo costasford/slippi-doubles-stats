@@ -492,6 +492,52 @@ something the script does not contain.
 
 None of these 20 are wired. The existing windows stay.
 
+### The script starts before the animation's first frame
+
+Samus's forward aerial is `SetLoop 4` over `Sync 5`, create, `Sync 2`, clear.
+Counting from frame 0 that gives 5-6, 12-13, 19-20, 26-27, and over 301 real
+hits the move lands on counters 4, 5, 11, 12, 18, 19, 25, 26, 30 and 31. The
+windows are a frame late, all the way down.
+
+They are not late if the script starts at -1. A `Sync 5` at the top then lands
+on frame 4, and an `Async 4` still lands on 4, because an Async names the frame
+it waits for rather than a number of frames to wait. Every move confirmed
+here is led by an Async and does not move: the rapid jabs, both pummels, Link's
+up aerial, Captain Falcon's up aerial, Kirby's neutral aerial. Samus's forward
+aerial becomes 4-5, 11-12, 18-19, 25-26, 30-31 -- her real hits exactly, and
+what SSBWiki lists.
+
+That last part is the interesting bit. `src/framedata.mjs` already prefers
+SSBWiki for that move, on a measurement over 289 real hits, because the
+vendored windows are two frames late. The script now produces the corrected
+answer out of the file, with nothing to tell it what the answer was.
+
+### How the two sources score against real hits
+
+Over the 61 moves in this group that drew hits in replays 600-1399, 12,200
+hits in total:
+
+| | hits covered | frames of window offered | hits per frame |
+| --- | --- | --- | --- |
+| the windows in use | 11,891 (97.47%) | 1,206 | 9.9 |
+| the script's windows | **12,085 (99.06%)** | **1,133** | **10.7** |
+
+The script covers more of them across fewer frames, so it is not winning by
+being vaguer. Two moves carry most of the difference: Captain Falcon's and
+Ganondorf's state 355, where the windows in use cover **0 of 118** and **0 of
+97** hits and the script covers all but one of them.
+
+Where the windows in use do better it is throws -- Bowser's up throw,
+Jigglypuff's and Ness's down throws. A throw's release damage is not a hitbox,
+so the script has no window for it and should not.
+
+This does not mean the windows should all be switched over. The over-run group
+above is measured and says the script over-states in two specific ways, and
+those moves are in this data too. What it means is that the script is the
+better source more often than not, that where it is wrong it is wrong for
+reasons now written down, and that the remaining work is to switch the groups
+where it is right rather than to adopt or reject the lot.
+
 ### What is left, and its shape
 
 Of the 156 moves where the script and the windows in use still differ:
