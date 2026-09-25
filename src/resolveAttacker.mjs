@@ -2525,16 +2525,60 @@ function comboIsWith(frames, frameNumber, playerIndex, victimIndex) {
  * PAIRS already holds the mapping, each thrown state against the throw states
  * that produce it, Donkey Kong's cargo throws included.
  */
-function throwerBehind(frames, frameNumber, candidateIdx, victimIndex, playerIndices) {
-  const post = frames?.[frameNumber]?.players?.[candidateIdx]?.post;
-  const pair = post ? PAIRS[post.actionStateId] : null;
+// How far back a tumbling body may have been thrown. The bound that does the
+// work is not this one but the walk itself, which stops the moment the body
+// stops flying or is touched by anything; this is only a sanity limit.
+const TUMBLE_LOOKBACK = 150;
+
+function throwerAt(frames, t, flyerIdx, victimIndex, playerIndices) {
+  const pair = PAIRS[frames?.[t]?.players?.[flyerIdx]?.post?.actionStateId];
   if (!pair) return undefined;
   const throwers = playerIndices.filter((i) => {
-    if (i === candidateIdx || i === victimIndex) return false;
-    const other = frames[frameNumber]?.players?.[i]?.post;
+    if (i === flyerIdx || i === victimIndex) return false;
+    const other = frames[t]?.players?.[i]?.post;
     return !!other && pair.attackerStates.includes(other.actionStateId);
   });
   return throwers.length === 1 ? throwers[0] : null;
+}
+
+function throwerBehind(frames, frameNumber, candidateIdx, victimIndex, playerIndices) {
+  const post = frames?.[frameNumber]?.players?.[candidateIdx]?.post;
+  if (!post) return undefined;
+  // Still in the throw itself.
+  const inThrow = throwerAt(frames, frameNumber, candidateIdx, victimIndex, playerIndices);
+  if (inThrow !== undefined) return inThrow;
+
+  // Or long out of it and still flying. A thrown body keeps hitting people
+  // after the throw state ends: it spends the rest of its flight in the
+  // ordinary tumble states, and the game goes on crediting the thrower. One
+  // measured case is 36 frames past release -- held, thrown upward, then 36
+  // frames of tumble before the body caught a bystander for 6% -- which is
+  // past THROWN_COLLISION_LOOKBACK, so resolveViaThrownCollision had given up
+  // on it and the signature named the body.
+  //
+  // What makes this safe is not the frame count but the walk: it stops the
+  // moment the body stops flying, and it only succeeds if it gets all the way
+  // back to a throw with exactly one player performing it. A body that got
+  // into the air any other way leaves the tumble states on the way back and
+  // the walk gives up.
+  //
+  // It deliberately does not stop when the body takes damage. A throw damages
+  // the player it releases -- 24.92% to 34.93% across one of these -- so
+  // refusing a flight that took damage refused the throw's own, which is what
+  // made the first version of this fire on nothing at all.
+  if (!inRange(post.actionStateId, DAMAGE_RANGE)) return undefined;
+  const before = frames?.[frameNumber - 1]?.players?.[candidateIdx]?.post;
+  // Only a body that froze on contact without being damaged: that freeze is
+  // the collision, and it is the whole of what the signature rule saw.
+  if (!before || post.percent > before.percent || !freshHitlag(post, before)) return undefined;
+  for (let t = frameNumber - 1; t >= frameNumber - TUMBLE_LOOKBACK; t--) {
+    const then = frames?.[t]?.players?.[candidateIdx]?.post;
+    if (!then) return undefined;
+    const thrower = throwerAt(frames, t, candidateIdx, victimIndex, playerIndices);
+    if (thrower !== undefined) return thrower;
+    if (!inRange(then.actionStateId, DAMAGE_RANGE)) return undefined;
+  }
+  return undefined;
 }
 
 function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices) {
