@@ -217,6 +217,73 @@ Agreement went 93.48% to 94.54% to 94.63% across the last two, and the count of
 moves the vendored data has a hitbox for and this reader finds none went 202 to
 30 to 17.
 
+## The damage a hitbox declares is not always the damage it deals
+
+Preferring the disc's damages over the vendored ones changed exactly one
+answer in 45,656 scored hits on held-out replays 1700-1999, and it changed it
+for the worse. It is worth writing down, because the reason is a limit on what
+any reading of these files can tell you.
+
+Game_20250418T223553.slp, frame 325. A Falco takes 12.00 and the game credits
+the other team's Marth, who is in action state 347 -- the aerial release of
+Shield Breaker, subaction 301 -- with its hit window live. Move timing checks
+the damage against what that state's move can deal. The vendored data says
+7 to 28 and accepts it. The disc says 7 and only 7, rejects the real attacker,
+and credits the other Marth instead.
+
+Subaction 301 really does declare a single 7% hitbox, so the reading is right.
+What is wrong is the question. `ftmarsspecialn.c` in the decompilation:
+
+```c
+ftColl_8007ABD0(&fp->x914[i],
+    (float) (da->x4 + fp->mv.ms.specialn.cur_frame / 30 * da->x8), gobj);
+```
+
+Shield Breaker walks its live hitboxes every frame and **overwrites** each
+one's damage with a figure computed from the charge held -- a base attribute
+plus an increment for every 30 frames charged. The 7 in the file is a
+placeholder that the game replaces before the hitbox can ever connect. A
+partial charge deals something between the uncharged 7 and the full 28, and
+12.00 is one of those somethings.
+
+The vendored data was right here by accident. Its reader ran off the end of
+subaction 301 into 302, which is the fully-charged release, and collected the
+28 -- so the spurious second value happened to be exactly the top of the range
+the move can really deal. A transcription fault produced a correct answer.
+
+The disc data is not worse off for this; it is better informed. It has both
+endpoints, correctly separated and correctly labelled -- 301 is the uncharged
+release at 7, 302 the full charge at 28 -- where the vendored data has them
+mixed into one entry and no way to tell which is which. What is missing is the
+rule that says this move's damage is a span rather than a value.
+
+The moves that need that rule are not a guess either. Searching the
+decompilation for `ftColl_8007ABD0`, the function that writes a hitbox's
+damage, names every one of them:
+
+| file | move |
+| --- | --- |
+| `ftMars/ftmarsspecialn.c` | Shield Breaker |
+| `ftMars/ftmarsspeciallw.c` | Counter |
+| `ftDonkey/ftdonkeyspecialn.c` | Giant Punch |
+| `ftLuigi/ftluigispecials.c` | Green Missile |
+| `ftPikachu/ftpikachuspecials.c` | Skull Bash |
+| `ftPurin/ftpurinspecialn.c` | Rollout |
+| `ftKoopa/ftkoopaspecials.c` | Bowser's side special |
+| `ftYoshi/ftyoshispecials.c` | Egg Roll |
+| `ftNess/ftnessattackhi4.c` | the yo-yo up smash |
+| `ftGameWatch/ftgamewatchspeciallw.c` | Oil Panic |
+| `ftLink/ftlinkattackair.c` | Link's aerial |
+| `ftKirby/ftkirbyspecial{donkey,mars,purin}.c` | Kirby's copies of three of them |
+| `it/kinds/itsamusgrapple.c` | the Grapple Beam |
+
+Several of those are moves that already stood out for other reasons: Ness's
+yo-yo is the one move whose vendored entry unions three subactions, and
+Jigglypuff's Rollout is four of the fifteen the vendored data has a hitbox for
+and the script creates none. They stood out because a charge move's damage is
+not in the file, and every source that tried to put it there had to invent
+something.
+
 ## Why it is worth doing
 
 Not only to fill the 24 frame-data gaps behind errors that are left. The damage

@@ -43,6 +43,13 @@ function movesFor(characterName) {
   return framedata[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
 }
 
+// Sends both damage lookups back to the vendored transcription, in the shape
+// of SDS_DISABLE_METHODS in resolveAttacker.mjs. Scoring one source against
+// the other means running the same corpus twice, and swapping the data file
+// between passes cannot be done while a pass is running; a switch can, so the
+// two passes run side by side and their error lists diff directly.
+const DISC_DISABLED = process.env.SDS_DISABLE_DISC === "1";
+
 /**
  * The hitboxes the game's own file creates for this move, where they are known.
  *
@@ -72,6 +79,7 @@ function movesFor(characterName) {
  * the command that clears a hitbox, which the decompilation has not named.
  */
 function discHitboxes(characterName, move) {
+  if (DISC_DISABLED) return null;
   const index = move?.subactionIndex;
   if (index == null) return null;
   const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
