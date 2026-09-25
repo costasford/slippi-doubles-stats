@@ -456,6 +456,42 @@ from 38,571 correct to 38,578 and move timing from 715 to 708. Seven hits that
 were being answered by a rule right 99.17% of the time are now answered by one
 right every time.
 
+### Settled against the script: where a window is not a window
+
+The 20 moves where the script produces frames the data in use does not are not
+a second rapid jab group. Measured over replays 600-1399:
+
+| move | hits | where they land | script says |
+| --- | --- | --- | --- |
+| Fox Shine, grounded | 3,330 | counter 1 (3,328 of them) | 0-1 |
+| Fox Shine, aerial | 1,153 | counter 1, all of them | 0-1 |
+| Falco Shine, grounded | 658 | counter 1 (657 of them) | 0-1 |
+| Falco Shine, aerial | 181 | counter 1, all of them | 0-1 |
+| Falco Fire Bird | 69 | counters 0 to 21, none above | 0-29 |
+
+**5,322 Shine hits and not one on counter 0.** The script creates the hitbox
+with no timer in front of it, so it is created on the frame the state is
+entered, and it does not connect on that frame. The vendored window, frame 1
+alone, is right and the script's extra frame is not there.
+
+Fire Bird is the other shape. The script keeps the hitbox out to frame 29 and
+the real hits stop dead at 21, because the state stops at 22 -- which
+`src/framedata.mjs` already records, from libmelee and from the replays. The
+hitbox really is out; there is simply no more move for it to be out during.
+Note also that Fire Bird *does* hit on counter 0, five times, so the Shine's
+missing first frame is about how that move starts and not a rule about frame
+zero.
+
+Both are the same lesson from different ends. **A script window says when a
+hitbox exists, which is an upper bound on when the move can connect, and not
+the same statement.** The state can end first, and a hitbox created on the
+entry frame is not live on it. So the script is not simply the better source
+for windows: it is better where a transcription read a loop once and stopped,
+which is the rapid jabs, and it over-states where the move is bounded by
+something the script does not contain.
+
+None of these 20 are wired. The existing windows stay.
+
 ### What is left, and its shape
 
 Of the 156 moves where the script and the windows in use still differ:
