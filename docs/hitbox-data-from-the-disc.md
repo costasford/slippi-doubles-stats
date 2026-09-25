@@ -396,10 +396,94 @@ That is a real gap in what move timing can currently see, and it is the looping
 moves generally, because a transcription that reads a loop once describes one
 iteration of a move that has five.
 
-The windows are emitted into `src/data/framedata-disc.json` and are not yet
-used. Switching over means settling the rest of the 160 the same way -- against
-the frames real hits land on, group by group -- and the two groups above are
-the two ends of it, not the whole of it.
+The windows are emitted into `src/data/framedata-disc.json` and are being
+switched over a group at a time, each group settled against the frames real
+hits land on before anything moves.
+
+### Settled: the rapid jab loop
+
+Nine characters have one. Eight carry a single window in the vendored data
+where running the script out finds five or six; Sheik is the ninth and hers
+are all there already, which the script reproduces exactly. Over replays
+600-1399 there were 309 hits with the attacker in state 48:
+
+| character | hits | script covers | vendored covers |
+| --- | --- | --- | --- |
+| Captain Falcon | 54 | 54 | 18 |
+| Fox | 9 | 9 | 2 |
+| Falco | 9 | 9 | 3 |
+| Young Link | 8 | 8 | 2 |
+| Sheik | 229 | 229 | 229 |
+
+Every hit falls inside a window the script produces. Falcon's real counters
+are 4, 5, 12, 20, 21, 28, 29, 35, 36 against script windows 4-5, 12-13, 20-21,
+28-29, 35-36 -- which also settles that the frame the script counts and the
+action state counter the replays record are the same number, with no offset
+between them.
+
+Six characters are wired to the script: the five confirmed, plus Link, whose
+rapid jab is Young Link's subaction with the same windows and whose own hits
+the 800 replays hold none of. Kirby, Mewtwo and Game & Watch are left alone --
+no hits observed, and each differs in a way that wants its own evidence.
+
+It changed nothing on the held-out slice. Those hits were already being
+answered by fitting the damage, which needs no window. The windows are kept
+because they are right, not because they scored.
+
+### Settled: hitboxes that change damage
+
+A hitbox does not have to keep the damage it was created with. Command 12 sets
+a live one's damage to something else, which is how a clean hit becomes a late
+one, and the extraction splits the window there so each stretch carries what
+the hitbox dealt over it. Six moves in the cast do this. Confirmed on real
+hits over replays 600-999:
+
+| move | script | replays |
+| --- | --- | --- |
+| Link up aerial | 16% then 12% from frame 8 | 16% at counter 5, 12% at 19 |
+| Young Link up aerial | 15% then 12% from frame 8 | 15% at 5, 6, 7; 12% at 9, 11, 13, 14, 16, 21, 32 |
+| Link down aerial | 22% then 19% | 22% at 15; 19% at 19, 21, 24, 25, 30, 39 |
+| Young Link down aerial | 14% then 17% | 14% at 13, 14; 17% at 18 to 36 |
+
+Every late figure is exact and none is in the vendored data, which reads the
+command as a window boundary -- its windows for Link's up aerial are 5-7 and
+8-49, exactly where the damage changes -- and keeps only the damage the hitbox
+started with. Yoshi's dash attack and Kirby's down smash are the other two and
+neither landed a late hit in 400 games.
+
+Accuracy did not move. What moved is which rule answers: exact damage went
+from 38,571 correct to 38,578 and move timing from 715 to 708. Seven hits that
+were being answered by a rule right 99.17% of the time are now answered by one
+right every time.
+
+### What is left, and its shape
+
+Of the 156 moves where the script and the windows in use still differ:
+
+- **105** have every missing frame *after* where the script stops. That is one
+  pattern: the transcription carries a phantom hit at the end of each loop.
+  `src/framedata.mjs` already hand-corrects ten moves for exactly this, each
+  established over hundreds of real hits. Zelda's up smash is the clean case --
+  `SetLoop 6` with a body of create, wait, clear, wait, and `Command_04`
+  decrements then jumps while non-zero, so the body runs six times and the
+  vendored data lists seven windows in each of its two groups.
+- **22** overlap partly, and most are off by a single frame with the script
+  earlier.
+- **20** have frames the vendored data lacks, several of them the same looping
+  shape as the rapid jabs -- the Ice Climbers' grounded Squall Hammer reads two
+  windows against the script's eight, where the *aerial* version is already
+  corrected in `src/framedata.mjs` to eleven on libmelee's authority and 22
+  real hits.
+
+One of the 22 is worth naming because it points the other way. Samus's forward
+aerial has three sources and three answers, each a frame apart: SSBWiki says
+4-5, 11-12, 18-19, 25-26, 30-31, the script says 5-6, 12-13, 19-20, 26-27,
+31-32, and the vendored data says 6-7 and so on. The project already sides
+with SSBWiki there, on the finding that all 289 real hits land on frames only
+SSBWiki lists -- but that comparison was against the *vendored* windows, and a
+hit at counter 5 satisfies it while fitting the script equally well. It does
+not separate the two. Only the counter distribution does, and until that is
+measured Samus's forward aerial stays where it is.
 
 ## Why it is worth doing
 
