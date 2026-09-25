@@ -266,6 +266,15 @@ const COMMON_SUBMOTION_MOVES = {
   AttackAirLw: ["dair"],
 };
 
+// The grab attack. It has its own lookups, getPummelHitFrame and
+// getPummelDamageRange, because pummelling is not a state getMoveDamageRange
+// reads -- and that left the general lookups blind to it. Anything asking
+// "what can this state's move do" about a player who is pummelling got
+// nothing back, which is how a Jigglypuff pummelling for 2.73 (3% staled
+// once) went to the wrong player: the rule that would have recognised it
+// could not see a window or a damage for state 217 at all.
+const PUMMEL_STATE = 0xd9;
+
 /** The ordinary move keys for a state: universal by state id, or a character's own state that plays a common attack animation. */
 function universalKeys(characterName, actionStateId) {
   if (UNIVERSAL_MOVE_KEYS[actionStateId]) return UNIVERSAL_MOVE_KEYS[actionStateId];
@@ -600,6 +609,7 @@ function chargedCeiling(characterName, actionStateId) {
 export function getMoveDamageRange(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves) return null;
+  if (actionStateId === PUMMEL_STATE) return getPummelDamageRange(characterName);
   const keys = universalKeys(characterName, actionStateId);
   const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
   let min = Infinity;
@@ -657,6 +667,10 @@ export function getMoveHitboxDamages(characterName, actionStateId) {
 export function getMoveHitFrameWindows(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves) return [];
+  if (actionStateId === PUMMEL_STATE) {
+    const pummel = getPummelHitFrame(characterName);
+    return pummel ? [pummel] : [];
+  }
   const keys = universalKeys(characterName, actionStateId);
   const entries = keys ? keys.map((key) => correctedMove(characterName, key, moves[key])) : [correctedSpecial(characterName, getSpecialEntry(characterName, actionStateId))];
   const windows = [];
