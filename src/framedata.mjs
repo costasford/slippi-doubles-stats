@@ -566,7 +566,55 @@ function getSpecialEntry(characterName, actionStateId) {
     }
     specialsBySubaction.set(characterName, index);
   }
-  return index.get(subaction) ?? null;
+  const vendored = index.get(subaction);
+  if (vendored) return vendored;
+  return discOnlyEntry(characterName, subaction);
+}
+
+// What isOnHitFrame wraps an action state counter by when nothing says the
+// animation loops. Every consumer of totalFrames uses it as a modulus and
+// nothing else, so a number no counter reaches means "do not wrap" -- which is
+// the honest reading for an entry whose animation length is not known. Wrapping
+// by the last window's end instead would invent a second active stretch late in
+// the move: Samus's grapple would read as on a hit frame again at counter 37.
+const NO_KNOWN_LOOP = 1e6;
+
+// A special state the disc has hitboxes for and the vendored file has no entry
+// for at all.
+//
+// Everything here reaches the disc through a vendored move entry, for its
+// subactionIndex and its animation length. Where the vendored file simply has
+// no entry -- and for 64 special states across the cast it has none, though
+// src/data/special-states.json names the subaction and the disc holds full
+// hitbox data at it -- all of that was silently dropped: no windows, no
+// element, and damage only if some other fallback happened to cover it. Samus's
+// grapple is the clearest case. State 357 is subaction 311, AirCatch, two
+// electric hitboxes dealing 4 over frames 9-27, and the lookups saw none of it;
+// the 4 they did report arrived through the throw-release fallback, with no
+// window and no element behind it.
+//
+// Only where the script says when every window closes. An unterminated window
+// runs to the end of the animation, and the animation length lives in the
+// vendored entry that by definition is missing here, so those cannot be placed
+// and are left exactly as they were -- contributing nothing, as before.
+//
+// Checked against the replays before being wired in, because a join that only
+// agrees with itself proves nothing: over 799 games outside both scored slices
+// (scripts/probe-hit-counters.mjs) only 10 of the 64 occur at all, and of those
+// with a terminated window, every observed hit fell inside it and on the disc's
+// damage -- Samus's 8 hits all 4.00 at counters 9 to 16, Ganondorf's aerial
+// Wizard's Foot 14 at counters 15 to 23 inside 15-34, Ness's up smash inside
+// 14-31. The other 54 never appear in 799 games, mostly Kirby's copy abilities.
+const discOnlyEntries = new Map();
+function discOnlyEntry(characterName, subaction) {
+  const key = `${characterName}|${subaction}`;
+  if (discOnlyEntries.has(key)) return discOnlyEntries.get(key);
+  const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
+  const hitboxes = character?.[subaction]?.hitboxes;
+  const windows = (hitboxes ?? []).flatMap((hitbox) => hitbox.windows ?? []);
+  const entry = hitboxes?.length && windows.length && windows.every((window) => window.end != null) ? { subactionIndex: subaction, totalFrames: NO_KNOWN_LOOP } : null;
+  discOnlyEntries.set(key, entry);
+  return entry;
 }
 
 // Moves whose damage the game writes at runtime, so that the figure in the
