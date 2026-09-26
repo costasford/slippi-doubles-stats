@@ -2782,6 +2782,16 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
   // on a third player could be the real attacker unseen, it is right 85.1%
   // (268 of 315). Refusing the second would trade 268 right answers away to
   // avoid 47 wrong ones, so it is answered and labelled instead.
+  //
+  // That 85.1% has since been overtaken, and the figure is left standing only
+  // because it is what the decision was made on. Over the 700 held-out games
+  // 2100-2800, scored against the game's own attack-instance record, the
+  // contested answer is right on 345 of 362 labelled hits -- 95.3% -- and 56
+  // of 57 flinchless ones. It is still the least precise rule here that
+  // answers in any volume, and still worth having: refusing it now would cost
+  // 401 right answers to avoid 18 wrong, a worse trade than the one it was
+  // first accepted on. Anyone reading 85.1% and reaching for the delete key
+  // should measure before believing either number.
   return { index: showing[0], method: hidden ? "signature-contested" : "signature" };
 }
 
