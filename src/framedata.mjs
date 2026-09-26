@@ -784,7 +784,24 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
   const keys = universalKeys(characterName, actionStateId);
   const entries = keys ? keys.map((key) => correctedMove(characterName, key, moves[key])) : [correctedSpecial(characterName, getSpecialEntry(characterName, actionStateId))];
   const windows = [];
-  const fromDisc = DISC_WINDOW_MOVES[characterName]?.includes(actionStateId) ?? false;
+  // The disc's windows, wherever the script produces any. This used to be the
+  // seven pairs in DISC_WINDOW_MOVES above, each added because somebody had
+  // checked that move and found the vendored windows wrong. The disc and the
+  // vendored data both have windows for 777 moves and agree exactly on 619 of
+  // them, so the question was only ever about the other 158, and answering it
+  // cost a pair of quarter-hour runs -- which is why it sat unanswered.
+  //
+  // With the runs down to a minute and a half it was simply measured. Over the
+  // 700 held-out games, preferring the disc everywhere takes labelled hits from
+  // 114,571 right and 57 wrong to 114,573 and 56, with one fewer left open, and
+  // leaves broken and flinchless hits untouched. Over the 300-game set nothing
+  // moves at all. Two right, one wrong, nothing lost on either.
+  //
+  // Small, and adopted on more than its size: one of these is the game's own
+  // script and the other is a transcription of it, and where they disagree the
+  // measurement says the script is no worse. DISC_WINDOW_MOVES stays only for
+  // what its entries record -- the moves somebody found wrong by hand.
+  const fromDisc = true;
   for (const move of entries) {
     if (fromDisc) {
       const script = discWindows(characterName, move);
