@@ -2981,7 +2981,13 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // against 3.00 in the first of those -- and the game credits whoever
       // threw them. Asked here, ahead of the pairing that would otherwise
       // credit whoever is holding the victim.
-      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices));
+      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
+      // A Shine reaches a held player as readily as anyone else, and it is the
+      // hardest thing on this list to tell from a pummel: 5 damage, halved to
+      // 2.50 and staled below that, against a pummel's 3. This rule already
+      // knows a Shine's own hitbox and was asked only after the pairing had
+      // credited whoever had hold of the victim.
+      allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex));
     if (byItem) return byItem;
     const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
     if (struck) return struck;
@@ -3067,7 +3073,13 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // against 3.00 in the first of those -- and the game credits whoever
       // threw them. Asked here, ahead of the pairing that would otherwise
       // credit whoever is holding the victim.
-      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices));
+      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
+      // A Shine reaches a held player as readily as anyone else, and it is the
+      // hardest thing on this list to tell from a pummel: 5 damage, halved to
+      // 2.50 and staled below that, against a pummel's 3. This rule already
+      // knows a Shine's own hitbox and was asked only after the pairing had
+      // credited whoever had hold of the victim.
+      allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex));
       if (byItem) return byItem;
       // ...but not when all it has found is the throw itself. A throw's
       // release has a hit window like any other move, so move timing matches
