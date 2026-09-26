@@ -1135,23 +1135,32 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   const frame = frames?.[frameNumber];
   const victimPost = frame?.players[victimIndex]?.post;
   if (!victimPost) return null;
-  // A victim in somebody's hands is a special case for the closeness veto
-  // below. Whoever has hold of them is by definition the nearest player, but
-  // holding is not hitting — so letting their proximity veto a real striker is
-  // how the grabber ends up wrongly credited for a partner's aerial. Measured:
+  // A held victim is a special case for the closeness veto below. Whoever
+  // is holding them is by definition the nearest player, but holding is
+  // not hitting — so letting their proximity veto a real striker is how
+  // the grabber ends up wrongly credited for a partner's aerial. Measured:
   // every remaining mis-attribution in the grab branch was exactly this.
   //
-  // Being thrown counts, and used not to. A thrower is as certainly the
-  // nearest player as a holder, and throwing is no more hitting than holding
-  // is — the release has rules of its own further down. The one broken hit
-  // left over the held-out games after the thrown branch started asking this
-  // rule at all was a Falcon's nair landing for 3.26 on a Samus 19.9 units
-  // away, mid-throw in a Sheik's hands 3.7 units away: the nair matched its
-  // own late window and the Falcon's record of landing it had just flipped,
-  // and the Sheik vetoed him on distance anyway. GRABBING_RANGE already runs
-  // to THROW_DOWN, so the throw states were always on the other side of this
-  // test; only the victim's half was too narrow.
-  const victimInSomebodysHands = inRange(victimPost.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimPost.actionStateId);
+  // Widening this to a victim being thrown was tried and taken back out. The
+  // argument for it was exact: a thrower is as certainly the nearest player as
+  // a holder, throwing is no more hitting than holding is, and GRABBING_RANGE
+  // on the other side of the same test has always run to THROW_DOWN. It fixed
+  // the case it was written for -- a Falcon nair landing on a thrown Samus
+  // from 19.9 units, vetoed by the Sheik throwing her from 3.7 -- and over
+  // held-out games 1700-1999 it took the broken hits from 2 wrong to 1.
+  //
+  // Then over games 2100-2800 it lost five, every one the same shape: with the
+  // thrower no longer able to veto, a nearby aerial won move timing and took a
+  // throw's own release off the player who threw it. Peach's forward throw for
+  // 7.28 and 5.88, Falco's for 9.46 and 8.50, Falcon's for 8.92 -- all
+  // credited to somebody mid-aerial 13 to 18 units away while the thrower
+  // stood 6 to 9 units away doing the throwing. Checked frame by frame at both
+  // revisions (.cache/probe-thrown-regress.mjs), not inferred from the totals.
+  //
+  // One right on the sample it was built against, five wrong on a larger one
+  // it had never seen. The throw pairing is what should answer those frames
+  // and the veto is what keeps them for it, so the veto stays.
+  const victimIsHeld = inRange(victimPost.actionStateId, HELD_RANGE);
   const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   // Held when the hit landed, for the damage check: anyone but the holder
   // deals a held player reduced damage (see HELD_DAMAGE_SCALE) — a player
@@ -1444,7 +1453,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     const post = frame.players[otherIdx]?.post;
     if (!post) continue;
     // Don't let the person holding the victim veto the person hitting them.
-    if (victimInSomebodysHands && inRange(post.actionStateId, GRABBING_RANGE)) continue;
+    if (victimIsHeld && inRange(post.actionStateId, GRABBING_RANGE)) continue;
     // Nor a swing already spent on the victim: it is accounted for.
     if (spent.has(otherIdx)) continue;
     // Nor a fighter frozen by a clank of their own (the clank rule above).
@@ -2075,7 +2084,7 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
   // dealt 2.00 did. Frozen by a hit on somebody else, they don't count: a
   // Marth back aerial landing elsewhere stood a real pummel down.
   //
-  // This is the last broken hit the rules get wrong over held-out games
+  // One of the two broken hits the rules get wrong over held-out games
   // 1700-1999, and it is left alone. A Samus grapple beam dealt a Sheik 2.00
   // -- its 4, halved, exactly -- while a Fox held and pummelled her, and a
   // Fox pummel staled to 2.00 fits just as well, so only this guard could
