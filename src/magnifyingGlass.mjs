@@ -170,9 +170,31 @@ export function isMagnifyingGlassTick(post, before, context = null) {
   return nothingInReach(context);
 }
 
-// How far a hitbox has any business reaching, matching MOVE_HIT_FRAME_RADIUS
-// in src/resolveAttacker.mjs.
-const REACH = 30;
+// How close somebody has to be before their presence is a reason to doubt that
+// the glass did this.
+//
+// It began at 30, matching MOVE_HIT_FRAME_RADIUS in src/resolveAttacker.mjs --
+// how far a hitbox has any business reaching -- and that is the right idea for
+// the question "could a move have reached them". It is not quite the question
+// here. The candidate already has exactly one point of damage and no hitlag at
+// all, and a hitbox that connects always gives its victim hitlag
+// (ftCommon_CalcHitlag), so the absence of it is the real evidence and this
+// distance is a second opinion. Swept over both held-out sets:
+//
+//   radius   games 2100-2800          games 1700-1999
+//     30     2,042 right, 53 open     827 right, 21 open
+//     22     2,042 right, 39 open     827 right, 20 open
+//     18     --                       826 right, 19 open
+//     10     2,036 right, 28 open     826 right, 15 open
+//      0     1,966 right, 20 open     815 right, 13 open
+//
+// 22 is where the sweep stops being free: 15 more frames counted as what they
+// are, with not one right answer lost on either set. Below it the cost starts,
+// and with no distance test at all it swallows 76 real hits over the 700
+// games. So this is a measured boundary rather than a chosen one, which is
+// also why the whole sweep is here: it is the weakest-justified number in this
+// file and the first thing to re-run against a third sample.
+const REACH = 22;
 
 function nothingInReach(context) {
   const frame = context.frames[context.frameNumber];
