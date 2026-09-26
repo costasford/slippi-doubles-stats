@@ -991,12 +991,13 @@ const SQUAT_STATES = [0x27, 0x28]; // Squat, SquatWait
 // x1960_vibrateMult when the element is electric, and both sides' freezes come
 // out of ftCommon_CalcHitlag against their own multiplier, so the attacker's
 // is untouched (see moveCouldBeElectric in src/framedata.mjs). The decomp does
-// not give x1A4's value, so it was measured: over 99 games outside both scored
-// slices, 780 hits from moves with an electric hitbox, the victim's freeze is
-// floor(the attacker's x 1.5) on every one that is not simply equal --
-// 4 to 6, 5 to 7, 7 to 10, 8 to 12, 9 to 13, 3 to 4, 6 to 9, with no other
-// pairing appearing at all. Non-electric moves freeze both alike on 97.3% of
-// 11,718 hits, the rest being the crouch multiplier below.
+// not give x1A4's value, so it was measured: over 799 games outside both
+// scored slices, 7,685 hits from moves with an electric hitbox, the victim's
+// freeze is floor(the attacker's x 1.5) on every one that is not simply equal
+// -- 3 to 4, 4 to 6, 5 to 7, 6 to 9, 7 to 10, 8 to 12, 9 to 13, 10 to 15, with
+// no other pairing appearing anywhere in the sample. Non-electric moves freeze
+// both alike, on 89,687 hits, the exceptions being the crouch multiplier
+// below.
 const ELECTRIC_HITLAG = 1.5;
 
 function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, victimBefore, characterByIndex) {
