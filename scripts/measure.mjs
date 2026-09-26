@@ -45,7 +45,9 @@ console.log(`${end - FROM} replays over ${slices.length} workers`);
 const run = ([from, to], i) =>
   new Promise((resolve, reject) => {
     const out = path.join(tmp, `shard-${i}.json`);
-    const child = spawn(process.execPath, [path.join(here, "validate-instance-truth.mjs"), root, "--from", String(from), "--limit", String(to), "--shard-json", out], { stdio: ["ignore", "ignore", "pipe"] });
+    const args = [path.join(here, "validate-instance-truth.mjs"), root, "--from", String(from), "--limit", String(to), "--shard-json", out];
+    if (process.argv.includes("--no-cache")) args.push("--no-cache");
+    const child = spawn(process.execPath, args, { stdio: ["ignore", "ignore", "pipe"] });
     let err = "";
     child.stderr.on("data", (d) => (err += d));
     child.on("close", (code) => (code === 0 ? resolve(JSON.parse(fs.readFileSync(out, "utf8"))) : reject(new Error(`worker ${i} (${from}-${to}) exited ${code}: ${err.slice(-2000)}`))));

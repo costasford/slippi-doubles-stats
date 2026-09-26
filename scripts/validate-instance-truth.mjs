@@ -33,6 +33,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 process.env.SDS_DISABLE_METHODS = [process.env.SDS_DISABLE_METHODS, "instance"].filter(Boolean).join(",");
+// Parsing the replays is 99.6% of a run; scripts/lib/frame-cache.mjs keeps the
+// fields src/ reads so a second run does not pay for it again. --no-cache
+// forces a real parse, which is how the two are checked against each other.
+const NO_CACHE = process.argv.includes("--no-cache");
+const frameCache = await import("./lib/frame-cache.mjs");
+const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const { SlippiGame, calcDamageTaken } = await import("@slippi/slippi-js/node");
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
 const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
@@ -87,10 +93,24 @@ const open = [];
 for (const file of walk(root).slice(FROM, LIMIT)) {
   let settings, frames;
   try {
-    const game = new SlippiGame(file);
-    settings = game.getSettings();
+    // --no-cache reads the replay through slippi-js exactly as before, so
+    // comparing a cached run against one checks the cache's field list for
+    // completeness and not merely its round trip.
+    const cached = NO_CACHE ? null : frameCache.read(CACHE_DIR, file);
+    if (cached) {
+      ({ settings, frames } = cached);
+    } else {
+      const game = new SlippiGame(file);
+      settings = game.getSettings();
+      if (!settings?.players || settings.players.length < 3 || !atLeast(settings.slpVersion, "3.16.0")) continue;
+      frames = game.getFrames();
+      if (!NO_CACHE) {
+        const kept = frameCache.extract(game);
+        frameCache.write(CACHE_DIR, file, kept);
+        ({ settings, frames } = kept);
+      }
+    }
     if (!settings?.players || settings.players.length < 3 || !atLeast(settings.slpVersion, "3.16.0")) continue;
-    frames = game.getFrames();
   } catch {
     continue;
   }
