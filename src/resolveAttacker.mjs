@@ -2988,6 +2988,24 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // knows a Shine's own hitbox and was asked only after the pairing had
       // credited whoever had hold of the victim.
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex));
+      // The three rules the general path still asks that these branches do not
+      // -- projectile proximity, the reciprocal trade and the attacker freeze
+      // -- were each tried here and none of them earns a place, which is worth
+      // recording because moving a rule ahead of the pairing has now paid three
+      // times running and the obvious next step is to move the rest:
+      //   projectile  broken 3,798/11 -> 3,800/9 over games 2100-2800, and
+      //               1,627/1 -> 1,626/2 over games 1700-1999. Better on one
+      //               set, worse on the other, +1 right and -1 wrong across
+      //               5,437 broken hits. That is a wash, and it is the shape of
+      //               the change that was adopted and then reverted earlier in
+      //               this file's history on exactly this evidence.
+      //   trade       identical on both sets. Answers nothing here.
+      //   freeze      3,798/11 -> 3,796/13. Worse, and it also costs a labelled
+      //               hit. Being frozen is what a holder does when their victim
+      //               is hit by somebody else, so it carries no information in
+      //               precisely this branch.
+      // A held victim can certainly be hit by a projectile; the measurement
+      // says this rule cannot tell when well enough to be worth it.
     if (byItem) return byItem;
     const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
     if (struck) return struck;
@@ -3080,6 +3098,24 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // knows a Shine's own hitbox and was asked only after the pairing had
       // credited whoever had hold of the victim.
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex));
+      // The three rules the general path still asks that these branches do not
+      // -- projectile proximity, the reciprocal trade and the attacker freeze
+      // -- were each tried here and none of them earns a place, which is worth
+      // recording because moving a rule ahead of the pairing has now paid three
+      // times running and the obvious next step is to move the rest:
+      //   projectile  broken 3,798/11 -> 3,800/9 over games 2100-2800, and
+      //               1,627/1 -> 1,626/2 over games 1700-1999. Better on one
+      //               set, worse on the other, +1 right and -1 wrong across
+      //               5,437 broken hits. That is a wash, and it is the shape of
+      //               the change that was adopted and then reverted earlier in
+      //               this file's history on exactly this evidence.
+      //   trade       identical on both sets. Answers nothing here.
+      //   freeze      3,798/11 -> 3,796/13. Worse, and it also costs a labelled
+      //               hit. Being frozen is what a holder does when their victim
+      //               is hit by somebody else, so it carries no information in
+      //               precisely this branch.
+      // A held victim can certainly be hit by a projectile; the measurement
+      // says this rule cannot tell when well enough to be worth it.
       if (byItem) return byItem;
       // ...but not when all it has found is the throw itself. A throw's
       // release has a hit window like any other move, so move timing matches
