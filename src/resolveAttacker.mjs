@@ -2824,7 +2824,23 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
   // because it is what the decision was made on. Over the 700 held-out games
   // 2100-2800, scored against the game's own attack-instance record, the
   // contested answer is right on 345 of 362 labelled hits -- 95.3% -- and 56
-  // of 57 flinchless ones. It is still the least precise rule here that
+  // of 57 flinchless ones. Two ways of using damage to improve it were tried
+  // and both are worse, so the rule asks nothing about damage on purpose:
+  //
+  // - Refusing a contested answer whose damage does not fit the named player's
+  //   move: labelled hits go from 114,573 right and 56 wrong to 114,538 and
+  //   50 over the 700 held-out games. Six fewer wrong for 35 fewer right, 41
+  //   more left open, and a broken hit left open where none had been. The same
+  //   trade this comment already rejects, in a narrower place.
+  // - Redirecting instead of refusing -- when the damage fits exactly one of
+  //   the hidden players rather than the visible one, name them: 114,571 and
+  //   58, so two right answers turned wrong, with another pair on flinchless
+  //   hits. The one visible signature beats a damage fit even where the damage
+  //   does not fit it, which reads as the damage usually not fitting because
+  //   two attacks landed on the frame, not because the visible player is
+  //   innocent.
+  //
+  // It is still the least precise rule here that
   // answers in any volume, and still worth having: refusing it now would cost
   // 401 right answers to avoid 18 wrong, a worse trade than the one it was
   // first accepted on. Anyone reading 85.1% and reaching for the delete key
