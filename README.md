@@ -383,11 +383,14 @@ node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2
 
 Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
 2026 — years after the replays the rules were built on — the rules are
-right on **99.95%** of labelled hits (114,573 correct, 56 wrong), in line
+right on **99.95%** of labelled hits (114,575 correct, 57 wrong), in line
 with the older replays. On the broken hits — the ones the tool exists for,
 where the replay names nobody — they answer every single one and score
-**99.71%** (3,798 correct, 11 wrong); on flinchless hits, **99.95%** (2,042
-correct, 1 wrong), leaving 39 of 2,085 unanswered.
+**99.89%** (3,805 correct, 4 wrong); on flinchless hits, **99.95%** (2,042
+correct, 1 wrong), leaving 39 of 2,085 unanswered. One of those four broken
+hits is the game's own bookkeeping rather than a rules error: a throw releasing
+after its thrower was grabbed, with the release's damage stamped on the grab
+(see scripts/validate-instance-truth.mjs).
 
 Those are not the figures this section used to carry, and what changed is
 what the harness looks at rather than how well the rules do. It skipped any
