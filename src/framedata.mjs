@@ -658,6 +658,41 @@ export function getMoveDamageRange(characterName, actionStateId) {
   return getSupplementalDamageRange(characterName, actionStateId);
 }
 
+/**
+ * Could a hitbox of this action state's move be electric?
+ *
+ * It matters because electric is the one element that changes how long the
+ * two fighters freeze, and it changes it for only one of them. ftcoll.c, on
+ * the victim's own Fighter: `if (out->element == HitElement_Electric)
+ * fp->x1960_vibrateMult = p_ftCommonData->x1A4;` -- and both sides' freezes
+ * come from ftCommon_CalcHitlag(damage, motion, that fighter's own
+ * vibrateMult). So the same hit leaves the victim frozen longer than whoever
+ * landed it, and any rule matching one freeze against the other has to know.
+ *
+ * The element is read straight off the hitbox-creation command on the disc
+ * (scripts/extract-hitboxes.mjs, which decodes it out of spawn_hitbox_4), so
+ * this is the game's own answer and not a transcription. Fourteen characters
+ * have one: both Star Foxes' Shine, all of Pikachu's and Pichu's electric
+ * moves, Zelda's and Mewtwo's and Ness's, Samus's grapple and two others,
+ * Falcon's and Ganondorf's knee, Kirby's copies of them, Sheik's, Dr. Mario's
+ * and Mr. Game & Watch's.
+ *
+ * "Could" is deliberate. A move's hitboxes need not agree -- Falcon's knee
+ * has two electric out of four, the rest of the animation's being the weak
+ * sourspot -- and which one connected is not recorded, so a true answer here
+ * means the electric freeze is possible, not certain.
+ */
+export function moveCouldBeElectric(characterName, actionStateId) {
+  const moves = movesFor(characterName);
+  if (!moves) return false;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
+  for (const move of entries) {
+    if (discHitboxes(characterName, move)?.some((hitbox) => hitbox?.element === "electric")) return true;
+  }
+  return false;
+}
+
 /** Every distinct damage this action state's move's hitboxes deal, before staling or charge, or null where the vendored data has none. */
 export function getMoveHitboxDamages(characterName, actionStateId) {
   const moves = movesFor(characterName);

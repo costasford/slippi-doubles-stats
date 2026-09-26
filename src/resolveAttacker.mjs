@@ -3003,7 +3003,29 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // of the six hand-verified frames in test/stats.test.mjs and called it
       // move timing, which is how this turned up. The thrower is the pairing's
       // case; what this rule is here for is everybody else.
-      const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
+      //
+      // Nor when the thrower's own record says the throw is what landed. A
+      // throw's damage is not bounded by anything this file can look up --
+      // getMoveDamageRange gives the grab hitbox and getThrowReleaseDamage the
+      // release, and a real forward throw came in at 7.28 against a 2 and 9.46
+      // against a 4 -- so damage cannot rule move timing out here, and it
+      // claimed four throws over held-out games 2100-2800, each handing a
+      // Peach's or Falco's or Falcon's forward throw to somebody mid-aerial 13
+      // to 18 units away. What separates them cleanly is the thrower's side:
+      // in all four the thrower froze and their lastAttackLanded flipped to a
+      // throw on that very frame, and in all four cases this rule was added to
+      // fix -- a Fox Illusion, a Sheik dash attack, a Fox back aerial and a
+      // Falcon nair on thrown bodies -- it did not move at all. The game
+      // recording "my throw just landed" outranks somebody else's timing.
+      const thrower = others.filter((otherIdx) => pair.attackerStates.includes(frame.players[otherIdx]?.post?.actionStateId));
+      const throwJustLanded =
+        thrower.length === 1 &&
+        (() => {
+          const now = frame.players[thrower[0]]?.post;
+          const was = prevFrame?.players[thrower[0]]?.post;
+          return !!now && !!was && now.lastAttackLanded !== was.lastAttackLanded && THROW_MOVE_IDS.includes(now.lastAttackLanded);
+        })();
+      const struck = throwJustLanded ? null : resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
       const struckIsThrower = struck?.index != null && pair.attackerStates.includes(frame.players[struck.index]?.post?.actionStateId);
       if (struck && !struckIsThrower) return struck;
     }
