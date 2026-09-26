@@ -144,7 +144,56 @@ export function isMagnifyingGlassTick(post, before, context = null) {
     const nearbyBefore = context.frames[at - 1]?.players?.[context.playerIndex]?.post;
     if (isTickShape(nearby, nearbyBefore)) return true;
   }
-  return false;
+  // Or nothing was close enough to have done it.
+  //
+  // The 100-unit test above is a proxy for being off camera, and it is a poor
+  // one below the stage: a player recovering from underneath is off the bottom
+  // of the screen long before they are a hundred units from the middle of it.
+  // Over 700 held-out games the rules left 206 flinchless hits unanswered, and
+  // 177 of them are this exact shape -- one point, no hitlag, a single tick
+  // with no partner 60 frames away -- with the victim below the stage on every
+  // single one and not one of them passing the 100-unit test. The attack
+  // record named players up to 197 units away for them, which is nobody
+  // hitting anybody.
+  //
+  // So ask the question the other way, as the damage itself demands: a point
+  // landed, and something dealt it. If no other fighter and no item is within
+  // the distance this project already uses for "a move could have reached"
+  // (MOVE_HIT_FRAME_RADIUS in src/resolveAttacker.mjs, 30 units), then no
+  // hitbox reached them and the glass is what is left. That covers 144 of the
+  // 177; the rest have somebody close enough to be a real answer and are left
+  // alone.
+  //
+  // It needs another fighter in the frame to be evidence at all. With nobody
+  // to be far from, "nothing within 30" is vacuous -- and it is exactly the
+  // shape of the fixture in test/stats.test.mjs that must keep being refused.
+  return nothingInReach(context);
+}
+
+// How far a hitbox has any business reaching, matching MOVE_HIT_FRAME_RADIUS
+// in src/resolveAttacker.mjs.
+const REACH = 30;
+
+function nothingInReach(context) {
+  const frame = context.frames[context.frameNumber];
+  const victim = frame?.players?.[context.playerIndex]?.post;
+  if (!victim || !frame.players) return false;
+  let others = 0;
+  for (const key of Object.keys(frame.players)) {
+    const index = Number(key);
+    if (index === context.playerIndex) continue;
+    for (const group of ["players", "followers"]) {
+      const other = frame[group]?.[index]?.post;
+      if (!other) continue;
+      others++;
+      if (Math.hypot(other.positionX - victim.positionX, other.positionY - victim.positionY) <= REACH) return false;
+    }
+  }
+  if (!others) return false;
+  for (const item of frame.items ?? []) {
+    if (Math.hypot(item.positionX - victim.positionX, item.positionY - victim.positionY) <= REACH) return false;
+  }
+  return true;
 }
 
 /**

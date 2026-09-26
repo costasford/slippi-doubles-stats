@@ -35,8 +35,16 @@ test("doubles fixture retains its measured totals", () => {
   assert.equal(stats.combos.length, 80);
   assert.equal(stats.resolution.resolvedHitCount, 123);
   assert.equal(stats.resolution.unresolvedHitCount, 0);
-  assert.equal(stats.resolution.magnifyingGlass.ticks, 11);
-  assert.equal(stats.resolution.flinchlessHitCount, 1);
+  // 12 since the glass learned to recognise a victim nothing could reach. The
+  // twelfth is frame 8112, a Captain Falcon at (-82, -86) in his up special,
+  // recovering from below with the nearest other player 100 units away, taking
+  // exactly one point with no hitlag. The 100-units-from-centre test that used
+  // to be the only confirmation misses it, because a player under the stage is
+  // off the bottom of the screen long before they are that far from the middle.
+  assert.equal(stats.resolution.magnifyingGlass.ticks, 12);
+  // And 0 flinchless hits, because that Falcon tick was the one the fixture
+  // had. It was never a hit; it is the same frame, counted as what it is.
+  assert.equal(stats.resolution.flinchlessHitCount, 0);
   assert.equal(stats.stocks.filter((stock) => stock.endFrame != null).length, 15);
 });
 
