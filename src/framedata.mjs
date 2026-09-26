@@ -793,7 +793,26 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
         continue;
       }
     }
-    if (!move?.hitFrames?.length) continue;
+    if (!move?.hitFrames?.length) {
+      // The vendored entry has no windows for this move. DISC_WINDOW_MOVES
+      // above names the handful where the script's windows are known to be
+      // better than the vendored ones and replace them; this is the other
+      // case, where there are no vendored ones to replace. 67 special states
+      // across the cast have hit windows on the disc that nothing ever asked
+      // for, and 29 of them can be placed right now, because the vendored
+      // entry still carries the animation length that closes a window the
+      // script never closed. Luigi's Green Missile is three of them: damage
+      // 10 and 25 on record, a hitbox out from frame 4, and no window at all
+      // in the lookups -- and Luigi is the worst character in the cast for
+      // errors the product actually ships, at 7.03 per 100 games he appears
+      // in against Fox's 2.96.
+      //
+      // Strictly a fallback: it can only fire where the answer today is
+      // nothing, so no move that already has windows changes.
+      const script = discWindows(characterName, move);
+      if (script) windows.push(...script);
+      continue;
+    }
     for (const { start, end } of move.hitFrames) {
       windows.push({ totalFrames: move.totalFrames, start, end });
     }
