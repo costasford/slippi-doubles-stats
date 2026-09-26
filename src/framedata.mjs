@@ -961,6 +961,33 @@ function landingHitbox(characterName, actionStateId) {
 // release, with no hitbox and no freeze, so it is read through
 // getThrowReleaseDamage above and the pairing in src/resolveAttacker.mjs
 // rather than by timing.
+// States no source has, measured from the replays themselves.
+//
+// Only where all three of the usual sources come up empty and the game is
+// plainly landing a hitbox anyway, and only from replays outside both scored
+// slices, with the counts kept so the evidence can be weighed.
+//
+// Luigi's Green Missile is the one case so far. Its hitbox is created by the
+// launch script with a window the script never closes, and the fighter changes
+// state the frame it opens -- the launch subaction's window runs from frame 4,
+// and Luigi enters state 352 on frame 4 with his action state counter back at
+// zero. So the hitbox belongs to the fighter while every lookup here is keyed
+// to the state, and 352 has no subaction of its own with anything in it.
+//
+// What the replays say, over 799 games outside both slices
+// (scripts/probe-hit-counters.mjs): the launch states 347, 348, 353 and 354
+// land nothing at all, not once, and state 352 lands 21 hits, every one of
+// them on counter 0. The damages are 25 five times, 5 five times, 22.75 twice
+// and 14 once -- a charge move, which is why the disc's static 10 never
+// appears: Green Missile is one of the moves whose damage the game writes at
+// runtime (ftColl_8007ABD0, listed beside Shield Breaker and Giant Punch).
+const MEASURED_STATES = {
+  Luigi: { 352: { windows: [{ start: 0, end: 0 }], damage: { min: 5, max: 25 } } },
+};
+// As in discOnlyEntry: a modulus no counter reaches, since nothing says this
+// animation loops.
+const MEASURED_NO_LOOP = 1e6;
+
 function characterStateEntry(characterName, actionStateId) {
   const damage = ssbwikiStates.characters[characterName]?.[actionStateId];
   const timing = libmeleeStates.characters[characterName]?.[actionStateId];
@@ -969,6 +996,8 @@ function characterStateEntry(characterName, actionStateId) {
 
 /** Hit windows for a move the vendored data lacks, in getMoveHitFrameWindows' shape. */
 function getSupplementalHitFrameWindows(characterName, actionStateId) {
+  const measured = MEASURED_STATES[characterName]?.[actionStateId];
+  if (measured) return measured.windows.map((w) => ({ totalFrames: MEASURED_NO_LOOP, start: w.start, end: w.end }));
   const landing = landingHitbox(characterName, actionStateId);
   if (landing) {
     const counters = new Set();
@@ -999,6 +1028,8 @@ const MEASURED_DAMAGE = {
 
 /** Damage range for a move the vendored data lacks: a landing hitbox's, else its SSBWiki page, else what the replays measure, else the character page's moveset table. */
 function getSupplementalDamageRange(characterName, actionStateId) {
+  const measured = MEASURED_STATES[characterName]?.[actionStateId];
+  if (measured) return { ...measured.damage };
   const landing = landingHitbox(characterName, actionStateId);
   if (landing) return landing.damage ? { min: landing.damage.min, max: landing.damage.max } : null;
   const state = characterStateEntry(characterName, actionStateId)?.damage?.damage;
