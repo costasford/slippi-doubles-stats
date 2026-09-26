@@ -2971,7 +2971,17 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
       allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
       allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
-      allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices));
+      allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
+      // A thrown body is a hitbox, and the one place it was never asked about
+      // is the one where somebody has hold of the victim. Four of the broken
+      // hits still wrong over the held-out games were exactly that: a Marth
+      // forward-throwing a Luigi into a Fox that a Jigglypuff was throwing, a
+      // Falco throwing a Falcon into a Marth a Sheik had hold of. The flying
+      // player takes damage on the same frame as the player they hit -- 3.64
+      // against 3.00 in the first of those -- and the game credits whoever
+      // threw them. Asked here, ahead of the pairing that would otherwise
+      // credit whoever is holding the victim.
+      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices));
     if (byItem) return byItem;
     const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
     if (struck) return struck;
@@ -3047,7 +3057,17 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
         allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
         allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
         allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
-        allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices));
+        allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
+      // A thrown body is a hitbox, and the one place it was never asked about
+      // is the one where somebody has hold of the victim. Four of the broken
+      // hits still wrong over the held-out games were exactly that: a Marth
+      // forward-throwing a Luigi into a Fox that a Jigglypuff was throwing, a
+      // Falco throwing a Falcon into a Marth a Sheik had hold of. The flying
+      // player takes damage on the same frame as the player they hit -- 3.64
+      // against 3.00 in the first of those -- and the game credits whoever
+      // threw them. Asked here, ahead of the pairing that would otherwise
+      // credit whoever is holding the victim.
+      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices));
       if (byItem) return byItem;
       // ...but not when all it has found is the throw itself. A throw's
       // release has a hit window like any other move, so move timing matches
