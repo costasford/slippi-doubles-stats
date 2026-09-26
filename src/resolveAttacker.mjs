@@ -655,6 +655,55 @@ const ITEM_HIT_SIGNATURES = {
 };
 const ITEM_SIGNATURE_RADIUS = 20;
 
+// An item beside the victim whose owner's own record just said they landed
+// something.
+//
+// resolveViaItemSignature reads the item's side of a projectile hit -- a
+// missile changing to its exploding state, a turnip bouncing -- and needs both
+// a known state signature for that item kind, of which it has seven, and a
+// fresh freeze on the victim, which Fox's and Falco's lasers do not cause.
+// resolveViaProjectileProximity reads position alone and was measured a wash
+// in the grab branches. This reads the owner instead: Melee writes
+// lastAttackLanded on the fighter whose hitbox connected, projectile or not,
+// so a shot landing moves its owner's record on that very frame.
+//
+// Wanted together, because either alone is weak: the item near the victim, and
+// the owner's record flipping on the frame the damage lands. Of the eleven
+// broken hits still wrong over the 700 held-out games, two are exactly this --
+// a Falco laser 7.1 units from a Marth mid-throw as Falco's record flips to
+// neutral special, and Bowser's fire 12.9 units from a thrown Sheik as his
+// does the same -- and in both the item beside the victim carries the very
+// attack instance the game stamps on the damage.
+const ITEM_OWNER_RADIUS = 20;
+function resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices) {
+  const now = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const victimNow = now?.players[victimIndex]?.post;
+  const victimBefore = prev?.players[victimIndex]?.post;
+  if (!victimNow || !victimBefore) return null;
+  const damage = victimNow.percent - victimBefore.percent;
+  if (!(damage > 0)) return null;
+  const owners = new Set();
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex) continue;
+    const other = now.players[otherIdx]?.post;
+    const was = prev.players[otherIdx]?.post;
+    // Their record has to have moved on this frame, and it has to be theirs:
+    // a fighter taking damage is not evidence of one landing it.
+    if (!other || !was || other.lastAttackLanded === was.lastAttackLanded || other.percent > was.percent) continue;
+    let most = 0;
+    for (const item of now.items ?? []) {
+      if (item.owner !== otherIdx || !playerIndices.includes(item.owner)) continue;
+      if (Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY) > ITEM_OWNER_RADIUS) continue;
+      most = Math.max(most, ITEM_MAX_DAMAGE[item.typeId] ?? 0);
+    }
+    // No ceiling for an item kind with no recorded damage: with nothing to
+    // check against, the two signatures above are all there is.
+    if (most > 0 && damage <= most * MOVE_DAMAGE_CEILING + 0.01) owners.add(otherIdx);
+  }
+  return owners.size === 1 ? { index: [...owners][0], method: "item-owner" } : null;
+}
+
 function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices) {
   const now = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
@@ -2974,9 +3023,15 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     const pummeler = pummelThatLanded(frames, frameNumber, victimIndex, others, characterByIndex);
     if (pummeler !== null && allow({ index: pummeler, method: "paired" })) return { index: pummeler, method: "paired" };
     const byItem =
+      // Before the item rules, not after them. A Shine on a thrown Sheik for
+      // 3.33 from 3.1 units away lost to the Blaster of the Falco throwing
+      // her, 2.7 units away and firing at somebody else: both are real things
+      // beside the victim, and only one of them is a hitbox on the victim.
+      allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
       allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
       allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
+      allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices)) ??
       allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
       // A thrown body is a hitbox, and the one place it was never asked about
       // is the one where somebody has hold of the victim. Four of the broken
@@ -2987,13 +3042,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // against 3.00 in the first of those -- and the game credits whoever
       // threw them. Asked here, ahead of the pairing that would otherwise
       // credit whoever is holding the victim.
-      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
-      // A Shine reaches a held player as readily as anyone else, and it is the
-      // hardest thing on this list to tell from a pummel: 5 damage, halved to
-      // 2.50 and staled below that, against a pummel's 3. This rule already
-      // knows a Shine's own hitbox and was asked only after the pairing had
-      // credited whoever had hold of the victim.
-      allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex));
+      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices));
       // The three rules the general path still asks that these branches do not
       // -- projectile proximity, the reciprocal trade and the attacker freeze
       // -- were each tried here and none of them earns a place, which is worth
@@ -3084,9 +3133,15 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     // otherwise have claimed or nobody would have answered at all.
     if (pair && frames) {
       const byItem =
-        allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
+        // Before the item rules, not after them. A Shine on a thrown Sheik for
+      // 3.33 from 3.1 units away lost to the Blaster of the Falco throwing
+      // her, 2.7 units away and firing at somebody else: both are real things
+      // beside the victim, and only one of them is a hitbox on the victim.
+      allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
+      allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
         allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
         allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
+      allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices)) ??
         allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
       // A thrown body is a hitbox, and the one place it was never asked about
       // is the one where somebody has hold of the victim. Four of the broken
@@ -3097,13 +3152,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // against 3.00 in the first of those -- and the game credits whoever
       // threw them. Asked here, ahead of the pairing that would otherwise
       // credit whoever is holding the victim.
-      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
-      // A Shine reaches a held player as readily as anyone else, and it is the
-      // hardest thing on this list to tell from a pummel: 5 damage, halved to
-      // 2.50 and staled below that, against a pummel's 3. This rule already
-      // knows a Shine's own hitbox and was asked only after the pairing had
-      // credited whoever had hold of the victim.
-      allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex));
+      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices));
       // The three rules the general path still asks that these branches do not
       // -- projectile proximity, the reciprocal trade and the attacker freeze
       // -- were each tried here and none of them earns a place, which is worth
