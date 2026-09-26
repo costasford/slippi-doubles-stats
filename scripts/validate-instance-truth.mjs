@@ -216,6 +216,28 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   }
 }
 
+// One slice of a parallel run (scripts/measure.mjs): hand the tallies back as
+// JSON and let the runner do the reporting. The work is identical either way.
+const shardOut = process.argv.includes("--shard-json") ? process.argv[process.argv.indexOf("--shard-json") + 1] : null;
+if (shardOut) {
+  fs.writeFileSync(
+    shardOut,
+    JSON.stringify({
+      games,
+      selfRecorded,
+      selfDisagrees,
+      instanceDisagreesWithLastHitBy,
+      noPlayer: [...noPlayer],
+      kinds: Object.fromEntries(Object.entries(kinds).map(([name, k]) => [name, { hits: k.hits, noTruth: k.noTruth, unresolved: k.unresolved, byMethod: [...k.byMethod] }])),
+      errors,
+      open,
+      unrecorded: unrecorded.broken,
+    }),
+    "utf8",
+  );
+  process.exit(0);
+}
+
 console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded by Slippi 3.16.0 or later`);
 if (noPlayer.size) {
   console.log(`damage with a cause but no player (not scored): ${[...noPlayer.values()].reduce((a, b) => a + b, 0)} (${[...noPlayer].map(([k, n]) => `${k} ${n}`).join(", ")})`);

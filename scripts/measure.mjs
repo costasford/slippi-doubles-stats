@@ -1,0 +1,104 @@
+// The accuracy harness, across every core instead of one.
+//
+// scripts/validate-instance-truth.mjs walks the replays in a single process,
+// which put a full run over 700 games at a quarter of an hour on a 12-core
+// machine using one of them. Every measurement in this project is netted from
+// full runs on two held-out sets, so that cost is paid several times per
+// change and it is the thing that sets how fast the work can go.
+//
+// This splits the file range into one slice per worker, runs the same harness
+// on each with --shard-json, and merges the tallies. The arithmetic is
+// addition: counts add, per-method counts add, and the error, open and
+// unrecorded lists concatenate. The only thing that does not survive is the
+// order of those lists, which nothing depends on.
+//
+// Usage: node scripts/measure.mjs <folder> [--from N] [--limit N] [--workers N]
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "D:/Slippi/doubles";
+const opt = (name, fallback) => {
+  const i = process.argv.indexOf(name);
+  return i !== -1 ? Number(process.argv[i + 1]) : fallback;
+};
+const FROM = opt("--from", 0);
+const LIMIT = opt("--limit", Infinity);
+// Each worker parses replays into memory, so this is bounded by RAM as much as
+// by cores. Leave a couple of cores for everything else.
+const WORKERS = opt("--workers", Math.max(1, Math.min(6, os.cpus().length - 2)));
+
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(dir, e.name)] : []));
+const total = walk(root).length;
+const end = Math.min(LIMIT === Infinity ? total : LIMIT, total);
+const span = Math.max(1, Math.ceil((end - FROM) / WORKERS));
+const slices = [];
+for (let start = FROM; start < end; start += span) slices.push([start, Math.min(start + span, end)]);
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sds-measure-"));
+const started = Date.now();
+console.log(`${end - FROM} replays over ${slices.length} workers`);
+
+const run = ([from, to], i) =>
+  new Promise((resolve, reject) => {
+    const out = path.join(tmp, `shard-${i}.json`);
+    const child = spawn(process.execPath, [path.join(here, "validate-instance-truth.mjs"), root, "--from", String(from), "--limit", String(to), "--shard-json", out], { stdio: ["ignore", "ignore", "pipe"] });
+    let err = "";
+    child.stderr.on("data", (d) => (err += d));
+    child.on("close", (code) => (code === 0 ? resolve(JSON.parse(fs.readFileSync(out, "utf8"))) : reject(new Error(`worker ${i} (${from}-${to}) exited ${code}: ${err.slice(-2000)}`))));
+  });
+
+const shards = await Promise.all(slices.map(run));
+fs.rmSync(tmp, { recursive: true, force: true });
+
+const merged = { games: 0, selfRecorded: 0, selfDisagrees: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], unrecorded: [] };
+const add = (map, key, n) => map.set(key, (map.get(key) ?? 0) + n);
+for (const s of shards) {
+  merged.games += s.games;
+  merged.selfRecorded += s.selfRecorded;
+  merged.selfDisagrees += s.selfDisagrees;
+  merged.instanceDisagreesWithLastHitBy += s.instanceDisagreesWithLastHitBy;
+  for (const [k, n] of s.noPlayer) add(merged.noPlayer, k, n);
+  for (const [name, k] of Object.entries(s.kinds)) {
+    const into = (merged.kinds[name] ??= { hits: 0, noTruth: 0, unresolved: 0, byMethod: new Map() });
+    into.hits += k.hits;
+    into.noTruth += k.noTruth;
+    into.unresolved += k.unresolved;
+    for (const [method, e] of k.byMethod) {
+      const row = into.byMethod.get(method) ?? { correct: 0, wrong: 0 };
+      row.correct += e.correct;
+      row.wrong += e.wrong;
+      into.byMethod.set(method, row);
+    }
+  }
+  merged.errors.push(...s.errors);
+  merged.open.push(...s.open);
+  merged.unrecorded.push(...s.unrecorded);
+}
+
+console.log(`replays ${FROM + 1}-${end} of ${root}: ${merged.games} games recorded by Slippi 3.16.0 or later`);
+if (merged.noPlayer.size) console.log(`damage with a cause but no player (not scored): ${[...merged.noPlayer.values()].reduce((a, b) => a + b, 0)} (${[...merged.noPlayer].map(([k, n]) => `${k} ${n}`).join(", ")})`);
+console.log(`instance names someone other than a valid lastHitBy: ${merged.instanceDisagreesWithLastHitBy}`);
+console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${merged.selfRecorded}; the instance names someone else on ${merged.selfDisagrees}`);
+console.log(`broken hits with no hit recorded (not scored): ${merged.unrecorded.length}`);
+for (const [name, kind] of Object.entries(merged.kinds)) {
+  const scored = kind.hits - kind.noTruth;
+  let correct = 0, wrong = 0;
+  for (const e of kind.byMethod.values()) { correct += e.correct; wrong += e.wrong; }
+  console.log(`\n${name} hits: ${kind.hits}, the instance names the attacker on ${scored}`);
+  console.log(`  rules answer ${correct + wrong} (${scored ? ((100 * (correct + wrong)) / scored).toFixed(1) : 0}%), leave ${kind.unresolved} open`);
+  console.log(`  method            correct   wrong   precision`);
+  for (const [method, e] of [...kind.byMethod].sort((a, b) => b[1].correct + b[1].wrong - (a[1].correct + a[1].wrong))) {
+    console.log(`  ${method.padEnd(16)} ${String(e.correct).padStart(7)} ${String(e.wrong).padStart(7)}   ${((100 * e.correct) / (e.correct + e.wrong)).toFixed(2)}%`);
+  }
+  console.log(`  ${"ALL".padEnd(16)} ${String(correct).padStart(7)} ${String(wrong).padStart(7)}   ${correct + wrong ? ((100 * correct) / (correct + wrong)).toFixed(2) : "n/a"}%`);
+}
+fs.writeFileSync("instance-errors.json", JSON.stringify(merged.errors, null, 2), "utf8");
+fs.writeFileSync("instance-open.json", JSON.stringify(merged.open, null, 2), "utf8");
+fs.writeFileSync("instance-unrecorded.json", JSON.stringify(merged.unrecorded, null, 2), "utf8");
+console.log(`\n${merged.errors.length} errors written to instance-errors.json`);
+console.log(`${merged.open.length} broken hits left open written to instance-open.json`);
+console.log(`\ndone in ${((Date.now() - started) / 1000).toFixed(0)}s`);
