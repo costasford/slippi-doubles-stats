@@ -80,6 +80,8 @@ const unrecorded = { broken: [] };
 let instanceDisagreesWithLastHitBy = 0;
 const disagreementSamples = [];
 const errors = [];
+// Answers naming a cause but no player, by mechanic. Not scored.
+const noPlayer = new Map();
 const open = [];
 
 for (const file of walk(root).slice(FROM, LIMIT)) {
@@ -188,6 +190,18 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         }
         continue;
       }
+      // An answer with a cause and no player: the magnifying glass charges a
+      // point to anybody off camera and sets no attacker, so both the
+      // instance record and lastHitBy still name whoever last really
+      // connected. Scoring it against either would be scoring it against a
+      // name from earlier. Counted apart, as in scripts/validate-precision.mjs
+      // -- which was taught this first, and this one was not, so 239 of these
+      // came out as wrong answers on the next run and the labelled error count
+      // went from 27 to 266.
+      if (guess.index == null) {
+        noPlayer.set(guess.method, (noPlayer.get(guess.method) ?? 0) + 1);
+        continue;
+      }
       if (!kind.byMethod.has(guess.method)) kind.byMethod.set(guess.method, { correct: 0, wrong: 0 });
       const e = kind.byMethod.get(guess.method);
       if (guess.index === truth) e.correct++;
@@ -203,6 +217,9 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
 }
 
 console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded by Slippi 3.16.0 or later`);
+if (noPlayer.size) {
+  console.log(`damage with a cause but no player (not scored): ${[...noPlayer.values()].reduce((a, b) => a + b, 0)} (${[...noPlayer].map(([k, n]) => `${k} ${n}`).join(", ")})`);
+}
 console.log(`instance names someone other than a valid lastHitBy: ${instanceDisagreesWithLastHitBy}`);
 console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${selfRecorded}; the instance names someone else on ${selfDisagrees}`);
 console.log(`broken hits with no hit recorded (not scored): ${unrecorded.broken.length} (written to instance-unrecorded.json)`);

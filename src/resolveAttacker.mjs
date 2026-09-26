@@ -3064,6 +3064,24 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   );
 }
 
+/**
+ * Who dealt this damage.
+ *
+ * Three kinds of answer, and a caller has to tell them apart:
+ *
+ *   { index, method }        a player, named, by the rule that found them
+ *   { index: null, method }  a cause that is not a player -- the magnifying
+ *                            glass charges a point to anybody off camera --
+ *                            so there is a reason but nobody to credit
+ *   null                     no answer
+ *
+ * The middle one is newer than the other two and it is easy to miss: every
+ * check of the shape `if (resolved)` treats it as a player and every check of
+ * the shape `resolved.index !== victimIndex` passes it through. Both were in
+ * this repository when it was added, and one harness went unfixed for a run
+ * and reported 239 of these as wrong answers, which put its error count up
+ * from 27 to 266. Check `index != null` before crediting anybody.
+ */
 export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   if (!frames || typeof frames !== "object") {
     return resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
