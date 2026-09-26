@@ -2903,6 +2903,42 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     // held one (see resolveViaExactDamage).
     const exact = pair && frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
     if (exact) return exact;
+    // The same lesson as the held branch above, on the other half of a grab.
+    // That branch learned that holding somebody is not hitting them, and
+    // gained the item and move-timing rules ahead of its pairing; this one
+    // never did, and asked only "who is in the matching throw state". So a
+    // partner's attack landing on a thrown body was credited to the throw
+    // every time, and the damage looked like the throw's because a hit on
+    // someone in a grab is halved: every one of the five broken hits the
+    // rules still got wrong over held-out games 1700-1999 was this, and the
+    // damage on each was exactly half a real move. A Sheik's dash attack for
+    // 5.00 (10 halved) and a Falcon's nair for 3.26 (6.52 halved) on players
+    // being thrown by the other team; a Fox bair for 4.19 (8.38 halved) that
+    // hit a Jigglypuff on its way through, so its own record of landing had
+    // already fired two frames earlier and only the victim's side was left to
+    // read.
+    //
+    // Ordered as the held branch orders them, and after the exact-damage rule
+    // that already ran here, so this only takes cases the throw pairing would
+    // otherwise have claimed or nobody would have answered at all.
+    if (pair && frames) {
+      const byItem =
+        allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
+        allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+        allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
+        allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices));
+      if (byItem) return byItem;
+      // ...but not when all it has found is the throw itself. A throw's
+      // release has a hit window like any other move, so move timing matches
+      // the thrower on the very frame the throw lets go, and asked first it
+      // relabels every ordinary release. It named the right Ganondorf on two
+      // of the six hand-verified frames in test/stats.test.mjs and called it
+      // move timing, which is how this turned up. The thrower is the pairing's
+      // case; what this rule is here for is everybody else.
+      const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
+      const struckIsThrower = struck?.index != null && pair.attackerStates.includes(frame.players[struck.index]?.post?.actionStateId);
+      if (struck && !struckIsThrower) return struck;
+    }
     if (pair) {
       let candidates = others.filter((otherIdx) => {
         const other = frame.players[otherIdx]?.post;
