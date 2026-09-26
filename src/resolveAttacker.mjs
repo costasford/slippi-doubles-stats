@@ -803,6 +803,12 @@ function isOnHitFrame(characterName, post) {
 // window closed as the attacker landed; an up-smash whose window ended
 // four frames before the victim's percent moved) — the delay scales with
 // hitlag, so a stronger hit shows up later.
+// Swept over the 700 held-out games, labelled and flinchless wrong answers
+// summed, once the runs were cheap enough to sweep anything:
+//   2 -> 58    3 -> 59    4 -> 57    5 -> 59    6 -> 59    8 -> 60
+// Broken hits do not move at any depth. Four was already the best of these and
+// stays; the shallower values buy labelled hits and lose more flinchless ones,
+// the deeper values lose both.
 const MOVE_TIMING_LOOKBACK = 4;
 
 // Staling only ever reduces a hit's damage, so allow barely any room above a
