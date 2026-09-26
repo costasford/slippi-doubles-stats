@@ -37,6 +37,28 @@
 // grab instance all the same. The rules answer the Jigglypuff and are scored
 // wrong for being right.
 //
+// A note on the labelled hits this leaves open, since the number is large and
+// invites work. Over the 700 held-out games it declines 290 of them, and they
+// are not a backlog. 232 have no candidate at all -- nobody froze undamaged,
+// inside their move's reach, with a move whose damage covers the tick -- so
+// there is nothing to point at. 45 have exactly one, and the record names that
+// player on 42.
+//
+// A last-resort rule for those 45 was written and measured and is not kept.
+// It answers 57 more right and 10 more wrong across both held-out sets, a
+// ratio this file accepts elsewhere, and it changes broken and flinchless hits
+// on neither set. Nor on replays 1-600, which carry no attack-instance record
+// at all and so lean on these rules for every one of their 2,597 broken hits:
+// with the rule and without it, those come out identical, method for method,
+// 0 left open either way. All it moves there is labelled hits, from 92,041
+// right and 37 wrong to 92,068 and 42.
+//
+// Which is the point. A labelled hit has a valid lastHitBy and the resolver
+// takes it, so the rules are never asked. Everything measured on this
+// population is a test of the rules and not of the output, and a rule that
+// only ever fires where the answer is already known buys a number nothing
+// reads. The 290 are worth understanding and are not worth closing.
+//
 // Usage: node scripts/validate-instance-truth.mjs <folder> [--from N] [--limit N]
 
 import fs from "node:fs";
