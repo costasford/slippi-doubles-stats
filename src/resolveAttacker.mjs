@@ -17,7 +17,7 @@
 // real identity for that assumption instead of guessing.
 
 import { State, characters } from "@slippi/slippi-js/node";
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric } from "./framedata.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 
@@ -986,7 +986,20 @@ function ownFreezePossible(state) {
 // theirs. Multipliers that differ between the two match neither, which leaves
 // the choice to whatever is asked next.
 const SQUAT_STATES = [0x27, 0x28]; // Squat, SquatWait
-function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, victimBefore) {
+// What an electric hitbox multiplies the victim's freeze by, and only the
+// victim's. ftcoll.c swaps p_ftCommonData->x1A4 into the victim's own
+// x1960_vibrateMult when the element is electric, and both sides' freezes come
+// out of ftCommon_CalcHitlag against their own multiplier, so the attacker's
+// is untouched (see moveCouldBeElectric in src/framedata.mjs). The decomp does
+// not give x1A4's value, so it was measured: over 99 games outside both scored
+// slices, 780 hits from moves with an electric hitbox, the victim's freeze is
+// floor(the attacker's x 1.5) on every one that is not simply equal --
+// 4 to 6, 5 to 7, 7 to 10, 8 to 12, 9 to 13, 3 to 4, 6 to 9, with no other
+// pairing appearing at all. Non-electric moves freeze both alike on 97.3% of
+// 11,718 hits, the rest being the crouch multiplier below.
+const ELECTRIC_HITLAG = 1.5;
+
+function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, victimBefore, characterByIndex) {
   const victimHitlag = victimNow?.hitlagRemaining;
   if (victimHitlag == null) return false;
   const crouched = SQUAT_STATES.includes(victimBefore?.actionStateId);
@@ -995,6 +1008,13 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
     const before = frames[frameNumber - 1]?.[group]?.[playerIdx]?.post;
     if (!now || !before || now.percent > before.percent || !freshHitlag(now, before)) continue;
     if (now.hitlagRemaining === victimHitlag || (crouched && victimHitlag < now.hitlagRemaining)) return true;
+    // The same hit, counted out differently on each side. Equal is still
+    // allowed above, because a state whose hitboxes disagree -- Falcon's knee
+    // is electric on two of four, the rest being the sourspot -- can land
+    // either kind, and which one connected is not recorded. 6.2% of electric
+    // moves' hits froze both alike, which is that.
+    const name = group === "followers" ? FOLLOWER_NAME : characters.getCharacterInfo(characterByIndex?.get(playerIdx))?.name;
+    if (name && victimHitlag === Math.floor(now.hitlagRemaining * ELECTRIC_HITLAG) && moveCouldBeElectric(name, now.actionStateId)) return true;
   }
   return false;
 }
@@ -1358,7 +1378,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   const clankFrozen = new Set();
   let clankChosen = null;
   if (victimFroze && live.some(recoiling)) {
-    const matches = (otherIdx) => freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, victimPost, prevVictimPost);
+    const matches = (otherIdx) => freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, victimPost, prevVictimPost, characterByIndex);
     const matched = live.filter(matches);
     // Two fighters recoil from every clank, and a freeze that matches the
     // victim's for both of them can't say which one hit the victim.
@@ -2123,7 +2143,7 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
   // errors from 49 to 13 -- so one hit in 1,628 does not buy loosening either.
   const alsoConnected = others.some((otherIdx) => {
     if (otherIdx === pummelers[0] || connectedThisFrame(frames, frameNumber, otherIdx) !== true) return false;
-    if (!freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, now, before)) return false;
+    if (!freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, now, before, characterByIndex)) return false;
     const other = frames[frameNumber].players[otherIdx]?.post;
     const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
     const otherInfo = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
