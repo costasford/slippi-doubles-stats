@@ -1811,6 +1811,11 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   // The victim was really hit this frame: their hitlag started fresh.
+  // Waiving this for a victim who is mid-throw, on the theory that a scripted
+  // throw animation may not freeze, was tried and changes nothing on either
+  // held-out set: the one case it was aimed at fails the flyer's freeze test
+  // just below as well, and waiving both would leave the rule with no evidence
+  // at all.
   if (!now || !before || now.hitlagRemaining == null || noFreshHitlag(now, before)) return null;
   const throwers = new Set();
   for (const flyerIdx of playerIndices) {

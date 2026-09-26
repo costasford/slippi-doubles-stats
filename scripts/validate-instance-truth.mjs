@@ -27,6 +27,16 @@
 // .cache/probe-interrupted-throws.mjs: twice over the 497 tuning games, once
 // with the full signature. Too rare to score around, and left as it is.
 //
+// One of the four broken hits the rules still get wrong over games 2100-2800
+// is confirmed to be this rather than a rules error. In Game_20260804T185838
+// at frame 6193 a Falco grabs a Fox out of the air mid-throw -- his state goes
+// 212 to 213 as the Fox's goes from thrown to pulled -- and the Jigglypuff who
+// was throwing the Fox releases him anyway. The 5.00 the Fox takes is exactly
+// her forward throw's release damage, and a grab deals nothing, so there is no
+// reading on which the Falco dealt it. The record stamps it with the Falco's
+// grab instance all the same. The rules answer the Jigglypuff and are scored
+// wrong for being right.
+//
 // Usage: node scripts/validate-instance-truth.mjs <folder> [--from N] [--limit N]
 
 import fs from "node:fs";
