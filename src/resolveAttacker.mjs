@@ -1269,7 +1269,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   // what it costs. Only a full re-measure of both revisions can net them, and
   // no amount of frame-by-frame certainty about the cases you can see
   // substitutes for the ones you cannot.
-  const victimInSomebodysHands = inRange(victimPost.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimPost.actionStateId);
+  const victimInSomebodysHands = inRange(victimPost.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimPost.actionStateId) || victimPost.actionStateId === CAPTURE_CAPTAIN;
   const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   // Held when the hit landed, for the damage check: anyone but the holder
   // deals a held player reduced damage (see HELD_DAMAGE_SCALE) — a player
@@ -1288,8 +1288,16 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       const is = frame.players[otherIdx]?.post;
       return !!was && !!is && thrownPair.attackerStates.includes(was.actionStateId) && is.actionStateId === was.actionStateId && !(is.percent > was.percent);
     });
+  // Donkey Kong's shoulders count. A player he is carrying takes the same
+  // halved damage from anybody who is not him that a grabbed player does --
+  // resolveViaExactDamage has always included them and this did not, so a
+  // Jigglypuff back aerial dealing a carried Marth 5.46, which is its 12
+  // staled and halved, was weighed against the unhalved 6.6 floor and refused.
   const victimWasHeld =
-    (prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) || (!!thrownPair && !letGoByThrow) : false) || inRange(victimPost.actionStateId, HELD_RANGE);
+    (prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) || carried(prevVictimPost.actionStateId) || prevVictimPost.actionStateId === CAPTURE_CAPTAIN || (!!thrownPair && !letGoByThrow) : false) ||
+    inRange(victimPost.actionStateId, HELD_RANGE) ||
+    carried(victimPost.actionStateId) ||
+    victimPost.actionStateId === CAPTURE_CAPTAIN;
   // A hitbox really connected with the victim on this frame: they froze.
   const victimFroze = prevVictimPost ? freshHitlag(victimPost, prevVictimPost) : false;
   // Every hitbox that connects freezes the fighter it hits, so it's tempting
@@ -1562,7 +1570,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     const post = frame.players[otherIdx]?.post;
     if (!post) continue;
     // Don't let the person holding the victim veto the person hitting them.
-    if (victimInSomebodysHands && inRange(post.actionStateId, GRABBING_RANGE)) continue;
+    if (victimInSomebodysHands && (inRange(post.actionStateId, GRABBING_RANGE) || post.actionStateId === FALCON_DIVE_HOLD_STATE)) continue;
     // Nor a swing already spent on the victim: it is accounted for.
     if (spent.has(otherIdx)) continue;
     // Nor a fighter frozen by a clank of their own (the clank rule above).
@@ -3107,6 +3115,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     if (frames && carried(stateId)) {
       const exactCargo = allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
       if (exactCargo) return exactCargo;
+
     }
     const pair = PAIRS[stateId];
     // A player being thrown is hit by somebody else's attack as readily as a
@@ -3131,7 +3140,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     // Ordered as the held branch orders them, and after the exact-damage rule
     // that already ran here, so this only takes cases the throw pairing would
     // otherwise have claimed or nobody would have answered at all.
-    if (pair && frames) {
+    if ((pair || stateId === CAPTURE_CAPTAIN) && frames) {
       const byItem =
         // Before the item rules, not after them. A Shine on a thrown Sheik for
       // 3.33 from 3.1 units away lost to the Blaster of the Falco throwing
@@ -3193,7 +3202,9 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // fix -- a Fox Illusion, a Sheik dash attack, a Fox back aerial and a
       // Falcon nair on thrown bodies -- it did not move at all. The game
       // recording "my throw just landed" outranks somebody else's timing.
-      const thrower = others.filter((otherIdx) => pair.attackerStates.includes(frame.players[otherIdx]?.post?.actionStateId));
+      // A Falcon Dive capture reaches here with no throw pair at all, so
+      // everything that reads one has to cope with its absence.
+      const thrower = others.filter((otherIdx) => pair?.attackerStates?.includes(frame.players[otherIdx]?.post?.actionStateId) ?? false);
       const throwJustLanded =
         thrower.length === 1 &&
         (() => {
@@ -3202,7 +3213,17 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
           return !!now && !!was && now.lastAttackLanded !== was.lastAttackLanded && THROW_MOVE_IDS.includes(now.lastAttackLanded);
         })();
       const struck = throwJustLanded ? null : resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
-      const struckIsThrower = struck?.index != null && pair.attackerStates.includes(frame.players[struck.index]?.post?.actionStateId);
+      // ...or the captor, for the same reason. A Falcon Dive keeps dealing its
+      // own 1% while it holds somebody, so move timing matches whoever is
+      // holding them and the capture pairing below is the rule that owns that.
+      // What these rules are here for is a third player reaching the captured
+      // one: a Jigglypuff back aerial for 5.46 on a Marth in a Ganondorf's
+      // grip, a Luigi getup attack for 3.00 on a Ganondorf in a Falcon's.
+      const struckIsHolder =
+        struck?.index != null &&
+        ((pair?.attackerStates?.includes(frame.players[struck.index]?.post?.actionStateId) ?? false) ||
+          (stateId === CAPTURE_CAPTAIN && frame.players[struck.index]?.post?.actionStateId === FALCON_DIVE_HOLD_STATE));
+      const struckIsThrower = struckIsHolder;
       if (struck && !struckIsThrower) return struck;
     }
     if (pair) {
