@@ -2074,6 +2074,27 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
   // halved on a held player, can fit a staled pummel as well — a jab that
   // dealt 2.00 did. Frozen by a hit on somebody else, they don't count: a
   // Marth back aerial landing elsewhere stood a real pummel down.
+  //
+  // This is the last broken hit the rules get wrong over held-out games
+  // 1700-1999, and it is left alone. A Samus grapple beam dealt a Sheik 2.00
+  // -- its 4, halved, exactly -- while a Fox held and pummelled her, and a
+  // Fox pummel staled to 2.00 fits just as well, so only this guard could
+  // have preferred Samus. Both of its tests refuse her, for reasons neither
+  // cheap nor honest to relax:
+  //
+  // - Reach. She was 46.4 units away, and getMoveReach has no entry for her
+  //   grapple, so the test used the 30-unit default. The entry cannot be
+  //   earned: state 357 does not appear even once in 400 games of clean
+  //   labelled connects (scripts/probe-move-reach.mjs over replays 601-1000),
+  //   where a connect beyond 40 units is 0.02% of all of them. Writing the
+  //   number in from this hit would be inventing the evidence for it.
+  // - The freeze. She froze 3 frames and the victim 4, so the freezes do not
+  //   match. Why they differ by one when a hit is halved on a held player is
+  //   not established, and guessing at it is how three earlier blockers here
+  //   were diagnosed wrongly.
+  //
+  // Both tests are load-bearing -- they are what took this branch's broken-hit
+  // errors from 49 to 13 -- so one hit in 1,628 does not buy loosening either.
   const alsoConnected = others.some((otherIdx) => {
     if (otherIdx === pummelers[0] || connectedThisFrame(frames, frameNumber, otherIdx) !== true) return false;
     if (!freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, now, before)) return false;
