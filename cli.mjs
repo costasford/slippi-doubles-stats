@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { SlippiGame } from "@slippi/slippi-js/node";
+import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "./src/computeDoublesStats.mjs";
 
 let parsed;
@@ -101,7 +101,11 @@ function printSummary({ file, settings, stats, error }) {
   console.log(`  players: ${playerCount}${isTeams ? " (teams)" : ""}, mode: ${playerCount === 2 ? "singles" : "doubles/ffa"}`);
 
   const charByIndex = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
-  console.log(`  characters: ${settings.players.map((p) => `P${p.playerIndex}=char${p.characterId}${isTeams ? `/team${p.teamId}` : ""}`).join(", ")}`);
+  // Named, not numbered. Every other part of this codebase reads characters
+  // by name (src/framedata.mjs is keyed on them), and the one place a person
+  // actually looks was printing the raw id.
+  const charName = (id) => characters.getCharacterName(id) ?? `char${id}`;
+  console.log(`  characters: ${settings.players.map((p) => `P${p.playerIndex}=${charName(p.characterId)}${isTeams ? `/team${p.teamId}` : ""}`).join(", ")}`);
 
   const { resolvedHitCount, unresolvedHitCount } = stats.resolution;
   const totalHits = resolvedHitCount + unresolvedHitCount;
