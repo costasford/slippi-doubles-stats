@@ -5,3 +5,4 @@ stats-out.json
 results.json
 instance-*.json
 declines.json
+precision-errors.json
