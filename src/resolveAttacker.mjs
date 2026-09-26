@@ -182,6 +182,38 @@ function disambiguateByFreshHit(candidates, frame, prevFrame) {
 
 const PUMMEL_STATE = State.PUMMEL ?? 0xd9;
 
+// Why a rule had no answer.
+//
+// A rule that declines returns null, and null says nothing about which of its
+// checks refused. Three times now a blocker has been worked out by reading the
+// code and been wrong when measured -- a guard that fired on nothing at all, a
+// damage ceiling that rejected nothing, a lookback blamed for cases it never
+// saw -- each costing a full pass over the replays to disprove. So the rules
+// say why.
+//
+// Off unless something asks: startTrace() turns it on for one call and hands
+// back the list. Costs a branch per declined check when it is off.
+let traceLog = null;
+
+/** Collect the reasons the next resolveAttacker call declines. */
+export function startTrace() {
+  traceLog = [];
+  return traceLog;
+}
+
+/** Stop collecting, and hand back what was collected. */
+export function endTrace() {
+  const out = traceLog ?? [];
+  traceLog = null;
+  return out;
+}
+
+/** No answer, and why. Returns null so it reads as a return value. */
+function no(reason) {
+  if (traceLog) traceLog.push(reason);
+  return null;
+}
+
 // The second climber, as src/data/framedata.json keys her. slippi-js reports
 // the pair as one character, "Ice Climbers", which FRAMEDATA_NAME_OVERRIDES
 // resolves to Popo; Nana has her own entry and her own file on the disc.
@@ -1833,7 +1865,7 @@ function freezeCouldDeal(frames, frameNumber, playerIdx, characterByIndex, damag
 function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
-  if (!now || !before || !freshHitlag(now, before)) return null;
+  if (!now || !before || !freshHitlag(now, before)) return no("freeze: the victim did not freeze on this frame");
   // A player reaches as far as their move has been seen to connect
   // (getMoveReach, as in resolveViaMoveHitFrame) — in the state they froze
   // in, or the one they were in a frame ago if a hit on this frame knocked
@@ -1865,13 +1897,17 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
     if (inRange(state, DAMAGE_RANGE) || inRange(state, HELD_RANGE) || THROWN_STATES.includes(state)) continue;
     if (connectedThisFrame(frames, frameNumber, otherIdx) === true) froze.push(otherIdx);
   }
-  if (froze.length !== 1) return null;
+  if (froze.length !== 1) return no(`freeze: ${froze.length} players froze, not one`);
   const chosen = froze[0];
-  if (!freezeLongEnough(frames, frameNumber, chosen, now.hitlagRemaining)) return null;
+  if (!freezeLongEnough(frames, frameNumber, chosen, now.hitlagRemaining)) {
+    return no("freeze: the victim's freeze outlasts the frozen player's, so a bigger hit landed too");
+  }
   // Only damage their move could have dealt (frozenMoveDamageRange). A thrown
   // victim's damage can include the throw's release, so it isn't checked.
   const heldByAnother = inRange(before.actionStateId, HELD_RANGE) && !inRange(frames[frameNumber - 1].players[chosen]?.post?.actionStateId ?? -1, GRABBING_RANGE);
-  if (!THROWN_STATES.includes(before.actionStateId) && !freezeCouldDeal(frames, frameNumber, chosen, characterByIndex, now.percent - before.percent, heldByAnother)) return null;
+  if (!THROWN_STATES.includes(before.actionStateId) && !freezeCouldDeal(frames, frameNumber, chosen, characterByIndex, now.percent - before.percent, heldByAnother)) {
+    return no("freeze: the damage is outside what the frozen player's move deals");
+  }
   const chosenPost = frames[frameNumber].players[chosen].post;
   // A shield the chosen player's move could reach may be what they froze on.
   const chosenReach = reachOf(chosen, chosenPost.actionStateId);
@@ -1882,13 +1918,19 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
     if (!other || !otherBefore) continue;
     // Somebody near the victim recoiling from a clank: they clanked as their
     // hit landed, and the frozen player may have frozen from the clank.
-    if (REBOUND_STATES.includes(other.actionStateId) && Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) <= FREEZE_REBOUND_RADIUS) return null;
+    if (REBOUND_STATES.includes(other.actionStateId) && Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) <= FREEZE_REBOUND_RADIUS) {
+      return no("freeze: somebody nearby is recoiling from a clank");
+    }
     if (!inRange(other.actionStateId, GUARD_RANGE) || !freshHitlag(other, otherBefore)) continue;
-    if (Math.hypot(other.positionX - chosenPost.positionX, other.positionY - chosenPost.positionY) <= chosenReach) return null;
+    if (Math.hypot(other.positionX - chosenPost.positionX, other.positionY - chosenPost.positionY) <= chosenReach) {
+      return no("freeze: a shield in range may be what the frozen player hit");
+    }
   }
   for (const item of [...(frames[frameNumber].items ?? []), ...(frames[frameNumber - 1]?.items ?? [])]) {
     if (item.owner == null || item.owner === chosen || !playerIndices.includes(item.owner)) continue;
-    if (Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) <= FREEZE_ITEM_RADIUS) return null;
+    if (Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) <= FREEZE_ITEM_RADIUS) {
+      return no("freeze: an item beside the victim may be what hit them");
+    }
   }
   return { index: chosen, method: "freeze" };
 }
