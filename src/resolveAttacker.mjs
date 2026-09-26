@@ -368,6 +368,14 @@ const ITEM_MAX_DAMAGE = {
   95: 12, // Samus's Super Missile — "Samus (SSBM)/Side special", rev 2058443
   89: 10, // Pikachu's Thunder Jolt: 7% grounded, 10% aerial — "Pikachu (SSBM)/Neutral special", rev 1982910
   90: 10,
+  // Three kinds nothing here had a figure for, which meant every rule that
+  // asks what an item can deal skipped them entirely. Taken from the replays
+  // rather than the wiki, as the largest damage seen on a frame where the item
+  // sat within 20 units of the victim and the game credited its own owner,
+  // over the 700 held-out games: an upper bound measured where it is used.
+  100: 4, // Bowser's Fire Breath — 357 such hits, median 1.66, p95 3.04
+  103: 5, // Peach's Toad — 198, median 0.95
+  67: 4, // Ness's PK Fire pillar — 57, median 1.82
   56: 7, // Fox's Illusion — "Fox (SSBM)/Side special", rev 1958827
   57: 7, // Falco's Phantasm — "Falco (SSBM)/Side special", rev 1937761
   // Peach's turnips: 30% for the Stitch Face, and thrown, the face's damage
