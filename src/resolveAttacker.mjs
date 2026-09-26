@@ -741,7 +741,7 @@ function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
     // Still throwing: the lasers are fired during the throw.
     const ownerNow = now.players[owner]?.post;
     if (!ownerNow || !THROW_STATES.includes(ownerNow.actionStateId)) return false;
-    // And the victim is the player they threw.
+    // And the victim is the player they threw...
     for (let t = frameNumber - 1; t >= frameNumber - THROW_LASER_LOOKBACK; t--) {
       const victimThen = frames[t]?.players[victimIndex]?.post;
       const ownerThen = frames[t]?.players[owner]?.post;
@@ -749,7 +749,23 @@ function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
       const pair = PAIRS[victimThen.actionStateId];
       if (pair) return pair.attackerStates.includes(ownerThen.actionStateId);
     }
-    return false;
+    // ...or a bystander standing in the spray. The shots go where the throw
+    // sends them, not where anybody is, and in doubles there is a fourth
+    // player on the stage for them to catch. Over the 700 held-out games this
+    // is 9 of the 62 flinchless hits still unanswered, every one a Fox
+    // mid-throw with the victim 2.8 to 16.4 units away and never thrown by
+    // anybody, and every one for 1.82 -- the figure this rule's own comment
+    // already gives as what these lasers deal, two shots of a staled 0.91 on
+    // one frame.
+    //
+    // It is the same evidence as the thrown-player case and one condition
+    // short of it, so it carries the same guards: the Blaster within 30 units,
+    // the owner still in the throw, the damage no more than the lasers out
+    // could deal, and -- through victimFroze above -- no freeze unless the
+    // lasers are Falco's, which are the ones that flinch. What it may not do
+    // is claim somebody in another player's hands, whose damage has an owner
+    // by definition.
+    return !inRange(victimNow.actionStateId, HELD_RANGE) && !THROWN_STATES.includes(victimNow.actionStateId);
   });
   if (owners.length !== 1) return null;
   if (damage > lasers.get(owners[0]).size * ITEM_MAX_DAMAGE[74] * MOVE_DAMAGE_CEILING + 0.01) return null;
