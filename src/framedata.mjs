@@ -981,8 +981,16 @@ function landingHitbox(characterName, actionStateId) {
 // and 14 once -- a charge move, which is why the disc's static 10 never
 // appears: Green Missile is one of the moves whose damage the game writes at
 // runtime (ftColl_8007ABD0, listed beside Shield Breaker and Giant Punch).
+// Ness's up smash is the other. Its disc window opens on frame 13 and the
+// script never closes it, and the vendored file has no entry for the subaction
+// to supply an animation length, so it could not be placed. The replays place
+// it: over 799 out-of-slice games state 343 lands 8 hits, every one on counter
+// 13, for 4 five times and a staled 3.76 and 3.52. His down smash and Kirby's
+// two copies of Peach's neutral special are in the same position and take 0
+// hits in 700 games, so they are left alone.
 const MEASURED_STATES = {
   Luigi: { 352: { windows: [{ start: 0, end: 0 }], damage: { min: 5, max: 25 } } },
+  Ness: { 343: { windows: [{ start: 13, end: 13 }], damage: { min: 4, max: 4 } } },
 };
 // As in discOnlyEntry: a modulus no counter reaches, since nothing says this
 // animation loops.
