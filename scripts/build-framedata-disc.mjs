@@ -105,6 +105,16 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
         baseKnockback: h.baseKnockback,
         weightSetKnockback: h.weightSetKnockback,
         size: h.size,
+        // Where the hitbox sits relative to the bone it hangs off, and which
+        // bone that is. A body-to-body distance is the wrong measure for a
+        // move whose hitbox is nowhere near the body -- Samus's grapple beam
+        // connects from 46 units with her standing still -- and these are what
+        // that measure would have to be built from. Parsed out of the
+        // create-hitbox command all along and dropped here until now.
+        bone: h.bone,
+        xOffset: h.xOffset,
+        yOffset: h.yOffset,
+        zOffset: h.zOffset,
         element: h.element,
         onlyHitGrabbed: h.onlyHitGrabbed,
         ignoreThrownFighters: h.ignoreThrownFighters,
