@@ -993,9 +993,32 @@ function landingHitbox(characterName, actionStateId) {
 // 13, for 4 five times and a staled 3.76 and 3.52. His down smash and Kirby's
 // two copies of Peach's neutral special are in the same position and take 0
 // hits in 700 games, so they are left alone.
+// Three more, found by scripts/audit-framedata.mjs: hitboxes the script opens
+// and never closes, with no vendored animation length to close them against,
+// so the window could not be placed. Measured the same way, over 1,700 games
+// outside both scored slices, each landing on one counter and nothing else:
+//
+//   Pikachu 357  32 hits, all on counter 14, for 3 thirteen times, 2 twelve,
+//                a staled 1.82 four times. The disc's window opens on 13 and
+//                its damage reads 2, which the replays put at 3.
+//   Bowser 362    4 hits, all on counter 32, all for 21, which is the disc's
+//                figure exactly. This one settles a contradiction the audit
+//                turned up: the disc opens the window on 32 while the vendored
+//                entry says the whole animation is 39 frames and an earlier
+//                read made it 31. The hits land on 32, so the disc is right.
+//   Yoshi 368     7 hits, all on counter 20, for 16 five times and 14 twice,
+//                against a disc window opening on 19 and a disc damage of 14.
+//
+// The other eight the audit flagged take 0 hits across those 1,700 games --
+// Pikachu's three other Quick Attack states, Bowser's and Yoshi's grounded
+// versions, Ness's down smash and Kirby's two copies of Peach's neutral
+// special -- so they stay flagged rather than guessed at.
 const MEASURED_STATES = {
   Luigi: { 352: { windows: [{ start: 0, end: 0 }], damage: { min: 5, max: 25 } } },
   Ness: { 343: { windows: [{ start: 13, end: 13 }], damage: { min: 4, max: 4 } } },
+  Pikachu: { 357: { windows: [{ start: 13, end: 14 }], damage: { min: 2, max: 3 } } },
+  Bowser: { 362: { windows: [{ start: 32, end: 32 }], damage: { min: 21, max: 21 } } },
+  Yoshi: { 368: { windows: [{ start: 19, end: 20 }], damage: { min: 14, max: 16 } } },
 };
 // As in discOnlyEntry: a modulus no counter reaches, since nothing says this
 // animation loops.
