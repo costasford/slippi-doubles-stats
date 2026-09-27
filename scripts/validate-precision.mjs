@@ -22,6 +22,17 @@ const LIMIT = limitArg !== -1 ? Number(process.argv[limitArg + 1]) : 60;
 const fromArg = process.argv.indexOf("--from");
 const FROM = fromArg !== -1 ? Number(process.argv[fromArg + 1]) : 0;
 const INVALID_SENTINEL = 6;
+// The parsed replays, kept (scripts/lib/frame-cache.mjs). This harness is the
+// one that reads replays 1-600, which carry no attack-instance record and so
+// lean on the rules for every broken hit they have -- and until the cache was
+// built by scripts/build-frame-cache.mjs rather than as a side effect of
+// running, those were the replays nothing ever cached, because the other
+// harness drops them before it reads their frames. --no-cache parses through
+// slippi-js exactly as before, which is how the two are checked against each
+// other.
+const NO_CACHE = process.argv.includes("--no-cache");
+const frameCache = await import("./lib/frame-cache.mjs");
+const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 
 function walk(dir) {
   const out = [];
@@ -43,12 +54,23 @@ let unresolved = 0;
 const realWorld = { total: 0, unresolved: 0, byMethod: new Map(), samples: [] };
 
 for (const file of walk(root).slice(FROM, LIMIT)) {
-  let game, settings, frames;
+  let settings, frames;
   try {
-    game = new SlippiGame(file);
-    settings = game.getSettings();
+    const cached = NO_CACHE ? null : frameCache.read(CACHE_DIR, file);
+    if (cached) {
+      ({ settings, frames } = cached);
+    } else {
+      const game = new SlippiGame(file);
+      settings = game.getSettings();
+      if (!settings?.players || settings.players.length < 3) continue; // doubles only
+      frames = game.getFrames();
+      if (!NO_CACHE) {
+        const kept = frameCache.extract(game);
+        frameCache.write(CACHE_DIR, file, kept);
+        ({ settings, frames } = kept);
+      }
+    }
     if (!settings?.players || settings.players.length < 3) continue; // doubles only
-    frames = game.getFrames();
   } catch {
     continue;
   }
