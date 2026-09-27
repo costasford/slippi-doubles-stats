@@ -1,63 +1,72 @@
 {
-  "source": "scripts/probe-move-reach.mjs over replays 601-800, replays 801-1000, replays 1001-1200, replays 1201-1400 (outside both scored slices), clean connects only; built by scripts/build-move-reach.mjs",
-  "rule": "reach = the 3rd farthest clean connect + 0.5 units, for moves with at least 20 clean connects that pass 30",
-  "radius": 30,
-  "characters": {
-    "Sheik": {
-      "44": 30.4,
-      "53": 32.4,
-      "66": 31.4,
-      "67": 32.7,
-      "350": 46.5
-    },
-    "Marth": {
-      "44": 34.7,
-      "50": 31.6,
-      "53": 36.6,
-      "56": 36.4,
-      "57": 36.5,
-      "60": 42.7,
-      "64": 36,
-      "65": 30.4,
-      "66": 32.3,
-      "68": 31,
-      "187": 33.9,
-      "343": 34.2,
-      "349": 33.4,
-      "351": 35.6,
-      "353": 31.1,
-      "357": 34.7,
-      "368": 36.7
-    },
-    "Donkey Kong": {
-      "57": 31.8,
-      "66": 31.5,
-      "67": 34.8,
-      "384": 39.5
-    },
-    "Mario": {
-      "60": 34.9
-    },
-    "Bowser": {
-      "53": 32.7,
-      "66": 32.7
-    },
-    "Jigglypuff": {
-      "67": 32,
-      "364": 30.6
-    },
-    "Ganondorf": {
-      "68": 31.8,
-      "69": 31.3
-    },
-    "Peach": {
-      "363": 31.7
-    },
-    "Link": {
-      "356": 31.3
-    },
-    "Fox": {
-      "187": 30.5
-    }
+ "source": "scripts/probe-move-reach.mjs over replays 601-800, replays 801-1000, replays 1001-1200, replays 1201-1400 (outside both scored slices), clean connects only; built by scripts/build-move-reach.mjs",
+ "rule": "reach = the 3rd farthest clean connect + 0.5 units, for moves with at least 20 clean connects that pass 30",
+ "radius": 30,
+ "characters": {
+  "Sheik": {
+   "44": 30.4,
+   "53": 32.4,
+   "66": 31.4,
+   "67": 32.7,
+   "350": 46.5
+  },
+  "Marth": {
+   "44": 34.7,
+   "50": 31.6,
+   "53": 36.6,
+   "56": 36.4,
+   "57": 36.5,
+   "60": 42.7,
+   "64": 36,
+   "65": 30.4,
+   "66": 32.3,
+   "68": 31,
+   "187": 33.9,
+   "343": 34.2,
+   "349": 33.4,
+   "351": 35.6,
+   "353": 31.1,
+   "357": 34.7,
+   "368": 36.7
+  },
+  "Donkey Kong": {
+   "57": 31.8,
+   "66": 31.5,
+   "67": 34.8,
+   "384": 39.5
+  },
+  "Mario": {
+   "60": 34.9
+  },
+  "Bowser": {
+   "53": 32.7,
+   "66": 32.7
+  },
+  "Jigglypuff": {
+   "67": 32,
+   "364": 30.6
+  },
+  "Ganondorf": {
+   "68": 31.8,
+   "69": 31.3
+  },
+  "Peach": {
+   "363": 31.7
+  },
+  "Link": {
+   "356": 31.3
+  },
+  "Fox": {
+   "187": 30.5
   }
+ },
+ "confirmed": {
+  "note": "Entries the rule above cannot produce, because the move connects too rarely to reach 20 clean connects. Each carries the evidence it rests on instead.",
+  "Samus": {
+   "357": {
+    "reach": 46.9,
+    "why": "Aerial grapple. The hitbox hangs off bones 50 and 139 at zero offset from each; 139 is a far segment of the beam, so it rides an extending chain whose position is in the skeletal animation and in nothing the replay records - not her position, and not the beam item, which sits 8 to 19 units from her body on every observed connect and never tracks the victim. 14 connects over 700 held-out games run 9.5 to 35.6, short of the 20 the rule wants. The number is from Game_20250420T150818.slp frame 6766, where the record credits her grapple with 2.00 on a Sheik 46.4 units away - its 4 halved on a grabbed player - and the replay was watched and the beam does reach her. Measured max plus the 0.5 this file adds."
+   }
+  }
+ }
 }

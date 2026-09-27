@@ -843,7 +843,12 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
 // (src/data/move-reach.json, built by scripts/build-move-reach.mjs from
 // replays outside both scored slices); null for any other.
 export function getMoveReach(characterName, actionStateId) {
-  return moveReach.characters?.[characterName]?.[actionStateId] ?? null;
+  // The measured table first, then the confirmed exceptions: moves that connect
+  // too rarely for the 20-connect rule that built the table, whose entry rests
+  // on something else. Each one carries its evidence in the file.
+  const measured = moveReach.characters?.[characterName]?.[actionStateId] ?? null;
+  if (measured !== null) return measured;
+  return moveReach.confirmed?.[characterName]?.[actionStateId]?.reach ?? null;
 }
 
 // Whether this action state's hit windows, running back to back, are one hit
