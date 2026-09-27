@@ -1552,6 +1552,27 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // had answered, and 13 wrong answers withdrawn; on replays 401-600, 64
     // right and 4 withdrawn; nothing broken on either.
     let narrowed = live;
+    // A candidate on a hit frame right now beats one that only qualified
+    // through the lookback. Both are mid-move, but one of them has a hitbox
+    // out on the frame the damage landed and the other had one up to four
+    // frames ago, and distance was deciding between them. A Marth jab at
+    // counter 4, on its window, 22.5 units off was losing to a Fox pummel at
+    // 8.3 that was on no window at all and only reached the list from counter
+    // 4 three frames earlier -- and the Marth jab is what hit, confirmed on
+    // video, along with the Fox who was holding the victim.
+    // Only where the victim froze, which is to say where a hitbox demonstrably
+    // connected on this frame. Without that condition it also fires on
+    // flinchless hits and costs two of them -- a hit that started no freeze
+    // may well be a hitbox from a frame or two back, which is the case the
+    // lookback exists for.
+    if (victimFroze && live.length > 1) {
+      const onWindowNow = live.filter((otherIdx) => {
+        const post = frame.players[otherIdx]?.post;
+        const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+        return !!post && !!info && isOnHitFrame(info.name, post);
+      });
+      if (onWindowNow.length === 1) live = onWindowNow;
+    }
     const connected = live.map((otherIdx) => connectedThisFrame(frames, frameNumber, otherIdx));
     if (connected.filter((c) => c === true).length === 1 && !connected.includes(null)) narrowed = [live[connected.indexOf(true)]];
     if (narrowed.length !== 1) narrowed = disambiguateByFreshHit(live, frame, prevFrame);
