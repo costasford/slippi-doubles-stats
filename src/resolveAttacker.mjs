@@ -1846,6 +1846,26 @@ function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thro
 // has found nobody. Measured: 146 labelled hits went right over the first 400
 // replays and 66 over replays 401-600, all of them previously unresolved, and
 // nothing else changed.
+// One of the two broken hits still wrong over games 2100-2800 is a throw
+// swinging its victim into a bystander, and this rule cannot have it.
+// Game_20260730T164312 frame 581: a Sheik forward-throws a Luigi straight into
+// a Marth who is himself being down-thrown by a Falco. Her attack instance
+// takes the Marth for 3.00 on that frame and then releases the Luigi for 2.00
+// four frames later -- and 2.00 is exactly her forward throw's release damage,
+// so the instance is hers beyond doubt, one throw reaching two players.
+//
+// What this rule wants is the flying body freezing on contact, and here nobody
+// freezes but the Sheik: not the Luigi she is swinging, not the Marth, who is
+// mid-throw himself and may be why. Waiving the victim's freeze was measured
+// and changes nothing, because the flyer's test fails too. Taking the
+// thrower's own freeze as the evidence instead -- defensible, since a release
+// freezes nobody on the throwing side, so a thrower who freezes has had
+// something of theirs connect -- was measured as well: broken hits go from
+// 3,807 right and 2 wrong to 3,806 and 3, and it does not even answer this
+// one. Both are left out.
+//
+// Watched frame by frame by somebody who could, and it is hard to see there
+// too. The instance record is what settles it.
 const THROWN_COLLISION_LOOKBACK = 30;
 const THROWN_COLLISION_RADIUS = 30;
 function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices) {
