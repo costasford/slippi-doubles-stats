@@ -1093,6 +1093,7 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
     // is electric on two of four, the rest being the sourspot -- can land
     // either kind, and which one connected is not recorded. 6.2% of electric
     // moves' hits froze both alike, which is that.
+    if (process.env.SDS_NO_ELECTRIC === "1") continue;
     const name = group === "followers" ? FOLLOWER_NAME : characters.getCharacterInfo(characterByIndex?.get(playerIdx))?.name;
     if (name && victimHitlag === Math.floor(now.hitlagRemaining * ELECTRIC_HITLAG) && moveCouldBeElectric(name, now.actionStateId)) return true;
   }
