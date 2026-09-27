@@ -1584,6 +1584,16 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // Nor a fighter frozen by a clank of their own (the clank rule above).
     if (clankFrozen.has(otherIdx)) continue;
     if (chosenConnected && ownHitlag(frames, frameNumber, otherIdx) === false) continue;
+    // Nor somebody who cannot have hit anybody. The veto's premise is that a
+    // markedly closer player is the likelier attacker, and that premise fails
+    // for a player who is not on a hit frame of anything. A Captain Falcon
+    // knocked down and lying in state 181, frozen by the very nair that hit
+    // the victim two frames earlier and 2.6 units away from them, was vetoing
+    // the Fox who threw it from 8.9 -- ownHitlag cannot tell a co-victim's
+    // freeze from an attacker's, and returns null there rather than false, so
+    // the line above did not catch him.
+    const vetoInfo = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    if (!vetoInfo || !isOnHitFrame(vetoInfo.name, post)) continue;
     const dist = Math.hypot(post.positionX - victimPost.positionX, post.positionY - victimPost.positionY);
     if (dist < chosenDist * GRAB_PROXIMITY_RATIO) return null;
   }
