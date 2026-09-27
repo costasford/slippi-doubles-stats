@@ -1,5 +1,5 @@
 {
- "source": "scripts/probe-move-reach.mjs over replays 601-800, replays 801-1000, replays 1001-1200, replays 1201-1400 (outside both scored slices), clean connects only; built by scripts/build-move-reach.mjs",
+ "source": "scripts/probe-move-reach.mjs over replays 601-800, replays 801-1000, replays 1001-1200, replays 1201-1400 (outside both scored slices), clean connects only; built by scripts/build-move-reach.mjs; Link 360 added separately by the same rule, measured over every doubles replay outside both scored slices (67 games with a Link, 20 clean connects, 14 past 30), because he appears in none of the ranges above",
  "rule": "reach = the 3rd farthest clean connect + 0.5 units, for moves with at least 20 clean connects that pass 30",
  "radius": 30,
  "characters": {
@@ -54,7 +54,7 @@
    "363": 31.7
   },
   "Link": {
-   "356": 31.3
+   "360": 45
   },
   "Fox": {
    "187": 30.5
