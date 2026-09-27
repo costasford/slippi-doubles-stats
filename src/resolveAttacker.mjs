@@ -1164,6 +1164,16 @@ function frozenByOwnHit(frames, frameNumber, playerIdx, group) {
 function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  // Only on the freeze's last frame, 1 -> 0, and not anywhere in the
+  // countdown. Allowing the rest of it was tried, for the case where the same
+  // swing freezes its victim by really hitting somebody else and the phantom's
+  // half damage then lands partway through a freeze it did not start -- a Marth
+  // fair catching a Captain Falcon and phantoming the Falco lying beside him for
+  // 4.50, exactly half its 9, three frames into a five-frame freeze. It answers
+  // that one on both held-out sets and costs three labelled hits doing it, and
+  // takes this rule off 100%: 21 right and 0 wrong becomes 22 and 2 over games
+  // 2100-2800, 10 and 0 becomes 10 and 1 over games 1700-1999. The narrow
+  // condition is the reason the rule is never wrong.
   if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(now.percent > before.percent)) return null;
   const doubled = (now.percent - before.percent) * 2;
   // Back through the countdown to the frame this freeze began.
