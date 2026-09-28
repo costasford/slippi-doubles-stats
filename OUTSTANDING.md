@@ -1,16 +1,24 @@
 # Outstanding work
 
-Where this stands, what is left, and what only you can supply. Written at the
-end of the session that took broken hits from 20 errors to 2.
+Where this stands, what is left, and what only you can supply. Broken hits have
+gone from 20 errors to **1**, and that last one is the replay's own record naming
+the wrong player, so no rule can agree with it and be right.
 
 ## Where it stands
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| games 1700-1999 | **1,628 / 0 — 100.00%** | 42,767 / 19 | 827 / 2, 20 open |
-| games 2100-2800 | **3,807 / 2 — 99.95%** | 114,624 / 60 | 2,042 / 1, 39 open |
-| replays 1-600 | 2,597, none left open | 92,080 / 36 | — |
 | **every scoreable replay** | **7,170 / 1 — 99.99%**, none open | 197,047 / 96 | 3,455 / 4, 52 open (12 genuinely) |
+| replays 1-600 (pre-3.16) | 2,597, none left open | 92,080 / 36 | — |
+| ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
+| ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
+
+The bottom two rows are kept for the record and **should not be re-run as
+though they still mean what they meant**. They are index ranges into the walk
+order, the collection has grown since they were chosen, and the attack-instance
+record now turns out to sit only in replays 1700-2999 — replays 1701-1740 carry
+none at all. Their figures also predate the last three fixes. Net every change
+over the whole collection instead; see the note at the end of section 3.
 
 The last row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
