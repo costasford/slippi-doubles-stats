@@ -51,10 +51,105 @@ Broken hits are the population this tool exists for: damage the replay names
 nobody for. Replays 1-600 carry no attack-instance record at all, so there the
 rules answer every one on their own evidence.
 
-Labelled hits are a stress test, not output. In production a labelled hit has a
-valid `lastHitBy` and the resolver takes it, so the rules are never asked. A
-rule that only fires there buys a number nothing reads — measured, and written
-up in `scripts/validate-instance-truth.mjs`.
+Labelled hits are never asked in production: a labelled hit has a valid
+`lastHitBy` and the resolver takes it. But they are not therefore a number
+nothing reads. They are **the only available proxy for how the rules do on the
+4,159 replays too old to carry an attack-instance record** — 78% of the
+collection, where the broken hits are answered by the rules and nothing can check
+the answer. That is the honest reason the 96 matter, and it is a stronger reason
+than the one written here before.
+
+## The path to 100%
+
+"100%" means three different things in this project, and only one of them is
+reachable by writing code. Worth separating before listing the work, because two
+of the three are already done and the third has a hard ceiling.
+
+**(a) Shipped output on a 3.16+ replay — already as accurate as the game itself.**
+Nothing is disabled in production, so the instance rule answers first and every
+attribution is whatever the game's own record says. Of 209,363 hits over the
+1,203 scoreable games the record covers all but 65. So output here is not limited
+by the rules at all; it is limited by the record, which is wrong at least once
+(section 1). The rules' own contribution to output on these replays is the
+magnifying-glass classification, and that is where the last change went.
+
+**(b) The rules standing alone — the real target.** This is what the blinded
+harness measures and what the other 78% of the drive depends on. Everything in
+the list below is this.
+
+**(c) 100% on characters nobody has played — not reachable by code at all.**
+Mewtwo, Zelda, Roy and Pichu have never appeared in a single frame.
+
+### Everything that stands between here and (b)
+
+Ordered by what it would take, not by size.
+
+**1. One broken hit, and the rules are already right about it.** `Game_20260804T185838`
+f6193: the harness's truth is the Falco whose grab instance the game stamped, the
+rules say the Jigglypuff whose forward-throw release damage the 5.00 exactly is,
+and **the video says the Jigglypuff**. Against reality the broken population is
+7,171 / 7,171. Making the harness report that needs a **ground-truth exception
+list** — one entry, the file, frame and victim, with the video confirmation
+recorded beside it — not a rule change. That is the only honest way to close it,
+and it must stay one narrow list that nothing else is allowed to grow into.
+
+**2. Four flinchless errors, itemised.** Three have a concrete lead and one is a
+plain bug:
+
+| | what happens | lead |
+|---|---|---|
+| `Game_20260805T214917` f11031 | `fox-special` credits a **9.00** hit to a Fox in Shine (state 360), and the Shine deals **5** | a damage check on that rule. The clearest fix on this list. |
+| `Game_20260714T204059` f5168 | the truth is 118.5 units away — a projectile — and `projectile` gave it to a player 6.8 away who is himself in a damage state | a candidate in a damage state has not just landed a projectile |
+| `Game_20260809T190934` f4209 | the truth is 129.4 away in a character-specific state, `move-timing` took someone 20.5 away | same shape: a far projectile losing to a near body |
+| `Game_20250420T133604` f8297 | `signature-contested` chose a player **102.3** units away over the truth at 13.6 | the contested branch is not distance-checked |
+
+**3. Twelve flinchless hits nobody is credited for.** By the distance from the
+victim to whoever the record names:
+
+- **five are far projectiles** (61.1, 73.1, 118, 129.4, 133.2 units) — including
+  the Fox laser that despawned before its own damage frame. These need a rule that
+  can credit a projectile whose item is already gone, which nothing here does.
+- **six are close-range** (3.0 to 21.4 units), no single shape between them.
+- **one is the phantom hit** — `Game_20260713T120109` f2321. The fix is known and
+  was measured: it answers this hit and costs three labelled hits. Rejected.
+
+**4. Ninety-six labelled errors — the bulk of the remaining work, and the least
+understood.** Two methods are two thirds of them:
+
+```
+45  move-timing          88 of 96 have the victim in a damage-fall state
+21  signature-contested  57 of 96 had the guess CLOSER than the truth
+ 7  paired               damage spread evenly: 32 over 10%, 28 at 6-10, 26 at 3-5, 10 at 2 or under
+ 6  exact-damage         no file has more than 3, so there is no single replay to blame
+```
+
+That the guess is nearer than the truth on 57 of 96 is the useful fact: **distance
+is actively misleading on more than half of them**, so they will not yield to
+another proximity tiebreak. The victim being in a damage-fall state on 88 of 96
+says what the hard case is — a player already in hitstun, with one candidate
+mid-swing and another who has just connected. Nothing here has been characterised
+beyond this; it is the next real piece of work and it wants its own pass.
+
+**5. Character coverage — the ceiling on any claim, and only you can raise it.**
+See section 4. Young Link's aerial grapple is also the one open structural audit
+finding (section 3).
+
+**6. What cannot be verified at all.** There is no ground truth on the 4,159
+pre-3.16 replays. The rules answer 2,597 broken hits over replays 1-600 and
+nothing can check a single one. So "100%" is always a statement about the 1,203
+replays that can be scored, and the labelled figure in (b) is the only bridge to
+the rest.
+
+### If the aim is the shortest path to a defensible 100%
+
+1. the ground-truth exception for item 1 — broken hits read 7,171 / 0, honestly
+2. the `fox-special` damage check in item 2 — one clear bug, netted over the corpus
+3. the distance check on `signature-contested` in item 2 — and it may touch the 21
+   labelled errors from that method too, which is the only cross-over on this list
+4. then the `move-timing` pass in item 4, which is where the remaining accuracy is
+
+Items 3 and 5 are not reachable without either accepting a measured cost or
+sourcing replays.
 
 ## 1. The one broken hit still wrong — and the two that no longer are
 
