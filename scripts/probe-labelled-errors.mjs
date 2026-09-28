@@ -32,7 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
-import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach } from "../src/framedata.mjs";
+import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange } from "../src/framedata.mjs";
 
 // isOnHitFrame is private to src/resolveAttacker.mjs. Copied rather than exported
 // because this is a probe and src/ should not grow an export for it; kept
@@ -191,6 +191,95 @@ for (const [base, list] of byFile) {
       }
       return null;
     };
+    // resolveViaReciprocalTrade needs four things of the true attacker: that they
+    // also took damage this frame, that their OWN lastHitBy names our victim
+    // ("you hit me"), that they are within TRADE_RADIUS 30, and that their
+    // lastAttackLanded flipped within the last 4 frames ("and I landed something").
+    // Checking each separately says whether these hits are trades the rule is
+    // missing or something else wearing a trade's shape.
+    const tradeTest = (idx) => {
+      const now = P(k, idx);
+      const was = P(k - 1, idx);
+      if (!now || !was) return null;
+      let flipped = false;
+      for (let b = 1; b <= 4; b++) {
+        const past = P(k - b, idx);
+        if (past && past.lastAttackLanded !== now.lastAttackLanded) flipped = true;
+      }
+      return {
+        tookDamage: now.percent !== was.percent,
+        hitByOurVictim: now.lastHitBy === e.victim,
+        lastHitBy: now.lastHitBy,
+        withinRadius: Math.hypot(now.positionX - victim.positionX, now.positionY - victim.positionY) <= 30,
+        landedSomething: now.lastAttackLanded !== 1 && flipped,
+      };
+    };
+    // For a true attacker now in hitstun, when were they last NOT in hitstun, what
+    // state were they in then, and does that state have hit windows at all? This
+    // separates "their swing is simply older than any lookback" from "their swing's
+    // state has no window in the lookup", which would be a data gap and fixable.
+    const lastNonHitstun = (idx) => {
+      for (let back = 0; back <= 40; back++) {
+        const p2 = P(k - back, idx);
+        if (!p2) continue;
+        const st = p2.actionStateId;
+        if (st >= 0x4b && st <= 0x5b) continue;
+        const nm2 = nameOf(idx);
+        const w = getMoveHitFrameWindows(nm2, st) ?? [];
+        return { back, state: st, counter: Math.round(p2.actionStateCounter ?? -1), windows: w.length, isAttackish: w.length > 0 };
+      }
+      return null;
+    };
+    // resolveViaMoveHitFrame already projects a candidate hit on this very frame:
+    // it takes their previous state with the counter advanced one frame and asks
+    // whether THAT is on a hit frame, within reach, and able to deal the damage.
+    // That is a different test from asking whether the unprojected previous frame
+    // was on a hit frame, so this reproduces the rule's own three sub-conditions
+    // to see which of them turns these down.
+    const projectionTest = (idx) => {
+      const now = P(k, idx);
+      const before = P(k - 1, idx);
+      if (!now || !before) return null;
+      if (!(now.percent - before.percent > 0.001)) return { applies: false };
+      const nm2 = nameOf(idx);
+      const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
+      const dist = Math.hypot(now.positionX - victim.positionX, now.positionY - victim.positionY);
+      const reach = Math.max(30, getMoveReach(nm2, projected.actionStateId) ?? 0);
+      const dmg2 = victim.percent - victimWas.percent;
+      const range = getMoveDamageRange(nm2, projected.actionStateId);
+      let onHit = false;
+      try {
+        onHit = isOnHitFrame(nm2, projected);
+      } catch {
+        onHit = false;
+      }
+      const fitsRange = !range || (dmg2 >= range.min * 0.55 - 0.01 && dmg2 <= range.max * 1.15);
+      return { applies: true, state: projected.actionStateId, counter: Math.round(projected.actionStateCounter), windows: JSON.stringify(getMoveHitFrameWindows(nm2, projected.actionStateId) ?? []), onHit, inReach: dist <= reach, dist: Number(dist.toFixed(1)), reach, fitsRange, range: range ? `${range.min}-${range.max}` : "none", passes: onHit && dist <= reach && fitsRange };
+    };
+    // If the recorded percent jump is far more than the named attacker's move can
+    // deal, the jump may not be one hit. Two players can connect on the same frame
+    // and the victim's percent moves once, by the sum -- in which case both
+    // candidates really did hit, the record names one of them, and no signal can
+    // separate "the attacker" because there were two. Test: does the damage fit
+    // the truth's move plus the guess's, where neither alone fits?
+    const sumTest = () => {
+      const pair = [e.truth, e.guess].map((idx) => {
+        const now = P(k, idx);
+        const was = P(k - 1, idx);
+        if (!now || !was) return null;
+        const nm2 = nameOf(idx);
+        // Their attack is their current state, or their pre-hit state if they were
+        // knocked into hitstun on this frame.
+        const st = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
+        return getMoveDamageRange(nm2, st);
+      });
+      if (!pair[0] || !pair[1]) return null;
+      const dmg2 = victim.percent - victimWas.percent;
+      const lo = pair[0].min * 0.55 + pair[1].min * 0.55 - 0.02;
+      const hi = pair[0].max * 1.15 + pair[1].max * 1.15 + 0.02;
+      const aloneFits = (r) => dmg2 >= r.min * 0.55 - 0.01 && dmg2 <= r.max * 1.15;
+      return { sumFits: dmg2 >= lo && dmg2 <= hi, truthAlone: aloneFits(pair[0]), guessAlone: aloneFits(pair[1]), truthRange: pair[0].min + "-" + pair[0].max, guessRange: pair[1].min + "-" + pair[1].max, dmg: Number(dmg2.toFixed(2)) };
+    };
     const items = F[k]?.items ?? [];
     const ownItem = (idx) => {
       let best = null;
@@ -219,7 +308,7 @@ for (const [base, list] of byFile) {
       missing++;
       continue;
     }
-    rows.push({ truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
+    rows.push({ sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
   }
 }
 
@@ -275,6 +364,26 @@ const bm = {};
 for (const r of blind) bm[r.method] = (bm[r.method] ?? 0) + 1;
 for (const [m, n] of Object.entries(bm).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(3)}  ${m}`);
 
+console.log("");
+console.log("Which of resolveViaReciprocalTrade's conditions does the TRUE attacker fail?");
+const T = rows.map((r) => r.truthTrade).filter(Boolean);
+const all4 = T.filter((t) => t.tookDamage && t.hitByOurVictim && t.withinRadius && t.landedSomething);
+console.log(`  passes all four (the rule should fire):        ${all4.length} of ${T.length}`);
+for (const [name, f] of [
+  ["also took damage this frame", (t) => t.tookDamage],
+  ["their lastHitBy names OUR victim", (t) => t.hitByOurVictim],
+  ["within TRADE_RADIUS 30", (t) => t.withinRadius],
+  ["landedSomething (lastAttackLanded flipped)", (t) => t.landedSomething],
+]) {
+  console.log(`  ${name.padEnd(44)} passes ${String(T.filter(f).length).padStart(3)}  fails ${String(T.filter((t) => !f(t)).length).padStart(3)}`);
+}
+const tookDmg = T.filter((t) => t.tookDamage);
+console.log("");
+console.log(`Of the ${tookDmg.length} true attackers who took damage on this very frame:`);
+console.log(`  their lastHitBy names our victim (a real reciprocal trade):   ${tookDmg.filter((t) => t.hitByOurVictim).length}`);
+console.log(`  names somebody else -- a THIRD player hit them, not a trade:  ${tookDmg.filter((t) => !t.hitByOurVictim && t.lastHitBy !== 6 && t.lastHitBy != null).length}`);
+console.log(`  names nobody valid (6 or null):                              ${tookDmg.filter((t) => t.lastHitBy === 6 || t.lastHitBy == null).length}`);
+
 const inDamage = (st) => st >= 0x4b && st <= 0x5b;
 const dmgState = rows.filter((r) => inDamage(r.truth.state));
 console.log("");
@@ -307,6 +416,97 @@ const never = rows.filter((r) => !r.truthLastSwing).length;
 console.log(`  on a hit frame within 4 frames (reachable now):  ${within4}`);
 console.log(`  5 to 20 frames back:                            ${rows.length - within4 - never}`);
 console.log(`  never on a hit frame within 20 frames:           ${never}`);
+const stuck = dmgState.filter((r) => !r.truthItem && (!r.truthLastSwing || r.truthLastSwing.back > 20));
+console.log("");
+console.log(`The ${stuck.length} with the truth in hitstun, no projectile, and never on a hit frame in 20 frames.`);
+console.log("Their last state before hitstun began:");
+const pre = {};
+for (const r of stuck) {
+  const t = r.truthPreHitstun;
+  pre[t ? `${t.back} frames back, state ${t.state}, ${t.windows} windows` : "in hitstun for all 40 frames"] = (pre[t ? `${t.back} frames back, state ${t.state}, ${t.windows} windows` : "in hitstun for all 40 frames"] ?? 0) + 1;
+}
+for (const [k2, n] of Object.entries(pre).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(3)}  ${k2}`);
+const noWin = stuck.filter((r) => r.truthPreHitstun && r.truthPreHitstun.windows === 0);
+const hasWin = stuck.filter((r) => r.truthPreHitstun && r.truthPreHitstun.windows > 0);
+console.log("");
+console.log(`  pre-hitstun state HAS windows (so a deeper lookback could reach it): ${hasWin.length}`);
+console.log(`  pre-hitstun state has NO windows (not an attack, or a data gap):     ${noWin.length}`);
+console.log(`  in hitstun for all 40 frames:                                        ${stuck.length - hasWin.length - noWin.length}`);
+const proj = rows.map((r) => r.truthProjection).filter((x) => x && x.applies);
+console.log("");
+console.log(`resolveViaMoveHitFrame's hitstun projection applies to ${proj.length} of ${rows.length} (the truth took damage this frame).`);
+console.log(`  passes all three sub-conditions (so the rule DOES see them):  ${proj.filter((x) => x.passes).length}`);
+console.log(`  fails isOnHitFrame on the projected counter:                  ${proj.filter((x) => !x.onHit).length}`);
+console.log(`  fails the reach test:                                         ${proj.filter((x) => !x.inReach).length}`);
+console.log(`  fails the damage range:                                       ${proj.filter((x) => !x.fitsRange).length}`);
+console.log("");
+const noWindow = rows.filter((r) => r.truthProjection?.applies && !r.truthProjection.onHit && r.truthProjection.inReach && r.truthProjection.fitsRange && r.truthProjection.windows === "[]");
+console.log(`  of the isOnHitFrame failures, how many are a state with NO windows at all: ${noWindow.length}`);
+const byState = {};
+for (const r of noWindow) {
+  const key = r.truth.character + " " + r.truthProjection.state;
+  byState[key] = (byState[key] ?? 0) + 1;
+}
+console.log("  those states, by character:");
+for (const [k2, n] of Object.entries(byState).sort((a, b) => b[1] - a[1])) console.log(`     ${String(n).padStart(2)}  ${k2}`);
+console.log("");
+console.log("the ones that fail only isOnHitFrame, with their projected counter against the windows:");
+let shown = 0;
+for (const r of rows) {
+  const x = r.truthProjection;
+  if (!x || !x.applies || x.onHit || !x.inReach || !x.fitsRange) continue;
+  if (shown++ >= 12) break;
+  console.log(`  ${r.file} f${r.frame}: state ${x.state} counter ${x.counter}, windows ${x.windows}`);
+}
+console.log("");
+const rangeFail = rows.filter((r) => r.truthProjection?.applies && !r.truthProjection.fitsRange);
+console.log("");
+console.log("The " + rangeFail.length + " whose projected move cannot deal the observed damage:");
+let over = 0, under = 0, none = 0;
+for (const r of rangeFail) {
+  const x = r.truthProjection;
+  if (x.range === "none") { none++; continue; }
+  const hi = Number(x.range.split("-")[1]);
+  if (r.dmg > hi * 1.15) over++; else under++;
+}
+console.log("  damage ABOVE what that move can deal (more than one hit landed, or it is not the move that hit): " + over);
+console.log("  damage BELOW the staling floor:                                                                  " + under);
+console.log("  no damage range for that state at all:                                                           " + none);
+console.log("");
+console.log("  sample -- projected state / its range / what the victim actually lost:");
+let n2 = 0;
+for (const r of rangeFail) {
+  if (n2++ >= 14) break;
+  const x = r.truthProjection;
+  console.log("     " + r.truth.character.padEnd(16) + " state " + String(x.state).padEnd(4) + " range " + x.range.padEnd(9) + " dmg " + String(r.dmg).padEnd(7) + r.file + " f" + r.frame);
+}
+console.log("");
+const S = rows.map((r) => r.sum).filter(Boolean);
+const neitherAlone = S.filter((x) => !x.truthAlone && !x.guessAlone);
+console.log("Could the damage be TWO hits landing on the same frame -- the truth's move plus the guess's?");
+console.log("  rows where both candidates have a damage range to test: " + S.length + " of " + rows.length);
+console.log("  neither move alone can deal the damage:                 " + neitherAlone.length);
+console.log("     of those, the SUM of the two does fit:              " + neitherAlone.filter((x) => x.sumFits).length);
+console.log("     and the sum does not fit either:                    " + neitherAlone.filter((x) => !x.sumFits).length);
+console.log("  only the truth's move fits alone:                       " + S.filter((x) => x.truthAlone && !x.guessAlone).length);
+console.log("  only the guess's move fits alone:                       " + S.filter((x) => x.guessAlone && !x.truthAlone).length);
+console.log("  both fit alone:                                        " + S.filter((x) => x.truthAlone && x.guessAlone).length);
+console.log("");
+console.log("  sample of the neither-alone-but-sum-fits cases:");
+let n3 = 0;
+for (const r of rows) {
+  const x = r.sum;
+  if (!x || x.truthAlone || x.guessAlone || !x.sumFits) continue;
+  if (n3++ >= 12) break;
+  console.log("     dmg " + String(x.dmg).padEnd(7) + " truth " + x.truthRange.padEnd(8) + " + guess " + x.guessRange.padEnd(8) + " " + r.file + " f" + r.frame);
+}
+console.log("");
+const bothFroze = rows.filter((r) => r.truth.frozeFresh && r.guess.frozeFresh);
+const sumCases = rows.filter((r) => r.sum && !r.sum.truthAlone && !r.sum.guessAlone && r.sum.sumFits);
+console.log("Corroboration -- a hitbox that connects freezes its owner, so both freezing means both connected:");
+console.log("  both candidates froze fresh on this frame:                      " + bothFroze.length + " of " + rows.length);
+console.log("  of the sum-fits cases, both froze fresh:                        " + sumCases.filter((r) => r.truth.frozeFresh && r.guess.frozeFresh).length + " of " + sumCases.length);
+console.log("  both froze fresh AND the victim froze too:                      " + bothFroze.filter((r) => r.victimLag > 0).length);
 console.log("");
 console.log("the truth's state family across all 96:");
 const fam = (st) => (inDamage(st) ? "damage/hitstun (0x4b-0x5b)" : st >= 239 && st <= 242 ? "thrown" : st >= 223 && st <= 238 ? "held/captured" : st >= 212 && st <= 222 ? "grab or throw" : st >= 341 ? "character-specific " + st : "other " + st);

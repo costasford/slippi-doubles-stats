@@ -129,84 +129,85 @@ victim to whoever the record names:
 - **one is the phantom hit** — `Game_20260713T120109` f2321. The fix is known and
   was measured: it answers this hit and costs three labelled hits. Rejected.
 
-**4. Ninety-six labelled errors — measured, and they are at the floor of what the
-replay supports.** This was the item labelled "the bulk of the remaining work".
-It has now had its own pass (`scripts/probe-labelled-errors.mjs`), and the answer
-is that it is not work — it is a limit.
+**4. Ninety-two labelled errors — a large share are two players hitting the victim
+on the same frame, which the data model cannot represent.**
 
-Two thirds come from two methods, 45 `move-timing` and 21 `signature-contested`.
-The pass dumps, for the true attacker and the guessed one side by side on all 96
-frames, every signal the resolver has or could have:
+This item has had two passes. The first concluded "no signal discriminates" and
+called it a floor. That was right about the outcome and wrong about the reason, and
+the second pass found the reason.
+
+`scripts/probe-labelled-errors.mjs` dumps, for the true attacker and the guessed one
+side by side on every error frame, each signal the resolver has:
 
 ```
 signal            truth only   guess only   both   neither
-frozeFresh                 8           11     63        14
-freezeMatch               10           20     17        49
-attackFlip                26           23     17        30
-onHitFrame                22           28     11        35
-damageFits                12           30      2        52
-combo > 0                  1            1     94         0
+frozeFresh                 8           11     63        10
+freezeMatch               10           18     17        47
+attackFlip                24           23     18        27
+onHitFrame                22           27     11        32
+damageFits                12           30      2        48
+combo > 0                  0            1     91         0
 ```
 
-**Every signal points at the guessed player at least as often as at the true one.**
-`damageFits` is the worst of them: the guessed player's move can deal the observed
-damage on 30 hits where the true attacker's cannot, against 12 the other way. These
-are not hits where evidence was ignored. They are hits where the evidence favours
-the wrong player.
+**`frozeFresh` both = 63 of 92 is the finding, and the first pass misread it as
+noise.** A hitbox that connects freezes its owner (`ftCommon_CalcHitlag`), so on 63
+of these 92 frames **both candidates own hitboxes connected**. Both players really
+did land a hit. 52 of the 63 have the victim frozen as well.
 
-Four hypotheses were tested against these frames and all four fail:
-
-- **distance** — the guess is nearer on 57 of 96, and 21 of `signature-contested`'s
-  22 errors put it 3.4 to 19.8 units away. A cap reaches one error of twenty-two.
-- **the combo-victim blind spot** the signature rule's docstring names
-  (`ftColl_800763C0` writes nothing when the attacker already has a combo victim)
-  is real but **not in the replay**. `currentComboCount` is the count of hits a
-  player has *taken*, not their combo victim; the attacker's pointer is not
-  recorded at all, so the blind spot cannot be closed from replay data. An earlier
-  draft of this file called it testable. It is not.
-- **projectiles in flight.** 37 of 96 have the true attacker in a damage state —
-  in hitstun themselves, so their current animation is not an attack and has no
-  hit window to be on. That looked like a projectile they had fired earlier, and
-  it is not: only **4 of the 37** have any item of theirs on screen. 33 have none
-  anywhere. These are **trades** — they swung, connected, and were knocked into
-  hitstun before the victim's percent moved.
-- **the spent-swing gap.** `swingAlreadyHitVictim` can only find an earlier hit
-  when that hit's own `lastHitBy` names the player, which in doubles is often
-  blank. The guessed player had already hit this victim within 20 frames on 30 of
-  96, and on **12** of those the earlier hit was unlabelled, so the check is blind
-  to it. But the *true* attacker had also hit the victim recently on 20 of 96, so
-  loosening it cuts both ways — and the only sound way to see an unlabelled earlier
-  hit is the attack-instance record, which does not exist on the 78% of replays
-  these rules are for. Freezing is not proof: in a pile-up a candidate's freeze may
-  be from hitting somebody else.
-
-The number that closes it. For each error, how far back was the true attacker last
-on a known hit frame of their own move?
+The damage confirms it. Where the recorded percent jump is far more than the named
+attacker move can deal — 25 of the 37 cases the hitstun projection covers — the
+jump is not one hit:
 
 ```
-on a hit frame within 4 frames (reachable now, MOVE_TIMING_LOOKBACK is 4):   44
-5 to 20 frames back:                                                          5
-never on a hit frame within 20 frames at all:                                47
+neither candidate move alone can deal the damage      19
+   the sum of the two does fit                        14   (13 of those 14 have both froze fresh)
+
+dmg 15.47 = truth 12-12 + guess 3-7        dmg 34   = truth 28-28 + guess 4-4
+dmg 19.92 = truth 9-12  + guess 9-12       dmg 24   = truth 9-15  + guess 9-14
 ```
 
-**For 47 of 96 the true attacker is never on a known hit frame anywhere in the
-preceding 20 frames**, so no timing rule at any lookback depth can reach them. The
-44 that are reachable are already reachable — `move-timing` looks four frames back
-today and still picks the other candidate, because the other candidate qualifies
-too and the table above says its evidence is no worse. The 5 in between sit past a
-lookback that was already swept (2→58, 3→59, 4→57, 5→59, 6→59, 8→60 wrong answers;
-4 was the best and deeper is worse).
+So the victim percent moves **once, by the sum of two simultaneous hits**. The
+game record names one contributor; the resolver names the other. **Neither is
+wrong about anything physical.** The signals do not discriminate because there is
+nothing to discriminate: one damage event, two attackers, and a model that allows
+exactly one.
 
-So: **96 of 197,143 labelled hits, 0.049%, and the binding constraint is missing
-discriminating evidence rather than a missing rule.** Every one of them is a frame
-where two players are both beside a victim in hitstun, both with a live claim, and
-the replay records nothing that separates them. The honest thing is to stop here
-and say so, rather than build a rule that trades these for hits elsewhere — which
-is what every attempt of that shape in this file's history has measured out to.
+That is not a rule to write. It is a change to what a hit is — a damage event would
+have to carry contributors rather than an attacker — and it belongs with the web
+tool data model rather than with the resolver. Until then these are the shape of
+the remaining labelled error, and they are correctly counted as errors against a
+record that has the same limitation.
 
-Worth keeping in proportion: these are never asked in production (a labelled hit
-has a valid `lastHitBy`), and their value is as the proxy for the pre-3.16 broken
-hits nothing can check. As a proxy, 99.95% is the number.
+### What else the second pass settled, so none of it is retried blind
+
+- **Not reciprocal trades.** `resolveViaReciprocalTrade` needs the candidate own
+  `lastHitBy` to name our victim. **Zero of the 92 pass its conditions**, and of the
+  37 true attackers who took damage on the damage frame, **not one** has `lastHitBy`
+  naming our victim — 36 name a *third* player. These are three-way pile-ups, not
+  two-way exchanges, and the rule is right to decline every one.
+- **The hitstun projection already exists and is not the gap.**
+  `resolveViaMoveHitFrame` takes a candidate knocked into hitstun on this frame,
+  advances their pre-hit state one frame and re-tests it — its own comment records
+  the same population this pass found. It applies to 37 of 92 and 2 pass: 14 fail
+  `isOnHitFrame`, **0 fail reach**, 26 fail the damage range, and the damage range is
+  failing because the damage is two hits.
+- **The 14 `isOnHitFrame` failures are not a data gap.** 7 are states with no hit
+  windows and correctly so — Falco 345 is his aerial Blaster, where the laser deals
+  the damage and the state has no hitbox at all. Those belong to the item rule.
+- **Distance is not the lever**, measured: the guess is nearer on 57 of 92, and 21 of
+  `signature-contested` 22 errors put it 3.4 to 19.8 units from the victim.
+- **The combo-victim blind spot cannot be read from replays.** `currentComboCount` is
+  the count of hits a player has *taken*; the attacker combo-victim pointer that
+  `ftColl_800763C0` keys on is not recorded at all.
+- **One correction to the first pass.** It reported `damageFits` as the strongest
+  evidence that the data favours the wrong player, 30 against 12. Most of that gap
+  was the probe own fault: 22 of the 30 have the truth in a hitstun state, so it
+  was asking whether hitstun hitbox damage fits. Restricted to frames where
+  neither candidate is in hitstun: truth 5, guess 8, both 2, neither 18.
+
+**92 of 197,173 labelled hits, 0.047%.** Never asked in production, where a labelled
+hit has a valid `lastHitBy`; their value is as the proxy for the pre-3.16 broken hits
+nothing can check.
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -223,9 +224,10 @@ the rest.
 1. ~~the `fox-special` damage check~~ — **done**, and it was a freeze check, not a
    damage check. 1 fixed, 0 broken. See item 2.
 2. ~~the ground-truth exception for item 1~~ — **done.** Broken hits read 7,171 / 0.
-3. ~~the combo-count rule~~ — **withdrawn on measurement.** See item 4: the field
-   it needs is not in the replay, and 47 of the 96 have a true attacker who is
-   never on a known hit frame at all. The labelled population is at its floor.
+3. ~~the combo-count rule~~ — **withdrawn on measurement**, and a second pass
+   explained the population instead: a large share of item 4 is two players hitting
+   the victim on the same frame, which no rule can resolve because both hit. The
+   fix is a data-model change and belongs with the web tool.
 4. ~~the two far-projectile flinchless errors~~ — **done**, and they were six hits
    rather than two, all one Fox laser vanishing on the damage frame just outside a
    radius tuned for needles. 7 fixed, 1 broken. It also turned up a duplicate-item
