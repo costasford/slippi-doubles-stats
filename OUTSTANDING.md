@@ -11,7 +11,7 @@ supplies.
 | | broken | labelled | flinchless |
 |---|---|---|---|
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,081 / 92 | 3,468 / 1, 42 open (9 genuinely) |
-| replays 1-600 (pre-3.16) | 2,597, none left open | 92,080 / 36 | — |
+| replays 1-600 (pre-3.16) | 2,597, none left open | 92,091 / 34 | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 

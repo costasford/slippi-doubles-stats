@@ -51,7 +51,7 @@ let labelled = 0;
 // own record still names somebody on these, from earlier.
 const noAttacker = new Map();
 let unresolved = 0;
-const realWorld = { total: 0, unresolved: 0, byMethod: new Map(), samples: [] };
+const realWorld = { total: 0, unresolved: 0, byMethod: new Map(), noAttacker: new Map(), samples: [] };
 
 for (const file of walk(root).slice(FROM, LIMIT)) {
   let settings, frames;
@@ -106,6 +106,24 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         // the tool exists for. Track whether we can explain it at all.
         realWorld.total++;
         const got = resolveAttacker(f, v, idxs, charByIdx, frames, k);
+        // A cause with no player behind it is neither resolved nor unresolved,
+        // exactly as the labelled tally below already has it and as
+        // scripts/validate-instance-truth.mjs has it. This branch used to count
+        // one as resolved, because {index: null, method: "magnifying-glass"} is
+        // truthy, which would have inflated the resolution rate by however many
+        // of these a range happened to contain.
+        //
+        // It never fired on replays 1-600, the range this harness is run over:
+        // the byMethod rows there sum to exactly 2,597 against a reported total
+        // of 2,597, with no magnifying-glass row, so every figure this file has
+        // reported is unaffected. It is reachable though -- the gate above wants
+        // the victim in a damage state, and a player glassed off camera while
+        // still in hitstun passes it (isTickShape returns true for off-camera
+        // whatever the state) -- so it is separated rather than left to chance.
+        if (got && got.index == null) {
+          realWorld.noAttacker.set(got.method, (realWorld.noAttacker.get(got.method) ?? 0) + 1);
+          continue;
+        }
         if (got) realWorld.byMethod.set(got.method, (realWorld.byMethod.get(got.method) || 0) + 1);
         else {
           realWorld.unresolved++;
@@ -177,6 +195,17 @@ console.log(`
 === real broken hits (no ground truth available) ===`);
 console.log(`total: ${realWorld.total}, still unresolved: ${realWorld.unresolved} (${realWorld.total ? ((realWorld.unresolved/realWorld.total)*100).toFixed(1) : 0}%)`);
 [...realWorld.byMethod.entries()].sort((a,b)=>b[1]-a[1]).forEach(([m,c])=>console.log(`  resolved ${c} via ${m}`));
+if (realWorld.noAttacker.size) {
+  const total = [...realWorld.noAttacker.values()].reduce((a, b) => a + b, 0);
+  console.log(`  ${total} with a cause but no player (not counted either way): ${[...realWorld.noAttacker].map(([m, c]) => `${m} ${c}`).join(", ")}`);
+}
+// The rows have to account for the total, or hits are going missing.
+{
+  const answered = [...realWorld.byMethod.values()].reduce((a, b) => a + b, 0);
+  const noPlayer = [...realWorld.noAttacker.values()].reduce((a, b) => a + b, 0);
+  const residual = realWorld.total - answered - noPlayer - realWorld.unresolved;
+  console.log(`  accounting: ${answered} answered + ${noPlayer} no-player + ${realWorld.unresolved} open = ${answered + noPlayer + realWorld.unresolved} of ${realWorld.total}${residual === 0 ? " (exact)" : `  <-- ${residual} UNACCOUNTED`}`);
+}
 fs.writeFileSync("precision-errors.json", JSON.stringify(errorSamples, null, 2), "utf8");
 fs.writeFileSync("realworld-unresolved.json", JSON.stringify(realWorld.samples, null, 2), "utf8");
 console.log(`${"ALL".padEnd(16)} ${String(totC).padStart(7)} ${String(totW).padStart(7)}   ${((totC / (totC + totW)) * 100).toFixed(1)}%`);
