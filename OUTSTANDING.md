@@ -8,7 +8,7 @@ the wrong player, so no rule can agree with it and be right.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,170 / 1 — 99.99%**, none open | 197,047 / 96 | 3,455 / 4, 52 open (12 genuinely) |
+| **every scoreable replay** | **7,170 / 1 — 99.99%**, none open | 197,047 / 96 | 3,455 / 3, 53 open (13 genuinely) |
 | replays 1-600 (pre-3.16) | 2,597, none left open | 92,080 / 36 | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
@@ -93,15 +93,29 @@ list** — one entry, the file, frame and victim, with the video confirmation
 recorded beside it — not a rule change. That is the only honest way to close it,
 and it must stay one narrow list that nothing else is allowed to grow into.
 
-**2. Four flinchless errors, itemised.** Three have a concrete lead and one is a
-plain bug:
+**2. Three flinchless errors. One of the four is fixed, and the fix was not what
+this list first said it was.**
+
+`Game_20260805T214917` f11031 was written down here as "a damage check on
+`fox-special`, the clearest fix on this list". Wrong on both counts: the rule
+already has a damage check, and the hit passed it — a Falco's Shine deals 8, the
+ceiling is `MOVE_DAMAGE_CEILING` 1.15, and 8 × 1.15 = 9.20 admits the 9.00. The
+real evidence was one field away. At that frame the Falco sits in Shine 17.3 units
+off with **hitlag 0**, while the Fox 12.8 away is frozen 5 frames, exactly as the
+victim is, having just landed a 9% smash. `ftCommon_CalcHitlag` freezes both sides
+of a hit, so a Fox held in Shine who is not frozen has hit nothing. The rule
+checked state, distance, hit frame and damage and never asked. Fixed, netted over
+the corpus at **1 fixed, 0 broken** — and note what that trades: a wrong
+attribution becomes an unanswered hit, which is the right direction by the rule's
+own standard but moves the genuinely-unanswered flinchless count from 12 to 13.
+
+The three that remain:
 
 | | what happens | lead |
 |---|---|---|
-| `Game_20260805T214917` f11031 | `fox-special` credits a **9.00** hit to a Fox in Shine (state 360), and the Shine deals **5** | a damage check on that rule. The clearest fix on this list. |
 | `Game_20260714T204059` f5168 | the truth is 118.5 units away — a projectile — and `projectile` gave it to a player 6.8 away who is himself in a damage state | a candidate in a damage state has not just landed a projectile |
 | `Game_20260809T190934` f4209 | the truth is 129.4 away in a character-specific state, `move-timing` took someone 20.5 away | same shape: a far projectile losing to a near body |
-| `Game_20250420T133604` f8297 | `signature-contested` chose a player **102.3** units away over the truth at 13.6 | the contested branch is not distance-checked |
+| `Game_20250420T133604` f8297 | `signature-contested` chose a player **102.3** units away over the truth at 13.6 | a distance cap would catch this one — and see item 4, where it is shown to reach nothing else |
 
 **3. Twelve flinchless hits nobody is credited for.** By the distance from the
 victim to whoever the record names:
@@ -123,12 +137,37 @@ understood.** Two methods are two thirds of them:
  6  exact-damage         no file has more than 3, so there is no single replay to blame
 ```
 
-That the guess is nearer than the truth on 57 of 96 is the useful fact: **distance
-is actively misleading on more than half of them**, so they will not yield to
-another proximity tiebreak. The victim being in a damage-fall state on 88 of 96
-says what the hard case is — a player already in hitstun, with one candidate
-mid-swing and another who has just connected. Nothing here has been characterised
-beyond this; it is the next real piece of work and it wants its own pass.
+**Distance is not the lever, and this has been checked rather than assumed.** The
+guess is nearer than the truth on 57 of 96. Per method:
+
+```
+signature-contested   guessDist 3.4 .. 19.8 on 21 of 22, one outlier at 102.3
+                      guess farther than the truth on only 4 of 22
+move-timing           guessDist 1.2 .. 30.6, inside the radius by construction
+                      guess farther than the truth on 25 of 47 — a coin flip
+```
+
+So a distance cap on `signature-contested` would reach **one error of twenty-two**.
+In almost every case the player it picks really is standing next to the victim.
+An earlier draft of this section proposed that cap as a quick win; the numbers
+above are why it is not one.
+
+**The real lead is already written down in the signature rule's own docstring**,
+and it is structural rather than geometric. `ftColl_800763C0` writes the
+attacker's side of a hit only when they have no combo victim yet, or the person
+they hit is the combo victim they already had; otherwise it writes nothing. So an
+attacker already working on one player **leaves no trace when they hit another**,
+which in doubles happens constantly — and the docstring records the measurement:
+of 218 hits whose true attacker showed nothing at all, **213 had a live combo
+count**. The rule cannot see the true attacker in those cases, while a bystander
+who happens to be swinging is perfectly visible.
+
+That says the fix is not a filter on the candidate the rule picks but a way to
+credit a candidate who shows *nothing* and has a live combo count on somebody
+else. `currentComboCount` is already in the cached field set, so it is testable
+without new instrumentation. It is a new rule rather than a tweak and wants its
+own pass. The victim being in a damage-fall state on 88 of 96 is consistent with
+it: a player already in hitstun is exactly who an attacker mid-combo is hitting.
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -142,14 +181,19 @@ the rest.
 
 ### If the aim is the shortest path to a defensible 100%
 
-1. the ground-truth exception for item 1 — broken hits read 7,171 / 0, honestly
-2. the `fox-special` damage check in item 2 — one clear bug, netted over the corpus
-3. the distance check on `signature-contested` in item 2 — and it may touch the 21
-   labelled errors from that method too, which is the only cross-over on this list
-4. then the `move-timing` pass in item 4, which is where the remaining accuracy is
+1. ~~the `fox-special` damage check~~ — **done**, and it was a freeze check, not a
+   damage check. 1 fixed, 0 broken. See item 2.
+2. the ground-truth exception for item 1 — broken hits read 7,171 / 0, honestly
+3. the combo-count rule in item 4. This is where the remaining accuracy is: 66 of
+   the 96 labelled errors come from the two methods it would serve, and the decomp
+   already says why they fail. Biggest piece of work on this list by some way.
+4. the two far-projectile flinchless errors in item 2, which share one shape — a
+   projectile losing to a nearer body
 
-Items 3 and 5 are not reachable without either accepting a measured cost or
-sourcing replays.
+Items 5 and 6 are not reachable by code at all. The one thing this list has taught
+twice now is that a lead which looks obvious from an error row — a damage check, a
+distance cap — is usually not the mechanism; check the frames before writing it
+down as a plan.
 
 ## 1. The one broken hit still wrong — and the two that no longer are
 
@@ -202,7 +246,7 @@ with Falco's grab instance. Confirmed on video, and documented in
 `scripts/validate-instance-truth.mjs`. Every rule here that is right is marked
 wrong on this hit, and the one that is marked right would be wrong.
 
-## 2. Flinchless — the glass radii re-measured, 12 genuinely unexplained left
+## 2. Flinchless — the glass radii re-measured, 13 genuinely unexplained left
 
 Over every scoreable replay: **3,513 flinchless hits, 3,455 right, 4 wrong, 52
 left open — and 40 of those 52 carry a valid `lastHitBy`**, so the replay answers
@@ -265,7 +309,7 @@ damage in output, not a harness artefact.
 
 ### Still open
 
-- **12 genuinely unanswered**, down from 14.
+- **13 genuinely unanswered.** It was 14, the glass work took it to 12, and the `fox-special` freeze check put one back by declining a hit it had been answering wrongly.
 - **a Fox laser from 61 units that despawned before the damage frame** — no item
   exists on the damage frame for `resolveViaItem` to find. Untouched by this work.
 - **the phantom hit** — `Game_20260713T120109` f2321, a Marth fair on a downed

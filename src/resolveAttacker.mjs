@@ -493,6 +493,19 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
     // its damage is known — so this is the same evidence move timing
     // already uses to refuse those hits one step earlier in the chain.
     const shineRange = info != null ? getMoveDamageRange(info.name, other.actionStateId) : null;
+    // And the Shine has to have actually connected with somebody, which its
+    // owner's own freeze is the record of: ftCommon_CalcHitlag freezes both
+    // sides of a hit, so a Fox held in Shine who is not frozen has hit nothing.
+    // State, distance, hit frame and damage between them still let a 9.00 go to
+    // a Falco's 8 damage Shine, because 8 x MOVE_DAMAGE_CEILING is 9.20:
+    // Game_20260805T214917 f11031, where the Falco sits in Shine at 17.3 units
+    // with hitlag 0 while the Fox 12.8 away is frozen 5 frames, exactly as the
+    // victim is, having just landed a 9% smash. Damage alone cannot separate
+    // those two and the freeze does it outright.
+    //
+    // Not asked of the Cape below, which was not measured for it.
+    const wasOther = prevFrame?.players[otherIdx]?.post;
+    const frozenByOwnHitbox = other.hitlagRemaining != null && other.hitlagRemaining > 0 && !(wasOther != null && other.percent > wasOther.percent);
     const isCharging =
       (charId === FOX_CHAR_ID || charId === FALCO_CHAR_ID) &&
       FOX_SPECIAL_HITBOX_STATES.includes(other.actionStateId) &&
@@ -502,7 +515,8 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
       damage !== null &&
       shineRange !== null &&
       damage >= minimumDamage(shineRange, prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) : false) &&
-      damage <= shineRange.max * MOVE_DAMAGE_CEILING;
+      damage <= shineRange.max * MOVE_DAMAGE_CEILING &&
+      frozenByOwnHitbox;
     const isCaping =
       (charId === MARIO_CHAR_ID || charId === DR_MARIO_CHAR_ID) &&
       CAPE_STATES.includes(other.actionStateId) &&
