@@ -1093,6 +1093,28 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
     // is electric on two of four, the rest being the sourspot -- can land
     // either kind, and which one connected is not recorded. 6.2% of electric
     // moves' hits froze both alike, which is that.
+    //
+    // Kept, on a full-corpus A/B rather than on the mechanism being right.
+    // Both held-out sets are too small to see this branch decide anything --
+    // it fires about twice per 200 games -- so it was measured over every
+    // doubles replay on the drive, the 1,203 of 5,362 that Slippi 3.16.0 or
+    // later recorded and so carry an attack-instance record to score against.
+    // With it: broken 7,168/3. Without it: 7,167/4. Nothing else moves, in
+    // either direction -- labelled 197,047/96 and flinchless 3,455/5 on both
+    // arms, and a hit-by-hit diff of the two error lists shows one entry that
+    // is wrong only with the branch off and not a single one that is wrong
+    // only with it on. So it costs nothing and earns one hit.
+    //
+    // That hit, in full, because a rule this cheap deserves to be understood
+    // rather than kept on a number: Game_20260629T194055 f821. A Ganondorf
+    // held by a Pikachu that is pummelling him, 6.9 away, takes 2.02 while the
+    // Pikachu's partner Fox shines him from 13.4 -- state 360, five damage and
+    // an electric hitbox on the disc, halved to the Ganondorf because Fox is
+    // not the one holding him. Both the Pikachu and the Fox are frozen 3. The
+    // Ganondorf is frozen 4, which is floor(3 x 1.5) and cannot be the pummel.
+    // With this branch resolveViaFoxSpecialHitbox confirms the Fox (its count
+    // is the one that moves, 31 against 30); without it the grab pairing takes
+    // the nearer player and gives the hit to the Pikachu.
     if (process.env.SDS_NO_ELECTRIC === "1") continue;
     const name = group === "followers" ? FOLLOWER_NAME : characters.getCharacterInfo(characterByIndex?.get(playerIdx))?.name;
     if (name && victimHitlag === Math.floor(now.hitlagRemaining * ELECTRIC_HITLAG) && moveCouldBeElectric(name, now.actionStateId)) return true;
