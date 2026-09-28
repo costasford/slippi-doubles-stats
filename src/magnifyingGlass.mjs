@@ -219,6 +219,56 @@ function nothingInReach(context) {
 }
 
 /**
+ * The same decision, taken apart, for measuring REACH rather than using it.
+ *
+ * REACH's own comment above calls it the weakest-justified number in this file
+ * and the first thing to re-run against a third sample. Re-running it properly
+ * means one full-corpus pass per candidate radius, which is a quarter of an hour
+ * each -- unless the pass records the intermediate state instead of the verdict,
+ * which is what this is for. The distance test only decides a candidate that has
+ * the tick's shape and is neither off camera nor one of a pair sixty frames
+ * apart, so a recorded {tickShape, farFromStage, partnerTick, nearFighter,
+ * nearItem, others} lets any radius -- or any separate pair of radii for
+ * fighters and items, which the original sweep never tried -- be scored offline
+ * from a single run.
+ *
+ * Nothing here decides anything. isMagnifyingGlassTick stays the only answer,
+ * so a sweep cannot quietly diverge from what the tool actually does.
+ */
+export function glassTickDiagnostics(post, before, context = null) {
+  if (!post || !before) return null;
+  const tickShape = isTickShape(post, before);
+  const out = { tickShape, farFromStage: false, partnerTick: false, others: 0, nearFighter: null, nearItem: null };
+  if (!tickShape || !context?.frames || context.frameNumber == null || context.playerIndex == null) return out;
+  out.farFromStage = Math.abs(post.positionX ?? 0) > 100 || Math.abs(post.positionY ?? 0) > 100;
+  for (const offset of [-60, 60]) {
+    const at = context.frameNumber + offset;
+    if (isTickShape(context.frames[at]?.players?.[context.playerIndex]?.post, context.frames[at - 1]?.players?.[context.playerIndex]?.post)) out.partnerTick = true;
+  }
+  const frame = context.frames[context.frameNumber];
+  if (!frame?.players) return out;
+  let nearFighter = Infinity;
+  for (const key of Object.keys(frame.players)) {
+    const index = Number(key);
+    if (index === context.playerIndex) continue;
+    for (const group of ["players", "followers"]) {
+      const other = frame[group]?.[index]?.post;
+      if (!other) continue;
+      out.others++;
+      nearFighter = Math.min(nearFighter, Math.hypot(other.positionX - post.positionX, other.positionY - post.positionY));
+    }
+  }
+  let nearItem = Infinity;
+  for (const item of frame.items ?? []) nearItem = Math.min(nearItem, Math.hypot(item.positionX - post.positionX, item.positionY - post.positionY));
+  out.nearFighter = Number.isFinite(nearFighter) ? Number(nearFighter.toFixed(2)) : null;
+  out.nearItem = Number.isFinite(nearItem) ? Number(nearItem.toFixed(2)) : null;
+  return out;
+}
+
+/** The committed radius, so a sweep can say which value it is comparing against. */
+export const GLASS_REACH = REACH;
+
+/**
  * What the magnifying glass took off everybody over a game.
  *
  * @returns {{ ticks: number, damage: number, byPlayer: Record<number, number> }}

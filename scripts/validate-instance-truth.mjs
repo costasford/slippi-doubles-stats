@@ -74,7 +74,7 @@ const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.re
 const { SlippiGame, calcDamageTaken } = await import("@slippi/slippi-js/node");
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
 const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
-const { isMagnifyingGlassTick } = await import("../src/magnifyingGlass.mjs");
+const { isMagnifyingGlassTick, glassTickDiagnostics } = await import("../src/magnifyingGlass.mjs");
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -121,6 +121,8 @@ const errors = [];
 // Answers naming a cause but no player, by mechanic. Not scored.
 const noPlayer = new Map();
 const open = [];
+const openFlinchless = [];
+const flinchlessDiag = [];
 
 for (const file of walk(root).slice(FROM, LIMIT)) {
   let settings, frames;
@@ -172,8 +174,43 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       if (!(dmg > 0)) continue;
       const st = post.actionStateId;
       const flinchless = !isBeingHit(st);
+      let diagRow = null;
       // Damage with no attacker to find: see src/magnifyingGlass.mjs.
-      if (flinchless && isMagnifyingGlassTick(post, prevPost, { frames, frameNumber: k, playerIndex: v })) continue;
+      const isGlass = flinchless && isMagnifyingGlassTick(post, prevPost, { frames, frameNumber: k, playerIndex: v });
+      // Every flinchless candidate is written down with how far the nearest
+      // fighter and the nearest item were, glass or not.
+      //
+      // The REACH in src/magnifyingGlass.mjs is called out in its own comment
+      // as the weakest-justified number in that file and the first thing to
+      // re-run against a third sample, and the sweep that set it moved the
+      // fighter distance and the item distance together as one constant. They
+      // are not the same question: the real evidence that no hitbox connected
+      // is that the victim has no hitlag, and the distances are a second
+      // opinion. Recording both distances per hit lets any radius, and any
+      // pair of radii, be scored offline from one pass instead of one full run
+      // per candidate value.
+      if (flinchless) {
+        const g = glassTickDiagnostics(post, prevPost, { frames, frameNumber: k, playerIndex: v });
+        diagRow = {
+          file: base,
+          frame: k,
+          victim: v,
+          glass: isGlass,
+          dmg: Number(dmg.toFixed(2)),
+          hitlag: post.hitlagRemaining ?? 0,
+          victimSt: st,
+          tickShape: g?.tickShape ?? false,
+          farFromStage: g?.farFromStage ?? false,
+          partnerTick: g?.partnerTick ?? false,
+          others: g?.others ?? 0,
+          nearFighter: g?.nearFighter ?? null,
+          nearItem: g?.nearItem ?? null,
+          items: (f.items ?? []).length,
+          y: Number(post.positionY.toFixed(1)),
+        };
+        flinchlessDiag.push(diagRow);
+      }
+      if (isGlass) continue;
       const raw = post.lastHitBy;
       // A player's own attack landing on them (Link's bomb) is recorded as
       // such, and the resolver takes that as it is ("self"), so it's neither a
@@ -213,6 +250,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const truth = attackerByInstance(frames, k, v, idxs);
       if (truth === null) {
         kind.noTruth++;
+        if (diagRow) diagRow.outcome = "noTruth";
         continue;
       }
       if (labelled && truth !== raw) {
@@ -235,6 +273,20 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         kind.unresolved++;
         // Broken hits left open are hits the tool exists for, unanswered:
         // recorded with who the game says landed them.
+        //
+        // Flinchless hits left open go to their own list rather than this one.
+        // They were counted and never recorded at all, which meant the 70 of
+        // them over the whole collection could not be looked at without editing
+        // this file first -- a bad place for the only unexamined population to
+        // live. They stay separate because instance-open.json is quoted as the
+        // count of broken hits nobody answered, and mixing kinds into it would
+        // quietly change what that number means.
+        if (flinchless) {
+          const tp = f.players[truth]?.post;
+          const was = prev.players[truth]?.post;
+          openFlinchless.push({ file: base, frame: k, victim: v, truth, labelledToo: labelled, dmg: Number(dmg.toFixed(2)), victimSt: st, victimHitlag: post.hitlagRemaining, truthSt: tp?.actionStateId, truthStBefore: was?.actionStateId, truthHitlag: tp?.hitlagRemaining, truthDist: tp ? Number(Math.hypot(tp.positionX - post.positionX, tp.positionY - post.positionY).toFixed(1)) : null, items: (f.items ?? []).length });
+        }
+        if (diagRow) diagRow.outcome = "open";
         if (!labelled && !flinchless) {
           const tp = f.players[truth]?.post;
           const was = prev.players[truth]?.post;
@@ -252,10 +304,15 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       // went from 27 to 266.
       if (guess.index == null) {
         noPlayer.set(guess.method, (noPlayer.get(guess.method) ?? 0) + 1);
+        if (diagRow) diagRow.outcome = "noPlayer:" + guess.method;
         continue;
       }
       if (!kind.byMethod.has(guess.method)) kind.byMethod.set(guess.method, { correct: 0, wrong: 0 });
       const e = kind.byMethod.get(guess.method);
+      if (diagRow) {
+        diagRow.outcome = guess.index === truth ? "correct" : "wrong";
+        diagRow.method = guess.method;
+      }
       if (guess.index === truth) e.correct++;
       else {
         e.wrong++;
@@ -283,6 +340,8 @@ if (shardOut) {
       kinds: Object.fromEntries(Object.entries(kinds).map(([name, k]) => [name, { hits: k.hits, noTruth: k.noTruth, unresolved: k.unresolved, byMethod: [...k.byMethod] }])),
       errors,
       open,
+      openFlinchless,
+      flinchlessDiag,
       unrecorded: unrecorded.broken,
     }),
     "utf8",
@@ -318,4 +377,6 @@ fs.writeFileSync("instance-errors.json", JSON.stringify(errors, null, 2), "utf8"
 console.log(`\n${errors.length} errors written to instance-errors.json`);
 fs.writeFileSync("instance-open.json", JSON.stringify(open, null, 2), "utf8");
 console.log(`${open.length} broken hits left open written to instance-open.json`);
+fs.writeFileSync("instance-open-flinchless.json", JSON.stringify(openFlinchless, null, 2), "utf8");
+console.log(`${openFlinchless.length} flinchless hits left open written to instance-open-flinchless.json (${openFlinchless.filter((h) => h.labelledToo).length} of them carry a valid lastHitBy, so the replay answers those itself)`);
 fs.writeFileSync("instance-unrecorded.json", JSON.stringify(unrecorded.broken, null, 2), "utf8");
