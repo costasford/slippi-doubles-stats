@@ -10,7 +10,7 @@ end of the session that took broken hits from 20 errors to 2.
 | games 1700-1999 | **1,628 / 0 — 100.00%** | 42,767 / 19 | 827 / 2, 20 open |
 | games 2100-2800 | **3,807 / 2 — 99.95%** | 114,624 / 60 | 2,042 / 1, 39 open |
 | replays 1-600 | 2,597, none left open | 92,080 / 36 | — |
-| **every scoreable replay** | **7,168 / 3 — 99.96%**, none open | 197,047 / 96 | 3,455 / 5, 70 open |
+| **every scoreable replay** | **7,170 / 1 — 99.99%**, none open | 197,047 / 96 | 3,455 / 5, 70 open |
 
 The last row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -19,9 +19,25 @@ the frame cache bought. The two held-out sets are inside it, so it is not an
 independent test of the rules -- it is the widest statement of where they stand,
 and it is where a rule that fires twice per 200 games can finally be seen.
 
-Only **3 broken hits are wrong in the entire collection**, and all three are
-section 1 — the third turned out to be a second instance of the same Sheik
-forward-throw pattern, not a new one. Two of the three are the same bug.
+**One broken hit is wrong in the entire collection**, and it is the one where the
+attack-instance record itself names the wrong player — so no rule can agree with
+it and be right. The other two were found to be the same bug as each other and
+are fixed; see section 1.
+
+Two things to keep straight about that 1, because it is easy to read as worse
+than it is and also easy to read as better.
+
+The harness deliberately **blinds the resolver to the record it scores against**
+(`SDS_DISABLE_METHODS=instance`, set at `scripts/validate-instance-truth.mjs:67`).
+Without that it would be marking its own homework. So these figures are not
+shipped output on a 3.16+ replay — there the instance rule answers first and
+every one of these hits is attributed to whoever the record names. What the
+figures measure is whether the rules can stand alone, which is the only thing
+that matters for the 4,159 replays too old to carry a record at all.
+
+The flip side: for that one remaining hit, agreeing with the record is agreeing
+with something video shows is wrong. Shipped output on that replay is wrong, and
+it is wrong in a way no amount of rule work can reach.
 
 Broken hits are the population this tool exists for: damage the replay names
 nobody for. Replays 1-600 carry no attack-instance record at all, so there the
@@ -32,46 +48,56 @@ valid `lastHitBy` and the resolver takes it, so the rules are never asked. A
 rule that only fires there buys a number nothing reads — measured, and written
 up in `scripts/validate-instance-truth.mjs`.
 
-## 1. The three broken hits still wrong
+## 1. The one broken hit still wrong — and the two that no longer are
 
-**`Game_20260804T185838` f6193 — the record is wrong, not the rules.**
-Jigglypuff forward-throws a Fox, Falco grabs him out of the air on the same
-frame. The 5.00 is her throw's release damage exactly; a grab deals nothing.
-The game stamps it with Falco's grab instance. Confirmed on video. Not fixable
-by definition — documented in `scripts/validate-instance-truth.mjs`.
+### Fixed: the halving exemption belonged to the wrong player
 
-**`Game_20260730T164312` f581 — the record is right and the rule cannot reach
-it.** A Sheik forward-throws a Luigi into a Marth. Her instance takes Marth for
-3.00 and then releases Luigi for exactly her 2.00 release damage: one throw,
-two players. `resolveViaThrownCollision` wants the flying body to freeze on
-contact, and nobody freezes but the Sheik. Two ways in were measured and
-neither kept — waiving the victim's freeze has no effect because the flyer's
-test fails too, and using the thrower's freeze takes 3,807/2 to 3,806/3 without
-even answering this one. Written at the rule.
+`Game_20260730T164312` f581 and `Game_20250428T191905` f248 were **the same bug
+twice**, which is only visible now that the whole collection is measured at once.
+Both are a Sheik forward-throwing one player while her release hitbox catches a
+second, who is himself mid-flight in somebody else's throw:
 
-**`Game_20250428T191905` f248 — the same bug again, and a much better test case
-for it.** Found by the full-corpus run; it is the second instance of the entry
-above, so the pattern is now two hits rather than one, and this one has clean
-arithmetic. A Sheik forward-throws a Marth rightward. On her release frame the
-Marth takes **6.00**, which is her forward throw's release damage exactly, and a
-Ganondorf standing off to the right takes **3.00** — precisely half of it,
-because he is himself mid-flight in a Jigglypuff back-throw and a hit on a
-player in somebody else's hands is halved. Both are stamped with the Sheik's
-instance, 137. One throw, two players, and the halving proves which throw.
+| | f581 | f248 |
+|---|---|---|
+| bystander | a Marth, being down-thrown by a Falco | a Ganondorf, being back-thrown by a Jigglypuff |
+| took | 47.00 → 50.00 = **3.00** | 0.00 → 3.00 = **3.00** |
+| Sheik's ThrowF hitbox | 6, halved = **3.00** | 6, halved = **3.00** |
+| stamped | Sheik's instance 236 | Sheik's instance 137 |
+| who froze | the Sheik, nobody else | the Sheik, nobody else |
 
-It fails for the reason the other one fails: `resolveViaThrownCollision` wants
-the flying body to freeze on contact and nothing freezes but the Sheik — throw
-damage does not give its victim hitlag, so neither the Marth at 6.00 nor the
-Ganondorf at 3.00 ever does. The grab pairing then answers, and hands the hit
-to the Jigglypuff at 14.7 — who is not just the wrong player but the
-Ganondorf's own thrower.
+`ftcoll.c` halves a hit on a grabbed or thrown player for everyone **except
+whoever has hold of them**. `resolveViaExactDamage` asked instead whether the
+candidate was in *any* grab state — and the Sheik is, because she is mid-throw of
+somebody else — so the halved scale was never offered, 3.00 never matched her 6,
+and the grab pairing took the hit. In f248 it handed it to the Jigglypuff, who is
+not merely the wrong player but the bystander's own thrower.
 
-**The live lead:** the damage is an exact halved match to a move the Sheik is on
-the hit frame of, which is what `resolveViaExactDamage` exists to catch, and it
-is never asked — the pairing answers the thrown branch first. Worth measuring
-whether the thrown branch should ask it before pairing, the same way that branch
-was already made to ask the item rules, `fox-special`, thrown-collision and move
-timing first. Two hits to aim at now, and a full-corpus A/B to net it against.
+The fix is `holdsThisVictim` in `src/resolveAttacker.mjs`: a player mid-throw is
+provably busy elsewhere when the matching `THROWN_*` state belongs to somebody
+else, which is the reading `disambiguateByGrabOccupancy` already used to decide
+who holds whom. Limited to mid-throw candidates on purpose — for a candidate in a
+hold state, who holds whom cannot be read off the states alone, so the old answer
+stands there.
+
+Netted over all 1,203 scoreable games with `scripts/diff-error-lists.mjs`, hit by
+hit: broken **7,168/3 → 7,170/1**, with labelled 197,047/96 and flinchless
+3,455/5 not merely equal but *the same hits* — two fixed, none broken, none even
+answered differently. Singles parity with upstream unchanged.
+
+Two earlier attempts on f581 stay rejected and stay written up at
+`resolveViaThrownCollision`, because they were aimed at the wrong rule: waiving
+the victim's freeze does nothing (the flyer's test fails too), and taking the
+thrower's freeze as evidence cost more than it earned. The evidence was never a
+freeze. It was the arithmetic.
+
+### Still wrong: one hit, and the record is what is wrong
+
+**`Game_20260804T185838` f6193 — not fixable by definition.** Jigglypuff
+forward-throws a Fox, Falco grabs him out of the air on the same frame. The 5.00
+is her throw's release damage exactly; a grab deals nothing. The game stamps it
+with Falco's grab instance. Confirmed on video, and documented in
+`scripts/validate-instance-truth.mjs`. Every rule here that is right is marked
+wrong on this hit, and the one that is marked right would be wrong.
 
 ## 2. Flinchless — four genuinely unexplained in shipped output
 
@@ -216,9 +242,28 @@ node scripts/measure.mjs D:/Slippi/doubles --from 2100 --limit 2800
 node scripts/measure.mjs D:/Slippi/doubles --from 1700 --limit 2000
 node scripts/validate-precision.mjs D:/Slippi/doubles --from 0 --limit 600
 node scripts/audit-framedata.mjs [--all]
+node scripts/probe-kill-details.mjs D:/Slippi/doubles --from 1700 --limit 1780
+node scripts/diff-error-lists.mjs <baseline.json> <candidate.json>
 ```
 
-Every behaviour change is netted from **full runs on both held-out sets**.
+The whole collection at once now costs about 11 minutes, which is what the
+finished frame cache bought, so a behaviour change should be netted over all
+1,203 scoreable games rather than the two held-out sets:
+
+```
+node scripts/measure.mjs D:/Slippi/doubles --from 0 --limit 5362
+```
+
+Keep the baseline's `instance-errors.json` and net the candidate against it with
+`diff-error-lists.mjs`. **Totals are not enough** — they hide an equal trade, and
+a run's 96 wrong labelled hits can be a different 96. The differ reports which hits are
+wrong only in the baseline, only in the candidate, and which are wrong in both
+but answered differently.
+
+Netting over the whole collection supersedes the two held-out sets, which were
+the practice when a run cost a quarter of an hour; they remain useful as a
+narrower read. What has not changed is that a change is netted from **full runs**
+and never from a probe over an error list.
 Measuring any other way has twice produced a confident and backwards
 conclusion — see the comment at `victimInSomebodysHands` in
 `src/resolveAttacker.mjs` for the one that cost a good change.

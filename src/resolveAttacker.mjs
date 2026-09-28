@@ -2491,6 +2491,45 @@ function damageFitsExactly(damage, damages, factors, scale, smash) {
   );
 }
 
+// Is this candidate holding *this* victim, or somebody else?
+//
+// The halving exemption belongs to the holder alone -- ftcoll.c halves a hit on
+// a grabbed or thrown player for everyone except whoever has hold of them -- and
+// asking only "is this player in a grab state" gives the exemption away to
+// anybody who happens to be holding anyone. Two of the three broken hits still
+// wrong over the whole collection were that, and they were the same hit twice: a
+// Sheik forward-throwing one player while her release hitbox catches another who
+// is mid-throw in somebody else's hands. Her 6 arrives as exactly 3.00 on the
+// bystander, which resolveViaExactDamage would fit at a stroke -- but she is in
+// ThrowForward herself, so the halved scale was never offered and the grab
+// pairing took the hit instead.
+//
+// A player mid-throw is provably busy elsewhere when the matching THROWN_* state
+// belongs to another player: the same reading disambiguateByGrabOccupancy
+// already uses to decide who is holding whom. Deliberately limited to that --
+// for a candidate in a hold state rather than a throw, who is holding whom
+// cannot be read off the states alone, so the old answer stands.
+//
+// Netted over every scoreable replay (1,203 games), hit by hit rather than from
+// the totals: broken 7,168/3 -> 7,170/1, with labelled 197,047/96 and flinchless
+// 3,455/5 not merely equal but the same hits -- two fixed, none broken, and none
+// answered differently. scripts/diff-error-lists.mjs does that netting; a probe
+// over an existing error list cannot, because such a list only contains hits
+// that were already wrong, so it finds what a change repairs and is blind to
+// what it costs. That is the mistake recorded at victimInSomebodysHands, and it
+// is why this was measured this way rather than on the two hits it was aimed at.
+//
+// The one broken hit still wrong in the whole collection after this is
+// Game_20260804T185838 f6193, where the attack-instance record itself names the
+// wrong player -- confirmed on video -- so nothing here can agree with it.
+function holdsThisVictim(frame, otherIdx, victimIndex, playerIndices, ...states) {
+  const throwState = states.find((state) => THROW_STATES.includes(state));
+  if (throwState === undefined) return true;
+  const thrownState = THROWN_STATES[THROW_STATES.indexOf(throwState)];
+  if (frame.players[victimIndex]?.post?.actionStateId === thrownState) return true;
+  return !playerIndices.some((i) => i !== victimIndex && i !== otherIdx && frame.players[i]?.post?.actionStateId === thrownState);
+}
+
 function hitboxDamages(characterName, state) {
   if (state === PUMMEL_STATE) {
     const range = getPummelDamageRange(characterName);
@@ -2578,7 +2617,8 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reach) continue;
     const damages = hitboxDamages(info.name, state);
     if (!damages.length) continue;
-    const holding = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE) || (cargo && info.name === "Donkey Kong");
+    const inGrabFamily = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE);
+    const holding = (inGrabFamily && holdsThisVictim(frames[frameNumber], otherIdx, victimIndex, playerIndices, other.actionStateId, was.actionStateId)) || (cargo && info.name === "Donkey Kong");
     // Halved on a held player, whoever landed it. Allowing the whole damage on
     // the frame they are let go — free by the time it lands — was tried and
     // deleted: it answered one more hit over the 497 tuning games, changed
