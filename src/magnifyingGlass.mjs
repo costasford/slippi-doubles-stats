@@ -170,7 +170,7 @@ export function isMagnifyingGlassTick(post, before, context = null) {
   return nothingInReach(context);
 }
 
-// How close somebody has to be before their presence is a reason to doubt that
+// How close a fighter has to be before their presence is a reason to doubt that
 // the glass did this.
 //
 // It began at 30, matching MOVE_HIT_FRAME_RADIUS in src/resolveAttacker.mjs --
@@ -179,22 +179,51 @@ export function isMagnifyingGlassTick(post, before, context = null) {
 // here. The candidate already has exactly one point of damage and no hitlag at
 // all, and a hitbox that connects always gives its victim hitlag
 // (ftCommon_CalcHitlag), so the absence of it is the real evidence and this
-// distance is a second opinion. Swept over both held-out sets:
+// distance is a second opinion.
 //
-//   radius   games 2100-2800          games 1700-1999
-//     30     2,042 right, 53 open     827 right, 21 open
-//     22     2,042 right, 39 open     827 right, 20 open
-//     18     --                       826 right, 19 open
-//     10     2,036 right, 28 open     826 right, 15 open
-//      0     1,966 right, 20 open     815 right, 13 open
+// Re-measured over every scoreable replay, which is what the previous note here
+// asked for, and the answer moved twice over.
 //
-// 22 is where the sweep stops being free: 15 more frames counted as what they
-// are, with not one right answer lost on either set. Below it the cost starts,
-// and with no distance test at all it swallows 76 real hits over the 700
-// games. So this is a measured boundary rather than a chosen one, which is
-// also why the whole sweep is here: it is the weakest-justified number in this
-// file and the first thing to re-run against a third sample.
-const REACH = 22;
+// First, what a real one of these actually is. Of the 413 candidates the
+// distance test decides, the rules answer 115 correctly, and they are not a
+// scattering of odd cases: 106 of them are a throw and 7 are a phantom hit. A
+// throw's release deals its damage without freezing anybody -- which is why
+// these have no hitlag and land here at all -- and a thrower is holding their
+// victim, so the two are touching. The nearest fighter on those 115 sits at a
+// median of 0.92 units, a 90th percentile of 1.98, and a maximum of 19.17.
+// Nothing real has ever been found past 19.17, and the 20-to-22 band is empty
+// of them. So 20 is not a tuned number; it is the first round figure clear of
+// every real hit in 5,362 replays, and it recovers 7 more ticks that a bystander
+// standing 20.3 to 22.0 units away was blocking, every one of them a player
+// recovering below the stage.
+//
+// Second, the item test had to go, and the sweep only found it because the two
+// distances were finally moved separately instead of as one constant. An item
+// near the victim never once guarded a real hit: of the 115, six had no item on
+// screen at all and the rest were mid-throw with items incidentally nearby, all
+// correctly answered by the throw. What the item test did do was block 12 plain
+// glass ticks, each a player 36 to 130 units from the nearest fighter, below the
+// stage, with a stray laser or bomb drifting past -- including the one at 130.4
+// units that OUTSTANDING.md had written up as unexplained. A projectile that
+// connects freezes its victim like anything else, so a candidate with no hitlag
+// cannot be one, and asking where the items were was testing something the tick
+// shape had already ruled out.
+//
+// Netted from one instrumented full-corpus pass (glassTickDiagnostics records
+// the decision's intermediate state; scripts/sweep-glass-reach.mjs scores any
+// radius or pair offline, so this is a real sweep rather than one point):
+//
+//   fighter/item   glass   newly explained   real hits lost
+//     22 / 22        263          0                0        <- committed before
+//     22 /  0        275         11                0
+//     21 /  0        278         14                0
+//     20 /  0        283         18                0        <- taken
+//     18 / 18        277         11                2
+//      0 /  0        413         31              115
+//
+// 20/0 is the best pair that costs nothing, out of the whole grid. Below 20 on
+// the fighter side the losses start immediately, which is the 19.17 above.
+const FIGHTER_REACH = 20;
 
 function nothingInReach(context) {
   const frame = context.frames[context.frameNumber];
@@ -208,24 +237,25 @@ function nothingInReach(context) {
       const other = frame[group]?.[index]?.post;
       if (!other) continue;
       others++;
-      if (Math.hypot(other.positionX - victim.positionX, other.positionY - victim.positionY) <= REACH) return false;
+      if (Math.hypot(other.positionX - victim.positionX, other.positionY - victim.positionY) <= FIGHTER_REACH) return false;
     }
   }
-  if (!others) return false;
-  for (const item of frame.items ?? []) {
-    if (Math.hypot(item.positionX - victim.positionX, item.positionY - victim.positionY) <= REACH) return false;
-  }
-  return true;
+  // It needs another fighter in the frame to be evidence at all. With nobody to
+  // be far from, "nothing within 20" is vacuous -- and it is exactly the shape
+  // of the fixture in test/stats.test.mjs that must keep being refused.
+  return others > 0;
 }
 
 /**
- * The same decision, taken apart, for measuring REACH rather than using it.
+ * The same decision, taken apart, for measuring the radii rather than using them.
  *
- * REACH's own comment above calls it the weakest-justified number in this file
- * and the first thing to re-run against a third sample. Re-running it properly
- * means one full-corpus pass per candidate radius, which is a quarter of an hour
- * each -- unless the pass records the intermediate state instead of the verdict,
- * which is what this is for. The distance test only decides a candidate that has
+ * This is how FIGHTER_REACH above was set and how the item test was removed, and
+ * it stays so the next sample can redo the work instead of trusting the note.
+ * Re-running a radius properly means one full-corpus pass per candidate value,
+ * a quarter of an hour each -- unless the pass records the intermediate state
+ * instead of the verdict, which is what this is for. nearItem is still recorded
+ * although nothing reads it any more, so the item axis can be re-tested rather
+ * than having to be re-instrumented. The distance test only decides a candidate that has
  * the tick's shape and is neither off camera nor one of a pair sixty frames
  * apart, so a recorded {tickShape, farFromStage, partnerTick, nearFighter,
  * nearItem, others} lets any radius -- or any separate pair of radii for
@@ -265,8 +295,9 @@ export function glassTickDiagnostics(post, before, context = null) {
   return out;
 }
 
-/** The committed radius, so a sweep can say which value it is comparing against. */
-export const GLASS_REACH = REACH;
+/** The committed radii, so a sweep can say what it is comparing against. */
+export const GLASS_REACH = FIGHTER_REACH;
+export const GLASS_ITEM_REACH = null; // no item test: see FIGHTER_REACH above.
 
 /**
  * What the magnifying glass took off everybody over a game.

@@ -10,7 +10,7 @@ end of the session that took broken hits from 20 errors to 2.
 | games 1700-1999 | **1,628 / 0 — 100.00%** | 42,767 / 19 | 827 / 2, 20 open |
 | games 2100-2800 | **3,807 / 2 — 99.95%** | 114,624 / 60 | 2,042 / 1, 39 open |
 | replays 1-600 | 2,597, none left open | 92,080 / 36 | — |
-| **every scoreable replay** | **7,170 / 1 — 99.99%**, none open | 197,047 / 96 | 3,455 / 5, 70 open |
+| **every scoreable replay** | **7,170 / 1 — 99.99%**, none open | 197,047 / 96 | 3,455 / 4, 52 open (12 genuinely) |
 
 The last row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -99,40 +99,138 @@ with Falco's grab instance. Confirmed on video, and documented in
 `scripts/validate-instance-truth.mjs`. Every rule here that is right is marked
 wrong on this hit, and the one that is marked right would be wrong.
 
-## 2. Flinchless — four genuinely unexplained in shipped output
+## 2. Flinchless — the glass radii re-measured, 12 genuinely unexplained left
 
-39 left open over the 700 games, but **34 of them carry a valid `lastHitBy`**,
-so the replay answers those itself. The four that matter:
+Over every scoreable replay: **3,513 flinchless hits, 3,455 right, 4 wrong, 52
+left open — and 40 of those 52 carry a valid `lastHitBy`**, so the replay answers
+them itself. **12 are genuinely unanswered.**
 
-- a Fox laser from 61 units that despawned before the damage frame
-- two probable glass ticks blocked by a bystander sitting just inside the
-  22-unit isolation radius (19.7 and 20.3)
-- one glass tick blocked by an incidental item 4.3 away while the named
-  attacker is 133 away
+Two of the four cases written up here as unexplained turned out to be the same
+two mistakes repeated, and there were more of each than anybody had counted.
+
+### Fixed: the item test never guarded anything, and 22 was two units too shy
+
+The note at `REACH` in `src/magnifyingGlass.mjs` called itself the weakest-
+justified number in that file and asked to be re-run against a third sample. It
+also moved the **fighter** distance and the **item** distance as one constant,
+and those are not the same question. Re-running a radius properly costs a
+full-corpus run per value, so instead `glassTickDiagnostics` now records the
+decision's intermediate state and `scripts/sweep-glass-reach.mjs` scores any
+radius, or any pair, offline from one pass:
+
+| fighter / item | glass | newly explained | real hits lost |
+|---|---|---|---|
+| 22 / 22 | 263 | 0 | 0 | 
+| 22 / 0 | 275 | 11 | 0 |
+| 21 / 0 | 278 | 14 | 0 |
+| **20 / 0** | **283** | **18** | **0** |
+| 18 / 18 | 277 | 11 | 2 |
+| 0 / 0 | 413 | 31 | 115 |
+
+**The item test went, with a mechanism behind it and not just a count.** A
+projectile that connects freezes its victim like anything else, so a candidate
+with *no hitlag at all* cannot be one — asking where the items were tested
+something the tick shape had already ruled out. It never once guarded a real hit:
+of the 115 real hits in this population, six had no item on screen and the rest
+were mid-throw with items incidentally nearby, all answered correctly by the
+throw. What it did do was block **12** plain glass ticks, every one a player 36 to
+130 units from the nearest fighter, below the stage, with a stray laser or bomb
+drifting past — including the one at 130.4 units this section used to list as
+unexplained.
+
+**The fighter radius has a mechanism too.** Of those 115 real 1-damage
+no-hitlag hits, **106 are a throw** and 7 are a phantom hit — a throw's release
+deals its damage without freezing anybody, which is why they land in this
+population, and a thrower is holding their victim, so the two are touching.
+Nearest fighter: median 0.92, 90th percentile 1.98, **maximum 19.17**. The 20-to-22
+band holds no real hit at all, so 20 is the first round figure clear of every real
+hit in 5,362 replays rather than a tuned value. It recovers **7** more ticks that
+a bystander 20.3 to 22.0 units away was blocking, all of them below the stage —
+this section used to list two.
+
+Netted hit by hit with `scripts/diff-error-lists.mjs`: **1 fixed, 0 broken,
+nothing even answered differently**, with labelled at 197,047/96 and broken at
+7,170/1 untouched. The hit it fixes is worth reading, because the harness's own
+truth was not a real hit either: `Game_20250420T213946` f4326, where the record
+names a player **90.5 units away** and the rules had guessed one 20.3 away.
+
+Worth knowing what this buys in shipped output, since the harness framing
+undersells it. 19 of the 20 ticks moved to the glass were being counted as real
+hits, and **16 of them carried a stale `lastHitBy`**, so their damage was being
+credited to a player 36 to 130 units from the victim. That is mis-attributed
+damage in output, not a harness artefact.
+
+### Still open
+
+- **12 genuinely unanswered**, down from 14.
+- **a Fox laser from 61 units that despawned before the damage frame** — no item
+  exists on the damage frame for `resolveViaItem` to find. Untouched by this work.
 - **the phantom hit** — `Game_20260713T120109` f2321, a Marth fair on a downed
-  Falco for 4.50, exactly half its 9, with the instance ids matching. The fix
-  is known: accept phantom damage anywhere in the freeze countdown rather than
-  only on its last frame. Measured — it answers this hit on both sets, costs
-  three labelled hits, and takes `resolveViaPhantomHit` off 100%. Rejected, and
-  written at the condition so nobody retries it blind.
+  Falco for 4.50, exactly half its 9, with the instance ids matching. The fix is
+  known: accept phantom damage anywhere in the freeze countdown rather than only
+  on its last frame. Measured — it answers this hit on both sets, costs three
+  labelled hits, and takes `resolveViaPhantomHit` off 100%. Rejected, and written
+  at the condition so nobody retries it blind.
 
-## 3. Structural audit — 17 findings, every one a zero-hit state
+## 3. Structural audit — 17 findings, triaged by measurement
 
-`node scripts/audit-framedata.mjs` walks all 26 characters against the traps
-the tested ones fell into, whether anybody plays them or not.
+`node scripts/audit-framedata.mjs` walks all 26 characters against the traps the
+tested ones fell into, whether anybody plays them or not. It is a structural
+tool and deliberately does not look at replays.
 
-- **8 disc windows that cannot be placed** — Pikachu 3, Kirby 2, Bowser 1,
-  Ness 1, Yoshi 1. A script opens the hitbox and never closes it, and no
-  vendored animation length exists to bound it.
-- **6 hitboxes on a bone that travels, with no reach entry** — Young Link's
-  tether (2 connects, longest 18.8) and Peach's parasol, whose long readings
-  are stray attributions rather than real reach.
-- **3 disc damages the lookup does not carry** — Kirby's two copies of Peach's
-  neutral special, and Ness's down smash.
+This section used to end "None takes a single hit in 1,700 games." **That was
+wrong.** Measured over every replay and 866,041 labelled hits
+(`scripts/probe-audit-states.mjs`), five of the flagged states land **489 hits**
+between them, and the claim had been sitting here as reassurance. The same
+measurement clears most of them, which is a better answer than the claim was:
 
-None takes a single hit in 1,700 games. Putting numbers on them by analogy —
-copying Link's tether onto Young Link, copying an aerial Bomb's window onto the
-grounded one — would be invention dressed as data. They stay flagged.
+| verdict | states | findings |
+|---|---|---|
+| **cleared by measurement** | Peach 349/350/351 (forward smash, three weapons), 361 (Parasol), 369 (parasol open) | 5 |
+| never occupied at all | Kirby 479, Kirby 487, Ness 346 | 6 |
+| occupied, never lands a hit | Bowser 361 (39 frames), Pikachu 353 (223) | 2 |
+| lands hits, damage already known | Pikachu 354 (1 hit), Pikachu 356 (9), Yoshi 366 (2) | 3 |
+| **genuinely open** | Young Link 360 | 1 |
+
+**Peach's forward smash is flagged for a real reason and is safe anyway.** Its
+hitbox hangs off bone 109 — the held golf club, frying pan or racket — where a
+body-to-body distance is the wrong measure in principle. Over **474 clean
+connects** the farthest any of the five ever reached was 29.5, 26.5, 27.3, 29.1
+and 18.9 units, every one inside the 30-unit fallback, so the missing
+`move-reach` entry costs nothing. Two of those margins are thin; re-run the probe
+as replays accumulate.
+
+**Young Link's tether is the one that matters, and now there is a figure for how
+much.** 2 clean connects, longest 18.8 — against Link's *identical* structure,
+same `AirCatch`, same bone 139, measuring **47.9 over 28 connects**. A Young Link
+tether landing beyond 30 units cannot be reached today, and two samples cannot
+set the number.
+
+For every state in the middle two rows the damage is already in the lookup, so
+`resolveViaExactDamage` can still credit them and only the move-timing route is
+closed. Less severe than the bare count of findings suggests. Filling the
+remaining windows by analogy — copying Link's tether onto Young Link, copying an
+aerial Bomb's window onto the grounded one — would still be invention dressed as
+data, so they stay flagged.
+
+### What the audit cannot see
+
+The audit walks `special-states.json`, so it cannot flag what that table lacks.
+`scripts/probe-unmapped-states.mjs` asks the question from the replay side: which
+states do players actually occupy with no row at all? 35 of them, 9,726 labelled
+hits — but **17 carry full data through `universalKeys`** (Peach's five float
+aerials are 9,160 of those hits, with damages, windows and move ids all present),
+so they are not a gap. The real residue is **18 states with no damage, no hitbox
+damages and no windows, carrying 15 labelled hits between them** in 5,362
+replays: mostly Yoshi 341-345 and Mr. Game & Watch 350-352.
+
+### A measurement-integrity finding worth more than any of the above
+
+The attack-instance record exists **only in replays 1700-2999 of the walk order**.
+The two scored slices are named by index, the collection has grown since they
+were chosen, and replays 1701-1740 now carry no record at all. Netting over the
+whole collection is not merely faster — it is the only way that stays correct as
+replays arrive.
 
 ## 4. The real gap: character coverage
 
@@ -244,6 +342,9 @@ node scripts/validate-precision.mjs D:/Slippi/doubles --from 0 --limit 600
 node scripts/audit-framedata.mjs [--all]
 node scripts/probe-kill-details.mjs D:/Slippi/doubles --from 1700 --limit 1780
 node scripts/diff-error-lists.mjs <baseline.json> <candidate.json>
+node scripts/probe-audit-states.mjs D:/Slippi/doubles --from 0 --limit 5362
+node scripts/probe-unmapped-states.mjs D:/Slippi/doubles --from 0 --limit 5362
+node scripts/sweep-glass-reach.mjs instance-flinchless-diag.json --grid
 ```
 
 The whole collection at once now costs about 11 minutes, which is what the
