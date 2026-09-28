@@ -1,0 +1,17 @@
+{
+  "note": "Hits where Melee's own attack-instance record names the wrong player, so the harness's ground truth is wrong and a correct rule is marked incorrect. This list corrects the truth for those hits. It is the one place in this project where a measured number is adjusted by hand, so the bar is deliberately high and the mechanism deliberately noisy: scripts/validate-instance-truth.mjs refuses to run if any entry lacks evidence, refuses if an entry's recordNames does not match what the record actually says on that frame (which catches a stale entry after any data change instead of silently correcting the wrong hit), and prints every applied exception on every run. An entry is only admissible when the replay itself proves the record wrong by arithmetic -- not when a rule merely disagrees with it, and not when the reading rests on judgement.",
+  "bar": "The damage must be attributable to exactly one player by a figure the frame data supplies, and impossible for the player the record names. Anything softer than that belongs in OUTSTANDING.md as an open question, not here.",
+  "entries": [
+    {
+      "file": "Game_20260804T185838.slp",
+      "frame": 6193,
+      "victim": 3,
+      "recordNames": 2,
+      "actualAttacker": 1,
+      "damage": 5.0,
+      "evidence": "A Jigglypuff (p1) is on frame 10 of ThrowForward (state 219) having thrown the Fox (p3), who sits in ThrownForward (239) until this frame. On this frame the Fox goes to CapturePulledHi (223) and takes 33.90 -> 38.90 = exactly 5.00, while the Falco (p2) moves Catch (212) -> CatchPull (213): his grab has just connected and pulled the Fox out of the air. Jigglypuff's forward throw release damage is exactly 5 (getThrowReleaseDamage). A grab deals no damage at all. So the 5.00 can only be the Jigglypuff's throw, and cannot be the Falco's grab -- yet the game stamps the Fox's instanceHitBy with 1919, the Falco's grab instance. The record is naming the event that changed the victim's state rather than the one that dealt the damage.",
+      "confirmedBy": "replay arithmetic, and watched frame by frame by the repository owner",
+      "addedOn": "2026-09-28"
+    }
+  ]
+}

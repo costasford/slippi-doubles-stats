@@ -117,6 +117,27 @@ let selfDisagrees = 0;
 const unrecorded = { broken: [] };
 let instanceDisagreesWithLastHitBy = 0;
 const disagreementSamples = [];
+// Hits where Melee's own record names the wrong player, so the ground truth is
+// wrong and a correct rule gets marked incorrect. See scripts/known-bad-truth.json
+// for the bar an entry has to meet. This is the only hand adjustment to a measured
+// number anywhere in the project, so it is built to fail loudly rather than drift:
+// an entry without evidence is refused, an entry whose recordNames disagrees with
+// what the record actually says on that frame is refused (which is what catches a
+// stale entry after any data change, instead of silently correcting some other
+// hit), and every applied exception is printed on every run.
+const knownBad = new Map();
+{
+  const raw = JSON.parse(fs.readFileSync(new URL("known-bad-truth.json", import.meta.url), "utf8"));
+  for (const e of raw.entries ?? []) {
+    if (!e.evidence || String(e.evidence).trim().length < 40) throw new Error(`known-bad-truth.json: ${e.file} f${e.frame} has no usable evidence. An entry without evidence is not admissible.`);
+    if (!Number.isInteger(e.recordNames) || !Number.isInteger(e.actualAttacker)) throw new Error(`known-bad-truth.json: ${e.file} f${e.frame} needs both recordNames and actualAttacker as port numbers.`);
+    if (e.recordNames === e.actualAttacker) throw new Error(`known-bad-truth.json: ${e.file} f${e.frame} corrects a port to itself.`);
+    knownBad.set(`${e.file}|${e.frame}|${e.victim}`, e);
+  }
+}
+const exceptionsApplied = [];
+const exceptionsStale = [];
+
 const errors = [];
 // Answers naming a cause but no player, by mechanic. Not scored.
 const noPlayer = new Map();
@@ -247,7 +268,19 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       }
       const kind = flinchless ? kinds.flinchless : labelled ? kinds.labelled : kinds.broken;
       kind.hits++;
-      const truth = attackerByInstance(frames, k, v, idxs);
+      let truth = attackerByInstance(frames, k, v, idxs);
+      const bad = knownBad.get(`${base}|${k}|${v}`);
+      if (bad) {
+        // Refuse to correct a hit whose record no longer says what the entry
+        // claims. That is the whole safeguard: if the cache, the parser or the
+        // replay changes under this list, the run fails instead of quietly
+        // rewriting the truth of a different hit.
+        if (truth !== bad.recordNames) exceptionsStale.push(`${base} f${k} victim P${v}: entry says the record names P${bad.recordNames}, the record says ${truth === null ? "nothing" : "P" + truth}`);
+        else {
+          truth = bad.actualAttacker;
+          exceptionsApplied.push(`${base} f${k} victim P${v}: record said P${bad.recordNames}, corrected to P${bad.actualAttacker} -- ${bad.evidence.slice(0, 110)}...`);
+        }
+      }
       if (truth === null) {
         kind.noTruth++;
         if (diagRow) diagRow.outcome = "noTruth";
@@ -342,6 +375,8 @@ if (shardOut) {
       open,
       openFlinchless,
       flinchlessDiag,
+      exceptionsApplied,
+      exceptionsStale,
       unrecorded: unrecorded.broken,
     }),
     "utf8",
@@ -372,6 +407,17 @@ for (const [name, kind] of Object.entries(kinds)) {
     console.log(`  ${method.padEnd(16)} ${String(e.correct).padStart(7)} ${String(e.wrong).padStart(7)}   ${((100 * e.correct) / (e.correct + e.wrong)).toFixed(2)}%`);
   }
   console.log(`  ${"ALL".padEnd(16)} ${String(correct).padStart(7)} ${String(wrong).padStart(7)}   ${correct + wrong ? ((100 * correct) / (correct + wrong)).toFixed(2) : "n/a"}%`);
+}
+if (exceptionsStale.length) {
+  console.error(`
+STALE known-bad-truth.json entries -- refusing to correct these:`);
+  for (const line of exceptionsStale) console.error(`  ${line}`);
+  console.error(`Fix or remove the entry. Nothing was corrected for those hits.`);
+}
+if (exceptionsApplied.length) {
+  console.log(`
+${exceptionsApplied.length} ground-truth exception${exceptionsApplied.length === 1 ? "" : "s"} applied (scripts/known-bad-truth.json):`);
+  for (const line of exceptionsApplied) console.log(`  ${line}`);
 }
 fs.writeFileSync("instance-errors.json", JSON.stringify(errors, null, 2), "utf8");
 console.log(`\n${errors.length} errors written to instance-errors.json`);

@@ -318,7 +318,28 @@ function disambiguateByGrabProximity(candidates, frame, victimIndex) {
 // Tuned against real teammate-laser/needle hits in doubles replays, which
 // landed within ~1-8 units; kept generous to allow for the one-frame lag
 // between an item's last-seen position and the actual collision point.
-const ITEM_HIT_RADIUS = 15;
+//
+// Raised from 15 to 23, measured. At 15 it was the one gate rejecting every
+// long-range flinchless hit left in the collection: two of the three remaining
+// flinchless errors and four of the hits nobody was credited for turned out to be
+// the same thing, and scripts/probe-far-flinchless.mjs shows it plainly -- the
+// record names a Fox, item type 54 is a Blaster laser of theirs closing on the
+// victim (38 -> 32 -> 26 -> 20 -> 18 units over the preceding frames), and it is
+// gone on the exact frame the damage lands, for 1.22 to 2.73, every value a staled
+// laser. The last-seen positions were 15.7, 16.4, 18.1, 18.8, 20.3 and 22.5 units,
+// so all six sat just outside.
+//
+// Why a laser's last position is farther out than a needle's: it covers about 5.5
+// units a frame, so the gap between its last recorded position and the collision
+// is that much wider, and its hitbox is a beam rather than a point, so the
+// recorded position is not where the hitbox ends. The same file already grants a
+// vanished item 60 units in the exact-damage path (EXACT_VANISHED_ITEM_RADIUS), so
+// the idea that a vanished item's last position can be well short of the victim is
+// not new here; only this rule had been left at a needle's distance.
+//
+// SDS_ITEM_HIT_RADIUS overrides it, for sweeping it again against a wider sample
+// without editing this file.
+const ITEM_HIT_RADIUS = Number(process.env.SDS_ITEM_HIT_RADIUS ?? 23);
 // Items already this close to their own expiration weren't "cut short by a
 // hit" — they were about to disappear on their own regardless, so a vanish
 // this close to naturally timing out isn't good evidence of a collision.
@@ -410,7 +431,29 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, fr
   const victimPrevPost = prevFrame.players[victimIndex]?.post;
   if (!victimPrevPost) return null;
 
-  const prevItems = prevFrame.items ?? [];
+  // One spawn id, one item. A frame's item list can carry the same item several
+  // times over -- three copies of every item on one frame of
+  // Game_20250422T211530 and two on the next -- and this rule adds up what each
+  // entry could have dealt, so a duplicated list multiplies its own damage cap by
+  // however many copies it happens to hold. That is how a single Sheik needle,
+  // capped at 3, came to admit a 6.80 hit at f7498 of that game and take it off
+  // the Fox whose Shine really landed it. The cap is the whole guard against this
+  // rule claiming somebody else's attack, so it has to count each item once.
+  //
+  // The count varies -- 2 copies on one frame, 3 on the next -- which is what says
+  // these are duplicate entries in the item stream rather than real items.
+  //
+  // It costs one hit, and the cost is worth recording because it is not a
+  // regression in the rule so much as an existing limit becoming visible.
+  // Game_20260713T151014 f4959: a Falco laser vanishes 8.9 units off a Jigglypuff
+  // who takes 6.40, which is more than one laser's 3 can deal. Two lasers landed;
+  // only one is in the list, the other having spawned and hit inside a single frame,
+  // exactly as the needle and Mario-fireball cases below already describe. The
+  // duplicated entry had been covering for that by doubling the cap, and the right
+  // answer came out of a cap violation. Being right by accident is not evidence --
+  // the same reasoning that set STALE_DAMAGE_FLOOR to 0.55 -- so the dedupe stays
+  // and the hit goes back to being wrong for a reason that is written down.
+  const prevItems = [...new Map((prevFrame.items ?? []).map((item) => [item.spawnId, item])).values()];
   if (prevItems.length === 0) return null;
   const currentItemIds = new Set((frame.items ?? []).map((item) => item.spawnId));
   const most = (item) => (ITEM_MAX_DAMAGE[item.typeId] ?? Infinity) * (frames ? ITEM_REFLECT_MULTIPLIER ** reflections(frames, frameNumber, item.spawnId, item.owner) : 1);
@@ -450,7 +493,7 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, fr
   let cap = vanished;
   const victimNow = frame.players[victimIndex]?.post;
   const before = new Map(prevItems.map((item) => [item.spawnId, item]));
-  for (const item of frame.items ?? []) {
+  for (const item of new Map((frame.items ?? []).map((it) => [it.spawnId, it])).values()) {
     if (item.owner !== owner || item.typeId !== SHEIK_NEEDLE_ITEM || item.state !== NEEDLE_BOUNCED_STATE) continue;
     const was = before.get(item.spawnId);
     if (!was || was.state !== NEEDLE_FLYING_STATE) continue;

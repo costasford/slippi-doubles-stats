@@ -1,14 +1,16 @@
 # Outstanding work
 
-Where this stands, what is left, and what only you can supply. Broken hits have
-gone from 20 errors to **1**, and that last one is the replay's own record naming
-the wrong player, so no rule can agree with it and be right.
+Where this stands, what is left, and what only you can supply. **Broken hits are
+at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
+open. The last error was the replay's own record naming the wrong player, which is
+now corrected through `scripts/known-bad-truth.json` on evidence the replay itself
+supplies.
 
 ## Where it stands
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,170 / 1 — 99.99%**, none open | 197,047 / 96 | 3,455 / 3, 53 open (13 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,081 / 92 | 3,468 / 1, 42 open (9 genuinely) |
 | replays 1-600 (pre-3.16) | 2,597, none left open | 92,080 / 36 | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
@@ -220,26 +222,29 @@ the rest.
 
 1. ~~the `fox-special` damage check~~ — **done**, and it was a freeze check, not a
    damage check. 1 fixed, 0 broken. See item 2.
-2. the ground-truth exception for item 1 — broken hits read 7,171 / 0, honestly
+2. ~~the ground-truth exception for item 1~~ — **done.** Broken hits read 7,171 / 0.
 3. ~~the combo-count rule~~ — **withdrawn on measurement.** See item 4: the field
    it needs is not in the replay, and 47 of the 96 have a true attacker who is
    never on a known hit frame at all. The labelled population is at its floor.
-4. the two far-projectile flinchless errors in item 2, which share one shape — a
-   projectile losing to a nearer body. Now the largest remaining code item, and it
-   is two hits.
+4. ~~the two far-projectile flinchless errors~~ — **done**, and they were six hits
+   rather than two, all one Fox laser vanishing on the damage frame just outside a
+   radius tuned for needles. 7 fixed, 1 broken. It also turned up a duplicate-item
+   double-counting bug in the damage cap.
 
 Items 5 and 6 are not reachable by code at all.
 
-**With item 4 withdrawn, there is very little code left on this list.** Two
-flinchless errors sharing one shape, one ground-truth exception, and thirteen
-flinchless hits that nobody is credited for. Everything else needs replays.
+**Everything reachable on this list has now been done.** What remains is one
+flinchless error that is a single hit rather than a class, nine flinchless hits
+that share no shape (one of them the measured-and-rejected phantom fix), and
+character coverage. Nothing left is a mechanism waiting to be found; the next real
+gain comes from replays.
 
 This list has now taught the same lesson three times: a lead that looks obvious
 from an error row — a damage check, a distance cap, a combo counter — is usually
 not the mechanism. Check the frames before writing it down as a plan. All three of
 those were written here as quick wins and all three were wrong.
 
-## 1. The one broken hit still wrong — and the two that no longer are
+## 1. Broken hits: none wrong — the three that were, and how each closed
 
 ### Fixed: the halving exemption belonged to the wrong player
 
@@ -281,20 +286,37 @@ the victim's freeze does nothing (the flyer's test fails too), and taking the
 thrower's freeze as evidence cost more than it earned. The evidence was never a
 freeze. It was the arithmetic.
 
-### Still wrong: one hit, and the record is what is wrong
+### Closed by a ground-truth exception, not a rule
 
-**`Game_20260804T185838` f6193 — not fixable by definition.** Jigglypuff
+**`Game_20260804T185838` f6193 — the record names the wrong player.** Jigglypuff
 forward-throws a Fox, Falco grabs him out of the air on the same frame. The 5.00
 is her throw's release damage exactly; a grab deals nothing. The game stamps it
 with Falco's grab instance. Confirmed on video, and documented in
-`scripts/validate-instance-truth.mjs`. Every rule here that is right is marked
-wrong on this hit, and the one that is marked right would be wrong.
+`scripts/validate-instance-truth.mjs`. Every rule here that is right was marked
+wrong on this hit, and the one that would have been marked right would be wrong.
 
-## 2. Flinchless — the glass radii re-measured, 13 genuinely unexplained left
+It is now corrected in `scripts/known-bad-truth.json`, on evidence the replay
+supplies rather than on the video alone: the Jigglypuff is on frame 10 of
+ThrowForward, the Fox leaves ThrownForward on this frame and takes exactly 5.00,
+Jigglypuff's forward throw release damage is exactly 5, and the Falco's grab —
+Catch to CatchPull on this very frame — deals nothing at all. One figure fits, one
+is impossible.
 
-Over every scoreable replay: **3,513 flinchless hits, 3,455 right, 4 wrong, 52
-left open — and 40 of those 52 carry a valid `lastHitBy`**, so the replay answers
-them itself. **12 are genuinely unanswered.**
+That file is the only hand adjustment to a measured number anywhere in this
+project, so the mechanism is built to fail loudly rather than drift. An entry with
+no evidence is refused. An entry whose `recordNames` disagrees with what the record
+actually says on that frame is refused, which is what catches a stale entry after
+any data change instead of silently correcting some other hit — tested by
+corrupting the entry, which produced a `STALE` report and let the error come
+straight back. Every applied exception prints on every run. The bar is written at
+the top of the file: the damage must be attributable to exactly one player by a
+figure the frame data supplies, and impossible for the player the record names.
+
+## 2. Flinchless — one error left, and 9 hits nobody is credited for
+
+Over every scoreable replay: **3,513 flinchless hits, 3,468 right, 1 wrong, 42
+left open — and 33 of those 42 carry a valid `lastHitBy`**, so the replay answers
+them itself. **9 are genuinely unanswered.**
 
 Two of the four cases written up here as unexplained turned out to be the same
 two mistakes repeated, and there were more of each than anybody had counted.
@@ -351,17 +373,54 @@ hits, and **16 of them carried a stale `lastHitBy`**, so their damage was being
 credited to a player 36 to 130 units from the victim. That is mis-attributed
 damage in output, not a harness artefact.
 
-### Still open
+### Fixed: every long-range flinchless hit was the same laser
 
-- **13 genuinely unanswered.** It was 14, the glass work took it to 12, and the `fox-special` freeze check put one back by declining a hit it had been answering wrongly.
-- **a Fox laser from 61 units that despawned before the damage frame** — no item
-  exists on the damage frame for `resolveViaItem` to find. Untouched by this work.
-- **the phantom hit** — `Game_20260713T120109` f2321, a Marth fair on a downed
-  Falco for 4.50, exactly half its 9, with the instance ids matching. The fix is
-  known: accept phantom damage anywhere in the freeze countdown rather than only
-  on its last frame. Measured — it answers this hit on both sets, costs three
-  labelled hits, and takes `resolveViaPhantomHit` off 100%. Rejected, and written
-  at the condition so nobody retries it blind.
+Two of the remaining errors and four of the open hits turned out to be one cause,
+and `scripts/probe-far-flinchless.mjs` shows it in one view. In all six the record
+names a **Fox**, item type 54 is a Blaster laser of theirs closing on the victim
+(38 → 32 → 26 → 20 → 18 units over the preceding frames), and it is **gone on the
+exact frame the damage lands** — for 1.22 to 2.73, every value a staled laser, with
+the 1.22 halved because that victim was in a captured state.
+
+`resolveViaItem` already credits a vanished item's owner. One gate rejected all
+six: `ITEM_HIT_RADIUS` was **15**, and their last-seen positions were 15.7, 16.4,
+18.1, 18.8, 20.3 and 22.5. That radius had been tuned on needles landing within
+1–8 units; a laser covers about 5.5 units a frame and its hitbox is a beam rather
+than a point, so its last recorded position falls well short of the collision. The
+same file already grants a vanished item 60 units in the exact-damage path, so the
+idea was not new — only this rule had been left at a needle's distance. Raised to
+**23**, overridable with `SDS_ITEM_HIT_RADIUS` for the next sweep.
+
+**And chasing its one regression found a separate bug.** `slippi-js` can report the
+same item several times in one frame's list — three copies on one frame of
+`Game_20250422T211530`, two on the next — and `resolveViaItem` *summed* what each
+entry could deal, so its damage cap multiplied by however many copies the list
+happened to hold. A single Sheik needle capped at 3 came to admit a **6.80** hit
+and took it off the Fox whose Shine landed it. That cap is the only guard against
+this rule claiming somebody else's attack, so it now counts each item once.
+
+Netted over all 1,203 scoreable games, both changes together: **7 fixed, 1 broken,
+net +6.** The dedupe costs one hit and is kept anyway, because the hit it costs was
+right by accident: `Game_20260713T151014` f4959 has one Falco laser vanishing 8.9
+units off a Jigglypuff who takes 6.40, which is more than one laser can deal. Two
+landed; the second spawned and hit inside a single frame and so never appears in
+the list, the case this file already describes for needles and Mario's point-blank
+fireballs. The duplicate entry had been covering for that by doubling the cap. Same
+reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
+
+### Still open: one error, nine hits
+
+- **one flinchless error.** `Game_20250420T133604` f8297, where
+  `signature-contested` chooses a player **102.3** units away over the truth at
+  13.6. The contested branch has no distance check — and item 4 shows a cap would
+  reach only this one error of that method's twenty-two, so it is a single hit, not
+  a class.
+- **nine genuinely unanswered**, down from fourteen. One is the phantom hit
+  (`Game_20260713T120109` f2321, a Marth fair on a downed Falco for 4.50, exactly
+  half its 9, instance ids matching): the fix is known and measured, answers it on
+  both sets, costs three labelled hits and takes `resolveViaPhantomHit` off 100%,
+  and is rejected. The other eight share no shape — a shield poke, a couple of
+  1-damage ticks just inside the glass radius, a staled 3 with items around.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 

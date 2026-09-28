@@ -56,7 +56,7 @@ const run = ([from, to], i) =>
 const shards = await Promise.all(slices.map(run));
 fs.rmSync(tmp, { recursive: true, force: true });
 
-const merged = { games: 0, selfRecorded: 0, selfDisagrees: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], flinchlessDiag: [], unrecorded: [] };
+const merged = { games: 0, selfRecorded: 0, selfDisagrees: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], flinchlessDiag: [], exceptionsApplied: [], exceptionsStale: [], unrecorded: [] };
 const add = (map, key, n) => map.set(key, (map.get(key) ?? 0) + n);
 for (const s of shards) {
   merged.games += s.games;
@@ -80,9 +80,19 @@ for (const s of shards) {
   merged.open.push(...s.open);
   merged.openFlinchless.push(...(s.openFlinchless ?? []));
   merged.flinchlessDiag.push(...(s.flinchlessDiag ?? []));
+  merged.exceptionsApplied.push(...(s.exceptionsApplied ?? []));
+  merged.exceptionsStale.push(...(s.exceptionsStale ?? []));
   merged.unrecorded.push(...s.unrecorded);
 }
 
+if (merged.exceptionsStale.length) {
+  console.error(`STALE known-bad-truth.json entries -- nothing was corrected for these:`);
+  for (const line of merged.exceptionsStale) console.error(`  ${line}`);
+}
+if (merged.exceptionsApplied.length) {
+  console.log(`${merged.exceptionsApplied.length} ground-truth exception${merged.exceptionsApplied.length === 1 ? "" : "s"} applied (scripts/known-bad-truth.json):`);
+  for (const line of merged.exceptionsApplied) console.log(`  ${line}`);
+}
 console.log(`replays ${FROM + 1}-${end} of ${root}: ${merged.games} games recorded by Slippi 3.16.0 or later`);
 if (merged.noPlayer.size) console.log(`damage with a cause but no player (not scored): ${[...merged.noPlayer.values()].reduce((a, b) => a + b, 0)} (${[...merged.noPlayer].map(([k, n]) => `${k} ${n}`).join(", ")})`);
 console.log(`instance names someone other than a valid lastHitBy: ${merged.instanceDisagreesWithLastHitBy}`);
