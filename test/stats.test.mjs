@@ -69,7 +69,15 @@ test("blank killing hit does not inherit an older raw attacker", () => {
     2: { frame: 2, players: { [victim]: { post: { frame: 2, actionStateId: 0, percent: 10, stocksRemaining: 0, lastHitBy: 6 } } } },
   };
   const settings = { players: [0, 1, 2, 3].map((playerIndex) => ({ playerIndex, characterId: 2 })) };
-  assert.deepEqual(computeKnockouts(frames, [0, 1, 2], settings), [{ frame: 2, victimIndex: 3, killerIndex: null, selfDestruct: true }]);
+  // The Kills-table fields come along with it. The death state is DeadDown, so
+  // the direction is "down" (upstream's animations.getDeathDirection); the
+  // percent is read off the last frame they were alive, which is 10 and not the
+  // 10 on the death frame by luck -- Melee does not zero percent until the
+  // respawn. There is a damaging hit to find at frame 1, so killMoveFrame names
+  // it, but nobody is on that frame to have landed it, so no move is named.
+  assert.deepEqual(computeKnockouts(frames, [0, 1, 2], settings), [
+    { frame: 2, victimIndex: 3, killerIndex: null, selfDestruct: true, deathAnimation: 0, direction: "down", percent: 10, moveId: null, killMoveFrame: 1 },
+  ]);
 });
 
 test("magnifying-glass detection rejects an isolated onstage 1 percent event", () => {

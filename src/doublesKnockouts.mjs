@@ -24,8 +24,10 @@
 // attacker is reconstructed (resolveAttacker) for the last hit the victim took
 // before they died, and the KO goes to whoever really landed it.
 
-import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js/node";
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations } from "@slippi/slippi-js/node";
 import { resolveAttacker } from "./resolveAttacker.mjs";
+
+const { getDeathDirection } = animations;
 
 // How far back to look for the hit that killed them. Melee's own credit
 // expires on a grounded timer rather than a fixed count from the hit, and a
@@ -83,10 +85,40 @@ export function isDyingState(actionStateId) {
   return actionStateId >= DYING_FIRST && actionStateId <= DYING_LAST;
 }
 
+
+// What the Kills table needs beyond who gets the KO: the move that landed it,
+// which way the victim left the screen, and what they were on when they went.
+//
+// Direction is upstream's own lookup (animations.getDeathDirection) over the
+// dying state, and the two agree on their range exactly: it answers for 0x0
+// through 0xa and undefined above, which is DYING_FIRST through DYING_LAST.
+// DeadDown is "down", DeadLeft and DeadRight are themselves, and every
+// remaining state is one of the eight ways Melee sends a fighter through the
+// top -- star, fall, and the camera-hit and Ice Climbers variants of each --
+// so they are all "up".
+//
+// The percent is read from the last frame the victim was alive rather than the
+// death frame. Melee does not zero fp->dmg.percent when the fighter enters a
+// dying state; it zeroes it on the respawn tens of frames later, so the death
+// frame still carries the figure. Reading the frame before is nonetheless the
+// safer of the two for a reason that has nothing to do with dying: singles
+// keeps upstream's stock-count test (lostStock), which can fire a frame or
+// more after the dying state began.
+const NO_MOVE = 1; // FtMoveId_Default -- "Miscellaneous" upstream, not an attack.
+
 /**
  * Every KO in the game, with the player the game would credit it to.
  *
- * @returns {{ frame: number, victimIndex: number, killerIndex: number | null, selfDestruct: boolean }[]}
+ * @returns {{ frame: number, victimIndex: number, killerIndex: number | null,
+ *   selfDestruct: boolean, deathAnimation: number | undefined,
+ *   direction: "up" | "down" | "left" | "right" | undefined,
+ *   percent: number | undefined, moveId: number | null,
+ *   killMoveFrame: number | null }[]}
+ *
+ * killMoveFrame is the last damaging hit before the death whether or not a move
+ * could be named from it, so the two nulls stay distinguishable: no frame means
+ * no hit was in the lookback at all, and a frame with a null moveId means there
+ * was a hit that could not be named — see creditFor.
  */
 export function computeKnockouts(frames, frameKeys, settings) {
   const playerIndices = settings.players.map((p) => p.playerIndex);
@@ -100,18 +132,41 @@ export function computeKnockouts(frames, frameKeys, settings) {
     const prev = frames[frameNumber - 1];
     if (!frame?.players || !prev?.players) continue;
     for (const victimIndex of playerIndices) {
-      if (!died(frame.players[victimIndex]?.post, prev.players[victimIndex]?.post)) continue;
+      const post = frame.players[victimIndex]?.post;
+      const before = prev.players[victimIndex]?.post;
+      if (!died(post, before)) continue;
+      const credit = creditFor(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
       knockouts.push({
         frame: frameNumber,
         victimIndex,
-        killerIndex: killerOf(frames, frameNumber, victimIndex, playerIndices, characterByIndex),
+        killerIndex: credit.killerIndex,
         get selfDestruct() {
           return this.killerIndex === null;
         },
+        deathAnimation: post?.actionStateId,
+        direction: getDeathDirection(post?.actionStateId),
+        percent: before?.percent,
+        moveId: credit.moveId,
+        killMoveFrame: credit.hitFrame,
       });
     }
   }
   return knockouts;
+}
+
+// The last hit the victim took before they died, if there was one inside the
+// lookback. Only the newest is wanted, so this stops at it.
+function killingHitFrame(frames, deathFrame, victimIndex) {
+  for (let k = deathFrame; k >= deathFrame - KILL_LOOKBACK; k--) {
+    const post = frames[k]?.players[victimIndex]?.post;
+    const before = frames[k - 1]?.players[victimIndex]?.post;
+    if (!post || !before) continue;
+    if (!calcDamageTaken(post, before)) continue;
+    const state = post.actionStateId;
+    if (!(isDamaged(state) || isGrabbed(state) || isCommandGrabbed(state))) continue;
+    return k;
+  }
+  return null;
 }
 
 // The slot the game reads at the death, and where it is empty, the hit that
@@ -130,30 +185,27 @@ export function computeKnockouts(frames, frameKeys, settings) {
 // attributed instead, the same way every other hit here is. That is the one
 // place this figure parts company with the game's own count, and it parts
 // upwards: a KO the game calls a self-destruct can have somebody's name on it.
-function killerOf(frames, deathFrame, victimIndex, playerIndices, characterByIndex) {
+//
+// The move is only named when the credited killer is also the player who
+// landed that last hit, which the resolver decides. The two come apart because
+// the credit holds and the last hit need not have written it: a hit on a held
+// victim writes nobody, so the game can still be crediting an earlier
+// attacker. Naming their lastAttackLanded there would report a move they threw
+// at some other moment, so those get a null move rather than a wrong one.
+function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIndex) {
   const INVALID = 6;
+  const hitFrame = killingHitFrame(frames, deathFrame, victimIndex);
+  const attributed = hitFrame === null ? null : resolveAttacker(frames[hitFrame], victimIndex, playerIndices, characterByIndex, frames, hitFrame);
+  const lander = attributed && attributed.index != null && attributed.index !== victimIndex ? attributed.index : null;
+
   // The value on the death frame is Melee's live KO-credit slot. Do not scan
   // backwards for an older valid value after this slot has been cleared: a
   // grab or a hit on a held player can replace the real killing hit with the
   // invalid sentinel, and an earlier attacker's stale value must not win.
   const deathCredit = frames[deathFrame]?.players[victimIndex]?.post?.lastHitBy;
-  if (deathCredit === victimIndex) return null;
-  if (deathCredit !== null && deathCredit !== undefined && deathCredit !== INVALID && playerIndices.includes(deathCredit)) return deathCredit;
+  const credited = deathCredit !== null && deathCredit !== undefined && deathCredit !== INVALID && playerIndices.includes(deathCredit);
+  const killerIndex = deathCredit === victimIndex ? null : credited ? deathCredit : lander;
 
-  // The death slot is blank. Resolve the newest damage event instead of
-  // crossing it to find a stale raw value from an older exchange.
-  for (let k = deathFrame; k >= deathFrame - KILL_LOOKBACK; k--) {
-    const frame = frames[k];
-    const prev = frames[k - 1];
-    const post = frame?.players[victimIndex]?.post;
-    const before = prev?.players[victimIndex]?.post;
-    if (!post || !before) continue;
-    if (!calcDamageTaken(post, before)) continue;
-    const state = post.actionStateId;
-    if (!(isDamaged(state) || isGrabbed(state) || isCommandGrabbed(state))) continue;
-    const attributed = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, k);
-    if (!attributed || attributed.index == null || attributed.index === victimIndex) return null;
-    return attributed.index;
-  }
-  return null;
+  const landed = killerIndex !== null && killerIndex === lander ? frames[hitFrame]?.players[killerIndex]?.post?.lastAttackLanded : null;
+  return { killerIndex, hitFrame, moveId: landed == null || landed === NO_MOVE ? null : landed };
 }
