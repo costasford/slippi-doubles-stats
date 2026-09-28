@@ -23,8 +23,24 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
 
   const conversionsByPlayer = {};
   const conversionsByPlayerByOpening = {};
+  // Bucketed by whoever opened the punish, which is what the opening-type ratios
+  // below read. A conversion nobody could be attributed used to land under -1 and
+  // was then invisible to every player's ratio, because getOpeningRatio only
+  // looks up real port numbers.
+  //
+  // Upstream groups these by `moves[0].playerIndex` -- whoever landed the punish's
+  // first move -- so falling back to that is both a match for it and the right
+  // answer here: where the opening hit could not be attributed but a later one
+  // could, the first attributed move is the best evidence of whose punish it was.
+  // A conversion with no moves at all still has nobody, and stays out, which is
+  // what upstream does with it too (it groups under undefined).
+  //
+  // Measured against upstream on the singles fixtures: over slp/throwGrab.slp
+  // neutralWinRatio read 11 of 16 where upstream reads 11 of 17, and over
+  // slp/pummel.slp neutralWinRatio read {0, 0, undefined} -- an empty field
+  // rather than a wrong one -- where upstream reads {1, 2, 0.5}.
   conversions.forEach((c) => {
-    const key = openerIndexOf(c) ?? -1;
+    const key = openerIndexOf(c) ?? c.moves[0]?.playerIndex ?? -1;
     (conversionsByPlayer[key] ??= []).push(c);
   });
   Object.entries(conversionsByPlayer).forEach(([key, convs]) => {
@@ -92,7 +108,13 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
         if (conversion.didKill && (conversion.killedBy ?? conversion.lastHitBy) === playerIndex) {
           killCount += 1;
         }
-        if (conversion.moves.length > 1 && openerIndex === playerIndex) {
+        // The same "or the only player it could be" fallback as conversionCount
+        // above and damageInOwnOpenings below. This one was written without it,
+        // so a punish whose opening hit could not be attributed counted toward
+        // the denominator and never the numerator: slp/pummel.slp read 0 of 1
+        // where upstream reads 1 of 1, and slp/throwGrab.slp player 1 read 5 of
+        // 16 against 6 of 16.
+        if (conversion.moves.length > 1 && (openerIndex === playerIndex || (openerIndex == null && opponentIndices.length === 1))) {
           successfulConversionCount++;
         }
         conversion.moves.forEach((move) => {

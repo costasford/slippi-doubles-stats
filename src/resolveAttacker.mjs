@@ -17,6 +17,16 @@
 // real identity for that assumption instead of guessing.
 
 import { State, characters } from "@slippi/slippi-js/node";
+
+// characters.getCharacterInfo throws on a null or undefined id -- "Cannot read
+// properties of undefined (reading 'toString')" -- so every call here that read
+// `characterByIndex?.get(i)` was writing a guard that could not work: the
+// optional chain anticipated a missing map and then handed undefined to a
+// function that crashes on it, and the `?.name` afterwards never ran. Since
+// resolveAttacker is exported, a caller who omits the character map (the fourth
+// of six positional arguments) got a TypeError out of node_modules instead of
+// the documented null. This declines instead.
+const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric } from "./framedata.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
@@ -155,7 +165,17 @@ function experiment(name) {
 // the same frame. Cache completed answers per replay. Raw and instance values
 // are part of the key so validation harnesses remain safe when they mask a
 // victim's lastHitBy temporarily.
+// frames -> characterByIndex -> Map(key -> result). Both of the middle two
+// levels matter: the key below names the frame, the victim and the two recorded
+// attacker fields, and it used to name nothing else, so two calls that differed
+// only in which players were in play collided and the second got the first's
+// answer. resolveAttacker is exported, and asking it about the same frames with
+// a different player set -- all four, then one team -- is the natural shape of a
+// per-team view, so the collision was reachable from outside with no warning.
 const resolutionCache = new WeakMap();
+// A stand-in so a call with no character map still gets a cache of its own
+// rather than sharing one with every other such call.
+const NO_CHARACTER_MAP = new Map();
 
 /**
  * Doubles allows two unrelated grabs to be happening at once (confirmed:
@@ -239,7 +259,7 @@ function disambiguateByPummelHitFrame(candidates, frame, characterByIndex) {
   const matching = candidates.filter((otherIdx) => {
     const other = frame.players[otherIdx]?.post;
     if (!other || other.actionStateId !== PUMMEL_STATE) return false;
-    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    const info = infoFor(characterByIndex.get(otherIdx));
     const hitFrame = info && getPummelHitFrame(info.name);
     if (!hitFrame) return false;
     const loopFrame = other.actionStateCounter % hitFrame.totalFrames;
@@ -525,7 +545,7 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
     const dx = other.positionX - victimPost.positionX;
     const dy = other.positionY - victimPost.positionY;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    const info = characters.getCharacterInfo(charId);
+    const info = infoFor(charId);
     const damage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
     // Gate the Shine the way the Cape below was always gated. State and
     // distance alone credited any Fox parked in a held Shine for whatever
@@ -1173,7 +1193,7 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
     // is the one that moves, 31 against 30); without it the grab pairing takes
     // the nearer player and gives the hit to the Pikachu.
     if (process.env.SDS_NO_ELECTRIC === "1") continue;
-    const name = group === "followers" ? FOLLOWER_NAME : characters.getCharacterInfo(characterByIndex?.get(playerIdx))?.name;
+    const name = group === "followers" ? FOLLOWER_NAME : infoFor(characterByIndex?.get(playerIdx))?.name;
     if (name && victimHitlag === Math.floor(now.hitlagRemaining * ELECTRIC_HITLAG) && moveCouldBeElectric(name, now.actionStateId)) return true;
   }
   return false;
@@ -1275,7 +1295,7 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
     const pair = PAIRS[victimBefore.actionStateId];
     const throwers = pair ? playerIndices.filter((i) => i !== victimIndex && pair.attackerStates.includes(frames[start - 1].players[i]?.post?.actionStateId)) : [];
     if (throwers.length !== 1) return null;
-    const info = characters.getCharacterInfo(characterByIndex.get(throwers[0]));
+    const info = infoFor(characterByIndex.get(throwers[0]));
     const release = info ? getThrowReleaseDamage(info.name, frames[start - 1].players[throwers[0]].post.actionStateId) : null;
     if (release === null || victimThen.percent - victimBefore.percent > release + 0.01) return null;
   }
@@ -1289,7 +1309,7 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
   }
   const candidates = others.filter((otherIdx) => {
     const other = frames[start].players[otherIdx]?.post;
-    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    const info = infoFor(characterByIndex.get(otherIdx));
     if (!other || !info) return false;
     const dist = Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY);
     for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
@@ -1415,7 +1435,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     const dx = other.positionX - victimPost.positionX;
     const dy = other.positionY - victimPost.positionY;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    const info = infoFor(characterByIndex.get(otherIdx));
     if (!info) return false;
     // A move reaches as far as it has been seen to connect (getMoveReach), and
     // never less than MOVE_HIT_FRAME_RADIUS: a Marth forward smash lands from
@@ -1511,7 +1531,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   // correct attribution wrong or unresolved.
   const spent = new Set();
   for (const otherIdx of others) {
-    const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    const info = infoFor(characterByIndex.get(otherIdx));
     if (info && swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, info.name)) spent.add(otherIdx);
   }
   let live = candidates.filter((otherIdx) => !spent.has(otherIdx));
@@ -1658,7 +1678,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (victimFroze && live.length > 1) {
       const onWindowNow = live.filter((otherIdx) => {
         const post = frame.players[otherIdx]?.post;
-        const info = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+        const info = infoFor(characterByIndex.get(otherIdx));
         return !!post && !!info && isOnHitFrame(info.name, post);
       });
       if (onWindowNow.length === 1) live = onWindowNow;
@@ -1703,7 +1723,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // the Fox who threw it from 8.9 -- ownHitlag cannot tell a co-victim's
     // freeze from an attacker's, and returns null there rather than false, so
     // the line above did not catch him.
-    const vetoInfo = characters.getCharacterInfo(characterByIndex.get(otherIdx));
+    const vetoInfo = infoFor(characterByIndex.get(otherIdx));
     if (!vetoInfo || !isOnHitFrame(vetoInfo.name, post)) continue;
     const dist = Math.hypot(post.positionX - victimPost.positionX, post.positionY - victimPost.positionY);
     if (dist < chosenDist * GRAB_PROXIMITY_RATIO) return null;
@@ -1890,7 +1910,7 @@ const GRAB_ONLY_STATES = [0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xda]; // Catch, CatchPu
 function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, throwerIdx, characterByIndex) {
   const now = frames[frameNumber].players[victimIndex].post;
   const before = frames[frameNumber - 1].players[victimIndex].post;
-  const info = characters.getCharacterInfo(characterByIndex.get(throwerIdx));
+  const info = infoFor(characterByIndex.get(throwerIdx));
   const release = info ? getThrowReleaseDamage(info.name, frames[frameNumber - 1].players[throwerIdx]?.post?.actionStateId) : null;
   if (release === null || now.percent - before.percent > release + 0.01) return false;
   let struck = false;
@@ -2131,7 +2151,7 @@ function frozenMoveDamageRange(characterName, state) {
 // Could this player's own fresh freeze on this frame (or Nana's) have come
 // from dealing the victim this damage? True wherever it can't be told.
 function freezeCouldDeal(frames, frameNumber, playerIdx, characterByIndex, damage, heldByAnother) {
-  const info = characters.getCharacterInfo(characterByIndex?.get(playerIdx));
+  const info = infoFor(characterByIndex?.get(playerIdx));
   if (!info) return true;
   const states = [];
   for (const group of ["players", "followers"]) {
@@ -2169,7 +2189,7 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
   // his teammate, another Marth, froze in a special (state 368) within its
   // reach on that frame, and landed it on the victim the next.
   const reachOf = (playerIdx, ...states) => {
-    const info = characters.getCharacterInfo(characterByIndex?.get(playerIdx));
+    const info = infoFor(characterByIndex?.get(playerIdx));
     return info ? Math.max(MOVE_HIT_FRAME_RADIUS, ...states.map((state) => getMoveReach(info.name, state) ?? 0)) : MOVE_HIT_FRAME_RADIUS;
   };
   const froze = [];
@@ -2341,7 +2361,7 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
   const pummelers = others.filter((otherIdx) => {
     const other = frames[frameNumber].players[otherIdx]?.post;
     if (other?.actionStateId !== PUMMEL_STATE || Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > PUMMEL_REACH) return false;
-    const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+    const info = infoFor(characterByIndex?.get(otherIdx));
     const hitFrame = info && getPummelHitFrame(info.name);
     if (!hitFrame) return false;
     const loopFrame = other.actionStateCounter % hitFrame.totalFrames;
@@ -2380,12 +2400,12 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
     if (!freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, now, before, characterByIndex)) return false;
     const other = frames[frameNumber].players[otherIdx]?.post;
     const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
-    const otherInfo = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+    const otherInfo = infoFor(characterByIndex?.get(otherIdx));
     const reach = Math.max(MOVE_HIT_FRAME_RADIUS, otherInfo ? (getMoveReach(otherInfo.name, other.actionStateId) ?? 0) : 0, otherInfo && was ? (getMoveReach(otherInfo.name, was.actionStateId) ?? 0) : 0);
     return Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) <= reach;
   });
   if (alsoConnected) return null;
-  const info = characters.getCharacterInfo(characterByIndex?.get(pummelers[0]));
+  const info = infoFor(characterByIndex?.get(pummelers[0]));
   const range = info ? getPummelDamageRange(info.name) : null;
   const damage = now.percent - before.percent;
   if (!range || damage < minimumDamage(range, false) || damage > range.max * MOVE_DAMAGE_CEILING) return null;
@@ -2644,7 +2664,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     if (otherIdx === victimIndex) continue;
     const other = frames[frameNumber].players[otherIdx]?.post;
     const was = frames[frameNumber - 1].players[otherIdx]?.post;
-    const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+    const info = infoFor(characterByIndex?.get(otherIdx));
     if (!other || !was || !info) continue;
     let stateFrame;
     if (connectedThisFrame(frames, frameNumber, otherIdx) === true) stateFrame = frameNumber;
@@ -2701,7 +2721,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     for (const otherIdx of playerIndices) {
       if (otherIdx === victimIndex || fits.has(otherIdx)) continue;
       const was = frames[frameNumber - 1].players[otherIdx]?.post;
-      const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+      const info = infoFor(characterByIndex?.get(otherIdx));
       if (!was || !info || !thrownPair.attackerStates.includes(was.actionStateId)) continue;
       const release = getThrowReleaseDamage(info.name, was.actionStateId);
       const moveId = moveIdOf(info.name, was.actionStateId);
@@ -2725,7 +2745,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     for (const { item, vanished, dist } of suspects) {
       const owner = item.owner;
       if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || fits.has(owner)) continue;
-      const info = characters.getCharacterInfo(characterByIndex?.get(owner));
+      const info = infoFor(characterByIndex?.get(owner));
       if (!info || isStuckNeedle(item)) continue;
       // An item with no single figure can still be ruled in. Where what the victim lost falls inside what that item
       // can deal, it could have been the one, so the damage is no longer
@@ -2766,7 +2786,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     for (const shooterIdx of playerIndices) {
       if (shooterIdx === victimIndex || fits.has(shooterIdx)) continue;
       const shooter = frames[frameNumber].players[shooterIdx]?.post;
-      const info = characters.getCharacterInfo(characterByIndex?.get(shooterIdx));
+      const info = infoFor(characterByIndex?.get(shooterIdx));
       if (!shooter || !info || !FIRING_DAMAGES[info.name]) continue;
       if (Math.hypot(shooter.positionX - now.positionX, shooter.positionY - now.positionY) > FIRING_RADIUS) continue;
       if ((now.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) continue;
@@ -2829,7 +2849,7 @@ function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIn
   const fits = new Set();
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex) continue;
-    const info = characters.getCharacterInfo(characterByIndex?.get(otherIdx));
+    const info = infoFor(characterByIndex?.get(otherIdx));
     const other = frames[start].players[otherIdx]?.post;
     if (!info || !other) continue;
     const dist = Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY);
@@ -3603,13 +3623,19 @@ export function resolveAttacker(frame, victimIndex, playerIndices, characterByIn
   if (!frames || typeof frames !== "object") {
     return resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
   }
-  let cache = resolutionCache.get(frames);
+  let byCharacters = resolutionCache.get(frames);
+  if (!byCharacters) {
+    byCharacters = new WeakMap();
+    resolutionCache.set(frames, byCharacters);
+  }
+  const charactersKey = characterByIndex ?? NO_CHARACTER_MAP;
+  let cache = byCharacters.get(charactersKey);
   if (!cache) {
     cache = new Map();
-    resolutionCache.set(frames, cache);
+    byCharacters.set(charactersKey, cache);
   }
   const victim = frame?.players?.[victimIndex]?.post;
-  const key = `${frameNumber}:${victimIndex}:${victim?.lastHitBy ?? "null"}:${victim?.instanceHitBy ?? "null"}`;
+  const key = `${playerIndices?.join(",") ?? ""}:${frameNumber}:${victimIndex}:${victim?.lastHitBy ?? "null"}:${victim?.instanceHitBy ?? "null"}`;
   if (cache.has(key)) return cache.get(key);
   const result = resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
   cache.set(key, result);

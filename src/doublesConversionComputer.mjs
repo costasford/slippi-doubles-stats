@@ -182,19 +182,36 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   // Treat it like an unresolved hit for every purpose below.
   const attributed = resolved && resolved.index != null && resolved.index !== victimIndex ? resolved : null;
 
-  // New-move detection mirrors upstream: reset lastHitAnimation once the
-  // attributed attacker's own animation moves on. If we can't identify one
-  // this frame, we can't do fine-grained animation tracking for them —
-  // fall back to "same move as last time" rather than guessing.
-  if (attributed) {
-    const attackerFrame = frame.players[attributed.index]?.post;
-    // The attacker can be absent from the frame before this one: they were
-    // waiting to respawn and came back on it. Those frames are kept now (see
-    // computeDoublesStats), so nothing here may assume both frames have them.
-    const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index]?.post : undefined;
-    if (!attackerFrame) return false;
-    const actionChangedSinceHit = attackerFrame.actionStateId !== state.lastHitAnimation || attributed.index !== state.lastAttackerIndex;
-    const actionCounter = attackerFrame.actionStateCounter;
+  // New-move detection mirrors upstream, including when it runs.
+  //
+  // Upstream evaluates this on EVERY frame, before it looks at whether the
+  // victim took damage, because its attacker is fixed by the permutation it is
+  // walking. Ours is resolved per hit, so this block used to sit inside
+  // `if (attributed)` -- and `attributed` is only ever set on a damage frame.
+  // The reset therefore never saw the frames between two hits, which is where
+  // the attacker's animation actually changes, so lastHitAnimation stayed set
+  // and every repetition of one move collapsed into a single move entry.
+  //
+  // slp/pummel.slp shows it plainly: ten pummels came out as one move with
+  // hitCount 10 and damage 21.45, where upstream lists ten entries and the
+  // staling is visible across them (3, 2.73, 2.49, 2.28 ... 1.65). Between
+  // pummels the attacker passes through CatchWait, which is exactly the
+  // animation change this test is for. It also read successfulConversions as
+  // 0 of 1 against upstream's 1 of 1, since that asks for more than one move.
+  //
+  // With nobody attributed this frame, the animation followed is the last
+  // attacker's -- state.lastAttackerIndex -- which is the closest thing here to
+  // upstream's fixed attacker, and is the player whose move the open entry
+  // belongs to anyway.
+  if (attributed && !frame.players[attributed.index]?.post) return false;
+  const trackedIdx = attributed ? attributed.index : state.lastAttackerIndex;
+  const trackedFrame = trackedIdx != null ? frame.players[trackedIdx]?.post : undefined;
+  if (trackedFrame) {
+    // The attacker can be absent from the frame before this one, having been
+    // waiting to respawn and come back on it (see computeDoublesStats).
+    const prevAttackerFrame = prevFrame ? prevFrame.players[trackedIdx]?.post : undefined;
+    const actionChangedSinceHit = trackedFrame.actionStateId !== state.lastHitAnimation || (attributed != null && attributed.index !== state.lastAttackerIndex);
+    const actionCounter = trackedFrame.actionStateCounter;
     const prevActionCounter = prevAttackerFrame ? prevAttackerFrame.actionStateCounter : 0;
     const actionFrameCounterReset = actionCounter < prevActionCounter;
     if (actionChangedSinceHit || actionFrameCounterReset) {

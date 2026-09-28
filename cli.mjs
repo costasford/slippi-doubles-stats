@@ -43,12 +43,19 @@ try {
 
 if (!stat.isDirectory() && path.extname(target).toLowerCase() !== ".slp") fail(`Expected a .slp replay or folder, received ${target}`);
 if (outFile && path.resolve(outFile) === path.resolve(target)) fail("The output path must not overwrite the input replay.");
-const files = stat.isDirectory()
-  ? fs
-      .readdirSync(target)
-      .filter((f) => f.toLowerCase().endsWith(".slp"))
-      .map((f) => path.join(target, f))
-  : [target];
+// Recursively, because replay collections are kept in dated subfolders and a
+// flat readdirSync quietly answered for a fraction of one: over the collection
+// this project is developed against it found 2,416 of 5,362 replays -- the rest
+// sitting in 13 subdirectories -- and exited 0 as though that were the lot. A
+// silent partial answer is worse than the "no .slp files found" error the same
+// code gives for a tree with nothing at the top level. Every walk() in scripts/
+// already recurses; this was the one place that did not.
+const walk = (dir) =>
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((entry) => (entry.isDirectory() ? walk(path.join(dir, entry.name)) : entry.name.toLowerCase().endsWith(".slp") ? [path.join(dir, entry.name)] : []))
+    .sort();
+const files = stat.isDirectory() ? walk(target) : [target];
 
 if (files.length === 0) {
   fail(`No .slp files found at ${target}`);

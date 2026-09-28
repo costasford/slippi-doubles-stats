@@ -8,6 +8,7 @@ import { generateDoublesOverallStats } from "./doublesOverall.mjs";
 import { computeKnockouts } from "./doublesKnockouts.mjs";
 import { countMagnifyingGlass } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
+import { Frames } from "@slippi/slippi-js/node";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -81,7 +82,22 @@ export function computeDoublesStats(game) {
   const actionCounts = actionsComputer.fetch();
 
   const lastFrameNumber = frameKeys[frameKeys.length - 1];
-  const playableFrameCount = lastFrameNumber != null ? lastFrameNumber - Math.min(...frameKeys) + 1 : 0;
+  // Counted from Melee's first playable frame, not from the first frame this
+  // file kept.
+  //
+  // It used to be `lastFrameNumber - Math.min(...frameKeys) + 1`, which is the
+  // span of the frames the computers were handed. That is not how long the game
+  // was played for: the kept range starts at the first frame every port is
+  // present on, which is the pre-game countdown at Frames.FIRST (-123), and the
+  // +1 added one more on top. Upstream measures from Frames.FIRST_PLAYABLE
+  // (-39), so this ran 85 frames long on every game, singles and doubles alike.
+  //
+  // It is the divisor for inputsPerMinute and digitalInputsPerMinute, so both
+  // came out low by that fraction: over slp/pummel.slp, 107.69 against
+  // upstream's 116.13, a 7.8% understatement on a short game and about 0.8% on
+  // a three-minute one. The input counts themselves always matched, which is
+  // what made it a pure divisor bug and easy to miss.
+  const playableFrameCount = lastFrameNumber != null ? lastFrameNumber - Frames.FIRST_PLAYABLE : 0;
 
   const knockouts = computeKnockouts(frames, frameKeys, settings);
   const magnifyingGlass = countMagnifyingGlass(frames, frameKeys, settings);

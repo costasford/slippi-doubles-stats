@@ -46,6 +46,16 @@
 // record doesn't name.
 
 import { characters } from "@slippi/slippi-js/node";
+
+// characters.getCharacterInfo throws on a null or undefined id -- "Cannot read
+// properties of undefined (reading 'toString')" -- so every call here that read
+// `characterByIndex?.get(i)` was writing a guard that could not work: the
+// optional chain anticipated a missing map and then handed undefined to a
+// function that crashes on it, and the `?.name` afterwards never ran. Since
+// resolveAttacker is exported, a caller who omits the character map (the fourth
+// of six positional arguments) got a TypeError out of node_modules instead of
+// the documented null. This declines instead.
+const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
 import { getMoveHitFrameWindows, getPummelHitFrame } from "./framedata.mjs";
 
@@ -151,7 +161,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       last: Math.max(...keys),
       playerIndices,
       characterByIndex,
-      names: new Map(playerIndices.map((p) => [p, characters.getCharacterInfo(characterByIndex?.get(p))?.name ?? null])),
+      names: new Map(playerIndices.map((p) => [p, infoFor(characterByIndex?.get(p))?.name ?? null])),
       simsThrough: first - 1,
       tableThrough: first - 1,
       counter: 0,
