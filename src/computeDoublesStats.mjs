@@ -8,7 +8,7 @@ import { generateDoublesOverallStats } from "./doublesOverall.mjs";
 import { computeKnockouts } from "./doublesKnockouts.mjs";
 import { countMagnifyingGlass } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
-import { Frames } from "@slippi/slippi-js/node";
+import { Frames } from "@slippi/slippi-js";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.

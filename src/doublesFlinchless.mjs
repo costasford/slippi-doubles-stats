@@ -27,7 +27,7 @@
 // The magnifying glass is the one thing held out: see src/magnifyingGlass.mjs
 // for why it has no attacker to find.
 
-import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js/node";
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 

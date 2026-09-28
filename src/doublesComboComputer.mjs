@@ -10,7 +10,7 @@
 // resolution instead of a fixed permutation — applied to
 // @slippi/slippi-js's ComboComputer / handleComboCompute.
 
-import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, isDead, Timers } from "@slippi/slippi-js/node";
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, isDead, Timers } from "@slippi/slippi-js";
 import { didDie, lostStock } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 

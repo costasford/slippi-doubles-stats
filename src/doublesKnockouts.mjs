@@ -24,7 +24,7 @@
 // attacker is reconstructed (resolveAttacker) for the last hit the victim took
 // before they died, and the KO goes to whoever really landed it.
 
-import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations } from "@slippi/slippi-js/node";
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations } from "@slippi/slippi-js";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 
 const { getDeathDirection } = animations;

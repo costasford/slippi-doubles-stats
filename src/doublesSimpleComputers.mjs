@@ -29,7 +29,7 @@
 // so each is given that player's own frames instead of the whole game's:
 // see processPerPlayer below.
 
-import { StockComputer, InputComputer, ActionsComputer } from "@slippi/slippi-js/node";
+import { StockComputer, InputComputer, ActionsComputer } from "@slippi/slippi-js";
 import { didDie, isDyingState } from "./doublesKnockouts.mjs";
 
 function selfPermutations(settings) {

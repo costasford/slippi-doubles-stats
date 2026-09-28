@@ -45,7 +45,7 @@
 // the second of two hits on one player on one frame, which the replay's hit
 // record doesn't name.
 
-import { characters } from "@slippi/slippi-js/node";
+import { characters } from "@slippi/slippi-js";
 
 // characters.getCharacterInfo throws on a null or undefined id -- "Cannot read
 // properties of undefined (reading 'toString')" -- so every call here that read

@@ -23,7 +23,7 @@
 // attackerMethod: null, rather than guessing. See Root Cause / Possible
 // fixes in the writeup for why forcing an attribution there is unsafe.
 
-import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, Timers } from "@slippi/slippi-js/node";
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, Timers } from "@slippi/slippi-js";
 import { didDie, lostStock } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 

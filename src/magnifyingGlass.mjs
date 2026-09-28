@@ -52,7 +52,7 @@
 // own lastHitBy names on that frame anyway. Taking a real hit off a real
 // attacker would cost a good deal more, so this errs the cheap way.
 
-import { isDamaged, isGrabbed, isCommandGrabbed } from "@slippi/slippi-js/node";
+import { isDamaged, isGrabbed, isCommandGrabbed } from "@slippi/slippi-js";
 
 const TICK_DAMAGE = 1;
 const EPSILON = 0.001;

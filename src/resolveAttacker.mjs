@@ -16,7 +16,7 @@
 // resolution for held states, so a doubles-aware computer can substitute a
 // real identity for that assumption instead of guessing.
 
-import { State, characters } from "@slippi/slippi-js/node";
+import { State, characters } from "@slippi/slippi-js";
 
 // characters.getCharacterInfo throws on a null or undefined id -- "Cannot read
 // properties of undefined (reading 'toString')" -- so every call here that read
