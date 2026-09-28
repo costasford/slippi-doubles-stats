@@ -127,47 +127,84 @@ victim to whoever the record names:
 - **one is the phantom hit** — `Game_20260713T120109` f2321. The fix is known and
   was measured: it answers this hit and costs three labelled hits. Rejected.
 
-**4. Ninety-six labelled errors — the bulk of the remaining work, and the least
-understood.** Two methods are two thirds of them:
+**4. Ninety-six labelled errors — measured, and they are at the floor of what the
+replay supports.** This was the item labelled "the bulk of the remaining work".
+It has now had its own pass (`scripts/probe-labelled-errors.mjs`), and the answer
+is that it is not work — it is a limit.
+
+Two thirds come from two methods, 45 `move-timing` and 21 `signature-contested`.
+The pass dumps, for the true attacker and the guessed one side by side on all 96
+frames, every signal the resolver has or could have:
 
 ```
-45  move-timing          88 of 96 have the victim in a damage-fall state
-21  signature-contested  57 of 96 had the guess CLOSER than the truth
- 7  paired               damage spread evenly: 32 over 10%, 28 at 6-10, 26 at 3-5, 10 at 2 or under
- 6  exact-damage         no file has more than 3, so there is no single replay to blame
+signal            truth only   guess only   both   neither
+frozeFresh                 8           11     63        14
+freezeMatch               10           20     17        49
+attackFlip                26           23     17        30
+onHitFrame                22           28     11        35
+damageFits                12           30      2        52
+combo > 0                  1            1     94         0
 ```
 
-**Distance is not the lever, and this has been checked rather than assumed.** The
-guess is nearer than the truth on 57 of 96. Per method:
+**Every signal points at the guessed player at least as often as at the true one.**
+`damageFits` is the worst of them: the guessed player's move can deal the observed
+damage on 30 hits where the true attacker's cannot, against 12 the other way. These
+are not hits where evidence was ignored. They are hits where the evidence favours
+the wrong player.
+
+Four hypotheses were tested against these frames and all four fail:
+
+- **distance** — the guess is nearer on 57 of 96, and 21 of `signature-contested`'s
+  22 errors put it 3.4 to 19.8 units away. A cap reaches one error of twenty-two.
+- **the combo-victim blind spot** the signature rule's docstring names
+  (`ftColl_800763C0` writes nothing when the attacker already has a combo victim)
+  is real but **not in the replay**. `currentComboCount` is the count of hits a
+  player has *taken*, not their combo victim; the attacker's pointer is not
+  recorded at all, so the blind spot cannot be closed from replay data. An earlier
+  draft of this file called it testable. It is not.
+- **projectiles in flight.** 37 of 96 have the true attacker in a damage state —
+  in hitstun themselves, so their current animation is not an attack and has no
+  hit window to be on. That looked like a projectile they had fired earlier, and
+  it is not: only **4 of the 37** have any item of theirs on screen. 33 have none
+  anywhere. These are **trades** — they swung, connected, and were knocked into
+  hitstun before the victim's percent moved.
+- **the spent-swing gap.** `swingAlreadyHitVictim` can only find an earlier hit
+  when that hit's own `lastHitBy` names the player, which in doubles is often
+  blank. The guessed player had already hit this victim within 20 frames on 30 of
+  96, and on **12** of those the earlier hit was unlabelled, so the check is blind
+  to it. But the *true* attacker had also hit the victim recently on 20 of 96, so
+  loosening it cuts both ways — and the only sound way to see an unlabelled earlier
+  hit is the attack-instance record, which does not exist on the 78% of replays
+  these rules are for. Freezing is not proof: in a pile-up a candidate's freeze may
+  be from hitting somebody else.
+
+The number that closes it. For each error, how far back was the true attacker last
+on a known hit frame of their own move?
 
 ```
-signature-contested   guessDist 3.4 .. 19.8 on 21 of 22, one outlier at 102.3
-                      guess farther than the truth on only 4 of 22
-move-timing           guessDist 1.2 .. 30.6, inside the radius by construction
-                      guess farther than the truth on 25 of 47 — a coin flip
+on a hit frame within 4 frames (reachable now, MOVE_TIMING_LOOKBACK is 4):   44
+5 to 20 frames back:                                                          5
+never on a hit frame within 20 frames at all:                                47
 ```
 
-So a distance cap on `signature-contested` would reach **one error of twenty-two**.
-In almost every case the player it picks really is standing next to the victim.
-An earlier draft of this section proposed that cap as a quick win; the numbers
-above are why it is not one.
+**For 47 of 96 the true attacker is never on a known hit frame anywhere in the
+preceding 20 frames**, so no timing rule at any lookback depth can reach them. The
+44 that are reachable are already reachable — `move-timing` looks four frames back
+today and still picks the other candidate, because the other candidate qualifies
+too and the table above says its evidence is no worse. The 5 in between sit past a
+lookback that was already swept (2→58, 3→59, 4→57, 5→59, 6→59, 8→60 wrong answers;
+4 was the best and deeper is worse).
 
-**The real lead is already written down in the signature rule's own docstring**,
-and it is structural rather than geometric. `ftColl_800763C0` writes the
-attacker's side of a hit only when they have no combo victim yet, or the person
-they hit is the combo victim they already had; otherwise it writes nothing. So an
-attacker already working on one player **leaves no trace when they hit another**,
-which in doubles happens constantly — and the docstring records the measurement:
-of 218 hits whose true attacker showed nothing at all, **213 had a live combo
-count**. The rule cannot see the true attacker in those cases, while a bystander
-who happens to be swinging is perfectly visible.
+So: **96 of 197,143 labelled hits, 0.049%, and the binding constraint is missing
+discriminating evidence rather than a missing rule.** Every one of them is a frame
+where two players are both beside a victim in hitstun, both with a live claim, and
+the replay records nothing that separates them. The honest thing is to stop here
+and say so, rather than build a rule that trades these for hits elsewhere — which
+is what every attempt of that shape in this file's history has measured out to.
 
-That says the fix is not a filter on the candidate the rule picks but a way to
-credit a candidate who shows *nothing* and has a live combo count on somebody
-else. `currentComboCount` is already in the cached field set, so it is testable
-without new instrumentation. It is a new rule rather than a tweak and wants its
-own pass. The victim being in a damage-fall state on 88 of 96 is consistent with
-it: a player already in hitstun is exactly who an attacker mid-combo is hitting.
+Worth keeping in proportion: these are never asked in production (a labelled hit
+has a valid `lastHitBy`), and their value is as the proxy for the pre-3.16 broken
+hits nothing can check. As a proxy, 99.95% is the number.
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -184,16 +221,23 @@ the rest.
 1. ~~the `fox-special` damage check~~ — **done**, and it was a freeze check, not a
    damage check. 1 fixed, 0 broken. See item 2.
 2. the ground-truth exception for item 1 — broken hits read 7,171 / 0, honestly
-3. the combo-count rule in item 4. This is where the remaining accuracy is: 66 of
-   the 96 labelled errors come from the two methods it would serve, and the decomp
-   already says why they fail. Biggest piece of work on this list by some way.
+3. ~~the combo-count rule~~ — **withdrawn on measurement.** See item 4: the field
+   it needs is not in the replay, and 47 of the 96 have a true attacker who is
+   never on a known hit frame at all. The labelled population is at its floor.
 4. the two far-projectile flinchless errors in item 2, which share one shape — a
-   projectile losing to a nearer body
+   projectile losing to a nearer body. Now the largest remaining code item, and it
+   is two hits.
 
-Items 5 and 6 are not reachable by code at all. The one thing this list has taught
-twice now is that a lead which looks obvious from an error row — a damage check, a
-distance cap — is usually not the mechanism; check the frames before writing it
-down as a plan.
+Items 5 and 6 are not reachable by code at all.
+
+**With item 4 withdrawn, there is very little code left on this list.** Two
+flinchless errors sharing one shape, one ground-truth exception, and thirteen
+flinchless hits that nobody is credited for. Everything else needs replays.
+
+This list has now taught the same lesson three times: a lead that looks obvious
+from an error row — a damage check, a distance cap, a combo counter — is usually
+not the mechanism. Check the frames before writing it down as a plan. All three of
+those were written here as quick wins and all three were wrong.
 
 ## 1. The one broken hit still wrong — and the two that no longer are
 
