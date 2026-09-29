@@ -1226,10 +1226,29 @@ Two of those three are right and the reason for the third was wrong:
   its input range at the clamp. Every grounded hit in the band between `+14C` and
   `+150` is currently mispredicted.
 
-**Measured, all three that matter.** The decomp ships no game data and the disc image is
-not on this machine, so these went the way `x1A4` (1.5) and `x128` (0.5) went: measured
-from the corpus. `scripts/probe-sakurai-constants.mjs`, over 115,891 hits from moves
-whose only angle is 361, with the victim frozen so the recorded vector is this hit's:
+**Read off the disc, and the measurement agreed to the digit.** The values are in
+`PlCo.dat`, whose one root `ftLoadCommonData` is a pointer array whose first entry is
+`ftCommonData` (`fighter.c`: `p_ftCommonData = pData[0]`).
+`scripts/read-ftcommondata.mjs` reads them, and **checks itself first**: `+128` and
+`+1A4` are the two constants this project had only ever measured from replays, so if
+they come out at 0.5 and 1.5 the offset arithmetic is right. They do, exactly.
+
+```
++144   0.78539819 rad = 45.0000 deg    the airborne angle
++148  44.000000                        the grounded ramp's maximum, in degrees
++14C  32.000000                        the knockback a grounded victim needs to leave 0
++150  32.099998                        the knockback the ramp tops out at
+```
+
+So a victim **airborne** when hit goes at **45 degrees**; a **grounded** one at **0 below
+32 knockback** and **44 above 32.1**. The ramp between them is **one tenth of a
+knockback unit wide** — which is why measuring it could only ever see a step, and the
+earlier conclusion that `x150` sat "close enough to `x14C` that the ramp is narrower
+than the prediction's own error" was right for the right reason.
+
+The measurement got there first and got there right, which is worth recording as a
+check on the method rather than as redundancy. `scripts/probe-sakurai-constants.mjs`,
+over 115,891 hits from moves whose only angle is 361 with the victim frozen:
 
 ```
 x144, airborne        median exactly 45.00 deg, n=95,491   (45.0 bucket 60.2%)
@@ -1244,15 +1263,40 @@ predicted kb    n      zero%    median angle
   >=50       3332      0.5%         44.00
 ```
 
-**45 and 44 are two different constants, not one value rounded twice.** That is the
-correction to section 2c: the airborne branch gives 45, the grounded ramp clamps at 44,
-and this section originally read the split as `atan2` noise. The remaining zeros above
-32 track the 2% error in the predicted knockback, which smears a sharp threshold.
+Median 45.00 against a disc value of 45.0000, median 44.00 against 44.000000, and a
+collapse at the bin starting at 32 against a threshold of 32.000000. The residual zeros
+above 32 track the 2% error in the predicted knockback, which smears a sharp threshold.
 
-`x150`, where the ramp reaches its clamp, **could not be resolved**: the transition from
-0 to 44 is a step at this precision, so `x150` sits close enough to `x14C` that the
-ramp between them is narrower than the knockback prediction's own error. A step at 32 is
-the practical model, and saying so is more honest than fitting a slope to noise.
+**45 and 44 are two different constants, not one value rounded twice.** That is the
+correction to section 2c, and the disc settles it: the airborne branch is a float at
+exactly 45 degrees, the grounded clamp is a separate float at 44.
+
+### And four constants nobody went looking for
+
+The same read hands over the rest of the structure, and four of them matter here:
+
+```
++198  0.333333    hitlag's damage coefficient
++19C  3.000000    hitlag's constant term
++1A0  0.666667    a crouching victim's hitlag multiplier
++7E8 / +7EC  260 / 280   the knockback-angle range that sets the meteor flag
+```
+
+- **`ftCommon_CalcHitlag` is `(int)((int)(dmg / 3 + 3) * mul)`.** Section 2b carries that
+  formula with the coefficients unnamed; they are 1/3 and 3.
+- **A crouching victim's freeze is exactly two thirds of the attacker's.** The freeze rule
+  tested "shorter" rather than that value, and the measured pairing table both confirms
+  the multiplier and refuses the tightening: every shorter pairing with a crouched
+  majority is exactly `floor(attacker x 2/3)` — 7 to 4, 6 to 4, 5 to 3, 4 to 2, 8 to 5,
+  3 to 2 — but **5 to 4 happens 28 times, 19 of them crouched**, and `floor(5 x 2/3)` is
+  3. Something else is on those, so the loose test is the one that survives them.
+  Measured both ways over the whole collection: identical, freeze 593/2 and 197,253/86
+  on both arms. The rule keeps the loose form as a decision now rather than an
+  approximation, and `resolveAttacker.mjs` says why.
+- **Knockback angles 260 to 280 are the meteor range.** `ftColl_8007AC68` returns true
+  for an angle in that band and the caller sets a flag on the victim; those angles point
+  down, so this is the meteor-cancel window. Nothing here models meteor cancelling, and
+  it is now findable if a spike ever needs distinguishing from an ordinary downward hit.
 
 **Why it is the highest-value item here:** 3,662 of the 6,705 hitboxes in
 `framedata-disc.json` carry angle 361. That is **54.6%** of the table, and the launch
@@ -1359,6 +1403,14 @@ governed by 8a's ramp instead, which is why fighter moves on grounded victims re
 degrees while Falco's laser on grounded victims reads 0 — the same state test, opposite
 answers, because the laser's knockback is below the threshold and a fighter's is not.
 
+**And a second correction, from the disc.** `max_grounded_kb_on_landing` at
+`ftCommonData+164` reads **8.3**, and it caps a *velocity* (`xF0_ground_kb_vel`, taken
+from `x8c_kb_vel.x`), not knockback units. Launch speeds in this corpus run about 1 to 6
+units a frame, so the clamp almost never binds — which means **it does not explain the
+0.17 residue cluster**, as this section first claimed. That cluster is still unexplained.
+The projection onto the floor normal is real; the clamp is a red herring at the speeds
+that actually occur.
+
 What it does explain:
 
 - grounded victims fitting the launch formula at **83.84%** against **93.71%** airborne
@@ -1449,10 +1501,11 @@ Worth one more attempt, though 8a now answers the question they were wanted for.
    99.78% and buys nothing as a veto; see 8c for the numbers and for why.
 3. **8b, the throw hitbox command.** Bounded extractor work against a countable pile,
    and now the only item here with a population attached to it.
-4. **8d, grounded projection and the clamp.** One constant, and it should account for
-   the 0.17 residue cluster. Note the scope correction in 8d: it applies to a victim who
-   **lands** mid-knockback, not to one hit while standing — 8a's grounded ramp is what
-   governs the latter, and the two were conflated when 8d was first written.
+4. **8d, grounded projection.** Two corrections since, both in 8d: it applies to a victim
+   who **lands** mid-knockback rather than one hit while standing, and the clamp reads 8.3
+   as a *velocity*, which at the 1-to-6 speeds this corpus sees almost never binds. So it
+   does not account for the 0.17 cluster after all, and that cluster is back to
+   unexplained. The projection itself is still worth modelling.
 5. **8f's two flags.** Cheap, and they need netting rather than deriving.
 
 **Three of the five leads from this survey have now been measured, and two of the three

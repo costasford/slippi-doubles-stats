@@ -1,0 +1,123 @@
+// The game's common fighter constants, read first-hand off the disc.
+//
+// Every mechanic this project models has needed a constant the decompilation does not
+// contain. It reconstructs the executable and ships no game data at all, so
+// ftCommonData's field NAMES are in `src/melee/ft/types.h` and its values are not
+// anywhere in the repository -- which is why the electric hitlag multiplier was
+// measured over 7,685 hits (1.5) and the halving on a grabbed victim over the corpus
+// (0.5), rather than looked up.
+//
+// They are on the disc. `PlCo.dat` holds one root, `ftLoadCommonData`, and fighter.c
+// says what it is: `p_ftCommonData = pData[0]`, so the root is a pointer array whose
+// first entry is the structure. From there every field is at the offset types.h gives
+// it, and this prints the ones the project has a use for.
+//
+// The read checks itself. `+128` and `+1A4` are the two constants this project already
+// knew from replays, so if they come out at 0.5 and 1.5 the offset arithmetic is right
+// and the rest of the numbers can be trusted. If they do not, nothing below means
+// anything, and the script says so rather than printing a table that looks fine.
+//
+// Usage: node scripts/read-ftcommondata.mjs <disc image>
+import fs from "node:fs";
+
+const iso = process.argv[2];
+if (!iso) {
+  console.error("usage: node scripts/read-ftcommondata.mjs <disc image>");
+  process.exit(1);
+}
+
+const fd = fs.openSync(iso, "r");
+const read = (offset, length) => {
+  const buf = Buffer.alloc(length);
+  fs.readSync(fd, buf, 0, length, offset);
+  return buf;
+};
+
+// The file system table, as scripts/build-framedata-disc.mjs reads it: its offset is at
+// 0x424 and its size at 0x428, twelve-byte entries then a string table.
+const header = read(0, 0x440);
+const fst = read(header.readUInt32BE(0x424), header.readUInt32BE(0x428));
+const entryCount = fst.readUInt32BE(8);
+const stringTable = entryCount * 12;
+const nameAt = (nameOffset) => {
+  let end = stringTable + nameOffset;
+  while (end < fst.length && fst[end] !== 0) end++;
+  return fst.subarray(stringTable + nameOffset, end).toString("latin1");
+};
+let entry = null;
+for (let i = 1; i < entryCount; i++) {
+  const at = i * 12;
+  if (fst[at] === 1) continue;
+  const nameOffset = (fst[at + 1] << 16) | (fst[at + 2] << 8) | fst[at + 3];
+  if (nameAt(nameOffset) === "PlCo.dat") entry = { offset: fst.readUInt32BE(at + 4), size: fst.readUInt32BE(at + 8) };
+}
+const discId = header.subarray(0, 6).toString("latin1");
+if (!entry) {
+  console.error(`${iso} (${discId}) has no PlCo.dat`);
+  process.exit(1);
+}
+
+// The HSD archive, again as extract-hitboxes.mjs reads one.
+const DATA = 0x20;
+const data = read(entry.offset, entry.size);
+const dataSize = data.readUInt32BE(0x04);
+const relocCount = data.readUInt32BE(0x08);
+const rootCount = data.readUInt32BE(0x0c);
+const relocStart = DATA + dataSize;
+const rootStart = relocStart + relocCount * 4;
+if (rootCount !== 1) console.log(`note: PlCo.dat has ${rootCount} roots, expected 1`);
+const rootOffset = data.readUInt32BE(rootStart);
+const commonOffset = data.readUInt32BE(DATA + rootOffset);
+const f32 = (offset) => data.readFloatBE(DATA + commonOffset + offset);
+const u32 = (offset) => data.readUInt32BE(DATA + commonOffset + offset);
+
+console.log(`${discId}, PlCo.dat ${entry.size} bytes: ftLoadCommonData @0x${rootOffset.toString(16)}, ftCommonData @0x${commonOffset.toString(16)}\n`);
+
+const CHECKS = [
+  [0x128, 0.5, "halving on a grabbed victim", "measured over the corpus"],
+  [0x1a4, 1.5, "electric hitlag multiplier", "measured over 7,685 hits"],
+];
+let ok = true;
+console.log("self-check, against the two this project already knew from replays");
+for (const [offset, expected, what, how] of CHECKS) {
+  const got = f32(offset);
+  const good = Math.abs(got - expected) < 1e-5;
+  if (!good) ok = false;
+  console.log(`  +${offset.toString(16).toUpperCase().padEnd(4)} ${what.padEnd(30)} ${got.toFixed(6)}   expected ${expected} (${how})   ${good ? "ok" : "MISMATCH"}`);
+}
+if (!ok) {
+  console.error("\nThe self-check failed, so the offsets are being read against the wrong base and");
+  console.error("nothing else this would print means anything. Not printing it.");
+  process.exit(1);
+}
+
+const FIELDS = [
+  ["hitlag", 0x198, "f", "damage coefficient -- ftCommon_CalcHitlag's x198"],
+  ["hitlag", 0x19c, "f", "constant term -- x19C"],
+  ["hitlag", 0x1a0, "f", "a crouching victim's multiplier -- x1A0"],
+  ["hitlag", 0x1a4, "f", "an electric hit's multiplier on the victim -- x1A4"],
+  ["the Sakurai angle", 0x144, "rad", "the airborne angle -- x144_radians"],
+  ["the Sakurai angle", 0x148, "f", "the grounded ramp's maximum, in degrees -- x148"],
+  ["the Sakurai angle", 0x14c, "f", "the knockback a grounded victim needs before the angle leaves 0 -- x14C"],
+  ["the Sakurai angle", 0x150, "f", "the knockback the ramp reaches its maximum at -- x150"],
+  ["knockback", 0x164, "f", "max_grounded_kb_on_landing, the cap on a landing victim's grounded knockback"],
+  ["knockback", 0x154, "f", "the scale ftCo_ScaleBy154 applies"],
+  ["knockback", 0x128, "f", "the damage a hit on a grabbed victim deals to everyone but their holder"],
+  ["the meteor flag", 0x7e8, "u", "unk_kb_angle_min -- ftColl_8007AC68's lower bound"],
+  ["the meteor flag", 0x7ec, "u", "unk_kb_angle_max -- its upper bound"],
+];
+let group = null;
+for (const [g, offset, kind, what] of FIELDS) {
+  if (g !== group) {
+    console.log(`\n${g}`);
+    group = g;
+  }
+  const value = kind === "u" ? String(u32(offset)) : f32(offset).toFixed(kind === "rad" ? 8 : 6);
+  const extra = kind === "rad" ? `  = ${((f32(offset) * 180) / Math.PI).toFixed(4)} deg` : "";
+  console.log(`  +${offset.toString(16).toUpperCase().padEnd(4)} ${value.padStart(12)}${extra.padEnd(18)}  ${what}`);
+}
+console.log("");
+console.log("The Sakurai angle's four, put together (ftCo_Damage_CalcAngle): a victim airborne");
+console.log(`when hit is launched at ${((f32(0x144) * 180) / Math.PI).toFixed(2)} degrees; a grounded one at 0 below ${f32(0x14c).toFixed(1)} knockback and`);
+console.log(`at ${f32(0x148).toFixed(0)} above ${f32(0x150).toFixed(1)}. The ramp between those two is ${(f32(0x150) - f32(0x14c)).toFixed(2)} knockback units wide, which is`);
+console.log("why measuring it from replays could only ever see a step.");

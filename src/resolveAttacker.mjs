@@ -1165,6 +1165,25 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
     const now = frames[frameNumber]?.[group]?.[playerIdx]?.post;
     const before = frames[frameNumber - 1]?.[group]?.[playerIdx]?.post;
     if (!now || !before || now.percent > before.percent || !freshHitlag(now, before)) continue;
+    // "Shorter" rather than the exact multiplier, and that is now a decision rather
+    // than an approximation. A crouching victim's freeze is multiplied by
+    // p_ftCommonData->x1A0, read first-hand off the disc at exactly 0.666667
+    // (scripts/read-ftcommondata.mjs, on a read whose self-check lands +128 at
+    // 0.500000 and +1A4 at 1.500000 -- the two constants this project had only ever
+    // measured from replays). So the temptation is to demand
+    // floor(the attacker's x 2/3).
+    //
+    // The measured pairing table backs the multiplier and refuses the tightening at the
+    // same time (reference/freeze-pairing.json). Every shorter pairing with a crouched
+    // majority is exactly it -- 7 to 4, 6 to 4, 5 to 3, 4 to 2, 8 to 5, 3 to 2 -- which
+    // is the mechanic confirmed. But 5 to 4 occurs on 28 pairings of which 19 are
+    // crouched, and floor(5 x 2/3) is 3, so the bare multiplier calls a pairing that
+    // happens 19 times impossible. Something else is on those, and until it is known
+    // the looser test is the one that survives them.
+    //
+    // Measured either way over the whole collection: identical. freeze 593/2, every
+    // labelled hit 197253/86, 225 left open, on both arms. So this costs nothing today
+    // and the exact form would only narrow what the rule tolerates tomorrow.
     if (now.hitlagRemaining === victimHitlag || (crouched && victimHitlag < now.hitlagRemaining)) return true;
     // The same hit, counted out differently on each side. Equal is still
     // allowed above, because a state whose hitboxes disagree -- Falcon's knee
