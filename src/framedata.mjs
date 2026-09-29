@@ -783,15 +783,13 @@ export function getMoveHitboxDamages(characterName, actionStateId) {
  *   has no hitbox for this state
  */
 export function getMoveHitboxAngles(characterName, actionStateId) {
-  const moves = movesFor(characterName);
-  if (!moves) return null;
-  const keys = universalKeys(characterName, actionStateId);
-  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
+  // Derived from getMoveHitboxes rather than repeating its lookup. The two had the
+  // same body and then diverged: the floor attacks, ledge attacks and pummel reach
+  // the disc by subaction name (DISC_ONLY_STATE_ACTIONS) and only getMoveHitboxes
+  // learned how, which left two functions reading one table with different coverage.
   const angles = new Set();
-  for (const move of entries) {
-    for (const hitbox of discHitboxes(characterName, move) ?? []) {
-      if (typeof hitbox?.angle === "number") angles.add(hitbox.angle);
-    }
+  for (const hitbox of getMoveHitboxes(characterName, actionStateId) ?? []) {
+    if (typeof hitbox?.angle === "number") angles.add(hitbox.angle);
   }
   return angles.size ? [...angles].sort((a, b) => a - b) : null;
 }
