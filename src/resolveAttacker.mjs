@@ -1688,6 +1688,16 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (connected.filter((c) => c === true).length === 1 && !connected.includes(null)) narrowed = [live[connected.indexOf(true)]];
     if (narrowed.length !== 1) narrowed = disambiguateByFreshHit(live, frame, prevFrame);
     if (narrowed.length !== 1) narrowed = disambiguateByGrabProximity(narrowed, frame, victimIndex);
+    // Tried and deleted: the victim's own launch as one more tie-breaker here, only
+    // where this chain has given up. It looked strictly better than asking the same
+    // question at the end of the chain, because resolveViaLaunchSpeed has to consider
+    // every player while this set has already been filtered to players mid-move with
+    // a hitbox out -- and because with more than one candidate still standing the
+    // method returns null below, so it could only turn a refusal into an answer.
+    // Measured over the scoreable set it changes **nothing**: not one answer, not one
+    // hit left open. By the time disambiguateByGrabProximity has run, this chain has
+    // either settled on one candidate or the launch does not separate the survivors
+    // either.
     if (narrowed.length === 1) chosen = narrowed[0];
   }
   if (chosen === null) return null;
