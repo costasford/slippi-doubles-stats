@@ -977,7 +977,20 @@ const MOVE_TIMING_LOOKBACK = 4;
 // magnifying-glass tick and a throw's release. Over replays 401-600, 9 right
 // and 13 wrong answers left open; the 2 right answers lost were both phantom
 // hits.
-const MOVE_DAMAGE_CEILING = 1.15;
+// The ceiling has never been justified here, and the floor now can be exactly.
+//
+// ft_80089118 subtracts one slot value per matching entry from 1.0, and the nine slot
+// values are 0.09 down to 0.01 -- read off the disc at ftLoadCommonData's pData[3],
+// where fighter.c puts Fighter_804D6548 (scripts/read-ftcommondata.mjs). Nine matching
+// entries is the most the loop counts, so the smallest factor there is is
+// 1 - (0.09 + 0.08 + ... + 0.01) = 1 - 0.45 = 0.55 exactly. The floor is not slop; it is
+// the arithmetic minimum, and the measurement that set it at 55% was recovering a
+// constant rather than fitting one.
+//
+// Nothing above 1.0 comes from staling, and a charged smash's scaling is already inside
+// range.max (see the charge test in test/framedata.test.mjs), so the ceiling should need
+// no more than float rounding. SDS_MOVE_DAMAGE_CEILING sweeps it.
+const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
 const STALE_DAMAGE_FLOOR = 0.55;
 const HELD_DAMAGE_SCALE = 0.5;
 
