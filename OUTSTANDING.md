@@ -6,11 +6,19 @@ open. The last error was the replay's own record naming the wrong player, which 
 now corrected through `scripts/known-bad-truth.json` on evidence the replay itself
 supplies.
 
+Labelled hits moved for the first time in a while: **197,243 right against 86
+wrong**, from 197,081 / 92. The gain is section 2c — Melee's knockback formula run
+backwards, so a candidate's move predicts how fast the victim should have been
+launched and the replay says how fast they were. 162 more hits answered, six fewer
+wrong, 154 fewer left open. Combined across all three populations that is **207,882
+right against 87 wrong, 99.958%**, from 207,720 against 93.
+
 ## Where it stands
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,081 / 92 | 3,468 / 1, 42 open (9 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,243 / 86, 235 open | 3,468 / 1, 42 open (9 genuinely) |
+| *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16) | 2,597, none left open | 92,091 / 34 | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
@@ -129,12 +137,20 @@ victim to whoever the record names:
 - **one is the phantom hit** — `Game_20260713T120109` f2321. The fix is known and
   was measured: it answers this hit and costs three labelled hits. Rejected.
 
-**4. Ninety-two labelled errors — a large share are two players hitting the victim
+**4. Eighty-seven labelled errors — a large share are two players hitting the victim
 on the same frame, which the data model cannot represent.**
 
-This item has had two passes. The first concluded "no signal discriminates" and
+This item has had **four** passes. The first concluded "no signal discriminates" and
 called it a floor. That was right about the outcome and wrong about the reason, and
 the second pass found the reason.
+
+Everything below is written against the 92 the first three passes worked on, and is
+left that way on purpose: those are the figures the conclusions were drawn from, and
+restating them against 87 would make them untraceable. The fourth pass is
+**section 2c**, which found the one signal that does discriminate — the victim's own
+launch velocity — and took the count from 92 to 87 while closing 154 of the 389 hits
+that were left open. Nine of the errors it removed came from
+`signature-contested`; the four it added are new residue.
 
 `scripts/probe-labelled-errors.mjs` dumps, for the true attacker and the guessed one
 side by side on every error frame, each signal the resolver has:
@@ -250,9 +266,10 @@ multi-contributor model rather than a veto.
   was asking whether hitstun hitbox damage fits. Restricted to frames where
   neither candidate is in hitstun: truth 5, guess 8, both 2, neither 18.
 
-**92 of 197,173 labelled hits, 0.047%.** Never asked in production, where a labelled
-hit has a valid `lastHitBy`; their value is as the proxy for the pre-3.16 broken hits
-nothing can check.
+**92 of 197,173 labelled hits, 0.047%** at the time of this pass; **86 of 197,329
+now**, after section 2c. Never asked in production, where a labelled hit has a valid
+`lastHitBy`; their value is as the proxy for the pre-3.16 broken hits nothing can
+check.
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -278,18 +295,30 @@ the rest.
    radius tuned for needles. 7 fixed, 1 broken. It also turned up a duplicate-item
    double-counting bug in the damage cap.
 
-Items 5 and 6 are not reachable by code at all.
+5. ~~"nothing left is a mechanism waiting to be found"~~ — **wrong, and it was the
+   largest single gain on this list.** That sentence stood here after item 4 was
+   traced to two attackers on one damage event, and the reasoning behind it was
+   sound: every signal the resolver had pointed the wrong way on the residue. What
+   it missed is that every one of those signals reads the **attacker's** side of a
+   hit. The victim's side was sitting unread in `selfInducedSpeeds`, and Melee's
+   knockback formula runs backwards through it. See section 2c: 161 more hits right,
+   five fewer wrong, 154 fewer open.
 
-**Everything reachable on this list has now been done.** What remains is one
-flinchless error that is a single hit rather than a class, nine flinchless hits
-that share no shape (one of them the measured-and-rejected phantom fix), and
-character coverage. Nothing left is a mechanism waiting to be found; the next real
-gain comes from replays.
+Items 5 and 6 of the list above — character coverage, and the 4,159 replays with no
+ground truth at all — are not reachable by code.
 
-This list has now taught the same lesson three times: a lead that looks obvious
-from an error row — a damage check, a distance cap, a combo counter — is usually
-not the mechanism. Check the frames before writing it down as a plan. All three of
-those were written here as quick wins and all three were wrong.
+What remains: one flinchless error that is a single hit rather than a class, nine
+flinchless hits that share no shape (one of them the measured-and-rejected phantom
+fix), three new errors from section 2c's two rules, and character coverage.
+
+This list has now taught the same lesson four times: a lead that looks obvious from
+an error row — a damage check, a distance cap, a combo counter, a reach cap — is
+usually not the mechanism. Check the frames before writing it down as a plan. All
+four were written here or in a commit as quick wins and all four were wrong.
+
+And it has taught the opposite lesson once, which is worth more: **"no signal
+discriminates" is a claim about the signals that were tried.** The right response to
+it is to ask what the replay records that nothing has read yet.
 
 ## 1. Broken hits: none wrong — the three that were, and how each closed
 
@@ -535,7 +564,7 @@ note at `ownHitlag` about returning `null` rather than `false` "where it can't b
 told" -- but the distinction is not applied consistently, and the measured table
 above is what a future rule should be checked against instead of intuition.
 
-## 2c. A fourth channel: the angle the victim was actually launched at
+## 2c. A fourth channel: what the victim's own launch says
 
 Every signal that has misled this work reads the attacker's side of a hit -- their
 freeze, their distance, their move's damage. The replay also records the victim's
@@ -545,40 +574,91 @@ been keeping them all along.
 
 Melee's knockback is closed-form and every parameter is already extracted: all
 6,705 hitboxes in `src/data/framedata-disc.json` carry `angle`,
-`knockbackGrowth`, `baseKnockback` and `weightSetKnockback`. Magnitude would need
-the victim's weight as well, but the **angle** needs nothing but the hitbox, so it
-is the cheap decisive test of whether the channel is real.
+`knockbackGrowth`, `baseKnockback` and `weightSetKnockback`. The angle needs
+nothing but the hitbox, so it went first. The **magnitude** turned out to be the
+real signal, and it is now a shipped rule -- `src/knockback.mjs` holds the formula
+and `resolveViaLaunchSpeed` uses it.
 
-Measured over 300 games (`scripts/probe-knockback-angle.mjs`), on labelled hits
-whose move has one unambiguous, non-Sakurai hitbox angle:
+```
+KB = (((((p/10 + p*d/20) * (200/(w+100)) * 1.4) + 18) * s/100) + b)
+launch speed = KB * 0.03,  shedding 0.051 a frame once the victim moves
+```
+
+`p` the victim's percent after the hit, `d` the hitbox's damage, `w` the
+**victim's** weight (`src/data/weights.json`, "Weight" rev 2050613), `s` the
+hitbox's `knockbackGrowth`, `b` its `baseKnockback`. Weight-set knockback replaces
+the percent-dependent part: `p` is fixed at 10 and `d` at `weightSetKnockback`, so
+a Shine launches the same at 0% as at 100%.
+
+### Which inputs the formula takes, settled by measuring all three readings
+
+Over labelled hits from single-hitbox moves, 200 replays
+(`scripts/probe-launch-speed.mjs`):
+
+| reading | within 2% | of the staled hits |
+|---|---|---|
+| staled `d`, actual `p` | 66.60% | 45.08% |
+| **fresh `d`, actual `p`** | **89.10%** | **88.15%** |
+| fresh `d`, fresh `p` | 78.48% | 70.00% |
+
+Stale-move negation cuts the damage the victim **takes** while the knockback comes
+off the hitbox's **fresh** figure, against the percent the victim actually ended up
+at. The hit that showed it: a Jigglypuff bair dealing a staled 9.36 at 159.03%
+predicts 4.898 from the 9.36 and 5.841 from the fresh 12 -- the replay recorded
+5.819.
+
+### When the channel can be read at all
+
+A hit freezes both sides, so a victim with **no hitlag on the damage frame was not
+hit by an ordinary hitbox** and whatever their launch vector holds came from an
+earlier hit, mid-decay:
+
+```
+victim froze             n=6181   91.07% within 2%
+no freeze, not a throw   n=  74    0.00%
+no freeze, a throw       n=  68    7.35%
+```
+
+That is the silence criterion, and it is read off the victim rather than modelled --
+which is the distinction freezing's own silence took a while to learn (section 2b).
+It also explains the strangest row in the item sweep: **10,970 Fox laser hits
+reading as a 90-degree launch.** The laser is flinchless, so it launches nobody, and
+`attackX` decays to zero before `attackY` does -- leaving pure vertical residue from
+whatever hit the victim last.
+
+### Two mechanics the residue named
+
+Both matter because a rule reading this channel treats "your move cannot have
+produced this launch" as "your move did not land", so every systematic miss is a
+false veto waiting to happen.
+
+- **Crouch cancelling**, ×2/3. Crouched victims fit the plain formula at 17.61% of
+  159 against 93.01% for the rest, and 0.67 and 0.66 are the two commonest
+  measured/predicted ratios among all misses.
+- **One frame of decay**, −0.051. A record written after one frame of it is short by
+  a fixed amount, which shows up as a ratio that gets worse the smaller the launch
+  -- exactly the 0.93 to 0.98 band.
+
+Together: 89.10% → 90.59% → **91.21%**, and 92-95% across every launch size among
+the hits where the victim froze.
+
+### The angle: real, resolved, and subsumed
+
+The angle came first and is still true. Over labelled hits whose move has one
+unambiguous, non-Sakurai hitbox angle (`scripts/probe-knockback-angle.mjs`):
 
 ```
 taking the attacker's facing alone     54.90% within 1 degree
 allowing either horizontal sign        91.71% within 1 degree
-                                       98.90% within 30 degrees
                                   4 of 3,002 beyond 90 degrees
 ```
 
-Fox's Firefox at 80 degrees records as 80. Falco's Shine at 84 records as 84.
-Falcon at 90 records as 90. That is the formula, not a correlation.
+Fox's Firefox at 80 records as 80. Falco's Shine at 84 records as 84. That is the
+formula, not a correlation.
 
-**Why it matters more than its accuracy:** it is orthogonal to everything that has
-gone wrong. It does not need the attacker to have frozen, which is what makes it
-the only channel that speaks to the `nobodyConnected` bucket of section 4 -- the
-projectiles and throw releases that freeze nobody on the attacking side, 16.6% of
-all hits. It does not need distance, which is actively misleading on 57 of the 92.
-And it needs no attack-instance record, so it works on the 4,159 pre-3.16 replays
-where nothing can currently be checked at all.
-
-Against the residue it speaks to every bucket: whichever candidate's move could
-have launched the victim in the direction they actually went is the one that did.
-
-### The Sakurai angle is not a wildcard — it is one of the most determinate
-
-361 is a marker telling the game to compute an angle at runtime, and it is on a very
-large share of Melee's hitboxes: Marth's tilts and aerials, Jigglypuff's aerials,
-every forward throw checked. So the channel's reach depended entirely on whether it
-could be resolved. Measured over 14,826 labelled hits from moves whose *only* angle
+**The Sakurai angle is not a wildcard -- it is one of the most determinate.** 361 is
+a marker telling the game to compute an angle at runtime, and it is on a very large
+share of Melee's hitboxes. Over 14,826 labelled hits from moves whose *only* angle
 is 361 (`scripts/probe-sakurai-angle.mjs`):
 
 ```
@@ -587,52 +667,220 @@ grounded victim    44 deg 84.28%  +   0 deg 11.05%  =  95.33%
 aerial victim      45 deg 61.73%  +  44 deg 31.46%  =  93.19%
 ```
 
-So it resolves to **44-45 degrees** -- the 44/45 split is `atan2` rounding of one
-value -- and to **0 only for a grounded victim at low knockback**, the documented
-slide. The damage bands confirm that is a knockback threshold and not something
-else: 0 degrees appears on 10% of hits under 5 damage, 4% at 5-10, and not in the
-top five above that. Implemented as an expansion rather than a wildcard, it takes
-coverage from 4.4% of labelled hits to roughly 26% before mixed angle sets are even
-considered.
+It resolves to **44-45 degrees** -- the split is `atan2` rounding of one value -- and
+to **0 only for a grounded victim at low knockback**, the documented slide. The
+damage bands confirm that is a knockback threshold: 0 degrees on 10% of hits under 5
+damage, 4% at 5-10, and not in the top five above that.
 
-### And it discriminates, which nothing else does
+**The projectile gap is closed too, and needed no new table.** Over all 5,362
+replays (`scripts/probe-item-angles.mjs`), the projectiles that launch anybody
+overwhelmingly use the Sakurai angle. Falco's laser, on the 12,754 of its hits that
+launched anybody, reads 0 degrees on 98% of grounded victims and 45 on 92% of
+airborne ones. Mario's and Dr. Mario's fireballs, Luigi's, the Ice Climbers' ice,
+Pikachu's jolt and Samus's charge shot all show the same split.
 
-Against the 92, expanding 361 as above and matching the realised magnitude within
-3 degrees:
+**But on the errors, the angle is dominated.** Expanding 361 and matching within 3
+degrees, the angle picks the truth 18 times against 4. The predicted **speed** picks
+it **29 times against 2**, and the two together score 27 against 11 -- so the speed
+subsumes the angle and the angle only adds false positives. The angle is kept
+because it is understood and cheap to re-derive, not because a rule uses it.
 
-| | n | |
+### Why it cannot override, and what it is for instead
+
+On the 92 labelled errors the speed picks the truth 29 to 2, reaching all four
+buckets -- including `nobodyConnected` 6/0, where no freeze exists to read, and
+`sharedVictim` 6/0, where both candidates really connected. By method:
+`move-timing` 13 fixes / 1 cost, `signature-contested` 9 / 0, `trade` 3 / 0.
+
+That looked decisive. The full-corpus net says otherwise
+(`scripts/probe-launch-discriminates.mjs`, 27,760 readable hits over 200 replays):
+
+| | | |
 |---|---|---|
-| truth matches, guess does **not** | **18** | the signal fixes these |
-| guess matches, truth does not | **4** | it would keep these wrong |
-| both match | 9 | no help |
-| neither | 13 | |
-| no angle data for one side | 48 | the coverage gap |
+| exactly one player fits, and it IS the named attacker | 21,830 | |
+| exactly one fits, and it is **somebody else** | **78** | the cost the error list cannot see |
+| several fit | 946 | no worse than today |
+| none fits | 4,906 | silent |
 
-**4.5 to 1 in the right direction, and it is the only signal measured that way.**
-Every other one points backwards: `freezeMatch` 10 against 18, `onHitFrame` 22
-against 27, `damageFits` 12 against 30, distance 35 against 57. It also reaches the
-two buckets nothing else can -- `nobodyConnected` (2 fixed) where no freeze exists
-to read, and `sharedVictim` (3 fixed) where both candidates really did connect.
+**99.64% where it speaks decisively -- and the chain is already at 99.95%.** A
+signal weaker than the chain cannot lead it, and that settles the shape of the rule.
+The precision also falls with ambiguity (99.57% at one candidate, 99.07% at two,
+97.34% at three) and with a projectile in the picture (94.06% with an item near the
+victim against 99.41% without), so the cases it would be called on to arbitrate are
+the ones it is worst at.
 
-**The caveat that matters:** 18 against 4 is measured over the error list, and a
-probe over known-wrong hits finds what a change repairs while being structurally
-blind to what it costs. The 4 are the visible cost; the invisible one is hits
-currently right that an angle rule would break, and only a full-corpus net can see
-those. That mistake is recorded at `victimInSomebodysHands` and it cost a good
-change once already.
+The number that mattered was elsewhere. The baseline leaves **388 labelled hits open
+against 92 wrong** -- four and a half times as many gaps as errors. A method that
+only ever speaks where everything else returned nothing cannot turn a right answer
+into a wrong one, so that is where it went: last in the chain, after
+`resolveViaLandedSignature`.
+
+### What it buys, shipped
+
+Two rules came out of this, and both are in.
+
+`resolveViaLaunchSpeed` is the one above: last in the chain, speaking only where
+everything else returned nothing. **154 right for 2 wrong, 98.72%**, closing 40% of
+the open labelled gap. That is mid-table by precision among the methods already
+shipping -- above `signature-contested` (95.94%), `trade` (93.55%) and `needle`
+(93.94%), below `paired` and `exact-damage`.
+
+`launch-redirect` is the second, and it is the one shape of override that survives
+measurement. It is the **third** attempt to improve `resolveViaLandedSignature`; the
+two damage-based ones recorded in that function both came out worse, because two
+attacks on one frame move the victim's percent once, by the sum, so the damage fits
+nobody. The launch vector is written by one hitbox and does not share that failure:
+
+```
+signature-contested     449 right, 19 wrong  ->  448 right, 10 wrong
+launch-redirect                                     9 right,  1 wrong
+```
+
+Nine of that rule's nineteen wrong answers turn right and one right one turns wrong.
+That one is exactly the cost the error list could not see -- over the 92 errors alone
+this scored 9 fixes and no cost -- and it is why it was netted over the whole set
+before being believed.
+
+Together, over the whole collection — all 5,362 replays, the 1,203 that can be scored:
+
+| | right | wrong | open |
+|---|---|---|---|
+| labelled, before | 197,081 | 92 | 389 |
+| **labelled, now** | **197,243** | **86** | **235** |
+| broken | 7,171 | 0 | 0 |
+| flinchless | 3,468 | 1 | 42 |
+
+**162 more hits answered correctly, six fewer wrong, 154 fewer left open**, with the
+broken and flinchless channels untouched. Across all three populations that is
+**207,882 right against 87 wrong, 99.958%**, from 207,720 against 93.
+
+The two rules' own precision: `launch` 154 right / 2 wrong (98.72%),
+`launch-redirect` 9 / 1 (90.00%).
+
+### The same shape on `move-timing`, measured and deleted
+
+Applying `launch-redirect`'s logic to `resolveViaMoveHitFrame` reached 13 of that
+method's 45 errors on the error list against one counter-example, so it looked like
+the better of the two. Over the whole set it was badly negative:
+
+```
+move-timing            4088 right, 45 wrong  ->  4062 right, 31 wrong
+launch-move-timing                                 14 right, 26 wrong
+every labelled hit   196227 right, 94 wrong  -> 196215 right, 106 wrong
+```
+
+The reason is the denominator, and it is worth stating plainly because it is the
+general rule for this channel. A launch verdict confirms the named attacker about
+91% of the time, so "cannot have produced this launch" is wrong roughly one time in
+eleven. `move-timing` answers 4,133 labelled hits at 98.91%; one bad veto in eleven
+of the ones it fires on swamps 13 fixes. `resolveViaLandedSignature` answers 468 at
+95.94%, and there the same trade wins. **A signal is worth overriding with only
+where the rule it overrides is weaker than it is.**
+
+### The guards, each measured on its own
+
+Over replays 1700-2999 rather than the whole collection, so that all seven rows are
+comparable with each other — the shipped figures above are the full-collection ones:
+
+```
+guards                      launch method    open labelled hits
+none                        32 right, 5 wrong        351
+throw                       31 right, 3 wrong        354
+reach                        5 right, 4 wrong        379
+throw,reach                  4 right, 2 wrong        382
+throw,far                  152 right, 2 wrong        234   <- shipped
+throw,far,hitstun          152 right, 2 wrong        234
+throw,far,damage-ceiling    31 right, 2 wrong        355
+throw,far,throw-candidate  152 right, 2 wrong        234
+```
+
+Three of those are the useful kind of wrong, and all three are recorded in the code
+rather than kept:
+
+- **The reach cap is ruinous**, destroying 26 right answers to remove one wrong one.
+  The reason is worth holding onto: these are the hits every other rule left open,
+  and the rules that gave up on them are the ones that ask about distance and
+  timing. Capping this channel by reach re-imposes the very constraint that made
+  them open. What makes the launch worth reading is exactly that it does not care
+  where anybody was standing. The `far` cap that did ship is a different thing --
+  an absolute "no move in the game reaches this far", free at every radius from 40
+  to 90, and it exists because one wrong answer was a forward aerial **102.2 units**
+  from the victim beating a Shine at 7.8.
+- **The damage ceiling cost 121 right answers.** Two attackers landing on one frame
+  move the victim's percent once, by the sum, while the launch is written by one
+  hitbox alone. The floor is safe; the ceiling was rejecting exactly the
+  `sharedVictim` case this channel is best at. The hit that showed it: a Jigglypuff
+  whose 7-damage hitbox predicts 4.443 against a recorded 4.427, on a victim who
+  took 12.
+
+- **`throw-candidate` only shuffles which two hits this method gets wrong**, so it is
+  not a guard here. It does win on the other rule, and that is where it lives: see
+  below.
+
+The `throw` guard asks whether anybody is throwing **this** victim, not whether
+anybody is throwing -- the latter is the same condition over-applied, true nearly
+always in a four-player game, and it cost 28 right answers to remove 3 wrong.
+
+### Where a throw-state candidate is excluded, and where it deliberately is not
+
+`launchPointsElsewhere`, which `launch-redirect` uses, will not redirect **to** a
+candidate who is mid-throw. That player launched their own victim, and a throw
+release is its own mechanic rather than a hitbox. It takes `launch-redirect` from 9
+right and 2 wrong to 9 and 1, and the labelled total from 197,242 / 87 to
+197,243 / 86.
+
+The same exclusion is **not** applied inside `launchFits`, which the additive method
+also uses, and the reason is a finding in its own right. **The disc's hitbox against
+a throw state is real, and it does hit bystanders.** The single best fit anywhere in
+this channel is a Jigglypuff in ThrowForward whose 7-damage release hitbox predicts a
+bystander Falco's launch to **0.3%** — better than any other prediction measured here.
+Excluding throw-state candidates wholesale trades that away and, measured, only
+shuffles which two hits the additive method gets wrong without changing how many.
+
+Overriding an existing answer should clear a higher bar than adding one where there
+was none. That asymmetry is the whole of the difference between the two rules, and it
+is why the exclusion sits in one and not the other.
+
+### The three errors the two rules make, all three understood
+
+Every one of them is a frame with **two victims hurt and two attackers' hitboxes
+connecting** — `sharedVictim`, the shape section 4 traced and the data model cannot
+represent. What the launch adds is that it now says *which* of the two the game
+credited, most of the time; these are where it does not.
+
+| | what happens |
+|---|---|
+| `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, so 27.55 is two or three hits; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off) |
+| `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1% |
+| `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default |
+
+The first two point at the same unfinished piece of the formula. **With two hits on
+one frame Melee applies them in sequence**, so each one's knockback is computed
+against the percent *at that moment*, and this implementation only has the final
+percent to offer. That is why the truth's own move mispredicts by 10-20% on exactly
+the frames where two hits landed. Getting it right would need the order the hits were
+applied in, which the replay does not record — but the sequential-percent effect is
+at least now a named reason rather than residue.
+
+The third is a fix waiting in the state mapping, not here.
 
 ### What is still open
 
-- **Coverage.** 48 of the 92 have no angle for one side, because the disc's hitbox
-  table covers fighter hitboxes and not projectiles: a laser's angle is not there.
-  Adding item angles would reach the largest remaining slice.
+- **Sequential percent on a two-hit frame.** All three errors these rules make are
+  frames where two hits landed, and Melee applies them in order, each against the
+  percent at that moment. This implementation only has the final percent, which is
+  why the true attacker's own move mispredicts by 10-20% on exactly those frames. The
+  order the hits were applied in is not recorded, so this may be a floor rather than
+  a gap — but it is now a named reason rather than residue.
 - **The horizontal sign is genuinely two-way.** The attacker's facing on the damage
   frame is right only 58.83% of the time, because Melee reverses some hitboxes on
-  the victim's side rather than the attacker's own direction. So magnitude is
-  recoverable and direction is not -- a far weaker ambiguity than the ones being
-  fought, but real.
-- **Magnitude is a second dimension**, still unused: the knockback formula needs the
-  victim's weight, a per-character constant that is on the disc.
+  the victim's side rather than the attacker's own direction. Magnitude is
+  recoverable; direction is not.
+- **The residue is about 7%.** Crouch cancelling and one frame of decay took the fit
+  to 91.21%; what remains is not one mechanic. The clusters left are a measured/
+  predicted ratio near 0.17 (a victim who barely moved despite a large predicted
+  launch -- held, or sliding on the ground) and near 0.80, which is one frame of
+  decay on a launch small enough for 0.051 to be a fifth of it.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 

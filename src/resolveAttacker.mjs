@@ -3138,6 +3138,7 @@ const LAUNCH_SPEED_TOLERANCE = Number(process.env.SDS_LAUNCH_TOLERANCE ?? 0.03);
 //   throw,far                  152 right, 2 wrong        234   <- the default
 //   throw,far,hitstun          152 right, 2 wrong        234
 //   throw,far,damage-ceiling    31 right, 2 wrong        355
+//   throw,far,throw-candidate  152 right, 2 wrong        234
 //
 // Three of those are recorded rather than kept, which is what this project does
 // with a proposal that does not win:
@@ -3155,6 +3156,10 @@ const LAUNCH_SPEED_TOLERANCE = Number(process.env.SDS_LAUNCH_TOLERANCE ?? 0.03);
 //  - The HITSTUN lookback, offering a candidate the move they were making before
 //    they were knocked into hitstun, changes not one answer either way. Both hits
 //    it was written for turned out to be blocked by the damage ceiling instead.
+//  - THROW-CANDIDATE, excluding a candidate who is mid-throw, only shuffles which
+//    two hits this method gets wrong. It does win on the OTHER rule this channel
+//    feeds, so it lives there instead and not as a guard here; see
+//    launchPointsElsewhere for why the distinction is the point rather than tidying.
 const LAUNCH_FAR_RADIUS = Number(process.env.SDS_LAUNCH_FAR ?? 60);
 const LAUNCH_GUARDS = new Set(
   (process.env.SDS_LAUNCH_GUARDS ?? "throw,far")
@@ -3286,13 +3291,36 @@ function resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, 
 /**
  * The one player, other than the one already named, whose move fits the launch --
  * and only when the named player's own move demonstrably does not.
+ *
+ * Overriding an answer the chain already gave has to clear a higher bar than adding
+ * one where it gave none, and the one extra condition here is the whole of that
+ * difference: a candidate mid-throw is not redirected TO. They launched their own
+ * victim, and a throw release is its own mechanic rather than a hitbox -- and one of
+ * the two answers this rule got wrong was a Captain Falcon projected into ThrowUp,
+ * fitting 2.5% off, taken over the Fox who really hit. Excluding them takes this
+ * rule from 9 right and 2 wrong to 9 and 1, and the labelled total from 196,234 / 87
+ * to 196,235 / 86.
+ *
+ * Deliberately NOT applied inside launchFits, which resolveViaLaunchSpeed also uses.
+ * The disc's hitbox against a throw state is real and does hit bystanders: the best
+ * fit in this whole channel is a Jigglypuff in ThrowForward whose 7-damage release
+ * hitbox predicts a bystander Falco's launch to 0.3%. Excluding those wholesale
+ * shuffles which hits resolveViaLaunchSpeed gets wrong without changing how many,
+ * and throws that mechanism away for nothing.
  */
 function launchPointsElsewhere(frames, frameNumber, victimIndex, namedIdx, playerIndices, characterByIndex) {
   const frame = frames?.[frameNumber];
   const prevFrame = frames?.[frameNumber - 1];
   if (!frame || !prevFrame) return null;
   if (launchFits(frame, prevFrame, victimIndex, namedIdx, characterByIndex) !== false) return null;
-  const fitting = playerIndices.filter((i) => i !== victimIndex && i !== namedIdx && launchFits(frame, prevFrame, victimIndex, i, characterByIndex) === true);
+  const midThrow = (i) => {
+    const now = frame.players[i]?.post;
+    const was = prevFrame.players[i]?.post;
+    if (!now || !was) return false;
+    const state = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
+    return THROW_STATES.includes(state);
+  };
+  const fitting = playerIndices.filter((i) => i !== victimIndex && i !== namedIdx && !midThrow(i) && launchFits(frame, prevFrame, victimIndex, i, characterByIndex) === true);
   return fitting.length === 1 ? fitting[0] : null;
 }
 
