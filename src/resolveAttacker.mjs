@@ -1188,6 +1188,28 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
     const now = frames[frameNumber]?.[group]?.[playerIdx]?.post;
     const before = frames[frameNumber - 1]?.[group]?.[playerIdx]?.post;
     if (!now || !before || now.percent > before.percent || !freshHitlag(now, before)) continue;
+    // TWO MULTIPLIERS COMPOSE, and this is why "shorter" is right and the exact crouch
+    // value is not. ftCommon_CalcHitlag reads, from ftcommon.c:
+    //
+    //     tmp    = dmg * x198 + x19C                 // dmg / 3 + 3
+    //     result = (int)(tmp * mul)                  // the fighter's own multiplier
+    //     if msid is Squat or SquatWait:
+    //         result = (int)(result * x1A0)          // a SECOND truncation, 2/3
+    //
+    // So a crouching victim's shortening is not folded into `mul`; it is applied after it,
+    // and truncated again. For a crouching victim hit by an ELECTRIC move both happen:
+    // an attacker who froze 5 gives a base in [5,6), electric takes that to
+    // (int)(base * 1.5) = 7, and crouch takes 7 to (int)(7 * 2/3) = 4.
+    //
+    // That is the 5 -> 4 pairing the bare crouch multiplier called impossible, and the
+    // composition predicts every crouched row in the residue exactly:
+    // 5 -> 4 (12 pairings, 10 crouched), 7 -> 6 (4, 2), 9 -> 8 (2, 2).
+    // See scripts/probe-freeze-residue.mjs.
+    //
+    // Note the state set: the check is on the motion state being ftCo_MS_Squat or the one
+    // after it, which is the two SQUAT_STATES above and not the three that crouch
+    // CANCELLING covers (CROUCH_CANCEL_STATES in knockback.mjs). Two mechanics, two sets.
+    //
     // "Shorter" rather than the exact multiplier, and that is now a decision rather
     // than an approximation. A crouching victim's freeze is multiplied by
     // p_ftCommonData->x1A0, read first-hand off the disc at exactly 0.666667

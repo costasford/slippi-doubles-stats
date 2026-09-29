@@ -568,6 +568,63 @@ note at `ownHitlag` about returning `null` rather than `false` "where it can't b
 told" -- but the distinction is not applied consistently, and the measured table
 above is what a future rule should be checked against instead of intuition.
 
+### The residue is two mechanics, and both are now named
+
+`reference/freeze-pairing.json` recorded 0.02% of clean pairings as unexplained: shorter
+than the attacker's freeze, and not the crouch value. `scripts/probe-freeze-residue.mjs`
+scores every condition against the residue and against the pairings the model *does*
+explain, because a condition common to both explains nothing. Over 400 replays, 47,334
+explained pairings and 107 in the residue:
+
+```
+condition                             of residue   of explained    lift
+the attacker is holding somebody         30.84%         0.99%      31.3x
+the victim is being held                 36.45%         1.71%      21.3x
+anybody at all is mid-grab               34.58%         5.43%       6.4x
+a third player is mid-grab                3.74%         4.44%       0.8x   <- the control
+an item is on the frame                  27.10%        25.78%       1.1x
+```
+
+**A HOLDER AND THE FIGHTER THEY HOLD SHARE A FREEZE.** That third row is why this is not
+just "grabs are strange frames": a *bystander's* grab has no lift at all, so it is
+specifically the two participants. `ftCo_Damage.c`, in the branch guarded by
+`fp->victim_gobj != NULL`, copies `x183C_applied` and `x1960_vibrateMult` between a
+fighter and the one they are holding, and computes the held fighter's hitlag from the
+**holder's** applied damage rather than their own. Nothing here models that, and it is
+about a third of the residue — including its largest row, 4 → 0 at 58 pairings, which is
+24 victim-held and 28 attacker-holding and **zero** crouched.
+
+**AND TWO MULTIPLIERS COMPOSE.** The rest is a gap in this project's own arithmetic rather
+than a missing mechanic. `ftCommon_CalcHitlag` truncates twice:
+
+```
+tmp    = dmg * x198 + x19C          // dmg / 3 + 3, the constants read off the disc
+result = (int)(tmp * mul)           // the fighter's own multiplier
+if msid is Squat or SquatWait:
+    result = (int)(result * x1A0)   // a SECOND truncation, at 2/3
+```
+
+The crouch shortening is applied **after** `mul` and truncated again, not folded into it.
+So a crouching victim hit by an electric move gets both, and the composition predicts
+every crouched row in the residue exactly:
+
+| attacker froze | electric, then crouch | observed | of which crouched |
+|---|---|---|---|
+| 5 | `(int)((int)(5 x 1.5) x 2/3)` = **4** | 5 → 4, 12 pairings | 10 |
+| 7 | = **6** | 7 → 6, 4 pairings | 2 |
+| 9 | = **8** | 9 → 8, 2 pairings | 2 |
+
+That is the 5 → 4 row this doc called impossible — the model had electric as
+`floor(a x 1.5)` and crouch as "any shorter value" and never put them together. The
+samples are what gave it away: crouching victims hit by a Falco Shine, which is electric.
+
+One detail worth keeping straight. The crouch check is on the motion state being
+`ftCo_MS_Squat` or the one after, which is **two** states — not the three that crouch
+*cancelling* covers for knockback. Two mechanics that both involve crouching, with
+different state sets and different constants (`x1A0` for the freeze, and the ×2/3 on
+knockback measured separately), and conflating them would make one of the figures
+untraceable.
+
 ## 2c. A fourth channel: what the victim's own launch says
 
 Every signal that has misled this work reads the attacker's side of a hit -- their
