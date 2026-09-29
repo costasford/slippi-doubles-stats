@@ -535,6 +535,61 @@ note at `ownHitlag` about returning `null` rather than `false` "where it can't b
 told" -- but the distinction is not applied consistently, and the measured table
 above is what a future rule should be checked against instead of intuition.
 
+## 2c. A fourth channel: the angle the victim was actually launched at
+
+Every signal that has misled this work reads the attacker's side of a hit -- their
+freeze, their distance, their move's damage. The replay also records the victim's
+side of the *result*, and nothing here had used it: `post.selfInducedSpeeds.attackX`
+and `attackY` are the knockback velocity the victim took, and the frame cache has
+been keeping them all along.
+
+Melee's knockback is closed-form and every parameter is already extracted: all
+6,705 hitboxes in `src/data/framedata-disc.json` carry `angle`,
+`knockbackGrowth`, `baseKnockback` and `weightSetKnockback`. Magnitude would need
+the victim's weight as well, but the **angle** needs nothing but the hitbox, so it
+is the cheap decisive test of whether the channel is real.
+
+Measured over 300 games (`scripts/probe-knockback-angle.mjs`), on labelled hits
+whose move has one unambiguous, non-Sakurai hitbox angle:
+
+```
+taking the attacker's facing alone     54.90% within 1 degree
+allowing either horizontal sign        91.71% within 1 degree
+                                       98.90% within 30 degrees
+                                  4 of 3,002 beyond 90 degrees
+```
+
+Fox's Firefox at 80 degrees records as 80. Falco's Shine at 84 records as 84.
+Falcon at 90 records as 90. That is the formula, not a correlation.
+
+**Why it matters more than its accuracy:** it is orthogonal to everything that has
+gone wrong. It does not need the attacker to have frozen, which is what makes it
+the only channel that speaks to the `nobodyConnected` bucket of section 4 -- the
+projectiles and throw releases that freeze nobody on the attacking side, 16.6% of
+all hits. It does not need distance, which is actively misleading on 57 of the 92.
+And it needs no attack-instance record, so it works on the 4,159 pre-3.16 replays
+where nothing can currently be checked at all.
+
+Against the residue it speaks to every bucket: whichever candidate's move could
+have launched the victim in the direction they actually went is the one that did.
+
+### What building on it would take
+
+- **Coverage is the open question, not validity.** Those 3,002 hits are the 4.4% of
+  labelled hits whose move has a single angle. Most moves carry several hitboxes at
+  different angles, so a rule gets a *set* of candidate angles -- still a
+  constraint, and a strong one where the sets are disjoint, but the 91.71% is
+  validation of the mechanism rather than of reach.
+- **The horizontal sign is genuinely two-way.** Taking the attacker's facing on the
+  damage frame is right only 58.83% of the time, because Melee reverses some
+  hitboxes on the victim's side of the attacker rather than on the attacker's own
+  direction. So the angle gives its magnitude reliably and its direction not at all
+  -- which is a far weaker ambiguity than the ones being fought, but it is real.
+- **Angle 361 is the Sakurai angle**, computed at runtime from the victim's state,
+  and is held out of the measurement above. It would need implementing to be used.
+- **Magnitude is available too** and would be a second dimension: the formula needs
+  the victim's weight, a per-character constant that is on the disc.
+
 ## 3. Structural audit — 17 findings, triaged by measurement
 
 `node scripts/audit-framedata.mjs` walks all 26 characters against the traps the
