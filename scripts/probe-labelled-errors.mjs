@@ -280,6 +280,63 @@ for (const [base, list] of byFile) {
       const aloneFits = (r) => dmg2 >= r.min * 0.55 - 0.01 && dmg2 <= r.max * 1.15;
       return { sumFits: dmg2 >= lo && dmg2 <= hi, truthAlone: aloneFits(pair[0]), guessAlone: aloneFits(pair[1]), truthRange: pair[0].min + "-" + pair[0].max, guessRange: pair[1].min + "-" + pair[1].max, dmg: Number(dmg2.toFixed(2)) };
     };
+    // The decomposition that matters, and the one "both froze" could not give.
+    // A hitbox that connects freezes its owner, so freezing says A hitbox of mine
+    // landed -- it does not say ON WHOM. Counting how many victims were hurt on the
+    // frame against how many attackers connected separates three different failures:
+    //
+    //   sharedVictim   fewer victims hurt than attackers connected: two hitboxes
+    //                  into this victim, one percent jump. "Wrong" here is the
+    //                  single-attacker model, not the rule.
+    //   guessBusy      as many victims as attackers, and the guess connected: the
+    //                  guess very likely hit SOMEBODY ELSE on this frame, which is
+    //                  a reason to rule them out that nothing currently reads.
+    //   guessIdle      the guess did not connect at all, so no hitbox of theirs
+    //                  landed on anyone, and the rule picked a player who was not
+    //                  hitting.
+    const froze = (idx) => {
+      const n2 = P(k, idx);
+      const b2 = P(k - 1, idx);
+      return !!n2 && !!b2 && (n2.hitlagRemaining ?? 0) > 0 && (n2.hitlagRemaining ?? 0) !== (b2.hitlagRemaining ?? 0) - 1 && !(n2.percent - b2.percent > 0.001);
+    };
+    // The existing veto (ownHitlag, applied only when victimFroze) is broader than
+    // the fresh-freeze test above: it also counts a candidate still frozen from a
+    // hit of their own that started earlier, because a hitbox stays out while its
+    // owner is frozen and can catch a second player a frame later. So measure both,
+    // and measure whether the victim froze at all -- because the veto is skipped
+    // entirely when they did not.
+    const frozenByOwn = (idx) => {
+      for (let back = 0; back <= 12; back++) {
+        const n2 = P(k - back, idx);
+        const b2 = P(k - back - 1, idx);
+        if (!n2 || !b2) continue;
+        const lag = n2.hitlagRemaining ?? 0;
+        const prev = b2.hitlagRemaining ?? 0;
+        if (lag > 0 && lag !== prev - 1 && !(n2.percent - b2.percent > 0.001)) return true;
+        if (lag === 0) break;
+      }
+      return false;
+    };
+    const victimFroze = (() => {
+      const lag = victim.hitlagRemaining ?? 0;
+      const prev = victimWas.hitlagRemaining ?? 0;
+      return lag > 0 && lag !== prev - 1;
+    })();
+    const allIdx = settings.players.map((pp) => pp.playerIndex);
+    const connected = allIdx.filter((j) => j !== e.victim && froze(j));
+    const hurt = allIdx.filter((j) => {
+      const n2 = P(k, j);
+      const b2 = P(k - 1, j);
+      return !!n2 && !!b2 && n2.percent - b2.percent > 0.001;
+    });
+    const shape =
+      connected.length === 0
+        ? "nobodyConnected"
+        : hurt.length < connected.length
+          ? "sharedVictim"
+          : connected.includes(e.guess)
+            ? "guessBusy"
+            : "guessIdle";
     const items = F[k]?.items ?? [];
     const ownItem = (idx) => {
       let best = null;
@@ -308,7 +365,7 @@ for (const [base, list] of byFile) {
       missing++;
       continue;
     }
-    rows.push({ sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
+    rows.push({ victimFroze, truthFrozenByOwn: frozenByOwn(e.truth), guessFrozenByOwn: frozenByOwn(e.guess), shape, connected: connected.length, hurt: hurt.length, truthConnected: connected.includes(e.truth), guessConnected: connected.includes(e.guess), sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
   }
 }
 
@@ -507,6 +564,38 @@ console.log("Corroboration -- a hitbox that connects freezes its owner, so both 
 console.log("  both candidates froze fresh on this frame:                      " + bothFroze.length + " of " + rows.length);
 console.log("  of the sum-fits cases, both froze fresh:                        " + sumCases.filter((r) => r.truth.frozeFresh && r.guess.frozeFresh).length + " of " + sumCases.length);
 console.log("  both froze fresh AND the victim froze too:                      " + bothFroze.filter((r) => r.victimLag > 0).length);
+console.log("");
+console.log("=== the 92, decomposed by what actually connected on the frame ===");
+const shapes = {};
+for (const r of rows) shapes[r.shape] = (shapes[r.shape] ?? 0) + 1;
+for (const [k2, n] of Object.entries(shapes).sort((a, b) => b[1] - a[1])) console.log("  " + String(n).padStart(3) + "  " + k2);
+console.log("");
+console.log("  truth's hitbox connected on this frame:  " + rows.filter((r) => r.truthConnected).length + " of " + rows.length);
+console.log("  guess's hitbox connected on this frame:  " + rows.filter((r) => r.guessConnected).length + " of " + rows.length);
+console.log("  neither connected:                      " + rows.filter((r) => !r.truthConnected && !r.guessConnected).length);
+console.log("");
+for (const want of ["sharedVictim", "guessBusy", "guessIdle", "nobodyConnected"]) {
+  const g = rows.filter((r) => r.shape === want);
+  if (!g.length) continue;
+  console.log("  " + want + " (" + g.length + "), sample:");
+  for (const r of g.slice(0, 6)) console.log("     " + r.file + " f" + r.frame + " P" + r.victim + " dmg " + r.dmg + "  " + r.connected + " connected, " + r.hurt + " hurt  truthConnected=" + r.truthConnected + " guessConnected=" + r.guessConnected + "  via " + r.method);
+}
+console.log("");
+const idle = rows.filter((r) => r.shape === "guessIdle");
+console.log("=== why the ownHitlag veto does not rule out the guess on the " + idle.length + " guessIdle hits ===");
+console.log("  the victim froze on this frame (the veto only runs when they did): " + idle.filter((r) => r.victimFroze).length + " of " + idle.length);
+console.log("  the guess is frozen by a hit of their OWN (broader test, so the veto");
+console.log("     would let them through anyway):                                " + idle.filter((r) => r.guessFrozenByOwn).length + " of " + idle.length);
+console.log("  the truth is frozen by a hit of their own:                        " + idle.filter((r) => r.truthFrozenByOwn).length + " of " + idle.length);
+const reachable = idle.filter((r) => r.victimFroze && !r.guessFrozenByOwn);
+console.log("  victim froze AND guess not frozen by own hit -> the veto SHOULD have fired: " + reachable.length);
+for (const r of reachable.slice(0, 10)) console.log("     " + r.file + " f" + r.frame + " P" + r.victim + " dmg " + r.dmg + " via " + r.method);
+console.log("");
+console.log("=== and across all " + rows.length + " ===");
+console.log("  victim froze on the frame: " + rows.filter((r) => r.victimFroze).length);
+console.log("  guess frozen by own hit:   " + rows.filter((r) => r.guessFrozenByOwn).length);
+console.log("  truth frozen by own hit:   " + rows.filter((r) => r.truthFrozenByOwn).length);
+console.log("  neither frozen by own hit: " + rows.filter((r) => !r.guessFrozenByOwn && !r.truthFrozenByOwn).length + "  (projectiles and throw releases freeze nobody on the attacking side)");
 console.log("");
 console.log("the truth's state family across all 96:");
 const fam = (st) => (inDamage(st) ? "damage/hitstun (0x4b-0x5b)" : st >= 239 && st <= 242 ? "thrown" : st >= 223 && st <= 238 ? "held/captured" : st >= 212 && st <= 222 ? "grab or throw" : st >= 341 ? "character-specific " + st : "other " + st);

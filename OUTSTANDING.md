@@ -178,6 +178,51 @@ tool data model rather than with the resolver. Until then these are the shape of
 the remaining labelled error, and they are correctly counted as errors against a
 record that has the same limitation.
 
+### Third pass: all 92 now have a mechanism
+
+The first pass said no signal discriminates. The second found two attackers on one
+damage event. The third asks the question that "both froze" could not answer --
+**a freeze proves a hitbox of mine landed, it does not say on whom** -- by counting
+how many victims were hurt on the frame against how many attackers connected. That
+splits the 92 into four different failures, and every one of them is accounted for:
+
+| | n | what it is |
+|---|---|---|
+| `guessBusy` | **32** | the guess's hitbox connected, and as many victims were hurt as attackers connected — so the guess very likely hit *somebody else* |
+| `nobodyConnected` | **26** | no fresh freeze on anybody, yet 1 to 4 victims took damage — projectiles and throw releases freeze nobody on the attacking side, and a multi-hit move's later hits land while its owner is already frozen |
+| `guessIdle` | **22** | the guess's hitbox never connected at all, and the truth's did |
+| `sharedVictim` | **12** | two connected, one hurt: the genuine two-on-one of the second pass |
+
+Cross-tabs, with a freeze test as broad as `ownHitlag`'s (frozen by a hit of your
+own, fresh or still counting down):
+
+```
+victim froze on the frame   75 of 92
+guess frozen by own hit     58
+truth frozen by own hit     43
+neither                     20   <- projectiles and throw releases
+```
+
+**`guessIdle` is the one with a lever.** On 14 of those 22 the victim froze and the
+guess is *not* frozen by any hit of their own, so a "your hitbox did not land" veto
+should rule them out — and `resolveViaMoveHitFrame` already has exactly that veto.
+It does not fire because it is **local to move timing**: the 14 come in through
+`trade`, `exact-damage`, `item`, `item-signature`, `needle`, `thrown` and only three
+through `move-timing` itself. Making it a global preference — when the victim froze
+and at least one candidate is frozen by a hit of their own, prefer those — has a
+measured target of up to 14 hits and does not fire on projectile hits, where no
+candidate is frozen.
+
+It is also exactly the shape of change this file has recorded failing twice: a
+freeze-based rule in the grab branch went 3,798/11 to 3,796/13, and the veto
+episode cost a good change. So it wants a full-corpus net and nothing less.
+
+`guessBusy` (32) looks equally tempting and is not. "They hit somebody else" does
+not rule out "and this victim too", because one hitbox catching two players is
+precisely what `sharedVictim` is. Separating the two needs the damage arithmetic —
+if the other victim lost the same amount, one hitbox hit both — and that is the
+multi-contributor model rather than a veto.
+
 ### What else the second pass settled, so none of it is retried blind
 
 - **Not reciprocal trades.** `resolveViaReciprocalTrade` needs the candidate own
