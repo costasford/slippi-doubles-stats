@@ -62,7 +62,15 @@ if (isChild) {
     return angles[0];
   };
 
-  const out = { games: 0, tested: 0, buckets: {}, sakuraiSkipped: 0, multiAngleSkipped: 0, samples: [] };
+  // A launch vector only has a direction if there was a launch. A hit whose
+  // knockback falls under the flinch threshold imparts none at all, so
+  // attackX/attackY keep whatever an earlier hit left there and the angle read
+  // off them belongs to that hit, not this one. Measured here as a dimension
+  // rather than assumed: if the match rate climbs with magnitude, the climb
+  // itself says where the channel can be trusted.
+  const MAG_BUCKETS = ["<0.1", "0.1-0.5", "0.5-1", "1-2", "2-4", "4-8", ">=8"];
+  const magBucketOf = (m) => (m < 0.1 ? "<0.1" : m < 0.5 ? "0.1-0.5" : m < 1 ? "0.5-1" : m < 2 ? "1-2" : m < 4 ? "2-4" : m < 8 ? "4-8" : ">=8");
+  const out = { games: 0, tested: 0, buckets: {}, byMag: {}, sakuraiSkipped: 0, multiAngleSkipped: 0, samples: [] };
   const files = walk(root);
   for (let i = opt("--from", 0); i < Math.min(opt("--limit", Infinity), files.length); i++) {
     let game;
@@ -120,6 +128,10 @@ if (isChild) {
         out.facingOnly = (out.facingOnly ?? 0) + (dFacing <= 1 ? 1 : 0);
         const bucket = diff <= 1 ? "<=1" : diff <= 3 ? "<=3" : diff <= 10 ? "<=10" : diff <= 30 ? "<=30" : diff <= 90 ? "<=90" : ">90";
         out.buckets[bucket] = (out.buckets[bucket] ?? 0) + 1;
+        const mb = magBucketOf(Math.hypot(sp.attackX, sp.attackY));
+        const mrow = (out.byMag[mb] ??= { n: 0, within3: 0 });
+        mrow.n++;
+        if (diff <= 3) mrow.within3++;
         if (out.samples.length < 40 && diff <= 1) out.samples.push({ ch: nameOf.get(a), state: at.actionStateId, expected, actual: Number(actual.toFixed(1)), dmg: Number(dmg.toFixed(2)) });
       }
     }
@@ -137,7 +149,7 @@ const slices = [];
 for (let s2 = FROM; s2 < END; s2 += span) slices.push([s2, Math.min(s2 + span, END)]);
 console.log(`${END - FROM} replays, ${slices.length} workers`);
 
-const merged = { games: 0, tested: 0, buckets: {}, samples: [] };
+const merged = { games: 0, tested: 0, buckets: {}, byMag: {}, samples: [] };
 await Promise.all(
   slices.map(
     ([f, t], i) =>
@@ -155,6 +167,11 @@ await Promise.all(
           merged.signAgrees = (merged.signAgrees ?? 0) + (r.signAgrees ?? 0);
           merged.facingOnly = (merged.facingOnly ?? 0) + (r.facingOnly ?? 0);
           for (const [k, n] of Object.entries(r.buckets)) merged.buckets[k] = (merged.buckets[k] ?? 0) + n;
+          for (const [k, row] of Object.entries(r.byMag ?? {})) {
+            const into = (merged.byMag[k] ??= { n: 0, within3: 0 });
+            into.n += row.n;
+            into.within3 += row.within3;
+          }
           merged.samples.push(...r.samples.slice(0, Math.max(0, 20 - merged.samples.length)));
           resolve();
         });

@@ -1,0 +1,39 @@
+{
+  "source": "https://www.ssbwiki.com/Weight",
+  "revision": 2050613,
+  "permalink": "https://www.ssbwiki.com/index.php?oldid=2050613",
+  "fetched": "2026-09-28",
+  "note": "NTSC weights. w in Melee's knockback formula, which src/knockback.mjs implements; the victim's weight, not the attacker's. Sheik and Zelda are both 90, so a transform does not change it. framedata-disc.json splits the Ice Climbers into Popo and Nana, so both alias to the one weight.",
+  "aliases": {
+    "Popo": "Ice Climbers",
+    "Nana": "Ice Climbers"
+  },
+  "weights": {
+    "Bowser": 117,
+    "Donkey Kong": 114,
+    "Samus": 110,
+    "Ganondorf": 109,
+    "Yoshi": 108,
+    "Captain Falcon": 104,
+    "Link": 104,
+    "Dr. Mario": 100,
+    "Luigi": 100,
+    "Mario": 100,
+    "Ness": 94,
+    "Peach": 90,
+    "Sheik": 90,
+    "Zelda": 90,
+    "Ice Climbers": 88,
+    "Marth": 87,
+    "Mewtwo": 85,
+    "Roy": 85,
+    "Young Link": 85,
+    "Falco": 80,
+    "Pikachu": 80,
+    "Fox": 75,
+    "Kirby": 70,
+    "Jigglypuff": 60,
+    "Mr. Game & Watch": 60,
+    "Pichu": 55
+  }
+}

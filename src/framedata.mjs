@@ -797,6 +797,34 @@ export function getMoveHitboxAngles(characterName, actionStateId) {
 }
 
 /**
+ * Every disc hitbox for whatever move a character's action state corresponds to.
+ *
+ * getMoveHitboxAngles answers one question off these; predicting a launch speed
+ * needs the rest of each hitbox -- knockbackGrowth, baseKnockback and
+ * weightSetKnockback -- so this hands back the hitboxes themselves. Duplicates
+ * are collapsed on the four fields the knockback formula reads, because a move
+ * with four identical hitboxes at different bones makes one prediction, not four.
+ *
+ * @returns {object[] | null} the distinct hitboxes, or null where the disc has
+ *   no hitbox for this state
+ */
+export function getMoveHitboxes(characterName, actionStateId) {
+  const moves = movesFor(characterName);
+  if (!moves) return null;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
+  const seen = new Map();
+  for (const move of entries) {
+    for (const hitbox of discHitboxes(characterName, move) ?? []) {
+      if (hitbox == null) continue;
+      const key = `${hitbox.angle}:${hitbox.knockbackGrowth}:${hitbox.baseKnockback}:${hitbox.weightSetKnockback}:${hitbox.damage}`;
+      if (!seen.has(key)) seen.set(key, hitbox);
+    }
+  }
+  return seen.size ? [...seen.values()] : null;
+}
+
+/**
  * General version of getPummelHitFrame: every real hit-frame window
  * (there can be several, for multi-hit moves like Jigglypuff's dair or
  * Fox's fair) for whatever move a character's *current* action state

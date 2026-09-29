@@ -32,7 +32,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
-import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange, getMoveHitboxAngles } from "../src/framedata.mjs";
+import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange, getMoveHitboxAngles, getMoveHitboxes } from "../src/framedata.mjs";
+import { launchSpeed, weightOf, SILENT_BELOW_SPEED } from "../src/knockback.mjs";
 
 // isOnHitFrame is private to src/resolveAttacker.mjs. Copied rather than exported
 // because this is a probe and src/ should not grow an export for it; kept
@@ -365,6 +366,37 @@ for (const [base, list] of byFile) {
       }
       return expanded.some((ang) => Math.abs(ang - launched) <= 3);
     };
+    // The same channel's other half, and the finer one. Melee's knockback is
+    // closed form and every parameter is on the disc, so a candidate's move
+    // predicts how FAST the victim should have been launched, not just in which
+    // direction -- and a speed moves with the hitbox's growth and base, the
+    // fresh damage and the victim's percent, where an angle clusters on a
+    // handful of values across the whole cast. Measured at 88.79% within 2% on
+    // single-hitbox moves (scripts/probe-launch-speed.mjs).
+    const measuredSpeed = sp ? Math.hypot(sp.attackX, sp.attackY) : null;
+    const victimWeight = weightOf(nameOf(e.victim));
+    // A hit freezes both sides, so a victim with no hitlag on the damage frame was
+    // not hit by an ordinary hitbox at all: the vector on record is an earlier
+    // hit's, mid-decay. Measured over 200 replays, the formula fits 91.07% of the
+    // hits where the victim froze and 0.00% of the 74 where they did not.
+    const victimLaunchReadable = (victim.hitlagRemaining ?? 0) > 0;
+    const speedMatches = (idx) => {
+      if (!victimLaunchReadable) return null;
+      if (measuredSpeed == null || victimWeight == null) return null;
+      const now = P(k, idx);
+      const was = P(k - 1, idx);
+      if (!now || !was) return null;
+      const st = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
+      const boxes = getMoveHitboxes(nameOf(idx), st);
+      if (!boxes?.length) return null;
+      const speeds = boxes.map((b) => launchSpeed(b, b.damage ?? 0, victim.percent, victimWeight)).filter((x) => x != null);
+      if (!speeds.length) return null;
+      // A move that imparts no launch says nothing here: whatever the victim's
+      // vector holds came from an earlier hit.
+      if (speeds.every((x) => x < SILENT_BELOW_SPEED)) return null;
+      if (measuredSpeed < SILENT_BELOW_SPEED) return null;
+      return speeds.some((x) => Math.abs(x - measuredSpeed) <= 0.03 * Math.max(x, measuredSpeed) + 0.01);
+    };
     const items = F[k]?.items ?? [];
     const ownItem = (idx) => {
       let best = null;
@@ -393,7 +425,7 @@ for (const [base, list] of byFile) {
       missing++;
       continue;
     }
-    rows.push({ launched: launched == null ? null : Number(launched.toFixed(1)), truthAngle: angleMatches(e.truth), guessAngle: angleMatches(e.guess), victimFroze, truthFrozenByOwn: frozenByOwn(e.truth), guessFrozenByOwn: frozenByOwn(e.guess), shape, connected: connected.length, hurt: hurt.length, truthConnected: connected.includes(e.truth), guessConnected: connected.includes(e.guess), sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
+    rows.push({ speed: measuredSpeed == null ? null : Number(measuredSpeed.toFixed(3)), truthSpeed: speedMatches(e.truth), guessSpeed: speedMatches(e.guess), launched: launched == null ? null : Number(launched.toFixed(1)), truthAngle: angleMatches(e.truth), guessAngle: angleMatches(e.guess), victimFroze, truthFrozenByOwn: frozenByOwn(e.truth), guessFrozenByOwn: frozenByOwn(e.guess), shape, connected: connected.length, hurt: hurt.length, truthConnected: connected.includes(e.truth), guessConnected: connected.includes(e.guess), sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
   }
 }
 
@@ -625,8 +657,30 @@ console.log("  guess frozen by own hit:   " + rows.filter((r) => r.guessFrozenBy
 console.log("  truth frozen by own hit:   " + rows.filter((r) => r.truthFrozenByOwn).length);
 console.log("  neither frozen by own hit: " + rows.filter((r) => !r.guessFrozenByOwn && !r.truthFrozenByOwn).length + "  (projectiles and throw releases freeze nobody on the attacking side)");
 console.log("");
-const A = rows.filter((r) => r.truthAngle !== null || r.guessAngle !== null);
 const both = (f) => rows.filter(f).length;
+const SPD = rows.filter((r) => r.truthSpeed !== null || r.guessSpeed !== null);
+console.log("");
+console.log("=== does the predicted launch SPEED discriminate? ===");
+console.log("  hits with a launch vector and knockback data for at least one side: " + SPD.length + " of " + rows.length);
+console.log("  TRUTH matches, guess does NOT   " + both((r) => r.truthSpeed === true && r.guessSpeed === false) + "   <- the signal fixes these");
+console.log("  guess matches, TRUTH does not   " + both((r) => r.guessSpeed === true && r.truthSpeed === false) + "   <- the signal would keep these wrong");
+console.log("  both match                      " + both((r) => r.truthSpeed === true && r.guessSpeed === true) + "   (no help)");
+console.log("  neither matches                 " + both((r) => r.truthSpeed === false && r.guessSpeed === false));
+console.log("  silent on one side              " + both((r) => r.truthSpeed === null || r.guessSpeed === null));
+for (const shape of ["guessBusy", "nobodyConnected", "guessIdle", "sharedVictim"]) {
+  const g = rows.filter((r) => r.shape === shape);
+  if (!g.length) continue;
+  const win = g.filter((r) => r.truthSpeed === true && r.guessSpeed === false).length;
+  const lose = g.filter((r) => r.guessSpeed === true && r.truthSpeed === false).length;
+  console.log("    " + shape.padEnd(16) + " fixes " + String(win).padStart(3) + "   keeps wrong " + String(lose).padStart(3) + "   of " + g.length);
+}
+console.log("");
+console.log("  the two halves of the channel together (angle AND speed, either one deciding):");
+const decides = (r, who, other) => (r[who + "Speed"] === true || r[who + "Angle"] === true) && r[other + "Speed"] !== true && r[other + "Angle"] !== true;
+console.log("  TRUTH only                      " + both((r) => decides(r, "truth", "guess")));
+console.log("  GUESS only                      " + both((r) => decides(r, "guess", "truth")));
+
+const A = rows.filter((r) => r.truthAngle !== null || r.guessAngle !== null);
 console.log("=== does the launch angle discriminate? ===");
 console.log("  hits with a recorded launch vector and angle data for at least one side: " + A.length + " of " + rows.length);
 console.log("  TRUTH matches, guess does NOT   " + both((r) => r.truthAngle === true && r.guessAngle === false) + "   <- the signal fixes these");
