@@ -180,12 +180,19 @@ export function getThrowReleaseDamage(characterName, throwState) {
   if (typeof move?.throw?.damage === "number") return move.throw.damage;
   // A command grab lets go the same way. Falcon Dive catches somebody and then
   // goes off, and the going off is a throw release: subaction 310 is
-  // SpecialHiThrow and it creates no hitbox in the game's own files, so every
-  // rule that looks for one finds nothing and the hit goes unanswered. The
-  // vendored data has carried its figure all along, in the same `throw` field
-  // the four ordinary throws use -- 12%, which is what 26 measured hits come
-  // to, every one of them 12 times a stale factor: 10.92, 9.96, 10.08, 10.20,
-  // 10.44, 9.12.
+  // SpecialHiThrow. The vendored data has carried its figure all along, in the
+  // same `throw` field the four ordinary throws use -- 12%, which is what 26
+  // measured hits come to, every one of them 12 times a stale factor: 10.92,
+  // 9.96, 10.08, 10.20, 10.44, 9.12.
+  //
+  // This comment used to say subaction 310 "creates no hitbox in the game's own
+  // files, so every rule that looks for one finds nothing". That was wrong, and
+  // wrong in a way that sent section 2d of OUTSTANDING.md down a blind alley: it
+  // creates no CREATE-hitbox, and a throw release is a different command
+  // (SetThrowHitbox, id 34). Read off the disc, Falcon Dive's release is 12
+  // damage at the Sakurai angle with the fire element, and Ganondorf's is 15 --
+  // see getThrowHitboxes below, and the 17-for-17 agreement between these
+  // vendored damages and the disc's.
   const special = getSpecialEntry(characterName, throwState);
   if (typeof special?.throw?.damage === "number") return special.throw.damage;
   // Donkey Kong throws the player on his shoulders from states of his own,

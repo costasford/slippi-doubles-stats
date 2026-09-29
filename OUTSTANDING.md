@@ -6,19 +6,22 @@ open. The last error was the replay's own record naming the wrong player, which 
 now corrected through `scripts/known-bad-truth.json` on evidence the replay itself
 supplies.
 
-Labelled hits moved for the first time in a while: **197,253 right against 86
-wrong**, from 197,081 / 92. The gain is section 2c — Melee's knockback formula run
-backwards, so a candidate's move predicts how fast the victim should have been
-launched and the replay says how fast they were — plus the five attacks in section 2d
-whose hitboxes were on the disc and unreachable. 172 more hits answered, six fewer
-wrong, 164 fewer left open. Combined across all three populations that is **207,892
-right against 87 wrong, 99.958%**, from 207,720 against 93.
+Labelled hits moved for the first time in a while: **197,268 right against 87 wrong**,
+from 197,081 / 92. Three things did it — section 2c (Melee's knockback formula run
+backwards, so a candidate's move predicts how fast the victim should have been launched
+and the replay says how fast they were), the five attacks in section 2d whose hitboxes
+were on the disc and unreachable, and section 8b's throw release. 187 more hits answered,
+five fewer wrong, 180 fewer left open. Across all three populations that is **207,907
+right against 88 wrong, 99.958%**, from 207,720 against 93.
+
+The last of those three raised the error count by one, deliberately, for 15 more right
+answers; it is recorded as a trade in 8b rather than presented as free.
 
 ## Where it stands
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,253 / 86, 225 open | 3,468 / 1, 42 open (9 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,268 / 87, 209 open | 3,468 / 1, 42 open (9 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16) | 2,597, none left open | 92,091 / 34 | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -267,7 +270,7 @@ multi-contributor model rather than a veto.
   was asking whether hitstun hitbox damage fits. Restricted to frames where
   neither candidate is in hitstun: truth 5, guess 8, both 2, neither 18.
 
-**92 of 197,173 labelled hits, 0.047%** at the time of this pass; **86 of 197,339
+**92 of 197,173 labelled hits, 0.047%** at the time of this pass; **87 of 197,355
 now**, after section 2c. Never asked in production, where a labelled hit has a valid
 `lastHitBy`; their value is as the proxy for the pre-3.16 broken hits nothing can
 check.
@@ -961,12 +964,16 @@ the victim did not freeze                  1
 ```
 
 **Twelve of sixteen have no candidate fitting at all**, which is the channel being
-honestly silent rather than a rule failing to fire. The reason is worth stating,
-because it names the next piece of data to go and get: a throw release's knockback is
-**not** the throw state's disc hitbox. The release is its own mechanic with its own
-parameters, and `src/data/framedata-disc.json` holds subaction hitboxes only. The
-project already extracts throw release *damage* (`getThrowReleaseDamage`); the
-matching knockback — base, growth, angle — is what is missing.
+honestly silent rather than a rule failing to fire. A throw release's knockback is **not**
+the throw state's ordinary hitbox: the release is its own mechanic with its own
+parameters, and at the time of this pass `framedata-disc.json` held none of them.
+
+> **Superseded.** This section then concluded that the parameters were "simply not in the
+> data" and called for an extraction job against the decompilation. **Wrong on both
+> counts.** They were on the disc, in a command the extractor already walked past with
+> the correct length, and section 8b reads them: 329 throw hitboxes, confirmed 17 times
+> against this project's own vendored release damages. The claim was a guess about where
+> data was *not*, written as a finding — see the second rule in `CLAUDE.md`.
 
 The one close-range case where the truth's hitbox *does* fit is the 0.3% Jigglypuff
 ThrowForward hit from section 2c, and it is why throw-state candidates are not
@@ -1005,10 +1012,14 @@ state is his up throw.
 **+10 right answers, no new errors**, `launch` 154 → 164, open labelled hits 235 → 225.
 
 The four that remain in that row are Captain Falcon and Ganondorf in **state 356**, and
-they are not a mapping bug. `special-states.json` maps it to subaction 310 and the disc
-has no entry there; 356 is the throw at the end of Falcon Dive, whose damage is applied
-directly rather than through a hitbox. Which is the same mechanic as a throw release,
-wanting the same missing data — so those 4 belong with the 16 above, not here.
+they are not a mapping bug. `special-states.json` maps it to subaction 310, and the disc's
+entry there creates no ordinary hitbox; 356 is the throw at the end of Falcon Dive.
+
+> **Corrected.** This said the damage was "applied directly rather than through a hitbox".
+> It is applied through a **throw** hitbox, which is a different command — section 8b
+> reads it, and Falcon Dive's release is 12 damage at the Sakurai angle with the fire
+> element, Ganondorf's 15. The mistake was inferring the absence of a mechanism from the
+> absence of the one mechanism being looked for.
 
 ### What the rest of the pile looks like
 
@@ -1388,9 +1399,11 @@ the time… magnitude is recoverable and direction is not". The first half is th
 symptom; this is the cause, and it is cheap to compute from data already in every
 frame.
 
-It also explains the oddest row in the item sweep without any new hypothesis: Peach's
-turnip reading 135 degrees, because an item's sign comes from its velocity and a
-turnip's velocity reverses as it bounces.
+It may also account for the oddest row in the item sweep: Peach's turnip reading 135
+degrees, if an item's sign coming from its own velocity means a turnip whose velocity has
+reversed on impact reads 180 minus its true angle. **Unverified** — no turnip hit has been
+checked against the item branch of the rule, and this is the shape of guess `CLAUDE.md`
+warns about, so it is written as one.
 
 **Measured, and confirmed at scale.** Over 115,891 hits from moves whose only angle is
 the Sakurai marker (`scripts/probe-sakurai-constants.mjs`), the side rule puts the

@@ -987,9 +987,19 @@ const MOVE_TIMING_LOOKBACK = 4;
 // the arithmetic minimum, and the measurement that set it at 55% was recovering a
 // constant rather than fitting one.
 //
-// Nothing above 1.0 comes from staling, and a charged smash's scaling is already inside
-// range.max (see the charge test in test/framedata.test.mjs), so the ceiling should need
-// no more than float rounding. SDS_MOVE_DAMAGE_CEILING sweeps it.
+// The CEILING is a different matter, and measuring it turned up an unknown rather than
+// removing one. Nothing above 1.0 comes from staling and a charged smash's scaling is
+// already inside range.max, so the expectation was that it could come down to little
+// more than float rounding. Measured over the whole collection:
+//
+//   ceiling 1.15   197268 right, 87 wrong, 209 open   <- kept
+//   ceiling 1.01   197256 right, 86 wrong, 222 open
+//
+// Tightening it costs TWELVE right answers to remove one wrong one. So something really
+// does put observed damage more than 1% above the largest nominal hitbox damage of the
+// move that dealt it, on at least a dozen hits, and what that is has not been
+// identified. The 1.15 stays, and it is now a named gap rather than an unexamined
+// constant. SDS_MOVE_DAMAGE_CEILING sweeps it for whoever takes it up.
 const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
 const STALE_DAMAGE_FLOOR = 0.55;
 const HELD_DAMAGE_SCALE = 0.5;

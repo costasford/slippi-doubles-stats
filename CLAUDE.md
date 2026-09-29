@@ -18,6 +18,43 @@ it to an open residue, write the attachment down as established. The grounded kn
 clamp "explained" the 0.17 cluster until its value turned out to be 8.3, a velocity that
 almost never binds.
 
+**Attach the provenance to every claim, because a later session cannot tell.** This is
+the rule the other two exist to serve. Compaction does not lose what is on disk — but a
+hypothesis written into `OUTSTANDING.md` as a bare assertion is read by the next session
+as established fact and built on. That has happened twice here: section 2c carried "the
+44/45 split is `atan2` rounding" and section 8d carried the clamp explanation, and both
+were wrong.
+
+Where this project is at its best it is impossible to misread:
+
+> *"The decomp does not give x1A4's value, so it was measured: over 799 games outside
+> both scored slices, 7,685 hits…"*
+
+That tells a reader exactly how much to trust it. "The split is `atan2` rounding" does
+not. Say **measured over what**, **read off what**, or **inferred from what** — and if it
+is none of those, say that it is a guess.
+
+## Which file owns which mechanic
+
+Written down because getting this wrong produced the worst correction in the project's
+history — claiming the stale-move queue was not understood while `staleMoves.mjs`
+documented it in forty lines.
+
+| mechanic | file |
+|---|---|
+| stale-move queue, attack instances, `ft_80089118` | `src/staleMoves.mjs` |
+| knockback, launch velocity, the Sakurai angle, weights | `src/knockback.mjs` |
+| hitbox and hit-window lookups, the disc tables, throws | `src/framedata.mjs` |
+| every attribution rule, and the ablation hooks | `src/resolveAttacker.mjs` (4,000 lines) |
+| hits that cause no hitstun | `src/doublesFlinchless.mjs` |
+| damage nobody dealt (the off-camera tick) | `src/magnifyingGlass.mjs` |
+| kill credit, death direction | `src/doublesKnockouts.mjs` |
+| conversions and combos | `src/doubles{Conversion,Combo}Computer.mjs` |
+| the disc: FST, HSD archives, subaction scripts | `scripts/extract-hitboxes.mjs` |
+| the disc: rebuilding the hitbox tables | `scripts/build-framedata-disc.mjs` |
+| the disc: `ftCommonData` and the stale slot values | `scripts/read-ftcommondata.mjs` |
+| the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs` |
+
 ## Measuring
 
 - `node scripts/measure.mjs D:/Slippi/doubles --workers 6` — the whole collection,
