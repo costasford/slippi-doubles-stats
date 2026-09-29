@@ -988,9 +988,8 @@ const MOVE_TIMING_LOOKBACK = 4;
 // constant rather than fitting one.
 //
 // The CEILING is a different matter, and measuring it turned up an unknown rather than
-// removing one. Nothing above 1.0 comes from staling and a charged smash's scaling is
-// already inside range.max, so the expectation was that it could come down to little
-// more than float rounding. Measured over the whole collection:
+// removing one. Nothing above 1.0 comes from staling, so the expectation was that it could
+// come down to little more than float rounding. Measured over the whole collection:
 //
 //   ceiling 1.15   197268 right, 87 wrong, 209 open   <- kept
 //   ceiling 1.01   197256 right, 86 wrong, 222 open
@@ -1000,6 +999,18 @@ const MOVE_TIMING_LOOKBACK = 4;
 // move that dealt it, on at least a dozen hits, and what that is has not been
 // identified. The 1.15 stays, and it is now a named gap rather than an unexamined
 // constant. SDS_MOVE_DAMAGE_CEILING sweeps it for whoever takes it up.
+//
+// Those totals are a net. Move timing withdraws 452 answers at 1.01 and later rules take
+// most of them back, so on the order of 450 hits sit between 1.01 and 1.15 times the
+// largest nominal damage of a move move timing weighed (OUTSTANDING.md 2e).
+//
+// One premise of the expectation was wrong, and it is recorded here because this comment
+// used to carry it: that "a charged smash's scaling is already inside range.max". It is
+// not. getMoveDamageRange takes the min and max of the move's hitbox damages, and its only
+// charge term, chargedCeiling, covers Marth's and Roy's Shield Breaker; smash charge is
+// modelled only by resolveViaExactDamage's SMASH_CHARGE_BOUND. So charge was never ruled
+// out as what this ceiling absorbs. Three of the 1.01 arm's new errors have the true
+// attacker in an up smash. Nobody has yet looked at what the ~450 are.
 const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
 const STALE_DAMAGE_FLOOR = 0.55;
 const HELD_DAMAGE_SCALE = 0.5;
@@ -1223,8 +1234,10 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
     // majority is exactly it -- 7 to 4, 6 to 4, 5 to 3, 4 to 2, 8 to 5, 3 to 2 -- which
     // is the mechanic confirmed. But 5 to 4 occurs on 28 pairings of which 19 are
     // crouched, and floor(5 x 2/3) is 3, so the bare multiplier calls a pairing that
-    // happens 19 times impossible. Something else is on those, and until it is known
-    // the looser test is the one that survives them.
+    // happens 19 times impossible. The composition at the top of this comment is what was
+    // on those -- electric first, then the crouch truncation, which predicts every
+    // crouched row of probe-freeze-residue.mjs's sample -- so an exact test would have to
+    // model both, and the looser one already tolerates them.
     //
     // Measured either way over the whole collection: identical. freeze 593/2, every
     // labelled hit 197253/86, 225 left open, on both arms. So this costs nothing today

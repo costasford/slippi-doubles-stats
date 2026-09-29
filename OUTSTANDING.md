@@ -15,7 +15,8 @@ five fewer wrong, 180 fewer left open. Across all three populations that is **20
 right against 88 wrong, 99.958%**, from 207,720 against 93.
 
 The last of those three raised the error count by one, deliberately, for 15 more right
-answers; it is recorded as a trade in 8b rather than presented as free.
+answers and 16 fewer left open; it is recorded as a trade in 8b rather than presented as
+free.
 
 ## Where it stands
 
@@ -23,7 +24,7 @@ answers; it is recorded as a trade in 8b rather than presented as free.
 |---|---|---|---|
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,268 / 87, 209 open | 3,468 / 1, 42 open (9 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16) | 2,597, none left open | 92,091 / 34 | — |
+| replays 1-600 (pre-3.16), *not re-run since before 2c: see below* | 2,597, none left open | 92,091 / 34 | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -34,20 +35,25 @@ record now turns out to sit only in replays 1700-2999 — replays 1701-1740 carr
 none at all. Their figures also predate the last three fixes. Net every change
 over the whole collection instead; see the note at the end of section 3.
 
-The last row is the whole drive: 1,203 of the 5,362 doubles replays, which is
+The replays 1-600 row is older than it looks. Its broken figure was written at cb5ddff
+(27 Sep) and its labelled figure at fbd88b1 (28 Sep), both before section 2c, the five
+attacks in 2d and 8b's throw release, and neither has been re-run since. It records where
+the rules stood then; it is not a current figure.
+
+The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
 attack-instance record to be scored against. It took 690 seconds, which is what
 the frame cache bought. The two held-out sets are inside it, so it is not an
 independent test of the rules -- it is the widest statement of where they stand,
 and it is where a rule that fires twice per 200 games can finally be seen.
 
-**One broken hit is wrong in the entire collection**, and it is the one where the
-attack-instance record itself names the wrong player — so no rule can agree with
-it and be right. The other two were found to be the same bug as each other and
-are fixed; see section 1.
+**No broken hit is wrong in the entire collection.** The last one was the hit where the
+attack-instance record itself names the wrong player — so no rule could agree with it
+and be right — and it is now corrected through `scripts/known-bad-truth.json` (section
+1). The two before it were the same bug as each other and are fixed.
 
-Two things to keep straight about that 1, because it is easy to read as worse
-than it is and also easy to read as better.
+Two things to keep straight about that corrected hit, because it is easy to read as
+worse than it is and also easy to read as better.
 
 The harness deliberately **blinds the resolver to the record it scores against**
 (`SDS_DISABLE_METHODS=instance`, set at `scripts/validate-instance-truth.mjs:67`).
@@ -57,9 +63,10 @@ every one of these hits is attributed to whoever the record names. What the
 figures measure is whether the rules can stand alone, which is the only thing
 that matters for the 4,159 replays too old to carry a record at all.
 
-The flip side: for that one remaining hit, agreeing with the record is agreeing
-with something video shows is wrong. Shipped output on that replay is wrong, and
-it is wrong in a way no amount of rule work can reach.
+The flip side: on that hit, agreeing with the record is agreeing with something video
+shows is wrong. The correction lives only in the harness — nothing in `src/` reads
+`known-bad-truth.json` — so shipped output on that replay still follows the record and
+is wrong, in a way no amount of rule work can reach.
 
 Broken hits are the population this tool exists for: damage the replay names
 nobody for. Replays 1-600 carry no attack-instance record at all, so there the
@@ -70,7 +77,7 @@ Labelled hits are never asked in production: a labelled hit has a valid
 nothing reads. They are **the only available proxy for how the rules do on the
 4,159 replays too old to carry an attack-instance record** — 78% of the
 collection, where the broken hits are answered by the rules and nothing can check
-the answer. That is the honest reason the 96 matter, and it is a stronger reason
+the answer. That is the honest reason the 87 matter, and it is a stronger reason
 than the one written here before.
 
 ## The path to 100%
@@ -85,7 +92,7 @@ attribution is whatever the game's own record says. Of 209,363 hits over the
 1,203 scoreable games the record covers all but 65. So output here is not limited
 by the rules at all; it is limited by the record, which is wrong at least once
 (section 1). The rules' own contribution to output on these replays is the
-magnifying-glass classification, and that is where the last change went.
+magnifying-glass classification, and that is where section 2's glass-radius change went.
 
 **(b) The rules standing alone — the real target.** This is what the blinded
 harness measures and what the other 78% of the drive depends on. Everything in
@@ -98,17 +105,19 @@ Mewtwo, Zelda, Roy and Pichu have never appeared in a single frame.
 
 Ordered by what it would take, not by size.
 
-**1. One broken hit, and the rules are already right about it.** `Game_20260804T185838`
-f6193: the harness's truth is the Falco whose grab instance the game stamped, the
-rules say the Jigglypuff whose forward-throw release damage the 5.00 exactly is,
+**1. ~~One broken hit, and the rules are already right about it.~~ Done: closed by the
+ground-truth exception this item called for, and broken hits read 7,171 / 0 (section 1).**
+What follows is the case as it was written. `Game_20260804T185838` f6193: the
+harness's truth is the Falco whose grab instance the game stamped, the rules say the
+Jigglypuff whose forward-throw release damage the 5.00 exactly is,
 and **the video says the Jigglypuff**. Against reality the broken population is
 7,171 / 7,171. Making the harness report that needs a **ground-truth exception
 list** — one entry, the file, frame and victim, with the video confirmation
 recorded beside it — not a rule change. That is the only honest way to close it,
 and it must stay one narrow list that nothing else is allowed to grow into.
 
-**2. Three flinchless errors. One of the four is fixed, and the fix was not what
-this list first said it was.**
+**2. ~~Three flinchless errors.~~ One flinchless error now, of the four this item started
+with. The first fix was not what this list first said it was.**
 
 `Game_20260805T214917` f11031 was written down here as "a damage check on
 `fox-special`, the clearest fix on this list". Wrong on both counts: the rule
@@ -123,7 +132,11 @@ the corpus at **1 fixed, 0 broken** — and note what that trades: a wrong
 attribution becomes an unanswered hit, which is the right direction by the rule's
 own standard but moves the genuinely-unanswered flinchless count from 12 to 13.
 
-The three that remain:
+The three that remained when this was written. **Two are fixed since:** f5168 and f4209
+are not among the errors at HEAD — the 1.15 baseline's error list,
+`.cache/errors-87.json`, holds one flinchless error, f8297 — and the shortest-path list
+below records the two far-projectile errors as fixed by section 2's laser radius. f8297 is
+the one left.
 
 | | what happens | lead |
 |---|---|---|
@@ -131,12 +144,16 @@ The three that remain:
 | `Game_20260809T190934` f4209 | the truth is 129.4 away in a character-specific state, `move-timing` took someone 20.5 away | same shape: a far projectile losing to a near body |
 | `Game_20250420T133604` f8297 | `signature-contested` chose a player **102.3** units away over the truth at 13.6 | a distance cap would catch this one — and see item 4, where it is shown to reach nothing else |
 
-**3. Twelve flinchless hits nobody is credited for.** By the distance from the
-victim to whoever the record names:
+**3. ~~Twelve~~ Nine flinchless hits nobody is credited for** (section 2, "Still open").
+What follows is the twelve as they were written, by the distance from the victim to
+whoever the record names:
 
 - **five are far projectiles** (61.1, 73.1, 118, 129.4, 133.2 units) — including
   the Fox laser that despawned before its own damage frame. These need a rule that
   can credit a projectile whose item is already gone, which nothing here does.
+  **Wrong, as section 2 found:** `resolveViaItem` already credited a vanished item's
+  owner, and these lasers were being stopped by a 15-unit radius tuned for needles.
+  Raising it to 23 covered all six of that cause, two errors and four open hits.
 - **six are close-range** (3.0 to 21.4 units), no single shape between them.
 - **one is the phantom hit** — `Game_20260713T120109` f2321. The fix is known and
   was measured: it answers this hit and costs three labelled hits. Rejected.
@@ -152,9 +169,10 @@ Everything below is written against the 92 the first three passes worked on, and
 left that way on purpose: those are the figures the conclusions were drawn from, and
 restating them against 87 would make them untraceable. The fourth pass is
 **section 2c**, which found the one signal that does discriminate — the victim's own
-launch velocity — and took the count from 92 to 87 while closing 154 of the 389 hits
-that were left open. Nine of the errors it removed came from
-`signature-contested`; the four it added are new residue.
+launch velocity — and took the count from 92 to 86 while closing 154 of the 389 hits
+that were left open (8b's throw release later added one back, deliberately: 86 to 87).
+Nine of the errors it removed came from `signature-contested`; the three it added are
+new residue, and section 2c lists them.
 
 `scripts/probe-labelled-errors.mjs` dumps, for the true attacker and the guessed one
 side by side on every error frame, each signal the resolver has:
@@ -197,6 +215,22 @@ have to carry contributors rather than an attacker — and it belongs with the w
 tool data model rather than with the resolver. Until then these are the shape of
 the remaining labelled error, and they are correctly counted as errors against a
 record that has the same limitation.
+
+> **Superseded** — by 0eaddcc, and checked against the decomp for this correction.
+> "Neither is wrong about anything physical" and "nothing to discriminate" are both wrong:
+> Melee does decide between the two. `ftColl_8007A06C` (`src/melee/ft/ftcoll.c`, read
+> through `gh api`) computes the knockback of every hit logged against the victim that
+> frame in one loop and keeps the largest — `if (kb > best_kb.v)`, so an exact tie goes to
+> the earlier entry — and the knockback, angle, direction, damage and `source` it writes
+> out are all that one entry's. The percent moves by the sum; the launch is one hit's.
+>
+> Measured against the 87 errors in 0eaddcc, the truth's predicted knockback is the larger
+> on `sharedVictim` frames 6 times against 0. On `guessBusy` it runs backwards, 7 against
+> 13, which is what the code predicts: there the other hitbox landed on somebody else, so
+> the game never compared the two. That is an error-list measurement, so it shows the
+> mechanism is real and says nothing about what a rule built on it would net over the
+> collection. No such rule has been built. Whether `source` is what sets the replay's
+> `lastHitBy` and attack instance has not been traced.
 
 ### Third pass: all 92 now have a mechanism
 
@@ -271,9 +305,9 @@ multi-contributor model rather than a veto.
   neither candidate is in hitstun: truth 5, guess 8, both 2, neither 18.
 
 **92 of 197,173 labelled hits, 0.047%** at the time of this pass; **87 of 197,355
-now**, after section 2c. Never asked in production, where a labelled hit has a valid
-`lastHitBy`; their value is as the proxy for the pre-3.16 broken hits nothing can
-check.
+now**, after sections 2c, 2d and 8b. Never asked in production, where a labelled hit
+has a valid `lastHitBy`; their value is as the proxy for the pre-3.16 broken hits
+nothing can check.
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -305,15 +339,27 @@ the rest.
    sound: every signal the resolver had pointed the wrong way on the residue. What
    it missed is that every one of those signals reads the **attacker's** side of a
    hit. The victim's side was sitting unread in `selfInducedSpeeds`, and Melee's
-   knockback formula runs backwards through it. See section 2c: 161 more hits right,
-   five fewer wrong, 154 fewer open.
+   knockback formula runs backwards through it. See section 2c: 162 more hits right,
+   six fewer wrong, 154 fewer open over the whole collection (7195c28; the commit that
+   shipped it, 2b17e56, measured 159 and five over the scoreable set of the time).
 
 Items 5 and 6 of the list above — character coverage, and the 4,159 replays with no
 ground truth at all — are not reachable by code.
 
-What remains: one flinchless error that is a single hit rather than a class, nine
-flinchless hits that share no shape (one of them the measured-and-rejected phantom
-fix), three new errors from section 2c's two rules, and character coverage.
+What remains, at HEAD:
+
+- one flinchless error that is a single hit rather than a class, and nine flinchless
+  hits that share no shape, one of them the measured-and-rejected phantom fix (section 2);
+- 87 labelled errors (item 4), four of them made by section 2c's two launch rules;
+- 209 labelled hits nobody answers (section 2d);
+- two things about the game's own arithmetic that are not yet understood: what puts
+  observed damage above a move's largest nominal damage (section 2e), and the launch
+  residue near 0.17 (section 2c, "What is still open");
+- leads with a population attached that nobody has built or netted: a rule for
+  `sharedVictim` frames on Melee's largest-knockback pick (item 4), the global "your
+  hitbox did not land" preference (the third pass), the side rule as positive evidence
+  (8c), and 8f's two flags;
+- character coverage (section 4).
 
 This list has now taught the same lesson four times: a lead that looks obvious from
 an error row — a damage check, a distance cap, a combo counter, a reach cap — is
@@ -403,8 +449,9 @@ two mistakes repeated, and there were more of each than anybody had counted.
 
 ### Fixed: the item test never guarded anything, and 22 was two units too shy
 
-The note at `REACH` in `src/magnifyingGlass.mjs` called itself the weakest-
-justified number in that file and asked to be re-run against a third sample. It
+The note at `REACH` (now `FIGHTER_REACH`) in `src/magnifyingGlass.mjs` called itself
+the weakest-justified number in that file and asked to be re-run against a third
+sample. It
 also moved the **fighter** distance and the **item** distance as one constant,
 and those are not the same question. Re-running a radius properly costs a
 full-corpus run per value, so instead `glassTickDiagnostics` now records the
@@ -493,8 +540,8 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
 - **one flinchless error.** `Game_20250420T133604` f8297, where
   `signature-contested` chooses a player **102.3** units away over the truth at
   13.6. The contested branch has no distance check — and item 4 shows a cap would
-  reach only this one error of that method's twenty-two, so it is a single hit, not
-  a class.
+  reach only this one error of that method's twenty-two at the time of the 92 (eleven
+  now: ten labelled and this one), so it is a single hit, not a class.
 - **nine genuinely unanswered**, down from fourteen. One is the phantom hit
   (`Game_20260713T120109` f2321, a Marth fair on a downed Falco for 4.50, exactly
   half its 9, instance ids matching): the fix is known and measured, answers it on
@@ -516,7 +563,7 @@ table kept at `reference/freeze-pairing.json`).
 |---|---|---|---|
 | victim lag **equals** attacker lag | 45,099 | 88.95% | the ordinary case |
 | victim lag = **floor(attacker × 1.5)** | 4,580 | 9.03% | the electric branch |
-| victim lag **shorter** | 1,008 | 1.99% | a crouching victim |
+| victim lag **shorter** | 1,008 | 1.99% | taken as a crouching victim: mostly, not wholly (see the residue below) |
 | anything else | **12** | **0.02%** | and those are contamination, not a gap |
 
 The mechanism validates itself in the detail: of the 2,507 hits on the `4→6` row,
@@ -549,6 +596,15 @@ where the attacker froze 4 and the victim froze 0, because **throw damage gives 
 victim no hitlag**. That is the same property that made the two Sheik forward-throw
 cases in section 1 so hard to reach.
 
+> **Not reconciled with the residue below.** "Throw damage gives its victim no hitlag" is
+> an explanation, not a measurement, and it sits awkwardly with this section's own
+> figures: an attacker who froze 4 is not the usual thrower, whose release freezes nobody
+> (the 5,142 throw releases with no fresh attacker freeze, above). The residue probe
+> below measured the same row, 4 → 0 at 58 pairings over 400 replays, as 24 victim-held,
+> 28 attacker-holding and none crouched, and across its whole residue holding and being
+> held carry 31.3× and 21.3× lifts against a 0.8× control: the holder mechanic. Which
+> explanation covers which of these 98 has not been checked.
+
 ### The constraint any freeze rule has to respect
 
 A freeze rule needs three answers, not two -- and every place that treats the third
@@ -570,11 +626,22 @@ above is what a future rule should be checked against instead of intuition.
 
 ### The residue is two mechanics, and both are now named
 
-`reference/freeze-pairing.json` recorded 0.02% of clean pairings as unexplained: shorter
-than the attacker's freeze, and not the crouch value. `scripts/probe-freeze-residue.mjs`
-scores every condition against the residue and against the pairings the model *does*
-explain, because a condition common to both explains nothing. Over 400 replays, 47,334
-explained pairings and 107 in the residue:
+`scripts/probe-freeze-residue.mjs` asks a sharper question than the table above: which
+pairings are shorter than the attacker's freeze **and not the exact crouch value**,
+`floor(attacker × 2/3)`? The table counts every shorter pairing as the crouch branch,
+because the freeze rule accepts any shorter freeze from a crouched victim, so this
+residue sits inside the table's 1.99% row. The probe scores every condition against the
+residue and against the pairings the model *does* explain, because a condition common to
+both explains nothing. Over 400 replays, 47,334 explained pairings and 107 in the
+residue, about 0.23%:
+
+> **Corrected.** This paragraph, and f2da549's message, opened by saying the table
+> "recorded 0.02% of clean pairings as unexplained: shorter than the attacker's freeze,
+> and not the crouch value". The table's 0.02% is its "anything else" row: 12 pairings
+> where the victim froze *longer* than the attacker, and not by the electric factor
+> (`scripts/probe-freeze-pairing.mjs` counts them as what is left after equal, electric
+> and shorter). The two mechanics below explain part of the table's "shorter" row, not
+> its 0.02%. The 12 longer pairings have not been re-examined.
 
 ```
 condition                             of residue   of explained    lift
@@ -735,9 +802,10 @@ of hits under 5 damage, 4% at 5-10, and not in the top five above that.
 **Corrected since, by reading the function instead of the distribution.** This section
 read the 44/45 split as `atan2` rounding of one value. It is not: they are **two
 different branches** of `ftCo_Damage_CalcAngle`, and the real rule is in section 8a
-with all three constants measured. 45 degrees is the airborne case, 44 is the clamp on
-the grounded ramp, and the threshold between 0 and 44 is on knockback at about 32
-units. The inference from the damage bands was right about *what* the threshold was and
+with all four constants read off the disc, three of them measured from replays first.
+45 degrees is the airborne case, 44 is the clamp on the grounded ramp, and the
+threshold between 0 and 44 is on knockback at about 32 units. The inference from the
+damage bands was right about *what* the threshold was and
 could not have given its value; the rounding claim was simply wrong, and the aerial
 column above shows why it looked true — 31.46% of "aerial victim" samples read 44
 because the victim was grounded when hit and airborne by the time the frame was
@@ -780,8 +848,9 @@ The precision also falls with ambiguity (99.57% at one candidate, 99.07% at two,
 victim against 99.41% without), so the cases it would be called on to arbitrate are
 the ones it is worst at.
 
-The number that mattered was elsewhere. The baseline leaves **388 labelled hits open
-against 92 wrong** -- four and a half times as many gaps as errors. A method that
+The number that mattered was elsewhere. The baseline leaves **389 labelled hits open
+against 92 wrong** over the whole collection (388 in the run 2b17e56 shipped on) -- more
+than four times as many gaps as errors. A method that
 only ever speaks where everything else returned nothing cannot turn a right answer
 into a wrong one, so that is where it went: last in the chain, after
 `resolveViaLandedSignature`.
@@ -791,10 +860,11 @@ into a wrong one, so that is where it went: last in the chain, after
 Two rules came out of this, and both are in.
 
 `resolveViaLaunchSpeed` is the one above: last in the chain, speaking only where
-everything else returned nothing. **154 right for 2 wrong, 98.72%**, closing 40% of
-the open labelled gap. That is mid-table by precision among the methods already
-shipping -- above `signature-contested` (95.94%), `trade` (93.55%) and `needle`
-(93.94%), below `paired` and `exact-damage`.
+everything else returned nothing. **154 right for 2 wrong, 98.72%** when it shipped,
+closing 40% of the open labelled gap; **179 right for 3 wrong, 98.35%, at HEAD**, after
+2d's five attacks and 8b's throw release. When it shipped that was mid-table by precision
+among the methods already shipping -- above `signature-contested` (95.94% then, 97.82%
+now), `trade` (93.55%) and `needle` (93.94%), below `paired` and `exact-damage`.
 
 `launch-redirect` is the second, and it is the one shape of override that survives
 measurement. It is the **third** attempt to improve `resolveViaLandedSignature`; the
@@ -819,15 +889,18 @@ Together, over the whole collection — all 5,362 replays, the 1,203 that can be
 | labelled, before | 197,081 | 92 | 389 |
 | **labelled, after 2c** | **197,243** | **86** | **235** |
 | labelled, after 2d's fix too | 197,253 | 86 | 225 |
+| **labelled at HEAD**, after 8b's throw release too | 197,268 | 87 | 209 |
 | broken | 7,171 | 0 | 0 |
 | flinchless | 3,468 | 1 | 42 |
 
-**162 more hits answered correctly, six fewer wrong, 154 fewer left open**, with the
-broken and flinchless channels untouched. Across all three populations that is
-**207,882 right against 87 wrong, 99.958%**, from 207,720 against 93.
+From before to after 2c: **162 more hits answered correctly, six fewer wrong, 154 fewer
+left open**, with the broken and flinchless channels untouched. Across all three
+populations that was **207,882 right against 87 wrong, 99.958%**, from 207,720 against 93
+(207,907 against 88 at HEAD).
 
-The two rules' own precision: `launch` 154 right / 2 wrong (98.72%),
-`launch-redirect` 9 / 1 (90.00%).
+The two rules' own precision when 2c shipped: `launch` 154 right / 2 wrong (98.72%),
+`launch-redirect` 9 / 1 (90.00%). At HEAD `launch` is 179 / 3 and `launch-redirect` is
+unchanged.
 
 ### The same shape on `move-timing`, measured and deleted
 
@@ -860,11 +933,28 @@ none                        32 right, 5 wrong        351
 throw                       31 right, 3 wrong        354
 reach                        5 right, 4 wrong        379
 throw,reach                  4 right, 2 wrong        382
-throw,far                  152 right, 2 wrong        234   <- shipped
+throw,far                  152 right, 2 wrong        234   <- shipped then
 throw,far,hitstun          152 right, 2 wrong        234
 throw,far,damage-ceiling    31 right, 2 wrong        355
 throw,far,throw-candidate  152 right, 2 wrong        234
 ```
+
+> **Superseded as the shipped set** (0eaddcc). Once the throw release was readable off the
+> disc the table was re-run over the whole collection, and the default became
+> `far,throwbox-release`: the release offered to this method, and the `throw` guard
+> dropped. That guard silenced the method whenever somebody was throwing the victim, for
+> the one reason that a release could not be predicted, and dropping it adds 14 right
+> answers at no cost. The re-run is recorded where the guards live, above `LAUNCH_GUARDS`
+> in `src/resolveAttacker.mjs`:
+>
+> ```
+> guards                       launch          every labelled hit    open
+> throw,far                    164 right,  2 wrong   197253 / 86      225
+> throw,far,throwbox           168 right, 13 wrong   197257 / 97      210
+> far,throwbox                 181 right, 13 wrong   197270 / 97      197
+> far,throwbox-release         179 right,  3 wrong   197268 / 87      209   <- the default
+> throw,far,throwbox-release   165 right,  3 wrong   197254 / 87      223
+> ```
 
 Three of those are the useful kind of wrong, and all three are recorded in the code
 rather than kept:
@@ -889,9 +979,10 @@ rather than kept:
   not a guard here. It does win on the other rule, and that is where it lives: see
   below.
 
-The `throw` guard asks whether anybody is throwing **this** victim, not whether
-anybody is throwing -- the latter is the same condition over-applied, true nearly
-always in a four-player game, and it cost 28 right answers to remove 3 wrong.
+The `throw` guard, while it shipped, asked whether anybody was throwing **this** victim,
+not whether anybody was throwing -- the latter is the same condition over-applied, true
+nearly always in a four-player game, and it cost 28 right answers to remove 3 wrong. The
+guard no longer ships (above).
 
 ### Where a throw-state candidate is excluded, and where it deliberately is not
 
@@ -904,8 +995,11 @@ right and 2 wrong to 9 and 1, and the labelled total from 197,242 / 87 to
 The same exclusion is **not** applied inside `launchFits`, which the additive method
 also uses, and the reason is a finding in its own right. **The disc's hitbox against
 a throw state is real, and it does hit bystanders.** The single best fit anywhere in
-this channel is a Jigglypuff in ThrowForward whose 7-damage release hitbox predicts a
-bystander Falco's launch to **0.3%** — better than any other prediction measured here.
+this channel is a Jigglypuff in ThrowForward whose 7-damage hitbox predicts a bystander
+Falco's launch to **0.3%** — better than any other prediction measured here. That 7 is the
+ordinary hitbox her ThrowF animation creates, not the release: the release is a separate
+command at 5 damage (section 8b; both are in `framedata-disc.json`). This paragraph and
+7195c28 called it the release before the two had been told apart.
 Excluding throw-state candidates wholesale trades that away and, measured, only
 shuffles which two hits the additive method gets wrong without changing how many.
 
@@ -913,18 +1007,25 @@ Overriding an existing answer should clear a higher bar than adding one where th
 was none. That asymmetry is the whole of the difference between the two rules, and it
 is why the exclusion sits in one and not the other.
 
-### The three errors the two rules make, all three understood
+### The errors the two rules make: four at HEAD, and not all understood
 
-Every one of them is a frame with **two victims hurt and two attackers' hitboxes
-connecting** — `sharedVictim`, the shape section 4 traced and the data model cannot
-represent. What the launch adds is that it now says *which* of the two the game
-credited, most of the time; these are where it does not.
+> **Heading corrected.** This read "The three errors the two rules make, all three
+> understood". There are four at HEAD, since 8b's throw release added one, and the
+> explanation given below for two of the original three does not survive the decomp.
+
+The original three are each a frame with **two victims hurt and two attackers' hitboxes
+connecting** (7195c28) — `sharedVictim`, the shape item 4 of "The path to 100%" traced.
+What the launch adds is that it now says *which* of the two the game credited, most of
+the time; these are where it does not.
 
 | | what happens |
 |---|---|
-| `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, so 27.55 is two or three hits; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off) |
-| `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1% |
+| `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, which is where "27.55 is two or three hits" came from; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off). **Not ruled out:** the truth is in state 60, a forward smash, and smashes charge — this project's own exact-damage rule allows up to ×1.4 (`SMASH_CHARGE_BOUND`), and 27.55 is 1.31 × 21. Untested |
+| `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. **Unexplained** |
 | `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default |
+| `Game_20250413T184635` f5895 (`launch`) | arrived with 8b's throw release (0eaddcc): 4.50 damage, the truth 31.6 units away in state 42, the guess 9.1 away. **Not examined** |
+
+The explanation first written here for f5784 and f3906, kept for the record:
 
 The first two point at the same unfinished piece of the formula. **With two hits on
 one frame Melee applies them in sequence**, so each one's knockback is computed
@@ -934,16 +1035,28 @@ the frames where two hits landed. Getting it right would need the order the hits
 applied in, which the replay does not record — but the sequential-percent effect is
 at least now a named reason rather than residue.
 
+> **Superseded: this is not what the game does.** `ftColl_8007A06C` computes the knockback
+> of every hit logged against the victim that frame in a single loop, each through
+> `ftColl_80079AB0` from the same `count + fp->dmg.x1838_percentTemp` read off the victim,
+> and keeps the largest (item 4 of "The path to 100%"). Nothing changes the percent
+> between entries, so no hit is computed "against the percent at that moment". The
+> explanation could never have covered f3906 either: set knockback reads no percent at all
+> (the formula at the top of this section, and the weight-set branch of `ftColl_80079AB0`,
+> which puts a fixed `x118` where the percent would go). What `x1838_percentTemp` holds
+> when the loop runs — the percent before this frame's hits, or after them — has not been
+> traced. That, with which hit's launch the record ends up naming, is the real open
+> question on these frames.
+
 The third is a fix waiting in the state mapping, not here.
 
 ### What is still open
 
-- **Sequential percent on a two-hit frame.** All three errors these rules make are
-  frames where two hits landed, and Melee applies them in order, each against the
-  percent at that moment. This implementation only has the final percent, which is
-  why the true attacker's own move mispredicts by 10-20% on exactly those frames. The
-  order the hits were applied in is not recorded, so this may be a floor rather than
-  a gap — but it is now a named reason rather than residue.
+- ~~**Sequential percent on a two-hit frame.**~~ **Superseded** — see "The errors the two
+  rules make" above. Melee computes every hit on the frame against one value and keeps
+  the largest; it does not apply them in order against a changing percent. What stays
+  open is which percent that one value is, and which hit's launch the record names.
+  (This read: "Melee applies them in order, each against the percent at that moment ...
+  this may be a floor rather than a gap.")
 - ~~**The horizontal sign is genuinely two-way.**~~ **Solved — see 8c.** This read
   "magnitude is recoverable; direction is not", on the strength of the attacker's
   facing being right only 58.83% of the time. The facing is the wrong thing to ask.
@@ -952,16 +1065,24 @@ The third is a fix waiting in the state mapping, not here.
   `victim.x - attacker.x`. Measured over 115,891 Sakurai-angle hits: **99.78%**,
   against 59.17% for the facing on the same sample. Direction is recoverable, from two
   numbers already in every frame.
-- **The residue is about 7%.** Crouch cancelling and one frame of decay took the fit
-  to 91.21%; what remains is not one mechanic. The clusters left are a measured/
-  predicted ratio near 0.17 (a victim who barely moved despite a large predicted
-  launch -- held, or sliding on the ground) and near 0.80, which is one frame of
-  decay on a launch small enough for 0.051 to be a fifth of it.
+- **The residue is about 9%.** Crouch cancelling and one frame of decay took the fit to
+  91.21% of single-hitbox hits, and 92-95% where the victim froze; what remains is not
+  known to be one mechanic. The clusters left are a measured/predicted ratio near 0.17
+  (a victim who barely moved despite a large predicted launch) and near 0.80.
+  **Provenance:** both clusters were read off the miss-ratio histogram in
+  `scripts/probe-launch-speed.mjs` (`missRatios`: the victim froze, fresh `d`, actual
+  `p`, no crouch or decay applied), which counts misses by ratio and keeps no members.
+  Nobody has looked at the hits in either cluster. "Held, or sliding on the ground" was
+  a guess, and the one mechanism put forward for 0.17, 8d's clamp, is ruled out. Reading
+  0.80 as one frame of decay (0.051 a fifth of a launch of about 0.25) is an inference
+  from the decay model, not a check on the members.
 
-## 2d. The 235 labelled hits nobody answers
+## 2d. The labelled hits nobody answers: 235 when mapped, 209 now
 
 Since section 2c closed 154 of them, the hits the rules leave **open** are the largest
-unexamined population here: **235 against 86 answered wrongly**, nearly three to one.
+unexamined population here: **235 against 86 answered wrongly** when this was written,
+nearly three to one — 209 against 87 at HEAD, after this section's own fix and 8b's throw
+release.
 They had been counted and never written down — the same mistake this project already
 fixed once for flinchless hits, and `scripts/validate-instance-truth.mjs` says so in
 its own comment one line above where the omission was. The validator now writes
@@ -1005,7 +1126,7 @@ cleanly on distance:
 
 | | n | what it is |
 |---|---|---|
-| **over 25 units** | 18 | Fox and Falco only, states 220 and 221, damage 1.70-7.82, **no disc hitbox on any of them**, 27 to 53 units away. Fox's and Falco's back and up throws fire lasers; this is one or two staled lasers (3 fresh each) landing on a bystander across the stage. Some have **no item on the frame at all**, so the laser had already despawned — the "credit a projectile whose item is gone" case the flinchless section names too |
+| **over 25 units** | 18 | Fox and Falco only, states 220 and 221, damage 1.70-7.82, **no disc hitbox on any of them**, 27 to 53 units away. Fox's and Falco's back and up throws fire lasers, and this was read as one or two staled lasers landing on a bystander across the stage. **Two corrections:** a throw's laser deals 2 fresh, not 3 (SSBWiki by revision, cited at `resolveViaThrowLaser`, and `projectileDamages` credits it with 2), and one or two lasers cannot reach the 7.82 at the top of the range, so that reading does not cover all 18. Not re-examined. Some have **no item on the frame at all**, so the laser had already despawned — the "credit a projectile whose item is gone" case the flinchless section names too |
 | **25 units or under** | 16 | the whole cast, states 219-222, damage 2-12, **13 of 16 have a disc hitbox** and 15 of 16 froze the victim, so the launch channel is readable on them |
 
 That second group looked like the lever: a throw release's own hitbox catching a
@@ -1037,6 +1158,11 @@ ThrowForward hit from section 2c, and it is why throw-state candidates are not
 excluded from the additive rule. **A throw state can carry a real hitbox that hits
 bystanders, and it can also carry a release whose knockback is nowhere in the data.**
 Both are true, which is why this class needs data rather than a rule.
+
+> **Superseded in its second half** by section 8b: the release's knockback *is* in the
+> data — command 34 on the disc, now extracted — and offering it to the launch channel
+> answered 15 more hits for one more error. (The 7-damage hitbox in that Jigglypuff hit
+> is her ThrowF animation's ordinary hitbox, not the release; see section 2c.)
 
 ### Fixed: five attacks nobody could see
 
@@ -1083,20 +1209,80 @@ entry there creates no ordinary hitbox; 356 is the throw at the end of Falcon Di
 - **104 with no disc hitbox for the named attacker's state at all.** Items, throws,
   hitstun and the 18 states with no frame data (section 3). Nothing here can predict a
   launch for these, so the launch channel is structurally silent on 44% of the pile.
+  Since 8b that no longer holds for the throws: their releases can be predicted, which
+  is where 8b's 15 answers came from.
 - **88 with a hitbox AND on a real hit frame.** The attacker was demonstrably
   mid-attack with a hitbox out and the resolver still declined. This is the genuine
   ambiguity class, and it is where more than one candidate fits: exactly the shape
-  section 4 traced to two attackers on one damage event.
+  item 4 of "The path to 100%" traced to two attackers on one damage event.
 - ~~**18 where `framedata.json` has hit windows for the state but the disc has no
-  hitbox.**~~ **Done** — see below. It was a real mapping gap on 14 of the 18 and a
-  different mechanic on the other 4.
+  hitbox.**~~ **Done** — see "Fixed: five attacks nobody could see" above. It was a
+  real mapping gap on 14 of the 18 and a different mechanic on the other 4.
 - **42 where the victim never froze**, so no launching hitbox touched them this frame
   and the launch channel must stay silent by construction.
 
-None of this is 86 errors' worth of hidden accuracy — an open hit is already the
+None of this is 86 errors' worth (87 at HEAD) of hidden accuracy — an open hit is already the
 honest answer, and section 2c's own measurement showed that turning opens into answers
 costs errors at a rate that has to be watched. It is the map of where the remaining
 mechanisms are, which is what this section did not have before.
+
+## 2e. The damage ceiling: measured, and not yet understood
+
+`MOVE_DAMAGE_CEILING` (1.15, `src/resolveAttacker.mjs`) is how far above the largest
+nominal hitbox damage of a move an observed hit may go and still be credited to that
+move. Eleven checks in nine functions apply it, move timing's three among them. Staling
+cannot account for anything above 1.0 — `ft_80089118` only ever subtracts from it
+(`src/staleMoves.mjs`, c88dd5f) — and the constant had no justification anywhere, so it
+was measured over the whole collection (6d3283b; the run summaries are
+`.cache/ceil-1.15.txt` and `.cache/ceil-1.01.txt`):
+
+```
+ceiling 1.15   197,268 right, 87 wrong, 209 open   <- kept
+ceiling 1.01   197,256 right, 86 wrong, 222 open
+```
+
+**The totals hide a much larger movement.** Method by method, from the same two
+summaries:
+
+| method | 1.15 | 1.01 | |
+|---|---|---|---|
+| `move-timing` | 4,109 / 45 | 3,664 / 38 | **−445 right, −7 wrong** |
+| `freeze` | 593 / 2 | 955 / 2 | +362 |
+| `launch` | 179 / 3 | 210 / 5 | +31 / +2 |
+| `signature-contested` | 448 / 10 | 476 / 12 | +28 / +2 |
+| `trade` | 58 / 4 | 72 / 4 | +14 |
+| `exact-damage`, `item` | | | −3, −3 |
+
+At 1.01 move timing withdraws 452 answers, about a tenth of what it gives, and later
+methods take most of them back — `freeze` 362 of them, because it holds no move but a
+pummel to a damage range (`frozenMoveDamageRange`). The only thing the arm changes is the
+damage check, so each withdrawn answer is a hit whose damage lies between 1.01 and 1.15
+times the largest nominal damage of a move that move timing weighed. Whose move, and
+which, has not been listed.
+
+The error lists are a trade as well: `diff-error-lists.mjs` over `.cache/errors-87.json`
+(the 1.15 arm) and the 1.01 arm's `instance-errors.json` gives **9 fixed, 8 broken**. All
+nine fixes were move-timing errors the tighter check stopped. Three of the eight new
+errors have the true attacker in state 63, an up smash, dealing 19.21, 19.32 and 20.64.
+
+So the ceiling works in both directions — it lets wrong answers through at 1.15 and turns
+right ones away at 1.01 — and what puts observed damage more than 1% above a move's
+nominal maximum, on hundreds of hits, has not been identified.
+
+**A premise, corrected.** The comment at `MOVE_DAMAGE_CEILING` and the messages of c88dd5f
+and 6d3283b said a charged smash's scaling is "already inside range.max". It is not, for
+any rule that applies this ceiling. `getMoveDamageRange` (`src/framedata.mjs`) takes the
+min and max of the move's hitbox damages, and its only charge term, `chargedCeiling`,
+covers Marth's and Roy's Shield Breaker. Smash charge is modelled in one place, the
+exact-damage rule's `SMASH_CHARGE_BOUND` of 1.4, and the comment above
+`frozenMoveDamageRange` says outright that a charged smash deals more than the uncharged
+figure. So partly charged smashes were never ruled out. That they explain the ~450 is a
+hypothesis: nobody has looked at what the ~450 are.
+
+**The twelve cannot be listed from what is on disk.** The 1.15 arm's per-hit open list
+was overwritten by the 1.01 arm's, and `diff-error-lists.mjs` does not net open lists; see
+"How to measure anything". Until the next default run, the `instance-*.json` files in the
+working tree are the 1.01 arm's.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -1174,12 +1360,16 @@ that fix — a hitbox on bone 139 with no reach entry, the same structure that
 broke Samus — was **invisible to every accuracy number this project reports**.
 Only the structural audit could have found it.
 
-**Ice Climbers are the one to worry about**: 2 games, 80 hits, and one slot
-holding two fighters with special-cased handling threaded through the whole
-resolver.
+**Ice Climbers are the one to worry about**: 2 games and 80 hits in the scored slices
+when this was written (cb5ddff, 27 Sep; not re-counted over the 1,203 scoreable games),
+and one slot holding two fighters with special-cased handling threaded through the whole
+resolver. They are not rare in the drive as a whole: `resolveAttacker.mjs` records 715
+hits credited to a climbers slot over replays 1-600 alone, which carry no attack-instance
+record. What is scarce is Ice Climbers in games that can be scored.
 
-**What only you can supply:** replays with Mewtwo, Zelda, Roy, Pichu, Ice
-Climbers, and a Link or Young Link landing aerial grapples.
+**What only you can supply:** replays with Mewtwo, Zelda, Roy or Pichu at all; Ice
+Climbers games recorded by Slippi 3.16.0 or later, which carry the record a hit is scored
+against; and a Link or Young Link landing aerial grapples.
 
 ## 5. Settled: the electric freeze stays
 
@@ -1283,8 +1473,12 @@ knockback magnitude as its argument:
 Section 2c models this as "44-45 degrees, or 0 for a grounded victim at low knockback".
 Two of those three are right and the reason for the third was wrong:
 
-- **The airborne case is a single constant**, which is why the measured 44/45 split is
-  `atan2` rounding of one value and nothing more. Confirmed.
+- **The airborne case is a single constant** — that much is right: 45 degrees. ~~Which is
+  why the measured 44/45 split is `atan2` rounding of one value and nothing more.
+  Confirmed.~~ **Wrong**, and corrected further down this section: 44 is a different
+  constant, the grounded clamp, and the 44s among "airborne" samples were victims
+  grounded when hit. This is the "atan2 rounding" claim `CLAUDE.md` names; it survived
+  here after section 2c had been corrected.
 - **The grounded-flat case is a knockback threshold**, exactly as the damage bands
   implied (0 degrees on 10% of hits under 5 damage, 4% at 5-10, absent above).
   Confirmed, and now with the actual comparison rather than an inference.
@@ -1292,7 +1486,8 @@ Two of those three are right and the reason for the third was wrong:
   The measurement showed grounded victims at 44 degrees 84.28% of the time and 0
   degrees 11.05%, which reads as two values; it is really a ramp that spends most of
   its input range at the clamp. Every grounded hit in the band between `+14C` and
-  `+150` is currently mispredicted.
+  `+150` is currently mispredicted — a band the disc has since shown to be 0.1 knockback
+  units wide, so almost none.
 
 **Read off the disc, and the measurement agreed to the digit.** The values are in
 `PlCo.dat`, whose one root `ftLoadCommonData` is a pointer array whose first entry is
@@ -1352,23 +1547,36 @@ The same read hands over the rest of the structure, and four of them matter here
 
 - **`ftCommon_CalcHitlag` is `(int)((int)(dmg / 3 + 3) * mul)`.** Section 2b carries that
   formula with the coefficients unnamed; they are 1/3 and 3.
-- **A crouching victim's freeze is exactly two thirds of the attacker's.** The freeze rule
+- **A crouching victim's freeze is exactly two thirds of the attacker's** — two thirds of
+  what it would otherwise have been, truncated a second time, which is the attacker's
+  unless the hit was electric (section 2b). The freeze rule
   tested "shorter" rather than that value, and the measured pairing table both confirms
   the multiplier and refuses the tightening: every shorter pairing with a crouched
   majority is exactly `floor(attacker x 2/3)` — 7 to 4, 6 to 4, 5 to 3, 4 to 2, 8 to 5,
   3 to 2 — but **5 to 4 happens 28 times, 19 of them crouched**, and `floor(5 x 2/3)` is
   3. Something else is on those, so the loose test is the one that survives them.
-  Measured both ways over the whole collection: identical, freeze 593/2 and 197,253/86
-  on both arms. The rule keeps the loose form as a decision now rather than an
-  approximation, and `resolveAttacker.mjs` says why.
+  **Explained since** (f2da549, section 2b): 5 → 4 is electric then crouch, two
+  truncations, `(int)((int)(5 × 1.5) × 2/3)` = 4, and the loose test stands because it
+  tolerates both. Measured both ways over the whole collection: identical, freeze
+  593/2 and 197,253/86 on both arms. The rule keeps the loose form as a decision now
+  rather than an approximation, and `resolveAttacker.mjs` says why.
 - **Knockback angles 260 to 280 are the meteor range.** `ftColl_8007AC68` returns true
   for an angle in that band and the caller sets a flag on the victim; those angles point
-  down, so this is the meteor-cancel window. Nothing here models meteor cancelling, and
-  it is now findable if a spike ever needs distinguishing from an ordinary downward hit.
+  down, which is why this reads as the meteor-cancel window — an inference: the decomp
+  names the two fields `unk_kb_angle_min` and `unk_kb_angle_max`, and what the flag does
+  has not been traced. Nothing here models meteor cancelling, and it is now findable if a
+  spike ever needs distinguishing from an ordinary downward hit.
+- **And the knockback formula's own constants are on the disc, unread.** `ftColl_80079AB0`
+  (`src/melee/ft/ftcoll.c`), which computes every hit's knockback, takes them from
+  `ftCommonData` — `xF4`, `xF8`, `x108`, `x110`, `x114` and `x118` appear in its body, and
+  it caps the result at `x108` — and 0eaddcc's message places the formula's 1.4 at `+11C`
+  and its 18 at `+120`. `src/knockback.mjs` takes those constants from SSBWiki; reading
+  them first-hand has not been done.
 
-**Why it is the highest-value item here:** 3,662 of the 6,705 hitboxes in
-`framedata-disc.json` carry angle 361. That is **54.6%** of the table, and the launch
-channel is a shipped rule.
+**Why it looked like the highest-value item here:** 3,662 of the 6,705 hitboxes in
+`framedata-disc.json` carry angle 361 (recounted for this audit: exact). That is **54.6%**
+of the table, and the launch channel is a shipped rule. In the event it bought
+understanding rather than accuracy; see "The order these are worth doing".
 
 ### 8b. Throw release knockback IS on the disc — extracted, and it checks out 17 ways
 
@@ -1427,12 +1635,32 @@ angle 90, knockbackGrowth 110, baseKnockback 75 — the disc's `ThrowHi` release
 this project's provenance.
 
 The **second** throw hitbox on each throw is identical across all four of a character's
-throws — 3 damage at the Sakurai angle, growth 100, base 60 for Fox and 40 for Marth —
-which is what the thrown body rather than the release looks like.
+throws — 3 damage at the Sakurai angle, growth 100, base 60 for Fox and 40 for Marth
+(rechecked for this audit, and Jigglypuff's is base 40 too) — which is what the thrown
+body rather than the release would look like. That reading is an interpretation of the
+numbers, not something traced in the decomp.
 
-**Two things this corrects.** `getThrowReleaseDamage`'s own comment says subaction 310
+**What it bought, netted over the whole collection** (0eaddcc; the table is kept above
+`LAUNCH_GUARDS` in `src/resolveAttacker.mjs`, and in section 2c). Only the release is
+offered to the launch channel, not the second throw hitbox: offering both
+(`far,throwbox`) answered 181 but made 13 errors, and the generic thrown-body box caused
+10 of the 11 it added. With the release alone, and the `throw` silence guard dropped
+because a release can now be predicted:
+
+```
+throw,far              launch 164 / 2   every labelled hit 197,253 / 86   225 open
+far,throwbox-release   launch 179 / 3   every labelled hit 197,268 / 87   209 open   <- shipped
+```
+
+**15 more right, one more wrong, 16 fewer open**, shipped as a trade rather than
+presented as free. The launch errors at HEAD are f3906, f5647 and `Game_20250413T184635`
+f5895; the first two were already this method's when 2c shipped (7195c28), so f5895 is the
+likely newcomer. That is not confirmed hit by hit, and f5895 has not been examined.
+
+**Two things this corrects.** `getThrowReleaseDamage`'s own comment said subaction 310
 "creates no hitbox in the game's own files, so every rule that looks for one finds
-nothing". It creates a *throw* hitbox: Falcon Dive's release is 12 damage at the Sakurai
+nothing" (corrected in 6d3283b; the comment now records the mistake). It creates a
+*throw* hitbox: Falcon Dive's release is 12 damage at the Sakurai
 angle with the **fire** element, and Ganondorf's is 15. And section 2d filed those 4
 hits under "damage applied without a hitbox", which was the same mistake one level down.
 
@@ -1500,17 +1728,25 @@ where the chain is open, rather than as a veto where it has already answered. Un
 and it should be measured rather than assumed, since the two rules above were argued
 the same way.
 
-### 8d. A grounded victim's knockback is projected onto the floor, and clamped
+### 8d. A victim who lands mid-knockback has it projected onto the floor, and clamped
 
-`ftCommon_SetGroundedKnockbackIfLanded`: on the ground, the knockback velocity's **x
-component alone** becomes the grounded knockback, clamped to
-`ftCommonData+164` (`max_grounded_kb_on_landing`), then re-projected along the floor
-normal — `x = +normal.y * v`, `y = -normal.x * v`. The y component is discarded.
+> **Heading corrected.** This read "A grounded victim's knockback is projected onto the
+> floor", which is the scope the first correction below retracts.
+
+`ftCommon_SetGroundedKnockbackIfLanded` (`src/melee/ft/ftcommon.c`, re-read for this
+audit): on the ground, the knockback velocity's **x component alone** becomes the
+grounded knockback, clamped to `ftCommonData+164` (`max_grounded_kb_on_landing`), then
+re-projected along the floor normal — `x = +normal.y * v`, `y = -normal.x * v`. The y
+component is discarded. It acts only on a grounded fighter with no grounded knockback yet
+(`xF0_ground_kb_vel == 0`).
 
 **Scope correction.** This was first written as though it explained grounded victims
 generally. It does not: `ftCommon_SetGroundedKnockbackIfLanded` fires when a victim in
-knockback **lands**, not when a standing victim is hit. A victim hit while grounded is
-governed by 8a's ramp instead, which is why fighter moves on grounded victims read 44
+knockback **lands**, not when a standing victim is hit. Its callers settle it: a code
+search of the decomp finds it called only from `ftCo_Passive.c`, `ftCo_Down.c` and
+`ftCo_DownBound.c`, the tech, the lying-down states and the missed-tech bounce. A
+victim hit while grounded is governed by 8a's ramp instead, which is why fighter moves
+on grounded victims read 44
 degrees while Falco's laser on grounded victims reads 0 — the same state test, opposite
 answers, because the laser's knockback is below the threshold and a fighter's is not.
 
@@ -1522,7 +1758,13 @@ units a frame, so the clamp almost never binds — which means **it does not exp
 The projection onto the floor normal is real; the clamp is a red herring at the speeds
 that actually occur.
 
-What it does explain:
+> **Superseded: none of the three bullets below stands.** They were written before either
+> correction above. The first and third are about victims hit while grounded, which the
+> scope correction puts outside this function; the second is the clamp, which the disc
+> correction retires. What the projection itself does to a recorded launch has not been
+> measured.
+
+What it was first said to explain:
 
 - grounded victims fitting the launch formula at **83.84%** against **93.71%** airborne
 - the **0.17** measured/predicted cluster in the residue: a large predicted launch
@@ -1532,7 +1774,7 @@ What it does explain:
 
 There is also `ftCommon_ApplyGroundedKnockbackFriction`, which sheds grounded knockback
 by a friction term each frame — a second decay, separate from the 0.051 the airborne
-launch loses.
+launch loses. Read in the decomp, not measured.
 
 ### 8e. Angle 362 is real in the code and in none of our hitboxes — closed
 
@@ -1540,15 +1782,20 @@ launch loses.
 `atan(dy / |dx|)` from the hurtbox centre to the point of contact: an away-from-contact
 angle. It looked like a gap.
 
-**Measured against our own data: 0 of 6,705 hitboxes use it**, and FightCore's 3,802
-hitboxes do not contain it either. Whatever uses it is an item or a stage hazard, not a
-fighter hitbox, so it is nothing this project needs to model. Recorded so it is not
+**Measured against our own data: 0 of 6,705 hitboxes use it** (recounted for this audit),
+and FightCore's 3,802 hitboxes do not contain it either. The special case itself is as
+described (`ftcoll.c`, re-read for this audit). Whatever uses it is presumably an item or
+a stage hazard — inferred from its absence in both tables, not traced — so it is nothing
+this project needs to model. Recorded so it is not
 found again and chased.
 
 ### 8f. Six extracted disc fields that nothing reads, two of them free vetoes
 
-`extract-hitboxes.mjs` emits these and no file in `src/` reads them: `hitGroup`,
-`onlyHitGrabbed`, `bone`, `xOffset`, `yOffset`, `zOffset`, `ignoreThrownFighters`.
+`extract-hitboxes.mjs` decodes these and no file in `src/` reads them: `hitGroup`,
+`onlyHitGrabbed`, `bone`, `xOffset`, `yOffset`, `zOffset`, `ignoreThrownFighters`. One of
+them never reaches the data. `hitGroup` is decoded (`bits(w0, 9, 3)`), but
+`build-framedata-disc.mjs` serialises by hand and does not write it, so none of the 6,705
+hitboxes in `framedata-disc.json` carries it: the two-places trap `CLAUDE.md` describes.
 
 Two are one-line vetoes on exactly the population that has been hardest here:
 
@@ -1558,8 +1805,11 @@ Two are one-line vetoes on exactly the population that has been hardest here:
   whose only fitting hitbox carries this flag did not hit a victim in a thrown state.
 
 The second bears directly on the throw-and-bystander confusion in 2d. Both are
-properties of the hitbox alone, so neither needs a measurement to justify its
-semantics — only one to confirm it does not fire where it should not.
+properties of the hitbox alone, ~~so neither needs a measurement to justify its
+semantics — only one to confirm it does not fire where it should not~~. **Corrected:**
+what each flag means is its name, as the extractor labels the bit it decodes. Nothing
+here has checked that against the game's behaviour, so a measurement is needed for the
+meaning as well as for the cost.
 
 `bone` with the three offsets and `size` describe where a hitbox actually sits, which
 is a better reach model than the single number per move in `move-reach.json`. Useful,
@@ -1592,26 +1842,28 @@ ranges, rolls, jumps and hitbox frames. Its `in_range` does confirm that hitbox
 geometry is enough to decide whether an attack reaches, which is the case for 8f's
 `bone` and offsets, but there is nothing here for the launch channel.
 
-**meleeframedata.com** is unreachable: its certificate has expired and there is no
-`www` host. FightCore cites it as the origin of its own base frame data, so it is
-upstream of a source already checked.
+**meleeframedata.com** was unreachable when this survey checked it (503c7a4, 29 Sep
+2026): its certificate had expired and there was no `www` host. FightCore cites it as
+the origin of its own base frame data, so it is upstream of a source already checked.
 
 **The Melee Library** indexes two documents that would be worth reading — a "Knockback,
 Launch Speed, Hitstun, Hitlag & Shieldstun Calculation" spreadsheet and an "Angles in
-Melee" document — but its frame-data section URL 404s and the links were not recovered.
+Melee" document — but its frame-data section URL returned 404 when this survey checked it
+(503c7a4, 29 Sep 2026) and the links were not recovered.
 Worth one more attempt, though 8a now answers the question they were wanted for.
 
 ### The order these are worth doing
 
 1. ~~**8a, the Sakurai constants.**~~ **Done** — 45 airborne, 44 grounded clamp, a
-   threshold near 32 knockback, all measured from the corpus. `x150` is unresolvable at
-   this precision and a step is the honest model. The gain is understanding rather than
-   accuracy: expanding 361 to {44, 45, and 0 below the threshold} is barely narrower
-   than what the probes already did, so no rule changed.
+   threshold near 32 knockback, all measured from the corpus. `x150` could not be
+   resolved by measurement, and the disc has since given it — 32.099998, a ramp 0.1
+   wide — so a step was the honest model for the right reason. The gain is
+   understanding rather than accuracy: expanding 361 to {44, 45, and 0 below the
+   threshold} is barely narrower than what the probes already did, so no rule changed.
 2. ~~**8c, the signed direction.**~~ **Done, and it cost an error.** The rule is real at
    99.78% and buys nothing as a veto; see 8c for the numbers and for why.
-3. **8b, the throw hitbox command.** Bounded extractor work against a countable pile,
-   and now the only item here with a population attached to it.
+3. ~~**8b, the throw hitbox command.**~~ **Done** — extracted, confirmed 17 ways, and
+   netted: 15 more right, one more wrong, 16 fewer open (8b).
 4. **8d, grounded projection.** Two corrections since, both in 8d: it applies to a victim
    who **lands** mid-knockback rather than one hit while standing, and the clamp reads 8.3
    as a *velocity*, which at the 1-to-6 speeds this corpus sees almost never binds. So it
@@ -1652,9 +1904,19 @@ node scripts/measure.mjs D:/Slippi/doubles --from 0 --limit 5362
 
 Keep the baseline's `instance-errors.json` and net the candidate against it with
 `diff-error-lists.mjs`. **Totals are not enough** — they hide an equal trade, and
-a run's 96 wrong labelled hits can be a different 96. The differ reports which hits are
+a run's 87 wrong labelled hits can be a different 87. The differ reports which hits are
 wrong only in the baseline, only in the candidate, and which are wrong in both
 but answered differently.
+
+**Keep each arm's output, because the next run destroys it.** `measure.mjs` writes six
+fixed-name files into the working directory — `instance-errors.json`,
+`instance-open.json`, `instance-open-flinchless.json`, `instance-open-labelled.json`,
+`instance-flinchless-diag.json` and `instance-unrecorded.json` — and every run overwrites
+them; it has no output-directory option. And `diff-error-lists.mjs` nets the error lists
+only: a right answer that becomes an open one is invisible to it, and finding it needs
+both arms' `instance-open-labelled.json`. Copy each arm's six files aside, into
+`.cache/<arm>/`, before starting the next. The `MOVE_DAMAGE_CEILING` arms in section 2e
+lost the 1.15 arm's open list this way, which is why its twelve cannot be listed.
 
 Netting over the whole collection supersedes the two held-out sets, which were
 the practice when a run cost a quarter of an hour; they remain useful as a
