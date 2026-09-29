@@ -3149,6 +3149,7 @@ const LAUNCH_SPEED_TOLERANCE = Number(process.env.SDS_LAUNCH_TOLERANCE ?? 0.03);
 //   throw,far,hitstun          152 right, 2 wrong        234
 //   throw,far,damage-ceiling    31 right, 2 wrong        355
 //   throw,far,throw-candidate  152 right, 2 wrong        234
+//   throw,far,side             165 right, 2 wrong        224   (but see below)
 //
 // Three of those are recorded rather than kept, which is what this project does
 // with a proposal that does not win:
@@ -3170,6 +3171,22 @@ const LAUNCH_SPEED_TOLERANCE = Number(process.env.SDS_LAUNCH_TOLERANCE ?? 0.03);
 //    two hits this method gets wrong. It does win on the OTHER rule this channel
 //    feeds, so it lives there instead and not as a guard here; see
 //    launchPointsElsewhere for why the distinction is the point rather than tidying.
+//  - SIDE, which is the interesting failure. ftColl_8007A06C takes the launch's
+//    horizontal sign from the victim's position relative to the attacker's rather than
+//    from the attacker's facing, so attackX carries the sign of (victim.x -
+//    attacker.x) and a candidate on the wrong side of the victim did not launch them.
+//    Measured over 115,891 Sakurai-angle hits that rule holds on 99.78%, against
+//    59.17% for the facing (scripts/probe-sakurai-constants.mjs) -- and OUTSTANDING.md
+//    2c had written the direction off as unrecoverable on the strength of that 59%.
+//    As a veto here it is still a loss: this method gains one right answer, the
+//    redirect loses one, and signature-contested gains a wrong one, for 197253/86 ->
+//    197253/87. Nothing gained, one more error.
+//
+//    The reason is the one this file has learned repeatedly. A false return from
+//    launchFits is read as "did not hit", so a rule that is right 99.78% of the time is
+//    wrong about one time in 450 -- and across 197,000 labelled hits that is enough to
+//    stop the redirect firing somewhere it was right. A signal being true is not the
+//    same as a veto built on it being affordable.
 const LAUNCH_FAR_RADIUS = Number(process.env.SDS_LAUNCH_FAR ?? 60);
 const LAUNCH_GUARDS = new Set(
   (process.env.SDS_LAUNCH_GUARDS ?? "throw,far")

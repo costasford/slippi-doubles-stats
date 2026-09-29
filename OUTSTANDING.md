@@ -668,10 +668,20 @@ grounded victim    44 deg 84.28%  +   0 deg 11.05%  =  95.33%
 aerial victim      45 deg 61.73%  +  44 deg 31.46%  =  93.19%
 ```
 
-It resolves to **44-45 degrees** -- the split is `atan2` rounding of one value -- and
-to **0 only for a grounded victim at low knockback**, the documented slide. The
-damage bands confirm that is a knockback threshold: 0 degrees on 10% of hits under 5
-damage, 4% at 5-10, and not in the top five above that.
+It resolves to **44-45 degrees**, and to **0 only for a grounded victim at low
+knockback**. The damage bands confirm that is a knockback threshold: 0 degrees on 10%
+of hits under 5 damage, 4% at 5-10, and not in the top five above that.
+
+**Corrected since, by reading the function instead of the distribution.** This section
+read the 44/45 split as `atan2` rounding of one value. It is not: they are **two
+different branches** of `ftCo_Damage_CalcAngle`, and the real rule is in section 8a
+with all three constants measured. 45 degrees is the airborne case, 44 is the clamp on
+the grounded ramp, and the threshold between 0 and 44 is on knockback at about 32
+units. The inference from the damage bands was right about *what* the threshold was and
+could not have given its value; the rounding claim was simply wrong, and the aerial
+column above shows why it looked true — 31.46% of "aerial victim" samples read 44
+because the victim was grounded when hit and airborne by the time the frame was
+written.
 
 **The projectile gap is closed too, and needed no new table.** Over all 5,362
 replays (`scripts/probe-item-angles.mjs`), the projectiles that launch anybody
@@ -874,10 +884,14 @@ The third is a fix waiting in the state mapping, not here.
   why the true attacker's own move mispredicts by 10-20% on exactly those frames. The
   order the hits were applied in is not recorded, so this may be a floor rather than
   a gap — but it is now a named reason rather than residue.
-- **The horizontal sign is genuinely two-way.** The attacker's facing on the damage
-  frame is right only 58.83% of the time, because Melee reverses some hitboxes on
-  the victim's side rather than the attacker's own direction. Magnitude is
-  recoverable; direction is not.
+- ~~**The horizontal sign is genuinely two-way.**~~ **Solved — see 8c.** This read
+  "magnitude is recoverable; direction is not", on the strength of the attacker's
+  facing being right only 58.83% of the time. The facing is the wrong thing to ask.
+  `ftColl_8007A06C` takes the sign from the victim's position relative to the
+  attacker's, and the victim goes away from them, so `attackX` carries the sign of
+  `victim.x - attacker.x`. Measured over 115,891 Sakurai-angle hits: **99.78%**,
+  against 59.17% for the facing on the same sample. Direction is recoverable, from two
+  numbers already in every frame.
 - **The residue is about 7%.** Crouch cancelling and one frame of decay took the fit
   to 91.21%; what remains is not one mechanic. The clusters left are a measured/
   predicted ratio near 0.17 (a victim who barely moved despite a large predicted
@@ -1212,10 +1226,33 @@ Two of those three are right and the reason for the third was wrong:
   its input range at the clamp. Every grounded hit in the band between `+14C` and
   `+150` is currently mispredicted.
 
-**What it needs:** four floats from `ftCommonData` — `+144`, `+148`, `+14C`, `+150`.
-This project already reads that structure off the disc (`+128` measured at 0.5 for the
-halving, `+1A4` at 1.5 for electric, `+198`/`+19C` for hitlag), so they are obtainable
-the same way.
+**Measured, all three that matter.** The decomp ships no game data and the disc image is
+not on this machine, so these went the way `x1A4` (1.5) and `x128` (0.5) went: measured
+from the corpus. `scripts/probe-sakurai-constants.mjs`, over 115,891 hits from moves
+whose only angle is 361, with the victim frozen so the recorded vector is this hit's:
+
+```
+x144, airborne        median exactly 45.00 deg, n=95,491   (45.0 bucket 60.2%)
+x148, grounded clamp  median exactly 44.00 deg from the threshold upward
+x14C, the threshold   about 32 knockback units
+
+predicted kb    n      zero%    median angle
+  >=14         57    100.0%          0.00
+  >=28       1004     97.3%          0.00
+  >=32        896     16.2%         44.00      <- the collapse
+  >=40       3452      4.4%         44.00
+  >=50       3332      0.5%         44.00
+```
+
+**45 and 44 are two different constants, not one value rounded twice.** That is the
+correction to section 2c: the airborne branch gives 45, the grounded ramp clamps at 44,
+and this section originally read the split as `atan2` noise. The remaining zeros above
+32 track the 2% error in the predicted knockback, which smears a sharp threshold.
+
+`x150`, where the ramp reaches its clamp, **could not be resolved**: the transition from
+0 to 44 is a step at this precision, so `x150` sits close enough to `x14C` that the
+ramp between them is narrower than the knockback prediction's own error. A step at 32 is
+the practical model, and saying so is more honest than fitting a slope to noise.
 
 **Why it is the highest-value item here:** 3,662 of the 6,705 hitboxes in
 `framedata-disc.json` carry angle 361. That is **54.6%** of the table, and the launch
@@ -1270,10 +1307,43 @@ It also explains the oddest row in the item sweep without any new hypothesis: Pe
 turnip reading 135 degrees, because an item's sign comes from its velocity and a
 turnip's velocity reverses as it bounces.
 
-**What it is worth:** a signed angle test instead of a magnitude-only one. Section 2c
-measured the angle and the speed together at 27 against 11, worse than the speed alone
-at 29 against 2, because allowing either sign lets the angle match by accident. A
-determined sign is what would make the angle a second dimension rather than noise.
+**Measured, and confirmed at scale.** Over 115,891 hits from moves whose only angle is
+the Sakurai marker (`scripts/probe-sakurai-constants.mjs`), the side rule puts the
+launch in the first quadrant on **99.78%**, against **59.17%** for the attacker's
+facing on the same sample. The 58.83% this section quoted was the facing; the rule was
+never two-way.
+
+One convention to keep straight: `ftColl_8007A06C` sets `dir` to −1 when the victim is
+to the attacker's **right**, and that `dir` is negated again where the velocity is
+built. As it reaches the replay, `attackX` carries the sign of `victim.x − attacker.x`
+— the victim goes away from the attacker. Measured with the decomp's sign as written,
+every angle came out as 180 minus itself.
+
+**And it did not buy anything.** Wired in as a veto inside `launchFits` — a candidate
+on the wrong side of the victim did not launch them — and netted over the whole
+collection:
+
+```
+guards            launch     launch-redirect   signature-contested       ALL       open
+throw,far         164 / 2         9 / 1             448 / 10       197253 / 86      225
+throw,far,side    165 / 2         8 / 1             448 / 11       197253 / 87      224
+```
+
+The same number of right answers and **one more wrong**. The code is deleted and the
+measurement is recorded in `resolveAttacker.mjs` beside the other guards.
+
+The reason is the lesson this project keeps relearning, and it is worth more than the
+rule would have been: **a false return from `launchFits` is read as "did not hit"**, so
+a signal that holds 99.78% of the time is wrong about one time in 450 — and across
+197,000 labelled hits that is enough to stop the redirect firing somewhere it was
+right. A fact about the game being true is not the same as a veto built on it being
+affordable. That is the third time on this list that a correct mechanic has failed to
+pay as a rule, after the reach cap and the damage ceiling.
+
+What might still pay is the opposite shape: the side rule as **positive** evidence
+where the chain is open, rather than as a veto where it has already answered. Untried,
+and it should be measured rather than assumed, since the two rules above were argued
+the same way.
 
 ### 8d. A grounded victim's knockback is projected onto the floor, and clamped
 
@@ -1282,7 +1352,14 @@ component alone** becomes the grounded knockback, clamped to
 `ftCommonData+164` (`max_grounded_kb_on_landing`), then re-projected along the floor
 normal — `x = +normal.y * v`, `y = -normal.x * v`. The y component is discarded.
 
-Three measured things this explains at once:
+**Scope correction.** This was first written as though it explained grounded victims
+generally. It does not: `ftCommon_SetGroundedKnockbackIfLanded` fires when a victim in
+knockback **lands**, not when a standing victim is hit. A victim hit while grounded is
+governed by 8a's ramp instead, which is why fighter moves on grounded victims read 44
+degrees while Falco's laser on grounded victims reads 0 — the same state test, opposite
+answers, because the laser's knockback is below the threshold and a fighter's is not.
+
+What it does explain:
 
 - grounded victims fitting the launch formula at **83.84%** against **93.71%** airborne
 - the **0.17** measured/predicted cluster in the residue: a large predicted launch
@@ -1363,16 +1440,29 @@ Worth one more attempt, though 8a now answers the question they were wanted for.
 
 ### The order these are worth doing
 
-1. **8a, the Sakurai ramp.** Four constants off the disc, and it touches 54.6% of the
-   hitbox table and a shipped rule.
-2. **8d, grounded projection and the clamp.** One more constant, and it should take the
-   grounded fit from 83.84% toward the airborne 93.71% and account for the 0.17
-   cluster.
-3. **8b, the throw hitbox command.** Bounded extractor work against a countable pile.
-4. **8f's two flags.** Cheap, and they need netting rather than deriving.
-5. **8c, the signed direction.** The largest change in what the channel can do, and the
-   one most likely to need care: it makes the angle a real second dimension, which is a
-   new rule rather than a correction to an existing one.
+1. ~~**8a, the Sakurai constants.**~~ **Done** — 45 airborne, 44 grounded clamp, a
+   threshold near 32 knockback, all measured from the corpus. `x150` is unresolvable at
+   this precision and a step is the honest model. The gain is understanding rather than
+   accuracy: expanding 361 to {44, 45, and 0 below the threshold} is barely narrower
+   than what the probes already did, so no rule changed.
+2. ~~**8c, the signed direction.**~~ **Done, and it cost an error.** The rule is real at
+   99.78% and buys nothing as a veto; see 8c for the numbers and for why.
+3. **8b, the throw hitbox command.** Bounded extractor work against a countable pile,
+   and now the only item here with a population attached to it.
+4. **8d, grounded projection and the clamp.** One constant, and it should account for
+   the 0.17 residue cluster. Note the scope correction in 8d: it applies to a victim who
+   **lands** mid-knockback, not to one hit while standing — 8a's grounded ramp is what
+   governs the latter, and the two were conflated when 8d was first written.
+5. **8f's two flags.** Cheap, and they need netting rather than deriving.
+
+**Three of the five leads from this survey have now been measured, and two of the three
+changed no rule.** That is not a bad rate for a survey — the Sakurai constants replaced
+a wrong explanation with a right one, and the direction rule replaced "unrecoverable"
+with 99.78% — but it is worth writing down that *finding the mechanic is the easy half*.
+The reach cap, the damage ceiling and now the side veto were all correct about Melee and
+all cost accuracy, for the same reason each time: a veto inside `launchFits` turns a
+rule that is right 99-point-something percent of the time into a wrong answer on the
+fraction it misses, against a chain that is already at 99.96%.
 
 ## How to measure anything
 
