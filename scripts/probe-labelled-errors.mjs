@@ -32,7 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
-import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange } from "../src/framedata.mjs";
+import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange, getMoveHitboxAngles } from "../src/framedata.mjs";
 
 // isOnHitFrame is private to src/resolveAttacker.mjs. Copied rather than exported
 // because this is a probe and src/ should not grow an export for it; kept
@@ -337,6 +337,34 @@ for (const [base, list] of byFile) {
           : connected.includes(e.guess)
             ? "guessBusy"
             : "guessIdle";
+    // The launch-angle channel: does the direction the victim actually flew pick out
+    // one candidate? 361 is the Sakurai angle, measured (scripts/probe-sakurai-angle.mjs)
+    // as 44-45 degrees, or 0 for a grounded victim at low knockback, so it expands to
+    // those rather than matching anything. Only the magnitude is recoverable, because
+    // Melee reverses some hitboxes on the victim's side rather than the attacker's
+    // facing.
+    const sp = victim.selfInducedSpeeds;
+    const launched = sp && !(sp.attackX === 0 && sp.attackY === 0) ? (Math.atan2(Math.abs(sp.attackY), Math.abs(sp.attackX)) * 180) / Math.PI : null;
+    const victimGrounded = !(victim.actionStateId >= 0x53 && victim.actionStateId <= 0x5b);
+    const angleMatches = (idx) => {
+      if (launched == null) return null;
+      const now = P(k, idx);
+      const was = P(k - 1, idx);
+      if (!now || !was) return null;
+      // Their attack is their pre-hit state if they were knocked into hitstun on
+      // this very frame, exactly as resolveViaMoveHitFrame projects it.
+      const st = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
+      const raw = getMoveHitboxAngles(nameOf(idx), st);
+      if (!raw) return null;
+      const expanded = [];
+      for (const ang of raw) {
+        if (ang === 361) {
+          expanded.push(44, 45);
+          if (victimGrounded) expanded.push(0);
+        } else expanded.push(ang);
+      }
+      return expanded.some((ang) => Math.abs(ang - launched) <= 3);
+    };
     const items = F[k]?.items ?? [];
     const ownItem = (idx) => {
       let best = null;
@@ -365,7 +393,7 @@ for (const [base, list] of byFile) {
       missing++;
       continue;
     }
-    rows.push({ victimFroze, truthFrozenByOwn: frozenByOwn(e.truth), guessFrozenByOwn: frozenByOwn(e.guess), shape, connected: connected.length, hurt: hurt.length, truthConnected: connected.includes(e.truth), guessConnected: connected.includes(e.guess), sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
+    rows.push({ launched: launched == null ? null : Number(launched.toFixed(1)), truthAngle: angleMatches(e.truth), guessAngle: angleMatches(e.guess), victimFroze, truthFrozenByOwn: frozenByOwn(e.truth), guessFrozenByOwn: frozenByOwn(e.guess), shape, connected: connected.length, hurt: hurt.length, truthConnected: connected.includes(e.truth), guessConnected: connected.includes(e.guess), sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
   }
 }
 
@@ -596,6 +624,24 @@ console.log("  victim froze on the frame: " + rows.filter((r) => r.victimFroze).
 console.log("  guess frozen by own hit:   " + rows.filter((r) => r.guessFrozenByOwn).length);
 console.log("  truth frozen by own hit:   " + rows.filter((r) => r.truthFrozenByOwn).length);
 console.log("  neither frozen by own hit: " + rows.filter((r) => !r.guessFrozenByOwn && !r.truthFrozenByOwn).length + "  (projectiles and throw releases freeze nobody on the attacking side)");
+console.log("");
+const A = rows.filter((r) => r.truthAngle !== null || r.guessAngle !== null);
+const both = (f) => rows.filter(f).length;
+console.log("=== does the launch angle discriminate? ===");
+console.log("  hits with a recorded launch vector and angle data for at least one side: " + A.length + " of " + rows.length);
+console.log("  TRUTH matches, guess does NOT   " + both((r) => r.truthAngle === true && r.guessAngle === false) + "   <- the signal fixes these");
+console.log("  guess matches, TRUTH does not   " + both((r) => r.guessAngle === true && r.truthAngle === false) + "   <- the signal would keep these wrong");
+console.log("  both match                      " + both((r) => r.truthAngle === true && r.guessAngle === true) + "   (no help)");
+console.log("  neither matches                 " + both((r) => r.truthAngle === false && r.guessAngle === false));
+console.log("  no angle data for one side       " + both((r) => r.truthAngle === null || r.guessAngle === null));
+console.log("");
+console.log("  by bucket, truth-matches-and-guess-does-not:");
+for (const shape of ["guessBusy", "nobodyConnected", "guessIdle", "sharedVictim"]) {
+  const g = rows.filter((r) => r.shape === shape);
+  const win = g.filter((r) => r.truthAngle === true && r.guessAngle === false).length;
+  const lose = g.filter((r) => r.guessAngle === true && r.truthAngle === false).length;
+  console.log("     " + shape.padEnd(17) + " " + String(win).padStart(3) + " fixed, " + String(lose).padStart(3) + " kept wrong, of " + g.length);
+}
 console.log("");
 console.log("the truth's state family across all 96:");
 const fam = (st) => (inDamage(st) ? "damage/hitstun (0x4b-0x5b)" : st >= 239 && st <= 242 ? "thrown" : st >= 223 && st <= 238 ? "held/captured" : st >= 212 && st <= 222 ? "grab or throw" : st >= 341 ? "character-specific " + st : "other " + st);

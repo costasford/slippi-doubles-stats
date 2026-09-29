@@ -763,6 +763,40 @@ export function getMoveHitboxDamages(characterName, actionStateId) {
 }
 
 /**
+ * Every launch angle this action state's move could impart, from the disc.
+ *
+ * Melee's knockback direction is a property of the hitbox -- the `angle` field
+ * spawn_hitbox_4 writes -- and the replay records the result of it on the victim's
+ * side, as post.selfInducedSpeeds.attackX / attackY. So the angle a victim was
+ * actually launched at can be checked against the angles a candidate's move is
+ * capable of, which is a signal that needs neither a freeze on the attacking side
+ * (absent on one hit in six: projectiles and throw releases) nor a distance
+ * (actively misleading on more than half the known errors) nor an attack-instance
+ * record (absent from 4,159 of the replays).
+ *
+ * 361 is the Sakurai angle, computed at runtime from the victim's state rather
+ * than fixed, so it is returned as-is and callers have to treat it as matching
+ * anything. A move with several hitboxes returns each distinct angle: the set is
+ * still a constraint, and a useful one wherever two candidates' sets are disjoint.
+ *
+ * @returns {number[] | null} distinct angles in degrees, or null where the disc
+ *   has no hitbox for this state
+ */
+export function getMoveHitboxAngles(characterName, actionStateId) {
+  const moves = movesFor(characterName);
+  if (!moves) return null;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
+  const angles = new Set();
+  for (const move of entries) {
+    for (const hitbox of discHitboxes(characterName, move) ?? []) {
+      if (typeof hitbox?.angle === "number") angles.add(hitbox.angle);
+    }
+  }
+  return angles.size ? [...angles].sort((a, b) => a - b) : null;
+}
+
+/**
  * General version of getPummelHitFrame: every real hit-frame window
  * (there can be several, for multi-hit moves like Jigglypuff's dair or
  * Fox's fair) for whatever move a character's *current* action state

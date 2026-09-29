@@ -573,22 +573,66 @@ where nothing can currently be checked at all.
 Against the residue it speaks to every bucket: whichever candidate's move could
 have launched the victim in the direction they actually went is the one that did.
 
-### What building on it would take
+### The Sakurai angle is not a wildcard — it is one of the most determinate
 
-- **Coverage is the open question, not validity.** Those 3,002 hits are the 4.4% of
-  labelled hits whose move has a single angle. Most moves carry several hitboxes at
-  different angles, so a rule gets a *set* of candidate angles -- still a
-  constraint, and a strong one where the sets are disjoint, but the 91.71% is
-  validation of the mechanism rather than of reach.
-- **The horizontal sign is genuinely two-way.** Taking the attacker's facing on the
-  damage frame is right only 58.83% of the time, because Melee reverses some
-  hitboxes on the victim's side of the attacker rather than on the attacker's own
-  direction. So the angle gives its magnitude reliably and its direction not at all
-  -- which is a far weaker ambiguity than the ones being fought, but it is real.
-- **Angle 361 is the Sakurai angle**, computed at runtime from the victim's state,
-  and is held out of the measurement above. It would need implementing to be used.
-- **Magnitude is available too** and would be a second dimension: the formula needs
-  the victim's weight, a per-character constant that is on the disc.
+361 is a marker telling the game to compute an angle at runtime, and it is on a very
+large share of Melee's hitboxes: Marth's tilts and aerials, Jigglypuff's aerials,
+every forward throw checked. So the channel's reach depended entirely on whether it
+could be resolved. Measured over 14,826 labelled hits from moves whose *only* angle
+is 361 (`scripts/probe-sakurai-angle.mjs`):
+
+```
+all samples        45 deg 50.25%  +  44 deg 41.45%  =  91.70%
+grounded victim    44 deg 84.28%  +   0 deg 11.05%  =  95.33%
+aerial victim      45 deg 61.73%  +  44 deg 31.46%  =  93.19%
+```
+
+So it resolves to **44-45 degrees** -- the 44/45 split is `atan2` rounding of one
+value -- and to **0 only for a grounded victim at low knockback**, the documented
+slide. The damage bands confirm that is a knockback threshold and not something
+else: 0 degrees appears on 10% of hits under 5 damage, 4% at 5-10, and not in the
+top five above that. Implemented as an expansion rather than a wildcard, it takes
+coverage from 4.4% of labelled hits to roughly 26% before mixed angle sets are even
+considered.
+
+### And it discriminates, which nothing else does
+
+Against the 92, expanding 361 as above and matching the realised magnitude within
+3 degrees:
+
+| | n | |
+|---|---|---|
+| truth matches, guess does **not** | **18** | the signal fixes these |
+| guess matches, truth does not | **4** | it would keep these wrong |
+| both match | 9 | no help |
+| neither | 13 | |
+| no angle data for one side | 48 | the coverage gap |
+
+**4.5 to 1 in the right direction, and it is the only signal measured that way.**
+Every other one points backwards: `freezeMatch` 10 against 18, `onHitFrame` 22
+against 27, `damageFits` 12 against 30, distance 35 against 57. It also reaches the
+two buckets nothing else can -- `nobodyConnected` (2 fixed) where no freeze exists
+to read, and `sharedVictim` (3 fixed) where both candidates really did connect.
+
+**The caveat that matters:** 18 against 4 is measured over the error list, and a
+probe over known-wrong hits finds what a change repairs while being structurally
+blind to what it costs. The 4 are the visible cost; the invisible one is hits
+currently right that an angle rule would break, and only a full-corpus net can see
+those. That mistake is recorded at `victimInSomebodysHands` and it cost a good
+change once already.
+
+### What is still open
+
+- **Coverage.** 48 of the 92 have no angle for one side, because the disc's hitbox
+  table covers fighter hitboxes and not projectiles: a laser's angle is not there.
+  Adding item angles would reach the largest remaining slice.
+- **The horizontal sign is genuinely two-way.** The attacker's facing on the damage
+  frame is right only 58.83% of the time, because Melee reverses some hitboxes on
+  the victim's side rather than the attacker's own direction. So magnitude is
+  recoverable and direction is not -- a far weaker ambiguity than the ones being
+  fought, but real.
+- **Magnitude is a second dimension**, still unused: the knockback formula needs the
+  victim's weight, a per-character constant that is on the disc.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
