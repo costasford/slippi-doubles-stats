@@ -6,18 +6,19 @@ open. The last error was the replay's own record naming the wrong player, which 
 now corrected through `scripts/known-bad-truth.json` on evidence the replay itself
 supplies.
 
-Labelled hits moved for the first time in a while: **197,243 right against 86
+Labelled hits moved for the first time in a while: **197,253 right against 86
 wrong**, from 197,081 / 92. The gain is section 2c — Melee's knockback formula run
 backwards, so a candidate's move predicts how fast the victim should have been
-launched and the replay says how fast they were. 162 more hits answered, six fewer
-wrong, 154 fewer left open. Combined across all three populations that is **207,882
+launched and the replay says how fast they were — plus the five attacks in section 2d
+whose hitboxes were on the disc and unreachable. 172 more hits answered, six fewer
+wrong, 164 fewer left open. Combined across all three populations that is **207,892
 right against 87 wrong, 99.958%**, from 207,720 against 93.
 
 ## Where it stands
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,243 / 86, 235 open | 3,468 / 1, 42 open (9 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,253 / 86, 225 open | 3,468 / 1, 42 open (9 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16) | 2,597, none left open | 92,091 / 34 | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -266,7 +267,7 @@ multi-contributor model rather than a veto.
   was asking whether hitstun hitbox damage fits. Restricted to frames where
   neither candidate is in hitstun: truth 5, guess 8, both 2, neither 18.
 
-**92 of 197,173 labelled hits, 0.047%** at the time of this pass; **86 of 197,329
+**92 of 197,173 labelled hits, 0.047%** at the time of this pass; **86 of 197,339
 now**, after section 2c. Never asked in production, where a labelled hit has a valid
 `lastHitBy`; their value is as the proxy for the pre-3.16 broken hits nothing can
 check.
@@ -746,7 +747,8 @@ Together, over the whole collection — all 5,362 replays, the 1,203 that can be
 | | right | wrong | open |
 |---|---|---|---|
 | labelled, before | 197,081 | 92 | 389 |
-| **labelled, now** | **197,243** | **86** | **235** |
+| **labelled, after 2c** | **197,243** | **86** | **235** |
+| labelled, after 2d's fix too | 197,253 | 86 | 225 |
 | broken | 7,171 | 0 | 0 |
 | flinchless | 3,468 | 1 | 42 |
 
@@ -907,6 +909,12 @@ distance from victim to the named attacker     0-10  60   10-20  97   20-30  24
 items on the frame                       none 122    1-3  85    4 or more 28
 ```
 
+That last row of the first block was the cheapest thing on this list and it is now
+closed — see "Five attacks nobody could see" below. It took the pile from 235 to
+**225** and the `launch` method from 154 right to **164, still 2 wrong**. The counts
+above are the 235 as first measured, because the two sub-sections that follow were
+written from them.
+
 By character: **Fox 66, Falco 32**, Jigglypuff 32, Peach 21, Sheik 18, Marth 14,
 Captain Falcon 14, Luigi 9, Samus 7, Kirby 6, Donkey Kong 5, Ganondorf 3. Fox and
 Falco are 42% of the pile on their own, which is the projectile signature.
@@ -952,6 +960,42 @@ excluded from the additive rule. **A throw state can carry a real hitbox that hi
 bystanders, and it can also carry a release whose knockback is nowhere in the data.**
 Both are true, which is why this class needs data rather than a rule.
 
+### Fixed: five attacks nobody could see
+
+The "framedata says yes, the disc says no" row turned out to be a real gap, and the
+cheapest fix in a long time. `UNIVERSAL_MOVE_KEYS` maps an action state to a key in
+the vendored frame data and the disc lookup goes through that key's `subactionIndex`.
+The vendored data has **no entry for a floor attack, a ledge attack or a pummel**, so
+five states resolved to null and `getMoveHitboxes` answered "no hitbox for this state"
+— while the disc has held their hitboxes all along:
+
+| state | attack | Fox's entry |
+|---|---|---|
+| 187 | floor attack, face up | `ACTION_DownAttackU`, 6 hitboxes, 6% |
+| 195 | floor attack, face down | `ACTION_DownAttackD`, 6 hitboxes, 6% |
+| 256 | ledge attack, over 100% | `ACTION_CliffAttackSlow`, 3 hitboxes, 8%/6% |
+| 257 | ledge attack, under 100% | `ACTION_CliffAttackQuick`, 3 hitboxes, 8%/6% |
+| 217 | pummel | `ACTION_CatchAttack`, 1 hitbox, 3% |
+
+The state ids are the decomp's, derived rather than counted off a list:
+`src/data/move-ids.json` gives `FtMoveId_DownAttackU` as move id 50, and the common
+state carrying move id 50 is 187. The check that it is right is independent — the
+pummel reads 3%, which the test suite already asserts against the game's own files
+for every character.
+
+The disc is matched by subaction **name**, not index, and that distinction is the
+trap: the two coincide for the floor attacks (subaction 187 *is* `ACTION_DownAttackU`)
+and do not for the rest — Fox's `CliffAttackSlow` is subaction 221, which as an action
+state is his up throw.
+
+**+10 right answers, no new errors**, `launch` 154 → 164, open labelled hits 235 → 225.
+
+The four that remain in that row are Captain Falcon and Ganondorf in **state 356**, and
+they are not a mapping bug. `special-states.json` maps it to subaction 310 and the disc
+has no entry there; 356 is the throw at the end of Falcon Dive, whose damage is applied
+directly rather than through a hitbox. Which is the same mechanic as a throw release,
+wanting the same missing data — so those 4 belong with the 16 above, not here.
+
 ### What the rest of the pile looks like
 
 - **104 with no disc hitbox for the named attacker's state at all.** Items, throws,
@@ -961,10 +1005,9 @@ Both are true, which is why this class needs data rather than a rule.
   mid-attack with a hitbox out and the resolver still declined. This is the genuine
   ambiguity class, and it is where more than one candidate fits: exactly the shape
   section 4 traced to two attackers on one damage event.
-- **18 where `framedata.json` has hit windows for the state but the disc has no
-  hitbox.** A small inconsistency between the two sources, and the only item in this
-  section that might be a plain bug rather than a gap. Worth a look before anything
-  else here, because it is cheap and it is checkable without replays.
+- ~~**18 where `framedata.json` has hit windows for the state but the disc has no
+  hitbox.**~~ **Done** — see below. It was a real mapping gap on 14 of the 18 and a
+  different mechanic on the other 4.
 - **42 where the victim never froze**, so no launching hitbox touched them this frame
   and the launch channel must stay silent by construction.
 

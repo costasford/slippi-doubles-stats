@@ -796,6 +796,54 @@ export function getMoveHitboxAngles(characterName, actionStateId) {
   return angles.size ? [...angles].sort((a, b) => a - b) : null;
 }
 
+
+// Five attacks whose hitboxes the disc has, and which nothing here could reach.
+//
+// UNIVERSAL_MOVE_KEYS maps an action state to a key in the vendored frame data, and
+// the disc lookup goes through that key's subactionIndex. The vendored data has no
+// entry for a floor attack, a ledge attack or a pummel, so every state below resolved
+// to null and getMoveHitboxes reported "no hitbox for this state" -- while the disc
+// holds six hitboxes for Fox's DownAttackU, three for each ledge attack and one for
+// the pummel.
+//
+// The state ids are the decomp's, derived from src/data/move-ids.json rather than
+// counted off a list: FtMoveId_DownAttackU is 50 and the common state carrying move
+// id 50 is 187, and likewise for the rest. The disc is matched by subaction NAME and
+// not by index, because the two coincide for the floor attacks (subaction 187 is
+// ACTION_DownAttackU) and do not for the others (Fox's CliffAttackSlow is subaction
+// 221, which as an action state is his up throw).
+//
+// Found from the other end: 18 of the 235 labelled hits the rules leave open have the
+// game naming a player whose state framedata.json gives hit windows for and the disc
+// gives no hitbox, and all but four of those are one of these five states.
+const DISC_ONLY_STATE_ACTIONS = {
+  187: "DownAttackU",
+  195: "DownAttackD",
+  217: "CatchAttack",
+  256: "CliffAttackSlow",
+  257: "CliffAttackQuick",
+};
+
+const discByActionName = new Map();
+function discHitboxesByActionName(characterName, actionName) {
+  if (DISC_DISABLED) return null;
+  const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
+  if (!character) return null;
+  const key = `${characterName}:${actionName}`;
+  if (!discByActionName.has(key)) {
+    const suffix = `_ACTION_${actionName}_figatree`;
+    let found = null;
+    for (const entry of Object.values(character)) {
+      if (typeof entry?.name === "string" && entry.name.endsWith(suffix)) {
+        found = entry.hitboxes?.length ? entry.hitboxes : null;
+        break;
+      }
+    }
+    discByActionName.set(key, found);
+  }
+  return discByActionName.get(key);
+}
+
 /**
  * Every disc hitbox for whatever move a character's action state corresponds to.
  *
@@ -811,6 +859,11 @@ export function getMoveHitboxAngles(characterName, actionStateId) {
 export function getMoveHitboxes(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves) return null;
+  const byName = DISC_ONLY_STATE_ACTIONS[actionStateId];
+  if (byName) {
+    const hitboxes = discHitboxesByActionName(characterName, byName);
+    if (hitboxes) return hitboxes;
+  }
   const keys = universalKeys(characterName, actionStateId);
   const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
   const seen = new Map();
