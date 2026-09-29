@@ -469,6 +469,72 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
   and is rejected. The other eight share no shape — a shield poke, a couple of
   1-damage ticks just inside the glass radius, a staled 3 with items around.
 
+## 2b. Freezing: the mechanic is reliable, its silence is not
+
+Hitlag is the most informative signal in this project and the one that has misled
+the work most often -- three times in a single session. So it was measured rather
+than reasoned about, over every labelled hit, where `lastHitBy` names the attacker
+and the pairing is therefore ground truth (`scripts/probe-freeze-pairing.mjs`,
+table kept at `reference/freeze-pairing.json`).
+
+**The model in the code is essentially complete.** Over 50,699 clean pairings:
+
+| relationship | n | share | |
+|---|---|---|---|
+| victim lag **equals** attacker lag | 45,099 | 88.95% | the ordinary case |
+| victim lag = **floor(attacker × 1.5)** | 4,580 | 9.03% | the electric branch |
+| victim lag **shorter** | 1,008 | 1.99% | a crouching victim |
+| anything else | **12** | **0.02%** | and those are contamination, not a gap |
+
+The mechanism validates itself in the detail: of the 2,507 hits on the `4→6` row,
+**2,477 are moves with an electric hitbox**; `3→4` is 641 of 652 and `5→7` is 626
+of 629. The crouch rows run 197 of 242 and 167 of 208 crouched. The three rules
+`freezeMatchesVictimHitlag` encodes are right, and there is no fourth multiplier
+hiding in 400 games. (The 12 leftovers include an attacker frozen 4 frames for an
+18.00 hit, which the table says needs 8 or 9 — so that freeze belongs to some other
+hit, and the sample is contaminated rather than the model incomplete.)
+
+**What is unreliable is the absence of a freeze, and it is 16.6% of hits:**
+
+```
+11,271 of 68,045 labelled hits have no fresh attacker freeze
+   5,976  no freeze at all         projectiles
+   5,142  throw release            7.6% of every labelled hit
+     153  multi-hit continuation   the owner is already frozen
+```
+
+That single fact explains the number that made freezing look useless. Over the 92
+labelled errors, neither candidate's freeze matched the victim's on 47, and the
+**wrongly** guessed player matched more often than the right one, 18 against 10 --
+because when the real attacker is a thrower or a projectile's owner they have no
+freeze to match, while some nearby player mid-swing, who genuinely did hit
+somebody, matches perfectly. The signal favours the wrong player exactly when the
+right one is silent.
+
+There is a fourth silence on the other side, visible as the `4→0` row: 98 hits
+where the attacker froze 4 and the victim froze 0, because **throw damage gives its
+victim no hitlag**. That is the same property that made the two Sheik forward-throw
+cases in section 1 so hard to reach.
+
+### The constraint any freeze rule has to respect
+
+A freeze rule needs three answers, not two -- and every place that treats the third
+as the second is a place it will mislead:
+
+| candidate's situation | what their freeze is worth |
+|---|---|
+| in a throw state (`0xdb`-`0xde`) | **silent** — say nothing |
+| an item of theirs is in play | **silent** |
+| already frozen from an earlier hit of their own | **silent** |
+| the victim is held or thrown | **silent** on the victim's side too |
+| none of the above | **usable**: a matching pairing is evidence for, and absence is evidence against |
+
+All four silences are detectable from the frame, which is what makes this a
+constraint rather than a limitation. The code half-knows it already -- there is a
+note at `ownHitlag` about returning `null` rather than `false` "where it can't be
+told" -- but the distinction is not applied consistently, and the measured table
+above is what a future rule should be checked against instead of intuition.
+
 ## 3. Structural audit — 17 findings, triaged by measurement
 
 `node scripts/audit-framedata.mjs` walks all 26 characters against the traps the

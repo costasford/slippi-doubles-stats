@@ -1,0 +1,516 @@
+{
+ "total": 50699,
+ "silentWhy": {
+  "throw release": 5142,
+  "no freeze at all": 5976,
+  "already frozen (multi-hit continuation)": 153
+ },
+ "attackerSilent": 11271,
+ "contaminated": 6075,
+ "rows": [
+  {
+   "aLag": 7,
+   "vLag": 7,
+   "n": 11652,
+   "electric": 0,
+   "crouched": 28,
+   "dmgMin": 11.999992370605469,
+   "dmgMax": 27.95000457763672
+  },
+  {
+   "aLag": 6,
+   "vLag": 6,
+   "n": 11647,
+   "electric": 1,
+   "crouched": 35,
+   "dmgMin": 8.999992370605469,
+   "dmgMax": 21.959999084472656
+  },
+  {
+   "aLag": 5,
+   "vLag": 5,
+   "n": 7260,
+   "electric": 123,
+   "crouched": 20,
+   "dmgMin": 5.999992370605469,
+   "dmgMax": 16.189998626708984
+  },
+  {
+   "aLag": 3,
+   "vLag": 3,
+   "n": 5262,
+   "electric": 209,
+   "crouched": 9,
+   "dmgMin": 0.4199981689453125,
+   "dmgMax": 4
+  },
+  {
+   "aLag": 4,
+   "vLag": 4,
+   "n": 4569,
+   "electric": 219,
+   "crouched": 78,
+   "dmgMin": 2.9999923706054688,
+   "dmgMax": 5.979999542236328
+  },
+  {
+   "aLag": 8,
+   "vLag": 8,
+   "n": 3445,
+   "electric": 3,
+   "crouched": 9,
+   "dmgMin": 14.999992370605469,
+   "dmgMax": 32
+  },
+  {
+   "aLag": 4,
+   "vLag": 6,
+   "n": 2507,
+   "electric": 2477,
+   "crouched": 13,
+   "dmgMin": 3,
+   "dmgMax": 8
+  },
+  {
+   "aLag": 9,
+   "vLag": 9,
+   "n": 859,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 17.99999237060547,
+   "dmgMax": 32
+  },
+  {
+   "aLag": 3,
+   "vLag": 4,
+   "n": 652,
+   "electric": 641,
+   "crouched": 0,
+   "dmgMin": 0.7600002288818359,
+   "dmgMax": 2.820000171661377
+  },
+  {
+   "aLag": 5,
+   "vLag": 7,
+   "n": 629,
+   "electric": 626,
+   "crouched": 2,
+   "dmgMin": 6.0800018310546875,
+   "dmgMax": 14
+  },
+  {
+   "aLag": 9,
+   "vLag": 13,
+   "n": 348,
+   "electric": 342,
+   "crouched": 1,
+   "dmgMin": 17.99999237060547,
+   "dmgMax": 20.900001525878906
+  },
+  {
+   "aLag": 8,
+   "vLag": 12,
+   "n": 265,
+   "electric": 263,
+   "crouched": 1,
+   "dmgMin": 15.040000915527344,
+   "dmgMax": 17.81999969482422
+  },
+  {
+   "aLag": 12,
+   "vLag": 12,
+   "n": 258,
+   "electric": 0,
+   "crouched": 2,
+   "dmgMin": 27,
+   "dmgMax": 29.672386169433594
+  },
+  {
+   "aLag": 7,
+   "vLag": 4,
+   "n": 242,
+   "electric": 0,
+   "crouched": 197,
+   "dmgMin": 3,
+   "dmgMax": 15.700000762939453
+  },
+  {
+   "aLag": 6,
+   "vLag": 4,
+   "n": 208,
+   "electric": 0,
+   "crouched": 167,
+   "dmgMin": 4.500001907348633,
+   "dmgMax": 15.830001831054688
+  },
+  {
+   "aLag": 5,
+   "vLag": 3,
+   "n": 169,
+   "electric": 1,
+   "crouched": 149,
+   "dmgMin": 6,
+   "dmgMax": 8.910003662109375
+  },
+  {
+   "aLag": 10,
+   "vLag": 15,
+   "n": 102,
+   "electric": 102,
+   "crouched": 0,
+   "dmgMin": 20.999998092651367,
+   "dmgMax": 23.53368377685547
+  },
+  {
+   "aLag": 4,
+   "vLag": 0,
+   "n": 98,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 4,
+   "dmgMax": 5
+  },
+  {
+   "aLag": 4,
+   "vLag": 2,
+   "n": 75,
+   "electric": 1,
+   "crouched": 56,
+   "dmgMin": 2.999999523162842,
+   "dmgMax": 5.9499969482421875
+  },
+  {
+   "aLag": 10,
+   "vLag": 10,
+   "n": 75,
+   "electric": 4,
+   "crouched": 3,
+   "dmgMin": 21,
+   "dmgMax": 23.83688735961914
+  },
+  {
+   "aLag": 11,
+   "vLag": 11,
+   "n": 68,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 24,
+   "dmgMax": 38.480003356933594
+  },
+  {
+   "aLag": 8,
+   "vLag": 5,
+   "n": 68,
+   "electric": 0,
+   "crouched": 57,
+   "dmgMin": 7.819999694824219,
+   "dmgMax": 17.46000099182129
+  },
+  {
+   "aLag": 7,
+   "vLag": 10,
+   "n": 59,
+   "electric": 55,
+   "crouched": 0,
+   "dmgMin": 11.999992370605469,
+   "dmgMax": 14.94000244140625
+  },
+  {
+   "aLag": 3,
+   "vLag": 2,
+   "n": 49,
+   "electric": 2,
+   "crouched": 40,
+   "dmgMin": 0.9099998474121094,
+   "dmgMax": 2.7900009155273438
+  },
+  {
+   "aLag": 5,
+   "vLag": 4,
+   "n": 28,
+   "electric": 26,
+   "crouched": 19,
+   "dmgMin": 3,
+   "dmgMax": 8
+  },
+  {
+   "aLag": 9,
+   "vLag": 6,
+   "n": 19,
+   "electric": 0,
+   "crouched": 14,
+   "dmgMin": 9,
+   "dmgMax": 20
+  },
+  {
+   "aLag": 6,
+   "vLag": 9,
+   "n": 16,
+   "electric": 15,
+   "crouched": 0,
+   "dmgMin": 9,
+   "dmgMax": 14.999998092651367
+  },
+  {
+   "aLag": 9,
+   "vLag": 8,
+   "n": 9,
+   "electric": 8,
+   "crouched": 7,
+   "dmgMin": 15.624767303466797,
+   "dmgMax": 20.859970092773438
+  },
+  {
+   "aLag": 7,
+   "vLag": 5,
+   "n": 8,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 6,
+   "dmgMax": 7.440000057220459
+  },
+  {
+   "aLag": 5,
+   "vLag": 0,
+   "n": 8,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 6,
+   "dmgMax": 6
+  },
+  {
+   "aLag": 7,
+   "vLag": 6,
+   "n": 6,
+   "electric": 2,
+   "crouched": 2,
+   "dmgMin": 8.999992370605469,
+   "dmgMax": 14.579999923706055
+  },
+  {
+   "aLag": 13,
+   "vLag": 13,
+   "n": 4,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 30,
+   "dmgMax": 30.076202392578125
+  },
+  {
+   "aLag": 5,
+   "vLag": 6,
+   "n": 4,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 9,
+   "dmgMax": 18.330001831054688
+  },
+  {
+   "aLag": 4,
+   "vLag": 3,
+   "n": 3,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 1.5,
+   "dmgMax": 2.799999237060547
+  },
+  {
+   "aLag": 12,
+   "vLag": 8,
+   "n": 3,
+   "electric": 0,
+   "crouched": 2,
+   "dmgMin": 28,
+   "dmgMax": 28
+  },
+  {
+   "aLag": 6,
+   "vLag": 7,
+   "n": 3,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 13,
+   "dmgMax": 23.62000274658203
+  },
+  {
+   "aLag": 11,
+   "vLag": 6,
+   "n": 2,
+   "electric": 1,
+   "crouched": 0,
+   "dmgMin": 5,
+   "dmgMax": 10.079999923706055
+  },
+  {
+   "aLag": 7,
+   "vLag": 3,
+   "n": 2,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 2.5199966430664062,
+   "dmgMax": 2.549999237060547
+  },
+  {
+   "aLag": 4,
+   "vLag": 7,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 14,
+   "dmgMax": 14
+  },
+  {
+   "aLag": 4,
+   "vLag": 1,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 5.000000238418579,
+   "dmgMax": 5.000000238418579
+  },
+  {
+   "aLag": 7,
+   "vLag": 8,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 28,
+   "dmgMax": 28
+  },
+  {
+   "aLag": 11,
+   "vLag": 7,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 12.628082275390625,
+   "dmgMax": 12.628082275390625
+  },
+  {
+   "aLag": 6,
+   "vLag": 5,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 8.189998626708984,
+   "dmgMax": 8.189998626708984
+  },
+  {
+   "aLag": 10,
+   "vLag": 6,
+   "n": 1,
+   "electric": 0,
+   "crouched": 1,
+   "dmgMin": 23,
+   "dmgMax": 23
+  },
+  {
+   "aLag": 12,
+   "vLag": 18,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 29,
+   "dmgMax": 29
+  },
+  {
+   "aLag": 3,
+   "vLag": 0,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 2.7300004959106445,
+   "dmgMax": 2.7300004959106445
+  },
+  {
+   "aLag": 12,
+   "vLag": 7,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 14,
+   "dmgMax": 14
+  },
+  {
+   "aLag": 4,
+   "vLag": 9,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 18.00000762939453,
+   "dmgMax": 18.00000762939453
+  },
+  {
+   "aLag": 11,
+   "vLag": 16,
+   "n": 1,
+   "electric": 1,
+   "crouched": 0,
+   "dmgMin": 25.974899291992188,
+   "dmgMax": 25.974899291992188
+  },
+  {
+   "aLag": 6,
+   "vLag": 0,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 1,
+   "dmgMax": 1
+  },
+  {
+   "aLag": 4,
+   "vLag": 10,
+   "n": 1,
+   "electric": 1,
+   "crouched": 0,
+   "dmgMin": 17.460000038146973,
+   "dmgMax": 17.460000038146973
+  },
+  {
+   "aLag": 9,
+   "vLag": 5,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 8,
+   "dmgMax": 8
+  },
+  {
+   "aLag": 6,
+   "vLag": 3,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 2.8199996948242188,
+   "dmgMax": 2.8199996948242188
+  },
+  {
+   "aLag": 6,
+   "vLag": 8,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 24.09999656677246,
+   "dmgMax": 24.09999656677246
+  },
+  {
+   "aLag": 5,
+   "vLag": 2,
+   "n": 1,
+   "electric": 0,
+   "crouched": 1,
+   "dmgMin": 5,
+   "dmgMax": 5
+  },
+  {
+   "aLag": 8,
+   "vLag": 6,
+   "n": 1,
+   "electric": 0,
+   "crouched": 0,
+   "dmgMin": 9,
+   "dmgMax": 9
+  }
+ ]
+}
