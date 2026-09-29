@@ -823,23 +823,59 @@ const DISC_ONLY_STATE_ACTIONS = {
 };
 
 const discByActionName = new Map();
-function discHitboxesByActionName(characterName, actionName) {
+function discHitboxesByActionName(characterName, actionName, field = "hitboxes") {
   if (DISC_DISABLED) return null;
   const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
   if (!character) return null;
-  const key = `${characterName}:${actionName}`;
+  const key = `${characterName}:${actionName}:${field}`;
   if (!discByActionName.has(key)) {
     const suffix = `_ACTION_${actionName}_figatree`;
     let found = null;
     for (const entry of Object.values(character)) {
       if (typeof entry?.name === "string" && entry.name.endsWith(suffix)) {
-        found = entry.hitboxes?.length ? entry.hitboxes : null;
+        found = entry[field]?.length ? entry[field] : null;
         break;
       }
     }
     discByActionName.set(key, found);
   }
   return discByActionName.get(key);
+}
+
+// The subaction each throw state releases from. Named rather than indexed, for the same
+// reason DISC_ONLY_STATE_ACTIONS is: a subaction index and an action state id are not
+// the same number.
+//
+// 356 is Captain Falcon's and Ganondorf's Falcon Dive throw. For every other character
+// 356 is something else entirely -- Fox's Firefox -- and the lookup is by name, so they
+// have no ACTION_SpecialHiThrow and get null, which is the right answer.
+const THROW_STATE_ACTIONS = {
+  219: "ThrowF",
+  220: "ThrowB",
+  221: "ThrowHi",
+  222: "ThrowLw",
+  356: "SpecialHiThrow",
+};
+
+/**
+ * What a throw releases its victim with: the SetThrowHitbox command's hitboxes, which
+ * carry an angle and the three knockback scalars and no position at all.
+ *
+ * A throw release is not a spatial hitbox, so these are kept out of getMoveHitboxes --
+ * every rule that asks where a hitbox reached would be handed a shape with no bone, no
+ * size and no offsets. Ask for them on purpose or not at all.
+ *
+ * Each throw has two. The first is the release, whose damage matches the figure
+ * getThrowReleaseDamage has carried all along -- checked on 17 throws across five
+ * characters and right every time. The second is identical across all four of a
+ * character's throws, at 3 damage and the Sakurai angle, which is the thrown body rather
+ * than the release.
+ *
+ * @returns {object[] | null} the hitboxes, or null where this state releases nothing
+ */
+export function getThrowHitboxes(characterName, actionStateId) {
+  const action = THROW_STATE_ACTIONS[actionStateId];
+  return action ? discHitboxesByActionName(characterName, action, "throwHitboxes") : null;
 }
 
 /**

@@ -82,6 +82,7 @@ const out = {
 let characters = 0;
 let moves = 0;
 let hitboxes = 0;
+let throwHitboxes = 0;
 for (const [code, character] of Object.entries(CHARACTERS)) {
   const entry = files.get(`${code}.dat`);
   if (!entry) {
@@ -95,7 +96,11 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
   }
   characters++;
   const bySubaction = {};
-  for (const [index, list] of parsed.subactions) {
+  // The union of the two, because a throw's subaction often creates no ordinary hitbox
+  // at all -- iterating only parsed.subactions would drop every throw release.
+  const indices = [...new Set([...parsed.subactions.keys(), ...parsed.throws.keys()])].sort((a, b) => a - b);
+  for (const index of indices) {
+    const list = parsed.subactions.get(index) ?? [];
     bySubaction[index] = {
       name: parsed.names.get(index) ?? "",
       hitboxes: list.map((h) => ({
@@ -125,6 +130,29 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
         windows: h.windows,
       })),
     };
+    // What a throw releases its victim with, from the SetThrowHitbox command (id 34).
+    // Kept under its own key: a throw release has no bone, no size and no offsets, and
+    // it applies to whoever is already held, so folding it into `hitboxes` would put a
+    // shape with no position into every rule that asks where a hitbox reached.
+    //
+    // Each throw carries two. One is the release, whose damage matches the figure the
+    // vendored data has carried all along -- checked on 17 throws across five
+    // characters and right every time, Fox 3/2/2/1, Marth 4/4/4/5, Jigglypuff
+    // 5/10/11/2, Falcon 4/4/3/7, and Falcon Dive's 12. The other is the same on all
+    // four of a character's throws, at 3 damage and the Sakurai angle, which is the
+    // thrown body rather than the release.
+    const thrown = parsed.throws.get(index) ?? [];
+    if (thrown.length) {
+      bySubaction[index].throwHitboxes = thrown.map((h) => ({
+        damage: h.damage,
+        angle: h.angle,
+        knockbackGrowth: h.knockbackGrowth,
+        baseKnockback: h.baseKnockback,
+        weightSetKnockback: h.weightSetKnockback,
+        element: h.element,
+      }));
+      throwHitboxes += thrown.length;
+    }
     moves++;
     hitboxes += list.length;
   }
@@ -147,16 +175,28 @@ for (const [c, character] of names.entries()) {
     const entry = out.characters[character][index];
     lines.push(`      ${JSON.stringify(index)}: {`);
     lines.push(`        "name": ${JSON.stringify(entry.name)},`);
-    lines.push('        "hitboxes": [');
+    lines.push(`        "hitboxes": [${entry.hitboxes.length ? "" : "]"}`);
     for (const [h, hitbox] of entry.hitboxes.entries()) {
       lines.push(`          ${JSON.stringify(hitbox)}${h < entry.hitboxes.length - 1 ? "," : ""}`);
     }
-    lines.push('        ]');
+    if (entry.hitboxes.length) lines.push(`        ]${entry.throwHitboxes ? "," : ""}`);
+    else if (entry.throwHitboxes) lines[lines.length - 1] += ",";
+    // A throw release, where the subaction has one. This writer emits the keys it knows
+    // about rather than stringifying the object, so a new key has to be added here as
+    // well as above -- the first build after adding one wrote 0 of them for exactly
+    // that reason, silently, with the object correct and the file missing it.
+    if (entry.throwHitboxes) {
+      lines.push('        "throwHitboxes": [');
+      for (const [t, hitbox] of entry.throwHitboxes.entries()) {
+        lines.push(`          ${JSON.stringify(hitbox)}${t < entry.throwHitboxes.length - 1 ? "," : ""}`);
+      }
+      lines.push("        ]");
+    }
     lines.push(`      }${i < indices.length - 1 ? "," : ""}`);
   }
   lines.push(`    }${c < names.length - 1 ? "," : ""}`);
 }
 lines.push("  }", "}");
 fs.writeFileSync(OUT, lines.join("\n") + "\n", "utf8");
-console.log(`\n${characters} characters, ${moves} subactions that create a hitbox, ${hitboxes} hitboxes`);
+console.log(`\n${characters} characters, ${moves} subactions with a hitbox, ${hitboxes} hitboxes, ${throwHitboxes} throw hitboxes`);
 console.log(`written to ${OUT}`);

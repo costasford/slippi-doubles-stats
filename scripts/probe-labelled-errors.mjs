@@ -33,7 +33,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange, getMoveHitboxAngles, getMoveHitboxes } from "../src/framedata.mjs";
-import { launchSpeed, weightOf, SILENT_BELOW_SPEED } from "../src/knockback.mjs";
+import { launchSpeed, weightOf, SILENT_BELOW_SPEED, knockbackUnits } from "../src/knockback.mjs";
 
 // isOnHitFrame is private to src/resolveAttacker.mjs. Copied rather than exported
 // because this is a probe and src/ should not grow an export for it; kept
@@ -397,6 +397,38 @@ for (const [base, list] of byFile) {
       if (measuredSpeed < SILENT_BELOW_SPEED) return null;
       return speeds.some((x) => Math.abs(x - measuredSpeed) <= 0.03 * Math.max(x, measuredSpeed) + 0.01);
     };
+    // Melee's own tie-break, read out of ftColl_8007A06C: every hit landing on a
+    // fighter this frame goes into a damage log (dmg_log0/dmg_log1, twenty entries
+    // each), the knockback each would produce is computed, and `if (kb > best_kb.v)`
+    // keeps the LARGEST. The game does not collapse two simultaneous hits and it does
+    // not take the first -- it takes the biggest, and on an exact tie the earlier log
+    // entry wins.
+    //
+    // That makes a shared-victim frame decidable, where section 4 concluded "neither is
+    // wrong about anything physical". Whose hit would have produced more knockback?
+    const biggestKnockback = () => {
+      const weight = weightOf(nameOf(e.victim));
+      if (weight == null) return null;
+      const best = (idx) => {
+        const now = P(k, idx);
+        const was = P(k - 1, idx);
+        if (!now || !was) return null;
+        const st = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
+        const boxes = getMoveHitboxes(nameOf(idx), st);
+        if (!boxes?.length) return null;
+        let top = null;
+        for (const b of boxes) {
+          const kb = knockbackUnits(b, b.damage ?? 0, victim.percent, weight);
+          if (kb != null && (top == null || kb > top)) top = kb;
+        }
+        return top;
+      };
+      const t = best(e.truth);
+      const g = best(e.guess);
+      if (t == null || g == null) return null;
+      if (Math.abs(t - g) < 0.01) return "tie";
+      return t > g ? "truth" : "guess";
+    };
     const items = F[k]?.items ?? [];
     const ownItem = (idx) => {
       let best = null;
@@ -425,7 +457,7 @@ for (const [base, list] of byFile) {
       missing++;
       continue;
     }
-    rows.push({ speed: measuredSpeed == null ? null : Number(measuredSpeed.toFixed(3)), truthSpeed: speedMatches(e.truth), guessSpeed: speedMatches(e.guess), launched: launched == null ? null : Number(launched.toFixed(1)), truthAngle: angleMatches(e.truth), guessAngle: angleMatches(e.guess), victimFroze, truthFrozenByOwn: frozenByOwn(e.truth), guessFrozenByOwn: frozenByOwn(e.guess), shape, connected: connected.length, hurt: hurt.length, truthConnected: connected.includes(e.truth), guessConnected: connected.includes(e.guess), sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
+    rows.push({ bigger: biggestKnockback(), speed: measuredSpeed == null ? null : Number(measuredSpeed.toFixed(3)), truthSpeed: speedMatches(e.truth), guessSpeed: speedMatches(e.guess), launched: launched == null ? null : Number(launched.toFixed(1)), truthAngle: angleMatches(e.truth), guessAngle: angleMatches(e.guess), victimFroze, truthFrozenByOwn: frozenByOwn(e.truth), guessFrozenByOwn: frozenByOwn(e.guess), shape, connected: connected.length, hurt: hurt.length, truthConnected: connected.includes(e.truth), guessConnected: connected.includes(e.guess), sum: sumTest(), truthProjection: projectionTest(e.truth), truthPreHitstun: lastNonHitstun(e.truth), truthTrade: tradeTest(e.truth), truthLastSwing: lastSwing(e.truth), guessRecent, truthRecent, itemCount: items.length, truthItem: ownItem(e.truth), guessItem: ownItem(e.guess), truthItemRecent: recentOwnItem(e.truth), file: base, frame: k, victim: e.victim, method: e.method, dmg: Number((victim.percent - victimWas.percent).toFixed(2)), victimLag: victim.hitlagRemaining ?? 0, victimCombo: victim.currentComboCount ?? null, victimState: victim.actionStateId, truth, guess });
   }
 }
 
@@ -658,6 +690,18 @@ console.log("  truth frozen by own hit:   " + rows.filter((r) => r.truthFrozenBy
 console.log("  neither frozen by own hit: " + rows.filter((r) => !r.guessFrozenByOwn && !r.truthFrozenByOwn).length + "  (projectiles and throw releases freeze nobody on the attacking side)");
 console.log("");
 const both = (f) => rows.filter(f).length;
+console.log("");
+console.log("=== Melee's own tie-break: the hit with the most knockback wins ===");
+console.log("  ftColl_8007A06C logs every hit landing this frame and keeps the largest kb.");
+console.log("  the TRUTH would have produced more    " + both((r) => r.bigger === "truth") + "   <- the rule agrees with the game");
+console.log("  the GUESS would have produced more    " + both((r) => r.bigger === "guess"));
+console.log("  a tie                                 " + both((r) => r.bigger === "tie"));
+console.log("  cannot tell (no hitbox for one side)  " + both((r) => r.bigger == null));
+for (const shape of ["guessBusy", "nobodyConnected", "guessIdle", "sharedVictim"]) {
+  const g = rows.filter((r) => r.shape === shape);
+  if (!g.length) continue;
+  console.log("    " + shape.padEnd(16) + " truth bigger " + String(g.filter((r) => r.bigger === "truth").length).padStart(3) + "   guess bigger " + String(g.filter((r) => r.bigger === "guess").length).padStart(3) + "   tie " + String(g.filter((r) => r.bigger === "tie").length).padStart(3) + "   unknown " + String(g.filter((r) => r.bigger == null).length).padStart(3) + "   of " + g.length);
+}
 const SPD = rows.filter((r) => r.truthSpeed !== null || r.guessSpeed !== null);
 console.log("");
 console.log("=== does the predicted launch SPEED discriminate? ===");

@@ -27,7 +27,7 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes } from "./framedata.mjs";
 import { launchSpeed, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
@@ -3164,11 +3164,28 @@ const LAUNCH_SPEED_TOLERANCE = Number(process.env.SDS_LAUNCH_TOLERANCE ?? 0.03);
 //   throw                       31 right, 3 wrong        354
 //   reach                        5 right, 4 wrong        379
 //   throw,reach                  4 right, 2 wrong        382
-//   throw,far                  152 right, 2 wrong        234   <- the default
+//   throw,far                  152 right, 2 wrong        234
 //   throw,far,hitstun          152 right, 2 wrong        234
 //   throw,far,damage-ceiling    31 right, 2 wrong        355
 //   throw,far,throw-candidate  152 right, 2 wrong        234
 //   throw,far,side             165 right, 2 wrong        224   (but see below)
+//
+// Once the throw release became readable off the disc the table was re-run over the
+// whole collection, which is why the figures below are larger than those above:
+//
+//   guards                       launch          every labelled hit    open
+//   throw,far                    164 right,  2 wrong   197253 / 86      225
+//   throw,far,throwbox           168 right, 13 wrong   197257 / 97      210
+//   far,throwbox                 181 right, 13 wrong   197270 / 97      197
+//   far,throwbox-release         179 right,  3 wrong   197268 / 87      209   <- the default
+//   throw,far,throwbox-release   165 right,  3 wrong   197254 / 87      223
+//
+// Two things those five rows settle. The generic thrown-body hitbox causes 10 of the 11
+// errors "throwbox" adds, which is what a 3-damage Sakurai-angle box identical across all
+// four of a character's throws would be expected to do -- so only the release is offered.
+// And the THROW guard is now obsolete: it silenced this method whenever somebody was
+// throwing the victim, for the one reason that a throw release could not be predicted,
+// and dropping it adds 14 right answers at no cost at all.
 //
 // Three of those are recorded rather than kept, which is what this project does
 // with a proposal that does not win:
@@ -3208,7 +3225,7 @@ const LAUNCH_SPEED_TOLERANCE = Number(process.env.SDS_LAUNCH_TOLERANCE ?? 0.03);
 //    same as a veto built on it being affordable.
 const LAUNCH_FAR_RADIUS = Number(process.env.SDS_LAUNCH_FAR ?? 60);
 const LAUNCH_GUARDS = new Set(
-  (process.env.SDS_LAUNCH_GUARDS ?? "throw,far")
+  (process.env.SDS_LAUNCH_GUARDS ?? "far,throwbox-release")
     .split(",")
     .map((name) => name.trim())
     .filter(Boolean),
@@ -3239,8 +3256,22 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
   // very frame, exactly as resolveViaMoveHitFrame projects it.
   const state = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
   const info = infoFor(characterByIndex.get(candidateIdx));
-  const boxes = info ? getMoveHitboxes(info.name, state) : null;
-  if (!boxes?.length) return null;
+  if (!info) return null;
+  // A throw's release is a hitbox too, and until the SetThrowHitbox command was read off
+  // the disc there was nothing here to predict one from -- which is why the formula fit
+  // 7.35% of the 68 throw hits where the victim did not freeze, and why 16 of the
+  // labelled hits left open have the game naming somebody mid-throw. Offered alongside
+  // the ordinary hitboxes rather than instead of them: a player in ThrowF has both a
+  // release and, on some characters, real collateral.
+  // Each throw carries two throw hitboxes and they are not equally useful. The first is
+  // the release, whose damage matches the vendored figure on all 17 throws checked. The
+  // second is identical across all four of a character's throws -- 3 damage at the
+  // Sakurai angle, growth 100 -- which is the thrown body, and a broad low-damage
+  // Sakurai box is exactly the shape that matches a launch by accident.
+  const thrownBoxes = LAUNCH_GUARDS.has("throwbox") || LAUNCH_GUARDS.has("throwbox-release") ? (getThrowHitboxes(info.name, state) ?? []) : [];
+  const offered = LAUNCH_GUARDS.has("throwbox-release") ? thrownBoxes.slice(0, 1) : thrownBoxes;
+  const boxes = [...(getMoveHitboxes(info.name, state) ?? []), ...offered];
+  if (!boxes.length) return null;
   return launchFitsBoxes(boxes, victim, victimWas, weight, measured);
 }
 

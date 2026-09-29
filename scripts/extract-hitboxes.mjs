@@ -107,6 +107,32 @@ const VALUE_MASK = 0x03ffffff;
 // frames come from the timers above.
 const CLEAR_HITBOXES = 16;
 
+// Sets the hitbox a THROW releases its victim with, which is a different thing from the
+// hitboxes above and was being walked past.
+//
+// The id: ftaction.c's handler table runs from 10, and ftAction_80071E04 -- the only
+// function that writes set_throw_hitbox_0, _1 and _2 -- is its twenty-fifth entry, so
+// the id is 34 and FIGHTER_CMD_WORDS says three words. lb/types.h gives the layout:
+//
+//   word 0   opcode:6   idx:3    damage:23
+//   word 1   unk0:9     hit_x24:9   hit_x28:9
+//   word 2   hit_x2C:9  element:4   sfx_severity:3   sfx_kind:4
+//
+// The handler writes those onto a HitCapsule at +0C damage, +20 kb_angle, +24, +28,
+// +2C and +30 element -- the same offsets the create-hitbox command writes, and
+// readHitbox below already names +24, +28 and +2C as knockback growth, weight-set and
+// base knockback on a decode that agreed with the vendored data on 705 of 745 moves.
+// So unk0 is the angle and the three that follow are those three, in that order.
+//
+// Two differences from a create: element is four bits here rather than five, and damage
+// is twenty-three rather than ten.
+//
+// Kept apart from `hitboxes` on purpose. A throw's release is not a spatial hitbox --
+// it has no bone, no size and no offsets, and it applies to whoever is already held --
+// so folding it in would put a shape with no position into every rule that asks where a
+// hitbox reached.
+const SET_THROW_HITBOX = 34;
+
 // Subroutine and Goto carry a pointer in a second word.
 const SUBROUTINE = 5;
 // Return ends the stream it is in and hands control back to the caller.
@@ -191,6 +217,21 @@ export function extractHitboxes(data) {
     };
   };
 
+  const readThrowHitbox = (offset) => {
+    const w0 = data.readUInt32BE(offset);
+    const w1 = data.readUInt32BE(offset + 4);
+    const w2 = data.readUInt32BE(offset + 8);
+    return {
+      id: bits(w0, 6, 3),
+      damage: bits(w0, 9, 23),
+      angle: bits(w1, 0, 9),
+      knockbackGrowth: bits(w1, 9, 9),
+      weightSetKnockback: bits(w1, 18, 9),
+      baseKnockback: bits(w2, 0, 9),
+      element: ELEMENTS[bits(w2, 9, 4)] ?? String(bits(w2, 9, 4)),
+    };
+  };
+
   // Runs the script rather than reading it.
   //
   // Which frames a hitbox is out on is not written down anywhere in the file.
@@ -225,6 +266,7 @@ export function extractHitboxes(data) {
     const byOffset = new Map();
     const live = new Map();
     const stack = [];
+    const throwHitboxes = [];
     // The script starts before the animation's first frame, not on it. A
     // Sync of 5 issued at the top therefore lands on frame 4, and an Async of
     // 4 still lands on 4 because it names the frame it waits for.
@@ -381,6 +423,11 @@ export function extractHitboxes(data) {
         offset += 4;
         continue;
       }
+      if (id === SET_THROW_HITBOX) {
+        throwHitboxes.push(readThrowHitbox(offset));
+        offset += FIGHTER_CMD_WORDS[id - 10] * 4;
+        continue;
+      }
       if (id === CLEAR_HITBOXES) {
         for (const open of live.values()) close(open, frame - 1);
         live.clear();
@@ -399,6 +446,7 @@ export function extractHitboxes(data) {
     // ends, and the script does not say when that is; null says so.
     for (const open of live.values()) close(open, null);
     return {
+      throwHitboxes,
       hitboxes: order.map((offset) => {
         const entry = byOffset.get(offset);
         return { ...entry.hitbox, windows: entry.windows, adjustedDamages: [...entry.adjusted].filter((d) => d > 0).sort((a, b) => a - b) };
@@ -421,6 +469,7 @@ export function extractHitboxes(data) {
   // moveset, while the agreement figure was computed over what survived.
   const names = new Map();
   const subactions = new Map();
+  const throws = new Map();
   const scripts = new Map();
   const tableOffset = data.readUInt32BE(at(rootOffset) + 0x0c);
   const nextTable = data.readUInt32BE(at(rootOffset) + 0x14);
@@ -434,9 +483,10 @@ export function extractHitboxes(data) {
     const script = runScript(at(data.readUInt32BE(at(base + 0x0c))));
     scripts.set(index, { frames: script.frames, loopsBackAt: script.loopsBackAt, truncated: script.truncated });
     if (script.hitboxes.length) subactions.set(index, script.hitboxes);
+    if (script.throwHitboxes.length) throws.set(index, script.throwHitboxes);
   }
 
-  return { rootName, count, subactions, scripts, names };
+  return { rootName, count, subactions, throws, scripts, names };
 }
 
 // Only act as a command when run as one; this module is imported too.

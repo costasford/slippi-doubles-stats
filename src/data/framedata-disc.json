@@ -494,6 +494,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":6.4453125,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":2.734375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -502,12 +505,47 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":6.640625,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":2.734375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":-1.953125,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
         "name": "PlyMario5K_Share_ACTION_CatchAttack_figatree",
         "hitboxes": [
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":6.25,"bone":23,"xOffset":0,"yOffset":1.5625,"zOffset":3.125,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":16,"end":16,"damage":3}]}
+        ]
+      },
+      "247": {
+        "name": "PlyMario5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":9,"angle":45,"knockbackGrowth":65,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyMario5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":12,"angle":45,"knockbackGrowth":65,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyMario5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":90,"knockbackGrowth":72,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyMario5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":90,"knockbackGrowth":30,"baseKnockback":75,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "263": {
@@ -1101,6 +1139,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":8.59375,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":4.6875,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -1109,6 +1150,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.8125,"yOffset":5.859375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":3.125,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":-0.78125,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -1121,6 +1165,34 @@
         "name": "PlyFox5K_Share_ACTION_ThrowF_figatree",
         "hitboxes": [
           {"damage":4,"angle":55,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":140,"size":4.6875,"bone":25,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":10,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":45,"knockbackGrowth":130,"baseKnockback":35,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyFox5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":2,"angle":56,"knockbackGrowth":85,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyFox5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":2,"angle":90,"knockbackGrowth":110,"baseKnockback":75,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyFox5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":1,"angle":270,"knockbackGrowth":40,"baseKnockback":150,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -1679,6 +1751,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.03125,"yOffset":10.15625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":2.34375,"yOffset":10.15625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -1687,6 +1762,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":8.59375,"yOffset":9.375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":2.34375,"yOffset":9.375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":-2.34375,"yOffset":9.375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -1701,6 +1779,10 @@
           {"damage":5,"angle":80,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":3.90625,"bone":24,"xOffset":0,"yOffset":0,"zOffset":4.6875,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":17,"damage":5}]},
           {"damage":5,"angle":80,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":1.953125,"bone":23,"xOffset":0,"yOffset":0,"zOffset":1.953125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":17,"damage":5}]},
           {"damage":5,"angle":80,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":1.953125,"bone":23,"xOffset":0,"yOffset":0,"zOffset":-0.78125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":17,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":4,"angle":45,"knockbackGrowth":105,"baseKnockback":45,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "248": {
@@ -1709,6 +1791,10 @@
           {"damage":5,"angle":70,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":3.90625,"bone":14,"xOffset":0,"yOffset":0,"zOffset":5.859375,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":19,"damage":5}]},
           {"damage":5,"angle":70,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":3.515625,"bone":13,"xOffset":0,"yOffset":0,"zOffset":3.125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":19,"damage":5}]},
           {"damage":5,"angle":70,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":2.734375,"bone":4,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":19,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":4,"angle":135,"knockbackGrowth":130,"baseKnockback":30,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
@@ -1717,6 +1803,18 @@
           {"damage":4,"angle":80,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"size":3.515625,"bone":24,"xOffset":0,"yOffset":0,"zOffset":4.6875,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":28,"damage":4}]},
           {"damage":4,"angle":80,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"size":3.125,"bone":23,"xOffset":0,"yOffset":0,"zOffset":1.953125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":28,"damage":4}]},
           {"damage":4,"angle":80,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"size":2.734375,"bone":23,"xOffset":0,"yOffset":0,"zOffset":-0.78125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":28,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":85,"knockbackGrowth":105,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyCaptain5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":65,"knockbackGrowth":34,"baseKnockback":75,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -1826,6 +1924,9 @@
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":6,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":33,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.296875,"bone":0,"xOffset":13.33203125,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":33,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "308": {
@@ -1833,12 +1934,23 @@
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":6,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":33,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.296875,"bone":0,"xOffset":13.33203125,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":33,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "309": {
         "name": "PlyCaptain5K_Share_ACTION_SpecialHiCatch_figatree",
         "hitboxes": [
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":0,"size":7.8125,"bone":3,"xOffset":11.328125,"yOffset":0,"zOffset":0,"element":"fire","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":1,"end":2,"damage":5}]}
+        ]
+      },
+      "310": {
+        "name": "PlyCaptain5K_Share_ACTION_SpecialHiThrow_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":12,"angle":361,"knockbackGrowth":82,"baseKnockback":40,"weightSetKnockback":0,"element":"fire"},
+          {"damage":8,"angle":0,"knockbackGrowth":10,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "311": {
@@ -2345,6 +2457,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.078125,"bone":0,"xOffset":12.5,"yOffset":5.46875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":7,"end":8,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.375,"bone":0,"xOffset":5.859375,"yOffset":5.46875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":7,"end":8,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -2353,12 +2468,53 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.078125,"bone":0,"xOffset":8.59375,"yOffset":5.46875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.296875,"bone":0,"xOffset":3.515625,"yOffset":5.46875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":-1.5625,"yOffset":5.46875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
         "name": "PlyDonkey5K_Share_ACTION_CatchAttack_figatree",
         "hitboxes": [
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":5.859375,"bone":31,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":3}]}
+        ]
+      },
+      "247": {
+        "name": "PlyDonkey5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyDonkey5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":11,"angle":45,"knockbackGrowth":65,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyDonkey5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":9,"angle":90,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyDonkey5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":361,"knockbackGrowth":45,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "262": {
+        "name": "PlyTaro_Share_ACTION_TDonkeyThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"element":"normal"}
         ]
       },
       "284": {
@@ -2371,6 +2527,38 @@
         "name": "",
         "hitboxes": [
           {"damage":8,"angle":70,"knockbackGrowth":70,"baseKnockback":70,"weightSetKnockback":0,"size":5,"bone":0,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":0,"end":null,"damage":8}]}
+        ]
+      },
+      "315": {
+        "name": "PlyDonkey5K_Share_ACTION_ThrowFF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":55,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "316": {
+        "name": "PlyDonkey5K_Share_ACTION_ThrowFB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":55,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "317": {
+        "name": "PlyDonkey5K_Share_ACTION_ThrowFHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":90,"knockbackGrowth":30,"baseKnockback":90,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "318": {
+        "name": "PlyDonkey5K_Share_ACTION_ThrowFLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":40,"knockbackGrowth":26,"baseKnockback":65,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "322": {
@@ -2991,6 +3179,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":39,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.953125,"bone":0,"xOffset":4.296875,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -3000,6 +3191,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":4.296875,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":1.3671875,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-1.5625,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -3008,11 +3202,39 @@
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":4.6875,"bone":44,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":9,"end":9,"damage":3}]}
         ]
       },
+      "247": {
+        "name": "PlyKirby5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":65,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyKirby5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":120,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyKirby5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":90,"knockbackGrowth":70,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
       "250": {
         "name": "PlyKirby5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":0,"angle":270,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":10,"size":4.6875,"bone":0,"xOffset":3.125,"yOffset":3.90625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0},{"start":14,"end":15,"damage":0},{"start":18,"end":19,"damage":0},{"start":22,"end":23,"damage":0},{"start":26,"end":27,"damage":0},{"start":30,"end":31,"damage":0},{"start":34,"end":35,"damage":0},{"start":38,"end":39,"damage":0},{"start":42,"end":43,"damage":0}]},
           {"damage":1,"angle":90,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":2.34375,"yOffset":3.90625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":56,"end":56,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":7,"angle":90,"knockbackGrowth":45,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -3031,6 +3253,9 @@
         "name": "PlyKirby5K_Share_ACTION_SpecialN_figatree",
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.46875,"bone":57,"xOffset":3.515625,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":null,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "306": {
@@ -3038,18 +3263,64 @@
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.859375,"bone":57,"xOffset":11.328125,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":0,"end":null,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.296875,"bone":57,"xOffset":5.46875,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":0,"end":null,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "308": {
+        "name": "PlyKirby5K_Share_ACTION_SpecialNLoop_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "309": {
+        "name": "PlyKirby5K_Share_ACTION_Eat_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "310": {
+        "name": "PlyKirby5K_Share_ACTION_EatWait_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "318": {
+        "name": "PlyKirby5K_Share_ACTION_SpecialNDrink_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"},
+          {"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "319": {
+        "name": "PlyKirby5K_Share_ACTION_SpecialNSpit_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"},
+          {"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "320": {
         "name": "PlyKirby5K_Share_ACTION_SpecialN_figatree",
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.46875,"bone":57,"xOffset":3.515625,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":null,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "321": {
         "name": "PlyKirby5K_Share_ACTION_SpecialNLoop_figatree",
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.46875,"bone":57,"xOffset":5.46875,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":0,"end":null,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "322": {
@@ -3101,6 +3372,24 @@
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":57,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.953125,"bone":57,"xOffset":-7.8125,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":57,"xOffset":-3.125,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "353": {
+        "name": "PlyKirby5K_Share_ACTION_YsSpecialN1_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "354": {
+        "name": "PlyKirby5K_Share_ACTION_YsSpecialN2_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"},
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "355": {
@@ -3109,6 +3398,24 @@
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":57,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.953125,"bone":57,"xOffset":-7.8125,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":57,"xOffset":-3.125,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "356": {
+        "name": "PlyKirby5K_Share_ACTION_YsSpecialAirN1_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "357": {
+        "name": "PlyKirby5K_Share_ACTION_YsSpecialAirN2_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"},
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "368": {
@@ -3794,6 +4101,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":21.09375,"yOffset":9.765625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":8,"end":9,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":14.453125,"yOffset":9.765625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":8,"end":9,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":7.8125,"yOffset":9.765625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":8,"end":9,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -3802,6 +4112,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":25,"yOffset":10.546875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":18.359375,"yOffset":9.765625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":11.71875,"yOffset":10.546875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -3810,10 +4123,30 @@
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":9.765625,"bone":48,"xOffset":0,"yOffset":5.46875,"zOffset":5.46875,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":9,"end":9,"damage":3}]}
         ]
       },
+      "247": {
+        "name": "PlyKoopa5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":45,"knockbackGrowth":50,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyKoopa5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":45,"knockbackGrowth":50,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
       "249": {
         "name": "PlyKoopa5K_Share_ACTION_ThrowHi_figatree",
         "hitboxes": [
           {"damage":1,"angle":0,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":7.8125,"bone":1,"xOffset":1.5625,"yOffset":19.53125,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":20,"end":23,"damage":1},{"start":24,"end":27,"damage":1},{"start":28,"end":31,"damage":1},{"start":32,"end":35,"damage":1},{"start":36,"end":39,"damage":1},{"start":40,"end":43,"damage":1},{"start":44,"end":47,"damage":1},{"start":48,"end":51,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":70,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":120,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "250": {
@@ -3821,6 +4154,10 @@
         "hitboxes": [
           {"damage":12,"angle":0,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":7.8125,"bone":29,"xOffset":3.125,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":47,"end":47,"damage":12}]},
           {"damage":12,"angle":0,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":7.8125,"bone":48,"xOffset":3.125,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":47,"end":47,"damage":12}]}
+        ],
+        "throwHitboxes": [
+          {"damage":0,"angle":50,"knockbackGrowth":30,"baseKnockback":75,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -3848,18 +4185,36 @@
         "name": "PlyKoopa5K_Share_ACTION_SpecialSHit_figatree",
         "hitboxes": [
           {"damage":4,"angle":80,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":0,"size":6.25,"bone":55,"xOffset":1.5625,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":18,"end":19,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "303": {
         "name": "PlyKoopa5K_Share_ACTION_SpecialSHit_figatree",
         "hitboxes": [
           {"damage":4,"angle":80,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":0,"size":6.25,"bone":55,"xOffset":1.5625,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":18,"end":19,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "304": {
         "name": "PlyKoopa5K_Share_ACTION_SpecialSEndF_figatree",
         "hitboxes": [
           {"damage":4,"angle":80,"knockbackGrowth":15,"baseKnockback":140,"weightSetKnockback":0,"size":7.8125,"bone":0,"xOffset":23.4375,"yOffset":11.71875,"zOffset":0,"element":"slash","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":17,"end":18,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":11,"angle":30,"knockbackGrowth":20,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"},
+          {"damage":5,"angle":0,"knockbackGrowth":20,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "305": {
+        "name": "PlyKoopa5K_Share_ACTION_SpecialSEndB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":5,"angle":0,"knockbackGrowth":16,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "306": {
@@ -3875,18 +4230,36 @@
         "name": "PlyKoopa5K_Share_ACTION_SpecialAirSHit_figatree",
         "hitboxes": [
           {"damage":4,"angle":80,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":0,"size":6.25,"bone":55,"xOffset":1.5625,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":18,"end":19,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "308": {
         "name": "PlyKoopa5K_Share_ACTION_SpecialAirSHit_figatree",
         "hitboxes": [
           {"damage":4,"angle":80,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":0,"size":6.25,"bone":55,"xOffset":1.5625,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":18,"end":19,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "309": {
         "name": "PlyKoopa5K_Share_ACTION_SpecialAirSEndF_figatree",
         "hitboxes": [
           {"damage":4,"angle":80,"knockbackGrowth":15,"baseKnockback":140,"weightSetKnockback":0,"size":7.8125,"bone":0,"xOffset":23.4375,"yOffset":11.71875,"zOffset":0,"element":"slash","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":17,"end":18,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":11,"angle":30,"knockbackGrowth":20,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"},
+          {"damage":5,"angle":0,"knockbackGrowth":20,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "310": {
+        "name": "PlyKoopa5K_Share_ACTION_SpecialAirSEndB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":5,"angle":0,"knockbackGrowth":16,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "311": {
@@ -4425,6 +4798,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.171875,"bone":55,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":55,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":139,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":17,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -4433,6 +4809,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":139,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":55,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":139,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":17,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -4446,6 +4825,10 @@
         "hitboxes": [
           {"damage":3,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":3.125,"bone":13,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":15,"damage":3}]},
           {"damage":3,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":3.125,"bone":13,"xOffset":0,"yOffset":0,"zOffset":3.125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":15,"damage":3}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":55,"knockbackGrowth":110,"baseKnockback":25,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "248": {
@@ -4453,6 +4836,10 @@
         "hitboxes": [
           {"damage":3,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":2.69921875,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":15,"damage":3}]},
           {"damage":3,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":2.69921875,"bone":7,"xOffset":0,"yOffset":0,"zOffset":3.125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":15,"damage":3}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":130,"knockbackGrowth":110,"baseKnockback":24,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
@@ -4460,12 +4847,20 @@
         "hitboxes": [
           {"damage":4,"angle":20,"knockbackGrowth":100,"baseKnockback":50,"weightSetKnockback":0,"size":3.125,"bone":26,"xOffset":0,"yOffset":0,"zOffset":6.640625,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":26,"end":26,"damage":4}]},
           {"damage":4,"angle":20,"knockbackGrowth":100,"baseKnockback":50,"weightSetKnockback":0,"size":3.125,"bone":26,"xOffset":0,"yOffset":0,"zOffset":1.953125,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":26,"end":26,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":90,"knockbackGrowth":230,"baseKnockback":24,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "250": {
         "name": "PlyLink5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":2,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":3.515625,"bone":0,"xOffset":-8.203125,"yOffset":2.34375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":22,"end":23,"damage":2}]}
+        ],
+        "throwHitboxes": [
+          {"damage":4,"angle":90,"knockbackGrowth":50,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -5019,6 +5414,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":7.8125,"yOffset":6.25,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":3.90625,"yOffset":6.25,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -5027,6 +5425,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":7.8125,"yOffset":5.859375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":7,"end":8,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":3.90625,"yOffset":5.859375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":7,"end":8,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":0,"yOffset":5.859375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":7,"end":8,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -5039,6 +5440,10 @@
         "name": "PlySeak5K_Share_ACTION_ThrowF_figatree",
         "hitboxes": [
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":80,"size":4.6875,"bone":21,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":20,"end":23,"damage":6}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":45,"knockbackGrowth":140,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "248": {
@@ -5046,6 +5451,10 @@
         "hitboxes": [
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":80,"size":3.125,"bone":13,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":15,"end":19,"damage":5}]},
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":80,"size":4.6875,"bone":15,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":15,"end":19,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":135,"knockbackGrowth":140,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
@@ -5053,6 +5462,10 @@
         "hitboxes": [
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.078125,"bone":15,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":19,"end":22,"damage":6}]},
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.078125,"bone":9,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":19,"end":22,"damage":6}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":88,"knockbackGrowth":30,"baseKnockback":90,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "250": {
@@ -5060,6 +5473,10 @@
         "hitboxes": [
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":3.90625,"bone":13,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":31,"end":35,"damage":5}]},
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.078125,"bone":15,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":31,"end":35,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":80,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -5572,6 +5989,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.3203125,"bone":0,"xOffset":6.640625,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":7,"end":8,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":3.125,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":7,"end":8,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -5580,6 +6000,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.3203125,"bone":0,"xOffset":7.8125,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":5.078125,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":2.34375,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -5588,10 +6011,38 @@
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":6.25,"bone":24,"xOffset":0,"yOffset":3.90625,"zOffset":0,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":15,"end":15,"damage":3}]}
         ]
       },
+      "247": {
+        "name": "PlyNess5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":11,"angle":45,"knockbackGrowth":10,"baseKnockback":120,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyNess5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":11,"angle":135,"knockbackGrowth":130,"baseKnockback":15,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyNess5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":90,"knockbackGrowth":40,"baseKnockback":105,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
       "250": {
         "name": "PlyNess5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":0,"yOffset":1.7578125,"zOffset":-6.25,"element":"fire","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":13,"damage":1},{"start":14,"end":17,"damage":1},{"start":18,"end":21,"damage":1},{"start":22,"end":25,"damage":1},{"start":26,"end":29,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":4,"angle":70,"knockbackGrowth":30,"baseKnockback":90,"weightSetKnockback":0,"element":"fire"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -6116,6 +6567,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.03125,"yOffset":9.375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":1.5625,"yOffset":9.375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -6123,6 +6577,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.03125,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":1.5625,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -6137,24 +6594,40 @@
         "name": "PlyPeach5K_Share_ACTION_ThrowF_figatree",
         "hitboxes": [
           {"damage":2,"angle":80,"knockbackGrowth":200,"baseKnockback":10,"weightSetKnockback":0,"size":4.296875,"bone":100,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":14,"end":14,"damage":2}]}
+        ],
+        "throwHitboxes": [
+          {"damage":8,"angle":45,"knockbackGrowth":160,"baseKnockback":10,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "248": {
         "name": "PlyPeach5K_Share_ACTION_ThrowB_figatree",
         "hitboxes": [
           {"damage":2,"angle":70,"knockbackGrowth":200,"baseKnockback":10,"weightSetKnockback":0,"size":5.078125,"bone":0,"xOffset":-6.640625,"yOffset":7.03125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":20,"end":20,"damage":2}]}
+        ],
+        "throwHitboxes": [
+          {"damage":9,"angle":135,"knockbackGrowth":40,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
         "name": "PlyPeach5K_Share_ACTION_ThrowHi_figatree",
         "hitboxes": [
           {"damage":2,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":20,"size":3.125,"bone":100,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":20,"end":24,"damage":2}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":88,"knockbackGrowth":56,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "250": {
         "name": "PlyPeach5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":0,"angle":270,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":20,"size":3.125,"bone":4,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":34,"end":42,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":7,"angle":108,"knockbackGrowth":30,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -6692,6 +7165,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.4921875,"bone":26,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":22,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -6699,6 +7175,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.4921875,"bone":26,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":22,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -6711,6 +7190,18 @@
         "name": "PlyPopo5K_Share_ACTION_ThrowF_figatree",
         "hitboxes": [
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.859375,"bone":15,"xOffset":0,"yOffset":5.46875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":24,"end":27,"damage":6}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":45,"knockbackGrowth":60,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyPopo5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":60,"knockbackGrowth":30,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
@@ -6718,6 +7209,18 @@
         "hitboxes": [
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.859375,"bone":15,"xOffset":0,"yOffset":5.46875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":25,"end":30,"damage":6}]},
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":4.6875,"bone":15,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":25,"end":30,"damage":6}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":88,"knockbackGrowth":28,"baseKnockback":110,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyPopo5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":80,"knockbackGrowth":40,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "263": {
@@ -7280,6 +7783,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.4921875,"bone":26,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":22,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -7287,6 +7793,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.4921875,"bone":26,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":22,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -7299,6 +7808,18 @@
         "name": "",
         "hitboxes": [
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.859375,"bone":15,"xOffset":0,"yOffset":5.46875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":24,"end":27,"damage":6}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":45,"knockbackGrowth":60,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":60,"knockbackGrowth":30,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
@@ -7306,6 +7827,18 @@
         "hitboxes": [
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.859375,"bone":15,"xOffset":0,"yOffset":5.46875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":25,"end":30,"damage":6}]},
           {"damage":6,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":4.6875,"bone":15,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":25,"end":30,"damage":6}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":88,"knockbackGrowth":28,"baseKnockback":110,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":80,"knockbackGrowth":40,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "263": {
@@ -7905,6 +8438,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":7.03125,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":3.125,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -7913,6 +8449,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":6.5625,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":4.296875,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":1.5625,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -7925,18 +8464,38 @@
         "name": "PlyPikachu5K_Share_ACTION_ThrowF_figatree",
         "hitboxes": [
           {"damage":2,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.46875,"bone":0,"xOffset":4.6875,"yOffset":11.71875,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":13,"damage":2},{"start":14,"end":17,"damage":2},{"start":18,"end":21,"damage":2},{"start":22,"end":25,"damage":2}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":45,"knockbackGrowth":110,"baseKnockback":45,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyPikachu5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":9,"angle":135,"knockbackGrowth":50,"baseKnockback":75,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
         "name": "PlyPikachu5K_Share_ACTION_ThrowHi_figatree",
         "hitboxes": [
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":4.6875,"bone":15,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":14,"end":19,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":90,"knockbackGrowth":45,"baseKnockback":90,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "250": {
         "name": "PlyPikachu5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.859375,"bone":1,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":19,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":80,"knockbackGrowth":38,"baseKnockback":60,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -8528,6 +9087,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":4.6875,"yOffset":8.984375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":19,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.6875,"bone":50,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":19,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":139,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":20,"end":22,"damage":0},{"start":23,"end":25,"damage":0},{"start":26,"end":28,"damage":0},{"start":29,"end":31,"damage":0},{"start":32,"end":34,"damage":0},{"start":35,"end":40,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -8536,6 +9098,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":4.6875,"yOffset":8.984375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":19,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.6875,"bone":50,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":19,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":139,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":20,"end":22,"damage":0},{"start":23,"end":25,"damage":0},{"start":26,"end":28,"damage":0},{"start":29,"end":32,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -8544,10 +9109,38 @@
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":5.859375,"bone":27,"xOffset":0,"yOffset":0,"zOffset":3.90625,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":9,"damage":3}]}
         ]
       },
+      "247": {
+        "name": "PlySamus5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":9,"angle":42,"knockbackGrowth":45,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlySamus5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":140,"knockbackGrowth":42,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
       "249": {
         "name": "PlySamus5K_Share_ACTION_ThrowHi_figatree",
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":58,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":13,"damage":0},{"start":15,"end":15,"damage":0},{"start":17,"end":17,"damage":0},{"start":19,"end":19,"damage":0},{"start":21,"end":21,"damage":0},{"start":23,"end":23,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":7,"angle":90,"knockbackGrowth":45,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlySamus5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":80,"knockbackGrowth":20,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -9097,6 +9690,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":0.78125,"bone":68,"xOffset":-3.515625,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":22,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":68,"xOffset":-3.515625,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":22,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":38,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":22,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -9104,12 +9700,47 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":0.78125,"bone":68,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":15,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":68,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":15,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
         "name": "PlyYoshi5K_Share_ACTION_CatchAttack_figatree",
         "hitboxes": [
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":4.6875,"bone":38,"xOffset":0,"yOffset":1.5625,"zOffset":3.125,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":9,"end":9,"damage":3}]}
+        ]
+      },
+      "247": {
+        "name": "PlyYoshi5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":45,"knockbackGrowth":66,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyYoshi5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":45,"knockbackGrowth":66,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyYoshi5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":90,"knockbackGrowth":43,"baseKnockback":65,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyYoshi5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":4,"angle":80,"knockbackGrowth":20,"baseKnockback":120,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -9130,6 +9761,24 @@
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":68,"xOffset":1.5625,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.953125,"bone":68,"xOffset":5.859375,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":68,"xOffset":7.8125,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "296": {
+        "name": "PlyYoshi5K_Share_ACTION_SpecialN1_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "297": {
+        "name": "PlyYoshi5K_Share_ACTION_SpecialN2_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"},
+          {"damage":4,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "298": {
@@ -9138,6 +9787,24 @@
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":68,"xOffset":1.5625,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.953125,"bone":68,"xOffset":5.859375,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":68,"xOffset":7.8125,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":17,"end":21,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "299": {
+        "name": "PlyYoshi5K_Share_ACTION_SpecialAirN1_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "300": {
+        "name": "PlyYoshi5K_Share_ACTION_SpecialAirN2_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"},
+          {"damage":4,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "302": {
@@ -9624,6 +10291,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":10.9375,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":5.078125,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -9632,6 +10302,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":10.9375,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":5.078125,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":0.390625,"yOffset":5.078125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -9644,6 +10317,26 @@
         "name": "PlyPurin5K_Share_ACTION_ThrowF_figatree",
         "hitboxes": [
           {"damage":7,"angle":361,"knockbackGrowth":110,"baseKnockback":40,"weightSetKnockback":0,"size":8.59375,"bone":5,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":10,"damage":7}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":55,"knockbackGrowth":30,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyPurin5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":135,"knockbackGrowth":25,"baseKnockback":90,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyPurin5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":11,"angle":90,"knockbackGrowth":25,"baseKnockback":130,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "250": {
@@ -9651,6 +10344,10 @@
         "hitboxes": [
           {"damage":1,"angle":40,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":25,"size":3.515625,"bone":0,"xOffset":3.125,"yOffset":3.90625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":12,"damage":1},{"start":23,"end":25,"damage":1},{"start":36,"end":38,"damage":1},{"start":49,"end":51,"damage":1}]},
           {"damage":3,"angle":40,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":3.125,"yOffset":3.90625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":62,"end":62,"damage":3}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":80,"knockbackGrowth":45,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -10214,6 +10911,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.296875,"bone":0,"xOffset":10.15625,"yOffset":10.9375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":2.734375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -10222,6 +10922,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.296875,"bone":0,"xOffset":11.71875,"yOffset":7.8125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":8,"end":9,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.1484375,"bone":0,"xOffset":3.90625,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":8,"end":9,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":0,"bone":0,"xOffset":3.90625,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":8,"end":9,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -10230,12 +10933,40 @@
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":7.03125,"bone":58,"xOffset":0,"yOffset":0,"zOffset":0,"element":"electric","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":11,"end":11,"damage":3}]}
         ]
       },
+      "247": {
+        "name": "PlyMewtwo5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":78,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":38,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyMewtwo5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":11,"angle":45,"knockbackGrowth":80,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyMewtwo5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":12,"angle":90,"knockbackGrowth":70,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
       "250": {
         "name": "PlyMewtwo5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":5,"angle":80,"knockbackGrowth":104,"baseKnockback":40,"weightSetKnockback":0,"size":3.90625,"bone":25,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":15,"end":24,"damage":5}]},
           {"damage":5,"angle":80,"knockbackGrowth":105,"baseKnockback":40,"weightSetKnockback":0,"size":3.125,"bone":23,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":15,"end":24,"damage":5}]},
           {"damage":5,"angle":80,"knockbackGrowth":104,"baseKnockback":40,"weightSetKnockback":0,"size":3.125,"bone":21,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":15,"end":24,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":69,"knockbackGrowth":50,"baseKnockback":65,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "263": {
@@ -10285,6 +11016,10 @@
         "hitboxes": [
           {"damage":0,"angle":40,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.46875,"bone":66,"xOffset":0,"yOffset":-4,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":15,"damage":0}]},
           {"damage":0,"angle":40,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":10,"bone":66,"xOffset":0,"yOffset":-4,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":15,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":10,"angle":280,"knockbackGrowth":16,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"},
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "306": {
@@ -10292,6 +11027,10 @@
         "hitboxes": [
           {"damage":0,"angle":40,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.46875,"bone":66,"xOffset":0,"yOffset":-4,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":15,"damage":0}]},
           {"damage":0,"angle":40,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":10,"bone":66,"xOffset":0,"yOffset":-4,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":15,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":10,"angle":280,"knockbackGrowth":16,"baseKnockback":50,"weightSetKnockback":0,"element":"normal"},
+          {"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"element":"normal"}
         ]
       }
     },
@@ -10790,6 +11529,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":8.203125,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":2.34375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -10798,12 +11540,47 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.953125,"bone":0,"xOffset":8.203125,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.953125,"bone":0,"xOffset":2.34375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.953125,"bone":0,"xOffset":-1.5625,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
         "name": "PlyMario5K_Share_ACTION_CatchAttack_figatree",
         "hitboxes": [
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":6.25,"bone":23,"xOffset":0,"yOffset":1.5625,"zOffset":3.125,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":16,"end":16,"damage":3}]}
+        ]
+      },
+      "247": {
+        "name": "PlyMario5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":45,"knockbackGrowth":65,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyMario5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":10,"angle":45,"knockbackGrowth":65,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyMario5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":100,"knockbackGrowth":72,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyMario5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":110,"knockbackGrowth":30,"baseKnockback":75,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "263": {
@@ -11375,6 +12152,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":12.890625,"yOffset":8.203125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":9.765625,"yOffset":7.8125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.03125,"yOffset":7.421875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -11384,12 +12164,47 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":9.765625,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":5.46875,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":1.5625,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
         "name": "PlyMars5K_Share_ACTION_CatchAttack_figatree",
         "hitboxes": [
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":4.6875,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":6,"end":6,"damage":3}]}
+        ]
+      },
+      "247": {
+        "name": "PlyMars5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":4,"angle":50,"knockbackGrowth":45,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyMars5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":4,"angle":117,"knockbackGrowth":60,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyMars5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":4,"angle":93,"knockbackGrowth":130,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyMars5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":135,"knockbackGrowth":50,"baseKnockback":65,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -12149,6 +12964,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.03125,"yOffset":9.375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":1.5625,"yOffset":9.375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -12157,6 +12975,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.8125,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":4.6875,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":1.5625,"yOffset":8.59375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -12165,10 +12986,38 @@
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":6.25,"bone":0,"xOffset":7.8125,"yOffset":8.59375,"zOffset":0,"element":"electric","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":6,"end":8,"damage":3}]}
         ]
       },
+      "247": {
+        "name": "PlyZelda5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":12,"angle":45,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyZelda5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":11,"angle":45,"knockbackGrowth":60,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyZelda5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":11,"angle":90,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
       "250": {
         "name": "PlyZelda5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":2,"angle":40,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":25,"size":5.859375,"bone":0,"xOffset":0,"yOffset":0,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":24,"end":25,"damage":2},{"start":30,"end":31,"damage":2},{"start":36,"end":37,"damage":2},{"start":42,"end":43,"damage":2}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":120,"knockbackGrowth":42,"baseKnockback":80,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"electric"}
         ]
       },
       "284": {
@@ -12736,6 +13585,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.171875,"bone":59,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":59,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":139,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":17,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -12744,6 +13596,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":1.171875,"bone":139,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":14,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":59,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":14,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":139,"xOffset":0,"yOffset":0,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":15,"end":20,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -12757,6 +13612,10 @@
         "hitboxes": [
           {"damage":3,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":3.125,"bone":13,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":15,"damage":3}]},
           {"damage":3,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":3.125,"bone":13,"xOffset":0,"yOffset":0,"zOffset":3.125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":15,"damage":3}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":55,"knockbackGrowth":110,"baseKnockback":25,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "248": {
@@ -12764,6 +13623,10 @@
         "hitboxes": [
           {"damage":3,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":2.69921875,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":15,"damage":3}]},
           {"damage":3,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":2.69921875,"bone":7,"xOffset":0,"yOffset":0,"zOffset":3.125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":15,"damage":3}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":130,"knockbackGrowth":110,"baseKnockback":24,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
@@ -12771,12 +13634,20 @@
         "hitboxes": [
           {"damage":4,"angle":20,"knockbackGrowth":100,"baseKnockback":35,"weightSetKnockback":0,"size":3.125,"bone":28,"xOffset":0,"yOffset":0,"zOffset":6.640625,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":26,"end":26,"damage":4}]},
           {"damage":4,"angle":20,"knockbackGrowth":100,"baseKnockback":35,"weightSetKnockback":0,"size":3.125,"bone":28,"xOffset":0,"yOffset":0,"zOffset":1.953125,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":26,"end":26,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":90,"knockbackGrowth":230,"baseKnockback":18,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "250": {
         "name": "PlyClink5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":2,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":3.515625,"bone":0,"xOffset":-8.203125,"yOffset":2.34375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":22,"end":23,"damage":2}]}
+        ],
+        "throwHitboxes": [
+          {"damage":4,"angle":90,"knockbackGrowth":50,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -13335,6 +14206,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":6.4453125,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":2.734375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -13343,12 +14217,47 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":6.640625,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":2.734375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":-1.5625,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
         "name": "PlyDrmario5K_Share_ACTION_CatchAttack_figatree",
         "hitboxes": [
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":6.25,"bone":23,"xOffset":0,"yOffset":1.5625,"zOffset":3.125,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":16,"end":16,"damage":3}]}
+        ]
+      },
+      "247": {
+        "name": "PlyDrmario5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":9,"angle":45,"knockbackGrowth":72,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyDrmario5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":12,"angle":45,"knockbackGrowth":72,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyDrmario5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":90,"knockbackGrowth":80,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyDrmario5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":90,"knockbackGrowth":40,"baseKnockback":75,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "263": {
@@ -13922,6 +14831,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":11.328125,"yOffset":10.546875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":3.125,"yOffset":10.546875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -13929,6 +14841,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":11.328125,"yOffset":10.546875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":3.125,"yOffset":10.546875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -13941,18 +14856,38 @@
         "name": "PlyPichu5K_Share_ACTION_ThrowF_figatree",
         "hitboxes": [
           {"damage":2,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.46875,"bone":0,"xOffset":4.6875,"yOffset":11.71875,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":13,"damage":2},{"start":14,"end":17,"damage":2},{"start":18,"end":21,"damage":2},{"start":22,"end":25,"damage":2}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":45,"knockbackGrowth":110,"baseKnockback":45,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyPichu5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":9,"angle":135,"knockbackGrowth":50,"baseKnockback":75,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
         "name": "PlyPichu5K_Share_ACTION_ThrowHi_figatree",
         "hitboxes": [
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":4.6875,"bone":16,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":14,"end":19,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":90,"knockbackGrowth":45,"baseKnockback":90,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "250": {
         "name": "PlyPichu5K_Share_ACTION_ThrowLw_figatree",
         "hitboxes": [
           {"damage":5,"angle":361,"knockbackGrowth":0,"baseKnockback":0,"weightSetKnockback":90,"size":5.859375,"bone":1,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":19,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":5,"angle":80,"knockbackGrowth":38,"baseKnockback":60,"weightSetKnockback":0,"element":"electric"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -14448,6 +15383,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.078125,"bone":0,"xOffset":7.8125,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":2.734375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -14456,12 +15394,47 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5.078125,"bone":0,"xOffset":7.8125,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":0,"xOffset":2.734375,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.9296875,"bone":0,"xOffset":0,"yOffset":6.4453125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":11,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
         "name": "PlyGamewatch5K_Share_ACTION_CatchAttack_figatree",
         "hitboxes": [
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":6.25,"bone":0,"xOffset":7.8125,"yOffset":6.4453125,"zOffset":0,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":12,"end":12,"damage":3}]}
+        ]
+      },
+      "247": {
+        "name": "PlyGamewatch5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":68,"knockbackGrowth":40,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyGamewatch5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":68,"knockbackGrowth":40,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyGamewatch5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":90,"knockbackGrowth":40,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyGamewatch5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":8,"angle":88,"knockbackGrowth":40,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "263": {
@@ -15138,6 +16111,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.03125,"yOffset":10.9375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":2.34375,"yOffset":10.9375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -15146,6 +16122,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":8.59375,"yOffset":10.15625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":2.34375,"yOffset":10.15625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":-2.34375,"yOffset":10.15625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":12,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -15160,6 +16139,10 @@
           {"damage":5,"angle":80,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":3.90625,"bone":23,"xOffset":0,"yOffset":0,"zOffset":4.6875,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":17,"damage":5}]},
           {"damage":5,"angle":80,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":1.953125,"bone":22,"xOffset":0,"yOffset":0,"zOffset":1.953125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":17,"damage":5}]},
           {"damage":5,"angle":80,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":1.953125,"bone":22,"xOffset":0,"yOffset":0,"zOffset":-0.78125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":17,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":4,"angle":45,"knockbackGrowth":105,"baseKnockback":45,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "248": {
@@ -15168,6 +16151,10 @@
           {"damage":5,"angle":70,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":3.90625,"bone":13,"xOffset":0,"yOffset":0,"zOffset":5.859375,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":19,"damage":5}]},
           {"damage":5,"angle":70,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":3.515625,"bone":12,"xOffset":0,"yOffset":0,"zOffset":3.125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":19,"damage":5}]},
           {"damage":5,"angle":70,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":2.734375,"bone":4,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":12,"end":19,"damage":5}]}
+        ],
+        "throwHitboxes": [
+          {"damage":4,"angle":135,"knockbackGrowth":130,"baseKnockback":30,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "249": {
@@ -15176,6 +16163,18 @@
           {"damage":4,"angle":80,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"size":3.515625,"bone":23,"xOffset":0,"yOffset":0,"zOffset":4.6875,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":28,"damage":4}]},
           {"damage":4,"angle":80,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"size":3.125,"bone":22,"xOffset":0,"yOffset":0,"zOffset":1.953125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":28,"damage":4}]},
           {"damage":4,"angle":80,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"size":2.734375,"bone":22,"xOffset":0,"yOffset":0,"zOffset":-0.78125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":28,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":90,"knockbackGrowth":105,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyGanon5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":7,"angle":100,"knockbackGrowth":36,"baseKnockback":75,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -15239,6 +16238,9 @@
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.33203125,"bone":0,"xOffset":6,"yOffset":8.6640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":33,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5,"bone":0,"xOffset":13.33203125,"yOffset":8.6640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":33,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "308": {
@@ -15246,12 +16248,23 @@
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.33203125,"bone":0,"xOffset":6,"yOffset":8.6640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":33,"damage":1}]},
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":5,"bone":0,"xOffset":13.33203125,"yOffset":8.6640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":13,"end":33,"damage":1}]}
+        ],
+        "throwHitboxes": [
+          {"damage":6,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "309": {
         "name": "PlyGanon5K_Share_ACTION_SpecialHiCatch_figatree",
         "hitboxes": [
           {"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"size":8.59375,"bone":3,"xOffset":11.328125,"yOffset":0,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":2,"end":2,"damage":1},{"start":6,"end":6,"damage":1},{"start":10,"end":10,"damage":1},{"start":14,"end":14,"damage":1}]}
+        ]
+      },
+      "310": {
+        "name": "PlyGanon5K_Share_ACTION_SpecialHiThrow_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":15,"angle":361,"knockbackGrowth":82,"baseKnockback":40,"weightSetKnockback":0,"element":"electric"},
+          {"damage":8,"angle":0,"knockbackGrowth":10,"baseKnockback":100,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "311": {
@@ -15760,6 +16773,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":12.890625,"yOffset":8.203125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":9.765625,"yOffset":7.8125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":7.03125,"yOffset":7.421875,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -15769,12 +16785,47 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":9.765625,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":5.46875,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":1.5625,"yOffset":6.640625,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":9,"end":10,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
         "name": "PlyEmblem5K_Share_ACTION_CatchAttack_figatree",
         "hitboxes": [
           {"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":4.6875,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"windows":[{"start":6,"end":6,"damage":3}]}
+        ]
+      },
+      "247": {
+        "name": "PlyEmblem5K_Share_ACTION_ThrowF_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":45,"knockbackGrowth":45,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyEmblem5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":117,"knockbackGrowth":45,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyEmblem5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":5,"angle":97,"knockbackGrowth":130,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyEmblem5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":6,"angle":120,"knockbackGrowth":60,"baseKnockback":65,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {
@@ -16564,6 +17615,9 @@
         "hitboxes": [
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":1,"xOffset":8.59375,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":1,"xOffset":4.6875,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":6,"end":7,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "243": {
@@ -16572,6 +17626,9 @@
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":1,"xOffset":7.8125,"yOffset":5.859375,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":1,"xOffset":3.125,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]},
           {"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":1,"xOffset":-0.78125,"yOffset":7.03125,"zOffset":0,"element":"sleep","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":11,"end":12,"damage":0}]}
+        ],
+        "throwHitboxes": [
+          {"damage":2,"angle":0,"knockbackGrowth":50,"baseKnockback":70,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "245": {
@@ -16584,6 +17641,34 @@
         "name": "PlyFalco5K_Share_ACTION_ThrowF_figatree",
         "hitboxes": [
           {"damage":4,"angle":60,"knockbackGrowth":180,"baseKnockback":60,"weightSetKnockback":0,"size":4.6875,"bone":23,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"windows":[{"start":10,"end":10,"damage":4}]}
+        ],
+        "throwHitboxes": [
+          {"damage":3,"angle":45,"knockbackGrowth":135,"baseKnockback":35,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "248": {
+        "name": "PlyFalco5K_Share_ACTION_ThrowB_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":2,"angle":56,"knockbackGrowth":85,"baseKnockback":80,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "249": {
+        "name": "PlyFalco5K_Share_ACTION_ThrowHi_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":2,"angle":90,"knockbackGrowth":110,"baseKnockback":75,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
+        ]
+      },
+      "250": {
+        "name": "PlyFalco5K_Share_ACTION_ThrowLw_figatree",
+        "hitboxes": [],
+        "throwHitboxes": [
+          {"damage":1,"angle":270,"knockbackGrowth":40,"baseKnockback":150,"weightSetKnockback":0,"element":"normal"},
+          {"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":60,"weightSetKnockback":0,"element":"normal"}
         ]
       },
       "284": {

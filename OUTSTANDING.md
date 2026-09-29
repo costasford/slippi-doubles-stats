@@ -1302,7 +1302,7 @@ The same read hands over the rest of the structure, and four of them matter here
 `framedata-disc.json` carry angle 361. That is **54.6%** of the table, and the launch
 channel is a shipped rule.
 
-### 8b. Throw release knockback IS on the disc — section 2d's conclusion was wrong
+### 8b. Throw release knockback IS on the disc — extracted, and it checks out 17 ways
 
 Section 2d concluded that a throw release's knockback "is simply not in the data" and
 called it an extraction job against the decomp. It is an extraction job against the
@@ -1331,6 +1331,47 @@ create command, and `damage` is **23 bits** against 10.
 **What it reaches:** the ~16 close-range throw hits and 4 Falcon Dive hits in section
 2d, and the `no freeze, a throw` silence in section 2c, where the formula fits 7.35% of
 68 hits because there is nothing to predict from.
+
+**Extracted.** `scripts/extract-hitboxes.mjs` now records command 34 and
+`framedata-disc.json` carries **329 throw hitboxes across 204 subactions**, under their
+own `throwHitboxes` key so that nothing which asks where a hitbox *reached* is handed a
+shape with no bone, no size and no offsets. `getThrowHitboxes(character, state)` reads
+them, mapping states 219-222 to `ThrowF`/`ThrowB`/`ThrowHi`/`ThrowLw` and 356 to
+`SpecialHiThrow` — by subaction **name**, so Fox asking for 356 gets null rather than his
+Firefox.
+
+**The decode is confirmed 17 times over, plus once from outside.** Each throw carries two
+throw hitboxes, and the first one's damage matches the figure `getThrowReleaseDamage` has
+carried from the vendored data all along:
+
+```
+                project's table        the disc
+Fox              3 / 2 / 2 / 1        3 / 2 / 2 / 1
+Marth            4 / 4 / 4 / 5        4 / 4 / 4 / 5
+Jigglypuff       5 / 10 / 11 / 2      5 / 10 / 11 / 2
+Captain Falcon   4 / 4 / 3 / 7        4 / 4 / 3 / 7
+Falcon Dive      12                   12
+```
+
+Seventeen for seventeen. And independently: FightCore's Fox up-throw hitbox is damage 2,
+angle 90, knockbackGrowth 110, baseKnockback 75 — the disc's `ThrowHi` release is damage
+2, angle 90, growth 110, base 75. Four fields, exact, from a source that shares none of
+this project's provenance.
+
+The **second** throw hitbox on each throw is identical across all four of a character's
+throws — 3 damage at the Sakurai angle, growth 100, base 60 for Fox and 40 for Marth —
+which is what the thrown body rather than the release looks like.
+
+**Two things this corrects.** `getThrowReleaseDamage`'s own comment says subaction 310
+"creates no hitbox in the game's own files, so every rule that looks for one finds
+nothing". It creates a *throw* hitbox: Falcon Dive's release is 12 damage at the Sakurai
+angle with the **fire** element, and Ganondorf's is 15. And section 2d filed those 4
+hits under "damage applied without a hitbox", which was the same mistake one level down.
+
+**A bug worth remembering.** The first build after adding the key wrote **zero** throw
+hitboxes and said so cheerfully, because `build-framedata-disc.mjs` serialises this file
+by hand rather than through `JSON.stringify` — the objects were right and the writer did
+not know the key existed. Anything added to that structure has to be added in two places.
 
 ### 8c. The launch direction is determined — 2c calls it unrecoverable
 
