@@ -882,6 +882,97 @@ The third is a fix waiting in the state mapping, not here.
   launch -- held, or sliding on the ground) and near 0.80, which is one frame of
   decay on a launch small enough for 0.051 to be a fifth of it.
 
+## 2d. The 235 labelled hits nobody answers
+
+Since section 2c closed 154 of them, the hits the rules leave **open** are the largest
+unexamined population here: **235 against 86 answered wrongly**, nearly three to one.
+They had been counted and never written down — the same mistake this project already
+fixed once for flinchless hits, and `scripts/validate-instance-truth.mjs` says so in
+its own comment one line above where the omission was. The validator now writes
+`instance-open-labelled.json`, and this is the first look at them.
+
+Two fields were added for it, because they separate the classes a rule would have to
+treat differently: whether the disc has **any** hitbox for the state the game's named
+attacker was in, and whether they were on one of that move's real hit frames.
+
+```
+does the disc have a hitbox for the truth's state?      131 yes    104 no
+  a hitbox and on a hit frame                            88
+  a hitbox but not on a hit frame                        43
+  no hitbox and not on a hit frame                       86
+  no hitbox but on a hit frame                           18   <- framedata says yes, the disc says no
+did the victim freeze?                                  193 yes     42 no
+distance from victim to the named attacker     0-10  60   10-20  97   20-30  24
+                                              30-60  42   over 60 12
+items on the frame                       none 122    1-3  85    4 or more 28
+```
+
+By character: **Fox 66, Falco 32**, Jigglypuff 32, Peach 21, Sheik 18, Marth 14,
+Captain Falcon 14, Luigi 9, Samus 7, Kirby 6, Donkey Kong 5, Ganondorf 3. Fox and
+Falco are 42% of the pile on their own, which is the projectile signature.
+
+By action state, the top of the list: **69** (22, down aerial), **66** (16, forward
+aerial), **88** (15, DamageFlyN — the attacker in hitstun), **220** and **221** (11
+each, back throw and up throw), **44** (10, first jab), **67** (10), **360** (9,
+Shine), **85** (8), **187** (8), **219** (7), **237** (7), **356** (6, Firefox).
+
+### The throw states are two different mechanics, and one is a data gap
+
+34 of the 235 have the game naming a player in or just out of a throw. They split
+cleanly on distance:
+
+| | n | what it is |
+|---|---|---|
+| **over 25 units** | 18 | Fox and Falco only, states 220 and 221, damage 1.70-7.82, **no disc hitbox on any of them**, 27 to 53 units away. Fox's and Falco's back and up throws fire lasers; this is one or two staled lasers (3 fresh each) landing on a bystander across the stage. Some have **no item on the frame at all**, so the laser had already despawned — the "credit a projectile whose item is gone" case the flinchless section names too |
+| **25 units or under** | 16 | the whole cast, states 219-222, damage 2-12, **13 of 16 have a disc hitbox** and 15 of 16 froze the victim, so the launch channel is readable on them |
+
+That second group looked like the lever: a throw release's own hitbox catching a
+bystander, close range, victim frozen, disc data present. It is not, and the
+measurement says so plainly — for each of the 16, asking which players' moves fit the
+recorded launch:
+
+```
+nobody fits                              12
+one fits and it is the WRONG player       2
+two fit, the truth among them              1
+the victim did not freeze                  1
+```
+
+**Twelve of sixteen have no candidate fitting at all**, which is the channel being
+honestly silent rather than a rule failing to fire. The reason is worth stating,
+because it names the next piece of data to go and get: a throw release's knockback is
+**not** the throw state's disc hitbox. The release is its own mechanic with its own
+parameters, and `src/data/framedata-disc.json` holds subaction hitboxes only. The
+project already extracts throw release *damage* (`getThrowReleaseDamage`); the
+matching knockback — base, growth, angle — is what is missing.
+
+The one close-range case where the truth's hitbox *does* fit is the 0.3% Jigglypuff
+ThrowForward hit from section 2c, and it is why throw-state candidates are not
+excluded from the additive rule. **A throw state can carry a real hitbox that hits
+bystanders, and it can also carry a release whose knockback is nowhere in the data.**
+Both are true, which is why this class needs data rather than a rule.
+
+### What the rest of the pile looks like
+
+- **104 with no disc hitbox for the named attacker's state at all.** Items, throws,
+  hitstun and the 18 states with no frame data (section 3). Nothing here can predict a
+  launch for these, so the launch channel is structurally silent on 44% of the pile.
+- **88 with a hitbox AND on a real hit frame.** The attacker was demonstrably
+  mid-attack with a hitbox out and the resolver still declined. This is the genuine
+  ambiguity class, and it is where more than one candidate fits: exactly the shape
+  section 4 traced to two attackers on one damage event.
+- **18 where `framedata.json` has hit windows for the state but the disc has no
+  hitbox.** A small inconsistency between the two sources, and the only item in this
+  section that might be a plain bug rather than a gap. Worth a look before anything
+  else here, because it is cheap and it is checkable without replays.
+- **42 where the victim never froze**, so no launching hitbox touched them this frame
+  and the launch channel must stay silent by construction.
+
+None of this is 86 errors' worth of hidden accuracy — an open hit is already the
+honest answer, and section 2c's own measurement showed that turning opens into answers
+costs errors at a rate that has to be watched. It is the map of where the remaining
+mechanisms are, which is what this section did not have before.
+
 ## 3. Structural audit — 17 findings, triaged by measurement
 
 `node scripts/audit-framedata.mjs` walks all 26 characters against the traps the

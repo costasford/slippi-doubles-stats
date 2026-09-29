@@ -56,7 +56,7 @@ const run = ([from, to], i) =>
 const shards = await Promise.all(slices.map(run));
 fs.rmSync(tmp, { recursive: true, force: true });
 
-const merged = { games: 0, selfRecorded: 0, selfDisagrees: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], flinchlessDiag: [], exceptionsApplied: [], exceptionsStale: [], unrecorded: [] };
+const merged = { games: 0, selfRecorded: 0, selfDisagrees: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], openLabelled: [], flinchlessDiag: [], exceptionsApplied: [], exceptionsStale: [], unrecorded: [] };
 const add = (map, key, n) => map.set(key, (map.get(key) ?? 0) + n);
 for (const s of shards) {
   merged.games += s.games;
@@ -79,6 +79,7 @@ for (const s of shards) {
   merged.errors.push(...s.errors);
   merged.open.push(...s.open);
   merged.openFlinchless.push(...(s.openFlinchless ?? []));
+  merged.openLabelled.push(...(s.openLabelled ?? []));
   merged.flinchlessDiag.push(...(s.flinchlessDiag ?? []));
   merged.exceptionsApplied.push(...(s.exceptionsApplied ?? []));
   merged.exceptionsStale.push(...(s.exceptionsStale ?? []));
@@ -113,9 +114,11 @@ for (const [name, kind] of Object.entries(merged.kinds)) {
 fs.writeFileSync("instance-errors.json", JSON.stringify(merged.errors, null, 2), "utf8");
 fs.writeFileSync("instance-open.json", JSON.stringify(merged.open, null, 2), "utf8");
 fs.writeFileSync("instance-open-flinchless.json", JSON.stringify(merged.openFlinchless, null, 2), "utf8");
+fs.writeFileSync("instance-open-labelled.json", JSON.stringify(merged.openLabelled, null, 2), "utf8");
 fs.writeFileSync("instance-flinchless-diag.json", JSON.stringify(merged.flinchlessDiag), "utf8");
 fs.writeFileSync("instance-unrecorded.json", JSON.stringify(merged.unrecorded, null, 2), "utf8");
 console.log(`\n${merged.errors.length} errors written to instance-errors.json`);
 console.log(`${merged.open.length} broken hits left open written to instance-open.json`);
 console.log(`${merged.openFlinchless.length} flinchless hits left open written to instance-open-flinchless.json (${merged.openFlinchless.filter((h) => h.labelledToo).length} carry a valid lastHitBy)`);
+console.log(`${merged.openLabelled.length} labelled hits left open written to instance-open-labelled.json`);
 console.log(`\ndone in ${((Date.now() - started) / 1000).toFixed(0)}s`);

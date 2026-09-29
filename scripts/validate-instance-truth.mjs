@@ -71,7 +71,16 @@ process.env.SDS_DISABLE_METHODS = [process.env.SDS_DISABLE_METHODS, "instance"].
 const NO_CACHE = process.argv.includes("--no-cache");
 const frameCache = await import("./lib/frame-cache.mjs");
 const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const { SlippiGame, calcDamageTaken } = await import("@slippi/slippi-js/node");
+const { SlippiGame, calcDamageTaken, characters } = await import("@slippi/slippi-js/node");
+const { getMoveHitboxes, getMoveHitFrameWindows } = await import("../src/framedata.mjs");
+// The same test resolveAttacker's own isOnHitFrame makes, replicated rather than
+// exported: whether the counter, wrapped by the move's length, lands on a real
+// hit-frame window. Only used to label an open hit, never to resolve one.
+const onAHitFrame = (name, post) =>
+  getMoveHitFrameWindows(name, post.actionStateId).some(({ totalFrames, start, end }) => {
+    const loopFrame = post.actionStateCounter % totalFrames;
+    return loopFrame >= start && loopFrame <= end;
+  });
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
 const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
 const { isMagnifyingGlassTick, glassTickDiagnostics } = await import("../src/magnifyingGlass.mjs");
@@ -143,6 +152,13 @@ const errors = [];
 const noPlayer = new Map();
 const open = [];
 const openFlinchless = [];
+// Labelled hits the rules leave open. These were counted and never recorded, which
+// is the same mistake this file already fixed for flinchless hits one comment down,
+// and by now it is the largest unexamined population here: 235 over the whole
+// collection against 86 answered wrongly. They are never asked in production -- a
+// labelled hit has a valid lastHitBy and the resolver takes it -- but they are the
+// proxy for the pre-3.16 broken hits nothing can check, so a gap here is a gap there.
+const openLabelled = [];
 const flinchlessDiag = [];
 
 for (const file of walk(root).slice(FROM, LIMIT)) {
@@ -325,6 +341,34 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
           const was = prev.players[truth]?.post;
           open.push({ file: base, frame: k, victim: v, truth, dmg: Number(dmg.toFixed(2)), victimSt: st, victimHitlag: post.hitlagRemaining, truthSt: tp?.actionStateId, truthStBefore: was?.actionStateId, truthHitlag: tp?.hitlagRemaining, truthDist: tp ? Number(Math.hypot(tp.positionX - post.positionX, tp.positionY - post.positionY).toFixed(1)) : null });
         }
+        if (labelled && !flinchless) {
+          const tp = f.players[truth]?.post;
+          const was = prev.players[truth]?.post;
+          const truthName = characters.getCharacterInfo(charByIdx.get(truth))?.name ?? null;
+          // The two extra fields are what a rule would have to work with: whether the
+          // disc has any hitbox for the state the truth was in, and whether they were
+          // on one of its hit frames. "No hitbox at all" is a frame-data gap; "a
+          // hitbox but not on a hit frame" is a timing question; both on and still
+          // open is something else again.
+          const truthState = tp && was && tp.percent - was.percent > 0.001 ? was.actionStateId : tp?.actionStateId;
+          openLabelled.push({
+            file: base,
+            frame: k,
+            victim: v,
+            truth,
+            truthName,
+            dmg: Number(dmg.toFixed(2)),
+            victimSt: st,
+            victimHitlag: post.hitlagRemaining,
+            truthSt: tp?.actionStateId,
+            truthStBefore: was?.actionStateId,
+            truthHitlag: tp?.hitlagRemaining,
+            truthDist: tp ? Number(Math.hypot(tp.positionX - post.positionX, tp.positionY - post.positionY).toFixed(1)) : null,
+            truthHasHitbox: truthName != null && truthState != null ? (getMoveHitboxes(truthName, truthState)?.length ?? 0) > 0 : null,
+            truthOnHitFrame: truthName != null && tp != null ? onAHitFrame(truthName, tp) : null,
+            items: (f.items ?? []).length,
+          });
+        }
         continue;
       }
       // An answer with a cause and no player: the magnifying glass charges a
@@ -374,6 +418,7 @@ if (shardOut) {
       errors,
       open,
       openFlinchless,
+      openLabelled,
       flinchlessDiag,
       exceptionsApplied,
       exceptionsStale,
@@ -423,6 +468,8 @@ fs.writeFileSync("instance-errors.json", JSON.stringify(errors, null, 2), "utf8"
 console.log(`\n${errors.length} errors written to instance-errors.json`);
 fs.writeFileSync("instance-open.json", JSON.stringify(open, null, 2), "utf8");
 console.log(`${open.length} broken hits left open written to instance-open.json`);
+fs.writeFileSync("instance-open-labelled.json", JSON.stringify(openLabelled, null, 2), "utf8");
+console.log(`${openLabelled.length} labelled hits left open written to instance-open-labelled.json`);
 fs.writeFileSync("instance-open-flinchless.json", JSON.stringify(openFlinchless, null, 2), "utf8");
 console.log(`${openFlinchless.length} flinchless hits left open written to instance-open-flinchless.json (${openFlinchless.filter((h) => h.labelledToo).length} of them carry a valid lastHitBy, so the replay answers those itself)`);
 fs.writeFileSync("instance-unrecorded.json", JSON.stringify(unrecorded.broken, null, 2), "utf8");
