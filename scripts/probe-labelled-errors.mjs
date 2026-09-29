@@ -675,6 +675,15 @@ for (const shape of ["guessBusy", "nobodyConnected", "guessIdle", "sharedVictim"
   console.log("    " + shape.padEnd(16) + " fixes " + String(win).padStart(3) + "   keeps wrong " + String(lose).padStart(3) + "   of " + g.length);
 }
 console.log("");
+console.log("  by the method that produced the wrong answer, which is where a rule would go:");
+for (const method of [...new Set(rows.map((r) => r.method))].sort((a, b) => rows.filter((r) => r.method === b).length - rows.filter((r) => r.method === a).length)) {
+  const g = rows.filter((r) => r.method === method);
+  const win = g.filter((r) => r.truthSpeed === true && r.guessSpeed === false).length;
+  const lose = g.filter((r) => r.guessSpeed === true && r.truthSpeed === false).length;
+  const silent = g.filter((r) => r.truthSpeed === null || r.guessSpeed === null).length;
+  console.log("    " + String(method).padEnd(20) + " of " + String(g.length).padStart(3) + ":  fixes " + String(win).padStart(3) + "   keeps wrong " + String(lose).padStart(3) + "   silent " + String(silent).padStart(3));
+}
+console.log("");
 console.log("  the two halves of the channel together (angle AND speed, either one deciding):");
 const decides = (r, who, other) => (r[who + "Speed"] === true || r[who + "Angle"] === true) && r[other + "Speed"] !== true && r[other + "Angle"] !== true;
 console.log("  TRUTH only                      " + both((r) => decides(r, "truth", "guess")));

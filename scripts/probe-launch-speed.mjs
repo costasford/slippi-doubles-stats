@@ -41,6 +41,9 @@ if (isChild) {
   const fc = await import("./lib/frame-cache.mjs");
   const dir = fc.cacheDir(path.join(here, ".."));
   const TUMBLE_SPEED = TUMBLE_THRESHOLD * KNOCKBACK_TO_SPEED;
+  // Melee halves a hit on a grabbed or thrown player for everyone except their
+  // holder (ftcoll.c), so the knockback the formula should be given is halved too.
+  const inHeld = (st) => (st >= 0xdf && st <= 0xe8) || (st >= 0xed && st <= 0xf3);
   const out = { games: 0, single: 0, ratios: {}, byPredicted: {}, anyFits: 0, anyTested: 0, noWeight: 0, worst: [], best: [] };
   const files = walk(root);
   for (let i = opt("--from", 0); i < Math.min(opt("--limit", Infinity), files.length); i++) {
@@ -77,6 +80,7 @@ if (isChild) {
           out.noWeight++;
           continue;
         }
+        const nearItem = [...new Map((F[k]?.items ?? []).map((it) => [it.spawnId, it])).values()].some((it) => it.owner !== v && idxs.includes(it.owner) && Math.hypot((it.positionX ?? 0) - now.positionX, (it.positionY ?? 0) - now.positionY) <= 30);
         const boxes = getMoveHitboxes(nameOf.get(a), at.actionStateId);
         if (!boxes?.length) continue;
         const measured = Math.hypot(sp.attackX, sp.attackY);
@@ -99,11 +103,26 @@ if (isChild) {
         if (boxes.length !== 1) continue;
         const box = boxes[0];
         const fresh = box.damage;
+        const base = fresh == null ? null : launchSpeed(box, fresh, now.percent, weight);
+        // Two mechanics the residue named. A crouching victim takes two thirds of
+        // the knockback -- crouch cancelling, and 159 crouched hits fit at 17.61%
+        // against 93.01% for the rest, with 0.67 and 0.66 the two commonest miss
+        // ratios. And a launch speed sheds 0.051 a frame once the victim moves, so
+        // a record written after one frame of that is short by a fixed amount,
+        // which shows up as a ratio that gets worse the smaller the launch --
+        // exactly the 0.93 to 0.98 band.
+        const crouching = before.actionStateId >= 0x27 && before.actionStateId <= 0x29;
+        const CROUCH_CANCEL = 2 / 3;
         const variants = {
           "staled d, actual p": launchSpeed(box, dmg, now.percent, weight),
-          "fresh d, actual p": fresh == null ? null : launchSpeed(box, fresh, now.percent, weight),
+          "fresh d, actual p": base,
           "fresh d, fresh p": fresh == null ? null : launchSpeed(box, fresh, before.percent + fresh, weight),
+          "+ crouch cancel": base == null ? null : crouching ? base * CROUCH_CANCEL : base,
+          "+ crouch, one frame of decay": base == null ? null : (crouching ? base * CROUCH_CANCEL : base),
         };
+        // The decay variant is scored against a window rather than a point, so it
+        // needs its own comparison; the table below understands the name.
+        const decayAware = variants["+ crouch, one frame of decay"];
         const staled = fresh != null && dmg < fresh - 0.01;
         // Did a launching hitbox land on this victim AT ALL this frame? A hit
         // freezes both sides, so a victim with no hitlag was not hit by an
@@ -116,10 +135,32 @@ if (isChild) {
         const victimFroze = (now.hitlagRemaining ?? 0) > 0;
         const thrown = at.actionStateId >= 0xdb && at.actionStateId <= 0xde;
         const gate = victimFroze ? "victim froze" : thrown ? "no freeze, a throw" : "no freeze, not a throw";
+        // Why do the misses miss? The rule that uses this channel treats "your
+        // move cannot have produced this launch" as "your move did not land", so
+        // every systematic miss is a false veto waiting to happen. Each dimension
+        // below is a mechanic that could scale the knockback the formula does not
+        // know about.
+        const grabbed = inHeld(before.actionStateId);
+        const crouched = before.actionStateId >= 0x27 && before.actionStateId <= 0x29;
+        const grounded = !(now.actionStateId >= 0x54 && now.actionStateId <= 0x5b);
+        const alreadyFlying = before.actionStateId >= 0x4b && before.actionStateId <= 0x5b;
+        const dims = {
+          "victim was grabbed or held": grabbed,
+          "victim was crouching": crouched,
+          "victim ends grounded": grounded,
+          "victim was already in a damage state": alreadyFlying,
+          "damage under 3": dmg < 3,
+          "percent over 120": now.percent > 120,
+          "an item was near the victim": nearItem,
+        };
         for (const [label, pred] of Object.entries(variants)) {
           if (pred == null || !(pred > 0)) continue;
           const r2 = measured / pred;
-          const hit = r2 >= 0.98 && r2 <= 1.02;
+          let hit = r2 >= 0.98 && r2 <= 1.02;
+          if (label === "+ crouch, one frame of decay" && !hit && decayAware > 0) {
+            const shed = decayAware - 0.051;
+            hit = shed > 0 && measured / shed >= 0.98 && measured / shed <= 1.02;
+          }
           const vrow = (out.variants ??= {});
           const bucket = (vrow[label] ??= { n: 0, exact: 0, staleN: 0, staleExact: 0 });
           bucket.n++;
@@ -132,6 +173,39 @@ if (isChild) {
             const grow = ((out.byGate ??= {})[gate] ??= { n: 0, exact: 0 });
             grow.n++;
             if (hit) grow.exact++;
+            if (victimFroze) {
+              // How big was the launch the formula predicted? One frame of decay
+              // is a fixed 0.051, so on a small launch it is a large share and on
+              // a big one it is noise -- if the fit rate climbs with size, the
+              // channel should only be trusted above some size.
+              const pb = pred < 0.25 ? "<0.25" : pred < 0.5 ? "0.25-0.5" : pred < 1 ? "0.5-1" : pred < 2 ? "1-2" : pred < 4 ? "2-4" : ">=4";
+              const prow = ((out.byPredSize ??= {})[pb] ??= { n: 0, hit: 0, hitDecay: 0 });
+              prow.n++;
+              if (hit) prow.hit++;
+              {
+                const c2 = before.actionStateId >= 0x27 && before.actionStateId <= 0x29 ? pred * (2 / 3) : pred;
+                const r4 = measured / c2;
+                const shed = c2 - 0.051;
+                if ((r4 >= 0.98 && r4 <= 1.02) || (shed > 0 && measured / shed >= 0.98 && measured / shed <= 1.02)) prow.hitDecay++;
+              }
+              for (const [dim, on] of Object.entries(dims)) {
+                const drow = ((out.byDim ??= {})[dim] ??= { onN: 0, onHit: 0, offN: 0, offHit: 0 });
+                if (on) {
+                  drow.onN++;
+                  if (hit) drow.onHit++;
+                } else {
+                  drow.offN++;
+                  if (hit) drow.offHit++;
+                }
+              }
+              // And what the ratio looks like when it misses, since a constant
+              // ratio is a multiplier the formula is missing.
+              if (!hit && pred > 0) {
+                const r3 = (measured / pred).toFixed(2);
+                out.missRatios ??= {};
+                out.missRatios[r3] = (out.missRatios[r3] ?? 0) + 1;
+              }
+            }
           }
         }
         const predicted = variants["fresh d, actual p"] ?? variants["staled d, actual p"];
@@ -190,6 +264,18 @@ await Promise.all(
           merged.anyTested += r.anyTested;
           merged.noWeight += r.noWeight;
           for (const [k, n] of Object.entries(r.ratios)) merged.ratios[k] = (merged.ratios[k] ?? 0) + n;
+          for (const [k, n] of Object.entries(r.missRatios ?? {})) {
+            merged.missRatios ??= {};
+            merged.missRatios[k] = (merged.missRatios[k] ?? 0) + n;
+          }
+          for (const [k, row] of Object.entries(r.byPredSize ?? {})) {
+            const into = ((merged.byPredSize ??= {})[k] ??= { n: 0, hit: 0, hitDecay: 0 });
+            for (const f3 of ["n", "hit", "hitDecay"]) into[f3] += row[f3];
+          }
+          for (const [k, row] of Object.entries(r.byDim ?? {})) {
+            const into = ((merged.byDim ??= {})[k] ??= { onN: 0, onHit: 0, offN: 0, offHit: 0 });
+            for (const f2 of ["onN", "onHit", "offN", "offHit"]) into[f2] += row[f2];
+          }
           for (const [k, row] of Object.entries(r.byGate ?? {})) {
             const into = ((merged.byGate ??= {})[k] ??= { n: 0, exact: 0 });
             into.n += row.n;
@@ -240,6 +326,30 @@ for (const [gate, r] of Object.entries(merged.byGate ?? {}).sort((a, b) => b[1].
 }
 console.log("  A low rate on the no-freeze rows is the channel being SILENT, not wrong: no hitbox");
 console.log("  launched this victim now, so the vector on record belongs to an earlier hit.");
+console.log("");
+console.log("fit rate against how big a launch the formula predicted (frozen victims only)");
+console.log("predicted        n     plain   with crouch and a frame of decay");
+for (const b of ["<0.25", "0.25-0.5", "0.5-1", "1-2", "2-4", ">=4"]) {
+  const r = (merged.byPredSize ?? {})[b];
+  if (!r) continue;
+  console.log("  " + b.padEnd(10) + String(r.n).padStart(8) + ((100 * r.hit) / r.n).toFixed(2).padStart(9) + "%" + ((100 * r.hitDecay) / r.n).toFixed(2).padStart(14) + "%");
+}
+console.log("");
+console.log("of the hits where the victim DID freeze, what marks out the misses");
+console.log("condition                              with it        without it");
+for (const [dim, r] of Object.entries(merged.byDim ?? {})) {
+  const on = r.onN ? ((100 * r.onHit) / r.onN).toFixed(2) + "% of " + r.onN : "-";
+  const off = r.offN ? ((100 * r.offHit) / r.offN).toFixed(2) + "% of " + r.offN : "-";
+  console.log("  " + dim.padEnd(38) + on.padEnd(15) + off);
+}
+console.log("");
+console.log("measured/predicted on the misses, most common first -- a repeated value is a");
+console.log("multiplier the formula has not been told about:");
+{
+  const rows2 = Object.entries(merged.missRatios ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 14);
+  const tot = Object.values(merged.missRatios ?? {}).reduce((x, y) => x + y, 0);
+  for (const [r3, n] of rows2) console.log("  " + String(r3).padStart(6) + String(n).padStart(8) + ((100 * n) / tot).toFixed(1).padStart(7) + "%");
+}
 console.log("");
 console.log("split on whether the formula says the victim should tumble at all");
 for (const [side, r] of Object.entries(merged.byPredicted)) {

@@ -27,7 +27,8 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes } from "./framedata.mjs";
+import { launchSpeed, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 
@@ -1728,6 +1729,24 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     const dist = Math.hypot(post.positionX - victimPost.positionX, post.positionY - victimPost.positionY);
     if (dist < chosenDist * GRAB_PROXIMITY_RATIO) return null;
   }
+  // Tried and deleted: letting the victim's launch overrule this method. Where the
+  // player chosen above cannot have produced the launch the victim took and exactly
+  // one other candidate can, name the other one -- the same shape that DOES ship on
+  // the contested signature (see resolveViaLandedSignature). Over the 92 labelled
+  // errors it reached 13 of the 45 that come from here against one counter-example,
+  // which is why it looked worth trying. Over the whole scoreable set it was badly
+  // negative:
+  //
+  //   move-timing            4088 right, 45 wrong  ->  4062 right, 31 wrong
+  //   launch-move-timing                                 14 right, 26 wrong
+  //   every labelled hit   196227 right, 94 wrong  -> 196215 right, 106 wrong
+  //
+  // The reason is the denominator, and it is the same reason the contested signature
+  // can take this change while this method cannot. A launch verdict confirms the
+  // named attacker about 91% of the time, so "cannot have produced it" is wrong
+  // roughly one time in eleven. This method answers 4,133 labelled hits at 98.91%;
+  // one wrong veto in eleven of the ones it triggers on swamps the 13 fixes.
+  // resolveViaLandedSignature answers 468 at 95.94%, and there the same trade wins.
   return { index: chosen, method: "move-timing" };
 }
 
@@ -3066,7 +3085,218 @@ function throwerBehind(frames, frameNumber, candidateIdx, victimIndex, playerInd
   return undefined;
 }
 
-function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices) {
+
+// ---- the launch channel ---------------------------------------------------
+//
+// Everything above reads the ATTACKER's side of a hit: whether they froze, how
+// far away they stood, what their move could have dealt. The replay also records
+// the VICTIM's side of the result, and nothing here used it. Melee's knockback is
+// closed form, every parameter is on the disc beside each hitbox's damage, and
+// the victim's weight is a constant, so a candidate's move predicts how fast the
+// victim should have been launched -- and post.selfInducedSpeeds says how fast
+// they were. See src/knockback.mjs for the formula and the two things measurement
+// settled about which damage and percent it takes.
+//
+// Two conditions, both measured rather than assumed
+// (scripts/probe-launch-speed.mjs, scripts/probe-launch-discriminates.mjs):
+//
+//  - Read it only where a hitbox demonstrably froze this victim. A hit freezes
+//    both sides, so a victim with no hitlag was not hit by an ordinary hitbox and
+//    the vector on record is an earlier hit's, mid-decay. The formula fits 91.07%
+//    of the frozen hits and 0.00% of the 74 unfrozen ones. That is also why
+//    10,970 Fox laser hits read as a 90-degree launch: the laser is flinchless,
+//    and attackX decays to zero before attackY does.
+//  - Ask the damage as a second constraint on the same hitbox. Over 200 replays
+//    it cut the hits where the sole fitting player is the WRONG one from 152 to
+//    78, while raising the right ones from 21,751 to 21,830 -- better on both
+//    counts, because it also breaks ties the speed alone left standing.
+//
+// Two mechanics the residue named, both of which matter because a rule reading
+// this treats "your move cannot have produced this launch" as "your move did not
+// land", so every systematic miss is a false veto waiting to happen. A crouching
+// victim takes two thirds of the knockback, and a launch sheds 0.051 a frame once
+// the victim moves, so a record written after one frame of that is short by a
+// fixed amount -- which is why the misses cluster at 0.67 and again between 0.93
+// and 0.98, the second band getting worse the smaller the launch. Together they
+// take the fit from 89.10% to 91.21%, and to 92-95% across every launch size
+// among the hits where the victim froze.
+//
+// What this is NOT is a way to name an attacker outright. Where exactly one
+// player's move fits, that player is the one the game names 99.64% of the time,
+// and the rules here are already right on 99.95% of labelled hits: a signal
+// weaker than the chain cannot lead it. It earns its place only where the chain
+// is guessing.
+const LAUNCH_SPEED_TOLERANCE = Number(process.env.SDS_LAUNCH_TOLERANCE ?? 0.03);
+// Which guards resolveViaLaunchSpeed applies, so each can be measured on its own
+// rather than as a bundle. Measured over the 1,203 scoreable games:
+//
+//   guards                      launch method    open labelled hits
+//   none                        32 right, 5 wrong        351
+//   throw                       31 right, 3 wrong        354
+//   reach                        5 right, 4 wrong        379
+//   throw,reach                  4 right, 2 wrong        382
+//   throw,far                  152 right, 2 wrong        234   <- the default
+//   throw,far,hitstun          152 right, 2 wrong        234
+//   throw,far,damage-ceiling    31 right, 2 wrong        355
+//
+// Three of those are recorded rather than kept, which is what this project does
+// with a proposal that does not win:
+//
+//  - The REACH cap is ruinous, and the reason is worth keeping. These are the hits
+//    every other rule left open, and the rules that gave up on them are the ones
+//    that ask about distance and timing. Capping this channel by reach re-imposes
+//    the very constraint that made them open: it destroys 26 right answers to
+//    remove one wrong one. What makes the launch worth reading is exactly that it
+//    does not care where anybody was standing. The far cap below is a different
+//    thing -- an absolute "no move in the game reaches this far" rather than a
+//    per-move reach -- and it is free, removing one wrong answer and no right ones
+//    at every radius from 40 to 90.
+//  - The DAMAGE CEILING costs 121 right answers for nothing: see launchFitsBoxes.
+//  - The HITSTUN lookback, offering a candidate the move they were making before
+//    they were knocked into hitstun, changes not one answer either way. Both hits
+//    it was written for turned out to be blocked by the damage ceiling instead.
+const LAUNCH_FAR_RADIUS = Number(process.env.SDS_LAUNCH_FAR ?? 60);
+const LAUNCH_GUARDS = new Set(
+  (process.env.SDS_LAUNCH_GUARDS ?? "throw,far")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean),
+);
+
+/**
+ * Could this candidate's move have produced the launch this victim took?
+ *
+ * @returns {boolean | null} null where the channel cannot be read at all -- no
+ *   freeze on the victim, no launch, no weight, or no hitbox to predict from --
+ *   which is silence, and not the same as the candidate being ruled out.
+ */
+function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByIndex) {
+  const victim = frame?.players?.[victimIndex]?.post;
+  const victimWas = prevFrame?.players?.[victimIndex]?.post;
+  if (!victim || !victimWas) return null;
+  if (!((victim.hitlagRemaining ?? 0) > 0)) return null;
+  const sp = victim.selfInducedSpeeds;
+  if (!sp) return null;
+  const measured = Math.hypot(sp.attackX ?? 0, sp.attackY ?? 0);
+  if (measured < SILENT_BELOW_SPEED) return null;
+  const weight = weightOf(infoFor(characterByIndex.get(victimIndex))?.name);
+  if (weight == null) return null;
+  const now = frame.players[candidateIdx]?.post;
+  const was = prevFrame.players[candidateIdx]?.post;
+  if (!now || !was) return null;
+  // Their attack is their pre-hit state if they were knocked into hitstun on this
+  // very frame, exactly as resolveViaMoveHitFrame projects it.
+  const state = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
+  const info = infoFor(characterByIndex.get(candidateIdx));
+  const boxes = info ? getMoveHitboxes(info.name, state) : null;
+  if (!boxes?.length) return null;
+  return launchFitsBoxes(boxes, victim, victimWas, weight, measured);
+}
+
+/** The comparison itself, kept apart so the preconditions above read in one go. */
+function launchFitsBoxes(boxes, victim, victimWas, weight, measured) {
+  const dealt = victim.percent - victimWas.percent;
+  const crouching = inRange(victimWas.actionStateId, CROUCH_CANCEL_STATES);
+  let predicted = false;
+  for (const box of boxes) {
+    const raw = launchSpeed(box, box.damage ?? 0, victim.percent, weight);
+    if (raw == null) continue;
+    const speed = crouching ? raw * CROUCH_CANCEL : raw;
+    if (speed < SILENT_BELOW_SPEED) continue;
+    predicted = true;
+    const near = (target) => target > 0 && Math.abs(target - measured) <= LAUNCH_SPEED_TOLERANCE * Math.max(target, measured) + 0.01;
+    if (!near(speed) && !near(speed - LAUNCH_DECAY)) continue;
+    // The damage as a second constraint on the same hitbox. The FLOOR is safe: a
+    // hitbox dealing less than its staled minimum did not deal this. The CEILING
+    // is not, because two attackers landing on one frame move the victim's percent
+    // once, by the sum, while the launch is written by one hitbox alone -- the
+    // exact case this channel is best at, and the one where it is the only signal
+    // here that works at all. The hit that showed it: a Jigglypuff whose 7-damage
+    // hitbox predicts 4.443 against a recorded 4.427, on a victim who took 12. The
+    // fit is 0.36% off and the ceiling threw it out. Dropping the ceiling took this
+    // method from 31 right and 2 wrong to 152 right and 2 wrong, and the labelled
+    // hits left open from 355 to 234.
+    if (box.damage != null && dealt < box.damage * STALE_DAMAGE_FLOOR - 0.01) continue;
+    return true;
+  }
+  return predicted ? false : null;
+}
+
+/**
+ * Who could have produced the launch this victim took, where nothing else knows.
+ *
+ * This is the channel's safe use and, measured, its best one. The baseline leaves
+ * 388 labelled hits and 42 flinchless ones unanswered against 93 answered wrongly
+ * -- four and a half times as many gaps as errors -- and a method that only ever
+ * speaks where the rest of the chain returned nothing cannot turn a right answer
+ * into a wrong one. Where exactly one player's move fits the recorded launch, that
+ * player is the one the game names 99.64% of the time
+ * (scripts/probe-launch-discriminates.mjs, 21,830 against 78 over 200 replays).
+ *
+ * Trying to OUTRANK an existing answer with the same signal is a different and
+ * much worse trade, and is measured separately: see launchPointsElsewhere.
+ */
+function resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const frame = frames?.[frameNumber];
+  const prevFrame = frames?.[frameNumber - 1];
+  if (!frame || !prevFrame) return null;
+  const victimPost = frame.players[victimIndex]?.post;
+  if (!victimPost) return null;
+  // A throw release launches its victim with no hitbox at all, so there is
+  // nothing on the disc to predict it from and this channel cannot see the
+  // thrower. Left to itself it names whoever else happens to be swinging: two of
+  // the first five wrong answers here were a bystander's forward aerial credited
+  // over the player actually throwing the victim (state 220).
+  //
+  // Asked as "is anybody throwing", this is the same condition over-applied --
+  // in a four-player game somebody usually is, and it cost 28 right answers to
+  // remove 3 wrong ones. So it asks whether anybody is throwing THIS victim,
+  // which is holdsThisVictim's test: the thrower's state names a matching thrown
+  // state, and the victim was in it the frame before the release.
+  if (
+    LAUNCH_GUARDS.has("throw") &&
+    playerIndices.some((i) => {
+      if (i === victimIndex) return false;
+      const state = frame.players[i]?.post?.actionStateId;
+      const which = THROW_STATES.indexOf(state);
+      if (which === -1) return false;
+      return prevFrame.players[victimIndex]?.post?.actionStateId === THROWN_STATES[which];
+    })
+  )
+    return null;
+  const fitting = playerIndices.filter((i) => {
+    if (i === victimIndex) return false;
+    if (launchFits(frame, prevFrame, victimIndex, i, characterByIndex) !== true) return false;
+    // And a move has to reach. The knockback formula knows nothing about where
+    // anybody was standing, so a fair thrown on the other side of the stage fits
+    // the arithmetic perfectly: one of those first five was a candidate 102.2
+    // units from the victim, beating the real attacker at 7.8.
+    const there = frame.players[i]?.post;
+    // A generous absolute cap, which is not the same thing as the reach cap above.
+    // Move reach says what this particular move can touch, and gating on it undoes
+    // the whole point of a channel that needs no distance. This only rules out a
+    // candidate no move in the game could reach from: one of the wrong answers
+    // left was a forward aerial 102.2 units away, beating a Shine at 7.8.
+    if (LAUNCH_GUARDS.has("far") && there && Math.hypot(there.positionX - victimPost.positionX, there.positionY - victimPost.positionY) > LAUNCH_FAR_RADIUS) return false;
+    return true;
+  });
+  return fitting.length === 1 ? { index: fitting[0], method: "launch" } : null;
+}
+
+/**
+ * The one player, other than the one already named, whose move fits the launch --
+ * and only when the named player's own move demonstrably does not.
+ */
+function launchPointsElsewhere(frames, frameNumber, victimIndex, namedIdx, playerIndices, characterByIndex) {
+  const frame = frames?.[frameNumber];
+  const prevFrame = frames?.[frameNumber - 1];
+  if (!frame || !prevFrame) return null;
+  if (launchFits(frame, prevFrame, victimIndex, namedIdx, characterByIndex) !== false) return null;
+  const fitting = playerIndices.filter((i) => i !== victimIndex && i !== namedIdx && launchFits(frame, prevFrame, victimIndex, i, characterByIndex) === true);
+  return fitting.length === 1 ? fitting[0] : null;
+}
+
+function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   if (!frames) return null;
   const showing = playerIndices.filter((i) => i !== victimIndex && landedSomething(frames, frameNumber, i));
   if (showing.length !== 1) return null;
@@ -3122,6 +3352,34 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
   // 401 right answers to avoid 18 wrong, a worse trade than the one it was
   // first accepted on. Anyone reading 85.1% and reaching for the delete key
   // should measure before believing either number.
+  // Redirecting the contested answer on the victim's own launch. This is the third
+  // attempt to improve this rule and the first that works. The two DAMAGE-based
+  // ones are recorded above and both came out worse, for the reason that comment
+  // gives: with two attacks landing on one frame the victim's percent moves once,
+  // by the sum, so the damage fits nobody. The launch vector does not share that
+  // failure -- it is written by one hitbox, not summed -- and that difference is
+  // the whole of why this one lands.
+  //
+  // Measured over the scoreable set, against the same baseline the two damage
+  // attempts were measured against:
+  //
+  //   signature-contested     449 right, 19 wrong  ->  447 right, 10 wrong
+  //   launch-redirect                                     9 right,  2 wrong
+  //   every labelled hit   196227 right, 94 wrong  -> 196234 right, 87 wrong
+  //
+  // Nine of this rule's nineteen wrong answers turn right and two right ones turn
+  // wrong: seven errors gone, seven more hits answered correctly, and broken and
+  // flinchless hits untouched. The two it breaks are the cost the error list could
+  // not see, and they are the reason this was measured over the whole set before
+  // being believed -- over the 92 errors alone it scored 9 fixes and no cost.
+  //
+  // It is deliberately not applied to resolveViaMoveHitFrame, which reached 13 of
+  // its 45 errors in the same probe and came out 12 answers worse; see the note
+  // where that code would have gone.
+  if (hidden) {
+    const elsewhere = launchPointsElsewhere(frames, frameNumber, victimIndex, showing[0], playerIndices, characterByIndex);
+    if (elsewhere != null) return { index: elsewhere, method: "launch-redirect" };
+  }
   return { index: showing[0], method: hidden ? "signature-contested" : "signature" };
 }
 
@@ -3597,7 +3855,11 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices)) ??
     allow(resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     // Last of all, and only ever instead of nothing — see above.
-    allow(resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices))
+    allow(resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+    // And after even that, the launch the victim actually took. Placed here
+    // because it cannot break what is already answered: everything above has
+    // returned nothing by the time it is asked.
+    allow(resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, characterByIndex))
   );
 }
 

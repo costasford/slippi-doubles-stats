@@ -76,6 +76,23 @@ export const KNOCKBACK_TO_SPEED = 0.03;
 export const TUMBLE_THRESHOLD = 80;
 /** How much of the launch speed is shed each frame the victim is in motion. */
 export const LAUNCH_DECAY = 0.051;
+/**
+ * A crouching victim takes two thirds of the knockback -- crouch cancelling.
+ * Measured: of the hits where the victim froze, 159 crouched ones fit the plain
+ * formula at 17.61% against 93.01% for the rest, and 0.67 and 0.66 are the two
+ * commonest measured/predicted ratios among all the misses. Applying it takes the
+ * overall fit from 89.10% to 90.59%, and allowing one frame of decay on top takes
+ * it to 91.21%.
+ */
+export const CROUCH_CANCEL = 2 / 3;
+/**
+ * The states crouch cancelling was measured over: Squat, SquatWait and SquatRv.
+ * Deliberately not the same set as resolveAttacker's SQUAT_STATES, which is the
+ * pair the hitlag SHORTENING applies to (ftcoll.c's x1A0) -- two different
+ * mechanics that happen to both involve crouching, and conflating them would make
+ * one of the two figures untraceable.
+ */
+export const CROUCH_CANCEL_STATES = [0x27, 0x29];
 
 /**
  * Knockback units for one hitbox landing on one victim.
