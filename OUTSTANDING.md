@@ -1177,6 +1177,203 @@ the browser build, so a `.slp` parses entirely in the browser — the replay
 never leaves the machine, which matters because these files carry other
 players' names and connect codes. Deployable on GitHub Pages.
 
+## 8. What the sources say that this project does not yet use
+
+A survey of the decompilation, the disc data already extracted, and the public frame
+data projects, aimed at the open questions in sections 2c and 2d rather than at
+general reading. Five things are actionable, two close a question, and one overturns a
+conclusion committed here.
+
+Read-only throughout: the decomp through `gh api`, never cloned.
+
+### 8a. The Sakurai angle's real rule, including a ramp nobody here knew about
+
+`ftCo_Damage_CalcAngle` in `src/melee/ft/kinds/ftCommon/ftCo_Damage.c`, taking the
+knockback magnitude as its argument:
+
+| case | result |
+|---|---|
+| angle ≠ 361 | `radians(angle)` |
+| **361, victim airborne** | a fixed constant, `ftCommonData+144`, already in radians |
+| **361, grounded, kb below `+14C`** | exactly **0** |
+| **361, grounded, kb at or above `+14C`** | a **linear ramp**: `+148 * ((kb - +14C) / (+150 - +14C)) + 1` degrees, clamped to at most `+148` |
+
+Section 2c models this as "44-45 degrees, or 0 for a grounded victim at low knockback".
+Two of those three are right and the reason for the third was wrong:
+
+- **The airborne case is a single constant**, which is why the measured 44/45 split is
+  `atan2` rounding of one value and nothing more. Confirmed.
+- **The grounded-flat case is a knockback threshold**, exactly as the damage bands
+  implied (0 degrees on 10% of hits under 5 damage, 4% at 5-10, absent above).
+  Confirmed, and now with the actual comparison rather than an inference.
+- **The grounded case above the threshold is a ramp, not a constant.** This is new.
+  The measurement showed grounded victims at 44 degrees 84.28% of the time and 0
+  degrees 11.05%, which reads as two values; it is really a ramp that spends most of
+  its input range at the clamp. Every grounded hit in the band between `+14C` and
+  `+150` is currently mispredicted.
+
+**What it needs:** four floats from `ftCommonData` — `+144`, `+148`, `+14C`, `+150`.
+This project already reads that structure off the disc (`+128` measured at 0.5 for the
+halving, `+1A4` at 1.5 for electric, `+198`/`+19C` for hitlag), so they are obtainable
+the same way.
+
+**Why it is the highest-value item here:** 3,662 of the 6,705 hitboxes in
+`framedata-disc.json` carry angle 361. That is **54.6%** of the table, and the launch
+channel is a shipped rule.
+
+### 8b. Throw release knockback IS on the disc — section 2d's conclusion was wrong
+
+Section 2d concluded that a throw release's knockback "is simply not in the data" and
+called it an extraction job against the decomp. It is an extraction job against the
+disc, and a much smaller one: the data is in a command `scripts/extract-hitboxes.mjs`
+already walks past with the correct length.
+
+**Command id 34, 3 words**, handled by `ftAction_80071E04`. From
+`src/melee/lb/types.h`:
+
+```
+word 0:   opcode:6   idx:3    damage:23
+word 1:   angle:9    x24:9    x28:9
+word 2:   x2C:9      element:4   sfx_severity:3   sfx_kind:4
+```
+
+The handler writes those onto a `HitCapsule` at `+0C` damage, `+20` kb_angle, `+24`,
+`+28`, `+2C`, `+30` element. Those are **the same offsets the create-hitbox command
+writes**, and this project's create decode — the one validated against 705 of 745
+moves — already names `+24`/`+28`/`+2C` as `knockbackGrowth`, `weightSetKnockback` and
+`baseKnockback`. Word 1's triple is bit-identical in shape to create's word 3, and
+word 2 leads with a 9-bit scalar then element exactly as create's word 4 does.
+
+One difference to respect when decoding: `element` is **4 bits** here against 5 in the
+create command, and `damage` is **23 bits** against 10.
+
+**What it reaches:** the ~16 close-range throw hits and 4 Falcon Dive hits in section
+2d, and the `no freeze, a throw` silence in section 2c, where the formula fits 7.35% of
+68 hits because there is nothing to predict from.
+
+### 8c. The launch direction is determined — 2c calls it unrecoverable
+
+`ftColl_8007A06C` sets the horizontal sign three ways, by what hit:
+
+| source | `dir` |
+|---|---|
+| a fighter's hitbox | `(victim.x > attacker.x) ? -1 : +1` — **relative position, not the attacker's facing** |
+| an item's hitbox | below a speed threshold, relative position; at or above it, the sign of the item's own velocity, reversed |
+| the stage | the victim's own facing |
+
+Section 2c records "the attacker's facing on the damage frame is right only 58.83% of
+the time… magnitude is recoverable and direction is not". The first half is the
+symptom; this is the cause, and it is cheap to compute from data already in every
+frame.
+
+It also explains the oddest row in the item sweep without any new hypothesis: Peach's
+turnip reading 135 degrees, because an item's sign comes from its velocity and a
+turnip's velocity reverses as it bounces.
+
+**What it is worth:** a signed angle test instead of a magnitude-only one. Section 2c
+measured the angle and the speed together at 27 against 11, worse than the speed alone
+at 29 against 2, because allowing either sign lets the angle match by accident. A
+determined sign is what would make the angle a second dimension rather than noise.
+
+### 8d. A grounded victim's knockback is projected onto the floor, and clamped
+
+`ftCommon_SetGroundedKnockbackIfLanded`: on the ground, the knockback velocity's **x
+component alone** becomes the grounded knockback, clamped to
+`ftCommonData+164` (`max_grounded_kb_on_landing`), then re-projected along the floor
+normal — `x = +normal.y * v`, `y = -normal.x * v`. The y component is discarded.
+
+Three measured things this explains at once:
+
+- grounded victims fitting the launch formula at **83.84%** against **93.71%** airborne
+- the **0.17** measured/predicted cluster in the residue: a large predicted launch
+  against a victim who barely moved, which is the clamp
+- and it reinforces 8a — on flat ground the re-projection leaves an almost purely
+  horizontal vector, so a grounded reading tends to 0 degrees for two reasons at once
+
+There is also `ftCommon_ApplyGroundedKnockbackFriction`, which sheds grounded knockback
+by a friction term each frame — a second decay, separate from the 0.051 the airborne
+launch loses.
+
+### 8e. Angle 362 is real in the code and in none of our hitboxes — closed
+
+`ftColl_8007A06C` special-cases `kb_angle == 0x16A` (362) and resolves it as
+`atan(dy / |dx|)` from the hurtbox centre to the point of contact: an away-from-contact
+angle. It looked like a gap.
+
+**Measured against our own data: 0 of 6,705 hitboxes use it**, and FightCore's 3,802
+hitboxes do not contain it either. Whatever uses it is an item or a stage hazard, not a
+fighter hitbox, so it is nothing this project needs to model. Recorded so it is not
+found again and chased.
+
+### 8f. Six extracted disc fields that nothing reads, two of them free vetoes
+
+`extract-hitboxes.mjs` emits these and no file in `src/` reads them: `hitGroup`,
+`onlyHitGrabbed`, `bone`, `xOffset`, `yOffset`, `zOffset`, `ignoreThrownFighters`.
+
+Two are one-line vetoes on exactly the population that has been hardest here:
+
+- **`onlyHitGrabbed`** — the hitbox can only hit a grabbed player. A candidate whose
+  only fitting hitbox carries this flag did not hit an ungrabbed victim.
+- **`ignoreThrownFighters`** — the hitbox passes through thrown fighters. A candidate
+  whose only fitting hitbox carries this flag did not hit a victim in a thrown state.
+
+The second bears directly on the throw-and-bystander confusion in 2d. Both are
+properties of the hitbox alone, so neither needs a measurement to justify its
+semantics — only one to confirm it does not fire where it should not.
+
+`bone` with the three offsets and `size` describe where a hitbox actually sits, which
+is a better reach model than the single number per move in `move-reach.json`. Useful,
+but the offsets are in the character's local frame and the replay records no bone
+positions, so it is a larger job than the two flags and not obviously a win.
+
+### 8g. What the public frame data projects have, and what they do not
+
+**FightCore** (`github.com/FightCore/frame-data`, `data/characters.json`) is the most
+complete of them: 27 characters, per-hitbox `damage`, `angle`, `knockbackGrowth`,
+`setKnockback`, `baseKnockback`, `effect`, `shieldstun`, `isWeightIndependent`, and —
+not held anywhere in this project — `hitlagAttacker`, `hitlagDefender`,
+`hitlagAttackerCrouched`, `hitlagDefenderCrouched`. Those four are a ready third source
+against the freeze-pairing table in section 2b, including the crouch case.
+
+But it is **3,802 hitboxes against our 6,705**, it records 361 unresolved just as we
+do, it has no angle 362, and it covers no ledge attacks, no floor attacks and no
+projectiles — the three populations sections 2c and 2d most need. It is a cross-check,
+not a source.
+
+**It is also GPL-3.0.** The README says the JSON is free to use; the repository licence
+is copyleft. Nothing from it is vendored here, and it should stay that way while
+publishing this repository publicly is the plan — this project's own sources are the
+user's disc dump, SSBWiki (cited by revision) and libmelee (whose file records its
+LGPL-3.0 status). Use FightCore in `.cache` to check a figure, and re-derive anything
+worth keeping from the disc.
+
+**libmelee's `FrameData`** exposes no knockback data at all — it is a bot-facing API of
+ranges, rolls, jumps and hitbox frames. Its `in_range` does confirm that hitbox
+geometry is enough to decide whether an attack reaches, which is the case for 8f's
+`bone` and offsets, but there is nothing here for the launch channel.
+
+**meleeframedata.com** is unreachable: its certificate has expired and there is no
+`www` host. FightCore cites it as the origin of its own base frame data, so it is
+upstream of a source already checked.
+
+**The Melee Library** indexes two documents that would be worth reading — a "Knockback,
+Launch Speed, Hitstun, Hitlag & Shieldstun Calculation" spreadsheet and an "Angles in
+Melee" document — but its frame-data section URL 404s and the links were not recovered.
+Worth one more attempt, though 8a now answers the question they were wanted for.
+
+### The order these are worth doing
+
+1. **8a, the Sakurai ramp.** Four constants off the disc, and it touches 54.6% of the
+   hitbox table and a shipped rule.
+2. **8d, grounded projection and the clamp.** One more constant, and it should take the
+   grounded fit from 83.84% toward the airborne 93.71% and account for the 0.17
+   cluster.
+3. **8b, the throw hitbox command.** Bounded extractor work against a countable pile.
+4. **8f's two flags.** Cheap, and they need netting rather than deriving.
+5. **8c, the signed direction.** The largest change in what the channel can do, and the
+   one most likely to need care: it makes the angle a real second dimension, which is a
+   new rule rather than a correction to an existing one.
+
 ## How to measure anything
 
 ```
