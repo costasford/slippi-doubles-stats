@@ -1016,7 +1016,9 @@ const MOVE_TIMING_LOOKBACK = 4;
 // three things Melee does rather than a multiplier: a holder hit while holding passes
 // their slot-1 grab or throw hitbox (2, 3 or 6) onto the fighter they hold
 // (ftCo_800DE854), two sources land on one frame, and a smash is charged. None of the three
-// is modelled here yet. Whether they are the whole of the ~450 has not been measured.
+// is modelled here yet. Over the whole scoreable range the same three are 504 of the 520
+// labelled hits in the band this ceiling decides, 450 of them charged smashes
+// (scripts/probe-ceiling-population.mjs, OUTSTANDING.md 2e).
 const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
 const STALE_DAMAGE_FLOOR = 0.55;
 const HELD_DAMAGE_SCALE = 0.5;

@@ -354,11 +354,10 @@ What remains, at HEAD:
   hits that share no shape, one of them the measured-and-rejected phantom fix (section 2);
 - 87 labelled errors (item 4), four of them made by section 2c's two launch rules;
 - 209 labelled hits nobody answers (section 2d);
-- what puts observed damage above a move's largest nominal damage on the ~450 answers move
-  timing withdraws at 1.01: three mechanisms of the game explain all sixteen hits the
-  ceiling decides (section 2e), and whether they explain the ~450 has not been measured;
-- modelling those mechanisms — the holder's slot-1 hitbox and smash charge — in move
-  timing's damage range, so that the ceiling can come down on understanding (section 2e);
+- modelling what `MOVE_DAMAGE_CEILING` absorbs, which is now understood — smash charge
+  (86.5% of the band it decides), two sources on one frame, and the holder's slot-1 hitbox
+  — in move timing's damage range, so that the ceiling can come down on understanding
+  (section 2e); the charge constants to be read off the disc first;
 - the launch residue near 0.17 (section 2c, "What is still open"), not yet understood;
 - leads with a population attached that nobody has built or netted: a rule for
   `sharedVictim` frames on Melee's largest-knockback pick (item 4), the global "your
@@ -1374,8 +1373,53 @@ the Falco's 0.91 is inferred, not checked against the stale queue.
 by the sum, and Melee credits the larger knockback (`ftColl_8007A06C`).
 
 So the sixteen hits the ceiling decides are three mechanisms of the game, and none is a
-multiplier the model is missing. Whether the same three account for the ~450 answers move
-timing withdraws at 1.01 has not been measured.
+multiplier the model is missing. *Whether the same three account for the rest was measured
+next — below.*
+
+### The whole population: charged smashes, above all
+
+`scripts/probe-ceiling-population.mjs` puts every labelled hit whose damage is more than 1%
+above the largest nominal damage of the named attacker's move into the first mechanism it
+shows, and checks the arithmetic where it can. The move is read from the attacker's state
+as move timing's projection reads it, without its four-frame lookback, so the population is
+close to move timing's rather than identical. Over the whole scoreable range, replays
+1700-2999 — 1,300 games, 221,777 labelled hits, 201,005 of them with a damage range for the
+named attacker's move (`.cache/ceiling-population-1700-3000.txt`, 160 s):
+
+| damage over nominal | hits | holder | charge | lasers | throw | two sources | other |
+|---|---|---|---|---|---|---|---|
+| **1.01 to 1.15** — the band the ceiling decides | 520 | 19 | **450** | 0 | 10 | 35 | **6** |
+| over 1.15 | 2,470 | 156 | 166 | 544 | 1,202 | 379 | 23 |
+
+**In the band the ceiling decides, 86.5% is smash charge**, and all 450 are within the
+charge their stall allows. The sixteen were rich in holder cases for a reason: `freeze`,
+which holds nothing but a pummel to a damage range, takes back most of the charged smashes
+move timing lets go.
+
+**The charge reading, tested on every smash** rather than only those above nominal. Of
+17,469 smash hits whose animation counter never stalled, 60 (0.3%) exceed nominal; of 1,285
+whose counter did, 616 (47.9%) exceed nominal and **3** exceed the charge their stall
+allows. If the stall were not the charge, the two groups would look alike. A smash here is
+a common smash state, or a character's own state that plays a smash animation by
+`special-states.json` — Peach's three forward-smash weapons, Ness's and Mr. Game & Watch's
+smashes. The per-move constants are still the assumed 350 and 60.
+
+Above 1.15 the census meets what the resolver already handles elsewhere: a throw's damage
+includes its release, on the fighter thrown and on bystanders (section 8b), which the
+throw state's animation-hitbox range leaves out — 1,169 of 1,202 within release plus
+hitbox — and Fox's and Falco's throw lasers.
+
+**What is left: 29 of 2,990.** Six in the ceiling's band: two Samus forward tilts at 11.16
+on a Sheik, a Donkey Kong special landing on two victims at once, a Fox down smash whose
+stall was not seen, and an Ice Climbers down smash (the census reads Popo, not Nana). Above
+it, known frame-data gaps — Samus 354 and Ganondorf 355 mapped to 1-damage hitboxes,
+Pikachu 357 — and six Fox Shines dealing 7.5 to 9.25. Separately, the ten throws in the
+ceiling's band passed the arithmetic check on none of the ten, and each had another
+fighter's hit connect beside the victim; not looked at further.
+
+So what `MOVE_DAMAGE_CEILING` absorbs is now understood: charged smashes above all, then two
+sources on one frame and the holder transfer. None of the three is modelled in move
+timing's damage range, and the charge constants have not yet been read off the disc.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
