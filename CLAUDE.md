@@ -3,13 +3,35 @@
 `OUTSTANDING.md` is the state of the work: what stands, what is left, what has been
 measured and rejected. Read it before proposing anything. This file is the *method*.
 
-## Two rules that exist because they were broken
+## Start here
+
+1. This file.
+2. `OUTSTANDING.md`: "Where it stands", then "What remains" at the end of "The path to
+   100%", then whichever of sections 2b–2e and 8 the task touches.
+3. `git log --oneline -12`. Every commit message records what was measured, including
+   the proposals that were measured and rejected — that record is why the same bad idea
+   is not tried twice.
+
+**The goal.** Melee is fully decompiled and exhaustively researched; there is an
+explanation for everything that happens in it. Every remaining error should be traceable
+to a specific thing not yet understood about the game — and then it should be
+understood. Coverage follows from understanding, not from tuning: a change that lowers
+the error count without explaining anything is reported as exactly that.
+
+**Working with the user.** Explain the reasoning as you go — why an approach is the right
+one, not only what was done. Check in before anything non-trivial, and say what you have
+started in the background.
+
+## The rules that exist because they were broken
 
 **Read the file before describing the codebase.** Every claim about what this project
 already does, already models, or already reads is one `grep` away from being checked.
 Asserting it from memory has produced the worst corrections here — "the stale queue is
 not understood" when `src/staleMoves.mjs` documents it in forty lines, and "this project
-reads ftCommonData off the disc" when it had measured those constants from replays.
+reads ftCommonData off the disc" when it had measured those constants from replays. The
+same goes for a premise inherited from a comment or a commit message: "a charged smash's
+scaling is already inside range.max" went through two commit messages unchecked, and
+`getMoveDamageRange` has no smash charge in it at all.
 
 **A mechanic that would explain a puzzle is a hypothesis, not a finding.** Do not write
 it into `OUTSTANDING.md` or a commit message until it has been checked against data or
@@ -19,11 +41,12 @@ clamp "explained" the 0.17 cluster until its value turned out to be 8.3, a veloc
 almost never binds.
 
 **Attach the provenance to every claim, because a later session cannot tell.** This is
-the rule the other two exist to serve. Compaction does not lose what is on disk — but a
+the rule the others exist to serve. Compaction does not lose what is on disk — but a
 hypothesis written into `OUTSTANDING.md` as a bare assertion is read by the next session
 as established fact and built on. That has happened twice here: section 2c carried "the
 44/45 split is `atan2` rounding" and section 8d carried the clamp explanation, and both
-were wrong.
+were wrong — and both survived their own corrections elsewhere in the document until an
+audit (e3bbc13) found them.
 
 Where this project is at its best it is impossible to misread:
 
@@ -33,6 +56,12 @@ Where this project is at its best it is impossible to misread:
 That tells a reader exactly how much to trust it. "The split is `atan2` rounding" does
 not. Say **measured over what**, **read off what**, or **inferred from what** — and if it
 is none of those, say that it is a guess.
+
+**A finding that lives only in a commit message is lost.** The next session reads
+`OUTSTANDING.md`, not `git log`. 0eaddcc found how Melee picks between two hits on one
+frame and said in its message that `OUTSTANDING.md`'s conclusion about those frames was
+wrong; the document went on saying it until the audit. Anything a commit establishes or
+corrects goes into `OUTSTANDING.md` in the same commit.
 
 ## Which file owns which mechanic
 
@@ -58,7 +87,7 @@ documented it in forty lines.
 ## Measuring
 
 - `node scripts/measure.mjs D:/Slippi/doubles --workers 6` — the whole collection,
-  **~11 minutes**, sharded, frame-cache backed. This is the harness. Use it.
+  **~11-13 minutes**, sharded, frame-cache backed. This is the harness. Use it.
 - `scripts/diff-variants.mjs` parses replays without the cache and takes **hours** over
   the same range. It answers hit-by-hit transitions; do not reach for it when
   `measure.mjs` answers the question.
@@ -68,13 +97,34 @@ documented it in forty lines.
 - **`--limit` is an END INDEX, not a count.**
 - Only **1,203 of 5,362** replays carry an attack-instance record to score against, and
   they sit at walk indices **1700-2999**. A probe run over indices 1-300 scores nothing.
+  Probes that take `lastHitBy` as the truth instead work on any replays —
+  `probe-launch-speed.mjs` does, and many other `probe-*` scripts; check the one you use.
+- **What the harness measures.** It blinds the resolver to the record it scores against
+  (`SDS_DISABLE_METHODS=instance`, `validate-instance-truth.mjs:67`), so its figures say
+  whether the rules stand alone — which is what the 4,159 replays too old to carry a
+  record depend on — not what ships on a 3.16+ replay, where the record answers first.
+- **Keep each arm's output, because the next run destroys it.** `measure.mjs` writes six
+  fixed-name files into the repository root (`instance-errors.json`, the three
+  `instance-open*.json`, `instance-flinchless-diag.json`, `instance-unrecorded.json`) and
+  has no output-directory option. Redirect each arm's summary to `.cache/<arm>.txt` and
+  copy its six files to `.cache/<arm>/` before starting the next. A lost open list meant
+  the hits `MOVE_DAMAGE_CEILING`'s 1.01 arm leaves open could not be listed until the
+  other arm was re-run.
+- **Net per method, not just totals.** `diff-error-lists.mjs` nets the error lists only:
+  a right answer that becomes an open one is invisible to it, so compare both arms'
+  `instance-open-labelled.json` as well. And read both arms' per-method tables before
+  concluding anything. `MOVE_DAMAGE_CEILING` at 1.01 netted twelve right answers lost;
+  the tables showed move timing withdrawing 452 answers and other rules answering 445
+  again.
 
 ## The error-list trap
 
 A probe over the known errors finds what a change *repairs* and is structurally blind to
 what it *costs*. Every proposal gets netted over the whole collection before it is
 believed. This has cost real work three times: the reach cap, the damage ceiling and the
-side veto were each correct about Melee and each lost accuracy.
+side veto were each correct about Melee and each lost accuracy. The same holds for a
+mechanism: a measurement over the error list can show one is real — 0eaddcc's 6 against 0
+on `sharedVictim` frames — and says nothing about what a rule built on it would net.
 
 The reason, worth keeping in mind for any new rule: a `false` return from a fits-style
 predicate is read as "did not hit", so a signal that holds 99.8% of the time is wrong
@@ -88,6 +138,21 @@ only when it measures better. One that does not is **deleted, with its numbers r
 in a comment where the code would have lived** — that record is why the same idea is not
 tried twice.
 
+## Keeping OUTSTANDING.md true
+
+- A wrong claim is marked superseded where it stands — a `> **Superseded.**` note, or a
+  strikethrough with the correction beside it — never quietly rewritten. The mistake is
+  worth more than the conclusion was.
+- A point-in-time figure stays as it was measured, labelled with the commit or date it
+  came from. Headline figures must match the last full run's summary in `.cache`.
+- When correcting a claim, grep the whole document and the code comments for every place
+  it is made. The `atan2` claim was corrected in 2c and survived in 8a; the clamp claim
+  was retracted in 8d's body and survived in 8d's own list.
+- Never write the working tree's state into it ("the files in the root are this arm's
+  until the next run"): it is stale the moment the next command runs.
+- Refer to a part of it by name. "Section 4" was being used for item 4 of "The path to
+  100%" (the two-attackers analysis), and section 4 is character coverage.
+
 ## Before committing
 
 `npm test` (10 tests) and `node scripts/regression-test.mjs` (225 comparisons against
@@ -95,21 +160,41 @@ upstream singles behaviour). Both must pass.
 
 ## Data sources, and their standing
 
-- **The disc** is the user's own dump: `Super Smash Bros. Melee (v1.02).iso` on the
-  Desktop. First-hand and authoritative. `scripts/build-framedata-disc.mjs` and
-  `scripts/read-ftcommondata.mjs` read it. The decompilation reconstructs the
-  *executable* and ships **no game data**, so values live on the disc and only the
-  structure is in the decomp.
-- **The decompilation** (`doldecomp/melee`) is read through `gh api` or WebFetch,
-  **never cloned or downloaded**.
-- **SSBWiki** is cited by page revision.
+- **The disc** is the user's own dump: `Super Smash Bros. Melee (v1.02).iso`, in
+  `%USERPROFILE%\Desktop\super smash bros\`. First-hand and authoritative.
+  `scripts/build-framedata-disc.mjs` and `scripts/read-ftcommondata.mjs` read it —
+  `node scripts/read-ftcommondata.mjs "<iso>"` prints the `ftCommonData` constants this
+  project has read off the disc, with a self-check, in a tenth of a second.
+- **The decompilation** (`doldecomp/melee`) reconstructs the *executable* and ships **no
+  game data**, so values live on the disc and only the structure is in the decomp. It has
+  **no licence** (GitHub reports none), and the standard for using it is fair use: read
+  it, understand it, quote only the few lines an argument needs, and take every value
+  from the disc. So it is read through `gh api` or WebFetch and **never stored** — not
+  cloned, not downloaded, not saved into `.cache` (an earlier session saved nine source
+  files there; they were removed) — and its tables are never extracted into the
+  repository. Two tracked files were, before this was written down:
+  `src/data/move-ids.json` and `src/data/special-states.json`, by
+  `scripts/extract-decomp-*.mjs`. What to do about them is open (`OUTSTANDING.md`
+  section 9).
+  - To read a file, pipe it straight into `grep`, `sed` or `awk`:
+    `gh api -H "Accept: application/vnd.github.raw" repos/doldecomp/melee/contents/<path>`.
+    To find a function's callers:
+    `gh api -X GET search/code -f q='<symbol> repo:doldecomp/melee' --jq '.items[].path'`.
+  - Its names are the decompilers' inferences. A field named `unk_*` is one they could
+    not identify, and a meaning read off a name is a guess until something checks it.
+- **slippi-js**: `src/data/framedata.json` is a byte-for-byte copy of the move data
+  bundled in `@slippi/slippi-js`, LGPL-3.0-or-later like this repository; the header of
+  `src/framedata.mjs` says why it is vendored.
+- **SSBWiki** content is licensed CC BY-SA, and every entry taken from it records its
+  page and revision.
 - **libmelee** is vendored with its LGPL-3.0 status recorded in the data file.
 - **FightCore** (`FightCore/frame-data`) is **GPL-3.0** and this repository is headed for
   publication. Use it in `.cache` to check a figure; vendor nothing; re-derive anything
   worth keeping from the disc.
 - `build-framedata-disc.mjs` serialises `framedata-disc.json` **by hand**, not through
   `JSON.stringify`. A new key has to be added in two places or the file silently omits
-  it while reporting success.
+  it while reporting success — which is why the extractor's `hitGroup` is in none of the
+  6,705 hitboxes.
 
 ## Constraints
 

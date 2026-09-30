@@ -24,7 +24,7 @@ free.
 |---|---|---|---|
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,268 / 87, 209 open | 3,468 / 1, 42 open (9 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *not re-run since before 2c: see below* | 2,597, none left open | 92,091 / 34 | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,169 / 39, 116 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -35,10 +35,12 @@ record now turns out to sit only in replays 1700-2999 — replays 1701-1740 carr
 none at all. Their figures also predate the last three fixes. Net every change
 over the whole collection instead; see the note at the end of section 3.
 
-The replays 1-600 row is older than it looks. Its broken figure was written at cb5ddff
-(27 Sep) and its labelled figure at fbd88b1 (28 Sep), both before section 2c, the five
-attacks in 2d and 8b's throw release, and neither has been re-run since. It records where
-the rules stood then; it is not a current figure.
+The replays 1-600 row carries no attack-instance record, so its labelled hits are scored
+against `lastHitBy` (`scripts/validate-precision.mjs --from 0 --limit 600`). Re-run at
+e3bbc13 (`.cache/precision-0-600-e3bbc13.txt`): broken unchanged at 2,597 with none left
+open, labelled **92,169 / 39** with 116 left open — against 92,091 / 34 when last
+measured, at fbd88b1, before section 2c. On these replays the two launch rules score
+78 / 5 and 1 / 1, lower than their 188 / 4 on the scoreable set; not examined.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -359,6 +361,10 @@ What remains, at HEAD:
   `sharedVictim` frames on Melee's largest-knockback pick (item 4), the global "your
   hitbox did not land" preference (the third pass), the side rule as positive evidence
   (8c), and 8f's two flags;
+- the launch rules scoring lower on replays 1-600 than on the scoreable set (section 2c),
+  not examined;
+- two data files extracted from the decomp, which the fair-use standard rules out
+  (section 9);
 - character coverage (section 4).
 
 This list has now taught the same lesson four times: a lead that looks obvious from
@@ -900,7 +906,8 @@ populations that was **207,882 right against 87 wrong, 99.958%**, from 207,720 a
 
 The two rules' own precision when 2c shipped: `launch` 154 right / 2 wrong (98.72%),
 `launch-redirect` 9 / 1 (90.00%). At HEAD `launch` is 179 / 3 and `launch-redirect` is
-unchanged.
+unchanged. On replays 1-600, scored against `lastHitBy` rather than the attack-instance
+record, they are 78 / 5 (94.0%) and 1 / 1 (e3bbc13) — lower than here, and not examined.
 
 ### The same shape on `move-timing`, measured and deleted
 
@@ -1277,12 +1284,35 @@ covers Marth's and Roy's Shield Breaker. Smash charge is modelled in one place, 
 exact-damage rule's `SMASH_CHARGE_BOUND` of 1.4, and the comment above
 `frozenMoveDamageRange` says outright that a charged smash deals more than the uncharged
 figure. So partly charged smashes were never ruled out. That they explain the ~450 is a
-hypothesis: nobody has looked at what the ~450 are.
+hypothesis — nobody has looked at what the ~450 are — and the sixteen hits the tighter
+ceiling actually leaves open (below) already show it cannot be all of it.
 
-**The twelve cannot be listed from what is on disk.** The 1.15 arm's per-hit open list
-was overwritten by the 1.01 arm's, and `diff-error-lists.mjs` does not net open lists; see
-"How to measure anything". Until the next default run, the `instance-*.json` files in the
-working tree are the 1.01 arm's.
+**The twelve, listed — and they are a net too.** The 1.15 arm's open list had been
+overwritten by the 1.01 arm's, so the default was re-run at e3bbc13 (identical to the 1.15
+arm hit for hit: 197,268 / 87 / 209, and 0 fixed, 0 broken by `diff-error-lists.mjs`), and
+the two arms' `instance-open-labelled.json` compared. Both arms' six files are kept, in
+`.cache/head-e3bbc13/` and `.cache/ceil-1.01/`. **16 labelled hits are open only at 1.01
+and 3 only at 1.15.** The 16, by the named attacker's state, with the damage over the
+largest nominal damage of that state's move. For two of them — the Falco forward smash
+and up tilt — the attacker was being hit on the same frame, and the move is read from
+the state before, the projection move timing itself uses:
+
+| the named attacker's move | n | damage over nominal |
+|---|---|---|
+| a smash — Jigglypuff, Falco and Luigi forward smash, Fox up smash, DK down smash | 5 | 1.03 to 1.14 |
+| Fox's Shine (state 360), nominal 5 | 4 | 5.22 once, 5.50 three times |
+| Fox's down aerial (69), nominal 2 or 3 | 3 | 3.36, 3.37, 3.41 |
+| Falco's up tilt (56), Luigi's back aerial (67) | 2 | 1.12, 1.05 |
+| a state with no hitbox: two Falco hits, one 54.9 units away and not frozen himself (a projectile's signature), one just out of state 345, his aerial Blaster | 2 | 3.32 and 5.67 damage; a laser is 3 |
+
+So smash charge cannot be the whole of it: eleven of the sixteen are not smashes, and a
+Shine, a down aerial and a tilt do not charge. The down aerials carry one more clue. On all
+three both sides froze 3 frames, and `ftCommon_CalcHitlag` computes a freeze from the
+damage actually applied, `(int)(dmg / 3 + 3)`, which is 3 only below 3 damage. So the hit
+that froze them applied less than 3, while the percent rose by 3.36 to 3.41: either a
+second source added the rest on the same frame, or something scales the percent without
+scaling the freeze. Which, has not been checked. Nor have the five smashes been checked
+against the charge they were held for.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -1880,6 +1910,31 @@ all cost accuracy, for the same reason each time: a veto inside `launchFits` tur
 rule that is right 99-point-something percent of the time into a wrong answer on the
 fraction it misses, against a chain that is already at 99.96%.
 
+## 9. What the repository takes from other sources, and on what terms
+
+Checked source by source on 29 Sep 2026, because the repository is headed for publication
+and the standard for using the decomp is fair use: read it, quote only what an argument
+needs, and take the values from the disc (`CLAUDE.md`, "Data sources").
+
+| source | what the repository holds from it | terms | standing |
+|---|---|---|---|
+| the user's disc | `src/data/framedata-disc.json` (2.3 MB), built by `scripts/build-framedata-disc.mjs`; the `ftCommonData` constants, read by `scripts/read-ftcommondata.mjs` | Nintendo's game data, extracted first-hand | the project's authoritative source |
+| slippi-js | `src/data/framedata.json` (1 MB), byte-for-byte | LGPL-3.0-or-later, as this repository | licensed; the header of `src/framedata.mjs` says why it is vendored |
+| libmelee | `src/data/framedata-libmelee.json`, `src/data/framedata-libmelee-states.json` | LGPL-3.0 | licensed; recorded in each file |
+| SSBWiki | `src/data/framedata-ssbwiki*.json`, `src/data/weights.json` | CC BY-SA | page and revision recorded per entry; what share-alike asks of these files has not been considered |
+| FightCore | nothing | GPL-3.0 | used in `.cache` to check figures, as intended |
+| the decomp | `src/data/move-ids.json` (26 KB) and `src/data/special-states.json` (21 KB), extracted mechanically at pinned commits by `scripts/extract-decomp-move-ids.mjs` and `scripts/extract-decomp-special-states.mjs`; elsewhere, function and field names and short quoted excerpts in comments and in this document | **no licence** (GitHub reports none) | **the two data files are scraping** and do not meet the standard; open |
+
+The two decomp files map action states to move ids and to subactions. Those tables are
+static data in the decomp's C sources, which compile into the executable, so they should
+be readable first-hand from `main.dol` on the disc — the decomp supplying only where each
+table is and how it is laid out, the way `read-ftcommondata.mjs` reads `ftCommonData`.
+That is an expectation, not yet tried. The README describes the current extraction and
+would change with it.
+
+Nine complete decomp source files that an earlier session had saved into `.cache/decomp`
+were removed. They were gitignored and read by nothing tracked.
+
 ## How to measure anything
 
 ```
@@ -1916,7 +1971,8 @@ them; it has no output-directory option. And `diff-error-lists.mjs` nets the err
 only: a right answer that becomes an open one is invisible to it, and finding it needs
 both arms' `instance-open-labelled.json`. Copy each arm's six files aside, into
 `.cache/<arm>/`, before starting the next. The `MOVE_DAMAGE_CEILING` arms in section 2e
-lost the 1.15 arm's open list this way, which is why its twelve cannot be listed.
+lost the 1.15 arm's open list this way, and that arm had to be re-run before the hits
+the ceiling moves could be listed.
 
 Netting over the whole collection supersedes the two held-out sets, which were
 the practice when a run cost a quarter of an hour; they remain useful as a
