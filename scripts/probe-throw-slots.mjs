@@ -4,7 +4,8 @@
 // the holder's slot-1 throw hitbox, thrower_fp->xDF4[1], to the fighter they hold: its
 // damage goes straight onto them and is credited to the holder. Which hitbox sits in slot
 // 1 is on the disc, in the command's 3-bit slot field -- which extract-hitboxes.mjs
-// decodes as `id` and build-framedata-disc.mjs does not write out, so it is read here.
+// decodes as `id`. build-framedata-disc.mjs dropped it until it was added as `slot`; this
+// reads the same straight off the disc.
 //
 // Every grab (Catch, CatchDash) writes one throw hitbox, to slot 1: 2 damage for Marth,
 // Fox, Falco and Captain Falcon, 6 for Sheik and Jigglypuff. Every throw writes its

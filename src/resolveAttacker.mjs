@@ -27,7 +27,7 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge } from "./framedata.mjs";
 import { launchSpeed, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
@@ -1015,11 +1015,70 @@ const MOVE_TIMING_LOOKBACK = 4;
 // The sixteen labelled hits the ceiling decides are explained (OUTSTANDING.md 2e), and by
 // three things Melee does rather than a multiplier: a holder hit while holding passes
 // their slot-1 grab or throw hitbox (2, 3 or 6) onto the fighter they hold
-// (ftCo_800DE854), two sources land on one frame, and a smash is charged. None of the three
-// is modelled here yet. Over the whole scoreable range the same three are 504 of the 520
-// labelled hits in the band this ceiling decides, 450 of them charged smashes
-// (scripts/probe-ceiling-population.mjs, OUTSTANDING.md 2e).
+// (ftCo_800DE854), two sources land on one frame, and a smash is charged. Over the whole
+// scoreable range the same three are 504 of the 520 labelled hits in the band this
+// ceiling decides, 450 of them charged smashes (scripts/probe-ceiling-population.mjs).
+//
+// Smash charge is now modelled (chargedMax, below). The ceiling still carries the other
+// two, and lowering it costs exactly those. With charge modelled, over the whole
+// collection:
+//
+//   ceiling 1.15   197271 right, 86 wrong, 207 open   <- kept
+//   ceiling 1.05   197269 right, 81 wrong, 214 open
+//
+// 1.05 removes nine errors that were wrong guesses fitting inside the slop, and in return
+// breaks four right answers and leaves nine open -- the holder-transfer hits of the sixteen
+// (Shines on thrown fighters, down aerials through grabbers) and two-source frames. That
+// lowers the error count without explaining anything, so it is not taken; the way to those
+// nine errors is to model the holder transfer, whose slot-1 hitboxes are now in
+// framedata-disc.json, and then lower the ceiling.
 const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
+
+// A smash's damage rises with its charge, and a range read from the disc's hitboxes is the
+// uncharged figure. ftCo_800DEEB8 (ft_0DF0.c) multiplies a released smash's damage by
+// (multiplier - 1) * (frames charged / chargeFrames) + 1, with the multiplier and frames
+// read off the disc (getSmashCharge: x1.3671875 over 60 frames on every smash). Charging
+// sets the animation rate to 0, so the frames charged are the longest run of frames on
+// which the attacker's animation counter held still outside hitlag -- hitlag stops it too
+// -- less one. Measured over every scoreable replay: of 1,285 smash hits whose counter
+// held, 3 exceed the charge this allows, and of 17,469 whose counter never did, 0.3% exceed
+// the uncharged figure (scripts/probe-ceiling-population.mjs, OUTSTANDING.md 2e).
+const SMASH_CHARGE_LOOKBACK = 240;
+function smashChargeMultiplier(frames, t, group, playerIdx, characterName, state) {
+  const charge = getSmashCharge(characterName, state);
+  if (!charge) return 1;
+  const post = (f) => frames[f]?.[group]?.[playerIdx]?.post;
+  let prev = post(t);
+  if (!prev || prev.actionStateId !== state) return 1;
+  let longest = 1;
+  let run = 1;
+  for (let f = t - 1; f > t - SMASH_CHARGE_LOOKBACK; f--) {
+    const p = post(f);
+    if (!p || p.actionStateId !== state) break;
+    const still = p.actionStateCounter === prev.actionStateCounter && !(p.hitlagRemaining > 0) && !(prev.hitlagRemaining > 0);
+    run = still ? run + 1 : 1;
+    if (run > longest) longest = run;
+    prev = p;
+  }
+  const charged = Math.min(longest - 1, charge.chargeFrames);
+  return 1 + (charge.multiplier - 1) * (charged / charge.chargeFrames);
+}
+// Measured before it became the default, over the whole collection against the same code
+// without it:
+//
+//   labelled hits   197268 right, 87 wrong, 209 open  ->  197271, 86, 207
+//   broken and flinchless unchanged
+//
+// Hit by hit: one error fixed, none broken, two open hits answered, and all three are
+// charged smashes -- the fixed one a launch-redirect error on a Donkey Kong forward smash of
+// 27.55, 21 x 1.312, which OUTSTANDING.md had put down to "two or three hits". Over replays
+// 1700-1999 alone it changed no attribution at all and moved 23 right answers from freeze,
+// which holds nothing but a pummel to a damage range, to move timing. SDS_NO_SMASH_CHARGE=1
+// turns it off.
+function chargedMax(range, frames, t, group, playerIdx, characterName, state) {
+  if (process.env.SDS_NO_SMASH_CHARGE === "1") return range.max;
+  return range.max * smashChargeMultiplier(frames, t, group, playerIdx, characterName, state);
+}
 const STALE_DAMAGE_FLOOR = 0.55;
 const HELD_DAMAGE_SCALE = 0.5;
 
@@ -1568,7 +1627,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
           const past = frames[frameNumber - k]?.followers?.[otherIdx]?.post;
           if (!past || nanaDist > nanaReach(past.actionStateId) || !isOnHitFrame(FOLLOWER_NAME, past)) continue;
           const range = damage === null ? null : getMoveDamageRange(FOLLOWER_NAME, past.actionStateId);
-          if (range && (damage < minimumDamage(range, heldByAnother) || damage > range.max * MOVE_DAMAGE_CEILING)) continue;
+          if (range && (damage < minimumDamage(range, heldByAnother) || damage > chargedMax(range, frames, frameNumber - k, "followers", otherIdx, FOLLOWER_NAME, past.actionStateId) * MOVE_DAMAGE_CEILING)) continue;
           return true;
         }
       }
@@ -1581,7 +1640,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       // A move only explains this tick if it could have dealt it: a
       // 12%-hitbox move didn't produce a 1% tick, staled or not.
       const range = damage === null ? null : getMoveDamageRange(info.name, past.actionStateId);
-      if (range && (damage < minimumDamage(range, heldByAnother) || damage > range.max * MOVE_DAMAGE_CEILING)) continue;
+      if (range && (damage < minimumDamage(range, heldByAnother) || damage > chargedMax(range, frames, frameNumber - k, "players", otherIdx, info.name, past.actionStateId) * MOVE_DAMAGE_CEILING)) continue;
       return true;
     }
     // A player hit on this very frame is recorded in a damage animation, so
@@ -1602,7 +1661,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
       if (dist <= reach(projected.actionStateId) && isOnHitFrame(info.name, projected)) {
         const range = damage === null ? null : getMoveDamageRange(info.name, projected.actionStateId);
-        if (!range || (damage >= minimumDamage(range, heldByAnother) && damage <= range.max * MOVE_DAMAGE_CEILING)) {
+        if (!range || (damage >= minimumDamage(range, heldByAnother) && damage <= chargedMax(range, frames, frameNumber - 1, "players", otherIdx, info.name, projected.actionStateId) * MOVE_DAMAGE_CEILING)) {
           if (!(other.percent > before.percent)) clankProjected.add(otherIdx);
           return true;
         }

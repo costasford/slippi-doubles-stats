@@ -133,6 +133,21 @@ const CLEAR_HITBOXES = 16;
 // hitbox reached.
 const SET_THROW_HITBOX = 34;
 
+// Starts a smash attack's charge. ftAction_80073008 is the table's forty-seventh entry,
+// so the id is 56, and FIGHTER_CMD_WORDS says two words. lb/types.h gives the layout:
+//
+//   word 0   opcode:6   charge_frames:10   charge_rate:16      (smash_charge_0)
+//   word 1   color_anim:8   24 unused                          (smash_charge_1)
+//
+// The handler passes charge_rate * 0.003906 -- charge_rate / 256 -- to ftCo_800DEE84 as
+// the damage multiplier a full charge reaches, and charge_frames as the frames that takes.
+// ftCo_800DEEB8 (ft_0DF0.c) then scales a released smash's damage by
+// (multiplier - 1) * (frames charged / charge_frames) + 1, and charging sets the animation
+// rate to 0 -- which is why a charge shows in a replay as the animation counter holding
+// still. Read from the disc so the constants are first-hand; `frame` is the animation frame
+// the command runs on, the frame the charge holds at.
+const SMASH_CHARGE = 56;
+
 // Subroutine and Goto carry a pointer in a second word.
 const SUBROUTINE = 5;
 // Return ends the stream it is in and hands control back to the caller.
@@ -267,6 +282,7 @@ export function extractHitboxes(data) {
     const live = new Map();
     const stack = [];
     const throwHitboxes = [];
+    let smashCharge = null;
     // The script starts before the animation's first frame, not on it. A
     // Sync of 5 issued at the top therefore lands on frame 4, and an Async of
     // 4 still lands on 4 because it names the frame it waits for.
@@ -428,6 +444,14 @@ export function extractHitboxes(data) {
         offset += FIGHTER_CMD_WORDS[id - 10] * 4;
         continue;
       }
+      if (id === SMASH_CHARGE) {
+        if (!smashCharge) {
+          const w1 = data.readUInt32BE(offset + 4);
+          smashCharge = { frame: Math.max(0, frame), chargeFrames: bits(word, 6, 10), chargeRate: bits(word, 16, 16), colorAnim: bits(w1, 0, 8) };
+        }
+        offset += FIGHTER_CMD_WORDS[id - 10] * 4;
+        continue;
+      }
       if (id === CLEAR_HITBOXES) {
         for (const open of live.values()) close(open, frame - 1);
         live.clear();
@@ -447,6 +471,7 @@ export function extractHitboxes(data) {
     for (const open of live.values()) close(open, null);
     return {
       throwHitboxes,
+      smashCharge,
       hitboxes: order.map((offset) => {
         const entry = byOffset.get(offset);
         return { ...entry.hitbox, windows: entry.windows, adjustedDamages: [...entry.adjusted].filter((d) => d > 0).sort((a, b) => a - b) };
@@ -470,6 +495,7 @@ export function extractHitboxes(data) {
   const names = new Map();
   const subactions = new Map();
   const throws = new Map();
+  const charges = new Map();
   const scripts = new Map();
   const tableOffset = data.readUInt32BE(at(rootOffset) + 0x0c);
   const nextTable = data.readUInt32BE(at(rootOffset) + 0x14);
@@ -484,9 +510,10 @@ export function extractHitboxes(data) {
     scripts.set(index, { frames: script.frames, loopsBackAt: script.loopsBackAt, truncated: script.truncated });
     if (script.hitboxes.length) subactions.set(index, script.hitboxes);
     if (script.throwHitboxes.length) throws.set(index, script.throwHitboxes);
+    if (script.smashCharge) charges.set(index, script.smashCharge);
   }
 
-  return { rootName, count, subactions, throws, scripts, names };
+  return { rootName, count, subactions, throws, charges, scripts, names };
 }
 
 // Only act as a command when run as one; this module is imported too.

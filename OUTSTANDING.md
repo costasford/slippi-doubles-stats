@@ -6,25 +6,26 @@ open. The last error was the replay's own record naming the wrong player, which 
 now corrected through `scripts/known-bad-truth.json` on evidence the replay itself
 supplies.
 
-Labelled hits moved for the first time in a while: **197,268 right against 87 wrong**,
-from 197,081 / 92. Three things did it — section 2c (Melee's knockback formula run
-backwards, so a candidate's move predicts how fast the victim should have been launched
-and the replay says how fast they were), the five attacks in section 2d whose hitboxes
-were on the disc and unreachable, and section 8b's throw release. 187 more hits answered,
-five fewer wrong, 180 fewer left open. Across all three populations that is **207,907
-right against 88 wrong, 99.958%**, from 207,720 against 93.
+Labelled hits stand at **197,271 right against 86 wrong**, from 197,081 / 92 before
+section 2c. Four things did it — section 2c (Melee's knockback formula run backwards, so
+a candidate's move predicts how fast the victim should have been launched and the replay
+says how fast they were), the five attacks in section 2d whose hitboxes were on the disc
+and unreachable, section 8b's throw release, and section 2e's smash charge, read off the
+disc and modelled in move timing. 190 more hits answered, six fewer wrong, 182 fewer left
+open. Across all three populations that is **207,910 right against 87 wrong, 99.958%**,
+from 207,720 against 93.
 
-The last of those three raised the error count by one, deliberately, for 15 more right
-answers and 16 fewer left open; it is recorded as a trade in 8b rather than presented as
-free.
+The third of those raised the error count by one, deliberately, for 15 more right answers
+and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
+fourth took one away again, with nothing traded.
 
 ## Where it stands
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,268 / 87, 209 open | 3,468 / 1, 42 open (9 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,271 / 86, 207 open | 3,468 / 1, 42 open (9 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,169 / 39, 116 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,171 / 39, 114 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -36,11 +37,12 @@ none at all. Their figures also predate the last three fixes. Net every change
 over the whole collection instead; see the note at the end of section 3.
 
 The replays 1-600 row carries no attack-instance record, so its labelled hits are scored
-against `lastHitBy` (`scripts/validate-precision.mjs --from 0 --limit 600`). Re-run at
-e3bbc13 (`.cache/precision-0-600-e3bbc13.txt`): broken unchanged at 2,597 with none left
-open, labelled **92,169 / 39** with 116 left open — against 92,091 / 34 when last
-measured, at fbd88b1, before section 2c. On these replays the two launch rules score
-78 / 5 and 1 / 1, lower than their 188 / 4 on the scoreable set; not examined.
+against `lastHitBy` (`scripts/validate-precision.mjs --from 0 --limit 600`). Re-run with
+section 2e's smash charge (`.cache/precision-0-600-charge.txt`): broken unchanged at
+2,597 with none left open, labelled **92,171 / 39** with 114 left open — against
+92,169 / 39 and 116 at e3bbc13, just before it, and 92,091 / 34 at fbd88b1, before section
+2c. On these replays the two launch rules score 78 / 5 and 1 / 1, lower than their
+187 / 3 on the scoreable set; not examined.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -160,8 +162,9 @@ whoever the record names:
 - **one is the phantom hit** — `Game_20260713T120109` f2321. The fix is known and
   was measured: it answers this hit and costs three labelled hits. Rejected.
 
-**4. Eighty-seven labelled errors — a large share are two players hitting the victim
-on the same frame, which the data model cannot represent.**
+**4. Eighty-six labelled errors — a large share are two players hitting the victim
+on the same frame, which the data model cannot represent.** (Eighty-seven until section
+2e's smash charge fixed one, a charged Donkey Kong forward smash.)
 
 This item has had **four** passes. The first concluded "no signal discriminates" and
 called it a floor. That was right about the outcome and wrong about the reason, and
@@ -306,10 +309,10 @@ multi-contributor model rather than a veto.
   was asking whether hitstun hitbox damage fits. Restricted to frames where
   neither candidate is in hitstun: truth 5, guess 8, both 2, neither 18.
 
-**92 of 197,173 labelled hits, 0.047%** at the time of this pass; **87 of 197,355
-now**, after sections 2c, 2d and 8b. Never asked in production, where a labelled hit
-has a valid `lastHitBy`; their value is as the proxy for the pre-3.16 broken hits
-nothing can check.
+**92 of 197,173 labelled hits, 0.047%** at the time of this pass; **86 of 197,357
+now**, after sections 2c, 2d, 8b and 2e's smash charge. Never asked in production,
+where a labelled hit has a valid `lastHitBy`; their value is as the proxy for the
+pre-3.16 broken hits nothing can check.
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -352,12 +355,13 @@ What remains, at HEAD:
 
 - one flinchless error that is a single hit rather than a class, and nine flinchless
   hits that share no shape, one of them the measured-and-rejected phantom fix (section 2);
-- 87 labelled errors (item 4), four of them made by section 2c's two launch rules;
-- 209 labelled hits nobody answers (section 2d);
-- modelling what `MOVE_DAMAGE_CEILING` absorbs, which is now understood — smash charge
-  (86.5% of the band it decides), two sources on one frame, and the holder's slot-1 hitbox
-  — in move timing's damage range, so that the ceiling can come down on understanding
-  (section 2e); the charge constants to be read off the disc first;
+- 86 labelled errors (item 4), three of them made by section 2c's two launch rules;
+- 207 labelled hits nobody answers (section 2d);
+- the rest of what `MOVE_DAMAGE_CEILING` absorbs (section 2e). Smash charge, 86.5% of the
+  band it decides, is read off the disc and modelled in move timing, and shipped. The
+  holder's slot-1 hitbox and two sources on one frame are understood and not modelled;
+  lowering the ceiling costs exactly those hits, so it stays at 1.15 until the holder
+  transfer is modelled (its slot-1 hitboxes are now in `framedata-disc.json`);
 - the launch residue near 0.17 (section 2c, "What is still open"), not yet understood;
 - leads with a population attached that nobody has built or netted: a rule for
   `sharedVictim` frames on Melee's largest-knockback pick (item 4), the global "your
@@ -365,8 +369,6 @@ What remains, at HEAD:
   (8c), and 8f's two flags;
 - the launch rules scoring lower on replays 1-600 than on the scoreable set (section 2c),
   not examined;
-- two data files extracted from the decomp, which the fair-use standard rules out
-  (section 9);
 - character coverage (section 4).
 
 This list has now taught the same lesson four times: a lead that looks obvious from
@@ -905,19 +907,22 @@ Together, over the whole collection — all 5,362 replays, the 1,203 that can be
 | labelled, before | 197,081 | 92 | 389 |
 | **labelled, after 2c** | **197,243** | **86** | **235** |
 | labelled, after 2d's fix too | 197,253 | 86 | 225 |
-| **labelled at HEAD**, after 8b's throw release too | 197,268 | 87 | 209 |
+| labelled, after 8b's throw release too | 197,268 | 87 | 209 |
+| **labelled at HEAD**, after 2e's smash charge too | 197,271 | 86 | 207 |
 | broken | 7,171 | 0 | 0 |
 | flinchless | 3,468 | 1 | 42 |
 
 From before to after 2c: **162 more hits answered correctly, six fewer wrong, 154 fewer
 left open**, with the broken and flinchless channels untouched. Across all three
 populations that was **207,882 right against 87 wrong, 99.958%**, from 207,720 against 93
-(207,907 against 88 at HEAD).
+(207,910 against 87 at HEAD).
 
 The two rules' own precision when 2c shipped: `launch` 154 right / 2 wrong (98.72%),
-`launch-redirect` 9 / 1 (90.00%). At HEAD `launch` is 179 / 3 and `launch-redirect` is
-unchanged. On replays 1-600, scored against `lastHitBy` rather than the attack-instance
-record, they are 78 / 5 (94.0%) and 1 / 1 (e3bbc13) — lower than here, and not examined.
+`launch-redirect` 9 / 1 (90.00%). At HEAD `launch` is 178 / 3 and `launch-redirect` 9 / 0:
+its one error was a charged smash, and section 2e's smash charge answers it right. On
+replays 1-600, scored against `lastHitBy` rather than the attack-instance record, they are
+78 / 5 (94.0%) and 1 / 1, before and after section 2e's smash charge — lower than here,
+and not examined.
 
 ### The same shape on `move-timing`, measured and deleted
 
@@ -1024,11 +1029,12 @@ Overriding an existing answer should clear a higher bar than adding one where th
 was none. That asymmetry is the whole of the difference between the two rules, and it
 is why the exclusion sits in one and not the other.
 
-### The errors the two rules make: four at HEAD, and not all understood
+### The errors the two rules make: three at HEAD, and not all understood
 
 > **Heading corrected.** This read "The three errors the two rules make, all three
-> understood". There are four at HEAD, since 8b's throw release added one, and the
-> explanation given below for two of the original three does not survive the decomp.
+> understood". There were four, since 8b's throw release added one, and the explanation
+> given below for two of the original three does not survive the decomp. Section 2e's smash
+> charge has since fixed one of the four, f5784, which leaves three.
 
 The original three are each a frame with **two victims hurt and two attackers' hitboxes
 connecting** (7195c28) — `sharedVictim`, the shape item 4 of "The path to 100%" traced.
@@ -1037,7 +1043,7 @@ the time; these are where it does not.
 
 | | what happens |
 |---|---|
-| `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, which is where "27.55 is two or three hits" came from; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off). **Not ruled out:** the truth is in state 60, a forward smash, and smashes charge — this project's own exact-damage rule allows up to ×1.4 (`SMASH_CHARGE_BOUND`), and 27.55 is 1.31 × 21. Untested |
+| `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, which is where "27.55 is two or three hits" came from; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off). **Not ruled out:** the truth is in state 60, a forward smash, and smashes charge — this project's own exact-damage rule allows up to ×1.4 (`SMASH_CHARGE_BOUND`), and 27.55 is 1.31 × 21. **Confirmed since, and fixed:** it was a charged forward smash, and with smash charge modelled (section 2e) the rules answer it right |
 | `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. **Unexplained** |
 | `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default |
 | `Game_20250413T184635` f5895 (`launch`) | arrived with 8b's throw release (0eaddcc): 4.50 damage, the truth 31.6 units away in state 42, the guess 9.1 away. **Not examined** |
@@ -1100,8 +1106,8 @@ The third is a fix waiting in the state mapping, not here.
 
 Since section 2c closed 154 of them, the hits the rules leave **open** are the largest
 unexamined population here: **235 against 86 answered wrongly** when this was written,
-nearly three to one — 209 against 87 at HEAD, after this section's own fix and 8b's throw
-release.
+nearly three to one — 207 against 86 at HEAD, after this section's own fix, 8b's throw
+release and 2e's smash charge.
 They had been counted and never written down — the same mistake this project already
 fixed once for flinchless hits, and `scripts/validate-instance-truth.mjs` says so in
 its own comment one line above where the omission was. The validator now writes
@@ -1402,7 +1408,10 @@ whose counter did, 616 (47.9%) exceed nominal and **3** exceed the charge their 
 allows. If the stall were not the charge, the two groups would look alike. A smash here is
 a common smash state, or a character's own state that plays a smash animation by
 `special-states.json` — Peach's three forward-smash weapons, Ness's and Mr. Game & Watch's
-smashes. The per-move constants are still the assumed 350 and 60.
+smashes. The per-move constants were assumed here, as 350 and 60; *read off the disc since*,
+every one of the 247 subactions that carries command 56 carries exactly 350 and 60
+(`scripts/extract-hitboxes.mjs`, `SMASH_CHARGE`; now in `framedata-disc.json` as
+`smashCharge` and read by `getSmashCharge`).
 
 Above 1.15 the census meets what the resolver already handles elsewhere: a throw's damage
 includes its release, on the fighter thrown and on bystanders (section 8b), which the
@@ -1418,8 +1427,60 @@ ceiling's band passed the arithmetic check on none of the ten, and each had anot
 fighter's hit connect beside the victim; not looked at further.
 
 So what `MOVE_DAMAGE_CEILING` absorbs is now understood: charged smashes above all, then two
-sources on one frame and the holder transfer. None of the three is modelled in move
-timing's damage range, and the charge constants have not yet been read off the disc.
+sources on one frame and the holder transfer. Smash charge is modelled next.
+
+### Smash charge, modelled and shipped — and why the ceiling stays at 1.15
+
+**Read off the disc.** Command 56 is the smash charge: `ftAction_80073008` is the
+forty-seventh entry of `ftaction.c`'s command table, which runs from id 10, and
+`lb/types.h`'s `smash_charge_0` lays it out as `opcode:6 charge_frames:10 charge_rate:16`.
+`scripts/extract-hitboxes.mjs` now decodes it. 247 subactions on the disc carry it — the
+smash attacks and every character's item-swing smash — and **every one carries
+`charge_rate` 350 and `charge_frames` 60**: a full charge is ×1.3671875 over 60 frames,
+the values the fits above had assumed. `framedata-disc.json` carries it as `smashCharge`
+on the 229 of those subactions it lists, and each throw hitbox's `slot` as well; with those
+two keys removed, the rebuilt file is identical to the one before. `getSmashCharge` reads it
+through the same entries as `getMoveDamageRange`.
+
+**Modelled** in move timing's three damage checks (`chargedMax` in
+`src/resolveAttacker.mjs`): a smash's largest hitbox, times the charge its stall shows.
+Swept over replays 1700-1999 first (five arms, `.cache/sc-*`), then over the whole
+collection against the same code without it (`.cache/full-charge*` against
+`.cache/head-e3bbc13`):
+
+| whole collection | labelled | broken | flinchless |
+|---|---|---|---|
+| without the charge model, ceiling 1.15 | 197,268 / 87, 209 open | 7,171 / 0 | 3,468 / 1, 42 open |
+| **with it, ceiling 1.15 — shipped** | **197,271 / 86, 207 open** | 7,171 / 0 | 3,468 / 1, 42 open |
+| with it, ceiling 1.05 | 197,269 / 81, 214 open | 7,171 / 0 | 3,469 / 1, 41 open |
+
+With the ceiling kept, **every hit that changes is a charged smash, and all three change
+the right way.** The launch-redirect error on a Donkey Kong forward smash of 27.55, which
+section 2c had put down to "two or three hits", is answered right; a Fox up smash of 23.95
+and a Marth forward smash of 26, beyond anything 1.15 × nominal allowed, go from open to
+right. None is broken. Beside that, move timing answers 147 more hits (4,109 → 4,256),
+most of them taken over from `freeze` (593 → 460), which weighs no damage but a pummel's.
+`SDS_NO_SMASH_CHARGE=1` turns it off.
+
+**And on replays it had no part in**: replays 1-600 carry no attack-instance record and
+are scored against `lastHitBy`, and there the model is +2 right, no new errors and 2 fewer
+open (92,169 / 39 → 92,171 / 39), move timing again taking answers over from `freeze`
+(2,116 → 2,215) (`.cache/precision-0-600-charge.txt`).
+
+**The ceiling stays.** With charge modelled, 1.05 removes nine errors — move-timing wrong
+guesses that fit inside the slop — and in return breaks four right answers and leaves nine
+open. The nine are seven of the sixteen's holder-transfer hits (Shines on thrown fighters,
+down aerials through grabbers, a laser on a held fighter) and two of its two-source frames.
+One of the four broken is the two-source shape too: a staled 15, 13.65, with a 3 landing
+beside it for 16.65, a Fox back aerial with a Sheik needle out. The same shape broke a
+second hit at 1.01, a Samus down smash whose counter held still in hitlag rather than
+charge. The other three broken hits have not been looked at. So lowering the ceiling costs
+the mechanisms that are understood but not modelled, and taking those nine errors that way
+would lower the count without explaining anything. The way to them is to model the holder
+transfer — its slot-1 hitboxes are now in `framedata-disc.json` — and then look again. Two
+sources on one frame cannot be represented by a per-move damage range at all. One way in
+is the victim's freeze, which gives the largest single hit's whole-number damage, so a move
+could be checked against that rather than against the total. Not tried.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -1780,9 +1841,9 @@ numbers, not something traced in the decomp.
 > **Superseded** (section 2e): the decomp and the disc settle what this hitbox is. It is the
 > throw's **slot-1** hitbox, and `ftCo_800DE854` applies it to the thrown fighter when the
 > thrower is hit mid-throw; every grab carries one in the same slot, 2 damage or 6 for
-> Sheik and Jigglypuff. It is not the thrown body. `build-framedata-disc.mjs` does not write
-> the slot out, so `framedata-disc.json` cannot show it; `scripts/probe-throw-slots.mjs`
-> reads it off the disc.
+> Sheik and Jigglypuff. It is not the thrown body. `framedata-disc.json` now carries each
+> throw hitbox's `slot` — 125 in slot 0, 204 in slot 1 — which `build-framedata-disc.mjs`
+> had been dropping; `scripts/probe-throw-slots.mjs` reads the same off the disc directly.
 
 **What it bought, netted over the whole collection** (0eaddcc; the table is kept above
 `LAUNCH_GUARDS` in `src/resolveAttacker.mjs`, and in section 2c). Only the release is
@@ -2026,9 +2087,12 @@ fraction it misses, against a chain that is already at 99.96%.
 
 ## 9. What the repository takes from other sources, and on what terms
 
-Checked source by source on 29 Sep 2026, because the repository is headed for publication
-and the standard for using the decomp is fair use: read it, quote only what an argument
-needs, and take the values from the disc (`CLAUDE.md`, "Data sources").
+Checked source by source on 29 Sep 2026, because the repository is headed for publication.
+The standard it was checked against was first fair use — read the decomp, quote only what
+an argument needs, take the values from the disc. **The user then set the standard on the
+same day:** data the project acquires may be used, provided where it came from is recorded
+with it, provenance being the part that matters most (`CLAUDE.md`, "Data sources"). The
+table is read against that.
 
 | source | what the repository holds from it | terms | standing |
 |---|---|---|---|
@@ -2037,14 +2101,14 @@ needs, and take the values from the disc (`CLAUDE.md`, "Data sources").
 | libmelee | `src/data/framedata-libmelee.json`, `src/data/framedata-libmelee-states.json` | LGPL-3.0 | licensed; recorded in each file |
 | SSBWiki | `src/data/framedata-ssbwiki*.json`, `src/data/weights.json` | CC BY-SA | page and revision recorded per entry; what share-alike asks of these files has not been considered |
 | FightCore | nothing | GPL-3.0 | used in `.cache` to check figures, as intended |
-| the decomp | `src/data/move-ids.json` (26 KB) and `src/data/special-states.json` (21 KB), extracted mechanically at pinned commits by `scripts/extract-decomp-move-ids.mjs` and `scripts/extract-decomp-special-states.mjs`; elsewhere, function and field names and short quoted excerpts in comments and in this document | **no licence** (GitHub reports none) | **the two data files are scraping** and do not meet the standard; open |
+| the decomp | `src/data/move-ids.json` (26 KB) and `src/data/special-states.json` (21 KB), extracted mechanically at pinned commits by `scripts/extract-decomp-move-ids.mjs` and `scripts/extract-decomp-special-states.mjs`; elsewhere, function and field names and short quoted excerpts in comments and in this document | **no licence** (GitHub reports none) | both data files record the commit they were read at, so they meet the standard. (Against fair use they had been marked "scraping", open — settled by the user's standard) |
 
 The two decomp files map action states to move ids and to subactions. Those tables are
 static data in the decomp's C sources, which compile into the executable, so they should
-be readable first-hand from `main.dol` on the disc — the decomp supplying only where each
-table is and how it is laid out, the way `read-ftcommondata.mjs` reads `ftCommonData`.
-That is an expectation, not yet tried. The README describes the current extraction and
-would change with it.
+also be readable first-hand from `main.dol` on the disc — the decomp supplying only where
+each table is and how it is laid out, the way `read-ftcommondata.mjs` reads
+`ftCommonData`. That is an expectation, not yet tried, and no longer required: it would
+make the two tables first-hand rather than make them permissible.
 
 Nine complete decomp source files that an earlier session had saved into `.cache/decomp`
 were removed. They were gitignored and read by nothing tracked.
@@ -2073,7 +2137,7 @@ node scripts/measure.mjs D:/Slippi/doubles --from 0 --limit 5362
 
 Keep the baseline's `instance-errors.json` and net the candidate against it with
 `diff-error-lists.mjs`. **Totals are not enough** — they hide an equal trade, and
-a run's 87 wrong labelled hits can be a different 87. The differ reports which hits are
+a run's 86 wrong labelled hits can be a different 86. The differ reports which hits are
 wrong only in the baseline, only in the candidate, and which are wrong in both
 but answered differently.
 

@@ -167,15 +167,16 @@ upstream singles behaviour). Both must pass.
   project has read off the disc, with a self-check, in a tenth of a second.
 - **The decompilation** (`doldecomp/melee`) reconstructs the *executable* and ships **no
   game data**, so values live on the disc and only the structure is in the decomp. It has
-  **no licence** (GitHub reports none), and the standard for using it is fair use: read
-  it, understand it, quote only the few lines an argument needs, and take every value
-  from the disc. So it is read through `gh api` or WebFetch and **never stored** — not
-  cloned, not downloaded, not saved into `.cache` (an earlier session saved nine source
-  files there; they were removed) — and its tables are never extracted into the
-  repository. Two tracked files were, before this was written down:
-  `src/data/move-ids.json` and `src/data/special-states.json`, by
-  `scripts/extract-decomp-*.mjs`. What to do about them is open (`OUTSTANDING.md`
-  section 9).
+  **no licence** (GitHub reports none). It is read through `gh api` or WebFetch and its
+  source files are **never stored** — not cloned, not downloaded, not saved into `.cache`
+  (an earlier session saved nine there; they were removed).
+- **Data the project acquires may be used — in the repository, in rules, in data files —
+  so long as where it came from is recorded with it.** That is the user's standard, set
+  on 29 Sep 2026, and provenance is the part that matters most: a data file says its
+  source (disc, decomp commit, wiki revision, measurement), and a figure in a comment or in
+  `OUTSTANDING.md` says what it was read off or measured over. The two files extracted
+  from the decomp, `src/data/move-ids.json` and `src/data/special-states.json`, record
+  the commit they were read at, so they meet it (`OUTSTANDING.md` section 9).
   - To read a file, pipe it straight into `grep`, `sed` or `awk`:
     `gh api -H "Accept: application/vnd.github.raw" repos/doldecomp/melee/contents/<path>`.
     To find a function's callers:
@@ -193,8 +194,8 @@ upstream singles behaviour). Both must pass.
   worth keeping from the disc.
 - `build-framedata-disc.mjs` serialises `framedata-disc.json` **by hand**, not through
   `JSON.stringify`. A new key has to be added in two places or the file silently omits
-  it while reporting success — which is why the extractor's `hitGroup`, and the slot each
-  throw hitbox writes to, are in none of its entries.
+  it while reporting success — which is why the extractor's `hitGroup` is in none of its
+  entries, and why a throw hitbox's slot was not either until it was added in both places.
 
 ## Constraints
 

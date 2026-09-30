@@ -23,8 +23,8 @@
 //           charging sets the animation rate to 0 (ft_0DF0.c), for one frame more than the
 //           frames charged. Checked: the damage must be within the move's largest hitbox
 //           times the charge those frames allow, (damageMul - 1) x frames / holdFrame + 1,
-//           taking the command's charge_rate as 350 and charge_frames as 60 -- the values
-//           that fit the sixteen exactly, not read off the disc.
+//           with the command's charge_rate 350 and charge_frames 60 -- what command 56
+//           carries on every smash on the disc (framedata-disc.json's smashCharge).
 //   lasers  Fox's or Falco's back, up or down throw, which fire lasers of 2 each ("Fox
 //           (SSBM)/Up throw" and the rest, cited at resolveViaThrowLaser) that the throw's
 //           damage range does not include. Configuration only.
@@ -95,8 +95,8 @@ const CHARACTER_FILES = {
   PlGw: "Mr. Game & Watch", PlGn: "Ganondorf", PlFe: "Roy", PlFc: "Falco",
 };
 
-// Every character's slot-1 throw hitbox damage, by the subaction that writes it, read off
-// the disc -- build-framedata-disc.mjs does not write the slot out.
+// Every character's slot-0 and slot-1 throw hitbox damage, by the subaction that writes
+// it, read straight off the disc.
 async function readSlotOne() {
   const { extractHitboxes } = await import("./extract-hitboxes.mjs");
   const fd = fs.openSync(iso, "r");

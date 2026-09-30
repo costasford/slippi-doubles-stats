@@ -714,6 +714,35 @@ export function getMoveDamageRange(characterName, actionStateId) {
 }
 
 /**
+ * A smash attack's charge, as the disc gives it: the damage multiplier a full charge
+ * reaches and the frames that takes, from command 56 in the move's own subaction
+ * (SMASH_CHARGE in scripts/extract-hitboxes.mjs; the layout is lb/types.h's
+ * smash_charge_0). ftAction_80073008 passes charge_rate / 256 as the multiplier, and
+ * ftCo_800DEEB8 (ft_0DF0.c) scales a released smash's damage by
+ * (multiplier - 1) * (frames charged / chargeFrames) + 1. Every smash on the disc carries
+ * the same 350 and 60, so a full charge is x1.3671875 over 60 frames.
+ *
+ * Found through the same entries getMoveDamageRange uses, so a character's own smash
+ * states -- Peach's three forward-smash weapons, Ness's and Mr. Game & Watch's smashes --
+ * are covered as well as the common ones.
+ *
+ * @returns {{ multiplier: number, chargeFrames: number } | null}
+ */
+export function getSmashCharge(characterName, actionStateId) {
+  if (DISC_DISABLED) return null;
+  const moves = movesFor(characterName);
+  if (!moves) return null;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
+  const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
+  for (const move of entries) {
+    const charge = move?.subactionIndex == null ? null : character?.[move.subactionIndex]?.smashCharge;
+    if (charge?.chargeFrames > 0) return { multiplier: charge.chargeRate / 256, chargeFrames: charge.chargeFrames };
+  }
+  return null;
+}
+
+/**
  * Could a hitbox of this action state's move be electric?
  *
  * It matters because electric is the one element that changes how long the

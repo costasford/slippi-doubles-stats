@@ -83,6 +83,7 @@ let characters = 0;
 let moves = 0;
 let hitboxes = 0;
 let throwHitboxes = 0;
+let smashCharges = 0;
 for (const [code, character] of Object.entries(CHARACTERS)) {
   const entry = files.get(`${code}.dat`);
   if (!entry) {
@@ -139,11 +140,15 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
     // vendored data has carried all along -- checked on 17 throws across five
     // characters and right every time, Fox 3/2/2/1, Marth 4/4/4/5, Jigglypuff
     // 5/10/11/2, Falcon 4/4/3/7, and Falcon Dive's 12. The other is the same on all
-    // four of a character's throws, at 3 damage and the Sakurai angle, which is the
-    // thrown body rather than the release.
+    // four of a character's throws, at 3 damage and the Sakurai angle. This said it was
+    // the thrown body; it is not. It sits in slot 1, and ftCo_800DE854 (ftCo_Thrown.c)
+    // puts slot 1 onto the fighter being held or thrown when their holder is hit -- a
+    // grab writes one there too, 2 damage or 6 for Sheik and Jigglypuff (OUTSTANDING.md
+    // 2e). So the slot is written out: it is what says which hitbox that is.
     const thrown = parsed.throws.get(index) ?? [];
     if (thrown.length) {
       bySubaction[index].throwHitboxes = thrown.map((h) => ({
+        slot: h.id,
         damage: h.damage,
         angle: h.angle,
         knockbackGrowth: h.knockbackGrowth,
@@ -152,6 +157,14 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
         element: h.element,
       }));
       throwHitboxes += thrown.length;
+    }
+    // A smash attack's charge, from command 56 (see SMASH_CHARGE in extract-hitboxes.mjs):
+    // the damage multiplier a full charge reaches is chargeRate / 256, over chargeFrames
+    // frames, held at animation frame `frame`. Only on subactions already listed here.
+    const charge = parsed.charges?.get(index);
+    if (charge) {
+      bySubaction[index].smashCharge = { frame: charge.frame, chargeFrames: charge.chargeFrames, chargeRate: charge.chargeRate };
+      smashCharges++;
     }
     moves++;
     hitboxes += list.length;
@@ -179,24 +192,28 @@ for (const [c, character] of names.entries()) {
     for (const [h, hitbox] of entry.hitboxes.entries()) {
       lines.push(`          ${JSON.stringify(hitbox)}${h < entry.hitboxes.length - 1 ? "," : ""}`);
     }
-    if (entry.hitboxes.length) lines.push(`        ]${entry.throwHitboxes ? "," : ""}`);
-    else if (entry.throwHitboxes) lines[lines.length - 1] += ",";
+    const more = entry.throwHitboxes || entry.smashCharge;
+    if (entry.hitboxes.length) lines.push(`        ]${more ? "," : ""}`);
+    else if (more) lines[lines.length - 1] += ",";
     // A throw release, where the subaction has one. This writer emits the keys it knows
     // about rather than stringifying the object, so a new key has to be added here as
     // well as above -- the first build after adding one wrote 0 of them for exactly
-    // that reason, silently, with the object correct and the file missing it.
+    // that reason, silently, with the object correct and the file missing it. (The
+    // extractor's hitGroup was dropped the same way, and is still.)
     if (entry.throwHitboxes) {
       lines.push('        "throwHitboxes": [');
       for (const [t, hitbox] of entry.throwHitboxes.entries()) {
         lines.push(`          ${JSON.stringify(hitbox)}${t < entry.throwHitboxes.length - 1 ? "," : ""}`);
       }
-      lines.push("        ]");
+      lines.push(`        ]${entry.smashCharge ? "," : ""}`);
     }
+    // A smash attack's charge -- the second key added here as well as above.
+    if (entry.smashCharge) lines.push(`        "smashCharge": ${JSON.stringify(entry.smashCharge)}`);
     lines.push(`      }${i < indices.length - 1 ? "," : ""}`);
   }
   lines.push(`    }${c < names.length - 1 ? "," : ""}`);
 }
 lines.push("  }", "}");
 fs.writeFileSync(OUT, lines.join("\n") + "\n", "utf8");
-console.log(`\n${characters} characters, ${moves} subactions with a hitbox, ${hitboxes} hitboxes, ${throwHitboxes} throw hitboxes`);
+console.log(`\n${characters} characters, ${moves} subactions with a hitbox, ${hitboxes} hitboxes, ${throwHitboxes} throw hitboxes, ${smashCharges} smash charges`);
 console.log(`written to ${OUT}`);
