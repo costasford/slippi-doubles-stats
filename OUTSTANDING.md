@@ -354,9 +354,12 @@ What remains, at HEAD:
   hits that share no shape, one of them the measured-and-rejected phantom fix (section 2);
 - 87 labelled errors (item 4), four of them made by section 2c's two launch rules;
 - 209 labelled hits nobody answers (section 2d);
-- two things about the game's own arithmetic that are not yet understood: what puts
-  observed damage above a move's largest nominal damage (section 2e), and the launch
-  residue near 0.17 (section 2c, "What is still open");
+- what puts observed damage above a move's largest nominal damage on the ~450 answers move
+  timing withdraws at 1.01: three mechanisms of the game explain all sixteen hits the
+  ceiling decides (section 2e), and whether they explain the ~450 has not been measured;
+- modelling those mechanisms — the holder's slot-1 hitbox and smash charge — in move
+  timing's damage range, so that the ceiling can come down on understanding (section 2e);
+- the launch residue near 0.17 (section 2c, "What is still open"), not yet understood;
 - leads with a population attached that nobody has built or netted: a rule for
   `sharedVictim` frames on Melee's largest-knockback pick (item 4), the global "your
   hitbox did not land" preference (the third pass), the side rule as positive evidence
@@ -724,6 +727,14 @@ hitbox's `knockbackGrowth`, `b` its `baseKnockback`. Weight-set knockback replac
 the percent-dependent part: `p` is fixed at 10 and `d` at `weightSetKnockback`, so
 a Shine launches the same at 0% as at 100%.
 
+**Which percent, exactly** — read in the decomp since. `ftColl_80079AB0` computes `p` as
+`ftColl_GetDamageCount`, which is the percent before the frame cast to a whole number, plus
+`x1838_percentTemp`, the damage every hit landing that frame has added (`ftcoll.c`; the
+accumulator is reset every frame in `fighter.c`). So "the percent after the hit" is right
+up to the fraction of the percent before it, and on a frame where two hits land it
+includes both. `src/knockback.mjs` uses the unfloored percent; what the difference is worth
+has not been measured.
+
 ### Which inputs the formula takes, settled by measuring all three readings
 
 Over labelled hits from single-hitbox moves, 200 replays
@@ -1049,10 +1060,11 @@ at least now a named reason rather than residue.
 > between entries, so no hit is computed "against the percent at that moment". The
 > explanation could never have covered f3906 either: set knockback reads no percent at all
 > (the formula at the top of this section, and the weight-set branch of `ftColl_80079AB0`,
-> which puts a fixed `x118` where the percent would go). What `x1838_percentTemp` holds
-> when the loop runs — the percent before this frame's hits, or after them — has not been
-> traced. That, with which hit's launch the record ends up naming, is the real open
-> question on these frames.
+> which puts a fixed `x118` where the percent would go). *Traced since:* `x1838_percentTemp`
+> is the damage every hit has added that frame, so each entry's knockback reads the same
+> total — the whole-number percent before the frame plus all of this frame's damage (see
+> "Which percent, exactly", above). Which hit's launch the record ends up naming is the
+> open question left on these frames.
 
 The third is a fix waiting in the state mapping, not here.
 
@@ -1060,8 +1072,9 @@ The third is a fix waiting in the state mapping, not here.
 
 - ~~**Sequential percent on a two-hit frame.**~~ **Superseded** — see "The errors the two
   rules make" above. Melee computes every hit on the frame against one value and keeps
-  the largest; it does not apply them in order against a changing percent. What stays
-  open is which percent that one value is, and which hit's launch the record names.
+  the largest; it does not apply them in order against a changing percent. That value is
+  traced ("Which percent, exactly"); what stays open is which hit's launch the record
+  names.
   (This read: "Melee applies them in order, each against the percent at that moment ...
   this may be a floor rather than a gap.")
 - ~~**The horizontal sign is genuinely two-way.**~~ **Solved — see 8c.** This read
@@ -1312,7 +1325,57 @@ damage actually applied, `(int)(dmg / 3 + 3)`, which is 3 only below 3 damage. S
 that froze them applied less than 3, while the percent rose by 3.36 to 3.41: either a
 second source added the rest on the same frame, or something scales the percent without
 scaling the freeze. Which, has not been checked. Nor have the five smashes been checked
-against the charge they were held for.
+against the charge they were held for. *Both have been checked since, and all sixteen are
+explained: see the next subsection. The table above counts five smashes; two of them turned
+out to be two-source frames rather than charge.*
+
+### The sixteen, explained: three things Melee does, none of them a multiplier
+
+First what it is not. **No replay in this collection scales damage.** Melee multiplies a hit
+by a game-wide damage ratio and by each player's offense and defense ratios, and every
+replay records them in its game-start block. Over all 5,362 replays the damage ratio is 1,
+and every one of 21,448 player slots has an offense ratio, a defense ratio and a model scale
+of 1 (`scripts/probe-game-settings.mjs`, 48 s, headers only).
+
+Each of the sixteen was then looked at frame by frame (`scripts/probe-ceiling-hits.mjs`
+over the two arms' open lists) and checked against the decomp and the disc:
+
+| mechanism | n | the arithmetic |
+|---|---|---|
+| **a holder is hit while holding**, and the fighter they hold takes the holder's own grab or throw hitbox as well | 9 | thrown fighters whose thrower was Shined: 2.50 (the Shine, halved) + 3 = 5.50, three times, and with a staled Shine 2.275 + 3 × 0.98 = 5.22. Grabbed fighters: 1.365 + 2 = 3.37 and 3.36, 1.41 + 2 = 3.41 (Fox down aerials), 1.32 + 2 = 3.32 (a Falco laser), and with a Sheik holding, 5.50 + **6** = 11.50 (a Luigi back aerial) |
+| **two damage sources on one frame** | 4 | Falco's up tilt and Jigglypuff's down aerial each landing on the other's target as well: Luigi took 8.28 + 1.82 = 10.10. A Jigglypuff forward smash 17 plus a Captain Falcon jab: 19. A Fox up smash whose own freeze of 7 caps its share at 12 to 15, beside a Jigglypuff freezing fresh. A Sheik down-throw release 3 plus a Falco laser on the Peach being thrown: 5.67 |
+| **smash charge** | 3 | DK down smash, 18 frames: 16 → 17.76 and 14 → 15.54, on its two victims. Luigi forward smash, 37 frames: 13 → 15.94. Falco forward smash, 22 frames: 17 → 17.55 with a stale factor of 0.91 |
+
+**The holder mechanic, traced in the decomp and confirmed on the disc.** When a held or
+thrown fighter's holder has been hit and launched, the held fighter's `ftCo_8008EC90`
+(`ftCo_Damage.c`) calls `ftCo_800DE854` (`ftCo_Thrown.c`) — the neighbouring branch is the
+one that shares the freeze instead, section 2b's holder mechanic. `ftCo_800DE854` takes the
+holder's throw hitbox in **slot 1** (`thrower_fp->xDF4[1]`), computes a launch from it, puts
+its damage straight onto the held fighter (`Fighter_UnkTakeDamage_8006CC30`) and credits it
+to the holder (`ftColl_8007891C`). On the disc (`scripts/probe-throw-slots.mjs`) every grab
+writes one throw hitbox, to slot 1 — 2 damage for Marth, Fox, Falco and Captain Falcon, 6
+for Sheik and Jigglypuff — and every throw writes its release to slot 0 and a 3-damage
+hitbox to slot 1. The held fighter's own hit is halved as usual (`x128`, in
+`ftColl_800765F0`). Nothing in this project models the transfer, which is why move timing
+needs headroom above nominal on these hits. It also corrects section 8b, which read the
+3-damage slot-1 hitbox as the thrown body.
+
+**Smash charge, traced in the decomp.** A released smash's damage is multiplied by
+`(damageMul − 1) × (frames / holdFrame) + 1` (`ftCo_800DEEB8`, `ft_0DF0.c`). `damageMul` and
+`holdFrame` come from the move's own subaction command, as `charge_rate / 256` and
+`charge_frames` (`ftaction.c`), and `frames` counts up while A is held, capped at
+`holdFrame`. Charging sets the animation rate to 0, so **the charge is visible in the
+replay**: the attacker's `actionStateCounter` holds still, for one frame more than the
+frames charged. The three fits take a `charge_rate` of 350 (so 1.3671875) and
+`charge_frames` of 60 — the values that make them exact, not yet read off the disc — and
+the Falco's 0.91 is inferred, not checked against the stale queue.
+
+**Two-source frames** are the shape item 4 of "The path to 100%" traced: the percent moves
+by the sum, and Melee credits the larger knockback (`ftColl_8007A06C`).
+
+So the sixteen hits the ceiling decides are three mechanisms of the game, and none is a
+multiplier the model is missing. Whether the same three account for the ~450 answers move
+timing withdraws at 1.01 has not been measured.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -1669,6 +1732,13 @@ throws — 3 damage at the Sakurai angle, growth 100, base 60 for Fox and 40 for
 (rechecked for this audit, and Jigglypuff's is base 40 too) — which is what the thrown
 body rather than the release would look like. That reading is an interpretation of the
 numbers, not something traced in the decomp.
+
+> **Superseded** (section 2e): the decomp and the disc settle what this hitbox is. It is the
+> throw's **slot-1** hitbox, and `ftCo_800DE854` applies it to the thrown fighter when the
+> thrower is hit mid-throw; every grab carries one in the same slot, 2 damage or 6 for
+> Sheik and Jigglypuff. It is not the thrown body. `build-framedata-disc.mjs` does not write
+> the slot out, so `framedata-disc.json` cannot show it; `scripts/probe-throw-slots.mjs`
+> reads it off the disc.
 
 **What it bought, netted over the whole collection** (0eaddcc; the table is kept above
 `LAUNCH_GUARDS` in `src/resolveAttacker.mjs`, and in section 2c). Only the release is

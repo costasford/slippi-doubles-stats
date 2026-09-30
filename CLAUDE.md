@@ -193,8 +193,8 @@ upstream singles behaviour). Both must pass.
   worth keeping from the disc.
 - `build-framedata-disc.mjs` serialises `framedata-disc.json` **by hand**, not through
   `JSON.stringify`. A new key has to be added in two places or the file silently omits
-  it while reporting success — which is why the extractor's `hitGroup` is in none of the
-  6,705 hitboxes.
+  it while reporting success — which is why the extractor's `hitGroup`, and the slot each
+  throw hitbox writes to, are in none of its entries.
 
 ## Constraints
 

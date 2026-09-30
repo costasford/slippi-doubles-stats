@@ -1,0 +1,61 @@
+// Which slot does each throw hitbox (command 34) write to?
+//
+// When a held or thrown fighter's holder is hit, ftCo_800DE854 (ftCo_Thrown.c) applies
+// the holder's slot-1 throw hitbox, thrower_fp->xDF4[1], to the fighter they hold: its
+// damage goes straight onto them and is credited to the holder. Which hitbox sits in slot
+// 1 is on the disc, in the command's 3-bit slot field -- which extract-hitboxes.mjs
+// decodes as `id` and build-framedata-disc.mjs does not write out, so it is read here.
+//
+// Every grab (Catch, CatchDash) writes one throw hitbox, to slot 1: 2 damage for Marth,
+// Fox, Falco and Captain Falcon, 6 for Sheik and Jigglypuff. Every throw writes its
+// release to slot 0 and a 3-damage hitbox to slot 1.
+//
+// Read-only: prints, writes nothing.
+//
+// Usage: node scripts/probe-throw-slots.mjs "<disc image>" [PlMs,PlFx,...]
+import fs from "node:fs";
+import { extractHitboxes } from "./extract-hitboxes.mjs";
+
+const iso = process.argv[2];
+if (!iso) {
+  console.error('usage: node scripts/probe-throw-slots.mjs "<disc image>" [PlMs,PlFx,...]');
+  process.exit(2);
+}
+const codes = (process.argv[3] ?? "PlMs,PlFx,PlFc,PlCa,PlSk,PlPr").split(",");
+const fd = fs.openSync(iso, "r");
+const read = (offset, length) => {
+  const buf = Buffer.alloc(length);
+  fs.readSync(fd, buf, 0, length, offset);
+  return buf;
+};
+// The file system table, exactly as scripts/build-framedata-disc.mjs reads it.
+const header = read(0, 0x440);
+const fst = read(header.readUInt32BE(0x424), header.readUInt32BE(0x428));
+const entryCount = fst.readUInt32BE(8);
+const stringTable = entryCount * 12;
+const nameAt = (o) => {
+  let end = stringTable + o;
+  while (end < fst.length && fst[end] !== 0) end++;
+  return fst.subarray(stringTable + o, end).toString("latin1");
+};
+const files = new Map();
+for (let i = 1; i < entryCount; i++) {
+  const at = i * 12;
+  if (fst[at] === 1) continue;
+  files.set(nameAt((fst[at + 1] << 16) | (fst[at + 2] << 8) | fst[at + 3]), { offset: fst.readUInt32BE(at + 4), size: fst.readUInt32BE(at + 8) });
+}
+for (const code of codes) {
+  const entry = files.get(`${code}.dat`);
+  if (!entry) {
+    console.log(`${code}: not on the disc`);
+    continue;
+  }
+  const parsed = extractHitboxes(read(entry.offset, entry.size));
+  const parts = [];
+  for (const [index, list] of parsed.throws) {
+    const name = (parsed.names.get(index) ?? "").replace(/^Ply\w+5K_Share_ACTION_/, "").replace(/_figatree$/, "");
+    if (!/^(Catch|CatchDash|Throw[FBHL])/.test(name)) continue;
+    parts.push(`${name}[${list.map((h) => `slot ${h.id}: ${h.damage}`).join(", ")}]`);
+  }
+  console.log(`${code.padEnd(5)} ${parts.join("  ")}`);
+}
