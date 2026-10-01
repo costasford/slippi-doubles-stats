@@ -396,13 +396,13 @@ errors, a class nothing here models.
 **The plan.**
 
 1. **Phase 0, the ledger** — done, above. Re-run it on every arm that ships.
-2. **Phase 1, the data decision.** Several classes turn on who connected on a frame, which
-   every freeze rule infers from whether a fighter's percent rose; the replay records it
-   directly in a state bit nothing reads (8h, *defender in hitlag*). Calibrate that bit on
-   a subset against frames whose answer is known, and count what it would decide in the
-   ledger. Extending the frame cache with it, the hitstun reading and the item bytes means
-   re-parsing every replay — hours, and 70 GB rewritten — so that is a check-in with the
-   user, taken once, not per thread.
+2. **Phase 1, the data decision** — done (8h). *Defender in hitlag* agrees with the percent
+   on 99.86% of fresh freezes and cannot mark a fighter hit and hitting at once, so it does
+   not justify re-parsing every replay. *Is offscreen* does bear on the ledger: 42 of the 56
+   ticks have the victim offscreen, 24 of them 53-58 frames into the spell. Whether to read
+   raw flags in the frame cache (hours, 70 GB rewritten) and in the shipped tool is the
+   user's decision, and the tick class waits on it and on the glass timer in the decomp;
+   nothing else does.
 3. **Phase 2, mechanisms, one per commit, in the ledger's order** — errors before open hits,
    wrong answers being worse than none: two hits on one frame (which also settles the
    ceiling, section 2e); the 1.00 ticks (cheap to identify, a fifth of the residue);
@@ -2335,6 +2335,26 @@ What these could do is a set of leads, none tested:
   and no mechanism is attached to the cluster here.
 - A turnip's damage depends on its face and a charge shot's on its power; the item rules
   weigh both against one largest figure times the ceiling.
+
+**The flags, read** (`scripts/probe-state-flags.mjs`, raw through slippi-js's own event
+iterator, over the 245 games that hold the residue ledger's 300 hits — 9.7 million
+fighter-frames):
+
+- The mapping is right: *in hitlag* agrees with `hitlagRemaining > 0` on every one of them.
+- **Defender in hitlag is reliable and nearly redundant.** On 95,873 fresh freezes it is set
+  for 41,914 of the 42,045 fighters who took damage on the frame and 2 of the 53,828 who did
+  not — the percent already says the same on 99.86% of them. And it cannot mark the case the
+  two-hit residue needs, a fighter hit *and* hitting on one frame: the bit is simply set. So
+  it does not justify re-parsing every replay, and the first lead above is closed.
+- **Is offscreen (flags 5, `0x80`) accounts for most of the ledger's tick1 class.** Of the 56
+  hits of exactly 1.00 with no freeze, 42 have the victim offscreen on the frame and the one
+  before. And they land at a time, not at random: 24 of the 42 come 53 to 58 frames into the
+  victim's offscreen spell, 10 of them at exactly 56. That fits the glass's point a second
+  (`src/magnifyingGlass.mjs`) landing on victims its classifier skips by design — those in a
+  damage state, tumbling off the screen. It is not yet a finding: the peak is at 56, not 60;
+  only 8 of the 42 have another 1.00 sixty frames away; the glass's timer has not been read
+  in the decomp; and the 14 that are not offscreen are unexplained. Using the bit at all
+  means reading raw bytes the frame cache does not keep — a decision for the user.
 
 ### The order these are worth doing
 
