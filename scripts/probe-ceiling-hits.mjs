@@ -7,7 +7,11 @@
 // is how a smash's charge shows: charging sets the animation rate to 0 (ft_0DF0.c), so the
 // counter holds still -- for one frame more than the frames charged.
 //
-// Reads the frame cache only. Prints characters and ports, never names or codes.
+// Reads the frame cache only. Prints characters and ports, never names or codes, and names
+// a replay by Slippi's timestamp -- or by a hash where the file was renamed, since some
+// were renamed to the players' tags and this used to print the file name whole
+// (scripts/lib/replay-label.mjs). Works on error lists as well as open lists: any two
+// lists of hits with file, frame, victim and truth.
 //
 // Usage: node scripts/probe-ceiling-hits.mjs <open list A> <open list B> [folder]
 //   e.g. .cache/ceil-1.01/instance-open-labelled.json .cache/head-e3bbc13/instance-open-labelled.json
@@ -17,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { characters } from "@slippi/slippi-js/node";
 import { getMoveDamageRange } from "../src/framedata.mjs";
 import * as fc from "./lib/frame-cache.mjs";
+import { replayLabel } from "./lib/replay-label.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [listA, listB, root = "D:/Slippi/doubles"] = process.argv.slice(2);
@@ -38,7 +43,7 @@ console.log(`${hits.length} labelled hits open in ${path.basename(path.dirname(l
 for (const hit of hits) {
   const game = fc.read(dir, fullPath.get(hit.file));
   if (!game) {
-    console.log(`\n${hit.file}: not in the frame cache`);
+    console.log(`\n${replayLabel(hit.file)}: not in the frame cache`);
     continue;
   }
   const name = new Map(game.settings.players.map((p) => [p.playerIndex, characters.getCharacterInfo(p.characterId)?.name ?? "?"]));
@@ -48,7 +53,7 @@ for (const hit of hits) {
   const v = hit.victim;
   const a = hit.truth;
   const vic = P(k, v);
-  console.log(`\n== ${hit.file} f${k}: p${a} ${name.get(a)} -> p${v} ${name.get(v)}${team.get(a) === team.get(v) ? " (teammate)" : ""}, damage ${hit.dmg}`);
+  console.log(`\n== ${replayLabel(hit.file)} f${k}: p${a} ${name.get(a)} -> p${v} ${name.get(v)}${team.get(a) === team.get(v) ? " (teammate)" : ""}, damage ${hit.dmg}`);
   const pct = [];
   for (let t = k - 3; t <= k + 2; t++) pct.push(`${t === k ? "[" : ""}${fmt(P(t, v)?.percent)}${t === k ? "]" : ""}`);
   console.log(`   victim  percent ${pct.join(" ")}  state ${P(k - 1, v)?.actionStateId}->${vic?.actionStateId}  hitlag ${fmt(P(k - 1, v)?.hitlagRemaining, 0)}->${fmt(vic?.hitlagRemaining, 0)}  lastHitBy p${vic?.lastHitBy}`);

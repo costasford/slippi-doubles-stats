@@ -115,7 +115,21 @@ documented it in forty lines.
   `instance-open-labelled.json` as well. And read both arms' per-method tables before
   concluding anything. `MOVE_DAMAGE_CEILING` at 1.01 netted twelve right answers lost;
   the tables showed move timing withdrawing 452 answers and other rules answering 445
-  again.
+  again. `node scripts/net-arms.mjs <baseline arm> <arm>` does all of this for two arms
+  kept under `.cache`: the ALL rows, every method that moved, and the error and open lists
+  hit by hit.
+- **Which rule answered a hit** is recorded only when the answer was wrong. To see who
+  answers the hits two arms disagree on — the ones a change would cost —
+  `node scripts/probe-answering-rule.mjs <arm A> <arm B>` re-runs the resolver on those
+  frames, blinded as the harness blinds it, under whatever `SDS_*` switches are set.
+- **Two hits on one frame show in the freeze.** The victim's hitlag is
+  `floor(d/3 + 3)`, d the largest single hit's whole damage (`ftColl_80076640` keeps the
+  largest truncated damage of the frame's hits in `x183C_applied`, whichever hit wins the
+  credit, and their sum in `x1838_percentTemp`) — times 1.5 for an electric
+  hit and cut to 2/3 for a crouching victim (`OUTSTANDING.md` 2b) — so a victim neither
+  crouching nor shocked who froze 6 after taking 12.24 was not hit once for 12.24 (that
+  freezes 7).
+  Check a ceiling-band hit this way before calling it anything else (`OUTSTANDING.md` 2e).
 
 ## The error-list trap
 
@@ -183,6 +197,13 @@ upstream singles behaviour). Both must pass.
     `gh api -X GET search/code -f q='<symbol> repo:doldecomp/melee' --jq '.items[].path'`.
   - Its names are the decompilers' inferences. A field named `unk_*` is one they could
     not identify, and a meaning read off a name is a guess until something checks it.
+- **The Slippi wiki** (`project-slippi/slippi-wiki`) specifies the replay format in
+  `SPEC.md`: every field a replay carries, with the version that added it. It has **no
+  licence**; read it like the decomp, through `gh api`, never stored, and cite the commit.
+  slippi-js does not parse every field it lists — the five state-bit-flag bytes of the
+  post-frame, for one — so check the parser (`slpReader.cjs`) before concluding a field is
+  unavailable, and the frame cache's `POST_FIELDS` before concluding the code has it
+  (`OUTSTANDING.md` 8h).
 - **slippi-js**: `src/data/framedata.json` is a byte-for-byte copy of the move data
   bundled in `@slippi/slippi-js`, LGPL-3.0-or-later like this repository; the header of
   `src/framedata.mjs` says why it is vendored.

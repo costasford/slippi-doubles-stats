@@ -440,7 +440,10 @@ export function extractHitboxes(data) {
         continue;
       }
       if (id === SET_THROW_HITBOX) {
-        throwHitboxes.push(readThrowHitbox(offset));
+        // `frame` is the animation frame the command runs on: a hitbox in slot 1 is what
+        // ftCo_800DE854 hands a held fighter when their holder is launched, and until a
+        // throw's own command runs, the slot still holds the grab's.
+        throwHitboxes.push({ ...readThrowHitbox(offset), frame: Math.max(0, frame) });
         offset += FIGHTER_CMD_WORDS[id - 10] * 4;
         continue;
       }

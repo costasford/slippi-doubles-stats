@@ -70,6 +70,7 @@ const rootOffset = data.readUInt32BE(rootStart);
 const commonOffset = data.readUInt32BE(DATA + rootOffset);
 const f32 = (offset) => data.readFloatBE(DATA + commonOffset + offset);
 const u32 = (offset) => data.readUInt32BE(DATA + commonOffset + offset);
+const i32 = (offset) => data.readInt32BE(DATA + commonOffset + offset);
 
 console.log(`${discId}, PlCo.dat ${entry.size} bytes: ftLoadCommonData @0x${rootOffset.toString(16)}, ftCommonData @0x${commonOffset.toString(16)}\n`);
 
@@ -105,6 +106,8 @@ const FIELDS = [
   ["knockback", 0x128, "f", "the damage a hit on a grabbed victim deals to everyone but their holder"],
   ["the meteor flag", 0x7e8, "u", "unk_kb_angle_min -- ftColl_8007AC68's lower bound"],
   ["the meteor flag", 0x7ec, "u", "unk_kb_angle_max -- its upper bound"],
+  ["the holder transfer", 0x3c0, "i", "a held fighter hit for less than this in one frame can take their holder's slot-1 hitbox too -- inlineB1"],
+  ["the holder transfer", 0x140, "f", "knockback over a fighter's own armour that counts as launched -- inlineB0"],
 ];
 let group = null;
 for (const [g, offset, kind, what] of FIELDS) {
@@ -112,7 +115,7 @@ for (const [g, offset, kind, what] of FIELDS) {
     console.log(`\n${g}`);
     group = g;
   }
-  const value = kind === "u" ? String(u32(offset)) : f32(offset).toFixed(kind === "rad" ? 8 : 6);
+  const value = kind === "u" ? String(u32(offset)) : kind === "i" ? String(i32(offset)) : f32(offset).toFixed(kind === "rad" ? 8 : 6);
   const extra = kind === "rad" ? `  = ${((f32(offset) * 180) / Math.PI).toFixed(4)} deg` : "";
   console.log(`  +${offset.toString(16).toUpperCase().padEnd(4)} ${value.padStart(12)}${extra.padEnd(18)}  ${what}`);
 }

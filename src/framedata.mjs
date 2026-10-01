@@ -901,17 +901,60 @@ const THROW_STATE_ACTIONS = {
  * every rule that asks where a hitbox reached would be handed a shape with no bone, no
  * size and no offsets. Ask for them on purpose or not at all.
  *
- * Each throw has two. The first is the release, whose damage matches the figure
- * getThrowReleaseDamage has carried all along -- checked on 17 throws across five
- * characters and right every time. The second is identical across all four of a
- * character's throws, at 3 damage and the Sakurai angle, which is the thrown body rather
- * than the release.
+ * A throw has two, in slots 0 and 1 (`slot`). Slot 0 is the release, whose damage
+ * matches the figure getThrowReleaseDamage has carried all along -- checked on 17 throws
+ * across five characters and right every time. Slot 1 is 3 damage at the Sakurai angle on
+ * every throw but Donkey Kong's forward throw, the lift into his carry, which writes 10 to
+ * slot 1 and nothing to slot 0. This comment used to call slot 1 the thrown body. It is
+ * not: it is what the thrower hands the fighter they hold if the thrower is launched
+ * mid-throw (getHoldTransfer, below).
  *
  * @returns {object[] | null} the hitboxes, or null where this state releases nothing
  */
 export function getThrowHitboxes(characterName, actionStateId) {
   const action = THROW_STATE_ACTIONS[actionStateId];
   return action ? discHitboxesByActionName(characterName, action, "throwHitboxes") : null;
+}
+
+/**
+ * The damage a holder in this state hands the fighter they hold, if the holder is
+ * launched while holding them.
+ *
+ * ftCo_800DE854 (ftCo_Thrown.c) puts the holder's slot-1 throw hitbox, `xDF4[1]`, onto
+ * the held fighter: its damage on top of theirs, and its knockback in place of it. The
+ * slot holds what the holder's last SetThrowHitbox command wrote there
+ * (scripts/probe-throw-slots.mjs, every character on the disc):
+ *
+ *   - a grab writes it, 2 or 6 by character, during Catch or CatchDash, on the frame its
+ *     grab box first comes out -- on every character -- so it is written by the first
+ *     frame anybody could be caught. The two agree on every character but Yoshi, whose
+ *     dash grab writes 3 and standing grab 2, so both are returned rather than working
+ *     out which grab it was.
+ *   - a throw writes its own, 3 (10 for Donkey Kong's forward throw), on its first frame
+ *     -- except Pikachu's and Pichu's forward, back and up throws, on frames 2 and 3.
+ *     Until then the slot still holds the grab's. Not modelled.
+ *
+ * `stales` says whether the damage was staled. ftColl_8007ABD0 stales a throw hitbox's
+ * damage when the command writes it (ft_80089228), by the move the holder is in then. A
+ * grab's move id is 1, which never stales (staleFactor); a throw's is its own, so a throw's
+ * slot-1 damage is anywhere from 0.55 of the figure to the whole of it.
+ *
+ * @returns {{ damages: number[], stales: boolean } | null} null where the state holds
+ *   nobody, or the disc has no slot-1 hitbox for it
+ */
+export function getHoldTransfer(characterName, holderState) {
+  const slotOne = (action) =>
+    (discHitboxesByActionName(characterName, action, "throwHitboxes") ?? []).filter((hitbox) => hitbox.slot === 1).map((hitbox) => hitbox.damage);
+  // Catch through CatchAttack, the pummel: the states a holder has hold of somebody in.
+  if (holderState >= 0xd4 && holderState <= 0xd9) {
+    const damages = [...new Set([...slotOne("Catch"), ...slotOne("CatchDash")])];
+    return damages.length ? { damages, stales: false } : null;
+  }
+  // The four throws. 356, the Falcon Dive's throw, is in THROW_STATE_ACTIONS and not here:
+  // nobody is held through it the way a grab holds them.
+  const action = holderState >= 0xdb && holderState <= 0xde ? THROW_STATE_ACTIONS[holderState] : null;
+  const damages = action ? slotOne(action) : [];
+  return damages.length ? { damages, stales: true } : null;
 }
 
 /**

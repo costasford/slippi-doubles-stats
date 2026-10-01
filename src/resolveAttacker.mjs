@@ -27,7 +27,7 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer } from "./framedata.mjs";
 import { launchSpeed, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
@@ -272,6 +272,11 @@ function disambiguateByPummelHitFrame(candidates, frame, characterByIndex) {
 const THROW_STATES = [State.THROW_FORWARD ?? 0xdb, State.THROW_BACK ?? 0xdc, State.THROW_UP ?? 0xdd, State.THROW_DOWN ?? 0xde];
 // Victim-side counterpart of each throw, in the same order — a player mid
 // THROW_FORWARD has *their* victim in THROWN_FORWARD, and so on.
+//
+// The decomp has a fifth, 0xf3, ftCo_MS_ThrownlwWomen (ftCommon/forward.h), whose name
+// says a down throw puts some characters in it. Not in these replays: over replays
+// 1700-1999 no fighter is ever in 0xf3, and Peach, Samus, Sheik and Jigglypuff are
+// down-thrown in 0xf2 like everyone else (2,944 frames of it for Jigglypuff).
 const THROWN_STATES = [0xef, 0xf0, 0xf1, 0xf2];
 
 /**
@@ -447,7 +452,7 @@ function reflections(frames, frameNumber, spawnId, owner) {
   return count;
 }
 
-function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber) {
+function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex) {
   if (!prevFrame) return null;
   const victimPrevPost = prevFrame.players[victimIndex]?.post;
   if (!victimPrevPost) return null;
@@ -523,7 +528,10 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, fr
     if (Math.min(dWas, dNow) > ITEM_HIT_RADIUS) continue;
     cap += most(item);
   }
-  if (victimNow && victimNow.percent - victimPrevPost.percent > cap * MOVE_DAMAGE_CEILING + 0.01) return null;
+  const dealt = victimNow ? victimNow.percent - victimPrevPost.percent : null;
+  // An item's hit on a held fighter is halved like anybody's (ftColl_800765F0's item branch),
+  // and a holder launched on the same frame adds their slot-1 hitbox on top (holdTransfer).
+  if (dealt !== null && dealt > cap * MOVE_DAMAGE_CEILING + 0.01 && !transferExplains(dealt, 0, cap * HELD_DAMAGE_SCALE * MOVE_DAMAGE_CEILING + 0.01, holdTransfer(frame, prevFrame, victimIndex, playerIndices, characterByIndex, owner))) return null;
   return { index: owner, method: "item" };
 }
 
@@ -578,8 +586,7 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
       isOnHitFrame(info.name, other) &&
       damage !== null &&
       shineRange !== null &&
-      damage >= minimumDamage(shineRange, prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) : false) &&
-      damage <= shineRange.max * MOVE_DAMAGE_CEILING &&
+      moveCouldDeal(damage, shineRange, prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) : false, shineRange.max, holdTransfer(frame, prevFrame, victimIndex, playerIndices, characterByIndex, otherIdx)) &&
       frozenByOwnHitbox;
     const isCaping =
       (charId === MARIO_CHAR_ID || charId === DR_MARIO_CHAR_ID) &&
@@ -761,7 +768,7 @@ const ITEM_SIGNATURE_RADIUS = 20;
 // does the same -- and in both the item beside the victim carries the very
 // attack instance the game stamps on the damage.
 const ITEM_OWNER_RADIUS = 20;
-function resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices) {
+function resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
   const victimNow = now?.players[victimIndex]?.post;
@@ -785,12 +792,12 @@ function resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIn
     }
     // No ceiling for an item kind with no recorded damage: with nothing to
     // check against, the two signatures above are all there is.
-    if (most > 0 && damage <= most * MOVE_DAMAGE_CEILING + 0.01) owners.add(otherIdx);
+    if (most > 0 && (damage <= most * MOVE_DAMAGE_CEILING + 0.01 || transferExplains(damage, 0, most * HELD_DAMAGE_SCALE * MOVE_DAMAGE_CEILING + 0.01, holdTransfer(now, prev, victimIndex, playerIndices, characterByIndex, otherIdx)))) owners.add(otherIdx);
   }
   return owners.size === 1 ? { index: [...owners][0], method: "item-owner" } : null;
 }
 
-function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices) {
+function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
   const victimNow = now?.players[victimIndex]?.post;
@@ -813,7 +820,7 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
   }
   if (owners.size !== 1) return null;
   const [[owner, most]] = owners;
-  if (damage > most * MOVE_DAMAGE_CEILING + 0.01) return null;
+  if (damage > most * MOVE_DAMAGE_CEILING + 0.01 && !transferExplains(damage, 0, most * HELD_DAMAGE_SCALE * MOVE_DAMAGE_CEILING + 0.01, holdTransfer(now, prev, victimIndex, playerIndices, characterByIndex, owner))) return null;
   return { index: owner, method: "item-signature" };
 }
 
@@ -1019,19 +1026,29 @@ const MOVE_TIMING_LOOKBACK = 4;
 // scoreable range the same three are 504 of the 520 labelled hits in the band this
 // ceiling decides, 450 of them charged smashes (scripts/probe-ceiling-population.mjs).
 //
-// Smash charge is now modelled (chargedMax, below). The ceiling still carries the other
-// two, and lowering it costs exactly those. With charge modelled, over the whole
-// collection:
+// Smash charge is now modelled (chargedMax, below), and so is the holder transfer
+// (holdTransfer). With charge modelled and not yet the transfer, over the whole collection:
 //
-//   ceiling 1.15   197271 right, 86 wrong, 207 open   <- kept
+//   ceiling 1.15   197271 right, 86 wrong, 207 open
 //   ceiling 1.05   197269 right, 81 wrong, 214 open
 //
-// 1.05 removes nine errors that were wrong guesses fitting inside the slop, and in return
-// breaks four right answers and leaves nine open -- the holder-transfer hits of the sixteen
-// (Shines on thrown fighters, down aerials through grabbers) and two-source frames. That
-// lowers the error count without explaining anything, so it is not taken; the way to those
-// nine errors is to model the holder transfer, whose slot-1 hitboxes are now in
-// framedata-disc.json, and then lower the ceiling.
+// 1.05 there removed nine errors, and in return broke four right answers and left nine
+// open -- the holder-transfer hits of the sixteen (Shines on thrown fighters, down aerials
+// through grabbers) and two-source frames. This comment called the nine errors "wrong
+// guesses fitting inside the slop"; looked at, eight are two sources on one frame and the
+// ninth a holder transfer (OUTSTANDING.md 2e). With the transfer modelled too:
+//
+//   ceiling 1.15   197307 right, 81 wrong, 176 open   <- kept
+//   ceiling 1.05   197313 right, 75 wrong, 176 open
+//
+// Every hit 1.05 still changes is a two-source frame -- twelve, more of them won than lost
+// -- or a single source whose rival's move cannot deal the damage on its own -- four. On a
+// two-source frame it refuses whichever move falls short of the sum, and that says nothing
+// about which hit the game credits (the largest knockback, ftColl_8007A06C), so lowering it
+// lowers the error count without explaining anything; it is left at 1.15 for the user to
+// decide. The way down on understanding is to hold a move to the freeze's damage -- the
+// largest hit of the frame, x183C_applied -- rather than the frame's sum, x1838_percentTemp
+// (both kept by ftColl_80076640).
 const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
 
 // A smash's damage rises with its charge, and a range read from the disc's hitboxes is the
@@ -1086,6 +1103,110 @@ const HELD_DAMAGE_SCALE = 0.5;
 function minimumDamage(range, heldByAnother) {
   // A hair under, for float rounding in the recorded percent.
   return range.min * STALE_DAMAGE_FLOOR * (heldByAnother ? HELD_DAMAGE_SCALE : 1) - 0.01;
+}
+
+// The holder transfer. When a held or thrown fighter and their holder are both hit with
+// knockback on one frame, and the hit on the holder launches the holder, ftCo_8008EC90
+// (ftCo_Damage.c) calls ftCo_800DE854 (ftCo_Thrown.c): the holder's slot-1 throw hitbox
+// lands on the held fighter as well, its damage on top of theirs and credited to the
+// holder (getHoldTransfer, in src/framedata.mjs, has what each holder carries there). Two
+// conditions, both read in the decomp:
+//
+//   - the holder is launched: not inlineB0, which lets a hit under their armour through
+//     without releasing anybody;
+//   - the held fighter's damage on the frame, x1838_percentTemp, is under
+//     ftCommonData->x3C0 -- 6, read off the disc (scripts/read-ftcommondata.mjs) -- which
+//     is inlineB1. A held fighter hit for 6 or more is knocked loose by that hit and
+//     nothing is added. (Under 6 with the holder unhurt, they stay held and the holder
+//     freezes with them -- section 2b's shared freeze, the other side of the same test.)
+//     inlineB1 also lets
+//     the transfer through at any damage when the held fighter's winning hit was their
+//     holder's own (x221C_b0, set in ftColl_8007A06C), which is why no candidate is
+//     offered their own holding as a transfer here: a holder's hits are weighed by the
+//     pummel's and the throws' own rules.
+//
+// A hit only reaches both through the link between the two, and that link is exactly the
+// one ftColl_800765F0 halves a hit on a held fighter by: held, and hit by anybody but their
+// holder. So wherever the transfer happened, what the candidate dealt was halved, and the
+// transfer's branch halves the top of a move's range as well as the bottom. The direct
+// branch halves only the bottom, as it always has, not knowing that the link held.
+//
+// It is added and never subtracted: a move that explains the whole damage still does,
+// even where the transfer must have happened. A false from a check like this is read as
+// "did not hit", so the exact model is not used to narrow one (CLAUDE.md, the error-list
+// trap).
+//
+// Measured before it became the default, over the whole collection against the same code
+// without it (.cache/full-ht-115 against .cache/full-charge):
+//
+//   labelled hits   197271 right, 86 wrong, 207 open  ->  197307, 81, 176
+//   broken and flinchless unchanged
+//
+// Hit by hit: five errors fixed and 31 open hits answered, and nothing broken -- no new
+// error, no new open hit, nothing answered differently. All 36 were checked on their
+// frames: the victim held or thrown the frame before, a holder in the matching state hurt
+// and launched on this one, and the victim's share under 6 -- in most of them exactly half
+// what the holder took from the same move. With it off, replays 1700-1999 come out
+// identical to the code before it, hit for hit and method for method. On replays 1-600,
+// scored against lastHitBy: 92171 right, 39 wrong, 114 open -> 92192, 35, 97, four errors
+// fixed and none new, all four the transfer. SDS_NO_HOLD_TRANSFER=1 turns it off.
+const HOLD_TRANSFER_BELOW = 6;
+// The states the link is live in: a fighter pulled in, held or pummelled (CapturePulledHi
+// through CaptureDamageLw) with their holder in Catch through CatchAttack; a thrown one,
+// with their thrower in the matching throw. From CaptureCut on they have been let go.
+const HELD_LINKED = [0xdf, 0xe4];
+const HOLDING_LINKED = [0xd4, 0xd9];
+
+/**
+ * The damage the holder transfer could have added to the victim's on this frame, if
+ * anybody but the candidate held them and was launched -- { min, max } -- or null.
+ */
+function holdTransfer(frame, prevFrame, victimIndex, playerIndices, characterByIndex, candidateIdx) {
+  if (process.env.SDS_NO_HOLD_TRANSFER === "1") return null;
+  const victimWas = prevFrame?.players[victimIndex]?.post;
+  if (!victimWas || !frame) return null;
+  const held = inRange(victimWas.actionStateId, HELD_LINKED);
+  const thrownBy = THROW_STATES[THROWN_STATES.indexOf(victimWas.actionStateId)];
+  if (!held && thrownBy === undefined) return null;
+  let min = Infinity;
+  let max = 0;
+  for (const holderIdx of playerIndices) {
+    if (holderIdx === victimIndex || holderIdx === candidateIdx) continue;
+    const was = prevFrame.players[holderIdx]?.post;
+    const now = frame.players[holderIdx]?.post;
+    // Launched: hurt on this frame, and in a damage animation for it.
+    if (!was || !now || !(now.percent > was.percent) || !inRange(now.actionStateId, DAMAGE_RANGE)) continue;
+    if (held ? !inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId !== thrownBy) continue;
+    const info = infoFor(characterByIndex?.get(holderIdx));
+    const transfer = info ? getHoldTransfer(info.name, was.actionStateId) : null;
+    if (!transfer) continue;
+    for (const damage of transfer.damages) {
+      min = Math.min(min, damage * (transfer.stales ? STALE_DAMAGE_FLOOR : 1));
+      max = Math.max(max, damage);
+    }
+  }
+  return max > 0 ? { min, max } : null;
+}
+
+/**
+ * Could a source that deals a held fighter between lo and hi, with the holder transfer
+ * on top, add up to this damage? Its share is what the transfer leaves, and has to be
+ * under HOLD_TRANSFER_BELOW for the transfer to have happened at all.
+ */
+function transferExplains(damage, lo, hi, transfer) {
+  if (!transfer) return false;
+  const least = Math.max(lo, damage - transfer.max);
+  return least < HOLD_TRANSFER_BELOW && least <= Math.min(hi, damage - transfer.min);
+}
+
+/**
+ * Could a move whose damage runs from range.min to max -- max with any charge already on
+ * it -- have dealt this hit: on its own, or halved on a held fighter with the holder
+ * transfer on top?
+ */
+function moveCouldDeal(damage, range, heldByAnother, max, transfer) {
+  if (damage >= minimumDamage(range, heldByAnother) && damage <= max * MOVE_DAMAGE_CEILING) return true;
+  return transferExplains(damage, minimumDamage(range, true), max * HELD_DAMAGE_SCALE * MOVE_DAMAGE_CEILING, transfer);
 }
 
 // How far back to look for a swing having already connected with the victim.
@@ -1591,6 +1712,8 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // suspect; on replays 401-600, 265 more right, nothing broken or lost.
     const reach = (state) => Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0);
     const heldByAnother = victimWasHeld && !inRange(frames[frameNumber - 1]?.players[otherIdx]?.post?.actionStateId ?? -1, GRABBING_RANGE);
+    // What a holder launched on this frame could have added on top (holdTransfer).
+    const transfer = damage === null ? null : holdTransfer(frame, frames[frameNumber - 1], victimIndex, playerIndices, characterByIndex, otherIdx);
     // A player already in a damage animation, and not hit on this frame, lost
     // whatever attack they had when that earlier hit landed, so looking back
     // into it can't explain a hit now. (Hit on this very frame, they're still
@@ -1627,7 +1750,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
           const past = frames[frameNumber - k]?.followers?.[otherIdx]?.post;
           if (!past || nanaDist > nanaReach(past.actionStateId) || !isOnHitFrame(FOLLOWER_NAME, past)) continue;
           const range = damage === null ? null : getMoveDamageRange(FOLLOWER_NAME, past.actionStateId);
-          if (range && (damage < minimumDamage(range, heldByAnother) || damage > chargedMax(range, frames, frameNumber - k, "followers", otherIdx, FOLLOWER_NAME, past.actionStateId) * MOVE_DAMAGE_CEILING)) continue;
+          if (range && !moveCouldDeal(damage, range, heldByAnother, chargedMax(range, frames, frameNumber - k, "followers", otherIdx, FOLLOWER_NAME, past.actionStateId), transfer)) continue;
           return true;
         }
       }
@@ -1640,7 +1763,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       // A move only explains this tick if it could have dealt it: a
       // 12%-hitbox move didn't produce a 1% tick, staled or not.
       const range = damage === null ? null : getMoveDamageRange(info.name, past.actionStateId);
-      if (range && (damage < minimumDamage(range, heldByAnother) || damage > chargedMax(range, frames, frameNumber - k, "players", otherIdx, info.name, past.actionStateId) * MOVE_DAMAGE_CEILING)) continue;
+      if (range && !moveCouldDeal(damage, range, heldByAnother, chargedMax(range, frames, frameNumber - k, "players", otherIdx, info.name, past.actionStateId), transfer)) continue;
       return true;
     }
     // A player hit on this very frame is recorded in a damage animation, so
@@ -1661,7 +1784,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
       if (dist <= reach(projected.actionStateId) && isOnHitFrame(info.name, projected)) {
         const range = damage === null ? null : getMoveDamageRange(info.name, projected.actionStateId);
-        if (!range || (damage >= minimumDamage(range, heldByAnother) && damage <= chargedMax(range, frames, frameNumber - 1, "players", otherIdx, info.name, projected.actionStateId) * MOVE_DAMAGE_CEILING)) {
+        if (!range || moveCouldDeal(damage, range, heldByAnother, chargedMax(range, frames, frameNumber - 1, "players", otherIdx, info.name, projected.actionStateId), transfer)) {
           if (!(other.percent > before.percent)) clankProjected.add(otherIdx);
           return true;
         }
@@ -3391,8 +3514,11 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
   // Each throw carries two throw hitboxes and they are not equally useful. The first is
   // the release, whose damage matches the vendored figure on all 17 throws checked. The
   // second is identical across all four of a character's throws -- 3 damage at the
-  // Sakurai angle, growth 100 -- which is the thrown body, and a broad low-damage
-  // Sakurai box is exactly the shape that matches a launch by accident.
+  // Sakurai angle, growth 100 -- and a broad low-damage Sakurai box is exactly the shape
+  // that matches a launch by accident. This comment called the second the thrown body.
+  // It is the slot-1 hitbox, which launches one fighter only: the one being thrown, when
+  // the thrower is launched mid-throw (holdTransfer; ftCo_800DE854 takes its knockback
+  // and angle from it).
   const thrownBoxes = LAUNCH_GUARDS.has("throwbox") || LAUNCH_GUARDS.has("throwbox-release") ? (getThrowHitboxes(info.name, state) ?? []) : [];
   const offered = LAUNCH_GUARDS.has("throwbox-release") ? thrownBoxes.slice(0, 1) : thrownBoxes;
   const boxes = [...(getMoveHitboxes(info.name, state) ?? []), ...offered];
@@ -3738,10 +3864,10 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // her, 2.7 units away and firing at somebody else: both are real things
       // beside the victim, and only one of them is a hitbox on the victim.
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
-      allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
+      allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
       allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
-      allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
-      allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices)) ??
+      allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+      allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
       // A thrown body is a hitbox, and the one place it was never asked about
       // is the one where somebody has hold of the victim. Four of the broken
@@ -3849,10 +3975,10 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // her, 2.7 units away and firing at somebody else: both are real things
       // beside the victim, and only one of them is a hitbox on the victim.
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
-      allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
+      allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
         allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
-        allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
-      allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices)) ??
+        allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+      allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
         allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
       // A thrown body is a hitbox, and the one place it was never asked about
       // is the one where somebody has hold of the victim. Four of the broken
@@ -4048,9 +4174,9 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     // else; four ways of standing aside for those were tried and none held
     // (see the item branch of resolveViaExactDamage).
     (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null) ??
-    allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber)) ??
+    allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
     allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
-    allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices)) ??
+    allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
     // Exactly one player's move or projectile fitting the damage exactly (see
     // resolveViaExactDamage) is better evidence than anything below, so it is
