@@ -3569,6 +3569,106 @@ function launchFitsBoxes(boxes, victim, victimWas, weight, measured) {
  * Trying to OUTRANK an existing answer with the same signal is a different and
  * much worse trade, and is measured separately: see launchPointsElsewhere.
  */
+// Two hits on one frame, settled by the launch the victim took.
+//
+// When more than one hit lands on a fighter on one frame, ftColl_8007A06C computes the
+// knockback of every one of them against one percent -- the whole-number percent before the
+// frame plus all of the frame's damage (ftColl_80079AB0) -- and keeps the largest; the
+// credit, the angle and the launch all come from that hit. The percent moves by the sum, so
+// no damage check on one move can say which hit it was, which is what MOVE_DAMAGE_CEILING
+// decides by accident (OUTSTANDING.md 2e). The launch can: the victim was launched by the
+// winning hit alone, so the one candidate whose hitbox predicts the launch they took is the
+// one the game credits.
+//
+// Asked only where the frame shows more than one hit -- the victim froze for less than one
+// hit of this damage gives (ftCommon_CalcHitlag on the frame's largest hit, which
+// ftColl_80076640 keeps apart from the sum), or two other fighters froze fresh and unhurt
+// -- because that is the one population where the single-hit model is known to be wrong,
+// and section 2c measured what overriding move timing everywhere costs. Candidates are the
+// other fighters who froze fresh or clanked on the frame, read at their attack; not one in
+// a guard state, frozen by a hit on their shield; and the fitting hitbox must not deal more,
+// staled to the floor, than the victim took (launchFitsBoxes' floor). Not on a frame where
+// the victim's holder was launched: there the launch is the holder's slot-1 hitbox
+// (ftCo_800DE854) while the credit stays with whoever's hit won.
+//
+// Tested before it was built (scripts/probe-two-hits.mjs --population --strict): over every
+// scoreable replay, on the hits whose frame shows more than one, one candidate fitting the
+// launch is the one the record names 99.6% of the time, against the chain's 99.48% on the
+// same frames -- narrowly stronger, on the one population where section 2c's rule for this
+// channel ("worth overriding with only where the rule it overrides is weaker") allows it.
+//
+// Measured before it became the default, over the whole collection against the same code
+// without it (.cache/full-thl against .cache/full-ht-115):
+//
+//   labelled hits   197307 right, 81 wrong, 176 open  ->  197327, 70, 167
+//   broken and flinchless unchanged
+//
+// Hit by hit: twelve errors fixed and eight open hits answered, every one a frame where the
+// launch fits the record's attacker alone; no right answer broken. The one new error was
+// open before: Game_20250413T191620 f5020, where the launch fits a Sheik up tilt and the
+// record names a Fox's getup attack, on a victim who was teching -- not understood.
+// SDS_NO_TWO_HIT_LAUNCH=1 turns it off.
+function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_TWO_HIT_LAUNCH === "1") return null;
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const vNow = frame?.players[victimIndex]?.post;
+  const vWas = prev?.players[victimIndex]?.post;
+  if (!vNow || !vWas) return null;
+  const sum = vNow.percent - vWas.percent;
+  if (!(sum > 0)) return null;
+  const sp = vNow.selfInducedSpeeds;
+  const measured = sp ? Math.hypot(sp.attackX ?? 0, sp.attackY ?? 0) : 0;
+  if (measured < SILENT_BELOW_SPEED) return null;
+  const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
+  if (weight == null) return null;
+  const P = (f, j) => f?.players[j]?.post;
+  const others = playerIndices.filter((j) => j !== victimIndex && P(frame, j) && P(prev, j));
+  const hurt = (j) => P(frame, j).percent - P(prev, j).percent > 0.001;
+  const fresh = (j) => freshHitlag(P(frame, j), P(prev, j));
+  // More than one hit: one hit of this damage freezes for (int)(D/3 + 3), D its whole
+  // number, and for (int)(that x 2/3) on a crouching victim (ftCommon_CalcHitlag).
+  const whole = sum - 0.005 <= 0 ? 0 : Math.trunc(sum - 0.005) || 1;
+  const base = Math.trunc(whole * Math.fround(1 / 3) + 3);
+  const oneHit = SQUAT_STATES.includes(vWas.actionStateId) ? Math.trunc(base * (2 / 3)) : base;
+  const twoByFreeze = freshHitlag(vNow, vWas) && vNow.hitlagRemaining < oneHit;
+  const twoByAttackers = others.filter((j) => fresh(j) && !hurt(j)).length >= 2;
+  if (!twoByFreeze && !twoByAttackers) return null;
+  // Not where the holder transfer replaced the victim's launch.
+  const held = inRange(vWas.actionStateId, HELD_LINKED);
+  const thrownBy = THROW_STATES[THROWN_STATES.indexOf(vWas.actionStateId)];
+  if (
+    (held || thrownBy !== undefined) &&
+    others.some((j) => {
+      const was = P(prev, j);
+      const now = P(frame, j);
+      return now.percent > was.percent && inRange(now.actionStateId, DAMAGE_RANGE) && (held ? inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId === thrownBy);
+    })
+  )
+    return null;
+  const percent = Math.trunc(vWas.percent) + sum;
+  // A range, Squat through SquatRv, as launchFitsBoxes reads it (src/knockback.mjs).
+  const crouch = inRange(vWas.actionStateId, CROUCH_CANCEL_STATES) ? CROUCH_CANCEL : 1;
+  const near = (speed) => speed > 0 && Math.abs(speed - measured) <= LAUNCH_SPEED_TOLERANCE * Math.max(speed, measured) + 0.01;
+  const fits = others.filter((j) => {
+    const now = P(frame, j);
+    const was = P(prev, j);
+    const clanked = REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId);
+    if (!fresh(j) && !clanked) return false;
+    if (inRange(now.actionStateId, GUARD_RANGE) || inRange(was.actionStateId, GUARD_RANGE)) return false;
+    const info = infoFor(characterByIndex?.get(j));
+    if (!info) return false;
+    const state = hurt(j) || clanked ? was.actionStateId : now.actionStateId;
+    return (getMoveHitboxes(info.name, state) ?? []).some((box) => {
+      if (box.damage != null && sum < box.damage * STALE_DAMAGE_FLOOR - 0.01) return false;
+      const raw = launchSpeed(box, box.damage ?? 0, percent, weight);
+      if (raw == null) return false;
+      return near(raw * crouch) || near(raw * crouch - LAUNCH_DECAY);
+    });
+  });
+  return fits.length === 1 ? { index: fits[0], method: "two-hit-launch" } : null;
+}
+
 function resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const frame = frames?.[frameNumber];
   const prevFrame = frames?.[frameNumber - 1];
@@ -4204,6 +4304,10 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     // player hit in the middle of an attack of their own is a suspect here,
     // since their hitbox may have landed as they were caught, and asked first
     // that can outrank the real attacker where only their damage fits.
+    //
+    // Two hits on one frame, before move timing, which weighs one move against their sum
+    // (resolveViaTwoHitLaunch).
+    allow(resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??

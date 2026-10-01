@@ -16,6 +16,10 @@ one holding them is launched — read in the decomp and on the disc. 226 more hi
 eleven fewer wrong, 213 fewer left open. Across all three populations that is **207,946
 right against 82 wrong, 99.961%**, from 207,720 against 93.
 
+> **Since, at HEAD:** section 2e's two-hit rule ("Two hits on one frame, settled by the
+> launch") takes labelled hits to **197,327 / 70, 167 open**; the figures in this paragraph
+> are the ones before it.
+
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
 fourth took one away again, and the fifth five more, with nothing traded.
@@ -24,7 +28,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,307 / 81, 176 open | 3,468 / 1, 42 open (9 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,327 / 70, 167 open | 3,468 / 1, 42 open (9 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,192 / 35, 97 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -1709,6 +1713,23 @@ are now read: `ftColl_80076640` keeps the largest truncated damage of the frame'
 `x1838_percentTemp`, which is what the recorded percent rises by — so a candidate's move can
 be held to the freeze's damage rather than the sum, and the rest of the sum asked of the
 others who landed something. Not built.
+
+### Two hits on one frame, settled by the launch — shipped
+
+Phase 2's first item ("What remains"). On a frame the freeze or two fresh attackers show
+carried more than one hit, the game credits the hit with the largest knockback
+(`ftColl_8007A06C`), and the victim's launch is that hit's alone — so the one candidate
+whose hitbox predicts the launch is the credited one (`resolveViaTwoHitLaunch`, before
+move timing; `scripts/probe-two-hits.mjs`). Tested first over every scoreable replay's
+two-hit frames: where exactly one candidate fits, it is the record's attacker 99.6% of the
+time, against the chain's 99.48% on the same frames; "largest predicted knockback" alone
+is only 71%, and "the lower port wins a tie" was refuted (11 to 4). Whole collection
+(`.cache/full-thl` against `.cache/full-ht-115`): labelled **197,307 / 81, 176 open →
+197,327 / 70, 167 open**, broken and flinchless unchanged; twelve errors fixed and eight
+open hits answered, every one checked on its frame, and no right answer broken. The one new
+error was open before (`Game_20250413T191620` f5020, a victim teching; not understood).
+`SDS_NO_TWO_HIT_LAUNCH=1` turns it off. **Not yet done:** replays 1-600, the ceiling
+re-measured with it on, the ledger re-run.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 

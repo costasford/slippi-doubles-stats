@@ -46,8 +46,9 @@
 // Reads the frame cache only. Names a replay by Slippi's timestamp, or a hash where the
 // file was renamed (scripts/lib/replay-label.mjs). Never prints names or codes.
 //
-// Usage: node scripts/census-residue.mjs [arm] [--list] [folder]
-//   arm is a name under .cache (default full-ht-115); --list prints every hit's class.
+// Usage: node scripts/census-residue.mjs [arm] [--list] [--json out.json] [folder]
+//   arm is a name under .cache (default full-ht-115); --list prints every hit's class;
+//   --json writes every hit with its class, for a probe to take one class from.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,7 +60,8 @@ import { replayLabel } from "./lib/replay-label.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const LIST = args.includes("--list");
-const positional = args.filter((a) => !a.startsWith("--"));
+const JSON_OUT = args.includes("--json") ? args[args.indexOf("--json") + 1] : null;
+const positional = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--json");
 const ARM = positional[0] ?? "full-ht-115";
 const ROOT = positional[1] ?? "D:/Slippi/doubles";
 const ITEM_NEAR = 40;
@@ -231,6 +233,8 @@ for (const cls of CLASSES) {
 }
 const tot = COLS.map(([p, o]) => rows.filter((r) => r.pop === p && r.outcome === o).length);
 console.log(`${"all".padEnd(15)}${tot.map((x) => String(x).padStart(13)).join("")}${String(tot.reduce((s, x) => s + x, 0)).padStart(8)}`);
+
+if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(rows.map(({ file, frame, victim, truth, guess, method, pop, outcome, cls, dmg }) => ({ file, frame, victim, truth, guess, method, pop, outcome, cls, dmg })), null, 1));
 
 if (LIST) {
   console.log("");
