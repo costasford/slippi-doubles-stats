@@ -358,7 +358,65 @@ the rest.
 Items 5 and 6 of the list above — character coverage, and the 4,159 replays with no
 ground truth at all — are not reachable by code.
 
-What remains, at HEAD:
+### What remains: the residue ledger, and the plan built on it
+
+**How the work is organised, from 1 Oct 2026.** By the residue, not by leads. The goal is
+every remaining error traced to something not yet understood about Melee, so the backlog
+*is* the remaining errors and open hits, each assigned to the one mechanism its frames
+show by `scripts/census-residue.mjs` — re-runnable on any arm, so the ledger is
+re-measured with every change rather than kept by hand. A lead earns its place by how many
+of these hits it would explain. Its last row, **not understood**, is the number that has
+to reach zero; every other row is understood at least well enough to name.
+
+The ledger at 553a13d (`.cache/full-ht-115`, `.cache/ledger-full-ht-115.txt` per hit; the
+classes are defined in the script's header, tested in this order):
+
+| class | errors | open | flinchless wrong / open | total |
+|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 10 | 2 | – | 12 |
+| commandGrab — the victim in a command grab's capture | 13 | 10 | – | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 33 | 1 / 21 | 56 |
+| throw — a release or a thrown body | 6 | 30 | – / 1 | 37 |
+| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 24 | 47 | – | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** |
+| all | 81 | 176 | 1 / 42 | 300 |
+
+Two things it says straight away. The one flinchless error, which section 2 calls "a single
+hit rather than a class", is in **tick1**: 56 hits of exactly 1.00 with no freeze, a
+signature this document has not explained (section 2 mentions "a couple of 1-damage ticks
+just inside the glass radius" among the flinchless ones; whether the rest are ticks nobody
+dealt, carrying the last attacker's record, is a guess, not a finding). And **command
+grabs** are 13
+errors, a class nothing here models.
+
+**The plan.**
+
+1. **Phase 0, the ledger** — done, above. Re-run it on every arm that ships.
+2. **Phase 1, the data decision.** Several classes turn on who connected on a frame, which
+   every freeze rule infers from whether a fighter's percent rose; the replay records it
+   directly in a state bit nothing reads (8h, *defender in hitlag*). Calibrate that bit on
+   a subset against frames whose answer is known, and count what it would decide in the
+   ledger. Extending the frame cache with it, the hitstun reading and the item bytes means
+   re-parsing every replay — hours, and 70 GB rewritten — so that is a check-in with the
+   user, taken once, not per thread.
+3. **Phase 2, mechanisms, one per commit, in the ledger's order** — errors before open hits,
+   wrong answers being worse than none: two hits on one frame (which also settles the
+   ceiling, section 2e); the 1.00 ticks (cheap to identify, a fifth of the residue);
+   command grabs; the transfer frames still failing; items and throws; the third pass's
+   two error shapes; then whatever is left in *not understood*. Each by the method of
+   section 2e: read the decomp and the disc, model it behind a switch, a subset, then the
+   whole collection and replays 1-600, every changed hit checked on its frames, recorded
+   here and in the code in the same commit, and the ledger re-run.
+4. **Rules.** One experiment open at a time. A change that trades errors without
+   explaining them is never made the default — it goes to the user, as the ceiling did.
+   Publication work (the privacy audit of the scripts, licences, a README) is a separate
+   track and never rides in a mechanism's commit.
+
+The list this replaced, kept because its items are still the leads the ledger ranks:
 
 - one flinchless error that is a single hit rather than a class, and nine flinchless
   hits that share no shape, one of them the measured-and-rejected phantom fix (section 2);
