@@ -205,6 +205,10 @@ upstream singles behaviour). Both must pass.
   post-frame, for one — so check the parser (`slpReader.cjs`) before concluding a field is
   unavailable, and the frame cache's `POST_FIELDS` before concluding the code has it
   (`OUTSTANDING.md` 8h).
+- **Slippi's recording code** (`project-slippi/slippi-ssbm-asm`) is what writes each field,
+  so it says which fighter byte a replay field is — the five flag bytes are `0x2218`,
+  `0x221A`, `0x221B`, `0x221C` and `0x221F`, not a run of five (8h's correction). It is
+  **GPL-3.0**: read it through `gh api` to check a figure, cite the commit, store nothing.
 - **slippi-js**: `src/data/framedata.json` is a byte-for-byte copy of the move data
   bundled in `@slippi/slippi-js`, LGPL-3.0-or-later like this repository; the header of
   `src/framedata.mjs` says why it is vendored.

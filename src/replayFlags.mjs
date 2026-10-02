@@ -4,9 +4,13 @@
 //
 // Every post-frame update in a replay carries five bytes of the fighter's own flags at
 // offsets 0x26-0x2A (slippi-wiki SPEC.md at 71c6a39, "State Bit Flags 1-5"), and they are
-// bytes 0x221B-0x221F of the fighter's data: the fifth is the byte whose bits the decomp
-// names x221F_b0 (ftLib_IsOffscreen), is_sleeping and is_sub_fighter, at the positions the
-// wiki gives "is offscreen", "is inactive" and "is follower" (OUTSTANDING.md 8h).
+// bytes 0x2218, 0x221A, 0x221B, 0x221C and 0x221F of the fighter's data -- the bytes
+// Slippi's recording code copies (project-slippi/slippi-ssbm-asm at fcf47f1,
+// Recording/SendGamePostFrame.asm). The decomp names the bits: the fifth byte holds
+// x221F_b0 (ftLib_IsOffscreen), is_sleeping and is_sub_fighter, at the positions the wiki
+// gives "is offscreen", "is inactive" and "is follower"; the third byte's 0x04, "is holding
+// another character", is x221B_b5, the holder flag a catch sets (ftcoll.c) and a release
+// clears (OUTSTANDING.md 8h).
 // slippi-js 9.1.3 parses every other field of the event and skips these, so this reads
 // them straight out of the file.
 //

@@ -18,9 +18,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 
 > **Since, at HEAD:** section 2e's two-hit rule ("Two hits on one frame, settled by the
 > launch") takes labelled hits to 197,327 / 70, 167 open, and 8h's reading of the game's own
-> offscreen bit recognises 23 open hits as the magnifying glass: **197,327 / 70, 152 open**
-> labelled and **3,468 / 1, 34 open** flinchless. The figures in this paragraph are the ones
-> before them.
+> offscreen bit recognises 23 open hits as the magnifying glass: 197,327 / 70, 152 open
+> labelled and **3,468 / 1, 34 open** flinchless. Then 8h's holding bit names the captor of
+> a command grab: **197,348 / 58, 143 open** labelled. The figures in this paragraph are the
+> ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -30,9 +31,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,327 / 70, 152 open | 3,468 / 1, 34 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,348 / 58, 143 open | 3,468 / 1, 34 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,201 / 29, 85 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,203 / 28, 84 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -55,7 +56,10 @@ and none new, all four the transfer (the same arm with `SDS_NO_HOLD_TRANSFER=1`,
 harness keeps no list of the hits it leaves open, so the 17 fewer open are netted by the
 totals alone. On these replays the two launch rules score 78 / 3 and 1 / 0 with it, from
 78 / 5 and 1 / 1 — three of the four were theirs — against 174 / 2 and 9 / 0 on the
-scoreable set; the rest of that gap is not examined.
+scoreable set; the rest of that gap is not examined. Since then, the two-hit rule took it
+to 92,201 / 29, 85 open (section 2e), and 8h's command-grab rule to **92,203 / 28, 84
+open** (`.cache/precision-0-600-cg.txt`): two answers changed, both to right, each checked
+on its frames.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -374,22 +378,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-glass`, `.cache/ledger-full-glass.txt` per hit; the classes
-are defined in the script's header, tested in this order), with 553a13d's beside it:
+The ledger at HEAD (`.cache/full-cg`, `.cache/ledger-full-cg.txt` per hit; the classes are
+defined in the script's header, tested in this order), with the two before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 553a13d |
-|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 10 | 2 | – | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 13 | 10 | – | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 18 | 1 / 13 | 33 | 56 |
-| throw — a release or a thrown body | 6 | 30 | – / 1 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 13 | 38 | – | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 |
-| all | 70 | 152 | 1 / 34 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 10 | 2 | – | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 18 | 1 / 13 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 6 | 30 | – / 1 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 13 | 38 | – | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 |
+| all | 58 | 143 | 1 / 34 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -397,7 +401,8 @@ paragraph used to carry, now a finding. The one flinchless error, which section 
 single hit rather than a class", is still in the tick class and is not the glass: its fighter
 is onscreen on the frame and the one before, and its freeze runs out on the frame (1 → 0),
 which is the shape of a phantom hit — a lead for that rule, not checked. And **command
-grabs** are 13 errors, a class nothing here models.
+grabs** lost 21 of their 23 to 8h's holding bit, which names the captor; the two left both
+froze, so a hit landed on the captured fighter, which is another shape.
 
 **The plan.**
 
@@ -409,8 +414,9 @@ grabs** are 13 errors, a class nothing here models.
    unnecessary, and the glass now reads the game's own bit (8h's note).
 3. **Phase 2, mechanisms, one per commit, in the ledger's order** — errors before open hits,
    wrong answers being worse than none: two hits on one frame (which also settles the
-   ceiling, section 2e); the 1.00 ticks (cheap to identify, a fifth of the residue);
-   command grabs; the transfer frames still failing; items and throws; the third pass's
+   ceiling, section 2e) — *done, but the ceiling not yet re-measured*; the 1.00 ticks (cheap
+   to identify, a fifth of the residue) — *the glass part done, 8h*; command grabs — *done,
+   8h*; the transfer frames still failing; items and throws; the third pass's
    two error shapes; then whatever is left in *not understood*. Each by the method of
    section 2e: read the decomp and the disc, model it behind a switch, a subset, then the
    whole collection and replays 1-600, every changed hit checked on its frames, recorded
@@ -2385,11 +2391,26 @@ fighter-frames):
 
 > **Decided and done, 1 Oct 2026: the user chose to read the bit.** What it took, and found:
 >
-> - **The five flag bytes are the fighter's `0x221B`-`0x221F`.** `ftLib_IsOffscreen` returns
+> - ~~**The five flag bytes are the fighter's `0x221B`-`0x221F`.**~~ `ftLib_IsOffscreen` returns
 >   `x221F_b0`, the top bit of `0x221F`, which is the wiki's "flags 5, `0x80`"; the same byte
 >   holds `is_sleeping` and `is_sub_fighter` at the bits the wiki calls "inactive" and
->   "follower". So "defender in hitlag" is `x221C_b3`, and the decomp's holder flag
->   `x221B_b5` is flags 1's `0x04`, which the wiki marks unknown.
+>   "follower". ~~So "defender in hitlag" is `x221C_b3`, and the decomp's holder flag
+>   `x221B_b5` is flags 1's `0x04`, which the wiki marks unknown.~~
+>
+>   **Corrected, 2 Oct 2026: only the fifth byte was right.** The other four were assumed to
+>   run on from it, and they do not. Slippi's recording code copies `0x2218`, `0x221A`,
+>   `0x221B`, `0x221C` and `0x221F` (project-slippi/slippi-ssbm-asm at fcf47f1,
+>   `Recording/SendGamePostFrame.asm`, GPL-3.0, read through `gh api` to check this and not
+>   stored), and its comments agree with the decomp's names where both have one: flags 1's
+>   `0x10` is `reflecting`, flags 2's `0x08` is `fall_fast`. The data caught it first: flags
+>   1's `0x04` — supposedly the holder flag — is set on about half of all fighter-frames,
+>   holding or not (over 60 games), and first switches on in GuardReflect. So *defender in
+>   hitlag* is `x221A_b3`, *in hitstun* `x221C_b6`, and **the decomp's holder flag
+>   `x221B_b5` is flags 3's `0x04`, the wiki's "is holding another character"** — set when a
+>   catch connects (`ftcoll.c`), cleared by `CaptureCut` and at a throw's end, and read by
+>   `ftCo_8008EC90` to tell the holder of a grab from the held. Nothing measured above
+>   depended on the wrong mapping: the probes read the bits by their wiki positions, which
+>   were right. Only these names were wrong.
 > - **The glass, read in the decomp.** `fighter.c`'s `Fighter_procAnim` counts the frames a
 >   player is shown in the glass (`dmg.x1910`, driven by the bubble's own state,
 >   `ifMagnify_802FC998`, which needs `x221F_b0`), zeroes the count whenever they are not,
@@ -2437,6 +2458,42 @@ fighter-frames):
 > unchanged; 23 open hits recognised as the glass, and no answer changed. What is left of the
 > ledger's 56: the ones on fighters still frozen from an earlier hit — whether the count runs
 > during hitlag is not settled — the 14 that are not offscreen, and the two errors.
+
+**The holding bit, read: command grabs** (flags 3, `0x04`, "is holding another character
+due to grab/command grab"). A command grab's damage lands without a freeze, the way a
+throw's release does — a Captain Falcon or Ganondorf dive's catch (6) and its release (12,
+15), Kirby's inhale and spit, Yoshi's egg — so on a captured fighter move timing handed the
+damage to whichever bystander's move fitted the number. The ledger's command-grab class was
+23 hits that way, 13 of them errors, and nothing here modelled it. The bit names the captor.
+
+- **The population first** (`scripts/probe-command-grabs.mjs`, every scoreable replay): 665
+  hits on a fighter in a command grab's capture state (ftCommon/forward.h, 271-292 and
+  301-304) on the frame or the one before, with no fresh freeze, that the attack-instance
+  record names an attacker for. The bit names one other fighter on 650, the record's
+  attacker every time; two on 15, the nearer of them the record's attacker all 15 times;
+  nobody on none.
+- **The rule** (`resolveViaCommandGrabHolder`, straight after the instance rule): that
+  shape, and the holding fighter nearest the victim the frame before. `SDS_NO_COMMAND_GRAB=1`
+  turns it off.
+- **Measured** over the whole collection (`.cache/full-cg` against `.cache/full-glass`):
+  labelled **197,327 / 70, 152 open → 197,348 / 58, 143 open**, broken and flinchless
+  unchanged. It answers all 665, every one right, and changes nothing else: twelve errors
+  fixed, nine open hits answered, no new error or open hit. Each of the 21 was checked on
+  its frames — dive captures (275), Kirby's inhale (289) and one Yoshi egg (276), the captor
+  holding the bit, the victim unfrozen, the record naming the captor; on the one with two
+  holders, a Marth's ordinary grab elsewhere, the nearer was the dive's Falcon. Replays
+  1-600, scored against `lastHitBy`: 92,201 / 29, 85 open → **92,203 / 28, 84 open**. Of
+  the 137 hits on a command-grabbed victim there, the rule changes two answers, both to
+  right, and the nine broken hits it takes from `paired` keep the same attacker.
+- **What those two show.** Both are a fighter held in a Captain Falcon's dive when somebody
+  else hit the Falcon: the Falcon launched, the held fighter let go with 6.00 and no
+  freeze, and `lastHitBy` naming the Falcon. That is the dive's own catch damage, handed
+  over the way section 2e's release hands over a grab's — `ftCo_8008EC90` runs
+  `ftCo_800DCFD4` on a held fighter nobody hit when their holder is launched. Read in the
+  decomp for ordinary grabs, inferred from these frames for the dive; its slot has not
+  been read.
+- **Left in the class: two**, both with the victim freezing fresh, so outside the rule — a
+  hit landing on a captured fighter, which is another shape.
 
 ### The order these are worth doing
 
@@ -2486,6 +2543,7 @@ table is read against that.
 | SSBWiki | `src/data/framedata-ssbwiki*.json`, `src/data/weights.json` | CC BY-SA | page and revision recorded per entry; what share-alike asks of these files has not been considered |
 | FightCore | nothing | GPL-3.0 | used in `.cache` to check figures, as intended |
 | the Slippi wiki (`project-slippi/slippi-wiki`) | nothing; facts about the replay format, cited with the commit they were read at (71c6a39, section 8h) | **no licence** (GitHub reports none) | read through `gh api`, never stored, like the decomp (added 1 Oct 2026) |
+| Slippi's recording code (`project-slippi/slippi-ssbm-asm`) | nothing; which fighter bytes the post-frame's five flag bytes are, cited with the commit read (fcf47f1, section 8h) | GPL-3.0 | read through `gh api` to check one figure, never stored, as FightCore is used (added 2 Oct 2026) |
 | the decomp | `src/data/move-ids.json` (26 KB) and `src/data/special-states.json` (21 KB), extracted mechanically at pinned commits by `scripts/extract-decomp-move-ids.mjs` and `scripts/extract-decomp-special-states.mjs`; elsewhere, function and field names and short quoted excerpts in comments and in this document | **no licence** (GitHub reports none) | both data files record the commit they were read at, so they meet the standard. (Against fair use they had been marked "scraping", open — settled by the user's standard) |
 
 The two decomp files map action states to move ids and to subactions. Those tables are

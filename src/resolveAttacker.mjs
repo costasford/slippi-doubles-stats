@@ -28,6 +28,7 @@ import { State, characters } from "@slippi/slippi-js";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer } from "./framedata.mjs";
+import { flagByte } from "./replayFlags.mjs";
 import { launchSpeed, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
@@ -150,7 +151,9 @@ function allow(result) {
 // it has carried so far either became the default or was deleted, with its
 // measurements recorded where it would have lived — the latest of each being
 // exact damage asked before move timing, and allowing a hit its whole damage
-// on the frame the victim is let go. Nothing is gated on it at the moment.
+// on the frame the victim is let go; since then, command grabs read off the
+// holding bit (resolveViaCommandGrabHolder), which became the default. Nothing
+// is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1186,6 +1189,56 @@ function holdTransfer(frame, prevFrame, victimIndex, playerIndices, characterByI
     }
   }
   return max > 0 ? { min, max } : null;
+}
+
+// Command grabs, by the game's own "holding" bit.
+//
+// A command grab's damage lands without a freeze, the way a throw's release does: a Falcon
+// or Ganondorf dive's catch and release, Kirby's inhale, Yoshi's egg, Bowser's klaw, Donkey
+// Kong's carry. So on a captured fighter, move timing hands the damage to any bystander
+// whose move fits the number -- the residue ledger had 13 errors that way
+// (scripts/census-residue.mjs) -- and the dive branch below asks it first. The replay says
+// who is holding whom: the post-frame's third flag byte, 0x04, "is holding another character
+// due to grab/command grab" (src/replayFlags.mjs, post.stateFlags). When the victim is in a
+// command grab's capture state (ftCommon/forward.h, 271-292 and 301-304) on the frame or the
+// one before, and did not freeze -- no other hitbox landed on them -- the damage is their
+// captor's, and the captor is the fighter the game marks as holding somebody: the nearest
+// one, where a second grab is going on elsewhere.
+//
+// Measured before it was built (scripts/probe-command-grabs.mjs), over every scoreable
+// replay's 665 hits of that shape the record names an attacker for: the bit names one
+// holder on 650, every one the record's attacker; two on 15, the nearer the record's
+// attacker on all 15; nobody on none.
+//
+// Then over the whole collection (.cache/full-cg against .cache/full-glass): labelled
+// 197,327 / 70, 152 open -> 197,348 / 58, 143 open, broken and flinchless unchanged; it
+// answers 665 hits, every one right, twelve of them move timing's errors and nine open,
+// and changes no other answer. On replays 1-600, scored against lastHitBy, it changes two
+// answers of 137 on a command-grabbed victim, both to right: a Marth and a Fox held in a
+// Captain Falcon's dive when somebody hit the Falcon -- let go with the catch's 6, no
+// freeze, and lastHitBy naming the Falcon. SDS_NO_COMMAND_GRAB=1 turns it off.
+const COMMAND_GRABBED = [
+  [271, 292],
+  [301, 304],
+];
+function resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerIndices) {
+  if (process.env.SDS_NO_COMMAND_GRAB === "1") return null;
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const vNow = frame?.players[victimIndex]?.post;
+  const vWas = prev?.players[victimIndex]?.post;
+  if (!vNow || !vWas || !(vNow.percent - vWas.percent > 0.001)) return null;
+  if (!COMMAND_GRABBED.some((range) => inRange(vWas.actionStateId, range) || inRange(vNow.actionStateId, range))) return null;
+  if (freshHitlag(vNow, vWas)) return null;
+  const holding = (post) => post?.stateFlags != null && (flagByte(post.stateFlags, 3) & 0x04) !== 0;
+  const holders = playerIndices.filter((j) => j !== victimIndex && (holding(frame.players[j]?.post) || holding(prev.players[j]?.post)));
+  if (!holders.length) return null;
+  const distance = (j) => {
+    const p = prev.players[j]?.post ?? frame.players[j]?.post;
+    return p ? Math.hypot(p.positionX - vWas.positionX, p.positionY - vWas.positionY) : Infinity;
+  };
+  const captor = holders.reduce((a, b) => (distance(a) <= distance(b) ? a : b));
+  return { index: captor, method: "command-grab" };
 }
 
 /**
@@ -3911,6 +3964,13 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // Where the replay records it, the game's own answer (attackerByInstance).
   const byInstance = frames ? attackerByInstance(frames, frameNumber, victimIndex, playerIndices) : null;
   if (byInstance !== null && allow({ index: byInstance, method: "instance" })) return { index: byInstance, method: "instance" };
+
+  // A command grab's own damage, by the game's own word for who is holding whom
+  // (resolveViaCommandGrabHolder). Ahead of everything else, because on the shape it answers
+  // nothing else here has been right as often, and the dive branch below asks move timing
+  // first.
+  const commandGrab = frames ? allow(resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerIndices)) : null;
+  if (commandGrab) return commandGrab;
 
   let paired = null;
 
