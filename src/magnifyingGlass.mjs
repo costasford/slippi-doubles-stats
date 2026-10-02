@@ -158,6 +158,34 @@ function isTickShape(post, before) {
 // went off. Not lasers: no Fox or Falco laser was within 40 units of any of the 86.
 const GLASS_STOPS_AT_PERCENT = 150;
 
+// The glass ticks on a frozen fighter too. Fighter_procAnim (fighter.c, read at 3a2a8c0 on 2 Oct
+// 2026) keeps the glass counter ahead of its `if (!fp->x2219_b5)` -- the in-hitlag bit, which
+// Fighter_8006D10C clears as hitlag ends -- so the count runs, and charges its point, while the
+// fighter is frozen; only the animation step and the timers after it wait for the freeze. So
+// one point on a fighter whose freeze was running and still is (n -> n-1, n-1 > 0) is the glass
+// as much as one on a fighter not frozen at all. What stays excluded is the freeze running out
+// on the frame (1 -> 0), the phantom hit's shape, which the first version of the rule took.
+//
+// Measured before it was built (scripts/probe-glass-hitlag.mjs, every scoreable replay): 29
+// such points on a fighter the bit marks offscreen, under 150, in nobody's hands -- the
+// attack-instance record moved on none of them, as it does on every hit. The chain left 23
+// open and answered 6 against an attacker the record had only carried over. A later hit of a
+// multi-hit move keeps its instance, and a fresh 1-point hit freezes 3 (4 electric), so 4 -> 3
+// and 5 -> 4 can hide one: on none of the 29 did anybody within 40 units freeze fresh unhurt,
+// as an attacker landing does, and the one item within 30, a Sheik needle, cannot deal 1.00.
+//
+// Then over the whole collection (.cache/full-gh against .cache/full-tws): 15 labelled hits
+// and 8 flinchless leave the scored populations as glass ticks, every error unchanged, open
+// hits 123 -> 113 labelled and 34 -> 26 flinchless; right answers 197,381 -> 197,376, the five
+// being credits for a point nobody dealt. Replays 1-600: two more points the glass, two fewer
+// open, nothing else changed. SDS_NO_GLASS_HITLAG=1 turns it off.
+function frozenAndCountingOn(post, before) {
+  if (process.env.SDS_NO_GLASS_HITLAG === "1") return false;
+  if (!post || !before || Math.abs((post.percent ?? 0) - (before.percent ?? 0) - TICK_DAMAGE) > EPSILON) return false;
+  const was = before.hitlagRemaining ?? 0;
+  return was > 0 && post.hitlagRemaining === was - 1 && post.hitlagRemaining > 0;
+}
+
 // SDS_NO_GLASS_FLAG=1 turns the bit off, leaving the tests below as they were.
 function offscreenByTheGame(post, before) {
   if (process.env.SDS_NO_GLASS_FLAG === "1") return false;
@@ -172,8 +200,7 @@ function offscreenByTheGame(post, before) {
  */
 export function isMagnifyingGlassTick(post, before, context = null) {
   if (
-    isTickDamage(post, before) &&
-    !((before.hitlagRemaining ?? 0) > 0) &&
+    (isTickDamage(post, before) ? !((before.hitlagRemaining ?? 0) > 0) : frozenAndCountingOn(post, before)) &&
     !inSomebodysHands(post.actionStateId) &&
     offscreenByTheGame(post, before) &&
     (before.percent ?? 0) < GLASS_STOPS_AT_PERCENT

@@ -22,8 +22,11 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > labelled and **3,468 / 1, 34 open** flinchless. Then 8h's holding bit names the captor of
 > a command grab: 197,348 / 58, 143 open labelled; 2e's transfer frames credit the hit rather
 > than the transfer: 197,361 / 47, 141 open; 2d's thrown body counts a flyer its own thrower
-> is shooting: 197,372 / 47, 130 open; and 2d's throw release is staled as the throw wrote
-> it: **197,381 / 45, 123 open**. The figures in this paragraph are the ones before them.
+> is shooting: 197,372 / 47, 130 open; 2d's throw release is staled as the throw wrote it:
+> 197,381 / 45, 123 open; and 8h's glass is allowed its point on a frozen fighter, which takes
+> 15 labelled and 8 flinchless glass ticks out of the scored populations: **197,376 / 45, 113
+> open** labelled and **3,468 / 1, 26 open** flinchless. The figures in this paragraph are the
+> ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -33,9 +36,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,381 / 45, 123 open | 3,468 / 1, 34 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,376 / 45, 113 open | 3,468 / 1, 26 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,217 / 24, 74 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,217 / 24, 72 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -62,9 +65,10 @@ scoreable set; the rest of that gap is not examined. Since then, the two-hit rul
 to 92,201 / 29, 85 open (section 2e), 8h's command-grab rule to 92,203 / 28, 84 open
 (`.cache/precision-0-600-cg.txt`), 2e's transfer frames to 92,208 / 25, 82 open
 (`.cache/precision-0-600-tf2.txt`), 2d's thrown body to 92,214 / 25, 76 open
-(`.cache/precision-0-600-ts.txt`), and 2d's write-time throw staling to **92,217 / 24, 74
-open** (`.cache/precision-0-600-tws.txt`): two answers changed, then five, eight and three,
-all to right, each checked on its frames.
+(`.cache/precision-0-600-ts.txt`), 2d's write-time throw staling to 92,217 / 24, 74 open
+(`.cache/precision-0-600-tws.txt`), and 8h's glass on a frozen fighter to **92,217 / 24, 72
+open** (`.cache/precision-0-600-gh.txt`): two answers changed, then five, eight and three,
+all to right, each checked on its frames, and then two open points recognised as the glass.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -388,22 +392,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-tws`, `.cache/ledger-full-tws.txt` per hit; the classes
-are defined in the script's header, tested in this order), with the five before it beside it:
+The ledger at HEAD (`.cache/full-gh`, `.cache/ledger-full-gh.txt` per hit; the classes are
+defined in the script's header, tested in this order), with the six before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 18 | 1 / 13 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 12 | – / 1 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 10 | 38 | – | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 |
-| all | 45 | 123 | 1 / 34 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 12 | – / 1 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 10 | 38 | – | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 45 | 113 | 1 / 26 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -417,7 +421,8 @@ lost ten of their twelve to section 2e's reading of what the transfer is (`Trans
 the credit is the hit's`); the two left are a forward aerial landing different hitboxes on
 holder and held, and a damage figure not yet settled. The **throws** lost 11 of their 37 to
 section 2d's thrown body shot by its own thrower, and 9 more to its throw release staled as
-the throw wrote it.
+the throw wrote it. And the **ticks** lost 18 of their 33 to 8h's reading that the glass
+charges a frozen fighter too.
 
 **The plan.**
 
@@ -2681,6 +2686,36 @@ fighter-frames):
 > unchanged; 23 open hits recognised as the glass, and no answer changed. What is left of the
 > ledger's 56: the ones on fighters still frozen from an earlier hit — whether the count runs
 > during hitlag is not settled — the 14 that are not offscreen, and the two errors.
+>
+> **Settled since, 2 Oct 2026: the count runs during hitlag.** Read in full, `Fighter_procAnim`
+> keeps the glass block ahead of its `if (!fp->x2219_b5)` — the in-hitlag bit, which
+> `Fighter_8006D10C` clears as hitlag ends — so only the animation step and the timers after it
+> wait for a freeze; the glass counter, like the damage-over-time timers above it, runs on. The
+> block also has two gates the first read did not record: `Camera_80031144() == 1.0f`, and
+> `Player_GetMoreFlagsBit3` for the player — neither identified. So a frozen fighter can take
+> the glass's point while their freeze counts down, and the rule's "no hitlag on the frame or
+> the one before" was stricter than the game. The ledger's tick class had 18 of exactly that
+> shape, all open: one point, offscreen on both frames, the freeze running before and after,
+> the attack-instance record still. Over every scoreable replay
+> (`scripts/probe-glass-hitlag.mjs`) there are 29 such points, and the record moved on none —
+> as it does on every hit. The rule now takes a point in the middle of a running freeze (n →
+> n−1, n−1 > 0); the freeze running *out* on the frame, the phantom's shape, stays excluded.
+> `SDS_NO_GLASS_HITLAG=1` turns it off.
+>
+> One way the record could stay still on a real hit was checked before trusting it: a later hit
+> of a multi-hit move, or of a volley of projectiles, keeps the first one's attack instance,
+> and a fresh one-point hit freezes 3 (4 if electric), so a running freeze at 4 → 3 or 5 → 4
+> could hide one — twelve of the 29. On none of the 29 did anybody within 40 units freeze fresh
+> while unhurt, as an attacker whose hitbox lands does, and the one item within 30 units was a
+> Sheik needle, which deals 3 and cannot be staled to 1.
+>
+> Measured over the whole collection (`.cache/full-gh` against `.cache/full-tws`): **15
+> labelled and 8 flinchless hits leave the scored populations** as glass ticks; every error is
+> unchanged; open hits go from 123 to **113** labelled and from 34 to **26** flinchless. Right
+> answers fall from 197,381 to 197,376 — the five the chain had "right" were credits for a point
+> nobody dealt, scored against the attacker the record carried over. Replays 1-600: two more
+> points recognised as the glass, two fewer left open, nothing else changed. The ledger's tick
+> class goes from 33 to 15.
 
 **The holding bit, read: command grabs** (flags 3, `0x04`, "is holding another character
 due to grab/command grab"). A command grab's damage lands without a freeze, the way a
