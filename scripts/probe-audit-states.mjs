@@ -67,7 +67,7 @@ if (isChild) {
     const file = files[i];
     let game;
     try {
-      game = fc.read(dir, file) ?? fc.extract(new SlippiGame(file));
+      game = fc.read(dir, file) ?? fc.extract(new SlippiGame(file), file);
     } catch {
       continue;
     }

@@ -53,6 +53,7 @@
 // attacker would cost a good deal more, so this errs the cheap way.
 
 import { isDamaged, isGrabbed, isCommandGrabbed } from "@slippi/slippi-js";
+import { isOffscreen } from "./replayFlags.mjs";
 
 const TICK_DAMAGE = 1;
 const EPSILON = 0.001;
@@ -123,6 +124,44 @@ function isTickShape(post, before) {
   return !beingHit(post.actionStateId);
 }
 
+// The glass in the game's own code, and the game's own word for where a fighter is.
+//
+// fighter.c's Fighter_procAnim keeps a counter, dmg.x1910, of the frames a player is shown
+// in the glass (ifMagnify_802FC998, the bubble's state, which needs ftLib_IsOffscreen --
+// x221F_b0) and zeroes it whenever they are not; when it reaches ftCommonData->x7AC it
+// charges x7B4 through Fighter_TakeDamage_8006CC7C, outside any hit, and starts again --
+// only while the percent is under x7B0, and never for a sub-fighter. Off the disc
+// (scripts/read-ftcommondata.mjs): 60 frames, 1 point, 150 percent.
+//
+// x221F_b0 is in the replay: it is the top bit of the post-frame's fifth flag byte, which
+// slippi-js does not read and src/replayFlags.mjs does (post.stateFlags). Where a replay
+// carries it, a point with no hitlag on a fighter the game has marked offscreen -- on the
+// frame or the one before, since the bubble that drives the counter is updated apart from
+// the bit -- and under 150 is the glass, whatever state they are in. That is the case the
+// tests below give up on by design: a fighter still tumbling from the hit that sent them
+// off the screen. Over the scoreable replays (scripts/probe-glass-flag.mjs), of 7,804 points
+// with no fresh freeze, the bit and the tests below agree on 7,131, and the attack-instance
+// record never moves on the ones only the bit finds.
+//
+// Nor on a fighter whose freeze has just run out. A phantom hit's damage lands exactly then
+// (resolveViaPhantomHit, src/resolveAttacker.mjs): logged when the hit froze them, applied a
+// freeze later, with no hitlag of its own -- and a phantom of one point on an offscreen
+// fighter has the glass's shape. The first measurement of this rule took three of those, one
+// of them a right answer of the phantom rule's; asking that the fighter was not frozen the
+// frame before either leaves them to it. The glass has no freeze behind it.
+//
+// It only ever adds a tick: where the bit is off, or the replay too old to carry it, the
+// tests below decide exactly as before. The 314 points they call the glass with the bit off
+// are left to them; 228 of those are within 10 frames of the bit, which is the bubble's
+// timing, and 86 are not, which is not understood.
+const GLASS_STOPS_AT_PERCENT = 150;
+
+// SDS_NO_GLASS_FLAG=1 turns the bit off, leaving the tests below as they were.
+function offscreenByTheGame(post, before) {
+  if (process.env.SDS_NO_GLASS_FLAG === "1") return false;
+  return isOffscreen(post?.stateFlags) || isOffscreen(before?.stateFlags);
+}
+
 /**
  * Did this frame's point of damage come from the magnifying glass?
  *
@@ -130,6 +169,14 @@ function isTickShape(post, before) {
  * @param {object} before the previous frame's, or undefined
  */
 export function isMagnifyingGlassTick(post, before, context = null) {
+  if (
+    isTickDamage(post, before) &&
+    !((before.hitlagRemaining ?? 0) > 0) &&
+    !inSomebodysHands(post.actionStateId) &&
+    offscreenByTheGame(post, before) &&
+    (before.percent ?? 0) < GLASS_STOPS_AT_PERCENT
+  )
+    return true;
   if (!isTickShape(post, before)) return false;
   if (!context?.frames || context.frameNumber == null || context.playerIndex == null) return true;
 

@@ -108,6 +108,9 @@ const FIELDS = [
   ["the meteor flag", 0x7ec, "u", "unk_kb_angle_max -- its upper bound"],
   ["the holder transfer", 0x3c0, "i", "a held fighter hit for less than this in one frame can take their holder's slot-1 hitbox too -- inlineB1"],
   ["the holder transfer", 0x140, "f", "knockback over a fighter's own armour that counts as launched -- inlineB0"],
+  ["the magnifying glass", 0x7ac, "i", "frames in the glass per point of damage -- fighter.c's dmg.x1910 counter"],
+  ["the magnifying glass", 0x7b0, "i", "the percent at or above which the glass stops charging"],
+  ["the magnifying glass", 0x7b4, "i", "the damage each charge deals"],
 ];
 let group = null;
 for (const [g, offset, kind, what] of FIELDS) {

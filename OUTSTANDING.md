@@ -17,8 +17,10 @@ eleven fewer wrong, 213 fewer left open. Across all three populations that is **
 right against 82 wrong, 99.961%**, from 207,720 against 93.
 
 > **Since, at HEAD:** section 2e's two-hit rule ("Two hits on one frame, settled by the
-> launch") takes labelled hits to **197,327 / 70, 167 open**; the figures in this paragraph
-> are the ones before it.
+> launch") takes labelled hits to 197,327 / 70, 167 open, and 8h's reading of the game's own
+> offscreen bit recognises 23 open hits as the magnifying glass: **197,327 / 70, 152 open**
+> labelled and **3,468 / 1, 34 open** flinchless. The figures in this paragraph are the ones
+> before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -28,9 +30,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,327 / 70, 167 open | 3,468 / 1, 42 open (9 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,327 / 70, 152 open | 3,468 / 1, 34 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,192 / 35, 97 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,201 / 29, 85 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -372,41 +374,39 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at 553a13d (`.cache/full-ht-115`, `.cache/ledger-full-ht-115.txt` per hit; the
-classes are defined in the script's header, tested in this order):
+The ledger at HEAD (`.cache/full-glass`, `.cache/ledger-full-glass.txt` per hit; the classes
+are defined in the script's header, tested in this order), with 553a13d's beside it:
 
-| class | errors | open | flinchless wrong / open | total |
-|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 10 | 2 | – | 12 |
-| commandGrab — the victim in a command grab's capture | 13 | 10 | – | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 33 | 1 / 21 | 56 |
-| throw — a release or a thrown body | 6 | 30 | – / 1 | 37 |
-| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 24 | 47 | – | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** |
-| all | 81 | 176 | 1 / 42 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 553a13d |
+|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 10 | 2 | – | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 13 | 10 | – | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 18 | 1 / 13 | 33 | 56 |
+| throw — a release or a thrown body | 6 | 30 | – / 1 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 13 | 38 | – | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 |
+| all | 70 | 152 | 1 / 34 | 257 | 300 |
 
-Two things it says straight away. The one flinchless error, which section 2 calls "a single
-hit rather than a class", is in **tick1**: 56 hits of exactly 1.00 with no freeze, a
-signature this document has not explained (section 2 mentions "a couple of 1-damage ticks
-just inside the glass radius" among the flinchless ones; whether the rest are ticks nobody
-dealt, carrying the last attacker's record, is a guess, not a finding). And **command
-grabs** are 13
-errors, a class nothing here models.
+What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
+lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
+paragraph used to carry, now a finding. The one flinchless error, which section 2 calls "a
+single hit rather than a class", is still in the tick class and is not the glass: its fighter
+is onscreen on the frame and the one before, and its freeze runs out on the frame (1 → 0),
+which is the shape of a phantom hit — a lead for that rule, not checked. And **command
+grabs** are 13 errors, a class nothing here models.
 
 **The plan.**
 
 1. **Phase 0, the ledger** — done, above. Re-run it on every arm that ships.
 2. **Phase 1, the data decision** — done (8h). *Defender in hitlag* agrees with the percent
    on 99.86% of fresh freezes and cannot mark a fighter hit and hitting at once, so it does
-   not justify re-parsing every replay. *Is offscreen* does bear on the ledger: 42 of the 56
-   ticks have the victim offscreen, 24 of them 53-58 frames into the spell. Whether to read
-   raw flags in the frame cache (hours, 70 GB rewritten) and in the shipped tool is the
-   user's decision, and the tick class waits on it and on the glass timer in the decomp;
-   nothing else does.
+   not justify re-parsing every replay. *Is offscreen* does bear on the ledger, and the user
+   chose to read it: a lean scan of each replay (`src/replayFlags.mjs`) made a re-parse
+   unnecessary, and the glass now reads the game's own bit (8h's note).
 3. **Phase 2, mechanisms, one per commit, in the ledger's order** — errors before open hits,
    wrong answers being worse than none: two hits on one frame (which also settles the
    ceiling, section 2e); the 1.00 ticks (cheap to identify, a fifth of the residue);
@@ -623,6 +623,10 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
   13.6. The contested branch has no distance check — and item 4 shows a cap would
   reach only this one error of that method's twenty-two at the time of the 92 (eleven
   now: ten labelled and this one), so it is a single hit, not a class.
+> **Since** (8h): three of the nine were magnifying-glass ticks the glass tests missed and
+> the game's own offscreen bit finds — the "1-damage ticks just inside the glass radius"
+> below among them. Six remain.
+
 - **nine genuinely unanswered**, down from fourteen. One is the phantom hit
   (`Game_20260713T120109` f2321, a Marth fair on a downed Falco for 4.50, exactly
   half its 9, instance ids matching): the fix is known and measured, answers it on
@@ -1728,8 +1732,10 @@ is only 71%, and "the lower port wins a tie" was refuted (11 to 4). Whole collec
 197,327 / 70, 167 open**, broken and flinchless unchanged; twelve errors fixed and eight
 open hits answered, every one checked on its frame, and no right answer broken. The one new
 error was open before (`Game_20250413T191620` f5020, a victim teching; not understood).
-`SDS_NO_TWO_HIT_LAUNCH=1` turns it off. **Not yet done:** replays 1-600, the ceiling
-re-measured with it on, the ledger re-run.
+`SDS_NO_TWO_HIT_LAUNCH=1` turns it off. On replays 1-600, scored against `lastHitBy`: 92,192
+/ 35 → 92,201 / 30, four fewer unanswered, five errors fixed and none new, the rule itself
+128 right and 2 wrong (`.cache/precision-0-600-thl`). The ledger's two-hit class went from 71
+to 51, its errors from 24 to 13. **Not yet done:** the ceiling, re-measured with it on.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -2376,6 +2382,53 @@ fighter-frames):
   only 8 of the 42 have another 1.00 sixty frames away; the glass's timer has not been read
   in the decomp; and the 14 that are not offscreen are unexplained. Using the bit at all
   means reading raw bytes the frame cache does not keep — a decision for the user.
+
+> **Decided and done, 1 Oct 2026: the user chose to read the bit.** What it took, and found:
+>
+> - **The five flag bytes are the fighter's `0x221B`-`0x221F`.** `ftLib_IsOffscreen` returns
+>   `x221F_b0`, the top bit of `0x221F`, which is the wiki's "flags 5, `0x80`"; the same byte
+>   holds `is_sleeping` and `is_sub_fighter` at the bits the wiki calls "inactive" and
+>   "follower". So "defender in hitlag" is `x221C_b3`, and the decomp's holder flag
+>   `x221B_b5` is flags 1's `0x04`, which the wiki marks unknown.
+> - **The glass, read in the decomp.** `fighter.c`'s `Fighter_procAnim` counts the frames a
+>   player is shown in the glass (`dmg.x1910`, driven by the bubble's own state,
+>   `ifMagnify_802FC998`, which needs `x221F_b0`), zeroes the count whenever they are not,
+>   and at `ftCommonData->x7AC` charges `x7B4` outside any hit — only under `x7B0` percent,
+>   never for a sub-fighter. Off the disc: **60 frames, 1 point, 150 percent**
+>   (`scripts/read-ftcommondata.mjs`). The ticks land 56 to 67 frames into the bit's spell,
+>   peaking at 61-64, not at exactly 60; that the bubble rather than the bit drives the count
+>   is the likeliest reason, consistent with the code and not measured.
+> - **Read without re-parsing anything.** `src/replayFlags.mjs` steps through a replay's
+>   event stream by the sizes its first event declares and copies the five bytes out of each
+>   post-frame: about 47 ms a game, against 1.6 s for slippi-js to decode one, and exact —
+>   its *in hitlag* bit agrees with `hitlagRemaining > 0` on all 354,069 fighter-frames it was
+>   checked on. The frame cache keeps them beside each entry (`*.flags.v8`, made on first
+>   read), its parsed path attaches them too, and the tool takes them through
+>   `computeDoublesStats(game, { flags })`, which `cli.mjs` now passes.
+> - **The bit against the classifier** (`scripts/probe-glass-flag.mjs`, the scoreable
+>   replays): of 7,804 points with no fresh freeze, they agree on 7,131; the bit alone finds
+>   61, on none of which the attack-instance record moved; the classifier alone calls 314,
+>   228 of them within 10 frames of the bit (the bubble's timing) and 86 not, which is not
+>   understood.
+> - **The rule** (`src/magnifyingGlass.mjs`): exactly a point, no hitlag on the frame or the
+>   one before, not in anyone's hands, the bit on the frame or the one before, under 150 —
+>   the glass. Added before the old tests and never instead of them. The first version
+>   omitted "the frame before" and took three phantom hits — damage logged at a freeze and
+>   landing as it runs out, one point on an offscreen fighter — one of them a right answer
+>   of the phantom rule's; the condition gives them back. `SDS_NO_GLASS_FLAG=1` turns the bit
+>   off.
+> - **And the harness now leaves a glass tick out of every population**, not only the
+>   flinchless one: nobody hit the fighter, and the record it would be scored against is the
+>   last attacker's, carried over. That alone changed no answer
+>   (`.cache/full-glass-scoring` against `.cache/full-thl`): the 1,052 labelled hits it drops
+>   were ticks the old tests already found, which the resolver had been answering "the
+>   glass" and the totals had been counting.
+>
+> Measured over the whole collection (`.cache/full-glass` against `.cache/full-glass-scoring`):
+> labelled 197,327 / 70, **167 → 152 open**; flinchless 3,468 / 1, **42 → 34 open**; broken
+> unchanged; 23 open hits recognised as the glass, and no answer changed. What is left of the
+> ledger's 56: the ones on fighters still frozen from an earlier hit — whether the count runs
+> during hitlag is not settled — the 14 that are not offscreen, and the two errors.
 
 ### The order these are worth doing
 

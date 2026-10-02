@@ -176,7 +176,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       if (!settings?.players || settings.players.length < 3 || !atLeast(settings.slpVersion, "3.16.0")) continue;
       frames = game.getFrames();
       if (!NO_CACHE) {
-        const kept = frameCache.extract(game);
+        const kept = frameCache.extract(game, file);
         frameCache.write(CACHE_DIR, file, kept);
         ({ settings, frames } = kept);
       }
@@ -212,8 +212,13 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const st = post.actionStateId;
       const flinchless = !isBeingHit(st);
       let diagRow = null;
-      // Damage with no attacker to find: see src/magnifyingGlass.mjs.
-      const isGlass = flinchless && isMagnifyingGlassTick(post, prevPost, { frames, frameNumber: k, playerIndex: v });
+      // Damage with no attacker to find: see src/magnifyingGlass.mjs. In every population,
+      // not only the flinchless one it used to be asked of: the game's own offscreen bit
+      // (post.stateFlags) finds glass ticks on fighters still tumbling from the hit that
+      // sent them off the screen, and those were being scored as labelled hits against an
+      // attack-instance record that never moved -- the last attacker's, carried over,
+      // since nobody hit them (OUTSTANDING.md 8h).
+      const isGlass = isMagnifyingGlassTick(post, prevPost, { frames, frameNumber: k, playerIndex: v });
       // Every flinchless candidate is written down with how far the nearest
       // fighter and the nearest item were, glass or not.
       //

@@ -9,14 +9,20 @@ import { computeKnockouts } from "./doublesKnockouts.mjs";
 import { countMagnifyingGlass } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 import { Frames } from "@slippi/slippi-js";
+import { attachStateFlags } from "./replayFlags.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
  * Mirrors the shape of game.getStats() from @slippi/slippi-js, plus a
  * `resolution` block reporting how many hits were attacker-resolved vs left
  * genuinely open.
+ *
+ * `flags` is readStateFlags(file) from ./replayFlags.mjs: the post-frame flag bytes
+ * slippi-js does not parse. Optional -- without them everything is computed as before --
+ * but with them the magnifying glass is read from the game's own offscreen bit, which
+ * finds the ticks on fighters still tumbling off the screen (src/magnifyingGlass.mjs).
  */
-export function computeDoublesStats(game) {
+export function computeDoublesStats(game, { flags = null } = {}) {
   const settings = game.getSettings();
   if (!settings) return undefined;
 
@@ -29,6 +35,7 @@ export function computeDoublesStats(game) {
   [conversionComputer, comboComputer, stockComputer, inputComputer, actionsComputer].forEach((c) => c.setup(settings));
 
   const rawFrames = game.getFrames();
+  attachStateFlags(rawFrames, flags);
   // Only keep frames that are complete for every player — mirrors upstream's
   // FINALIZED_FRAME semantics. getFrames() can include partially-populated
   // frames (e.g. during the pre-game countdown before every port has

@@ -21,6 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
+import { readStateFlags, attachStateFlags } from "../../src/replayFlags.mjs";
 
 // Every field src/*.mjs reads off a post-frame, an item or a player.
 const POST_FIELDS = ["actionStateCounter", "actionStateId", "currentComboCount", "frame", "hitlagRemaining", "instanceHitBy", "instanceId", "lastAttackLanded", "lastHitBy", "percent", "positionX", "positionY", "stocksRemaining", "facingDirection", "selfInducedSpeeds"];
@@ -44,8 +45,40 @@ function entryPath(dir, file) {
   return path.join(dir, `${key}.v8`);
 }
 
-/** The subset of a parsed game this project reads, in the shape it reads it. */
-export function extract(game) {
+// The post-frame's flag bytes (src/replayFlags.mjs) are kept beside an entry, not in it.
+// slippi-js does not parse them, so adding them to the entries would have meant rewriting
+// every entry; instead the first read of a replay scans its file for them -- a lean pass,
+// about 50 ms a game, against 1.6 s for slippi-js to decode one -- and keeps them in a
+// small file next to the entry. Both paths put them on the posts as post.stateFlags, so a
+// cached run and a parsed one still answer alike.
+function flagsPath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".flags.v8");
+}
+
+function loadFlags(dir, file) {
+  const target = flagsPath(dir, file);
+  try {
+    return v8.deserialize(fs.readFileSync(target));
+  } catch {
+    // Not kept yet: read them from the replay, and keep them.
+  }
+  const flags = readStateFlags(file);
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const temp = `${target}.${process.pid}.tmp`;
+    fs.writeFileSync(temp, v8.serialize(flags));
+    fs.renameSync(temp, target);
+  } catch {
+    // A read-only cache still answers; it just scans again next time.
+  }
+  return flags;
+}
+
+/**
+ * The subset of a parsed game this project reads, in the shape it reads it. Given the
+ * replay's path, the post-frame flags go on the posts too, as they do on a cached read.
+ */
+export function extract(game, file = null) {
   const settings = game.getSettings();
   const frames = game.getFrames();
   const out = { version: VERSION, settings: { isTeams: settings.isTeams, slpVersion: settings.slpVersion, players: (settings.players ?? []).map((p) => pick(p, PLAYER_FIELDS)) }, frames: {} };
@@ -59,16 +92,20 @@ export function extract(game) {
     for (const i of Object.keys(frame.followers ?? {})) if (frame.followers[i]?.post) entry.followers[i] = { post: pick(frame.followers[i].post, POST_FIELDS) };
     out.frames[key] = entry;
   }
+  if (file) attachStateFlags(out.frames, readStateFlags(file));
   return out;
 }
 
 export function read(dir, file) {
+  let cached;
   try {
-    const cached = v8.deserialize(fs.readFileSync(entryPath(dir, file)));
-    return cached?.version === VERSION ? cached : null;
+    cached = v8.deserialize(fs.readFileSync(entryPath(dir, file)));
   } catch {
     return null;
   }
+  if (cached?.version !== VERSION) return null;
+  attachStateFlags(cached.frames, loadFlags(dir, file));
+  return cached;
 }
 
 export function write(dir, file, data) {

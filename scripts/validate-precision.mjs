@@ -65,7 +65,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       if (!settings?.players || settings.players.length < 3) continue; // doubles only
       frames = game.getFrames();
       if (!NO_CACHE) {
-        const kept = frameCache.extract(game);
+        const kept = frameCache.extract(game, file);
         frameCache.write(CACHE_DIR, file, kept);
         ({ settings, frames } = kept);
       }
