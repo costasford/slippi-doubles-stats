@@ -2487,12 +2487,65 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
     const thrower = throwerOf(frames, frameNumber, flyerIdx, playerIndices);
     // Nor the thrower, whose own connecting would credit the same player.
     const tradedWithVictim = flyer.lastHitBy === victimIndex && !playerIndices.some((i) => i !== victimIndex && i !== flyerIdx && i !== thrower && struckBeside(i));
-    if (flyer.percent > flyerBefore.percent && !letGoNow && !tradedWithVictim) continue;
+    // Nor when the damage was the throw's own: Fox and Falco shoot the fighter they have just
+    // thrown (resolveViaThrowLaser), and a shot can land on the frame the body does
+    // (shotByOwnThrower).
+    const shotByThrower = thrower !== null && shotByOwnThrower(frames, frameNumber, flyerIdx, thrower);
+    if (flyer.percent > flyerBefore.percent && !letGoNow && !tradedWithVictim && !shotByThrower) continue;
     if (flyer.hitlagRemaining == null || noFreshHitlag(flyer, flyerBefore)) continue;
     if (Math.hypot(flyer.positionX - now.positionX, flyer.positionY - now.positionY) > THROWN_COLLISION_RADIUS) continue;
     if (thrower !== null && thrower !== victimIndex) throwers.add(thrower);
   }
   return throwers.size === 1 ? { index: [...throwers][0], method: "thrown" } : null;
+}
+
+// Was a flyer's damage on this frame their own thrower's shots? Fox and Falco shoot the fighter
+// they have just thrown, during their up, back and down throws (resolveViaThrowLaser), so the
+// flying body can take a shot on the frame it lands on somebody -- the throw's own damage, not
+// a third party's attack, which is what resolveViaThrownCollision's "the flyer was hit" guard
+// is for. Read as the throw-laser rule reads it: the thrower still throwing, a Blaster of
+// theirs within reach of the flyer -- or one of its shots, since a Blaster can sit 33 units
+// off while the shot it fired is 14 from the flyer -- and no more damage than the Blasters out
+// could deal.
+//
+// Measured before it was built (scripts/probe-thrown-body-lasers.mjs, every scoreable replay,
+// blinded and masked as the harness masks): 91 hits on a fighter frozen fresh beside such a
+// flyer, frozen fresh too, the record naming an attacker -- all 91 the thrower's. The chain
+// answered 80 of them, all right, and left 11 open: the residue ledger's throw class, a
+// bystander hit for 6.00 and frozen 5 by a body that took 1.52 to 1.82 from its thrower's
+// lasers on the same frame.
+//
+// Then over the whole collection (.cache/full-ts against .cache/full-tf2): labelled 197,361
+// / 47, 141 open -> 197,372 / 47, 130 open, broken and flinchless unchanged -- the eleven
+// answered, every one right, and no other answer changed. Replays 1-600, scored against
+// lastHitBy: 92,208 / 25, 82 open -> 92,214 / 25, 76 open; of 7,746 hits there beside a
+// fighter hurt and frozen on the same frame, eight answers changed, six open hits and two
+// the launch rule had right, all eight the thrower's by lastHitBy, each checked on its
+// frames -- in five of them the Blaster sat 38 to 55 units off and only its shots were in
+// reach. SDS_NO_THROWN_SHOT=1 turns it off.
+const THROW_LASER_SHOTS = [54, 55]; // the lasers a Blaster fires: It_Kind_Fox_Laser, It_Kind_Falco_Laser
+function shotByOwnThrower(frames, frameNumber, flyerIdx, thrower) {
+  if (process.env.SDS_NO_THROWN_SHOT === "1") return false;
+  const now = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  const flyer = now?.players[flyerIdx]?.post;
+  const flyerBefore = prev?.players[flyerIdx]?.post;
+  const throwerNow = now?.players[thrower]?.post;
+  if (!flyer || !flyerBefore || !throwerNow || !THROW_STATES.includes(throwerNow.actionStateId)) return false;
+  const blasters = new Set();
+  let shots = 0;
+  for (const [frame, post] of [
+    [now, flyer],
+    [prev, flyerBefore],
+  ]) {
+    for (const item of frame?.items ?? []) {
+      if (item.owner !== thrower || Math.hypot(item.positionX - post.positionX, item.positionY - post.positionY) > THROW_LASER_RADIUS) continue;
+      if (THROW_LASER_TYPES.includes(item.typeId)) blasters.add(item.spawnId);
+      if (THROW_LASER_SHOTS.includes(item.typeId)) shots++;
+    }
+  }
+  if (!blasters.size && !shots) return false;
+  return flyer.percent - flyerBefore.percent <= Math.max(blasters.size, 1) * ITEM_MAX_DAMAGE[74] * MOVE_DAMAGE_CEILING + 0.01;
 }
 
 // Who threw this player, when they were thrown within the lookback and have
