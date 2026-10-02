@@ -21,9 +21,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > offscreen bit recognises 23 open hits as the magnifying glass: 197,327 / 70, 152 open
 > labelled and **3,468 / 1, 34 open** flinchless. Then 8h's holding bit names the captor of
 > a command grab: 197,348 / 58, 143 open labelled; 2e's transfer frames credit the hit rather
-> than the transfer: 197,361 / 47, 141 open; and 2d's thrown body counts a flyer its own
-> thrower is shooting: **197,372 / 47, 130 open**. The figures in this paragraph are the ones
-> before them.
+> than the transfer: 197,361 / 47, 141 open; 2d's thrown body counts a flyer its own thrower
+> is shooting: 197,372 / 47, 130 open; and 2d's throw release is staled as the throw wrote
+> it: **197,381 / 45, 123 open**. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -33,9 +33,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,372 / 47, 130 open | 3,468 / 1, 34 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,381 / 45, 123 open | 3,468 / 1, 34 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,214 / 25, 76 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,217 / 24, 74 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -61,9 +61,10 @@ totals alone. On these replays the two launch rules score 78 / 3 and 1 / 0 with 
 scoreable set; the rest of that gap is not examined. Since then, the two-hit rule took it
 to 92,201 / 29, 85 open (section 2e), 8h's command-grab rule to 92,203 / 28, 84 open
 (`.cache/precision-0-600-cg.txt`), 2e's transfer frames to 92,208 / 25, 82 open
-(`.cache/precision-0-600-tf2.txt`), and 2d's thrown body to **92,214 / 25, 76 open**
-(`.cache/precision-0-600-ts.txt`): two answers changed, then five, then eight, all to right,
-each checked on its frames.
+(`.cache/precision-0-600-tf2.txt`), 2d's thrown body to 92,214 / 25, 76 open
+(`.cache/precision-0-600-ts.txt`), and 2d's write-time throw staling to **92,217 / 24, 74
+open** (`.cache/precision-0-600-tws.txt`): two answers changed, then five, eight and three,
+all to right, each checked on its frames.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -382,22 +383,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ts`, `.cache/ledger-full-ts.txt` per hit; the classes are
-defined in the script's header, tested in this order), with the four before it beside it:
+The ledger at HEAD (`.cache/full-tws`, `.cache/ledger-full-tws.txt` per hit; the classes
+are defined in the script's header, tested in this order), with the five before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 18 | 1 / 13 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 6 | 19 | – / 1 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 10 | 38 | – | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 |
-| all | 47 | 130 | 1 / 34 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 18 | 1 / 13 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 12 | – / 1 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 10 | 38 | – | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 |
+| all | 45 | 123 | 1 / 34 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -410,8 +411,8 @@ a hit landed on the captured fighter, which is another shape. And the **transfer
 lost ten of their twelve to section 2e's reading of what the transfer is (`Transfer frames:
 the credit is the hit's`); the two left are a forward aerial landing different hitboxes on
 holder and held, and a damage figure not yet settled. The **throws** lost 11 of their 37 to
-section 2d's thrown body shot by its own thrower; the next shape in them, a release whose body
-lands on a bystander caught mid-attack, is written up there and not built.
+section 2d's thrown body shot by its own thrower, and 9 more to its throw release staled as
+the throw wrote it.
 
 **The plan.**
 
@@ -1395,12 +1396,45 @@ units from the flyer with only its shots in reach.
 *Seen and not examined:* the flyer freezes 7 where the lasers are Fox's and 4 in the one
 Falco case, where a 6-damage hit would give its attacker 5.
 
-**Next in the class** (not built): a thrower's release whose flying body lands on a
-bystander on the release frame — a Peach's forward or back throw, the thrown fighter taking
-exactly the release, 8.00 or 9.00, and freezing 5 as their body hits somebody for 6.00.
-`releaseDamageOnly` turns these down when the bystander was mid-attack, as possibly having
-traded with the flyer, a guard added after four real errors; whether it can be narrowed is a
-population question, not yet asked.
+### A throw's release, staled as the throw wrote it
+
+The next shape in the throw class: a thrown fighter taking exactly their release — a Peach's
+forward or back throw's 8.00 or 9.00, a Sheik's 2.00, a Falco's 3.00 — and freezing 5 as their
+body hits a bystander for 6.00 on the release frame. Open, or once wrong. The throw rule
+turns these down in `releaseDamageOnly` because the bystander was mid-attack (an aerial or
+its landing), as possibly having traded with the flyer — a guard added after four real
+errors on replays 401-600.
+
+**The population** (`scripts/probe-release-trade.mjs`, every scoreable replay, blinded and
+masked): 100 hits on a fighter thrown the frame before, frozen fresh, with no more than the
+release and a bystander in the guard's reach hit mid-attack. The record names **the thrower
+on 99, the bystander on none**, and somebody else once. On 92 of the 99 the damage is exactly
+the release at the thrower's staling, and the other one is not.
+
+**Why exact damage missed them.** Its thrown-fighter branch staled the release by the table
+on the release frame, and on all six the chain got wrong or left open, that table already
+held the throw itself — 0.91 — while the damage was the release at 1.00. Section 2e's decomp
+read says why: a throw's hitboxes are staled when the throw *writes* them, on its first frame
+(`ftColl_8007ABD0` through `ft_80089228`), and Sheik's, Peach's and Falco's throws land a
+hitbox of their own mid-throw, which pushes the throw into the queue before it lets go. So
+the release wants the table before the throw's own push — the `beforeOwnAttack` reading
+exact damage's general loop already gives every other move. With it, the six go right and
+the chain is right on all 100. The guard is left as it was: nothing here needed it narrowed.
+`SDS_NO_THROW_WRITE_STALE=1` turns it off.
+
+**Measured** over the whole collection (`.cache/full-tws` against `.cache/full-ts`): labelled
+**197,372 / 47, 130 open → 197,381 / 45, 123 open**, broken and flinchless unchanged, and no
+other answer changed. Besides the six, three more, each checked on its frames: a Marth
+whose thrower shared the throw state with a Donkey Kong lifting somebody else, a Falcon whose
+body landed on a Marth a Sheik was holding — 6 halved to 3.00, freezing the Sheik with him,
+whom the freeze rule had named — and a Falco who took a Peach back throw's 9.00 exactly.
+Replays 1-600, scored against `lastHitBy`: 92,214 / 25, 76 open → **92,217 / 24, 74 open**;
+of the 5,944 hits on a thrown fighter there, three answers change, all to the thrower: two
+releases whose body landed on a bystander mid-attack, and a Fox whose body ran into a Marth's
+Counter, both frozen 11, which the freeze rule had given the Marth.
+
+*Not explained:* that Falco froze 5 on taking the 9.00, with nobody else touched — a hit of 9
+freezes 6.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 

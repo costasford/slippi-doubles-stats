@@ -3065,6 +3065,25 @@ function projectileDamages(characterName, typeId, spawnMoveId) {
   return entry ?? null;
 }
 
+// A throw's release, staled as the throw wrote it. Measured before it was built
+// (scripts/probe-release-trade.mjs, every scoreable replay): of 100 hits on a fighter thrown
+// the frame before, frozen on the release frame -- their body landing on a bystander -- with
+// no more than the release, the record names the thrower on 99; on 92 of those the damage is
+// exactly the release at the thrower's staling, and on the six the chain answered wrong or
+// left open it is so only before the throw's own push (1.00 against 0.91).
+//
+// Then over the whole collection (.cache/full-tws against .cache/full-ts): labelled 197,372
+// / 47, 130 open -> 197,381 / 45, 123 open, broken and flinchless unchanged -- the six, a
+// Marth whose thrower shared a state with a Donkey Kong lifting somebody, a Falcon whose body
+// landed on a held Marth (the freeze rule had named the Marth's holder, frozen with him), and
+// a Falco who took a Peach back throw's 9.00 exactly -- and no other answer changed. Replays
+// 1-600, scored against lastHitBy: 92,214 / 25, 76 open -> 92,217 / 24, 74 open; of the
+// 5,944 hits on a thrown fighter there, three answers changed, all to the thrower, each
+// checked on its frames. SDS_NO_THROW_WRITE_STALE=1 turns it off.
+function throwWriteStale() {
+  return process.env.SDS_NO_THROW_WRITE_STALE !== "1";
+}
+
 function damageFitsExactly(damage, damages, factors, scale, smash) {
   return factors.some((f) =>
     damages.some((dmg) => {
@@ -3233,8 +3252,14 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       const release = getThrowReleaseDamage(info.name, was.actionStateId);
       const moveId = moveIdOf(info.name, was.actionStateId);
       if (release === null || moveId === null) continue;
-      const factor = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId);
-      if (factor !== null && damageFitsExactly(damage, [release], [factor], 1, false)) fits.add(otherIdx);
+      const factors = [staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId)];
+      // The release is staled when the throw writes it, on its first frame (ftColl_8007ABD0
+      // through ft_80089228, OUTSTANDING.md 2e) -- before any hitbox of the throw's own has
+      // landed mid-throw and pushed it into the queue, as Sheik's, Peach's and Falco's do. So
+      // the table before the throw's own push as well (throwWriteStale, below).
+      if (throwWriteStale()) factors.push(staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }));
+      const known = factors.filter((f) => f !== null);
+      if (known.length && damageFitsExactly(damage, [release], known, 1, false)) fits.add(otherIdx);
     }
   }
   {
