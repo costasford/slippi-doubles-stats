@@ -2408,8 +2408,16 @@ fighter-frames):
 > - **The bit against the classifier** (`scripts/probe-glass-flag.mjs`, the scoreable
 >   replays): of 7,804 points with no fresh freeze, they agree on 7,131; the bit alone finds
 >   61, on none of which the attack-instance record moved; the classifier alone calls 314,
->   228 of them within 10 frames of the bit (the bubble's timing) and 86 not, which is not
->   understood.
+>   228 of them within 10 frames of the bit. *The other 86, looked at since:* not lasers —
+>   the user's guess, tested: no Fox or Falco laser (item types 54, 55) within 40 units of any
+>   of them the frame before, against 41 of the 7,136 ticks the bit confirms, by chance. They
+>   are fighters coming back from below the stage, and 83 of them land 10-39 frames after an
+>   offscreen spell ended and 50-69 or 110-129 frames after it began (45 of the 83 in those
+>   two bands): the glass's 60-frame charge, still running after the bit went off. So
+>   whatever keeps the bubble up outlasts `x221F_b0`; the code that does it has not been
+>   read, and 38 of the 83 sit outside those bands. The byte itself is confirmed on data:
+>   the follower bit beside it is set on all 6,336 of a game's Nana records and none of its
+>   7,150 Popo records.
 > - **The rule** (`src/magnifyingGlass.mjs`): exactly a point, no hitlag on the frame or the
 >   one before, not in anyone's hands, the bit on the frame or the one before, under 150 —
 >   the glass. Added before the old tests and never instead of them. The first version

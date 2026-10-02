@@ -152,8 +152,10 @@ function isTickShape(post, before) {
 //
 // It only ever adds a tick: where the bit is off, or the replay too old to carry it, the
 // tests below decide exactly as before. The 314 points they call the glass with the bit off
-// are left to them; 228 of those are within 10 frames of the bit, which is the bubble's
-// timing, and 86 are not, which is not understood.
+// are left to them, and look like the glass too: 228 are within 10 frames of the bit, and of
+// the other 86, 83 come 10 to 39 frames after an offscreen spell ended and cluster 50-69 and
+// 110-129 frames after it began -- the glass's 60-frame charge, still running after the bit
+// went off. Not lasers: no Fox or Falco laser was within 40 units of any of the 86.
 const GLASS_STOPS_AT_PERCENT = 150;
 
 // SDS_NO_GLASS_FLAG=1 turns the bit off, leaving the tests below as they were.
