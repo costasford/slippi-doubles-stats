@@ -322,9 +322,14 @@ multi-contributor model rather than a veto.
   the damage and the state has no hitbox at all. Those belong to the item rule.
 - **Distance is not the lever**, measured: the guess is nearer on 57 of 92, and 21 of
   `signature-contested` 22 errors put it 3.4 to 19.8 units from the victim.
-- **The combo-victim blind spot cannot be read from replays.** `currentComboCount` is
-  the count of hits a player has *taken*; the attacker combo-victim pointer that
-  `ftColl_800763C0` keys on is not recorded at all.
+- **The combo-victim blind spot cannot be read from replays.** ~~`currentComboCount` is
+  the count of hits a player has *taken*;~~ the attacker combo-victim pointer that
+  `ftColl_800763C0` keys on is not recorded at all. *Corrected, 2 Oct 2026:*
+  `currentComboCount` is the attacker's count, not the victim's — Slippi records the
+  fighter's `0x2090` (`Recording/SendGamePostFrame.asm`, 8h's correction), which
+  `ftColl_800763C0` writes on the attacker; over 8,035 hits in replays 1801-1840 the
+  attacker's moved on 2,872 and the victim's on 70. The pointer beside it, `x2094`, is
+  still unrecorded, so the conclusion stands.
 - **One correction to the first pass.** It reported `damageFits` as the strongest
   evidence that the data favours the wrong player, 30 against 12. Most of that gap
   was the probe own fault: 22 of the 30 have the truth in a hitstun state, so it
@@ -1435,6 +1440,24 @@ Counter, both frozen 11, which the freeze rule had given the Marth.
 
 *Not explained:* that Falco froze 5 on taking the 9.00, with nobody else touched — a hit of 9
 freezes 6.
+
+### What is left in the throw class (17 at 62cf1ac), looked at and not built
+
+- **Throw lasers the throw-laser rule turns down — nine.** Two are two and three Falco shots
+  vanishing on the victim on one frame (3.64, 5.46), over the rule's cap of one Blaster's
+  worth: the cap counts Blasters, and the shots themselves are better evidence, as the
+  thrown body showed. Three have the Blaster 30 to 32 units off, at the rule's 30-unit edge,
+  with no shot left in the item list — a shot that hits on the frame it is fired never
+  reaches it (`attackerByInstance`'s notes); widening the reach would be tuning unless the
+  shot's first-frame travel is read. One thrower had been hit out of the throw by the time the
+  shot landed, so is no longer "still throwing". Two are a Luigi standing on a Falco's
+  down-throw Blaster.
+- **A throw's own hitbox and release landing on the frame the thrower is hit** — three (a
+  Peach's 8 and 2, a Jigglypuff's 7 and 5, a Fox's 3 and 4 with a Shine's half): the throw
+  rule's `throwHitboxConnected` asks the thrower to be still throwing on the frame (section
+  2e's transfer frames, "Not explained by either"). A fourth, another Jigglypuff forward
+  throw, is 13.00 — not 12 — and not looked at.
+- **Two Samus hits** and **two Marth throws**, not looked at.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
