@@ -24,9 +24,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > than the transfer: 197,361 / 47, 141 open; 2d's thrown body counts a flyer its own thrower
 > is shooting: 197,372 / 47, 130 open; 2d's throw release is staled as the throw wrote it:
 > 197,381 / 45, 123 open; and 8h's glass is allowed its point on a frozen fighter, which takes
-> 15 labelled and 8 flinchless glass ticks out of the scored populations: **197,376 / 45, 113
-> open** labelled and **3,468 / 1, 26 open** flinchless. The figures in this paragraph are the
-> ones before them.
+> 15 labelled and 8 flinchless glass ticks out of the scored populations: 197,376 / 45, 113
+> open labelled and **3,468 / 1, 26 open** flinchless; and 2e's clank over the victim keeps a
+> recoiling swing spent: **197,379 / 42, 113 open**. The figures in this paragraph are the ones
+> before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -36,7 +37,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,376 / 45, 113 open | 3,468 / 1, 26 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,379 / 42, 113 open | 3,468 / 1, 26 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,217 / 24, 72 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -392,22 +393,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-gh`, `.cache/ledger-full-gh.txt` per hit; the classes are
-defined in the script's header, tested in this order), with the six before it beside it:
+The ledger at HEAD (`.cache/full-rs`, `.cache/ledger-full-rs.txt` per hit; the classes are
+defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 12 | – / 1 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 10 | 38 | – | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 45 | 113 | 1 / 26 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 12 | – / 1 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 9 | 34 | – / 7 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 8 | 38 | – | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 42 | 113 | 1 / 26 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -1857,7 +1858,25 @@ error was open before (`Game_20250413T191620` f5020, a victim teching; not under
 `SDS_NO_TWO_HIT_LAUNCH=1` turns it off. On replays 1-600, scored against `lastHitBy`: 92,192
 / 35 → 92,201 / 30, four fewer unanswered, five errors fixed and none new, the rule itself
 128 right and 2 wrong (`.cache/precision-0-600-thl`). The ledger's two-hit class went from 71
-to 51, its errors from 24 to 13. **Not yet done:** the ceiling, re-measured with it on.
+to 51, its errors from 24 to 13. ~~**Not yet done:** the ceiling, re-measured with it on.~~
+
+**The ceiling, re-measured** (2 Oct 2026, at 0f44aef — the two-hit rule and everything
+since in place; `.cache/full-ceil105` against `.cache/full-gh`, and replays 1-600):
+
+| at 0f44aef | labelled | broken | flinchless | replays 1-600 |
+|---|---|---|---|---|
+| ceiling 1.15 — kept | 197,376 / 45, 113 open | 7,171 / 0 | 3,468 / 1, 26 open | 92,217 / 24, 72 open |
+| ceiling 1.05 | 197,378 / 42, 114 open | 7,171 / 0 | 3,469 / 1, 25 open | 92,215 / 24, 74 open |
+
+1.05 fixes three errors (one of them only to open), answers the deferred 5.63 and the
+flinchless 9.00 that section 2's "path to 100%" names, and leaves one right answer open; over
+replays 1-600 it leaves two right answers open and changes no error. What it moves includes the
+shapes named above — two sources on one frame (the 19.00 and the 5.67 described there), the
+deferred hit and the flinchless 9.00 — and two not looked at, 13.00 and 20.30. So the ceiling
+still decides two-source frames, both ways, and explains none of them; the margin has narrowed from
+six errors to three, against two right answers lost on the replays the rules exist for. **It
+stays at 1.15, and the choice is still the user's.** The way to it on understanding is
+unchanged: a move held to the freeze's damage (`x183C_applied`) rather than the frame's sum.
 
 ### Transfer frames: the credit is the hit's, not the transfer's
 
@@ -1965,6 +1984,25 @@ pummels had been filed there.
   Shine halved (2.45) plus 5.00, which no slot holds, or the Shine unhalved (4.90) plus a
   throw's 3 staled to 0.85, which needs the halving and the Shine's electric freeze both lost
   — where a Sheik thrown by a Marth kept both. Not settled.
+
+### A clank over the victim: the swing that recoils was already spent
+
+Two fighters swinging at one victim from either side can clank over them: two Sheik forward
+tilts on a sleeping Jigglypuff, a Marth's and a Peach's down smashes on another. The first
+lands, then the second lands a frame later, and on that frame their hitboxes meet and both
+fighters recoil (ReboundStop, 237). The record credits the second; move timing credited the
+first, because `swingAlreadyHitVictim` read the recoil as "a new action can carry its own
+hitbox" and stopped calling the first swing spent. A recoil carries no hitbox — the resolver
+already says so in `ownFreezePossible` — and the swing it interrupts has hit. So a recoil now
+keeps a swing spent, and move timing's clank block, which will not choose between two
+recoiling fighters whose freezes both match the victim's, leaves a spent one out of that
+ambiguity. `SDS_NO_REBOUND_SPENT=1` turns it off.
+
+**Measured** over the whole collection (`.cache/full-rs` against `.cache/full-gh`): labelled
+**197,376 / 45, 113 open → 197,379 / 42, 113 open**, nothing else changed — the two clanks, and
+a Falco whose jab, spent on a Falcon, clanked with a Link's boomerang two frames before the
+boomerang hit the Falcon, now the Link's by the projectile rule. Replays 1-600 unchanged.
+Each checked on its frames.
 
 **A lead the population turned up:** `holdTransfer`, which gives move timing its transfer
 reading, finds the holder by state alone, and on 12 of these frames that list differs from

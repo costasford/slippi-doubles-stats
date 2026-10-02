@@ -1386,6 +1386,16 @@ const GUARD_RANGE = [State.GUARD_START ?? 0xb2, State.GUARD_END ?? 0xb6];
  * one hit window, or knocked into a damage animation and still in it —
  * then it cannot be what hit the victim now.
  */
+// A clank's recoil keeps a swing spent (swingAlreadyHitVictim), and a spent swing does not make
+// two recoiling fighters' matching freezes ambiguous (move timing's clank block). Measured over
+// the whole collection (.cache/full-rs against .cache/full-gh): labelled 197,376 / 45, 113 open
+// -> 197,379 / 42, 113 open, nothing else changed -- the two clanks over a victim from either
+// side, and a Falco whose jab, spent on a Falcon, clanked with a Link's boomerang before the
+// boomerang hit the Falcon. Replays 1-600 unchanged. SDS_NO_REBOUND_SPENT=1 turns it off.
+function reboundStaysSpent() {
+  return process.env.SDS_NO_REBOUND_SPENT !== "1";
+}
+
 function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, characterName) {
   // Two bodies share this index. Nana repeats Popo's attack a few frames
   // behind him, so a second hit on the same victim is exactly what a real
@@ -1452,6 +1462,12 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
       knockedOut = true;
       continue;
     }
+    // A clank's recoil is not a new action: ReboundStop and Rebound carry no hitbox
+    // (ownFreezePossible), and the swing they interrupt has already hit. Two fighters swinging
+    // at one victim from either side can clank over them on the frame the second one's hit
+    // lands -- two Sheik forward tilts on a sleeping Jigglypuff, a Marth's and a Peach's down
+    // smashes -- and both recoil; the one whose swing landed the frame before is still spent.
+    if (reboundStaysSpent() && REBOUND_STATES.includes(now.actionStateId)) continue;
     // A new action can carry its own hitbox — Mario's dair spent on the
     // victim, then his landing hitting them on its first frame.
     if (now.actionStateId !== hitWith.actionStateId || now.actionStateCounter < before.actionStateCounter) return false;
@@ -2005,8 +2021,10 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     const matches = (otherIdx) => freezeMatchesVictimHitlag(frames, frameNumber, otherIdx, victimPost, prevVictimPost, characterByIndex);
     const matched = live.filter(matches);
     // Two fighters recoil from every clank, and a freeze that matches the
-    // victim's for both of them can't say which one hit the victim.
-    const matchedRecoiling = others.filter((otherIdx) => recoiling(otherIdx) && matches(otherIdx));
+    // victim's for both of them can't say which one hit the victim -- unless one
+    // of them had already spent their swing on the victim, which a clank over
+    // the victim from either side leaves (swingAlreadyHitVictim).
+    const matchedRecoiling = others.filter((otherIdx) => recoiling(otherIdx) && matches(otherIdx) && !(reboundStaysSpent() && spent.has(otherIdx)));
     if (matched.length === 1 && matchedRecoiling.every((otherIdx) => otherIdx === matched[0])) {
       clankChosen = matched[0];
       for (const otherIdx of others) {
