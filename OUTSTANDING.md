@@ -20,7 +20,8 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > launch") takes labelled hits to 197,327 / 70, 167 open, and 8h's reading of the game's own
 > offscreen bit recognises 23 open hits as the magnifying glass: 197,327 / 70, 152 open
 > labelled and **3,468 / 1, 34 open** flinchless. Then 8h's holding bit names the captor of
-> a command grab: **197,348 / 58, 143 open** labelled. The figures in this paragraph are the
+> a command grab: 197,348 / 58, 143 open labelled; and 2e's transfer frames credit the hit
+> rather than the transfer: **197,361 / 47, 141 open**. The figures in this paragraph are the
 > ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
@@ -31,9 +32,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,348 / 58, 143 open | 3,468 / 1, 34 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,361 / 47, 141 open | 3,468 / 1, 34 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,203 / 28, 84 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,208 / 25, 82 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -57,9 +58,10 @@ harness keeps no list of the hits it leaves open, so the 17 fewer open are nette
 totals alone. On these replays the two launch rules score 78 / 3 and 1 / 0 with it, from
 78 / 5 and 1 / 1 — three of the four were theirs — against 174 / 2 and 9 / 0 on the
 scoreable set; the rest of that gap is not examined. Since then, the two-hit rule took it
-to 92,201 / 29, 85 open (section 2e), and 8h's command-grab rule to **92,203 / 28, 84
-open** (`.cache/precision-0-600-cg.txt`): two answers changed, both to right, each checked
-on its frames.
+to 92,201 / 29, 85 open (section 2e), 8h's command-grab rule to 92,203 / 28, 84 open
+(`.cache/precision-0-600-cg.txt`), and 2e's transfer frames to **92,208 / 25, 82 open**
+(`.cache/precision-0-600-tf2.txt`): two answers changed and then five, all to right, each
+checked on its frames.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -378,31 +380,35 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-cg`, `.cache/ledger-full-cg.txt` per hit; the classes are
-defined in the script's header, tested in this order), with the two before it beside it:
+The ledger at HEAD (`.cache/full-tf2`, `.cache/ledger-full-tf2.txt` per hit; the classes
+are defined in the script's header, tested in this order), with the three before it beside
+it:
 
-| class | errors | open | flinchless wrong / open | total | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 10 | 2 | – | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 18 | 1 / 13 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 6 | 30 | – / 1 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 13 | 38 | – | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 |
-| all | 58 | 143 | 1 / 34 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 18 | 1 / 13 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 6 | 30 | – / 1 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 10 | 34 | – / 7 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 10 | 38 | – | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 |
+| all | 47 | 141 | 1 / 34 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
 paragraph used to carry, now a finding. The one flinchless error, which section 2 calls "a
 single hit rather than a class", is still in the tick class and is not the glass: its fighter
 is onscreen on the frame and the one before, and its freeze runs out on the frame (1 → 0),
-which is the shape of a phantom hit — a lead for that rule, not checked. And **command
-grabs** lost 21 of their 23 to 8h's holding bit, which names the captor; the two left both
-froze, so a hit landed on the captured fighter, which is another shape.
+which is the shape of a phantom hit — a lead for that rule, not checked. **Command grabs**
+lost 21 of their 23 to 8h's holding bit, which names the captor; the two left both froze, so
+a hit landed on the captured fighter, which is another shape. And the **transfer frames**
+lost ten of their twelve to section 2e's reading of what the transfer is (`Transfer frames:
+the credit is the hit's`); the two left are a forward aerial landing different hitboxes on
+holder and held, and a damage figure not yet settled.
 
 **The plan.**
 
@@ -416,7 +422,7 @@ froze, so a hit landed on the captured fighter, which is another shape.
    wrong answers being worse than none: two hits on one frame (which also settles the
    ceiling, section 2e) — *done, but the ceiling not yet re-measured*; the 1.00 ticks (cheap
    to identify, a fifth of the residue) — *the glass part done, 8h*; command grabs — *done,
-   8h*; the transfer frames still failing; items and throws; the third pass's
+   8h*; the transfer frames still failing — *done, 2e, two left*; items and throws; the third pass's
    two error shapes; then whatever is left in *not understood*. Each by the method of
    section 2e: read the decomp and the disc, model it behind a switch, a subset, then the
    whole collection and replays 1-600, every changed hit checked on its frames, recorded
@@ -1742,6 +1748,118 @@ error was open before (`Game_20250413T191620` f5020, a victim teching; not under
 / 35 → 92,201 / 30, four fewer unanswered, five errors fixed and none new, the rule itself
 128 right and 2 wrong (`.cache/precision-0-600-thl`). The ledger's two-hit class went from 71
 to 51, its errors from 24 to 13. **Not yet done:** the ceiling, re-measured with it on.
+
+### Transfer frames: the credit is the hit's, not the transfer's
+
+Phase 2's next item: the residue ledger's holder class, twelve hits on a held or thrown
+fighter on the frame their holder was launched, which the transfer above had not fixed. Ten
+of the twelve were answered *the holder* — by the release rule, exact damage, move timing,
+the signature and the launch, each reading something the transfer leaves behind.
+
+**What the transfer is, read in full** (`ftCo_800DE854`, `ftColl_8007891C`, and Slippi's
+recording code for which field is which). It is not a hit. It puts the holder's slot-1
+damage straight onto the held fighter (`Fighter_UnkTakeDamage_8006CC30`), outside the
+frame's hit list, so it adds nothing to the freeze (`x183C_applied`) and does not move the
+held fighter's record. It overwrites their knockback, angle, facing and element with the
+slot-1 hitbox's. And it books the damage to the holder through `ftColl_8007891C`:
+`plStale_UpdateStaleMovesFromFighter`, and `ftColl_80076444` → `ftColl_800763C0`, which
+writes the holder's `x208C` — the field Slippi records as `lastAttackLanded` — with the
+move they are in. So on a transfer frame the victim's launch is the holder's hitbox, the
+holder appears to have landed their grab or throw, and the damage is a hit plus the holder's
+figure. Every one of those reads as "the holder", and the credit is the hit's.
+
+The replay agrees on each point:
+
+- **The freeze is the hit's alone.** A Fox thrown by a Marth took 3.46 and froze 3: a Sheik
+  hit worth 0.91 to the unhalved Marth, halved to 0.455, plus the throw's 3 — one hit of 3
+  would freeze 4. A Fox held by a Peach took 7.40 and froze 3: a needle's 2.79, halved, plus
+  the grab's 6. A Sheik thrown by a Marth took 5.00 and froze 4: a Shine's 2.00 halved, its
+  electric half again, plus 3 (a freeze from the 3 would be 6).
+- **The launch is the slot-1 hitbox's.** A Jigglypuff thrown by a Peach left at 2.415 units
+  a frame at 45°; the throw's slot-1 hitbox (3, the Sakurai angle, 45° on an airborne victim
+  — 8a) predicts 2.40, its release 3.29, and the Shine that hit her 2.69 at 0°.
+- **The holder's `lastAttackLanded` moves to their grab (1) or throw (53-56)** on the frame,
+  with nothing of theirs landing — on 444 of the 766 frames below.
+
+**The branch, read in full** (`ftCo_8008EC90`). When the holder is launched, the held fighter
+not hit is let go by `ftCo_800DCFD4`, with the slot-1 damage and the credit both the
+holder's — the release, which `resolveViaGrabRelease` has always answered; hit for under 6,
+or by the holder's own hitbox (`x221C_b0`), they take the transfer; hit for 6 or more by
+anybody else, their own hit launches them and nothing is added.
+
+**The population** (`scripts/probe-transfer-frames.mjs`, every scoreable replay): 766 hits on
+a held or thrown fighter on the frame their holder — in the linked state, and holding by the
+game's bit (8h) — was launched, the record naming an attacker. The **420** where the victim
+was not hit — no fresh freeze, and for a held one no more than the grab's figure — are
+credited to the holder, every one. Of the **346** where the victim was hit — 345 froze
+fresh, and one Fox took 2.00 more than the grab's 2 with a new freeze that happened to equal
+the old one counting down, 4 to 3 — 335 are credited to whoever the record names for the
+holder's own damage, 10 to the holder, and one to somebody else. The ten: five holders
+whose pummel landed as they were launched, the victim's damage exactly a staled pummel plus
+the grab's figure; and five throws, three of them looked at, where the throw's release and
+its own hitbox landed on the frame the thrower was hit — a Jigglypuff forward throw's 7 and
+5, a Peach's 8 and 2 (the 2 also on a bystander), a Fox's 3 and 4 with a Shine's half on top
+— the release having let go first, so nothing was transferred.
+
+**Two readings, from the damage.** Holder and held are in each other's hands, so whatever
+launched the holder usually caught the victim too — the same hitbox, so the same damage at
+the same staling, halved on the victim:
+
+- **The same hitbox:** the victim's damage is half what the holder took, plus the transfer
+  (a grab's exact figure, or a throw's 3 staled), or exactly half when that half is 6 or
+  more. Then the credit is the striker's — whoever the resolver names for the holder's own
+  damage. On the 346 this holds on **297, and names the record's attacker on all 297**.
+- **The holder's own pummel:** a staled pummel, unhalved, plus the grab's exact figure.
+  **5 of 5**, all the holder's.
+
+The chain had 14 of those 346 wrong and 4 open; the two readings put 11 of the 14 and 2 of the
+4 right and leave the other 44 frames to the chain. `resolveViaTransferFrame`, straight after
+the command-grab rule; the holder found by the bit where the replay carries it.
+`SDS_NO_TRANSFER_FRAME=1` turns it off.
+
+**Measured, and a mistake the measurement caught.** Built first without the probe's own
+precondition — that the victim was hit, frozen fresh or, held, dealt more than the grab's
+figure — it took 18 releases over the whole collection and 5 over replays 1-600
+(`.cache/full-tf`), every one credited to the holder by the record: a release of 3 or 6,
+the victim unfrozen, beside a holder hit for about twice what was left, passes for the same
+hitbox. With the precondition (`.cache/full-tf2` against `.cache/full-cg`):
+
+| whole collection | labelled | broken | flinchless |
+|---|---|---|---|
+| without it (0090789) | 197,348 / 58, 143 open | 7,171 / 0 | 3,468 / 1, 34 open |
+| **with it — shipped** | **197,361 / 47, 141 open** | 7,171 / 0 | 3,468 / 1, 34 open |
+
+It answers 301, all right — the eleven and the two the probe predicted, and 288 that exact
+damage, move timing and the item and signature rules had right already — and changes no
+other answer. The release rule keeps all 279 of its right answers and loses its one error,
+the Fox whose freeze happened to count down. Replays 1-600, scored against `lastHitBy`:
+92,203 / 28, 84 open → **92,208 / 25, 82 open**, 158 answered, all right. Of the 9,357 hits
+on a held or thrown fighter there, five answers change, all five to right, each checked on
+its frames: four holders' own pummels — an Ice Climbers pummel of 3 plus their grab's 6 on a
+Fox, while a Rest hit the climbers for 28 — and a Jigglypuff held by a Sheik, a Fox jab's 2.00
+plus the grab's 6, whose new freeze again matched the old one counting down. The ledger's
+holder class goes from 12 to 2, and two hits on one frame from 51 to 48 — three of the
+pummels had been filed there.
+
+**Not explained by either, left to the chain:**
+
+- the five throws, two of which the chain answers right already. The three it does not — the
+  Peach's and the Fox's above, and one of two Jigglypuff forward throws of the same shape —
+  are a lead for the throw rule, whose
+  test that the throw's own hitbox connected asks the thrower to be still throwing on the
+  frame: these throwers had just been launched;
+- a Marth thrown by a Peach whom a Jigglypuff's forward aerial caught on two different
+  hitboxes — 12 on the Peach, 10 halved plus 3 on the Marth — which the same-hitbox reading
+  cannot see;
+- the Jigglypuff above, whose launch says the transfer ran, but whose 7.45 is either the
+  Shine halved (2.45) plus 5.00, which no slot holds, or the Shine unhalved (4.90) plus a
+  throw's 3 staled to 0.85, which needs the halving and the Shine's electric freeze both lost
+  — where a Sheik thrown by a Marth kept both. Not settled.
+
+**A lead the population turned up:** `holdTransfer`, which gives move timing its transfer
+reading, finds the holder by state alone, and on 12 of these frames that list differs from
+the bit's — a Fox in a dash grab, holding nobody, counted as the holder of a Falco whom a
+Luigi held. Not changed here.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 

@@ -1191,6 +1191,13 @@ function holdTransfer(frame, prevFrame, victimIndex, playerIndices, characterByI
   return max > 0 ? { min, max } : null;
 }
 
+/**
+ * The game's own word that a fighter is holding somebody, by grab or command grab: the
+ * post-frame's third flag byte, 0x04, which is the decomp's holder flag x221B_b5
+ * (src/replayFlags.mjs). False where the replay does not carry the flags.
+ */
+const holdingSomebody = (post) => post?.stateFlags != null && (flagByte(post.stateFlags, 3) & 0x04) !== 0;
+
 // Command grabs, by the game's own "holding" bit.
 //
 // A command grab's damage lands without a freeze, the way a throw's release does: a Falcon
@@ -1230,8 +1237,7 @@ function resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerInd
   if (!vNow || !vWas || !(vNow.percent - vWas.percent > 0.001)) return null;
   if (!COMMAND_GRABBED.some((range) => inRange(vWas.actionStateId, range) || inRange(vNow.actionStateId, range))) return null;
   if (freshHitlag(vNow, vWas)) return null;
-  const holding = (post) => post?.stateFlags != null && (flagByte(post.stateFlags, 3) & 0x04) !== 0;
-  const holders = playerIndices.filter((j) => j !== victimIndex && (holding(frame.players[j]?.post) || holding(prev.players[j]?.post)));
+  const holders = playerIndices.filter((j) => j !== victimIndex && (holdingSomebody(frame.players[j]?.post) || holdingSomebody(prev.players[j]?.post)));
   if (!holders.length) return null;
   const distance = (j) => {
     const p = prev.players[j]?.post ?? frame.players[j]?.post;
@@ -1239,6 +1245,105 @@ function resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerInd
   };
   const captor = holders.reduce((a, b) => (distance(a) <= distance(b) ? a : b));
   return { index: captor, method: "command-grab" };
+}
+
+// Transfer frames: who the game credits when the fighter holding the victim is launched.
+//
+// The holder transfer (holdTransfer, above) is not a hit. ftCo_800DE854 puts the holder's
+// slot-1 damage straight onto the held fighter (Fighter_UnkTakeDamage_8006CC30), outside the
+// frame's hit list, so it neither freezes them nor moves their record; it replaces their
+// knockback, angle and element with the slot-1 hitbox's; and it books the damage to the holder
+// through ftColl_8007891C, which writes the holder's x208C -- the replay's lastAttackLanded --
+// with the move they are in. So on such a frame the victim's launch is the holder's hitbox,
+// the holder looks to have landed their grab or throw, and the damage is a hit plus the
+// holder's figure: everything the launch, signature, exact-damage and release rules read
+// says "the holder", and the residue ledger's holder class was those rules saying it
+// (scripts/census-residue.mjs). The credit is the hit's -- the one that landed on the victim.
+//
+// Two hits can be that one, and the damage tells them apart:
+//
+//   - The striker's. Holder and held are in each other's hands, so whatever launched the
+//     holder usually caught the victim too: the same hitbox, so the same damage at the same
+//     staling, halved on the victim (ftColl_800765F0) -- and the transfer is the rest, a
+//     grab's exact slot-1 figure or a throw's 3 staled; or there is no transfer, the half
+//     being 6 or more. When the victim's damage is exactly that, the striker is whoever
+//     the holder's own damage is credited to: asked of the resolver, which reads the
+//     holder's own record where it is good, as it is on every frame measured below.
+//   - The holder's own pummel, landing as they are launched. Unhalved, and with the
+//     transfer added whatever its size -- ftColl_8007A06C's x221C_b0, the holder's own hit
+//     winning, lets it through (holdTransfer's notes) -- so a staled pummel plus the grab's
+//     exact figure.
+//
+// Measured before it was built (scripts/probe-transfer-frames.mjs, every scoreable replay,
+// blinded and masked as the harness masks): 766 hits on a held or thrown fighter on the
+// frame their holder -- in the linked state and holding by the game's bit -- was launched.
+// The 420 where the victim did not freeze are all credited to the holder, the release; of
+// the 346 where they were hit, 335 to whoever the record names for the holder, 10 to the
+// holder, one to somebody else. On those 346 the striker reading holds on 297 and names the
+// record's attacker on all 297; the pummel reading on 5 more, all 5 the holder's. The chain
+// had 14 of the 346 wrong and 4 open; these two readings put 11 of the 14 and 2 of the 4
+// right and change nothing else.
+//
+// Built first without the probe's "was hit" test, it took 18 releases over the whole
+// collection and 5 over replays 1-600 (.cache/full-tf): a release of 3 or 6, the victim
+// unfrozen, beside a holder hit for about twice what was left, passes for the same hitbox.
+// With the test, over the whole collection (.cache/full-tf2 against .cache/full-cg):
+// labelled 197,348 / 58, 143 open -> 197,361 / 47, 141 open, broken and flinchless
+// unchanged; 301 answered, all right -- the eleven and the two, and 288 that other rules
+// had right already -- and no other answer changed. Replays 1-600, scored against
+// lastHitBy: 92,203 / 28, 84 open -> 92,208 / 25, 82 open, 158 answered, all right; of the
+// 9,357 hits on a held or thrown fighter there, five answers changed, all five to right,
+// four of them the holder's own pummel. Every changed hit was checked on its frames.
+// SDS_NO_TRANSFER_FRAME=1 turns it off.
+function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_TRANSFER_FRAME === "1") return null;
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const vNow = frame?.players[victimIndex]?.post;
+  const vWas = prev?.players[victimIndex]?.post;
+  if (!vNow || !vWas) return null;
+  const damage = vNow.percent - vWas.percent;
+  if (!(damage > 0.001)) return null;
+  const held = inRange(vWas.actionStateId, HELD_LINKED);
+  const thrownBy = THROW_STATES[THROWN_STATES.indexOf(vWas.actionStateId)];
+  if (!held && thrownBy === undefined) return null;
+  const holders = playerIndices.filter((j) => {
+    if (j === victimIndex) return false;
+    const was = prev.players[j]?.post;
+    const now = frame.players[j]?.post;
+    if (!was || !now || !(now.percent > was.percent) || !inRange(now.actionStateId, DAMAGE_RANGE)) return false;
+    if (held ? !inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId !== thrownBy) return false;
+    // Holding somebody, by the game's own bit, where the replay carries it: a fighter in a
+    // grab state can be grabbing at nobody.
+    return was.stateFlags == null || holdingSomebody(was);
+  });
+  if (holders.length !== 1) return null;
+  const holder = holders[0];
+  const holderWas = prev.players[holder].post;
+  const info = infoFor(characterByIndex?.get(holder));
+  const transfer = info ? getHoldTransfer(info.name, holderWas.actionStateId) : null;
+  if (!transfer) return null;
+  // Hit on the frame: frozen fresh, or -- held, whose transfer is a grab's exact figure --
+  // dealt more than the transfer. Not hit, they were let go by ftCo_800DCFD4, with the holder's
+  // figure and credit both, which the release rules answer; and a release of a 3 or a 6 beside
+  // a holder hit for about twice what is left can pass for the same hitbox below.
+  const hit = freshHitlag(vNow, vWas) || (held && !transfer.stales && damage > Math.max(...transfer.damages) + EXACT_DAMAGE_TOLERANCE);
+  if (!hit) return null;
+  const fits = (rest) =>
+    transfer.damages.some((d) => (transfer.stales ? rest > d * STALE_DAMAGE_FLOOR - EXACT_DAMAGE_TOLERANCE && rest < d + EXACT_DAMAGE_TOLERANCE : Math.abs(rest - d) < EXACT_DAMAGE_TOLERANCE));
+  const half = (frame.players[holder].post.percent - holderWas.percent) * HELD_DAMAGE_SCALE;
+  const rest = damage - half;
+  const sameHitbox = half >= HOLD_TRANSFER_BELOW - EXACT_DAMAGE_TOLERANCE ? Math.abs(rest) < EXACT_DAMAGE_TOLERANCE : fits(rest);
+  if (sameHitbox) {
+    const struck = resolveAttacker(frame, holder, playerIndices, characterByIndex, frames, frameNumber);
+    return struck?.index != null && struck.index !== victimIndex && struck.index !== holder ? { index: struck.index, method: "transfer" } : null;
+  }
+  if (held && holderWas.actionStateId === PUMMEL_STATE) {
+    const pummel = getPummelDamageRange(info.name);
+    const ownPummel = pummel && transfer.damages.some((d) => damage - d > pummel.min * STALE_DAMAGE_FLOOR - EXACT_DAMAGE_TOLERANCE && damage - d < pummel.max + EXACT_DAMAGE_TOLERANCE);
+    if (ownPummel) return { index: holder, method: "transfer" };
+  }
+  return null;
 }
 
 /**
@@ -3971,6 +4076,13 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // first.
   const commandGrab = frames ? allow(resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerIndices)) : null;
   if (commandGrab) return commandGrab;
+
+  // A held or thrown fighter whose holder was launched on this frame: the hit that landed on
+  // them, not the transfer that rode along with it (resolveViaTransferFrame). Ahead of the
+  // rules that read the transfer's traces as the holder's -- the release, exact damage, the
+  // signature, the launch.
+  const transferFrame = frames ? allow(resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
+  if (transferFrame) return transferFrame;
 
   let paired = null;
 
