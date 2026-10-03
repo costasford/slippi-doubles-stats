@@ -44,8 +44,24 @@
 // freeze runs out and pushes too (ftColl_8007BE3C), isn't counted. Neither is
 // the second of two hits on one player on one frame, which the replay's hit
 // record doesn't name.
+//
+// The table is the player slot's, not the fighter's: plStale_UpdateStaleMovesFromFighter
+// takes it by ft->player_idx (pl/plstale.c at 4847219), and a Zelda's or Sheik's
+// transformation, which swaps the slot's live fighter for the other
+// (ftCommon_8007EFC8, ft/ftcommon.c at 3f7e7ea), never touches it -- so one table
+// runs through the change. What lands is pushed by the landing fighter's own move id,
+// and the two number their special states differently (Zelda's side special is states
+// 343-348, Sheik's neutral special 341-348), so a state's move id has to be looked up
+// by the character the frame records, not the one the settings name: that is what
+// `name` in advanceSims is. Taken from the settings, a Zelda's Din's Fire went into the
+// table as Sheik's neutral special and her Farore's Wind as Sheik's side special; over
+// the 320 replays where somebody transforms, five hits after a Sheik had been Zelda --
+// three needles, two up specials -- come out at the factor their damage shows only
+// this way (2.73 = 3 x 0.91 where the settings' table gave 0.83; 11.04 = 12 x 0.92
+// where it gave 1.00), OUTSTANDING.md 8h. SDS_NO_FRAME_CHARACTER=1 turns it off.
 
 import { characters } from "@slippi/slippi-js";
+import { selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
 
 // characters.getCharacterInfo throws on a null or undefined id -- "Cannot read
 // properties of undefined (reading 'toString')" -- so every call here that read
@@ -154,6 +170,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
   function gameFor(frames, playerIndices, characterByIndex) {
     let game = games.get(frames);
     if (game) return game;
+    // Built once per game, so from the settings' characters even where the first caller
+    // passes one frame's (resolveAttacker's charactersOnFrame).
+    characterByIndex = settingsCharacters(characterByIndex);
     const keys = Object.keys(frames).map(Number);
     const first = Math.min(...keys);
     game = {
@@ -161,6 +180,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       last: Math.max(...keys),
       playerIndices,
       characterByIndex,
+      frameCharacter: process.env.SDS_NO_FRAME_CHARACTER !== "1",
       names: new Map(playerIndices.map((p) => [p, infoFor(characterByIndex?.get(p))?.name ?? null])),
       simsThrough: first - 1,
       tableThrough: first - 1,
@@ -179,7 +199,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
   function advanceSims(game, frames, j) {
     const frame = frames[j];
     for (const p of game.playerIndices) {
-      const name = game.names.get(p);
+      const settingsName = game.names.get(p);
       for (const group of ["players", "followers"]) {
         const post = frame?.[group]?.[p]?.post;
         if (!post) continue;
@@ -188,6 +208,13 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         if (!sim) {
           sim = { state: -1, counter: 0, moveId: 1, instance: 0, dead: false, byFrame: new Map() };
           game.sims.set(key, sim);
+        }
+        // The character this frame records (see the header); a follower is Nana, who never changes.
+        let name = settingsName;
+        if (game.frameCharacter && group === "players") {
+          const picked = game.characterByIndex?.get(p);
+          const now = selectIdOnFrame(post, picked);
+          if (now !== picked) name = infoFor(now)?.name ?? null;
         }
         const state = post.actionStateId;
         const counter = post.actionStateCounter ?? 0;
@@ -200,7 +227,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         }
         sim.state = state;
         sim.counter = counter;
-        sim.byFrame.set(j, { instance: sim.instance, moveId: sim.moveId, state });
+        sim.byFrame.set(j, { instance: sim.instance, moveId: sim.moveId, state, name });
         const dead = inRange(state, DEAD);
         if (dead && !sim.dead) resetTable(game, p, j);
         sim.dead = dead;
@@ -215,7 +242,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         if (earlier && earlier.moveId !== 1) owner = earlier;
       }
       if (!owner) continue;
-      const pulled = !!PULLING_MOVES[game.names.get(item.owner)]?.includes(owner.moveId);
+      const pulled = !!PULLING_MOVES[owner.name]?.includes(owner.moveId);
       game.spawns.set(item.spawnId, { frame: j, owner: item.owner, instance: owner.instance, moveId: owner.moveId, thrown: pulled || THROWN_ITEM_TYPES.has(item.typeId) });
     }
     game.simsThrough = j;
@@ -294,7 +321,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             if ((post.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) return null;
             for (const t of [j, j - 1]) {
               const at = game.sims.get(`players${p}`)?.byFrame.get(t);
-              if (at && FIRING_MOVES[game.names.get(p)]?.includes(at.moveId)) return at;
+              if (at && FIRING_MOVES[at.name]?.includes(at.moveId)) return at;
             }
             return null;
           };

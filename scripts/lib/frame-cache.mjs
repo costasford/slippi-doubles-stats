@@ -21,7 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
-import { readStateFlags, attachStateFlags } from "../../src/replayFlags.mjs";
+import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters } from "../../src/replayFlags.mjs";
 
 // Every field src/*.mjs reads off a post-frame, an item or a player.
 const POST_FIELDS = ["actionStateCounter", "actionStateId", "currentComboCount", "frame", "hitlagRemaining", "instanceHitBy", "instanceId", "lastAttackLanded", "lastHitBy", "percent", "positionX", "positionY", "stocksRemaining", "facingDirection", "selfInducedSpeeds"];
@@ -56,22 +56,36 @@ function flagsPath(dir, file) {
 }
 
 function loadFlags(dir, file) {
-  const target = flagsPath(dir, file);
+  return loadBeside(flagsPath(dir, file), () => readStateFlags(file));
+}
+
+// The post-frame's character byte (src/replayFlags.mjs) the same way, in a file of its own
+// so the flags files kept before it was read stay valid: Zelda and Sheik change character
+// mid-game, and the entries keep only the settings' (OUTSTANDING.md 8h).
+function charactersPath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".chars.v8");
+}
+
+function loadCharacters(dir, file) {
+  return loadBeside(charactersPath(dir, file), () => readCharacterBytes(file));
+}
+
+function loadBeside(target, scan) {
   try {
     return v8.deserialize(fs.readFileSync(target));
   } catch {
     // Not kept yet: read them from the replay, and keep them.
   }
-  const flags = readStateFlags(file);
+  const read = scan();
   try {
-    fs.mkdirSync(dir, { recursive: true });
+    fs.mkdirSync(path.dirname(target), { recursive: true });
     const temp = `${target}.${process.pid}.tmp`;
-    fs.writeFileSync(temp, v8.serialize(flags));
+    fs.writeFileSync(temp, v8.serialize(read));
     fs.renameSync(temp, target);
   } catch {
     // A read-only cache still answers; it just scans again next time.
   }
-  return flags;
+  return read;
 }
 
 /**
@@ -92,7 +106,10 @@ export function extract(game, file = null) {
     for (const i of Object.keys(frame.followers ?? {})) if (frame.followers[i]?.post) entry.followers[i] = { post: pick(frame.followers[i].post, POST_FIELDS) };
     out.frames[key] = entry;
   }
-  if (file) attachStateFlags(out.frames, readStateFlags(file));
+  if (file) {
+    attachStateFlags(out.frames, readStateFlags(file));
+    attachCharacters(out.frames, readCharacterBytes(file));
+  }
   return out;
 }
 
@@ -105,6 +122,7 @@ export function read(dir, file) {
   }
   if (cached?.version !== VERSION) return null;
   attachStateFlags(cached.frames, loadFlags(dir, file));
+  attachCharacters(cached.frames, loadCharacters(dir, file));
   return cached;
 }
 

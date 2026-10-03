@@ -28,7 +28,7 @@ import { State, characters } from "@slippi/slippi-js";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer } from "./framedata.mjs";
-import { flagByte } from "./replayFlags.mjs";
+import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
@@ -152,8 +152,9 @@ function allow(result) {
 // measurements recorded where it would have lived — the latest of each being
 // exact damage asked before move timing, and allowing a hit its whole damage
 // on the frame the victim is let go; since then, command grabs read off the
-// holding bit (resolveViaCommandGrabHolder), which became the default. Nothing
-// is gated on it at the moment.
+// holding bit (resolveViaCommandGrabHolder), and each player's character as the
+// frame records it (resolveAttacker, below), both of which became the default.
+// Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -4728,6 +4729,25 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
  * from 27 to 266. Check `index != null` before crediting anybody.
  */
 export function resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
+  // Each player's character as this frame records it, not once from the settings. Every rule
+  // below looks a player's moves up by characterByIndex, which the callers take from the
+  // settings; but Zelda and Sheik change mid-game -- their down special swaps the slot's live
+  // fighter for the other -- and stay changed across a death, so 1,197 labelled hits over the
+  // collection were dealt by a player who was not the character the settings name, and were
+  // weighed against the other's frame data (OUTSTANDING.md 8h, "The character byte"). The
+  // frame records the character on every post-frame (src/replayFlags.mjs); read here, every
+  // rule below, and the cache, take this frame's.
+  //
+  // Measured over the whole collection (.cache/full-fc against .cache/full-split): labelled
+  // 197,396 / 40, 98 open -> 197,398 / 39, 97 open, broken and flinchless unchanged -- a
+  // Zelda's forward smash, its 1-damage hitbox halved on a fighter mid-throw, no longer given
+  // to the thrower, and a Jigglypuff's throw answered once a Zelda's forward aerial, read as
+  // Sheik's, stopped fitting its launch. Re-asked hit by hit over the 320 replays where
+  // somebody transforms (scripts/probe-frame-character.mjs), 1,085 answers change and none to
+  // wrong or open: replays 1-600 change no outcome, and the older ones past them, scored
+  // against lastHitBy, go 39,458 / 20, 44 open -> 39,475 / 13, 34 open.
+  // SDS_NO_FRAME_CHARACTER=1 turns it off.
+  if (process.env.SDS_NO_FRAME_CHARACTER !== "1") characterByIndex = charactersOnFrame(frame, characterByIndex);
   if (!frames || typeof frames !== "object") {
     return resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
   }

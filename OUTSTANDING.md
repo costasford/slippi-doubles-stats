@@ -27,7 +27,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > 15 labelled and 8 flinchless glass ticks out of the scored populations: 197,376 / 45, 113
 > open labelled and **3,468 / 1, 26 open** flinchless; and 2e's clank over the victim keeps a
 > recoiling swing spent: 197,379 / 42, 113 open; and 2e's two sources split into their hits:
-> **197,396 / 40, 98 open**. The figures in this paragraph are the ones before them.
+> 197,396 / 40, 98 open; and 8h's character byte, read per frame, so that a Zelda or Sheik
+> who has transformed is looked up as the character they are: **197,398 / 39, 97 open**. The
+> figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -37,7 +39,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,396 / 40, 98 open | 3,468 / 1, 26 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,398 / 39, 97 open | 3,468 / 1, 26 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,226 / 23, 64 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -71,7 +73,9 @@ to 92,201 / 29, 85 open (section 2e), 8h's command-grab rule to 92,203 / 28, 84 
 (`.cache/precision-0-600-gh.txt`), and 2e's two-source split to **92,226 / 23, 64 open**
 (`.cache/precision-0-600-split.txt`): two answers changed, then five, eight and three, all to
 right, each checked on its frames; then two open points recognised as the glass; then nine,
-all to right.
+all to right. 8h's character byte, read per frame, changes no outcome here
+(`.cache/precision-0-600-fc.txt`): twelve labelled and three broken answers change method,
+each to the same player, among them section 2e's 14.00, now the two-hit launch rule's.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -399,22 +403,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-split`, `.cache/ledger-full-split.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-fc`, `.cache/ledger-full-fc.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 12 | – / 1 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 9 | 34 | – / 7 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 6 | 23 | – | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 40 | 98 | 1 / 26 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 9 | 34 | – / 7 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 5 | 23 | – | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 39 | 97 | 1 / 26 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -429,7 +433,12 @@ the credit is the hit's`); the two left are a forward aerial landing different h
 holder and held, and a damage figure not yet settled. The **throws** lost 11 of their 37 to
 section 2d's thrown body shot by its own thrower, and 9 more to its throw release staled as
 the throw wrote it. And the **ticks** lost 18 of their 33 to 8h's reading that the glass
-charges a frozen fighter too.
+charges a frozen fighter too. Then 8h's **character byte**, read per frame, took one from two
+hits on one frame and one from the throws. The first was a single hit all along: a Zelda's
+forward smash, its 1-damage hitbox halved on a fighter mid-throw, filed as two hits because the
+thrower froze with the fighter he was throwing (2b's shared freeze), which reads as a second
+attacker. The second is a Jigglypuff's forward throw whose launch a Zelda's forward aerial,
+read as Sheik's, also fitted.
 
 **The plan.**
 
@@ -456,7 +465,8 @@ charges a frozen fighter too.
    resolver takes each player's character once, from the settings: 1,197 labelled hits were
    dealt by a player who was not the character the settings name, each weighed against the
    other character's frame data — though only one error and three open hits sit on a frame
-   where somebody is transformed. No rule reads the byte yet.
+   where somebody is transformed. ~~No rule reads the byte yet.~~ *Done, 3 Oct 2026:* the
+   resolver and the stale queue read it per frame (8h, "Read per frame — shipped").
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1930,7 +1940,8 @@ named** rather than slack:
   nothing answered. Re-asked on this frame with the player read as Zelda, the two-hit launch rule
   answers it at either ceiling — one frame, not a measurement. How often a player is not the
   character the settings name has not been measured. *Measured since (8h, the character byte):
-  326 players in 320 replays, every one a Zelda or Sheik who transformed.*
+  326 players in 320 replays, every one a Zelda or Sheik who transformed. And the character is
+  read per frame since: on replays 1-600 the two-hit launch rule answers this hit, at 1.15.*
 
 With those three read, 1.01 would be better everywhere it was measured. **Still the user's
 choice.**
@@ -2182,7 +2193,8 @@ The accuracy figures are a statement about ten characters.
 > Sheik's frame data, because the resolver takes each player's character from the settings. So
 > the figures say nothing yet about Zelda's moves: not because she is absent, but because her
 > hits were looked up as somebody else's. Mewtwo, Roy and Pichu appear in no frame of a
-> scoreable replay.
+> scoreable replay. *Since the same day the character is read per frame (8h, "Read per frame —
+> shipped"), so her hits are weighed against her own frame data.*
 
 Link was in that last row until his tether was set from the wider drive, and
 that fix — a hitbox on bone 139 with no reach entry, the same structure that
@@ -2947,7 +2959,52 @@ her forward aerial weighed as Sheik's.
   So a character taken once from the settings mis-files a transformed player's specials in the
   queue, and only those; the hitbox lookups go wrong for every move.
 
-No rule reads the byte yet.
+~~No rule reads the byte yet.~~
+
+**Read per frame — shipped** (3 Oct 2026). The lean scan reads the byte beside the flag bytes
+(`readCharacterBytes`, `src/replayFlags.mjs`; checked against `internalCharacterId` on all
+30,743 post-frames of a replay where it changes) and puts it on each post under slippi-js's
+own name, which the parsed path already carries; the frame cache keeps it in a `.chars.v8`
+beside each entry, so the flags files were left as they were. `resolveAttacker` takes each
+player's character from the frame it is asked about (`charactersOnFrame`: the settings' map
+where nobody is transformed, otherwise one map per combination, so its cache still works), and
+the stale queue looks each landed move up by the character on its frame — the table itself
+stays the player's, as the decomp has it. `SDS_NO_FRAME_CHARACTER=1` turns both off.
+
+- **Whole collection** (`.cache/full-fc` against `.cache/full-split`; measured as an experiment,
+  and the default re-run after, `.cache/full-fcd` and `.cache/precision-0-600-fcd`, reproduces
+  both arms file for file): labelled **197,396 / 40, 98 open → 197,398 / 39, 97 open**, broken
+  and flinchless unchanged. The error fixed: a 0.50 on a Fox his own teammate was
+  forward-throwing, credited to the thrower — it was a transformed Zelda's forward smash, whose
+  1-damage hitboxes land on frames 16, 18, 20 and 22 and its 14 on 24, the first halved on a
+  fighter mid-throw; the same swing's 0.91s and 12.74 (1 and 14 at 0.91) followed on those
+  frames. The open hit answered: 12.00 on a Falco in a Jigglypuff's forward throw. The Falco
+  froze 5, which a 7 gives and one hit of 12 cannot — so, by the arithmetic, the throw state's
+  7-damage hitbox and the release's 5 — and that 7 predicts the launch (4.443 against 4.427).
+  So did a transformed Zelda's forward aerial read as Sheik's (13 at 25°, 4.553), and the
+  launch rule had two candidates; read as Zelda's (10 and 20 at 361°: 3.000 and 7.069) it has
+  one. Her aerial was past its hit window under either character (frame 26), so what made her
+  a candidate at all is that `launchFits` offers a move's hitboxes whatever their timing — a
+  looseness of that channel, not touched here. Exact damage answers 178 more hits — 139 taken
+  from `freeze`, 30 from move timing and 9 from five other rules — the error above among them,
+  every other one right before and after.
+- **Replays 1-600** (`.cache/precision-0-600-fc.txt`): no outcome changes; twelve labelled and
+  three broken answers change method, each to the same player, section 2e's 14.00 among them.
+- **Every answer it changes, re-asked** (`scripts/probe-frame-character.mjs`, every hit of the
+  320 replays where somebody transforms, each blinded and masked as the harness that owns the
+  replay does it): 1,085 change and **none to wrong or open** — 8 wrong and 11 open to right,
+  the rest the same player by another method, and no broken hit to another player. Its
+  per-method shifts equal the two harnesses' exactly, so nothing changed outside those replays.
+  The older replays past 600, which no harness scores, go **39,458 / 20, 44 open → 39,475 / 13,
+  34 open** against `lastHitBy`. Of the 1,085, 1,079 credit a player who is transformed on the
+  frame, and five a player who had been: three needles and two up specials by a Sheik after a
+  spell as Zelda, each at the factor its damage shows only with her specials filed as hers —
+  with the settings' character her Din's Fire had gone into the table as Sheik's neutral
+  special and her Farore's Wind as Sheik's side special (2.73 = 3 × 0.91 where that table gave
+  0.83, 2.85 = 3 × 0.95 against 0.94, 11.04 = 12 × 0.92 against 1.00, 10.08 = 12 × 0.84 against
+  0.91). The stale queue's carrying across the transformation, read in the decomp above, is
+  measured there. The last is the launch above.
+- **The ledger** goes from 165 to 163: one from two hits on one frame, one from the throws.
 
 ### The order these are worth doing
 

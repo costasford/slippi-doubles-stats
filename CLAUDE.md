@@ -78,6 +78,7 @@ documented it in forty lines.
 | hits that cause no hitstun | `src/doublesFlinchless.mjs` |
 | damage nobody dealt (the off-camera tick) | `src/magnifyingGlass.mjs` |
 | the post-frame's state-bit flags, which slippi-js skips (offscreen, hitlag, holding...) | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.flags.v8` |
+| the character a fighter is on each frame (Zelda and Sheik transform), `charactersOnFrame` | `src/replayFlags.mjs`; the byte kept beside the frame cache as `.cache/frames/*.chars.v8` |
 | kill credit, death direction | `src/doublesKnockouts.mjs` |
 | conversions and combos | `src/doubles{Conversion,Combo}Computer.mjs` |
 | the disc: FST, HSD archives, subaction scripts | `scripts/extract-hitboxes.mjs` |
