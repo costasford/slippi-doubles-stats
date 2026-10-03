@@ -132,7 +132,11 @@ harness measures and what the other 78% of the drive depends on. Everything in
 the list below is this.
 
 **(c) 100% on characters nobody has played — not reachable by code at all.**
-Mewtwo, Zelda, Roy and Pichu have never appeared in a single frame.
+~~Mewtwo, Zelda, Roy and Pichu have never appeared in a single frame.~~ *Corrected, 3 Oct
+2026 (8h, the character byte):* in the 1,203 scoreable replays Mewtwo, Roy and Pichu appear in
+no frame, and Zelda is never picked but is played — a Sheik turns into her in 77 of them. In
+the older replays all four appear: Mewtwo picked by 23 players, Roy by 16, Zelda by 15, and
+Pichu by one, in a replay of 167 frames.
 
 ### Everything that stands between here and (b)
 
@@ -448,6 +452,11 @@ charges a frozen fighter too.
    explaining them is never made the default — it goes to the user, as the ceiling did.
    Publication work (the privacy audit of the scripts, licences, a README) is a separate
    track and never rides in a mechanism's commit.
+5. **Outside the ledger: the character byte** (8h). Zelda and Sheik transform, and the
+   resolver takes each player's character once, from the settings: 1,197 labelled hits were
+   dealt by a player who was not the character the settings name, each weighed against the
+   other character's frame data — though only one error and three open hits sit on a frame
+   where somebody is transformed. No rule reads the byte yet.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1920,7 +1929,8 @@ named** rather than slack:
   the 14.00 through on the slack (13 × 1.15 = 14.95) and named the right player, and at 1.01
   nothing answered. Re-asked on this frame with the player read as Zelda, the two-hit launch rule
   answers it at either ceiling — one frame, not a measurement. How often a player is not the
-  character the settings name has not been measured.
+  character the settings name has not been measured. *Measured since (8h, the character byte):
+  326 players in 320 replays, every one a Zelda or Sheik who transformed.*
 
 With those three read, 1.01 would be better everywhere it was measured. **Still the user's
 choice.**
@@ -2164,7 +2174,15 @@ The accuracy figures are a statement about ten characters.
 | well tested | Fox, Jigglypuff, Falco, Marth, Sheik, Captain Falcon, Peach, Luigi, Samus, Ganondorf |
 | tested | Pikachu, Mario, Dr. Mario |
 | thin | Kirby, Bowser, Mr. Game & Watch, Yoshi, Ness, Donkey Kong, Young Link |
-| never seen | Mewtwo, Zelda, Roy, Pichu |
+| never seen | Mewtwo, ~~Zelda,~~ Roy, Pichu |
+
+> **Corrected, 3 Oct 2026 (8h, the character byte): Zelda has been seen, and read as Sheik.**
+> Nobody picks her in a scoreable replay, but a Sheik transforms into her in 77 of them and
+> plays as her for 74,657 player-frames, dealing 204 labelled hits — every one weighed against
+> Sheik's frame data, because the resolver takes each player's character from the settings. So
+> the figures say nothing yet about Zelda's moves: not because she is absent, but because her
+> hits were looked up as somebody else's. Mewtwo, Roy and Pichu appear in no frame of a
+> scoreable replay.
 
 Link was in that last row until his tether was set from the wider drive, and
 that fix — a hitbox on bone 139 with no reach entry, the same structure that
@@ -2178,9 +2196,12 @@ resolver. They are not rare in the drive as a whole: `resolveAttacker.mjs` recor
 hits credited to a climbers slot over replays 1-600 alone, which carry no attack-instance
 record. What is scarce is Ice Climbers in games that can be scored.
 
-**What only you can supply:** replays with Mewtwo, Zelda, Roy or Pichu at all; Ice
-Climbers games recorded by Slippi 3.16.0 or later, which carry the record a hit is scored
-against; and a Link or Young Link landing aerial grapples.
+**What only you can supply:** ~~replays with Mewtwo, Zelda, Roy or Pichu at all;~~ replays
+with Mewtwo, Roy, Pichu or a Zelda pick recorded by Slippi 3.16.0 or later — the drive holds
+them only in older replays, which carry no record to score against: Mewtwo picked by 23
+players, Roy by 16, Zelda by 15, Pichu by one, in a replay of 167 frames (*corrected, 3 Oct
+2026*, from 8h's probe); Ice Climbers games recorded by Slippi 3.16.0 or later, which carry
+the record a hit is scored against; and a Link or Young Link landing aerial grapples.
 
 ## 5. Settled: the electric freeze stays
 
@@ -2876,6 +2897,57 @@ damage to whichever bystander's move fitted the number. The ledger's command-gra
   been read.
 - **Left in the class: two**, both with the victim freezing fresh, so outside the rule — a
   hit landing on a captured fighter, which is another shape.
+
+**The character byte, read: Zelda and Sheik transform** (3 Oct 2026; a field the list at the
+top of this section missed). Byte 0x07 of every post-frame is the fighter's `kind`, offset 0x04
+of the fighter (`Recording/SendGamePostFrame.asm:57` at fcf47f1, "load internal char ID"; `struct
+Fighter` in `ft/types.h` at 772e531): Melee's own character id, the decomp's `FighterKind`
+(`ft/forward.h` at 5e8cad2 — 7 Sheik, 19 Zelda), where the settings carry the character-select
+id (19 Sheik, 18 Zelda). slippi-js parses it as `internalCharacterId`; the frame cache's
+`POST_FIELDS` drop it, and the resolver takes each player's character once, from the settings
+(`characterByIndex`). Section 2e's 14.00 is what that costs: a Sheik who had turned into Zelda,
+her forward aerial weighed as Sheik's.
+
+- **Measured** (`scripts/probe-transformations.mjs`, every replay,
+  `.cache/probe-transformations.txt`; run twice, the second with the tables split by era, and
+  it reproduced the first). Its self-checks: the Game Start read against slippi-js's own on 26
+  replays, and the byte against `internalCharacterId` on all 48,016 post-frames of the first
+  replay where it changes. Every player starts as their pick — over the 21,428 players with a
+  post-frame, each pick has one first-frame byte, its `FighterKind` — and the only change in the
+  collection is Zelda's and Sheik's down special: **634 changes, every one 7 ↔ 19, by 326 players
+  in 320 replays** (77 of them 3.16.0 or later, 20 in replays 1-600), 373,547 player-frames spent
+  as the other character. Two of the 326 had picked Zelda.
+- **What it touches**, classified as `validate-instance-truth.mjs` classifies hits, the attacker
+  the attack-instance record names or, in a replay too old for one, `lastHitBy`: **1,197
+  labelled hits were dealt by a player who was not the character the settings name** — 204 in
+  the scoreable replays, 16 in replays 1-600, 977 in the other older ones — mostly forward
+  smashes (330 hits), forward, back and neutral aerials (190, 178, 109), and 108 from special
+  states; each was weighed against the other character's frame data. The older replays where
+  somebody transforms hold 2,164 broken hits, 181 of them on a frame when somebody is
+  transformed. Only 6 hits land within 10 frames after a change. On HEAD's lists
+  (`.cache/full-split`, the ledger, `.cache/precision-0-600-split`) one of the 41 errors sits
+  on a frame when somebody is transformed — a 0.5 the record credits to a transformed Zelda,
+  `Game_20250416T210555` f3647, in the ledger's two-hit class — and three of the 98 open
+  labelled hits (two with the victim transformed, both in the item class; one throw), four of
+  the ledger's 165 rows in all; none of replays 1-600's 23 errors. A transformed victim's weight
+  is unchanged — 90 for both (`weights.json`) — so what changes is mostly the attacker's side.
+- **Read in the decomp, not measured.** A player slot holds two fighters, and the
+  transformation (`ftCommon_8007EFC8`, `ft/ftcommon.c` at 3f7e7ea) swaps which is live
+  (`Player_SwapTransformedStates`, `pl/player.c` at 772e531, which swaps the slot's
+  `transformed` pair and nothing else) and copies onto the incoming fighter the percent,
+  position, velocities, the last attacker (`x18c4_source_ply`), the instance that last hit them
+  (`x18ec_instancehitby`), the glass's counter (`x1910`), jumps and shield. The stale-move table
+  is the slot's: `plStale_UpdateStaleMovesFromFighter` takes it by `ft->player_idx`
+  (`pl/plstale.c` at 4847219), it is reset from `ft_0D31.c`'s death handler (as
+  `src/staleMoves.mjs` records) and from `plbonus.c` (not read), and the transformation touches
+  it nowhere — so the queue carries across, as `src/staleMoves.mjs` already keys it, per player
+  and cleared on a KO. What it pushes is the landing fighter's own `x2068_attackID`. The two characters' specials share move
+  ids 18-21 by kind (neutral, side, up, down) but number their states differently
+  (`move-ids.json`): Zelda's side special is states 343-348, Sheik's neutral special 341-348.
+  So a character taken once from the settings mis-files a transformed player's specials in the
+  queue, and only those; the hitbox lookups go wrong for every move.
+
+No rule reads the byte yet.
 
 ### The order these are worth doing
 

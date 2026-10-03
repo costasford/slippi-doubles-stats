@@ -4,7 +4,10 @@
 // appears in 675 of the 700 held-out games and lands 34,973 hits; Link, Zelda,
 // Mewtwo, Roy and Pichu appear in none and land nothing, and seven more have
 // fewer hits between them than Fox manages in twenty games. Nothing measured
-// on replays can speak for them.
+// on replays can speak for them. (Zelda's "none" needs a qualifier: a Sheik who
+// transforms plays Zelda in games no settings name her in -- 77 of the 1,203
+// scoreable replays, where she lands 204 labelled hits that were looked up as
+// Sheik's. OUTSTANDING.md 8h, the character byte; corrected 3 Oct 2026.)
 //
 // The disc can. Every fix this project has needed for a character's moveset
 // came from a structural property visible in the game's own files -- a hitbox
