@@ -1880,6 +1880,34 @@ six errors to three, against two right answers lost on the replays the rules exi
 stays at 1.15, and the choice is still the user's.** The way to it on understanding is
 unchanged: a move held to the freeze's damage (`x183C_applied`) rather than the frame's sum.
 
+**And again with the split** ("Two sources on one frame, split", below), at 46efdeb, and down
+to **1.01** — no slack beyond float rounding (`.cache/full-ceil101` against `.cache/full-split`):
+
+| at 46efdeb | labelled | broken | flinchless | replays 1-600 |
+|---|---|---|---|---|
+| ceiling 1.15 — kept | 197,396 / 40, 98 open | 7,171 / 0 | 3,468 / 1, 26 open | 92,226 / 23, 64 open |
+| ceiling 1.01 | 197,399 / 37, 98 open | 7,171 / 0 | 3,468 / 1, 26 open | 92,224 / 23, 66 open |
+
+At 1.01 a move may deal no more than its own maximum, which is what the game does once charge,
+the transfer and two-source frames are read. It fixes three labelled errors (one to open) and
+answers the deferred 5.63 and the flinchless 9.00, losing **three right answers, each a gap now
+named** rather than slack:
+
+- a flinchless 4.60 on a Fox: his own laser, reflected by a Falco, dealing more than the 1.5
+  times its 3 that the resolver assumes (`ITEM_REFLECT_MULTIPLIER`) — the reflector's own
+  multiplier has not been read off the disc;
+- a 3.43 on a Marth offscreen (replays 1-600): a Falco laser staled to 2.43 and the glass's point
+  landing on the same frame — the freeze, 3, is the laser's alone — and the glass is not a
+  source the split knows;
+- a 14.00 on a Jigglypuff (replays 1-600): a Sheik forward aerial's 10 plus a Fox jab's 4, her
+  freeze ruling out one hit of 14. The split cannot make it because the disc extraction gives
+  Sheik's forward aerial only its 13-damage hitbox, while the Fox beside her took exactly 10.00
+  from the same swing with the Sheik fresh — she had just respawned, her stale queue empty — so
+  a 10-damage hitbox exists that the data does not carry.
+
+With those three read, 1.01 would be better everywhere it was measured. **Still the user's
+choice.**
+
 ### Two sources on one frame, split the way the game builds the frame — shipped
 
 The plan's way to the ceiling "on understanding" (above): hold each candidate to the freeze's
