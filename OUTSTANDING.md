@@ -1899,11 +1899,28 @@ named** rather than slack:
 - a 3.43 on a Marth offscreen (replays 1-600): a Falco laser staled to 2.43 and the glass's point
   landing on the same frame — the freeze, 3, is the laser's alone — and the glass is not a
   source the split knows;
-- a 14.00 on a Jigglypuff (replays 1-600): a Sheik forward aerial's 10 plus a Fox jab's 4, her
+- a 14.00 on a Jigglypuff (replays 1-600): ~~a Sheik forward aerial's 10 plus a Fox jab's 4, her
   freeze ruling out one hit of 14. The split cannot make it because the disc extraction gives
   Sheik's forward aerial only its 13-damage hitbox, while the Fox beside her took exactly 10.00
   from the same swing with the Sheik fresh — she had just respawned, her stale queue empty — so
-  a 10-damage hitbox exists that the data does not carry.
+  a 10-damage hitbox exists that the data does not carry.~~ *Corrected, 3 Oct 2026: no hitbox is
+  missing — the character was wrong.* The player picked Sheik and was Zelda: she turned into
+  Zelda in the air at f2085, lost a stock at f2259 and came back as Zelda, and turned back at
+  f2835. The replay records it on every post-frame: byte 0x07 is the fighter's `kind` (offset
+  0x04, Slippi's `Recording/SendGamePostFrame.asm` at fcf47f1), 7 until f2085 and 19 from there,
+  and the decomp's `FighterKind` (`ft/forward.h` at 5e8cad2) has 7 for Sheik and 19 for Zelda.
+  The swing is state 66 at animation frame 8, inside Zelda's forward aerial (frames 8-11) and
+  outside Sheik's (5-7), and Zelda's carries the 10 on the disc: two hitboxes of 10 and an
+  electric 20, frames 8-11 (subaction 69; slippi-js and SSBWiki revision 1975971 agree), where
+  Sheik's is a single 13 on frames 5-7 in all three. So the 14.00 is Zelda's sourspot, 10, plus a
+  jab 2 of 4 from her own teammate, a Fox, who took the same 10.00 from the swing; and the
+  Jigglypuff's freeze, 6, is the 10's — `floor(10/3 + 3)`, the sourspot being of normal element,
+  not the sweetspot's electric. The resolver reads each player's character once, from the
+  settings (`characterByIndex`), so it weighed the swing as Sheik's 13: at 1.15 move timing let
+  the 14.00 through on the slack (13 × 1.15 = 14.95) and named the right player, and at 1.01
+  nothing answered. Re-asked on this frame with the player read as Zelda, the two-hit launch rule
+  answers it at either ceiling — one frame, not a measurement. How often a player is not the
+  character the settings name has not been measured.
 
 With those three read, 1.01 would be better everywhere it was measured. **Still the user's
 choice.**
