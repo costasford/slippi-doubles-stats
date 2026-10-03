@@ -26,8 +26,8 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > 197,381 / 45, 123 open; and 8h's glass is allowed its point on a frozen fighter, which takes
 > 15 labelled and 8 flinchless glass ticks out of the scored populations: 197,376 / 45, 113
 > open labelled and **3,468 / 1, 26 open** flinchless; and 2e's clank over the victim keeps a
-> recoiling swing spent: **197,379 / 42, 113 open**. The figures in this paragraph are the ones
-> before them.
+> recoiling swing spent: 197,379 / 42, 113 open; and 2e's two sources split into their hits:
+> **197,396 / 40, 98 open**. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -37,9 +37,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,379 / 42, 113 open | 3,468 / 1, 26 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,396 / 40, 98 open | 3,468 / 1, 26 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,217 / 24, 72 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,226 / 23, 64 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -67,9 +67,11 @@ to 92,201 / 29, 85 open (section 2e), 8h's command-grab rule to 92,203 / 28, 84 
 (`.cache/precision-0-600-cg.txt`), 2e's transfer frames to 92,208 / 25, 82 open
 (`.cache/precision-0-600-tf2.txt`), 2d's thrown body to 92,214 / 25, 76 open
 (`.cache/precision-0-600-ts.txt`), 2d's write-time throw staling to 92,217 / 24, 74 open
-(`.cache/precision-0-600-tws.txt`), and 8h's glass on a frozen fighter to **92,217 / 24, 72
-open** (`.cache/precision-0-600-gh.txt`): two answers changed, then five, eight and three,
-all to right, each checked on its frames, and then two open points recognised as the glass.
+(`.cache/precision-0-600-tws.txt`), 8h's glass on a frozen fighter to 92,217 / 24, 72 open
+(`.cache/precision-0-600-gh.txt`), and 2e's two-source split to **92,226 / 23, 64 open**
+(`.cache/precision-0-600-split.txt`): two answers changed, then five, eight and three, all to
+right, each checked on its frames; then two open points recognised as the glass; then nine,
+all to right.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -393,22 +395,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-rs`, `.cache/ledger-full-rs.txt` per hit; the classes are
-defined in the script's header, tested in this order), with the ones before it beside it:
+The ledger at HEAD (`.cache/full-split`, `.cache/ledger-full-split.txt` per hit; the classes
+are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 12 | – / 1 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 9 | 34 | – / 7 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 8 | 38 | – | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 42 | 113 | 1 / 26 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 12 | – / 1 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 9 | 34 | – / 7 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 6 | 23 | – | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 40 | 98 | 1 / 26 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -1877,6 +1879,45 @@ still decides two-source frames, both ways, and explains none of them; the margi
 six errors to three, against two right answers lost on the replays the rules exist for. **It
 stays at 1.15, and the choice is still the user's.** The way to it on understanding is
 unchanged: a move held to the freeze's damage (`x183C_applied`) rather than the frame's sum.
+
+### Two sources on one frame, split the way the game builds the frame — shipped
+
+The plan's way to the ceiling "on understanding" (above): hold each candidate to the freeze's
+damage rather than the frame's sum. Built as a reading of the whole frame. Melee settles a
+frame's hits on a fighter together: the percent rises by their sum (`x1838_percentTemp`), the
+freeze comes from the largest one's whole damage alone (`x183C_applied`, `ftCommon_CalcHitlag`),
+and the credit goes to the largest **knockback** (`ftColl_8007A06C`), each computed with its
+hitbox's unstaled damage against one percent. So where the victim's freeze shows more than one
+hit, the damage can be split into its hits: one from each of two candidates — the fighters who
+froze fresh or clanked on the frame, read at their attack — each a hitbox damage of their state
+times either of their stale factors (exact damage's two), a charged smash as a range; the two
+summing to the frame's damage, and the larger one's whole damage giving the victim's freeze.
+Each split credits its larger knockback; where every split there is credits one fighter, with
+no near-tie, that fighter (`resolveViaTwoSourceSplit`, after the two-hit launch rule).
+`SDS_NO_TWO_SOURCE_SPLIT=1` turns it off.
+
+**The population first** (`scripts/probe-two-source-split.mjs`, every scoreable replay,
+blinded and masked): of the 783 hits whose freeze shows more than one, the record naming an
+attacker, a split credits one fighter on **136 — the record's attacker on all 136**, 15 of
+them left open by the chain and 2 answered wrong. Where only two fresh attackers show more than
+one hit and the freeze allows one, a split found one by coincidence — a Peach's single 10.00,
+split into a Peach part and a Ganondorf part — so the rule asks only where the freeze speaks.
+
+**Measured** over the whole collection (`.cache/full-split` against `.cache/full-rs`): labelled
+**197,379 / 42, 113 open → 197,396 / 40, 98 open**, broken and flinchless unchanged, the
+seventeen and no other answer changed. Replays 1-600, scored against `lastHitBy`: 92,217 / 24,
+72 open → **92,226 / 23, 64 open**; of 2,033 hits there whose freeze shows more than one hit,
+nine answers change, all to `lastHitBy`'s, every split checked on its frames — exact at the
+stale tables' factors, the freeze right, and the credit the larger knockback. Three of the
+nine went to the **smaller** hit: a Fox up tilt of 8.37 beating a Jigglypuff forward aerial of
+12.00 by 152 to 127, a Falco down aerial of 11.16 beating a Sheik forward aerial of 13.00, a
+Sheik dash attack of 10.00 beating a Fox's Firefox of 14.00. Knockback, not damage — which is
+why a damage ceiling could never settle these, only refuse one side of them.
+
+**Not split, and why** (the probe): on 636 of the 783 no split fits. There the second source
+is not among the candidates — an item or projectile, a multi-hit move's owner already frozen
+from its earlier hit, Nana — and the chain answers 622 of them right on other evidence. Those
+are what the ceiling still decides on, and what widening the split would take from it.
 
 ### Transfer frames: the credit is the hit's, not the transfer's
 

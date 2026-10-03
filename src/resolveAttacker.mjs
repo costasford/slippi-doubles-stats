@@ -29,7 +29,7 @@ import { State, characters } from "@slippi/slippi-js";
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer } from "./framedata.mjs";
 import { flagByte } from "./replayFlags.mjs";
-import { launchSpeed, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
+import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 
@@ -3923,6 +3923,121 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   return fits.length === 1 ? { index: fits[0], method: "two-hit-launch" } : null;
 }
 
+// Two sources on one frame, split the way the game builds the frame.
+//
+// Melee settles a frame's hits on a fighter together (ftColl_80076640, ftColl_8007A06C): the
+// percent rises by their sum, the freeze is computed from the largest one's whole damage alone
+// (x183C_applied, through ftCommon_CalcHitlag), and the credit goes to the one with the largest
+// knockback -- each computed with its hitbox's own unstaled damage against one percent, the
+// whole-number percent before the frame plus the frame's sum. Move timing holds a candidate's
+// move to the sum, with MOVE_DAMAGE_CEILING's slack, so on these frames the ceiling decides by
+// refusing whichever move falls short of the sum, and a sum bigger than every move it holds
+// leaves the hit open (OUTSTANDING.md 2e).
+//
+// So, where the victim's freeze shows more than one hit, split the damage: one hit from each of
+// two candidates -- the fighters who froze fresh or clanked on the frame, not in a guard state,
+// read at their attack -- each a hitbox damage of their state times either of their stale
+// factors (exact damage's two), a charged smash as a range; the two summing to the frame's
+// damage within exact damage's tolerance, and the larger one's whole damage giving the victim's
+// freeze. Each split credits its larger knockback. Where every split there is credits the same
+// fighter, with no near-tie between the two knockbacks, that fighter.
+//
+// Not asked where only the attackers show two hits, the freeze allowing one: there a single hit
+// of the whole damage is likelier than any split, and a split found one by coincidence. Not on a
+// held or thrown victim, where the transfer and the halving are their own mechanisms. Items as a
+// source, and more than two hits, not modelled.
+//
+// Measured before it was built (scripts/probe-two-source-split.mjs, every scoreable replay,
+// blinded and masked as the harness masks): on the 783 hits whose freeze shows more than one,
+// the record naming an attacker, a split credits one fighter on 136 -- the record's attacker on
+// all 136, 15 of them left open by the chain and 2 answered wrong. Asked where only two fresh
+// attackers show it, it was right on 20 and wrong on 1.
+//
+// Then over the whole collection (.cache/full-split against .cache/full-rs): labelled 197,379
+// / 42, 113 open -> 197,396 / 40, 98 open, broken and flinchless unchanged -- the seventeen,
+// and six others already right -- and no other answer changed. Replays 1-600, scored against
+// lastHitBy: 92,217 / 24, 72 open -> 92,226 / 23, 64 open; of 2,033 hits there whose freeze
+// shows more than one hit, nine answers changed, all to lastHitBy's, each split checked on its
+// frames: every one exact at the stale tables' factors, the larger hit's whole damage giving
+// the freeze, and the credit the larger knockback -- three times the smaller hit's, a Fox up
+// tilt of 8.37 beating a Jigglypuff forward aerial of 12.00 by 152 to 127. Knockback, not
+// damage: which is why the damage ceiling could never settle these. SDS_NO_TWO_SOURCE_SPLIT=1
+// turns it off.
+const KNOCKBACK_TIE = 0.5;
+function hitlagForWhole(D, electric, crouching) {
+  const base = Math.trunc(D * Math.fround(1 / 3) + 3);
+  const scaled = Math.trunc(base * (electric ? ELECTRIC_HITLAG : 1));
+  return crouching ? Math.trunc(scaled * (2 / 3)) : scaled;
+}
+function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_TWO_SOURCE_SPLIT === "1") return null;
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const vNow = frame?.players[victimIndex]?.post;
+  const vWas = prev?.players[victimIndex]?.post;
+  if (!vNow || !vWas || !freshHitlag(vNow, vWas)) return null;
+  const sum = vNow.percent - vWas.percent;
+  if (!(sum > 0.001)) return null;
+  const heldOrThrown = (s) => inRange(s, [0xdf, 0xe8]) || inRange(s, [0xef, 0xf2]) || inRange(s, [266, 304]);
+  if (heldOrThrown(vWas.actionStateId) || heldOrThrown(vNow.actionStateId)) return null;
+  const crouching = SQUAT_STATES.includes(vWas.actionStateId);
+  const whole = sum - 0.005 <= 0 ? 0 : Math.trunc(sum - 0.005) || 1;
+  if (!(vNow.hitlagRemaining < hitlagForWhole(whole, false, crouching))) return null;
+  const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
+  if (weight == null) return null;
+  const percent = Math.trunc(vWas.percent) + sum;
+  const P = (f, j) => f?.players[j]?.post;
+  const hits = new Map();
+  for (const j of playerIndices) {
+    if (j === victimIndex) continue;
+    const now = P(frame, j);
+    const was = P(prev, j);
+    const info = infoFor(characterByIndex?.get(j));
+    if (!now || !was || !info) continue;
+    const hurt = now.percent - was.percent > 0.001;
+    const clanked = REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId);
+    if (!freshHitlag(now, was) && !clanked) continue;
+    if (inRange(now.actionStateId, GUARD_RANGE) || inRange(was.actionStateId, GUARD_RANGE)) continue;
+    const state = hurt || clanked ? was.actionStateId : now.actionStateId;
+    const stateFrame = hurt || clanked ? frameNumber - 1 : frameNumber;
+    const moveId = moveIdOf(info.name, state);
+    if (moveId == null || moveId === 1) continue;
+    const boxes = (getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
+    if (!boxes.length) continue;
+    const factors = [
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, j, moveId),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, j, moveId, { beforeOwnAttack: true, stateFrame }),
+    ].filter((f) => f != null);
+    const charge = SMASH_MOVE_IDS.includes(moveId) ? (getSmashCharge(info.name, state)?.multiplier ?? 1.3671) : 1;
+    const options = [];
+    for (const box of boxes) for (const f of factors) options.push({ lo: Math.fround(box.damage * f), box, charge });
+    if (options.length) hits.set(j, options);
+  }
+  const candidates = [...hits.keys()];
+  const credited = new Set();
+  let splits = 0;
+  for (let a = 0; a < candidates.length; a++)
+    for (let b = a + 1; b < candidates.length; b++)
+      for (const ha of hits.get(candidates[a]))
+        for (const hb of hits.get(candidates[b])) {
+          const lo = Math.max(ha.lo, sum - hb.lo * hb.charge);
+          const hi = Math.min(ha.lo * ha.charge, sum - hb.lo);
+          if (lo > hi + EXACT_DAMAGE_TOLERANCE) continue;
+          const xa = Math.min(Math.max((lo + hi) / 2, ha.lo), ha.lo * ha.charge);
+          const xb = sum - xa;
+          const largerBox = xa >= xb ? ha.box : hb.box;
+          if (hitlagForWhole(Math.trunc(Math.max(xa, xb) + 1e-6), largerBox.element === "electric", crouching) !== vNow.hitlagRemaining) continue;
+          splits++;
+          const kbA = knockbackUnits(ha.box, ha.box.damage * (ha.charge > 1 ? xa / ha.lo : 1), percent, weight);
+          const kbB = knockbackUnits(hb.box, hb.box.damage * (hb.charge > 1 ? xb / hb.lo : 1), percent, weight);
+          if (kbA == null || kbB == null) continue;
+          credited.add(Math.abs(kbA - kbB) < KNOCKBACK_TIE ? "tie" : kbA > kbB ? candidates[a] : candidates[b]);
+        }
+  if (!splits || credited.size !== 1 || credited.has("tie")) return null;
+  const [pick] = credited;
+  return { index: pick, method: "two-source-split" };
+}
+
 function resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const frame = frames?.[frameNumber];
   const prevFrame = frames?.[frameNumber - 1];
@@ -4576,6 +4691,9 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     // Two hits on one frame, before move timing, which weighs one move against their sum
     // (resolveViaTwoHitLaunch).
     allow(resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+    // And where the launch cannot say, the damage split into the frame's hits
+    // (resolveViaTwoSourceSplit).
+    allow(resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
