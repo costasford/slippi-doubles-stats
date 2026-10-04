@@ -439,7 +439,10 @@ const ITEM_MAX_DAMAGE = {
 // A reflector sends a projectile back as its own at 1.5 times the damage
 // ("Fox (SSBM)/Down special", rev 1970258; "Falco (SSBM)/Down special", rev
 // 2041805), and the replay records the reflector as the item's new owner, so
-// each change of owner along an item's path is one reflection.
+// each change of owner along an item's path is one reflection. Since 4 Oct 2026
+// this is only the fallback, for a change of hands whose multiplier has not been
+// read: a Shine's and a powershield's are read off the disc, and the game rounds
+// their product up (reflectedCap, below; OUTSTANDING.md 2e, "Reflected projectiles").
 const ITEM_REFLECT_MULTIPLIER = 1.5;
 const ITEM_OWNER_LOOKBACK = 240;
 function reflections(frames, frameNumber, spawnId, owner) {
@@ -454,6 +457,117 @@ function reflections(frames, frameNumber, spawnId, owner) {
     }
   }
   return count;
+}
+
+// What a reflected projectile and a late Fox laser deal, the game's way (OUTSTANDING.md 2e,
+// "Reflected projectiles"). A reflect rebuilds each live hitbox as (int)(damage x the
+// reflector's multiplier + 0.99) and stales it by the reflector's queue for the item's own
+// move id (Item_80269F14, it/item.c at e645a71; it_80272460, it/itcoll.c); the multipliers
+// are read off the disc by scripts/read-reflection-data.mjs -- a Fox's or Falco's Shine 1.5,
+// any powershield 0.5. A Fox laser's item script sets its hitboxes from 3 to 2 at its frame
+// 18, staled by whoever owns it then; over the replays the 2 lands from the sixteenth frame
+// after the laser first shows (scripts/probe-laser-damage.mjs: 204 of 208 such hits; the four
+// that are not include two 3s from lasers whose clock ran normally, not understood).
+// Reproduced, a reflected hit at a time, by scripts/probe-reflections.mjs: 137 of 138 exact.
+//
+// Read in exact damage, for a projectile that changed hands and for a Fox Blaster laser from
+// its sixteenth frame, and in the item rule's cap; measured over the whole collection
+// (.cache/full-pd against .cache/full-fcd): labelled 197,398 / 39, 97 open -> 197,399 / 39, 96
+// open, flinchless 3,468 / 1, 26 open -> 3,470 / 1, 24 open, broken unchanged, no answer
+// turned wrong. Re-asked hit by hit over every hit it can change (scripts/
+// probe-projectile-reask.mjs, 1,046 hits): 453 change, every one to the same player or from
+// open to right -- three over the scoreable replays (a powershielded laser, two lasers past
+// their sixteenth frame), eight over the older replays past 600 -- and replays 1-600 change no
+// outcome. SDS_NO_PROJECTILE_DAMAGE=1 turns it off.
+function projectileDamage() {
+  return process.env.SDS_NO_PROJECTILE_DAMAGE !== "1";
+}
+const SHINE_REFLECT_STATES = [360, 368]; // Fox's and Falco's down special, SpecialLwStart to SpecialAirLwEnd
+const GUARD_REFLECT_STATE = 182;
+const SHINE_REFLECT_MULTIPLIER = Math.fround(1.5); // the ReflectDesc at ext_attr+0xB0, PlFx.dat and PlFc.dat
+const POWERSHIELD_REFLECT_MULTIPLIER = Math.fround(0.5); // ftCommonData +0x2AC, PlCo.dat
+const FOX_LASER_ITEM = 54;
+const FALCO_LASER_ITEM = 55;
+const BLASTER_MOVE = 18;
+const FOX_LASER_LATE_AGE = 16;
+const FOX_LASER_LATE_DAMAGE = 2;
+
+/** An item's owners over its flight, oldest first, each where it first shows: [{ frame, owner }]. */
+function flightOf(frames, frameNumber, spawnId) {
+  const seen = [];
+  for (let t = frameNumber - 1; t >= frameNumber - ITEM_OWNER_LOOKBACK; t--) {
+    const it = frames[t]?.items?.find((x) => x.spawnId === spawnId);
+    if (!it) break;
+    seen.push({ frame: t, owner: it.owner });
+  }
+  seen.reverse();
+  const hands = [];
+  for (const s of seen) if (hands.at(-1)?.owner !== s.owner) hands.push(s);
+  return hands;
+}
+
+/** The damage multiplier a change of hands was made with, where it is read: a Shine or a powershield. */
+function reflectorMultiplier(frames, hand, characterByIndex) {
+  const st = frames[hand.frame]?.players?.[hand.owner]?.post?.actionStateId;
+  const was = frames[hand.frame - 1]?.players?.[hand.owner]?.post?.actionStateId;
+  const name = infoFor(characterByIndex?.get(hand.owner))?.name;
+  const inShine = (s) => s >= SHINE_REFLECT_STATES[0] && s <= SHINE_REFLECT_STATES[1];
+  if ((name === "Fox" || name === "Falco") && (inShine(st) || inShine(was))) return SHINE_REFLECT_MULTIPLIER;
+  if (st === GUARD_REFLECT_STATE || was === GUARD_REFLECT_STATE) return POWERSHIELD_REFLECT_MULTIPLIER;
+  return null;
+}
+
+/**
+ * What a fixed-damage projectile is created with, by the move that fired it: a laser 3 from the
+ * Blaster and 2 from a back or up throw (its item script's two states), a Sheik needle 3.
+ * Null where it is not settled -- a down throw's laser deals 1 where its script creates 2.
+ */
+function projectileBase(typeId, moveId) {
+  if (typeId === SHEIK_NEEDLE_ITEM) return moveId === BLASTER_MOVE ? 3 : null;
+  if (typeId !== FOX_LASER_ITEM && typeId !== FALCO_LASER_ITEM) return null;
+  if (moveId === BLASTER_MOVE) return 3;
+  return moveId === 54 || moveId === 55 ? 2 : null;
+}
+
+/** What a projectile that changed hands deals on this frame, the game's way, or null where a step is not known. */
+function projectileExactDamage(frames, frameNumber, item, playerIndices, characterByIndex) {
+  const hands = flightOf(frames, frameNumber, item.spawnId);
+  if (hands.length < 2) return null;
+  const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+  if (!spawn) return null;
+  const base = projectileBase(item.typeId, spawn.moveId);
+  if (base === null) return null;
+  const events = [];
+  for (const hand of hands.slice(1)) {
+    const mul = reflectorMultiplier(frames, hand, characterByIndex);
+    if (mul === null) return null;
+    events.push({ frame: hand.frame, owner: hand.owner, mul });
+  }
+  if (item.typeId === FOX_LASER_ITEM && spawn.moveId === BLASTER_MOVE && frameNumber - spawn.frame >= FOX_LASER_LATE_AGE) {
+    const at = spawn.frame + FOX_LASER_LATE_AGE;
+    events.push({ frame: at, owner: hands.filter((h) => h.frame <= at).at(-1).owner, late: true });
+  }
+  events.sort((a, b) => a.frame - b.frame);
+  const factorAt = (frame, owner) => staleMoves.factorAt(frames, frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId);
+  const shot = factorAt(spawn.frame, hands[0].owner);
+  if (shot === null) return null;
+  let d = Math.fround(base * shot);
+  for (const e of events) {
+    const f = factorAt(e.frame, e.owner);
+    if (f === null) return null;
+    d = e.late ? Math.fround(FOX_LASER_LATE_DAMAGE * f) : Math.fround(Math.trunc(Math.fround(Math.fround(d * e.mul) + Math.fround(0.99))) * f);
+  }
+  return d;
+}
+
+/** The most an item can deal after its changes of hands: each read reflection rounded up, any other at 1.5 times as before. */
+function reflectedCap(frames, frameNumber, item, characterByIndex) {
+  let m = ITEM_MAX_DAMAGE[item.typeId] ?? Infinity;
+  for (const hand of flightOf(frames, frameNumber, item.spawnId).slice(1)) {
+    const mul = reflectorMultiplier(frames, hand, characterByIndex);
+    m = mul === null ? m * ITEM_REFLECT_MULTIPLIER : Math.trunc(Math.fround(Math.fround(m * mul) + Math.fround(0.99)));
+  }
+  return m;
 }
 
 function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex) {
@@ -486,7 +600,8 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, fr
   const prevItems = [...new Map((prevFrame.items ?? []).map((item) => [item.spawnId, item])).values()];
   if (prevItems.length === 0) return null;
   const currentItemIds = new Set((frame.items ?? []).map((item) => item.spawnId));
-  const most = (item) => (ITEM_MAX_DAMAGE[item.typeId] ?? Infinity) * (frames ? ITEM_REFLECT_MULTIPLIER ** reflections(frames, frameNumber, item.spawnId, item.owner) : 1);
+  const most = (item) =>
+    frames && projectileDamage() ? reflectedCap(frames, frameNumber, item, characterByIndex) : (ITEM_MAX_DAMAGE[item.typeId] ?? Infinity) * (frames ? ITEM_REFLECT_MULTIPLIER ** reflections(frames, frameNumber, item.spawnId, item.owner) : 1);
 
   // Each owner whose items vanished on the victim, and the most those items
   // could have dealt between them (two Fox lasers landing together deal 3.64).
@@ -2994,7 +3109,9 @@ const SMASH_MOVE_IDS = [10, 11, 12];
 // or 10% aerial ("Pikachu (SSBM)/Neutral special"). Not the Blasters
 // themselves (74, 75), which are Fox's and Falco's guns, nor Samus's grapple
 // beam (96), whose recorded position is at Samus's end of it. A projectile
-// sent back by a reflector changes owner and damage, and isn't read here.
+// sent back by a reflector changes owner and damage, and was not read here until
+// 4 Oct 2026: now one sent back by a Shine or a powershield is, by its own chain
+// (projectileExactDamage), and so is a Fox laser past its sixteenth frame.
 //
 // A projectile that hits on the frame it's fired never shows in the item
 // list, so its shooter counts as a suspect too, mid-move, facing the victim and
@@ -3314,6 +3431,15 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         const scaled = damage / (held ? HELD_DAMAGE_SCALE : 1);
         if (scaled >= range[0] - EXACT_DAMAGE_TOLERANCE && scaled <= range[1] + EXACT_DAMAGE_TOLERANCE) ranged.add(owner);
       }
+      // A projectile that changed hands, read the game's way (projectileDamage) -- before the
+      // owner's own projectiles below, which a Fox laser now a Falco's is not.
+      if (projectileDamage() && reflections(frames, frameNumber, item.spawnId, owner) > 0) {
+        if (vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue;
+        if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) continue;
+        const exact = projectileExactDamage(frames, frameNumber, item, playerIndices, characterByIndex);
+        if (exact !== null && damageFitsExactly(damage, [exact], [1], held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+        continue;
+      }
       if (!PROJECTILE_DAMAGES[info.name]?.[item.typeId]) continue;
       if (vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue;
       if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) continue;
@@ -3326,6 +3452,13 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       // unseen ones. Whatever leaves that hit wrong, it isn't this.
       const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
       if (!spawn || spawn.owner !== owner) continue;
+      // A Fox Blaster laser deals 2 from its sixteenth frame, staled by its owner's queue as it
+      // stood then (projectileDamage).
+      if (projectileDamage() && item.typeId === FOX_LASER_ITEM && spawn.moveId === BLASTER_MOVE && frameNumber - spawn.frame >= FOX_LASER_LATE_AGE) {
+        const late = staleMoves.factorAt(frames, spawn.frame + FOX_LASER_LATE_AGE, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId);
+        if (late !== null && damageFitsExactly(damage, [FOX_LASER_LATE_DAMAGE], [late], held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+        continue;
+      }
       const factors = [
         staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
         staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),

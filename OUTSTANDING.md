@@ -28,8 +28,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > open labelled and **3,468 / 1, 26 open** flinchless; and 2e's clank over the victim keeps a
 > recoiling swing spent: 197,379 / 42, 113 open; and 2e's two sources split into their hits:
 > 197,396 / 40, 98 open; and 8h's character byte, read per frame, so that a Zelda or Sheik
-> who has transformed is looked up as the character they are: **197,398 / 39, 97 open**. The
-> figures in this paragraph are the ones before them.
+> who has transformed is looked up as the character they are: 197,398 / 39, 97 open; and 2e's
+> reflected projectiles and a Fox laser's late damage, read the game's way: **197,399 / 39, 96
+> open** labelled and **3,470 / 1, 24 open** flinchless. The figures in this paragraph are the
+> ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -39,7 +41,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,398 / 39, 97 open | 3,468 / 1, 26 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,399 / 39, 96 open | 3,470 / 1, 24 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,226 / 23, 64 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -75,7 +77,9 @@ to 92,201 / 29, 85 open (section 2e), 8h's command-grab rule to 92,203 / 28, 84 
 right, each checked on its frames; then two open points recognised as the glass; then nine,
 all to right. 8h's character byte, read per frame, changes no outcome here
 (`.cache/precision-0-600-fc.txt`): twelve labelled and three broken answers change method,
-each to the same player, among them section 2e's 14.00, now the two-hit launch rule's.
+each to the same player, among them section 2e's 14.00, now the two-hit launch rule's. Nor
+does 2e's reading of reflected projectiles and late Fox lasers (`.cache/precision-0-600-pd.txt`):
+22 labelled answers move to exact damage, each to the same player.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -403,22 +407,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-fc`, `.cache/ledger-full-fc.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-pd`, `.cache/ledger-full-pd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 9 | 34 | – / 7 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 5 | 23 | – | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 39 | 97 | 1 / 26 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 9 | 33 | – / 5 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 5 | 23 | – | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 39 | 96 | 1 / 24 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -438,7 +442,9 @@ hits on one frame and one from the throws. The first was a single hit all along:
 forward smash, its 1-damage hitbox halved on a fighter mid-throw, filed as two hits because the
 thrower froze with the fighter he was throwing (2b's shared freeze), which reads as a second
 attacker. The second is a Jigglypuff's forward throw whose launch a Zelda's forward aerial,
-read as Sheik's, also fitted.
+read as Sheik's, also fitted. And 2e's reading of reflected projectiles and late Fox lasers
+took three from the items: a laser a Samus powershielded back into the Falco who fired it, 2 ×
+1.00, and two Fox lasers past their sixteenth frame, 2 × 0.76.
 
 **The plan.**
 
@@ -469,9 +475,8 @@ read as Sheik's, also fitted.
    resolver and the stale queue read it per frame (8h, "Read per frame — shipped").
 6. **Reflected projectiles, and a Fox laser's late damage** (2e, "Reflected projectiles"):
    read off the disc and in the decomp, and 137 of the 138 reflected hits it can predict
-   reproduced exactly; not built. A build would change the item rule's reflection cap, let
-   exact damage read a projectile that changed hands, and read a Fox Blaster laser as 2 from
-   its sixteenth frame.
+   reproduced exactly; ~~not built~~ *built and shipped, 4 Oct 2026: labelled 197,399 / 39, 96
+   open, flinchless 3,470 / 1, 24 open (2e, "Read the game's way — shipped").*
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1923,7 +1928,8 @@ named** rather than slack:
   below): the multiplier is 1.5 on the disc, as assumed. What the resolver leaves out is that
   the game rounds the reflected damage up to a whole number and stales it by the reflector's
   own queue: (int)(3 × 1.5 + 0.99) = 5, times the 0.92 the Falco's own Blaster had put in his,
-  4.60 exactly;*
+  4.60 exactly. Built since: exact damage answers it, at 1.15 and at 1.01 alike (re-asked on
+  its frame);*
 - a 3.43 on a Marth offscreen (replays 1-600): a Falco laser staled to 2.43 and the glass's point
   landing on the same frame — the freeze, 3, is the laser's alone — and the glass is not a
   source the split knows;
@@ -2127,10 +2133,11 @@ Luigi held. Not changed here.
 
 ### Reflected projectiles: rounded up, staled by the reflector — and a Fox laser's second damage
 
-Read and measured on 4 Oct 2026, from the ceiling's 4.60 above. **Nothing here is built
+Read and measured on 4 Oct 2026, from the ceiling's 4.60 above. ~~**Nothing here is built
 yet**: the resolver still caps a reflected projectile at 1.5 times its damage per reflection
 (`ITEM_REFLECT_MULTIPLIER`), exact damage still skips any projectile that has changed hands,
-and it still reads every Fox Blaster laser as 3.
+and it still reads every Fox Blaster laser as 3.~~ *Built the same day: "Read the game's way —
+shipped", at the end of this subsection.*
 
 **The mechanism, read in the decomp.** A reflector's bubble hands the projectile its damage
 multiplier (`ftColl_80077464`, `ft/ftcoll.c` at 772e531: `item->xC6C` from the fighter's
@@ -2182,6 +2189,37 @@ whose cap the 4.60 passes at 1.15 only through the slack (5.175), which is why 1
 The other 248 are reflectors whose numbers are not read (Zelda's Nayru's Love, Mario's and
 Dr. Mario's cape), projectiles of no fixed damage (missiles, turnips) and items caught, listed
 unpredicted.
+
+**Read the game's way — shipped** (4 Oct 2026). Exact damage now reads a projectile that
+changed hands by the chain above — its shooter's figure, each reflection rounded up and
+restaled by its reflector, a Fox laser's late 2 — wherever every step is read (a Shine or a
+powershield; a laser or a needle), and credits its last owner. It reads a Fox Blaster laser that
+never changed hands as 2 from its sixteenth frame, against its owner's queue as it stood then.
+And the item rule caps a reflected projectile by the same rounding where the multiplier is
+read, keeping 1.5 times where it is not (`projectileDamage` and the functions beside it in
+`src/resolveAttacker.mjs`). `SDS_NO_PROJECTILE_DAMAGE=1` turns it off.
+
+- **Whole collection** (`.cache/full-pd` against `.cache/full-fcd`; measured as an experiment,
+  and the default re-run after, `.cache/full-pdd` and `.cache/precision-0-600-pdd`, reproduces
+  both arms file for file): labelled **197,398 / 39, 97 open → 197,399 / 39, 96 open**,
+  flinchless **3,468 / 1, 26 open → 3,470 / 1, 24 open**,
+  broken unchanged, no answer turned wrong. The three answered, each checked on its frames: a
+  laser a Samus powershielded back into the Falco who fired it, (int)(3 × 0.5 + 0.99) = 2, ×
+  the Samus's 1.00; and two Fox lasers at their sixteenth and twentieth frames, each 2 × 0.76.
+  82 labelled and 159 flinchless answers move to exact damage from `item` and the signature
+  rules, every one to the same player, and one moves back: a Fox laser that hit a Jigglypuff
+  for 3.00 at its eighteenth frame with its clock running normally — its lifetime timer
+  falling one a frame — one of the four exceptions to the late damage above, which the item
+  rule answers right.
+- **Replays 1-600** (`.cache/precision-0-600-pd.txt`): no outcome changes; 22 labelled
+  answers move to exact damage, each to the same player.
+- **Every hit it can change, re-asked** (`scripts/probe-projectile-reask.mjs`: every hit with
+  a projectile that changed hands, or a Fox laser past its sixteenth frame, within 60 units of
+  the victim the frame before — 1,046 in 597 replays): 453 answers change, every one to the
+  same player or from open to right — 3 over the scoreable replays, 8 over the older replays
+  past 600 (485 right against `lastHitBy` → 493) — and the per-method shifts it finds equal
+  both harnesses' line for line, so nothing outside those hits moved.
+- **The ledger** goes from 163 to 160, all three from the item class.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
