@@ -84,6 +84,7 @@ documented it in forty lines.
 | the disc: FST, HSD archives, subaction scripts | `scripts/extract-hitboxes.mjs` |
 | the disc: rebuilding the hitbox tables | `scripts/build-framedata-disc.mjs` |
 | the disc: `ftCommonData` and the stale slot values | `scripts/read-ftcommondata.mjs` |
+| the disc: the reflectors' multipliers and the lasers' item scripts | `scripts/read-reflection-data.mjs` |
 | the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs` |
 
 ## Measuring

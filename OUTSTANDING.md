@@ -467,6 +467,11 @@ read as Sheik's, also fitted.
    other character's frame data — though only one error and three open hits sit on a frame
    where somebody is transformed. ~~No rule reads the byte yet.~~ *Done, 3 Oct 2026:* the
    resolver and the stale queue read it per frame (8h, "Read per frame — shipped").
+6. **Reflected projectiles, and a Fox laser's late damage** (2e, "Reflected projectiles"):
+   read off the disc and in the decomp, and 137 of the 138 reflected hits it can predict
+   reproduced exactly; not built. A build would change the item rule's reflection cap, let
+   exact damage read a projectile that changed hands, and read a Fox Blaster laser as 2 from
+   its sixteenth frame.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1914,7 +1919,11 @@ named** rather than slack:
 
 - a flinchless 4.60 on a Fox: his own laser, reflected by a Falco, dealing more than the 1.5
   times its 3 that the resolver assumes (`ITEM_REFLECT_MULTIPLIER`) — the reflector's own
-  multiplier has not been read off the disc;
+  multiplier has not been read off the disc; *read since, 4 Oct 2026 ("Reflected projectiles",
+  below): the multiplier is 1.5 on the disc, as assumed. What the resolver leaves out is that
+  the game rounds the reflected damage up to a whole number and stales it by the reflector's
+  own queue: (int)(3 × 1.5 + 0.99) = 5, times the 0.92 the Falco's own Blaster had put in his,
+  4.60 exactly;*
 - a 3.43 on a Marth offscreen (replays 1-600): a Falco laser staled to 2.43 and the glass's point
   landing on the same frame — the freeze, 3, is the laser's alone — and the glass is not a
   source the split knows;
@@ -2115,6 +2124,64 @@ Each checked on its frames.
 reading, finds the holder by state alone, and on 12 of these frames that list differs from
 the bit's — a Fox in a dash grab, holding nobody, counted as the holder of a Falco whom a
 Luigi held. Not changed here.
+
+### Reflected projectiles: rounded up, staled by the reflector — and a Fox laser's second damage
+
+Read and measured on 4 Oct 2026, from the ceiling's 4.60 above. **Nothing here is built
+yet**: the resolver still caps a reflected projectile at 1.5 times its damage per reflection
+(`ITEM_REFLECT_MULTIPLIER`), exact damage still skips any projectile that has changed hands,
+and it still reads every Fox Blaster laser as 3.
+
+**The mechanism, read in the decomp.** A reflector's bubble hands the projectile its damage
+multiplier (`ftColl_80077464`, `ft/ftcoll.c` at 772e531: `item->xC6C` from the fighter's
+`ReflectAttr`, which `ftColl_CreateReflectHit` copies from the reflector's `ReflectDesc`).
+When the item turns around (`Item_80269F14`, `it/item.c` at e645a71) every live hitbox is
+rebuilt as `(int)(damage × multiplier + 0.99)` — the product rounded up to a whole number, and
+capped at `it_804D6D28->xD8`, an unnamed item constant not read — and written back through
+`it_80272460` (`it/itcoll.c` at e645a71), which stales it with `ft_80089228` by the item's
+owner, now the reflector, for the item's own move id: `xD88_attackID` is not touched by a
+reflect. So a reflected Fox laser is staled by how often its reflector has lately landed move
+18, which is his own neutral special.
+
+**The numbers, read off the disc** (`scripts/read-reflection-data.mjs`, self-checked against
+the weights and two `ftCommonData` constants already known). Fox's and Falco's Shine reflect at
+**1.5**, at most 50 damage (the `ReflectDesc` at `ext_attr`+0xB0; Falco runs Fox's code); a
+powershield at **0.5** (`ftCommonData` +0x2AC, built into a descriptor by `ftCo_8009370C`,
+`ftCo_Guard.c` at 5e8cad2). SSBWiki's 1.5 was right. The 4.60: a laser of 3 from a Fox at 0%,
+his queue empty, reflected by a Falco whose own Blaster sat second in his — (int)(3 × 1.5 +
+0.99) = 5, × 0.92.
+
+**A second mechanism the population turned up: a Fox laser's late damage.** The laser's own
+item script (`PlFx.dat`, article 0, state 0; decoded by the same reader) creates four hitboxes
+of 3, clears the fourth at its frame 1, and sets the other three to **2 at its frame 18**
+(`it_80279544`, `it/itanimlist.c` at 3f7e7ea — through `it_80272460` again, so the 2 is staled
+by whoever owns the laser then). Falco's laser script sets nothing after its 3s. A laser fired
+during a back, up or down throw spawns in state 1 instead, two hitboxes of 2
+(`ft/kinds/ftFox/ftfoxspecialn.c` at 3f7e7ea). Measured on lasers that never changed hands,
+over every scoreable replay (`scripts/probe-laser-damage.mjs`, 12,634 hits,
+`.cache/probe-laser-damage.txt`): a Fox Blaster laser deals 3 times its shooter's factor on
+2,534 of the 2,571 hits that land within 15 frames of its first frame in the item list, and 2
+on 204 of the 208 that land later — against the shooter's queue as it stood at that sixteenth
+frame, where the queue from when it was fired gives 170; a Falco laser deals 3 on 722 of its
+742 late hits. Two things are not accounted for: the change shows in the replays at the
+sixteenth frame where the script says the eighteenth, and a down-throw laser (move 56) deals 1
+on 138 of 162 hits where its script creates 2 — the halving on a fighter still in the throw
+would give exactly that, and has not been checked.
+
+**The population** (`scripts/probe-reflections.mjs`, every replay,
+`.cache/probe-reflections.txt`). 386 hits had a projectile that changed hands in flight beside
+them. Where every step is known — a laser or a needle, reflected by a Shine or a powershield —
+the arithmetic above, the late laser damage with it, predicts 138 and is exact to 0.005 on
+**137**: 61 of 62 through a Shine, and **76 of 76 through a powershield**, the same rounding
+tested at a multiplier read separately. The 138th is a reflected needle that vanished on the
+frame beside an unreflected projectile that vanished too: the victim took 3.00, and the record
+names the needle's shooter, not its reflector. The resolver's 3 × 1.5ⁿ is
+exact on none. The record credits the last reflector on 116 of the 117 with a truth, and the
+chain, blinded, answers 116 right and leaves one open — through `item` and the rules beside it,
+whose cap the 4.60 passes at 1.15 only through the slack (5.175), which is why 1.01 lost it.
+The other 248 are reflectors whose numbers are not read (Zelda's Nayru's Love, Mario's and
+Dr. Mario's cape), projectiles of no fixed damage (missiles, turnips) and items caught, listed
+unpredicted.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
