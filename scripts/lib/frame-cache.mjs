@@ -21,7 +21,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
-import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters } from "../../src/replayFlags.mjs";
+import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId } from "../../src/replayFlags.mjs";
+import { attachGlassCharges } from "../../src/magnifyingGlass.mjs";
 
 // Every field src/*.mjs reads off a post-frame, an item or a player.
 const POST_FIELDS = ["actionStateCounter", "actionStateId", "currentComboCount", "frame", "hitlagRemaining", "instanceHitBy", "instanceId", "lastAttackLanded", "lastHitBy", "percent", "positionX", "positionY", "stocksRemaining", "facingDirection", "selfInducedSpeeds"];
@@ -110,6 +111,9 @@ export function extract(game, file = null) {
     attachStateFlags(out.frames, readStateFlags(file));
     attachCharacters(out.frames, readCharacterBytes(file));
   }
+  // The magnifying glass's charges, from the stage, which the entries do not keep: a cached
+  // read takes it from the replay's Game Start (src/magnifyingGlass.mjs, attachGlassCharges).
+  attachGlassCharges(out.frames, settings.stageId ?? (file ? readStageId(file) : null));
   return out;
 }
 
@@ -123,6 +127,7 @@ export function read(dir, file) {
   if (cached?.version !== VERSION) return null;
   attachStateFlags(cached.frames, loadFlags(dir, file));
   attachCharacters(cached.frames, loadCharacters(dir, file));
+  attachGlassCharges(cached.frames, readStageId(file));
   return cached;
 }
 

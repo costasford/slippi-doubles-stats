@@ -77,6 +77,7 @@ documented it in forty lines.
 | every attribution rule, and the ablation hooks | `src/resolveAttacker.mjs` (4,000 lines) |
 | hits that cause no hitstun | `src/doublesFlinchless.mjs` |
 | damage nobody dealt (the off-camera tick) | `src/magnifyingGlass.mjs` |
+| the frames the glass charges (`attachGlassCharges`), and a hit's damage with its point taken off (`hitDamage`) | `src/magnifyingGlass.mjs` |
 | the post-frame's state-bit flags, which slippi-js skips (offscreen, hitlag, holding...) | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.flags.v8` |
 | the character a fighter is on each frame (Zelda and Sheik transform), `charactersOnFrame` | `src/replayFlags.mjs`; the byte kept beside the frame cache as `.cache/frames/*.chars.v8` |
 | kill credit, death direction | `src/doublesKnockouts.mjs` |
@@ -126,6 +127,12 @@ documented it in forty lines.
   answers the hits two arms disagree on — the ones a change would cost —
   `node scripts/probe-answering-rule.mjs <arm A> <arm B>` re-runs the resolver on those
   frames, blinded as the harness blinds it, under whatever `SDS_*` switches are set.
+- **Every answer, hit by hit.** A change can move many right answers between methods with
+  every total and every list staying put — taking the glass's point off a frame's damage
+  moved 133 that way (`OUTSTANDING.md` 8h). `SDS_ANSWERS=<dir>` makes both harnesses, and
+  `measure.mjs`'s workers, write every answer they give to `<dir>`, and
+  `node scripts/diff-answers.mjs <dir a> <dir b>` lists every hit whose answer or method
+  changed, by transition.
 - **Two hits on one frame show in the freeze.** The victim's hitlag is
   `floor(d/3 + 3)`, d the largest single hit's whole damage (`ftColl_80076640` keeps the
   largest truncated damage of the frame's hits in `x183C_applied`, whichever hit wins the

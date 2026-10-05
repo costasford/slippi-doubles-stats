@@ -30,8 +30,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > 197,396 / 40, 98 open; and 8h's character byte, read per frame, so that a Zelda or Sheik
 > who has transformed is looked up as the character they are: 197,398 / 39, 97 open; and 2e's
 > reflected projectiles and a Fox laser's late damage, read the game's way: **197,399 / 39, 96
-> open** labelled and **3,470 / 1, 24 open** flinchless. The figures in this paragraph are the
-> ones before them.
+> open** labelled and **3,470 / 1, 24 open** flinchless; and 8h's magnifying glass, its count
+> read from the stage's camera bounds and its point taken off a hit that lands with it, which
+> changes no outcome there. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -79,7 +80,9 @@ all to right. 8h's character byte, read per frame, changes no outcome here
 (`.cache/precision-0-600-fc.txt`): twelve labelled and three broken answers change method,
 each to the same player, among them section 2e's 14.00, now the two-hit launch rule's. Nor
 does 2e's reading of reflected projectiles and late Fox lasers (`.cache/precision-0-600-pd.txt`):
-22 labelled answers move to exact damage, each to the same player.
+22 labelled answers move to exact damage, each to the same player. Nor does 8h's glass point taken
+off a hit's damage (`.cache/precision-0-600-gc.txt`): 14 labelled answers move to exact damage,
+each to the same player, section 2e's 3.43 among them.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -480,7 +483,9 @@ took three from the items: a laser a Samus powershielded back into the Falco who
 7. **The glass's point on a hit's frame** (8h, "The glass's count, read"): the glass charges on
    a count the stage's camera bounds start, read off the disc and predicted to the frame on
    99.7% of its points over the whole collection; 15 hits land on a charge, 2e's 3.43 among
-   them and one of them open. Not built.
+   them and one of them open. ~~Not built.~~ *Built and shipped, 5 Oct 2026 (8h, "Taken off a
+   hit's damage — shipped"): no scored outcome changes; the older replays past 600 gain a right
+   answer and lose an error.*
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1938,8 +1943,9 @@ named** rather than slack:
   landing on the same frame — the freeze, 3, is the laser's alone — and the glass is not a
   source the split knows; *read since, 5 Oct 2026 (8h, "The glass's count, read"): the glass
   charges on a count the stage's camera bounds start, and f6388 is the sixtieth frame of the
-  Marth's, who crossed Final Destination's −170 at f6328. Taking the point off the frame's
-  damage is not yet built;*
+  Marth's, who crossed Final Destination's −170 at f6328. Built since: with the point taken off
+  the frame's damage, exact damage answers it, at 1.15 and at 1.01 alike (8h, "Taken off a hit's
+  damage — shipped");*
 - a 14.00 on a Jigglypuff (replays 1-600): ~~a Sheik forward aerial's 10 plus a Fox jab's 4, her
   freeze ruling out one hit of 14. The split cannot make it because the disc extraction gives
   Sheik's forward aerial only its 13-damage hitbox, while the Fox beside her took exactly 10.00
@@ -3195,8 +3201,39 @@ dying fighters over replays 241-300 and the percent moved on none:
   the item rule's cap refuses. 2e's 3.43 is another: the Marth crossed Final Destination's −170
   at f6328, the count's sixtieth frame is f6388, and the next point lands at f6448.
 
-Not built: taking the point off a frame's damage. Nor has the count replaced anything in the glass
-rule, whose position tests it would correct on the 23.
+~~Not built: taking the point off a frame's damage.~~
+
+**Taken off a hit's damage — shipped** (5 Oct 2026). `attachGlassCharges` (`src/magnifyingGlass.mjs`)
+runs the count over a replay's frames — the stage from slippi-js's settings, or in the frame cache
+from the replay's Game Start (`readStageId`, `src/replayFlags.mjs`) — and marks each charge on its
+post; `hitDamage` is the percent's rise less the point on a marked frame, and only where the
+percent rose by a point at least. The resolver reads every hit's damage through it — 27 reads of a
+frame's damage and 29 of whether a fighter was hurt — and so does the stale queue.
+`SDS_NO_GLASS_CHARGE=1` turns it off.
+
+- **Measured** as an experiment, every answer of both arms compared (`SDS_ANSWERS` and
+  `scripts/diff-answers.mjs`, 844,529 hits): the whole collection unchanged — labelled 197,399 /
+  39, 96 open, broken 7,171 / 0, flinchless 3,470 / 1, 24 open (`.cache/full-gc` against
+  `.cache/full-pdd`) — and replays 1-600 unchanged at 92,226 / 23, 64 open; the older replays past
+  600, against `lastHitBy`, **523,017 / 150, 383 open → 523,019 / 149, 382 open**.
+- **133 answers change, and every one is explained.** 18 are on a frame the glass charges the
+  victim — 2e's 3.43 and the 3.73 left open before among them, both now exact damage at either
+  ceiling. 115 follow a push the stale queue no longer makes. On a frame where the victim took the
+  glass's point alone, it fell back to their `lastHitBy` and pushed that player's move when a
+  projectile of theirs sat beside the victim (20 of the 38 pushes behind these changes — Blaster
+  shots and needles) or they froze landing on somebody else (18). That attacker's later hits then
+  missed exact damage by a slot of staleness until a KO cleared the table, and move timing and the
+  rest answered them: 114. The last is a Falco back aerial's 8.40 that a Pikachu's Thunder Jolt
+  fitted too, the jolt staled to 0.84 by the Pikachu's own phantom push; without it, 0.82.
+- **Three of the 18 are the glass's point alone**, scored as hits because the glass rule refuses
+  them: two on fighters held in a Captain Falcon's dive, beyond the stage's bottom — the rule
+  refuses anyone in somebody's hands, and the game charges them anyway — which the captor stays
+  credited for by the record the catch left; and one on a fighter in hitstun, which the projectile
+  rule had credited wrongly and which is now left open. Nobody hit any of the three.
+
+Not done: the count replaces nothing in the glass rule, whose tests it would correct on those three
+and the 23 above; and the stats (`src/doublesConversionComputer.mjs` and the rest) still credit a
+hit with the point that landed with it.
 
 ### The order these are worth doing
 

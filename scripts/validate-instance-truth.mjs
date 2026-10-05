@@ -84,6 +84,14 @@ const onAHitFrame = (name, post) =>
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
 const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
 const { isMagnifyingGlassTick, glassTickDiagnostics } = await import("../src/magnifyingGlass.mjs");
+const { replayLabel } = await import("./lib/replay-label.mjs");
+
+// Every answer, for netting two arms hit by hit rather than by their totals
+// (scripts/diff-answers.mjs): SDS_ANSWERS=<dir> writes <dir>/answers-instance-<from>-<limit>.json,
+// one [replay, frame, victim, kind, truth, answer, method] row per hit the rules are asked. A
+// replay is named by scripts/lib/replay-label.mjs, never by its file name. Off unless set.
+const ANSWERS_DIR = process.env.SDS_ANSWERS || null;
+const answers = [];
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -323,6 +331,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         post.lastHitBy = originalRaw;
         post.instanceHitBy = originalInstance;
       }
+      if (ANSWERS_DIR) answers.push([replayLabel(file), k, v, flinchless ? "flinchless" : labelled ? "labelled" : "broken", truth, guess?.index ?? null, guess?.method ?? null]);
       if (!guess) {
         kind.unresolved++;
         // Broken hits left open are hits the tool exists for, unanswered:
@@ -405,6 +414,11 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       }
     }
   }
+}
+
+if (ANSWERS_DIR) {
+  fs.mkdirSync(ANSWERS_DIR, { recursive: true });
+  fs.writeFileSync(path.join(ANSWERS_DIR, `answers-instance-${FROM}-${LIMIT}.json`), JSON.stringify(answers), "utf8");
 }
 
 // One slice of a parallel run (scripts/measure.mjs): hand the tallies back as

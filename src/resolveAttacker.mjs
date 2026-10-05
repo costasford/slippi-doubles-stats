@@ -31,7 +31,7 @@ import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMov
 import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
-import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
+import { isMagnifyingGlassTick, hitDamage } from "./magnifyingGlass.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -154,6 +154,8 @@ function allow(result) {
 // on the frame the victim is let go; since then, command grabs read off the
 // holding bit (resolveViaCommandGrabHolder), and each player's character as the
 // frame records it (resolveAttacker, below), both of which became the default.
+// So did the magnifying glass's point taken off a frame's damage wherever it is
+// read as a hit's (hitDamage, src/magnifyingGlass.mjs; SDS_NO_GLASS_CHARGE=1).
 // Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -647,7 +649,7 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, fr
     if (Math.min(dWas, dNow) > ITEM_HIT_RADIUS) continue;
     cap += most(item);
   }
-  const dealt = victimNow ? victimNow.percent - victimPrevPost.percent : null;
+  const dealt = victimNow ? hitDamage(victimNow, victimPrevPost) : null;
   // An item's hit on a held fighter is halved like anybody's (ftColl_800765F0's item branch),
   // and a holder launched on the same frame adds their slot-1 hitbox on top (holdTransfer).
   if (dealt !== null && dealt > cap * MOVE_DAMAGE_CEILING + 0.01 && !transferExplains(dealt, 0, cap * HELD_DAMAGE_SCALE * MOVE_DAMAGE_CEILING + 0.01, holdTransfer(frame, prevFrame, victimIndex, playerIndices, characterByIndex, owner))) return null;
@@ -674,7 +676,7 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
     const dy = other.positionY - victimPost.positionY;
     const dist = Math.sqrt(dx * dx + dy * dy);
     const info = infoFor(charId);
-    const damage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
+    const damage = prevVictimPost ? hitDamage(victimPost, prevVictimPost) : null;
     // Gate the Shine the way the Cape below was always gated. State and
     // distance alone credited any Fox parked in a held Shine for whatever
     // happened near him: measured over 400 files this rule scored 69.6%,
@@ -696,7 +698,7 @@ function resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices
     //
     // Not asked of the Cape below, which was not measured for it.
     const wasOther = prevFrame?.players[otherIdx]?.post;
-    const frozenByOwnHitbox = other.hitlagRemaining != null && other.hitlagRemaining > 0 && !(wasOther != null && other.percent > wasOther.percent);
+    const frozenByOwnHitbox = other.hitlagRemaining != null && other.hitlagRemaining > 0 && !(wasOther != null && hitDamage(other, wasOther) > 0);
     const isCharging =
       (charId === FOX_CHAR_ID || charId === FALCO_CHAR_ID) &&
       FOX_SPECIAL_HITBOX_STATES.includes(other.actionStateId) &&
@@ -772,7 +774,7 @@ function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndi
   const victimPost = frame.players[victimIndex]?.post;
   const prevVictimPost = prevFrame.players[victimIndex]?.post;
   if (!victimPost || !prevVictimPost) return null;
-  const damage = victimPost.percent - prevVictimPost.percent;
+  const damage = hitDamage(victimPost, prevVictimPost);
   if (!(damage > 0) || damage > PROJECTILE_MAX_DAMAGE) return null;
 
   const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item));
@@ -820,7 +822,7 @@ function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices) {
   const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   if (!victimPost || !prevVictimPost) return null;
   // A needle deals 3%, and staling only lowers it.
-  const damage = victimPost.percent - prevVictimPost.percent;
+  const damage = hitDamage(victimPost, prevVictimPost);
   if (!(damage > 0) || damage > PROJECTILE_MAX_DAMAGE) return null;
   const owners = new Set();
   for (let t = frameNumber - NEEDLE_HIT_WINDOW; t <= frameNumber + NEEDLE_HIT_WINDOW; t++) {
@@ -893,7 +895,7 @@ function resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIn
   const victimNow = now?.players[victimIndex]?.post;
   const victimBefore = prev?.players[victimIndex]?.post;
   if (!victimNow || !victimBefore) return null;
-  const damage = victimNow.percent - victimBefore.percent;
+  const damage = hitDamage(victimNow, victimBefore);
   if (!(damage > 0)) return null;
   const owners = new Set();
   for (const otherIdx of playerIndices) {
@@ -902,7 +904,7 @@ function resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIn
     const was = prev.players[otherIdx]?.post;
     // Their record has to have moved on this frame, and it has to be theirs:
     // a fighter taking damage is not evidence of one landing it.
-    if (!other || !was || other.lastAttackLanded === was.lastAttackLanded || other.percent > was.percent) continue;
+    if (!other || !was || other.lastAttackLanded === was.lastAttackLanded || hitDamage(other, was) > 0) continue;
     let most = 0;
     for (const item of now.items ?? []) {
       if (item.owner !== otherIdx || !playerIndices.includes(item.owner)) continue;
@@ -922,7 +924,7 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
   const victimNow = now?.players[victimIndex]?.post;
   const victimBefore = prev?.players[victimIndex]?.post;
   if (!victimNow || !victimBefore || !freshHitlag(victimNow, victimBefore)) return null;
-  const damage = victimNow.percent - victimBefore.percent;
+  const damage = hitDamage(victimNow, victimBefore);
   if (!(damage > 0)) return null;
   const before = new Map((prev.items ?? []).map((item) => [item.spawnId, item]));
   const owners = new Map();
@@ -974,7 +976,7 @@ function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
   const victimNow = now?.players[victimIndex]?.post;
   const victimBefore = prev?.players[victimIndex]?.post;
   if (!victimNow || !victimBefore) return null;
-  const damage = victimNow.percent - victimBefore.percent;
+  const damage = hitDamage(victimNow, victimBefore);
   if (!(damage > 0)) return null;
   // Each owner's throw lasers in reach of the victim, now or a frame ago.
   const lasers = new Map();
@@ -1294,7 +1296,7 @@ function holdTransfer(frame, prevFrame, victimIndex, playerIndices, characterByI
     const was = prevFrame.players[holderIdx]?.post;
     const now = frame.players[holderIdx]?.post;
     // Launched: hurt on this frame, and in a damage animation for it.
-    if (!was || !now || !(now.percent > was.percent) || !inRange(now.actionStateId, DAMAGE_RANGE)) continue;
+    if (!was || !now || !(hitDamage(now, was) > 0) || !inRange(now.actionStateId, DAMAGE_RANGE)) continue;
     if (held ? !inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId !== thrownBy) continue;
     const info = infoFor(characterByIndex?.get(holderIdx));
     const transfer = info ? getHoldTransfer(info.name, was.actionStateId) : null;
@@ -1350,7 +1352,7 @@ function resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerInd
   const prev = frames?.[frameNumber - 1];
   const vNow = frame?.players[victimIndex]?.post;
   const vWas = prev?.players[victimIndex]?.post;
-  if (!vNow || !vWas || !(vNow.percent - vWas.percent > 0.001)) return null;
+  if (!vNow || !vWas || !(hitDamage(vNow, vWas) > 0.001)) return null;
   if (!COMMAND_GRABBED.some((range) => inRange(vWas.actionStateId, range) || inRange(vNow.actionStateId, range))) return null;
   if (freshHitlag(vNow, vWas)) return null;
   const holders = playerIndices.filter((j) => j !== victimIndex && (holdingSomebody(frame.players[j]?.post) || holdingSomebody(prev.players[j]?.post)));
@@ -1418,7 +1420,7 @@ function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices
   const vNow = frame?.players[victimIndex]?.post;
   const vWas = prev?.players[victimIndex]?.post;
   if (!vNow || !vWas) return null;
-  const damage = vNow.percent - vWas.percent;
+  const damage = hitDamage(vNow, vWas);
   if (!(damage > 0.001)) return null;
   const held = inRange(vWas.actionStateId, HELD_LINKED);
   const thrownBy = THROW_STATES[THROWN_STATES.indexOf(vWas.actionStateId)];
@@ -1427,7 +1429,7 @@ function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices
     if (j === victimIndex) return false;
     const was = prev.players[j]?.post;
     const now = frame.players[j]?.post;
-    if (!was || !now || !(now.percent > was.percent) || !inRange(now.actionStateId, DAMAGE_RANGE)) return false;
+    if (!was || !now || !(hitDamage(now, was) > 0) || !inRange(now.actionStateId, DAMAGE_RANGE)) return false;
     if (held ? !inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId !== thrownBy) return false;
     // Holding somebody, by the game's own bit, where the replay carries it: a fighter in a
     // grab state can be grabbing at nobody.
@@ -1447,7 +1449,7 @@ function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices
   if (!hit) return null;
   const fits = (rest) =>
     transfer.damages.some((d) => (transfer.stales ? rest > d * STALE_DAMAGE_FLOOR - EXACT_DAMAGE_TOLERANCE && rest < d + EXACT_DAMAGE_TOLERANCE : Math.abs(rest - d) < EXACT_DAMAGE_TOLERANCE));
-  const half = (frame.players[holder].post.percent - holderWas.percent) * HELD_DAMAGE_SCALE;
+  const half = hitDamage(frame.players[holder].post, holderWas) * HELD_DAMAGE_SCALE;
   const rest = damage - half;
   const sameHitbox = half >= HOLD_TRANSFER_BELOW - EXACT_DAMAGE_TOLERANCE ? Math.abs(rest) < EXACT_DAMAGE_TOLERANCE : fits(rest);
   if (sameHitbox) {
@@ -1524,7 +1526,7 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
   for (let t = frameNumber - 1; t > frameNumber - SPENT_LOOKBACK; t--) {
     const victim = frames[t]?.players[victimIndex]?.post;
     const victimBefore = frames[t - 1]?.players[victimIndex]?.post;
-    if (victim && victimBefore && victim.percent > victimBefore.percent && victim.lastHitBy === otherIdx) {
+    if (victim && victimBefore && hitDamage(victim, victimBefore) > 0 && victim.lastHitBy === otherIdx) {
       hitFrame = t;
       break;
     }
@@ -1624,12 +1626,12 @@ function freshHitlag(now, before) {
 function connectedThisFrame(frames, frameNumber, playerIdx) {
   const now = frames[frameNumber]?.players[playerIdx]?.post;
   const before = frames[frameNumber - 1]?.players[playerIdx]?.post;
-  if (!now || !before || now.hitlagRemaining == null || now.percent > before.percent) return null;
+  if (!now || !before || now.hitlagRemaining == null || hitDamage(now, before) > 0) return null;
   if (!ownFreezePossible(now.actionStateId)) return null;
   if (freshHitlag(now, before)) return true;
   const nana = frames[frameNumber]?.followers?.[playerIdx]?.post;
   const nanaBefore = frames[frameNumber - 1]?.followers?.[playerIdx]?.post;
-  if (nana && nanaBefore && !(nana.percent > nanaBefore.percent) && ownFreezePossible(nana.actionStateId) && freshHitlag(nana, nanaBefore)) return true;
+  if (nana && nanaBefore && !(hitDamage(nana, nanaBefore) > 0) && ownFreezePossible(nana.actionStateId) && freshHitlag(nana, nanaBefore)) return true;
   return false;
 }
 
@@ -1676,7 +1678,7 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
   for (const group of ["players", "followers"]) {
     const now = frames[frameNumber]?.[group]?.[playerIdx]?.post;
     const before = frames[frameNumber - 1]?.[group]?.[playerIdx]?.post;
-    if (!now || !before || now.percent > before.percent || !freshHitlag(now, before)) continue;
+    if (!now || !before || hitDamage(now, before) > 0 || !freshHitlag(now, before)) continue;
     // TWO MULTIPLIERS COMPOSE, and this is why "shorter" is right and the exact crouch
     // value is not. ftCommon_CalcHitlag reads, from ftcommon.c:
     //
@@ -1778,14 +1780,14 @@ function frozenByOwnHit(frames, frameNumber, playerIdx, group) {
   const post = (t) => frames[t]?.[group]?.[playerIdx]?.post;
   const now = post(frameNumber);
   const before = post(frameNumber - 1);
-  if (!now || !before || now.hitlagRemaining == null || now.percent > before.percent) return null;
+  if (!now || !before || now.hitlagRemaining == null || hitDamage(now, before) > 0) return null;
   if (!ownFreezePossible(now.actionStateId)) return null;
   if (now.hitlagRemaining <= 0) return false;
   // Back through the countdown to the frame this freeze started.
   for (let t = frameNumber; t > frameNumber - OWN_HITLAG_LOOKBACK; t--) {
     const cur = post(t);
     const prev = post(t - 1);
-    if (!cur || !prev || prev.hitlagRemaining == null || cur.percent > prev.percent) return null;
+    if (!cur || !prev || prev.hitlagRemaining == null || hitDamage(cur, prev) > 0) return null;
     if (freshHitlag(cur, prev)) return ownFreezePossible(cur.actionStateId) ? true : null;
   }
   return null;
@@ -1830,8 +1832,8 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
   // takes this rule off 100%: 21 right and 0 wrong becomes 22 and 2 over games
   // 2100-2800, 10 and 0 becomes 10 and 1 over games 1700-1999. The narrow
   // condition is the reason the rule is never wrong.
-  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(now.percent > before.percent)) return null;
-  const doubled = (now.percent - before.percent) * 2;
+  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(hitDamage(now, before) > 0)) return null;
+  const doubled = hitDamage(now, before) * 2;
   // Back through the countdown to the frame this freeze began.
   let start = frameNumber - 1;
   for (;;) {
@@ -1847,13 +1849,13 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
   // as the release itself deals: allowing any damage on a thrown player's
   // frame took a Fox's 1.82 back-throw laser, landing as a 20% hit's freeze
   // ran out, and gave it to another Fox mid-move.
-  if (victimThen.percent > victimBefore.percent) {
+  if (hitDamage(victimThen, victimBefore) > 0) {
     const pair = PAIRS[victimBefore.actionStateId];
     const throwers = pair ? playerIndices.filter((i) => i !== victimIndex && pair.attackerStates.includes(frames[start - 1].players[i]?.post?.actionStateId)) : [];
     if (throwers.length !== 1) return null;
     const info = infoFor(characterByIndex.get(throwers[0]));
     const release = info ? getThrowReleaseDamage(info.name, frames[start - 1].players[throwers[0]].post.actionStateId) : null;
-    if (release === null || victimThen.percent - victimBefore.percent > release + 0.01) return null;
+    if (release === null || hitDamage(victimThen, victimBefore) > release + 0.01) return null;
   }
   const others = playerIndices.filter((i) => i !== victimIndex);
   for (const otherIdx of others) {
@@ -1861,7 +1863,7 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
     const otherBefore = frames[start - 1].players[otherIdx]?.post;
     if (!other || !otherBefore) continue;
     const near = Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY) <= MOVE_HIT_FRAME_RADIUS;
-    if (near && freshHitlag(other, otherBefore) && (other.percent > otherBefore.percent || inRange(other.actionStateId, GUARD_RANGE))) return null;
+    if (near && freshHitlag(other, otherBefore) && (hitDamage(other, otherBefore) > 0 || inRange(other.actionStateId, GUARD_RANGE))) return null;
   }
   const candidates = others.filter((otherIdx) => {
     const other = frames[start].players[otherIdx]?.post;
@@ -1960,7 +1962,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       if (otherIdx === victimIndex) return false;
       const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
       const is = frame.players[otherIdx]?.post;
-      return !!was && !!is && thrownPair.attackerStates.includes(was.actionStateId) && is.actionStateId === was.actionStateId && !(is.percent > was.percent);
+      return !!was && !!is && thrownPair.attackerStates.includes(was.actionStateId) && is.actionStateId === was.actionStateId && !(hitDamage(is, was) > 0);
     });
   // Donkey Kong's shoulders count. A player he is carrying takes the same
   // halved damage from anybody who is not him that a grabbed player does --
@@ -1983,7 +1985,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   // value the countdown was about to reach — Fox's multi-hit aerials and his
   // Shine do it constantly — and a phantom hit's damage lands with no freeze
   // of its own.
-  const damage = prevVictimPost ? victimPost.percent - prevVictimPost.percent : null;
+  const damage = prevVictimPost ? hitDamage(victimPost, prevVictimPost) : null;
   const others = playerIndices.filter((i) => i !== victimIndex);
   const candidates = others.filter((otherIdx) => {
     const other = frame.players[otherIdx]?.post;
@@ -2033,7 +2035,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (nanaNow) {
       const nanaDist = Math.hypot(nanaNow.positionX - victimPost.positionX, nanaNow.positionY - victimPost.positionY);
       const nanaBefore = frames[frameNumber - 1]?.followers?.[otherIdx]?.post;
-      const nanaLostIt = inRange(nanaNow.actionStateId, DAMAGE_RANGE) && !(nanaBefore && nanaNow.percent > nanaBefore.percent);
+      const nanaLostIt = inRange(nanaNow.actionStateId, DAMAGE_RANGE) && !(nanaBefore && hitDamage(nanaNow, nanaBefore) > 0);
       if (!nanaLostIt) {
         const nanaReach = (state) => Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(FOLLOWER_NAME, state) ?? 0);
         for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
@@ -2046,7 +2048,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       }
     }
     const beforeHere = frames[frameNumber - 1]?.players[otherIdx]?.post;
-    if (inRange(other.actionStateId, DAMAGE_RANGE) && !(beforeHere && other.percent > beforeHere.percent)) return false;
+    if (inRange(other.actionStateId, DAMAGE_RANGE) && !(beforeHere && hitDamage(other, beforeHere) > 0)) return false;
     for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
       const past = frames[frameNumber - k]?.players[otherIdx]?.post;
       if (!past || dist > reach(past.actionStateId) || !isOnHitFrame(info.name, past)) continue;
@@ -2070,12 +2072,12 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // it clanked just the same; their last state before the clank, one frame
     // on, is where it was.
     const clankedNow = !!before && REBOUND_STATES.includes(other.actionStateId) && !REBOUND_STATES.includes(before.actionStateId);
-    if (before && (other.percent > before.percent || clankedNow)) {
+    if (before && (hitDamage(other, before) > 0 || clankedNow)) {
       const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
       if (dist <= reach(projected.actionStateId) && isOnHitFrame(info.name, projected)) {
         const range = damage === null ? null : getMoveDamageRange(info.name, projected.actionStateId);
         if (!range || moveCouldDeal(damage, range, heldByAnother, chargedMax(range, frames, frameNumber - 1, "players", otherIdx, info.name, projected.actionStateId), transfer)) {
-          if (!(other.percent > before.percent)) clankProjected.add(otherIdx);
+          if (!(hitDamage(other, before) > 0)) clankProjected.add(otherIdx);
           return true;
         }
       }
@@ -2500,7 +2502,7 @@ function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thro
   const before = frames[frameNumber - 1].players[victimIndex].post;
   const info = infoFor(characterByIndex.get(throwerIdx));
   const release = info ? getThrowReleaseDamage(info.name, frames[frameNumber - 1].players[throwerIdx]?.post?.actionStateId) : null;
-  if (release === null || now.percent - before.percent > release + 0.01) return false;
+  if (release === null || hitDamage(now, before) > release + 0.01) return false;
   let struck = false;
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex || otherIdx === throwerIdx) continue;
@@ -2510,12 +2512,12 @@ function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thro
     const dist = Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY);
     // Frozen by a hit of their own that could have dealt this damage
     // (frozenMoveDamageRange, by resolveViaAttackerFreeze).
-    if (dist <= RELEASE_ATTACKER_RADIUS && connectedThisFrame(frames, frameNumber, otherIdx) === true && freezeCouldDeal(frames, frameNumber, otherIdx, characterByIndex, now.percent - before.percent, false)) return false;
+    if (dist <= RELEASE_ATTACKER_RADIUS && connectedThisFrame(frames, frameNumber, otherIdx) === true && freezeCouldDeal(frames, frameNumber, otherIdx, characterByIndex, hitDamage(now, before), false)) return false;
     // Hit on this frame mid-attack: they may have caught the thrown player as
     // they were caught themselves, a trade the freeze can't show.
     const attacking = isAttackState(otherBefore.actionStateId) && !GRAB_ONLY_STATES.includes(otherBefore.actionStateId);
-    if (dist <= RELEASE_ATTACKER_RADIUS && other.percent > otherBefore.percent && attacking) return false;
-    if (dist <= THROWN_COLLISION_RADIUS && freshHitlag(other, otherBefore) && (inRange(other.actionStateId, GUARD_RANGE) || other.percent > otherBefore.percent)) struck = true;
+    if (dist <= RELEASE_ATTACKER_RADIUS && hitDamage(other, otherBefore) > 0 && attacking) return false;
+    if (dist <= THROWN_COLLISION_RADIUS && freshHitlag(other, otherBefore) && (inRange(other.actionStateId, GUARD_RANGE) || hitDamage(other, otherBefore) > 0)) struck = true;
   }
   return struck;
 }
@@ -2615,7 +2617,7 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
       // about the victim. Nana counts for the Ice Climbers. Measured: 1
       // labelled hit right over replays 201-400 that had been left open, and
       // nothing else changed there or over replays 1-200 and 401-600.
-      const tradedMidAttack = (p, w) => !!p && !!w && p.percent > w.percent && isAttackState(w.actionStateId) && p.lastHitBy === victimIndex;
+      const tradedMidAttack = (p, w) => !!p && !!w && hitDamage(p, w) > 0 && isAttackState(w.actionStateId) && p.lastHitBy === victimIndex;
       return tradedMidAttack(post, was) || tradedMidAttack(frames[frameNumber].followers?.[i]?.post, frames[frameNumber - 1].followers?.[i]?.post);
     };
     const thrower = throwerOf(frames, frameNumber, flyerIdx, playerIndices);
@@ -2625,7 +2627,7 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
     // thrown (resolveViaThrowLaser), and a shot can land on the frame the body does
     // (shotByOwnThrower).
     const shotByThrower = thrower !== null && shotByOwnThrower(frames, frameNumber, flyerIdx, thrower);
-    if (flyer.percent > flyerBefore.percent && !letGoNow && !tradedWithVictim && !shotByThrower) continue;
+    if (hitDamage(flyer, flyerBefore) > 0 && !letGoNow && !tradedWithVictim && !shotByThrower) continue;
     if (flyer.hitlagRemaining == null || noFreshHitlag(flyer, flyerBefore)) continue;
     if (Math.hypot(flyer.positionX - now.positionX, flyer.positionY - now.positionY) > THROWN_COLLISION_RADIUS) continue;
     if (thrower !== null && thrower !== victimIndex) throwers.add(thrower);
@@ -2679,7 +2681,7 @@ function shotByOwnThrower(frames, frameNumber, flyerIdx, thrower) {
     }
   }
   if (!blasters.size && !shots) return false;
-  return flyer.percent - flyerBefore.percent <= Math.max(blasters.size, 1) * ITEM_MAX_DAMAGE[74] * MOVE_DAMAGE_CEILING + 0.01;
+  return hitDamage(flyer, flyerBefore) <=Math.max(blasters.size, 1) * ITEM_MAX_DAMAGE[74] * MOVE_DAMAGE_CEILING + 0.01;
 }
 
 // Who threw this player, when they were thrown within the lookback and have
@@ -2798,7 +2800,7 @@ function freezeCouldDeal(frames, frameNumber, playerIdx, characterByIndex, damag
   for (const group of ["players", "followers"]) {
     const now = frames[frameNumber]?.[group]?.[playerIdx]?.post;
     const before = frames[frameNumber - 1]?.[group]?.[playerIdx]?.post;
-    if (now && before && !(now.percent > before.percent) && ownFreezePossible(now.actionStateId) && freshHitlag(now, before)) states.push(now.actionStateId);
+    if (now && before && !(hitDamage(now, before) > 0) && ownFreezePossible(now.actionStateId) && freshHitlag(now, before)) states.push(now.actionStateId);
   }
   if (!states.length) return true;
   return states.some((state) => {
@@ -2841,7 +2843,7 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
     if (!other || !otherBefore) continue;
     if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reachOf(otherIdx, other.actionStateId, otherBefore.actionStateId)) continue;
     // Hit on this frame mid-attack: they may have landed this hit themselves.
-    if (other.percent > otherBefore.percent) {
+    if (hitDamage(other, otherBefore) > 0) {
       if (isAttackState(otherBefore.actionStateId)) return null;
       continue;
     }
@@ -2857,7 +2859,7 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
   // Only damage their move could have dealt (frozenMoveDamageRange). A thrown
   // victim's damage can include the throw's release, so it isn't checked.
   const heldByAnother = inRange(before.actionStateId, HELD_RANGE) && !inRange(frames[frameNumber - 1].players[chosen]?.post?.actionStateId ?? -1, GRABBING_RANGE);
-  if (!THROWN_STATES.includes(before.actionStateId) && !freezeCouldDeal(frames, frameNumber, chosen, characterByIndex, now.percent - before.percent, heldByAnother)) {
+  if (!THROWN_STATES.includes(before.actionStateId) && !freezeCouldDeal(frames, frameNumber, chosen, characterByIndex, hitDamage(now, before), heldByAnother)) {
     return no("freeze: the damage is outside what the frozen player's move deals");
   }
   const chosenPost = frames[frameNumber].players[chosen].post;
@@ -3048,7 +3050,7 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
   if (alsoConnected) return null;
   const info = infoFor(characterByIndex?.get(pummelers[0]));
   const range = info ? getPummelDamageRange(info.name) : null;
-  const damage = now.percent - before.percent;
+  const damage = hitDamage(now, before);
   if (!range || damage < minimumDamage(range, false) || damage > range.max * MOVE_DAMAGE_CEILING) return null;
   return pummelers[0];
 }
@@ -3314,7 +3316,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   if (!now || !before) return null;
-  const damage = now.percent - before.percent;
+  const damage = hitDamage(now, before);
   if (!(damage > 0)) return null;
   const cargo = carried(before.actionStateId) || carried(now.actionStateId);
   const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId) || cargo;
@@ -3330,7 +3332,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     if (!other || !was || !info) continue;
     let stateFrame;
     if (connectedThisFrame(frames, frameNumber, otherIdx) === true) stateFrame = frameNumber;
-    else if (other.percent > was.percent && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
+    else if (hitDamage(other, was) > 0 && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
     // A swing that clanked is still a swing. Two attacks that collide put both
     // players in ReboundStop, which has no move behind it, so the sword that
     // caught a bystander on its way is invisible here and the damage goes to
@@ -3515,8 +3517,8 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
 function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
-  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(now.percent > before.percent)) return null;
-  const damage = now.percent - before.percent;
+  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(hitDamage(now, before) > 0)) return null;
+  const damage = hitDamage(now, before);
   let start = frameNumber - 1;
   for (;;) {
     const cur = frames[start]?.players[victimIndex]?.post;
@@ -3528,7 +3530,7 @@ function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIn
   const victimThen = frames[start].players[victimIndex].post;
   const victimBefore = frames[start - 1].players[victimIndex].post;
   // A freeze that began with damage of its own wasn't a phantom hit's.
-  if (victimThen.percent > victimBefore.percent) return null;
+  if (hitDamage(victimThen, victimBefore) > 0) return null;
   const held = inRange(victimBefore.actionStateId, HELD_RANGE) || inRange(victimThen.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimBefore.actionStateId);
   const fits = new Set();
   for (const otherIdx of playerIndices) {
@@ -3739,7 +3741,7 @@ function throwerBehind(frames, frameNumber, candidateIdx, victimIndex, playerInd
   const before = frames?.[frameNumber - 1]?.players?.[candidateIdx]?.post;
   // Only a body that froze on contact without being damaged: that freeze is
   // the collision, and it is the whole of what the signature rule saw.
-  if (!before || post.percent > before.percent || !freshHitlag(post, before)) return undefined;
+  if (!before || hitDamage(post, before) > 0 || !freshHitlag(post, before)) return undefined;
   for (let t = frameNumber - 1; t >= frameNumber - TUMBLE_LOOKBACK; t--) {
     const then = frames?.[t]?.players?.[candidateIdx]?.post;
     if (!then) return undefined;
@@ -3890,7 +3892,7 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
   if (!now || !was) return null;
   // Their attack is their pre-hit state if they were knocked into hitstun on this
   // very frame, exactly as resolveViaMoveHitFrame projects it.
-  const state = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
+  const state = hitDamage(now, was) > 0.001 ? was.actionStateId : now.actionStateId;
   const info = infoFor(characterByIndex.get(candidateIdx));
   if (!info) return null;
   // A throw's release is a hitbox too, and until the SetThrowHitbox command was read off
@@ -3916,7 +3918,7 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
 
 /** The comparison itself, kept apart so the preconditions above read in one go. */
 function launchFitsBoxes(boxes, victim, victimWas, weight, measured) {
-  const dealt = victim.percent - victimWas.percent;
+  const dealt = hitDamage(victim, victimWas);
   const crouching = inRange(victimWas.actionStateId, CROUCH_CANCEL_STATES);
   let predicted = false;
   for (const box of boxes) {
@@ -4003,7 +4005,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   const vNow = frame?.players[victimIndex]?.post;
   const vWas = prev?.players[victimIndex]?.post;
   if (!vNow || !vWas) return null;
-  const sum = vNow.percent - vWas.percent;
+  const sum = hitDamage(vNow, vWas);
   if (!(sum > 0)) return null;
   const sp = vNow.selfInducedSpeeds;
   const measured = sp ? Math.hypot(sp.attackX ?? 0, sp.attackY ?? 0) : 0;
@@ -4012,7 +4014,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   if (weight == null) return null;
   const P = (f, j) => f?.players[j]?.post;
   const others = playerIndices.filter((j) => j !== victimIndex && P(frame, j) && P(prev, j));
-  const hurt = (j) => P(frame, j).percent - P(prev, j).percent > 0.001;
+  const hurt = (j) => hitDamage(P(frame, j), P(prev, j)) > 0.001;
   const fresh = (j) => freshHitlag(P(frame, j), P(prev, j));
   // More than one hit: one hit of this damage freezes for (int)(D/3 + 3), D its whole
   // number, and for (int)(that x 2/3) on a crouching victim (ftCommon_CalcHitlag).
@@ -4030,7 +4032,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
     others.some((j) => {
       const was = P(prev, j);
       const now = P(frame, j);
-      return now.percent > was.percent && inRange(now.actionStateId, DAMAGE_RANGE) && (held ? inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId === thrownBy);
+      return hitDamage(now, was) > 0 && inRange(now.actionStateId, DAMAGE_RANGE) && (held ? inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId === thrownBy);
     })
   )
     return null;
@@ -4110,7 +4112,7 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
   const vNow = frame?.players[victimIndex]?.post;
   const vWas = prev?.players[victimIndex]?.post;
   if (!vNow || !vWas || !freshHitlag(vNow, vWas)) return null;
-  const sum = vNow.percent - vWas.percent;
+  const sum = hitDamage(vNow, vWas);
   if (!(sum > 0.001)) return null;
   const heldOrThrown = (s) => inRange(s, [0xdf, 0xe8]) || inRange(s, [0xef, 0xf2]) || inRange(s, [266, 304]);
   if (heldOrThrown(vWas.actionStateId) || heldOrThrown(vNow.actionStateId)) return null;
@@ -4128,7 +4130,7 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     const was = P(prev, j);
     const info = infoFor(characterByIndex?.get(j));
     if (!now || !was || !info) continue;
-    const hurt = now.percent - was.percent > 0.001;
+    const hurt = hitDamage(now, was) > 0.001;
     const clanked = REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId);
     if (!freshHitlag(now, was) && !clanked) continue;
     if (inRange(now.actionStateId, GUARD_RANGE) || inRange(was.actionStateId, GUARD_RANGE)) continue;
@@ -4248,7 +4250,7 @@ function launchPointsElsewhere(frames, frameNumber, victimIndex, namedIdx, playe
     const now = frame.players[i]?.post;
     const was = prevFrame.players[i]?.post;
     if (!now || !was) return false;
-    const state = now.percent - was.percent > 0.001 ? was.actionStateId : now.actionStateId;
+    const state = hitDamage(now, was) > 0.001 ? was.actionStateId : now.actionStateId;
     return THROW_STATES.includes(state);
   };
   const fitting = playerIndices.filter((i) => i !== victimIndex && i !== namedIdx && !midThrow(i) && launchFits(frame, prevFrame, victimIndex, i, characterByIndex) === true);

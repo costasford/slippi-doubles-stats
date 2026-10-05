@@ -32,6 +32,12 @@ const INVALID_SENTINEL = 6;
 // other.
 const NO_CACHE = process.argv.includes("--no-cache");
 const frameCache = await import("./lib/frame-cache.mjs");
+const { replayLabel } = await import("./lib/replay-label.mjs");
+// Every answer, as scripts/validate-instance-truth.mjs writes them: SDS_ANSWERS=<dir> writes
+// <dir>/answers-precision-<from>-<limit>.json, one [replay, frame, victim, kind, truth, answer,
+// method] row per hit the rules are asked, truth null on a broken hit (scripts/diff-answers.mjs).
+const ANSWERS_DIR = process.env.SDS_ANSWERS || null;
+const answers = [];
 const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 
 function walk(dir) {
@@ -106,6 +112,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         // the tool exists for. Track whether we can explain it at all.
         realWorld.total++;
         const got = resolveAttacker(f, v, idxs, charByIdx, frames, k);
+        if (ANSWERS_DIR) answers.push([replayLabel(file), k, v, "broken", null, got?.index ?? null, got?.method ?? null]);
         // A cause with no player behind it is neither resolved nor unresolved,
         // exactly as the labelled tally below already has it and as
         // scripts/validate-instance-truth.mjs has it. This branch used to count
@@ -145,6 +152,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       } finally {
         post.lastHitBy = originalRaw;
       }
+      if (ANSWERS_DIR) answers.push([replayLabel(file), k, v, "labelled", truth, guess?.index ?? null, guess?.method ?? null]);
 
       if (!guess) {
         unresolved++;
@@ -208,4 +216,8 @@ if (realWorld.noAttacker.size) {
 }
 fs.writeFileSync("precision-errors.json", JSON.stringify(errorSamples, null, 2), "utf8");
 fs.writeFileSync("realworld-unresolved.json", JSON.stringify(realWorld.samples, null, 2), "utf8");
+if (ANSWERS_DIR) {
+  fs.mkdirSync(ANSWERS_DIR, { recursive: true });
+  fs.writeFileSync(path.join(ANSWERS_DIR, `answers-precision-${FROM}-${LIMIT}.json`), JSON.stringify(answers), "utf8");
+}
 console.log(`${"ALL".padEnd(16)} ${String(totC).padStart(7)} ${String(totW).padStart(7)}   ${((totC / (totC + totW)) * 100).toFixed(1)}%`);

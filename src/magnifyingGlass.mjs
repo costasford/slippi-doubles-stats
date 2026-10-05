@@ -397,3 +397,110 @@ export function countMagnifyingGlass(frames, frameKeys, settings) {
   }
   return { ticks, damage: ticks * TICK_DAMAGE, byPlayer };
 }
+
+// The glass's own count, run from the replay: the frames it charges its point on.
+//
+// Fighter_procAnim (fighter.c) counts dmg.x1910 up on every frame a fighter is shown in the
+// glass and zeroes it on any frame they are not; at ftCommonData->x7AC, 60, it charges x7B4, a
+// point, through Fighter_TakeDamage_8006CC7C, ahead of the frame's collisions -- so a hit landing
+// on the same frame adds its damage to the point, and the percent shows the two together
+// (OUTSTANDING.md 2e's 3.43: a Falco laser at 0.81, and the glass). Only under x7B0, 150 percent
+// -- at or over it the count neither runs nor resets -- and never for a sub-fighter; a death
+// zeroes it, as the respawn does (Fighter_UnkInitReset_80067C98).
+//
+// "Shown in the glass" is not the offscreen bit the tests above read. The count runs while the
+// fighter's position, read on the frame before, is beyond the stage's camera bounds: over the
+// whole collection 30,078 of the 30,156 charges predicted that way land, and 29,983 of the
+// 30,080 points isMagnifyingGlassTick takes fall on one (scripts/probe-glass-counter.mjs). The
+// bounds are the disc's (scripts/read-stage-bounds.mjs: Ground_801C39C0's markers, scaled by the
+// stage's GroundParam +0). The decomp has the test, Camera_80029124, but nothing has yet been
+// found wiring it to the glass, so this is a measured law (OUTSTANDING.md 8h, "The glass's
+// count, read").
+//
+// Left, right, top, bottom. Pokemon Stadium has no markers and takes the game's dummy range.
+const STAGE_CAMERA_BOUNDS = new Map(
+  [
+    [2, [-123.75, 123.75, 112.5, -84.75]], // Fountain of Dreams
+    [3, [-170, 170, 120, -60]], // Pokemon Stadium
+    [8, [-126, 125.3, 118.3, -49.7]], // Yoshi's Story
+    [28, [-165, 165, 190, -81]], // Dream Land N64
+    [31, [-160, 160, 136, -47.2]], // Battlefield
+    [32, [-170, 170, 114, -80]], // Final Destination
+  ].map(([id, bounds]) => [id, bounds.map(Math.fround)]),
+);
+const GLASS_CHARGES_EVERY = 60; // ftCommonData x7AC
+const LAST_DEATH_STATE = 10; // DeadDown through DeadUpFallHitCameraIce
+
+/**
+ * Marks each frame the glass charges a player its point, as post.glassCharge on the players'
+ * posts; a sub-fighter is never charged. Clears any mark it finds first, so a frame cache entry
+ * written with older marks is read with the current ones. Nothing is marked on a stage whose
+ * bounds have not been read.
+ */
+export function attachGlassCharges(frames, stageId) {
+  if (!frames) return frames;
+  const keys = Object.keys(frames)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const ports = new Set();
+  for (const k of keys) {
+    for (const i of Object.keys(frames[k]?.players ?? {})) {
+      ports.add(i);
+      if (frames[k].players[i]?.post) delete frames[k].players[i].post.glassCharge;
+    }
+  }
+  const bounds = STAGE_CAMERA_BOUNDS.get(stageId);
+  if (!bounds) return frames;
+  const [left, right, top, bottom] = bounds;
+  for (const p of ports) {
+    let count = 0;
+    for (const k of keys) {
+      const was = frames[k - 1]?.players?.[p]?.post;
+      const now = frames[k]?.players?.[p]?.post;
+      if (!was || !now || was.actionStateId <= LAST_DEATH_STATE) {
+        count = 0;
+        continue;
+      }
+      if (!(was.percent < GLASS_STOPS_AT_PERCENT)) continue;
+      const beyond = was.positionX < left || was.positionX > right || was.positionY > top || was.positionY < bottom;
+      count = beyond ? count + 1 : 0;
+      if (count >= GLASS_CHARGES_EVERY) {
+        now.glassCharge = true;
+        count = 0;
+      }
+    }
+  }
+  return frames;
+}
+
+// The point taken off a frame's damage wherever src/resolveAttacker.mjs and the stale queue
+// (src/staleMoves.mjs) read that damage as a hit's: 27 reads of a frame's damage and 29 of
+// whether a fighter was hurt in the resolver, and the stale queue's four.
+//
+// Measured before it became the default, as SDS_EXPERIMENTS=glass-charge against the code without
+// it, every answer of both arms compared (SDS_ANSWERS and scripts/diff-answers.mjs, 844,529 hits
+// in all): the whole collection unchanged at labelled 197,399 / 39, 96 open, broken 7,171 / 0,
+// flinchless 3,470 / 1, 24 open (.cache/full-gc against .cache/full-pdd); replays 1-600 unchanged
+// at 92,226 / 23, 64 open; the older replays past 600, against lastHitBy, 523,017 / 150, 383
+// open -> 523,019 / 149, 382 open. Of the 133 answers it changes, every one is explained: 18 on a
+// frame the glass charges the victim -- the 3.43 and a 3.73 open before among them, now exact
+// damage -- and 115 after a push the stale queue no longer makes. On a frame where the victim took
+// the glass's point alone, it fell back to their lastHitBy and pushed that player's move when a
+// projectile of theirs sat beside the victim (20 such pushes behind the changes) or they froze
+// landing on somebody else (18); each attacker's later hits then failed exact damage by a slot of
+// staleness, and move timing and the rest answered them. SDS_NO_GLASS_CHARGE=1 turns it off.
+function glassChargeOn() {
+  return process.env.SDS_NO_GLASS_CHARGE !== "1";
+}
+
+/**
+ * What a frame's hits dealt a fighter: the rise in their percent, less the glass's point on a
+ * frame the glass charges (attachGlassCharges) -- 0 where the point was all of it. Where the
+ * percent rose by less than a point, no point landed, and the rise is returned as it is.
+ */
+export function hitDamage(now, was) {
+  const rise = now.percent - was.percent;
+  if (!now.glassCharge || !glassChargeOn() || !(rise > TICK_DAMAGE - EPSILON)) return rise;
+  const left = rise - TICK_DAMAGE;
+  return Math.abs(left) < EPSILON ? 0 : left;
+}

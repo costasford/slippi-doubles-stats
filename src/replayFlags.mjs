@@ -22,6 +22,10 @@
 // parses it as internalCharacterId; the frame cache keeps only the fields src/ reads, so
 // it is read here too, and put on each post under slippi-js's own name.
 //
+// And the stage, from the Game Start event, which slippi-js reads (settings.stageId) and the
+// frame cache does not keep: the magnifying glass charges where a fighter is beyond the
+// stage's camera bounds (src/magnifyingGlass.mjs, attachGlassCharges).
+//
 // It does not decode the replay. Each event in the raw stream is a command byte and a
 // payload whose length the stream's first event (Event Payloads, 0x35) gives for every
 // command, so the scan steps from one event to the next and only ever looks inside the
@@ -140,6 +144,25 @@ export function attachCharacters(frames, characters) {
     }
   }
   return frames;
+}
+
+const GAME_START = 0x36;
+const STAGE_AT = 0x13; // the game info block's stage, a u16 (slippi-wiki SPEC.md at 71c6a39)
+
+/** The replay's stage id, read from its Game Start event, or null where the file has none. */
+export function readStageId(file) {
+  const buf = Buffer.alloc(1024);
+  const fd = fs.openSync(file, "r");
+  let got;
+  try {
+    got = fs.readSync(fd, buf, 0, buf.length, 0);
+  } finally {
+    fs.closeSync(fd);
+  }
+  let pos = buf[0] === GAME_START ? 0 : buf[0] === 0x7b ? 15 : -1;
+  if (pos > 0) pos = buf[pos] === EVENT_PAYLOADS ? pos + buf[pos + 1] + 1 : -1;
+  if (pos < 0 || pos + STAGE_AT + 2 > got || buf[pos] !== GAME_START) return null;
+  return buf.readUInt16BE(pos + STAGE_AT);
 }
 
 // The two who change: FighterKind 7 is Sheik and 19 Zelda (the decomp's ft/forward.h at

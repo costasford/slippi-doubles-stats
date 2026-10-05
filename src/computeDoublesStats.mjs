@@ -6,7 +6,7 @@ import { DoublesComboComputer } from "./doublesComboComputer.mjs";
 import { DoublesStockComputer, DoublesInputComputer, DoublesActionsComputer } from "./doublesSimpleComputers.mjs";
 import { generateDoublesOverallStats } from "./doublesOverall.mjs";
 import { computeKnockouts } from "./doublesKnockouts.mjs";
-import { countMagnifyingGlass } from "./magnifyingGlass.mjs";
+import { countMagnifyingGlass, attachGlassCharges } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 import { Frames } from "@slippi/slippi-js";
 import { attachStateFlags } from "./replayFlags.mjs";
@@ -36,6 +36,7 @@ export function computeDoublesStats(game, { flags = null } = {}) {
 
   const rawFrames = game.getFrames();
   attachStateFlags(rawFrames, flags);
+  attachGlassCharges(rawFrames, settings.stageId);
   // Only keep frames that are complete for every player — mirrors upstream's
   // FINALIZED_FRAME semantics. getFrames() can include partially-populated
   // frames (e.g. during the pre-game countdown before every port has

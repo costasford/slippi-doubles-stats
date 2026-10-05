@@ -62,6 +62,7 @@
 
 import { characters } from "@slippi/slippi-js";
 import { selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
+import { hitDamage } from "./magnifyingGlass.mjs";
 
 // characters.getCharacterInfo throws on a null or undefined id -- "Cannot read
 // properties of undefined (reading 'toString')" -- so every call here that read
@@ -275,17 +276,18 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     if (frame?.players && prev?.players) {
       const present = new Set((frame.items ?? []).map((item) => item?.spawnId));
       const previous = new Set((prev.items ?? []).map((item) => item?.spawnId));
-      // A fighter frozen by a hit of their own starting on this frame.
+      // A fighter frozen by a hit of their own starting on this frame. Hurt and hit alike read
+      // the frame's damage less the magnifying glass's point, which no hit dealt (hitDamage).
       const frozeFresh = (p) => {
         const now = frame.players[p]?.post;
         const was = prev.players[p]?.post;
-        return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && !(now.percent > was.percent);
+        return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && !(hitDamage(now, was) > 0);
       };
       for (const v of game.playerIndices) {
         for (const group of ["players", "followers"]) {
           const post = frame[group]?.[v]?.post;
           const before = prev[group]?.[v]?.post;
-          if (!post || !before || !(post.percent - before.percent > 0.0001)) continue;
+          if (!post || !before || !(hitDamage(post, before) > 0.0001)) continue;
           const freshFreeze = (post.hitlagRemaining ?? 0) > 0 && !((before.hitlagRemaining ?? 0) > 0 && post.hitlagRemaining < before.hitlagRemaining);
           const raw = post.lastHitBy;
           let attacker = game.playerIndices.includes(raw) && !(raw === v && group === "players") ? raw : null;
@@ -312,7 +314,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             return best;
           };
           const throwRelease = THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING);
-          const note = (what) => trace?.({ frame: j, victim: v, group, attacker, damage: post.percent - before.percent, what });
+          const note = (what) => trace?.({ frame: j, victim: v, group, attacker, damage: hitDamage(post, before), what });
           // A shooter mid-move, facing the victim and close enough for what they
           // fired on this frame to have hit on it (see FIRING_MOVES).
           const firing = (p) => {
@@ -366,7 +368,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const attackerBefore = prev.players[attacker]?.post;
           // The attacker's attack: on this frame, unless a hit on them this
           // frame already put them in a damage state.
-          const hitNow = !!attackerNow && !!attackerBefore && attackerNow.percent > attackerBefore.percent;
+          const hitNow = !!attackerNow && !!attackerBefore && hitDamage(attackerNow, attackerBefore) > 0;
           const at = game.sims.get(`players${attacker}`)?.byFrame.get(throwRelease || hitNow ? j - 1 : j);
           if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance });
           note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}` : "melee, no state");
