@@ -477,6 +477,10 @@ took three from the items: a laser a Samus powershielded back into the Falco who
    read off the disc and in the decomp, and 137 of the 138 reflected hits it can predict
    reproduced exactly; ~~not built~~ *built and shipped, 4 Oct 2026: labelled 197,399 / 39, 96
    open, flinchless 3,470 / 1, 24 open (2e, "Read the game's way — shipped").*
+7. **The glass's point on a hit's frame** (8h, "The glass's count, read"): the glass charges on
+   a count the stage's camera bounds start, read off the disc and predicted to the frame on
+   99.7% of its points over the whole collection; 15 hits land on a charge, 2e's 3.43 among
+   them and one of them open. Not built.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1932,7 +1936,10 @@ named** rather than slack:
   its frame);*
 - a 3.43 on a Marth offscreen (replays 1-600): a Falco laser staled to 2.43 and the glass's point
   landing on the same frame — the freeze, 3, is the laser's alone — and the glass is not a
-  source the split knows;
+  source the split knows; *read since, 5 Oct 2026 (8h, "The glass's count, read"): the glass
+  charges on a count the stage's camera bounds start, and f6388 is the sixtieth frame of the
+  Marth's, who crossed Final Destination's −170 at f6328. Taking the point off the frame's
+  damage is not yet built;*
 - a 14.00 on a Jigglypuff (replays 1-600): ~~a Sheik forward aerial's 10 plus a Fox jab's 4, her
   freeze ruling out one hit of 14. The split cannot make it because the disc extraction gives
   Sheik's forward aerial only its 13-damage hitbox, while the Fox beside her took exactly 10.00
@@ -2908,7 +2915,9 @@ fighter-frames):
 >   never for a sub-fighter. Off the disc: **60 frames, 1 point, 150 percent**
 >   (`scripts/read-ftcommondata.mjs`). The ticks land 56 to 67 frames into the bit's spell,
 >   peaking at 61-64, not at exactly 60; that the bubble rather than the bit drives the count
->   is the likeliest reason, consistent with the code and not measured.
+>   is the likeliest reason, consistent with the code and not measured. *Measured since (5 Oct
+>   2026, "The glass's count, read", below): the count starts where the fighter crosses the
+>   stage's camera bounds, which the bit does not follow.*
 > - **Read without re-parsing anything.** `src/replayFlags.mjs` steps through a replay's
 >   event stream by the sizes its first event declares and copies the five bytes out of each
 >   post-frame: about 47 ms a game, against 1.6 s for slippi-js to decode one, and exact —
@@ -2926,7 +2935,9 @@ fighter-frames):
 >   offscreen spell ended and 50-69 or 110-129 frames after it began (45 of the 83 in those
 >   two bands): the glass's 60-frame charge, still running after the bit went off. So
 >   whatever keeps the bubble up outlasts `x221F_b0`; the code that does it has not been
->   read, and 38 of the 83 sit outside those bands. The byte itself is confirmed on data:
+>   read, and 38 of the 83 sit outside those bands. *Since: a fighter coming back from below
+>   the stage is on camera, the bit off, before they are back inside the stage's camera
+>   bounds, and the count runs on the bounds ("The glass's count, read", below).* The byte itself is confirmed on data:
 >   the follower bit beside it is set on all 6,336 of a game's Nana records and none of its
 >   7,150 Popo records.
 > - **The rule** (`src/magnifyingGlass.mjs`): exactly a point, no hitlag on the frame or the
@@ -2954,7 +2965,10 @@ fighter-frames):
 > `Fighter_8006D10C` clears as hitlag ends — so only the animation step and the timers after it
 > wait for a freeze; the glass counter, like the damage-over-time timers above it, runs on. The
 > block also has two gates the first read did not record: `Camera_80031144() == 1.0f`, and
-> `Player_GetMoreFlagsBit3` for the player — neither identified. So a frozen fighter can take
+> `Player_GetMoreFlagsBit3` for the player — ~~neither identified~~ *both read since (5 Oct
+> 2026): `Camera_80031144` returns `game_camera.x2BC`, which only the 1P-mode C-stick zoom moves
+> (`Camera_8002B0E0`), and the flag is set from the match setup (`gmvs.c`, `!xD_b2`) — the
+> match's rule that the glass charges at all.* So a frozen fighter can take
 > the glass's point while their freeze counts down, and the rule's "no hitlag on the frame or
 > the one before" was stricter than the game. The ledger's tick class had 18 of exactly that
 > shape, all open: one point, offscreen on both frames, the freeze running before and after,
@@ -3110,6 +3124,79 @@ stays the player's, as the decomp has it. `SDS_NO_FRAME_CHARACTER=1` turns both 
   0.91). The stale queue's carrying across the transformation, read in the decomp above, is
   measured there. The last is the launch above.
 - **The ledger** goes from 165 to 163: one from two hits on one frame, one from the throws.
+
+**The glass's count, read: the stage's camera bounds** (5 Oct 2026; for 2e's 3.43, a laser and
+the glass's point landing on one frame). To take the point off a hit that lands with it, the
+frame the glass charges has to be known. The record above has the count driven by the bubble,
+which reads `x221F_b0`, and run from that bit it fails: over replays 281-300 it predicted 393
+charges and the percent moved on one. 242 of the other 392 were on fighters dead or respawning
+— a dead fighter is not drawn, so the bit keeps its last value, and the glass never charges them
+— and of the 150 on live fighters, 106 had a real point within 60 frames, the count started at
+the wrong frame, and 44 none at all, the bit on and the glass never charging. Over a hundred
+replays the count's start ranged from 58 frames before the bit's to over 40 after; once running,
+it is exact: over two samples every later point of a spell came 60 frames after the one before,
+186 of 186.
+
+What starts it is the stage's camera bounds. Over replays 201-400 every one of 914 count starts
+is the frame after the fighter's position crossed one fixed line per stage edge, the position
+read at the end of the frame before (read on the frame itself, most of the lines' intervals come
+out empty). The disc gives those lines (`scripts/read-stage-bounds.mjs`): `Ground_801C39C0` sets the
+camera bounds from map markers 0x95 and 0x96 around 0x94, the getters add the centre back, and
+the map is loaded under a joint scaled by the stage's `GroundParam` +0:
+
+| stage | scale | left / right / top / bottom |
+|---|---|---|
+| Battlefield | 0.8 | −160 / 160 / 136 / −47.2 |
+| Final Destination | 1 | −170 / 170 / 114 / −80 |
+| Pokémon Stadium | 1 | −170 / 170 / 120 / −60 — no markers: the game's dummy range |
+| Yoshi's Story | 0.7 | −126 / 125.3 / 118.3 / −49.7 |
+| Dream Land N64 | 1 | −165 / 165 / 190 / −81 |
+| Fountain of Dreams | 0.75 | −123.75 / 123.75 / 112.5 / −84.75 |
+
+Each falls inside the interval measured for its line — to the decimal where the starts are many,
+Final Destination's and Dream Land's bottoms resting on three starts and one; the replays never
+visit Fountain. The blast zones it reads alongside are the familiar ones, and about half the
+ports start exactly on one of the disc's spawn markers, scaled — Battlefield's (−38.8, 35.2) is
+(−48.5, 44) × 0.8; not every port can, since Slippi's own Neutral Spawns code sets starting
+positions from a table of its own (`External/NeutralSpawn` in slippi-ssbm-asm at fcf47f1). And
+the bounds are what the record above
+saw without them: the count runs below Battlefield's −47.2 with the fighter still on camera and
+the bit off — "the glass's 60-frame charge, still running after the bit went off" — and does
+not run while a fighter is off a zoomed-in camera inside the bounds, which is the 56-67 spread.
+
+**Not read in the code.** The test the data obeys is in the decomp — `Camera_80029124`, a position
+beyond the bounds left, right, top or bottom, the bottom the larger of the stage's and
+`stage_info.x724` + 1 (−10000 unless a stage moves it) — but nothing has been found wiring it to
+the glass. Every file involved is matching code, and as read the bubble (`ifMagnify_802FBBDC`)
+asks `ftLib_IsOffscreen`, whose bit is written as the frame is drawn
+(`ftLib_UpdateScreenVisibility`, from the fighter's draw callback `ftDrawCommon_80080E18`). So the
+bounds are a measured law read off the disc, and the code path is open.
+
+**The whole collection** (`scripts/probe-glass-counter.mjs`, `.cache/glass-counter.txt`; 5,357
+replays on the stages read), counting while a fighter is alive and beyond the bounds, a death
+zeroing it as the respawn does — counted through the death states, it predicted 558 charges on
+dying fighters over replays 241-300 and the percent moved on none:
+
+- **30,078 of the 30,156 charges it predicts land** (99.74%), and **29,983 of the glass rule's
+  30,080 points are on one** (99.68%). A freeze does not stop it: of 276 freezes that began while
+  it ran (replays 1-1200), it went on through 271, being hit or hitting.
+- **What is left.** 36 of the 78 charges that do not land and 47 of the 97 points off a charge are
+  in six tournament replays outside Slippi's own naming, not looked into. Of the other 50 points,
+  23 cannot be the glass — the fighter inside the bounds the frame before (22), or at 150 or more
+  (1) — so the glass rule's position tests take a few points that are not its; 27 are out of phase
+  with a charge within 60 frames, a few of them fighters hit as they crossed a line and the rest
+  not explained. Two variants were tried on these and dropped: holding the position through a
+  frame that ends in hitlag put right 5 of the 78 and 4 of the 97, and zeroing the count in one
+  moved 64 of the glass rule's points off a charge over replays 1-300, against 2.
+- **The hits that land on a charge: 15.** Where the freeze can tell the two apart (6), it fits
+  the damage less the point every time and the whole damage never; on hits beyond the bounds on
+  no charge, 602 fit the whole damage and 2 the damage less the point. The chain answers 14 of the
+  15 right today and leaves one open: a 3.73, a Falco laser at 0.91 (2.73) and the point, which
+  the item rule's cap refuses. 2e's 3.43 is another: the Marth crossed Final Destination's −170
+  at f6328, the count's sixtieth frame is f6388, and the next point lands at f6448.
+
+Not built: taking the point off a frame's damage. Nor has the count replaced anything in the glass
+rule, whose position tests it would correct on the 23.
 
 ### The order these are worth doing
 
