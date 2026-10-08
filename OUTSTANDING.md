@@ -1974,6 +1974,50 @@ named** rather than slack:
 With those three read, 1.01 would be better everywhere it was measured. **Still the user's
 choice.**
 
+**And again, at 7823135, all three read and built** (8 Oct 2026: `.cache/full-c101` against
+`.cache/full-gcd`; replays 1-600 in `.cache/precision-0-600-c101`; and, for the first time, the
+older replays past 600 scored whole against `lastHitBy`, every answer compared with the default's
+through `SDS_ANSWERS` and `scripts/diff-answers.mjs`):
+
+| at 7823135 | labelled | broken | flinchless | replays 1-600 | older, past 600 |
+|---|---|---|---|---|---|
+| ceiling 1.15 — kept | 197,399 / 39, 96 open | 7,171 / 0 | 3,470 / 1, 24 open | 92,226 / 23, 64 open | 523,019 / 149, 382 open |
+| ceiling 1.01 | 197,402 / 36, 96 open | 7,171 / 0 | 3,471 / 1, 23 open | 92,226 / 23, 64 open | 523,015 / 148, 387 open |
+
+Hit by hit. Where the record scores, 1.01 fixes the same three labelled errors as at 46efdeb
+(13.00 and 20.30 to right, 5.67 to open), answers the deferred 5.63 and the flinchless 9.00, and
+loses nothing. On replays 1-600 it changes no outcome — the 4.60, the 3.43 and the 14.00 hold —
+and four answers change method only. The older replays are where it costs: three errors fixed
+(two to right, one to open), one broken hit answered for another player (its truth unknown), and
+six right answers lost, four to open and two to another player. Each of the six was looked at on
+its frames:
+
+- **Two victims on one frame** (20220310T001540 f475), each hit by a Ganondorf's down aerial
+  (22 × 0.83 = 18.26) and by a second fighter (a Sheik's 7 × 0.82 = 5.74; a Jigglypuff's 6.00),
+  both freezing 13 — the freeze of 18, 9, times 1.5: the aerial is electric in the data. The split
+  never asks: its test that the freeze shows more than one hit compares the freeze with a plain
+  hit of the frame's sum (24 freezes 11), and an electric larger hit freezes more than that (read
+  in `resolveViaTwoSourceSplit`, not yet changed or measured).
+- **A charged up smash and a down smash on one victim** (20220504T173444 f4744): a Fox's up
+  smash, 21.52 — 18 × 1.196, the charge read off the hold and the same 21.52 it dealt a
+  Jigglypuff seven frames before — caught a Peach while the Fox was still frozen, and a Pikachu's
+  down smash hit both for 2.00. 21 and 23 both freeze 10, so the freeze cannot show two hits and
+  the split does not ask, by design.
+- **A held victim** (20220909T004852 f9394, held by a Sheik in her forward throw the frame
+  before) taking a Mewtwo's 9 × 0.92 = 8.28 and 2.00 more, freezing 5, an 8's freeze. The split
+  leaves a held victim alone; the 2.00 is not identified.
+- **A data gap** (20230115T225827 f1235): 26.35 credited to a Luigi, freezing 7 — the largest
+  hit 12 to 14, so a Sheik forward aerial's 13 × 0.95 = 12.35 and 14.00 more. The Luigi's state,
+  352 (move 19, an up special, by `src/data/move-ids.json`), has no hitboxes in the data.
+- **A throw laser** (20220606T182656 f4063): 3.44 with no freeze, from a Fox's up-throw shot,
+  which the throw-laser rule caps at the Blaster's 3 × the ceiling — 1.15 clears it by a
+  hundredth. 3.44 is twice 2 × 0.86, and a throw shot's script makes two hitboxes of 2 (2e,
+  "Reflected projectiles"), but one shot vanished there. Not understood.
+
+So 1.01 is better wherever the record scores and on replays 1-600 even, and on the older replays
+it trades six right answers for three errors, each of the six a gap now named. The ceiling stays
+at 1.15. **Still the user's choice.**
+
 ### Two sources on one frame, split the way the game builds the frame — shipped
 
 The plan's way to the ceiling "on understanding" (above): hold each candidate to the freeze's
