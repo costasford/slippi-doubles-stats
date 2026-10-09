@@ -192,6 +192,33 @@ function offscreenByTheGame(post, before) {
   return isOffscreen(post?.stateFlags) || isOffscreen(before?.stateFlags);
 }
 
+// The glass's own count first. A point alone on a frame the count charges (attachGlassCharges,
+// below) is the glass, whatever the fighter is doing: frozen, held, in hitstun, on camera, beside
+// another fighter. The tests after it read the point's shape and where the fighter is, and refuse
+// all of those by design; the count knows the stage's camera bounds, which they do not, and the
+// fighters they miss are nearly all just below the bottom bound, recovering or tumbling with the
+// camera still on them and the bit off.
+//
+// Measured before it was built (scripts/probe-glass-rule.mjs, every replay): the count and the
+// tests agree on 29,983 points; the count alone calls 75 the glass, and on the 20 of them the
+// attack-instance record can judge it never moved for one -- the one that moved, moved the frame
+// before, for the hit that froze the fighter. The tests stay: they alone call 97 points the glass,
+// most of them charges the count puts a few frames off and points in six tournament replays, and
+// the record never moved for any of the 59 it can judge.
+//
+// Then measured as an experiment, every answer of both arms compared (SDS_ANSWERS and
+// scripts/diff-answers.mjs; .cache/full-gl against .cache/full-gcd): no error changes anywhere.
+// Labelled 197,399 / 39, 96 open -> 197,397 / 39, 89 open and flinchless 3,470 / 1, 24 open ->
+// 3,470 / 1, 14 open, broken unchanged: 19 hits leave the scored populations as the glass, 17 of
+// them open and 2 "right" -- credits for a point nobody dealt, scored against a record carried
+// over from an earlier hit. Replays 1-600, 92,226 / 23, 64 open -> 61 open, and the older replays
+// past 600, against lastHitBy, 523,019 / 149, 382 open -> 523,017 / 149, 358 open, the resolver
+// answering these frames the glass. Every one of the 48 answers that changed or left is one of the
+// probe's points. SDS_NO_GLASS_COUNT=1 turns it off.
+function chargedAlone(post, before) {
+  return !!post?.glassCharge && !!before && Math.abs((post.percent ?? 0) - (before.percent ?? 0) - TICK_DAMAGE) <= EPSILON && process.env.SDS_NO_GLASS_COUNT !== "1";
+}
+
 /**
  * Did this frame's point of damage come from the magnifying glass?
  *
@@ -199,6 +226,7 @@ function offscreenByTheGame(post, before) {
  * @param {object} before the previous frame's, or undefined
  */
 export function isMagnifyingGlassTick(post, before, context = null) {
+  if (chargedAlone(post, before)) return true;
   if (
     (isTickDamage(post, before) ? !((before.hitlagRemaining ?? 0) > 0) : frozenAndCountingOn(post, before)) &&
     !inSomebodysHands(post.actionStateId) &&

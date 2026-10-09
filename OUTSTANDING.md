@@ -29,10 +29,13 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > recoiling swing spent: 197,379 / 42, 113 open; and 2e's two sources split into their hits:
 > 197,396 / 40, 98 open; and 8h's character byte, read per frame, so that a Zelda or Sheik
 > who has transformed is looked up as the character they are: 197,398 / 39, 97 open; and 2e's
-> reflected projectiles and a Fox laser's late damage, read the game's way: **197,399 / 39, 96
-> open** labelled and **3,470 / 1, 24 open** flinchless; and 8h's magnifying glass, its count
-> read from the stage's camera bounds and its point taken off a hit that lands with it, which
-> changes no outcome there. The figures in this paragraph are the ones before them.
+> reflected projectiles and a Fox laser's late damage, read the game's way: 197,399 / 39, 96
+> open labelled and 3,470 / 1, 24 open flinchless; and 8h's magnifying glass, its count read
+> from the stage's camera bounds and its point taken off a hit that lands with it, which
+> changes no outcome there; and 8h's glass rule taking the points that count charges, which
+> takes 17 open hits and 2 credits for a point nobody dealt out of the scored populations:
+> **197,397 / 39, 89 open** labelled and **3,470 / 1, 14 open** flinchless. The figures in this
+> paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -42,9 +45,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,399 / 39, 96 open | 3,470 / 1, 24 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,397 / 39, 89 open | 3,470 / 1, 14 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,226 / 23, 64 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,226 / 23, 61 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -82,7 +85,9 @@ each to the same player, among them section 2e's 14.00, now the two-hit launch r
 does 2e's reading of reflected projectiles and late Fox lasers (`.cache/precision-0-600-pd.txt`):
 22 labelled answers move to exact damage, each to the same player. Nor does 8h's glass point taken
 off a hit's damage (`.cache/precision-0-600-gc.txt`): 14 labelled answers move to exact damage,
-each to the same player, section 2e's 3.43 among them.
+each to the same player, section 2e's 3.43 among them. 8h's glass rule, taking the points the
+glass's count charges, takes three open points out as the glass: **92,226 / 23, 61 open**
+(`.cache/precision-0-600-gl.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -410,22 +415,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-pd`, `.cache/ledger-full-pd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-gld`, `.cache/ledger-full-gld.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 8 | 1 / 5 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 9 | 33 | – / 5 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 5 | 23 | – | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – / 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 3 | **19** | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 39 | 96 | 1 / 24 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | **3** | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 9 | 33 | – / 5 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 5 | 23 | – | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 2 | **18** | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 39 | 89 | 1 / 14 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -447,7 +452,13 @@ thrower froze with the fighter he was throwing (2b's shared freeze), which reads
 attacker. The second is a Jigglypuff's forward throw whose launch a Zelda's forward aerial,
 read as Sheik's, also fitted. And 2e's reading of reflected projectiles and late Fox lasers
 took three from the items: a laser a Samus powershielded back into the Falco who fired it, 2 ×
-1.00, and two Fox lasers past their sixteenth frame, 2 × 0.76.
+1.00, and two Fox lasers past their sixteenth frame, 2 × 0.76. And 8h's glass rule, taking the
+points the glass's count charges, took 17, every one a point nobody dealt (the record never moved
+for them): twelve of the ticks — all the ones on a charge, so the three left are on none — and
+five flinchless points on a fighter whose own freeze began on the frame, which had been filed as
+a data gap (three), in flight (one) and not understood (one). Two of those five froze landing a
+hit of their own on somebody else on that frame (a Fox's up special for 14.00, a Fox's back aerial
+for 11.40); on the other three nobody else took damage, and what froze them is not identified.
 
 **The plan.**
 
@@ -485,7 +496,9 @@ took three from the items: a laser a Samus powershielded back into the Falco who
    99.7% of its points over the whole collection; 15 hits land on a charge, 2e's 3.43 among
    them and one of them open. ~~Not built.~~ *Built and shipped, 5 Oct 2026 (8h, "Taken off a
    hit's damage — shipped"): no scored outcome changes; the older replays past 600 gain a right
-   answer and lose an error.*
+   answer and lose an error.* And the glass rule takes the points the count charges (8h, "The
+   glass rule takes the count's points — shipped", 9 Oct 2026): 17 open hits and 2 credits for a
+   point nobody dealt leave the scored populations, no error changes.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3233,7 +3246,11 @@ dying fighters over replays 241-300 and the percent moved on none:
 - **What is left.** 36 of the 78 charges that do not land and 47 of the 97 points off a charge are
   in six tournament replays outside Slippi's own naming, not looked into. Of the other 50 points,
   23 cannot be the glass — the fighter inside the bounds the frame before (22), or at 150 or more
-  (1) — so the glass rule's position tests take a few points that are not its; 27 are out of phase
+  (1) — ~~so the glass rule's position tests take a few points that are not its~~ *and are not
+  hits either, where anything can say: the two of them the attack-instance record can judge, it
+  never moved for (`scripts/probe-glass-rule.mjs`, 9 Oct 2026). Most are fighters standing on
+  the stage, taking exactly a point with no freeze and nobody within twenty, in replays with no
+  record; what they are is not known;* 27 are out of phase
   with a charge within 60 frames, a few of them fighters hit as they crossed a line and the rest
   not explained. Two variants were tried on these and dropped: holding the position through a
   frame that ends in hitlag put right 5 of the 78 and 4 of the 97, and zeroing the count in one
@@ -3275,9 +3292,40 @@ frame's damage and 29 of whether a fighter was hurt — and so does the stale qu
   credited for by the record the catch left; and one on a fighter in hitstun, which the projectile
   rule had credited wrongly and which is now left open. Nobody hit any of the three.
 
-Not done: the count replaces nothing in the glass rule, whose tests it would correct on those three
-and the 23 above; and the stats (`src/doublesConversionComputer.mjs` and the rest) still credit a
-hit with the point that landed with it.
+Not done: ~~the count replaces nothing in the glass rule, whose tests it would correct on those three
+and the 23 above~~ *taken up since: "The glass rule takes the count's points", below*; and the stats
+(`src/doublesConversionComputer.mjs` and the rest) still credit a hit with the point that landed
+with it.
+
+**The glass rule takes the count's points — shipped** (9 Oct 2026). `isMagnifyingGlassTick` decided
+the glass from the point's shape and the fighter's place: exactly one point, no freeze, nobody
+holding them, and the offscreen bit, a hundred units from the middle, a partner point sixty frames
+away or nobody within twenty. The count knows the stage's camera bounds, which none of those does.
+
+- **The population first** (`scripts/probe-glass-rule.mjs`, every replay; `.cache/glass-rule.txt`):
+  the count and the rule agree on 29,983 points. The count alone calls 75 lone points the glass —
+  the rule refusing them as held, frozen (a fresh freeze, or one running out, or the bit off), in a
+  hit state on camera with the bit off, or beside another fighter — nearly all fighters just below
+  the stage's bottom bound, recovering or tumbling with the camera still on them. On the 20 of them
+  the attack-instance record can judge, it never moved for 19; the 20th moved the frame before,
+  for the hit that froze the fighter. The rule alone calls 97 the glass, the count missing them —
+  47 in the six tournament replays, most of the rest a charge a few frames off — and the record
+  never moved for any of the 59 it can judge. Both detectors find points nobody dealt.
+- **The rule** (`chargedAlone`, `src/magnifyingGlass.mjs`): a point alone on a frame the count
+  charges is the glass, whatever the fighter is doing; the old tests stay beside it.
+  `SDS_NO_GLASS_COUNT=1` turns it off.
+- **Measured** as an experiment, every answer of both arms compared (`.cache/full-gl` against
+  `.cache/full-gcd`): no error changes anywhere. Labelled 197,399 / 39, 96 open → **197,397 / 39,
+  89 open**, flinchless 3,470 / 1, 24 open → **3,470 / 1, 14 open**, broken unchanged; replays
+  1-600 92,226 / 23, 64 open → **61 open**; the older replays past 600, against `lastHitBy`,
+  523,019 / 149, 382 open → 523,017 / 149, 358 open. Every one of the 48 answers that changed or
+  left is one of the probe's points: 19 hits leave the scored populations as the glass, 17 open
+  and 2 "right" — credits for a point nobody dealt, scored against a record carried over from an
+  earlier hit, as the frozen fighter's points were above — and 29 elsewhere are now answered the
+  glass. The 10 flinchless hits that leave all carried a valid `lastHitBy`, so the six flinchless
+  hits nothing answers are still six. Of the ledger's 15 one-point "hits", the 12 on a charge are
+  these, and the ledger goes from 160 to **143** ("What remains: the residue ledger", where the
+  other five are named).
 
 ### The order these are worth doing
 
