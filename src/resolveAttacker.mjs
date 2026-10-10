@@ -161,6 +161,7 @@ function allow(result) {
 // So did the crouch a hit resolves in, read off the hit's own frame (freezeCrouched and
 // knockbackCrouched; SDS_NO_CROUCH_AT_HIT=1).
 // So did a laser's beam, read off the disc (inLaserBeam; SDS_NO_LASER_BEAM=1).
+// So did two more of a turnip's hit signatures (TURNIP_MORE_SIGNATURES; SDS_NO_TURNIP_SIGNATURES=1).
 // Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -962,6 +963,34 @@ const ITEM_HIT_SIGNATURES = {
   61: ["2->3"], // Young Link's boomerang turning back
 };
 const ITEM_SIGNATURE_RADIUS = 20;
+// Two more of a turnip's (SDS_NO_TURNIP_SIGNATURES=1 turns them off). Every turnip
+// that hits goes to state 1 -- itPeachTurnip_Logic56_DmgDealt bounces it off its victim and sets it,
+// from whatever state it was in -- and its states are, by the code that enters them, 2 thrown and 3
+// dropped (Logic56_Thrown, Logic56_Dropped), 0 held the first time and 4 held again after
+// (Logic56_PickedUp; it/kinds/itpeachturnip.c at 79b13a3). So a dropped turnip landing on somebody
+// is 3 -> 1, and a turnip held again and thrown point-blank, its flight between two recorded frames,
+// is 4 -> 1 as a first-held one's is the 0 -> 1 above. Measured over every scoreable replay, within
+// the radius on a victim's hit frame, the turnip's owner is the record's attacker on 17 of 17 at
+// 3 -> 1 and 6 of 6 at 4 -> 1, as on 386 of 388 at 2 -> 1 (scripts/probe-turnip-signatures.mjs). A
+// turnip held, at 0 or 4, keeps the position it was picked up at in the replay: on one hit it sat
+// unmoved four frames, 81 units from where it then bounced (20260624T192728 f10234; observed, not
+// read in the decomp), which the rule's nearer of the two positions passes over.
+//
+// Measured as SDS_EXPERIMENTS=turnip-signatures (10 Oct 2026, at d8f269a), every answer compared:
+//
+//   labelled hits     197408 right, 35 wrong, 82 open   ->  197414, 34, 77   broken, flinchless unchanged
+//   replays 1-600     92230, 20, 60 open                ->  92232, 20, 58
+//   older, past 600   523030, 146, 348 open             ->  523045, 145, 340
+//
+// 86 answers changed: two errors fixed and 21 open hits answered, each checked on its frames, a
+// turnip of the fighter credited going 3 -> 1 or 4 -> 1 within the radius; none broken; 63 the same
+// player by this rule, six of them checked the same way. The errors: a dropped turnip
+// signature-contested had credited to another fighter (20260629T191232 f5303), and one the launch
+// had (20220615T215848 f4021).
+const TURNIP_MORE_SIGNATURES = ["3->1", "4->1"];
+function turnipSignaturesOn() {
+  return process.env.SDS_NO_TURNIP_SIGNATURES !== "1";
+}
 
 // An item beside the victim whose owner's own record just said they landed
 // something.
@@ -1027,7 +1056,8 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
     if (!signatures || item.owner === victimIndex || !playerIndices.includes(item.owner)) continue;
     const was = before.get(item.spawnId);
     const change = !was ? `new->${item.state}` : was.state === item.state ? `${item.state}` : `${was.state}->${item.state}`;
-    if (!signatures.includes(change)) continue;
+    const more = turnipSignaturesOn() && item.typeId === 99 && TURNIP_MORE_SIGNATURES.includes(change);
+    if (!signatures.includes(change) && !more) continue;
     const dNow = Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY);
     const dBefore = was ? Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY) : Infinity;
     if (Math.min(dNow, dBefore) > ITEM_SIGNATURE_RADIUS) continue;

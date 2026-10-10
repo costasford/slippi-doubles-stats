@@ -38,8 +38,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > two-hit frame, read as the game builds it — the credited hit's element, the landed float's
 > whole number: 197,399 / 37, 89 open labelled, flinchless unchanged; and 2b's crouch a hit
 > resolves in, read off the hit's own frame: 197,403 / 35, 87 open labelled, flinchless
-> unchanged; and 2d's laser beam, read off the disc: **197,408 / 35, 82 open** labelled, flinchless
-> unchanged. The figures in this paragraph are the ones before them.
+> unchanged; and 2d's laser beam, read off the disc: 197,408 / 35, 82 open labelled, flinchless
+> unchanged; and 2d's turnip hits, two more state changes read in the decomp: **197,414 / 34, 77
+> open** labelled, flinchless unchanged. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -49,9 +50,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,408 / 35, 82 open | 3,470 / 1, 14 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,414 / 34, 77 open | 3,470 / 1, 14 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,230 / 20, 60 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,232 / 20, 58 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -97,7 +98,9 @@ open hit, each checked on its frames, and moves one right answer to the two-hit 
 error, a down aerial's landing ending into Wait with the stick held down (20221221T163443 f2861):
 92,229 / 21, 60 open (`.cache/precision-0-600-cah.txt`). 2d's laser beam answers one open hit and
 leaves one error open instead — two Falcos' lasers vanishing together, which the item rule then
-cannot choose between (20221221T163229 f5): **92,230 / 20, 60 open** (`.cache/precision-0-600-lb.txt`).
+cannot choose between (20221221T163229 f5): 92,230 / 20, 60 open (`.cache/precision-0-600-lb.txt`).
+2d's turnip hits answer two open hits, each a turnip of the fighter credited going 3 → 1:
+**92,232 / 20, 58 open** (`.cache/precision-0-600-ts.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -425,22 +428,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-lb`, `.cache/ledger-full-lb.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-ts`, `.cache/ledger-full-ts.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 10 | – / 1 | **15** | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 9 | 29 | – / 5 | **43** | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 22 | – | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 12 | – / 2 | **17** | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 35 | 82 | 1 / 14 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 10 | – / 1 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 5 | **37** | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 22 | – | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 12 | – / 2 | **17** | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 34 | 77 | 1 / 14 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -478,7 +481,9 @@ f504), and an open hit whose crouch a C-stick smash left (20260805T195944 f515) 
 understood, the same (20250416T212926 f4197). And 2d's laser beam took four from the items and one
 from the throws, each a Falco laser whose beam reached its victim beyond the item rule's radius: four
 shots (20260805T210936 f5903, 20260806T231426 f999 and f1519, 20260806T231725 f4770) and an up-throw's
-two lasers together (20260803T171931 f6786).
+two lasers together (20260803T171931 f6786). And 2d's turnip hits took six more from the items, each
+a turnip of the fighter credited going 3 → 1 or 4 → 1 — one of them an error, a dropped turnip
+(20260629T191232 f5303).
 
 **The plan.**
 
@@ -545,6 +550,10 @@ two lasers together (20260803T171931 f6786).
    answered across the three populations, one error left open instead, none broken. Left open by it:
    a throw laser's larger hitboxes (one up-throw laser 11.6 units beside its victim), and the item
    lists' rollback copies, which can keep an item the final timeline lost (one Falco laser).
+11. **A turnip's hit** (2d, "A turnip's hit"): two more of a turnip's state changes, a dropped one's
+   and a re-held one's, read in the decomp. *Built and shipped, 10 Oct 2026*: two errors fixed and 21
+   open hits answered across the three populations, none broken. Left open by it: thrown turnips
+   that hit high, beyond 20 units of the feet (eight, one of them another fighter's).
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1731,6 +1740,50 @@ as present — on the frames looked at, the copies come with two Frame Start eve
 open item hit is that: a Falco laser gone on its hit frame in the final timeline, kept by the earlier
 copy, 33 units off (20250425T153941 f3098). The frame cache does not keep which copy an item came
 from.
+
+### A turnip's hit: the state changes the decomp gives — shipped
+
+The items' largest group after the lasers: Peach's turnips, a dozen open hits and one error at
+d8f269a. A turnip does not vanish when it hits; it bounces, and `resolveViaItemSignature` reads that —
+an item changing state on the victim's hit frame within 20 units, by a list of changes measured per
+item kind (`scripts/probe-item-hits.mjs`). A turnip's was 2 → 1 and 0 → 1. Of the open turnip hits,
+three went **3 → 1** and two **4 → 1**.
+
+**What the states are** (`it/kinds/itpeachturnip.c` at 79b13a3). Every turnip that hits goes to
+state 1: `itPeachTurnip_Logic56_DmgDealt` bounces it off its victim and sets it, from whatever state
+it was in. And by the code that enters them, state 2 is a turnip thrown (`Logic56_Thrown`), 3 one
+dropped (`Logic56_Dropped`), 0 one held the first time and 4 one held again after
+(`Logic56_PickedUp`, by a flag it sets on the first pick-up). So 3 → 1 is a dropped turnip landing on
+somebody, and 4 → 1 a turnip held again and thrown point-blank, its flight between two recorded
+frames — as 0 → 1 has always been read for a first-held one.
+
+**Measured** (`scripts/probe-turnip-signatures.mjs`, every scoreable replay, each turnip changing to
+state 1 within 20 units on a victim's hit frame, its owner against the record): 2 → 1, 386 / 2;
+0 → 1, 40 / 0; **3 → 1, 17 / 0**; **4 → 1, 6 / 0**. Thrown turnips also hit high — beyond 20 units of
+the victim's feet but within 10 of their body, 7 / 1 — but eight is too few to set a reach on, and
+it is not built. A held turnip keeps, in the replay, the position it was picked up at: on one hit it
+sat unmoved four frames, 81 units from where it then bounced (20260624T192728 f10234) — observed, not
+read in the decomp; the rule takes the nearer of the two frames' positions and passes over it.
+
+**Built:** the two changes join the turnip's list. `SDS_NO_TURNIP_SIGNATURES=1` takes them out.
+
+**Measured** as `SDS_EXPERIMENTS=turnip-signatures` (10 Oct 2026, at d8f269a; `.cache/full-ts`,
+`.cache/precision-*-ts.txt`), every answer compared:
+
+| | labelled | broken | flinchless |
+|---|---|---|---|
+| every scoreable replay | 197,408 / 35, 82 open → **197,414 / 34, 77 open** | unchanged | unchanged |
+| replays 1-600 (`lastHitBy`) | 92,230 / 20, 60 open → **92,232 / 20, 58 open** | unchanged | — |
+| older, past 600 (`lastHitBy`) | 523,030 / 146, 348 open → **523,045 / 145, 340 open** | — | — |
+
+86 answers changed: **two errors fixed and 21 open hits answered**, each checked on its frames — a
+turnip of the fighter credited going 3 → 1 or 4 → 1 within the radius, the four largest (34% to 37%)
+Stitch Faces — none broken, and 63 the same player by the item-signature rule, six of them checked
+the same way. The errors: a dropped turnip signature-contested had credited to another fighter
+(20260629T191232 f5303), and one the launch had (20220615T215848 f4021). The ledger: 132 → **126**
+(`.cache/ledger-full-ts.txt`), every one from the items, 43 → 37. Made the default and re-measured
+with no switch set (`.cache/full-tsd`, `.cache/precision-0-600-tsd.txt`, `.cache/answers-tsd`):
+every list the same, and all 303,712 answers.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
