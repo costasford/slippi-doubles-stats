@@ -26,6 +26,10 @@
 // frame cache does not keep: the magnifying glass charges where a fighter is beyond the
 // stage's camera bounds (src/magnifyingGlass.mjs, attachGlassCharges).
 //
+// And each pre-frame's action state, stick y and buttons, which slippi-js reads and the frame
+// cache does not keep: the crouch a hit resolves in is set on the hit's own frame from them
+// (readPreFrames, below; src/knockback.mjs, attachCrouchAtHit).
+//
 // It does not decode the replay. Each event in the raw stream is a command byte and a
 // payload whose length the stream's first event (Event Payloads, 0x35) gives for every
 // command, so the scan steps from one event to the next and only ever looks inside the
@@ -46,9 +50,9 @@ const OLD_FORMAT_SIZES = new Map([
   [0x39, 0x1],
 ]);
 
-// Calls visit(buf, pos) at each post-frame event of a replay, pos at its command byte.
-// False, having visited nothing, when the post-frame is too short to reach byte `needs`.
-function scanPostFrames(file, needs, visit) {
+// Calls visit(buf, pos) at each event of one kind in a replay, pos at its command byte.
+// False, having visited nothing, when that event is too short to reach byte `needs`.
+function scanEvents(file, command, needs, visit) {
   const buf = fs.readFileSync(file);
   let pos = buf[0] === 0x36 ? 0 : buf[0] === 0x7b ? 15 : 0;
   let length = pos === 0 ? buf.length : buf.readInt32BE(pos - 4);
@@ -61,14 +65,18 @@ function scanPostFrames(file, needs, visit) {
     sizes = new Map([[EVENT_PAYLOADS, payload]]);
     for (let i = 0; i + 2 < payload - 1; i += 3) sizes.set(buf[pos + 2 + i], buf.readUInt16BE(pos + 3 + i));
   }
-  if ((sizes.get(POST_FRAME) ?? 0) < needs) return false;
+  if ((sizes.get(command) ?? 0) < needs) return false;
   while (pos < end) {
     const size = sizes.get(buf[pos]);
     if (size == null || pos + size >= buf.length) break;
-    if (buf[pos] === POST_FRAME) visit(buf, pos);
+    if (buf[pos] === command) visit(buf, pos);
     pos += size + 1;
   }
   return true;
+}
+
+function scanPostFrames(file, needs, visit) {
+  return scanEvents(file, POST_FRAME, needs, visit);
 }
 
 /**
@@ -144,6 +152,86 @@ export function attachCharacters(frames, characters) {
     }
   }
   return frames;
+}
+
+// The pre-frame update's action state, stick y and buttons, for the crouch a hit resolves in
+// (src/knockback.mjs, attachCrouchAtHit). The event is collected "right before controller inputs
+// are used to figure out the character's next action" (slippi-wiki SPEC.md at 71c6a39): its action
+// state (0x0B, u16) is the state whose interrupt reads them; its Joystick Y (0x1D, float) is fighter
+// offset 0x624 (project-slippi/slippi-ssbm-asm at fcf47f1, Recording/SendGamePreFrame.asm), which
+// is input.lstick[0].y (Fighter_input at fp+0x620; the decomp's src/melee/ft/types.h at 79b13a3),
+// the stick the crouch checks read; and its processed buttons (0x2D, u32) are the held ones,
+// fp+0x65C, with the C-stick's four directions in bits 21-24. The frame cache keeps no pre-frame
+// field, so they are read here, as the flags are, and packed small: three typed arrays a fighter.
+const PRE_FRAME = 0x37;
+const PRE_STATE_AT = 0x0b;
+const PRE_STICK_Y_AT = 0x1d;
+const PRE_BUTTONS_AT = 0x2d;
+const NO_STATE = 0xffff;
+
+function packLanes(entries, first, count) {
+  const out = { first, count, players: [null, null, null, null], followers: [null, null, null, null] };
+  for (const [follower, port, frame, state, y, buttons] of entries) {
+    if (!(port >= 0 && port <= 3)) continue;
+    const group = follower ? out.followers : out.players;
+    const lanes = (group[port] ??= { state: new Uint16Array(count).fill(NO_STATE), y: new Float32Array(count), buttons: new Uint32Array(count) });
+    const at = frame - first;
+    lanes.state[at] = state;
+    lanes.y[at] = y;
+    lanes.buttons[at] = buttons >>> 0;
+  }
+  return out;
+}
+
+/**
+ * Every pre-frame's action state, stick y and buttons in one replay, packed: { first, count,
+ * players, followers }, each port's { state, y, buttons } typed arrays indexed by frame - first,
+ * NO_STATE where the port has no pre-frame. Null for a replay too old to carry the buttons.
+ * Where a frame was recorded more than once -- a rollback -- the last copy wins.
+ */
+export function readPreFrames(file) {
+  const entries = [];
+  let first = Infinity;
+  let last = -Infinity;
+  const read = scanEvents(file, PRE_FRAME, PRE_BUTTONS_AT + 3, (buf, pos) => {
+    const frame = buf.readInt32BE(pos + 1);
+    if (frame < first) first = frame;
+    if (frame > last) last = frame;
+    entries.push([buf[pos + 6], buf[pos + 5], frame, buf.readUInt16BE(pos + PRE_STATE_AT), buf.readFloatBE(pos + PRE_STICK_Y_AT), buf.readUInt32BE(pos + PRE_BUTTONS_AT)]);
+  });
+  return read && last >= first ? packLanes(entries, first, last - first + 1) : null;
+}
+
+/** The same packing from frames that carry slippi-js's pre-frames, frame.players[i].pre, as a parsed game's do. */
+export function packPreFrames(frames) {
+  const entries = [];
+  let first = Infinity;
+  let last = -Infinity;
+  for (const key of Object.keys(frames ?? {})) {
+    const frame = frames[key];
+    const number = frame?.frame ?? Number(key);
+    for (const [group, follower] of [
+      ["players", 0],
+      ["followers", 1],
+    ]) {
+      for (const i of Object.keys(frame?.[group] ?? {})) {
+        const pre = frame[group][i]?.pre;
+        if (pre?.actionStateId == null || pre.joystickY == null || pre.buttons == null) continue;
+        if (number < first) first = number;
+        if (number > last) last = number;
+        entries.push([follower, Number(i), number, pre.actionStateId, pre.joystickY, pre.buttons]);
+      }
+    }
+  }
+  return last >= first ? packLanes(entries, first, last - first + 1) : null;
+}
+
+/** One fighter's pre-frame on one frame, { state, y, buttons }, or null where there is none. */
+export function preFrameAt(pre, group, port, frame) {
+  const lanes = pre?.[group]?.[port];
+  const at = frame - (pre?.first ?? 0);
+  if (!lanes || !(at >= 0 && at < pre.count) || lanes.state[at] === NO_STATE) return null;
+  return { state: lanes.state[at], y: lanes.y[at], buttons: lanes.buttons[at] };
 }
 
 const GAME_START = 0x36;

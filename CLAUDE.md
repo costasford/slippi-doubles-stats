@@ -73,6 +73,7 @@ documented it in forty lines.
 |---|---|
 | stale-move queue, attack instances, `ft_80089118` | `src/staleMoves.mjs` |
 | knockback, launch velocity, the Sakurai angle, weights | `src/knockback.mjs` |
+| the crouch a hit resolves in, which cuts the freeze and the knockback alike (`crouchedAtHit`, put on the posts as `post.crouchedAtHit`) | `src/knockback.mjs`; the pre-frame's state, stick and buttons read by `src/replayFlags.mjs` (`readPreFrames`) and kept beside the frame cache as `.cache/frames/*.pre.v8` |
 | hitbox and hit-window lookups, the disc tables, throws | `src/framedata.mjs` |
 | every attribution rule, and the ablation hooks | `src/resolveAttacker.mjs` (4,000 lines) |
 | hits that cause no hitstun | `src/doublesFlinchless.mjs` |
@@ -145,8 +146,10 @@ documented it in forty lines.
   Two traps in it, both measured (`scripts/probe-freeze-truncation.mjs`): d truncates the float
   the hit landed, and a staled hit lands a hair under the whole number the percent shows (a Fox
   back aerial at 0.79999995: 11.9999990, shown as 12.000000, freezing 6); and the crouch the hit
-  resolves in is not always the frame before's, either way. Read the sum both ways, and the
-  crouch both ways, before calling a freeze impossible for one hit.
+  resolves in is set on the hit's own frame, from that frame's inputs, so the frame before is
+  wrong about it both ways (`scripts/probe-crouch-at-hit.mjs`). Read the sum both ways, and the
+  crouch off `post.crouchedAtHit` (`OUTSTANDING.md` 2b), before calling a freeze impossible for
+  one hit.
 
 ## The error-list trap
 

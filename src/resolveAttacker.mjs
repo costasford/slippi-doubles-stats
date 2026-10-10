@@ -158,6 +158,8 @@ function allow(result) {
 // read as a hit's (hitDamage, src/magnifyingGlass.mjs; SDS_NO_GLASS_CHARGE=1), and
 // the freeze read on a two-hit frame as the game builds it -- the credited hit's
 // element, the landed float's whole number (twoHitFreeze; SDS_NO_TWO_HIT_FREEZE=1).
+// So did the crouch a hit resolves in, read off the hit's own frame (freezeCrouched and
+// knockbackCrouched; SDS_NO_CROUCH_AT_HIT=1).
 // Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -1659,6 +1661,43 @@ function ownFreezePossible(state) {
 // theirs. Multipliers that differ between the two match neither, which leaves
 // the choice to whatever is asked next.
 const SQUAT_STATES = [0x27, 0x28]; // Squat, SquatWait
+// The crouch a hit resolves in (SDS_NO_CROUCH_AT_HIT=1 turns it off). The freeze is cut by x1A0 and
+// the knockback by kb_squat_mul for the same two motion states, Squat and SquatWait, read when the
+// hit resolves (ftcommon.c and ftCo_Damage.c at 79b13a3) -- a state the fighter's interrupt sets on
+// the hit's own frame from that frame's inputs, so the frame before does not show it either way.
+// Both are read off post.crouchedAtHit (src/knockback.mjs, attachCrouchAtHit) wherever the replay's
+// pre-frames were read, and off the frame before, over the two states, where they were not. The
+// rules read the freeze's off the frame before and the knockback's through SquatRv as well, which
+// is what SDS_NO_CROUCH_AT_HIT=1 restores; the replays agree with the decomp on SquatRv, every
+// victim in it launched and froze in full (scripts/probe-crouch-at-hit.mjs).
+//
+// Measured as SDS_EXPERIMENTS=crouch-at-hit (9 Oct 2026, at 901df0f), every answer compared
+// (scripts/diff-answers.mjs):
+//
+//   labelled hits     197399 right, 37 wrong, 89 open   ->  197403, 35, 87   broken, flinchless unchanged
+//   replays 1-600     92228, 22, 60 open                ->  92229, 21, 60
+//   older, past 600   523023, 146, 355 open             ->  523024, 146, 354
+//
+// 17 answers changed, every one checked on its frames: three errors fixed and three open hits
+// answered, none broken, eleven the same player by another method -- all of them the two-hit
+// rules, and each a crouch the hit's frame entered (the stick held down from Wait, a Walk or
+// RunBrake, among them a tech and a landing ending into Wait), left (a smash fired off the C-stick,
+// an attack, a jump, the stick released), or a victim in SquatRv. Among the errors the one
+// resolveViaTwoHitLaunch had made since it was built (20250413T191620 f5020, below). Measured alone,
+// the knockback's crouch over the two states with the frame before still read
+// (SDS_EXPERIMENTS=crouch-two-states) changed no answer of 208,181; it was folded in.
+function crouchAtHit() {
+  return process.env.SDS_NO_CROUCH_AT_HIT !== "1";
+}
+function freezeCrouched(victimNow, victimWas) {
+  if (crouchAtHit() && victimNow?.crouchedAtHit != null) return victimNow.crouchedAtHit;
+  return SQUAT_STATES.includes(victimWas?.actionStateId);
+}
+function knockbackCrouched(victimNow, victimWas) {
+  if (!crouchAtHit()) return inRange(victimWas?.actionStateId, CROUCH_CANCEL_STATES);
+  if (victimNow?.crouchedAtHit != null) return victimNow.crouchedAtHit;
+  return SQUAT_STATES.includes(victimWas?.actionStateId);
+}
 // What an electric hitbox multiplies the victim's freeze by, and only the
 // victim's. ftcoll.c swaps p_ftCommonData->x1A4 into the victim's own
 // x1960_vibrateMult when the element is electric, and both sides' freezes come
@@ -1676,7 +1715,7 @@ const ELECTRIC_HITLAG = 1.5;
 function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, victimBefore, characterByIndex) {
   const victimHitlag = victimNow?.hitlagRemaining;
   if (victimHitlag == null) return false;
-  const crouched = SQUAT_STATES.includes(victimBefore?.actionStateId);
+  const crouched = freezeCrouched(victimNow, victimBefore);
   for (const group of ["players", "followers"]) {
     const now = frames[frameNumber]?.[group]?.[playerIdx]?.post;
     const before = frames[frameNumber - 1]?.[group]?.[playerIdx]?.post;
@@ -1702,6 +1741,9 @@ function freezeMatchesVictimHitlag(frames, frameNumber, playerIdx, victimNow, vi
     // Note the state set: the check is on the motion state being ftCo_MS_Squat or the one
     // after it, which is the two SQUAT_STATES above and not the three that crouch
     // CANCELLING covers (CROUCH_CANCEL_STATES in knockback.mjs). Two mechanics, two sets.
+    // SUPERSEDED (9 Oct 2026): crouch cancelling reads the same two states at the same moment
+    // (ftCo_Damage_CalcKnockback, kb_squat_mul), and every victim in SquatRv the frame before
+    // launched in full (scripts/probe-crouch-at-hit.mjs) -- see freezeCrouched above.
     //
     // "Shorter" rather than the exact multiplier, and that is now a decision rather
     // than an approximation. A crouching victim's freeze is multiplied by
@@ -3921,7 +3963,7 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
 /** The comparison itself, kept apart so the preconditions above read in one go. */
 function launchFitsBoxes(boxes, victim, victimWas, weight, measured) {
   const dealt = hitDamage(victim, victimWas);
-  const crouching = inRange(victimWas.actionStateId, CROUCH_CANCEL_STATES);
+  const crouching = knockbackCrouched(victim, victimWas);
   let predicted = false;
   for (const box of boxes) {
     const raw = launchSpeed(box, box.damage ?? 0, victim.percent, weight);
@@ -4078,6 +4120,10 @@ function electricCandidate(frames, frameNumber, victimIndex, playerIndices, char
 // launch fits the record's attacker alone; no right answer broken. The one new error was
 // open before: Game_20250413T191620 f5020, where the launch fits a Sheik up tilt and the
 // record names a Fox's getup attack, on a victim who was teching -- not understood.
+// Understood since (9 Oct 2026): the tech ended into Wait on the hit's own frame with the stick
+// held down, so the hit resolved in a crouch and its knockback was cut, which the Fox's getup
+// attack fits (6 damage: 3.172 in full, 2.115 cut, 2.115 measured) and the Sheik's up tilt does
+// not; answered right with the crouch at the hit (freezeCrouched, above).
 // SDS_NO_TWO_HIT_LAUNCH=1 turns it off.
 function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   if (process.env.SDS_NO_TWO_HIT_LAUNCH === "1") return null;
@@ -4100,7 +4146,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   // More than one hit: one hit of this damage freezes for (int)(D/3 + 3), D its whole
   // number, and for (int)(that x 2/3) on a crouching victim (ftCommon_CalcHitlag) -- half again
   // where the credited hit is electric (the two-hit freeze, above).
-  const crouched = SQUAT_STATES.includes(vWas.actionStateId);
+  const crouched = freezeCrouched(vNow, vWas);
   const oneHit = hitlagForWhole(lowerWhole(sum), false, crouched);
   const electricFreeze =
     twoHitFreeze() && electricLength(vNow.hitlagRemaining, sum) && electricCandidate(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
@@ -4120,8 +4166,8 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   )
     return null;
   const percent = Math.trunc(vWas.percent) + sum;
-  // A range, Squat through SquatRv, as launchFitsBoxes reads it (src/knockback.mjs).
-  const crouch = inRange(vWas.actionStateId, CROUCH_CANCEL_STATES) ? CROUCH_CANCEL : 1;
+  // The crouch the hit resolves in, as launchFitsBoxes reads it (knockbackCrouched, above).
+  const crouch = knockbackCrouched(vNow, vWas) ? CROUCH_CANCEL : 1;
   const near = (speed) => speed > 0 && Math.abs(speed - measured) <= LAUNCH_SPEED_TOLERANCE * Math.max(speed, measured) + 0.01;
   const fits = others.filter((j) => {
     const now = P(frame, j);
@@ -4199,7 +4245,7 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
   if (!(sum > 0.001)) return null;
   const heldOrThrown = (s) => inRange(s, [0xdf, 0xe8]) || inRange(s, [0xef, 0xf2]) || inRange(s, [266, 304]);
   if (heldOrThrown(vWas.actionStateId) || heldOrThrown(vNow.actionStateId)) return null;
-  const crouching = SQUAT_STATES.includes(vWas.actionStateId);
+  const crouching = freezeCrouched(vNow, vWas);
   const plainOne = hitlagForWhole(lowerWhole(sum), false, crouching);
   // An electric credited hit (the two-hit freeze, above), asked only where a candidate has an
   // electric hitbox.

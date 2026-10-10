@@ -51,6 +51,7 @@
 //    the same distinction freezing's silence took a while to learn (see
 //    scripts/probe-freeze-pairing.mjs).
 import weightData from "./data/weights.json" with { type: "json" };
+import { preFrameAt } from "./replayFlags.mjs";
 
 const WEIGHTS = weightData.weights;
 const ALIASES = weightData.aliases ?? {};
@@ -91,8 +92,78 @@ export const CROUCH_CANCEL = 2 / 3;
  * pair the hitlag SHORTENING applies to (ftcoll.c's x1A0) -- two different
  * mechanics that happen to both involve crouching, and conflating them would make
  * one of the two figures untraceable.
+ *
+ * SUPERSEDED (9 Oct 2026): the set was the one the multiplier was measured over, never
+ * measured apart, and it is not the game's. ftCo_Damage_CalcKnockback multiplies the
+ * knockback by kb_squat_mul (0.666667 on the disc) where the motion state is Squat or
+ * SquatWait when the hit resolves -- the same two states as the freeze, at the same moment
+ * (the decomp at 79b13a3) -- and over every scoreable replay, every victim in SquatRv the
+ * frame before whose launch fits its hitbox either way launched in full, 138 of 138
+ * (scripts/probe-crouch-at-hit.mjs). The rules read the crouch a hit resolves in instead
+ * (crouchedAtHit, below); this set stays for SDS_NO_CROUCH_AT_HIT=1, which restores them.
  */
 export const CROUCH_CANCEL_STATES = [0x27, 0x29];
+
+/*
+ * The crouch a hit resolves in. ftCommon_CalcHitlag cuts the victim's freeze by x1A0 and
+ * ftCo_Damage_CalcKnockback their knockback by kb_squat_mul where their motion state is Squat or
+ * SquatWait when the hit resolves -- the same two states, read at the same moment (the decomp at
+ * 79b13a3: ftcommon.c; src/melee/ft/kinds/ftCommon/ftCo_Damage.c), both 0.666667 on the disc
+ * (scripts/read-ftcommondata.mjs). That state is set on the hit's own frame, before the hit
+ * resolves, by the fighter's interrupt reading that frame's inputs: ftCo_Squat_CheckInput enters
+ * Squat where input.lstick[0].y is below -x90 (0.6875 on the disc), run from Wait's, Walk's and
+ * RunBrake's interrupts among others; SquatWait's interrupt leaves it for an attack, a grab, a
+ * jump, a shield, a dash, or SquatRv, which ftCo_SquatRv_CheckInput enters where the stick's y is
+ * above -x94 (0.625); Squat's own interrupt has no stand-up check.
+ *
+ * So it is read off the hit frame's pre-frame (src/replayFlags.mjs, readPreFrames): its state, the
+ * one whose interrupt runs, and its stick and buttons, the very inputs that interrupt reads. Not
+ * modelled: the states whose interrupt opens partway -- landing, the end of an attack, hitstun --
+ * which crouch only once it has; a platform drop out of Squat; a smash fired off a C-stick pushed a
+ * frame early. Those are read as not crouched, as the frame before reads them.
+ *
+ * Measured over every scoreable replay's one-hit frames whose freeze the crouch would shorten
+ * (scripts/probe-crouch-at-hit.mjs, 129,336 of them), the freeze the witness: this reads the crouch
+ * wrongly on 273, where the frame before reads it wrongly on 843. And the launch agrees with the
+ * freeze: of victims who froze two thirds and whose launch fits the matched hitbox one way, 2,213 of
+ * 2,214 launched at two thirds.
+ */
+const SQUAT = 0x27;
+const SQUAT_WAIT = 0x28;
+// The states whose interrupt runs ftCo_Squat_CheckInput every frame: Wait, the three Walks, RunBrake.
+const ENTERS_CROUCH = [0x0e, 0x0f, 0x10, 0x11, 0x17];
+const CROUCH_BELOW = -0.6875; // -x90
+const STAND_ABOVE = -0.625; // -x94
+// Pressed on the frame, any of them leaves a crouch or pre-empts entering one: A, B, X, Y, Z, the
+// digital L and R, the C-stick's four directions (processed buttons bits 21-24), any trigger.
+const LEAVING_PRESSES = 0x0100 | 0x0200 | 0x0400 | 0x0800 | 0x0010 | 0x0040 | 0x0020 | 0x00f00000 | 0x80000000;
+
+/** Whether a hit landing on this frame resolves in a crouch, from the frame's pre-frame state, stick y and held buttons, and the buttons held the frame before. */
+export function crouchedAtHit(state, stickY, buttons, buttonsBefore) {
+  const pressed = (buttons & ~buttonsBefore & LEAVING_PRESSES) !== 0;
+  if (state === SQUAT_WAIT) return !pressed && stickY <= STAND_ABOVE;
+  if (state === SQUAT) return !pressed;
+  if (ENTERS_CROUCH.includes(state)) return !pressed && stickY < CROUCH_BELOW;
+  return false;
+}
+
+/** Puts post.crouchedAtHit on every fighter's post where the replay's pre-frames say it, from readPreFrames' or packPreFrames' packing. */
+export function attachCrouchAtHit(frames, pre) {
+  if (!pre || !frames) return frames;
+  for (const key of Object.keys(frames)) {
+    const frame = frames[key];
+    const number = frame?.frame ?? Number(key);
+    for (const group of ["players", "followers"]) {
+      for (const i of Object.keys(frame?.[group] ?? {})) {
+        const post = frame[group][i]?.post;
+        const now = post && preFrameAt(pre, group, Number(i), number);
+        if (!now) continue;
+        post.crouchedAtHit = crouchedAtHit(now.state, now.y, now.buttons, preFrameAt(pre, group, Number(i), number - 1)?.buttons ?? 0);
+      }
+    }
+  }
+  return frames;
+}
 
 /**
  * Knockback units for one hitbox landing on one victim.

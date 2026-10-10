@@ -36,8 +36,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > takes 17 open hits and 2 credits for a point nobody dealt out of the scored populations:
 > 197,397 / 39, 89 open labelled and **3,470 / 1, 14 open** flinchless; and 2e's freeze on a
 > two-hit frame, read as the game builds it — the credited hit's element, the landed float's
-> whole number: **197,399 / 37, 89 open** labelled, flinchless unchanged. The figures in this
-> paragraph are the ones before them.
+> whole number: 197,399 / 37, 89 open labelled, flinchless unchanged; and 2b's crouch a hit
+> resolves in, read off the hit's own frame: **197,403 / 35, 87 open** labelled, flinchless
+> unchanged. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -47,9 +48,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,399 / 37, 89 open | 3,470 / 1, 14 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,403 / 35, 87 open | 3,470 / 1, 14 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,228 / 22, 60 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,229 / 21, 60 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -91,7 +92,9 @@ each to the same player, section 2e's 3.43 among them. 8h's glass rule, taking t
 glass's count charges, takes three open points out as the glass: 92,226 / 23, 61 open
 (`.cache/precision-0-600-gl.txt`). 2e's freeze on a two-hit frame fixes one error and answers one
 open hit, each checked on its frames, and moves one right answer to the two-hit launch rule:
-**92,228 / 22, 60 open** (`.cache/precision-0-600-thf.txt`).
+92,228 / 22, 60 open (`.cache/precision-0-600-thf.txt`). 2b's crouch a hit resolves in fixes one more
+error, a down aerial's landing ending into Wait with the stick held down (20221221T163443 f2861):
+**92,229 / 21, 60 open** (`.cache/precision-0-600-cah.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -419,22 +422,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-thf`, `.cache/ledger-full-thf.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-cah`, `.cache/ledger-full-cah.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 9 | 33 | – / 5 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 5 | 23 | – | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | **9** | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 2 | **18** | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 37 | 89 | 1 / 14 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 9 | 33 | – / 5 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 22 | – | **25** | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 12 | – / 2 | **17** | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 35 | 87 | 1 / 14 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -465,7 +468,11 @@ hit of their own on somebody else on that frame (a Fox's up special for 14.00, a
 for 11.40); on the other three nobody else took damage, and what froze them is not identified.
 And 2e's freeze on a two-hit frame, read as the game builds it, took two from the third pass's
 guesses (`guessIdle`), each a Fox's Shine landing with a second fighter's larger hit, the Shine
-credited and its element setting the freeze (20260708T185639 f2350, 20260803T163756 f2436).
+credited and its element setting the freeze (20260708T185639 f2350, 20260803T163756 f2436). And
+2b's crouch a hit resolves in took three from two hits on one frame — two errors, a tech and a
+RunBrake each giving way to a crouch on the hit's own frame (20250413T191620 f5020, 20260629T223850
+f504), and an open hit whose crouch a C-stick smash left (20260805T195944 f515) — and one from not
+understood, the same (20250416T212926 f4197).
 
 **The plan.**
 
@@ -509,11 +516,23 @@ credited and its element setting the freeze (20260708T185639 f2350, 20260803T163
 8. **The freeze on a two-hit frame** (2e, "The freeze on a two-hit frame"): the game takes the
    freeze's damage from the largest hit and its electric multiplier from the hit it credits, and
    truncates the float each hit lands. *Built and shipped, 9 Oct 2026*: six errors fixed and four
-   open hits answered across the three populations, none broken. Left open by it: the crouch read
+   open hits answered across the three populations, none broken. Left open by it: ~~the crouch read
    off the frame before, wrong both ways (380 of 2,360 crouching then froze in full; 463 not
-   crouching froze two thirds); 34 frames with an electric-length freeze and no electric candidate
+   crouching froze two thirds)~~ *read off the hit's own frame since, item 9*; 34 frames with an electric-length freeze and no electric candidate
    on the scoreable replays; and the band where one staled hit just under a whole number and two
    hits freeze the same, which only the candidates' exact floats can tell apart.
+9. **The crouch a hit resolves in** (2b, "The crouch a hit resolves in"): the freeze's and the
+   knockback's crouch cut read the same two states when the hit resolves, set on the hit's own frame
+   from its inputs, which the replay records. *Built and shipped, 9 Oct 2026*: three errors fixed and
+   three open hits answered across the three populations, none broken, among them the two-hit launch
+   rule's one error since it was built. Left open by it: the crouch entered once a landing's, an
+   attack's or hitstun's interrupt has opened (landing crouched on 62 of 590 with the stick down), a
+   platform drop out of Squat, and a smash off a C-stick pushed a frame early. Found beside it and not
+   modelled: `ftCo_Damage_CalcKnockback` also multiplies the knockback of a victim **charging a smash**
+   by `kb_smashcharge_mul`, 1.2 on the disc, which no rule here reads. No residue hit turns on it: of
+   the ledger's 137, three victims were in a smash state the frame before, and on each the animation
+   counter ran through the frames before the hit — not charging, by the held counter
+   `smashChargeMultiplier` reads an attacker's charge off.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -882,13 +901,102 @@ different state sets and different constants (`x1A0` for the freeze, and the ×2
 knockback measured separately), and conflating them would make one of the figures
 untraceable.
 
+> **Superseded** (9 Oct 2026, "The crouch a hit resolves in", below): crouch cancelling reads the
+> same two states, at the same moment. `ftCo_Damage_CalcKnockback` multiplies the knockback by
+> `kb_squat_mul`, 0.666667 on the disc, where `fp->motion_id` is Squat or SquatWait (the decomp at
+> 79b13a3), and over every scoreable replay every victim in SquatRv the frame before whose launch
+> fits its hitbox either way launched in full, 138 of 138. The third state was in the set the
+> ×2/3 was measured over, and was never measured apart. Two constants, equal in value; one state.
+
 And the state checked is the one the hit *resolves* in, which the replay's frame before does not
 always show. Measured since (`scripts/probe-freeze-truncation.mjs`, 9 Oct 2026, every scoreable
 replay's one-hit frames): of victims in Squat or SquatWait the frame before, 380 of 2,360 froze in
 full; all 162 in SquatRv froze in full, the state not shortened; and 463 victims crouching in
 neither frame froze two thirds, each the frame before in a state a crouch can begin from. A crouch
 begun or left on the hit's own frame fits — inferred, not checked — and every rule here reads the
-crouch off the frame before (2e, "The freeze on a two-hit frame").
+crouch off the frame before (2e, "The freeze on a two-hit frame"). *Checked and read since*: below.
+
+### The crouch a hit resolves in, read off the hit's own frame — shipped
+
+**What the game does** (the decomp at 79b13a3, `src/melee/ft/kinds/ftCommon`). The freeze's
+crouch cut (`ftCommon_CalcHitlag`, `x1A0`) and the knockback's (`ftCo_Damage_CalcKnockback`,
+`kb_squat_mul`) both read the victim's motion state when the hit resolves, and both cut for Squat
+and SquatWait alone. That state is set on the hit's own frame, before the hit resolves, by the
+fighter's interrupt reading that frame's inputs: `ftCo_Squat_CheckInput` enters Squat where
+`input.lstick[0].y < −x90`, from the interrupts of Wait, the Walks, RunBrake and a few others;
+SquatWait's interrupt leaves for an attack, a grab, a jump, a shield, a dash, or SquatRv, which
+`ftCo_SquatRv_CheckInput` enters where the stick's y is above `−x94`; Squat's own has no stand-up
+check, and SquatRv's never crouches again. Read off the disc (`scripts/read-ftcommondata.mjs`,
+"the crouch"): x90 is 0.6875 and x94 0.625. And the replay records the very stick those checks read:
+the pre-frame's Joystick Y is fighter offset 0x624 (`project-slippi/slippi-ssbm-asm` at fcf47f1,
+`Recording/SendGamePreFrame.asm`), which is `input.lstick[0].y` (`Fighter_input` at fp+0x620,
+`types.h`), collected "right before controller inputs are used to figure out the character's next
+action" (slippi-wiki SPEC.md at 71c6a39). The frame cache kept no pre-frame field.
+
+**Measured** (`scripts/probe-crouch-at-hit.mjs`, every scoreable replay's 129,336 one-hit frames whose
+freeze the crouch would shorten, the freeze the witness):
+
+- **The launch follows the freeze.** Of victims who froze two thirds and whose launch fits the
+  matched hitbox one way, 2,213 of 2,214 launched at two thirds; every victim in SquatRv the frame
+  before launched in full where the launch fits, 138 of 138, and froze in full, 162 of 162.
+- **The stick is necessary.** Of victims not crouching the frame before, all 463 who froze two
+  thirds had the stick below −0.6875 on the hit's frame; of the 107,540 with it above, none did.
+  With it below and nothing pressed, by the pre-frame's state — the state whose interrupt runs —
+  Wait crouched on 268 of 296, RunBrake on 24 of 24, the Walks on 28 of 28, landing on 62 of 590,
+  the ends of attacks and of hitstun on a few each (their interrupt opens partway), and nothing else.
+  The pre-frame's state is often not the frame before's post state: a landing, a tech or a roll that
+  ended there leaves its fighter in Wait when the inputs are read.
+- **Leaving.** Of victims in SquatWait the frame before with the stick still down and nothing
+  pressed, 891 froze two thirds and 22 in full; with a press, 124 in full and 8 two thirds; with the
+  stick up, all 15 in full. In Squat, whose interrupt cannot stand up, the stick up left 28 of 35 cut.
+- **The reading** — the pre-frame state SquatWait: crouched unless the stick is above −0.625 or a
+  button pressed; Squat: unless a button pressed; Wait, a Walk or RunBrake: crouched where the stick
+  is below −0.6875 and nothing is pressed; anything else, not — is wrong on **273** of the 129,336,
+  where the frame before is wrong on **843**. Not modelled: the states whose interrupt opens
+  partway, a platform drop out of Squat, a smash fired off a C-stick pushed a frame early.
+
+**Built:** `src/replayFlags.mjs` reads each pre-frame's state, stick y and buttons (`readPreFrames`),
+kept beside the frame cache as `.cache/frames/*.pre.v8` (and packed from slippi-js's own pre-frames in
+`computeDoublesStats`); `src/knockback.mjs` puts `post.crouchedAtHit` on every fighter
+(`attachCrouchAtHit`); and the four crouch reads in `src/resolveAttacker.mjs` — the freeze pairing,
+the launch channel, and both two-hit rules — take it (`freezeCrouched`, `knockbackCrouched`),
+falling back to the frame before, over the two states, where a replay has no pre-frames.
+`SDS_NO_CROUCH_AT_HIT=1` restores the old reads, the knockback's through SquatRv included.
+
+**Measured** as `SDS_EXPERIMENTS=crouch-at-hit` (9 Oct 2026, at 901df0f; `.cache/full-cah`,
+`.cache/precision-*-cah.txt`), every answer compared (`.cache/answers-thd` and `-cah`,
+`.cache/answers-older-thf` and `-cah`):
+
+| | labelled | broken | flinchless |
+|---|---|---|---|
+| every scoreable replay | 197,399 / 37, 89 open → **197,403 / 35, 87 open** | unchanged | unchanged |
+| replays 1-600 (`lastHitBy`) | 92,228 / 22, 60 open → **92,229 / 21, 60 open** | unchanged | — |
+| older, past 600 (`lastHitBy`) | 523,023 / 146, 355 open → **523,024 / 146, 354 open** | — | — |
+
+17 answers changed, every one checked on its frames: three errors fixed and three open hits
+answered, none broken, eleven the same player by another method — all of them the two-hit rules.
+
+- **A crouch entered on the hit's frame.** The two-hit launch rule's one error since it was built
+  (2e, 20250413T191620 f5020): the victim's tech ended into Wait with the stick at −0.988, so the hit
+  resolved in a crouch and its knockback was cut — which a Fox's getup attack fits (6 damage, 3.172
+  in full, 2.115 cut, 2.115 measured) and the Sheik's up tilt the rule had credited does not. A
+  RunBrake with the stick at −1.000 (20260629T223850 f504), and a down aerial's landing ending into
+  Wait (20221221T163443 f2861): errors, both. And four where the victim froze exactly as one
+  crouched hit — 11.83 freezing 4, 11's 6 cut — which the old read had taken for two hits, the two-hit
+  rule answering right by chance; move timing answers them now (20260709T181026 f4904, and three
+  older). And one more RunBrake, the same player, by the two-hit rule now.
+- **A crouch left on the hit's frame.** A smash fired off the C-stick out of SquatWait (left on
+  20250416T212926 f4197 and 20220615T230633 f6697, down on 20260805T195944 f515): open, all three,
+  the old read cutting a knockback the game did not; and an A, an X and a stick released, the same
+  player.
+- **SquatRv.** Three victims in it the frame before, whose knockback the old read cut, the same
+  player. Measured alone, the knockback's crouch over the two states with the frame before still
+  read (`SDS_EXPERIMENTS=crouch-two-states`) changed no answer of 208,181; it is folded in.
+
+The ledger: 141 → **137** (`.cache/ledger-full-cah.txt`): two hits on one frame 28 → 25, and **not
+understood 18 → 17**, f4197 having been there. Made the default and re-measured with no switch set
+(`.cache/full-cad`, `.cache/precision-0-600-cad.txt`, `.cache/answers-cad`): every list the same, and
+all 303,712 answers.
 
 ## 2c. A fourth channel: what the victim's own launch says
 
@@ -1931,6 +2039,9 @@ is only 71%, and "the lower port wins a tie" was refuted (11 to 4). Whole collec
 197,327 / 70, 167 open**, broken and flinchless unchanged; twelve errors fixed and eight
 open hits answered, every one checked on its frame, and no right answer broken. The one new
 error was open before (`Game_20250413T191620` f5020, a victim teching; not understood).
+> **Understood since** (9 Oct 2026, 2b, "The crouch a hit resolves in"): the tech ended into Wait on
+> the hit's own frame with the stick held down, so the hit resolved in a crouch and its knockback was
+> cut — which the Fox's getup attack fits and the Sheik's up tilt does not. Answered right now.
 `SDS_NO_TWO_HIT_LAUNCH=1` turns it off. On replays 1-600, scored against `lastHitBy`: 92,192
 / 35 → 92,201 / 30, four fewer unanswered, five errors fixed and none new, the rule itself
 128 right and 2 wrong (`.cache/precision-0-600-thl`). The ledger's two-hit class went from 71
@@ -2141,7 +2252,9 @@ shorten for, froze in full; and the 463 above froze two thirds with no crouch in
 in a state the frame before that a crouch can begin from — standing, walking, landing, the end of
 an attack, a getup, a tech, a roll. That fits a crouch begun or left on the hit's own frame, which
 neither frame's post state shows: inferred, not checked. The rules still read the crouch off the
-frame before, so a freeze test can be off by the crouch either way — a lead, not built.
+frame before, so a freeze test can be off by the crouch either way — a lead, not built. *Checked
+and built since* (2b, "The crouch a hit resolves in"): the hit frame's inputs show the crouch, and
+the rules read it there now.
 
 **Built:** both rules also ask where the freeze is longer than any one plain hit of the sum —
 uncrouched, at its nearest whole number — and is not what one electric hit of it gives at either
@@ -3044,6 +3157,10 @@ Checked field by field against what slippi-js 9.1.3 parses
 - **Hitstun frames remaining** (*Misc AS*, 0x2B, "while in hitstun, contains hitstun frames
   remaining") is parsed as `miscActionState` and dropped by the frame cache, as are the
   *hurtbox collision state* (0x34) and the pre-frame's percent.
+- **The pre-frame's state, stick and buttons** (0x0B, 0x19-0x2D), the inputs the game reads on each
+  frame — ~~read by nothing~~ *read since, 9 Oct 2026*: the crouch a hit resolves in is set on the
+  hit's own frame from them (2b, "The crouch a hit resolves in"). `src/replayFlags.mjs`'s
+  `readPreFrames` keeps them beside the frame cache as `.cache/frames/*.pre.v8`.
 - **An item's turnip face, charge-shot power and missile type** (item update 0x26-0x29) are
   parsed and dropped too.
 - **Friendly fire** (game bitfield 2, `0x01`) is parsed as `settings.friendlyFireEnabled`

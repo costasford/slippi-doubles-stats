@@ -9,7 +9,8 @@ import { computeKnockouts } from "./doublesKnockouts.mjs";
 import { countMagnifyingGlass, attachGlassCharges } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 import { Frames } from "@slippi/slippi-js";
-import { attachStateFlags } from "./replayFlags.mjs";
+import { attachStateFlags, packPreFrames } from "./replayFlags.mjs";
+import { attachCrouchAtHit } from "./knockback.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -37,6 +38,7 @@ export function computeDoublesStats(game, { flags = null } = {}) {
   const rawFrames = game.getFrames();
   attachStateFlags(rawFrames, flags);
   attachGlassCharges(rawFrames, settings.stageId);
+  attachCrouchAtHit(rawFrames, packPreFrames(rawFrames));
   // Only keep frames that are complete for every player — mirrors upstream's
   // FINALIZED_FRAME semantics. getFrames() can include partially-populated
   // frames (e.g. during the pre-game countdown before every port has

@@ -21,7 +21,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
-import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId } from "../../src/replayFlags.mjs";
+import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames } from "../../src/replayFlags.mjs";
+import { attachCrouchAtHit } from "../../src/knockback.mjs";
 import { attachGlassCharges } from "../../src/magnifyingGlass.mjs";
 
 // Every field src/*.mjs reads off a post-frame, an item or a player.
@@ -71,6 +72,17 @@ function loadCharacters(dir, file) {
   return loadBeside(charactersPath(dir, file), () => readCharacterBytes(file));
 }
 
+// The pre-frame's state, stick and buttons (src/replayFlags.mjs, readPreFrames) the same way, for
+// the crouch a hit resolves in (src/knockback.mjs, attachCrouchAtHit): only that is put on the
+// posts, as post.crouchedAtHit, so the entries never carry the inputs themselves.
+function preFramesPath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".pre.v8");
+}
+
+function loadPreFrames(dir, file) {
+  return loadBeside(preFramesPath(dir, file), () => readPreFrames(file));
+}
+
 function loadBeside(target, scan) {
   try {
     return v8.deserialize(fs.readFileSync(target));
@@ -111,6 +123,7 @@ export function extract(game, file = null) {
     attachStateFlags(out.frames, readStateFlags(file));
     attachCharacters(out.frames, readCharacterBytes(file));
   }
+  attachCrouchAtHit(out.frames, file ? readPreFrames(file) : packPreFrames(frames));
   // The magnifying glass's charges, from the stage, which the entries do not keep: a cached
   // read takes it from the replay's Game Start (src/magnifyingGlass.mjs, attachGlassCharges).
   attachGlassCharges(out.frames, settings.stageId ?? (file ? readStageId(file) : null));
@@ -127,6 +140,7 @@ export function read(dir, file) {
   if (cached?.version !== VERSION) return null;
   attachStateFlags(cached.frames, loadFlags(dir, file));
   attachCharacters(cached.frames, loadCharacters(dir, file));
+  attachCrouchAtHit(cached.frames, loadPreFrames(dir, file));
   attachGlassCharges(cached.frames, readStageId(file));
   return cached;
 }

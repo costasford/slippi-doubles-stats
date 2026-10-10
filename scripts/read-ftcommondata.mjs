@@ -104,6 +104,9 @@ const FIELDS = [
   ["knockback", 0x164, "f", "max_grounded_kb_on_landing, the cap on a landing victim's grounded knockback"],
   ["knockback", 0x154, "f", "the scale ftCo_ScaleBy154 applies"],
   ["knockback", 0x128, "f", "the damage a hit on a grabbed victim deals to everyone but their holder"],
+  ["knockback", 0x124, "f", "kb_squat_mul, a victim in Squat or SquatWait when hit -- ftCo_Damage_CalcKnockback"],
+  ["knockback", 0x7c4, "f", "kb_smashcharge_mul, a victim charging a smash when hit -- the same"],
+  ["knockback", 0x104, "f", "kb_min, the floor knockback is raised to once armour is taken off -- the same"],
   ["the meteor flag", 0x7e8, "u", "unk_kb_angle_min -- ftColl_8007AC68's lower bound"],
   ["the meteor flag", 0x7ec, "u", "unk_kb_angle_max -- its upper bound"],
   ["the holder transfer", 0x3c0, "i", "a held fighter hit for less than this in one frame can take their holder's slot-1 hitbox too -- inlineB1"],
@@ -111,6 +114,8 @@ const FIELDS = [
   ["the magnifying glass", 0x7ac, "i", "frames in the glass per point of damage -- fighter.c's dmg.x1910 counter"],
   ["the magnifying glass", 0x7b0, "i", "the percent at or above which the glass stops charging"],
   ["the magnifying glass", 0x7b4, "i", "the damage each charge deals"],
+  ["the crouch", 0x90, "f", "a stick's y below minus this enters a crouch -- ftCo_Squat_CheckInput's x90"],
+  ["the crouch", 0x94, "f", "a stick's y above minus this stands up from one -- ftCo_SquatRv_CheckInput's x94"],
 ];
 let group = null;
 for (const [g, offset, kind, what] of FIELDS) {
