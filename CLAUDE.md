@@ -150,6 +150,14 @@ documented it in forty lines.
   wrong about it both ways (`scripts/probe-crouch-at-hit.mjs`). Read the sum both ways, and the
   crouch off `post.crouchedAtHit` (`OUTSTANDING.md` 2b), before calling a freeze impossible for
   one hit.
+- **The launch the replay records is not the formula's.** `attackX`/`attackY` are the velocity
+  `ftCo_8008DCE0` makes of the knockback: combined, a component at a time, with what is left of the
+  victim's last launch once that hit is 10 or more frames old outside hitlag; laid along the floor
+  for a grounded victim launched into it below tumble; bounced (y × −0.8) at tumble and on a jab
+  reset; ×0.95 for some airborne states; and the formula's `d` is the hitbox's damage as set, a whole
+  number with any smash charge in it. Together these reproduce 99.82% of readable launches to float
+  precision (`scripts/probe-launch-residue.mjs`, `OUTSTANDING.md` 2c, "What the game does to a launch
+  after the formula"). Check a launch miss against them before calling it anything else.
 
 ## The error-list trap
 

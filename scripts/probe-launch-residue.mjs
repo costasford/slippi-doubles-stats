@@ -1,0 +1,349 @@
+// The launches the formula misses, against what the game does to a launch after computing it.
+//
+// Section 2c fits the plain formula to about 91% of the launches it can read, and names two
+// clusters in what is left, a measured/predicted ratio near 0.17 and one near 0.80, that nobody
+// had looked at. ftCo_8008DCE0 (ftCo_Damage.c, at 800752f) does four things to a launch after
+// ftColl_80079AB0 has computed it, and the channel models none of them:
+//
+//   - combine: ftCo_Damage_CalcVel replaces the victim's knockback velocity only when they were
+//     last hit fewer than ftCommonData xFC frames ago (x18ac_time_since_hit, set to 0 entering a
+//     damage state and counted up in fighter.c). Otherwise it combines, one component at a time:
+//     opposite signs add, the same sign keeps the larger. xFC is 10 on the disc.
+//   - slide: a grounded victim knocked into the floor below tumble (kb x 0.4 under x160, 32 on
+//     the disc: 80 units) stays on the ground, its velocity the knockback's horizontal part laid
+//     along the floor (xF0_ground_kb_vel = x; CalcVel(normal.y * x, -normal.x * x)) -- on a flat
+//     floor (x, 0), on a slope tilted with it but the same length.
+//   - bounce: at tumble, knocked more than x1E8 (10 degrees) into the floor, the vertical part
+//     comes back reflected and cut to x1EC, 0.8.
+//   - air: an airborne victim in a jump, fall or air dodge with ftCo_Damage_CheckAirMotion true
+//     has the whole knockback cut to x190, 0.95.
+//
+// Two more the first run's misses pointed to, read since. A victim sliding on the ground loses
+// its knockback by its own traction a frame, not the airborne 0.051: fighter.c's physics step
+// takes co_attrs.ground_friction x ftCommonData x200 off xF0_ground_kb_vel and lays it along
+// the floor again (ground_friction at ftData attributes +0x18 on each Pl*.dat; x200 is 1). And a
+// fighter lying down (DownBound, DownWait or DownDamage, U or D) hit for under ftCommonData x428
+// (7) on the frame is jab-reset: ftCo_8009F184 enters the damage state with kb_level forced to 3,
+// so the launch bounces off the floor whatever its knockback (ftCo_DownDamage.c).
+//
+// And before it, ftCo_Damage_CalcKnockback scales the knockback for a victim crouching (2b, read
+// here off post.crouchedAtHit) or charging a smash (kb_smashcharge_mul, 1.2 on the disc), and
+// takes armour off it; and the attacker's own smash charge scales the hitbox's damage, so its
+// knockback (2e, read off the held counter the way smashChargeMultiplier reads it).
+//
+// Which damage the formula takes, read in the decomp since: ftColl_8007ABD0 sets a hitbox's damage
+// from a whole number, scales it by the smash charge (ftCo_800DEEB8: (damageMul - 1) x frames /
+// holdFrame + 1, while the smash is released), and keeps it twice -- truncated in unk_count, which
+// is the d ftColl_80079AB0's formula reads, and staled in damage, which is what the victim takes.
+// So a charged smash's knockback reads its charged damage cut to a whole number, and so do the
+// specials whose damage is computed as they swing: Donkey Kong's punch, base + 2 a swing, Marth's
+// Shield Breaker, 7 + 5 a charge step, Jigglypuff's Rollout, trunc(3 x (2 + its speed)) (2e).
+//
+// And a hitbox's damage can change while it is out: "Adjust Hitbox Damage", command 12 of
+// ftaction.c's table, which framedata-disc.json carries as each window's own damage (a Link up
+// aerial is 16 on its frames 5-7 and 12 on 8-49). The lookups hand a hitbox back with the damage it
+// was created with, so each window's is offered here as well.
+//
+// This asks, of every labelled hit where the victim froze, whose attacker's move the disc has
+// hitboxes for: does one of them predict the recorded launch as it stands (the plain formula,
+// or one frame of decay off it), and where none does, which of the above reproduces it -- to
+// float precision, since a loose band would let the mechanisms explain each other's members.
+// The percent is 2c's "Which percent, exactly": the whole-number percent before the frame plus
+// the frame's damage. Items of the attacker's within 40 units, a held or thrown victim and an
+// attacker mid-throw are left out, as are hits whose launch nothing predicts.
+//
+// The combine is tested backwards, so the hitbox's angle is not needed: from the recorded
+// vector and the old one decayed once, each component of the new launch is recovered where it
+// can be (opposite signs or a smaller recorded component: recorded minus old; a larger one of
+// the same sign: the recorded one; the same as the old: kept, the new one no larger) and the
+// recovered speed is compared with each prediction. The time since the last hit is counted two
+// ways -- every frame since it, and only the frames outside hitlag, since the decomp's guard on
+// the count (x2219_b5) is unnamed -- so the data can say which.
+//
+// Measured over every scoreable replay (10 Oct 2026, 159,439 hits; OUTSTANDING.md 2c, "What the game
+// does to a launch after the formula"): the formula, or one frame of decay off it, reproduces 139,213
+// (87.31%); the combine 8,712, the slide 6,607, the bounce 3,094, air 545, the attacker's charged
+// smash 376, a crouch post.crouchedAtHit missed 331, a mechanism then the combine 73, a computed
+// special 62, the jab reset 61, a victim charging 58, an adjusted damage 16 -- 99.82% in all -- and
+// 291 are not reproduced. Where only one of replacing and combining fits, by the frames outside
+// hitlag since the last hit: at 5-8 replacing 1,774 and combining 2, at 9-14 combining 1,635 and
+// replacing 29.
+//
+// Reads the frame cache. Names replays by Slippi's timestamp or a hash (scripts/lib/replay-label.mjs).
+//
+// Usage: node scripts/probe-launch-residue.mjs [--from N --limit N] [--list CLASS] [--json FILE] [folder]
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { hitDamage } from "../src/magnifyingGlass.mjs";
+import { attackerByInstance } from "../src/resolveAttacker.mjs";
+import { getMoveHitboxes, getSmashCharge } from "../src/framedata.mjs";
+import { moveIdOf } from "../src/staleMoves.mjs";
+import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL } from "../src/knockback.mjs";
+import { charactersOnFrame } from "../src/replayFlags.mjs";
+import * as fc from "./lib/frame-cache.mjs";
+import { replayLabel } from "./lib/replay-label.mjs";
+
+const { characters } = createRequire(import.meta.url)("@slippi/slippi-js/node");
+const here = path.dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const opt = (name, fallback) => {
+  const i = args.indexOf(name);
+  return i !== -1 ? args[i + 1] : fallback;
+};
+const FROM = Number(opt("--from", 1700));
+const LIMIT = Number(opt("--limit", 3000));
+const LIST = opt("--list", null);
+const JSON_OUT = opt("--json", null);
+const ROOT = args.filter((a, i) => !a.startsWith("--") && !["--from", "--limit", "--list", "--json"].includes(args[i - 1]))[0] ?? "D:/Slippi/doubles";
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(d, e.name)] : []));
+const dir = fc.cacheDir(path.join(here, ".."));
+
+// The disc's figures (PlCo.dat ftCommonData), each named for the field ftCo_Damage.c reads.
+const XFC_COMBINE_AFTER = 10;
+const X160_TUMBLE_KB = 32 / 0.4;
+const X1E8_BOUNCE_MARGIN = 10;
+const X1EC_BOUNCE = 0.8;
+const X190_AIR = 0.95;
+const KB_SMASHCHARGE_MUL = 1.2;
+const X428_JAB_RESET_UNDER = 7;
+const DOWN_STATES = [183, 184, 185, 191, 192, 193];
+// co_attrs.ground_friction, read off each character's Pl*.dat (ftData attributes +0x18, every
+// file's weight at +0x88 checked against src/data/weights.json), times ftCommonData x200 (1).
+const GROUND_FRICTION = { Mario: 0.06, Fox: 0.08, "Captain Falcon": 0.08, "Donkey Kong": 0.08, Kirby: 0.08, Bowser: 0.06, Link: 0.1, Sheik: 0.08, Ness: 0.06, Peach: 0.1, Popo: 0.035, Nana: 0.035, "Ice Climbers": 0.035, Pikachu: 0.09, Samus: 0.06, Yoshi: 0.06, Jigglypuff: 0.09, Mewtwo: 0.04, Luigi: 0.025, Marth: 0.06, Zelda: 0.1, "Young Link": 0.08, "Dr. Mario": 0.06, Falco: 0.08, Pichu: 0.1, "Mr. Game & Watch": 0.06, Ganondorf: 0.07, Roy: 0.06 };
+// smashChargeMultiplier's lookback (src/resolveAttacker.mjs).
+const SMASH_CHARGE_LOOKBACK = 240;
+const TIGHT = (target, measured) => target > 0 && Math.abs(target - measured) <= 0.002 * Math.max(target, measured) + 0.002;
+const LOOSE = (target, measured) => target > 0 && Math.abs(target - measured) <= 0.03 * Math.max(target, measured) + 0.01;
+const fresh = (n, w) => !!n && n.hitlagRemaining > 0 && !(w?.hitlagRemaining != null && n.hitlagRemaining === w.hitlagRemaining - 1);
+const heldOrThrown = (s) => (s >= 0xdf && s <= 0xe8) || (s >= 0xef && s <= 0xf2) || (s >= 266 && s <= 304);
+const throwing = (s) => s >= 0xdb && s <= 0xde;
+const rad = (deg) => (deg * Math.PI) / 180;
+const intoFloor = (angle) => angle != null && angle > 180 && angle < 360;
+
+// The charge a fighter held their smash for, read as smashChargeMultiplier reads it.
+function chargeOf(F, t, j, name, state) {
+  const charge = name ? getSmashCharge(name, state) : null;
+  if (!charge) return 1;
+  const post = (f) => F[f]?.players?.[j]?.post;
+  let prev = post(t);
+  if (!prev || prev.actionStateId !== state) return 1;
+  let longest = 1;
+  let run = 1;
+  for (let f = t - 1; f > t - SMASH_CHARGE_LOOKBACK; f--) {
+    const p = post(f);
+    if (!p || p.actionStateId !== state) break;
+    const still = p.actionStateCounter === prev.actionStateCounter && !(p.hitlagRemaining > 0) && !(prev.hitlagRemaining > 0);
+    run = still ? run + 1 : 1;
+    if (run > longest) longest = run;
+    prev = p;
+  }
+  return 1 + (charge.multiplier - 1) * (Math.min(longest - 1, charge.chargeFrames) / charge.chargeFrames);
+}
+
+const tally = new Map();
+const bump = (key) => tally.set(key, (tally.get(key) ?? 0) + 1);
+const ratios = new Map();
+const listed = [];
+const misses = [];
+let readable = 0;
+
+for (const file of walk(ROOT).slice(FROM, LIMIT)) {
+  const g = fc.read(dir, file);
+  if (!g?.settings?.players || g.settings.players.length < 3) continue;
+  const F = g.frames;
+  const label = replayLabel(path.basename(file));
+  const idxs = g.settings.players.map((p) => p.playerIndex);
+  const settingsChars = new Map(g.settings.players.map((p) => [p.playerIndex, p.characterId]));
+  const nameOn = (frame, j) => characters.getCharacterInfo(charactersOnFrame(frame, settingsChars).get(j))?.name;
+  // The frames each fighter was last hit on: damage with a fresh freeze, or a throw's release.
+  const lastHit = new Map(idxs.map((j) => [j, null]));
+  const keys = Object.keys(F).map(Number).sort((a, b) => a - b);
+  for (const k of keys) {
+    for (const v of idxs) {
+      const now = F[k]?.players?.[v]?.post;
+      const was = F[k - 1]?.players?.[v]?.post;
+      if (!now || !was) continue;
+      if ((now.stocksRemaining ?? 0) !== (was.stocksRemaining ?? 0)) lastHit.set(v, null);
+      const damage = hitDamage(now, was);
+      const hitNow = damage > 0.001 && (fresh(now, was) || (heldOrThrown(was.actionStateId) && !heldOrThrown(now.actionStateId)));
+      const previous = lastHit.get(v);
+      if (hitNow) lastHit.set(v, k);
+      if (!(damage > 0.001) || !fresh(now, was)) continue;
+      if (heldOrThrown(was.actionStateId) || heldOrThrown(now.actionStateId)) continue;
+      const truth = attackerByInstance(F, k, v, idxs);
+      if (truth == null || truth === v) continue;
+      const a = F[k].players[truth]?.post;
+      const aw = F[k - 1].players[truth]?.post;
+      if (!a || !aw) continue;
+      const hurt = hitDamage(a, aw) > 0.001;
+      const state = hurt ? aw.actionStateId : a.actionStateId;
+      if (throwing(state)) continue;
+      const items = [...(F[k].items ?? []), ...(F[k - 1].items ?? [])];
+      if (items.some((it) => it.owner === truth && Math.hypot(it.positionX - now.positionX, it.positionY - now.positionY) <= 40)) continue;
+      const attackerName = nameOn(hurt ? F[k - 1] : F[k], truth);
+      const victimName = nameOn(F[k], v);
+      const boxes = attackerName ? (getMoveHitboxes(attackerName, state) ?? []) : [];
+      const weight = weightOf(victimName);
+      if (!boxes.length || weight == null) continue;
+      const sp = now.selfInducedSpeeds ?? {};
+      const R = [sp.attackX ?? 0, sp.attackY ?? 0];
+      const measured = Math.hypot(...R);
+      if (measured < 0.05) continue;
+      const percent = Math.trunc(was.percent) + damage;
+      const crouched = now.crouchedAtHit === true;
+      const cut = crouched ? CROUCH_CANCEL : 1;
+      const charge = chargeOf(F, hurt ? k - 1 : k, truth, attackerName, state);
+      // A victim charging a smash: held in a smash state with the animation counter standing still.
+      const vb = F[k - 2]?.players?.[v]?.post;
+      const victimCharging = !!vb && vb.actionStateId === was.actionStateId && vb.actionStateCounter === was.actionStateCounter && !!getSmashCharge(nameOn(F[k - 1], v), was.actionStateId);
+      // The specials whose damage is computed as they swing (2e), as the whole numbers they set.
+      const special = moveIdOf(attackerName, state) === 18;
+      const rolling = special && attackerName === "Jigglypuff" && state >= 346 && state <= 363;
+      const speedOf = (post) => Math.abs((post?.selfInducedSpeeds?.groundX || post?.selfInducedSpeeds?.airX) ?? 0);
+      const computedDamages = (box) => {
+        if (!special) return [];
+        if (attackerName === "Donkey Kong") return [...Array(11).keys()].map((n) => (box.damage ?? 0) + 2 * n);
+        if (attackerName === "Marth" && box.damage === 7) return [7, 12, 17, 22];
+        if (rolling) return [...new Set([aw, a].map((post) => Math.max(1, Math.trunc(3 * (2 + speedOf(post))))))];
+        return [];
+      };
+      const predictions = boxes
+        .map((box) => {
+          const S = (launchSpeed(box, box.damage ?? 0, percent, weight) ?? 0) * cut;
+          const charged = charge > 1 ? (launchSpeed(box, Math.trunc(Math.fround((box.damage ?? 0) * charge)), percent, weight) ?? 0) * cut : null;
+          const computed = computedDamages(box).map((d) => (launchSpeed(box, d, percent, weight) ?? 0) * cut);
+          const adjusted = [...new Set((box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0 && d !== box.damage))].map((d) => (launchSpeed(box, d, percent, weight) ?? 0) * cut);
+          return { box, S, charged, computed, adjusted };
+        })
+        .filter((p) => p.S > 0.05);
+      if (!predictions.length) continue;
+      readable++;
+      // Frames since the victim was last hit: all of them, and only those outside hitlag.
+      let tAll = null;
+      let tFree = null;
+      if (previous != null) {
+        tAll = k - previous;
+        tFree = 0;
+        for (let f = previous + 1; f <= k; f++) if (!(F[f - 1]?.players?.[v]?.post?.hitlagRemaining > 0)) tFree++;
+      }
+      // Every way the game could have turned each hitbox's launch into what was recorded, in the
+      // order a hit is classed by. Each is a speed, and the slide's is checked against a vector
+      // lying along a floor.
+      const alongFloor = Math.abs(R[1]) <= 0.6 * Math.abs(R[0]);
+      const jabReset = DOWN_STATES.includes(was.actionStateId) && damage < X428_JAB_RESET_UNDER;
+      const variants = [];
+      for (const { box, S, charged, computed, adjusted } of predictions) {
+        const c = Math.cos(rad(box.angle ?? 0));
+        const s = Math.sin(rad(box.angle ?? 0));
+        const shaped = (label, speed) => {
+          variants.push({ label, speed, angle: box.angle });
+          if (intoFloor(box.angle) && speed / KNOCKBACK_TO_SPEED < X160_TUMBLE_KB) variants.push({ label: `${label} slide`, speed: speed * Math.abs(c), floor: true, angle: box.angle });
+          if (intoFloor(box.angle) && s < -Math.sin(rad(X1E8_BOUNCE_MARGIN)) && speed / KNOCKBACK_TO_SPEED >= X160_TUMBLE_KB) variants.push({ label: `${label} bounce`, speed: Math.hypot(speed * c, X1EC_BOUNCE * speed * s), angle: box.angle });
+          variants.push({ label: `${label} air`, speed: speed * X190_AIR, angle: box.angle });
+          if (jabReset && intoFloor(box.angle) && s < -Math.sin(rad(X1E8_BOUNCE_MARGIN))) variants.push({ label: `${label} jab reset`, speed: Math.hypot(speed * c, X1EC_BOUNCE * speed * s), angle: box.angle });
+        };
+        shaped("plain", S);
+        if (victimCharging) shaped("victim charging", S * KB_SMASHCHARGE_MUL);
+        if (charged) shaped("attacker charged", charged);
+        for (const speed of computed) shaped("computed special", speed);
+        for (const speed of adjusted) shaped("adjusted damage", speed);
+        shaped("crouch misread", crouched ? S / CROUCH_CANCEL : S * CROUCH_CANCEL);
+      }
+      const fits = (v) => (v.floor ? alongFloor : true) && (TIGHT(v.speed, measured) || (v.label === "plain" && TIGHT(v.speed - LAUNCH_DECAY, measured)));
+      // The old knockback, one frame of decay off it, as CalcVel meets it.
+      const ws = was.selfInducedSpeeds ?? {};
+      const O = [ws.attackX ?? 0, ws.attackY ?? 0];
+      const om = Math.hypot(...O);
+      const decayed = (amount) => (om > amount ? O.map((x) => (x * (om - amount)) / om) : [0, 0]);
+      const Od = decayed(LAUNCH_DECAY);
+      const friction = GROUND_FRICTION[victimName] ?? null;
+      // The new launch's components, recovered: [low, high] magnitude per axis, then the speed's.
+      const recover = (old) => {
+        const axes = [0, 1].map((i) => {
+          const r = R[i];
+          const o = old[i];
+          if (Math.abs(o) < 1e-6) return [Math.abs(r), Math.abs(r)];
+          if (Math.abs(r - o) < 1e-5) return [0, Math.abs(o)];
+          if (Math.sign(r) !== Math.sign(o) || Math.abs(r) < Math.abs(o)) return [Math.abs(r - o), Math.abs(r - o)];
+          return [Math.abs(r), Math.abs(r)];
+        });
+        return { lo: Math.hypot(axes[0][0], axes[1][0]), hi: Math.hypot(axes[0][1], axes[1][1]), can: Math.hypot(...old) > 0.01 };
+      };
+      const inAir = recover(Od);
+      const onGround = friction != null && om > 0 && Math.abs(O[1]) <= 0.6 * Math.abs(O[0]) ? recover(decayed(friction)) : null;
+      const within = (r, v) => r && r.can && v.speed >= r.lo * 0.998 - 0.002 && v.speed <= r.hi * 1.002 + 0.002;
+      const combines = (v) => within(inAir, v) || within(onGround, v);
+      const order = ["plain", "plain slide", "plain bounce", "plain air", "plain jab reset"];
+      // Class by class across every hitbox, so a hitbox the plain formula fits is never filed under
+      // a mechanism another hitbox of the move happens to fit.
+      const firstOf = (labels, test) => {
+        for (const l of labels) {
+          const found = variants.find((v) => v.label === l && test(v));
+          if (found) return found;
+        }
+        return null;
+      };
+      const others = [...new Set(variants.map((v) => v.label))].filter((l) => !order.includes(l));
+      const direct = firstOf(order, fits);
+      const combined = !direct && firstOf(order, combines);
+      const other = !direct && !combined && (firstOf(others, fits) ?? firstOf(others, combines));
+      const cls = direct
+        ? direct.label === "plain"
+          ? "plain"
+          : direct.label.replace("plain ", "")
+        : combined
+          ? `combine${combined.label === "plain" ? "" : " + " + combined.label.replace("plain ", "")}`
+          : other
+            ? `${fits(other) ? "" : "combine + "}${other.label}`
+            : predictions.some(({ S }) => LOOSE(S, measured) || LOOSE(S - LAUNCH_DECAY, measured))
+              ? "loose only"
+              : "none";
+      bump(`class | ${cls}`);
+      const by = direct ?? combined ?? other;
+      if (by && (cls === "slide" || cls === "bounce" || cls === "jab reset")) bump(`${cls} by the hitbox's angle | ${by.angle}`);
+      if (cls === "none" || cls === "loose only") bump(`not reproduced, by attacker | ${attackerName}`);
+      // Section 2c's reading of the clusters: no crouch cut, no decay, the move's closest hitbox.
+      const uncut = predictions.map((p) => p.S / cut).reduce((best, x) => (Math.abs(x - measured) < Math.abs(best - measured) ? x : best));
+      const r2c = measured / uncut;
+      if (r2c >= 0.12 && r2c < 0.22) bump(`2c's reading (no crouch cut), ratio 0.12-0.22 | ${cls}`);
+      if (r2c >= 0.75 && r2c < 0.85) bump(`2c's reading (no crouch cut), ratio 0.75-0.85 | ${cls}`);
+      if (Math.hypot(...Od) > 0.3 && tFree != null && tFree >= 5 && tFree <= 14) {
+        const replaceFits = variants.some((v) => order.includes(v.label) && fits(v));
+        const combineFits = variants.some((v) => order.includes(v.label) && combines(v));
+        if (replaceFits !== combineFits) bump(`only one fits, by frames outside hitlag since the last hit | ${String(tFree).padStart(2)} | ${replaceFits ? "replace" : "combine"}`);
+      }
+      if (Math.hypot(...Od) > 0.3) {
+        const which = cls === "plain" ? "plain" : cls.startsWith("combine") ? "combine" : "other";
+        const band = (t) => (t == null ? "never hit" : t < XFC_COMBINE_AFTER ? `under ${XFC_COMBINE_AFTER}` : `${XFC_COMBINE_AFTER}+`);
+        bump(`old knockback over 0.3 | counting every frame | ${band(tAll)} | ${which}`);
+        bump(`old knockback over 0.3 | outside hitlag only  | ${band(tFree)} | ${which}`);
+        if (tFree != null && tFree >= 6 && tFree <= 14) bump(`old knockback over 0.3 | outside hitlag, exactly | ${String(tFree).padStart(2)} | ${which}`);
+        if (tAll != null && tAll >= 8 && tAll <= 18) bump(`old knockback over 0.3 | every frame, exactly    | ${String(tAll).padStart(2)} | ${which}`);
+      }
+      if (cls !== "plain") {
+        const closest = predictions.reduce((best, p) => (Math.abs(p.S - measured) < Math.abs(best.S - measured) ? p : best));
+        const ratio = measured / closest.S;
+        const bin = ratio < 0.12 ? "under 0.12" : ratio < 0.22 ? "0.12-0.22" : ratio < 0.3 ? "0.22-0.30" : ratio < 0.4 ? "0.30-0.40" : ratio < 0.75 ? "0.40-0.75" : ratio < 0.85 ? "0.75-0.85" : ratio < 0.97 ? "0.85-0.97" : ratio < 1.03 ? "0.97-1.03" : "over 1.03";
+        const r = ratios.get(bin) ?? new Map();
+        r.set(cls, (r.get(cls) ?? 0) + 1);
+        ratios.set(bin, r);
+        const line = `${label} f${k} P${v} ${victimName} +${damage.toFixed(2)} by P${truth} ${attackerName} st${state}${charge > 1 ? ` charged x${charge.toFixed(4)}` : ""}: recorded (${R.map((x) => x.toFixed(4)).join(", ")}) old (${Od.map((x) => x.toFixed(4)).join(", ")}), predicted ${predictions.map((p) => `${p.S.toFixed(4)}@${p.box.angle}`).join(" ")}; since hit ${tAll ?? "-"} / ${tFree ?? "-"}; victim st${was.actionStateId}->${now.actionStateId}${crouched ? " crouched" : ""}${victimCharging ? " charging" : ""}`;
+        if (LIST === cls || LIST === bin) listed.push(line);
+        if (cls === "none" || cls === "loose only")
+          misses.push({ label, frame: k, victim: v, victimName, damage, truth, attackerName, state, charge, recorded: R, old: Od, predictions: predictions.map((p) => ({ speed: p.S, angle: p.box.angle, kb: p.S / KNOCKBACK_TO_SPEED, damage: p.box.damage, bkb: p.box.baseKnockback, kbg: p.box.knockbackGrowth, wsk: p.box.weightSetKnockback ?? 0 })), sinceHit: tAll, sinceHitOutsideHitlag: tFree, victimBefore: was.actionStateId, victimAfter: now.actionStateId, crouched, victimCharging, ratio, cls });
+      }
+    }
+  }
+}
+console.log(`replays ${FROM}-${LIMIT}; ${readable} labelled hits where the victim froze and the record's attacker's move predicts a launch`);
+for (const [key, n] of [...tally].sort()) console.log(`  ${key.padEnd(78)} ${String(n).padStart(7)}`);
+console.log(`the misses by measured / predicted (closest hitbox), and which mechanism reproduces each`);
+for (const bin of ["under 0.12", "0.12-0.22", "0.22-0.30", "0.30-0.40", "0.40-0.75", "0.75-0.85", "0.85-0.97", "0.97-1.03", "over 1.03"]) {
+  const r = ratios.get(bin);
+  if (r) console.log(`  ${bin.padEnd(11)} ${[...r].sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join(", ")}`);
+}
+for (const line of listed.slice(0, 40)) console.log("  " + line);
+if (listed.length > 40) console.log(`  ... and ${listed.length - 40} more`);
+if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(misses));

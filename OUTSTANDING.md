@@ -489,6 +489,73 @@ a turnip of the fighter credited going 3 → 1 or 4 → 1 — one of them an err
 a Fox's Blaster fired with his back to the victim, and an error from the throws, a Falco's down-throw
 laser 0.1 units off (20260722T104617 f10196).
 
+**The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
+here when none of its classes tests for what happened on its frames, so the row says what the
+census can name, not what is known. Each of the seventeen was read on its frames — its damage,
+freeze and launch reproduced from the disc, the decomp (at 800752f, read through `gh api`) and the
+replay — and every one is a specific thing; none is noise. The row stays at 17 until the census
+or the rules learn them.
+
+*Mechanisms nothing here modelled — eight:*
+
+- **The knockback velocity combine** (2c, "What the game does to a launch after the formula"):
+  20250416T205548 f2006, a Ganondorf forward tilt's 13 on a Jigglypuff 15 frames into tumble from
+  an earlier hit, and 20260720T173555 f2645, a Samus forward tilt's 10 on a Falco 25 frames in. The
+  recorded launch is the old knockback, decayed once, combined with the new one a component at a
+  time — the horizontal parts opposed and added, −1.214922 and 1.307859 to the sixth decimal, the
+  vertical the new one's, larger. Given the new launch alone, the launch rule answers both right.
+- **A standing victim knocked into the floor below tumble slides along it** (the same subsection;
+  8d): 20250428T193715 f1498, a Marth down aerial's 290° spike on a Ganondorf, traded with the
+  Ganondorf's forward tilt — the launch, 2.189910, laid along the floor: 0.748995, as recorded.
+- **Damage computed as the move runs** (2e, "Damage the hitbox tables do not carry"): Donkey Kong's
+  Giant Punch, 10 + 2 a swing, four swings, 18 (20250425T162226 f8166, its launch 2.565 at 45°
+  exact); Marth's Shield Breaker held 30 frames, 7 + 5 = 12 (20260804T180438 f2265, 4.932 exact);
+  Jigglypuff's Rollout at 4.20 a frame, trunc(3 × 6.20) = 18, with a Fox down aerial's 2.70 on the
+  same frame (20250428T190037 f1864: 20.70; the launch 4.4426 against 4.443).
+- **Kirby's star** (the same subsection): 20260730T161734 f8378, a Kirby spitting a Luigi into a
+  Sheik. The star's hitbox deals the swallowed fighter's `kirby_b_star_damage`, 17 for Luigi on the
+  disc; the Luigi took the spit's own 10, and froze 8 carrying the star's hit while Kirby did not.
+- **A thrown body is a hitbox while it flies at 2.3 a frame or more** (2d, "What is left in the
+  throw class"): 20250420T221846 f4203, a Ganondorf up-throw's Fox landing on a Marth 32 frames after
+  the release, still at 2.55, as the Marth's forward aerial caught the Fox — beyond the thrown-body
+  rule's 30-frame lookback. The chain's wrong answer was the landed signature's: the Fox's
+  `lastAttackLanded` moved on the frame his body landed.
+
+*Mechanisms modelled here, with a precondition the hit fails — six:*
+
+- **A phantom hit landing on a refreeze** (section 2): 20250421T204010 f4572 and 20260711T161929
+  f7488 — half a Sheik neutral aerial's 8.73 (4.365) and half a Jigglypuff back aerial's 12, each
+  phantom freezing its victim with no damage (4 frames, 5), and the half landing as that freeze ran
+  out — on the very frame the victim's own resumed attack landed and froze them again.
+  `resolveViaPhantomHit` asks for the freeze to end at 0 there.
+- **A holder transfer on the grab's own frame** (2e, "Transfer frames"): 20260625T201158 f5220, a
+  Captain Falcon's grab catching a Samus as a Jigglypuff down aerial hit him for 1.82 — half of it
+  and the grab's 2, 2.91, and her launch the grab's slot-1 hitbox (angle 0, base 70, growth 50:
+  2.4708, exact). `resolveViaTransferFrame` asks for the victim held on the frame before.
+- **Two hits the freeze cannot show** (2e, "The freeze on a two-hit frame"): 20250413T184933 f3803,
+  a Fox's late neutral aerial's 9.00 and a Pikachu down smash's 1.68, 10.680000 — the Pikachu
+  credited, its 170° box predicting the launch to the sixth decimal (2.362504 against 2.362503), the
+  freeze 9's 6 × 1.5, which one electric hit of 10 also gives, both attackers hurt on the frame; and
+  20250424T205619 f11852, a needle's 2.73 and a Fox down aerial's 3.00, freezing 4 as one hit of
+  5.73 would. No single move deals either sum; only the damage says two hits.
+- **Two hits, told apart by the launch's direction** (the same subsection): 20260708T175609 f3398, a
+  Pikachu down smash's 1.82 and a Fox's Shine, 5.00. The split finds two box choices crediting two
+  players, and the two-hit launch rule fits both inside its 3% — 2.314 against the Shine's 2.262 —
+  where the recorded vector, (2.28, 0.40), is the Pikachu's 170° box and not the Shine's flat one.
+
+*Limits of the data or of a rule — three:*
+
+- 20260729T160849 f4: two Foxes in neutral aerial, one on its frame 6 (12) and one on frame 31 (9).
+  `framedata-disc.json` gives each hitbox its own window, but every damage lookup is move-wide, so
+  both offer 12 and tie; with the late one out, exact damage answers.
+- 20260713T144717 f4632: a Marth up aerial, exact in damage, freeze and launch, 32.9 units from its
+  victim against `move-reach.json`'s 31.0, the farthest it has been seen to connect elsewhere. That
+  the victim's down-aerial legs reach below his position is a guess.
+- 20260805T201522 f6051: a Jigglypuff forward aerial, exact in all three, credited instead to the
+  Falco whose Phantasm afterimage (item 57, its steady state a signature) stood 17.8 units off — the
+  same aerial had knocked him out of the Phantasm the frame before. The item-signature rule runs
+  ahead of the three rules that answer it right.
+
 **The plan.**
 
 1. **Phase 0, the ledger** — done, above. Re-run it on every arm that ships.
@@ -566,6 +633,15 @@ laser 0.1 units off (20260722T104617 f10196).
    open flinchless hits answered and one error fixed, none broken. Seen beside it and not built on:
    throw lasers and Samus's bombs land behind their owner at any range, which the facing check
    refuses and the throw-laser rule answers.
+13. **The seventeen, and the launch** (10 Oct 2026; the ledger's "The seventeen not understood, read
+   one by one", 2c's "What the game does to a launch after the formula", 2e's "Damage the hitbox
+   tables do not carry"). Every one of the ledger's not-understood hits is named: eight mechanisms
+   nothing here modelled, six modelled ones whose preconditions they fail, three limits of the data
+   or a rule. Two of them led into the launch channel, where what the game does after the formula —
+   the combine, the slide, the bounce, the jab reset, air, traction, the smash charge's whole-number
+   `d` — reproduces 99.82% of 159,439 readable launches to float precision, against 87.31% for the
+   formula alone. *Read and measured, not built.* The next step is the launch rules reading the
+   launch that way, behind a switch, netted over the whole collection like any other change.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -785,6 +861,13 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
   both sets, costs three labelled hits and takes `resolveViaPhantomHit` off 100%,
   and is rejected. The other eight share no shape — a shield poke, a couple of
   1-damage ticks just inside the glass radius, a staled 3 with items around.
+> **Since** (10 Oct 2026, the ledger's seventeen): two of the flinchless open hits are phantom hits
+> whose half landed on a refreeze — 20250421T204010 f4572 (a Sheik neutral aerial's 9 × 0.97, halved,
+> 4.365) and 20260711T161929 f7488 (a Jigglypuff back aerial's 12, halved). Each phantom froze its
+> victim with no damage, 4 frames and 5 — `floor(d/3 + 3)` of the halved damage — and the half
+> landed as that freeze ran out, on the very frame the victim's own attack, resumed, landed on
+> somebody and froze them again. `resolveViaPhantomHit` asks for the freeze to end at 0 on the
+> landing frame, which these do not. Not built.
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 
@@ -1441,6 +1524,112 @@ The third is a fix waiting in the state mapping, not here.
   0.80 as one frame of decay (0.051 a fifth of a launch of about 0.25) is an inference
   from the decay model, not a check on the members.
 
+  > **Superseded** (10 Oct 2026): the residue is what the game does to a launch after the
+  > formula, read in the decomp and measured member by member — the next subsection. Read the
+  > way this bullet read them, the closest hitbox and no crouch cut, the 2,503 hits between
+  > 0.75 and 0.85 are the tumble bounce (1,574), the combine (608), one frame of decay off a
+  > launch of about 0.25 (228 — the inference above, right for those) and the jab reset (56);
+  > the 25 between 0.12 and 0.22 are the floor slide (16, twelve of them hitboxes at 280°, which
+  > keep cos 80° = 0.174 of their launch) and the combine (7). "Sliding on the ground" was
+  > nearer than 8d's clamp.
+
+### What the game does to a launch after the formula — read and measured, not built
+
+Chasing two of the residue ledger's seventeen into this channel (10 Oct 2026) found that the
+formula at the top of this section is not what the replay records. The replay records
+`x8c_kb_vel`, the velocity `ftCo_8008DCE0` makes of the knockback as it enters the damage state,
+and between the two the game does several things this section never modelled. Each read in the
+decomp at 800752f, through `gh api`, and each constant off the disc:
+
+- **The combine.** `ftCo_Damage_CalcVel` replaces the victim's knockback velocity only if they
+  were last hit fewer than ftCommonData `xFC` frames ago — **10** on the disc — by
+  `dmg.x18ac_time_since_hit`, set to 0 entering a damage state and counted up in `fighter.c` under
+  a guard the decomp leaves unnamed (`x2219_b5`), the one the knockback's decay sits under too.
+  Otherwise it combines with what is left of the old velocity, a component at a time: opposite
+  signs add, the same sign keeps the larger. The old velocity has lost one frame's decay by then.
+- **The slide.** A grounded victim launched into the floor below tumble — the knockback times
+  ftCommonData `x154` (0.4) under `x160` (32), so under 80, `knockback.mjs`'s `TUMBLE_THRESHOLD` —
+  stays on the ground: `xF0_ground_kb_vel` takes the launch's x and the velocity is laid along the
+  floor, (x, 0) on a flat one.
+- **The bounce.** At tumble, a launch more than ftCommonData `x1E8` (10°) into the floor has its y
+  reflected and cut to `x1EC`, **0.8**.
+- **The jab reset.** A fighter lying down — `DownBound`, `DownWait` or `DownDamage`, either way up —
+  hit for under ftCommonData `x428`, **7**, on the frame goes into `DownDamage` through
+  `ftCo_8009F184`, which calls `ftCo_8008DCE0` with the tumble branch forced: the launch bounces at
+  any knockback (`ftCo_DownDamage.c`).
+- **Air.** An airborne victim in a jump, a fall or an air dodge for whom
+  `ftCo_Damage_CheckAirMotion` holds — an input test, `x680` and `x684` against `x18C` and `x1C`,
+  not read further — has the knockback cut to `x190`, **0.95**.
+- **Traction.** A victim sliding on the ground sheds their knockback at their own
+  `co_attrs.ground_friction` times ftCommonData `x200` (1) a frame — 0.025 for Luigi to 0.10, every
+  character's read off their `Pl*.dat` (`ftData` attributes +0x18, each file's weight checked at
+  +0x88) — not the airborne 0.051 (`fighter.c`'s physics step). It shows where a later hit combines
+  with what is left: a Marth forward tilt's 1.1275 across a sliding Sheik's 0.993 less her 0.08,
+  0.2145, against a recorded 0.2148.
+- **And before the velocity,** `ftCo_Damage_CalcKnockback` cuts the knockback of a crouching victim
+  (2b), multiplies it by `kb_smashcharge_mul`, **1.2**, for one charging a smash, and takes armour off
+  it. The formula's `d` is the hitbox's damage as set, a whole number with the smash charge in it,
+  or a special's computed damage (2e, "Damage the hitbox tables do not carry"). And a hitbox's damage
+  can change while it is out — "Adjust Hitbox Damage", which `framedata-disc.json` keeps as each
+  window's own damage and no lookup returns: a Link up aerial is 16 on its frames 5-7 and 12 on 8-49.
+
+**Measured** (`scripts/probe-launch-residue.mjs`, every scoreable replay, 10 Oct 2026;
+`.cache/probe-launch-residue-final.txt`): every labelled hit where the victim froze and the record's
+attacker's move predicts a launch — a held or thrown victim, an attacker mid-throw and any item of
+theirs within 40 units left out — **159,439** hits; the percent as "Which percent, exactly" reads it,
+the crouch off `post.crouchedAtHit`. A launch counts as reproduced only within 0.2% + 0.002, which is
+float precision: a looser band would let the mechanisms explain each other's members. The combine
+is tested backwards, the new launch recovered from the recorded vector and the old one, so it needs
+no angle.
+
+| reproduced by | hits |
+|---|---|
+| the formula, or one frame of decay off it | **139,213** (87.31%) |
+| the combine | 8,712 |
+| the slide | 6,607 — 6,589 of them hitboxes at 290° |
+| the bounce | 3,094 |
+| air, ×0.95 | 545 |
+| the attacker's charged smash, `d` the charged damage cut to a whole number | 376 |
+| a crouch `post.crouchedAtHit` did not see: two thirds, exactly | 331 |
+| the slide, the bounce or air, then the combine | 73 |
+| a computed special's damage | 62 |
+| the jab reset | 61 |
+| a victim charging a smash, ×1.2 | 58 |
+| a hitbox's adjusted damage | 16 |
+| **not reproduced** — 77 within 3%, 214 not | **291** |
+
+So the launch is reproduced to float precision on **99.82%** of the hits that predict one — 99.61%
+leaving out the crouches, which are an input read wrong rather than a mechanism.
+
+**The combine's boundary.** Where only one of replacing and combining fits the recorded vector,
+the old knockback over 0.3 a frame, by the frames outside hitlag since the victim's last hit as the
+probe counts them: at 5 to 8, replacing fits 1,774 and combining 2; at 9 to 14, combining fits
+1,635 and replacing 29. Counted over every frame instead, the combine fits 16 of the 1,556 hits at
+10 and 11 frames. So the count skips hitlag — `x2219_b5` being the hitlag flag is inferred from
+that, not a name the decomp gives — and the probe's count runs one short of the game's 10, which is
+not traced.
+
+**What is left** (291, by the move the record's attacker was in): Luigi's Cyclone (`SpecialLw`,
+357), 34, a few percent over every hitbox of its own — not read; Fox's Firefox (354), 27, the
+frame-data gap "The errors the two rules make" records; Pikachu's Thunder Jolt, 18, a projectile the
+probe takes for its owner's body. Across the moves, 26 are ×1.2 exactly — victims charging a smash
+the probe's test (the animation counter still for two frames) missed — and 18 the slide's speed
+exactly along floors steeper than the 31° the probe allows, several at 45°, which Pokémon Stadium's
+transformed floors may be (a guess: the stages are not checked). One is a Dr. Mario's cape, whose
+element, 10, is `HitElement_Cape` (lb/forward.h), and `ftCo_DamageFall.c` returns before any damage
+state for it, as for `Disable`, `Nap` and `Sleep`: the victim keeps their state and a fixed 2.0 at
+110° whatever their percent — where that velocity comes from is not traced. The rest are 78 hits in
+59 moves of one or two each, not looked at. One game's nine misses, all one Link's
+(20250413T173950), had looked like a setting on the player: they are six adjusted damages and three
+down-aerial hits of 8 that no window carries, and that game's handicap and offense and defense ratios
+are the defaults on all four players (slippi-js parses them: handicap 9, the ratios 1, the scale 1),
+so not that.
+
+**Not built.** The launch rules — `resolveViaLaunchSpeed`, the two-hit launch rule,
+`launch-redirect` — still compare the formula's speed within 3%. What reading the launch this way
+would buy them is not measured, and a mechanism being right about Melee has not always paid as a
+rule here: the reach cap, the damage ceiling and the side veto were each right and each lost.
+
 ## 2d. The labelled hits nobody answers: 235 when mapped
 
 Since section 2c closed 154 of them, the hits the rules leave **open** are the largest
@@ -1686,6 +1875,13 @@ freezes 6.
   2e's transfer frames, "Not explained by either"). A fourth, another Jigglypuff forward
   throw, is 13.00 — not 12 — and not looked at.
 - **Two Samus hits** and **two Marth throws**, not looked at.
+- **A thrown body past the 30-frame edge** — the ledger's 20250420T221846 f4203 (from not
+  understood). A thrown fighter's hitbox is switched off in the damage-flight physics once their
+  knockback falls below ftCommonData `x1C8` — **2.3 a frame, read off the disc** (`ftCo_Damage.c`:
+  `|x8c_kb_vel| < x1C8` calls `ftColl_8007AFF8`) — not after a number of frames. A Ganondorf
+  up-throw at 135% put the Fox at 4.13 a frame, over 2.3 for about 36 frames at 0.051 a frame, and
+  he landed on a Marth at frame 32 still at 2.55. `THROWN_COLLISION_LOOKBACK` stands in for the
+  speed with 30 frames. Not built.
 
 ### A laser's beam, read off the disc — shipped
 
@@ -2093,6 +2289,36 @@ could be checked against that rather than against the total. Not tried.
 > **Looked at since** (below): the other three broken hits are two holder transfers and one
 > two-source frame, and the nine errors 1.05 removes are not "wrong guesses inside the slop"
 > but mostly two-source frames too.
+
+### Damage the hitbox tables do not carry: computed as the move runs — read, not built
+
+Three specials set their hitboxes' damage while they run, through `ftColl_8007ABD0`, so the disc's
+table holds only their base and every damage test here refuses them; three of the ledger's
+seventeen were these (10 Oct 2026). Each read in the decomp at 800752f, its figures off the disc
+(each file's weight checked at `ftData` +0x88):
+
+| move | the code | on the disc | the hit that showed it |
+|---|---|---|---|
+| Donkey Kong's Giant Punch (`ftDk_MS_SpecialN`, 372) | `ftDk_SpecialN_Anim`: each hitbox's base + swings × `SpecialN.x30_DAMAGE_PER_SWING` | PlDk.dat ext_attr +2C, at most 10 swings; +30, **2 a swing** | 20250425T162226 f8166: the 10 box and four swings, 18; launch 2.565 at 45° — the 12 box's 80° would not do |
+| Marth's Shield Breaker (`ftMs_MS_SpecialNEnd0`, 343, and the air one) | `inlineA0`, ftmarsspecialn.c: x4 + (frames charged / 30) × x8, in whole numbers, short of a full charge (`SpecialNEnd1` has hitboxes of its own) | PlMs.dat ext_attr +0, 4 steps; +4, **7**; +8, **5** | 20260804T180438 f2265: 30 frames in the loop, 7 + 5 = 12; launch 4.932, the base-40 box, exact |
+| Jigglypuff's Rollout (`ftPr_MS_SpecialNRelease`, 350, and its turn and air states) | ftpurinspecialn.c: `(s32)(x84 × (x80 + |speed|))`, at least 1, the ground speed or the air one; no hitbox below xCC | PlPr.dat ext_attr +80, **2**; +84, **3**; +CC, 2 | 20250428T190037 f1864: 4.20 on the frame before, trunc(3 × 6.20) = 18 |
+
+And **Kirby's star**, which is not a table entry at all: `ftCo_ThrownKirby.c` gives the spat
+fighter's own hitbox (`x914[0]`) their `co_attrs.kirby_b_star_damage` (ft/types.h, +E0) — on the
+disc Luigi 17, Fox 16, Marth 15, Sheik 15, Kirby 12. 20260730T161734 f8378: a Kirby spat a Luigi
+(`CaptureWaitKirby` 289 → `ThrownKirbyStar` 290, ftCommon/forward.h) into a Sheik for 17.00; the
+Luigi took the spit's slot-0 10 (`framedata-disc.json`, SpecialNSpit) and froze 8 carrying the
+star's hit, and the Kirby, whose hitbox it was not, did not freeze.
+
+**What `ftColl_8007ABD0` keeps, which settles 2c's "fresh `d`" at the source.** It takes the damage
+as a whole number, scales it by the smash charge (`ftCo_800DEEB8`: `(damageMul − 1) × frames /
+holdFrame + 1` while the smash is released), and stores it twice: truncated, in `unk_count`, which
+is the `d` of `ftColl_80079AB0`'s formula; and staled through `ft_80089228`, in `damage`, which is
+what the victim takes. So a charged smash's knockback reads its charged damage cut to a whole
+number, and so do the specials above: a Fox up smash charged ×1.3671 deals 24.6078 and launches as
+`d` = 24 — the launch solved for `d` gives 24.0000, 24.0000 and 19.0000 on three such hits, the
+last a ×1.067 charge (2c's launch probe, "What the game does to a launch after the formula"). The
+smash charge model above reads the charge for the damage only; no launch rule applies it.
 
 ### The holder transfer, modelled and shipped
 
@@ -2524,6 +2750,17 @@ The ledger: 143 → **141**, the two errors on the scoreable replays both from t
 (`.cache/full-thd`, `.cache/precision-0-600-thd.txt`, `.cache/answers-thd`): every list the same,
 and all 303,712 answers.
 
+> **Left by it, read since** (10 Oct 2026, the ledger's seventeen): three two-hit frames neither
+> rule settles. On two the freeze fits one hit of the sum — 20250413T184933 f3803, a Fox's late
+> neutral aerial's 9.00 and a Pikachu down smash's 1.68, the Pikachu credited, freezing 9 as one
+> electric hit of 10 would, both attackers hurt on the frame; and 20250424T205619 f11852, a needle's
+> 2.73 and a Fox down aerial's 3.00, freezing 4 as one hit of 5.73 would. No single move deals either
+> sum, so only the damage says two hits. On the third, 20260708T175609 f3398 — a Pikachu down smash's
+> 1.82 and a Fox's Shine, 5.00 — two of the Pikachu's boxes split the frame with the Shine, one
+> outweighing it and one not, so the split credits two players; and the two-hit launch rule's 3%
+> admits both speeds, 2.314 and the Shine's 2.262. The recorded vector, (2.28, 0.40), is the
+> Pikachu's 170° box: the Shine launches flat. Not built.
+
 ### Transfer frames: the credit is the hit's, not the transfer's
 
 Phase 2's next item: the residue ledger's holder class, twelve hits on a held or thrown
@@ -2630,6 +2867,13 @@ pummels had been filed there.
   Shine halved (2.45) plus 5.00, which no slot holds, or the Shine unhalved (4.90) plus a
   throw's 3 staled to 0.85, which needs the halving and the Shine's electric freeze both lost
   — where a Sheik thrown by a Marth kept both. Not settled.
+- **a transfer on the frame the grab connects** (10 Oct 2026), outside the population above, which
+  takes the victim held on the frame before: the ledger's 20260625T201158 f5220, a Captain Falcon's
+  grab catching a Samus as a Jigglypuff down aerial hit him for 1.82 — her 0.91 and the grab's 2,
+  2.91, launched by the grab's slot-1 hitbox (angle 0, base 70, growth 50: 2.4708, exact); and the
+  same on a teching Fox under a Dr. Mario's grab and another Fox's jab (20250412T210546 f5168, found
+  by 2c's launch probe: 2.00 + 2, launched away from the Dr. Mario at 2.59, toward the jab). On both
+  the holder's `lastAttackLanded` moves to 1, the grab, on the frame. Not built.
 
 ### A clank over the victim: the swing that recoils was already spent
 
@@ -3258,6 +3502,18 @@ What it was first said to explain:
 There is also `ftCommon_ApplyGroundedKnockbackFriction`, which sheds grounded knockback
 by a friction term each frame — a second decay, separate from the 0.051 the airborne
 launch loses. Read in the decomp, not measured.
+
+> **Since** (10 Oct 2026; 2c, "What the game does to a launch after the formula"): the scope
+> correction is right about this function and leaves out the hit's own entry. `ftCo_8008DCE0`
+> projects a **standing** victim's launch onto the floor the same way when it points into the floor
+> below tumble — `xF0_ground_kb_vel` takes its x, and the velocity is laid along the floor — and at
+> tumble a launch more than 10° into the floor bounces instead, its y reflected and cut to 0.8. Both
+> measured since, to float precision, on 6,607 and 3,094 labelled hits. The friction is
+> `co_attrs.ground_friction` (`ftData` attributes +0x18) × ftCommonData `x200`, which is 1 on the
+> disc — each fighter's own traction, 0.025 for Luigi to 0.10 — called from `fighter.c`'s physics
+> step, and measured since as the decay of a sliding victim's knockback where a later hit combines
+> with it. And the 0.17 cluster this section could not explain is small, and mostly the slide:
+> hitboxes at 280° keep cos 80° = 0.174 of their launch on the floor.
 
 ### 8e. Angle 362 is real in the code and in none of our hitboxes — closed
 
