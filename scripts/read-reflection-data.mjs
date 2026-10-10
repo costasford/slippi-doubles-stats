@@ -123,6 +123,11 @@ for (const { file, who, a, ftData } of fighters) {
   // The laser, article 0.
   const article = a.u32(a.u32(ftData + 0x48));
   const states = a.u32(article + 0xc);
+  // Its special attributes (Article+0x4, FoxLaserAttr in it/itCharItems.h at 79b13a3): the lifetime,
+  // and the scale its model's z axis grows to -- by |speed| / 11.25 a frame from 0
+  // (Item_UpdateRayAnimation, it/kinds/inlines.h) -- along which its hitboxes are offset.
+  const special = a.u32(article + 0x4);
+  console.log(`  the laser's FoxLaserAttr: lifetime ${a.f32(special).toFixed(2)}   scale ${a.f32(special + 4).toFixed(4)}`);
   for (const [state, what] of [
     [0, "the Blaster's shot"],
     [1, "fired during a back, up or down throw"],
@@ -145,7 +150,13 @@ for (const { file, who, a, ftData } of fighters) {
         frame = Math.max(frame, value);
         at += 4;
       } else if (op === 11) {
-        out.push(`f${frame} create hitbox ${(w >>> 23) & 7}, damage ${w & 0x1fff}, size ${((a.u32(at + 4) >>> 16) / 256).toFixed(2)}`);
+        // Words 1 and 2: the size (u16) and three s16 offsets, each in 256ths -- it_802790C0 puts
+        // word 1's low half in b_offset.x and word 2's halves in b_offset.y and .z (spawn_hitbox_1
+        // and _2, lb/types.h at 79b13a3). The bone is word 0's bits 19-13.
+        const w1 = a.u32(at + 4) | 0;
+        const w2 = a.u32(at + 8) | 0;
+        const offset = [(w1 << 16) >> 16, w2 >> 16, (w2 << 16) >> 16].map((n) => (n / 256).toFixed(2)).join(", ");
+        out.push(`f${frame} create hitbox ${(w >>> 23) & 7}, damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, bone ${(w >>> 13) & 0x7f}, offset (${offset})`);
         at += 24;
       } else if (op === 12) {
         out.push(`f${frame} set hitbox ${(w >>> 23) & 7}'s damage to ${w & 0x1fff}`);

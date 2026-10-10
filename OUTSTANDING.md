@@ -37,7 +37,8 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > 197,397 / 39, 89 open labelled and **3,470 / 1, 14 open** flinchless; and 2e's freeze on a
 > two-hit frame, read as the game builds it — the credited hit's element, the landed float's
 > whole number: 197,399 / 37, 89 open labelled, flinchless unchanged; and 2b's crouch a hit
-> resolves in, read off the hit's own frame: **197,403 / 35, 87 open** labelled, flinchless
+> resolves in, read off the hit's own frame: 197,403 / 35, 87 open labelled, flinchless
+> unchanged; and 2d's laser beam, read off the disc: **197,408 / 35, 82 open** labelled, flinchless
 > unchanged. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
@@ -48,9 +49,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,403 / 35, 87 open | 3,470 / 1, 14 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,408 / 35, 82 open | 3,470 / 1, 14 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,229 / 21, 60 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,230 / 20, 60 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -94,7 +95,9 @@ glass's count charges, takes three open points out as the glass: 92,226 / 23, 61
 open hit, each checked on its frames, and moves one right answer to the two-hit launch rule:
 92,228 / 22, 60 open (`.cache/precision-0-600-thf.txt`). 2b's crouch a hit resolves in fixes one more
 error, a down aerial's landing ending into Wait with the stick held down (20221221T163443 f2861):
-**92,229 / 21, 60 open** (`.cache/precision-0-600-cah.txt`).
+92,229 / 21, 60 open (`.cache/precision-0-600-cah.txt`). 2d's laser beam answers one open hit and
+leaves one error open instead — two Falcos' lasers vanishing together, which the item rule then
+cannot choose between (20221221T163229 f5): **92,230 / 20, 60 open** (`.cache/precision-0-600-lb.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -422,22 +425,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-cah`, `.cache/ledger-full-cah.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-lb`, `.cache/ledger-full-lb.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 9 | 33 | – / 5 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 22 | – | **25** | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 12 | – / 2 | **17** | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 35 | 87 | 1 / 14 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 10 | – / 1 | **15** | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 9 | 29 | – / 5 | **43** | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 22 | – | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 12 | – / 2 | **17** | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 35 | 82 | 1 / 14 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -472,7 +475,10 @@ credited and its element setting the freeze (20260708T185639 f2350, 20260803T163
 2b's crouch a hit resolves in took three from two hits on one frame — two errors, a tech and a
 RunBrake each giving way to a crouch on the hit's own frame (20250413T191620 f5020, 20260629T223850
 f504), and an open hit whose crouch a C-stick smash left (20260805T195944 f515) — and one from not
-understood, the same (20250416T212926 f4197).
+understood, the same (20250416T212926 f4197). And 2d's laser beam took four from the items and one
+from the throws, each a Falco laser whose beam reached its victim beyond the item rule's radius: four
+shots (20260805T210936 f5903, 20260806T231426 f999 and f1519, 20260806T231725 f4770) and an up-throw's
+two lasers together (20260803T171931 f6786).
 
 **The plan.**
 
@@ -533,6 +539,12 @@ understood, the same (20250416T212926 f4197).
    the ledger's 137, three victims were in a smash state the frame before, and on each the animation
    counter ran through the frames before the hit — not charging, by the held counter
    `smashChargeMultiplier` reads an attacker's charge off.
+10. **A laser's beam** (2d, "A laser's beam"): a laser's hitboxes trail its recorded position along
+   a model that stretches as it flies — 19.5 units back for Fox's and 28.1 for Falco's, read off the
+   disc — where the item rule had a 23-unit radius. *Built and shipped, 9 Oct 2026*: twelve open hits
+   answered across the three populations, one error left open instead, none broken. Left open by it:
+   a throw laser's larger hitboxes (one up-throw laser 11.6 units beside its victim), and the item
+   lists' rollback copies, which can keep an item the final timeline lost (one Falco laser).
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -712,6 +724,11 @@ than a point, so its last recorded position falls well short of the collision. T
 same file already grants a vanished item 60 units in the exact-damage path, so the
 idea was not new — only this rule had been left at a needle's distance. Raised to
 **23**, overridable with `SDS_ITEM_HIT_RADIUS` for the next sweep.
+
+> **Since** (9 Oct 2026, 2d, "A laser's beam"): the beam is read off the disc now — four hitboxes
+> behind the laser's root along a model that stretches to three times its length, the last 19.5
+> units back for Fox's laser and 28.1 for Falco's — so 23 was a Fox laser's number, and Falco's lasers
+> reached past it. A laser counts where its beam reached the victim.
 
 **And chasing its one regression found a separate bug.** `slippi-js` can report the
 same item several times in one frame's list — three copies on one frame of
@@ -1648,6 +1665,72 @@ freezes 6.
   2e's transfer frames, "Not explained by either"). A fourth, another Jigglypuff forward
   throw, is 13.00 — not 12 — and not looked at.
 - **Two Samus hits** and **two Marth throws**, not looked at.
+
+### A laser's beam, read off the disc — shipped
+
+Phase 2's next item, the items (the ledger's largest class, 47 hits at 3a23e1e). `resolveViaItem`
+credits a projectile that vanishes on the victim's hit frame within `ITEM_HIT_RADIUS` of where the
+victim stood — 23 units, raised from 15 for Fox's lasers (section 2, "every long-range flinchless hit
+was the same laser"). Five of the open item hits were Falco lasers that vanished on the hit frame
+**27 to 33 units** off, some moving away from their victim: refused by the radius.
+
+**A laser is a line of hitboxes, read off the disc.** Its item script (state 0, the Blaster's shot)
+creates four in a row along its model's z axis, behind its root: Fox's at z −0.78, −3.64 and −6.51
+(a fourth at −14.06 for its first frame only), Falco's at −0.78, −3.64, −6.51 and −9.38, all of size
+1.17 (`scripts/read-reflection-data.mjs`, which now decodes each hitbox's bone and offsets as
+`it_802790C0` places them, `itanimlist.c` at 79b13a3). And the model's z axis stretches as it
+flies: `Item_UpdateRayAnimation` (`it/kinds/inlines.h`) grows its scale by `|speed| / 11.25` a frame
+from 0 to `FoxLaserAttr`'s scale — **3.0 on the disc for both**, Fox's laser living 35 frames and
+Falco's 100. So at full length the last hitbox trails the recorded position by 6.51 × 3 = **19.5
+units** for Fox's and 9.38 × 3 = **28.1** for Falco's. A radius about the recorded point fits Fox's
+by luck and is short of Falco's last 9 units of beam.
+
+**Measured first** (`scripts/probe-laser-reach.mjs`, every scoreable replay, each laser that vanished
+on a victim's hit frame, its owner against the record): within 23 units, Falco's 5,210 / 46 and Fox's
+6,619 / 10. Beyond 23, where the beam reached the victim — the victim's body a segment from their
+feet 14 up, the laser's hitboxes a segment from its last one at its scale then to its root carried
+one frame on, the two within 10 — **Falco's 351 / 1 and Fox's 61 / 0**; beyond 23 and out of reach,
+half the time. The body's height and the reach are measured, not read: far hits on the record's
+attacker's laser pass between about 10 below a fighter's feet and 24 above them, and a body 12 to 16
+high within 12 to 8 credits the same hits. A band across the laser's line — the first form built —
+has that shape only for a laser flying sideways, and let one wrong Fox laser through that the
+capsule does not.
+
+**Built:** a laser that vanished beyond the radius counts where its beam reached the victim
+(`inLaserBeam`, in `resolveViaItem`). `SDS_NO_LASER_BEAM=1` turns it off.
+
+**Measured** as `SDS_EXPERIMENTS=laser-beam` (9 Oct 2026, at 3a23e1e; `.cache/full-lb`,
+`.cache/precision-*-lb.txt`), every answer compared (`.cache/answers-cad` and `-lb`,
+`.cache/answers-older-cah` and `-lb`):
+
+| | labelled | broken | flinchless |
+|---|---|---|---|
+| every scoreable replay | 197,403 / 35, 87 open → **197,408 / 35, 82 open** | unchanged | unchanged |
+| replays 1-600 (`lastHitBy`) | 92,229 / 21, 60 open → **92,230 / 20, 60 open** | unchanged | — |
+| older, past 600 (`lastHitBy`) | 523,024 / 146, 354 open → **523,030 / 146, 348 open** | — | — |
+
+36 answers changed, every one checked on its frames: twelve open hits answered, one error left open
+instead, none broken, 23 the same player by the item rule. Each is a Falco laser whose beam reached
+its victim 16 to 36 units behind its root — among them frames where two of one Falco's lasers landed
+and only the nearer had been counted, which the rule's damage cap had then refused, the shape
+`resolveViaItem` already describes (20260712T171527 f3017). The error left open: two Falcos' lasers
+vanishing together at a game's start, the one the record names passing through its victim's head
+20.6 units behind its root, the other nearer and below the victim's feet; counted alone, the nearer
+had been credited, and with both the rule's two-owner guard declines (20221221T163229 f5). The
+ledger: 137 → **132** (`.cache/ledger-full-lb.txt`), items 47 → 43 and throws 16 → 15 (an up-throw's
+lasers, 20260803T171931 f6786). Made the default and re-measured with no switch set
+(`.cache/full-lbd`, `.cache/precision-0-600-lbd.txt`, `.cache/answers-lbd`): every list the same,
+and all 303,712 answers.
+
+**Not built, and why.** A laser fired during a throw (item state 1) has two far larger hitboxes —
+size 7.81 for Falco's, 6.64 for Fox's — nearer its root (−3.91 and −7.81; −0.78 and −2.54), which a
+reach measured on the shot's does not cover: one up-throw laser passes 11.6 units beside its victim
+and stays open (20250418T230259 f3134). And the item lists' copies: a frame recorded twice carries a
+rollback's earlier timeline beside the final one, so an item the final timeline lost can still read
+as present — on the frames looked at, the copies come with two Frame Start events for the frame. One
+open item hit is that: a Falco laser gone on its hit frame in the final timeline, kept by the earlier
+copy, 33 units off (20250425T153941 f3098). The frame cache does not keep which copy an item came
+from.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 

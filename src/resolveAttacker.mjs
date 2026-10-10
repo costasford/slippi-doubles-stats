@@ -160,6 +160,7 @@ function allow(result) {
 // element, the landed float's whole number (twoHitFreeze; SDS_NO_TWO_HIT_FREEZE=1).
 // So did the crouch a hit resolves in, read off the hit's own frame (freezeCrouched and
 // knockbackCrouched; SDS_NO_CROUCH_AT_HIT=1).
+// So did a laser's beam, read off the disc (inLaserBeam; SDS_NO_LASER_BEAM=1).
 // Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -376,6 +377,94 @@ function disambiguateByGrabProximity(candidates, frame, victimIndex) {
 // SDS_ITEM_HIT_RADIUS overrides it, for sweeping it again against a wider sample
 // without editing this file.
 const ITEM_HIT_RADIUS = Number(process.env.SDS_ITEM_HIT_RADIUS ?? 23);
+
+// A laser's beam (SDS_NO_LASER_BEAM=1 turns it off). A laser is not a point: its
+// item script creates four hitboxes in a line along its model's z axis, behind its root -- Fox's
+// at z -0.78, -3.64 and -6.51 (a fourth, -14.06, for its first frame only), Falco's at -0.78,
+// -3.64, -6.51 and -9.38 (scripts/read-reflection-data.mjs; it_802790C0, it/itanimlist.c at
+// 79b13a3) -- and the model's z axis stretches as it flies, Item_UpdateRayAnimation growing its
+// scale by |speed| / 11.25 a frame from 0 to FoxLaserAttr's scale, 3.0 on the disc for both
+// (it/kinds/inlines.h). So a laser's last hitbox trails its recorded position by 19.5 units at
+// full length for Fox's and 28.1 for Falco's, which a radius about that position cannot follow.
+// Counted here too, a laser that vanished on the victim beyond ITEM_HIT_RADIUS where its beam
+// reached them: its hitboxes the segment from its last one -- that hitbox's offset at its scale
+// then -- to its root carried one frame on, and the victim's body the segment from their position,
+// their feet, LASER_BODY_HEIGHT up, the two within LASER_REACH. The height and the reach are
+// measured, not read: far laser hits on the record's attacker's laser pass between about 10 below
+// a fighter's feet and 24 above them, and a body 12 to 16 high within 12 to 8 credits the same
+// hits (scripts/probe-laser-reach.mjs). Over every scoreable replay, the lasers it adds beyond 23
+// units are the record's attacker's 412 times in 413 (Falco's 351 / 1, Fox's 61 / 0); outside it,
+// half the time.
+//
+// Measured as SDS_EXPERIMENTS=laser-beam (9 Oct 2026, at 3a23e1e), every answer compared:
+//
+//   labelled hits     197403 right, 35 wrong, 87 open   ->  197408, 35, 82   broken, flinchless unchanged
+//   replays 1-600     92229, 21, 60 open                ->  92230, 20, 60
+//   older, past 600   523024, 146, 354 open             ->  523030, 146, 348
+//
+// 36 answers changed, every one checked on its frames: twelve open hits answered, one error left
+// open instead, none broken, 23 the same player by this rule -- each a Falco laser whose beam
+// reached its victim more than 23 units off and 16 to 36 behind its root, among them frames where
+// two of a Falco's lasers landed and only the nearer had been counted, which the cap below had then
+// refused (20260712T171527 f3017). The error left open: two Falcos' lasers vanishing together, the one the
+// record names passing through its victim's head 20.6 units behind its root, the other below the
+// victim's feet nearer; counted alone, the nearer had been credited (20221221T163229 f5).
+function laserBeamOn() {
+  return process.env.SDS_NO_LASER_BEAM !== "1";
+}
+const LASER_LAST_HITBOX = { 54: 6.51, 55: 9.38 }; // Fox's, Falco's: the farthest lasting hitbox, model units
+const LASER_MAX_SCALE = 3;
+const LASER_GROWTH = 11.25;
+const LASER_LIFETIME = 100; // Falco's laser's, the longer (FoxLaserAttr, on the disc)
+const LASER_BODY_HEIGHT = 14;
+const LASER_REACH = 10;
+// The closest two segments come, (p1, q1) and (p2, q2), each [x, y].
+function segmentDistance(p1, q1, p2, q2) {
+  const d1 = [q1[0] - p1[0], q1[1] - p1[1]];
+  const d2 = [q2[0] - p2[0], q2[1] - p2[1]];
+  const r = [p1[0] - p2[0], p1[1] - p2[1]];
+  const a = d1[0] * d1[0] + d1[1] * d1[1];
+  const e = d2[0] * d2[0] + d2[1] * d2[1];
+  const f = d2[0] * r[0] + d2[1] * r[1];
+  if (a <= 1e-9 && e <= 1e-9) return Math.hypot(r[0], r[1]);
+  let s0 = 0;
+  let t0 = 0;
+  if (a <= 1e-9) t0 = Math.min(1, Math.max(0, f / e));
+  else {
+    const c = d1[0] * r[0] + d1[1] * r[1];
+    if (e <= 1e-9) s0 = Math.min(1, Math.max(0, -c / a));
+    else {
+      const b = d1[0] * d2[0] + d1[1] * d2[1];
+      const denom = a * e - b * b;
+      s0 = denom > 1e-9 ? Math.min(1, Math.max(0, (b * f - c * e) / denom)) : 0;
+      t0 = (b * s0 + f) / e;
+      if (t0 < 0) {
+        t0 = 0;
+        s0 = Math.min(1, Math.max(0, -c / a));
+      } else if (t0 > 1) {
+        t0 = 1;
+        s0 = Math.min(1, Math.max(0, (b - c) / a));
+      }
+    }
+  }
+  return Math.hypot(p1[0] + d1[0] * s0 - (p2[0] + d2[0] * t0), p1[1] + d1[1] * s0 - (p2[1] + d2[1] * t0));
+}
+function inLaserBeam(frames, frameNumber, item, victimWas) {
+  const last = LASER_LAST_HITBOX[item.typeId];
+  const speed = Math.hypot(item.velocityX ?? 0, item.velocityY ?? 0);
+  if (!last || !frames || !victimWas || !(speed > 0.5)) return false;
+  // Its age, from the first frame its spawn id is in the list.
+  let first = frameNumber - 1;
+  for (let f = frameNumber - 2; f >= frameNumber - 1 - LASER_LIFETIME; f--) {
+    if (!(frames[f]?.items ?? []).some((it) => it.spawnId === item.spawnId)) break;
+    first = f;
+  }
+  const behind = last * Math.min(LASER_MAX_SCALE, ((frameNumber - first) * speed) / LASER_GROWTH);
+  const tail = [item.positionX - (item.velocityX / speed) * behind, item.positionY - (item.velocityY / speed) * behind];
+  const head = [item.positionX + item.velocityX, item.positionY + item.velocityY];
+  const feet = [victimWas.positionX, victimWas.positionY];
+  return segmentDistance(tail, head, feet, [feet[0], feet[1] + LASER_BODY_HEIGHT]) <= LASER_REACH;
+}
 // Items already this close to their own expiration weren't "cut short by a
 // hit" — they were about to disappear on their own regardless, so a vanish
 // this close to naturally timing out isn't good evidence of a collision.
@@ -621,7 +710,8 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, fr
     if (isStuckNeedle(item)) continue;
     const dx = item.positionX - victimPrevPost.positionX;
     const dy = item.positionY - victimPrevPost.positionY;
-    if (Math.sqrt(dx * dx + dy * dy) <= ITEM_HIT_RADIUS) owners.set(item.owner, (owners.get(item.owner) ?? 0) + most(item));
+    const reached = Math.sqrt(dx * dx + dy * dy) <= ITEM_HIT_RADIUS || (laserBeamOn() && inLaserBeam(frames, frameNumber, item, victimPrevPost));
+    if (reached) owners.set(item.owner, (owners.get(item.owner) ?? 0) + most(item));
   }
 
   // More than one other player's item vanished right on top of the victim
