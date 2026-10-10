@@ -553,7 +553,10 @@ a turnip of the fighter credited going 3 → 1 or 4 → 1 — one of them an err
 11. **A turnip's hit** (2d, "A turnip's hit"): two more of a turnip's state changes, a dropped one's
    and a re-held one's, read in the decomp. *Built and shipped, 10 Oct 2026*: two errors fixed and 21
    open hits answered across the three populations, none broken. Left open by it: thrown turnips
-   that hit high, beyond 20 units of the feet (eight, one of them another fighter's).
+   that hit high, beyond 20 units of the feet (eight, one of them another fighter's). That one is a
+   1.82 hit beside a bouncing turnip, less than a turnip deals; but a damage floor from the turnip
+   range here (6% to 8.2% before staling, `PROJECTILE_RANGES`) would refuse a right one too, a turnip
+   the record credits with 2.47 (20250425T161240 f3781) — not understood, so not built.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1784,6 +1787,22 @@ the same way. The errors: a dropped turnip signature-contested had credited to a
 (`.cache/ledger-full-ts.txt`), every one from the items, 43 → 37. Made the default and re-measured
 with no switch set (`.cache/full-tsd`, `.cache/precision-0-600-tsd.txt`, `.cache/answers-tsd`):
 every list the same, and all 303,712 answers.
+
+### Sheik's needles from the body, not the feet — measured, not built
+
+The lasers' and the turnips' lesson, asked of the needles: `resolveViaNeedleHit` credits a needle
+that bounces (flying, state 0, to bounced, 4) within 15 units of the victim's position — their feet —
+and a needle hitting a head bounces 15 to 20 units above them. Measured (`scripts/probe-needle-reach.mjs`,
+every scoreable replay, one owner's needles bouncing on a victim's hit frame, the damage within one
+needle's): within 15 of the feet, 1,070 / 3; **only within 15 of the body** (a segment from the feet
+14 up), **115 / 1** — as precise. But the chain answers 114 of those 116 right already, and the body's
+reach would fix one error (20260722T120451 f5570: the needle 20 units above its victim's feet, a nearer
+flying needle of another Sheik credited) and make another, the needle rule running before move timing
+(20260708T171814 f8464: another fighter's needle bouncing at the victim's body as move timing's right
+answer lands — a needle knocked off by that hitbox, likely, not checked). One for one, explaining
+nothing the other side does not: not built. And two needles bouncing together, which the rule's
+one-needle damage cap refuses: 4 / 0 over the whole collection, one of them open (20260810T203034 f79,
+6.00, two needles) — too few to build on.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
