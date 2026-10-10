@@ -73,6 +73,7 @@ documented it in forty lines.
 |---|---|
 | stale-move queue, attack instances, `ft_80089118` | `src/staleMoves.mjs` |
 | knockback, launch velocity, the Sakurai angle, weights | `src/knockback.mjs` |
+| what the game does to a launch after the formula — the slide, bounce, jab reset, air cut and combine (`recordedLaunchSpeeds`, `combinedLaunchRange`), and the rules reading it (`launchModelFits`) | `src/knockback.mjs`; `src/resolveAttacker.mjs`; each fighter's traction in `src/data/ground-friction.json` |
 | the crouch a hit resolves in, which cuts the freeze and the knockback alike (`crouchedAtHit`, put on the posts as `post.crouchedAtHit`) | `src/knockback.mjs`; the pre-frame's state, stick and buttons read by `src/replayFlags.mjs` (`readPreFrames`) and kept beside the frame cache as `.cache/frames/*.pre.v8` |
 | hitbox and hit-window lookups, the disc tables, throws | `src/framedata.mjs` |
 | every attribution rule, and the ablation hooks | `src/resolveAttacker.mjs` (4,000 lines) |
@@ -86,6 +87,7 @@ documented it in forty lines.
 | the disc: FST, HSD archives, subaction scripts | `scripts/extract-hitboxes.mjs` |
 | the disc: rebuilding the hitbox tables | `scripts/build-framedata-disc.mjs` |
 | the disc: `ftCommonData` and the stale slot values | `scripts/read-ftcommondata.mjs` |
+| the disc: each fighter's own attributes — traction, Kirby's star damage, the computed specials' figures | `scripts/read-fighter-attributes.mjs` |
 | the disc: the reflectors' multipliers and the lasers' item scripts — their hitboxes' offsets, and the scale a laser's beam stretches to (`FoxLaserAttr`) | `scripts/read-reflection-data.mjs`; the beam read in `resolveViaItem` (`inLaserBeam`) |
 | the disc: the stages' camera bounds (where the glass counts) and blast zones | `scripts/read-stage-bounds.mjs` |
 | the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs` |
@@ -157,7 +159,8 @@ documented it in forty lines.
   reset; ×0.95 for some airborne states; and the formula's `d` is the hitbox's damage as set, a whole
   number with any smash charge in it. Together these reproduce 99.82% of readable launches to float
   precision (`scripts/probe-launch-residue.mjs`, `OUTSTANDING.md` 2c, "What the game does to a launch
-  after the formula"). Check a launch miss against them before calling it anything else.
+  after the formula"), and the launch rules read it that way, at float precision (`launchModelFits`).
+  Check a launch miss against them before calling it anything else.
 
 ## The error-list trap
 

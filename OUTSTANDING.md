@@ -41,8 +41,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > unchanged; and 2d's laser beam, read off the disc: 197,408 / 35, 82 open labelled, flinchless
 > unchanged; and 2d's turnip hits, two more state changes read in the decomp: 197,414 / 34, 77
 > open labelled, flinchless unchanged; and 2d's point-blank shots, the shooter's back to the victim:
-> **197,415 / 33, 77 open** labelled and **3,473 / 1, 11 open** flinchless. The figures in this
-> paragraph are the ones before them.
+> 197,415 / 33, 77 open labelled and 3,473 / 1, 11 open flinchless; and 2c's launch read the way the
+> game builds it, at float precision: **197,429 / 31, 65 open** labelled and **3,473 / 1, 11 open**
+> flinchless. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -52,9 +53,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,415 / 33, 77 open | 3,473 / 1, 11 open (5 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,429 / 31, 65 open | 3,473 / 1, 11 open (5 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,232 / 20, 58 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,236 / 18, 56 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -102,7 +103,9 @@ error, a down aerial's landing ending into Wait with the stick held down (202212
 leaves one error open instead — two Falcos' lasers vanishing together, which the item rule then
 cannot choose between (20221221T163229 f5): 92,230 / 20, 60 open (`.cache/precision-0-600-lb.txt`).
 2d's turnip hits answer two open hits, each a turnip of the fighter credited going 3 → 1:
-**92,232 / 20, 58 open** (`.cache/precision-0-600-ts.txt`).
+92,232 / 20, 58 open (`.cache/precision-0-600-ts.txt`). 2c's launch read the way the game builds it fixes
+two errors and answers two open hits, every answer that changed checked: **92,236 / 18, 56 open**
+(`.cache/precision-0-600-lmd.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -430,22 +433,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-fo`, `.cache/ledger-full-fo.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-lmd`, `.cache/ledger-full-lmd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 10 | – / 1 | **14** | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 2 | **34** | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 22 | – | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 12 | – / 2 | **17** | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 33 | 77 | 1 / 11 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | **13** | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 2 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 18 | – | **21** | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 8 | – | – | **8** | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 4 | – / 2 | **9** | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 31 | 65 | 1 / 11 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -487,7 +490,14 @@ two lasers together (20260803T171931 f6786). And 2d's turnip hits took six more 
 a turnip of the fighter credited going 3 → 1 or 4 → 1 — one of them an error, a dropped turnip
 (20260629T191232 f5303). And 2d's point-blank shots took three flinchless open hits from the items,
 a Fox's Blaster fired with his back to the victim, and an error from the throws, a Falco's down-throw
-laser 0.1 units off (20260722T104617 f10196).
+laser 0.1 units off (20260722T104617 f10196). And 2c's launch read the way the game builds it answered
+nine of the seventeen, every one right — the two combines, the grounded spike, the Giant Punch, Rollout,
+the Shield Breaker, the needle and down aerial and the Marth up aerial past the reach table by the launch
+rule, the Pikachu and Shine by the two-hit launch rule — and took four from two hits on one frame, one
+from the throws and one from the guesses. It moved one error in: 20250418T230259 f3134, a throw-class
+hit now answered wrongly, a Jigglypuff's down aerial reproducing a launch the Falco's up-throw lasers'
+own hitboxes set. 2c's two old launch errors go open instead — f3906 into the holder class, and the
+Firefox frame-data gap, f5647, into not understood.
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -647,6 +657,8 @@ or the rules learn them.
    `launchFits` and the two-hit launch rule through `launchModelFits` in `src/resolveAttacker.mjs`
    (`recordedLaunchSpeeds` and `combinedLaunchRange` in `src/knockback.mjs`; traction in
    `src/data/ground-friction.json`, read by `scripts/read-fighter-attributes.mjs`). Default unchanged.
+   *Measured and made the default since* (2c, "Shipped since"): labelled 197,415 / 33, 77 open → 197,429 /
+   31, 65 open; replays 1-600 92,232 / 20 → 92,236 / 18; the older replays 145 errors → 130, none new.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1471,8 +1483,8 @@ the time; these are where it does not.
 | | what happens |
 |---|---|
 | `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, which is where "27.55 is two or three hits" came from; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off). **Not ruled out:** the truth is in state 60, a forward smash, and smashes charge — this project's own exact-damage rule allows up to ×1.4 (`SMASH_CHARGE_BOUND`), and 27.55 is 1.31 × 21. **Confirmed since, and fixed:** it was a charged forward smash, and with smash charge modelled (section 2e) the rules answer it right |
-| `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. **Unexplained** |
-| `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default |
+| `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. **Unexplained**. *Open since* (10 Oct 2026): read at float precision ("What the game does to a launch after the formula") the Peach no longer fits, so the rule leaves it — 2e's "Transfer frames" has it as a transfer not settled |
+| `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default. *Open since* (10 Oct 2026): at float precision the forward aerial no longer fits |
 | `Game_20250413T184635` f5895 (`launch`) | arrived with 8b's throw release (0eaddcc): 4.50 damage, the truth 31.6 units away in state 42, the guess 9.1 away. **Explained since, and fixed:** a holder transfer — the Fox was being down-thrown by a Captain Falcon when a hit landed on both; the Falcon took 3, and the Fox 1.50, halved, plus the throw's slot-1 3 (section 2e) |
 
 The explanation first written here for f5784 and f3906, kept for the record:
@@ -1634,6 +1646,27 @@ so not that.
 `launch-redirect` — still compare the formula's speed within 3%. What reading the launch this way
 would buy them is not measured, and a mechanism being right about Melee has not always paid as a
 rule here: the reach cap, the damage ceiling and the side veto were each right and each lost.
+
+> **Shipped since** (10 Oct 2026, at 326cefd measured, then made the default): `launchFits` and the two-hit
+> launch rule read the launch this way, at float precision (`launchModelFits`, `src/resolveAttacker.mjs`;
+> `recordedLaunchSpeeds` and `combinedLaunchRange`, `src/knockback.mjs`; `SDS_NO_LAUNCH_MODEL=1` turns it
+> off). Measured as `SDS_EXPERIMENTS=launch-model-exact`, every answer compared:
+>
+> | | labelled | broken | flinchless |
+> |---|---|---|---|
+> | every scoreable replay | 197,415 / 33, 77 open → **197,429 / 31, 65 open** | unchanged | unchanged |
+> | replays 1-600 (`lastHitBy`) | 92,232 / 20, 58 open → **92,236 / 18, 56 open** | unchanged | — |
+> | older, past 600 (`lastHitBy`) | 523,045 / 145, 334 open → **523,081 / 130, 313 open** | — | — |
+>
+> On the scoreable replays three errors go — a move-timing guess and this section's two old launch errors,
+> f3906 and f5647, which go open — thirteen open hits are answered, all right, nine of them the residue
+> ledger's seventeen, and one open hit is answered wrongly: 20250418T230259 f3134, a Sheik hit by a Falco's
+> up-throw lasers, whose launch the lasers' own hitboxes set and a Jigglypuff's down aerial reproduces by
+> chance — through the combine, whose recovered speed is one number there. On the older replays seventeen
+> errors go and none come: the two-hit launch rule's errors there fall from 12 to 0 and the launch rule's
+> from 5 to 0. The model at the channel's old 3% gave the same outcomes over replays 1700-2000 and is
+> deleted. Made the default and re-measured with no switch set (`.cache/full-lmd`, `.cache/precision-*-lmd.txt`):
+> every answer the same as the arm's.
 
 ## 2d. The labelled hits nobody answers: 235 when mapped
 

@@ -164,7 +164,8 @@ function allow(result) {
 // So did a laser's beam, read off the disc (inLaserBeam; SDS_NO_LASER_BEAM=1).
 // So did two more of a turnip's hit signatures (TURNIP_MORE_SIGNATURES; SDS_NO_TURNIP_SIGNATURES=1).
 // So did a shot fired point-blank, its shooter's back to the victim (FIRING_OVERLAP;
-// SDS_NO_FIRING_OVERLAP=1). Nothing is gated on it at the moment.
+// SDS_NO_FIRING_OVERLAP=1). So did the launch read the way the game builds it, at float precision
+// (launchModelFits; SDS_NO_LAUNCH_MODEL=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -4145,22 +4146,38 @@ function launchFitsBoxes(boxes, victim, victimWas, weight, measured) {
 // its d the damage as the hitbox holds it -- created, adjusted in a later window, charged and cut to
 // a whole number, or a special's computed damage -- then as the game may have turned it: slid along
 // the floor, bounced, cut for an airborne victim, and combined with what was left of the victim's
-// last launch. Behind SDS_EXPERIMENTS=launch-model, at this channel's 3%, and launch-model-exact,
-// at float precision, where the probe reproduces 99.82% of readable launches.
+// last launch -- all of it to float precision, where scripts/probe-launch-residue.mjs reproduces
+// 99.82% of readable launches, against 91% for the formula within 3%. Read as a veto, which a false
+// return here is, that makes "your move cannot have produced this launch" wrong about one time in
+// 550 rather than one in 11.
+//
+// Measured as SDS_EXPERIMENTS=launch-model-exact (10 Oct 2026, at 326cefd), every answer compared
+// (scripts/diff-answers.mjs; .cache/full-lme, .cache/answers-full-lme, .cache/precision-*-lme.txt):
+//
+//   every scoreable replay       labelled 197,415 / 33, 77 open  ->  197,429 / 31, 65 open
+//                                broken and flinchless unchanged
+//   replays 1-600 (lastHitBy)    92,232 / 20, 58 open    ->  92,236 / 18, 56 open
+//   older, past 600 (lastHitBy)  523,045 / 145, 334 open ->  523,081 / 130, 313 open
+//
+// On the scoreable replays three errors go -- two of them OUTSTANDING.md 2c's long-standing launch
+// errors, which go open -- thirteen open hits are answered right, ten of them the residue ledger's
+// seventeen, and one open hit is answered wrong: 20250418T230259 f3134, a Sheik hit by a Falco's
+// up-throw lasers, whose launch the lasers' own hitboxes set (2d's throw class) and a Jigglypuff's
+// down aerial reproduces by chance. On the older replays seventeen errors go and none come; the
+// two-hit launch rule's errors there go from 12 to 0 and this rule's from 5 to 0.
+//
+// The same model at this channel's 3% (SDS_EXPERIMENTS=launch-model) was measured over replays
+// 1700-2000 against both: the same outcomes as float precision, 42,846 / 6, 17 open -> 42,849 / 7,
+// 13 open, three right answers left with other methods. Deleted: the looser band buys nothing.
+// SDS_NO_LAUNCH_MODEL=1 restores the formula within 3%.
 function launchModelOn() {
-  return experiment("launch-model") || experiment("launch-model-exact");
+  return process.env.SDS_NO_LAUNCH_MODEL !== "1";
 }
 function launchModelNear(target, measured) {
-  if (!(target > 0)) return false;
-  return experiment("launch-model-exact")
-    ? Math.abs(target - measured) <= 0.002 * Math.max(target, measured) + 0.002
-    : Math.abs(target - measured) <= LAUNCH_SPEED_TOLERANCE * Math.max(target, measured) + 0.01;
+  return target > 0 && Math.abs(target - measured) <= 0.002 * Math.max(target, measured) + 0.002;
 }
 function launchModelWithin(range, speed) {
-  if (!range) return false;
-  return experiment("launch-model-exact")
-    ? speed >= range.low * 0.998 - 0.002 && speed <= range.high * 1.002 + 0.002
-    : speed >= range.low * (1 - LAUNCH_SPEED_TOLERANCE) - 0.01 && speed <= range.high * (1 + LAUNCH_SPEED_TOLERANCE) + 0.01;
+  return !!range && speed >= range.low * 0.998 - 0.002 && speed <= range.high * 1.002 + 0.002;
 }
 const GROUND_FRICTION = groundFrictionData.friction;
 // The specials whose damage is computed as they run (OUTSTANDING.md 2e, "Damage the hitbox tables do
