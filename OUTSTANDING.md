@@ -34,7 +34,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > from the stage's camera bounds and its point taken off a hit that lands with it, which
 > changes no outcome there; and 8h's glass rule taking the points that count charges, which
 > takes 17 open hits and 2 credits for a point nobody dealt out of the scored populations:
-> **197,397 / 39, 89 open** labelled and **3,470 / 1, 14 open** flinchless. The figures in this
+> 197,397 / 39, 89 open labelled and **3,470 / 1, 14 open** flinchless; and 2e's freeze on a
+> two-hit frame, read as the game builds it — the credited hit's element, the landed float's
+> whole number: **197,399 / 37, 89 open** labelled, flinchless unchanged. The figures in this
 > paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
@@ -45,9 +47,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,397 / 39, 89 open | 3,470 / 1, 14 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,399 / 37, 89 open | 3,470 / 1, 14 open (6 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,226 / 23, 61 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,228 / 22, 60 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -86,8 +88,10 @@ does 2e's reading of reflected projectiles and late Fox lasers (`.cache/precisio
 22 labelled answers move to exact damage, each to the same player. Nor does 8h's glass point taken
 off a hit's damage (`.cache/precision-0-600-gc.txt`): 14 labelled answers move to exact damage,
 each to the same player, section 2e's 3.43 among them. 8h's glass rule, taking the points the
-glass's count charges, takes three open points out as the glass: **92,226 / 23, 61 open**
-(`.cache/precision-0-600-gl.txt`).
+glass's count charges, takes three open points out as the glass: 92,226 / 23, 61 open
+(`.cache/precision-0-600-gl.txt`). 2e's freeze on a two-hit frame fixes one error and answers one
+open hit, each checked on its frames, and moves one right answer to the two-hit launch rule:
+**92,228 / 22, 60 open** (`.cache/precision-0-600-thf.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -415,22 +419,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-gld`, `.cache/ledger-full-gld.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-thf`, `.cache/ledger-full-thf.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | **3** | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 9 | 33 | – / 5 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 5 | 23 | – | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 11 | – | – | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 13 | – / 2 | **18** | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 39 | 89 | 1 / 14 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 4 | 11 | – / 1 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 9 | 33 | – / 5 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 5 | 23 | – | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | **9** | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 13 | – / 2 | **18** | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 37 | 89 | 1 / 14 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -459,6 +463,9 @@ five flinchless points on a fighter whose own freeze began on the frame, which h
 a data gap (three), in flight (one) and not understood (one). Two of those five froze landing a
 hit of their own on somebody else on that frame (a Fox's up special for 14.00, a Fox's back aerial
 for 11.40); on the other three nobody else took damage, and what froze them is not identified.
+And 2e's freeze on a two-hit frame, read as the game builds it, took two from the third pass's
+guesses (`guessIdle`), each a Fox's Shine landing with a second fighter's larger hit, the Shine
+credited and its element setting the freeze (20260708T185639 f2350, 20260803T163756 f2436).
 
 **The plan.**
 
@@ -499,6 +506,14 @@ for 11.40); on the other three nobody else took damage, and what froze them is n
    answer and lose an error.* And the glass rule takes the points the count charges (8h, "The
    glass rule takes the count's points — shipped", 9 Oct 2026): 17 open hits and 2 credits for a
    point nobody dealt leave the scored populations, no error changes.
+8. **The freeze on a two-hit frame** (2e, "The freeze on a two-hit frame"): the game takes the
+   freeze's damage from the largest hit and its electric multiplier from the hit it credits, and
+   truncates the float each hit lands. *Built and shipped, 9 Oct 2026*: six errors fixed and four
+   open hits answered across the three populations, none broken. Left open by it: the crouch read
+   off the frame before, wrong both ways (380 of 2,360 crouching then froze in full; 463 not
+   crouching froze two thirds); 34 frames with an electric-length freeze and no electric candidate
+   on the scoreable replays; and the band where one staled hit just under a whole number and two
+   hits freeze the same, which only the candidates' exact floats can tell apart.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -866,6 +881,14 @@ One detail worth keeping straight. The crouch check is on the motion state being
 different state sets and different constants (`x1A0` for the freeze, and the ×2/3 on
 knockback measured separately), and conflating them would make one of the figures
 untraceable.
+
+And the state checked is the one the hit *resolves* in, which the replay's frame before does not
+always show. Measured since (`scripts/probe-freeze-truncation.mjs`, 9 Oct 2026, every scoreable
+replay's one-hit frames): of victims in Squat or SquatWait the frame before, 380 of 2,360 froze in
+full; all 162 in SquatRv froze in full, the state not shortened; and 463 victims crouching in
+neither frame froze two thirds, each the frame before in a state a crouch can begin from. A crouch
+begun or left on the hit's own frame fits — inferred, not checked — and every rule here reads the
+crouch off the frame before (2e, "The freeze on a two-hit frame").
 
 ## 2c. A fourth channel: what the victim's own launch says
 
@@ -2010,7 +2033,10 @@ its frames:
   both freezing 13 — the freeze of 18, 9, times 1.5: the aerial is electric in the data. The split
   never asks: its test that the freeze shows more than one hit compares the freeze with a plain
   hit of the frame's sum (24 freezes 11), and an electric larger hit freezes more than that (read
-  in `resolveViaTwoSourceSplit`, not yet changed or measured).
+  in `resolveViaTwoSourceSplit`, ~~not yet changed or measured~~ *changed since, 9 Oct 2026: the
+  split asks there now and answers both victims right, before move timing asks, so the ceiling no
+  longer decides them — inferred from the chain's order, not re-measured at 1.01; "The freeze on a
+  two-hit frame", below*).
 - **A charged up smash and a down smash on one victim** (20220504T173444 f4744): a Fox's up
   smash, 21.52 — 18 × 1.196, the charge read off the hold and the same 21.52 it dealt a
   Jigglypuff seven frames before — caught a Peach while the Fox was still frozen, and a Pikachu's
@@ -2030,6 +2056,10 @@ its frames:
 So 1.01 is better wherever the record scores and on replays 1-600 even, and on the older replays
 it trades six right answers for three errors, each of the six a gap now named. The ceiling stays
 at 1.15. **Still the user's choice.**
+
+> **Since** (9 Oct 2026, "The freeze on a two-hit frame", below): the first two of the six, f475's
+> victims, are answered by the split now, ahead of move timing; the other four stand. The ceiling
+> has not been re-measured since.
 
 ### Two sources on one frame, split the way the game builds the frame — shipped
 
@@ -2069,6 +2099,119 @@ why a damage ceiling could never settle these, only refuse one side of them.
 is not among the candidates — an item or projectile, a multi-hit move's owner already frozen
 from its earlier hit, Nana — and the chain answers 622 of them right on other evidence. Those
 are what the ceiling still decides on, and what widening the split would take from it.
+
+### The freeze on a two-hit frame: the credited hit's element, the landed float's whole number — shipped
+
+The two rules above ask first whether the victim's freeze shows more than one hit, and they
+compared it only with one plain hit of the frame's damage. The game builds the freeze out of two
+different hits (`Fighter_procCollResolve`, `ftColl_8007A06C`, `ftCommon_CalcHitlag`; ftcoll.c,
+fighter.c and ftcommon.c read through gh api at 79b13a3): the damage is the largest hit's whole
+damage (`x183C_applied`), and the multiplier — 1.5 for an electric hit, `x1A4` — is set from the
+element of the hit it **credits**, the largest knockback. So an electric credited hit freezes the
+victim longer than any plain hit of the frame's damage could, which the test never asked; and the
+split took each split's freeze from its larger hit's element.
+
+**What the freeze's damage is, measured** (`scripts/probe-freeze-truncation.mjs`, every scoreable
+replay's one-hit frames: the record's attacker the only fighter freezing fresh, the victim not
+crouching or held, the attacker's options at both stale factors): the float the hit lands — its
+hitbox's damage times the stale factor, in float32 — truncated. A staled hit often lands a hair
+under a whole number: a Fox back aerial at 0.79999995 lands 11.9999990, which the percent shows as
+12.000000, and freezes 6, trunc 11's. Trunc of the attacker's exact float gives the freeze on
+**126,349 of 126,815**; 463 of the rest froze two thirds of it (the crouch, below); 3 are not
+understood. The rules read the frame's sum as `trunc(sum − 0.005)`: near a whole number that is
+wrong on 28,162 of 64,892 — every fresh multiple of 3 — but always **short**, which a "fewer than
+one hit" test can afford and a "longer than one" test cannot (against it, 31,772 frames looked
+longer than one plain hit). The nearest whole number is wrong the other way, always long, on 45 of
+the 88 that landed just under one.
+
+> **Measured and dropped, so it is not retried:** the nearest whole number for the "fewer than one
+> hit" test too — built first, on the reading that the old `trunc(sum − 0.005)` was an off-by-one,
+> and caught by the launch rule's probe before any measurement. In the launch rule's test (`scripts/probe-two-hits.mjs --whole-fix`, its header) it admitted 170 more
+> hits and the launch picked one candidate on 65 of them, two wrongly; 46 of the 65 were one staled
+> hit just under the whole number, freezing as trunc of its exact float gives — one of the two
+> wrong picks among them, a Falco down aerial's 8.9999990 — and the other a staled Peach back
+> throw's. On the split (`--upper`) it asked 91 more hits and credited one more, the record's
+> attacker, which the chain already answered.
+
+**The crouch, measured in the same probe.** The freeze is cut to two thirds, after the electric
+multiplier (2b), for the motion state the hit *resolves* in, Squat or SquatWait — and the frame
+before does not always show it. Of victims crouching then, **380 of 2,360 froze in full** (219 of
+1,301 from Squat, 161 of 1,059 from SquatWait), and all 162 in SquatRv, which the game does not
+shorten for, froze in full; and the 463 above froze two thirds with no crouch in either frame, each
+in a state the frame before that a crouch can begin from — standing, walking, landing, the end of
+an attack, a getup, a tech, a roll. That fits a crouch begun or left on the hit's own frame, which
+neither frame's post state shows: inferred, not checked. The rules still read the crouch off the
+frame before, so a freeze test can be off by the crouch either way — a lead, not built.
+
+**Built:** both rules also ask where the freeze is longer than any one plain hit of the sum —
+uncrouched, at its nearest whole number — and is not what one electric hit of it gives at either
+reading of the sum, crouched or not, where a candidate has an electric hitbox; the split takes
+each split's freeze multiplier from the hit it credits, and truncates each split's larger hit at
+its own float (it read `trunc(larger + 1e-6)`, which takes 11.9999990 for 12). The "fewer than one
+hit" test keeps `trunc(sum − 0.005)`. `SDS_NO_TWO_HIT_FREEZE=1` turns it off.
+
+**Probed first**, every scoreable replay, as built: the split (`scripts/probe-two-source-split.mjs`)
+credits one fighter on **169 hits rather than 157, the record's attacker on 168 against 156** — on
+every new one — two of the new ones answered wrongly by the chain today; the frames with an
+electric-length freeze and no electric candidate number 34. The launch rule's test asks 12 more
+hits, the launch fitting one candidate on 7, the record's attacker on all 7, and its wrong picks
+stay the same ten.
+
+**Measured** as `SDS_EXPERIMENTS=two-hit-freeze` (9 Oct 2026, at e8a40f8; `.cache/full-thf`,
+`.cache/precision-*-thf.txt`), every answer compared (`scripts/diff-answers.mjs`, `.cache/answers-gl`
+and `-thf`, `.cache/answers-older-gl` and `-thf`):
+
+| | labelled | broken | flinchless |
+|---|---|---|---|
+| every scoreable replay | 197,397 / 39, 89 open → **197,399 / 37, 89 open** | unchanged | unchanged |
+| replays 1-600 (`lastHitBy`) | 92,226 / 23, 61 open → **92,228 / 22, 60 open** | unchanged | — |
+| older, past 600 (`lastHitBy`) | 523,017 / 149, 358 open → **523,023 / 146, 355 open** | — | — |
+
+27 answers changed, **every one checked on its frames**: six errors fixed, all by the two-hit launch
+rule, and four open hits answered, all by the split; none broken; seventeen the same player by
+another method. 26 are an electric credited hit — a Fox's or a Falco's Shine, a Captain Falcon's
+knee, a Ganondorf's down aerial, a Pikachu's down smash — landing with a second hit, the victim
+freezing at the larger hit's whole damage times 1.5:
+
+- **A Shine and another fighter's hit on one victim, the larger damage the other hit's.** A Captain
+  Falcon's forward aerial (15.30) and a Fox's Shine (5.00) land on a Marth together, the Shine
+  hitting the Falcon too: 20.30, froze 12 — 15's 8 times 1.5 (20260708T185639 f2350; move timing
+  had named the Falcon). The same at 20260803T163756 f2436 (a Jigglypuff's forward aerial, 6.51,
+  and the Shine's 5.00: froze 7, 6's 5 × 1.5), 20230106T171552 f7710 (a Sheik's forward aerial,
+  10.40, and the Shine's 4.15: froze 9) and 20220423T221020 f4578 (a Luigi's 12.00 and a Falco's
+  Shine, 7.52: froze 10); and at 20221219T205934 f5741, two Foxes trading neutral aerials while a
+  third shines one of them: 13.55, froze 9, which only the neutral aerial's 9.00 and the Shine
+  staled to 4.55 give. Errors all five, each split exact at the stale tables' factors. The sixth
+  is the same with a Pikachu's down smash, 2.00, credited by knockback over a Ganondorf's up
+  aerial, 11.16: froze 9, 11's 6 times 1.5, which the down smash's stronger hitbox (knockback 77
+  against the up aerial's 57 or 69) gives and its weaker would not (20230112T024436 f7723).
+- **A Ganondorf down aerial with a second hit**, freezing at the down aerial's whole damage times
+  1.5: fresh, 22's 10, 15, open on a resting Jigglypuff twice (20230110T213643 f4180,
+  20230114T210343 f437) and answered by the split now, and once with a Marth's 4.00, the same
+  player by another method (20230112T025834 f847); staled to 18.26, 18's 9, 13, on the two
+  victims of 20220310T001540 f475 — the first of the 1.01 ceiling's six losses (above) — right by
+  move timing before and by the split now.
+- **The credited hit's element in a split the old test already asked**: a Falco's Shine, 7.92,
+  knockback 156, credited over a Jigglypuff's larger forward aerial, 8.52, knockback 132, on a
+  Sheik — the freeze 8's 5 times 1.5, 7, where the old per-split check took the forward aerial's
+  element and predicted 5, rejecting the only split (20221213T231144 f6509, open before).
+- **The rest, each the same player by another method.** A Shine and damage no fighter froze for
+  on eight: on six a Sheik in her neutral special's states (344, 348: `FtMoveId_SpecialN` by
+  `src/data/move-ids.json`), on one a Sheik landing who had hit the victim three frames before,
+  on one a Falco landing — so needles and a laser by the states and the arithmetic, not checked
+  against the item data. A Shine and a Jigglypuff's
+  neutral or forward aerial on three, and a Jigglypuff's up throw on one. A Captain Falcon's knee
+  with a Sheik's up tilt (20260711T160438 f5156), and on a fighter a Sheik was throwing
+  (20220422T224353 f4853).
+
+The 27th is not electric: a split whose larger hit, a Mario's forward aerial, lands 15.0000, which
+the frame's sum, carrying the percent's float noise, had put a hair under 15 — read as 14, a freeze
+of 7 against the 8 observed (20230114T174707 f3286, open before).
+
+The ledger: 143 → **141**, the two errors on the scoreable replays both from the third pass's
+`guessIdle` (`.cache/ledger-full-thf.txt`). Made the default and re-measured with no switch set
+(`.cache/full-thd`, `.cache/precision-0-600-thd.txt`, `.cache/answers-thd`): every list the same,
+and all 303,712 answers.
 
 ### Transfer frames: the credit is the hit's, not the transfer's
 

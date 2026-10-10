@@ -155,7 +155,9 @@ function allow(result) {
 // holding bit (resolveViaCommandGrabHolder), and each player's character as the
 // frame records it (resolveAttacker, below), both of which became the default.
 // So did the magnifying glass's point taken off a frame's damage wherever it is
-// read as a hit's (hitDamage, src/magnifyingGlass.mjs; SDS_NO_GLASS_CHARGE=1).
+// read as a hit's (hitDamage, src/magnifyingGlass.mjs; SDS_NO_GLASS_CHARGE=1), and
+// the freeze read on a two-hit frame as the game builds it -- the credited hit's
+// element, the landed float's whole number (twoHitFreeze; SDS_NO_TWO_HIT_FREEZE=1).
 // Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -3959,6 +3961,85 @@ function launchFitsBoxes(boxes, victim, victimWas, weight, measured) {
  * Trying to OUTRANK an existing answer with the same signal is a different and
  * much worse trade, and is measured separately: see launchPointsElsewhere.
  */
+// The freeze that shows two hits on one frame, read as the game builds it (SDS_NO_TWO_HIT_FREEZE=1
+// turns it off). Fighter_procCollResolve freezes the victim for ftCommon_CalcHitlag of the largest
+// hit's whole damage (x183C_applied) times the multiplier ftColl_8007A06C sets from the element of
+// the hit it credits -- the largest knockback (ftcoll.c at 79b13a3) -- so the damage and the element
+// can come from different hits. The two rules below compared the freeze only with one plain hit of
+// the frame's damage, and so:
+//
+//   - an electric credited hit, which freezes the victim longer than any plain hit of the sum
+//     can, was never asked. Asked here where the freeze is longer than any one plain hit of the
+//     sum and is not what one electric hit of it gives, and a candidate has an electric hitbox;
+//   - each split's freeze took its larger hit's element; here, the credited hit's.
+//
+// "Any" because the sum and the crouch can each be read two ways. The game truncates each hit's
+// landed float -- the hitbox's damage times its stale factor, in float32 -- and a staled hit often
+// lands a hair under a whole number: a Fox back aerial at 0.79999995 lands 11.9999990, which the
+// percent shows as 12.000000, and freezes 6, trunc 11's. Over every scoreable replay's one-hit
+// frames, trunc of the attacker's exact float gives the freeze on 126,349 of 126,815, and 463 of
+// the rest froze two thirds of it (scripts/probe-freeze-truncation.mjs). Near a whole number the
+// rules' trunc(sum - 0.005) is wrong on 28,162 of 64,892, every one short -- every fresh multiple of
+// 3 -- which "fewer than one hit" can afford and "longer than one" cannot; the nearest whole number
+// is wrong only ever long (45 of 88, the staled ones). And the freeze is shortened for the motion
+// state the hit resolves in, which the frame before does not always show: of victims crouching
+// then, 380 of 2,360 froze in full, as the 463 froze two thirds without (the same probe). So the
+// electric test asks for longer than one plain, uncrouched hit of the sum at its nearest whole
+// number, and leaves out one electric hit at either reading of the sum, crouched or not.
+//
+// Each split's larger hit is truncated at its own float, as the game truncates it, where the split
+// read trunc(larger + 1e-6) -- 11.9999990 as 12.
+//
+// Probed first, every scoreable replay: the split (scripts/probe-two-source-split.mjs) credits one
+// fighter on 169 hits rather than 157, the record's attacker on 168 against 156 -- on every new
+// one; this rule's test (scripts/probe-two-hits.mjs --strict) asks 12 more hits, the launch fitting
+// one candidate on 7, the record's attacker on all 7. Measured as SDS_EXPERIMENTS=two-hit-freeze
+// (9 Oct 2026, at e8a40f8), every answer compared (scripts/diff-answers.mjs):
+//
+//   labelled hits     197397 right, 39 wrong, 89 open   ->  197399, 37, 89   broken, flinchless unchanged
+//   replays 1-600     92226, 23, 61 open                ->  92228, 22, 60
+//   older, past 600   523017, 149, 358 open             ->  523023, 146, 355
+//
+// 27 answers changed, every one checked on its frames: six errors fixed, all by this rule, and
+// four open hits answered, all by the split; none broken; the other seventeen the same player by
+// another method. 26 are an electric credited hit -- a Fox's or a Falco's Shine, a Captain Falcon's
+// knee, a Ganondorf's down aerial, a Pikachu's down smash -- landing with a second hit, the victim
+// freezing at the larger hit's whole damage times 1.5. One of those the old test asked already and
+// no split fitted: a Falco's Shine, 7.92, credited over a Jigglypuff's larger forward aerial, 8.52,
+// the freeze 8's times 1.5 (20221213T231144 f6509). The 27th is a split whose larger hit lands
+// 15.0000, which the sum's float noise had read as 14 (20230114T174707 f3286).
+function twoHitFreeze() {
+  return process.env.SDS_NO_TWO_HIT_FREEZE !== "1";
+}
+/** The whole numbers a frame's damage can truncate from (see above): the lower, and the nearest. */
+function lowerWhole(d) {
+  return d - 0.005 <= 0 ? 0 : Math.trunc(d - 0.005) || 1;
+}
+function nearestWhole(d) {
+  return d < 0.005 ? 0 : Math.floor(d + 0.005) || 1;
+}
+/** Longer than any one plain hit of the sum, and not what one electric hit of it gives, at either reading of the sum or of the crouch (see above). */
+function electricLength(freeze, sum) {
+  const wholes = [lowerWhole(sum), nearestWhole(sum)];
+  return freeze > hitlagForWhole(nearestWhole(sum), false, false) && !wholes.some((D) => [false, true].some((crouching) => freeze === hitlagForWhole(D, true, crouching)));
+}
+/** Does a candidate's attack carry an electric hitbox: a fighter who froze fresh or clanked on the frame, not guarding, read at their attack. */
+function electricCandidate(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const frame = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  return playerIndices.some((j) => {
+    if (j === victimIndex) return false;
+    const now = frame?.players[j]?.post;
+    const was = prev?.players[j]?.post;
+    if (!now || !was) return false;
+    const clanked = REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId);
+    if (!freshHitlag(now, was) && !clanked) return false;
+    if (inRange(now.actionStateId, GUARD_RANGE) || inRange(was.actionStateId, GUARD_RANGE)) return false;
+    const state = hitDamage(now, was) > 0.001 || clanked ? was.actionStateId : now.actionStateId;
+    return (getMoveHitboxes(infoFor(characterByIndex?.get(j))?.name, state) ?? []).some((box) => box.element === "electric");
+  });
+}
+
 // Two hits on one frame, settled by the launch the victim took.
 //
 // When more than one hit lands on a fighter on one frame, ftColl_8007A06C computes the
@@ -4017,11 +4098,13 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   const hurt = (j) => hitDamage(P(frame, j), P(prev, j)) > 0.001;
   const fresh = (j) => freshHitlag(P(frame, j), P(prev, j));
   // More than one hit: one hit of this damage freezes for (int)(D/3 + 3), D its whole
-  // number, and for (int)(that x 2/3) on a crouching victim (ftCommon_CalcHitlag).
-  const whole = sum - 0.005 <= 0 ? 0 : Math.trunc(sum - 0.005) || 1;
-  const base = Math.trunc(whole * Math.fround(1 / 3) + 3);
-  const oneHit = SQUAT_STATES.includes(vWas.actionStateId) ? Math.trunc(base * (2 / 3)) : base;
-  const twoByFreeze = freshHitlag(vNow, vWas) && vNow.hitlagRemaining < oneHit;
+  // number, and for (int)(that x 2/3) on a crouching victim (ftCommon_CalcHitlag) -- half again
+  // where the credited hit is electric (the two-hit freeze, above).
+  const crouched = SQUAT_STATES.includes(vWas.actionStateId);
+  const oneHit = hitlagForWhole(lowerWhole(sum), false, crouched);
+  const electricFreeze =
+    twoHitFreeze() && electricLength(vNow.hitlagRemaining, sum) && electricCandidate(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
+  const twoByFreeze = freshHitlag(vNow, vWas) && (vNow.hitlagRemaining < oneHit || electricFreeze);
   const twoByAttackers = others.filter((j) => fresh(j) && !hurt(j)).length >= 2;
   if (!twoByFreeze && !twoByAttackers) return null;
   // Not where the holder transfer replaced the victim's launch.
@@ -4117,8 +4200,11 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
   const heldOrThrown = (s) => inRange(s, [0xdf, 0xe8]) || inRange(s, [0xef, 0xf2]) || inRange(s, [266, 304]);
   if (heldOrThrown(vWas.actionStateId) || heldOrThrown(vNow.actionStateId)) return null;
   const crouching = SQUAT_STATES.includes(vWas.actionStateId);
-  const whole = sum - 0.005 <= 0 ? 0 : Math.trunc(sum - 0.005) || 1;
-  if (!(vNow.hitlagRemaining < hitlagForWhole(whole, false, crouching))) return null;
+  const plainOne = hitlagForWhole(lowerWhole(sum), false, crouching);
+  // An electric credited hit (the two-hit freeze, above), asked only where a candidate has an
+  // electric hitbox.
+  const electricFreeze = twoHitFreeze() && electricLength(vNow.hitlagRemaining, sum);
+  if (!(vNow.hitlagRemaining < plainOne) && !electricFreeze) return null;
   const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
   if (weight == null) return null;
   const percent = Math.trunc(vWas.percent) + sum;
@@ -4149,6 +4235,7 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     for (const box of boxes) for (const f of factors) options.push({ lo: Math.fround(box.damage * f), box, charge });
     if (options.length) hits.set(j, options);
   }
+  if (electricFreeze && ![...hits.values()].some((options) => options.some((o) => o.box.element === "electric"))) return null;
   const candidates = [...hits.keys()];
   const credited = new Set();
   let splits = 0;
@@ -4161,11 +4248,20 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
           if (lo > hi + EXACT_DAMAGE_TOLERANCE) continue;
           const xa = Math.min(Math.max((lo + hi) / 2, ha.lo), ha.lo * ha.charge);
           const xb = sum - xa;
-          const largerBox = xa >= xb ? ha.box : hb.box;
-          if (hitlagForWhole(Math.trunc(Math.max(xa, xb) + 1e-6), largerBox.element === "electric", crouching) !== vNow.hitlagRemaining) continue;
-          splits++;
+          // Each hit's landed damage: under the two-hit freeze (above), a hit that does not charge
+          // lands its option's own float, truncated as the game truncates it; a charged smash, and
+          // every hit without it, the split's, read a hair over.
+          const landedA = twoHitFreeze() && ha.charge === 1 ? ha.lo : xa + 1e-6;
+          const landedB = twoHitFreeze() && hb.charge === 1 ? hb.lo : xb + 1e-6;
+          const largerBox = landedA >= landedB ? ha.box : hb.box;
           const kbA = knockbackUnits(ha.box, ha.box.damage * (ha.charge > 1 ? xa / ha.lo : 1), percent, weight);
           const kbB = knockbackUnits(hb.box, hb.box.damage * (hb.charge > 1 ? xb / hb.lo : 1), percent, weight);
+          // The freeze's multiplier is the credited hit's element, and its damage the larger hit's
+          // whole number (the two-hit freeze, above).
+          const elementBox = twoHitFreeze() && kbA != null && kbB != null ? (kbA >= kbB ? ha.box : hb.box) : largerBox;
+          const larger = Math.trunc(Math.max(landedA, landedB)) || 1;
+          if (hitlagForWhole(larger, elementBox.element === "electric", crouching) !== vNow.hitlagRemaining) continue;
+          splits++;
           if (kbA == null || kbB == null) continue;
           credited.add(Math.abs(kbA - kbB) < KNOCKBACK_TIE ? "tie" : kbA > kbB ? candidates[a] : candidates[b]);
         }

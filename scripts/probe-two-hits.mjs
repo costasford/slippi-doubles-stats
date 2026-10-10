@@ -47,11 +47,40 @@
 // because there the launch is the holder's slot-1 hitbox (ftCo_800DE854) while the credit
 // stays with whoever's hit won.
 //
+// A reading of "the freeze shows more than one hit", off unless asked, tested on the split first
+// (scripts/probe-two-source-split.mjs, OUTSTANDING.md 2e):
+//
+//   --electric also counts a freeze longer than one plain, uncrouched hit of the sum at its nearest
+//     whole number, but not one electric hit of the sum at either reading, crouched or not (the
+//     crouch read off the frame before is wrong both ways: scripts/probe-freeze-truncation.mjs),
+//     where a candidate has an electric hitbox: ftColl_8007A06C takes the freeze's multiplier from the credited hit's
+//     element (ftcoll.c at 79b13a3), so an electric credited hit freezes the victim past what any
+//     plain reading allows. The population mode counts apart the hits only it admits.
+//     Measured as resolveViaTwoHitLaunch is built (--strict, every scoreable replay, 9 Oct 2026):
+//     12 more hits admitted, the launch fitting one candidate on 7 -- the record's attacker on
+//     all 7, a Fox's Shine or a Captain Falcon's knee each time -- and the wrong picks the same
+//     10 as without it; of the other five, three are transfer frames, left alone.
+//
+// Two readings of the sum, because the game truncates each hit's landed float and a staled hit
+// often lands a hair under a whole number: a Fox back aerial at 0.79999995 lands 11.9999990, which
+// the percent shows as 12.000000, and freezes 6. The test's trunc(sum - 0.005) is wrong only ever
+// short -- every fresh multiple of 3 -- which "fewer than one hit" can afford, and "longer than one"
+// cannot (scripts/probe-freeze-truncation.mjs measures it).
+//
+// Tried and dropped: --whole-fix, the nearest whole number for the test as well. Every scoreable
+// replay: it admitted 170 hits, and the launch picked one candidate on 65 of them, two wrongly.
+// Of the 65, 46 are one staled hit by the record's attacker, its exact float equal to the sum, just
+// under the whole number, and freezing as trunc of it gives -- one of the two wrong picks among them
+// (20260629T193435 f1521, a Falco down aerial at 0.74999994: 8.9999990, froze 5) -- and the other
+// wrong pick is a staled throw's (20260806T194202 f3715, a Peach back throw's 9.00 freezing 5, the
+// launch fitting a Fox who was hit on the frame himself). Ten integer sums no single hit explains,
+// and the seven others were the electric reading's.
+//
 // Reads the frame cache only. Names a replay by Slippi's timestamp, or a hash where the
 // file was renamed (scripts/lib/replay-label.mjs).
 //
 // Usage: node scripts/probe-two-hits.mjs <ledger.json> [--list] [folder]
-//        node scripts/probe-two-hits.mjs --population [--from N --limit N] [--list] [folder]
+//        node scripts/probe-two-hits.mjs --population [--from N --limit N] [--list] [--electric] [folder]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,6 +121,12 @@ const oneHitFreeze = (whole, crouching) => {
   return crouching ? Math.trunc(base * (2 / 3)) : base;
 };
 const envDamage = (d) => (d <= 0 ? 0 : Math.trunc(d) || 1);
+const ELECTRIC = args.includes("--electric");
+const nearestWhole = (d) => (d < 0.005 ? 0 : Math.floor(d + 0.005) || 1);
+const electricFreeze = (whole, crouching) => {
+  const scaled = Math.trunc(Math.trunc(whole * Math.fround(1 / 3) + 3) * 1.5);
+  return crouching ? Math.trunc(scaled * (2 / 3)) : scaled;
+};
 
 /** Everything both modes ask of one victim on one frame. `always` are candidates regardless. */
 function assess(game, k, v, always = []) {
@@ -118,10 +153,22 @@ function assess(game, k, v, always = []) {
   const others = game.settings.players.map((p) => p.playerIndex).filter((j) => j !== v && P(k, j) && P(k - 1, j));
   const connected = others.filter((j) => fresh(j) && !hurt(j));
   const victimFroze = fresh(v);
-  const freezeSaysTwo = victimFroze && (vNow.hitlagRemaining ?? 0) < oneHitFreeze(envDamage(sum - 0.005), squat);
-  const twoHits = freezeSaysTwo || connected.length >= 2;
   const shielding = (j) => inRange(P(k, j).actionStateId, GUARD) || inRange(P(k - 1, j).actionStateId, GUARD);
   const ids = others.filter((j) => always.includes(j) || ((fresh(j) || clanked(j)) && !(STRICT && shielding(j))));
+  const observed = vNow.hitlagRemaining ?? 0;
+  const lower = envDamage(sum - 0.005);
+  const upper = nearestWhole(sum);
+  const oldTwo = (victimFroze && observed < oneHitFreeze(lower, squat)) || connected.length >= 2;
+  const electricCandidate = () => ids.some((j) => (getMoveHitboxes(nameOf(j), hurt(j) || clanked(j) ? P(k - 1, j).actionStateId : P(k, j).actionStateId) ?? []).some((b) => b.element === "electric"));
+  const electricTwo =
+    ELECTRIC &&
+    victimFroze &&
+    observed > oneHitFreeze(upper, false) &&
+    ![lower, upper].some((D) => [false, true].some((c) => observed === electricFreeze(D, c))) &&
+    electricCandidate();
+  const freezeSaysTwo = (victimFroze && observed < oneHitFreeze(lower, squat)) || electricTwo;
+  const twoHits = freezeSaysTwo || connected.length >= 2;
+  const newlyAdmitted = twoHits && !oldTwo;
   // A transfer frame: the victim held or thrown, a holder in the matching state launched.
   const held = inRange(vWas.actionStateId, HELD_LINKED);
   const thrownBy = THROW_STATES[THROWN_STATES.indexOf(vWas.actionStateId)];
@@ -165,7 +212,7 @@ function assess(game, k, v, always = []) {
     if (fit.length === 1) bPick = fit[0].j;
     if (fit.length > 1 && fit.every((c) => c.lo === c.hi && Math.abs(c.lo - fit[0].lo) < 1e-6)) tiePick = Math.min(...fit.map((c) => c.j));
   }
-  return { sum, percent, measured, twoHits, cands, aPick, aWhy, bPick, bWhy, tiePick };
+  return { sum, percent, measured, twoHits, newlyAdmitted, cands, aPick, aWhy, bPick, bWhy, tiePick };
 }
 
 const count = { n: 0, a: { right: 0, wrong: 0, overlap: 0, noData: 0 }, b: { right: 0, wrong: 0, several: 0, none: 0, silent: 0, transfer: 0 }, tie: { right: 0, wrong: 0 } };
@@ -212,6 +259,7 @@ if (!POPULATION) {
     return true;
   };
   let games = 0;
+  var newly = new Map();
   for (const file of walk(ROOT).slice(FROM, LIMIT)) {
     const game = fc.read(dir, file);
     if (!game || !game.settings?.players || game.settings.players.length < 3 || !atLeast(game.settings.slpVersion, "3.16.0")) continue;
@@ -229,11 +277,18 @@ if (!POPULATION) {
         const r = assess(game, k, v);
         if (!r.twoHits) continue;
         record(r, truth);
-        if (LIST && r.bWhy === "pick" && r.bPick !== truth) lines.push(`B WRONG ${describe(replayLabel(path.basename(file)), k, v, r, truth, null)}`);
+        if (r.newlyAdmitted) {
+          const key = r.bWhy === "pick" ? (r.bPick === truth ? "one fits: right" : "one fits: WRONG") : r.bWhy;
+          newly.set(key, (newly.get(key) ?? 0) + 1);
+          if (LIST && r.bWhy === "pick") lines.push(`NEW B ${r.bPick === truth ? "right" : "WRONG"} ${describe(replayLabel(path.basename(file)), k, v, r, truth, null)}`);
+        }
+        if (LIST && r.bWhy === "pick" && r.bPick !== truth && !r.newlyAdmitted) lines.push(`B WRONG ${describe(replayLabel(path.basename(file)), k, v, r, truth, null)}`);
       }
     }
   }
-  console.log(`${games} scoreable games; ${count.n} hits the record names an attacker for where the frame shows more than one hit (* the record's attacker)\n`);
+  console.log(`${ELECTRIC ? "[--electric] " : ""}${games} scoreable games; ${count.n} hits the record names an attacker for where the frame shows more than one hit (* the record's attacker)`);
+  if (ELECTRIC) console.log(`  admitted only by the new reading: ${[...newly.values()].reduce((a, b) => a + b, 0)} -- (B) ${[...newly].map(([key, n]) => `${key} ${n}`).join(", ")}`);
+  console.log("");
 }
 console.log(`(A) larger knockback   right ${count.a.right}, wrong ${count.a.wrong}; ranges overlap ${count.a.overlap}, a candidate without hitbox data ${count.a.noData}`);
 console.log(`(B) measured launch    one candidate fits: right ${count.b.right}, wrong ${count.b.wrong}; several fit ${count.b.several}, none fit ${count.b.none}, launch too small to read ${count.b.silent}${STRICT ? `, transfer frames left alone ${count.b.transfer}` : ""}`);

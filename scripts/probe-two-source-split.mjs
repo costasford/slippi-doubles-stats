@@ -30,11 +30,65 @@
 // SDS_DISABLE_METHODS=instance). Not modelled: a held or thrown victim (the transfer and the
 // halving, their own mechanisms), items as either source, more than two hits.
 //
+// Two readings of the freeze, off unless asked, from ftColl_8007A06C (ftcoll.c, read through gh api
+// at 79b13a3 on 9 Oct 2026): it takes the element of the hit it credits -- the largest knockback --
+// into the victim's freeze multiplier, while the damage the freeze is computed from is the largest
+// hit's (x183C_applied), so the two can come from different hits.
+//
+//   --electric asks also where the freeze is longer than one plain hit of the frame's damage gives
+//     -- which no plain hits can do -- but not what one electric hit of it gives, and a candidate
+//     has an electric hitbox: an electric credited hit, which the test above cannot see (OUTSTANDING.md
+//     2e, the ceiling at 7823135). Those frames are counted under "electric freeze".
+//   --credited-element takes each split's freeze multiplier from the hit it credits rather than from
+//     its larger hit.
+//   --truth lastHitBy scores against the victim's lastHitBy instead of the record, for the replays
+//     older than 3.16.0, masking it alone as scripts/validate-precision.mjs does.
+//
+// And two of the damage the freeze is computed from. The game truncates each hit's landed damage,
+// a float32 -- the hitbox's damage times its stale factor -- and a staled hit often lands a hair
+// under a whole number: a Fox back aerial at 0.79999995 lands 11.9999990, which the percent shows
+// as 12.000000, and freezes 6, trunc 11's. So a sum near a whole number N can be either side of it.
+// Measured by scripts/probe-freeze-truncation.mjs over every scoreable replay's one-hit frames:
+// trunc of the attacker's exact float gives the freeze on 126,349 of 126,815; near a whole number,
+// reading the sum as trunc(sum - 0.005), as the test above does, is wrong on 28,162 of 64,892 --
+// every fresh multiple of 3 -- but only ever short, which a "fewer than one hit" test can afford;
+// the nearest whole number is wrong on 45 of the 88 that landed just under one, only ever long.
+//
+//   --upper asks the "fewer than one hit" test against the nearest whole number instead, so a frame
+//     whose freeze is one hit of N-1's -- one staled hit just under N, or two hits -- is asked too;
+//     a split has to account for the freeze exactly, which one staled hit cannot. Measured on top
+//     of the three readings (9 Oct 2026, the crouch read off the frame before): 91 more hits asked,
+//     one more credited -- the record's attacker, which the chain already answers right -- and
+//     none wrongly. Not built: coverage that moves no answer.
+//   --exact-larger truncates each split's larger hit at its own exact float -- the option's, for a
+//     hit that does not charge -- where the split reads trunc(larger + 1e-6), which takes 11.9999990
+//     for 12.
+//
+// The electric reading always asks "longer than one plain hit" against the nearest whole number,
+// and leaves out a freeze that one electric hit of either reading gives: against trunc(sum - 0.005)
+// every fresh multiple of 3 looks longer than one plain hit, and 31,772 frames did. And it allows
+// either crouch: "longer" than one plain hit uncrouched, and not one electric hit crouched or not,
+// the crouch read off the frame before being wrong both ways (scripts/probe-freeze-truncation.mjs:
+// of victims crouching then, 380 of 2,360 froze in full). Measured with that crouch read instead
+// (9 Oct 2026), --electric --credited-element credited 166, the record's attacker on 165, and with
+// --exact-larger 169 and 168 -- the record's attacker on each of the three more, which the chain
+// already answers right. With either crouch, as resolveViaTwoSourceSplit is built: 169 and 168,
+// the same hits; it leaves out 46 more electric-length frames, whose freeze one plain hit uncrouched
+// or one electric hit crouched or not also gives, none of them credited, and the frames with an
+// electric-length freeze and no electric candidate fall from 268 to 34.
+//
+// Tried and dropped: --whole-fix, the nearest whole number for every reading (the test, the
+// electric test and each split's larger hit). On the split it credited 161 against 157, all the
+// record's attacker; in resolveViaTwoHitLaunch's test (scripts/probe-two-hits.mjs) it admitted 170
+// hits, and the integer-sum ones were single staled hits just under the whole number, two of which
+// the launch credited wrongly.
+//
 // Reads the frame cache. Names replays by Slippi's timestamp or a hash
 // (scripts/lib/replay-label.mjs).
 //
 // Usage: SDS_DISABLE_METHODS=instance node scripts/probe-two-source-split.mjs
-//          [--from N --limit N] [--list] [folder]
+//          [--from N --limit N] [--list] [--electric] [--credited-element] [--upper] [--exact-larger]
+//          [--truth lastHitBy] [folder]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,7 +110,16 @@ const opt = (name, fallback) => {
 const FROM = opt("--from", 1700);
 const LIMIT = opt("--limit", 3000);
 const LIST = args.includes("--list");
-const ROOT = args.filter((a, i) => !a.startsWith("--") && !["--from", "--limit"].includes(args[i - 1]))[0] ?? "D:/Slippi/doubles";
+const ELECTRIC = args.includes("--electric");
+const CREDITED_ELEMENT = args.includes("--credited-element");
+const LAST_HIT_BY = args.includes("--truth") && args[args.indexOf("--truth") + 1] === "lastHitBy";
+const UPPER = args.includes("--upper");
+const EXACT_LARGER = args.includes("--exact-larger");
+// The whole numbers a sum can truncate from (see above): the lower, as the rules read it, and
+// the nearest; at least 1 for any damage at all.
+const lowerOf = (d) => (d - 0.005 <= 0 ? 0 : Math.trunc(d - 0.005) || 1);
+const upperOf = (d) => (d < 0.005 ? 0 : Math.floor(d + 0.005) || 1);
+const ROOT = args.filter((a, i) => !a.startsWith("--") && !["--from", "--limit", "--truth"].includes(args[i - 1]))[0] ?? "D:/Slippi/doubles";
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(d, e.name)] : []));
 const dir = fc.cacheDir(path.join(here, ".."));
 
@@ -101,12 +164,23 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const others = idxs.filter((j) => j !== v && P(F[k], j) && P(F[k - 1], j));
       const hurt = (j) => P(F[k], j).percent - P(F[k - 1], j).percent > 0.001;
       const crouching = SQUAT_STATES.includes(was.actionStateId);
-      const whole = sum - 0.005 <= 0 ? 0 : Math.trunc(sum - 0.005) || 1;
-      const oneHit = hitlagFor(whole, false, crouching);
-      const twoByFreeze = fresh(now, was) && now.hitlagRemaining < oneHit;
+      const lower = lowerOf(sum);
+      const upper = upperOf(sum);
+      const plainTwo = fresh(now, was) && now.hitlagRemaining < hitlagFor(UPPER ? upper : lower, false, crouching);
+      // Longer than one plain, uncrouched hit of the sum at its nearest whole number, and not one
+      // electric hit at either reading of the sum, crouched or not: an electric credited hit
+      // (whether a candidate carries an electric hitbox is checked once they are read).
+      const electricTwo =
+        ELECTRIC &&
+        !plainTwo &&
+        fresh(now, was) &&
+        now.hitlagRemaining > hitlagFor(upper, false, false) &&
+        ![lower, upper].some((D) => [false, true].some((c) => now.hitlagRemaining === hitlagFor(D, true, c)));
+      const twoByFreeze = plainTwo || electricTwo;
       const twoByAttackers = others.filter((j) => fresh(P(F[k], j), P(F[k - 1], j)) && !hurt(j)).length >= 2;
       if (!twoByFreeze && !twoByAttackers) continue;
-      const truth = attackerByInstance(F, k, v, idxs);
+      const raw = now.lastHitBy;
+      const truth = LAST_HIT_BY ? (idxs.includes(raw) && raw !== v ? raw : null) : attackerByInstance(F, k, v, idxs);
       if (truth == null || truth === v) {
         tally.noRecord++;
         continue;
@@ -146,6 +220,12 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         if (options.length) hits.set(j, options);
       }
       const cands = [...hits.keys()];
+      const electricShown = electricTwo && [...hits.values()].some((options) => options.some((o) => o.box.element === "electric"));
+      if (electricTwo && !electricShown && !twoByAttackers) {
+        tally.frames--;
+        tally.electricNoCandidate = (tally.electricNoCandidate ?? 0) + 1;
+        continue;
+      }
       // Every split into one hit from each of two candidates.
       const credited = new Set();
       let splits = 0;
@@ -160,16 +240,20 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
               // Pick the split point nearest exact for a point pair; a charged range takes any.
               const xa = Math.min(Math.max((lo + hi) / 2, ha.lo), ha.hi);
               const xb = sum - xa;
-              const larger = Math.max(xa, xb);
-              const largerBox = xa >= xb ? ha.box : hb.box;
-              const electric = largerBox.element === "electric";
-              if (fresh(now, was) && hitlagFor(Math.trunc(larger + 1e-6), electric, crouching) !== now.hitlagRemaining) continue;
-              splits++;
+              // Each hit's landed damage: with --exact-larger a hit that does not charge lands its
+              // option's own float; otherwise, and for a charged one, the split's, read a hair over.
+              const landedA = EXACT_LARGER && !(ha.hi > ha.lo) ? ha.lo : xa + 1e-6;
+              const landedB = EXACT_LARGER && !(hb.hi > hb.lo) ? hb.lo : xb + 1e-6;
+              const largerBox = landedA >= landedB ? ha.box : hb.box;
               // Knockback with the hitbox's own unstaled damage (charged for a smash).
               const nominalA = ha.box.damage * (ha.hi > ha.lo ? xa / ha.lo : 1);
               const nominalB = hb.box.damage * (hb.hi > hb.lo ? xb / hb.lo : 1);
               const kbA = knockbackUnits(ha.box, nominalA, percent, weight);
               const kbB = knockbackUnits(hb.box, nominalB, percent, weight);
+              const elementBox = CREDITED_ELEMENT && kbA != null && kbB != null ? (kbA >= kbB ? ha.box : hb.box) : largerBox;
+              const electric = elementBox.element === "electric";
+              if (fresh(now, was) && hitlagFor(Math.trunc(Math.max(landedA, landedB)) || 1, electric, crouching) !== now.hitlagRemaining) continue;
+              splits++;
               if (kbA == null || kbB == null) continue;
               if (Math.abs(kbA - kbB) < 0.5) {
                 credited.add("tie");
@@ -177,10 +261,10 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
               }
               credited.add(kbA > kbB ? cands[a] : cands[b]);
             }
-      // What the chain answers today.
+      // What the chain answers today, masked as the harness that scores it masks.
       const saved = [now.lastHitBy, now.instanceHitBy];
       now.lastHitBy = 6;
-      now.instanceHitBy = 0;
+      if (!LAST_HIT_BY) now.instanceHitBy = 0;
       let today;
       try {
         today = resolveAttacker(F[k], v, idxs, charByIdx, F, k);
@@ -189,7 +273,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       }
       const todayOutcome = today?.index == null ? "open" : today.index === truth ? "right" : "wrong";
       chainOnAll.set(todayOutcome, (chainOnAll.get(todayOutcome) ?? 0) + 1);
-      const evidence = twoByFreeze ? "freeze" : "attackers only";
+      const evidence = plainTwo ? "freeze" : electricShown ? "electric freeze" : "attackers only";
       if (!splits) {
         tally.noSplit++;
         bump(`${evidence.padEnd(15)} no split            chain ${todayOutcome}`);
@@ -207,12 +291,12 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       bump(`${evidence.padEnd(15)} split ${verdict.padEnd(13)} chain ${todayOutcome}`);
       const key = `split ${verdict}, chain ${todayOutcome}`;
       chainOnPredicted.set(key, (chainOnPredicted.get(key) ?? 0) + 1);
-      if (LIST && (verdict === "wrong" || todayOutcome !== "right"))
+      if (LIST && (verdict === "wrong" || todayOutcome !== "right" || evidence === "electric freeze"))
         lines.push(`split ${verdict.padEnd(5)} chain ${todayOutcome.padEnd(5)} ${replayLabel(path.basename(file))} f${k} P${v} ${name(v)} dmg ${sum.toFixed(2)} froze ${now.hitlagRemaining}; split credits P${pick} ${name(pick)}; record P${truth} ${name(truth)}; chain ${today ? `P${today.index} ${today.method}` : "open"}; candidates ${cands.map((j) => `P${j}`).join(",")}, ${splits} splits`);
     }
   }
 }
-console.log(`${tally.frames} hits on frames showing more than one hit, the record naming an attacker (${tally.noRecord} without; ${tally.heldSkipped} on a held or thrown victim, left out)`);
+console.log(`${LAST_HIT_BY ? "[truth: lastHitBy] " : ""}${UPPER ? "[--upper] " : ""}${EXACT_LARGER ? "[--exact-larger] " : ""}${ELECTRIC ? "[--electric] " : ""}${CREDITED_ELEMENT ? "[--credited-element] " : ""}${tally.frames} hits on frames showing more than one hit, the ${LAST_HIT_BY ? "lastHitBy" : "record"} naming an attacker (${tally.noRecord} without; ${tally.heldSkipped} on a held or thrown victim, left out${tally.electricNoCandidate ? `; ${tally.electricNoCandidate} with an electric-length freeze and no electric candidate, left out` : ""})`);
 console.log(`  the chain today: ${[...chainOnAll].map(([k, n]) => `${k} ${n}`).join(", ")}`);
 console.log(`  no split of the damage fits: ${tally.noSplit}; splits credit more than one candidate or tie: ${tally.ambiguous}`);
 console.log(`  one candidate credited by every split: ${tally.predicted} -- the record's attacker ${tally.right}, somebody else ${tally.wrong}\n`);

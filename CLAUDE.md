@@ -136,11 +136,17 @@ documented it in forty lines.
 - **Two hits on one frame show in the freeze.** The victim's hitlag is
   `floor(d/3 + 3)`, d the largest single hit's whole damage (`ftColl_80076640` keeps the
   largest truncated damage of the frame's hits in `x183C_applied`, whichever hit wins the
-  credit, and their sum in `x1838_percentTemp`) — times 1.5 for an electric
-  hit and cut to 2/3 for a crouching victim (`OUTSTANDING.md` 2b) — so a victim neither
-  crouching nor shocked who froze 6 after taking 12.24 was not hit once for 12.24 (that
+  credit, and their sum in `x1838_percentTemp`) — times 1.5 where the **credited** hit, the
+  largest knockback, is electric, whichever hit the damage came from (`ftColl_8007A06C`), and
+  cut to 2/3 for a victim crouching when the hit resolves (`OUTSTANDING.md` 2b) — so a victim
+  neither crouching nor shocked who froze 6 after taking 12.24 was not hit once for 12.24 (that
   freezes 7).
   Check a ceiling-band hit this way before calling it anything else (`OUTSTANDING.md` 2e).
+  Two traps in it, both measured (`scripts/probe-freeze-truncation.mjs`): d truncates the float
+  the hit landed, and a staled hit lands a hair under the whole number the percent shows (a Fox
+  back aerial at 0.79999995: 11.9999990, shown as 12.000000, freezing 6); and the crouch the hit
+  resolves in is not always the frame before's, either way. Read the sum both ways, and the
+  crouch both ways, before calling a freeze impossible for one hit.
 
 ## The error-list trap
 
