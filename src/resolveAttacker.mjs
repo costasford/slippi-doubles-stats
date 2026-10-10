@@ -29,7 +29,8 @@ import { State, characters } from "@slippi/slippi-js";
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer } from "./framedata.mjs";
 import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
-import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY } from "./knockback.mjs";
+import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES } from "./knockback.mjs";
+import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage } from "./magnifyingGlass.mjs";
 
@@ -4068,7 +4069,7 @@ const LAUNCH_GUARDS = new Set(
  *   freeze on the victim, no launch, no weight, or no hitbox to predict from --
  *   which is silence, and not the same as the candidate being ruled out.
  */
-function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByIndex) {
+function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByIndex, frames = null, frameNumber = null) {
   const victim = frame?.players?.[victimIndex]?.post;
   const victimWas = prevFrame?.players?.[victimIndex]?.post;
   if (!victim || !victimWas) return null;
@@ -4105,6 +4106,7 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
   const offered = LAUNCH_GUARDS.has("throwbox-release") ? thrownBoxes.slice(0, 1) : thrownBoxes;
   const boxes = [...(getMoveHitboxes(info.name, state) ?? []), ...offered];
   if (!boxes.length) return null;
+  if (launchModelOn()) return launchModelFits(boxes, victim, victimWas, weight, launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, candidateIdx, characterByIndex, info.name, state));
   return launchFitsBoxes(boxes, victim, victimWas, weight, measured);
 }
 
@@ -4133,6 +4135,99 @@ function launchFitsBoxes(boxes, victim, victimWas, weight, measured) {
     // hits left open from 355 to 234.
     if (box.damage != null && dealt < box.damage * STALE_DAMAGE_FLOOR - 0.01) continue;
     return true;
+  }
+  return predicted ? false : null;
+}
+
+// The launch read the way the game builds it (OUTSTANDING.md 2c, "What the game does to a launch
+// after the formula"), in place of launchFitsBoxes' formula-within-3%: each hitbox's launch from the
+// percent ftColl_80079AB0 reads (the whole-number percent before the frame plus the frame's damage),
+// its d the damage as the hitbox holds it -- created, adjusted in a later window, charged and cut to
+// a whole number, or a special's computed damage -- then as the game may have turned it: slid along
+// the floor, bounced, cut for an airborne victim, and combined with what was left of the victim's
+// last launch. Behind SDS_EXPERIMENTS=launch-model, at this channel's 3%, and launch-model-exact,
+// at float precision, where the probe reproduces 99.82% of readable launches.
+function launchModelOn() {
+  return experiment("launch-model") || experiment("launch-model-exact");
+}
+function launchModelNear(target, measured) {
+  if (!(target > 0)) return false;
+  return experiment("launch-model-exact")
+    ? Math.abs(target - measured) <= 0.002 * Math.max(target, measured) + 0.002
+    : Math.abs(target - measured) <= LAUNCH_SPEED_TOLERANCE * Math.max(target, measured) + 0.01;
+}
+function launchModelWithin(range, speed) {
+  if (!range) return false;
+  return experiment("launch-model-exact")
+    ? speed >= range.low * 0.998 - 0.002 && speed <= range.high * 1.002 + 0.002
+    : speed >= range.low * (1 - LAUNCH_SPEED_TOLERANCE) - 0.01 && speed <= range.high * (1 + LAUNCH_SPEED_TOLERANCE) + 0.01;
+}
+const GROUND_FRICTION = groundFrictionData.friction;
+// The specials whose damage is computed as they run (OUTSTANDING.md 2e, "Damage the hitbox tables do
+// not carry"; the figures off the disc by scripts/read-fighter-attributes.mjs): Donkey Kong's punch,
+// its base and 2 a swing up to 10; Marth's Shield Breaker short of a full charge, 7 and 5 a step;
+// Jigglypuff's Rollout, trunc(3 x (2 + its speed)), the speed read either side of the hit.
+const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
+function computedSpecialDamages(box, ctx) {
+  if (moveIdOf(ctx.attackerName, ctx.state) !== 18) return [];
+  if (ctx.attackerName === "Donkey Kong") return [...Array(11).keys()].map((n) => (box.damage ?? 0) + 2 * n);
+  if (ctx.attackerName === "Marth" && box.damage === 7) return [7, 12, 17, 22];
+  if (ctx.attackerName === "Jigglypuff" && ROLLOUT_STATES.includes(ctx.state)) {
+    const speed = (post) => Math.abs((post?.selfInducedSpeeds?.groundX || post?.selfInducedSpeeds?.airX) ?? 0);
+    return [...new Set(ctx.attackerPosts.map((post) => Math.max(1, Math.trunc(3 * (2 + speed(post))))))];
+  }
+  return [];
+}
+function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, candidateIdx, characterByIndex, attackerName, state) {
+  const now = frame.players[candidateIdx]?.post;
+  const was = prevFrame.players[candidateIdx]?.post;
+  const hurt = hitDamage(now, was) > 0.001;
+  const charge = frames && frameNumber != null ? smashChargeMultiplier(frames, hurt ? frameNumber - 1 : frameNumber, "players", candidateIdx, attackerName, state) : 1;
+  // A victim charging a smash: in a smash state that charges, its animation counter held still.
+  const victimName = infoFor(characterByIndex.get(victimIndex))?.name;
+  const vWas = prevFrame.players[victimIndex]?.post;
+  const vBefore = frames && frameNumber != null ? frames[frameNumber - 2]?.players?.[victimIndex]?.post : null;
+  const victimCharging = !!vWas && !!vBefore && vBefore.actionStateId === vWas.actionStateId && vBefore.actionStateCounter === vWas.actionStateCounter && !!getSmashCharge(victimName, vWas.actionStateId);
+  const friction = GROUND_FRICTION[victimName] ?? GROUND_FRICTION[groundFrictionData.aliases?.[victimName]] ?? null;
+  return { attackerName, state, charge, victimCharging, friction, attackerPosts: [was, now] };
+}
+function launchModelFits(boxes, victim, victimWas, weight, ctx) {
+  const dealt = hitDamage(victim, victimWas);
+  const percent = Math.trunc(victimWas.percent) + dealt;
+  const cut = knockbackCrouched(victim, victimWas) ? CROUCH_CANCEL : 1;
+  const jabReset = DOWN_STATES.includes(victimWas.actionStateId) && dealt < JAB_RESET_UNDER;
+  const recorded = [victim.selfInducedSpeeds?.attackX ?? 0, victim.selfInducedSpeeds?.attackY ?? 0];
+  const measured = Math.hypot(recorded[0], recorded[1]);
+  const old = [victimWas.selfInducedSpeeds?.attackX ?? 0, victimWas.selfInducedSpeeds?.attackY ?? 0];
+  // The old launch lost one frame before the hit combined with it: 0.051 in the air, the
+  // victim's traction where it lay along the floor.
+  const ranges = [combinedLaunchRange(recorded, old, LAUNCH_DECAY)];
+  if (ctx.friction != null && Math.abs(old[1]) <= 0.6 * Math.abs(old[0])) ranges.push(combinedLaunchRange(recorded, old, ctx.friction));
+  let predicted = false;
+  for (const box of boxes) {
+    const damages = [box.damage ?? 0, ...(box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0)];
+    if (ctx.charge > 1) damages.push(Math.trunc(Math.fround((box.damage ?? 0) * ctx.charge)));
+    damages.push(...computedSpecialDamages(box, ctx));
+    let fits = false;
+    for (const d of new Set(damages)) {
+      const raw = launchSpeed(box, d, percent, weight);
+      if (raw == null) continue;
+      for (const factor of ctx.victimCharging ? [1, SMASH_CHARGING_KNOCKBACK] : [1]) {
+        const speed = raw * cut * factor;
+        if (speed < SILENT_BELOW_SPEED) continue;
+        predicted = true;
+        for (const { speed: s, shape } of recordedLaunchSpeeds(speed, box.angle, { jabReset })) {
+          if (launchModelNear(s, measured) || (shape === "launch" && launchModelNear(s - LAUNCH_DECAY, measured)) || ranges.some((range) => launchModelWithin(range, s))) {
+            fits = true;
+            break;
+          }
+        }
+        if (fits) break;
+      }
+      if (fits) break;
+    }
+    // The damage floor, as launchFitsBoxes keeps it.
+    if (fits && !(box.damage != null && dealt < box.damage * STALE_DAMAGE_FLOOR - 0.01)) return true;
   }
   return predicted ? false : null;
 }
@@ -4326,6 +4421,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
     const info = infoFor(characterByIndex?.get(j));
     if (!info) return false;
     const state = hurt(j) || clanked ? was.actionStateId : now.actionStateId;
+    if (launchModelOn()) return launchModelFits(getMoveHitboxes(info.name, state) ?? [], vNow, vWas, weight, launchModelContext(frames, frameNumber, frame, prev, victimIndex, j, characterByIndex, info.name, state)) === true;
     return (getMoveHitboxes(info.name, state) ?? []).some((box) => {
       if (box.damage != null && sum < box.damage * STALE_DAMAGE_FLOOR - 0.01) return false;
       const raw = launchSpeed(box, box.damage ?? 0, percent, weight);
@@ -4494,7 +4590,7 @@ function resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, 
     return null;
   const fitting = playerIndices.filter((i) => {
     if (i === victimIndex) return false;
-    if (launchFits(frame, prevFrame, victimIndex, i, characterByIndex) !== true) return false;
+    if (launchFits(frame, prevFrame, victimIndex, i, characterByIndex, frames, frameNumber) !== true) return false;
     // And a move has to reach. The knockback formula knows nothing about where
     // anybody was standing, so a fair thrown on the other side of the stage fits
     // the arithmetic perfectly: one of those first five was a candidate 102.2
@@ -4535,7 +4631,7 @@ function launchPointsElsewhere(frames, frameNumber, victimIndex, namedIdx, playe
   const frame = frames?.[frameNumber];
   const prevFrame = frames?.[frameNumber - 1];
   if (!frame || !prevFrame) return null;
-  if (launchFits(frame, prevFrame, victimIndex, namedIdx, characterByIndex) !== false) return null;
+  if (launchFits(frame, prevFrame, victimIndex, namedIdx, characterByIndex, frames, frameNumber) !== false) return null;
   const midThrow = (i) => {
     const now = frame.players[i]?.post;
     const was = prevFrame.players[i]?.post;
@@ -4543,7 +4639,7 @@ function launchPointsElsewhere(frames, frameNumber, victimIndex, namedIdx, playe
     const state = hitDamage(now, was) > 0.001 ? was.actionStateId : now.actionStateId;
     return THROW_STATES.includes(state);
   };
-  const fitting = playerIndices.filter((i) => i !== victimIndex && i !== namedIdx && !midThrow(i) && launchFits(frame, prevFrame, victimIndex, i, characterByIndex) === true);
+  const fitting = playerIndices.filter((i) => i !== victimIndex && i !== namedIdx && !midThrow(i) && launchFits(frame, prevFrame, victimIndex, i, characterByIndex, frames, frameNumber) === true);
   return fitting.length === 1 ? fitting[0] : null;
 }
 

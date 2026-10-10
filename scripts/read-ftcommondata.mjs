@@ -116,6 +116,20 @@ const FIELDS = [
   ["the magnifying glass", 0x7b4, "i", "the damage each charge deals"],
   ["the crouch", 0x90, "f", "a stick's y below minus this enters a crouch -- ftCo_Squat_CheckInput's x90"],
   ["the crouch", 0x94, "f", "a stick's y above minus this stands up from one -- ftCo_SquatRv_CheckInput's x94"],
+  // OUTSTANDING.md 2c, "What the game does to a launch after the formula".
+  ["the launch after the formula", 0xfc, "i", "frames since the last hit, outside hitlag, below which a launch replaces the old one rather than combining -- ftCo_Damage_CalcVel's xFC"],
+  ["the launch after the formula", 0x158, "f", "knockback x x154 from which the damage level is 1 -- ftCo_8008DCE0's x158"],
+  ["the launch after the formula", 0x15c, "f", "... level 2 -- x15C"],
+  ["the launch after the formula", 0x160, "f", "... level 3, tumble: below it a grounded launch into the floor slides along it -- x160"],
+  ["the launch after the formula", 0x1e8, "rad", "how far into the floor a tumble launch points before it bounces -- x1E8"],
+  ["the launch after the formula", 0x1ec, "f", "the bounce's share of the launch's y, reflected -- x1EC"],
+  ["the launch after the formula", 0x190, "f", "the knockback of an airborne victim ftCo_Damage_CheckAirMotion holds for -- x190"],
+  ["the launch after the formula", 0x204, "f", "an airborne launch's loss a frame -- fighter.c's x204_knockbackFrameDecay"],
+  ["the launch after the formula", 0x200, "f", "the scale on a sliding victim's ground_friction, its loss a frame -- fighter.c's x200"],
+  ["the launch after the formula", 0x428, "i", "a fighter lying down hit for less than this on a frame is jab-reset, the tumble branch forced -- ftCo_DownDamage.c's x428"],
+  ["the launch after the formula", 0x1c8, "f", "a thrown fighter's own hitbox goes off once their knockback is below this -- ftCo_Damage.c's x1C8"],
+  ["the launch after the formula", 0x718, "f", "kb_ice_mul, a victim frozen in ice -- ftCo_Damage_CalcKnockback"],
+  ["the launch after the formula", 0x6f0, "f", "metal_armor, added to a metal fighter's armour -- the same"],
 ];
 let group = null;
 for (const [g, offset, kind, what] of FIELDS) {

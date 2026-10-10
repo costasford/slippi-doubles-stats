@@ -1,0 +1,37 @@
+{
+  "source": "The user's own disc, Super Smash Bros. Melee (v1.02), GALE01: each character's Pl*.dat, struct ftData's co_attrs +0x18 (ground_friction, src/melee/ft/types.h in doldecomp/melee at 800752fd81d8d6765fc2dc48584e3ded7f353289), read by scripts/read-fighter-attributes.mjs, every file's weight at +0x88 checked against src/data/weights.json.",
+  "read": "2026-10-10",
+  "note": "A victim sliding on the ground loses their knockback at ground_friction x ftCommonData x200 (1 on the disc) a frame -- fighter.c's physics step, ftCommon_ApplyGroundedKnockbackFriction -- where an airborne one loses x204 (0.051). OUTSTANDING.md 2c, What the game does to a launch after the formula. Popo and Nana are both the Ice Climbers.",
+  "friction": {
+    "Mario": 0.06,
+    "Fox": 0.08,
+    "Captain Falcon": 0.08,
+    "Donkey Kong": 0.08,
+    "Kirby": 0.08,
+    "Bowser": 0.06,
+    "Link": 0.1,
+    "Sheik": 0.08,
+    "Ness": 0.06,
+    "Peach": 0.1,
+    "Popo": 0.035,
+    "Nana": 0.035,
+    "Pikachu": 0.09,
+    "Samus": 0.06,
+    "Yoshi": 0.06,
+    "Jigglypuff": 0.09,
+    "Mewtwo": 0.04,
+    "Luigi": 0.025,
+    "Marth": 0.06,
+    "Zelda": 0.1,
+    "Young Link": 0.08,
+    "Dr. Mario": 0.06,
+    "Falco": 0.08,
+    "Pichu": 0.1,
+    "Mr. Game & Watch": 0.06,
+    "Ganondorf": 0.07,
+    "Roy": 0.06
+  },
+  "aliases": {
+    "Ice Climbers": "Popo"
+  }
+}

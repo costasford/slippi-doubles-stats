@@ -210,3 +210,87 @@ export function launches(hitbox, damage, percent, weight) {
   const speed = launchSpeed(hitbox, damage, percent, weight);
   return speed == null ? null : speed >= SILENT_BELOW_SPEED;
 }
+
+/*
+ * What the game does to a launch after the formula, before the replay records it (OUTSTANDING.md
+ * 2c, "What the game does to a launch after the formula"). The replay's attackX/attackY are
+ * x8c_kb_vel, the velocity ftCo_8008DCE0 makes of the knockback as the victim enters the damage
+ * state (ftCo_Damage.c in doldecomp/melee at 800752f); every constant below is ftCommonData's, read
+ * off the disc by scripts/read-ftcommondata.mjs. Measured over every scoreable replay's 159,439
+ * readable labelled hits (scripts/probe-launch-residue.mjs), these reproduce 99.82% of launches to
+ * float precision, against 87.31% for the formula alone.
+ *
+ *   - A grounded victim launched into the floor below tumble (knockback x0.4 under 32, x160)
+ *     slides: the launch's horizontal part, laid along the floor.
+ *   - At tumble, a launch more than x1E8 (10 degrees) into the floor bounces: its vertical part
+ *     reflected and cut to x1EC (0.8). So does a fighter lying down hit for under x428 (7) on the
+ *     frame -- the jab reset, which forces the tumble branch (ftCo_DownDamage.c).
+ *   - An airborne victim in a jump, a fall or an air dodge for whom ftCo_Damage_CheckAirMotion
+ *     holds has the knockback cut to x190 (0.95).
+ *   - ftCo_Damage_CalcVel combines the new launch with what is left of the victim's last, a
+ *     component at a time -- opposite signs add, the same sign keeps the larger -- unless that hit
+ *     is under xFC (10) frames old outside hitlag, when it replaces it.
+ */
+/** ftCommonData x1E8: how far into the floor, in degrees, a tumble launch points before it bounces. */
+export const BOUNCE_BEYOND_DEGREES = 10;
+/** ftCommonData x1EC: the share of its vertical part a bounced launch keeps, reflected. */
+export const BOUNCE_KEEP = 0.8;
+/** ftCommonData x190: the knockback an airborne victim keeps where ftCo_Damage_CheckAirMotion holds. */
+export const AIR_MOTION_KEEP = 0.95;
+/** ftCommonData x428: a fighter lying down hit for less than this on a frame is jab-reset. */
+export const JAB_RESET_UNDER = 7;
+/** ftCommonData kb_smashcharge_mul (+7C4): the knockback of a victim charging a smash. */
+export const SMASH_CHARGING_KNOCKBACK = 1.2;
+/** ftCommonData xFC: under this many frames since the last hit, outside hitlag, a launch replaces the old one. */
+export const LAUNCH_COMBINE_AFTER = 10;
+/** DownBound, DownWait and DownDamage, either way up (ftCommon/forward.h): the states a jab reset hits. */
+export const DOWN_STATES = [183, 184, 185, 191, 192, 193];
+
+/**
+ * The speeds the replay could record for one hitbox's launch, before any combining: as launched,
+ * slid along the floor, bounced off it, or cut for an airborne victim.
+ *
+ * @param {number} speed    the formula's launch speed, any crouch or smash-charge factor already in it
+ * @param {number} angle    the hitbox's angle in degrees; 361, the Sakurai angle, never points into the floor
+ * @param {object} options  jabReset: the victim was lying down and took under JAB_RESET_UNDER on the frame
+ * @returns {{speed: number, shape: string}[]}
+ */
+export function recordedLaunchSpeeds(speed, angle, { jabReset = false } = {}) {
+  const out = [{ speed, shape: "launch" }];
+  if (!(speed > 0)) return out;
+  const radians = ((angle ?? 0) * Math.PI) / 180;
+  const intoFloor = angle > 180 && angle < 360;
+  const tumble = speed / KNOCKBACK_TO_SPEED >= TUMBLE_THRESHOLD || jabReset;
+  if (intoFloor && !tumble) out.push({ speed: speed * Math.abs(Math.cos(radians)), shape: "slide" });
+  if (intoFloor && tumble && Math.sin(radians) < -Math.sin((BOUNCE_BEYOND_DEGREES * Math.PI) / 180)) {
+    out.push({ speed: Math.hypot(speed * Math.cos(radians), BOUNCE_KEEP * speed * Math.sin(radians)), shape: "bounce" });
+  }
+  out.push({ speed: speed * AIR_MOTION_KEEP, shape: "air" });
+  return out;
+}
+
+/**
+ * The speed of the launch CalcVel combined with the victim's old one, as far as the recorded vector
+ * fixes it: each component of the new launch recovered where it can be -- opposite signs, or a
+ * recorded component smaller than the old one, give recorded minus old; a larger one of the same
+ * sign gives the recorded one; one the same as the old was kept, and the new one was no larger.
+ *
+ * @param {number[]} recorded  [attackX, attackY] on the hit frame
+ * @param {number[]} old       [attackX, attackY] on the frame before
+ * @param {number} decay       what the old velocity lost first: LAUNCH_DECAY in the air, the victim's traction on the ground
+ * @returns {{low: number, high: number} | null}  null where there was nothing to combine with
+ */
+export function combinedLaunchRange(recorded, old, decay) {
+  const length = Math.hypot(old[0], old[1]);
+  if (!(length > decay + 0.01)) return null;
+  const kept = old.map((c) => (c * (length - decay)) / length);
+  const parts = [0, 1].map((i) => {
+    const r = recorded[i];
+    const o = kept[i];
+    if (Math.abs(o) < 1e-6) return [Math.abs(r), Math.abs(r)];
+    if (Math.abs(r - o) < 1e-5) return [0, Math.abs(o)];
+    if (Math.sign(r) !== Math.sign(o) || Math.abs(r) < Math.abs(o)) return [Math.abs(r - o), Math.abs(r - o)];
+    return [Math.abs(r), Math.abs(r)];
+  });
+  return { low: Math.hypot(parts[0][0], parts[1][0]), high: Math.hypot(parts[0][1], parts[1][1]) };
+}

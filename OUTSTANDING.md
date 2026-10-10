@@ -642,6 +642,11 @@ or the rules learn them.
    `d` — reproduces 99.82% of 159,439 readable launches to float precision, against 87.31% for the
    formula alone. *Read and measured, not built.* The next step is the launch rules reading the
    launch that way, behind a switch, netted over the whole collection like any other change.
+   *Built behind a switch since (10 Oct 2026), not yet measured:* `SDS_EXPERIMENTS=launch-model`
+   (the model at the channel's 3%) and `launch-model-exact` (at float precision) route
+   `launchFits` and the two-hit launch rule through `launchModelFits` in `src/resolveAttacker.mjs`
+   (`recordedLaunchSpeeds` and `combinedLaunchRange` in `src/knockback.mjs`; traction in
+   `src/data/ground-friction.json`, read by `scripts/read-fighter-attributes.mjs`). Default unchanged.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
