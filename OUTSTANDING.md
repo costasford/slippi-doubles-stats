@@ -39,8 +39,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > whole number: 197,399 / 37, 89 open labelled, flinchless unchanged; and 2b's crouch a hit
 > resolves in, read off the hit's own frame: 197,403 / 35, 87 open labelled, flinchless
 > unchanged; and 2d's laser beam, read off the disc: 197,408 / 35, 82 open labelled, flinchless
-> unchanged; and 2d's turnip hits, two more state changes read in the decomp: **197,414 / 34, 77
-> open** labelled, flinchless unchanged. The figures in this paragraph are the ones before them.
+> unchanged; and 2d's turnip hits, two more state changes read in the decomp: 197,414 / 34, 77
+> open labelled, flinchless unchanged; and 2d's point-blank shots, the shooter's back to the victim:
+> **197,415 / 33, 77 open** labelled and **3,473 / 1, 11 open** flinchless. The figures in this
+> paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -50,7 +52,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,414 / 34, 77 open | 3,470 / 1, 14 open (6 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,415 / 33, 77 open | 3,473 / 1, 11 open (5 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,232 / 20, 58 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -428,22 +430,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ts`, `.cache/ledger-full-ts.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-fo`, `.cache/ledger-full-fo.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 4 | 10 | – / 1 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 5 | **37** | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 22 | – | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 12 | – / 2 | **17** | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 34 | 77 | 1 / 14 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 10 | – / 1 | **14** | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 2 | **34** | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 22 | – | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 9 | – | – | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 12 | – / 2 | **17** | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 33 | 77 | 1 / 11 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -483,7 +485,9 @@ from the throws, each a Falco laser whose beam reached its victim beyond the ite
 shots (20260805T210936 f5903, 20260806T231426 f999 and f1519, 20260806T231725 f4770) and an up-throw's
 two lasers together (20260803T171931 f6786). And 2d's turnip hits took six more from the items, each
 a turnip of the fighter credited going 3 → 1 or 4 → 1 — one of them an error, a dropped turnip
-(20260629T191232 f5303).
+(20260629T191232 f5303). And 2d's point-blank shots took three flinchless open hits from the items,
+a Fox's Blaster fired with his back to the victim, and an error from the throws, a Falco's down-throw
+laser 0.1 units off (20260722T104617 f10196).
 
 **The plan.**
 
@@ -557,6 +561,11 @@ a turnip of the fighter credited going 3 → 1 or 4 → 1 — one of them an err
    1.82 hit beside a bouncing turnip, less than a turnip deals; but a damage floor from the turnip
    range here (6% to 8.2% before staling, `PROJECTILE_RANGES`) would refuse a right one too, a turnip
    the record credits with 2.47 (20250425T161240 f3781) — not understood, so not built.
+12. **A shot fired point-blank** (2d, "A shot fired point-blank"): under 8 units, shooter and victim
+   overlap and the firing branch's facing check says nothing. *Built and shipped, 10 Oct 2026*: three
+   open flinchless hits answered and one error fixed, none broken. Seen beside it and not built on:
+   throw lasers and Samus's bombs land behind their owner at any range, which the facing check
+   refuses and the throw-laser rule answers.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1803,6 +1812,40 @@ answer lands — a needle knocked off by that hitbox, likely, not checked). One 
 nothing the other side does not: not built. And two needles bouncing together, which the rule's
 one-needle damage cap refuses: 4 / 0 over the whole collection, one of them open (20260810T203034 f79,
 6.00, two needles) — too few to build on.
+
+### A shot fired point-blank, its shooter's back to the victim — shipped
+
+Three of the open flinchless hits were a Fox's Blaster shot that never shows in the item list: 2.73
+exactly, 3 × 0.91, the Fox firing 3 to 6 units from the victim. `resolveViaExactDamage` has a branch
+for a shot fired and landed on one frame — a shooter in a firing move (`FIRING_MOVES`) within 60
+units whose shot, at their stale factor, is the damage taken — and it asks that the shooter face the
+victim. All three Foxes had their backs to their victims: at 3 to 6 units the two bodies overlap,
+and which of them is in front of the other, measured between their positions, says nothing about
+where the shot was.
+
+**Measured** (`scripts/probe-firing-facing.mjs`, every scoreable replay, each shooter in a firing move
+whose shot fits the damage exactly, the facing check left out): with the victim **behind the shooter
+and under 8 units apart, 94 / 0** — a Falco's down-throw lasers 20, Samus's bomb 39, Sheik's needles
+15, a Fox's Blaster 7, and the rest — as in front of them, 1,248 / 2. For a Fox's or Falco's Blaster
+shot alone, 8 / 0 behind under 8, none at 8 to 15, and **0 / 19 beyond**, which is where the facing
+check earns its place; 8 is a choice inside that gap, not a measured edge. And beyond 15, behind,
+every firing move together is 4,137 / 37: throw lasers fired up or behind the thrower and bombs
+dropped beneath Samus, for which "in front" is no test at any range — the throw-laser rule answers
+those, so it is not built on.
+
+**Built:** under 8 units the facing check is left out (`FIRING_OVERLAP`). `SDS_NO_FIRING_OVERLAP=1`
+puts it back.
+
+**Measured** as `SDS_EXPERIMENTS=firing-overlap` (10 Oct 2026, at c3a2ca3), every answer compared:
+labelled **197,414 / 34, 77 open → 197,415 / 33, 77 open**, flinchless **3,470 / 1, 14 open → 3,473 /
+1, 11 open**, broken unchanged; replays 1-600 and the older replays, no outcome changed. 55 answers
+changed, those that changed outcome checked on their frames: the three Blaster shots answered, and an
+error fixed — a Falco's down-throw laser 0.1 units from its victim, 2 × 0.91, where a Sheik's needle 32
+units off had been credited (20260722T104617 f10196). None broken; 51 the same player, by exact damage
+where the throw-laser and signature rules had answered — a thrown victim behind its thrower. The
+ledger: 126 → **122** (`.cache/ledger-full-fo.txt`), throws 15 → 14 and items 37 → 34. Made the
+default and re-measured with no switch set (`.cache/full-fod`, `.cache/precision-0-600-fod.txt`,
+`.cache/answers-fod`): every list the same, and all 303,712 answers.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 

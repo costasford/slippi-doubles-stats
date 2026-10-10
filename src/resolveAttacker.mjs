@@ -162,7 +162,8 @@ function allow(result) {
 // knockbackCrouched; SDS_NO_CROUCH_AT_HIT=1).
 // So did a laser's beam, read off the disc (inLaserBeam; SDS_NO_LASER_BEAM=1).
 // So did two more of a turnip's hit signatures (TURNIP_MORE_SIGNATURES; SDS_NO_TURNIP_SIGNATURES=1).
-// Nothing is gated on it at the moment.
+// So did a shot fired point-blank, its shooter's back to the victim (FIRING_OVERLAP;
+// SDS_NO_FIRING_OVERLAP=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -3350,6 +3351,31 @@ const EXACT_VANISHED_ITEM_RADIUS = 60;
 
 // The same damages by the move that fires them, for a projectile that hit on
 // the frame it was fired, which the item list never shows (see FIRING_MOVES).
+// Where shooter and victim stand closer than this, their bodies overlap, and which of them is in
+// front of the other, measured between their positions, does not say where the shot was, and the
+// facing check is left out there (SDS_NO_FIRING_OVERLAP=1 puts it back). Over every
+// scoreable replay, a firing move's shot fitting the damage exactly with the victim behind its
+// shooter is the record's attacker's 94 times in 94 under 8 units apart -- Blaster shots, throw
+// lasers, needles, Samus's bombs -- as in front of them, 1,248 of 1,250 (scripts/probe-firing-facing.mjs).
+// For a Fox's or Falco's Blaster shot alone: 8 of 8 behind under 8, none at 8 to 15, 0 of 19
+// beyond, which is where the facing check earns its place; the bound is a choice inside that gap.
+//
+// Measured as SDS_EXPERIMENTS=firing-overlap (10 Oct 2026, at c3a2ca3), every answer compared:
+//
+//   labelled hits     197414 right, 34 wrong, 77 open   ->  197415, 33, 77
+//   flinchless        3470, 1, 14 open                  ->  3473, 1, 11      broken unchanged
+//   replays 1-600, older past 600: no outcome changed
+//
+// 55 answers changed, those that changed outcome checked on their frames: an error fixed -- a
+// Falco's down-throw laser 0.1 units from its victim, 2 x 0.91, where a Sheik's needle 32 units off
+// had been credited (20260722T104617 f10196) -- and three open flinchless hits answered, a Fox's
+// Blaster shot from 3 to 6 units with his back to the victim, 3 x 0.91 (20250422T202653 f4482,
+// 20260803T165722 f24, 20260810T202004 f46); none broken; 51 the same player, by this rule where the
+// throw-laser and signature rules had answered.
+const FIRING_OVERLAP = 8;
+function firingOverlapOn() {
+  return process.env.SDS_NO_FIRING_OVERLAP !== "1";
+}
 const FIRING_DAMAGES = {
   Fox: { 18: [3], 53: [2], 54: [2], 55: [2], 56: [2] },
   Falco: { 18: [3], 53: [2], 54: [2], 55: [2], 56: [2] },
@@ -3638,8 +3664,10 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       const shooter = frames[frameNumber].players[shooterIdx]?.post;
       const info = infoFor(characterByIndex?.get(shooterIdx));
       if (!shooter || !info || !FIRING_DAMAGES[info.name]) continue;
-      if (Math.hypot(shooter.positionX - now.positionX, shooter.positionY - now.positionY) > FIRING_RADIUS) continue;
-      if ((now.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) continue;
+      const apart = Math.hypot(shooter.positionX - now.positionX, shooter.positionY - now.positionY);
+      if (apart > FIRING_RADIUS) continue;
+      const overlapping = firingOverlapOn() && apart < FIRING_OVERLAP;
+      if ((now.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0 && !overlapping) continue;
       for (const post of [shooter, frames[frameNumber - 1].players[shooterIdx]?.post]) {
         const moveId = post ? moveIdOf(info.name, post.actionStateId) : null;
         const damages = FIRING_DAMAGES[info.name][moveId];
