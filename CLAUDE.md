@@ -83,12 +83,13 @@ documented it in forty lines.
 | the frames the glass charges (`attachGlassCharges`), and a hit's damage with its point taken off (`hitDamage`) | `src/magnifyingGlass.mjs` |
 | the post-frame's state-bit flags, which slippi-js skips (offscreen, hitlag, holding...) | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.flags.v8` |
 | the character a fighter is on each frame (Zelda and Sheik transform), `charactersOnFrame` | `src/replayFlags.mjs`; the byte kept beside the frame cache as `.cache/frames/*.chars.v8` |
+| an item's misc bytes — a turnip's face, a Samus missile's type, a charge shot's launch and power (`readItemMisc`), and a turnip's exact damage from them (`resolveViaTurnip`) | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.items.v8`; the rule in `src/resolveAttacker.mjs`, the faces in `src/data/turnip-faces.json` |
 | kill credit, death direction | `src/doublesKnockouts.mjs` |
 | conversions and combos | `src/doubles{Conversion,Combo}Computer.mjs` |
 | the disc: FST, HSD archives, subaction scripts | `scripts/extract-hitboxes.mjs` |
 | the disc: rebuilding the hitbox tables | `scripts/build-framedata-disc.mjs` |
 | the disc: `ftCommonData` and the stale slot values | `scripts/read-ftcommondata.mjs` |
-| the disc: each fighter's own attributes — traction, Kirby's star damage, the computed specials' figures | `scripts/read-fighter-attributes.mjs` |
+| the disc: each fighter's own attributes — traction, Kirby's star damage, the computed specials' figures, Peach's turnip faces and a thrown item's speed term (`ItemCommonData`) | `scripts/read-fighter-attributes.mjs` |
 | the disc: the reflectors' multipliers and the lasers' item scripts — their hitboxes' offsets, and the scale a laser's beam stretches to (`FoxLaserAttr`) | `scripts/read-reflection-data.mjs`; the beam read in `resolveViaItem` (`inLaserBeam`) |
 | the disc: the stages' camera bounds (where the glass counts) and blast zones | `scripts/read-stage-bounds.mjs` |
 | the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs` |

@@ -144,7 +144,8 @@ const THROWN_ITEM_TYPES = new Set([99]);
 // Items that are a character's weapon rather than anything it fires, never
 // the projectile that hit: Fox's and Falco's Blasters and Link's and Young
 // Link's bows (It_Kind_Fox_Blaster, _Falco_Blaster, _Link_Bow, _CLink_Bow in the
-// decomp's item kinds, 18 below the ids the replays record). A Fox's Blaster
+// decomp's item kinds, ~~18 below the ids the replays record~~ *numbered as the replays
+// record them, it/forward.h at 79b13a3*). A Fox's Blaster
 // sat beside the player his lasers were hitting for 120 frames, and taken for
 // the projectile, every laser counted as the same one.
 const WEAPON_ITEM_TYPES = new Set([74, 75, 76, 77]);

@@ -235,6 +235,56 @@ export function preFrameAt(pre, group, port, frame) {
 }
 
 const GAME_START = 0x36;
+// The Item Update event's four misc bytes, 0x26-0x29 (slippi-wiki SPEC.md at 71c6a39, "Item Update",
+// added in 3.2.0): Samus's missile type (0 homing, 1 super), Peach's turnip face (0 Smile to 7 Stitch
+// Face), whether a Samus's or Mewtwo's charge shot has been launched, and its charged power. slippi-js
+// parses them as missileType, turnipFace, chargeShotLaunched and chargePower; the frame cache keeps
+// only the item fields src/ read before, so they are read here, for the kinds they mean something on.
+const ITEM_UPDATE = 0x3b;
+const ITEM_MISC_END = 0x29;
+const ITEM_MISC_KINDS = new Set([94, 95, 99, 112]); // Samus_Charge, Samus_Missile, Peach_Turnip, Mewtwo_ShadowBall (it/forward.h at 79b13a3)
+
+/**
+ * Each item update's misc bytes in one replay, for the kinds that use them:
+ * { frame: { spawnId: [missileType, turnipFace, chargeShotLaunched, chargePower] } }, the last
+ * copy of a rolled-back frame winning; null for a replay too old to carry them.
+ */
+export function readItemMisc(file) {
+  const out = {};
+  const read = scanEvents(file, ITEM_UPDATE, ITEM_MISC_END, (buf, pos) => {
+    if (!ITEM_MISC_KINDS.has(buf.readUInt16BE(pos + 0x05))) return;
+    (out[buf.readInt32BE(pos + 0x01)] ??= {})[buf.readUInt32BE(pos + 0x22)] = [buf[pos + 0x26], buf[pos + 0x27], buf[pos + 0x28], buf[pos + 0x29]];
+  });
+  return read ? out : null;
+}
+
+/** The same, from frames slippi-js has parsed, which carry them on each item already. */
+export function packItemMisc(frames) {
+  const out = {};
+  for (const key of Object.keys(frames ?? {})) {
+    for (const item of frames[key]?.items ?? []) {
+      if (!ITEM_MISC_KINDS.has(item?.typeId) || item.turnipFace == null) continue;
+      (out[frames[key].frame ?? Number(key)] ??= {})[item.spawnId] = [item.missileType, item.turnipFace, item.chargeShotLaunched, item.chargePower];
+    }
+  }
+  return out;
+}
+
+/** Puts each item's misc bytes on it under slippi-js's names, where the replay carries them. */
+export function attachItemMisc(frames, misc) {
+  if (!misc || !frames) return frames;
+  for (const key of Object.keys(frames)) {
+    const frame = frames[key];
+    const row = misc[frame?.frame ?? Number(key)];
+    if (!row) continue;
+    for (const item of frame.items ?? []) {
+      const m = row[item.spawnId];
+      if (m) [item.missileType, item.turnipFace, item.chargeShotLaunched, item.chargePower] = m;
+    }
+  }
+  return frames;
+}
+
 const STAGE_AT = 0x13; // the game info block's stage, a u16 (slippi-wiki SPEC.md at 71c6a39)
 
 /** The replay's stage id, read from its Game Start event, or null where the file has none. */

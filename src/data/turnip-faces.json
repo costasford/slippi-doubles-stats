@@ -1,0 +1,66 @@
+{
+  "source": "Read off the disc (Super Smash Bros. Melee v1.02, the user's own dump) by scripts/read-fighter-attributes.mjs --turnip-json: Peach's article 1 (It_Kind_Peach_Turnip, ftpeach.c at 79b13a3), whose special attributes are itPeachTurnipAttributes (it/itCharItems.h at 79b13a3) and common attributes ItemAttr (it/types.h); and ItemCommonData from ItCo.usd's itPublicData (it_8027870C, it/iteffect.c).",
+  "note": "A thrown turnip deals its face's damage plus its speed times thrownSpeedMul plus thrownAdd, at least 1 (it_8026B1D4, it/it_26B1.c at 79b13a3), and is not staled (a thrown item's move id is 1). It falls fallSpeed a frame, to at most fallSpeedMax, before its collision. The face is the replay's Item Update byte 0x27 (slippi-wiki SPEC.md at 71c6a39, faces 0-7 in this order). throwSpeeds are measured, not read: the speeds a turnip held and thrown point-blank was thrown at, implied by its damage over every scoreable replay (scripts/probe-turnip-damage.mjs, 11 Oct 2026; 1.56 on 33 hits, 2.184 on 21, 1.98 on 3, 1.86 on 2, 1.404 on 2, 2.04 on 1).",
+  "thrownSpeedMul": 3,
+  "thrownAdd": -0.4000000059604645,
+  "fallSpeed": 0.050999999046325684,
+  "fallSpeedMax": 1.7999999523162842,
+  "throwSpeeds": [
+    1.404,
+    1.56,
+    1.86,
+    1.98,
+    2.04,
+    2.184
+  ],
+  "faces": [
+    {
+      "face": 0,
+      "name": "Smile",
+      "odds": 35,
+      "damage": 2
+    },
+    {
+      "face": 1,
+      "name": "T Eyes",
+      "odds": 6,
+      "damage": 2
+    },
+    {
+      "face": 2,
+      "name": "Line Eyes",
+      "odds": 5,
+      "damage": 2
+    },
+    {
+      "face": 3,
+      "name": "Circle Eyes",
+      "odds": 3,
+      "damage": 2
+    },
+    {
+      "face": 4,
+      "name": "Upward Curve",
+      "odds": 3,
+      "damage": 2
+    },
+    {
+      "face": 5,
+      "name": "Wink",
+      "odds": 4,
+      "damage": 6
+    },
+    {
+      "face": 6,
+      "name": "Dot Eyes",
+      "odds": 1,
+      "damage": 12
+    },
+    {
+      "face": 7,
+      "name": "Stitch Face",
+      "odds": 1,
+      "damage": 30
+    }
+  ]
+}

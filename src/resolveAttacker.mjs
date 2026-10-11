@@ -32,6 +32,7 @@ import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
 import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
+import turnipFaces from "./data/turnip-faces.json" with { type: "json" };
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage } from "./magnifyingGlass.mjs";
 
@@ -171,7 +172,10 @@ function allow(result) {
 // SDS_NO_GRAB_FRAME_TRANSFER=1), and the thrown body's switch-off by speed (throwerOf;
 // SDS_NO_THROWN_SPEED=1), and a phantom's half landing on a refreeze (resolveViaPhantomHit;
 // SDS_NO_PHANTOM_REFREEZE=1), and the damage on the frame the move is on (damagesOutOn;
-// SDS_NO_WINDOW_DAMAGE=1). Nothing is gated on it at the moment.
+// SDS_NO_WINDOW_DAMAGE=1), and six more items' hit signatures (MORE_ITEM_SIGNATURES;
+// SDS_NO_MORE_ITEM_SIGNATURES=1), and a turnip's damage exactly (resolveViaTurnip; SDS_NO_TURNIP_EXACT=1).
+// And several needles landing on one frame (needleCountOn; SDS_NO_NEEDLE_COUNT=1). Nothing is gated on it
+// at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -921,13 +925,32 @@ const NEEDLE_BOUNCED_STATE = 4;
 const NEEDLE_HIT_RADIUS = 15;
 const NEEDLE_HIT_WINDOW = 1;
 
+// Several needles of one Sheik can land on one frame, and each deals its own 3: over every scoreable
+// replay, a victim frozen fresh with two or three of one Sheik's needles bouncing off them on the hit frame
+// took more than one needle's damage eight times, every one a whole number of needles at one stale factor
+// -- 6.00, 5.70, 5.58 -- and the record named that Sheik on seven (scripts/probe-needle-count.mjs, 11 Oct
+// 2026). The eighth froze 6 for 4.82, an electric hit's freeze, where a needle of 3 or less freezes its
+// victim 4 at most (floor(d/3 + 3)). So the damage may run to as many needles as bounced, where the
+// victim's freeze is a needle's. Two bouncing usually deal one needle's damage all the same -- 226 times,
+// every one the owner's -- which this leaves as it was.
+//
+// Measured as SDS_EXPERIMENTS=needle-count (11 Oct 2026; .cache/full-nc, .cache/precision-*-nc.txt), every
+// answer compared: labelled 197,453 / 25, 47 open -> 197,454 / 25, 46 open (20260810T203034 f79, two needles
+// for 6.00), and six open hits more on the replays before 3.16, every one the record's Sheik; nothing anywhere
+// turned wrong or open. SDS_NO_NEEDLE_COUNT=1 turns it off.
+const NEEDLE_FREEZE_MAX = 4;
+function needleCountOn() {
+  return process.env.SDS_NO_NEEDLE_COUNT !== "1";
+}
+
 function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices) {
   const victimPost = frames?.[frameNumber]?.players[victimIndex]?.post;
   const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   if (!victimPost || !prevVictimPost) return null;
   // A needle deals 3%, and staling only lowers it.
   const damage = hitDamage(victimPost, prevVictimPost);
-  if (!(damage > 0) || damage > PROJECTILE_MAX_DAMAGE) return null;
+  const several = needleCountOn() && damage > PROJECTILE_MAX_DAMAGE && freshHitlag(victimPost, prevVictimPost) && victimPost.hitlagRemaining <= NEEDLE_FREEZE_MAX;
+  if (!(damage > 0) || (damage > PROJECTILE_MAX_DAMAGE && !several)) return null;
   const owners = new Set();
   for (let t = frameNumber - NEEDLE_HIT_WINDOW; t <= frameNumber + NEEDLE_HIT_WINDOW; t++) {
     const now = frames[t];
@@ -943,7 +966,14 @@ function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices) {
       if (Math.hypot(it.positionX - victimAt.positionX, it.positionY - victimAt.positionY) <= NEEDLE_HIT_RADIUS) owners.add(it.owner);
     }
   }
-  return owners.size === 1 ? { index: [...owners][0], method: "needle" } : null;
+  if (owners.size !== 1) return null;
+  const owner = [...owners][0];
+  if (several) {
+    const flying = new Set((frames[frameNumber - 1]?.items ?? []).filter((it) => it.typeId === SHEIK_NEEDLE_ITEM && it.state === NEEDLE_FLYING_STATE).map((it) => it.spawnId));
+    const landed = (frames[frameNumber].items ?? []).filter((it) => it.typeId === SHEIK_NEEDLE_ITEM && it.state === NEEDLE_BOUNCED_STATE && it.owner === owner && flying.has(it.spawnId) && Math.hypot(it.positionX - victimPost.positionX, it.positionY - victimPost.positionY) <= NEEDLE_HIT_RADIUS).length;
+    if (landed < 2 || damage > landed * PROJECTILE_MAX_DAMAGE) return null;
+  }
+  return { index: owner, method: "needle" };
 }
 
 // Projectiles that record their own hit without vanishing. Measured: 360
@@ -997,6 +1027,33 @@ const ITEM_SIGNATURE_RADIUS = 20;
 // signature-contested had credited to another fighter (20260629T191232 f5303), and one the launch
 // had (20220615T215848 f4021).
 const TURNIP_MORE_SIGNATURES = ["3->1", "4->1"];
+// More kinds and changes that record their own hit, measured over every scoreable replay as the turnip's
+// were (scripts/probe-item-changes.mjs, 11 Oct 2026): each item within 20 units of a victim frozen fresh, by
+// kind and state change across the hit frame, its owner against the attack-instance record. Mr. Game &
+// Watch's sausage going 0 -> 1, 7 / 0; Link's bomb exploding, 2 -> 5 and 0 -> 5, 14 / 0; Kirby's Final
+// Cutter wave beside the victim, 0, 6 / 0; Samus's bomb appearing as its explosion, new -> 3, 38 / 0, and
+// her missile 0 -> 2, 40 / 1; Fox's Illusion afterimage in its state 0, 0 and new -> 0, 19 / 0 (item kinds
+// as the decomp's ItemKind numbers them, it/forward.h at 79b13a3: 122 GameWatch_Chef, 58 Link_Bomb, 50
+// Kirby_CBeam). The new kinds' caps are the largest damage their owner dealt so, as 100, 103 and 67's
+// were taken: a sausage 5 (two together 8.00), a bomb 6.28, the wave 6.00. Read by this rule only.
+//
+// Measured as SDS_EXPERIMENTS=item-signatures-more (11 Oct 2026; .cache/full-ism, .cache/precision-*-ism.txt),
+// every answer compared: labelled 197,442 / 26, 57 open -> 197,448 / 25, 52 open -- the error a Game &
+// Watch's two sausages for 8.00 that move timing gave a Sheik (20260715T162959 f5809), and five open hits,
+// his sausages, Kirby's two waves and Link's bomb -- and 15 more open hits answered on the replays before
+// 3.16, nothing anywhere turned wrong or open. SDS_NO_MORE_ITEM_SIGNATURES=1 turns them off.
+const MORE_ITEM_SIGNATURES = {
+  122: ["0->1"],
+  58: ["2->5", "0->5"],
+  50: ["0"],
+  93: ["new->3"],
+  95: ["0->2"],
+  56: ["0", "new->0"],
+};
+const MORE_ITEM_CAPS = { 122: 5, 58: 7, 50: 6 };
+function moreItemSignatures() {
+  return process.env.SDS_NO_MORE_ITEM_SIGNATURES !== "1";
+}
 function turnipSignaturesOn() {
   return process.env.SDS_NO_TURNIP_SIGNATURES !== "1";
 }
@@ -1050,6 +1107,61 @@ function resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIn
   return owners.size === 1 ? { index: [...owners][0], method: "item-owner" } : null;
 }
 
+// A turnip's own damage, exactly. A thrown turnip deals its face's damage plus 3 times its speed, less
+// 0.4, at least 1 (it_8026B1D4, it/it_26B1.c at 79b13a3; the faces' damage and the two constants read
+// off the disc, src/data/turnip-faces.json), and nothing stales it, a thrown item's move id being 1. The
+// face is the replay's (Item Update byte 0x27, turnipFace). Its speed is the one it hits at: for one in
+// flight, the velocity recorded the frame before with one fall step on (0.051 a frame, to at most 1.8:
+// its physics runs before its collision), or as recorded; for one held and thrown point-blank, whose
+// flight is never recorded, one of the six speeds a turnip is thrown at. Measured over every scoreable
+// replay (scripts/probe-turnip-damage.mjs): of 506 thrown turnips' hits, 503 come out at one of the two,
+// to float precision, and 18 of 20 dropped ones; every one held and thrown point-blank implies one of
+// the six speeds. Exact, it needs no tight radius -- the signature rule's 20 units refused four thrown
+// turnips that hit high, at 20.1 to 21.6 (OUTSTANDING.md 2d).
+//
+// Measured as SDS_EXPERIMENTS=turnip-exact (11 Oct 2026; .cache/full-tx, .cache/precision-*-tx.txt), every
+// answer compared: labelled 197,448 / 25, 52 open -> 197,453 / 25, 47 open, five open hits answered -- the
+// four turnips that hit high and a Jigglypuff's turnip thrown point-blank (20260629T213429 f5558) -- and
+// three on the replays before 3.16; 450 right answers the signature rule had given moved here, each to the
+// same player, and nothing anywhere turned wrong or open. SDS_NO_TURNIP_EXACT=1 turns it off.
+const TURNIP_ITEM = 99;
+const TURNIP_EXACT_RADIUS = 30;
+const TURNIP_FACE_DAMAGE = turnipFaces.faces.map((face) => face.damage);
+function turnipExactOn() {
+  return process.env.SDS_NO_TURNIP_EXACT !== "1";
+}
+function turnipDamage(face, speed) {
+  return Math.max(1, Math.fround(Math.fround(TURNIP_FACE_DAMAGE[face] + Math.fround(speed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
+}
+function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
+  if (!turnipExactOn()) return null;
+  const now = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const victimNow = now?.players[victimIndex]?.post;
+  const victimBefore = prev?.players[victimIndex]?.post;
+  if (!victimNow || !victimBefore || !freshHitlag(victimNow, victimBefore)) return null;
+  const damage = hitDamage(victimNow, victimBefore);
+  if (!(damage > 0)) return null;
+  const held = inRange(victimBefore.actionStateId, HELD_RANGE) || inRange(victimNow.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimBefore.actionStateId);
+  const after = new Map((now.items ?? []).map((item) => [item.spawnId, item]));
+  const owners = new Set();
+  for (const was of prev.items ?? []) {
+    if (was.typeId !== TURNIP_ITEM || was.turnipFace == null || was.owner === victimIndex || !playerIndices.includes(was.owner)) continue;
+    const item = after.get(was.spawnId);
+    if (!item || item.state === was.state) continue;
+    const d = Math.min(Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY), Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY));
+    if (d > TURNIP_EXACT_RADIUS) continue;
+    const speeds =
+      was.state === 0 || was.state === 4
+        ? turnipFaces.throwSpeeds
+        : [Math.hypot(was.velocityX, Math.max(Math.fround(was.velocityY - turnipFaces.fallSpeed), -turnipFaces.fallSpeedMax)), Math.hypot(was.velocityX, was.velocityY)];
+    const scales = held ? [HELD_DAMAGE_SCALE, 1] : [1];
+    if (speeds.some((speed) => scales.some((scale) => Math.abs(turnipDamage(was.turnipFace, Math.fround(speed)) * scale - damage) <= EXACT_TURNIP_TOLERANCE))) owners.add(was.owner);
+  }
+  return owners.size === 1 ? { index: [...owners][0], method: "turnip" } : null;
+}
+const EXACT_TURNIP_TOLERANCE = 0.006;
+
 function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
@@ -1061,8 +1173,8 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
   const before = new Map((prev.items ?? []).map((item) => [item.spawnId, item]));
   const owners = new Map();
   for (const item of now.items ?? []) {
-    const signatures = ITEM_HIT_SIGNATURES[item.typeId];
-    if (!signatures || item.owner === victimIndex || !playerIndices.includes(item.owner)) continue;
+    const signatures = [...(ITEM_HIT_SIGNATURES[item.typeId] ?? []), ...(moreItemSignatures() ? (MORE_ITEM_SIGNATURES[item.typeId] ?? []) : [])];
+    if (!signatures.length || item.owner === victimIndex || !playerIndices.includes(item.owner)) continue;
     const was = before.get(item.spawnId);
     const change = !was ? `new->${item.state}` : was.state === item.state ? `${item.state}` : `${was.state}->${item.state}`;
     const more = turnipSignaturesOn() && item.typeId === 99 && TURNIP_MORE_SIGNATURES.includes(change);
@@ -1070,7 +1182,7 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
     const dNow = Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY);
     const dBefore = was ? Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY) : Infinity;
     if (Math.min(dNow, dBefore) > ITEM_SIGNATURE_RADIUS) continue;
-    owners.set(item.owner, (owners.get(item.owner) ?? 0) + (ITEM_MAX_DAMAGE[item.typeId] ?? Infinity));
+    owners.set(item.owner, (owners.get(item.owner) ?? 0) + (ITEM_MAX_DAMAGE[item.typeId] ?? (moreItemSignatures() ? MORE_ITEM_CAPS[item.typeId] : undefined) ?? Infinity));
   }
   if (owners.size !== 1) return null;
   const [[owner, most]] = owners;
@@ -1090,8 +1202,9 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
 // 1562722; "Back throw", rev 2055945; "Falco (SSBM)/Down throw"). What this
 // reads is the Blaster they fire them from: an item of its own, out beside the
 // thrown player while they shoot (types 74 and 75 — It_Kind_Fox_Blaster and
-// It_Kind_Falco_Blaster in the decomp's item kinds, which sit 18 below the
-// replays' ids — not the lasers, which are 54 and 55). The projectile rules
+// It_Kind_Falco_Blaster in the decomp's item kinds, ~~which sit 18 below the
+// replays' ids~~ *which are the replays' own ids: it/forward.h at 79b13a3 numbers
+// It_Kind_Fox_Blaster 74 (OUTSTANDING.md 2d)* — not the lasers, which are 54 and 55). The projectile rules
 // miss these hits: the shots fly up or behind the thrower, not the way they
 // face, and they rarely vanish on the victim.
 // Over the first 400 replays, 345 labelled hits left unresolved were these,
@@ -3433,7 +3546,7 @@ const SMASH_MOVE_IDS = [10, 11, 12];
 // a held or thrown player, whoever owns it: "all lasers that hit the thrown
 // opponent during the throw deal half damage" ("Falco (SSBM)/Down throw").
 // Each character's own projectiles, by the item type the replays record (the
-// decomp's item kinds, 18 below: It_Kind_Fox_Laser is the replays' 54), with
+// decomp's item kinds, ~~18 below~~ *the same numbers, it/forward.h at 79b13a3*: It_Kind_Fox_Laser is the replays' 54), with
 // the damage their Melee pages give — which the replays over the tuning files
 // match (scripts/probe-stale-damage.mjs --items): Fox's and Falco's lasers
 // deal 3% from the Blaster ("Fox (SSBM)/Neutral special", "Falco
@@ -5069,6 +5182,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
       allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+      allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
       allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
@@ -5180,6 +5294,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
         allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+        allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
         allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
         allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
@@ -5379,6 +5494,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null) ??
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
     allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+    allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
     // Exactly one player's move or projectile fitting the damage exactly (see

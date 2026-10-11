@@ -21,7 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
-import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames } from "../../src/replayFlags.mjs";
+import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc } from "../../src/replayFlags.mjs";
 import { attachCrouchAtHit } from "../../src/knockback.mjs";
 import { attachGlassCharges } from "../../src/magnifyingGlass.mjs";
 
@@ -83,6 +83,16 @@ function loadPreFrames(dir, file) {
   return loadBeside(preFramesPath(dir, file), () => readPreFrames(file));
 }
 
+// The Item Update event's misc bytes (src/replayFlags.mjs, readItemMisc) the same way: a turnip's face, a
+// Samus missile's type and a charge shot's power, which slippi-js parses and the entries never kept.
+function itemMiscPath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".items.v8");
+}
+
+function loadItemMisc(dir, file) {
+  return loadBeside(itemMiscPath(dir, file), () => readItemMisc(file));
+}
+
 function loadBeside(target, scan) {
   try {
     return v8.deserialize(fs.readFileSync(target));
@@ -124,6 +134,7 @@ export function extract(game, file = null) {
     attachCharacters(out.frames, readCharacterBytes(file));
   }
   attachCrouchAtHit(out.frames, file ? readPreFrames(file) : packPreFrames(frames));
+  attachItemMisc(out.frames, file ? readItemMisc(file) : packItemMisc(frames));
   // The magnifying glass's charges, from the stage, which the entries do not keep: a cached
   // read takes it from the replay's Game Start (src/magnifyingGlass.mjs, attachGlassCharges).
   attachGlassCharges(out.frames, settings.stageId ?? (file ? readStageId(file) : null));
@@ -141,6 +152,7 @@ export function read(dir, file) {
   attachStateFlags(cached.frames, loadFlags(dir, file));
   attachCharacters(cached.frames, loadCharacters(dir, file));
   attachCrouchAtHit(cached.frames, loadPreFrames(dir, file));
+  attachItemMisc(cached.frames, loadItemMisc(dir, file));
   attachGlassCharges(cached.frames, readStageId(file));
   return cached;
 }

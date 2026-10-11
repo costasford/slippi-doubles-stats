@@ -14,13 +14,29 @@
 //     punch (ext_attr +2C max swings, +30 damage a swing: ftDk_SpecialN_Anim), Marth's Shield Breaker
 //     (+0 charge steps, +4 base, +8 a step: ftmarsspecialn.c's inlineA0) and Jigglypuff's Rollout
 //     (+80 and +84, damage = x84 x (x80 + |speed|), and +CC, the speed below which it has no hitbox).
+//   - Peach's turnip: article 1 of her ftData's x48_items (ftpeach.c at 79b13a3 loads it as
+//     It_Kind_Peach_Turnip), whose special attributes (Article+0x4) are itPeachTurnipAttributes
+//     (it/itCharItems.h at 79b13a3): a lifetime, a count of faces (8), and for each face its odds of
+//     being pulled and its damage, which it_802BD4AC gives the turnip and it_80272460 sets on its
+//     hitbox (it/kinds/itpeachturnip.c). The face a turnip was pulled with is the replay's own
+//     turnipFace (Item Update byte 0x27; src/replayFlags.mjs, readItemMisc).
+//   - and what a thrown item adds to that as it hits: it_8026B1D4 (it/it_26B1.c at 79b13a3) deals the
+//     hitbox's damage plus the item's speed times ItemCommonData x80_float[5], plus x80_float[6], at
+//     least 1, for an item thrown (flag x14). ItemCommonData is the first pointer of ItCo's root
+//     itPublicData (it_8027870C, it/iteffect.c; ItCo.usd on a US disc, it_3F14.c), its x80_float[13]
+//     at +0x80 (it/types.h), so the two are at +0x94 and +0x98.
+//   - and how fast a turnip falls, which its speed at the hit depends on: the article's common
+//     attributes (Article+0x0, ItemAttr in it/types.h at 79b13a3) carry its throw-speed multiplier at
+//     +0x4, its fall speed at +0x10 and the most it falls at at +0x14, which the turnip's physics passes
+//     to it_80272860 (itpeachturnip.c).
 //
 // The read checks itself: every file's co_attrs +0x88 is the fighter's weight, and must come out at
 // src/data/weights.json's figure. If one does not, nothing is printed.
 //
-// Usage: node scripts/read-fighter-attributes.mjs <disc image> [--json | --star-json]
+// Usage: node scripts/read-fighter-attributes.mjs <disc image> [--json | --star-json | --turnip-json]
 //   --json prints the ground friction table as src/data/ground-friction.json holds it, --star-json
-//   the star damage table as src/data/kirby-star-damage.json holds it.
+//   the star damage table as src/data/kirby-star-damage.json holds it, --turnip-json the turnip faces
+//   as src/data/turnip-faces.json holds them.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,6 +45,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const iso = process.argv[2];
 const asJson = process.argv.includes("--json");
 const asStarJson = process.argv.includes("--star-json");
+const asTurnipJson = process.argv.includes("--turnip-json");
 if (!iso || iso.startsWith("--")) {
   console.error("usage: node scripts/read-fighter-attributes.mjs <disc image> [--json]");
   process.exit(1);
@@ -91,12 +108,33 @@ for (const [name, file] of Object.entries(FILES)) {
   const weight = a.f32(co + 0x88);
   const expected = weights[name] ?? weights[name === "Popo" || name === "Nana" ? "Ice Climbers" : name];
   if (expected == null || Math.abs(weight - expected) > 1e-4) ok = false;
-  rows.push({ name, file, a, ext, weight, expected, friction: a.f32(co + 0x18), star: a.f32(co + 0xe0) });
+  rows.push({ name, file, a, ftData, ext, weight, expected, friction: a.f32(co + 0x18), star: a.f32(co + 0xe0) });
 }
 if (!ok) {
   for (const r of rows) console.error(`${r.name.padEnd(17)} weight ${r.weight}, weights.json ${r.expected}`);
   console.error("\nA weight did not come out as weights.json has it, so the offsets are read against the wrong base. Not printing the rest.");
   process.exit(1);
+}
+// Peach's turnip faces, in the order the replay numbers them (slippi-wiki SPEC.md at 71c6a39, "Turnip Faces").
+const FACE_NAMES = ["Smile", "T Eyes", "Line Eyes", "Circle Eyes", "Upward Curve", "Wink", "Dot Eyes", "Stitch Face"];
+const peach = rows.find((r) => r.name === "Peach");
+const turnipArticle = peach.a.u32(peach.a.u32(peach.ftData + 0x48) + 4 * 1);
+const turnipAttrs = peach.a.u32(turnipArticle + 0x4);
+const turnipCount = peach.a.i32(turnipAttrs + 0x4);
+const turnipCommon = peach.a.u32(turnipArticle + 0x0);
+const turnipFall = { throwSpeedMul: peach.a.f32(turnipCommon + 0x4), fallSpeed: peach.a.f32(turnipCommon + 0x10), fallSpeedMax: peach.a.f32(turnipCommon + 0x14) };
+if (turnipCount !== 8) {
+  console.error(`Peach's turnip attributes give ${turnipCount} faces, not 8: the article or the offsets are wrong. Not printing them.`);
+  process.exit(1);
+}
+const faces = FACE_NAMES.map((faceName, i) => ({ face: i, name: faceName, odds: peach.a.i32(turnipAttrs + 0x8 + 8 * i), damage: peach.a.i32(turnipAttrs + 0xc + 8 * i) }));
+const itco = archive(files.has("ItCo.usd") ? "ItCo.usd" : "ItCo.dat");
+const itemCommon = itco.u32(itco.roots.get("itPublicData"));
+const thrownSpeedMul = itco.f32(itemCommon + 0x94);
+const thrownAdd = itco.f32(itemCommon + 0x98);
+if (asTurnipJson) {
+  console.log(JSON.stringify({ lifetime: Number(peach.a.f32(turnipAttrs).toFixed(6)), thrownSpeedMul, thrownAdd, ...turnipFall, faces }));
+  process.exit(0);
 }
 if (asStarJson) {
   console.log(JSON.stringify(Object.fromEntries(rows.map((r) => [r.name, Number(r.star.toFixed(6))]))));
@@ -118,3 +156,9 @@ console.log("\nthe specials whose damage is computed as they run (ext_attr)");
 console.log(`  Donkey Kong's Giant Punch   +2C max swings ${dk.a.i32(dk.ext + 0x2c)}, +30 damage a swing ${dk.a.i32(dk.ext + 0x30)}`);
 console.log(`  Marth's Shield Breaker      +0 charge steps ${ms.a.i32(ms.ext + 0x0)}, +4 base ${ms.a.i32(ms.ext + 0x4)}, +8 a step ${ms.a.i32(ms.ext + 0x8)} (a step is 30 frames)`);
 console.log(`  Jigglypuff's Rollout        +80 ${pr.a.f32(pr.ext + 0x80)}, +84 ${pr.a.f32(pr.ext + 0x84)}: damage = trunc(x84 x (x80 + |speed|)); +CC ${pr.a.f32(pr.ext + 0xcc)}, no hitbox below it`);
+console.log(`
+Peach's turnip (article 1, itPeachTurnipAttributes): lifetime ${peach.a.f32(turnipAttrs)}, ${turnipCount} faces`);
+for (const f of faces) console.log(`  ${String(f.face)} ${f.name.padEnd(13)} odds ${String(f.odds).padStart(4)}   damage ${f.damage}`);
+console.log(`  its common attributes: throw-speed multiplier ${turnipFall.throwSpeedMul}, fall speed ${turnipFall.fallSpeed} a frame, at most ${turnipFall.fallSpeedMax}`);
+console.log(`
+a thrown item's hit (it_8026B1D4): the hitbox's damage + speed x ${thrownSpeedMul} (ItemCommonData +0x94) + ${thrownAdd} (+0x98), at least 1`);
