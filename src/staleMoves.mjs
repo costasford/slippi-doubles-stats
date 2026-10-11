@@ -41,9 +41,50 @@
 // the victim froze fresh on it, took a throw's release damage, or had a
 // projectile its attacker owned beside them; a magnifying-glass tick shows
 // none of those, and a phantom hit's damage, which lands as the victim's
-// freeze runs out and pushes too (ftColl_8007BE3C), isn't counted. Neither is
+// freeze runs out and pushes too (ftColl_8007BE3C), ~~isn't counted. Neither is
 // the second of two hits on one player on one frame, which the replay's hit
-// record doesn't name.
+// record doesn't name.~~ *Both counted since (11 Oct 2026), with five more things
+// this missed -- see "Pushes the replay does not name" below.*
+//
+// Pushes the replay does not name. The damage a hitbox deals says what its
+// table held, wherever the hitbox is known: a labelled hit whose attacker froze
+// alone has the window out on their counter (getMoveDamageWindows), whose damage
+// times the factor is what the victim took. Read that way over every scoreable
+// replay (scripts/probe-stale-misses.mjs), this table gave the damage on 85,972
+// of 86,953 hits, 98.87%; 877 came out a step too stale or too fresh, each a
+// push the game made and the table did not, or one it made that the game did
+// not. Seven were found, and the table makes them now: 86,416 of 86,953, 99.38%.
+// - A phantom's half, pushed as it lands (ftColl_8007BE3C), by the attacker's
+//   move when the freeze it lands in began.
+// - The second of two hits on one fighter on one frame: both land in full and
+//   both push (ftColl_80076ED8 runs ftColl_8007891C for each), though the record
+//   names one. Read as an attacker frozen fresh by nobody's named hit beside a
+//   fighter frozen fresh with somebody else's -- not beside a shield, this frame
+//   or the one before (a shield hit freezes without pushing, ftColl_80076CBC),
+//   and not frozen by a phantom of somebody else's landing on them.
+// - Donkey Kong's cargo throws, whose release pushes as an ordinary throw's.
+// - Marth's and Roy's Dancing Blade: each swing after the first is a new attack
+//   (x21EC, run by Fighter_ChangeMotionState: ft_800892A0), though its move id
+//   does not change.
+// - A shot that freezes its victim, as a Falco laser does, fired on the frame
+//   it hits, from a shooter in no other attack.
+// - The release of a fighter held or caught by a command grab, whose damage
+//   lands with no freeze: a Kirby's spit, a Falcon's or Ganondorf's up special,
+//   a holder's transfer -- pushed as a throw's is (ftCo_Thrown.c).
+// - An attacker knocked into a damage state for no damage on the frame their
+//   hit lands, whose move the table read off the damage state, move id 1.
+// Shield hits do not push, as ftColl_80076CBC says: where the move had hit a
+// shield in the 600 frames before, the table that never pushes them gave the
+// damage on 7,003 of 7,123 hits. Measured over the whole collection, every
+// answer compared -- the first five as an experiment (.cache/full-stp) and made the
+// default (.cache/full-stpd, identical), then the release (.cache/full-stp6) and the
+// damage state (.cache/full-stp7), each against the one before: no answer anywhere
+// turned wrong or open; one labelled error fixed (20260629T230026 f3117, a Pound
+// the table had at 1.00 where it landed at 0.91), four open hits answered right on
+// the replays before 3.16, and some 3,300 right answers moved to exact damage from
+// the rules after it, which answers 836 more labelled hits right on the scoreable
+// replays (OUTSTANDING.md 2e, "Pushes the stale table did not see").
+// SDS_NO_STALE_PUSHES=1 turns all seven off.
 //
 // The table is the player slot's, not the fighter's: plStale_UpdateStaleMovesFromFighter
 // takes it by ft->player_idx (pl/plstale.c at 4847219), and a Zelda's or Sheik's
@@ -80,6 +121,18 @@ const SLOT_VALUES = [0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01].map(M
 const DEAD = [0, 10];
 const THROWN = [239, 240, 241, 242];
 const THROWING = [219, 222];
+// Donkey Kong's cargo throws: the fighter thrown from his shoulders (ThrownFF to ThrownFLw) and his
+// own throwing states, whose release pushes as an ordinary throw's does (ftCo_Throw.c, ftCo_Thrown.c).
+const CARGO_THROWN = [271, 274];
+// Held (CapturePulledHi to CaptureFoot), and shouldered, thrown from a shoulder or caught by a command
+// grab (ShoulderedWait to the end of the special captures).
+const CAPTURED = [[223, 232], [266, 304]];
+const DAMAGE_STATES = [0x4b, 0x5b];
+const CARGO_THROWING = [361, 368];
+// Marth's and Roy's Dancing Blade: every swing after the first is entered with x21EC set to
+// ftMs_SpecialS_80137A68, which Fighter_ChangeMotionState runs -- ft_800892A0, a new attack instance
+// (ftmarsspecials.c) -- though the move id stays 19.
+const DANCING_BLADE_SWINGS = new Set([350, 351, 352, 353, 354, 355, 356, 357, 359, 360, 361, 362, 363, 364, 365, 366]);
 // A projectile beside the victim the frame before; one that vanished on the
 // hit (a laser, a needle) can have been a frame's flight further off.
 const PROJECTILE_RADIUS = 25;
@@ -114,6 +167,11 @@ const PULLING_MOVES = { Peach: [21], Link: [21], "Young Link": [21] };
 // it: a laser can first show up after its owner has left the Blaster.
 const SPAWN_LOOKBACK = 5;
 const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
+const stalePushes = () => process.env.SDS_NO_STALE_PUSHES !== "1";
+const stalePhantom = stalePushes;
+const staleSecondHit = stalePushes;
+const GUARD = [0xb2, 0xb6]; // GuardOn to GuardReflect; 0xb7 on are the downed states
+const SECOND_HIT_RADIUS = 40;
 
 // Moves whose code calls ft_800892A0: a new attack instance when the state's
 // counter starts over.
@@ -223,7 +281,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         const changed = state !== sim.state;
         const restarted = !changed && counter + 0.5 < sim.counter && renewsOnRestart(name, state, moveId, sim.counter);
         if (changed || restarted) {
-          if (restarted || moveId === 1 || moveId !== sim.moveId) sim.instance = ++game.counter;
+          const swing = stalePushes() && changed && (name === "Marth" || name === "Roy") && DANCING_BLADE_SWINGS.has(state);
+          if (restarted || moveId === 1 || moveId !== sim.moveId || swing) sim.instance = ++game.counter;
           sim.moveId = moveId;
         }
         sim.state = state;
@@ -313,7 +372,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             }
             return best;
           };
-          const throwRelease = THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING);
+          const cargoRelease = stalePushes() && inRange(before.actionStateId, CARGO_THROWN) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, CARGO_THROWING) && game.sims.get(`players${attacker}`)?.byFrame.get(j - 1)?.name === "Donkey Kong";
+          const throwRelease = (THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING)) || cargoRelease;
           const note = (what) => trace?.({ frame: j, victim: v, group, attacker, damage: hitDamage(post, before), what });
           // A shooter mid-move, facing the victim and close enough for what they
           // fired on this frame to have hit on it (see FIRING_MOVES).
@@ -351,7 +411,14 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // A projectile fired and landed on this frame, which the item list
           // never shows: the shot's own attack instance (each Blaster shot is a
           // new one).
-          const shot = attackerFroze || freshFreeze || throwRelease ? null : firing(attacker);
+          // A shot that freezes its victim -- a Falco laser does -- is still a shot where its shooter
+          // could not have landed anything else: not frozen, not hit on the frame, and either in no
+          // attack at all (a short-hop laser hitting as its Falco lands, 20250420T142534 f2542) or still
+          // in the move that fires.
+          const shooterNow = game.sims.get(`players${attacker}`)?.byFrame.get(j);
+          const shooterHit = hitDamage(frame.players[attacker]?.post, prev.players[attacker]?.post) > 0;
+          const frozenVictimShot = stalePushes() && freshFreeze && !shooterHit && !!shooterNow && (shooterNow.moveId === 1 || !!FIRING_MOVES[shooterNow.name]?.includes(shooterNow.moveId));
+          const shot = attackerFroze || throwRelease || (freshFreeze && !frozenVictimShot) ? null : firing(attacker);
           if (shot) {
             pushes.push({ player: attacker, moveId: shot.moveId, key: shot.instance });
             note(`unseen projectile, shooter in state ${shot.state} move ${shot.moveId} instance ${shot.instance}`);
@@ -361,6 +428,34 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // on a victim still frozen from the hit before resets their freeze to
           // what it was counting down to), or a throw letting go.
           if (!(freshFreeze || attackerFroze || throwRelease)) {
+            // A phantom's half, landing on a fighter already frozen: ftColl_8007BE3C pushes it as it
+            // lands, by the attacker it stored when the phantom connected -- which was when the
+            // freeze it lands in began.
+            if (stalePhantom() && (before.hitlagRemaining ?? 0) > 0) {
+              let start = j - 1;
+              for (; start > game.first; start--) {
+                const cur = frames[start]?.[group]?.[v]?.post;
+                const pre = frames[start - 1]?.[group]?.[v]?.post;
+                if (!cur || !pre) break;
+                if ((cur.hitlagRemaining ?? 0) > 0 && !((pre.hitlagRemaining ?? 0) > 0 && cur.hitlagRemaining < pre.hitlagRemaining)) break;
+              }
+              const hitThen = hitDamage(frames[start]?.players[attacker]?.post, frames[start - 1]?.players[attacker]?.post) > 0;
+              const then = game.sims.get(`players${attacker}`)?.byFrame.get(hitThen ? start - 1 : start);
+              if (then) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
+              note(then ? `a phantom's half, its freeze from f${start}: state ${then.state} move ${then.moveId} instance ${then.instance}` : "a phantom's half, no state");
+              continue;
+            }
+            // A fighter held, shouldered, thrown or in a command grab's capture, taking damage its
+            // captor's record names without a freeze: a release -- a Kirby's spit (CaptureWaitKirby to
+            // ThrownKirbyStar, 10.00), a Falcon's or Ganondorf's up special on the fighter it caught, a
+            // holder's transfer -- which pushes as a throw does (ftCo_Thrown.c). The captor's move from
+            // the frame before; a grab's, move id 1, never stales.
+            if (stalePushes() && CAPTURED.some((range) => inRange(before.actionStateId, range))) {
+              const then = game.sims.get(`players${attacker}`)?.byFrame.get(j - 1);
+              if (then) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
+              note(then ? `a captured fighter's release, captor state ${then.state} move ${then.moveId} instance ${then.instance}` : "a captured fighter's release, no state");
+              continue;
+            }
             note("no freeze on either side, no projectile");
             continue;
           }
@@ -368,10 +463,50 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const attackerBefore = prev.players[attacker]?.post;
           // The attacker's attack: on this frame, unless a hit on them this
           // frame already put them in a damage state.
-          const hitNow = !!attackerNow && !!attackerBefore && hitDamage(attackerNow, attackerBefore) > 0;
+          // A damage state entered on the frame counts as much as damage taken: a Jigglypuff's Pound
+          // landed for 13.00 as something launched her for none, and read off her damage state, it never
+          // pushed (20260629T230026 f2874).
+          const knockedNow = stalePushes() && !!attackerNow && !!attackerBefore && inRange(attackerNow.actionStateId, DAMAGE_STATES) && !inRange(attackerBefore.actionStateId, DAMAGE_STATES);
+          const hitNow = !!attackerNow && !!attackerBefore && (hitDamage(attackerNow, attackerBefore) > 0 || knockedNow);
           const at = game.sims.get(`players${attacker}`)?.byFrame.get(throwRelease || hitNow ? j - 1 : j);
           if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance });
           note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}` : "melee, no state");
+        }
+      }
+      // The second of two hits on one fighter on one frame: the record names only the hit with the
+      // most knockback (ftColl_8007A06C), but both landed in full and both pushed (ftColl_80076ED8).
+      // It shows as an attacker frozen fresh by a hit of their own that nobody's record names, beside
+      // a fighter frozen fresh with damage the record credits to somebody else -- and nobody beside
+      // them frozen in a shield, which freezes an attacker without pushing (ftColl_80076CBC).
+      if (staleSecondHit()) {
+        const freshWith = (p, hurt) => {
+          const now = frame.players[p]?.post;
+          const was = prev.players[p]?.post;
+          return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && hitDamage(now, was) > 0 === hurt;
+        };
+        for (const a of game.playerIndices) {
+          if (!frozeFresh(a) || pushes.some((p) => p.player === a)) continue;
+          const ap = frame.players[a].post;
+          const near = game.playerIndices.filter((p) => {
+            const q = frame.players[p]?.post;
+            return p !== a && !!q && Math.hypot(q.positionX - ap.positionX, q.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
+          });
+          // A shield on the frame before counts: a Fox's Shine refroze on a shield in its stun as somebody
+          // else's hit broke through it, and pushed nothing.
+          if (near.some((p) => (freshWith(p, false) && inRange(frame.players[p].post.actionStateId, GUARD)) || inRange(prev.players[p]?.post?.actionStateId ?? -1, GUARD))) continue;
+          if (!near.some((p) => freshWith(p, true) && frame.players[p].post.lastHitBy !== a)) continue;
+          // Frozen with no damage by a phantom of somebody else's, whose half lands on them as the
+          // freeze runs out: a Sheik mid forward aerial froze 5 that way and took 12.00 at its end, and
+          // her aerial never pushed.
+          let phantomed = false;
+          for (let t = j + 1; t <= j + (ap.hitlagRemaining ?? 0) + 1 && !phantomed; t++) {
+            phantomed = hitDamage(frames[t]?.players[a]?.post, frames[t - 1]?.players[a]?.post) > 0;
+          }
+          if (phantomed) continue;
+          const at = game.sims.get(`players${a}`)?.byFrame.get(j);
+          if (!at || at.moveId === 1) continue;
+          pushes.push({ player: a, moveId: at.moveId, key: at.instance });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit, state ${at.state} move ${at.moveId} instance ${at.instance}` });
         }
       }
     }

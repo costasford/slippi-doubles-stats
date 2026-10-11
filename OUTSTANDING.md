@@ -47,7 +47,8 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > frame: 197,437 / 30, 58 open labelled and 3,473 / 1, 11 open flinchless; and 2d's thrown body switched
 > off by its speed: 197,438 / 29, 58 open; and section 2's phantom hit landing on a refreeze:
 > 197,438 / 29, 58 open labelled and 3,475 / 1, 9 open flinchless; and 2e's damage on the frame the move
-> is on: **197,441 / 27, 57 open** labelled and **3,475 / 2, 8 open** flinchless. The figures in this
+> is on: 197,441 / 27, 57 open labelled and 3,475 / 2, 8 open flinchless; and 2e's pushes the stale table
+> did not see: **197,442 / 26, 57 open** labelled and **3,475 / 2, 8 open** flinchless. The figures in this
 > paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
@@ -58,9 +59,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,441 / 27, 57 open | 3,475 / 2, 8 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,442 / 26, 57 open | 3,475 / 2, 8 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,244 / 13, 53 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,245 / 13, 52 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -116,7 +117,9 @@ frame answers four open hits, each the holder's striker: 92,240 / 18, 52 open (`
 (`.cache/precision-0-600-prd.txt`); section 2's phantom refreeze changes nothing here. 2e's damage on
 the frame the move is on fixes three errors and leaves one right answer open — a Sheik down smash's 13
 landing as 6.50 with a launch, a halving not identified (20221213T224746 f9322) — and gives one broken
-hit, which nothing scores, to another player: **92,244 / 13, 53 open** (`.cache/precision-0-600-wdd.txt`).
+hit, which nothing scores, to another player: 92,244 / 13, 53 open (`.cache/precision-0-600-wdd.txt`). 2e's
+pushes the stale table did not see answer one open hit, by exact damage: **92,245 / 13, 52 open**
+(`.cache/precision-0-600-stp7.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -444,22 +447,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-wdd`, `.cache/ledger-full-wdd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-stp7`, `.cache/ledger-full-stp7.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 7 | 25 | – / 2 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 6 | – | – | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 1 | 1 | – | **2** | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 27 | 57 | 2 / 8 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 7 | 25 | – / 2 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 1 | 1 | – | **2** | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 26 | 57 | 2 / 8 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -520,6 +523,9 @@ one error from the guesses (20260625T211228 f2119) and an open hit from the hits
 (20260730T142652 f518, by the phantom rule); it turned an item-class error open (20260715T160319 f2267),
 moved one error into the holder class (20250425T160926 f4378, a Hand Slap's 2 credited with 8.83 on a
 fighter mid-throw) and turned one flinchless open hit wrong (20260805T214917 f11031, a phantom's half).
+And 2e's pushes the stale table did not see took one error from the guesses: 20260629T230026 f3117, a
+Jigglypuff's Pound the table had fresh where it landed at 0.91, so that exact damage fitted another
+fighter's move.
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -721,6 +727,15 @@ or the rules learn them.
    (Sheik's down smash, Fox's up smash); Sheik's chain window, which the animation length closes two
    frames before its hits; and the hit-frame tests' own one-frame projection, which a frozen fighter's
    counter does not follow.
+17. **The stale table's missing pushes** (11 Oct 2026; 2e, "Pushes the stale table did not see"). With a
+   hit's hitbox known from the window out, its damage says what the stale factor was, and the rebuilt
+   table was right on 98.87% of 86,953 hits. Its misses traced to seven things the game does and it did
+   not — a phantom's push, a second hit's, Donkey Kong's cargo throws, each Dancing Blade swing, a laser
+   that freezes its victim on the frame it is fired, a captured fighter's release, and an attacker
+   knocked into a damage state for no damage as their hit lands — each read in the decomp; with them,
+   99.38%. Shield hits do not push, confirmed. Labelled **197,442 / 26, 57 open**, one error fixed
+   (20260629T230026 f3117) and four open hits answered on the replays before 3.16, nothing made worse;
+   exact damage answers 836 more labelled hits, every one right before by a later rule.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2545,6 +2560,67 @@ which the whole move's other windows had let in:
   (the grabber hit on its frame 6, `lastAttackLanded` unchanged). **Not understood.**
 
 The ledger: 97 → **94** (`.cache/ledger-full-wdd.txt`); not understood 4 → 2.
+
+### Pushes the stale table did not see — shipped
+
+`src/staleMoves.mjs` rebuilds each player's stale-move table from the hits it sees land, and exact
+damage — which answers nine labelled hits in ten — reads its factor. How often the table is right had
+been measured once, as hits dividing out to a whole hitbox damage (98.46% of 82,524 over 497 games,
+7b23c12), and what it missed had not been read at all. With the window out on the attacker's counter
+known (2e, "The damage on the frame the move is on"), a hit's hitbox is known, and its damage says what
+the factor was.
+
+**Measured** (`scripts/probe-stale-misses.mjs`, every scoreable replay, 11 Oct 2026): of 86,953 labelled
+hits whose attacker froze alone on landing them, not a smash, with one damage out on the counter, the
+table gave the damage on **85,972, 98.87%** — too stale on 623, too fresh on 254, and 104 not one hit of
+the window. Shield hits do not push, as the decomp's shield path, `ftColl_80076CBC`, never reaches the push
+(`ftColl_8007891C` → `plStale_UpdateStaleMovesFromFighter`): where the move had hit a shield in the 600
+frames before, the table that never pushes them gave the damage on 7,003 of 7,123. By character the misses
+were Donkey Kong's 8.6% and Marth's 3.6% against 0.1-1% for the rest (replays 1700-2100). Traced hit by hit
+— the simulator's trace hook, each push beside the attack-instance record, the arithmetic of the slots
+saying how many pushes were missed and where — they were seven things the game does that the table did
+not, each read in the decomp at 79b13a3:
+
+| what the table missed | the code | the hit that showed it |
+|---|---|---|
+| a phantom's half, pushed as it lands | `ftColl_8007BE3C` → `ftColl_8007891C`, by the attacker stored when the phantom connected | the probe's 1700-2100 misses: 39 fewer with it |
+| the second of two hits on one fighter on one frame | `ftColl_80076ED8` pushes every full hit, though the record names the one with the most knockback | the probe's 1700-2100 misses: 15 fewer with it; guarded: not beside a shield this frame or the one before (a Fox's Shine refroze on a shield in its stun, 20250415T212257 f4763), not frozen by a phantom landing on them (a Sheik's forward aerial, 20250416T202113 f200) |
+| Donkey Kong's cargo throws | the release pushes as a throw's (`ftCo_Throw.c`, `ftCo_Thrown.c`); the table knew the four ordinary throws only | 20250418T223237 f6458, a cargo throw's 7.00 dropped as "no freeze, no projectile" |
+| each Dancing Blade swing, a new attack | swings 2-4 are entered with `x21EC` = `ftMs_SpecialS_80137A68` (`ft_800892A0`), which `Fighter_ChangeMotionState` runs; the move id stays 19 | a fourth swing at 0.76, three entries — one per swing (20250421T203141 f4849) — where the table had one |
+| a shot that freezes its victim, fired on the frame it hits | the table skipped its same-frame-shot test whenever the victim froze, and a Falco laser freezes | a short-hop laser hitting as its Falco landed (20250420T142534 f2542), its `lastAttackLanded` turning to the Blaster's 18 |
+| the release of a fighter held or caught by a command grab | damage on a captured fighter with no freeze pushes as a throw's (`ftCo_Thrown.c`) | a Kirby's spit, CaptureWaitKirby to ThrownKirbyStar for 10.00 (20260730T161402 f4030); a Falcon's or Ganondorf's up special on the fighter it caught |
+| an attacker knocked into a damage state for no damage on the frame their hit lands | the table read their move off the damage state, move id 1 | a Jigglypuff's Pound for 13.00 (20260629T230026 f2874) |
+
+With all seven the table gives the damage on **86,416 of 86,953, 99.38%**; the misses are 877 → 433. Off
+by character, with six of the seven in, every one under 1.1% but Kirby's 2.6% (10 of 386) and Bowser's
+3.9% (6 of 156), not read.
+
+**Built** in `src/staleMoves.mjs` ("Pushes the replay does not name"), `SDS_NO_STALE_PUSHES=1` turning
+them off. **Measured** over the whole collection, every answer compared: the first five as an experiment
+(`.cache/full-stp`) and made the default (`.cache/full-stpd`, identical answer for answer), then the
+captured release (`.cache/full-stp6`) and the damage state (`.cache/full-stp7`), each against the one
+before. Against the default before them (`.cache/full-wdd`):
+
+| | before | after |
+|---|---|---|
+| labelled | 197,441 / 27, 57 open | **197,442 / 26, 57 open** |
+| exact damage, labelled | 178,552 / 4 | 179,388 / 3 |
+| flinchless, broken | 3,475 / 2, 8 open; 7,171 / 0 | unchanged |
+| replays 1-600 | 92,244 / 13, 53 open | **92,245 / 13, 52 open** |
+| replays 600-1700 | 171,057 / 38 | unchanged |
+| replays 3000-5356 | 352,049 / 72 | **352,052 / 72** |
+
+No answer anywhere turned wrong or open. One labelled error fixed — 20260629T230026 f3117, where the
+table had a Jigglypuff's Pound fresh and it landed at 0.91, so exact damage fitted another fighter's
+move instead; with the Pound pushed at f2874, move timing credits her. Four open hits answered right on
+the replays before 3.16, each by exact damage. The other 3,340 changed answers stay with the same player
+and move to exact damage from the rules after it — move timing above all, 3,627 labelled answers to
+2,909. Exact damage was wrong on 4 of the labelled hits it answered and is on 3; it now fits more.
+
+Left: 433 misses, 0.50% of the hits read — the commonest still too stale by one slot, a push the table
+does not see — and the second-hit push's guards, which read an attacker frozen with nobody's named hit
+and so could misread a reflection, an item hit or a clank. The traces found two such misreads, the
+shield's and the phantom's, both guarded since; how many others the 433 hold is not counted.
 
 ### The holder transfer, modelled and shipped
 

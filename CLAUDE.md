@@ -71,7 +71,7 @@ documented it in forty lines.
 
 | mechanic | file |
 |---|---|
-| stale-move queue, attack instances, `ft_80089118` | `src/staleMoves.mjs` |
+| stale-move queue, attack instances, `ft_80089118`; how often the rebuilt table is right, and what it misses (`scripts/probe-stale-misses.mjs`) | `src/staleMoves.mjs` |
 | knockback, launch velocity, the Sakurai angle, weights | `src/knockback.mjs` |
 | what the game does to a launch after the formula — the slide, bounce, jab reset, air cut and combine (`recordedLaunchSpeeds`, `combinedLaunchRange`), and the rules reading it (`launchModelFits`) | `src/knockback.mjs`; `src/resolveAttacker.mjs`; each fighter's traction in `src/data/ground-friction.json` |
 | the crouch a hit resolves in, which cuts the freeze and the knockback alike (`crouchedAtHit`, put on the posts as `post.crouchedAtHit`) | `src/knockback.mjs`; the pre-frame's state, stick and buttons read by `src/replayFlags.mjs` (`readPreFrames`) and kept beside the frame cache as `.cache/frames/*.pre.v8` |
