@@ -1066,6 +1066,42 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
   return windows.length ? windows : getSupplementalHitFrameWindows(characterName, actionStateId);
 }
 
+/**
+ * Each of the disc's hit windows for this action state's move, with the damage its hitbox carries
+ * while it is out -- the same script runs discWindows merges into frames, kept apart. Where
+ * getMoveHitboxDamages gives every damage a move can deal, this says which of them are out on which
+ * frame: Fox's neutral aerial deals 12 on frames 4-7 and 9 from 8 to 31. A window the script never
+ * closes runs to the end of the animation, as in discWindows, and totalFrames is the length a counter
+ * wraps by, as isOnHitFrame wraps it. Null where the disc gives the move no windows: the pummel, the
+ * floor and ledge attacks, and the moves only the vendored windows describe.
+ *
+ * @returns {{ totalFrames: number, windows: { start: number, end: number, damage: number }[] } | null}
+ */
+export function getMoveDamageWindows(characterName, actionStateId) {
+  const moves = movesFor(characterName);
+  if (!moves || actionStateId === PUMMEL_STATE) return null;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => correctedMove(characterName, key, moves[key])) : [correctedSpecial(characterName, getSpecialEntry(characterName, actionStateId))];
+  const windows = [];
+  let totalFrames = 0;
+  for (const move of entries) {
+    const hitboxes = discHitboxes(characterName, move);
+    if (!hitboxes) continue;
+    const openEnd = (move.totalFrames ?? 0) - 1;
+    totalFrames = Math.max(totalFrames, move.totalFrames ?? 0);
+    for (const hitbox of hitboxes) {
+      for (const window of hitbox.windows ?? []) {
+        const end = window.end == null ? openEnd : window.end;
+        const damage = typeof window.damage === "number" ? window.damage : hitbox.damage;
+        if (typeof damage !== "number" || end < window.start) continue;
+        windows.push({ start: window.start, end, damage });
+        totalFrames = Math.max(totalFrames, end + 1);
+      }
+    }
+  }
+  return windows.length ? { totalFrames, windows } : null;
+}
+
 // How far from the victim this action state's move has been seen to connect,
 // body to body, where that passes the 30 units move timing allowed every move
 // (src/data/move-reach.json, built by scripts/build-move-reach.mjs from

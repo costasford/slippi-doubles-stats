@@ -46,8 +46,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > flinchless; and 2e's Kirby star: 197,431 / 30, 64 open; and 2e's holder transfer on the grab's own
 > frame: 197,437 / 30, 58 open labelled and 3,473 / 1, 11 open flinchless; and 2d's thrown body switched
 > off by its speed: 197,438 / 29, 58 open; and section 2's phantom hit landing on a refreeze:
-> **197,438 / 29, 58 open** labelled and **3,475 / 1, 9 open** flinchless. The figures in this paragraph
-> are the ones before them.
+> 197,438 / 29, 58 open labelled and 3,475 / 1, 9 open flinchless; and 2e's damage on the frame the move
+> is on: **197,441 / 27, 57 open** labelled and **3,475 / 2, 8 open** flinchless. The figures in this
+> paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -57,9 +58,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,438 / 29, 58 open | 3,475 / 1, 9 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,441 / 27, 57 open | 3,475 / 2, 8 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,242 / 16, 52 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,244 / 13, 53 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -111,8 +112,11 @@ cannot choose between (20221221T163229 f5): 92,230 / 20, 60 open (`.cache/precis
 two errors and answers two open hits, every answer that changed checked: 92,236 / 18, 56 open
 (`.cache/precision-0-600-lmd.txt`). 2e's Kirby star changes nothing here; 2e's transfer on the grab's own
 frame answers four open hits, each the holder's striker: 92,240 / 18, 52 open (`.cache/precision-0-600-gfd.txt`).
-2d's thrown body switched off by its speed fixes two errors: **92,242 / 16, 52 open**
-(`.cache/precision-0-600-prd.txt`); section 2's phantom refreeze changes nothing here.
+2d's thrown body switched off by its speed fixes two errors: 92,242 / 16, 52 open
+(`.cache/precision-0-600-prd.txt`); section 2's phantom refreeze changes nothing here. 2e's damage on
+the frame the move is on fixes three errors and leaves one right answer open — a Sheik down smash's 13
+landing as 6.50 with a launch, a halving not identified (20221213T224746 f9322) — and gives one broken
+hit, which nothing scores, to another player: **92,244 / 13, 53 open** (`.cache/precision-0-600-wdd.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -440,22 +444,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-prd`, `.cache/ledger-full-prd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-wdd`, `.cache/ledger-full-wdd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 2 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 7 | – | – | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 2 | 2 | – | **4** | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 29 | 58 | 1 / 9 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 7 | 25 | – / 2 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 6 | – | – | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 1 | 1 | – | **2** | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 27 | 57 | 2 / 8 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -509,7 +513,13 @@ one error from the guesses (the freeze had credited the frozen star, 20260810T19
 transfer on the grab's own frame one from not understood (20260625T201158 f5220) and five open hits from
 two hits on one frame, each the holder's striker. And 2d's thrown body switched off by its speed took
 one error from not understood (20250420T221846 f4203); and section 2's phantom refreeze the two
-flinchless open hits left there (20250421T204010 f4572, 20260711T161929 f7488).
+flinchless open hits left there (20250421T204010 f4572, 20260711T161929 f7488). And 2e's damage on the
+frame the move is on took two from not understood — the two hits the freeze cannot show, now right by
+the launch rule (20250413T184933 f3803), and the two Foxes' tie, by exact damage (20260729T160849 f4) —
+one error from the guesses (20260625T211228 f2119) and an open hit from the hits with no freeze
+(20260730T142652 f518, by the phantom rule); it turned an item-class error open (20260715T160319 f2267),
+moved one error into the holder class (20250425T160926 f4378, a Hand Slap's 2 credited with 8.83 on a
+fighter mid-throw) and turned one flinchless open hit wrong (20260805T214917 f11031, a phantom's half).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -559,7 +569,9 @@ or the rules learn them.
   credited, its 170° box predicting the launch to the sixth decimal (2.362504 against 2.362503), the
   freeze 9's 6 × 1.5, which one electric hit of 10 also gives, both attackers hurt on the frame; and
   20250424T205619 f11852, a needle's 2.73 and a Fox down aerial's 3.00, freezing 4 as one hit of
-  5.73 would. No single move deals either sum; only the damage says two hits.
+  5.73 would. No single move deals either sum; only the damage says two hits. *f3803 answered since*
+  (2e, "The damage on the frame the move is on"): the Fox's frame has only its 9 out, which cannot reach
+  10.68, and the launch rule credits the Pikachu.
 - **Two hits, told apart by the launch's direction** (the same subsection): 20260708T175609 f3398, a
   Pikachu down smash's 1.82 and a Fox's Shine, 5.00. The split finds two box choices crediting two
   players, and the two-hit launch rule fits both inside its 3% — 2.314 against the Shine's 2.262 —
@@ -569,7 +581,8 @@ or the rules learn them.
 
 - 20260729T160849 f4: two Foxes in neutral aerial, one on its frame 6 (12) and one on frame 31 (9).
   `framedata-disc.json` gives each hitbox its own window, but every damage lookup is move-wide, so
-  both offer 12 and tie; with the late one out, exact damage answers.
+  both offer 12 and tie; with the late one out, exact damage answers. *Answered that way since* (2e,
+  "The damage on the frame the move is on").
 - 20260713T144717 f4632: a Marth up aerial, exact in damage, freeze and launch, 32.9 units from its
   victim against `move-reach.json`'s 31.0, the farthest it has been seen to connect elsewhere. That
   the victim's down-aerial legs reach below his position is a guess.
@@ -692,7 +705,22 @@ or the rules learn them.
    against 10.68 (f3803) and a Luigi's aerial Super Jump Punch past its 20 (live 1) against 4.04
    (20260715T160319 f2267), both to open — and break the two Foxes' tie (f4); the other ten it leaves.
    Worth measuring only with the windows' frame alignment checked, since 2e found some of the disc's
-   script windows a frame off.
+   script windows a frame off. *Checked, measured and shipped since: item 16. f3803 went right, by the
+   launch rule, rather than open.*
+16. **The damage on the frame the move is on** (10 Oct 2026; 2e, "The damage on the frame the move is
+   on"). Every damage test reads the windows out on the attacker's counter, which line up with the
+   replays frame for frame (143,421 of 143,451 hits, no offset), and a frozen fighter's counter is held
+   where it stands. Twenty-three errors fixed or left open across the populations and five answers made
+   worse, each a hit that is not one full hit of the window out. Labelled **197,441 / 27, 57 open**,
+   flinchless **3,475 / 2, 8 open**, replays 1-600 92,244 / 13, the older replays 110 errors from 127.
+   Not understood is down to two: the Firefox frame-data gap (20260803T164917 f5647) and item 57's
+   steady-state signature (20260805T201522 f6051). Found beside it and not built: phantom halves landing
+   where the phantom rule does not look — mid-freeze, and as a freeze begun by a real hit runs out (two of
+   the five); two halves of a window with a launch whose halving is not identified (20221223T163822
+   f6831, 20221213T224746 f9322); the stale simulator a step off on twelve hits whose window fits
+   (Sheik's down smash, Fox's up smash); Sheik's chain window, which the animation length closes two
+   frames before its hits; and the hit-frame tests' own one-frame projection, which a frozen fighter's
+   counter does not follow.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -793,7 +821,7 @@ straight back. Every applied exception prints on every run. The bar is written a
 the top of the file: the damage must be attributable to exactly one player by a
 figure the frame data supplies, and impossible for the player the record names.
 
-## 2. Flinchless — one error left, and 9 hits nobody is credited for
+## 2. Flinchless — two errors, and 8 hits nobody is credited for
 
 Over every scoreable replay: **3,513 flinchless hits, 3,468 right, 1 wrong, 42
 left open — and 33 of those 42 carry a valid `lastHitBy`**, so the replay answers
@@ -924,6 +952,12 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
 > victim named or in shield stun. Measured (`.cache/full-prf`): flinchless 3,473 / 1, 11 open →
 > **3,475 / 1, 9 open**, these two answered right and one right answer moved from the trade rule; every
 > other answer anywhere the same.
+>
+> **Since** (10 Oct 2026, 2e's "The damage on the frame the move is on"): one of the nine is now the
+> second error — 20260805T214917 f11031, a Fox up smash's 18 halved on a shielding Falco, a phantom's half
+> landing five frames into the shield's freeze. With the damage read off the smash's frame, the Fox no
+> longer fits 9.00 as a whole hit, and the Falco's Shine beside him takes it. So one error is the tick
+> class's above, the second is that phantom, and eight are open (`.cache/full-wdd`).
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 
@@ -2423,6 +2457,95 @@ smash charge model above reads the charge for the damage only; no launch rule ap
 > labelled 197,429 / 31, 65 open → **197,431 / 30, 64 open**, those two and no other answer anywhere —
 > replays 1-600 and the older replays the same, answer for answer.
 
+### The damage on the frame the move is on — shipped
+
+Every damage test here asked its question of the whole move — `getMoveDamageRange` and
+`getMoveHitboxDamages` give every damage a move's hitboxes carry — where the disc says which is out
+when. Each window a subaction script opens carries the damage on its hitbox while it is out
+(`scripts/extract-hitboxes.mjs`, kept in `framedata-disc.json`), so a Fox's neutral aerial deals 12 on
+frames 4-7 and 9 from 8 to 31. Read move-wide, a 10.68 beside one on frame 24 was his by the 12
+(20250413T184933 f3803, the ledger's two hits the freeze cannot show); a 4.04 was a Luigi's aerial
+Super Jump Punch's by its 20, with only its 1 out on the frame (20260715T160319 f2267); and two Foxes'
+neutral aerials, one on its frame 6 and one on frame 31, tied on a 12 (20260729T160849 f4).
+
+**The windows line up with the replays' counter, frame for frame** (`scripts/probe-window-damage.mjs`,
+every scoreable replay, 10 Oct 2026). A hitbox that connects freezes its owner on that frame, so the
+counter they freeze on is the frame that hit (`scripts/audit-hit-windows.mjs`). Of the 143,451 labelled
+hits whose attacker froze alone on landing them, the victim not held, whose damage a hitbox of the move
+fits at one of the attacker's stale factors (a smash's anywhere up to its full charge), **143,421** are
+fitted by a window out on that counter — 99.98%, smashes 14,689 of 14,701 — with no offset. Of the
+thirty, seventeen have no window out on the counter: sixteen are Sheik's chain (349, 352), whose window
+the script leaves open and the animation length closes two frames before the hits land, and one a Falco
+forward throw. Thirteen have windows out, none of whose damages fits: twelve deal the window's own
+damage at a stale factor the simulator does not give (Sheik's down smash's 13 at 0.91, 0.84, 0.74; Fox's
+up smash's 18 at 0.96, 0.90, 0.89; a Pikachu down smash), which the whole move's set had fitted only as
+a weaker hitbox charged; one Jigglypuff forward aerial deals its 10 a frame past the window that carries
+it. The probe's first run read each fighter's character off the settings, and a Sheik turned Zelda had
+Zelda's forward and down smashes looked up in Sheik's windows, two and three frames off; read per frame
+(`charactersOnFrame`), they line up.
+
+**Built** (`SDS_NO_WINDOW_DAMAGE=1` turns it off). `getMoveDamageWindows` (`src/framedata.mjs`) gives
+each window with its damage, and the length a counter wraps by as `isOnHitFrame` wraps it;
+`damagesOutOn` (`src/resolveAttacker.mjs`) the damages out on a counter. Move timing — each fighter,
+Nana, and the projected state of a fighter hit as they connect — the phantom rule, exact damage and the
+phantom exact-damage rule read a move's damage there, falling back to the whole move where the disc
+gives it no windows or none is out, and keeping a charge move's ceiling. For a fighter hit on the frame
+they connect, the frame their attack was on is one on from the frame before *unless they were frozen
+there*: a frozen counter stands still — 16 at hitlag 3, 2 and 1, then 17 at 0 — and the first arm,
+reading it one on, cost a Jigglypuff forward aerial, frozen on its frame 8 and hit on the next, its 12,
+read as the 7 (20221227T203714 f7965). `counterOneFrameOn` holds it. The hit-frame tests' own
+projection (`isOnHitFrame` asked of the state one frame on) still adds the frame regardless; that is
+not measured.
+
+**Measured** as `SDS_EXPERIMENTS=window-damage` (`.cache/full-wd`, `.cache/precision-*-wd.txt`) and
+made the default with the frozen counter held (`.cache/full-wdd`, `.cache/precision-*-wdd.txt`), every
+answer compared against the default before it (`.cache/full-prd`):
+
+| | before | after |
+|---|---|---|
+| labelled | 197,438 / 29, 58 open | **197,441 / 27, 57 open** |
+| flinchless | 3,475 / 1, 9 open | 3,475 / 2, 8 open |
+| broken | 7,171 / 0 | unchanged |
+| replays 1-600 | 92,242 / 16, 52 open | **92,244 / 13, 53 open** |
+| replays 600-1700 | 171,057 / 43 | **171,057 / 38** |
+| replays 3000-5356 | 352,039 / 84 | **352,049 / 72** |
+
+Twenty-three errors fixed or left open: three on the scored replays (f3803 now right by the launch
+rule, 20260625T211228 f2119 by the signature, f2267 open), three on replays 1-600 (20221206T160851
+f4843, 20221218T140407 f4969, 20221221T164618 f6179, all now right), and seventeen on the older replays
+(ten now right, seven open). Two open hits answered on the scored replays — f4 by exact damage,
+20260730T142652 f518 by the phantom rule — and two on the older ones. Two broken hits, which nothing
+scores, go to another player (20221121T223639 f1388, 20230114T210556 f9499). The other 155 changed
+answers stay with the same player and move between rules, most of them between exact damage and move
+timing.
+
+**What it costs: five answers made worse, each a hit that is not one full hit of the window out**,
+which the whole move's other windows had let in:
+
+- 20250425T160926 f4378 (wrong; right before): a Donkey Kong's Hand Slap with its 2 out on frame 44,
+  which the record credits with 8.83 on a Jigglypuff mid-throw in a Sheik's hands, the Sheik hit on the
+  same frame. The frame holds more than the window halved and the Sheik's transfer (3) together, and
+  what else landed is not established; the whole move's 10 had admitted the Kong. Filed as a holder-class
+  hit.
+- 20260805T214917 f11031 (flinchless; wrong, open before): a Fox's up smash on a shielding Falco. Both
+  froze 9 on the shield, and five frames on, 9.00 — half the smash's 18 — landed with no freeze of its
+  own: a phantom's half. `ftColl_80076ED8` (ftcoll.c, read at 79b13a3): a hit overlapping the hurtbox by
+  less than `ftCommonData` `x7A8` (`coll_distance`, which `lbColl_80006E58` writes as the overlap) deals
+  `0.5 × damage`, at least 1, kept in `x1840`; `fighter.c` freezes the victim by it and lands it as that
+  freeze runs out — here inside the shield's longer freeze, the shape `resolveViaPhantomHit`'s comment
+  records as measured and rejected. The whole move's 13 had kept the Fox a candidate beside the Falco's
+  Shine (8, × 1.15), and the hit open; the window leaves the Shine.
+- 20230102T164525 f2672 (open; right before): a phantom's half, a Young Link down aerial's 17 as 8.50,
+  landing as a freeze begun by a real hit ran out, which the phantom rule refuses.
+- 20221223T163822 f6831 and 20221213T224746 f9322 (open; right before): half the window out — a Fox up
+  smash's 18 as 9.00, a Sheik down smash's 13 as 6.50 — with a fresh freeze of the half (6, 5) and a
+  launch, each from a fighter frozen from a hit on somebody else two or three frames before. Not a
+  phantom's shape (a launch, and the half on the freeze's first frame), and not the held halving
+  (`inlineB3`'s `x128`, 0.5 on the disc): neither victim held, and the grab beside each never connected
+  (the grabber hit on its frame 6, `lastAttackLanded` unchanged). **Not understood.**
+
+The ledger: 97 → **94** (`.cache/ledger-full-wdd.txt`); not understood 4 → 2.
+
 ### The holder transfer, modelled and shipped
 
 **The mechanism, read in full.** `ftCo_8008EC90` (`ftCo_Damage.c`) handles a hit on
@@ -2863,6 +2986,10 @@ and all 303,712 answers.
 > outweighing it and one not, so the split credits two players; and the two-hit launch rule's 3%
 > admits both speeds, 2.314 and the Shine's 2.262. The recorded vector, (2.28, 0.40), is the
 > Pikachu's 170° box: the Shine launches flat. Not built.
+>
+> *Since* (10 Oct 2026): none of the three is open. 2c's launch read the way the game builds it answered
+> f11852 and f3398, and 2e's damage on the frame the move is on f3803 — the Fox's frame holds only his 9,
+> so the launch rule credits the Pikachu (`.cache/full-wdd`).
 
 ### Transfer frames: the credit is the hit's, not the transfer's
 

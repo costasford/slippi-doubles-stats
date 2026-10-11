@@ -27,7 +27,7 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer, getMoveDamageWindows } from "./framedata.mjs";
 import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
@@ -170,7 +170,8 @@ function allow(result) {
 // SDS_NO_KIRBY_STAR=1), and the holder transfer on the grab's own frame (resolveViaTransferFrame;
 // SDS_NO_GRAB_FRAME_TRANSFER=1), and the thrown body's switch-off by speed (throwerOf;
 // SDS_NO_THROWN_SPEED=1), and a phantom's half landing on a refreeze (resolveViaPhantomHit;
-// SDS_NO_PHANTOM_REFREEZE=1). Nothing is gated on it at the moment.
+// SDS_NO_PHANTOM_REFREEZE=1), and the damage on the frame the move is on (damagesOutOn;
+// SDS_NO_WINDOW_DAMAGE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1684,6 +1685,60 @@ function moveCouldDeal(damage, range, heldByAnother, max, transfer) {
   return transferExplains(damage, minimumDamage(range, true), max * HELD_DAMAGE_SCALE * MOVE_DAMAGE_CEILING, transfer);
 }
 
+// The damage on the hitboxes out on one frame of a move, not every damage the move can deal. Each
+// window a subaction script opens carries the damage on its hitbox while it is out
+// (getMoveDamageWindows, in src/framedata.mjs): Fox's neutral aerial deals 12 on frames 4-7 and 9 from
+// 8 to 31, so a 10.68 beside one on frame 20 is not his. Read off the attacker's counter the way
+// isOnHitFrame reads it, which lines up with the replays frame for frame, with no offset: of 143,451
+// labelled hits over every scoreable replay whose attacker froze on landing them alone, and whose
+// damage a hitbox of the move fits, 143,421 are fitted by a window out on the counter they froze on
+// (scripts/probe-window-damage.mjs, which has the thirty). Where the disc gives the move no windows,
+// or none is out on that frame, the move's whole range stands. A charge move's ceiling stays.
+//
+// Measured as SDS_EXPERIMENTS=window-damage (10 Oct 2026; .cache/full-wd, .cache/precision-*-wd.txt)
+// and made the default with a frozen fighter's counter held (counterOneFrameOn; .cache/full-wdd,
+// .cache/precision-*-wdd.txt), every answer compared: labelled 197,438 / 29, 58 open -> 197,441 / 27,
+// 57 open; flinchless 3,475 / 1, 9 open -> 3,475 / 2, 8 open; replays 1-600 92,242 / 16 -> 92,244 /
+// 13; the older replays 523,096 / 127 -> 523,106 / 110. Twenty-three errors fixed or left open, the two
+// Foxes' tie broken (20260729T160849 f4), and five answers made worse, each a hit that is not one full
+// hit of the window out: a Donkey Kong's Hand Slap with its 2 out, which the record credits with 8.83
+// on a fighter mid-throw (20250425T160926 f4378, wrong); a phantom's half landing mid-freeze, the shape resolveViaPhantomHit
+// measured and rejected (20260805T214917 f11031, wrong, open before), and one landing as a freeze
+// begun by a real hit ran out (20230102T164525 f2672, open); and two halves of the window out with a
+// launch, from fighters frozen from an earlier hit, whose halving is not identified (20221223T163822
+// f6831, 20221213T224746 f9322, open). The whole move's other windows had let each in (OUTSTANDING.md
+// 2e, "The damage on the frame the move is on").
+// SDS_NO_WINDOW_DAMAGE=1 turns it off.
+function windowDamage() {
+  return process.env.SDS_NO_WINDOW_DAMAGE !== "1";
+}
+
+// The frame of the move a fighter was on one frame after this post: the counter stands still while
+// they are frozen, and moves on as the freeze runs out -- 16 at hitlag 3, 2 and 1, then 17 at 0. A
+// Jigglypuff frozen on its forward aerial's frame 8 and hit on the next was still on frame 8, the 12's
+// window, where one frame on is the 7's.
+function counterOneFrameOn(post) {
+  return post.actionStateCounter + (post.hitlagRemaining >= 2 ? 0 : 1);
+}
+
+function damagesOutOn(characterName, state, counter) {
+  if (!windowDamage()) return null;
+  const windows = getMoveDamageWindows(characterName, state);
+  if (!windows) return null;
+  const frame = (counter ?? 0) % windows.totalFrames;
+  const out = windows.windows.filter((w) => frame >= w.start && frame <= w.end).map((w) => w.damage);
+  return out.length ? { out, top: Math.max(...windows.windows.map((w) => w.damage)) } : null;
+}
+
+/** getMoveDamageRange, narrowed to the windows out on this post's frame of the move. */
+function moveDamageRangeOn(characterName, post) {
+  const range = getMoveDamageRange(characterName, post.actionStateId);
+  const on = range ? damagesOutOn(characterName, post.actionStateId, post.actionStateCounter) : null;
+  if (!on) return range;
+  // A charge move's ceiling lies above every window (chargedCeiling, in src/framedata.mjs), and stays.
+  return { min: Math.min(...on.out), max: range.max > on.top ? range.max : Math.max(...on.out) };
+}
+
 // How far back to look for a swing having already connected with the victim.
 const SPENT_LOOKBACK = 20;
 const DAMAGE_RANGE = [State.DAMAGE_START ?? 0x4b, State.DAMAGE_END ?? 0x5b];
@@ -2138,7 +2193,7 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
       const past = frames[start - k]?.players[otherIdx]?.post;
       // As far as the move reaches (see resolveViaMoveHitFrame).
       if (!past || dist > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, past.actionStateId) ?? 0) || !isOnHitFrame(info.name, past)) continue;
-      const range = getMoveDamageRange(info.name, past.actionStateId);
+      const range = moveDamageRangeOn(info.name, past);
       if (range && (doubled < minimumDamage(range, false) || doubled > range.max * MOVE_DAMAGE_CEILING)) continue;
       return true;
     }
@@ -2305,7 +2360,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
         for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
           const past = frames[frameNumber - k]?.followers?.[otherIdx]?.post;
           if (!past || nanaDist > nanaReach(past.actionStateId) || !isOnHitFrame(FOLLOWER_NAME, past)) continue;
-          const range = damage === null ? null : getMoveDamageRange(FOLLOWER_NAME, past.actionStateId);
+          const range = damage === null ? null : moveDamageRangeOn(FOLLOWER_NAME, past);
           if (range && !moveCouldDeal(damage, range, heldByAnother, chargedMax(range, frames, frameNumber - k, "followers", otherIdx, FOLLOWER_NAME, past.actionStateId), transfer)) continue;
           return true;
         }
@@ -2318,7 +2373,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       if (!past || dist > reach(past.actionStateId) || !isOnHitFrame(info.name, past)) continue;
       // A move only explains this tick if it could have dealt it: a
       // 12%-hitbox move didn't produce a 1% tick, staled or not.
-      const range = damage === null ? null : getMoveDamageRange(info.name, past.actionStateId);
+      const range = damage === null ? null : moveDamageRangeOn(info.name, past);
       if (range && !moveCouldDeal(damage, range, heldByAnother, chargedMax(range, frames, frameNumber - k, "players", otherIdx, info.name, past.actionStateId), transfer)) continue;
       return true;
     }
@@ -2339,7 +2394,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     if (before && (hitDamage(other, before) > 0 || clankedNow)) {
       const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
       if (dist <= reach(projected.actionStateId) && isOnHitFrame(info.name, projected)) {
-        const range = damage === null ? null : getMoveDamageRange(info.name, projected.actionStateId);
+        const range = damage === null ? null : moveDamageRangeOn(info.name, { actionStateId: projected.actionStateId, actionStateCounter: counterOneFrameOn(before) });
         if (!range || moveCouldDeal(damage, range, heldByAnother, chargedMax(range, frames, frameNumber - 1, "players", otherIdx, info.name, projected.actionStateId), transfer)) {
           if (!(hitDamage(other, before) > 0)) clankProjected.add(otherIdx);
           return true;
@@ -3602,6 +3657,15 @@ function hitboxDamages(characterName, state) {
   return [...damages];
 }
 
+/** hitboxDamages, narrowed to the windows out on this frame of the move (damagesOutOn). */
+function hitboxDamagesOn(characterName, state, counter) {
+  const damages = hitboxDamages(characterName, state);
+  const on = damages.length ? damagesOutOn(characterName, state, counter) : null;
+  if (!on) return damages;
+  const release = getThrowReleaseDamage(characterName, state);
+  return [...new Set(release ? [...on.out, release] : on.out)];
+}
+
 // A player on Donkey Kong's shoulders or thrown from them is held as much as
 // a grabbed one — the decomp's common motion states name them ShoulderedWait,
 // ShoulderedWalk and ShoulderedTurn (266-270) and ThrownFF, ThrownFB,
@@ -3662,7 +3726,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     if (requireHitFrame && (!freshHitlag(now, before) || !isOnHitFrame(info.name, stateFrame === frameNumber ? at : { actionStateId: state, actionStateCounter: at.actionStateCounter + 1 }))) continue;
     const reach = Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0);
     if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reach) continue;
-    const damages = hitboxDamages(info.name, state);
+    const damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at));
     if (!damages.length) continue;
     const inGrabFamily = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE);
     const holding = (inGrabFamily && holdsThisVictim(frames[frameNumber], otherIdx, victimIndex, playerIndices, other.actionStateId, was.actionStateId)) || (cargo && info.name === "Donkey Kong");
@@ -3855,7 +3919,7 @@ function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIn
       if (dist > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, past.actionStateId) ?? 0)) continue;
       const moveId = moveIdOf(info.name, past.actionStateId);
       if (moveId === null || moveId === 1) continue;
-      const damages = hitboxDamages(info.name, past.actionStateId);
+      const damages = hitboxDamagesOn(info.name, past.actionStateId, past.actionStateCounter);
       if (!damages.length) continue;
       const holding = inRange(past.actionStateId, GRABBING_RANGE);
       const factors = [
