@@ -42,8 +42,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > unchanged; and 2d's turnip hits, two more state changes read in the decomp: 197,414 / 34, 77
 > open labelled, flinchless unchanged; and 2d's point-blank shots, the shooter's back to the victim:
 > 197,415 / 33, 77 open labelled and 3,473 / 1, 11 open flinchless; and 2c's launch read the way the
-> game builds it, at float precision: **197,429 / 31, 65 open** labelled and **3,473 / 1, 11 open**
-> flinchless. The figures in this paragraph are the ones before them.
+> game builds it, at float precision: 197,429 / 31, 65 open labelled and 3,473 / 1, 11 open
+> flinchless; and 2e's Kirby star: 197,431 / 30, 64 open; and 2e's holder transfer on the grab's own
+> frame: **197,437 / 30, 58 open** labelled and **3,473 / 1, 11 open** flinchless. The figures in this
+> paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -53,9 +55,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,429 / 31, 65 open | 3,473 / 1, 11 open (5 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,437 / 30, 58 open | 3,473 / 1, 11 open (5 genuinely) |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,236 / 18, 56 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,240 / 18, 52 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -104,8 +106,9 @@ leaves one error open instead — two Falcos' lasers vanishing together, which t
 cannot choose between (20221221T163229 f5): 92,230 / 20, 60 open (`.cache/precision-0-600-lb.txt`).
 2d's turnip hits answer two open hits, each a turnip of the fighter credited going 3 → 1:
 92,232 / 20, 58 open (`.cache/precision-0-600-ts.txt`). 2c's launch read the way the game builds it fixes
-two errors and answers two open hits, every answer that changed checked: **92,236 / 18, 56 open**
-(`.cache/precision-0-600-lmd.txt`).
+two errors and answers two open hits, every answer that changed checked: 92,236 / 18, 56 open
+(`.cache/precision-0-600-lmd.txt`). 2e's Kirby star changes nothing here; 2e's transfer on the grab's own
+frame answers four open hits, each the holder's striker: **92,240 / 18, 52 open** (`.cache/precision-0-600-gfd.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -433,22 +436,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-lmd`, `.cache/ledger-full-lmd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-gfd`, `.cache/ledger-full-gfd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | **13** | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 2 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 18 | – | **21** | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 8 | – | – | **8** | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 4 | – / 2 | **9** | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 31 | 65 | 1 / 11 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 2 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | **16** | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 7 | – | – | **7** | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 3 | 2 | – / 2 | **7** | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 30 | 58 | 1 / 11 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -497,7 +500,10 @@ rule, the Pikachu and Shine by the two-hit launch rule — and took four from tw
 from the throws and one from the guesses. It moved one error in: 20250418T230259 f3134, a throw-class
 hit now answered wrongly, a Jigglypuff's down aerial reproducing a launch the Falco's up-throw lasers'
 own hitboxes set. 2c's two old launch errors go open instead — f3906 into the holder class, and the
-Firefox frame-data gap, f5647, into not understood.
+Firefox frame-data gap, f5647, into not understood. And 2e's Kirby star took one from not understood and
+one error from the guesses (the freeze had credited the frozen star, 20260810T193609 f10365); and its
+transfer on the grab's own frame one from not understood (20260625T201158 f5220) and five open hits from
+two hits on one frame, each the holder's striker.
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -659,6 +665,13 @@ or the rules learn them.
    `src/data/ground-friction.json`, read by `scripts/read-fighter-attributes.mjs`). Default unchanged.
    *Measured and made the default since* (2c, "Shipped since"): labelled 197,415 / 33, 77 open → 197,429 /
    31, 65 open; replays 1-600 92,232 / 20 → 92,236 / 18; the older replays 145 errors → 130, none new.
+14. **Kirby's star, and the transfer on the grab's own frame** (10 Oct 2026; 2e, "Damage the hitbox tables
+   do not carry" and "Transfer frames"). Two of the seventeen's mechanisms, each probed, measured and
+   shipped on its own: a spat star's hit credited to the Kirby (two hits, one of them an error), and a
+   holder hit on the frame their grab connects (six open hits, twelve more on the older replays, one error
+   there). Labelled 197,429 / 31, 65 open → **197,437 / 30, 58 open**, no answer anywhere turned wrong.
+   Counted first and not built: the computed specials' damage in the damage tests — the chain already
+   answers 502 of their 505 hits right.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2358,6 +2371,25 @@ number, and so do the specials above: a Fox up smash charged ×1.3671 deals 24.6
 last a ×1.067 charge (2c's launch probe, "What the game does to a launch after the formula"). The
 smash charge model above reads the charge for the damage only; no launch rule applies it.
 
+> **Since** (10 Oct 2026): the launch rules read `d` this way now (2c, "Shipped since"). And how the
+> chain answers these specials was counted before modelling their damage anywhere else
+> (`scripts/probe-computed-specials.mjs`, over the default's answers, `.cache/answers-lmd`): the Giant
+> Punch's 20 labelled hits right, the Shield Breaker's 163 right, Rollout's 319 of 320 right and one
+> open — exact damage on the uncharged swings, the freeze, the signatures and the launch between them.
+> So the damage tests would gain at most one hit from it, and it is not built. The gap was Kirby's
+> star: two hits, one open and one credited by the freeze to the frozen star.
+>
+> **Kirby's star, shipped** (`resolveViaKirbyStar`, beside the command-grab and transfer rules at the
+> top of the chain; `SDS_NO_KIRBY_STAR=1` turns it off): a victim frozen fresh, a fighter within 40
+> units in `ThrownKirbyStar` or `ThrownCopyStar` on the frame or the one before, frozen fresh too, the
+> damage exactly their `kirby_b_star_damage` (`src/data/kirby-star-damage.json`, read off the disc by
+> `scripts/read-fighter-attributes.mjs --star-json`), credited to the one Kirby, or to the one in a
+> spit state (369-370, 380-381) in the last 30 frames. The population (`scripts/probe-kirby-star.mjs`,
+> every scoreable replay): two hits with a star beside the victim, both the star's damage exactly,
+> both credited by the record to the Kirby. Measured (`.cache/full-ks`, `.cache/precision-*-ks.txt`):
+> labelled 197,429 / 31, 65 open → **197,431 / 30, 64 open**, those two and no other answer anywhere —
+> replays 1-600 and the older replays the same, answer for answer.
+
 ### The holder transfer, modelled and shipped
 
 **The mechanism, read in full.** `ftCo_8008EC90` (`ftCo_Damage.c`) handles a hit on
@@ -2911,7 +2943,14 @@ pummels had been filed there.
   2.91, launched by the grab's slot-1 hitbox (angle 0, base 70, growth 50: 2.4708, exact); and the
   same on a teching Fox under a Dr. Mario's grab and another Fox's jab (20250412T210546 f5168, found
   by 2c's launch probe: 2.00 + 2, launched away from the Dr. Mario at 2.59, toward the jab). On both
-  the holder's `lastAttackLanded` moves to 1, the grab, on the frame. Not built.
+  the holder's `lastAttackLanded` moves to 1, the grab, on the frame. ~~Not built.~~ *Built and shipped
+  since* (10 Oct 2026; `resolveViaTransferFrame`, `SDS_NO_GRAB_FRAME_TRANSFER=1` turns it off): the
+  holder in Catch or CatchDash the frame before, launched with their `lastAttackLanded` moved to 1, the
+  victim frozen fresh, the damage half the holder's plus the grab's slot-1. The population
+  (`scripts/probe-grab-frame-transfer.mjs`): 29 hits fit, 28 credited to the holder's striker and one, a
+  release with the victim not frozen, to the holder; six were open. Measured (`.cache/full-gft`): labelled
+  197,431 / 30, 64 open → **197,437 / 30, 58 open**, those six answered; replays 1-600 four more answered
+  and the older replays twelve open hits answered and one error fixed; no answer anywhere turned wrong.
 
 ### A clank over the victim: the swing that recoils was already spent
 

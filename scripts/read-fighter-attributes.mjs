@@ -18,8 +18,9 @@
 // The read checks itself: every file's co_attrs +0x88 is the fighter's weight, and must come out at
 // src/data/weights.json's figure. If one does not, nothing is printed.
 //
-// Usage: node scripts/read-fighter-attributes.mjs <disc image> [--json]
-//   --json prints the ground friction table as src/data/ground-friction.json holds it.
+// Usage: node scripts/read-fighter-attributes.mjs <disc image> [--json | --star-json]
+//   --json prints the ground friction table as src/data/ground-friction.json holds it, --star-json
+//   the star damage table as src/data/kirby-star-damage.json holds it.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,6 +28,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const iso = process.argv[2];
 const asJson = process.argv.includes("--json");
+const asStarJson = process.argv.includes("--star-json");
 if (!iso || iso.startsWith("--")) {
   console.error("usage: node scripts/read-fighter-attributes.mjs <disc image> [--json]");
   process.exit(1);
@@ -95,6 +97,10 @@ if (!ok) {
   for (const r of rows) console.error(`${r.name.padEnd(17)} weight ${r.weight}, weights.json ${r.expected}`);
   console.error("\nA weight did not come out as weights.json has it, so the offsets are read against the wrong base. Not printing the rest.");
   process.exit(1);
+}
+if (asStarJson) {
+  console.log(JSON.stringify(Object.fromEntries(rows.map((r) => [r.name, Number(r.star.toFixed(6))]))));
+  process.exit(0);
 }
 if (asJson) {
   const friction = Object.fromEntries(rows.map((r) => [r.name, Number(r.friction.toFixed(6))]));

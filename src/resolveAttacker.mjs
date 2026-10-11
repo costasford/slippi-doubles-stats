@@ -31,6 +31,7 @@ import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMov
 import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
+import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage } from "./magnifyingGlass.mjs";
 
@@ -165,7 +166,9 @@ function allow(result) {
 // So did two more of a turnip's hit signatures (TURNIP_MORE_SIGNATURES; SDS_NO_TURNIP_SIGNATURES=1).
 // So did a shot fired point-blank, its shooter's back to the victim (FIRING_OVERLAP;
 // SDS_NO_FIRING_OVERLAP=1). So did the launch read the way the game builds it, at float precision
-// (launchModelFits; SDS_NO_LAUNCH_MODEL=1). Nothing is gated on it at the moment.
+// (launchModelFits; SDS_NO_LAUNCH_MODEL=1). So did a Kirby's spat star (resolveViaKirbyStar;
+// SDS_NO_KIRBY_STAR=1), and the holder transfer on the grab's own frame (resolveViaTransferFrame;
+// SDS_NO_GRAB_FRAME_TRANSFER=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1403,6 +1406,8 @@ const HOLD_TRANSFER_BELOW = 6;
 // through CaptureDamageLw) with their holder in Catch through CatchAttack; a thrown one,
 // with their thrower in the matching throw. From CaptureCut on they have been let go.
 const HELD_LINKED = [0xdf, 0xe4];
+// Catch and CatchDash: a grab's box out, nobody yet held.
+const GRAB_OUT_STATES = [0xd4, 0xd6];
 const HOLDING_LINKED = [0xd4, 0xd9];
 
 /**
@@ -1540,6 +1545,56 @@ function resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerInd
 // 9,357 hits on a held or thrown fighter there, five answers changed, all five to right,
 // four of them the holder's own pummel. Every changed hit was checked on its frames.
 // SDS_NO_TRANSFER_FRAME=1 turns it off.
+// A fighter Kirby spits out flies as a star, and the star is a hitbox: ftCo_ThrownKirby.c
+// (doldecomp/melee at 800752f) gives the spat fighter's own x914[0] their
+// co_attrs.kirby_b_star_damage, read off the disc into src/data/kirby-star-damage.json (Luigi 17,
+// Jigglypuff 10). The hit is Kirby's; the star freezes carrying it and the Kirby, whose hitbox it is
+// not, does not -- which is why the freeze rule handed such a hit to the star (OUTSTANDING.md 2e,
+// "Damage the hitbox tables do not carry"). So: a victim frozen fresh, a fighter within reach in
+// ThrownKirbyStar or ThrownCopyStar (290-291) on the frame or the one before, frozen fresh too, the
+// damage exactly their star damage -- credited to the Kirby who spat them, the one Kirby in the
+// game besides, or the one in a spit state (369-370, 380-381) within half a second.
+//
+// The population (scripts/probe-kirby-star.mjs, every scoreable replay): two labelled hits with a
+// star beside the victim, both the star's damage exactly, the star frozen, the record naming the
+// Kirby -- one open and one answered wrongly, by the freeze, before it.
+//
+// Measured as SDS_EXPERIMENTS=kirby-star (10 Oct 2026, at 2c23904), every answer compared
+// (.cache/full-ks, .cache/answers-ks, .cache/precision-*-ks.txt): labelled 197,429 / 31, 65 open ->
+// 197,431 / 30, 64 open, those two and nothing else; replays 1-600 and the older replays unchanged,
+// every answer the same. SDS_NO_KIRBY_STAR=1 turns it off.
+const KIRBY_STAR_STATES = [290, 291];
+const KIRBY_SPIT_STATES = [369, 370, 380, 381];
+const KIRBY_STAR_REACH = 40;
+function resolveViaKirbyStar(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const vNow = frame?.players[victimIndex]?.post;
+  const vWas = prev?.players[victimIndex]?.post;
+  if (!vNow || !vWas || !freshHitlag(vNow, vWas)) return null;
+  const damage = hitDamage(vNow, vWas);
+  if (!(damage > 0.001)) return null;
+  const starOf = (name) => kirbyStarData.damage[name] ?? kirbyStarData.damage[kirbyStarData.aliases?.[name]] ?? null;
+  const stars = playerIndices.filter((j) => {
+    if (j === victimIndex) return false;
+    const s = frame.players[j]?.post;
+    const sw = prev.players[j]?.post;
+    if (!s || !sw || !freshHitlag(s, sw)) return false;
+    if (!KIRBY_STAR_STATES.includes(s.actionStateId) && !KIRBY_STAR_STATES.includes(sw.actionStateId)) return false;
+    if (Math.hypot(s.positionX - vNow.positionX, s.positionY - vNow.positionY) > KIRBY_STAR_REACH) return false;
+    const star = starOf(infoFor(characterByIndex.get(j))?.name);
+    return star != null && Math.abs(damage - star) < EXACT_DAMAGE_TOLERANCE;
+  });
+  if (stars.length !== 1) return null;
+  const kirbys = playerIndices.filter((i) => i !== victimIndex && i !== stars[0] && infoFor(characterByIndex.get(i))?.name === "Kirby");
+  if (kirbys.length === 1) return { index: kirbys[0], method: "kirby-star" };
+  const spitting = kirbys.filter((i) => {
+    for (let t = frameNumber; t > frameNumber - 30; t--) if (KIRBY_SPIT_STATES.includes(frames[t]?.players[i]?.post?.actionStateId)) return true;
+    return false;
+  });
+  return spitting.length === 1 ? { index: spitting[0], method: "kirby-star" } : null;
+}
+
 function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   if (process.env.SDS_NO_TRANSFER_FRAME === "1") return null;
   const frame = frames?.[frameNumber];
@@ -1551,12 +1606,27 @@ function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices
   if (!(damage > 0.001)) return null;
   const held = inRange(vWas.actionStateId, HELD_LINKED);
   const thrownBy = THROW_STATES[THROWN_STATES.indexOf(vWas.actionStateId)];
-  if (!held && thrownBy === undefined) return null;
+  // The transfer on the frame the grab connects (scripts/probe-grab-frame-transfer.mjs): the
+  // victim not yet held the frame before, the holder's grab out (Catch or CatchDash), the holder
+  // launched and their lastAttackLanded moved to 1 on the frame as ftColl_8007891C books the
+  // transfer, and the victim frozen fresh -- hit, not just let go with the grab's figure. The
+  // population, every scoreable replay: 29 hits fit half the holder's damage and the grab's slot-1,
+  // 28 credited by the record to the holder's striker and one to the holder -- a release, the victim
+  // not frozen. Six were open, all with the holder in Catch; the rest were answered right already.
+  //
+  // Measured as SDS_EXPERIMENTS=grab-frame-transfer (10 Oct 2026; .cache/full-gft,
+  // .cache/precision-*-gft.txt), every answer compared: labelled 197,431 / 30, 64 open -> 197,437 /
+  // 30, 58 open, the six answered and nine right answers moving here from move timing and exact
+  // damage; replays 1-600 92,236 / 18 -> 92,240 / 18; the older replays 523,081 / 130 -> 523,094 /
+  // 129. No answer anywhere turns wrong. SDS_NO_GRAB_FRAME_TRANSFER=1 turns it off.
+  const grabFrame = !held && thrownBy === undefined && process.env.SDS_NO_GRAB_FRAME_TRANSFER !== "1" && freshHitlag(vNow, vWas);
+  if (!held && thrownBy === undefined && !grabFrame) return null;
   const holders = playerIndices.filter((j) => {
     if (j === victimIndex) return false;
     const was = prev.players[j]?.post;
     const now = frame.players[j]?.post;
     if (!was || !now || !(hitDamage(now, was) > 0) || !inRange(now.actionStateId, DAMAGE_RANGE)) return false;
+    if (grabFrame) return GRAB_OUT_STATES.includes(was.actionStateId) && now.lastAttackLanded === 1 && Math.hypot(now.positionX - vNow.positionX, now.positionY - vNow.positionY) <= MOVE_HIT_FRAME_RADIUS;
     if (held ? !inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId !== thrownBy) return false;
     // Holding somebody, by the game's own bit, where the replay carries it: a fighter in a
     // grab state can be grabbing at nobody.
@@ -4833,6 +4903,9 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // signature, the launch.
   const transferFrame = frames ? allow(resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
   if (transferFrame) return transferFrame;
+  // A Kirby's spat star landing on the victim (resolveViaKirbyStar).
+  const kirbyStar = frames && process.env.SDS_NO_KIRBY_STAR !== "1" ? allow(resolveViaKirbyStar(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
+  if (kirbyStar) return kirbyStar;
 
   let paired = null;
 

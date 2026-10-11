@@ -1,0 +1,37 @@
+{
+  "source": "The user's own disc, Super Smash Bros. Melee (v1.02), GALE01: each character's Pl*.dat, struct ftData's co_attrs +0xE0 (kirby_b_star_damage, src/melee/ft/types.h in doldecomp/melee at 800752fd81d8d6765fc2dc48584e3ded7f353289), read by scripts/read-fighter-attributes.mjs --star-json, every file's weight at +0x88 checked against src/data/weights.json.",
+  "read": "2026-10-10",
+  "note": "The damage a fighter Kirby spits deals as a star: ftCo_ThrownKirby.c gives the spat fighter's own hitbox (x914[0]) their kirby_b_star_damage. OUTSTANDING.md 2e, Damage the hitbox tables do not carry.",
+  "damage": {
+    "Mario": 17,
+    "Fox": 16,
+    "Captain Falcon": 18,
+    "Donkey Kong": 19,
+    "Kirby": 12,
+    "Bowser": 19,
+    "Link": 18,
+    "Sheik": 15,
+    "Ness": 16,
+    "Peach": 15,
+    "Popo": 16,
+    "Nana": 16,
+    "Pikachu": 13,
+    "Samus": 18,
+    "Yoshi": 18,
+    "Jigglypuff": 10,
+    "Mewtwo": 17,
+    "Luigi": 17,
+    "Marth": 15,
+    "Zelda": 15,
+    "Young Link": 14,
+    "Dr. Mario": 17,
+    "Falco": 15,
+    "Pichu": 9,
+    "Mr. Game & Watch": 13,
+    "Ganondorf": 18,
+    "Roy": 15
+  },
+  "aliases": {
+    "Ice Climbers": "Popo"
+  }
+}
