@@ -686,6 +686,13 @@ or the rules learn them.
    not-understood row is down to four: two two-hit frames (20250413T184933 f3803), two Foxes' neutral
    aerials only per-hitbox timing separates (20260729T160849 f4), Fox's Firefox frame-data gap
    (20260803T164917 f5647), and item 57's steady-state signature (20260805T201522 f6051).
+   Counted for the next step and not built: per-hitbox damage windows in move timing and exact damage
+   (`framedata-disc.json` gives each window its damage; the lookups are move-wide). Of the twelve
+   labelled errors those two rules make, it would withdraw two — a Fox's late neutral aerial (live 9)
+   against 10.68 (f3803) and a Luigi's aerial Super Jump Punch past its 20 (live 1) against 4.04
+   (20260715T160319 f2267), both to open — and break the two Foxes' tie (f4); the other ten it leaves.
+   Worth measuring only with the windows' frame alignment checked, since 2e found some of the disc's
+   script windows a frame off.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1516,7 +1523,7 @@ the time; these are where it does not.
 |---|---|
 | `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, which is where "27.55 is two or three hits" came from; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off). **Not ruled out:** the truth is in state 60, a forward smash, and smashes charge — this project's own exact-damage rule allows up to ×1.4 (`SMASH_CHARGE_BOUND`), and 27.55 is 1.31 × 21. **Confirmed since, and fixed:** it was a charged forward smash, and with smash charge modelled (section 2e) the rules answer it right |
 | `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. **Unexplained**. *Open since* (10 Oct 2026): read at float precision ("What the game does to a launch after the formula") the Peach no longer fits, so the rule leaves it — 2e's "Transfer frames" has it as a transfer not settled |
-| `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default. *Open since* (10 Oct 2026): at float precision the forward aerial no longer fits |
+| `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default. *Open since* (10 Oct 2026): at float precision the forward aerial no longer fits. *Read since:* not the mapping — 354 is `SpecialHiHoldAir` by the decomp, the charge. The Fox was on the charge's last frame, 42, at f5646, and on f5647 his travel (356, 14 × 0.91 = 12.74) landed on the Falco on the very frame a Jigglypuff hit him, so every rule reads the hurt attacker's state off the frame before — the charge. Of the 53 labelled hits by a Fox or Falco hurt on the frame after a Firefox charge, 52 are right and this is the one open; not built |
 | `Game_20250413T184635` f5895 (`launch`) | arrived with 8b's throw release (0eaddcc): 4.50 damage, the truth 31.6 units away in state 42, the guess 9.1 away. **Explained since, and fixed:** a holder transfer — the Fox was being down-thrown by a Captain Falcon when a hit landed on both; the Falcon took 3, and the Fox 1.50, halved, plus the throw's slot-1 3 (section 2e) |
 
 The explanation first written here for f5784 and f3906, kept for the record:
