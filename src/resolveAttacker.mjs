@@ -168,7 +168,9 @@ function allow(result) {
 // SDS_NO_FIRING_OVERLAP=1). So did the launch read the way the game builds it, at float precision
 // (launchModelFits; SDS_NO_LAUNCH_MODEL=1). So did a Kirby's spat star (resolveViaKirbyStar;
 // SDS_NO_KIRBY_STAR=1), and the holder transfer on the grab's own frame (resolveViaTransferFrame;
-// SDS_NO_GRAB_FRAME_TRANSFER=1). Nothing is gated on it at the moment.
+// SDS_NO_GRAB_FRAME_TRANSFER=1), and the thrown body's switch-off by speed (throwerOf;
+// SDS_NO_THROWN_SPEED=1), and a phantom's half landing on a refreeze (resolveViaPhantomHit;
+// SDS_NO_PHANTOM_REFREEZE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -2056,6 +2058,21 @@ function frozenByOwnHit(frames, frameNumber, playerIdx, group) {
 // in the same move a few frames on; the 55% damage floor (minimumDamage)
 // takes those chance answers away, and this gives them back for the right
 // reason.
+// Whether a player's own attack landed on this frame though they took damage on it: somebody within
+// reach frozen fresh, either hurt with this player named, or in shield stun -- and this player in a
+// state their own hit can land from.
+function ownAttackLanded(frames, frameNumber, playerIdx, playerIndices) {
+  const me = frames[frameNumber]?.players[playerIdx]?.post;
+  if (!me || !ownFreezePossible(me.actionStateId)) return false;
+  return playerIndices.some((j) => {
+    if (j === playerIdx) return false;
+    const p = frames[frameNumber].players[j]?.post;
+    const w = frames[frameNumber - 1]?.players[j]?.post;
+    if (!p || !w || !freshHitlag(p, w)) return false;
+    if (Math.hypot(p.positionX - me.positionX, p.positionY - me.positionY) > MOVE_HIT_FRAME_RADIUS) return false;
+    return (hitDamage(p, w) > 0 && p.lastHitBy === playerIdx) || inRange(p.actionStateId, GUARD_RANGE);
+  });
+}
 function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
@@ -2069,7 +2086,17 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
   // takes this rule off 100%: 21 right and 0 wrong becomes 22 and 2 over games
   // 2100-2800, 10 and 0 becomes 10 and 1 over games 1700-1999. The narrow
   // condition is the reason the rule is never wrong.
-  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(hitDamage(now, before) > 0)) return null;
+  // Or the freeze running out on a frame the victim's own attack, resumed, lands and freezes them
+  // again (the residue ledger's 20250421T204010 f4572, a Captain Falcon's up aerial landing on a Sheik
+  // as half her neutral aerial landed on him, and 20260711T161929 f7488, a Marth's forward aerial on a
+  // shield as half a Jigglypuff's back aerial landed on him; OUTSTANDING.md section 2).
+  //
+  // Measured as SDS_EXPERIMENTS=phantom-refreeze (10 Oct 2026; .cache/full-prf, .cache/precision-*-prf.txt),
+  // every answer compared: flinchless 3,473 / 1, 11 open -> 3,475 / 1, 9 open, those two answered right
+  // and one right answer moved here from the trade rule; labelled, broken, replays 1-600 and the older
+  // replays unchanged, answer for answer. SDS_NO_PHANTOM_REFREEZE=1 turns it off.
+  const refreeze = !!now && !!before && process.env.SDS_NO_PHANTOM_REFREEZE !== "1" && before.hitlagRemaining === 1 && freshHitlag(now, before) && ownAttackLanded(frames, frameNumber, victimIndex, playerIndices);
+  if (!now || !before || (now.hitlagRemaining !== 0 && !refreeze) || before.hitlagRemaining !== 1 || !(hitDamage(now, before) > 0)) return null;
   const doubled = hitDamage(now, before) * 2;
   // Back through the countdown to the frame this freeze began.
   let start = frameNumber - 1;
@@ -2923,8 +2950,25 @@ function shotByOwnThrower(frames, frameNumber, flyerIdx, thrower) {
 
 // Who threw this player, when they were thrown within the lookback and have
 // been tumbling ever since; null otherwise, or when it can't be told.
+// Past THROWN_COLLISION_LOOKBACK, the walk goes on while the flyer is still moving fast enough to be a
+// hitbox: the damage-flight physics switches the thrown hitbox off once |x8c_kb_vel| is below
+// ftCommonData x1C8, 2.3 on the disc (ftCo_Damage.c at 800752f; scripts/read-ftcommondata.mjs). The
+// population (scripts/probe-thrown-speed.mjs, every scoreable replay, the release frame and frames the
+// thrower froze left out): beyond 30 frames, 13 hits credited to the thrower with the flyer at 2.3 or
+// more and none below it.
+//
+// Measured as SDS_EXPERIMENTS=thrown-speed (10 Oct 2026; .cache/full-tsp, .cache/precision-*-tsp.txt),
+// every answer compared: labelled 197,437 / 30, 58 open -> 197,438 / 29, 58 open, the residue ledger's
+// 20250420T221846 f4203 fixed; replays 1-600 92,240 / 18 -> 92,242 / 16; the older replays 523,094 /
+// 129 -> 523,096 / 127. No answer turned wrong; 74 right answers moved here from thrown-signature,
+// which had been catching thrown bodies past the 30 frames. SDS_NO_THROWN_SPEED=1 turns it off.
+const THROWN_HITBOX_SPEED = 2.3;
+const THROWN_SPEED_LOOKBACK = 240;
 function throwerOf(frames, frameNumber, flyerIdx, playerIndices) {
-  for (let t = frameNumber - 1; t >= frameNumber - THROWN_COLLISION_LOOKBACK; t--) {
+  const flyerWas = frames[frameNumber - 1]?.players[flyerIdx]?.post?.selfInducedSpeeds;
+  const fast = process.env.SDS_NO_THROWN_SPEED !== "1" && Math.hypot(flyerWas?.attackX ?? 0, flyerWas?.attackY ?? 0) >= THROWN_HITBOX_SPEED;
+  const lookback = fast ? THROWN_SPEED_LOOKBACK : THROWN_COLLISION_LOOKBACK;
+  for (let t = frameNumber - 1; t >= frameNumber - lookback; t--) {
     const state = frames[t]?.players[flyerIdx]?.post?.actionStateId;
     if (state == null) return null;
     const pair = PAIRS[state];

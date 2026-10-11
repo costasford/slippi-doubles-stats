@@ -44,8 +44,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > 197,415 / 33, 77 open labelled and 3,473 / 1, 11 open flinchless; and 2c's launch read the way the
 > game builds it, at float precision: 197,429 / 31, 65 open labelled and 3,473 / 1, 11 open
 > flinchless; and 2e's Kirby star: 197,431 / 30, 64 open; and 2e's holder transfer on the grab's own
-> frame: **197,437 / 30, 58 open** labelled and **3,473 / 1, 11 open** flinchless. The figures in this
-> paragraph are the ones before them.
+> frame: 197,437 / 30, 58 open labelled and 3,473 / 1, 11 open flinchless; and 2d's thrown body switched
+> off by its speed: 197,438 / 29, 58 open; and section 2's phantom hit landing on a refreeze:
+> **197,438 / 29, 58 open** labelled and **3,475 / 1, 9 open** flinchless. The figures in this paragraph
+> are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -55,9 +57,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,437 / 30, 58 open | 3,473 / 1, 11 open (5 genuinely) |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,438 / 29, 58 open | 3,475 / 1, 9 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,240 / 18, 52 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,242 / 16, 52 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -108,7 +110,9 @@ cannot choose between (20221221T163229 f5): 92,230 / 20, 60 open (`.cache/precis
 92,232 / 20, 58 open (`.cache/precision-0-600-ts.txt`). 2c's launch read the way the game builds it fixes
 two errors and answers two open hits, every answer that changed checked: 92,236 / 18, 56 open
 (`.cache/precision-0-600-lmd.txt`). 2e's Kirby star changes nothing here; 2e's transfer on the grab's own
-frame answers four open hits, each the holder's striker: **92,240 / 18, 52 open** (`.cache/precision-0-600-gfd.txt`).
+frame answers four open hits, each the holder's striker: 92,240 / 18, 52 open (`.cache/precision-0-600-gfd.txt`).
+2d's thrown body switched off by its speed fixes two errors: **92,242 / 16, 52 open**
+(`.cache/precision-0-600-prd.txt`); section 2's phantom refreeze changes nothing here.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -436,22 +440,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-gfd`, `.cache/ledger-full-gfd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-prd`, `.cache/ledger-full-prd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 2 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | **16** | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 7 | – | – | **7** | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 3 | 2 | – / 2 | **7** | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 30 | 58 | 1 / 11 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 8 | 24 | – / 2 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 6 | – / 6 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 7 | – | – | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 2 | 2 | – | **4** | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 29 | 58 | 1 / 9 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -503,7 +507,9 @@ own hitboxes set. 2c's two old launch errors go open instead — f3906 into the 
 Firefox frame-data gap, f5647, into not understood. And 2e's Kirby star took one from not understood and
 one error from the guesses (the freeze had credited the frozen star, 20260810T193609 f10365); and its
 transfer on the grab's own frame one from not understood (20260625T201158 f5220) and five open hits from
-two hits on one frame, each the holder's striker.
+two hits on one frame, each the holder's striker. And 2d's thrown body switched off by its speed took
+one error from not understood (20250420T221846 f4203); and section 2's phantom refreeze the two
+flinchless open hits left there (20250421T204010 f4572, 20260711T161929 f7488).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -672,6 +678,14 @@ or the rules learn them.
    there). Labelled 197,429 / 31, 65 open → **197,437 / 30, 58 open**, no answer anywhere turned wrong.
    Counted first and not built: the computed specials' damage in the damage tests — the chain already
    answers 502 of their 505 hits right.
+15. **The thrown body's speed, and a phantom landing on a refreeze** (10 Oct 2026; 2d, "What is left in the
+   throw class", and section 2, "Still open"). The thrower walk goes past 30 frames while the flyer is at
+   2.3 or more (`x1C8`), five errors fixed across the populations and none made; and the phantom rule
+   lets the freeze run out into the victim's own attack's freeze, two flinchless hits answered and
+   nothing else changed. Labelled **197,438 / 29, 58 open**, flinchless **3,475 / 1, 9 open**. The ledger's
+   not-understood row is down to four: two two-hit frames (20250413T184933 f3803), two Foxes' neutral
+   aerials only per-hitbox timing separates (20260729T160849 f4), Fox's Firefox frame-data gap
+   (20260803T164917 f5647), and item 57's steady-state signature (20260805T201522 f6051).
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -897,7 +911,12 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
 > victim with no damage, 4 frames and 5 — `floor(d/3 + 3)` of the halved damage — and the half
 > landed as that freeze ran out, on the very frame the victim's own attack, resumed, landed on
 > somebody and froze them again. `resolveViaPhantomHit` asks for the freeze to end at 0 on the
-> landing frame, which these do not. Not built.
+> landing frame, which these do not. ~~Not built.~~ *Built and shipped since* (10 Oct 2026;
+> `ownAttackLanded`, `SDS_NO_PHANTOM_REFREEZE=1` turns it off): the freeze may run out into a fresh one
+> where the victim's own attack landed on the frame — somebody within reach frozen fresh, hurt with the
+> victim named or in shield stun. Measured (`.cache/full-prf`): flinchless 3,473 / 1, 11 open →
+> **3,475 / 1, 9 open**, these two answered right and one right answer moved from the trade rule; every
+> other answer anywhere the same.
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 
@@ -1932,7 +1951,14 @@ freezes 6.
   `|x8c_kb_vel| < x1C8` calls `ftColl_8007AFF8`) — not after a number of frames. A Ganondorf
   up-throw at 135% put the Fox at 4.13 a frame, over 2.3 for about 36 frames at 0.051 a frame, and
   he landed on a Marth at frame 32 still at 2.55. `THROWN_COLLISION_LOOKBACK` stands in for the
-  speed with 30 frames. Not built.
+  speed with 30 frames. ~~Not built.~~ *Built and shipped since* (10 Oct 2026; `throwerOf`,
+  `SDS_NO_THROWN_SPEED=1` turns it off): past the 30 frames the walk back to the throw goes on while the
+  flyer is still at 2.3 or more. The population (`scripts/probe-thrown-speed.mjs`, the release frame and
+  frames the thrower froze left out): beyond 30 frames, 13 hits credited to the thrower with the flyer at
+  2.3 or more and none below it. Measured (`.cache/full-tsp`): labelled 197,437 / 30, 58 open →
+  **197,438 / 29, 58 open**, this hit fixed; replays 1-600 two errors fixed, the older replays two; no
+  answer turned wrong, and 74 right answers moved to the thrown rule from `thrown-signature`, which had
+  been catching bodies past the 30 frames.
 
 ### A laser's beam, read off the disc — shipped
 
