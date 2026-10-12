@@ -49,8 +49,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > 197,438 / 29, 58 open labelled and 3,475 / 1, 9 open flinchless; and 2e's damage on the frame the move
 > is on: 197,441 / 27, 57 open labelled and 3,475 / 2, 8 open flinchless; and 2e's pushes the stale table
 > did not see: 197,442 / 26, 57 open labelled and 3,475 / 2, 8 open flinchless; and 2d's items read one by
-> one — six more signatures, a turnip's damage exactly, several needles on one frame: **197,454 / 25, 46 open**
-> labelled and **3,475 / 2, 8 open** flinchless. The figures in this paragraph are the ones before them.
+> one — six more signatures, a turnip's damage exactly, several needles on one frame: 197,454 / 25, 46 open
+> labelled and 3,475 / 2, 8 open flinchless; and 2d's Samus charge shot and missile, by their state:
+> **197,456 / 25, 44 open** labelled and **3,475 / 2, 8 open** flinchless. The figures in this paragraph are the
+> ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -60,7 +62,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,454 / 25, 46 open | 3,475 / 2, 8 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,456 / 25, 44 open | 3,475 / 2, 8 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,248 / 13, 49 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -121,7 +123,9 @@ landing as 6.50 with a launch, a halving not identified (20221213T224746 f9322) 
 hit, which nothing scores, to another player: 92,244 / 13, 53 open (`.cache/precision-0-600-wdd.txt`). 2e's
 pushes the stale table did not see answer one open hit, by exact damage: 92,245 / 13, 52 open
 (`.cache/precision-0-600-stp7.txt`). 2d's items read one by one answer three more, each by the needle rule:
-**92,248 / 13, 49 open** (`.cache/precision-0-600-ncd.txt`).
+92,248 / 13, 49 open (`.cache/precision-0-600-ncd.txt`). 2d's Samus charge shot and missile, by their
+state, change no outcome here (`.cache/precision-0-600-sx.txt`): 41 labelled answers move to exact damage,
+each to the same player: **92,248 / 13, 49 open**.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -449,22 +453,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ncd`, `.cache/ledger-full-ncd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-sxd`, `.cache/ledger-full-sxd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 6 | 14 | – / 2 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 1 | 1 | – | **2** | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 25 | 46 | 2 / 8 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 6 | 12 | – / 2 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 1 | 1 | – | **2** | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 25 | 44 | 2 / 8 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -529,7 +533,9 @@ And 2e's pushes the stale table did not see took one error from the guesses: 202
 Jigglypuff's Pound the table had fresh where it landed at 0.91, so that exact damage fitted another
 fighter's move. And 2d's items read one by one took twelve from the items, an error and eleven open hits:
 Mr. Game & Watch's sausages (the error, 20260715T162959 f5809, two for 8.00), Kirby's Final Cutter waves,
-Link's bomb, five turnips by their face and speed, and two needles for 6.00.
+Link's bomb, five turnips by their face and speed, and two needles for 6.00. And 2d's Samus charge shot and
+missile, by their state, took two open hits from the items: a level-1 charge shot vanishing 24 units from its
+victim for 3.00 (20260810T202347 f4028), and a super missile reflected back for 18.00 (20250420T151529 f591).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -672,7 +678,9 @@ or the rules learn them.
    that hit high, beyond 20 units of the feet (eight, one of them another fighter's). That one is a
    1.82 hit beside a bouncing turnip, ~~less than a turnip deals~~ *within what one deals — a 2-damage face thrown
    slowly deals 1.6 plus 3 times its speed (2d, "The items, read one by one")*; but a damage floor from the turnip
-   range here (6% to 8.2% before staling, `PROJECTILE_RANGES`) would refuse a right one too, a turnip
+   range here (~~6% to 8.2% before staling~~ *6 to 8.2, `PROJECTILE_RANGES`, a narrow band of what a turnip
+   deals — its face's 2, 6, 12 or 30 plus 3 times its speed less 0.4 — and nothing stales a thrown turnip, its
+   move id 1: superseded 12 Oct 2026 by 2d, "The items, read one by one"*) would refuse a right one too, a turnip
    the record credits with 2.47 (20250425T161240 f3781) — not understood, so not built. *f3781 answered since,
    by its face and speed (2d, "The items, read one by one").*
 12. **A shot fired point-blank** (2d, "A shot fired point-blank"): under 8 units, shooter and victim
@@ -749,6 +757,12 @@ or the rules learn them.
    and several needles landing on one frame. Labelled **197,454 / 25, 46 open**, an error fixed and eleven
    open hits answered there, 28 open hits more on the replays before 3.16, nothing made worse. The ledger 93
    → 81, the items 34 → 22.
+19. **Samus's charge shot and missile, by their state** (12 Oct 2026; 2d, "Samus's charge shot and missile, by
+   their state"). Each item state's hitboxes read off the disc (`scripts/read-item-scripts.mjs`): a charge shot's
+   eight levels, 3 to 25, and a missile's two kinds, 5 and 12, which the replay's state and `missileType` name.
+   Exact damage reads them in place of a range and an either-figure. Labelled **197,456 / 25, 44 open**, two open
+   hits answered, 290 right answers moved to exact damage, nothing made worse anywhere. The ledger 81 → 79,
+   the items 22 → 20.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2283,6 +2297,49 @@ changing state, Sheik's Vanish with no hitstun, and a needle beside another Shei
 Every scoreable figure since 640aa9a's default (`.cache/full-stp7`): labelled 197,442 / 26, 57 open → **197,454 / 25,
 46 open**, flinchless and broken unchanged; replays 1-600 92,245 / 13, 52 open → **92,248 / 13, 49 open**; 600-1700
 171,057 / 38 → 171,060 / 38; 3000-5356 352,052 / 72 → 352,070 / 72.
+
+### Samus's charge shot and missile, by their state — shipped
+
+*Prompted by the user (12 Oct 2026): Samus's items next.* Exact damage held Samus's projectiles loosely. A
+missile counted at either of its two figures, 5 or 12, whatever kind it was (`PROJECTILE_DAMAGES`). A charge
+shot had no figure at all: damage anywhere in 3-25 (`PROJECTILE_RANGES`) only stopped exact damage crediting
+anybody else, and left the hit to the item rules.
+
+**What each state deals, read off the disc.** `scripts/read-item-scripts.mjs` reads a fighter's articles (its
+`ftData`'s `x48_items`, `ft/types.h` at 79b13a3) and decodes each item state's script the way
+`it_802799E4` runs it (`it/itanimlist.c`): the hitboxes each state creates, and their damage. Samus's
+(`PlSs.dat`; articles 0-3 the bomb, charge shot, missile and grapple beam, `ftsamus.c`): a launched charge
+shot enters item state charge + 1, its charge clamped to 0-7 (`it_802B5CBC`, `itsamuschargeshot.c`), and
+states 1-8 each create one hitbox, of **3, 5, 8, 11, 14, 18, 21 and 25**; a homing missile enters state 0
+(`it_802B66A8`, `itsamusmissile.c`), its hitbox **5**, and a super missile state 1 (`it_802B6A60`), **12**;
+the bomb's is **4**. A missile explodes into state 2 or 3, where the replay's `missileType` (Item Update byte
+0x26, slippi-wiki `SPEC.md` at 71c6a39) still says which it was. The charge shot's own `chargePower` (byte
+0x29) is the state less one on the four charge shots the probe below lists; it is not checked over the rest,
+and the rule reads the state.
+
+**Measured** (`scripts/probe-samus-projectiles.mjs`, 12 Oct 2026, over replays 1700-3000: a charge shot or
+missile of the record's attacker leaving its state beside the victim on the hit frame): the state's damage at
+the owner's stale factor on **114 of 120** charge shots, **44 of 45** homing missiles and **366 of 378** super
+ones. Six of the 19 that do not fit are a super missile at 18.00, 12 × 1.5: reflected. The rest read, off the
+figures alone and not checked hit by hit, as a stale table a step off (10.92 = 12 × 0.91 where the table says
+1.00) or two sources on one frame (36.00 = 25 + 11).
+
+**Built:** `samusProjectileDamage`. Exact damage takes a charge shot's or a missile's figure from its state —
+an exploding missile's from its `missileType` — and a reflected one's base the same way
+(`projectileExactDamage`). Measured (`SDS_EXPERIMENTS=samus-exact`, `.cache/full-sx`): labelled 197,454 / 25,
+46 open → **197,456 / 25, 44 open** — a level-1 charge shot vanishing 24 units from its victim for 3.00
+(20260810T202347 f4028), and a super missile reflected back for 18.00 (20250420T151529 f591) — flinchless and
+broken unchanged. Every answer compared (`scripts/diff-answers.mjs`): 290 right answers moved to exact damage,
+each to the same player — from item proximity (259), move timing (16), the contested signature (10), the item
+signature (4) and the two-hit launch (1) — and on every replay nothing turned wrong or open. Replays 1-600,
+600-1700 and 3000-5356 unchanged at 92,248 / 13, 49 open, 171,060 / 38 and 352,070 / 72. Made the default
+(`.cache/full-sxd`, identical answer for answer); `SDS_NO_SAMUS_EXACT=1` turns it off.
+
+The ledger: 81 → **79** (`.cache/ledger-full-sxd.txt`), the item class 22 → 20.
+
+**Left of Samus's in the item class** (three of the 20): a bomb's 0.77 (20260715T155526 f777), a bomb's 4.04
+with the Samus hit as it landed (20260715T160319 f2267), and a missile's 5.00 with no hitstun
+(20250420T135401 f6315, flinchless). None was read further here.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 

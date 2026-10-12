@@ -90,6 +90,7 @@ documented it in forty lines.
 | the disc: rebuilding the hitbox tables | `scripts/build-framedata-disc.mjs` |
 | the disc: `ftCommonData` and the stale slot values | `scripts/read-ftcommondata.mjs` |
 | the disc: each fighter's own attributes — traction, Kirby's star damage, the computed specials' figures, Peach's turnip faces and a thrown item's speed term (`ItemCommonData`) | `scripts/read-fighter-attributes.mjs` |
+| the disc: a fighter's articles, each item state's script decoded for the hitboxes it makes and their damage — Samus's charge shot by level, her missile by kind (`samusProjectileDamage`) | `scripts/read-item-scripts.mjs`; the figures in `src/resolveAttacker.mjs` |
 | the disc: the reflectors' multipliers and the lasers' item scripts — their hitboxes' offsets, and the scale a laser's beam stretches to (`FoxLaserAttr`) | `scripts/read-reflection-data.mjs`; the beam read in `resolveViaItem` (`inLaserBeam`) |
 | the disc: the stages' camera bounds (where the glass counts) and blast zones | `scripts/read-stage-bounds.mjs` |
 | the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs` |

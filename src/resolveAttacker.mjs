@@ -174,7 +174,8 @@ function allow(result) {
 // SDS_NO_PHANTOM_REFREEZE=1), and the damage on the frame the move is on (damagesOutOn;
 // SDS_NO_WINDOW_DAMAGE=1), and six more items' hit signatures (MORE_ITEM_SIGNATURES;
 // SDS_NO_MORE_ITEM_SIGNATURES=1), and a turnip's damage exactly (resolveViaTurnip; SDS_NO_TURNIP_EXACT=1).
-// And several needles landing on one frame (needleCountOn; SDS_NO_NEEDLE_COUNT=1). Nothing is gated on it
+// And several needles landing on one frame (needleCountOn; SDS_NO_NEEDLE_COUNT=1), and Samus's charge
+// shot and missile by their state (samusProjectileDamage; SDS_NO_SAMUS_EXACT=1). Nothing is gated on it
 // at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -644,7 +645,8 @@ function projectileExactDamage(frames, frameNumber, item, playerIndices, charact
   if (hands.length < 2) return null;
   const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
   if (!spawn) return null;
-  const base = projectileBase(item.typeId, spawn.moveId);
+  // A Samus missile or charge shot sent back carries its own state's figure (samusProjectileDamage).
+  const base = projectileBase(item.typeId, spawn.moveId) ?? samusProjectileDamage(item)?.[0] ?? null;
   if (base === null) return null;
   const events = [];
   for (const hand of hands.slice(1)) {
@@ -3622,7 +3624,13 @@ const PROJECTILE_DAMAGES = {
 // rather than out. Samus's charge shot is 3% to 25% by how long it was held
 // ("nsdmg", and 3, 5, 8, 11, 14, 18, 21 and 25 all show up over 700 replays);
 // Peach's turnips 6% to 8.2%, one of the decomp's eight damages stretched by
-// the speed she throws it at (itPeachTurnipAttributes); Link's and Young
+// the speed she throws it at (itPeachTurnipAttributes); [Superseded, 12 Oct 2026: a
+// turnip deals its face's 2, 6, 12 or 30 plus 3 times its speed less 0.4, at least 1, read
+// off the disc (src/data/turnip-faces.json, resolveViaTurnip), so 6 to 8.2 is a narrow band
+// of it -- a 2-damage face thrown at 1.47 to 2.2, a 6-damage one at 0.13 to 0.87. The range
+// is left as it was measured; a turnip's exact damage is resolveViaTurnip's.] Samus's own
+// charge shot is read by its state (samusProjectileDamage); this range is left for a state
+// that does not say. Link's and Young
 // Link's bombs 1% to 7.2% on contact the same way ("dsdmg"), where their
 // explosion is a figure and is in the table above.
 // Keyed by the item, not by whoever owns it: a turnip deals a turnip's damage
@@ -3671,7 +3679,43 @@ const FIRING_DAMAGES = {
   Samus: { 19: [5, 12], 21: [4] },
 };
 
-function projectileDamages(characterName, typeId, spawnMoveId) {
+// Samus's charge shot and missile, by the state the replay records. Read off the disc
+// (scripts/read-item-scripts.mjs, PlSs.dat articles 1 and 2): a launched charge shot enters item state
+// charge + 1, the charge clamped to 0-7 (it_802B5CBC, it/kinds/itsamuschargeshot.c at 79b13a3), and states
+// 1-8 each create one hitbox, of 3, 5, 8, 11, 14, 18, 21 and 25; a homing missile enters state 0
+// (it_802B66A8, itsamusmissile.c), its hitbox 5, a super missile state 1 (it_802B6A60), 12, and either
+// explodes into 2 or 3 -- where the replay's missileType (Item Update byte 0x26) still says which it was.
+// Measured over every scoreable replay (scripts/probe-samus-projectiles.mjs, 12 Oct 2026), a charge shot
+// or missile of the record's attacker leaving its state beside the victim on the hit frame: the state's
+// damage at the owner's stale factor on 114 of 120 charge shots, 44 of 45 homing missiles and 366 of 378
+// super ones; of the rest, six are a super missile reflected (12 x 1.5 = 18.00), and the others read as a
+// stale table a step off (10.92 = 12 x 0.91 where the table says 1.00) or two sources on one frame (36.00 =
+// 25 + 11) -- read off the figures, not checked hit by hit. Before this, a charge shot's damage was a
+// range (PROJECTILE_RANGES) and a missile's either figure, whatever its state. Measured over the whole
+// collection (12 Oct 2026, against the default at daef8a0): two hits open became right -- a level-1 charge
+// shot's 3.00, and a reflected super missile's 18.00 -- and 290 right answers moved to exact damage from
+// item proximity (259), move timing (16), the contested signature (10), the item signature (4) and the
+// two-hit launch (1); on every replay, nothing
+// turned wrong or open, and precision held on all three ranges. SDS_NO_SAMUS_EXACT=1 turns it off.
+const SAMUS_CHARGE_ITEM = 94;
+const SAMUS_MISSILE_ITEM = 95;
+const SAMUS_CHARGE_DAMAGE = [3, 5, 8, 11, 14, 18, 21, 25];
+const SAMUS_MISSILE_DAMAGE = [5, 12];
+function samusExactOn() {
+  return process.env.SDS_NO_SAMUS_EXACT !== "1";
+}
+/** A charge shot's or missile's own damage, by its state, or null where the state does not say. */
+function samusProjectileDamage(item) {
+  if (!samusExactOn() || !item) return null;
+  if (item.typeId === SAMUS_CHARGE_ITEM) return item.state >= 1 && item.state <= 8 ? [SAMUS_CHARGE_DAMAGE[item.state - 1]] : null;
+  if (item.typeId !== SAMUS_MISSILE_ITEM) return null;
+  const kind = item.state === 0 || item.state === 1 ? item.state : item.missileType;
+  return kind === 0 || kind === 1 ? [SAMUS_MISSILE_DAMAGE[kind]] : null;
+}
+
+function projectileDamages(characterName, typeId, spawnMoveId, item = null) {
+  const samus = characterName === "Samus" ? samusProjectileDamage(item) : null;
+  if (samus) return samus;
   const entry = PROJECTILE_DAMAGES[characterName]?.[typeId];
   if (entry === "laser") return THROW_MOVE_IDS.includes(spawnMoveId) ? [2] : [3];
   return entry ?? null;
@@ -3911,7 +3955,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       // cost a right answer, fixed none, and undid the promotion above
       // entirely. Measured: the charge shot's hit came back right over
       // replays 201-400, and nothing else moved on any slice.
-      const range = PROJECTILE_RANGES[item.typeId];
+      const range = info.name === "Samus" && samusProjectileDamage(item) ? null : PROJECTILE_RANGES[item.typeId];
       if (range && dist <= (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS) && !(vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD)) {
         const scaled = damage / (held ? HELD_DAMAGE_SCALE : 1);
         if (scaled >= range[0] - EXACT_DAMAGE_TOLERANCE && scaled <= range[1] + EXACT_DAMAGE_TOLERANCE) ranged.add(owner);
@@ -3925,7 +3969,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         if (exact !== null && damageFitsExactly(damage, [exact], [1], held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
         continue;
       }
-      if (!PROJECTILE_DAMAGES[info.name]?.[item.typeId]) continue;
+      if (!PROJECTILE_DAMAGES[info.name]?.[item.typeId] && !(info.name === "Samus" && samusProjectileDamage(item))) continue;
       if (vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue;
       if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) continue;
       if (reflections(frames, frameNumber, item.spawnId, owner) > 0) continue;
@@ -3948,7 +3992,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
         staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
       ].filter((f) => f !== null);
-      if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId), factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+      if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId, item), factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
     }
     // A shot fired and landed on this very frame: its shooter mid-move, facing
     // the victim and close enough.
