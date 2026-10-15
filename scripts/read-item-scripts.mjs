@@ -1,9 +1,9 @@
-// A fighter's projectiles, read first-hand off the disc: each article's special attributes and every item
-// state's script, decoded for the hitboxes it makes and the damage they carry.
+// A fighter's projectiles, read first-hand off the disc: each article's special attributes and every state
+// description's script, decoded for the hitboxes it makes and the damage they carry.
 //
 // A fighter's articles are its ftData's x48_items (ft/types.h at 79b13a3); each is an Article (it/types.h:
-// x0 ItemAttr, x4 the special attributes, xC the item states, an array of 0x10-byte ItemStateDesc whose +0xC
-// is the state's script). A script runs as itanimlist.c's interpreter runs it (it_802799E4, at 79b13a3):
+// x0 ItemAttr, x4 the special attributes, xC the state descriptions, an array of 0x10-byte ItemStateDesc whose
+// +0xC is a script). A script runs as itanimlist.c's interpreter runs it (it_802799E4, at 79b13a3):
 // each command is the top six bits of a word; 0-9 are the generic ones (lbcommand.c: 0 ends, 1 waits n
 // frames, 2 waits until frame n, 3-4 loop, 5 calls a subroutine at the next word's address, 6 returns, 7
 // goes to one, 8 waits out the animation), and 10 on are it_803F22A8[command - 10]: 10 spawns an effect
@@ -11,16 +11,25 @@
 // times the item's xC40), 12 sets a live hitbox's damage (it_80279544), 13 its size, 14 clears one, 16 is
 // two words or three by its sub-op (it_8027978C), and 15 and 17-25 one word each.
 //
-// Samus's articles (ftsamus.c at 79b13a3): 0 the bomb, 1 the charge shot, 2 the missile, 3 the grapple beam.
-// A launched charge shot enters state charge + 1, its charge clamped to 0-7 (it_802B5CBC,
-// itsamuschargeshot.c), so each of states 1-8 carries one charge level's hitbox.
+// An item state is not a description. Each item kind's state table in the code (its ItemStateTable) gives
+// every state the description it plays as its first field, and the disc does not record how many
+// descriptions an article has -- read past the last, the entries are whatever lies beyond (the bomb's third
+// "description" is its own Article). So each article is named with its count, read off the decomp's table:
+// <article>:<count>. Samus's articles (ftsamus.c at 79b13a3): 0 the bomb, two descriptions, its states 0-2
+// playing description 0 and its explosion, state 3, description 1 (it_803F7220, itsamusbomb.c); 1 the charge
+// shot, nine, state n playing description n (it_803F7288, itsamuschargeshot.c) -- a launched charge shot
+// enters state charge + 1, its charge clamped to 0-7 (it_802B5CBC), so each of states 1-8 carries one charge
+// level's hitbox; 2 the missile, four, state n playing n (it_803F7340, itsamusmissile.c); 3 the grapple beam.
+// (Read without counts on 12 Oct 2026, this printed entries past each array as "states" with no hitbox; the
+// charge shot's and missile's figures were inside their arrays and stand.)
 //
-// Usage: node scripts/read-item-scripts.mjs <disc image> <fighter file, e.g. PlSs.dat> <article> [<article> ...]
+// Usage: node scripts/read-item-scripts.mjs <disc image> <fighter file, e.g. PlSs.dat> <article>:<count> [...]
+// e.g. node scripts/read-item-scripts.mjs <iso> PlSs.dat 0:2 1:9 2:4
 import fs from "node:fs";
 
 const [iso, fileName, ...articleArgs] = process.argv.slice(2);
-if (!iso || !fileName || !articleArgs.length) {
-  console.error("usage: node scripts/read-item-scripts.mjs <disc image> <fighter file> <article> [...]");
+if (!iso || !fileName || !articleArgs.length || articleArgs.some((a) => !/^\d+:\d+$/.test(a))) {
+  console.error("usage: node scripts/read-item-scripts.mjs <disc image> <fighter file> <article>:<descriptions> [...]");
   process.exit(1);
 }
 const fd = fs.openSync(iso, "r");
@@ -118,7 +127,7 @@ function walk(start, out, depth = 0, seen = new Set()) {
 
 const items = u32(ftData + 0x48);
 console.log(`${header.subarray(0, 6).toString("latin1")} ${fileName}`);
-for (const n of articleArgs.map(Number)) {
+for (const [n, count] of articleArgs.map((a) => a.split(":").map(Number))) {
   const article = u32(items + 4 * n);
   if (!valid(article)) {
     console.log(`article ${n}: none`);
@@ -129,11 +138,14 @@ for (const n of articleArgs.map(Number)) {
   for (let o = 0; o < 0x40 && valid(special) && valid(special + o); o += 4) attrs.push(`+${o.toString(16).toUpperCase()} ${Number(f32(special + o).toPrecision(6))}`);
   console.log(`\narticle ${n}: special attributes (as floats): ${attrs.join("  ")}`);
   const states = u32(article + 0xc);
-  for (let s = 0; s < 16 && valid(states + s * 0x10 + 0xc); s++) {
+  for (let s = 0; s < count && valid(states + s * 0x10 + 0xc); s++) {
     const script = u32(states + s * 0x10 + 0xc);
-    if (!valid(script)) continue;
+    if (!valid(script)) {
+      console.log(`  description ${s}: no script`);
+      continue;
+    }
     const out = [];
     walk(script, out);
-    console.log(`  state ${s}: ${out.length ? out.join("; ") : "no hitbox"}`);
+    console.log(`  description ${s}: ${out.length ? out.join("; ") : "no hitbox"}`);
   }
 }

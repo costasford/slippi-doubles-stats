@@ -763,6 +763,12 @@ or the rules learn them.
    Exact damage reads them in place of a range and an either-figure. Labelled **197,456 / 25, 44 open**, two open
    hits answered, 290 right answers moved to exact damage, nothing made worse anywhere. The ledger 81 → 79,
    the items 22 → 20.
+20. **Samus's three, read on their frames** (15 Oct 2026; 2d, "Samus's charge shot and missile, by their
+   state"). f2267 is two sources — a bomb's explosion hitting a victim its touch had just hit, which the
+   decomp allows and replays 1700-3000 show 120 times (`scripts/probe-samus-bombs.mjs`), and a Luigi's 1-damage
+   coin; f6315 is an item's tip hit, half the whole number of a staled super missile landing as the freeze
+   runs out; f777 is not understood. Leads, neither built nor netted: the phantom rule reading an item's tip
+   hit, and the two-source split on f2267. Not identified: a bomb's touch dealing exactly half, 11 times.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2317,6 +2323,15 @@ the bomb's is **4**. A missile explodes into state 2 or 3, where the replay's `m
 0x29) is the state less one on the four charge shots the probe below lists; it is not checked over the rest,
 and the rule reads the state.
 
+> **Corrected (15 Oct 2026).** The reader does not decode each *state's* script. An article holds state
+> *descriptions*, and each item kind's state table in the code (its `ItemStateTable`) gives every state the
+> description it plays as its first field: the same index for the charge shot (`it_803F7288`) and the missile
+> (`it_803F7340`), so the figures above stand, but not for the bomb, whose states 0-2 play description 0 and
+> whose explosion, state 3, plays description 1 (`it_803F7220`, `itsamusbomb.c` at 79b13a3). Nor does the disc
+> say how many descriptions an article has, so the reader as committed (635a3f4) printed entries past each
+> array as states with no hitbox. It now takes each article's count from the decomp's table (`0:2 1:9 2:4` for
+> Samus).
+
 **Measured** (`scripts/probe-samus-projectiles.mjs`, 12 Oct 2026, over replays 1700-3000: a charge shot or
 missile of the record's attacker leaving its state beside the victim on the hit frame): the state's damage at
 the owner's stale factor on **114 of 120** charge shots, **44 of 45** homing missiles and **366 of 378** super
@@ -2340,6 +2355,48 @@ The ledger: 81 → **79** (`.cache/ledger-full-sxd.txt`), the item class 22 → 
 **Left of Samus's in the item class** (three of the 20): a bomb's 0.77 (20260715T155526 f777), a bomb's 4.04
 with the Samus hit as it landed (20260715T160319 f2267), and a missile's 5.00 with no hitstun
 (20250420T135401 f6315, flinchless). None was read further here.
+
+**The three, read on their frames** (15 Oct 2026; each hit's attacker found by its attack instance — a bomb
+carries the instance of the down special that dropped it, its owner's `instanceId` on the frame it appears —
+rather than by what lay nearest; the bomb figures from `scripts/probe-samus-bombs.mjs`, the rest read with
+scratch readers in `.cache/debug`):
+
+- *f2267 is two sources: a bomb's explosion hitting again, and a Luigi's coin.* On f2266 the bomb touches the
+  Sheik (3.32, 4 at 0.83) and explodes. In the decomp, a bomb that deals damage explodes
+  (`itSamusBomb_Logic50_DmgDealt` → `it_802B53CC`), its explosion's script makes a new hitbox, the change of
+  state does not keep the hit list (`Item_80268E5C` without `ITEM_HIT_PRESERVE`), and an item's hitbox is
+  staled as it is made (`it_80272460`) — after the touch's push. Measured over replays 1700-3000: an explosion
+  hit a victim its bomb had touched the frame before **120** times at 4 at the factor the table gives on that
+  frame, and eleven more at a factor below the table's, read as the table missing the touch's push. On f2267
+  the explosion deals 3.04 (4 at 0.76, the table's), and a Luigi on frame 13 of his up special lands its
+  1-damage coin hitbox (frames 6-23, `framedata-disc.json`'s Luigi `SpecialHi`, off the disc) on the Sheik
+  and on Samus, who takes 1.00 on that frame as the Luigi's last landed attack turns to his up special. 3.04 +
+  1.00 = 4.04; the freeze, 4, fits the larger (whole damage 3); the credit, the record's Samus, is the larger
+  knockback's (`ftColl_8007A06C`). No rule answers it, and why the two-source split (2e, "Two sources on one
+  frame") does not is not read.
+- *f6315 is an item's tip hit.* On f6311 the Jigglypuff freezes 4 frames with no damage as Samus's super
+  missile passes over her — 15 units from her position at its closest — and her `lastHitBy` turns to Samus;
+  on f6315, as the freeze runs out, she takes 5.00. An item's tip hit logs half the whole number of the staled
+  damage and applies it later (`ftColl_80077C60`, `ftcoll.c` at 79b13a3: `0.5f * (float) int_scaled`), and
+  Samus's side special stood at 0.91: 12 × 0.91 = 10.92, whole number 10, half 5.00. It is the shape
+  `resolveViaPhantomHit` reads for a fighter's tip hit (section 2), from an item. One hit, the figure exact;
+  how many more there are is not measured.
+- *f777 is not understood.* Its instance is the bomb Samus dropped on f715 (#8), falling, whose fall turned
+  upward on f776, 25.7 units up, and which went on unexploded. It dealt 0.77, which 4 at no stale factor makes (the
+  least, 4 × 0.37, is 1.48), and the Sheik's launch, at 45° — the angle the bomb's 361 gives an airborne
+  victim — is knockback 23.058, below what the bomb's hitbox gives at any damage (23.12 at 0, 25.05 at 0.77,
+  33.16 at 4). The decomp's two multipliers on an item hitbox's damage (`xC3C`, `xC40`, `itanimlist.c`) are
+  set for a held item and for one dropped or thrown (`item.c`), and the speed term (`it_8026B1D4`) for a
+  thrown one; a bomb is none of these. One other hit has its shape: 20260708T165858 f615, a bomb rising
+  slowly six units off the floor, unexploded, 0.70 at a factor of 0.70 — what 1 damage would make — its launch again below
+  the hitbox's at a damage of 0 (18.876 against 18.930). Two hits, one shape, no mechanism found.
+
+Found beside them, and not identified: a bomb's touch dealing exactly half, 2 at the drop's factor, **11** times
+over replays 1700-3000; on the two whose victim had no earlier launch to combine with (20250420T130353 f59,
+20260810T202347 f1175) the launch is the formula's at a damage of 2, to float precision. Not a tip hit — half
+the whole number of 3.64 is 1.5, and one dealt 1.82 — nor, so far as the states say, the halving of a grabbed
+victim (`ftCommonData` `x128`, which `ftColl_80077C60` applies to an item's hit when the struck fighter's
+`victim_gobj` is set): the nine not already frozen were rolling, standing, falling, flying or in an aerial.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
