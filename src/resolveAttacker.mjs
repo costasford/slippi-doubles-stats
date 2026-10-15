@@ -175,7 +175,8 @@ function allow(result) {
 // SDS_NO_WINDOW_DAMAGE=1), and six more items' hit signatures (MORE_ITEM_SIGNATURES;
 // SDS_NO_MORE_ITEM_SIGNATURES=1), and a turnip's damage exactly (resolveViaTurnip; SDS_NO_TURNIP_EXACT=1).
 // And several needles landing on one frame (needleCountOn; SDS_NO_NEEDLE_COUNT=1), and Samus's charge
-// shot and missile by their state (samusProjectileDamage; SDS_NO_SAMUS_EXACT=1). Nothing is gated on it
+// shot and missile by their state (samusProjectileDamage; SDS_NO_SAMUS_EXACT=1), and an item's tip hit landing as
+// the freeze runs out (resolveViaItemTipHit; SDS_NO_ITEM_TIP=1). Nothing is gated on it
 // at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -4089,6 +4090,77 @@ function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIn
   return fits.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
 }
 
+// An item's tip hit, landing as the freeze it started runs out. An item's hitbox that only just reaches a
+// hurtbox logs half the whole number of its staled damage -- halved first on a held victim -- at least 1
+// where that whole number is not 0, and the damage is applied later (ftColl_80077C60, ft/ftcoll.c at
+// 79b13a3: 0.5f * (float) (int) scaled_dmg). resolveViaPhantomHit and resolveViaPhantomExactDamage read a
+// fighter's tip hit; this reads an item's, on the frame the freeze began: an item within EXACT_ITEM_RADIUS of
+// the victim, its owner's own (spawnOf), not a needle stuck in the floor, whose figure (projectileDamages) at
+// its owner's stale factor makes exactly the damage. Measured before it was built
+// (scripts/probe-item-tip-hits.mjs, every scoreable replay, 15 Oct 2026): of 409 hits landing as a freeze
+// that began without damage ran out, the formula fits an item of one owner on 5, the record's every time --
+// three super missiles (5.00, 6.00, 5.50), a Sheik's Vanish (5.00) and a needle (1.50), 6.1 to 17.7 units
+// off -- and another player's on none once a stuck needle is left out (a needle at rest fitted a Fox's
+// 1.00, 20260626T183554 f6724). The probe left lasers out; the rule takes them, at projectileDamages' figure.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=item-tip, 15 Oct 2026, .cache/full-it against the default
+// at 15a231b), every answer compared: flinchless 3,475 / 2, 8 open -> 3,478 / 1, 6 open -- the super missile
+// over a Jigglypuff (20250420T135401 f6315) and the Sheik's Vanish (20250416T202436 f8720) answered, and an error
+// fixed, a Falco laser fired 7.7 units from a Sheik who froze without damage and took 1.00 as the freeze ran
+// out, which the contested signature had given another player (20250420T133604 f8297); labelled and broken
+// unchanged. Replays 1-600 and 600-1700 one open hit answered each, 92,248 -> 92,249 and 171,060 -> 171,061;
+// 3000-5356 unchanged. Every other answer that changed, ten, went to the same player by this rule; nothing
+// anywhere turned wrong or open. SDS_NO_ITEM_TIP=1 turns it off.
+function itemTipOn() {
+  return process.env.SDS_NO_ITEM_TIP !== "1";
+}
+/** What an item's tip hit logs for a figure at a stale factor: half the whole number, at least 1. */
+function itemTipDamage(base, factor, scale) {
+  const whole = Math.trunc(Math.fround(Math.fround(base * factor) * scale));
+  const half = Math.fround(0.5 * whole);
+  return Math.trunc(half) === 0 && whole !== 0 ? 1 : half;
+}
+function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (!itemTipOn()) return null;
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(hitDamage(now, before) > 0)) return null;
+  const damage = hitDamage(now, before);
+  let start = frameNumber - 1;
+  for (;;) {
+    const cur = frames[start]?.players[victimIndex]?.post;
+    const prev = frames[start - 1]?.players[victimIndex]?.post;
+    if (!cur || !prev || prev.hitlagRemaining == null || start <= frameNumber - OWN_HITLAG_LOOKBACK) return null;
+    if (freshHitlag(cur, prev)) break;
+    start--;
+  }
+  const victimThen = frames[start].players[victimIndex].post;
+  const victimBefore = frames[start - 1].players[victimIndex].post;
+  if (hitDamage(victimThen, victimBefore) > 0) return null;
+  const held = inRange(victimBefore.actionStateId, HELD_RANGE) || inRange(victimThen.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimBefore.actionStateId);
+  const items = new Map();
+  for (const item of [...(frames[start - 1]?.items ?? []), ...(frames[start]?.items ?? [])]) if (!items.has(item.spawnId)) items.set(item.spawnId, item);
+  const owners = new Set();
+  for (const item of items.values()) {
+    const owner = item.owner;
+    if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || owners.has(owner) || isStuckNeedle(item)) continue;
+    if (Math.hypot(item.positionX - victimThen.positionX, item.positionY - victimThen.positionY) > EXACT_ITEM_RADIUS) continue;
+    const info = infoFor(characterByIndex?.get(owner));
+    if (!info) continue;
+    const spawn = staleMoves.spawnOf(frames, start, playerIndices, characterByIndex, item.spawnId);
+    if (!spawn || spawn.owner !== owner) continue;
+    const bases = projectileDamages(info.name, item.typeId, spawn.moveId, item);
+    if (!bases) continue;
+    const factors = [
+      staleMoves.factorAt(frames, spawn.frame, start, playerIndices, characterByIndex, owner, spawn.moveId),
+      staleMoves.factor(frames, start, playerIndices, characterByIndex, owner, spawn.moveId),
+    ].filter((f) => f !== null);
+    const scale = held ? HELD_DAMAGE_SCALE : 1;
+    if (bases.some((base) => factors.some((factor) => Math.abs(itemTipDamage(base, factor, scale) - damage) <= EXACT_DAMAGE_TOLERANCE))) owners.add(owner);
+  }
+  return owners.size === 1 ? { index: [...owners][0], method: "item-tip" } : null;
+}
+
 /** The player the game's attack-instance record names as having hit the victim on this frame, or null. */
 export function attackerByInstance(frames, frameNumber, victimIndex, playerIndices) {
   const instance = frames?.[frameNumber]?.players[victimIndex]?.post?.instanceHitBy;
@@ -5475,6 +5547,9 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   if (frames) {
     const phantomExact = allow(resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
     if (phantomExact) return phantomExact;
+    // An item's tip hit, landing as the freeze runs out -- see resolveViaItemTipHit.
+    const itemTip = allow(resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+    if (itemTip) return itemTip;
   }
 
   // Nothing state-specific explained it — zero-knockback, an ambiguous

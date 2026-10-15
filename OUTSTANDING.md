@@ -51,8 +51,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > did not see: 197,442 / 26, 57 open labelled and 3,475 / 2, 8 open flinchless; and 2d's items read one by
 > one — six more signatures, a turnip's damage exactly, several needles on one frame: 197,454 / 25, 46 open
 > labelled and 3,475 / 2, 8 open flinchless; and 2d's Samus charge shot and missile, by their state:
-> **197,456 / 25, 44 open** labelled and **3,475 / 2, 8 open** flinchless. The figures in this paragraph are the
-> ones before them.
+> 197,456 / 25, 44 open labelled and 3,475 / 2, 8 open flinchless; and 2d's item tip hit, its half landing as the
+> freeze runs out: **197,456 / 25, 44 open** labelled and **3,478 / 1, 6 open** flinchless. The figures in this
+> paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -62,7 +63,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,456 / 25, 44 open | 3,475 / 2, 8 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,456 / 25, 44 open | 3,478 / 1, 6 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,248 / 13, 49 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -125,7 +126,8 @@ pushes the stale table did not see answer one open hit, by exact damage: 92,245 
 (`.cache/precision-0-600-stp7.txt`). 2d's items read one by one answer three more, each by the needle rule:
 92,248 / 13, 49 open (`.cache/precision-0-600-ncd.txt`). 2d's Samus charge shot and missile, by their
 state, change no outcome here (`.cache/precision-0-600-sx.txt`): 41 labelled answers move to exact damage,
-each to the same player: **92,248 / 13, 49 open**.
+each to the same player: 92,248 / 13, 49 open. 2d's item tip hit answers one open hit (20221221T165738 f560):
+**92,249 / 13, 48 open** (`.cache/precision-0-600-it.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -228,6 +230,10 @@ are not among the errors at HEAD — the 1.15 baseline's error list,
 `.cache/errors-87.json`, holds one flinchless error, f8297 — and the shortest-path list
 below records the two far-projectile errors as fixed by section 2's laser radius. f8297 is
 the one left.
+
+> **Since** (15 Oct 2026): f8297 is a Falco laser's tip hit — fired 7.7 units from the Sheik, who froze without
+> damage, and its half, 1.00, landing as the freeze ran out — and is answered by 2d's item tip hit. Its lead
+> below, a distance cap, was never the mechanism.
 
 | | what happens | lead |
 |---|---|---|
@@ -453,29 +459,30 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-sxd`, `.cache/ledger-full-sxd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-itd`, `.cache/ledger-full-itd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | 1 / – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 6 | 12 | – / 2 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 1 | 1 | – | **2** | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 25 | 44 | 2 / 8 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 6 | 12 | – | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | 1 | 1 | – | **2** | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 25 | 44 | 1 / 6 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
 paragraph used to carry, now a finding. The one flinchless error, which section 2 calls "a
 single hit rather than a class", is still in the tick class and is not the glass: its fighter
 is onscreen on the frame and the one before, and its freeze runs out on the frame (1 → 0),
-which is the shape of a phantom hit — a lead for that rule, not checked. **Command grabs**
+which is the shape of a phantom hit — ~~a lead for that rule, not checked~~ *checked (15 Oct 2026): an item's tip hit,
+a Falco laser's, which the phantom rule did not read; answered since (2d, "An item's tip hit")*. **Command grabs**
 lost 21 of their 23 to 8h's holding bit, which names the captor; the two left both froze, so
 a hit landed on the captured fighter, which is another shape. And the **transfer frames**
 lost ten of their twelve to section 2e's reading of what the transfer is (`Transfer frames:
@@ -536,6 +543,9 @@ Mr. Game & Watch's sausages (the error, 20260715T162959 f5809, two for 8.00), Ki
 Link's bomb, five turnips by their face and speed, and two needles for 6.00. And 2d's Samus charge shot and
 missile, by their state, took two open hits from the items: a level-1 charge shot vanishing 24 units from its
 victim for 3.00 (20260810T202347 f4028), and a super missile reflected back for 18.00 (20250420T151529 f591).
+And 2d's item tip hit took two flinchless open hits from the items, a super missile's half (20250420T135401
+f6315) and a Sheik Vanish's (20250416T202436 f8720), and the flinchless error from the ticks: a Falco laser's
+half, 1.00, landing as the freeze it began ran out (20250420T133604 f8297).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -769,10 +779,17 @@ or the rules learn them.
    coin; f6315 is an item's tip hit, half the whole number of a staled super missile landing as the freeze
    runs out; f777 is not understood. Leads, neither built nor netted: the phantom rule reading an item's tip
    hit, and the two-source split on f2267. Not identified: a bomb's touch dealing exactly half, 11 times.
+21. **An item's tip hit** (15 Oct 2026; 2d, "An item's tip hit, landing as the freeze runs out"). Half the whole
+   number of an item's staled damage, logged and landing as the freeze runs out (`ftColl_80077C60`), read the
+   way `resolveViaPhantomHit` reads a fighter's. Flinchless **3,478 / 1, 6 open**: two open hits answered and
+   section 2's flinchless error fixed, a Falco laser's half; one open hit more on each of the two older ranges;
+   nothing made worse anywhere. The ledger 79 → 76. f2267's two-source split, the other lead, read and left:
+   the freeze does not speak there.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
-- one flinchless error that is a single hit rather than a class, and nine flinchless
+- one flinchless error that is a single hit rather than a class (*an item's tip hit, answered since: 2d, 15 Oct
+  2026*), and nine flinchless
   hits that share no shape, one of them the measured-and-rejected phantom fix (section 2);
 - 81 labelled errors (item 4), two of them made by section 2c's two launch rules;
 - 176 labelled hits nobody answers (section 2d);
@@ -869,7 +886,10 @@ straight back. Every applied exception prints on every run. The bar is written a
 the top of the file: the damage must be attributable to exactly one player by a
 figure the frame data supplies, and impossible for the player the record names.
 
-## 2. Flinchless — two errors, and 8 hits nobody is credited for
+## 2. Flinchless — one error, and 6 hits nobody is credited for
+
+> **Heading changed** (15 Oct 2026). It read "two errors, and 8 hits nobody is credited for" until 2d's item tip
+> hit answered one of the errors and two of the eight.
 
 Over every scoreable replay: **3,513 flinchless hits, 3,468 right, 1 wrong, 42
 left open — and 33 of those 42 carry a valid `lastHitBy`**, so the replay answers
@@ -1006,6 +1026,12 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
 > landing five frames into the shield's freeze. With the damage read off the smash's frame, the Fox no
 > longer fits 9.00 as a whole hit, and the Falco's Shine beside him takes it. So one error is the tick
 > class's above, the second is that phantom, and eight are open (`.cache/full-wdd`).
+>
+> **Since** (15 Oct 2026, 2d's "An item's tip hit"): the tick class's error, f8297, is an item's tip hit — a
+> Falco laser fired beside a Sheik, who froze without damage and took its half, 1.00, as the freeze ran out — and
+> so are two of the eight: a Samus super missile's half, 5.00 (20250420T135401 f6315), and a Sheik Vanish's,
+> 5.00 (20250416T202436 f8720). All three are answered by `resolveViaItemTipHit`. One error, the phantom's half
+> on the shielding Falco, and six open hits are left (`.cache/full-itd`).
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 
@@ -2373,14 +2399,17 @@ scratch readers in `.cache/debug`):
   and on Samus, who takes 1.00 on that frame as the Luigi's last landed attack turns to his up special. 3.04 +
   1.00 = 4.04; the freeze, 4, fits the larger (whole damage 3); the credit, the record's Samus, is the larger
   knockback's (`ftColl_8007A06C`). No rule answers it, and why the two-source split (2e, "Two sources on one
-  frame") does not is not read.
+  frame") does not is not read. *Read since (15 Oct 2026), in that rule's own record: it splits a frame only
+  where the freeze shows more than one hit — a split found a coincidence where the freeze did not — and here
+  4 frames fits a single 4.04 as well as 3.04 + 1.00; and its candidates are fighters, not items (2e, "Not
+  split, and why"). Neither is changed for one hit.*
 - *f6315 is an item's tip hit.* On f6311 the Jigglypuff freezes 4 frames with no damage as Samus's super
   missile passes over her — 15 units from her position at its closest — and her `lastHitBy` turns to Samus;
   on f6315, as the freeze runs out, she takes 5.00. An item's tip hit logs half the whole number of the staled
   damage and applies it later (`ftColl_80077C60`, `ftcoll.c` at 79b13a3: `0.5f * (float) int_scaled`), and
   Samus's side special stood at 0.91: 12 × 0.91 = 10.92, whole number 10, half 5.00. It is the shape
   `resolveViaPhantomHit` reads for a fighter's tip hit (section 2), from an item. One hit, the figure exact;
-  how many more there are is not measured.
+  how many more there are is not measured. *Measured and built since: "An item's tip hit", below.*
 - *f777 is not understood.* Its instance is the bomb Samus dropped on f715 (#8), falling, whose fall turned
   upward on f776, 25.7 units up, and which went on unexploded. It dealt 0.77, which 4 at no stale factor makes (the
   least, 4 × 0.37, is 1.48), and the Sheik's launch, at 45° — the angle the bomb's 361 gives an airborne
@@ -2397,6 +2426,37 @@ over replays 1700-3000; on the two whose victim had no earlier launch to combine
 the whole number of 3.64 is 1.5, and one dealt 1.82 — nor, so far as the states say, the halving of a grabbed
 victim (`ftCommonData` `x128`, which `ftColl_80077C60` applies to an item's hit when the struck fighter's
 `victim_gobj` is set): the nine not already frozen were rolling, standing, falling, flying or in an aerial.
+
+### An item's tip hit, landing as the freeze runs out — shipped
+
+*Prompted by f6315, above, and the user's go-ahead (15 Oct 2026).* An item's hitbox that only just reaches a
+hurtbox logs half the whole number of its staled damage — halved first on a held victim — at least 1 where that
+whole number is not 0, and the damage is applied later (`ftColl_80077C60`, `ft/ftcoll.c` at 79b13a3:
+`0.5f * (float) int_scaled`). For a fighter's tip hit the replays show the victim freezing without damage and
+the half landing as the freeze runs out, and `resolveViaPhantomHit` reads it (section 2) — but only from
+fighters' moves.
+
+**The population first** (`scripts/probe-item-tip-hits.mjs`, every scoreable replay): of **409** hits landing as
+a freeze that began without damage ran out, an item with a figure was beside the victim when it began on 13;
+the formula fits an item of one owner on **5, the record's every time** — three super missiles (5.00, 6.00,
+5.50), a Sheik's Vanish (5.00) and a needle (1.50), 6.1 to 17.7 units off — and fits none on 8. One more had
+fitted another player's needle before a needle at rest, stuck in the floor and without a hitbox
+(`isStuckNeedle`), was left out: a Fox's 1.00 (20260626T183554 f6724). The probe left lasers out.
+
+**Built:** `resolveViaItemTipHit`, beside the two phantom rules: on a freeze's last frame with damage, back to the
+frame it began, which carried none; an item within `EXACT_ITEM_RADIUS` there, its owner's own, not a stuck
+needle, whose figure (`projectileDamages`, lasers included) at either of its owner's stale factors gives exactly
+the damage; one owner, credited. Measured (`SDS_EXPERIMENTS=item-tip`, `.cache/full-it` against
+`.cache/full-sxd`), every answer compared: flinchless 3,475 / 2, 8 open → **3,478 / 1, 6 open** — f6315 and the
+Vanish (20250416T202436 f8720) answered, and **section 2's flinchless error fixed**: 20250420T133604 f8297, a
+Falco laser fired 7.7 units from a Sheik who froze without damage and took the laser's half, 1.00, as the
+freeze ran out, which the contested signature had given a player 102 units away. Labelled and broken
+unchanged. Replays 1-600 92,248 / 13, 49 open → **92,249 / 13, 48 open** (20221221T165738 f560), 600-1700
+171,060 → **171,061** (20221223T152757 f3589), 3000-5356 unchanged; the ten other answers that changed went to
+the same player by this rule, and nothing anywhere turned wrong or open. Made the default (`.cache/full-itd`,
+identical answer for answer); `SDS_NO_ITEM_TIP=1` turns it off.
+
+The ledger: 79 → **76** (`.cache/ledger-full-itd.txt`), the items 20 → 18 and the ticks 3 → 2.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
