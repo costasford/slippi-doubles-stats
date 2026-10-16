@@ -54,8 +54,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > 197,456 / 25, 44 open labelled and 3,475 / 2, 8 open flinchless; and 2d's item tip hit, its half landing as the
 > freeze runs out: 197,456 / 25, 44 open labelled and 3,478 / 1, 6 open flinchless; and 2d's rolled-back frames,
 > their items cut to the final copy: 197,459 / 23, 43 open labelled and 3,478 / 1, 6 open flinchless; and 2d's
-> Firefox travel, landing as its fighter is hit: **197,460 / 23, 42 open** labelled and **3,478 / 1, 6 open**
-> flinchless. The figures in this paragraph are the ones before them.
+> Firefox travel, landing as its fighter is hit: 197,460 / 23, 42 open labelled and 3,478 / 1, 6 open flinchless;
+> and 2d's Donkey Kong carry released: **197,465 / 22, 38 open** labelled and **3,478 / 1, 6 open** flinchless. The
+> figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -65,7 +66,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,460 / 23, 42 open | 3,478 / 1, 6 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,465 / 22, 38 open | 3,478 / 1, 6 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,252 / 13, 45 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -132,7 +133,8 @@ each to the same player: 92,248 / 13, 49 open. 2d's item tip hit answers one ope
 92,249 / 13, 48 open (`.cache/precision-0-600-it.txt`). 2d's rolled-back items, cut to the final copy, answer
 two open hits and leave one right answer open — the needle rule's, a needle counted once per copy (2d):
 92,250 / 13, 47 open (`.cache/precision-0-600-if.txt`). 2d's Firefox travel answers two open hits:
-**92,252 / 13, 45 open** (`.cache/precision-0-600-ft.txt`).
+**92,252 / 13, 45 open** (`.cache/precision-0-600-ft.txt`). 2d's carry release changes nothing here
+(`.cache/precision-0-600-cr.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -464,22 +466,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ftd`, `.cache/ledger-full-ftd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-crd`, `.cache/ledger-full-crd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 5 | 11 | – | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 23 | 42 | 1 / 6 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 5 | 11 | – | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 2 | 1 | 1 / 5 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 22 | 38 | 1 / 6 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -555,7 +557,8 @@ the final copy, took f6051 from not understood — a Falco's afterimage listed t
 two from the items: a laser the final timeline had lost, read as present (20250425T153941 f3098), and a laser
 through a held Jigglypuff that the stale table, short a push, had too fresh (20250425T153941 f3398). And 2d's
 Firefox travel took the last of not understood, f5647: the travel's hitbox landing on the frame its Fox was hit,
-his state recorded as the damage state and the charge read for him. **Not understood is 0.**
+his state recorded as the damage state and the charge read for him. **Not understood is 0.** And 2d's carry
+release took five from the hits with no freeze, each a fighter a Donkey Kong carried taking his release's 10.
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -814,6 +817,10 @@ or the rules learn them.
    exact damage now reads the travel for them. Labelled **197,460 / 23, 42 open**, f5647 answered; two open hits
    more on replays 1-600 and three on 3000-5356, and an error left open there; nothing made worse. The ledger
    73 → 72: **not understood is 0**.
+24. **A Donkey Kong's carry, released** (15 Oct 2026; 2d). The carried fighter takes the forward throw's release
+   hitbox, 10, with no hitlag as the carry ends (`ftCo_Shouldered.c`), the grab release's mechanism for a carry.
+   Labelled **197,465 / 22, 38 open**: an error fixed and four open hits answered; seventeen open hits and an error
+   more on the older replays; nothing made worse. The ledger 72 → 67.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2580,6 +2587,41 @@ the trade rule, each to the same player, and nothing anywhere turned wrong or op
 
 The ledger: 73 → **72** (`.cache/ledger-full-ftd.txt`). **Not understood is 0**: every hit left in the ledger is
 filed under a mechanism its frames show.
+
+### A Donkey Kong's carry, released — shipped
+
+*The ledger's largest single shape among the hits with no freeze, 15 Oct 2026:* five hits of exactly 10.00, none
+frozen, each on a fighter a Donkey Kong was carrying on his back (ShoulderedWait to ShoulderedTurn, 266-270), the
+record naming that Donkey Kong. On three of them he took 10.00 as well, credited to nobody.
+
+Donkey Kong's forward throw lifts its victim onto his back, and its throw command writes a release hitbox, slot 1:
+**10**, angle 361, growth 100, weight-set 30, read off the disc (`getThrowHitboxes`, state 219, extracted in 8b).
+When the carried fighter mashes free, the game applies the stored release hitbox (`xDF4[1]`) to the carrier and
+the carried alike, through `Fighter_UnkTakeDamage_8006CC30` — damage and knockback, no hitlag
+(`ftCo_Shouldered_Anim`, `ft/kinds/ftCommon/ftCo_Shouldered.c` at 79b13a3). `resolveViaGrabRelease` reads that
+mechanism for a grab; its `HELD_RANGE` stops at 232 and never reached a carry. On the other two the carried
+fighter took the 10 as the Donkey Kong was hit instead; that path is not read in the decomp.
+
+**The population first** (`scripts/probe-cargo-release.mjs`, every scoreable replay): of 8 carries that ended with
+damage, **6** were the release's 10.00 with no freeze, the record naming the Donkey Kong carrying them all 6
+times; the other 2 froze — a real hit — and were somebody else's.
+
+**Built:** `resolveViaCargoRelease`, beside the grab release: a fighter carried the frame before and not now, no
+fresh freeze, the damage exactly the release's, one Donkey Kong within `CARGO_RELEASE_RADIUS` — credited.
+Measured (`SDS_EXPERIMENTS=cargo-release`, `.cache/full-cr` against `.cache/full-ftd`), every answer compared:
+labelled 197,460 / 23, 42 open → **197,465 / 22, 38 open** — the four open and an error, a Falco's aerial that hit
+the carrier and that move timing credited with his cargo's 10 too (20250418T222615 f6195); replays 600-1700
+171,060 / 38 → **171,072 / 37** and 3000-5356 352,073 → **352,079**, seventeen open hits answered and an error
+fixed, every one to the carrier; replays 1-600, broken and flinchless unchanged. Two right answers moved here,
+each to the same player; nothing anywhere turned wrong or open. Made the default (`.cache/full-crd`, identical
+answer for answer); `SDS_NO_CARGO_RELEASE=1` turns it off.
+
+The ledger: 72 → **67** (`.cache/ledger-full-crd.txt`), the hits with no freeze 14 → 9.
+
+**Read beside it, not built:** a Captain Falcon's Falcon Dive connecting on the frame a Jigglypuff hit him, his
+victim taking 6.00 with no freeze (20250424T210542 f4749). The dive's own throw (state 356) writes 12 (slot 0)
+and a release of 8 (slot 1), and his up special stood fresh, so not the release; 6.00 is the catch's 5 and the
+dive's 1 together, or the explosion's 12 halved on a held victim — which, not read.
 
 Not re-measured: every other probe in `scripts/` that counts or walks item lists was run on the doubled lists.
 The needle count's figures are corrected above; the others stand as they were measured, on lists that held

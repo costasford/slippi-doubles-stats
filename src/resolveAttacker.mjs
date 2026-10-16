@@ -177,7 +177,8 @@ function allow(result) {
 // And several needles landing on one frame (needleCountOn; SDS_NO_NEEDLE_COUNT=1), and Samus's charge
 // shot and missile by their state (samusProjectileDamage; SDS_NO_SAMUS_EXACT=1), and an item's tip hit landing as
 // the freeze runs out (resolveViaItemTipHit; SDS_NO_ITEM_TIP=1), and a Firefox's travel landing as its fighter is
-// hit (firefoxTravelAfter; SDS_NO_FIREFOX_TRAVEL=1). Nothing is gated on it
+// hit (firefoxTravelAfter; SDS_NO_FIREFOX_TRAVEL=1), and a Donkey Kong's carry released (resolveViaCargoRelease;
+// SDS_NO_CARGO_RELEASE=1). Nothing is gated on it
 // at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -3401,6 +3402,42 @@ function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) 
   return { index: holder, method: "release" };
 }
 
+// A Donkey Kong's carry, released. His forward throw lifts its victim onto his back (the carried fighter in
+// ShoulderedWait to ShoulderedTurn, SHOULDERED_RANGE), and its throw command writes a release hitbox, slot 1 --
+// 10, read off the disc (getThrowHitboxes, state 219). When the carried fighter mashes free, the game applies the
+// stored release hitbox to both of them with no hitlag (ftCo_Shouldered_Anim, ft/kinds/ftCommon/ftCo_Shouldered.c
+// at 79b13a3, through Fighter_UnkTakeDamage_8006CC30) -- resolveViaGrabRelease's mechanism, for a carry rather
+// than a grab, which HELD_RANGE does not reach. Measured before it was built (scripts/probe-cargo-release.mjs,
+// every scoreable replay, 15 Oct 2026): of 8 carries that ended with damage, 6 were the release's 10.00 with no
+// freeze, the record naming the Donkey Kong carrying them all 6 times; the 2 others froze, a real hit, and were
+// somebody else's.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=cargo-release, 15 Oct 2026, .cache/full-cr against the
+// default at ad359d5), every answer compared: labelled 197,460 / 23, 42 open -> 197,465 / 22, 38 open -- four open
+// hits answered and an error fixed (20250418T222615 f6195, which move timing gave the Falco whose aerial hit the
+// carrier); 600-1700 171,060 / 38 -> 171,072 / 37 and 3000-5356 352,073 -> 352,079, seventeen open hits answered
+// and an error fixed there; replays 1-600, broken and flinchless unchanged. Two right answers moved here, each to
+// the same player; nothing anywhere turned wrong or open. SDS_NO_CARGO_RELEASE=1 turns it off.
+const CARGO_LIFT_STATE = 219; // Donkey Kong's forward throw
+function cargoReleaseDamage() {
+  return getThrowHitboxes("Donkey Kong", CARGO_LIFT_STATE)?.find((hitbox) => hitbox.slot === 1)?.damage ?? null;
+}
+function resolveViaCargoRelease(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_CARGO_RELEASE === "1") return null;
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before || !inRange(before.actionStateId, SHOULDERED_RANGE) || inRange(now.actionStateId, SHOULDERED_RANGE)) return null;
+  if (!noFreshHitlag(now, before)) return null;
+  const release = cargoReleaseDamage();
+  if (release === null || Math.abs(hitDamage(now, before) - release) > EXACT_DAMAGE_TOLERANCE) return null;
+  const carriers = playerIndices.filter((otherIdx) => {
+    if (otherIdx === victimIndex || infoFor(characterByIndex?.get(otherIdx))?.name !== "Donkey Kong") return false;
+    const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
+    return !!was && Math.hypot(was.positionX - before.positionX, was.positionY - before.positionY) <= CARGO_RELEASE_RADIUS;
+  });
+  return carriers.length === 1 ? { index: carriers[0], method: "cargo-release" } : null;
+}
+
 /**
  * Resolve who actually caused a victim's damage on this frame.
  *
@@ -5578,6 +5615,9 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // release rather than by anyone's attack — see resolveViaGrabRelease.
   const released = allow(resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices));
   if (released) return released;
+  // A carried player let go, the same way -- see resolveViaCargoRelease.
+  const cargoReleased = allow(resolveViaCargoRelease(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+  if (cargoReleased) return cargoReleased;
 
   // Half a hit's damage, held back until the victim's freeze ran out — see
   // resolveViaPhantomHit.
