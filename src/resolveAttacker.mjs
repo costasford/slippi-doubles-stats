@@ -179,7 +179,8 @@ function allow(result) {
 // the freeze runs out (resolveViaItemTipHit; SDS_NO_ITEM_TIP=1), and a Firefox's travel landing as its fighter is
 // hit (firefoxTravelAfter; SDS_NO_FIREFOX_TRAVEL=1), and a Donkey Kong's carry released (resolveViaCargoRelease;
 // SDS_NO_CARGO_RELEASE=1), and an exact knockback tie in a two-source split going to the lower index (splitTieLower;
-// SDS_NO_SPLIT_TIE_LOWER=1). Nothing is gated on it
+// SDS_NO_SPLIT_TIE_LOWER=1), and a turnip that bounced off its victim without changing state (turnipBounced;
+// SDS_NO_TURNIP_BOUNCE=1). Nothing is gated on it
 // at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -1144,6 +1145,22 @@ function turnipExactOn() {
 function turnipDamage(face, speed) {
   return Math.max(1, Math.fround(Math.fround(TURNIP_FACE_DAMAGE[face] + Math.fround(speed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
 }
+// A turnip that kept its state across the hit but whose velocity turned -- bounced off the victim without the
+// state change the decomp's hit callback makes elsewhere. Measured before it was built
+// (scripts/probe-turnip-bounce.mjs, every scoreable replay, 16 Oct 2026, on the final copy's items): of 302 turnips
+// beside a fresh hit that kept their state, the exact damage fits one, the record's, a dropped turnip whose
+// velocity turned (20260714T205036 f1755, 3.13), and none that is not the record's. The damage is still asked to
+// fit exactly.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=turnip-bounce, 16 Oct 2026, .cache/full-tb against the
+// default at 4f8b20d), every answer compared: labelled 197,472 / 22, 31 open -> 197,473 / 22, 30 open, f1755
+// answered; 3000-5356 352,084 / 70 -> 352,089 / 69, four open hits answered and an error fixed (20220615T215145
+// f9285), each a bouncing turnip's owner; replays 1-600, 600-1700, broken and flinchless unchanged; one right answer
+// moved here, to the same player; nothing anywhere turned wrong or open. SDS_NO_TURNIP_BOUNCE=1 turns it off.
+function turnipBounced(was, item) {
+  if (process.env.SDS_NO_TURNIP_BOUNCE === "1" || (was.velocityX === 0 && was.velocityY === 0)) return false;
+  return Math.sign(item.velocityX) !== Math.sign(was.velocityX) || Math.sign(item.velocityY) !== Math.sign(was.velocityY);
+}
 function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
   if (!turnipExactOn()) return null;
   const now = frames?.[frameNumber];
@@ -1159,7 +1176,9 @@ function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
   for (const was of prev.items ?? []) {
     if (was.typeId !== TURNIP_ITEM || was.turnipFace == null || was.owner === victimIndex || !playerIndices.includes(was.owner)) continue;
     const item = after.get(was.spawnId);
-    if (!item || item.state === was.state) continue;
+    // A dropped turnip can bounce off its victim without changing state; its velocity turns instead
+    // (turnipBounced).
+    if (!item || (item.state === was.state && !turnipBounced(was, item))) continue;
     const d = Math.min(Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY), Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY));
     if (d > TURNIP_EXACT_RADIUS) continue;
     const speeds =

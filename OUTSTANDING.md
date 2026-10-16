@@ -56,7 +56,8 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > their items cut to the final copy: 197,459 / 23, 43 open labelled and 3,478 / 1, 6 open flinchless; and 2d's
 > Firefox travel, landing as its fighter is hit: 197,460 / 23, 42 open labelled and 3,478 / 1, 6 open flinchless;
 > and 2d's Donkey Kong carry released: 197,465 / 22, 38 open labelled and 3,478 / 1, 6 open flinchless; and 2e's
-> exact knockback tie going to the lower index: **197,472 / 22, 31 open** labelled and **3,478 / 1, 6 open**
+> exact knockback tie going to the lower index: 197,472 / 22, 31 open labelled and 3,478 / 1, 6 open flinchless;
+> and 2d's turnip bouncing without changing state: **197,473 / 22, 30 open** labelled and **3,478 / 1, 6 open**
 > flinchless. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
@@ -67,7 +68,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,472 / 22, 31 open | 3,478 / 1, 6 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,473 / 22, 30 open | 3,478 / 1, 6 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,252 / 13, 45 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -135,7 +136,8 @@ each to the same player: 92,248 / 13, 49 open. 2d's item tip hit answers one ope
 two open hits and leave one right answer open — the needle rule's, a needle counted once per copy (2d):
 92,250 / 13, 47 open (`.cache/precision-0-600-if.txt`). 2d's Firefox travel answers two open hits:
 **92,252 / 13, 45 open** (`.cache/precision-0-600-ft.txt`). 2d's carry release changes nothing here
-(`.cache/precision-0-600-cr.txt`), nor 2e's exact tie (`.cache/precision-0-600-stx.txt`).
+(`.cache/precision-0-600-cr.txt`), nor 2e's exact tie (`.cache/precision-0-600-stx.txt`), nor 2d's turnip bounce
+(`.cache/precision-0-600-tb.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -467,22 +469,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-stxd`, `.cache/ledger-full-stxd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-tbd`, `.cache/ledger-full-tbd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 5 | 11 | – | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 2 | 1 | 1 / 5 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 22 | 31 | 1 / 6 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 5 | 10 | – | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 2 | 1 | 1 / 5 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 22 | 30 | 1 / 6 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -561,7 +563,8 @@ Firefox travel took the last of not understood, f5647: the travel's hitbox landi
 his state recorded as the damage state and the charge read for him. **Not understood is 0.** And 2d's carry
 release took five from the hits with no freeze, each a fighter a Donkey Kong carried taking his release's 10. And
 2e's exact tie took seven from two hits on one frame: two fighters' hits of equal knockback, the lower index
-credited, as the game's damage log keeps the first.
+credited, as the game's damage log keeps the first. And 2d's turnip bounce took one from the items, a dropped
+turnip that bounced off its victim without changing state (20260714T205036 f1755).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -828,6 +831,9 @@ or the rules learn them.
    knockbacks in its damage log (`ftColl_8007A06C`), and the record credited the lower index on 7 of 7 exact ties.
    Labelled **197,472 / 22, 31 open**, seven open hits answered; eleven and an error more on the older replays;
    a near tie stays declined, the larger knockback winning it. The ledger 67 → 60.
+26. **A turnip that bounces without changing state** (16 Oct 2026; 2d). Its velocity turns instead; its exact damage
+   fits one of 302 such turnips, the record's. Labelled **197,473 / 22, 30 open**; four open hits and an error more
+   on 3000-5356; nothing made worse. The ledger 60 → 59.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2573,6 +2579,10 @@ those are is not read.
 The ledger: 76 → **73** (`.cache/ledger-full-ifd.txt`), the items 18 → 16, and **not understood 2 → 1**: f5647,
 the Firefox travel landing as its Fox was hit, is the one left. *Answered since: the next section.*
 
+Not re-measured: every other probe in `scripts/` that counts or walks item lists was run on the doubled lists.
+The needle count's figures are corrected above; the others stand as they were measured, on lists that held
+every copy.
+
 ### A Firefox's travel, landing as its fighter is hit — shipped
 
 *The ledger's last not-understood hit, 15 Oct 2026.* 20260803T164917 f5647: a Fox on his Firefox charge's
@@ -2636,9 +2646,26 @@ victim taking 6.00 with no freeze (20250424T210542 f4749). The dive's own throw 
 and a release of 8 (slot 1), and his up special stood fresh, so not the release; 6.00 is the catch's 5 and the
 dive's 1 together, or the explosion's 12 halved on a held victim — which, not read.
 
-Not re-measured: every other probe in `scripts/` that counts or walks item lists was run on the doubled lists.
-The needle count's figures are corrected above; the others stand as they were measured, on lists that held
-every copy.
+### A turnip that bounces without changing state — shipped
+
+*16 Oct 2026, from the item class.* `resolveViaTurnip` credits a turnip that changes state on its victim's hit
+frame, its face and speed giving the damage exactly. 20260714T205036 f1755 was a dropped turnip (state 3) that hit
+a Sheik for 3.13 — a Smile's 2 plus 3 × its speed less 0.4, the speed with one fall step on, to float precision —
+and stayed in state 3, its velocity turning from −0.459 to +1.453: it bounced off without the state change.
+
+**Measured first** (`scripts/probe-turnip-bounce.mjs`, every scoreable replay, on the final copy's items): of
+**302** turnips beside a fresh hit that kept their state, the exact damage fits **one** — that one, the record's,
+its velocity turned — and none that is not the record's.
+
+**Built:** `turnipBounced` — a turnip that kept its state but whose velocity turned across the hit is read as
+though it changed state, its damage still asked to fit exactly. Measured (`SDS_EXPERIMENTS=turnip-bounce`,
+`.cache/full-tb` against `.cache/full-stxd`), every answer compared: labelled 197,472 / 22, 31 open → **197,473 /
+22, 30 open**; 3000-5356 352,084 / 70 → **352,089 / 69**, four open hits answered and an error fixed (20220615T215145
+f9285), each a bouncing turnip's owner; replays 1-600, 600-1700, broken and flinchless unchanged; nothing anywhere
+turned wrong or open. Made the default (`.cache/full-tbd`, identical answer for answer); `SDS_NO_TURNIP_BOUNCE=1`
+turns it off.
+
+The ledger: 60 → **59** (`.cache/ledger-full-tbd.txt`), the items 16 → 15.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
