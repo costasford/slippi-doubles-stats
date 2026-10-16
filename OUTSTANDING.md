@@ -53,8 +53,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > labelled and 3,475 / 2, 8 open flinchless; and 2d's Samus charge shot and missile, by their state:
 > 197,456 / 25, 44 open labelled and 3,475 / 2, 8 open flinchless; and 2d's item tip hit, its half landing as the
 > freeze runs out: 197,456 / 25, 44 open labelled and 3,478 / 1, 6 open flinchless; and 2d's rolled-back frames,
-> their items cut to the final copy: **197,459 / 23, 43 open** labelled and **3,478 / 1, 6 open** flinchless. The
-> figures in this paragraph are the ones before them.
+> their items cut to the final copy: 197,459 / 23, 43 open labelled and 3,478 / 1, 6 open flinchless; and 2d's
+> Firefox travel, landing as its fighter is hit: **197,460 / 23, 42 open** labelled and **3,478 / 1, 6 open**
+> flinchless. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -64,9 +65,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,459 / 23, 43 open | 3,478 / 1, 6 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,460 / 23, 42 open | 3,478 / 1, 6 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,250 / 13, 47 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,252 / 13, 45 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -130,7 +131,8 @@ state, change no outcome here (`.cache/precision-0-600-sx.txt`): 41 labelled ans
 each to the same player: 92,248 / 13, 49 open. 2d's item tip hit answers one open hit (20221221T165738 f560):
 92,249 / 13, 48 open (`.cache/precision-0-600-it.txt`). 2d's rolled-back items, cut to the final copy, answer
 two open hits and leave one right answer open — the needle rule's, a needle counted once per copy (2d):
-**92,250 / 13, 47 open** (`.cache/precision-0-600-if.txt`).
+92,250 / 13, 47 open (`.cache/precision-0-600-if.txt`). 2d's Firefox travel answers two open hits:
+**92,252 / 13, 45 open** (`.cache/precision-0-600-ft.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -462,22 +464,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ifd`, `.cache/ledger-full-ifd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-ftd`, `.cache/ledger-full-ftd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 5 | 11 | – | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | 1 | – | **1** | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 23 | 43 | 1 / 6 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 5 | 11 | – | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 23 | 42 | 1 / 6 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -551,7 +553,9 @@ f6315) and a Sheik Vanish's (20250416T202436 f8720), and the flinchless error fr
 half, 1.00, landing as the freeze it began ran out (20250420T133604 f8297). And 2d's rolled-back items, cut to
 the final copy, took f6051 from not understood — a Falco's afterimage listed twice, its cap counted twice — and
 two from the items: a laser the final timeline had lost, read as present (20250425T153941 f3098), and a laser
-through a held Jigglypuff that the stale table, short a push, had too fresh (20250425T153941 f3398).
+through a held Jigglypuff that the stale table, short a push, had too fresh (20250425T153941 f3398). And 2d's
+Firefox travel took the last of not understood, f5647: the travel's hitbox landing on the frame its Fox was hit,
+his state recorded as the damage state and the charge read for him. **Not understood is 0.**
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -754,7 +758,8 @@ or the rules learn them.
    where it stands. Twenty-three errors fixed or left open across the populations and five answers made
    worse, each a hit that is not one full hit of the window out. Labelled **197,441 / 27, 57 open**,
    flinchless **3,475 / 2, 8 open**, replays 1-600 92,244 / 13, the older replays 110 errors from 127.
-   Not understood is down to two: the Firefox frame-data gap (20260803T164917 f5647) and item 57's
+   Not understood is down to two: the Firefox frame-data gap (20260803T164917 f5647; *answered since, 2d, 15 Oct
+   2026*) and item 57's
    steady-state signature (20260805T201522 f6051) — *since, the afterimage listed twice by a rollback copy;
    answered (2d, 15 Oct 2026)*. Found beside it and not built: phantom halves landing
    where the phantom rule does not look — mid-freeze, and as a freeze begun by a real hit runs out (two of
@@ -804,6 +809,11 @@ or the rules learn them.
    open hit answered; two needle answers that were one needle counted twice are open; the stale table's
    agreement four hits lower, 99.38% either way, its five more Falco misses not read. The ledger 76 → 73, not
    understood 2 → 1.
+23. **A Firefox's travel, landing as its fighter is hit** (15 Oct 2026; 2d). The charge becomes the travel after
+   its 42 frames, 2,856 times over replays 1700-2300; hit on that frame, the fighter is recorded in the damage state, and
+   exact damage now reads the travel for them. Labelled **197,460 / 23, 42 open**, f5647 answered; two open hits
+   more on replays 1-600 and three on 3000-5356, and an error left open there; nothing made worse. The ledger
+   73 → 72: **not understood is 0**.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1650,7 +1660,7 @@ the time; these are where it does not.
 |---|---|
 | `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, which is where "27.55 is two or three hits" came from; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off). **Not ruled out:** the truth is in state 60, a forward smash, and smashes charge — this project's own exact-damage rule allows up to ×1.4 (`SMASH_CHARGE_BOUND`), and 27.55 is 1.31 × 21. **Confirmed since, and fixed:** it was a charged forward smash, and with smash charge modelled (section 2e) the rules answer it right |
 | `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. **Unexplained**. *Open since* (10 Oct 2026): read at float precision ("What the game does to a launch after the formula") the Peach no longer fits, so the rule leaves it — 2e's "Transfer frames" has it as a transfer not settled |
-| `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default. *Open since* (10 Oct 2026): at float precision the forward aerial no longer fits. *Read since:* not the mapping — 354 is `SpecialHiHoldAir` by the decomp, the charge. The Fox was on the charge's last frame, 42, at f5646, and on f5647 his travel (356, 14 × 0.91 = 12.74) landed on the Falco on the very frame a Jigglypuff hit him, so every rule reads the hurt attacker's state off the frame before — the charge. Of the 53 labelled hits by a Fox or Falco hurt on the frame after a Firefox charge, 52 are right and this is the one open; not built |
+| `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default. *Open since* (10 Oct 2026): at float precision the forward aerial no longer fits. *Read since:* not the mapping — 354 is `SpecialHiHoldAir` by the decomp, the charge. The Fox was on the charge's last frame, 42, at f5646, and on f5647 his travel (356, 14 × 0.91 = 12.74) landed on the Falco on the very frame a Jigglypuff hit him, so every rule reads the hurt attacker's state off the frame before — the charge. Of the 53 labelled hits by a Fox or Falco hurt on the frame after a Firefox charge, 52 are right and this is the one open; not built. *Built since (15 Oct 2026; 2d, "A Firefox's travel, landing as its fighter is hit"): answered by exact damage* |
 | `Game_20250413T184635` f5895 (`launch`) | arrived with 8b's throw release (0eaddcc): 4.50 damage, the truth 31.6 units away in state 42, the guess 9.1 away. **Explained since, and fixed:** a holder transfer — the Fox was being down-thrown by a Captain Falcon when a hit landed on both; the Falcon took 3, and the Fox 1.50, halved, plus the throw's slot-1 3 (section 2e) |
 
 The explanation first written here for f5784 and f3906, kept for the record:
@@ -2530,8 +2540,46 @@ identical answer for answer); `SDS_NO_ITEM_FINAL=1` turns it off.
 fewer. f3398's Falco push is among those gained; Falco's misses go 73 → 78 and Fox's 105 → 104, and which hits
 those are is not read.
 
+> **Since** (15 Oct 2026): read. One fixed and six new, the six all one replay's (20260722T120451), one Falco's
+> down aerial one push too stale for some hundreds of frames, from f326. They trace to one needle, #30, whose two
+> copies on f324 disagree: the earlier a Sheik's, bouncing; the final the Falco's, flying. On f325 the Sheik takes
+> 2.00, credited to the Falco, and the Falco's `lastAttackLanded` — the game's own record of the move it pushed —
+> turns to 18. The rebuilt table records an item's spawn the first time it sees it, under that sighting's owner
+> and their move (`src/staleMoves.mjs`); on the final copy it first sees #30 already the Falco's, who fired
+> nothing. Which move it then pushed for the Falco is inferred from that code, not read off a trace; and why
+> the final timeline gives a Falco a Sheik's needle is not read. Not built: reading an item's push off the
+> attacker's `lastAttackLanded` where it changes on the hit.
+
 The ledger: 76 → **73** (`.cache/ledger-full-ifd.txt`), the items 18 → 16, and **not understood 2 → 1**: f5647,
-the Firefox travel landing as its Fox was hit, is the one left.
+the Firefox travel landing as its Fox was hit, is the one left. *Answered since: the next section.*
+
+### A Firefox's travel, landing as its fighter is hit — shipped
+
+*The ledger's last not-understood hit, 15 Oct 2026.* 20260803T164917 f5647: a Fox on his Firefox charge's
+frame 42 (state 354), a Falco taking 12.74 on the next frame — 14 × 0.91, the travel's hitbox at the Fox's
+stale factor — as a Jigglypuff's forward aerial hit the Fox. The replay records the Fox in the damage state,
+so every rule read his move off the frame before, the charge, which deals 2 on its even frames 20-32 and
+nothing on frame 43.
+
+The charge runs its animation's **42** frames (`getMoveDamageWindows`' `totalFrames`, off the disc) and
+becomes the travel on the next: over replays 1700-2300 (`scripts/probe-firefox-transitions.mjs`), a Fox's air
+charge (354) left on its frame 42 for the travel (356) **2,305** times and a Falco's **532**,
+and every other exit from frame 42 but one was into a damage state — 36 and 5, a fighter hit on that very frame;
+the one, a Falco KO'd. The
+travel's hitbox runs its whole animation, 0-29 (`SpecialHi` on the disc): **14** for Fox, **16** for Falco.
+
+**Built:** `firefoxTravelAfter`. In exact damage, a fighter in a damage state on the hit frame whose frame before
+was the charge (353 on the ground, 354 in the air) on its last frame is read off that frame — even where the
+record shows them connecting — and offers the travel's damage (355, 356), its active frame the travel's first.
+Measured (`SDS_EXPERIMENTS=firefox-travel`, `.cache/full-ft` against `.cache/full-ifd`), every answer compared:
+labelled 197,459 / 23, 43 open → **197,460 / 23, 42 open**, f5647 answered; replays 1-600 92,250 → **92,252**, two
+open hits answered; 3000-5356 352,070 / 72 → **352,073 / 71**, three answered and an error left open instead
+(20220620T133843 f2720); 600-1700, broken and flinchless unchanged. 112 right answers moved to exact damage from
+the trade rule, each to the same player, and nothing anywhere turned wrong or open. Made the default
+(`.cache/full-ftd`, identical answer for answer); `SDS_NO_FIREFOX_TRAVEL=1` turns it off.
+
+The ledger: 73 → **72** (`.cache/ledger-full-ftd.txt`). **Not understood is 0**: every hit left in the ledger is
+filed under a mechanism its frames show.
 
 Not re-measured: every other probe in `scripts/` that counts or walks item lists was run on the doubled lists.
 The needle count's figures are corrected above; the others stand as they were measured, on lists that held

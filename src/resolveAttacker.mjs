@@ -176,7 +176,8 @@ function allow(result) {
 // SDS_NO_MORE_ITEM_SIGNATURES=1), and a turnip's damage exactly (resolveViaTurnip; SDS_NO_TURNIP_EXACT=1).
 // And several needles landing on one frame (needleCountOn; SDS_NO_NEEDLE_COUNT=1), and Samus's charge
 // shot and missile by their state (samusProjectileDamage; SDS_NO_SAMUS_EXACT=1), and an item's tip hit landing as
-// the freeze runs out (resolveViaItemTipHit; SDS_NO_ITEM_TIP=1). Nothing is gated on it
+// the freeze runs out (resolveViaItemTipHit; SDS_NO_ITEM_TIP=1), and a Firefox's travel landing as its fighter is
+// hit (firefoxTravelAfter; SDS_NO_FIREFOX_TRAVEL=1). Nothing is gated on it
 // at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -3845,6 +3846,31 @@ function carried(state) {
   return inRange(state, SHOULDERED_RANGE) || inRange(state, CARGO_THROWN_RANGE);
 }
 
+// A Firefox's travel, landing on the frame its Fox or Falco is hit. The charge (353 on the ground, 354 in the
+// air) runs its animation's 42 frames (getMoveDamageWindows' totalFrames, off the disc) and becomes the travel
+// (355, 356) on the next: over replays 1700-2300, a Fox's air charge left on its frame 42 for the travel 2,305
+// times and a Falco's 532, and every other exit from frame 42 but one was into a damage state, 36 and 5 -- the
+// one a Falco KO'd (scripts/probe-firefox-transitions.mjs, 15 Oct 2026). Hit on that frame, the fighter is recorded in the
+// damage state, the travel never seen -- but its hitbox, 14 for Fox and 16 for Falco from its frame 0
+// (SpecialHi on the disc), can land that frame: 20260803T164917 f5647, a Fox's travel for 14 x 0.91 = 12.74
+// on a Falco as a Jigglypuff's aerial hit the Fox. So for an attacker hurt on the hit frame, read off the
+// frame before, a charge on its last frame offers the travel's damage too.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=firefox-travel, 15 Oct 2026, .cache/full-ft against the
+// default at 4df8408), every answer compared: labelled 197,459 / 23, 43 open -> 197,460 / 23, 42 open, f5647
+// answered; replays 1-600 92,250 -> 92,252, two open hits answered; 3000-5356 352,070 / 72 -> 352,073 / 71, three
+// answered and an error left open (20220620T133843 f2720); 600-1700, broken and flinchless unchanged. 112 right
+// answers moved to exact damage from the trade rule, each to the same player; nothing anywhere turned wrong or
+// open. SDS_NO_FIREFOX_TRAVEL=1 turns it off.
+const FIREFOX_CHARGE_TRAVEL = { 353: [355, 356], 354: [356] };
+function firefoxTravelAfter(characterName, post) {
+  if (process.env.SDS_NO_FIREFOX_TRAVEL === "1" || (characterName !== "Fox" && characterName !== "Falco")) return null;
+  const travel = FIREFOX_CHARGE_TRAVEL[post.actionStateId];
+  const charge = travel ? getMoveDamageWindows(characterName, post.actionStateId) : null;
+  if (!charge || post.actionStateCounter < charge.totalFrames) return null;
+  return travel.flatMap((state) => hitboxDamagesOn(characterName, state, 0));
+}
+
 function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge = true, requireHitFrame = false } = {}) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
@@ -3864,7 +3890,10 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     const info = infoFor(characterByIndex?.get(otherIdx));
     if (!other || !was || !info) continue;
     let stateFrame;
-    if (connectedThisFrame(frames, frameNumber, otherIdx) === true) stateFrame = frameNumber;
+    // Hit as the travel began, a Firefox's fighter is recorded in the damage state, so the charge before it
+    // is the move (firefoxTravelAfter).
+    const intoTravel = inRange(other.actionStateId, DAMAGE_RANGE) && !!firefoxTravelAfter(info.name, was);
+    if (connectedThisFrame(frames, frameNumber, otherIdx) === true) stateFrame = intoTravel ? frameNumber - 1 : frameNumber;
     else if (hitDamage(other, was) > 0 && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
     // A swing that clanked is still a swing. Two attacks that collide put both
     // players in ReboundStop, which has no move behind it, so the sword that
@@ -3886,10 +3915,15 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     // a Sheik on an active frame took a hit on a Marth who was still frozen
     // from the hit before. A projectile, which freezes nobody, is read below
     // without either.
-    if (requireHitFrame && (!freshHitlag(now, before) || !isOnHitFrame(info.name, stateFrame === frameNumber ? at : { actionStateId: state, actionStateCounter: at.actionStateCounter + 1 }))) continue;
+    const onHitFrame = intoTravel
+      ? FIREFOX_CHARGE_TRAVEL[state].some((travelState) => isOnHitFrame(info.name, { actionStateId: travelState, actionStateCounter: 0 }))
+      : isOnHitFrame(info.name, stateFrame === frameNumber ? at : { actionStateId: state, actionStateCounter: at.actionStateCounter + 1 });
+    if (requireHitFrame && (!freshHitlag(now, before) || !onHitFrame)) continue;
     const reach = Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0);
     if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reach) continue;
-    const damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at));
+    let damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at));
+    const travel = stateFrame === frameNumber - 1 ? firefoxTravelAfter(info.name, at) : null;
+    if (travel) damages = [...damages, ...travel];
     if (!damages.length) continue;
     const inGrabFamily = inRange(was.actionStateId, GRABBING_RANGE) || inRange(other.actionStateId, GRABBING_RANGE);
     const holding = (inGrabFamily && holdsThisVictim(frames[frameNumber], otherIdx, victimIndex, playerIndices, other.actionStateId, was.actionStateId)) || (cargo && info.name === "Donkey Kong");
