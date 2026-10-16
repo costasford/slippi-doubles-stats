@@ -178,7 +178,8 @@ function allow(result) {
 // shot and missile by their state (samusProjectileDamage; SDS_NO_SAMUS_EXACT=1), and an item's tip hit landing as
 // the freeze runs out (resolveViaItemTipHit; SDS_NO_ITEM_TIP=1), and a Firefox's travel landing as its fighter is
 // hit (firefoxTravelAfter; SDS_NO_FIREFOX_TRAVEL=1), and a Donkey Kong's carry released (resolveViaCargoRelease;
-// SDS_NO_CARGO_RELEASE=1). Nothing is gated on it
+// SDS_NO_CARGO_RELEASE=1), and an exact knockback tie in a two-source split going to the lower index (splitTieLower;
+// SDS_NO_SPLIT_TIE_LOWER=1). Nothing is gated on it
 // at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -4973,6 +4974,27 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
 // damage: which is why the damage ceiling could never settle these. SDS_NO_TWO_SOURCE_SPLIT=1
 // turns it off.
 const KNOCKBACK_TIE = 0.5;
+// A tie goes to the lower player index. The game keeps the first largest knockback in the frame's damage log
+// (ftColl_8007A06C, ft/ftcoll.c at 79b13a3: `if (kb > best_kb.v)`, strict), and the log fills in the order the
+// attackers are checked. Measured before it was built (scripts/probe-two-source-split.mjs, every scoreable
+// replay, 15 Oct 2026): on every frame whose splits all tie, between one pair, the record names the lower index --
+// 7 of 7, every one left open by the chain (two Foxes four times; a Fox or Falco beside a Jigglypuff, a Falco or a
+// Sheik three), and every one an exact tie, the two knockbacks the same to float precision. A near tie is not one:
+// a Fox at 119.484 and a Jigglypuff at 119.488 went to the Jigglypuff (20220424T213312 f3991, scored against
+// lastHitBy), so only an exact tie, within KNOCKBACK_EXACT_TIE, goes to the lower index, and a near one stays
+// open as before.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=split-tie-lower, 15 Oct 2026, .cache/full-stx against the
+// default at 6b69763), every answer compared: labelled 197,465 / 22, 38 open -> 197,472 / 22, 31 open, seven open
+// hits answered; 600-1700 171,072 -> 171,079 and 3000-5356 352,079 / 71 -> 352,084 / 70, eleven open hits answered
+// and an error fixed (20220426T134859 f822); replays 1-600, broken and flinchless unchanged; two right answers moved
+// here, each to the same player, and nothing anywhere turned wrong or open. Allowing every tie within
+// KNOCKBACK_TIE (.cache/full-stl) answered the same and made two errors on the replays before 3.16: f3991 above,
+// a near tie the larger knockback won, and 20220517T195312 f3201, not read. SDS_NO_SPLIT_TIE_LOWER=1 turns it off.
+const KNOCKBACK_EXACT_TIE = 0.001;
+function splitTieLower() {
+  return process.env.SDS_NO_SPLIT_TIE_LOWER !== "1";
+}
 function hitlagForWhole(D, electric, crouching) {
   const base = Math.trunc(D * Math.fround(1 / 3) + 3);
   const scaled = Math.trunc(base * (electric ? ELECTRIC_HITLAG : 1));
@@ -5053,7 +5075,9 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
           if (hitlagForWhole(larger, elementBox.element === "electric", crouching) !== vNow.hitlagRemaining) continue;
           splits++;
           if (kbA == null || kbB == null) continue;
-          credited.add(Math.abs(kbA - kbB) < KNOCKBACK_TIE ? "tie" : kbA > kbB ? candidates[a] : candidates[b]);
+          const tie = Math.abs(kbA - kbB) < KNOCKBACK_TIE;
+          const exactTie = Math.abs(kbA - kbB) < KNOCKBACK_EXACT_TIE;
+          credited.add(tie ? (splitTieLower() && exactTie ? Math.min(candidates[a], candidates[b]) : "tie") : kbA > kbB ? candidates[a] : candidates[b]);
         }
   if (!splits || credited.size !== 1 || credited.has("tie")) return null;
   const [pick] = credited;

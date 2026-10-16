@@ -228,6 +228,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       }
       // Every split into one hit from each of two candidates.
       const credited = new Set();
+      const tiePairs = new Set(); // each tied split's two candidates, lower index first
+      const tieKnockback = new Map(); // the knockbacks each tied pair came to, as [lower index's, higher's]
       let splits = 0;
       for (let a = 0; a < cands.length; a++)
         for (let b = a + 1; b < cands.length; b++)
@@ -257,6 +259,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
               if (kbA == null || kbB == null) continue;
               if (Math.abs(kbA - kbB) < 0.5) {
                 credited.add("tie");
+                tiePairs.add([cands[a], cands[b]].sort((x, y) => x - y).join(","));
+                tieKnockback.set([cands[a], cands[b]].sort((x, y) => x - y).join(","), cands[a] < cands[b] ? [kbA, kbB] : [kbB, kbA]);
                 continue;
               }
               credited.add(kbA > kbB ? cands[a] : cands[b]);
@@ -281,6 +285,14 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       }
       if (credited.size !== 1 || credited.has("tie")) {
         tally.ambiguous++;
+        // Every split a tie, between one pair: does the record name the lower index? The game keeps the first
+        // largest knockback in its damage log (ftColl_8007A06C, `kb > best`).
+        if (credited.size === 1 && tiePairs.size === 1) {
+          const [lo, hi] = [...tiePairs][0].split(",").map(Number);
+          bump(`tie between two candidates | the record names the ${truth === lo ? "lower index" : truth === hi ? "higher index" : "neither"} | chain ${todayOutcome}`);
+          const [kbLo, kbHi] = tieKnockback.get(`${lo},${hi}`);
+          if (LIST) lines.push(`tie ${replayLabel(path.basename(file))} f${k} P${v} dmg ${sum.toFixed(2)}: P${lo} ${name(lo)} ${kbLo.toFixed(3)} and P${hi} ${name(hi)} ${kbHi.toFixed(3)}; record P${truth}; chain ${today ? `P${today.index} ${today.method}` : "open"}`);
+        }
         bump(`${evidence.padEnd(15)} ambiguous           chain ${todayOutcome}`);
         continue;
       }
