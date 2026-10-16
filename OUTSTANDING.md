@@ -57,8 +57,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > Firefox travel, landing as its fighter is hit: 197,460 / 23, 42 open labelled and 3,478 / 1, 6 open flinchless;
 > and 2d's Donkey Kong carry released: 197,465 / 22, 38 open labelled and 3,478 / 1, 6 open flinchless; and 2e's
 > exact knockback tie going to the lower index: 197,472 / 22, 31 open labelled and 3,478 / 1, 6 open flinchless;
-> and 2d's turnip bouncing without changing state: **197,473 / 22, 30 open** labelled and **3,478 / 1, 6 open**
-> flinchless. The figures in this paragraph are the ones before them.
+> and 2d's turnip bouncing without changing state: 197,473 / 22, 30 open labelled and 3,478 / 1, 6 open flinchless;
+> and 2d's boomerangs by their state: **197,474 / 21, 30 open** labelled and **3,478 / 1, 6 open** flinchless. The
+> figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -68,7 +69,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,473 / 22, 30 open | 3,478 / 1, 6 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,474 / 21, 30 open | 3,478 / 1, 6 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,252 / 13, 45 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -137,7 +138,7 @@ two open hits and leave one right answer open — the needle rule's, a needle co
 92,250 / 13, 47 open (`.cache/precision-0-600-if.txt`). 2d's Firefox travel answers two open hits:
 **92,252 / 13, 45 open** (`.cache/precision-0-600-ft.txt`). 2d's carry release changes nothing here
 (`.cache/precision-0-600-cr.txt`), nor 2e's exact tie (`.cache/precision-0-600-stx.txt`), nor 2d's turnip bounce
-(`.cache/precision-0-600-tb.txt`).
+(`.cache/precision-0-600-tb.txt`), nor 2d's boomerangs (`.cache/precision-0-600-bx.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -469,22 +470,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-tbd`, `.cache/ledger-full-tbd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-bxd`, `.cache/ledger-full-bxd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 5 | 10 | – | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 2 | 1 | 1 / 5 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 22 | 30 | 1 / 6 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 4 | 10 | – | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 2 | 1 | 1 / 5 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 21 | 30 | 1 / 6 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -564,7 +565,8 @@ his state recorded as the damage state and the charge read for him. **Not unders
 release took five from the hits with no freeze, each a fighter a Donkey Kong carried taking his release's 10. And
 2e's exact tie took seven from two hits on one frame: two fighters' hits of equal knockback, the lower index
 credited, as the game's damage log keeps the first. And 2d's turnip bounce took one from the items, a dropped
-turnip that bounced off its victim without changing state (20260714T205036 f1755).
+turnip that bounced off its victim without changing state (20260714T205036 f1755). And 2d's boomerangs took an
+error from the items, a Young Link's that exact damage had given a Pikachu (20260708T171814 f7141).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -834,6 +836,10 @@ or the rules learn them.
 26. **A turnip that bounces without changing state** (16 Oct 2026; 2d). Its velocity turns instead; its exact damage
    fits one of 302 such turnips, the record's. Labelled **197,473 / 22, 30 open**; four open hits and an error more
    on 3000-5356; nothing made worse. The ledger 60 → 59.
+27. **A Link's or Young Link's boomerang, by its state** (16 Oct 2026; 2d). Each state's hitbox read off the disc,
+   the outbound one a thrown item's — its speed term and deceleration off the disc too. Labelled **197,474 / 21, 30
+   open**, an error fixed; thirteen open hits and an error more on the older replays; nothing scored made worse.
+   The ledger 59 → 58.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2666,6 +2672,38 @@ turned wrong or open. Made the default (`.cache/full-tbd`, identical answer for 
 turns it off.
 
 The ledger: 60 → **59** (`.cache/ledger-full-tbd.txt`), the items 16 → 15.
+
+### A Link's or Young Link's boomerang, by its state — shipped
+
+*16 Oct 2026, from the item class's errors.* 20260708T171814 f7141: a Young Link's boomerang turning back off its
+victim for 7.00, which exact damage gave a Pikachu whose Thunder Jolt is 7 too — exact damage held no figure for
+either Link's boomerang, so it saw only the jolt.
+
+**What each state deals, read off the disc.** The boomerang (`It_Kind_Link_Boomerang` 60, `It_Kind_CLink_Boomerang`
+61) has four states, and its state table gives states 1-3 descriptions 0-2 (`it_803F6920`, `itlinkboomerang.c` at
+79b13a3). Article 1 of `PlLk.dat` and `PlCl.dat` (`scripts/read-item-scripts.mjs`): Link's carry **8, 6 and 3**,
+Young Link's **11, 7 and 2**. Flying out (state 1) it is a thrown item, so it deals its hitbox, staled, plus 3 × its
+speed less 0.4 (`it_8026B1D4`) — the speed one deceleration step on from the frame before, **0.047** a frame, its
+special attribute +0xC on the disc for both.
+
+**Measured** (`scripts/probe-boomerang.mjs`, every scoreable replay): of 10 boomerangs of the record's attacker
+turning back off their victim (2 → 3), **9** deal state 2's figure at the owner's stale factor, the tenth a stale
+table a step off (5.70, 6 at 0.95); and the **3** that hit flying out (1 → 3) come out at the thrown formula to
+float precision — 16.759 (8 + 3 × 3.053 − 0.4), 19.018, and 16.439 with the hitbox staled to 0.96 and the speed
+term not. State 3, flying home, is not measured, and is left out.
+
+**Built:** `boomerangDamage`, read by exact damage for a Link's or Young Link's boomerang. Measured
+(`SDS_EXPERIMENTS=boomerang-exact`, `.cache/full-bx` against `.cache/full-tbd`), every answer compared: labelled
+197,473 / 22, 30 open → **197,474 / 21, 30 open**, f7141 fixed — exact damage now sees two fits and stands aside,
+and the boomerang's own signature answers; 600-1700 171,079 / 37 → **171,082 / 36** and 3000-5356 352,089 →
+**352,100**, thirteen open hits answered and an error fixed, a boomerang through a held fighter that the pairing
+had given the holder (20230311T235156 f3944). Two broken hits, which nothing scores, moved the same way, from the
+holder to the owner of a boomerang whose figure fits exactly (20220602T181008 f1825, 20230311T234646 f12323) —
+unchecked beyond that fit. 135 right answers moved to exact damage, each to the same player; nothing scored turned
+wrong or open. Made the default (`.cache/full-bxd`, identical answer for answer); `SDS_NO_BOOMERANG_EXACT=1` turns
+it off.
+
+The ledger: 59 → **58** (`.cache/ledger-full-bxd.txt`), the items 15 → 14.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 

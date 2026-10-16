@@ -180,7 +180,8 @@ function allow(result) {
 // hit (firefoxTravelAfter; SDS_NO_FIREFOX_TRAVEL=1), and a Donkey Kong's carry released (resolveViaCargoRelease;
 // SDS_NO_CARGO_RELEASE=1), and an exact knockback tie in a two-source split going to the lower index (splitTieLower;
 // SDS_NO_SPLIT_TIE_LOWER=1), and a turnip that bounced off its victim without changing state (turnipBounced;
-// SDS_NO_TURNIP_BOUNCE=1). Nothing is gated on it
+// SDS_NO_TURNIP_BOUNCE=1), and a Link's or Young Link's boomerang by its state (boomerangDamage;
+// SDS_NO_BOOMERANG_EXACT=1). Nothing is gated on it
 // at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -3777,6 +3778,42 @@ function samusProjectileDamage(item) {
   return kind === 0 || kind === 1 ? [SAMUS_MISSILE_DAMAGE[kind]] : null;
 }
 
+// A Link's or Young Link's boomerang, by its state. It has four states, and its state table gives states 1-3
+// descriptions 0-2 (it_803F6920, it/kinds/itlinkboomerang.c at 79b13a3); read off the disc
+// (scripts/read-item-scripts.mjs, article 1 of PlLk.dat and PlCl.dat), Link's carry hitboxes of 8, 6 and 3 and Young
+// Link's of 11, 7 and 2. Flying out (state 1) it is a thrown item, so its damage is the hitbox's, staled, plus 3 x its
+// speed less 0.4 (it_8026B1D4; the two constants off the disc, src/data/turnip-faces.json), its speed one deceleration
+// step on from the frame before -- 0.047 a frame, its special attribute +0xC on the disc for both. Turning (state 2) it
+// deals the hitbox's alone. Measured over every scoreable replay (scripts/probe-boomerang.mjs, 16 Oct 2026): of 10
+// boomerangs of the record's attacker turning back off their victim (2 -> 3), 9 deal state 2's figure at the owner's
+// stale factor, the tenth a stale table a step off (5.70, 6 at 0.95); and the 3 that hit flying out (1 -> 3) come out
+// at the thrown formula to float precision (16.759, 19.018, and 16.439 with the hitbox at 0.96). State 3, flying
+// home, is not measured and left out.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=boomerang-exact, 16 Oct 2026, .cache/full-bx against the
+// default at 34b023e), every answer compared: labelled 197,473 / 22, 30 open -> 197,474 / 21, 30 open -- a Young
+// Link's boomerang that exact damage had given to a Pikachu whose Thunder Jolt is 7 too (20260708T171814 f7141),
+// left now to the boomerang's own signature; 600-1700 171,079 / 37 -> 171,082 / 36 and 3000-5356 352,089 ->
+// 352,100, thirteen open hits answered and an error fixed, a boomerang through a held fighter that the pairing
+// had given the holder (20230311T235156 f3944). Two broken hits, which nothing scores, moved the same way, from the
+// holder to the owner of a boomerang whose figure fits exactly (20220602T181008 f1825, 20230311T234646 f12323).
+// 135 right answers moved here, each to the same player; nothing scored turned wrong or open.
+// SDS_NO_BOOMERANG_EXACT=1 turns it off.
+const BOOMERANG_DAMAGE = { 60: [null, 8, 6], 61: [null, 11, 7] }; // Link's, Young Link's: by state
+const BOOMERANG_DECELERATION = 0.047;
+function boomerangOn() {
+  return process.env.SDS_NO_BOOMERANG_EXACT !== "1";
+}
+/** What a boomerang of this state deals at a stale factor, or null where its state gives no figure. */
+function boomerangDamage(item, factor) {
+  const base = BOOMERANG_DAMAGE[item.typeId]?.[item.state];
+  if (base == null) return null;
+  const hitbox = Math.fround(base * factor);
+  if (item.state !== 1) return hitbox;
+  const speed = Math.max(0, Math.hypot(item.velocityX ?? 0, item.velocityY ?? 0) - BOOMERANG_DECELERATION);
+  return Math.max(1, Math.fround(Math.fround(hitbox + Math.fround(speed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
+}
+
 function projectileDamages(characterName, typeId, spawnMoveId, item = null) {
   const samus = characterName === "Samus" ? samusProjectileDamage(item) : null;
   if (samus) return samus;
@@ -4066,7 +4103,8 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         if (exact !== null && damageFitsExactly(damage, [exact], [1], held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
         continue;
       }
-      if (!PROJECTILE_DAMAGES[info.name]?.[item.typeId] && !(info.name === "Samus" && samusProjectileDamage(item))) continue;
+      const boomerang = boomerangOn() && BOOMERANG_DAMAGE[item.typeId] && (info.name === "Link" || info.name === "Young Link");
+      if (!PROJECTILE_DAMAGES[info.name]?.[item.typeId] && !(info.name === "Samus" && samusProjectileDamage(item)) && !boomerang) continue;
       if (vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue;
       if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) continue;
       if (reflections(frames, frameNumber, item.spawnId, owner) > 0) continue;
@@ -4089,6 +4127,11 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
         staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
       ].filter((f) => f !== null);
+      if (boomerang) {
+        const scale = held ? HELD_DAMAGE_SCALE : 1;
+        if (factors.some((factor) => { const dealt = boomerangDamage(item, factor); return dealt !== null && Math.abs(dealt * scale - damage) <= EXACT_DAMAGE_TOLERANCE; })) fits.add(owner);
+        continue;
+      }
       if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId, item), factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
     }
     // A shot fired and landed on this very frame: its shooter mid-move, facing
