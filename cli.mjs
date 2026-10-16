@@ -13,7 +13,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "./src/computeDoublesStats.mjs";
-import { readStateFlags } from "./src/replayFlags.mjs";
+import { readStateFlags, readItemCopies } from "./src/replayFlags.mjs";
 
 let parsed;
 try {
@@ -71,7 +71,7 @@ for (const file of files) {
       results.push({ file, error: "no settings (corrupt or empty replay)" });
       continue;
     }
-    const stats = computeDoublesStats(game, { flags: readStateFlags(file) });
+    const stats = computeDoublesStats(game, { flags: readStateFlags(file), itemCopies: readItemCopies(file) });
     results.push({ file, settings, stats });
   } catch (err) {
     results.push({ file, error: err.message });

@@ -84,6 +84,7 @@ documented it in forty lines.
 | the post-frame's state-bit flags, which slippi-js skips (offscreen, hitlag, holding...) | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.flags.v8` |
 | the character a fighter is on each frame (Zelda and Sheik transform), `charactersOnFrame` | `src/replayFlags.mjs`; the byte kept beside the frame cache as `.cache/frames/*.chars.v8` |
 | an item's misc bytes — a turnip's face, a Samus missile's type, a charge shot's launch and power (`readItemMisc`), and a turnip's exact damage from them (`resolveViaTurnip`) | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.items.v8`; the rule in `src/resolveAttacker.mjs`, the faces in `src/data/turnip-faces.json` |
+| a rolled-back frame's items, cut to the final copy (`readItemCopies`, `attachFinalItems`): a rollback lists every copy's items, the same item twice | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.itemcopies.v8`; applied by the cache and by `computeDoublesStats`, which `cli.mjs` feeds |
 | kill credit, death direction | `src/doublesKnockouts.mjs` |
 | conversions and combos | `src/doubles{Conversion,Combo}Computer.mjs` |
 | the disc: FST, HSD archives, subaction scripts | `scripts/extract-hitboxes.mjs` |

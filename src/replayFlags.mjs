@@ -53,6 +53,12 @@ const OLD_FORMAT_SIZES = new Map([
 // Calls visit(buf, pos) at each event of one kind in a replay, pos at its command byte.
 // False, having visited nothing, when that event is too short to reach byte `needs`.
 function scanEvents(file, command, needs, visit) {
+  return scanEventsOf(file, new Map([[command, needs]]), visit);
+}
+
+// The same for several kinds at once, in the stream's order: `wanted` maps each command to the byte its
+// events must reach.
+function scanEventsOf(file, wanted, visit) {
   const buf = fs.readFileSync(file);
   let pos = buf[0] === 0x36 ? 0 : buf[0] === 0x7b ? 15 : 0;
   let length = pos === 0 ? buf.length : buf.readInt32BE(pos - 4);
@@ -65,11 +71,11 @@ function scanEvents(file, command, needs, visit) {
     sizes = new Map([[EVENT_PAYLOADS, payload]]);
     for (let i = 0; i + 2 < payload - 1; i += 3) sizes.set(buf[pos + 2 + i], buf.readUInt16BE(pos + 3 + i));
   }
-  if ((sizes.get(command) ?? 0) < needs) return false;
+  for (const [command, needs] of wanted) if ((sizes.get(command) ?? 0) < needs) return false;
   while (pos < end) {
     const size = sizes.get(buf[pos]);
     if (size == null || pos + size >= buf.length) break;
-    if (buf[pos] === command) visit(buf, pos);
+    if (wanted.has(buf[pos])) visit(buf, pos);
     pos += size + 1;
   }
   return true;
@@ -281,6 +287,83 @@ export function attachItemMisc(frames, misc) {
       const m = row[item.spawnId];
       if (m) [item.missileType, item.turnipFace, item.chargeShotLaunched, item.chargePower] = m;
     }
+  }
+  return frames;
+}
+
+// A rolled-back frame's items. A frame recorded more than once -- a rollback -- carries a Frame Start event
+// (0x3A) per copy, each copy's Item Update events (0x3B) after it (slippi-wiki SPEC.md at 71c6a39). slippi-js
+// keeps a fighter's last copy, but appends every copy's items to the frame's list, so an earlier timeline's
+// items sit beside the final one's: the same item twice, or one the final timeline lost. Measured over the
+// scoreable replays (scripts/probe-item-rollback.mjs, 15 Oct 2026): 2,783,256 frames recorded more than once;
+// on 794,783 more than one copy carried items, and each of those lists named an item twice; an earlier copy
+// held an item the last did not on 61 of them, the last one an earlier did not on 1,292; and on every frame
+// the list held every copy's updates in the stream's order, so the final copy's are its tail. Kept: only those.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=item-final, 15 Oct 2026, .cache/full-if against the
+// default at 157649b), every answer compared: labelled 197,456 / 25, 44 open -> 197,459 / 23, 43 open -- a
+// Falco's Phantasm afterimage listed twice, its damage cap counted twice (20260805T201522 f6051); a Falco laser
+// through a Jigglypuff a Peach held, which "paired" gave the Peach -- the doubled lists had cost the rebuilt
+// stale table one of the Falco's pushes, 0.69 where the game had 0.65 (20250425T153941 f3398); and a laser the
+// final timeline had lost, read as present (20250425T153941 f3098). Replays 1-600 92,249 / 13 -> 92,250 / 13, two open hits
+// answered and one right answer left open; 600-1700 171,061 -> 171,060, one left open: the two were the needle
+// rule's, each one needle bouncing off its victim in the final timeline, counted once per copy, against two
+// needles' damage (20221212T161453 f11444, 5.73; 20230114T233703 f9067, 6.00). Broken and flinchless unchanged;
+// the other 24 answers that changed went to the same player. SDS_NO_ITEM_FINAL=1 turns it off.
+const FRAME_START = 0x3a;
+const ITEM_SPAWN_END = 0x25;
+
+/** Whether a frame's items are cut to its final copy's. */
+export function finalItemsOn() {
+  return process.env.SDS_NO_ITEM_FINAL !== "1";
+}
+
+/**
+ * For each frame whose item updates came in more than one copy: [every copy's count, the final copy's].
+ * Null for a replay without Frame Start or Item Update events.
+ */
+export function readItemCopies(file) {
+  const copies = new Map();
+  const counts = new Map();
+  const read = scanEventsOf(
+    file,
+    new Map([
+      [FRAME_START, 0x04],
+      [ITEM_UPDATE, ITEM_SPAWN_END],
+    ]),
+    (buf, pos) => {
+      const frame = buf.readInt32BE(pos + 1);
+      if (buf[pos] === FRAME_START) {
+        copies.set(frame, (copies.get(frame) ?? 0) + 1);
+        return;
+      }
+      const copy = copies.get(frame) ?? 0;
+      let row = counts.get(frame);
+      if (!row) counts.set(frame, (row = { total: 0, copy, final: 0 }));
+      row.total++;
+      if (copy !== row.copy) [row.copy, row.final] = [copy, 0];
+      row.final++;
+    },
+  );
+  if (!read) return null;
+  const out = {};
+  for (const [frame, row] of counts) {
+    if (!((copies.get(frame) ?? 0) > 1)) continue;
+    // A copy that carried no items still ends the frame: the final timeline had none.
+    const final = row.copy === copies.get(frame) ? row.final : 0;
+    if (final < row.total) out[frame] = [row.total, final];
+  }
+  return out;
+}
+
+/** Cuts each rolled-back frame's items to its final copy's, where the list holds every copy's. */
+export function attachFinalItems(frames, copies) {
+  if (!copies || !frames || !finalItemsOn()) return frames;
+  for (const key of Object.keys(frames)) {
+    const frame = frames[key];
+    const row = copies[frame?.frame ?? Number(key)];
+    if (!row || frame.items?.length !== row[0]) continue;
+    frame.items = frame.items.slice(row[0] - row[1]);
   }
   return frames;
 }

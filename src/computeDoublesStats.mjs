@@ -9,7 +9,7 @@ import { computeKnockouts } from "./doublesKnockouts.mjs";
 import { countMagnifyingGlass, attachGlassCharges } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 import { Frames } from "@slippi/slippi-js";
-import { attachStateFlags, packPreFrames } from "./replayFlags.mjs";
+import { attachStateFlags, packPreFrames, attachFinalItems } from "./replayFlags.mjs";
 import { attachCrouchAtHit } from "./knockback.mjs";
 
 /**
@@ -22,8 +22,11 @@ import { attachCrouchAtHit } from "./knockback.mjs";
  * slippi-js does not parse. Optional -- without them everything is computed as before --
  * but with them the magnifying glass is read from the game's own offscreen bit, which
  * finds the ticks on fighters still tumbling off the screen (src/magnifyingGlass.mjs).
+ *
+ * `itemCopies` is readItemCopies(file): which of a rolled-back frame's items are the final copy's, which
+ * slippi-js does not say. Optional too -- without it a frame's items are every copy's.
  */
-export function computeDoublesStats(game, { flags = null } = {}) {
+export function computeDoublesStats(game, { flags = null, itemCopies = null } = {}) {
   const settings = game.getSettings();
   if (!settings) return undefined;
 
@@ -37,6 +40,7 @@ export function computeDoublesStats(game, { flags = null } = {}) {
 
   const rawFrames = game.getFrames();
   attachStateFlags(rawFrames, flags);
+  attachFinalItems(rawFrames, itemCopies);
   attachGlassCharges(rawFrames, settings.stageId);
   attachCrouchAtHit(rawFrames, packPreFrames(rawFrames));
   // Only keep frames that are complete for every player — mirrors upstream's

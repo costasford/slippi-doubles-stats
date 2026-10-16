@@ -936,6 +936,11 @@ const NEEDLE_HIT_WINDOW = 1;
 // victim 4 at most (floor(d/3 + 3)). So the damage may run to as many needles as bounced, where the
 // victim's freeze is a needle's. Two bouncing usually deal one needle's damage all the same -- 226 times,
 // every one the owner's -- which this leaves as it was.
+// [Superseded, 15 Oct 2026: those counts were of list entries, and a rolled-back frame lists its items once
+// per copy (src/replayFlags.mjs, readItemCopies). Re-run on the final copy's items
+// (.cache/probe-needle-count-final.txt): two needles bounce off a fresh-frozen victim 4 times, not the 8 and 226 --
+// twice for more than one needle's damage, 6.00 and 5.70, the record's Sheik both times -- and one needle
+// bounces beside more than one needle's damage 36 times, the record naming its owner on 26.]
 //
 // Measured as SDS_EXPERIMENTS=needle-count (11 Oct 2026; .cache/full-nc, .cache/precision-*-nc.txt), every
 // answer compared: labelled 197,453 / 25, 47 open -> 197,454 / 25, 46 open (20260810T203034 f79, two needles

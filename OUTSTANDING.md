@@ -52,8 +52,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > one — six more signatures, a turnip's damage exactly, several needles on one frame: 197,454 / 25, 46 open
 > labelled and 3,475 / 2, 8 open flinchless; and 2d's Samus charge shot and missile, by their state:
 > 197,456 / 25, 44 open labelled and 3,475 / 2, 8 open flinchless; and 2d's item tip hit, its half landing as the
-> freeze runs out: **197,456 / 25, 44 open** labelled and **3,478 / 1, 6 open** flinchless. The figures in this
-> paragraph are the ones before them.
+> freeze runs out: 197,456 / 25, 44 open labelled and 3,478 / 1, 6 open flinchless; and 2d's rolled-back frames,
+> their items cut to the final copy: **197,459 / 23, 43 open** labelled and **3,478 / 1, 6 open** flinchless. The
+> figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -63,9 +64,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,456 / 25, 44 open | 3,478 / 1, 6 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,459 / 23, 43 open | 3,478 / 1, 6 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,248 / 13, 49 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,250 / 13, 47 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -127,7 +128,9 @@ pushes the stale table did not see answer one open hit, by exact damage: 92,245 
 92,248 / 13, 49 open (`.cache/precision-0-600-ncd.txt`). 2d's Samus charge shot and missile, by their
 state, change no outcome here (`.cache/precision-0-600-sx.txt`): 41 labelled answers move to exact damage,
 each to the same player: 92,248 / 13, 49 open. 2d's item tip hit answers one open hit (20221221T165738 f560):
-**92,249 / 13, 48 open** (`.cache/precision-0-600-it.txt`).
+92,249 / 13, 48 open (`.cache/precision-0-600-it.txt`). 2d's rolled-back items, cut to the final copy, answer
+two open hits and leave one right answer open — the needle rule's, a needle counted once per copy (2d):
+**92,250 / 13, 47 open** (`.cache/precision-0-600-if.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -459,22 +462,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-itd`, `.cache/ledger-full-itd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-ifd`, `.cache/ledger-full-ifd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 6 | 12 | – | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | 1 | 1 | – | **2** | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 25 | 44 | 1 / 6 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 5 | 11 | – | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 13 | – | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 3 | 5 | 1 / 5 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | 1 | – | **1** | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 23 | 43 | 1 / 6 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -545,7 +548,10 @@ missile, by their state, took two open hits from the items: a level-1 charge sho
 victim for 3.00 (20260810T202347 f4028), and a super missile reflected back for 18.00 (20250420T151529 f591).
 And 2d's item tip hit took two flinchless open hits from the items, a super missile's half (20250420T135401
 f6315) and a Sheik Vanish's (20250416T202436 f8720), and the flinchless error from the ticks: a Falco laser's
-half, 1.00, landing as the freeze it began ran out (20250420T133604 f8297).
+half, 1.00, landing as the freeze it began ran out (20250420T133604 f8297). And 2d's rolled-back items, cut to
+the final copy, took f6051 from not understood — a Falco's afterimage listed twice, its cap counted twice — and
+two from the items: a laser the final timeline had lost, read as present (20250425T153941 f3098), and a laser
+through a held Jigglypuff that the stale table, short a push, had too fresh (20250425T153941 f3398).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -615,7 +621,10 @@ or the rules learn them.
 - 20260805T201522 f6051: a Jigglypuff forward aerial, exact in all three, credited instead to the
   Falco whose Phantasm afterimage (item 57, its steady state a signature) stood 17.8 units off — the
   same aerial had knocked him out of the Phantasm the frame before. The item-signature rule runs
-  ahead of the three rules that answer it right.
+  ahead of the three rules that answer it right. *Read since (15 Oct 2026): the afterimage carries the
+  Phantasm's hitbox (7, 4.16 units, read off the disc), but it was listed twice — a rollback copy beside the
+  final one — so the rule's cap, summed over the list, counted 14 against the 8.60. Answered since (2d, "A
+  rolled-back frame's items").*
 
 **The plan.**
 
@@ -681,7 +690,8 @@ or the rules learn them.
    disc — where the item rule had a 23-unit radius. *Built and shipped, 9 Oct 2026*: twelve open hits
    answered across the three populations, one error left open instead, none broken. Left open by it:
    a throw laser's larger hitboxes (one up-throw laser 11.6 units beside its victim), and the item
-   lists' rollback copies, which can keep an item the final timeline lost (one Falco laser).
+   lists' rollback copies, which can keep an item the final timeline lost (one Falco laser). *Cut to the final
+   copy since, and that laser answered (2d, "A rolled-back frame's items", 15 Oct 2026).*
 11. **A turnip's hit** (2d, "A turnip's hit"): two more of a turnip's state changes, a dropped one's
    and a re-held one's, read in the decomp. *Built and shipped, 10 Oct 2026*: two errors fixed and 21
    open hits answered across the three populations, none broken. Left open by it: thrown turnips
@@ -728,7 +738,8 @@ or the rules learn them.
    nothing else changed. Labelled **197,438 / 29, 58 open**, flinchless **3,475 / 1, 9 open**. The ledger's
    not-understood row is down to four: two two-hit frames (20250413T184933 f3803), two Foxes' neutral
    aerials only per-hitbox timing separates (20260729T160849 f4), Fox's Firefox frame-data gap
-   (20260803T164917 f5647), and item 57's steady-state signature (20260805T201522 f6051).
+   (20260803T164917 f5647), and item 57's steady-state signature (20260805T201522 f6051) — *the afterimage
+   listed twice by a rollback copy, it turned out; answered since (2d, 15 Oct 2026)*.
    Counted for the next step and not built: per-hitbox damage windows in move timing and exact damage
    (`framedata-disc.json` gives each window its damage; the lookups are move-wide). Of the twelve
    labelled errors those two rules make, it would withdraw two — a Fox's late neutral aerial (live 9)
@@ -744,7 +755,8 @@ or the rules learn them.
    worse, each a hit that is not one full hit of the window out. Labelled **197,441 / 27, 57 open**,
    flinchless **3,475 / 2, 8 open**, replays 1-600 92,244 / 13, the older replays 110 errors from 127.
    Not understood is down to two: the Firefox frame-data gap (20260803T164917 f5647) and item 57's
-   steady-state signature (20260805T201522 f6051). Found beside it and not built: phantom halves landing
+   steady-state signature (20260805T201522 f6051) — *since, the afterimage listed twice by a rollback copy;
+   answered (2d, 15 Oct 2026)*. Found beside it and not built: phantom halves landing
    where the phantom rule does not look — mid-freeze, and as a freeze begun by a real hit runs out (two of
    the five); two halves of a window with a launch whose halving is not identified (20221223T163822
    f6831, 20221213T224746 f9322); the stale simulator a step off on twelve hits whose window fits
@@ -785,6 +797,13 @@ or the rules learn them.
    section 2's flinchless error fixed, a Falco laser's half; one open hit more on each of the two older ranges;
    nothing made worse anywhere. The ledger 79 → 76. f2267's two-source split, the other lead, read and left:
    the freeze does not speak there.
+22. **A rolled-back frame's items** (15 Oct 2026; 2d, "A rolled-back frame's items: the final copy only"). A
+   rollback records a frame again, and its item list kept every copy's items: 794,783 frames on the scoreable
+   replays named an item twice. Cut to the final copy, read off the raw stream, in the cache and in production.
+   Labelled **197,459 / 23, 43 open**: two errors fixed — the ledger's not-understood f6051 among them — and an
+   open hit answered; two needle answers that were one needle counted twice are open; the stale table's
+   agreement four hits lower, 99.38% either way, its five more Falco misses not read. The ledger 76 → 73, not
+   understood 2 → 1.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2141,6 +2160,9 @@ open item hit is that: a Falco laser gone on its hit frame in the final timeline
 copy, 33 units off (20250425T153941 f3098). The frame cache does not keep which copy an item came
 from.
 
+> **Since** (15 Oct 2026): it does, and keeps only the final copy's items — and the copies are far commoner than
+> this suggests. See "A rolled-back frame's items: the final copy only", below; f3098 is answered.
+
 ### A turnip's hit: the state changes the decomp gives — shipped
 
 The items' largest group after the lasers: Peach's turnips, a dozen open hits and one error at
@@ -2314,6 +2336,14 @@ needle's. Measured (`SDS_EXPERIMENTS=needle-count`, `.cache/full-nc`): labelled 
 before 3.16, every one the record's Sheik, nothing anywhere turned wrong or open. Made the default
 (`.cache/full-ncd`); `SDS_NO_NEEDLE_COUNT=1` turns it off.
 
+> **Superseded in its counts** (15 Oct 2026). The probe counted list entries, and a rolled-back frame lists its
+> items once per copy ("A rolled-back frame's items", below). Re-run on the final copy's items
+> (`.cache/probe-needle-count-final.txt`): two of one Sheik's needles bounce off a fresh-frozen victim **4**
+> times, not the 8 and 226 above — twice for more than one needle's damage, 6.00 (f79) and 5.70
+> (20260626T185109 f5908), the record's Sheik both times — and one needle bounces beside more than one needle's
+> damage 36 times, the record naming its owner on 26. The rule stands on the two; two of the six answers it
+> gave on the replays before 3.16 were one needle counted twice and are open since.
+
 The ledger: 93 → **81** (`.cache/ledger-full-ncd.txt`), the item class 34 → 22.
 
 **Left in the item class** (22): five projectiles on a fighter held or thrown, their
@@ -2457,6 +2487,55 @@ the same player by this rule, and nothing anywhere turned wrong or open. Made th
 identical answer for answer); `SDS_NO_ITEM_TIP=1` turns it off.
 
 The ledger: 79 → **76** (`.cache/ledger-full-itd.txt`), the items 20 → 18 and the ticks 3 → 2.
+
+### A rolled-back frame's items: the final copy only — shipped
+
+*Found reading f6051, the ledger's one not-understood error, 15 Oct 2026.* A Falco's Phantasm afterimage — item
+57, which carries the Phantasm's hitbox (Falco's article 3 on the disc, `PlFc.dat`: 7 damage, 4.16 units, at 65
+on the ground and 270 in the air, `scripts/read-item-scripts.mjs`; `itfoxillusion.c` at 79b13a3 places it on
+Falco's past path) — stood 18 units from a Fox the same Jigglypuff aerial hit, and the signature rule credited
+the Falco for 8.60, over a cap of 7 × 1.15. The frame listed the afterimage twice, and the rule sums its cap
+over the list's entries.
+
+A frame recorded more than once — a rollback — carries a Frame Start event per copy, each copy's Item Update
+events after it (slippi-wiki `SPEC.md` at 71c6a39). A fighter's post-frame keeps the last copy, as slippi-js
+does; a frame's item list appends every copy's. Measured over the scoreable replays
+(`scripts/probe-item-rollback.mjs`): **2,783,256** frames recorded more than once; on **794,783** more than one
+copy carried items, and every one of those lists names an item twice; an earlier copy holds an item the last
+does not on 61, the last one an earlier does not on 1,292; and on no frame does the list differ from every
+copy's updates in the stream's order, so the final copy's items are its tail. Rules that look an item up by
+its id take the last entry, the final copy's, and were unaffected; rules that walk the list could count or
+match an earlier copy's.
+
+**Built:** `readItemCopies` (`src/replayFlags.mjs`) reads, from the raw stream, how many of each rolled-back
+frame's item entries are the final copy's — kept beside the frame cache as `.itemcopies.v8` — and
+`attachFinalItems` cuts the list to them, where it holds every copy's. The frame cache applies it on every
+read, and production too: `computeDoublesStats` takes it as `itemCopies`, which `cli.mjs` reads from the file.
+Measured (`SDS_EXPERIMENTS=item-final`, `.cache/full-if` against `.cache/full-itd`), every answer compared:
+labelled 197,456 / 25, 44 open → **197,459 / 23, 43 open** — f6051 and two more: a laser the final timeline had
+lost, read as present (20250425T153941 f3098), and a Falco laser through a Jigglypuff a Peach held, which
+"paired" gave the Peach (20250425T153941 f3398). That last was the stale table's: on the doubled lists the
+rebuilt table had missed one of the Falco's pushes, his Blaster at 0.69 where the game had it at 0.65 (3 ×
+0.65, halved on a held victim, is the 0.975 dealt). Broken and flinchless unchanged. Replays 1-600 92,249 / 13,
+48 open → **92,250 / 13, 47 open**; 600-1700 171,061 → **171,060**; 3000-5356 unchanged. The two right answers
+lost were the needle rule's, each one needle bouncing in the final timeline counted once per copy, against
+two needles' damage (20221212T161453 f11444, 5.73; 20230114T233703 f9067, 6.00) — right for a reason that was
+not one. The other 24 answers that changed went to the same player. Made the default (`.cache/full-ifd`,
+identical answer for answer); `SDS_NO_ITEM_FINAL=1` turns it off.
+
+**The stale table, re-measured.** The rebuilt table reads items to find which projectile hit
+(`src/staleMoves.mjs`), so it was measured on both lists (`scripts/probe-stale-misses.mjs`,
+`.cache/probe-stale-misses-untrimmed.txt` and `-final.txt`, every scoreable replay): it agrees with the damage on
+86,412 of 86,953 hits on the final copy's lists, against 86,416 on the doubled ones — 99.38% either way, four
+fewer. f3398's Falco push is among those gained; Falco's misses go 73 → 78 and Fox's 105 → 104, and which hits
+those are is not read.
+
+The ledger: 76 → **73** (`.cache/ledger-full-ifd.txt`), the items 18 → 16, and **not understood 2 → 1**: f5647,
+the Firefox travel landing as its Fox was hit, is the one left.
+
+Not re-measured: every other probe in `scripts/` that counts or walks item lists was run on the doubled lists.
+The needle count's figures are corrected above; the others stand as they were measured, on lists that held
+every copy.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 

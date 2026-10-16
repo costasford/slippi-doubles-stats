@@ -21,7 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
-import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc } from "../../src/replayFlags.mjs";
+import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc, finalItemsOn, readItemCopies, attachFinalItems } from "../../src/replayFlags.mjs";
 import { attachCrouchAtHit } from "../../src/knockback.mjs";
 import { attachGlassCharges } from "../../src/magnifyingGlass.mjs";
 
@@ -93,6 +93,16 @@ function loadItemMisc(dir, file) {
   return loadBeside(itemMiscPath(dir, file), () => readItemMisc(file));
 }
 
+// Which of a rolled-back frame's items are the final copy's (src/replayFlags.mjs, readItemCopies) the same way:
+// the entries keep every copy's, as slippi-js gives them.
+function itemCopiesPath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".itemcopies.v8");
+}
+
+function loadItemCopies(dir, file) {
+  return loadBeside(itemCopiesPath(dir, file), () => readItemCopies(file));
+}
+
 function loadBeside(target, scan) {
   try {
     return v8.deserialize(fs.readFileSync(target));
@@ -135,6 +145,7 @@ export function extract(game, file = null) {
   }
   attachCrouchAtHit(out.frames, file ? readPreFrames(file) : packPreFrames(frames));
   attachItemMisc(out.frames, file ? readItemMisc(file) : packItemMisc(frames));
+  attachFinalItems(out.frames, file && finalItemsOn() ? readItemCopies(file) : null);
   // The magnifying glass's charges, from the stage, which the entries do not keep: a cached
   // read takes it from the replay's Game Start (src/magnifyingGlass.mjs, attachGlassCharges).
   attachGlassCharges(out.frames, settings.stageId ?? (file ? readStageId(file) : null));
@@ -153,6 +164,7 @@ export function read(dir, file) {
   attachCharacters(cached.frames, loadCharacters(dir, file));
   attachCrouchAtHit(cached.frames, loadPreFrames(dir, file));
   attachItemMisc(cached.frames, loadItemMisc(dir, file));
+  attachFinalItems(cached.frames, finalItemsOn() ? loadItemCopies(dir, file) : null);
   attachGlassCharges(cached.frames, readStageId(file));
   return cached;
 }
