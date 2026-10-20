@@ -59,8 +59,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > exact knockback tie going to the lower index: 197,472 / 22, 31 open labelled and 3,478 / 1, 6 open flinchless;
 > and 2d's turnip bouncing without changing state: 197,473 / 22, 30 open labelled and 3,478 / 1, 6 open flinchless;
 > and 2d's boomerangs by their state: 197,474 / 21, 30 open labelled and 3,478 / 1, 6 open flinchless; and section
-> 2's self-damage, a fighter's own move hurting them, no hit: **197,474 / 21, 30 open** labelled and **3,478 / 1, 4
-> open** flinchless. The figures in this paragraph are the ones before them.
+> 2's self-damage, a fighter's own move hurting them, no hit: 197,474 / 21, 30 open labelled and 3,478 / 1, 4 open
+> flinchless; and section 2's phantom half on its own freeze's count: **197,474 / 21, 30 open** labelled and **3,481 /
+> 0, 2 open** flinchless — **no flinchless hit wrong**, as no broken one is. The figures in this paragraph are the ones
+> before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -70,7 +72,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,474 / 21, 30 open | 3,478 / 1, 4 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,474 / 21, 30 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,252 / 13, 45 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -140,7 +142,7 @@ two open hits and leave one right answer open — the needle rule's, a needle co
 **92,252 / 13, 45 open** (`.cache/precision-0-600-ft.txt`). 2d's carry release changes nothing here
 (`.cache/precision-0-600-cr.txt`), nor 2e's exact tie (`.cache/precision-0-600-stx.txt`), nor 2d's turnip bounce
 (`.cache/precision-0-600-tb.txt`), nor 2d's boomerangs (`.cache/precision-0-600-bx.txt`), nor section 2's self-damage
-(`.cache/precision-0-600-sd2.txt`).
+(`.cache/precision-0-600-sd2.txt`), nor section 2's phantom timer (`.cache/precision-0-600-pt.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -266,7 +268,9 @@ whoever the record names:
   Raising it to 23 covered all six of that cause, two errors and four open hits.
 - **six are close-range** (3.0 to 21.4 units), no single shape between them.
 - **one is the phantom hit** — `Game_20260713T120109` f2321. The fix is known and
-  was measured: it answers this hit and costs three labelled hits. Rejected.
+  was measured: it answers this hit and costs three labelled hits. Rejected. *Answered since by a narrower
+  reading, its half landing on its own freeze's count (section 2, "A phantom's half lands on its own count", 20 Oct
+  2026), which costs nothing.*
 
 **4. Eighty-six labelled errors — a large share are two players hitting the victim
 on the same frame, which the data model cannot represent.** (Eighty-seven until section
@@ -472,22 +476,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-sdd`, `.cache/ledger-full-sdd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-ptd`, `.cache/ledger-full-ptd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 4 | 10 | – | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 2 | 1 | 1 / 3 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 21 | 30 | 1 / 4 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 4 | 10 | – | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 2 | 1 | – / 1 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 21 | 30 | – / 2 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -570,7 +574,9 @@ credited, as the game's damage log keeps the first. And 2d's turnip bounce took 
 turnip that bounced off its victim without changing state (20260714T205036 f1755). And 2d's boomerangs took an
 error from the items, a Young Link's that exact damage had given a Pikachu (20260708T171814 f7141). And section
 2's self-damage took two from the hits with no freeze, a Mr. Game & Watch's Judge 1 hurting him for 12 each time,
-which were never hits at all.
+which were never hits at all. And section 2's phantom timer took three from the hits with no freeze — the last
+flinchless error (20260805T214917 f11031) and two open hits — each a phantom's half landing on its own freeze's count
+with a later freeze in between.
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -777,7 +783,8 @@ or the rules learn them.
    2026*) and item 57's
    steady-state signature (20260805T201522 f6051) — *since, the afterimage listed twice by a rollback copy;
    answered (2d, 15 Oct 2026)*. Found beside it and not built: phantom halves landing
-   where the phantom rule does not look — mid-freeze, and as a freeze begun by a real hit runs out (two of
+   where the phantom rule does not look — mid-freeze (*read since: on their own freeze's count, a later freeze
+   in between; section 2, 20 Oct 2026*), and as a freeze begun by a real hit runs out (two of
    the five); two halves of a window with a launch whose halving is not identified (20221223T163822
    f6831, 20221213T224746 f9322); the stale simulator a step off on twelve hits whose window fits
    (Sheik's down smash, Fox's up smash); Sheik's chain window, which the animation length closes two
@@ -848,6 +855,11 @@ or the rules learn them.
    command (`ftAction_80072BF4`) damages the fighter running it, with no hit; read off the disc for every fighter.
    Two open flinchless hits were a Game & Watch's Judge 1, scored against a stale record; now no hit, the
    fighter's own. Flinchless **3,478 / 1, 4 open**; nothing else changed. The ledger 58 → 56.
+29. **A phantom's half lands on its own count** (20 Oct 2026; section 2). Where a later freeze outruns a phantom's,
+   its half lands partway through the new one, on the first freeze's own count — 20 times over the scoreable
+   replays, the record naming the phantom's attacker on 16. Flinchless **3,481 / 0, 2 open**: the last flinchless
+   error fixed and two open hits answered, the rejected countdown-wide fix's hit among them; nothing made worse.
+   The ledger 56 → 53.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -949,7 +961,10 @@ straight back. Every applied exception prints on every run. The bar is written a
 the top of the file: the damage must be attributable to exactly one player by a
 figure the frame data supplies, and impossible for the player the record names.
 
-## 2. Flinchless — one error, and 4 hits nobody is credited for
+## 2. Flinchless — no errors, and 2 hits nobody is credited for
+
+> **Heading changed** (20 Oct 2026, a third time). It read "one error, and 4 hits" until a phantom's half on its own
+> freeze's count ("A phantom's half lands on its own count", below) fixed the error and answered two of the four.
 
 > **Heading changed** (15 Oct 2026). It read "two errors, and 8 hits nobody is credited for" until 2d's item tip
 > hit answered one of the errors and two of the eight.
@@ -1072,7 +1087,7 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
   (`Game_20260713T120109` f2321, a Marth fair on a downed Falco for 4.50, exactly
   half its 9, instance ids matching): the fix is known and measured, answers it on
   both sets, costs three labelled hits and takes `resolveViaPhantomHit` off 100%,
-  and is rejected. The other eight share no shape — a shield poke, a couple of
+  and is rejected (*answered since, by its own freeze's count: below, 20 Oct 2026*). The other eight share no shape — a shield poke, a couple of
   1-damage ticks just inside the glass radius, a staled 3 with items around.
 > **Since** (10 Oct 2026, the ledger's seventeen): two of the flinchless open hits are phantom hits
 > whose half landed on a refreeze — 20250421T204010 f4572 (a Sheik neutral aerial's 9 × 0.97, halved,
@@ -1132,6 +1147,42 @@ anywhere the same. Made the default (`.cache/full-sdd`, identical answer for ans
 it off.
 
 The ledger: 58 → **56** (`.cache/ledger-full-sdd.txt`), the hits with no freeze 9 → 7.
+
+### A phantom's half lands on its own count — shipped
+
+*20 Oct 2026, from the hits with no freeze.* A fighter's tip ("phantom") hit freezes its victim without damage and
+logs half the damage, applied later (`ftColl_80076ED8`); `resolveViaPhantomHit` reads it landing as the victim's
+freeze runs out, hitlag 1 → 0. Halves landing partway through a freeze had stayed open, and allowing the whole
+countdown was measured and rejected (above: it answered f2321 and cost three labelled hits).
+
+**What 20250420T222204 f3516 showed.** A Falco lying down froze 3 without damage on f3513 as a Ganondorf's up aerial
+passed, froze again, 4, on f3514 as it passed again, and took **2.49** on f3516 — half of the up aerial's late 6 at
+the Ganondorf's 0.83, 4.98 — with 2 of the new freeze still to run: on f3513 + 3, **when the first freeze would have run
+out by its own count**. The half keeps its own timer; a later freeze only hides it.
+
+**Measured first** (`scripts/probe-phantom-timer.mjs`, every scoreable replay): 20 damages land partway through a
+freeze exactly as an earlier damage-free freeze's own count runs out (its start plus its hitlag), **every one with a
+later freeze in between**; the record names whoever the game credited at that start on 16, somebody else on 3 — two
+of them a start the game credited to nobody — and none on 1. The three in the ledger are among them: f3516; f2321, a
+Marth's forward aerial, 4.50, the rejected fix's hit; and 20260805T214917 f11031, section 2's last flinchless error,
+a Fox's up smash's 18 halved on a shielding Falco, its phantom's freeze begun on f11025 with 6 to run.
+
+**Built:** `resolveViaPhantomTimer`, beside the phantom rules: damage landing partway through a freeze, the
+damage-free freeze whose own count ends on that frame with a later freeze in between, and that freeze's start read
+as `resolveViaPhantomExactDamage` reads one (`phantomExactFits`, the two now sharing it) — the move on an active
+frame within reach whose window's damage at its stale factor, halved, is exactly the damage. Measured
+(`SDS_EXPERIMENTS=phantom-timer`, `.cache/full-pt` against `.cache/full-sdd`), every answer compared: flinchless 3,478
+/ 1, 4 open → **3,481 / 0, 2 open** — f11031 fixed, f3516 and f2321 answered; labelled, broken and every older range
+unchanged; 13 right answers moved here, each to the same player; nothing anywhere turned wrong or open. Made the
+default (`.cache/full-ptd`, identical answer for answer); `SDS_NO_PHANTOM_TIMER=1` turns it off.
+
+The ledger: 56 → **53** (`.cache/ledger-full-ptd.txt`), the hits with no freeze 7 → 4. **No flinchless hit is
+wrong.**
+
+**Read beside it, not built:** 20250424T204135 f7209, a flinchless 4.00 on a Falco lying face down — the shape the
+phantom rule reads, half of a Ganondorf's down smash's 8 at 1.00 landing as its freeze ran out, but 33.3 units from
+the Ganondorf, past the rule's 30 (the down smash has no measured reach). A fighter lying down reaches along the
+floor from their position; widening the radius without reading that would be tuning.
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 
@@ -3122,7 +3173,8 @@ which the whole move's other windows had let in:
   less than `ftCommonData` `x7A8` (`coll_distance`, which `lbColl_80006E58` writes as the overlap) deals
   `0.5 × damage`, at least 1, kept in `x1840`; `fighter.c` freezes the victim by it and lands it as that
   freeze runs out — here inside the shield's longer freeze, the shape `resolveViaPhantomHit`'s comment
-  records as measured and rejected. The whole move's 13 had kept the Fox a candidate beside the Falco's
+  records as measured and rejected. *Answered since (section 2, 20 Oct 2026): the half lands on its own freeze's
+  count, f11025 plus 6.* The whole move's 13 had kept the Fox a candidate beside the Falco's
   Shine (8, × 1.15), and the hit open; the window leaves the Shine.
 - 20230102T164525 f2672 (open; right before): a phantom's half, a Young Link down aerial's 17 as 8.50,
   landing as a freeze begun by a real hit ran out, which the phantom rule refuses.

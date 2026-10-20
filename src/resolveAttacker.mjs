@@ -181,7 +181,8 @@ function allow(result) {
 // SDS_NO_CARGO_RELEASE=1), and an exact knockback tie in a two-source split going to the lower index (splitTieLower;
 // SDS_NO_SPLIT_TIE_LOWER=1), and a turnip that bounced off its victim without changing state (turnipBounced;
 // SDS_NO_TURNIP_BOUNCE=1), and a Link's or Young Link's boomerang by its state (boomerangDamage;
-// SDS_NO_BOOMERANG_EXACT=1). Nothing is gated on it
+// SDS_NO_BOOMERANG_EXACT=1), and a phantom's half landing on its own freeze's count (resolveViaPhantomTimer;
+// SDS_NO_PHANTOM_TIMER=1). Nothing is gated on it
 // at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
@@ -1847,7 +1848,8 @@ function moveCouldDeal(damage, range, heldByAnother, max, transfer) {
 // Foxes' tie broken (20260729T160849 f4), and five answers made worse, each a hit that is not one full
 // hit of the window out: a Donkey Kong's Hand Slap with its 2 out, which the record credits with 8.83
 // on a fighter mid-throw (20250425T160926 f4378, wrong); a phantom's half landing mid-freeze, the shape resolveViaPhantomHit
-// measured and rejected (20260805T214917 f11031, wrong, open before), and one landing as a freeze
+// measured and rejected (20260805T214917 f11031, wrong, open before; answered since by resolveViaPhantomTimer, the
+// half landing on its own freeze's count, 20 Oct 2026), and one landing as a freeze
 // begun by a real hit ran out (20230102T164525 f2672, open); and two halves of the window out with a
 // launch, from fighters frozen from an earlier hit, whose halving is not identified (20221223T163822
 // f6831, 20221213T224746 f9322, open). The whole move's other windows had let each in (OUTSTANDING.md
@@ -4196,6 +4198,15 @@ function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIn
     if (freshHitlag(cur, prev)) break;
     start--;
   }
+  const fits = phantomExactFits(frames, start, damage, victimIndex, playerIndices, characterByIndex);
+  return fits?.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
+}
+
+// Who could have landed a phantom hit's half of this damage on the frame its freeze began: the players on an
+// active frame of their move within reach there, or who connected there, whose window's damage times their stale
+// factor, halved (and halved again on a held player), is exactly the damage. Null where that frame carried damage
+// of its own, which a phantom's freeze does not.
+function phantomExactFits(frames, start, damage, victimIndex, playerIndices, characterByIndex) {
   const victimThen = frames[start].players[victimIndex].post;
   const victimBefore = frames[start - 1].players[victimIndex].post;
   // A freeze that began with damage of its own wasn't a phantom hit's.
@@ -4226,7 +4237,51 @@ function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIn
       if (damageFitsExactly(damage, damages, factors, 0.5 * (held && !holding ? HELD_DAMAGE_SCALE : 1), SMASH_MOVE_IDS.includes(moveId))) fits.add(otherIdx);
     }
   }
-  return fits.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
+  return fits;
+}
+
+// A phantom's half landing on its own freeze's timer, which a later freeze has outrun. The half is applied when the
+// freeze its phantom began runs out by that freeze's own count, not when the victim's hitlag reaches 0: where a
+// second contact froze the victim again in between, the half lands partway through the new freeze, which
+// resolveViaPhantomHit and resolveViaPhantomExactDamage, asking for hitlag 1 -> 0, never see. 20250420T222204
+// f3516: a Falco froze 3 without damage on f3513 (a Ganondorf's up aerial), froze again, 4, on f3514, and took
+// 2.49 on f3513 + 3 -- half of the up aerial's late 6 at 0.83 -- with 2 still to run. Measured before it was built
+// (scripts/probe-phantom-timer.mjs, every scoreable replay, 20 Oct 2026): 20 damages land partway through a freeze
+// exactly as an earlier damage-free freeze's own count runs out, every one with a later freeze in between; the
+// record names whoever the game credited at that freeze's start on 16, somebody else on 3 -- two of them a start
+// the game credited to nobody -- and none on 1. So: the damage-free freeze whose own count ends on this frame, a
+// later one in between, and its start read as resolveViaPhantomExactDamage reads one (phantomExactFits).
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=phantom-timer, 20 Oct 2026, .cache/full-pt against the default
+// at 9187f53), every answer compared: flinchless 3,478 / 1, 4 open -> 3,481 / 0, 2 open -- section 2's last flinchless
+// error fixed (20260805T214917 f11031, a Fox up smash's half on a shielding Falco, which move timing gave a Falco)
+// and two open hits answered (f3516 above; 20260713T120109 f2321, the Marth forward aerial whose countdown-wide fix
+// was measured and rejected, section 2); labelled, broken and every older range unchanged; 13 right answers moved
+// here, each to the same player; nothing anywhere turned wrong or open. SDS_NO_PHANTOM_TIMER=1 turns it off.
+const PHANTOM_TIMER_LOOKBACK = 12;
+function resolveViaPhantomTimer(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_PHANTOM_TIMER === "1") return null;
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  // Partway through a freeze: frozen before, still frozen, and not frozen afresh now.
+  if (!now || !before || !(before.hitlagRemaining > 0) || !(now.hitlagRemaining > 0) || freshHitlag(now, before)) return null;
+  const damage = hitDamage(now, before);
+  if (!(damage > 0)) return null;
+  let refrozen = false;
+  for (let start = frameNumber - 1; start >= frameNumber - PHANTOM_TIMER_LOOKBACK; start--) {
+    const cur = frames[start]?.players[victimIndex]?.post;
+    const prev = frames[start - 1]?.players[victimIndex]?.post;
+    if (!cur || !prev) return null;
+    if (!freshHitlag(cur, prev)) continue;
+    if (hitDamage(cur, prev) > 0) return null;
+    if (start + cur.hitlagRemaining === frameNumber) {
+      if (!refrozen) return null;
+      const fits = phantomExactFits(frames, start, damage, victimIndex, playerIndices, characterByIndex);
+      return fits?.size === 1 ? { index: [...fits][0], method: "phantom-timer" } : null;
+    }
+    refrozen = true;
+  }
+  return null;
 }
 
 // An item's tip hit, landing as the freeze it started runs out. An item's hitbox that only just reaches a
@@ -5717,6 +5772,9 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   if (frames) {
     const phantomExact = allow(resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
     if (phantomExact) return phantomExact;
+    // A phantom's half landing on its own freeze's count, a later freeze in between -- see resolveViaPhantomTimer.
+    const phantomTimer = allow(resolveViaPhantomTimer(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+    if (phantomTimer) return phantomTimer;
     // An item's tip hit, landing as the freeze runs out -- see resolveViaItemTipHit.
     const itemTip = allow(resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
     if (itemTip) return itemTip;
