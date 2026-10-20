@@ -182,8 +182,11 @@ function allow(result) {
 // SDS_NO_SPLIT_TIE_LOWER=1), and a turnip that bounced off its victim without changing state (turnipBounced;
 // SDS_NO_TURNIP_BOUNCE=1), and a Link's or Young Link's boomerang by its state (boomerangDamage;
 // SDS_NO_BOOMERANG_EXACT=1), and a phantom's half landing on its own freeze's count (resolveViaPhantomTimer;
-// SDS_NO_PHANTOM_TIMER=1). Nothing is gated on it
-// at the moment.
+// SDS_NO_PHANTOM_TIMER=1). And Mario's cape and Dr. Mario's sheet read as the props they are (isProp;
+// SDS_NO_CAPE_PROP=1), a landed signature turned down where its owner's own fresh freeze is too short for the
+// victim's (resolveViaLandedSignature; SDS_NO_SIGNATURE_FREEZE=1), the one fresh freeze on the frame past the reach
+// the rules allow (resolveViaSoleFreeze; SDS_NO_SOLE_FREEZE=1), and the phantom rules asked for a held fighter before
+// the pairing (SDS_NO_HELD_PHANTOM=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -730,7 +733,7 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, fr
     if (item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue; // was expiring anyway
     // A needle stuck in the stage can't hit anyone; one knocked loose by an
     // attack vanishes on the frame that attack lands.
-    if (isStuckNeedle(item)) continue;
+    if (isStuckNeedle(item) || isProp(item)) continue;
     const dx = item.positionX - victimPrevPost.positionX;
     const dy = item.positionY - victimPrevPost.positionY;
     const reached = Math.sqrt(dx * dx + dy * dy) <= ITEM_HIT_RADIUS || (laserBeamOn() && inLaserBeam(frames, frameNumber, item, victimPrevPost));
@@ -886,6 +889,28 @@ function isStuckNeedle(item) {
   return item.typeId === SHEIK_NEEDLE_ITEM && Math.hypot(item.velocityX ?? 0, item.velocityY ?? 0) <= ITEM_AT_REST_SPEED;
 }
 
+// Mario's cape and Dr. Mario's sheet are props: the items carry no hitbox. Read off the disc
+// (scripts/read-item-scripts.mjs, 20 Oct 2026): PlMr.dat's article 2 and PlDr.dat's article 3 --
+// It_Kind_Mario_Cape and It_Kind_DrMario_Sheet, the replays' 83 and 84 (it/forward.h at 79b13a3),
+// whose two states play two descriptions (itmariocape.c's it_803F70F8) -- create none in either.
+// The damage is the fighter's own, hitboxes on bone 42 on frames 12-14 of states 345 and 346 (12,
+// and 10 on the other two; framedata-disc.json), which the fighter rules read. And the item goes
+// when its owner leaves the special (ftMr_SpecialS_RemoveCape, it_802B2674), as a hit on them makes
+// them do, so it vanishes on frames it hit nothing: 20260625T194731 f4703, a Dr. Mario's sheet five
+// frames into his aerial Super Sheet vanished as a Captain Falcon's down-angled forward tilt took
+// him and a Samus for 10.00 each, and the item rule, reading the vanished sheet as a projectile
+// spent on the Samus, credited him. Measured with three other changes (.cache/full-x4 against
+// .cache/full-ptd, 20 Oct 2026), each changed answer put to the change that made it by re-running
+// the hit under each alone: f4703 right; over replays 1-600 an open hit answered (20221207T191601
+// f2050, where a cape beside the victim had stopped the freeze rule) and five right answers moved
+// to another rule, each to the same player, four of them the freeze rule for the same reason; over
+// the older replays two more so. Nothing anywhere turned wrong or open. SDS_NO_CAPE_PROP=1 turns it
+// off.
+const PROP_ITEMS = [83, 84];
+function isProp(item) {
+  return process.env.SDS_NO_CAPE_PROP !== "1" && PROP_ITEMS.includes(item.typeId);
+}
+
 function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices) {
   if (!prevFrame) return null;
   const victimPost = frame.players[victimIndex]?.post;
@@ -894,7 +919,7 @@ function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndi
   const damage = hitDamage(victimPost, prevVictimPost);
   if (!(damage > 0) || damage > PROJECTILE_MAX_DAMAGE) return null;
 
-  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item));
+  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item) && !isProp(item));
   if (!items.length) return null;
 
   const owners = new Set();
@@ -3298,6 +3323,70 @@ function freezeCouldDeal(frames, frameNumber, playerIdx, characterByIndex, damag
     return !range || (damage >= minimumDamage(range, heldByAnother) && damage <= range.max * MOVE_DAMAGE_CEILING);
   });
 }
+// The one fighter whose freeze has nothing else to have come from, however far off. A fighter whose hitbox lands
+// freezes with its victim (Fighter_procCollResolve, ft/fighter.c at 79b13a3, sets their hitlag from the damage they
+// dealt), so a fighter frozen afresh and unhurt on a frame where the only fighter hurt is this victim -- no shield
+// frozen, nobody recoiling from a clank, no item about -- landed on the victim. The rules that read a move's reach
+// cannot see it where the move reached further than the reach table allows (getMoveReach, the third-farthest clean
+// connect measured, so the farthest two are past it by construction): 20250421T204258 f6599, a Marth's forward tilt
+// took a Donkey Kong for 13.00 at 38.1 units, past its 36.6, both freezing 7, the only damage on the frame, while
+// move timing credited a Captain Falcon still frozen from hitting a Sheik three frames before, his up aerial out and in
+// reach -- a hitbox can land while its owner's freeze only counts down (scripts/probe-countdown-landing.mjs: 361 of
+// 173,528 fresh-freezing hits over the scoreable replays, 20 Oct 2026), so his countdown did not rule him out.
+//
+// Measured before it was built (scripts/probe-sole-connector.mjs, every scoreable replay, 20 Oct 2026): where the
+// victim froze afresh for one hit's damage, exactly one other fighter froze afresh unhurt, nobody else was hurt, no
+// shield froze and nobody clanked, that fighter's freeze fitting the victim's, the record names them on 198 of 198
+// past the reach the rules allow with no item near (and 13 of 13 with one), against 143,942 of 143,966 in reach --
+// the 24 there thrown bodies and holders frozen with the fighter they hold, which the game credits elsewhere. So past
+// reach only, and without an item near, as the probe found it. Measured with three other changes (.cache/full-x4
+// against .cache/full-ptd, 20 Oct 2026), each changed answer put to the change that made it by re-running the hit
+// under each alone: it answers 189 labelled hits over the scoreable replays, every one right -- f6599, and 188 that
+// the landed signature, the launch, exact damage and move timing had right already; over replays 1-600 an open hit
+// (20221212T174632 f2291) and 81 right answers, the same player each; over the older replays 511 more so. Nothing
+// anywhere turned wrong or open. SDS_NO_SOLE_FREEZE=1 turns it off.
+const SOLE_FREEZE_ITEM_RADIUS = 45;
+function resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_SOLE_FREEZE === "1") return null;
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const now = frame?.players[victimIndex]?.post;
+  const before = prev?.players[victimIndex]?.post;
+  if (!now || !before || !freshHitlag(now, before)) return null;
+  const damage = hitDamage(now, before);
+  if (!(damage > 0)) return null;
+  // One hit's freeze, at either reading of the damage, plain or electric, crouched or not.
+  const one = [lowerWhole(damage), nearestWhole(damage)].some((D) => [false, true].some((e) => [false, true].some((c) => hitlagForWhole(D, e, c) === now.hitlagRemaining)));
+  if (!one) return null;
+  const connectors = [];
+  for (const otherIdx of playerIndices) {
+    if (otherIdx === victimIndex) continue;
+    for (const group of ["players", "followers"]) {
+      const a = frame[group]?.[otherIdx]?.post;
+      const b = prev[group]?.[otherIdx]?.post;
+      if (!a || !b) continue;
+      if (hitDamage(a, b) > 0) return null;
+      if (inRange(a.actionStateId, GUARD_RANGE) && freshHitlag(a, b)) return null;
+      if (REBOUND_STATES.includes(a.actionStateId)) return null;
+    }
+    if (connectedThisFrame(frames, frameNumber, otherIdx) === true) connectors.push(otherIdx);
+  }
+  if (connectors.length !== 1) return null;
+  const chosen = connectors[0];
+  const chosenNow = frame.players[chosen]?.post;
+  const chosenWas = prev.players[chosen]?.post;
+  if (!chosenNow || !chosenWas || THROWN_STATES.includes(chosenNow.actionStateId)) return null;
+  if (!freezeMatchesVictimHitlag(frames, frameNumber, chosen, now, before, characterByIndex)) return null;
+  for (const item of [...(frame.items ?? []), ...(prev.items ?? [])]) {
+    if (item.owner === chosen) continue;
+    if (Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) <= SOLE_FREEZE_ITEM_RADIUS) return null;
+  }
+  const info = infoFor(characterByIndex?.get(chosen));
+  const reach = Math.max(MOVE_HIT_FRAME_RADIUS, info ? (getMoveReach(info.name, chosenNow.actionStateId) ?? 0) : 0, info ? (getMoveReach(info.name, chosenWas.actionStateId) ?? 0) : 0);
+  if (Math.hypot(chosenNow.positionX - now.positionX, chosenNow.positionY - now.positionY) <= reach) return null;
+  return { index: chosen, method: "sole-freeze" };
+}
+
 function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
@@ -3363,7 +3452,7 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
     }
   }
   for (const item of [...(frames[frameNumber].items ?? []), ...(frames[frameNumber - 1]?.items ?? [])]) {
-    if (item.owner == null || item.owner === chosen || !playerIndices.includes(item.owner)) continue;
+    if (item.owner == null || item.owner === chosen || !playerIndices.includes(item.owner) || isProp(item)) continue;
     if (Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) <= FREEZE_ITEM_RADIUS) {
       return no("freeze: an item beside the victim may be what hit them");
     }
@@ -3656,7 +3745,11 @@ const SMASH_MOVE_IDS = [10, 11, 12];
 // Fire 2% and 3% ("ssdmg"), 16; his yo-yo 4% charging, 6% and 7% on the
 // attacks, 9% and 11% on the startups ("usmashdmg", "dsmashdmg"), 17; his PK
 // Thunder's head 8% ("usdmg"), 10; Dr. Mario's sheet 10% and 12% ("ssdmg"),
-// 12; Link's bomb 4% on the explosion ("dsdmg"), 12 — its contact damage runs
+// 12 [Superseded, 20 Oct 2026: the sheet item carries no hitbox -- PlDr.dat's
+// article 3 creates none, read off the disc by scripts/read-item-scripts.mjs --
+// and its 10 and 12 are Dr. Mario's own hitboxes, on frames 12-14 of his Super
+// Sheet; isProp keeps the entry from every rule, which leaves it only for
+// SDS_NO_CAPE_PROP=1]; Link's bomb 4% on the explosion ("dsdmg"), 12 — its contact damage runs
 // 1% to 7.2% with the speed it is thrown at, so only the explosion is a
 // figure; and Game & Watch's parachute 6% ("usdmg"), 6. Yoshi's thrown egg
 // 10% on the ground and 12% in the air ("usdmg") is here on his page and one
@@ -4050,6 +4143,26 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       const was = frames[frameNumber - 1].players[otherIdx]?.post;
       const info = infoFor(characterByIndex?.get(otherIdx));
       if (!was || !info || !thrownPair.attackerStates.includes(was.actionStateId)) continue;
+      // Two gates here were measured and deleted (20 Oct 2026), for 20260629T220158 f1901: a Peach forward-throwing a
+      // Marth took 12.00 from a Jigglypuff's forward aerial, which froze the Marth 4 -- one hit of 3 to 5 -- for 8.00:
+      // 5, its 10 halved, and the throw's slot-1 3, the holder transfer (OUTSTANDING.md 2e, ftCo_800DE854), the
+      // record naming the Jigglypuff; and 8 is the Peach's release figure too, which this branch credits.
+      // - On the thrown player's freeze alone, as resolveViaThrowRelease gates it (SDS_EXPERIMENTS=release-freeze-gate,
+      //   .cache/full-rfg against .cache/full-ptd): labelled 197,474 / 21, 30 open -> 197,448 / 34, 43 open, 179
+      //   answers moved. A release often freezes its thrown player honestly, their body hitting somebody as they go
+      //   (20250414T234207 f820), and this branch was right on those.
+      // - On the thrower hurt on the frame as well (SDS_EXPERIMENTS=thrower-hit-gate, .cache/full-thg): f1901 right
+      //   and nothing else moved over the scoreable replays, but four right answers lost over the older ones (600-1700:
+      //   171,082 / 36 -> 171,081 / 36; 3000-5356: 352,100 / 69 -> 352,097 / 71). Three are a throw hit on the frame
+      //   it let go: its release command (subaction command 20, index 0, which sets throw_flags_b3 for ftCo_800DD724 to
+      //   let go in the thrower's animation update -- before the frame's hits resolve, as these three show; not traced
+      //   through the frame loop) fires on script frame 15 of
+      //   Peach's forward throw, 20 of Captain Falcon's down throw and 24 of Sheik's forward throw (read off the
+      //   disc), and each thrower was reaching that frame (20220426T132438 f3235, 20220423T233825 f9032,
+      //   20230101T224007 f10769), so the thrown player had taken the release first; f1901's Peach was reaching
+      //   only 12. The fourth (20220608T222534 f7605) is a Sheik's down throw at 9 of its 36, the Sheik Rested and
+      //   the thrown Fox not hit, so the 2.94 is the slot-1 3 at 0.98 -- the holder's, as the branch said. The gate
+      //   that follows from it reads each throw's release frame off the disc; not built yet.
       const release = getThrowReleaseDamage(info.name, was.actionStateId);
       const moveId = moveIdOf(info.name, was.actionStateId);
       if (release === null || moveId === null) continue;
@@ -4079,7 +4192,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       const owner = item.owner;
       if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || fits.has(owner)) continue;
       const info = infoFor(characterByIndex?.get(owner));
-      if (!info || isStuckNeedle(item)) continue;
+      if (!info || isStuckNeedle(item) || isProp(item)) continue;
       // An item with no single figure can still be ruled in. Where what the victim lost falls inside what that item
       // can deal, it could have been the one, so the damage is no longer
       // evidence for anybody else and the hit is left to the item rules,
@@ -4337,7 +4450,7 @@ function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, c
   const owners = new Set();
   for (const item of items.values()) {
     const owner = item.owner;
-    if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || owners.has(owner) || isStuckNeedle(item)) continue;
+    if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || owners.has(owner) || isStuckNeedle(item) || isProp(item)) continue;
     if (Math.hypot(item.positionX - victimThen.positionX, item.positionY - victimThen.positionY) > EXACT_ITEM_RADIUS) continue;
     const info = infoFor(characterByIndex?.get(owner));
     if (!info) continue;
@@ -5293,6 +5406,22 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
   const thrower = throwerBehind(frames, frameNumber, showing[0], victimIndex, playerIndices);
   if (thrower === null) return null;
   if (thrower !== undefined) return { index: thrower, method: "thrown-signature" };
+  // A signature whose owner froze afresh on this frame for less than the victim's freeze allows belongs to a smaller
+  // hit than the one that froze the victim. The victim freezes for the largest damage among the frame's hits
+  // (x183C_applied, ftColl_80076640) and an attacker as long as the victim of their hit, the victim longer only for an
+  // electric hit, 1.5 times, and shorter for a crouch (freezeLongEnough, as resolveViaAttackerFreeze reads it). So the
+  // victim took a bigger hit than theirs from somebody else. 20250425T162559 f1818: a Ness's forward aerial landed
+  // 2.07 on a Captain Falcon and on a Jigglypuff, freezing the Ness 3, on the frame the Falcon's neutral aerial landed
+  // 8.44 on a Donkey Kong, who froze 5; the Ness's was the one signature, and the record names the Falcon.
+  // Measured with three other changes (.cache/full-x4 against .cache/full-ptd, 20 Oct 2026), each changed answer
+  // put to the change that made it by re-running the hit under each alone: f1818 right, by the
+  // launch rule; over the older replays one right answer moved to the launch rule, the same player. Nothing anywhere
+  // turned wrong or open. SDS_NO_SIGNATURE_FREEZE=1 turns it off.
+  if (process.env.SDS_NO_SIGNATURE_FREEZE !== "1") {
+    const victimNow = frames[frameNumber]?.players[victimIndex]?.post;
+    const victimBefore = frames[frameNumber - 1]?.players[victimIndex]?.post;
+    if (victimNow && victimBefore && freshHitlag(victimNow, victimBefore) && connectedThisFrame(frames, frameNumber, showing[0]) === true && !freezeLongEnough(frames, frameNumber, showing[0], victimNow.hitlagRemaining)) return null;
+  }
   // Nobody else may be mid-combo on somebody other than this victim. A
   // fighter already working on one player records nothing when they hit
   // another (ftColl_800763C0), so such a player can be the real attacker with
@@ -5559,6 +5688,26 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       const exact = allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
       if (exact) return exact;
     }
+    // A phantom's half landing as its freeze runs out, which the pairing below would give the holder. The phantom
+    // rules are asked on the general path, which a held victim's hit never reaches. 20260803T165148 f5686: a Fox's
+    // Shine froze a Jigglypuff a Falco held for 4 without damage, and 1.17 landed as that freeze ran out -- the
+    // Shine's 5 at about 0.94, halved for the phantom and halved again for the hold. Measured with three other
+    // changes (.cache/full-x4 against .cache/full-ptd, 20 Oct 2026), each changed answer put to the change that made
+    // it by re-running the hit under each alone: f5686 right, and two right answers the pairing gave moved here, the
+    // same player; over the older replays five more so, and six broken hits -- which carry no record to score -- moved
+    // from the holder to the fighter whose phantom froze the held one, the game crediting that fighter on the freeze's
+    // first frame (20221121T223639 f1388: a Sheik's down smash froze a held Mario 3 on f1385, its 12 at 0.986 having
+    // dealt a Jigglypuff 11.83 the frame before, and 2.96, a quarter of that, landed as the freeze ran out). One of
+    // them put a Jigglypuff's move into her stale queue, after which six of her later hits in that game divide out
+    // exactly and exact damage names her where move timing had (20220621T211355 f4718, then f5037 to f6456). Nothing
+    // anywhere turned wrong or open. SDS_NO_HELD_PHANTOM=1 turns it off.
+    if (frames && process.env.SDS_NO_HELD_PHANTOM !== "1") {
+      const phantom =
+        allow(resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+        allow(resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+        allow(resolveViaPhantomTimer(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+      if (phantom) return phantom;
+    }
     let candidates = others.filter((otherIdx) => {
       const other = frame.players[otherIdx]?.post;
       return other && inRange(other.actionStateId, GRABBING_RANGE);
@@ -5823,6 +5972,8 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // dropping projectile precision from 98.7% to 95.5%. Noise that costs a
   // rule its precision doesn't ship.
   return (
+    // The one fresh freeze on the frame, past the reach the rules allow -- see resolveViaSoleFreeze.
+    (frames ? allow(resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null) ??
     // The item rules answer before the damage check would, and where they are
     // wrong the true attacker is almost always swinging at the victim while
     // the player they credit stands 40 to 130 units away, holding an item

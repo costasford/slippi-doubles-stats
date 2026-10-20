@@ -60,9 +60,11 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > and 2d's turnip bouncing without changing state: 197,473 / 22, 30 open labelled and 3,478 / 1, 6 open flinchless;
 > and 2d's boomerangs by their state: 197,474 / 21, 30 open labelled and 3,478 / 1, 6 open flinchless; and section
 > 2's self-damage, a fighter's own move hurting them, no hit: 197,474 / 21, 30 open labelled and 3,478 / 1, 4 open
-> flinchless; and section 2's phantom half on its own freeze's count: **197,474 / 21, 30 open** labelled and **3,481 /
-> 0, 2 open** flinchless — **no flinchless hit wrong**, as no broken one is. The figures in this paragraph are the ones
-> before them.
+> flinchless; and section 2's phantom half on its own freeze's count: 197,474 / 21, 30 open labelled and 3,481 / 0, 2
+> open flinchless — no flinchless hit wrong, as no broken one is; and four narrow readings (20 Oct 2026) — 2d's cape
+> and sheet as props, 2e's signature turned down on its owner's own freeze and its one fresh freeze past the reach
+> table, and section 2's phantom on a held fighter: **197,478 / 17, 30 open** labelled and **3,481 / 0, 2 open**
+> flinchless. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -72,9 +74,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,474 / 21, 30 open | **3,481 / 0**, 2 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,478 / 17, 30 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,252 / 13, 45 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,254 / 13, 43 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -142,7 +144,9 @@ two open hits and leave one right answer open — the needle rule's, a needle co
 **92,252 / 13, 45 open** (`.cache/precision-0-600-ft.txt`). 2d's carry release changes nothing here
 (`.cache/precision-0-600-cr.txt`), nor 2e's exact tie (`.cache/precision-0-600-stx.txt`), nor 2d's turnip bounce
 (`.cache/precision-0-600-tb.txt`), nor 2d's boomerangs (`.cache/precision-0-600-bx.txt`), nor section 2's self-damage
-(`.cache/precision-0-600-sd2.txt`), nor section 2's phantom timer (`.cache/precision-0-600-pt.txt`).
+(`.cache/precision-0-600-sd2.txt`), nor section 2's phantom timer (`.cache/precision-0-600-pt.txt`). The four narrow readings of 20 Oct 2026 answered two
+open hits there, both right — a cape no longer standing in the freeze rule's way, and the one fresh freeze past the
+reach table: 92,254 / 13, 43 open (`.cache/precision-0-600-x4.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -382,6 +386,13 @@ and at least one candidate is frozen by a hit of their own, prefer those — has
 measured target of up to 14 hits and does not fire on projectile hits, where no
 candidate is frozen.
 
+> **Measured since** (20 Oct 2026; 2e, "The one fresh freeze, past the reach table"). A candidate whose freeze
+> only counts down can still have landed: over the scoreable replays 361 of 173,528 fresh-freezing hits came from an
+> attacker whose own freeze only counted down, a hitbox catching a second fighter while its owner stays frozen
+> (`scripts/probe-countdown-landing.mjs`). So the preference as written would credit away from those. What does
+> hold is narrower — the one fresh freeze on the frame with nothing else to have come from — and it is built, past
+> the reach table only.
+
 It is also exactly the shape of change this file has recorded failing twice: a
 freeze-based rule in the grab branch went 3,798/11 to 3,796/13, and the veto
 episode cost a good change. So it wants a full-corpus net and nothing less.
@@ -391,6 +402,10 @@ not rule out "and this victim too", because one hitbox catching two players is
 precisely what `sharedVictim` is. Separating the two needs the damage arithmetic —
 if the other victim lost the same amount, one hitbox hit both — and that is the
 multi-contributor model rather than a veto.
+
+> **One read since by the freeze** (20 Oct 2026; 2e, "A signature whose owner froze for a smaller hit"): where the
+> one signature's owner froze afresh for less than the victim's freeze allows, their hit was the smaller one, and the
+> victim's came from somebody else (20250425T162559 f1818).
 
 ### What else the second pass settled, so none of it is retried blind
 
@@ -476,22 +491,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ptd`, `.cache/ledger-full-ptd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-x4d`, `.cache/ledger-full-x4d.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 4 | 10 | – | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 2 | 1 | – / 1 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 21 | 30 | – / 2 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 4 | 10 | – | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 17 | 30 | – / 2 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -576,7 +591,11 @@ error from the items, a Young Link's that exact damage had given a Pikachu (2026
 2's self-damage took two from the hits with no freeze, a Mr. Game & Watch's Judge 1 hurting him for 12 each time,
 which were never hits at all. And section 2's phantom timer took three from the hits with no freeze — the last
 flinchless error (20260805T214917 f11031) and two open hits — each a phantom's half landing on its own freeze's count
-with a later freeze in between.
+with a later freeze in between. And four narrow readings took four errors: from the guesses a Dr. Mario's sheet
+that vanished when he was hit (2d, a prop with no hitbox; 20260625T194731 f4703), a Ness's signature whose own freeze
+was too short for the victim's (2e; 20250425T162559 f1818) and a Marth's forward tilt past the reach table, the one
+fresh freeze on its frame (2e; 20250421T204258 f6599); and from the hits with no freeze a Shine's phantom on a held
+Jigglypuff that the pairing gave her holder (section 2; 20260803T165148 f5686).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -860,6 +879,18 @@ or the rules learn them.
    replays, the record naming the phantom's attacker on 16. Flinchless **3,481 / 0, 2 open**: the last flinchless
    error fixed and two open hits answered, the rejected countdown-wide fix's hit among them; nothing made worse.
    The ledger 56 → 53.
+30. **Mario's cape and Dr. Mario's sheet are props** (20 Oct 2026; 2d). The items carry no hitbox, read off the disc;
+   the damage is the fighter's own, on frames 12-14 of the Super Sheet, and the item vanishes when its owner is hit.
+   A vanished sheet had taken a Captain Falcon's tilt (20260625T194731 f4703). Fixed, and one open hit answered over
+   replays 1-600.
+31. **A signature whose owner froze for a smaller hit** (20 Oct 2026; 2e). The one signature on the frame stands
+   down where its owner's own fresh freeze is too short for the victim's (20250425T162559 f1818).
+32. **The one fresh freeze, past the reach table** (20 Oct 2026; 2e). The one fighter frozen afresh and unhurt, with
+   nothing else on the frame to have frozen them, is the attacker — 198 of 198 past the reach the rules allow, by
+   probe before it was built — answered past reach only (20250421T204258 f6599, and an open hit over replays 1-600).
+33. **A phantom on a held fighter** (20 Oct 2026; section 2). The phantom rules asked in the held branch, before the
+   pairing that gave a held fighter's phantom half to the holder (20260803T165148 f5686).
+   Together, labelled **197,478 / 17, 30 open**; nothing anywhere made worse. The ledger 53 → 49.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -877,7 +908,8 @@ The list this replaced, kept because its items are still the leads the ledger ra
 - the launch residue near 0.17 (section 2c, "What is still open"), not yet understood;
 - leads with a population attached that nobody has built or netted: a rule for
   `sharedVictim` frames on Melee's largest-knockback pick (item 4), the global "your
-  hitbox did not land" preference (the third pass), the side rule as positive evidence
+  hitbox did not land" preference (the third pass; *measured since, 20 Oct 2026, and unsound as written — a
+  countdown does not rule a fighter out — while the narrower one fresh freeze is built, 2e*), the side rule as positive evidence
   (8c), 8f's two flags, and 8h's state bit flags — *defender in hitlag* above all — and
   hitstun reading, which the replays record and nothing here has ever read;
 - the launch rules scoring lower on replays 1-600 than on the scoreable set (section 2c),
@@ -1183,6 +1215,27 @@ wrong.**
 phantom rule reads, half of a Ganondorf's down smash's 8 at 1.00 landing as its freeze ran out, but 33.3 units from
 the Ganondorf, past the rule's 30 (the down smash has no measured reach). A fighter lying down reaches along the
 floor from their position; widening the radius without reading that would be tuning.
+
+### A phantom on a held fighter — shipped
+
+*20 Oct 2026, from the hits with no freeze.* 20260803T165148 f5686: a Fox's Shine froze a Jigglypuff a Falco held, for
+4 on f5682 without damage, the record moving to the Shine, and 1.17 landed on f5686 as that freeze ran out — the
+Shine's 5 at about 0.94, halved for the phantom and halved again for the hold. The phantom rules read exactly that,
+but on the general path, and a held fighter's hit goes through the held branch, whose pairing gave it to the Falco.
+
+**Built:** the three phantom rules (`resolveViaPhantomHit`, `resolveViaPhantomExactDamage`, `resolveViaPhantomTimer`)
+asked in the held branch after exact damage, before the pairing. Measured with the other three (`.cache/full-x4` against
+`.cache/full-ptd`), every answer compared and each changed one put to the change that made it by re-running the hit
+under each alone: f5686 right, and two right answers the pairing had
+given moved here, the same player; over the older replays five more so. Six broken hits, which carry no record to
+score, moved from the holder to the fighter whose phantom froze the held one, the game crediting that fighter on
+the freeze's first frame. Two were read through: 20221121T223639 f1388, a Sheik's down smash that dealt a Jigglypuff
+11.83 (12 at 0.986) on f1384 and froze a held Mario 3 on f1385, 2.96 — a quarter of 11.83 — landing as that freeze
+ran out; and 20220816T134134 f1450, a held Donkey Kong frozen 5 as a Jigglypuff began Rest, 6.58 landing as it ran
+out. One of the six put that Jigglypuff's move into her stale queue — `src/staleMoves.mjs` takes a broken hit's
+attacker from this resolver — and six of her later hits in the game then divide out exactly, exact damage naming her
+where move timing had (20220621T211355 f4718, then f5037 to f6456). Nothing anywhere turned wrong or open.
+`SDS_NO_HELD_PHANTOM=1` turns it off.
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 
@@ -2801,6 +2854,31 @@ it off.
 
 The ledger: 59 → **58** (`.cache/ledger-full-bxd.txt`), the items 15 → 14.
 
+### Mario's cape and Dr. Mario's sheet: props, not projectiles — shipped
+
+*20 Oct 2026, from the guesses (`guessIdle`).* 20260625T194731 f4703: a Captain Falcon's down-angled forward tilt
+took a Samus and a Dr. Mario for 10.00 each, both freezing 6 with the Falcon. The item rule gave the Samus's to the
+Dr. Mario, whose sheet — item 84 — vanished beside her on that frame, and which the projectile table listed at 10
+and 12 (SSBWiki's figure, seen on 12 hits over 700 replays).
+
+**What the disc says.** Mario's cape and Dr. Mario's sheet are one item's two kinds (`It_Kind_Mario_Cape` 83,
+`It_Kind_DrMario_Sheet` 84, `it/forward.h` at 79b13a3; `itmariocape.c`, two states playing two descriptions), and
+neither creates a hitbox in either description (`scripts/read-item-scripts.mjs`: `PlMr.dat` article 2, `PlDr.dat`
+article 3). The damage is the fighter's own — hitboxes on bone 42 on frames 12-14 of states 345 and 346, 12 and 10
+(`framedata-disc.json`) — which the fighter rules read. And the item goes when its owner leaves the special
+(`ftMr_SpecialS_RemoveCape` calls `it_802B2674`), as a hit on him makes him do: on f4703 the Dr. Mario was five
+frames into his aerial Super Sheet, seven short of its hitboxes, and the Falcon's tilt took him out of it.
+
+**Built:** `isProp`, read wherever a stuck needle is (the item rule, projectile proximity, exact damage's items, the
+item tip) and by the freeze rule's guard against an item beside the victim, which a cape had been holding shut.
+Measured with the other three (`.cache/full-x4` against
+`.cache/full-ptd`), every answer compared and each changed one put to the change that made it by re-running the hit
+under each alone: f4703 right, by exact damage; over replays 1-600 an open hit answered (20221207T191601
+f2050, the freeze rule no longer stopped by a cape) and five right answers moved, four to the freeze rule for the same
+reason, each to the same player; over the older replays two more so. Nothing anywhere turned wrong or open.
+`SDS_NO_CAPE_PROP=1` turns it off. The sheet's line in the projectile table's comment is marked superseded where it
+stands.
+
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
 > **Heading changed.** This read "measured, and not yet understood". What the ceiling
@@ -3823,6 +3901,29 @@ pummels had been filed there.
 - a Marth thrown by a Peach whom a Jigglypuff's forward aerial caught on two different
   hitboxes — 12 on the Peach, 10 halved plus 3 on the Marth — which the same-hitbox reading
   cannot see;
+  *measured since (20 Oct 2026), not built:* exact damage credits it to the Peach, whose
+  release is 8 as well (20260629T220158 f1901). Refusing a thrower's release where the thrower
+  took damage on the frame and the thrown fighter froze afresh fixed it and nothing else over the
+  scoreable replays, but lost four right answers over the older ones (`.cache/full-thg`: replays
+  600-1700 171,082 / 36 → 171,081 / 36, 3000-5356 352,100 / 69 → 352,097 / 71), and was deleted.
+  Three of the four are a throw hit on the frame it let go. A throw lets go of its victim in
+  `ftCo_800DD724`, which its animation callback runs, on the frame its script's command 20 with
+  index 0 sets `throw_flags_b3` (`ftCo_Throw.c`, `ftaction.c` at 79b13a3). Read off the disc
+  (`scripts/dump-subaction.mjs`), that is script frame 15 of Peach's forward throw, 20 of Captain
+  Falcon's down throw and 24 of Sheik's forward throw, and each of the three throwers was
+  reaching it on the frame they were hit (20220426T132438 f3235, 20220423T233825 f9032,
+  20230101T224007 f10769), the thrown fighter taking the release — 8, 7 at 0.94 and 2 — and the
+  record naming the thrower; f1901's Peach was reaching only 12. That the release runs before
+  the frame's hits resolve is inferred from those three, not traced through the frame loop. The
+  fourth (20220608T222534 f7605) is a Sheik at frame 9 of her down throw's 36, Rested, the thrown
+  Fox not hit: 2.94 is a 3 at 0.98, and her down throw's release and slot-1 hitbox are both 3,
+  so the holder's either way. The gate that follows reads each throw's release frame and the
+  thrower's animation frame on the hit — some throws run at a rate set by the victim's weight
+  (Captain Falcon's down throw advanced 1.67 a frame here); not built. Refusing the release on
+  the thrown fighter's freeze alone, as the throw rule refuses it, was measured first
+  (`.cache/full-rfg`): 197,474 / 21, 30 open → 197,448 / 34, 43 open — a release also freezes
+  its thrown fighter whenever their body hits somebody on the way, and this branch was right on
+  those;
 - the Jigglypuff above, whose launch says the transfer ran, but whose 7.45 is either the
   Shine halved (2.45) plus 5.00, which no slot holds, or the Shine unhalved (4.90) plus a
   throw's 3 staled to 0.85, which needs the halving and the Shine's electric freeze both lost
@@ -3955,6 +4056,68 @@ read, keeping 1.5 times where it is not (`projectileDamage` and the functions be
   past 600 (485 right against `lastHitBy` → 493) — and the per-method shifts it finds equal
   both harnesses' line for line, so nothing outside those hits moved.
 - **The ledger** goes from 163 to 160, all three from the item class.
+
+### A signature whose owner froze for a smaller hit — shipped
+
+*20 Oct 2026, from the guesses (`guessBusy`).* 20250425T162559 f1818: a Ness's forward aerial landed 2.07 on a Captain
+Falcon and on a Jigglypuff, freezing the Ness 3, on the frame the Falcon's neutral aerial landed 8.44 on a Donkey Kong,
+who froze 5. The landed signature saw one fighter whose record had moved, the Ness, and named him.
+
+**The freeze says otherwise.** The victim freezes for the largest damage among the frame's hits (`x183C_applied`,
+`ftColl_80076640`), and an attacker as long as the victim of their hit — the victim half again for an electric hit,
+shorter for a crouch (`freezeLongEnough`, as the freeze rule reads it). The Ness's 3 is a hit under 3; the Donkey
+Kong's 5 a hit of 6 to 8, from somebody else. The rule's two damage-based refinements were measured and rejected
+because a two-hit frame's damage is a sum (its comment); the freeze is one hit's.
+
+**Built:** the landed signature stands down where its one signature's owner froze afresh on the frame for less
+than the victim's freeze allows. Measured with the other three (`.cache/full-x4` against
+`.cache/full-ptd`), every answer compared and each changed one put to the change that made it by re-running the hit
+under each alone: f1818 right, by the launch rule; over the older replays one right answer
+moved to the launch rule, the same player. Nothing anywhere turned wrong or open. `SDS_NO_SIGNATURE_FREEZE=1`
+turns it off.
+
+### The one fresh freeze, past the reach table — shipped
+
+*20 Oct 2026, from the guesses (`guessIdle`).* 20250421T204258 f6599: a Marth's forward tilt took a Donkey Kong for
+13.00 at 38.1 units, both freezing 7, the only damage on the frame. Move timing gave it to a Captain Falcon still
+frozen from hitting a Sheik three frames before, his up aerial out and in reach, the Marth being past the 36.6 his
+forward tilt's reach entry allows (`src/data/move-reach.json`: the third-farthest clean connect measured, plus 0.5, so
+the farthest two are past it by construction).
+
+**A countdown does not rule a fighter out.** `Fighter_procCollResolve` (`ft/fighter.c` at 79b13a3) sets a fighter's
+hitlag from the damage they dealt that frame, which reads as though a frozen attacker's landing hit would restart
+their freeze. Measured (`scripts/probe-countdown-landing.mjs`, every scoreable replay): of 173,528 hits that froze
+their victim afresh, the named attacker's own freeze started or restarted on 173,157, was absent on 14,010 —
+projectiles and throws — and only counted down on **361**, 173 of them still in the move that froze them and having
+hurt somebody else when it began: a hitbox catching a second fighter while its owner stays frozen, as `ownHitlag`'s
+comment records. So the Falcon's countdown did not show he landed nothing, and the third pass's "your hitbox did not
+land" preference would be wrong on those.
+
+**The fresh freeze does.** A fighter frozen afresh and unhurt, on a frame where the only fighter hurt is this
+victim — no shield frozen, nobody recoiling from a clank, no item about — has nothing else to have landed on.
+Measured before it was built (`scripts/probe-sole-connector.mjs`, every scoreable replay): where the victim froze
+afresh for one hit's damage, exactly one other fighter froze afresh unhurt, nobody else was hurt, no shield froze and
+nobody clanked, that fighter's freeze fitting the victim's, the record names them on **198 of 198** past the reach the
+rules allow with no item near, and 13 of 13 with one; in reach, on 143,942 of 143,966, the 24 thrown bodies and
+holders frozen with the fighter they hold, which the game credits elsewhere.
+
+**Built:** `resolveViaSoleFreeze`, first on the general path, past reach only and with no item near, as the probe
+found it. Measured with the other three (`.cache/full-x4` against
+`.cache/full-ptd`), every answer compared and each changed one put to the change that made it by re-running the hit
+under each alone: it answers 189 labelled hits over the scoreable replays, every one right — f6599, and 188 the landed
+signature, the launch, exact damage and move timing had right already; over replays 1-600 an open hit answered
+(20221212T174632 f2291) and 81 right answers moved, over the older replays 511, the same player each. Nothing
+anywhere turned wrong or open. `SDS_NO_SOLE_FREEZE=1` turns it off.
+
+**Read beside it, not built.** Two errors past the reach table that it does not reach. 20250428T192741 f8331: a
+Marth's back aerial on a Ganondorf at 34.0 units — the back aerial has no reach entry, so 30 — on a frame the other
+Marth took 24.52 and froze 7, at least two hits, so the far Marth's freeze does not single the Ganondorf out (whose
+the other Marth's hits were is not read); exact damage gave it to that other Marth, his forward aerial on its first
+active frame (4 of 4-7) 20.5 units off. 20260722T122912 f9845: a Falco's
+forward tilt on a Jigglypuff a Marth held, 30.4 units off — the tilt has no entry either — its 9 halved to 4.50, the
+Marth frozen with her (2b's shared freeze); the pairing gave it to the Marth, though every Melee pummel is 3 and none
+deals 4.50. The reach table is measured body to body over every victim, so a big or a held victim's hurtbox sits
+further out than it assumes; reading that is geometry, not built.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
