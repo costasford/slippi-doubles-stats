@@ -6,7 +6,7 @@ import { DoublesComboComputer } from "./doublesComboComputer.mjs";
 import { DoublesStockComputer, DoublesInputComputer, DoublesActionsComputer } from "./doublesSimpleComputers.mjs";
 import { generateDoublesOverallStats } from "./doublesOverall.mjs";
 import { computeKnockouts } from "./doublesKnockouts.mjs";
-import { countMagnifyingGlass, attachGlassCharges } from "./magnifyingGlass.mjs";
+import { countMagnifyingGlass, attachGlassCharges, attachSelfDamage } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 import { Frames } from "@slippi/slippi-js";
 import { attachStateFlags, packPreFrames, attachFinalItems } from "./replayFlags.mjs";
@@ -42,6 +42,7 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
   attachStateFlags(rawFrames, flags);
   attachFinalItems(rawFrames, itemCopies);
   attachGlassCharges(rawFrames, settings.stageId);
+  attachSelfDamage(rawFrames, settings.players);
   attachCrouchAtHit(rawFrames, packPreFrames(rawFrames));
   // Only keep frames that are complete for every player — mirrors upstream's
   // FINALIZED_FRAME semantics. getFrames() can include partially-populated

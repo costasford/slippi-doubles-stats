@@ -54,6 +54,9 @@
 
 import { isDamaged, isGrabbed, isCommandGrabbed } from "@slippi/slippi-js";
 import { isOffscreen } from "./replayFlags.mjs";
+import { characters } from "@slippi/slippi-js";
+import { getSubactionIndex } from "./framedata.mjs";
+import selfDamageData from "./data/self-damage.json" with { type: "json" };
 
 const TICK_DAMAGE = 1;
 const EPSILON = 0.001;
@@ -527,8 +530,73 @@ function glassChargeOn() {
  * percent rose by less than a point, no point landed, and the rise is returned as it is.
  */
 export function hitDamage(now, was) {
-  const rise = now.percent - was.percent;
+  let rise = now.percent - was.percent;
+  // A fighter's own move's damage to them (attachSelfDamage) is no hit either.
+  if (now.selfDamage && selfDamageOn() && rise > now.selfDamage - EPSILON) {
+    rise -= now.selfDamage;
+    if (Math.abs(rise) < EPSILON) return 0;
+  }
   if (!now.glassCharge || !glassChargeOn() || !(rise > TICK_DAMAGE - EPSILON)) return rise;
   const left = rise - TICK_DAMAGE;
   return Math.abs(left) < EPSILON ? 0 : left;
+}
+
+// Damage a fighter's own move deals them, with no hit. A subaction script command (id 51, ftAction_80072BF4 in
+// ft/ftaction.c at 79b13a3) calls Fighter_TakeDamage_8006CC7C on the fighter running it: no hit is registered, no
+// hitlag, and the record keeps whatever it last held. Read off the disc for every fighter
+// (scripts/read-self-damage.mjs, src/data/self-damage.json): Mr. Game & Watch's Judge 1, 12 on its frame 16; Roy's
+// neutral special's end, 10 on frame 9; Pichu's forward smash, two aerials and a landing, pummel, forward throw and
+// every special, 1 to 3; Kirby's copies of two of those. The harness scored a Game & Watch's Judge 1 as a hit by
+// whoever the stale record named (20260804T190336 f3036, 20250416T210916 f807: 12.00, no freeze, no state change,
+// the record unmoved). attachSelfDamage marks the frame the command runs -- the fighter's animation counter
+// reaching its frame in the state that plays the subaction -- and hitDamage takes the amount off, as it takes the
+// glass's point; isSelfDamage tells the resolver ("self-damage", the fighter's own), the flinchless hits and the
+// harness that a frame whose whole damage was it is no hit. Checked first over every replay
+// (scripts/probe-self-damage.mjs): 4 frames marked, the percent rising by exactly the self-damage on all 4 -- the
+// two Judge 1s and a Roy's neutral special twice.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=self-damage, 20 Oct 2026, .cache/full-sd2 against the default
+// at 3859072), every answer compared: flinchless 3,478 / 1, 6 open -> 3,478 / 1, 4 open, the two Judge 1s taken out
+// of the scored population as no hit; every other answer anywhere the same. SDS_NO_SELF_DAMAGE=1 turns it off.
+function selfDamageOn() {
+  return process.env.SDS_NO_SELF_DAMAGE !== "1";
+}
+
+/** Whether the whole of a frame's damage was the fighter's own move's (attachSelfDamage): no hit at all. */
+export function isSelfDamage(now, was) {
+  if (!now?.selfDamage || !was || !selfDamageOn()) return false;
+  return Math.abs(now.percent - was.percent - now.selfDamage) < EPSILON;
+}
+
+/** Marks each post on whose frame the fighter's own move damaged them (post.selfDamage, the amount). */
+export function attachSelfDamage(frames, players) {
+  if (!frames || !players?.length) return frames;
+  const keys = Object.keys(frames)
+    .map(Number)
+    .sort((a, b) => a - b);
+  for (const player of players) {
+    const name = player.characterId == null ? null : characters.getCharacterInfo(player.characterId)?.name;
+    const table = name ? selfDamageData.characters[name] : null;
+    if (!table) continue;
+    const port = player.playerIndex;
+    for (const k of keys) {
+      const now = frames[k]?.players?.[port]?.post;
+      if (!now) continue;
+      delete now.selfDamage;
+      const subaction = getSubactionIndex(name, now.actionStateId);
+      const entries = subaction == null ? null : table[subaction];
+      if (!entries) continue;
+      const was = frames[k - 1]?.players?.[port]?.post;
+      const counter = Math.floor(now.actionStateCounter ?? -1);
+      // A state entered fresh starts its counter over; one entered mid-animation -- a Judge swapping between its
+      // ground and air states, which keeps the frame (ftGw_SpecialS_GroundToAir) -- carries the count on, and the
+      // command has run already.
+      const fresh = !was || (was.actionStateId !== now.actionStateId && counter <= 1);
+      const before = fresh ? -1 : Math.floor(was.actionStateCounter ?? -1);
+      let amount = 0;
+      for (const entry of entries) if (counter >= entry.frame && before < entry.frame) amount += entry.damage;
+      if (amount) now.selfDamage = amount;
+    }
+  }
+  return frames;
 }

@@ -79,7 +79,7 @@ documented it in forty lines.
 | the damage on the frame a move is on — each disc window's damage (`getMoveDamageWindows`), read off the attacker's counter by every damage test (`damagesOutOn`; a frozen fighter's counter stands still, `counterOneFrameOn`) | `src/framedata.mjs`; `src/resolveAttacker.mjs` |
 | every attribution rule, and the ablation hooks | `src/resolveAttacker.mjs` (4,000 lines) |
 | hits that cause no hitstun | `src/doublesFlinchless.mjs` |
-| damage nobody dealt (the off-camera tick) | `src/magnifyingGlass.mjs` |
+| damage nobody dealt — the off-camera tick, and a fighter's own move hurting them (`attachSelfDamage`, `isSelfDamage`) | `src/magnifyingGlass.mjs`; the self-damage read off the disc by `scripts/read-self-damage.mjs` into `src/data/self-damage.json` |
 | the frames the glass charges (`attachGlassCharges`), and a hit's damage with its point taken off (`hitDamage`) | `src/magnifyingGlass.mjs` |
 | the post-frame's state-bit flags, which slippi-js skips (offscreen, hitlag, holding...) | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.flags.v8` |
 | the character a fighter is on each frame (Zelda and Sheik transform), `charactersOnFrame` | `src/replayFlags.mjs`; the byte kept beside the frame cache as `.cache/frames/*.chars.v8` |

@@ -1077,6 +1077,20 @@ export function getMoveHitFrameWindows(characterName, actionStateId) {
  *
  * @returns {{ totalFrames: number, windows: { start: number, end: number, damage: number }[] } | null}
  */
+/**
+ * The subaction (submotion index) an action state plays -- the index the disc's scripts and framedata.json key moves
+ * by -- or null where neither the universal moves' keys nor the special-state table name one.
+ */
+export function getSubactionIndex(characterName, actionStateId) {
+  const keys = universalKeys(characterName, actionStateId);
+  if (keys) {
+    const moves = movesFor(characterName);
+    for (const key of keys) if (typeof moves?.[key]?.subactionIndex === "number") return moves[key].subactionIndex;
+    return null;
+  }
+  return specialSubaction(characterName, actionStateId);
+}
+
 export function getMoveDamageWindows(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves || actionStateId === PUMMEL_STATE) return null;

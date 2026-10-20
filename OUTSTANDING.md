@@ -58,8 +58,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > and 2d's Donkey Kong carry released: 197,465 / 22, 38 open labelled and 3,478 / 1, 6 open flinchless; and 2e's
 > exact knockback tie going to the lower index: 197,472 / 22, 31 open labelled and 3,478 / 1, 6 open flinchless;
 > and 2d's turnip bouncing without changing state: 197,473 / 22, 30 open labelled and 3,478 / 1, 6 open flinchless;
-> and 2d's boomerangs by their state: **197,474 / 21, 30 open** labelled and **3,478 / 1, 6 open** flinchless. The
-> figures in this paragraph are the ones before them.
+> and 2d's boomerangs by their state: 197,474 / 21, 30 open labelled and 3,478 / 1, 6 open flinchless; and section
+> 2's self-damage, a fighter's own move hurting them, no hit: **197,474 / 21, 30 open** labelled and **3,478 / 1, 4
+> open** flinchless. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -69,7 +70,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,474 / 21, 30 open | 3,478 / 1, 6 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,474 / 21, 30 open | 3,478 / 1, 4 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,252 / 13, 45 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -138,7 +139,8 @@ two open hits and leave one right answer open — the needle rule's, a needle co
 92,250 / 13, 47 open (`.cache/precision-0-600-if.txt`). 2d's Firefox travel answers two open hits:
 **92,252 / 13, 45 open** (`.cache/precision-0-600-ft.txt`). 2d's carry release changes nothing here
 (`.cache/precision-0-600-cr.txt`), nor 2e's exact tie (`.cache/precision-0-600-stx.txt`), nor 2d's turnip bounce
-(`.cache/precision-0-600-tb.txt`), nor 2d's boomerangs (`.cache/precision-0-600-bx.txt`).
+(`.cache/precision-0-600-tb.txt`), nor 2d's boomerangs (`.cache/precision-0-600-bx.txt`), nor section 2's self-damage
+(`.cache/precision-0-600-sd2.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -470,22 +472,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-bxd`, `.cache/ledger-full-bxd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-sdd`, `.cache/ledger-full-sdd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 4 | 10 | – | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 2 | 1 | 1 / 5 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 21 | 30 | 1 / 6 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 2 | 1 | – | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 4 | 10 | – | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 3 | 6 | – | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 2 | 1 | 1 / 3 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 5 | – | – | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 21 | 30 | 1 / 4 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -566,7 +568,9 @@ release took five from the hits with no freeze, each a fighter a Donkey Kong car
 2e's exact tie took seven from two hits on one frame: two fighters' hits of equal knockback, the lower index
 credited, as the game's damage log keeps the first. And 2d's turnip bounce took one from the items, a dropped
 turnip that bounced off its victim without changing state (20260714T205036 f1755). And 2d's boomerangs took an
-error from the items, a Young Link's that exact damage had given a Pikachu (20260708T171814 f7141).
+error from the items, a Young Link's that exact damage had given a Pikachu (20260708T171814 f7141). And section
+2's self-damage took two from the hits with no freeze, a Mr. Game & Watch's Judge 1 hurting him for 12 each time,
+which were never hits at all.
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -840,6 +844,10 @@ or the rules learn them.
    the outbound one a thrown item's — its speed term and deceleration off the disc too. Labelled **197,474 / 21, 30
    open**, an error fixed; thirteen open hits and an error more on the older replays; nothing scored made worse.
    The ledger 59 → 58.
+28. **A fighter's own move hurting them** (20 Oct 2026; section 2, "A fighter's own move hurting them"). A script
+   command (`ftAction_80072BF4`) damages the fighter running it, with no hit; read off the disc for every fighter.
+   Two open flinchless hits were a Game & Watch's Judge 1, scored against a stale record; now no hit, the
+   fighter's own. Flinchless **3,478 / 1, 4 open**; nothing else changed. The ledger 58 → 56.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -941,10 +949,13 @@ straight back. Every applied exception prints on every run. The bar is written a
 the top of the file: the damage must be attributable to exactly one player by a
 figure the frame data supplies, and impossible for the player the record names.
 
-## 2. Flinchless — one error, and 6 hits nobody is credited for
+## 2. Flinchless — one error, and 4 hits nobody is credited for
 
 > **Heading changed** (15 Oct 2026). It read "two errors, and 8 hits nobody is credited for" until 2d's item tip
 > hit answered one of the errors and two of the eight.
+>
+> **Heading changed again** (20 Oct 2026). It read "one error, and 6 hits" until two of the six turned out to be no
+> hits at all — a Mr. Game & Watch's own Judge 1 hurting him ("A fighter's own move hurting them", below).
 
 Over every scoreable replay: **3,513 flinchless hits, 3,468 right, 1 wrong, 42
 left open — and 33 of those 42 carry a valid `lastHitBy`**, so the replay answers
@@ -1087,6 +1098,40 @@ reasoning that set `STALE_DAMAGE_FLOOR` to 0.55.
 > so are two of the eight: a Samus super missile's half, 5.00 (20250420T135401 f6315), and a Sheik Vanish's,
 > 5.00 (20250416T202436 f8720). All three are answered by `resolveViaItemTipHit`. One error, the phantom's half
 > on the shielding Falco, and six open hits are left (`.cache/full-itd`).
+
+### A fighter's own move hurting them: Judge 1 — shipped
+
+*20 Oct 2026, from the hits with no freeze.* Two of the six open flinchless hits, 20260804T190336 f3036 and
+20250416T210916 f807, were the same thing: a Mr. Game & Watch whose percent rose by exactly 12.00 with no freeze,
+no change of state, his counter running on, and his `lastHitBy` and `instanceHitBy` unmoved — the game registered
+no hit. The "truth" they were scored against was the record left over from an earlier hit. On the frame, his own
+Judge item (`It_Kind_GameWatch_Judge`, 120) appeared beside him, and his state was 355 and 364:
+`ftGw_MS_SpecialS1` and `ftGw_MS_SpecialAirS1` (`ftGameWatch/forward.h` at 79b13a3, the common states ending at
+341) — **Judge 1**.
+
+**Read off the disc.** A subaction script command, id 51 (`ftAction_80072BF4`, entry 41 of `ftAction_803C06E8`,
+`ft/ftaction.c` at 79b13a3), calls `Fighter_TakeDamage_8006CC7C` on the fighter running it — damage with no hit and
+no hitlag — its amount the command word's low 26 bits, signed. Judge 1's scripts (`PlGw.dat` subactions 297 and
+306) run it for **12 on frame 16**: the frame both Game & Watches were on. Every fighter's scripts, walked by
+`scripts/read-self-damage.mjs` into `src/data/self-damage.json`: Game & Watch's Judge 1; Roy's `SpecialNEnd` and
+`SpecialAirNEnd`, 10 on frame 9; Kirby's `PkSpecialN` (1) and `MsSpecialNEnd` (10) and their air forms; and Pichu's
+forward smash, forward and down aerials, down-aerial landing, pummel, forward throw and every special, 1 to 3.
+
+**Built:** `attachSelfDamage` (`src/magnifyingGlass.mjs`, beside the glass) marks the post on which a fighter's
+animation counter reaches such a command's frame in the state playing that subaction (`getSubactionIndex`, new in
+`src/framedata.mjs`) — not where a state entered mid-animation carries its counter on, as a Judge swapping between
+its air and ground states does; `hitDamage` takes the amount off as it takes the glass's point; and `isSelfDamage`,
+a frame whose whole damage it was, is no hit: the resolver gives it to the fighter (`"self-damage"`, as a recorded
+self-hit is `"self"`), the flinchless hits skip it, and the harness counts it apart and does not score it.
+Checked first (`scripts/probe-self-damage.mjs`, every replay): **4** frames marked, the percent rising by exactly
+the self-damage on all 4 — the two Judge 1s and a Roy's neutral special twice; a fifth, before the mid-animation
+case was read, was the same Judge 1 landing into its ground state at counter 24 (f815), the percent unmoved.
+Measured (`SDS_EXPERIMENTS=self-damage`, `.cache/full-sd2` against `.cache/full-bxd`), every answer compared:
+flinchless 3,478 / 1, 6 open → **3,478 / 1, 4 open**, the two taken out of the scored population; every other answer
+anywhere the same. Made the default (`.cache/full-sdd`, identical answer for answer); `SDS_NO_SELF_DAMAGE=1` turns
+it off.
+
+The ledger: 58 → **56** (`.cache/ledger-full-sdd.txt`), the hits with no freeze 9 → 7.
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 

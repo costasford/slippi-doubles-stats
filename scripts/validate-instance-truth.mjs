@@ -83,7 +83,7 @@ const onAHitFrame = (name, post) =>
   });
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
 const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
-const { isMagnifyingGlassTick, glassTickDiagnostics } = await import("../src/magnifyingGlass.mjs");
+const { isMagnifyingGlassTick, glassTickDiagnostics, isSelfDamage } = await import("../src/magnifyingGlass.mjs");
 const { replayLabel } = await import("./lib/replay-label.mjs");
 
 // Every answer, for netting two arms hit by hit rather than by their totals
@@ -130,6 +130,8 @@ const kinds = {
 };
 let games = 0;
 let selfRecorded = 0;
+// Damage a fighter's own move dealt them (src/magnifyingGlass.mjs, isSelfDamage): no hit, the record unmoved.
+let selfDamaged = 0;
 let selfDisagrees = 0;
 const unrecorded = { broken: [] };
 let instanceDisagreesWithLastHitBy = 0;
@@ -261,6 +263,10 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         flinchlessDiag.push(diagRow);
       }
       if (isGlass) continue;
+      if (isSelfDamage(post, prevPost)) {
+        selfDamaged++;
+        continue;
+      }
       const raw = post.lastHitBy;
       // A player's own attack landing on them (Link's bomb) is recorded as
       // such, and the resolver takes that as it is ("self"), so it's neither a
@@ -431,6 +437,7 @@ if (shardOut) {
       games,
       selfRecorded,
       selfDisagrees,
+      selfDamaged,
       instanceDisagreesWithLastHitBy,
       noPlayer: [...noPlayer],
       kinds: Object.fromEntries(Object.entries(kinds).map(([name, k]) => [name, { hits: k.hits, noTruth: k.noTruth, unresolved: k.unresolved, byMethod: [...k.byMethod] }])),
@@ -454,6 +461,7 @@ if (noPlayer.size) {
 }
 console.log(`instance names someone other than a valid lastHitBy: ${instanceDisagreesWithLastHitBy}`);
 console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${selfRecorded}; the instance names someone else on ${selfDisagrees}`);
+console.log(`frames a fighter's own move damaged them, no hit (isSelfDamage; not scored): ${selfDamaged}`);
 console.log(`broken hits with no hit recorded (not scored): ${unrecorded.broken.length} (written to instance-unrecorded.json)`);
 for (const s of disagreementSamples) console.log(`  ${s}`);
 for (const [name, kind] of Object.entries(kinds)) {

@@ -29,7 +29,7 @@
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js";
 import { resolveAttacker } from "./resolveAttacker.mjs";
-import { isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
+import { isMagnifyingGlassTick, isSelfDamage } from "./magnifyingGlass.mjs";
 
 /** Thrown, and carried-then-thrown, which is doubles-only and not upstream's. */
 function isThrown(actionStateId) {
@@ -67,6 +67,8 @@ export function computeFlinchlessHits(frames, frameKeys, settings) {
       if (!(damage > 0)) continue;
       if (isBeingHit(post.actionStateId)) continue;
       if (isMagnifyingGlassTick(post, before, { frames, frameNumber, playerIndex: victimIndex })) continue;
+      // Nor is a fighter's own move damaging them a hit (isSelfDamage).
+      if (isSelfDamage(post, before)) continue;
       const attributed = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
       hits.push({
         frame: frameNumber,

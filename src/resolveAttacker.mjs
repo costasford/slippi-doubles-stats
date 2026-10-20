@@ -34,7 +34,7 @@ import groundFrictionData from "./data/ground-friction.json" with { type: "json"
 import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
 import turnipFaces from "./data/turnip-faces.json" with { type: "json" };
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
-import { isMagnifyingGlassTick, hitDamage } from "./magnifyingGlass.mjs";
+import { isMagnifyingGlassTick, hitDamage, isSelfDamage } from "./magnifyingGlass.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -5352,6 +5352,11 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // and would get their own name here once something is known about them.
   if (playerIndices.length > 2 && isMagnifyingGlassTick(victimPost, frames?.[frameNumber - 1]?.players?.[victimIndex]?.post, { frames, frameNumber, playerIndex: victimIndex })) {
     return { index: null, method: "magnifying-glass" };
+  }
+  // The fighter's own move damaging them -- a Game & Watch's Judge 1, a Roy's neutral special's end (isSelfDamage,
+  // src/magnifyingGlass.mjs): theirs, as a recorded self-hit is ("self", below), and no hit by anyone.
+  if (isSelfDamage(victimPost, frames?.[frameNumber - 1]?.players?.[victimIndex]?.post)) {
+    return { index: victimIndex, method: "self-damage" };
   }
 
   const prevFrame = frames?.[frameNumber - 1];

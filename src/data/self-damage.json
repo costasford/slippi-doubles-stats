@@ -1,0 +1,158 @@
+{
+  "source": "Read off the disc (GALE01, v1.02, the user's own dump) by scripts/read-self-damage.mjs: every command 51 in every fighter's subaction scripts, the command that calls Fighter_TakeDamage_8006CC7C on the fighter running it (ftAction_80072BF4, index 41 of ftAction_803C06E8, ft/ftaction.c in doldecomp/melee at 79b13a3), its amount the low 26 bits, signed. Keyed by character, then subaction (the submotion index src/framedata.mjs keys moves by), each entry the animation frame the command runs on and the damage.",
+  "read": "2026-10-20",
+  "characters": {
+    "Roy": {
+      "298": [
+        {
+          "frame": 9,
+          "damage": 10
+        }
+      ],
+      "302": [
+        {
+          "frame": 9,
+          "damage": 10
+        }
+      ]
+    },
+    "Mr. Game & Watch": {
+      "297": [
+        {
+          "frame": 16,
+          "damage": 12
+        }
+      ],
+      "306": [
+        {
+          "frame": 16,
+          "damage": 12
+        }
+      ]
+    },
+    "Kirby": {
+      "461": [
+        {
+          "frame": 18,
+          "damage": 1
+        }
+      ],
+      "462": [
+        {
+          "frame": 18,
+          "damage": 1
+        }
+      ],
+      "468": [
+        {
+          "frame": 9,
+          "damage": 10
+        }
+      ],
+      "472": [
+        {
+          "frame": 9,
+          "damage": 10
+        }
+      ]
+    },
+    "Pichu": {
+      "62": [
+        {
+          "frame": 16,
+          "damage": 2
+        }
+      ],
+      "69": [
+        {
+          "frame": 10,
+          "damage": 1
+        }
+      ],
+      "72": [
+        {
+          "frame": 14,
+          "damage": 1
+        }
+      ],
+      "77": [
+        {
+          "frame": 0,
+          "damage": 1
+        }
+      ],
+      "245": [
+        {
+          "frame": 2,
+          "damage": 1
+        }
+      ],
+      "247": [
+        {
+          "frame": 10,
+          "damage": 1
+        }
+      ],
+      "295": [
+        {
+          "frame": 18,
+          "damage": 1
+        }
+      ],
+      "296": [
+        {
+          "frame": 18,
+          "damage": 1
+        }
+      ],
+      "299": [
+        {
+          "frame": 4,
+          "damage": 1
+        }
+      ],
+      "304": [
+        {
+          "frame": 4,
+          "damage": 1
+        }
+      ],
+      "306": [
+        {
+          "frame": 0,
+          "damage": 1
+        }
+      ],
+      "307": [
+        {
+          "frame": 13,
+          "damage": 3
+        }
+      ],
+      "309": [
+        {
+          "frame": 0,
+          "damage": 1
+        }
+      ],
+      "310": [
+        {
+          "frame": 13,
+          "damage": 3
+        }
+      ],
+      "314": [
+        {
+          "frame": 0,
+          "damage": 3
+        }
+      ],
+      "318": [
+        {
+          "frame": 0,
+          "damage": 3
+        }
+      ]
+    }
+  }
+}
