@@ -89,6 +89,7 @@ documented it in forty lines.
 | conversions and combos | `src/doubles{Conversion,Combo}Computer.mjs` |
 | the disc: FST, HSD archives, subaction scripts | `scripts/extract-hitboxes.mjs` |
 | the disc: one move's subaction script command by command, each with its frame — when a throw lets go (command 20, index 0), its slots' damage, a smash charge, self-damage | `scripts/dump-subaction.mjs` |
+| the frame every throw lets go of its victim on, and whether a throw had let go by a frame (`throwLetGo`: the thrower's counter advanced at the throw's rate) | `scripts/read-throw-release.mjs` into `src/data/throw-release.json`; read in `src/resolveAttacker.mjs` |
 | the disc: rebuilding the hitbox tables | `scripts/build-framedata-disc.mjs` |
 | the disc: `ftCommonData` and the stale slot values | `scripts/read-ftcommondata.mjs` |
 | the disc: each fighter's own attributes — traction, Kirby's star damage, the computed specials' figures, Peach's turnip faces and a thrown item's speed term (`ItemCommonData`) | `scripts/read-fighter-attributes.mjs` |

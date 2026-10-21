@@ -27,12 +27,13 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer, getMoveDamageWindows } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer, getMoveDamageWindows, getSubactionIndex } from "./framedata.mjs";
 import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
 import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
 import turnipFaces from "./data/turnip-faces.json" with { type: "json" };
+import throwReleaseData from "./data/throw-release.json" with { type: "json" };
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage, isSelfDamage } from "./magnifyingGlass.mjs";
 
@@ -186,7 +187,11 @@ function allow(result) {
 // SDS_NO_CAPE_PROP=1), a landed signature turned down where its owner's own fresh freeze is too short for the
 // victim's (resolveViaLandedSignature; SDS_NO_SIGNATURE_FREEZE=1), the one fresh freeze on the frame past the reach
 // the rules allow (resolveViaSoleFreeze; SDS_NO_SOLE_FREEZE=1), and the phantom rules asked for a held fighter before
-// the pairing (SDS_NO_HELD_PHANTOM=1). Nothing is gated on it at the moment.
+// the pairing (SDS_NO_HELD_PHANTOM=1). And a thrower hit before their throw let go, read off the disc's release
+// frames (throwLetGo; SDS_NO_THROWER_HIT_RELEASE=1), the item signature deferring to the two-hit rules on a two-hit
+// frame (SDS_NO_ITEM_SIGNATURE_TWO_HITS=1), a held fighter's exact half of another's hit (resolveViaHeldHalf;
+// SDS_NO_HELD_HALF=1), and a projectile on a thrown fighter on the frame the throw lets go
+// (resolveViaReleaseProjectile; SDS_NO_RELEASE_PROJECTILE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1244,6 +1249,32 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
   if (owners.size !== 1) return null;
   const [[owner, most]] = owners;
   if (damage > most * MOVE_DAMAGE_CEILING + 0.01 && !transferExplains(damage, 0, most * HELD_DAMAGE_SCALE * MOVE_DAMAGE_CEILING + 0.01, holdTransfer(now, prev, victimIndex, playerIndices, characterByIndex, owner))) return null;
+  // Where the freeze shows two hits and another fighter's hitbox landed on the frame, the item's was one of two, and
+  // the game credits the larger knockback (ftColl_8007A06C): the two-hit rules, which read that, are asked first. The
+  // victim freezes for the largest single hit's whole damage (x183C_applied), so a freeze shorter than one hit of the
+  // whole sum gives, at either reading of its whole number, is two hits -- an electric hit only lengthens a freeze, and
+  // a crouch, which shortens it, is left alone. 20260624T192409 f3312: a Peach's turnip bounced off a Fox (state 2 ->
+  // 1) as a Jigglypuff's back aerial landed on him, the Jigglypuff freezing 6 afresh and unhurt; the Fox took 18.06 and
+  // froze 6, a largest hit of 9 to 11 where one hit of 18 freezes 9; the record names the Jigglypuff, and the two-hit
+  // launch reads it. Where neither two-hit rule names anybody the item's owner stands, as the item can be the larger
+  // knockback and those rules do not read an item as a source: standing down there instead turned a right answer open
+  // (SDS_EXPERIMENTS=item-signature-two-hits, .cache/full-x3 against .cache/full-thr, 20 Oct 2026: 20221122T183012
+  // f355, a Peach turnip and a Jigglypuff's forward aerial on a Fox, the record naming the Peach), where three errors
+  // were fixed (f3312; 20220425T133159 f8032 and 20220615T234816 f1728, both scored against lastHitBy). The deferring
+  // form measured (.cache/full-x5 against .cache/full-x3, with the release-projectile rule, each changed answer put to
+  // its change): f355 back to the item's owner, right, the three fixes standing; nothing anywhere turned wrong or open.
+  // SDS_NO_ITEM_SIGNATURE_TWO_HITS=1 turns it off.
+  if (process.env.SDS_NO_ITEM_SIGNATURE_TWO_HITS !== "1" && !freezeCrouched(victimNow, victimBefore)) {
+    const oneHit = [lowerWhole(damage), nearestWhole(damage)].map((D) => hitlagForWhole(D, false, false));
+    const twoHits = oneHit.every((freeze) => victimNow.hitlagRemaining < freeze);
+    const another = playerIndices.some((i) => i !== victimIndex && i !== owner && connectedThisFrame(frames, frameNumber, i) === true);
+    if (twoHits && another) {
+      const twoHit =
+        resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex) ??
+        resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
+      if (twoHit) return twoHit;
+    }
+  }
   return { index: owner, method: "item-signature" };
 }
 
@@ -2942,6 +2973,170 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices,
   return { index: thrower, method: "throw" };
 }
 
+// Whether a thrower's throw had let go of its victim by this frame. A throw lets go in its animation callback
+// (ftCo_800DD724, ftCo_Throw.c at 79b13a3) on the frame its script runs command 20 with index 0, read off the disc for
+// every throw (src/data/throw-release.json, scripts/read-throw-release.mjs). So: the thrower's animation frame on the
+// frame before, advanced a frame at the throw's rate -- not at all while the thrower is still frozen, as a frozen
+// fighter's counter stands still until the frame their freeze runs out -- against that frame. The rate is the
+// counter's last advance in the throw (a Captain Falcon's down throw ran 1.67 a frame on a Jigglypuff,
+// 20220423T233825; ftCo_800DD398 sets a throw's rate as it starts). Null where it cannot be told.
+function throwLetGo(frames, frameNumber, throwerIdx, characterName) {
+  const was = frames[frameNumber - 1]?.players[throwerIdx]?.post;
+  if (!was || !characterName) return null;
+  const subaction = getSubactionIndex(characterName, was.actionStateId);
+  const release = subaction == null ? null : throwReleaseData.characters?.[characterName]?.[subaction]?.[0];
+  if (release == null) return null;
+  let rate = null;
+  for (let t = frameNumber - 1; t > frameNumber - OWN_HITLAG_LOOKBACK; t--) {
+    const a = frames[t]?.players[throwerIdx]?.post;
+    const b = frames[t - 1]?.players[throwerIdx]?.post;
+    if (!a || !b || a.actionStateId !== was.actionStateId || b.actionStateId !== was.actionStateId) break;
+    const step = a.actionStateCounter - b.actionStateCounter;
+    if (step > 0) {
+      rate = step;
+      break;
+    }
+  }
+  if (rate === null) return null;
+  const counter = was.actionStateCounter + ((was.hitlagRemaining ?? 0) >= 2 ? 0 : rate);
+  return counter >= release - 0.01;
+}
+
+// One hitbox on two fighters, halved on the held one. A hit on a held fighter is halved unless it is the holder's
+// (ftColl_800765F0, p_ftCommonData->x128), so where a held fighter took exactly half what a fighter not held took on
+// the same frame, and exactly one other fighter -- not holding anybody -- froze afresh and unhurt for that fighter's
+// hit, one hitbox of theirs caught both. 20250418T223237 f2704: a Sheik's up tilt, its late hitbox (4, frames 19-24 on
+// the disc) at 0.91, took a Falco for 3.64 and a Donkey Kong a Marth held for 1.82, the Sheik freezing 4 as the Falco
+// did, 32 units from the Donkey Kong -- past the 30 move timing allows a move with no reach entry -- and the pairing
+// gave the Donkey Kong's to the Marth. Measured before it was built (scripts/probe-held-half.mjs, every scoreable
+// replay, 20 Oct 2026): on a held fighter frozen afresh, where another fighter took exactly twice the damage, the one
+// fighter frozen for that hit is the one the record names on 116 of 116 (13 more had none). Asked in the held branch
+// after move timing and exact damage, before the pairing. Measured over the whole collection (.cache/full-x3 against
+// .cache/full-thr, with the item signature's two-hit test, each changed answer put to its change, 20 Oct 2026): it
+// answers f2704 alone, right, and changes nothing else anywhere -- every other hit of that shape is answered earlier,
+// most by the transfer frame. SDS_NO_HELD_HALF=1 turns it off.
+function resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_HELD_HALF === "1") return null;
+  const frame = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  const now = frame?.players[victimIndex]?.post;
+  const before = prev?.players[victimIndex]?.post;
+  if (!now || !before || !inRange(before.actionStateId, HELD_RANGE) || !freshHitlag(now, before)) return null;
+  const damage = hitDamage(now, before);
+  if (!(damage > 0)) return null;
+  const other = playerIndices.find((w) => {
+    if (w === victimIndex) return false;
+    const a = frame.players[w]?.post;
+    const b = prev.players[w]?.post;
+    return a && b && !inRange(b.actionStateId, HELD_RANGE) && Math.abs(hitDamage(a, b) - 2 * damage) <= 0.011;
+  });
+  if (other === undefined) return null;
+  const otherNow = frame.players[other].post;
+  const otherBefore = prev.players[other].post;
+  const fits = playerIndices.filter((x) => {
+    if (x === victimIndex || x === other) return false;
+    const a = frame.players[x]?.post;
+    const b = prev.players[x]?.post;
+    if (!a || !b || inRange(a.actionStateId, GRABBING_RANGE) || inRange(b.actionStateId, GRABBING_RANGE)) return false;
+    return connectedThisFrame(frames, frameNumber, x) === true && freezeMatchesVictimHitlag(frames, frameNumber, x, otherNow, otherBefore, characterByIndex);
+  });
+  return fits.length === 1 ? { index: fits[0], method: "held-half" } : null;
+}
+
+// A projectile landing on a thrown fighter on the frame the throw lets go. The throw lets go in the thrower's animation
+// update (throwLetGo), and the fighter takes the release and the projectile together -- the projectile unhalved, so
+// they are no longer held when its hit resolves -- and the record names the projectile's owner, as though the release
+// writes the thrower's credit and the projectile's hit, resolved later in the frame, its own (that order is inferred
+// from these, not traced through the frame loop). The freeze is the larger hit's: the projectile's on four of the five
+// below, and on f4913 the release's -- its laser at 0.89 by the stale table, 2.67, against the release's 3.00, freezing
+// 4 -- so the release counts in the frame's freeze while the credit is the projectile's (one hit, under the stale
+// table's factors; not traced in the decomp). Probed before it was built (scripts/probe-release-projectile.mjs, every
+// scoreable replay, 20 Oct 2026): on the frame the throw lets go, with another player's projectile spent beside the
+// thrown fighter and a fresh freeze, the record names the projectile's owner on 5 and the thrower on 3. On four of the
+// five the damage is the release, staled as the throw wrote it, plus the projectiles exactly -- 20260722T115750 f4913,
+// a Sheik's down throw's 3 and a Falco laser at 0.89, 3.00 + 2.67; 20260722T104617 f10197, a Falco's down throw's 1 and
+// a Sheik needle, 4.00; 20250414T233730 f535, a Fox's up throw's 2 at 0.94 and a Falco laser, 4.88; 20260629T192809
+// f8225, a Falco's back throw's 2 and three Sheik needles, 11.00 -- and the fifth is a turnip, which has no fixed
+// figure and which the item signature answers (20250417T204527 f9715); on the three the damage is not that (a
+// Jigglypuff's forward throw's own 5 and 7, releases alone). So: the release
+// plus one owner's projectiles of one kind, exactly, the victim's freeze the larger hit's. Measured over the whole
+// collection (.cache/full-x5 against .cache/full-x3, with the item signature's deferring form, each changed answer
+// put to its change, 20 Oct 2026): over the scoreable replays f4913 and f10197 right and f535 and f8225 answered, and
+// one right answer moved here, the same player; over the older replays ten open hits answered, every one the
+// record's, and three right answers moved here; nothing anywhere turned wrong or open. SDS_NO_RELEASE_PROJECTILE=1
+// turns it off.
+function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_RELEASE_PROJECTILE === "1") return null;
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const now = frame?.players[victimIndex]?.post;
+  const before = prev?.players[victimIndex]?.post;
+  if (!now || !before || !THROWN_STATES.includes(before.actionStateId) || !freshHitlag(now, before)) return null;
+  const pair = PAIRS[before.actionStateId];
+  const damage = hitDamage(now, before);
+  if (!pair || !(damage > 0)) return null;
+  let throwers = playerIndices.filter((t) => t !== victimIndex && pair.attackerStates.includes(prev.players[t]?.post?.actionStateId));
+  if (throwers.length > 1) throwers = disambiguateByGrabProximity(throwers, prev, victimIndex);
+  if (throwers.length !== 1) return null;
+  const thrower = throwers[0];
+  const throwerInfo = infoFor(characterByIndex?.get(thrower));
+  if (!throwerInfo || throwLetGo(frames, frameNumber, thrower, throwerInfo.name) !== true) return null;
+  const throwState = prev.players[thrower].post.actionStateId;
+  const release = getThrowReleaseDamage(throwerInfo.name, throwState);
+  const throwMove = moveIdOf(throwerInfo.name, throwState);
+  if (release == null || throwMove == null) return null;
+  const releaseFactors = [
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, throwMove),
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, throwMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+  ].filter((f) => f !== null);
+  const after = new Map((frame.items ?? []).map((it) => [it.spawnId, it]));
+  const spent = new Map();
+  for (const it of prev.items ?? []) {
+    const owner = it.owner;
+    if (owner == null || owner === victimIndex || owner === thrower || !playerIndices.includes(owner) || isStuckNeedle(it) || isProp(it)) continue;
+    const later = after.get(it.spawnId);
+    if (later && later.state === it.state) continue;
+    if (Math.hypot(it.positionX - before.positionX, it.positionY - before.positionY) > EXACT_VANISHED_ITEM_RADIUS) continue;
+    // Only a projectile with a figure: a Fox's or Falco's Blaster, the gun itself, goes when its owner is hit and
+    // deals nothing (projectileDamages has no figure for it, PROJECTILE_DAMAGES' comment).
+    const ownerName = infoFor(characterByIndex?.get(owner))?.name;
+    const shot = ownerName ? staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, it.spawnId) : null;
+    const figure = shot ? projectileDamages(ownerName, it.typeId, shot.moveId, it) : null;
+    if (!Array.isArray(figure) || !figure.length) continue;
+    if (!spent.has(owner)) spent.set(owner, []);
+    spent.get(owner).push(it);
+  }
+  const fits = [];
+  for (const [owner, items] of spent) {
+    const ownerInfo = infoFor(characterByIndex?.get(owner));
+    if (!ownerInfo || new Set(items.map((it) => it.typeId)).size !== 1) continue;
+    const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, items[0].spawnId);
+    if (!spawn || spawn.owner !== owner) continue;
+    const bases = projectileDamages(ownerInfo.name, items[0].typeId, spawn.moveId, items[0]);
+    if (!Array.isArray(bases) || !bases.length) continue;
+    const factors = [
+      staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+    ].filter((f) => f !== null);
+    const fit = bases.some((base) =>
+      factors.some((pf) =>
+        releaseFactors.some((rf) => {
+          const one = Math.fround(base * pf);
+          const let_go = Math.fround(release * rf);
+          // The freeze is the frame's largest hit's whole damage: the projectile's, or the release's where it is the
+          // larger -- f4913, its laser at 0.89 by the stale table (2.67) and the release 3.00, freezing 4.
+          const largest = Math.trunc(Math.max(one, let_go) + 1e-6) || 1;
+          if (hitlagForWhole(largest, false, freezeCrouched(now, before)) !== now.hitlagRemaining) return false;
+          for (let n = 1; n <= items.length; n++) if (Math.abs(let_go + n * one - damage) <= EXACT_DAMAGE_TOLERANCE) return true;
+          return false;
+        }),
+      ),
+    );
+    if (fit) fits.push(owner);
+  }
+  return fits.length === 1 ? { index: fits[0], method: "release-projectile" } : null;
+}
+
 // Did the throw's own hitbox connect with the thrown player as it let go of
 // them? Then the thrower froze on that frame too (see connectedThisFrame) and
 // is still throwing. Deciding it instead by whether the throw was on one of
@@ -4162,7 +4357,20 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       //   20230101T224007 f10769), so the thrown player had taken the release first; f1901's Peach was reaching
       //   only 12. The fourth (20220608T222534 f7605) is a Sheik's down throw at 9 of its 36, the Sheik Rested and
       //   the thrown Fox not hit, so the 2.94 is the slot-1 3 at 0.98 -- the holder's, as the branch said. The gate
-      //   that follows from it reads each throw's release frame off the disc; not built yet.
+      //   that follows from it reads each throw's release frame off the disc -- below.
+      //
+      // So: where the thrower took damage on this frame before their throw let go (throwLetGo), the thrown player was
+      // let go by the hit on the thrower, not by the throw -- the holder's slot-1 alone, the holder's, where they were
+      // not hit themselves; with a hit of their own besides, the hit's (2e's transfer frames). So where the damage is
+      // more than the slot-1 could be, it is not the release. Measured over the whole collection
+      // (SDS_EXPERIMENTS=thrower-hit-release, .cache/full-thr against .cache/full-x4d, 20 Oct 2026), every answer
+      // compared: one changed anywhere, f1901, wrong to right; the four older answers the gate above lost stand.
+      // SDS_NO_THROWER_HIT_RELEASE=1 turns it off.
+      const throwerNow = frames[frameNumber].players[otherIdx]?.post;
+      if (process.env.SDS_NO_THROWER_HIT_RELEASE !== "1" && throwerNow && hitDamage(throwerNow, was) > 0 && throwLetGo(frames, frameNumber, otherIdx, info.name) === false) {
+        const transfer = getHoldTransfer(info.name, was.actionStateId);
+        if (transfer && damage > Math.max(...transfer.damages) + 0.01) continue;
+      }
       const release = getThrowReleaseDamage(info.name, was.actionStateId);
       const moveId = moveIdOf(info.name, was.actionStateId);
       if (release === null || moveId === null) continue;
@@ -5708,6 +5916,10 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
         allow(resolveViaPhantomTimer(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
       if (phantom) return phantom;
     }
+    // One hitbox on two fighters, halved on the held one (resolveViaHeldHalf) -- before the pairing would give it the
+    // holder.
+    const heldHalf = frames ? allow(resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
+    if (heldHalf) return heldHalf;
     let candidates = others.filter((otherIdx) => {
       const other = frame.players[otherIdx]?.post;
       return other && inRange(other.actionStateId, GRABBING_RANGE);
@@ -5974,6 +6186,8 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   return (
     // The one fresh freeze on the frame, past the reach the rules allow -- see resolveViaSoleFreeze.
     (frames ? allow(resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null) ??
+    // A projectile on a thrown fighter on the frame the throw lets go -- see resolveViaReleaseProjectile.
+    (frames ? allow(resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null) ??
     // The item rules answer before the damage check would, and where they are
     // wrong the true attacker is almost always swinging at the victim while
     // the player they credit stands 40 to 130 units away, holding an item
