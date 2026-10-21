@@ -73,6 +73,8 @@
 //   a holder's transfer -- pushed as a throw's is (ftCo_Thrown.c).
 // - An attacker knocked into a damage state for no damage on the frame their
 //   hit lands, whose move the table read off the damage state, move id 1.
+// - A shot landing as its shooter freezes on a shield (20 Oct 2026): the shield hit pushes nothing, so the push is
+//   the shot's, not the move the shooter froze in (staleShieldShot, where the table pushes).
 // Shield hits do not push, as ftColl_80076CBC says: where the move had hit a
 // shield in the 600 frames before, the table that never pushes them gave the
 // damage on 7,003 of 7,123 hits. Measured over the whole collection, every
@@ -173,6 +175,9 @@ const stalePhantom = stalePushes;
 const staleSecondHit = stalePushes;
 const GUARD = [0xb2, 0xb6]; // GuardOn to GuardReflect; 0xb7 on are the downed states
 const SECOND_HIT_RADIUS = 40;
+// A shot landing as its shooter freezes on a shield (where the table pushes, below). SDS_NO_STALE_SHIELD_SHOT=1 turns
+// it off.
+const staleShieldShot = () => process.env.SDS_NO_STALE_SHIELD_SHOT !== "1";
 
 // Moves whose code calls ft_800892A0: a new attack instance when the state's
 // counter starts over.
@@ -402,7 +407,27 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             }
           }
           const attackerFroze = frozeFresh(attacker);
-          const item = attackerFroze ? null : projectileOf(attacker);
+          // An attacker frozen by a hit on a shield, which pushes nothing (ftColl_80076CBC), as a projectile of theirs
+          // lands on a victim out of their swing's reach: the push is the projectile's, not the move they froze in.
+          // 20260805T204047 f9960: a Falco's Shine hit a Ganondorf's shield 6.8 units off, both freezing 5, as a laser
+          // he had fired took his teammate Marth 57.6 units off for 2.49 -- 3 at 0.83, freezing 3, where a Falco Shine
+          // of 8 freezes 5 or more -- and the table pushed the Shine, so every Blaster factor after it in the game was a
+          // push too fresh (0.79 at f10699 where the laser landed at 0.75). Measured over the whole collection
+          // (SDS_EXPERIMENTS=stale-shield-shot, .cache/full-ssh against .cache/full-sbfd, 20 Oct 2026), every answer
+          // compared: f10699 answered, and four right answers in that game and one older moved to exact damage, the same
+          // player each; nothing anywhere turned wrong or open.
+          const shieldShot =
+            staleShieldShot() &&
+            attackerFroze &&
+            Math.hypot(frame.players[attacker].post.positionX - post.positionX, frame.players[attacker].post.positionY - post.positionY) > SECOND_HIT_RADIUS &&
+            game.playerIndices.some((q) => {
+              if (q === attacker || q === v) return false;
+              const qp = frame.players[q]?.post;
+              const qw = prev.players[q]?.post;
+              const ap = frame.players[attacker].post;
+              return !!qp && !!qw && inRange(qp.actionStateId, GUARD) && (qp.hitlagRemaining ?? 0) > 0 && !((qw.hitlagRemaining ?? 0) > 0 && qp.hitlagRemaining < qw.hitlagRemaining) && !(hitDamage(qp, qw) > 0) && Math.hypot(qp.positionX - ap.positionX, qp.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
+            });
+          const item = attackerFroze && !shieldShot ? null : projectileOf(attacker);
           if (item) {
             const spawn = game.spawns.get(item.spawnId);
             if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance });

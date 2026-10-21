@@ -68,8 +68,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > signature deferring on a two-hit frame and a held fighter's exact half of another's hit, and 2d's projectile on a
 > thrown fighter as the throw lets go: 197,485 / 12, 28 open labelled and 3,481 / 0, 2 open flinchless; and 2d's
 > throw shot on the frame it is fired and section 2's phantom half at least 1: 197,492 / 11, 22 open labelled and
-> 3,481 / 0, 2 open flinchless; and 2e's split reading the hitboxes out on the frame: **197,494 / 11, 20 open**
-> labelled and **3,481 / 0, 2 open** flinchless. The figures in this paragraph are the ones before them.
+> 3,481 / 0, 2 open flinchless; and 2e's split reading the hitboxes out on the frame: 197,494 / 11, 20 open
+> labelled; and 2e's stale table pushing a shot that lands as its shooter freezes on a shield: **197,495 / 11, 19
+> open** labelled and **3,481 / 0, 2 open** flinchless. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -79,7 +80,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,494 / 11, 20 open | **3,481 / 0**, 2 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,495 / 11, 19 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,256 / 13, 41 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -498,22 +499,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-sbfd`, `.cache/ledger-full-sbfd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-sshd`, `.cache/ledger-full-sshd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 4 | – / 1 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 8 | – | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | 4 | – | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 11 | 20 | – / 2 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 4 | – / 1 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 2 | 7 | – | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | 4 | – | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 11 | 19 | – / 2 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -613,7 +614,9 @@ past the throw-laser rule's 30 units, two of them on a bystander, and a shot lan
 throw — and section 2's phantom half at least 1 took both ticks: two phantoms of hits under 2, landing as exactly 1.00
 (20250425T185716 f8358, wrong; 20260810T202347 f8994, open). And 2e's split, reading only the hitboxes out on the
 frame, took two open hits from two hits on one frame: two Foxes' up smashes on one Fox, an exact tie (20260809T191128
-f1583), and two Foxes' forward aerials on a Sheik on their own hits (20250412T203440 f306).
+f1583), and two Foxes' forward aerials on a Sheik on their own hits (20250412T203440 f306). And 2e's stale table,
+pushing a shot that lands as its shooter freezes on a shield, took an open hit from the items: a Falco's laser whose
+factor the table had a push too fresh (20260805T204047 f10699).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -931,6 +934,10 @@ or the rules learn them.
    a move, so a late hitbox, charged, could pair with a clean one and cloud an exact tie; it now reads each
    attacker's hitboxes by their windows at their counter. Two open hits answered, one more over the older replays,
    nothing else changed. Labelled **197,494 / 11, 20 open**. The ledger 35 → 33.
+41. **A shot landing as its shooter freezes on a shield** (20 Oct 2026; 2e). The stale table read a frozen
+   attacker as a melee hit; a shield hit pushes nothing, so where a shooter froze on a shield as their shot landed
+   out of reach, the push is the shot's. One open hit answered, every Blaster factor after it in that game right.
+   Labelled **197,495 / 11, 19 open**. The ledger 33 → 32.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3449,12 +3456,41 @@ does not see — and the second-hit push's guards, which read an attacker frozen
 and so could misread a reflection, an item hit or a clank. The traces found two such misreads, the
 shield's and the phantom's, both guarded since; how many others the 433 hold is not counted.
 
-> **Read since, not built** (20 Oct 2026): three of the ledger's hits are a stale table one push short, each traced
-> through the resolver. 20260805T204047 f10699 and 20250420T224042 f2493, a Falco's aerial laser landing on the
-> frame it was fired: 2.25 and 2.58, a laser's 3 at 0.75 and 0.86, where the table holds his Blaster at 0.79 and
-> 0.91. And 20260715T155526 f1030, a Samus bomb's explosion, 2.64 — its 4 at 0.66 (both of the bomb's descriptions
-> make a 4, `PlSs.dat` article 0) — where the table holds her down special at 0.79 or 0.86. Which pushes are missing
-> is not read (`scripts/probe-stale-misses.mjs` is the place to start).
+> **Read since** (20 Oct 2026): three of the ledger's hits are a stale table one push short, each traced through
+> the resolver. 20260805T204047 f10699 and 20250420T224042 f2493, a Falco's aerial laser landing on the frame it was
+> fired: 2.25 and 2.58, a laser's 3 at 0.75 and 0.86, where the table holds his Blaster at 0.79 and 0.91. And
+> 20260715T155526 f1030, a Samus bomb's explosion, 2.64 — its 4 at 0.66 (both of the bomb's descriptions make a 4,
+> `PlSs.dat` article 0) — where the table holds her down special at 0.79 or 0.86. *f10699 read and built since: "A
+> shot landing as its shooter freezes on a shield", below.* f2493's game misses a Blaster push before the Falco's
+> first laser hit, which the table holds at 1.00 where the game had 0.94; the only shots before it are a back
+> throw's, pushed once by the throw's instance — so what move a throw's shot pushes is the question, not read.
+> f1030 not read.
+
+### A shot landing as its shooter freezes on a shield — shipped
+
+*20 Oct 2026, from the items.* `scripts/probe-stale-misses.mjs` measures the table on hits whose attacker froze
+with their victim, which leaves out every shot. `scripts/probe-laser-stale.mjs` measures the shots: every hit a laser
+of the record's attacker made, its damage against the laser's 3 at the table's Blaster factor. Over every scoreable
+replay the table gives it on 4,710 Falco and 2,472 Fox laser hits, against 76 and 29 it does not — many of those
+exactly half the table's figure, as a hit halved on a held fighter would be (the probe does not leave held fighters
+out; not checked hit by hit), and the rest gathered in a few games where the table is too fresh shot after shot.
+
+**One, traced** (20260805T204047, `createStaleMoves`' trace beside the record). Every hit the record credits to the
+Falco was pushed, yet his Blaster factor ran behind the game's all game: 0.89 against 0.82 at f10334, 0.85 against
+0.80 at f10678, 0.79 against 0.75 at f10699. At f9960 his Shine hit a Ganondorf's shield 6.8 units off, both freezing
+5, as a laser he had fired took his teammate Marth 57.6 units off for 2.49 — 3 at 0.83, freezing 3, where a Falco's
+Shine of 8 freezes 5 or more. The table read the Falco's freeze as his Shine landing and pushed the Shine (move
+21); but a hit on a shield pushes nothing (`ftColl_80076CBC`), and the laser's hit on the Marth pushed the Blaster.
+Whether a shot's hit on a shield pushes was checked in the decomp first, and it does not: the item push
+(`ftColl_80078998`, `plStale_UpdateStaleMovesFromItem`) is called only from an item's hit on a fighter
+(`ftColl_80077C60`) and from a phantom's delayed half (`ftColl_8007BE3C`).
+
+**Built:** where the attacker froze afresh, a shield beside them froze afresh too, and the victim was out of their
+swing's reach (`SECOND_HIT_RADIUS`), the push is the attacker's projectile spent beside the victim, not the move they
+froze in (`staleShieldShot`). With it the Falco's factor at f10699 is the game's 0.75. Measured (`.cache/full-ssh`
+against `.cache/full-sbfd`), every answer compared: f10699 answered by exact damage, and four right answers in that
+game — the lasers at f10334, f10678 and f11041 and the Shine at f10235 — and one older moved to exact damage, the
+same player each; nothing anywhere turned wrong or open. `SDS_NO_STALE_SHIELD_SHOT=1` turns it off.
 
 ### The holder transfer, modelled and shipped
 
