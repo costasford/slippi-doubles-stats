@@ -193,7 +193,8 @@ function allow(result) {
 // SDS_NO_HELD_HALF=1), and a projectile on a thrown fighter on the frame the throw lets go
 // (resolveViaReleaseProjectile; SDS_NO_RELEASE_PROJECTILE=1). And a throw's shot on the frame it is fired, and after
 // its thrower is hit out of the throw (throwFiresNow; SDS_NO_THROW_SHOT_FRAMES=1), and a phantom's half at least 1
-// (phantomFloorFits; SDS_NO_PHANTOM_FLOOR=1). Nothing is gated on it at the moment.
+// (phantomFloorFits; SDS_NO_PHANTOM_FLOOR=1). And the two-source split reading only the hitboxes out on the frame
+// (SDS_NO_SPLIT_BOXES_ON_FRAME=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -5542,7 +5543,25 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     const stateFrame = hurt || clanked ? frameNumber - 1 : frameNumber;
     const moveId = moveIdOf(info.name, state);
     if (moveId == null || moveId === 1) continue;
-    const boxes = (getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
+    let boxes = (getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
+    // Only the hitboxes out on the frame the move is on, by their windows (2e's damage on the frame the move is on,
+    // which every damage test reads; the counter as they read it), where any is: the split had taken every hitbox of
+    // the move. 20260809T191128 f1583: two Foxes' up smashes on frame 7 landed 18 each on a third Fox, 36.00, all
+    // three freezing 9, the record naming the lower index -- an exact tie (splitTieLower) -- but the split also paired
+    // the up smash's 18 with its late 13 (frames 10-17), each charged, which sums to 36 and freezes 9 as well and
+    // credits the other Fox, and so left it open. Measured over the whole collection (SDS_EXPERIMENTS=split-boxes-
+    // on-frame, .cache/full-sbf against .cache/full-pfd, 20 Oct 2026), every answer compared: three open hits answered,
+    // every one right -- f1583; 20250412T203440 f306, two Foxes' forward aerials on a Sheik on their own hits, frame 7's
+    // and frame 16's; and 20220816T183040 f9914 -- and nothing else changed anywhere. SDS_NO_SPLIT_BOXES_ON_FRAME=1
+    // turns it off.
+    if (process.env.SDS_NO_SPLIT_BOXES_ON_FRAME !== "1") {
+      const windows = getMoveDamageWindows(info.name, state);
+      if (windows?.totalFrames) {
+        const at = (hurt || clanked ? counterOneFrameOn(was) : now.actionStateCounter) % windows.totalFrames;
+        const out = boxes.filter((box) => (box.windows ?? []).some((w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1)));
+        if (out.length) boxes = out;
+      }
+    }
     if (!boxes.length) continue;
     const factors = [
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, j, moveId),
