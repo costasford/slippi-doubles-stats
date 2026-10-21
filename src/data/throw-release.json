@@ -3682,5 +3682,44 @@
         50
       ]
     }
+  },
+  "shots": "Every command 24 in a throw subaction (ThrowF, ThrowB, ThrowHi, ThrowLw) -- ftAction_80071974, entry 14 of ftAction_803C06E8, which sets throw_flags_b0, the flag a Fox's or Falco's throw fires a Blaster shot on (ftCheckThrowB0, ftFox/ftfoxspecialn.c at 79b13a3). Keyed as the release frames are.",
+  "shotFrames": {
+    "Falco": {
+      "248": [
+        15,
+        18,
+        21
+      ],
+      "249": [
+        18,
+        20,
+        24
+      ],
+      "250": [
+        23,
+        25,
+        28,
+        31
+      ]
+    },
+    "Fox": {
+      "248": [
+        15,
+        18,
+        21
+      ],
+      "249": [
+        18,
+        20,
+        24
+      ],
+      "250": [
+        23,
+        25,
+        28,
+        31
+      ]
+    }
   }
 }

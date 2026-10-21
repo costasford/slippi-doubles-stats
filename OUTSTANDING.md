@@ -66,8 +66,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > table, and section 2's phantom on a held fighter: 197,478 / 17, 30 open labelled and 3,481 / 0, 2 open flinchless;
 > and four more the same day — 2e's thrower hit before the throw let go, read off the disc's release frames, its item
 > signature deferring on a two-hit frame and a held fighter's exact half of another's hit, and 2d's projectile on a
-> thrown fighter as the throw lets go: **197,485 / 12, 28 open** labelled and **3,481 / 0, 2 open** flinchless. The
-> figures in this paragraph are the ones before them.
+> thrown fighter as the throw lets go: 197,485 / 12, 28 open labelled and 3,481 / 0, 2 open flinchless; and 2d's
+> throw shot on the frame it is fired and section 2's phantom half at least 1: **197,492 / 11, 22 open** labelled and
+> **3,481 / 0, 2 open** flinchless. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -77,9 +78,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,485 / 12, 28 open | **3,481 / 0**, 2 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,492 / 11, 22 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,255 / 13, 42 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,256 / 13, 41 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -150,7 +151,8 @@ two open hits and leave one right answer open — the needle rule's, a needle co
 (`.cache/precision-0-600-sd2.txt`), nor section 2's phantom timer (`.cache/precision-0-600-pt.txt`). The four narrow readings of 20 Oct 2026 answered two
 open hits there, both right — a cape no longer standing in the freeze rule's way, and the one fresh freeze past the
 reach table: 92,254 / 13, 43 open (`.cache/precision-0-600-x4.txt`). The four after them answered one more, a
-projectile on a thrown fighter as the throw let go: 92,255 / 13, 42 open (`.cache/precision-0-600-x5.txt`).
+projectile on a thrown fighter as the throw let go: 92,255 / 13, 42 open (`.cache/precision-0-600-x5.txt`). The throw
+shot on the frame it is fired one more: 92,256 / 13, 41 open (`.cache/precision-0-600-pfd.txt`).
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -495,22 +497,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-x5d`, `.cache/ledger-full-x5d.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-pfd`, `.cache/ledger-full-pfd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 9 | – / 1 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 8 | – | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | 6 | – | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 12 | 28 | – / 2 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 4 | – / 1 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 2 | 8 | – | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | 6 | – | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 11 | 22 | – / 2 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -604,7 +606,11 @@ two open hits: from the holder class a Peach hit before her forward throw let go
 release (2e; 20260629T220158 f1901); from two hits on one frame a turnip beside a Jigglypuff's back aerial (2e;
 20260624T192409 f3312) and a Sheik's up tilt halved on a held Donkey Kong (2e; 20250418T223237 f2704); and from the
 items two errors and two open hits, each a projectile on a thrown fighter as the throw let go (2d; 20260722T115750
-f4913, 20260722T104617 f10197, 20250414T233730 f535, 20260629T192809 f8225).
+f4913, 20260722T104617 f10197, 20250414T233730 f535, 20260629T192809 f8225). And 2d's throw shot on the frame it is
+fired took five open hits from the throws — three Fox and Falco up-throw shots landing on the frame they were fired,
+past the throw-laser rule's 30 units, two of them on a bystander, and a shot landing after its Fox was hit out of the
+throw — and section 2's phantom half at least 1 took both ticks: two phantoms of hits under 2, landing as exactly 1.00
+(20250425T185716 f8358, wrong; 20260810T202347 f8994, open).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -911,6 +917,13 @@ or the rules learn them.
    together, exactly, the credit the projectile's (20260722T115750 f4913, 20260722T104617 f10197, and two open hits;
    ten more over the older replays).
    Together, labelled **197,485 / 12, 28 open**; nothing anywhere made worse. The ledger 49 → 42.
+38. **A throw's shot on the frame it is fired** (20 Oct 2026; 2d). Fox's and Falco's throws fire on the frames
+   their scripts' command 24 says, read off the disc, a shot at the Blaster's shot speed, 7 and 5 a frame on the disc;
+   on those frames the shot's first-frame travel is added to the throw-laser rule's reach, and a shot already out is
+   its thrower's after they are hit out of the throw. Five open hits answered, seven more over the older replays.
+39. **A phantom's half is at least 1** (20 Oct 2026; section 2). `ftColl_80076ED8` floors it, so a phantom of a hit
+   under 2 lands as exactly 1.00 (20250425T185716 f8358, 20260810T202347 f8994).
+   Together, labelled **197,492 / 11, 22 open**; nothing anywhere made worse. The ledger 42 → 35.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1256,6 +1269,26 @@ out. One of the six put that Jigglypuff's move into her stale queue — `src/sta
 attacker from this resolver — and six of her later hits in the game then divide out exactly, exact damage naming her
 where move timing had (20220621T211355 f4718, then f5037 to f6456). Nothing anywhere turned wrong or open.
 `SDS_NO_HELD_PHANTOM=1` turns it off.
+
+### A phantom's half is at least 1 — shipped
+
+*20 Oct 2026, from the ticks.* The ledger's two ticks, each exactly 1.00 with no freeze, were phantoms. 20260810T202347
+f8994: a Samus's up special froze a Sheik 3 without damage on f8991 as one of its 1-damage hits took a Fox for 0.91,
+and 1.00 landed on the Sheik as her freeze ran out, the record naming the Samus. 20250425T185716 f8358: a Sheik's jab
+froze a Sheik a Peach held 3 without damage, and 1.00 landed as the freeze ran out. Half of a Screw Attack hit is 0.5,
+and half of a jab of 4 staled and halved for the hold under 1.
+
+**The decomp floors it.** `ftColl_80076ED8` (`ft/ftcoll.c` at 79b13a3) logs half the hit's damage, and 1 where that
+truncates to 0 on a hit that dealt any — `if (!((int) (temp_dmg = 0.5f * dmg)) && dmg) temp_dmg = 1` — as an item's
+tip hit's half is at least 1 (2d). So a phantom of any hit under 2 lands as exactly 1.00. The phantom readings
+expected the exact half; f8994 was also stood down by the basic rule's guard against anybody hurt nearby, which
+the exact reading does not carry.
+
+**Built:** `phantomFloorFits`, beside the exact half in `phantomExactFits`: a landing of 1.00 fits a move whose
+hit, staled and halved for a hold, is under 2. Measured (`.cache/full-pf` against `.cache/full-tsf`), every answer
+compared: f8358 right and f8994 answered, both by exact damage; three labelled and one broken right answer moved to
+exact damage over the scoreable replays and two over the older ones, each to the same player. Nothing anywhere
+turned wrong or open. `SDS_NO_PHANTOM_FLOOR=1` turns it off.
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 
@@ -2277,7 +2310,8 @@ freezes 6.
   reaches it (`attackerByInstance`'s notes); widening the reach would be tuning unless the
   shot's first-frame travel is read. One thrower had been hit out of the throw by the time the
   shot landed, so is no longer "still throwing". Two are a Luigi standing on a Falco's
-  down-throw Blaster.
+  down-throw Blaster. *The edge three and the thrower hit out of the throw, read since: 2d, "A throw's shot on the
+  frame it is fired" (20 Oct 2026) — the first-frame travel, off the disc.*
 - **A throw's own hitbox and release landing on the frame the thrower is hit** — three (a
   Peach's 8 and 2, a Jigglypuff's 7 and 5, a Fox's 3 and 4 with a Shine's half): the throw
   rule's `throwHitboxConnected` asks the thrower to be still throwing on the frame (section
@@ -2929,6 +2963,37 @@ without that, the rule missed f4913 and f535, each with a Blaster beside the vic
 scoreable replays f4913 and f10197 right and f535 and f8225 answered, one right answer moved here, the same player;
 over the older replays ten open hits answered, every one the record's, and three right answers moved here. Nothing
 anywhere turned wrong or open. `SDS_NO_RELEASE_PROJECTILE=1` turns it off.
+
+### A throw's shot on the frame it is fired — shipped
+
+*20 Oct 2026, from the throws.* The throw class's list above carried three throw lasers with the Blaster 30 to 32
+units off and no shot in the item list, "widening the reach would be tuning unless the shot's first-frame travel is
+read", and one whose thrower had been hit out of the throw. Five such were open: 20260629T224433 f1340 and
+20260625T212233 f3623, a Fox's up-throw shot for 1.82 and 1.76 on the Fox he threw, 31.8 and 30.9 units off; a Falco's
+up-throw shots on a bystander twice, 30.4 off (20260718T141444 f372, f374); and 20260720T160816 f7599, a Fox's shot
+landing after he was hit out of the throw.
+
+**When a throw fires, off the disc.** During a back, up or down throw, Fox's and Falco's laser code fires a shot
+whenever command 24 sets `throw_flags_b0` (`ftCheckThrowB0`, `ftFox/ftfoxspecialn.c` at 79b13a3), made at the
+fighter's hold joint with the Blaster's shot speed. Read off the disc: the frames, for both fighters' back throws 15,
+18 and 21, up throws 18, 20 and 24, down throws 23, 25, 28 and 31 (`scripts/read-throw-release.mjs`, the data file's
+`shotFrames`); the speed, `x14_FOX_BLASTER_VEL`, 7 a frame for Fox and 5 for Falco
+(`scripts/read-fighter-attributes.mjs`), the speeds their shots fly at in the replays. A shot that lands on the
+frame it is fired never reaches the item list. Through a throw the Blaster is recorded at the thrower's own position,
+so the throw-laser rule measures its 30 units from the thrower's feet. Each of the four at the edge was on a frame
+its throw fired: the counter crossed 18 or 20.
+
+**Built:** in `resolveViaThrowLaser`, on a frame the owner's throw fires (`throwFiresNow`, the counter advanced at
+the throw's rate as `throwLetGo` reads it), the reach is the 30 plus the shot's first frame of travel; and a
+thrower hit out of the throw on this frame still owns a shot already out. Measured (`.cache/full-tsf` against
+`.cache/full-x5d`), every answer compared: the five answered, every one right, and ten right answers moved here,
+the same player; over the older replays six open hits answered and an error fixed — a Fox's up-throw shot that
+projectile proximity had given a Peach's turnip floating beside the victim (20221223T162330 f8192) — and eighteen
+right answers moved here. Nothing anywhere turned wrong or open. `SDS_NO_THROW_SHOT_FRAMES=1` turns it off.
+
+**Read beside it, not built:** 20260722T104617 f10193, the throw class's "Luigi standing on a Falco's down-throw
+Blaster": 4.82 on a frame the throw fired, freezing 6 afresh — which one shot of 2, or a shot and a Sheik needle
+together (1.82 + 3.00, freezing 4), does not give. Not read.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 

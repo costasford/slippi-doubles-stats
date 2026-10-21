@@ -156,6 +156,11 @@ console.log("\nthe specials whose damage is computed as they run (ext_attr)");
 console.log(`  Donkey Kong's Giant Punch   +2C max swings ${dk.a.i32(dk.ext + 0x2c)}, +30 damage a swing ${dk.a.i32(dk.ext + 0x30)}`);
 console.log(`  Marth's Shield Breaker      +0 charge steps ${ms.a.i32(ms.ext + 0x0)}, +4 base ${ms.a.i32(ms.ext + 0x4)}, +8 a step ${ms.a.i32(ms.ext + 0x8)} (a step is 30 frames)`);
 console.log(`  Jigglypuff's Rollout        +80 ${pr.a.f32(pr.ext + 0x80)}, +84 ${pr.a.f32(pr.ext + 0x84)}: damage = trunc(x84 x (x80 + |speed|)); +CC ${pr.a.f32(pr.ext + 0xcc)}, no hitbox below it`);
+// The Blaster's shot speed, x14_FOX_BLASTER_VEL (ftFox/types.h at 79b13a3), which a shot fired from a throw is made
+// with (it_8029C6CC, ftfoxspecialn.c): how far it goes on its first frame.
+const fx = by("Fox");
+const fc = by("Falco");
+console.log(`  Fox's and Falco's Blaster   +14 shot speed ${fx.a.f32(fx.ext + 0x14)} and ${fc.a.f32(fc.ext + 0x14)} a frame`);
 console.log(`
 Peach's turnip (article 1, itPeachTurnipAttributes): lifetime ${peach.a.f32(turnipAttrs)}, ${turnipCount} faces`);
 for (const f of faces) console.log(`  ${String(f.face)} ${f.name.padEnd(13)} odds ${String(f.odds).padStart(4)}   damage ${f.damage}`);

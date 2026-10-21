@@ -191,7 +191,9 @@ function allow(result) {
 // frames (throwLetGo; SDS_NO_THROWER_HIT_RELEASE=1), the item signature deferring to the two-hit rules on a two-hit
 // frame (SDS_NO_ITEM_SIGNATURE_TWO_HITS=1), a held fighter's exact half of another's hit (resolveViaHeldHalf;
 // SDS_NO_HELD_HALF=1), and a projectile on a thrown fighter on the frame the throw lets go
-// (resolveViaReleaseProjectile; SDS_NO_RELEASE_PROJECTILE=1). Nothing is gated on it at the moment.
+// (resolveViaReleaseProjectile; SDS_NO_RELEASE_PROJECTILE=1). And a throw's shot on the frame it is fired, and after
+// its thrower is hit out of the throw (throwFiresNow; SDS_NO_THROW_SHOT_FRAMES=1), and a phantom's half at least 1
+// (phantomFloorFits; SDS_NO_PHANTOM_FLOOR=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1304,6 +1306,48 @@ const THROW_LASER_TYPES = [74, 75]; // Fox's and Falco's Blasters
 const FALCO_THROW_LASER = 75; // Falco's Blaster
 const THROW_LASER_RADIUS = 30;
 const THROW_LASER_LOOKBACK = 60;
+// A shot that lands on the frame it is fired never reaches the item list, and 2d's throw class carried three such,
+// the Blaster -- recorded at the thrower's own position through a throw -- 30 to 32 units off, a "widening the reach
+// would be tuning unless the shot's first-frame travel is read". Read now. A Fox's or Falco's back, up and down throw
+// fires a shot whenever its script's command 24 sets throw_flags_b0 (ftCheckThrowB0, ftFox/ftfoxspecialn.c at
+// 79b13a3), on frames read off the disc (src/data/throw-release.json's shotFrames): back throws 15, 18 and 21, up
+// throws 18, 20 and 24, down throws 23, 25, 28 and 31. The shot is made at the thrower's hold joint with the Blaster's
+// shot speed (x14_FOX_BLASTER_VEL; scripts/read-fighter-attributes.mjs: 7 a frame for Fox's, 5 for Falco's), and goes
+// that far before its first frame's hitboxes are tested. So on a frame the throw fires, the Blaster's reach is that
+// much further (throwFiresNow). And a shot already out is its thrower's after they are hit out of the throw.
+// Measured over the whole collection (SDS_EXPERIMENTS=throw-shot-frames, .cache/full-tsf against .cache/full-x5d,
+// 20 Oct 2026), every answer compared: over the scoreable replays five open hits answered -- the three at the edge
+// (20260629T224433 f1340, 20260625T212233 f3623, a bystander caught by a Falco's up-throw shots twice, 20260718T141444
+// f372 and f374) and the thrower hit out of the throw (20260720T160816 f7599) -- and ten right answers moved here,
+// each to the same player; over the older replays six open hits answered and an error fixed, a Fox's up-throw shot
+// that projectile proximity had given a Peach's turnip floating beside the victim (20221223T162330 f8192), and
+// eighteen right answers moved here; nothing anywhere turned wrong or open. SDS_NO_THROW_SHOT_FRAMES=1 turns it off.
+function throwShotFrames() {
+  return process.env.SDS_NO_THROW_SHOT_FRAMES !== "1";
+}
+const THROW_SHOT_SPEED = { 74: 7, 75: 5 }; // by the Blaster's item kind: Fox's, Falco's
+const THROW_SHOOTER = { 74: "Fox", 75: "Falco" };
+function throwFiresNow(frames, frameNumber, ownerIdx, characterName) {
+  const was = frames[frameNumber - 1]?.players[ownerIdx]?.post;
+  if (!was || !THROW_STATES.includes(was.actionStateId)) return false;
+  const subaction = getSubactionIndex(characterName, was.actionStateId);
+  const shots = subaction == null ? null : throwReleaseData.shotFrames?.[characterName]?.[subaction];
+  if (!shots?.length) return false;
+  let rate = null;
+  for (let t = frameNumber - 1; t > frameNumber - OWN_HITLAG_LOOKBACK; t--) {
+    const a = frames[t]?.players[ownerIdx]?.post;
+    const b = frames[t - 1]?.players[ownerIdx]?.post;
+    if (!a || !b || a.actionStateId !== was.actionStateId || b.actionStateId !== was.actionStateId) break;
+    const step = a.actionStateCounter - b.actionStateCounter;
+    if (step > 0) {
+      rate = step;
+      break;
+    }
+  }
+  if (rate === null) return false;
+  const counter = was.actionStateCounter + ((was.hitlagRemaining ?? 0) >= 2 ? 0 : rate);
+  return shots.some((f) => was.actionStateCounter < f - 0.01 && counter >= f - 0.01);
+}
 function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
   const now = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
@@ -1318,7 +1362,8 @@ function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
   const collect = (items, victimPost) => {
     for (const item of items ?? []) {
       if (!THROW_LASER_TYPES.includes(item.typeId) || item.owner === victimIndex || !playerIndices.includes(item.owner)) continue;
-      if (Math.hypot(item.positionX - victimPost.positionX, item.positionY - victimPost.positionY) > THROW_LASER_RADIUS) continue;
+      const firing = throwShotFrames() && throwFiresNow(frames, frameNumber, item.owner, THROW_SHOOTER[item.typeId]);
+      if (Math.hypot(item.positionX - victimPost.positionX, item.positionY - victimPost.positionY) > THROW_LASER_RADIUS + (firing ? THROW_SHOT_SPEED[item.typeId] : 0)) continue;
       if (!lasers.has(item.owner)) lasers.set(item.owner, new Set());
       lasers.get(item.owner).add(item.spawnId);
       if (item.typeId === FALCO_THROW_LASER) flinching.add(item.owner);
@@ -1337,7 +1382,10 @@ function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
     if (victimFroze && !flinching.has(owner)) return false;
     // Still throwing: the lasers are fired during the throw.
     const ownerNow = now.players[owner]?.post;
-    if (!ownerNow || !THROW_STATES.includes(ownerNow.actionStateId)) return false;
+    // Or hit out of the throw on this frame, the shot already out being theirs (throwFiresNow's comment).
+    const ownerWas = prev.players[owner]?.post;
+    const hitOutOfThrow = throwShotFrames() && !!ownerNow && !!ownerWas && THROW_STATES.includes(ownerWas.actionStateId) && hitDamage(ownerNow, ownerWas) > 0;
+    if (!ownerNow || (!THROW_STATES.includes(ownerNow.actionStateId) && !hitOutOfThrow)) return false;
     // And the victim is the player they threw...
     for (let t = frameNumber - 1; t >= frameNumber - THROW_LASER_LOOKBACK; t--) {
       const victimThen = frames[t]?.players[victimIndex]?.post;
@@ -4555,10 +4603,30 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
         staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId),
         staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame: start - k }),
       ].filter((f) => f !== null);
-      if (damageFitsExactly(damage, damages, factors, 0.5 * (held && !holding ? HELD_DAMAGE_SCALE : 1), SMASH_MOVE_IDS.includes(moveId))) fits.add(otherIdx);
+      if (damageFitsExactly(damage, damages, factors, 0.5 * (held && !holding ? HELD_DAMAGE_SCALE : 1), SMASH_MOVE_IDS.includes(moveId)) || phantomFloorFits(damage, damages, factors, held && !holding)) fits.add(otherIdx);
     }
   }
   return fits;
+}
+
+// A phantom's half is at least 1. ftColl_80076ED8 (ft/ftcoll.c at 79b13a3) logs half the hit's damage, and 1 where that
+// truncates to 0 on a hit that dealt any: `if (!((int) (temp_dmg = 0.5f * dmg)) && dmg) temp_dmg = 1`. So a phantom of any
+// hit under 2 lands as exactly 1.00, which the exact half never fits. 20260810T202347 f8994: a Samus's up special froze
+// a Sheik 3 without damage on f8991 as one of its 1-damage hits took a Fox, and 1.00 landed on the Sheik as her freeze
+// ran out, the record naming the Samus; 20250425T185716 f8358: a Sheik's jab, 4, froze a Sheik a Peach held 3 without
+// damage, and 1.00 landed as the freeze ran out -- the jab staled and halved for the hold, about 1.8, its half under 1.
+// Measured over the whole collection (SDS_EXPERIMENTS=phantom-floor, .cache/full-pf against .cache/full-tsf, 20 Oct
+// 2026), every answer compared: f8358 right and f8994 answered, both by exact damage; three labelled and one broken
+// right answer moved to exact damage over the scoreable replays and two over the older ones, each to the same player;
+// nothing anywhere turned wrong or open. SDS_NO_PHANTOM_FLOOR=1 turns it off.
+function phantomFloorFits(damage, damages, factors, heldByAnother) {
+  if (process.env.SDS_NO_PHANTOM_FLOOR === "1" || Math.abs(damage - 1) > EXACT_DAMAGE_TOLERANCE) return false;
+  return damages.some((d) =>
+    factors.some((f) => {
+      const dealt = Math.fround(d * f) * (heldByAnother ? HELD_DAMAGE_SCALE : 1);
+      return dealt > 0 && Math.trunc(0.5 * dealt) === 0;
+    }),
+  );
 }
 
 // A phantom's half landing on its own freeze's timer, which a later freeze has outrun. The half is applied when the

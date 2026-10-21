@@ -13,7 +13,8 @@
 //
 // Read on 20 Oct 2026 off the user's disc (GALE01, v1.02): Peach's forward throw lets go on frame 15, Captain Falcon's
 // down throw on 20, Sheik's forward throw on 24 and her down throw on 36 (scripts/dump-subaction.mjs prints each
-// script whole).
+// script whole). And the frames each throw fires a shot on (command 24, below), which only Fox's and Falco's carry:
+// their back throws on 15, 18 and 21, up throws on 18, 20 and 24, down throws on 23, 25, 28 and 31.
 //
 // Usage: node scripts/read-throw-release.mjs <disc image> [--json]   (--json writes src/data/throw-release.json)
 import fs from "node:fs";
@@ -42,6 +43,11 @@ const FIGHTER_CMD_WORDS = [5, 5, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 // The generic commands (lbcommand.c): 5 calls a subroutine and 7 goes to one, each carrying a pointer word.
 const GENERIC_WORDS = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 1, 7: 2, 8: 1, 9: 1 };
 const THROW_FLAG = 20;
+// Command 24 sets throw_flags_b0 (ftAction_80071974, entry 14), which a Fox's or Falco's back, up and down throw fires a
+// Blaster shot on (ftCheckThrowB0 in ftfoxspecialn.c at 79b13a3); other specials read it for their own projectiles, so
+// it is kept only for the throws, by their subaction names.
+const SHOT_FLAG = 24;
+const THROW_NAMES = ["ThrowF", "ThrowB", "ThrowHi", "ThrowLw"];
 
 const fd = fs.openSync(iso, "r");
 const read = (offset, length) => {
@@ -60,6 +66,7 @@ const nameAt = (nameOffset) => {
 };
 const out = {};
 const names = {};
+const shots = {};
 for (let i = 1; i < entryCount; i++) {
   const at = i * 12;
   if (fst[at] === 1) continue;
@@ -120,12 +127,20 @@ for (let i = 1; i < entryCount; i++) {
         while (data[end] !== 0) end++;
         (names[character] ??= {})[s] = data.subarray(0x20 + namePointer, end).toString("latin1").replace(/Ply\w+_Share_ACTION_|_figatree/g, "");
       }
+      if (op === SHOT_FLAG) {
+        const namePointer = u32(actions + s * 24);
+        let end = 0x20 + namePointer;
+        while (data[end] !== 0) end++;
+        const subName = data.subarray(0x20 + namePointer, end).toString("latin1").replace(/Ply\w+_Share_ACTION_|_figatree/g, "");
+        if (THROW_NAMES.includes(subName)) ((shots[character] ??= {})[s] ??= []).push(frame);
+      }
       const length = op >= 10 ? FIGHTER_CMD_WORDS[op - 10] : GENERIC_WORDS[op];
       if (!length) break;
       cursor += length * 4;
     }
   }
 }
+for (const [character, subactions] of Object.entries(shots)) console.log(`${character} shots: ${Object.entries(subactions).map(([s, frames]) => `${s} ${frames.join("/")}`).join("; ")}`);
 for (const [character, subactions] of Object.entries(out)) {
   console.log(`${character}: ${Object.entries(subactions).map(([s, frames]) => `${s} ${names[character][s]} ${frames.join("/")}`).join("; ")}`);
 }
@@ -136,6 +151,9 @@ if (WRITE) {
       "Read off the disc (GALE01, v1.02, the user's own dump) by scripts/read-throw-release.mjs: every command 20 with index 0 in every fighter's subaction scripts -- ftAction_800718A4, entry 10 of ftAction_803C06E8 (ft/ftaction.c in doldecomp/melee at 79b13a3), which sets throw_flags_b3, the flag ftCo_800DD724 (ftCo_Throw.c) lets go of a thrown fighter on. Keyed by character, then subaction (the submotion index src/framedata.mjs keys moves by), each entry the animation frames the command runs on.",
     read: "2026-10-20",
     characters: out,
+    shots:
+      "Every command 24 in a throw subaction (ThrowF, ThrowB, ThrowHi, ThrowLw) -- ftAction_80071974, entry 14 of ftAction_803C06E8, which sets throw_flags_b0, the flag a Fox's or Falco's throw fires a Blaster shot on (ftCheckThrowB0, ftFox/ftfoxspecialn.c at 79b13a3). Keyed as the release frames are.",
+    shotFrames: shots,
   };
   fs.writeFileSync(target, JSON.stringify(doc, null, 2) + "\n");
   console.log(`wrote ${target}`);
