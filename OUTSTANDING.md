@@ -72,8 +72,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > labelled; and 2e's stale table pushing a shot that lands as its shooter freezes on a shield: 197,495 / 11, 19
 > open labelled; and 2e's Green Missile in flight, carrying the launch's hitbox: 197,496 / 11, 18 open labelled; and
 > 2d's item hitboxes read off the disc and swept over the frame — a Thunder bolt's, an Illusion's and a Phantasm's:
-> **197,498 / 11, 16 open** labelled and **3,481 / 0, 2 open** flinchless. The figures in this paragraph are the ones
-> before them.
+> 197,498 / 11, 16 open labelled; and 2e's state a move's own hit puts its attacker in, Rollout's and the Green
+> Missile's, and 2d's Fire Breath, its instance by its flames and several flames on one frame: **197,499 / 11, 15
+> open** labelled and **3,481 / 0, 2 open** flinchless. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -83,7 +84,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,498 / 11, 16 open | **3,481 / 0**, 2 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,499 / 11, 15 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,259 / 13, 38 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -502,22 +503,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-fin`, `.cache/ledger-full-fin.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-fin2`, `.cache/ledger-full-fin2.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 4 | – / 1 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | 3 | – | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 11 | 16 | – / 2 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 4 | – / 1 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | 2 | – | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 11 | 15 | – / 2 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -622,7 +623,9 @@ pushing a shot that lands as its shooter freezes on a shield, took an open hit f
 factor the table had a push too fresh (20260805T204047 f10699). And 2e's Green Missile in flight took one from two
 hits on one frame, a Luigi's missile landing on a thrown Captain Falcon as the Falcon's body hit him (20260804T171447
 f4257); and 2d's item hitboxes, swept over the frame, two from the items, a Fox's Illusion that jumped across a Falco
-and a Thunder bolt's hitbox 20 below the bolt (20260629T192809 f4771, 20260629T193435 f2756).
+and a Thunder bolt's hitbox 20 below the bolt (20260629T192809 f4771, 20260629T193435 f2756). And 2e's state a move's
+own hit puts its attacker in took one from two hits on one frame, a Jigglypuff's Rollout of 17 beside a Pikachu's
+freeze, which Rollout's own hit had shown in a state no lookup gave a hitbox (20260629T193105 f9807).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -953,6 +956,14 @@ or the rules learn them.
    below the bolt, 10 damage on the disc. Read for the Thunder bolt, the Illusion and the Phantasm: ten open hits
    answered, every one the record's. Swept with the catch-all radius instead, it made two errors, and was deleted.
    Labelled **197,498 / 11, 16 open**. The ledger 31 → 29.
+44. **The state a move's own hit puts its attacker in** (21 Oct 2026; 2e). Rollout's hit takes Jigglypuff into
+   `SpecialNHit`, and the Green Missile's takes Luigi into `SpecialAirSEnd`, on the hit's own frame, so an unhurt
+   attacker shows a state with no hitbox: 938 Rollout hits do. That state now carries the hitbox that hit. Seven open
+   hits answered and an error fixed, every one the record's. Labelled **197,499 / 11, 15 open**. The ledger 29 → 28.
+45. **Bowser's Fire Breath** (21 Oct 2026; 2d). A new attack instance after the first flame of every twelve, not
+   every loop — the decomp's, and the replay's own instance record shows it — and several flames on one frame read
+   in exact damage, each its 2 off the disc. One open hit answered over the older replays; f7432 stays open, the
+   table naming the wrong flames of a dozen.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3103,7 +3114,45 @@ frame the Sheik took 4.84, credited to her. The thrown-item formula, the hitbox'
 not reproduced. And 20260708T175833 f7432: a Bowser's Fire Breath, two flames on one frame — each `PlKp.dat` article
 0's one hitbox of 2 (2.73 across, angle 60), here at 0.83, 3.32 together, each whole 1 freezing 3. Exact damage reads
 one item at a time and holds no figure for a flame; a count of flames, as the needles have, is the rule it would
-want.
+want. *Built since, the same day — "Bowser's Fire Breath", below; f7432 is still open.*
+
+### Bowser's Fire Breath: an instance every twelve flames, and several flames on one frame — shipped
+
+*21 Oct 2026, from the items.* 20260708T175833 f7432: two flames, 3.32 freezing 3, the record naming the Bowser.
+Built first as a count of flames in exact damage, it still left f7432 open: the table held the breath at 0.76 where
+the flames dealt 2 at 0.83.
+
+**When the breath starts a new attack, off the decomp** (`ftkoopaspecialn.c` at 79b13a3). Each flame is made by
+`ftKp_SpecialLw_80134ACC`, which counts them modulo 12 and, on the first of every twelve, starts a new instance
+(`ft_800892A0`, which takes a fresh one for the same attack, `ft_0881.c`) after making it; the count starts at 0 as
+the breath begins (`ftKp_SpecialN_Enter_inline`, `SpecialNStart` 341 or `SpecialAirNStart` 344), and carries
+through landing and leaving the ground. The flames come every 3 frames (the breath's IASA callback), so a new
+instance every 36. A flame takes its owner's attack id and instance as it spawns (`it_8027B070`, `it/it_279C.c`),
+and its hit pushes those. The table had renewed the breath's instance each time its 20-frame loop started over
+(`RENEWING_MOVES`, `src/staleMoves.mjs`, whose header claim is marked superseded for the breath) — a push too
+many by f7411. **Checked against the replay's own record**: through that breath the Bowser's `instanceId` turns over
+on f7357, f7393 and f7429, the frames his first, thirteenth and twenty-fifth flames appear, and the hits'
+`instanceHitBy` read 1963 to f7393 and 1975 after, two instances pushed — the game's 2.00, 1.82 and then 1.66 to the
+end (`.cache/debug/breath-instances.mjs`, a scratch reader).
+
+**What the table still gets wrong.** It names the flame that landed a hit by nearness (`projectileOf`), and among a
+dozen flames the nearest is not always the one: it gave f7385's hit to the breath's first flame, where the record's
+instance is the second twelve's, and f7396's to an older flame than the record's. Flames of one twelve share their
+victims (`xAC4_ignoreItemID`, `it_8026FCF8`, `it/itcoll.c`), so one that has already hit a fighter cannot hit them
+again; which of the rest touched is not read here. So f7432 stays open.
+
+**The count, built:** in exact damage, n of one owner's flames whose own hitbox, swept over the frame, reached the
+victim (2d, "An item's own hitbox, swept over the frame": `PlKp.dat` article 0's one hitbox, 2 damage, 2.73
+across, at the flame's root), each the flame's 2 at a factor of its breath, the victim's freeze one flame's whole
+damage; and the flame's 2 in `PROJECTILE_DAMAGES`. Counted first (`.cache/debug/flame-hits.mjs`, a scratch probe,
+over the default's answers): of the hits within 25 of a flame, 129 right, 2 open, none wrong — both open 3.32,
+freezing 3 (f7432, 20220408T232004 f2461).
+
+**Measured** (`SDS_EXPERIMENTS=breath-instance,flame-count,hit-state`, `.cache/full-bfh` against `.cache/full-fin`,
+every answer compared and each changed one put to its experiment): together the instance and the count answer f2461,
+which neither answers alone, and move 99 right answers of a Bowser's to exact damage, 95 of them from the projectile
+rule, the same player each. Nothing anywhere turned wrong or open. `SDS_NO_BREATH_INSTANCE=1` and
+`SDS_NO_FLAME_COUNT=1` turn them off. Kirby's copy of the breath is not read.
 
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
@@ -3561,7 +3610,12 @@ shield's and the phantom's, both guarded since; how many others the 433 hold is 
 > shot landing as its shooter freezes on a shield", below.* f2493's game misses a Blaster push before the Falco's
 > first laser hit, which the table holds at 1.00 where the game had 0.94; the only shots before it are a back
 > throw's, pushed once by the throw's instance — so what move a throw's shot pushes is the question, not read.
-> f1030 not read.
+> *Read since (21 Oct 2026), and it is not the throw's shots:* an item takes its attack id and instance from its
+> owner as it spawns (`it_8027B070`, `it/it_279C.c` at 79b13a3), and its hit pushes those (`plStale_UpdateStaleMovesFromItem`)
+> and is staled by them (`it_80272460`) — so a throw's shot is staled by the throw and pushes nothing past the throw's
+> own push, as the game shows at f1319, f1321 and f1323, three back-throw shots of 1.82, a throw shot's 2 at the
+> throw's 0.91 (`.cache/debug/stale-trace.mjs`). Every hit the record credits to that Falco before his first laser is
+> in the table; where the game's Blaster entry comes from is not found. f1030 not read.
 
 ### A shot landing as its shooter freezes on a shield — shipped
 
@@ -4497,6 +4551,35 @@ computed specials, the flight's whole numbers for the launch's box. Measured (`.
 launch, 20221220T191448 f8261, 20221221T224757 f2454 and 20220629T234018 f2694 by exact damage — and eighteen right
 answers moved from the trade rule to move timing or exact damage, the same player each. Nothing anywhere turned wrong
 or open. `SDS_NO_MISSILE_FLIGHT=1` turns it off.
+
+### The state a move's own hit puts its attacker in — shipped
+
+*21 Oct 2026, from two hits on one frame.* 20260629T193105 f9807: a Jigglypuff's Rollout took a Peach for 17.00,
+freezing 8, on a frame a Pikachu also froze, landing a hit on someone else, so the freeze rule could not single out
+either. On the hit's frame the Jigglypuff shows state 362 at counter 0, and no lookup gave 362 a hitbox.
+
+**Off the decomp.** Rollout's `deal_dmg_cb`, `ftPr_SpecialS_8013D764` (`ftpurinspecialn.c` at 79b13a3), takes
+Jigglypuff from any rolling state — `SpecialNRelease` 350, `SpecialNTurn` 351, `SpecialAirNChargeRelease` 358,
+`SpecialAirNStartTurn` 359 — into `ftPr_MS_SpecialNHit` (362) on the hit, and the Green Missile's,
+`ftLg_SpecialS_OnGiveDamage`, takes Luigi into `SpecialAirSEnd` (352): the shape the missile's section above found.
+The hitbox is gone by the frame's end, but the replay records the attacker in that state on the hit's frame, so
+every rule that reads an unhurt attacker's state reads one with nothing in it.
+
+**Counted** (`scripts/probe-state-hits.mjs`, every replay, the game's `lastHitBy` as the attacker): 938 Rollout
+hits show Jigglypuff in 362, every one on counter 0, at 7 to 18 — 18 588 times, none above it but two not read (19,
+19.76); 856 answered right by the freeze, 58 by move timing and the signatures, 10 open and one wrong. And 20 Rollout
+trades in 350, 19 of them right.
+
+**Built:** `HIT_STATES` in `src/framedata.mjs`, beside the missile's flight — 362 takes the rolling states' hitboxes
+(350's and 358's), a window at counter 0 and the range 1 to 18, the replays'; 352 the missile's — the damage computed
+as it runs by the launch model's computed specials, which already counted 362 among Rollout's states. Measured
+(`.cache/full-bfh` against `.cache/full-fin`): seven open hits answered, every one the record's attacker — f9807, and
+six Rollout hits of 16 to 19.76 over the older replays, five of them on two-hit frames — and an error fixed, a
+Rollout that move timing had given a Pikachu (20220721T220635 f3747); a broken hit, which has no truth to score, went
+from a holder by the pairing to the Jigglypuff, whose state shows her Rollout landing on that frame on the fighter he
+held, 10 halved (20221228T182324 f4474); and 909 right answers moved, the same player each — 908 Rollout hits, 855 of
+them from the freeze, and one Green Missile hit. Nothing anywhere turned wrong or open. `SDS_NO_HIT_STATE=1` turns it
+off. Left: 20220413T211825 f6856, a Rollout trade in 350 for 18, still open — not read.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 

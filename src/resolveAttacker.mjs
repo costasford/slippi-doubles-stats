@@ -196,8 +196,11 @@ function allow(result) {
 // (phantomFloorFits; SDS_NO_PHANTOM_FLOOR=1). And the two-source split reading only the hitboxes out on the frame
 // (SDS_NO_SPLIT_BOXES_ON_FRAME=1). And Luigi's Green Missile in flight, carrying the launch's hitbox (CARRIED_HITBOX_STATES in
 // src/framedata.mjs; SDS_NO_MISSILE_FLIGHT=1), and an item's own hitbox swept over the frame, read off the disc for a
-// Thunder bolt, a Fox's Illusion and a Falco's Phantasm (itemHitboxReached; SDS_NO_ITEM_HITBOX=1). Nothing is gated on
-// it at the moment.
+// Thunder bolt, a Fox's Illusion and a Falco's Phantasm (itemHitboxReached; SDS_NO_ITEM_HITBOX=1). And Bowser's Fire
+// Breath, its instance renewed after the first flame of every twelve (src/staleMoves.mjs, breathInstance;
+// SDS_NO_BREATH_INSTANCE=1) and several of its flames on one frame (KOOPA_FLAME_ITEM; SDS_NO_FLAME_COUNT=1), and the
+// state a move's own hit puts its attacker in carrying the hitbox that hit -- Rollout's SpecialNHit, the Green
+// Missile's end (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -4098,6 +4101,28 @@ const THUNDER_BOLT_SHRINKING = 2;
 const ITEM_HITBOXES = { 56: { y: 3.91, radius: 4.16 }, 57: { y: 6, radius: 4.16 }, [THUNDER_BOLT_ITEM]: { y: -20, radius: 7.03 } };
 const LASER_HITBOX_RADIUS = 1.17; // a Blaster laser's beam hitboxes (scripts/read-reflection-data.mjs)
 if (process.env.SDS_NO_ITEM_HITBOX !== "1") PROJECTILE_DAMAGES.Pikachu[THUNDER_BOLT_ITEM] = [10];
+// Bowser's Fire Breath (It_Kind_Koopa_Flame, 100: it/forward.h at 79b13a3). Each flame carries one hitbox, read off the
+// disc by scripts/read-item-scripts.mjs -- PlKp.dat article 0, description 0: 2 damage, 2.73 across, angle 60, on bone
+// 0 at its root -- and lives 28 frames (its attributes' +0); its size follows the breath (itKoopaFlame_UnkMotion0_Anim
+// scales the hitbox's size, not its damage). The breath sprays one a frame, so two or more can land on one frame:
+// 20260708T175833 f7432, a Falco took 3.32 and froze 3 -- two flames' 2 at 0.83, each 1.66, a whole 1 freezing 3, where
+// one hit of 3.32 freezes 4. Exact damage, reading one item at a time, held no figure for a flame. Counted first
+// (.cache/debug/flame-hits.mjs, a scratch probe, over the default's answers, 21 Oct 2026): of the hits within 25 of a
+// flame, 129 right, 2 open, none wrong -- both open 3.32, freezing 3 (f7432, 20220408T232004 f2461).
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=breath-instance,flame-count,hit-state, .cache/full-bfh against
+// .cache/full-fin, 21 Oct 2026), every answer compared and each changed one put to its experiment: with the breath's
+// twelve-flame instance (src/staleMoves.mjs, breathInstance) it answers f2461 right, which neither answers alone;
+// f7432 stays open, the table naming the wrong flames at f7385 and f7396 (breathInstance's comment); and 99 right
+// answers of a Bowser's moved to exact damage, 95 of them from the projectile rule, the same player each. Nothing
+// anywhere turned wrong or open. SDS_NO_FLAME_COUNT=1 turns it off.
+const KOOPA_FLAME_ITEM = 100;
+const KOOPA_FLAME_DAMAGE = 2;
+const flameCount = () => process.env.SDS_NO_FLAME_COUNT !== "1";
+if (flameCount()) {
+  PROJECTILE_DAMAGES.Bowser = { [KOOPA_FLAME_ITEM]: [KOOPA_FLAME_DAMAGE] };
+  ITEM_HITBOXES[KOOPA_FLAME_ITEM] = { y: 0, radius: 2.73 };
+}
 /** Did an item's own hitbox, swept over the frame, reach the victim's body: true or false, or null where it is not read. */
 function itemHitboxReached(item, after, victim) {
   const box = process.env.SDS_NO_ITEM_HITBOX !== "1" ? ITEM_HITBOXES[item.typeId] : null;
@@ -4572,6 +4597,38 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         continue;
       }
       if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId, item), factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+    }
+    // Several of one owner's flames on one frame (KOOPA_FLAME_ITEM, above): n of those whose own hitbox, swept over the
+    // frame, reached the victim, each the flame's 2 at a factor of its breath, and the victim's freeze one flame's
+    // whole damage -- a frame's freeze is its largest hit's (ftColl_80076640), and a breath's flames deal the same.
+    if (flameCount()) {
+      const flames = new Map();
+      const near = [
+        ...beforeItems.map((item) => ({ item, reached: itemHitboxReached(item, nowById.get(item.spawnId), before) })),
+        ...nowItems.filter((item) => !earlier.has(item.spawnId)).map((item) => ({ item, reached: itemHitboxReached(item, null, now) })),
+      ];
+      for (const { item, reached } of near) {
+        if (item.typeId !== KOOPA_FLAME_ITEM || reached !== true || item.owner === victimIndex || !playerIndices.includes(item.owner) || fits.has(item.owner)) continue;
+        if (!flames.has(item.owner)) flames.set(item.owner, []);
+        flames.get(item.owner).push(item);
+      }
+      for (const [owner, mine] of flames) {
+        if (mine.length < 2) continue;
+        const factors = new Set();
+        for (const item of mine) {
+          const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+          if (!spawn || spawn.owner !== owner) continue;
+          const f = staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId);
+          if (f !== null) factors.add(f);
+        }
+        const scale = held ? HELD_DAMAGE_SCALE : 1;
+        const crouching = freezeCrouched(now, before);
+        for (const f of factors) {
+          const one = Math.fround(KOOPA_FLAME_DAMAGE * f) * scale;
+          if (hitlagForWhole(Math.trunc(one + 1e-6) || 1, false, crouching) !== now.hitlagRemaining) continue;
+          for (let n = 2; n <= mine.length; n++) if (Math.abs(n * one - damage) <= EXACT_DAMAGE_TOLERANCE) fits.add(owner);
+        }
+      }
     }
     // A shot fired and landed on this very frame: its shooter mid-move, facing
     // the victim and close enough.
@@ -5248,9 +5305,10 @@ const GROUND_FRICTION = groundFrictionData.friction;
 // number, 5 to 26 (ftcoll.c and ftluigispecials.c at 79b13a3). A misfire keeps its script's 25.
 const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
 const GREEN_MISSILE_FLIGHT = 351;
+const GREEN_MISSILE_END = 352; // the state its own hit puts Luigi in (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1)
 const GREEN_MISSILE_DAMAGES = [...new Set([...Array(92).keys()].map((n) => Math.trunc(Math.fround(5 + Math.fround(n * Math.fround(0.23333333432674408))))))];
 function computedSpecialDamages(box, ctx) {
-  if (process.env.SDS_NO_MISSILE_FLIGHT !== "1" && ctx.attackerName === "Luigi" && ctx.state === GREEN_MISSILE_FLIGHT && box.damage === 10) return GREEN_MISSILE_DAMAGES;
+  if (process.env.SDS_NO_MISSILE_FLIGHT !== "1" && ctx.attackerName === "Luigi" && (ctx.state === GREEN_MISSILE_FLIGHT || (process.env.SDS_NO_HIT_STATE !== "1" && ctx.state === GREEN_MISSILE_END)) && box.damage === 10) return GREEN_MISSILE_DAMAGES;
   if (moveIdOf(ctx.attackerName, ctx.state) !== 18) return [];
   if (ctx.attackerName === "Donkey Kong") return [...Array(11).keys()].map((n) => (box.damage ?? 0) + 2 * n);
   if (ctx.attackerName === "Marth" && box.damage === 7) return [7, 12, 17, 22];

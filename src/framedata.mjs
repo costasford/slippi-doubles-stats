@@ -1345,7 +1345,34 @@ const MEASURED_NO_LOOP = 1e6;
 const CARRIED_HITBOX_STATES = {
   Luigi: { 351: { from: [353, 354], windows: [{ start: 4, end: MEASURED_NO_LOOP - 1 }], damage: { min: 5, max: 26 } } },
 };
+// And the state a move's own hit puts its attacker in, on the hit's frame: its hitbox is gone by then, but on that frame
+// the replay shows the attacker in it, at counter 0, so every rule that reads an unhurt attacker's state reads it.
+// Jigglypuff's Rollout: its deal_dmg_cb, ftPr_SpecialS_8013D764 (ftpurinspecialn.c at 79b13a3), takes her from any
+// rolling state -- SpecialNRelease 350, SpecialNTurn 351, SpecialAirNChargeRelease 358, SpecialAirNStartTurn 359 -- into
+// ftPr_MS_SpecialNHit (362) on the hit; and Luigi's Green Missile's, ftLg_SpecialS_OnGiveDamage, into
+// SpecialAirSEnd (352), above. Counted (scripts/probe-state-hits.mjs, every replay, the game's lastHitBy as the
+// attacker, 21 Oct 2026): 938 Rollout hits show Jigglypuff in 362, every one on counter 0, at 7 to 18 -- 18 588 times,
+// none above it but two not read (19, 19.76); 856 of them answered right by the freeze, 58 by move timing and the
+// signatures, 10 open and one wrong, and the six open at 16 to 19.76 two-hit frames the freeze cannot settle
+// (20260629T193105 f9807). The window and range are the replays'; the hitbox is the rolling states' own, its damage
+// computed as it runs (computedSpecialDamages in src/resolveAttacker.mjs).
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=breath-instance,flame-count,hit-state, .cache/full-bfh against
+// .cache/full-fin, 21 Oct 2026), every answer compared and each changed one put to its experiment: seven open hits
+// answered, every one the record's attacker -- f9807, and six Rollout hits of 16 to 19.76 over the older replays, five
+// of them on two-hit frames -- and an error fixed, a Rollout that move timing had given a Pikachu (20220721T220635
+// f3747); a broken hit, which has no truth to score, went from a holder by the pairing to the Jigglypuff, whose state
+// shows her Rollout landing on that frame on the fighter he held, 10 halved (20221228T182324 f4474); and 909 right
+// answers moved, the same player each -- 908 Rollout hits, 855 of them from the freeze, to exact damage, move timing
+// and the two-hit launch, and one Green Missile hit from move timing to the two-hit launch. Nothing anywhere turned
+// wrong or open. SDS_NO_HIT_STATE=1 turns it off.
+const HIT_STATES = {
+  Jigglypuff: { 362: { from: [350, 358], windows: [{ start: 0, end: 0 }], damage: { min: 1, max: 18 } } },
+  Luigi: { 352: { from: [353, 354], windows: [{ start: 0, end: 0 }], damage: { min: 5, max: 26 } } },
+};
 function carriedHitboxState(characterName, actionStateId) {
+  const hitState = process.env.SDS_NO_HIT_STATE !== "1" ? HIT_STATES[characterName]?.[actionStateId] : null;
+  if (hitState) return hitState;
   if (process.env.SDS_NO_MISSILE_FLIGHT === "1") return null;
   return CARRIED_HITBOX_STATES[characterName]?.[actionStateId] ?? null;
 }

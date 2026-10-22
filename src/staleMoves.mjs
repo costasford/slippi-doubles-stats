@@ -25,7 +25,11 @@
 // among specials Fox's and Falco's Blaster (every shot), Bowser's Fire
 // Breath, Donkey Kong's Hand Slap, Marth's Dancing Blade, Yoshi's Egg Roll,
 // Jigglypuff's Rollout, and Kirby's copies of the Blaster, Fire Breath and
-// Rollout. A replay shows those as the state's counter starting over. Any
+// Rollout. A replay shows those as the state's counter starting over.
+// *Superseded for Bowser's Fire Breath (21 Oct 2026, read off the decomp at
+// 79b13a3 and checked against the replay's instanceId): it starts one after the
+// first flame of every twelve, not with its loop (breathInstance, below). Kirby's
+// copy is not read.* Any
 // other state's counter starts over in two ways. From its animation's last
 // frame, it has been entered again — through a state the replay never shows,
 // whose move id is 1, so it is a new attack; a state the decomp names as a
@@ -201,7 +205,30 @@ export function moveIdOf(characterName, state) {
 }
 
 // Whether a state whose counter starts over from prevCounter begins a new attack.
+// Bowser's Fire Breath renews its attack instance by its flames, not by its loop. Read off the decomp
+// (ftkoopaspecialn.c at 79b13a3): each flame is made by ftKp_SpecialLw_80134ACC, which counts them modulo 12 and, on the
+// first of every twelve, starts a new instance (ft_800892A0) after making it; the count starts at 0 as the breath begins
+// (ftKp_SpecialN_Enter_inline, SpecialNStart 341 or SpecialAirNStart 344). A flame takes its owner's attack id and
+// instance as it spawns (it_8027B070, it/it_279C.c), and its hit pushes those. The flames come every 3 frames, so a new
+// instance every 36, where the table had renewed it each time the breath's 20-frame loop started over: at
+// 20260708T175833 the Bowser's flames dealt 2.00, 1.82, then 1.66 from f7408 to f7432 -- two pushes -- where the table
+// held a third from f7411, its two flames at f7432 3.04 against the game's 3.32. The replay's own record agrees: the
+// Bowser's instanceId there turns over on f7357, f7393 and f7429, the frames his breath's first, thirteenth and
+// twenty-fifth flames appear (.cache/debug/breath-instances.mjs). The table still names the flame that landed each hit
+// by nearness (projectileOf, below), and at f7432 that is still a flame too many: it gave f7385's hit to the breath's
+// first flame and f7396's to an older one, where the record's instances say otherwise -- which flame of a dozen
+// touched is not read, so f7432 stays open.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=breath-instance,flame-count,hit-state, .cache/full-bfh against
+// .cache/full-fin, 21 Oct 2026), every answer compared and each changed one put to its experiment: with the flames'
+// count in exact damage it answers 20220408T232004 f2461, an open hit, right, which neither answers alone; alone it
+// changes none of the hits read. SDS_NO_BREATH_INSTANCE=1 turns it off.
+const breathInstance = () => process.env.SDS_NO_BREATH_INSTANCE !== "1";
+const KOOPA_FLAME_ITEM = 100;
+const BREATH_START_STATES = [341, 344];
+const FLAMES_A_INSTANCE = 12;
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
+  if (breathInstance() && characterName === "Bowser" && moveId === 18) return false;
   if (RENEWING_COMMON_MOVES.has(moveId) || RENEWING_MOVES[characterName]?.includes(moveId)) return true;
   const loops = state < 341 ? moveData.loopStates?.common : moveData.loopStates?.characters?.[characterName];
   if (loops?.includes(state)) return false;
@@ -291,6 +318,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (restarted || moveId === 1 || moveId !== sim.moveId || swing) sim.instance = ++game.counter;
           sim.moveId = moveId;
         }
+        if (breathInstance() && changed && name === "Bowser" && BREATH_START_STATES.includes(state)) sim.flames = 0;
         sim.state = state;
         sim.counter = counter;
         sim.byFrame.set(j, { instance: sim.instance, moveId: sim.moveId, state, name });
@@ -310,6 +338,14 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       if (!owner) continue;
       const pulled = !!PULLING_MOVES[owner.name]?.includes(owner.moveId);
       game.spawns.set(item.spawnId, { frame: j, owner: item.owner, instance: owner.instance, moveId: owner.moveId, thrown: pulled || THROWN_ITEM_TYPES.has(item.typeId) });
+      // The first flame of every twelve, made with the breath's instance, then a new one (breathInstance, above).
+      if (breathInstance() && item.typeId === KOOPA_FLAME_ITEM && owner.name === "Bowser") {
+        const sim = game.sims.get(`players${item.owner}`);
+        if (sim) {
+          if ((sim.flames ?? 0) % FLAMES_A_INSTANCE === 0) sim.instance = ++game.counter;
+          sim.flames = (sim.flames ?? 0) + 1;
+        }
+      }
     }
     game.simsThrough = j;
   }
