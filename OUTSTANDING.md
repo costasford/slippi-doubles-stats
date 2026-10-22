@@ -75,8 +75,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > 197,498 / 11, 16 open labelled; and 2e's state a move's own hit puts its attacker in, Rollout's and the Green
 > Missile's, and 2d's Fire Breath, its instance by its flames and several flames on one frame: 197,499 / 11, 15
 > open labelled; and 2e's split giving a near knockback tie to the larger, and asked where the attackers' own freezes
-> show two hits: **197,501 / 11, 13 open** labelled and **3,481 / 0, 2 open** flinchless. The figures in this
-> paragraph are the ones before them.
+> show two hits: 197,501 / 11, 13 open labelled; and 2b's freeze its victim's countdown hides, and 2d's Thunder Jolt
+> by its kind and state: **197,503 / 10, 12 open** labelled and **3,481 / 0, 2 open** flinchless. The figures in
+> this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -86,7 +87,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,501 / 11, 13 open | **3,481 / 0**, 2 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,503 / 10, 12 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,260 / 13, 37 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -505,22 +506,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-fin3`, `.cache/ledger-full-fin3.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-fin4`, `.cache/ledger-full-fin4.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 4 | – / 1 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 11 | 13 | – / 2 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 3 | – / 1 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | 1 | – / 1 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 10 | 12 | – / 2 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -630,7 +631,10 @@ own hit puts its attacker in took one from two hits on one frame, a Jigglypuff's
 freeze, which Rollout's own hit had shown in a state no lookup gave a hitbox (20260629T193105 f9807). And 2e's split
 took two more: a Fox's Shine and a Peach's down smash 0.057 apart in knockback, the larger credited
 (20260716T181506 f5906), and two Foxes' Shines whose victim's freeze fit one hit, where the Foxes' own did not
-(20260729T160650 f1665).
+(20260729T160650 f1665). And 2b's freeze its victim's countdown hides took one from the throws, a thrown body on a
+Peach frozen from her own hit (20260629T230748 f966), and with 2d's Thunder Jolt by its kind and state an error from
+the no-freeze class, a Jigglypuff's hit whose victim's freeze read as a countdown, beside a Jolt that could not
+have dealt it (20260715T161309 f14).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -976,6 +980,14 @@ or the rules learn them.
    freeze their victim as long as one plain hit of their sum does, so the victim's freeze could not show them; each
    Fox's own freeze, shorter than a hit of the sum gives, does. Three open hits answered, nothing else changed.
    Labelled **197,501 / 11, 13 open**. The ledger 27 → 26.
+48. **A hit's freeze its victim's countdown hides** (22 Oct 2026; 2b). A hit overwrites its victim's hitlag, so a
+   fighter already frozen who is hit for a freeze one below what they had left reads as a countdown. Read in the
+   thrown body's and the freeze's rules: five open hits answered, every one the record's. Labelled **197,502 / 11,
+   12 open**. The ledger 26 → 25.
+49. **Pikachu's Thunder Jolt by its kind and state** (22 Oct 2026; 2d). Off the disc and the replays: the jolt his
+   grounded special fires deals 10 falling and 7 running along the floor, the second its companion's; SSBWiki's 7
+   and 10 for both kinds had let a running jolt fit 9.00. An error fixed. Labelled **197,503 / 10, 12 open**. The
+   ledger 25 → 24.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1591,6 +1603,30 @@ The ledger: 141 → **137** (`.cache/ledger-full-cah.txt`): two hits on one fram
 understood 18 → 17**, f4197 having been there. Made the default and re-measured with no switch set
 (`.cache/full-cad`, `.cache/precision-0-600-cad.txt`, `.cache/answers-cad`): every list the same, and
 all 303,712 answers.
+
+### A hit's freeze its victim's countdown hides — shipped
+
+*22 Oct 2026, from the throws.* 20260629T230748 f966: a Peach froze 7 landing a hit of her own; on the frame she read 6,
+a thrown Jigglypuff's body took her for 6.00, whose freeze is 5, and her freeze read 5 — a countdown, by every rule
+that asks whether the victim froze afresh. The record names the Marth who threw the body.
+
+**What the game does** (`fighter.c` at 79b13a3). `Fighter_procCollResolve` sets the victim's hitlag to
+`ftCommon_CalcHitlag` of the frame's hit — an overwrite, not the larger of the two — and the countdown is a separate
+decrement. So a hit on a fighter already frozen records its own freeze, whatever they had left, and where that is one
+below the frame before's, the frame reads as a countdown.
+
+**Counted** (`scripts/probe-hidden-freeze.mjs`, every scoreable replay): 594 hits with real damage on a freeze that only
+counted down. On 178 the countdown's value is not the hit's own freeze, and all are answered right; on 416 it is — 413
+answered right already, by rules that do not ask, one open (f966) and one wrong (20260715T161309 f14).
+
+**Built:** `victimFroze`, read where a rule asks first whether the victim froze — the thrown body's and the freeze's:
+afresh, or a countdown to the value the hit's whole damage freezes, plain or electric, standing or crouched, with real
+damage on the frame. Measured (`SDS_EXPERIMENTS=hidden-freeze`, `.cache/full-hfz` against `.cache/full-fin3`), every
+answer compared: five open hits answered, every one a thrown body and the record's — f966, and 20220502T164006 f5309,
+20220502T193306 f3401, 20220613T184910 f11419 and 20230105T151540 f8879 — and ten right answers moved to the freeze and
+the thrown body, the same player each; nothing anywhere turned wrong or open. `SDS_NO_HIDDEN_FREEZE=1` turns it off.
+f14 is the same shape, a Jigglypuff's neutral aerial for 9.00 on a Fox the countdown hid, but the item rule took it
+first: 2d, "Pikachu's Thunder Jolt by its kind and state".
 
 ## 2c. A fourth channel: what the victim's own launch says
 
@@ -3166,6 +3202,39 @@ which neither answers alone, and move 99 right answers of a Bowser's to exact da
 rule, the same player each. Nothing anywhere turned wrong or open. `SDS_NO_BREATH_INSTANCE=1` and
 `SDS_NO_FLAME_COUNT=1` turn them off. Kirby's copy of the breath is not read.
 
+### Pikachu's Thunder Jolt, by its kind and state — shipped
+
+*22 Oct 2026, from the no-freeze class.* 20260715T161309 f14: a Fox frozen 7 by a Pikachu's Jolt took a Jigglypuff's
+neutral aerial for 9.00 on the next frame, the freeze his countdown hid (2b, "A hit's freeze its victim's countdown
+hides"); beside him a second Jolt vanished without dealing anything, and the item rule gave the hit to the Pikachu,
+its cap 10 — SSBWiki's 7 and 10, which the project held for both of Pikachu's jolt kinds.
+
+**Off the disc.** His grounded neutral special fires item kind 89 and his aerial one kind 90 (`ftPikachuAttributes`
++14 and +18, read by `scripts/read-fighter-attributes.mjs`), the kinds his articles 1 and 2 are registered as
+(`ftpikachu.c` at 79b13a3). Article 1 plays two descriptions, a 10 and a 6 (`scripts/read-item-scripts.mjs`), one for
+each state of the jolt that falls and runs along the floor (`itpikachutjoltground.c`'s `it_803F7190`); as it meets
+the floor it makes a kind-90 companion (`it_802B4224`, with its kind + 1), article 2, which carries two 7s.
+
+**The replays** (`.cache/debug/jolt-hits.mjs`, a scratch probe, over the scoreable replays): a hit the record gives the
+Pikachu with one of his jolts within 12 units is 10, staled to 9.10-9.40, beside a kind 89 in its falling state on all
+14, and 7, staled to 6.09-6.37, beside one running along the floor on all 12 — the companion's 7, not the 6. f14's
+vanished jolt was running.
+
+**Built:** `pikachuJoltDamage`, the figure in `projectileDamages` and the item rule's cap: 10 falling, 7 running, 7 for
+the companion. Measured (`SDS_EXPERIMENTS=jolt-by-state`, `.cache/full-jbs` against `.cache/full-hfz`), every answer
+compared: f14 right, to the Jigglypuff by move timing, and two right answers moved from exact damage to the contested
+signature, the same player each; nothing else changed anywhere. `SDS_NO_JOLT_BY_STATE=1` turns it off.
+
+**Read beside it, not built.** Two hits of the ledger, each a transfer frame or near one. 20250414T231945 f926: a
+Fox's Shine hit a Fox mid-forward-throw (4.60, freezing 6) and the Falco he threw, its own teammate's: the Falco took
+9.30, freezing 4, the record naming the thrower. On that frame the throw is on its frame 10, where Fox's forward
+throw has a hitbox of its own, 4 (`getMoveHitboxes`), and the thrower's launch makes it a transfer frame, adding his
+slot-1 3: 4 + 3 and the Shine halved, 2.30, make 9.30, the freeze the hitbox's whole 4. No rule adds a holder's own
+hitbox, a transfer and a halved hit. And 20250424T210542 f4749: a Captain Falcon's aerial Falcon Dive
+(`SpecialAirHi`, 354) knocked out of it by a Jigglypuff's Pound on the frame a Fox beside him took 6.00 with no freeze,
+the record naming the Falcon's instance — read as the Dive catching the Fox and losing him on the same frame, let go
+with a slot's damage as a held fighter is when the holder is launched; which slot, and the catch's code, not read.
+
 ## 2e. The damage ceiling: what it absorbed, and what it still decides
 
 > **Heading changed.** This read "measured, and not yet understood". What the ceiling
@@ -4485,7 +4554,13 @@ active frame (4 of 4-7) 20.5 units off. 20260722T122912 f9845: a Falco's
 forward tilt on a Jigglypuff a Marth held, 30.4 units off — the tilt has no entry either — its 9 halved to 4.50, the
 Marth frozen with her (2b's shared freeze); the pairing gave it to the Marth, though every Melee pummel is 3 and none
 deals 4.50. The reach table is measured body to body over every victim, so a big or a held victim's hurtbox sits
-further out than it assumes; reading that is geometry, not built.
+further out than it assumes; reading that is geometry, not built. *Measured since, and deleted (22 Oct 2026): turning
+the pairing down where its holder could only be holding or pummelling and the damage was more than a pummel's 3
+staled (`SDS_EXPERIMENTS=pairing-pummel-cap`, `.cache/full-ppc` against `.cache/full-jbs`) answered f9845 and left an
+error open (20220721T215528 f2138), and turned three right answers open: two labelled (20220327T010253 f495,
+20230104T212508 f136) and a broken one, 20250413T181415 f6786 — a Marth on his pummel's hit frame dealing 3.55 to the
+fighter he held, and the same instance 4.10 to a Fox beside him the next frame. "Every Melee pummel is 3" is not
+what this Marth's pummel lands, and why is not read.*
 
 ### A thrower hit before the throw let go — shipped
 

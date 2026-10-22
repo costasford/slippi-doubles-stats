@@ -165,6 +165,10 @@ console.log(`  Fox's and Falco's Blaster   +14 shot speed ${fx.a.f32(fx.ext + 0x
 // runs, chargeFrames x +14 + +10 (ftLg_SpecialS_Anim, ftColl_8007ABD0, ftluigispecials.c), chargeFrames starting at +8
 // or 0 by the stick (ftLg_SpecialS_SetVars) and counting up a frame at a time while held, to +C at most; a misfire,
 // one in +44, keeps its script's damage.
+// Pikachu's Thunder Jolt (ftPikachuAttributes, ftPikachu/types.h at 79b13a3): the item kind his grounded and his aerial
+// neutral special each fire, at +14 and +18 -- the kinds his articles 1 and 2 are registered as (ftpikachu.c).
+const pk = by("Pikachu");
+console.log(`  Pikachu's Thunder Jolt      +14 the grounded neutral special's item kind ${pk.a.i32(pk.ext + 0x14)}, +18 the aerial one's ${pk.a.i32(pk.ext + 0x18)}`);
 const lg = by("Luigi");
 console.log(`  Luigi's Green Missile       +4 smash ${lg.a.f32(lg.ext + 0x4)}, +8 starting charge ${lg.a.f32(lg.ext + 0x8)}, +C most charge ${lg.a.f32(lg.ext + 0xc)}, +10 base ${lg.a.f32(lg.ext + 0x10)}, +14 a frame ${lg.a.f32(lg.ext + 0x14)}, +44 misfire one in ${lg.a.f32(lg.ext + 0x44)}`);
 console.log(`

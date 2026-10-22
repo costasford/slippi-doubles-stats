@@ -157,7 +157,9 @@ documented it in forty lines.
   resolves in is set on the hit's own frame, from that frame's inputs, so the frame before is
   wrong about it both ways (`scripts/probe-crouch-at-hit.mjs`). Read the sum both ways, and the
   crouch off `post.crouchedAtHit` (`OUTSTANDING.md` 2b), before calling a freeze impossible for
-  one hit.
+  one hit. And a hit overwrites its victim's hitlag, so on a fighter already frozen it can read as
+  a countdown — one below the frame before, the hit's own freeze (`victimFroze`,
+  `scripts/probe-hidden-freeze.mjs`; `OUTSTANDING.md` 2b) — before calling a victim unfrozen.
 - **The launch the replay records is not the formula's.** `attackX`/`attackY` are the velocity
   `ftCo_8008DCE0` makes of the knockback: combined, a component at a time, with what is left of the
   victim's last launch once that hit is 10 or more frames old outside hitlag; laid along the floor

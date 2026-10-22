@@ -697,7 +697,7 @@ function projectileExactDamage(frames, frameNumber, item, playerIndices, charact
 
 /** The most an item can deal after its changes of hands: each read reflection rounded up, any other at 1.5 times as before. */
 function reflectedCap(frames, frameNumber, item, characterByIndex) {
-  let m = ITEM_MAX_DAMAGE[item.typeId] ?? Infinity;
+  let m = pikachuJoltDamage(item)?.[0] ?? ITEM_MAX_DAMAGE[item.typeId] ?? Infinity;
   for (const hand of flightOf(frames, frameNumber, item.spawnId).slice(1)) {
     const mul = reflectorMultiplier(frames, hand, characterByIndex);
     m = mul === null ? m * ITEM_REFLECT_MULTIPLIER : Math.trunc(Math.fround(Math.fround(m * mul) + Math.fround(0.99)));
@@ -2978,6 +2978,27 @@ function noFreshHitlag(now, before) {
   return before.hitlagRemaining != null && now.hitlagRemaining === before.hitlagRemaining - 1;
 }
 
+// Did the victim freeze for a hit on this frame -- afresh, or for a hit the countdown hides? A hit overwrites its
+// victim's hitlag with its own (Fighter_procCollResolve: x195c_hitlag_frames = ftCommon_CalcHitlag(...), the countdown
+// a separate decrement; fighter.c at 79b13a3), so a fighter already frozen -- landing an attack of their own, say -- who
+// is hit for a freeze one below what they had left reads as a countdown. Counted (scripts/probe-hidden-freeze.mjs, every
+// scoreable replay, 21 Oct 2026): of 594 hits with real damage on a freeze that only counted down, 416 counted down to
+// the hit's own freeze -- 413 already answered right, one open (20260629T230748 f966: a Peach frozen 7 from her own
+// hit, 6 the frame before, took a thrown Jigglypuff's body for 6.00, whose freeze is 5) and one wrong (20260715T161309
+// f14) -- and the other 178 all right. Read where a rule asks first whether the victim froze: the thrown body's and
+// the freeze's. Measured over the whole collection (SDS_EXPERIMENTS=hidden-freeze, .cache/full-hfz against
+// .cache/full-fin3, 21 Oct 2026), every answer compared: five open hits answered, every one a thrown body and the
+// record's -- f966, and 20220502T164006 f5309, 20220502T193306 f3401, 20220613T184910 f11419 and 20230105T151540 f8879
+// -- and ten right answers moved to the freeze and the thrown body, the same player each; nothing anywhere turned
+// wrong or open. f14 stays wrong, the item rule taking it first. SDS_NO_HIDDEN_FREEZE=1 turns it off.
+function victimFroze(now, before) {
+  if (freshHitlag(now, before)) return true;
+  if (process.env.SDS_NO_HIDDEN_FREEZE === "1" || !now || !before || now.hitlagRemaining == null || before.hitlagRemaining == null) return false;
+  const damage = hitDamage(now, before);
+  if (!(damage > 0.5) || !(before.hitlagRemaining > 0) || now.hitlagRemaining !== before.hitlagRemaining - 1) return false;
+  return [lowerWhole(damage), nearestWhole(damage)].some((D) => [false, true].some((electric) => [false, true].some((crouching) => hitlagForWhole(D, electric, crouching) === now.hitlagRemaining)));
+}
+
 // A throw lands its damage on the frame it lets go of the thrown player, and
 // on that frame the game has already moved them into a damage animation — so
 // the pairing in resolveAttacker, which reads the victim's state on the damage
@@ -3307,7 +3328,7 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
   // held-out set: the one case it was aimed at fails the flyer's freeze test
   // just below as well, and waiving both would leave the rule with no evidence
   // at all.
-  if (!now || !before || now.hitlagRemaining == null || noFreshHitlag(now, before)) return null;
+  if (!now || !before || now.hitlagRemaining == null || !victimFroze(now, before)) return null;
   const throwers = new Set();
   for (const flyerIdx of playerIndices) {
     if (flyerIdx === victimIndex) continue;
@@ -3640,7 +3661,7 @@ function resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, c
 function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
-  if (!now || !before || !freshHitlag(now, before)) return no("freeze: the victim did not freeze on this frame");
+  if (!now || !before || !victimFroze(now, before)) return no("freeze: the victim did not freeze on this frame");
   // A player reaches as far as their move has been seen to connect
   // (getMoveReach, as in resolveViaMoveHitFrame) — in the state they froze
   // in, or the one they were in a frame ago if a hit on this frame knocked
@@ -4243,9 +4264,33 @@ function boomerangDamage(item, factor) {
   return Math.max(1, Math.fround(Math.fround(hitbox + Math.fround(speed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
 }
 
+// Pikachu's Thunder Jolt by its kind and state. Read off the disc: his grounded neutral
+// special fires item kind 89 and his aerial one kind 90 (ftPikachuAttributes +14 and +18, scripts/read-fighter-
+// attributes.mjs), the kinds his articles 1 and 2 are registered as (ftpikachu.c at 79b13a3); article 1 plays two
+// descriptions, a 10 and a 6 (scripts/read-item-scripts.mjs), one for each state of the two-state jolt that falls to the
+// floor and runs along it (itpikachutjoltground.c's it_803F7190), and as it meets the floor it makes a kind-90
+// companion (it_802B4224 with its kind + 1), article 2, which carries two 7s. The replays: over the scoreable ones, a
+// hit the record gives the Pikachu with one of his jolts within 12 units is 10 (staled to 9.10-9.40) beside a kind 89
+// in state 0 on all 14, and 7 (6.09-6.37) beside one in state 1 on all 12 -- the companion's 7, not the 6
+// (.cache/debug/jolt-hits.mjs, a scratch probe). SSBWiki's 7 and 10 for both kinds had let a jolt running along the
+// floor fit 9.00 at 0.90: 20260715T161309 f14, a Fox hit by a Jigglypuff's neutral aerial for 9.00 beside such a
+// jolt, which vanished, and the item rule gave the hit to the Pikachu. Measured over the whole collection
+// (SDS_EXPERIMENTS=jolt-by-state, .cache/full-jbs against .cache/full-hfz, 22 Oct 2026), every answer compared: f14
+// right, to the Jigglypuff by move timing, and two right answers moved from exact damage to the contested signature, the
+// same player each; nothing else changed anywhere. SDS_NO_JOLT_BY_STATE=1 turns it off.
+const PIKACHU_JOLT = 89;
+const PIKACHU_JOLT_COMPANION = 90;
+function pikachuJoltDamage(item) {
+  if (process.env.SDS_NO_JOLT_BY_STATE === "1" || !item) return null;
+  if (item.typeId === PIKACHU_JOLT) return item.state === 0 ? [10] : [7];
+  if (item.typeId === PIKACHU_JOLT_COMPANION) return [7];
+  return null;
+}
 function projectileDamages(characterName, typeId, spawnMoveId, item = null) {
   const samus = characterName === "Samus" ? samusProjectileDamage(item) : null;
   if (samus) return samus;
+  const jolt = characterName === "Pikachu" ? pikachuJoltDamage(item) : null;
+  if (jolt) return jolt;
   const entry = PROJECTILE_DAMAGES[characterName]?.[typeId];
   if (entry === "laser") return THROW_MOVE_IDS.includes(spawnMoveId) ? [2] : [3];
   return entry ?? null;
@@ -6170,6 +6215,15 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     candidates = disambiguateByPummelHitFrame(candidates, frame, characterByIndex);
     candidates = disambiguateByGrabOccupancy(candidates, frame, victimIndex, playerIndices);
     candidates = disambiguateByGrabProximity(candidates, frame, victimIndex);
+    // Measured and deleted (22 Oct 2026): turning the pairing down where its holder could only be holding or pummelling
+    // (CatchWait, CatchAttack) and the damage was more than a pummel deals, 3 staled (getPummelDamageRange), times
+    // MOVE_DAMAGE_CEILING. Prompted by 20260722T122912 f9845: a Jigglypuff a Marth held took a Falco's forward tilt from
+    // 30.4 units, its 9 halved to 4.50, the Marth frozen with her (2b's shared freeze), and the pairing gave it to the
+    // Marth. SDS_EXPERIMENTS=pairing-pummel-cap, .cache/full-ppc against .cache/full-jbs, every answer compared: f9845
+    // right and an error left open instead (20220721T215528 f2138), and a broken hit right turned open (20250413T181415
+    // f6786) and two labelled hits right turned open (20220327T010253 f495, 20230104T212508 f136). f6786 is a Marth on his
+    // pummel's hit frame, frozen 4, dealing 3.55 to the fighter he held -- and the same attack instance 4.10 to a Fox beside
+    // him the next frame: this Marth's pummel lands more than the 3 the pummel table holds, which is not read.
     if (candidates.length === 1) {
       paired = { index: candidates[0], method: "paired" };
     } else if (candidates.length === 0 && frames) {
