@@ -130,6 +130,11 @@ const FIELDS = [
   ["the launch after the formula", 0x1c8, "f", "a thrown fighter's own hitbox goes off once their knockback is below this -- ftCo_Damage.c's x1C8"],
   ["the launch after the formula", 0x718, "f", "kb_ice_mul, a victim frozen in ice -- ftCo_Damage_CalcKnockback"],
   ["the launch after the formula", 0x6f0, "f", "metal_armor, added to a metal fighter's armour -- the same"],
+  // A hit with the cape element (HitElement_Cape, lb/forward.h) turns its victim around and, unless the move's kind is
+  // 9-11, launches them at a fixed speed along the hitbox's angle instead of the formula's (ftCo_8008EC90 ->
+  // ftCo_800C3538 -> ftCo_800C3598, ftCo_Damage.c, ftCo_DamageSong.c and ftCo_0C35.c at 79b13a3).
+  ["the cape", 0x64c, "f", "the launch speed of a cape hit on an airborne victim -- ftCo_800C3598's x64C"],
+  ["the cape", 0x650, "f", "... on a grounded one, laid along the floor -- x650"],
 ];
 let group = null;
 for (const [g, offset, kind, what] of FIELDS) {

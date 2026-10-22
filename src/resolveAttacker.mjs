@@ -29,7 +29,7 @@ import { State, characters } from "@slippi/slippi-js";
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer, getMoveDamageWindows, getSubactionIndex } from "./framedata.mjs";
 import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
-import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES } from "./knockback.mjs";
+import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
 import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
 import turnipFaces from "./data/turnip-faces.json" with { type: "json" };
@@ -205,7 +205,11 @@ function allow(result) {
 // (SDS_NO_SPLIT_ATTACKER_FREEZE=1), a hit's freeze its victim's countdown hides (victimFroze; SDS_NO_HIDDEN_FREEZE=1),
 // Pikachu's Thunder Jolt by its kind and state (pikachuJoltDamage; SDS_NO_JOLT_BY_STATE=1), a boomerang flying home
 // (boomerangFigure; SDS_NO_BOOMERANG_HOME=1), and a grab caught as its grabber is launched (resolveViaCatchRelease;
-// SDS_NO_CATCH_RELEASE=1). Nothing is gated on it at the moment.
+// SDS_NO_CATCH_RELEASE=1). And a cape's launch at its fixed speed (CAPE_ELEMENT in src/knockback.mjs; SDS_NO_CAPE_LAUNCH=1),
+// the launch overruling move timing where the fighter it fits froze afresh (SDS_NO_LAUNCH_OVERRULE=1), Young Link's bomb's
+// explosion (YOUNG_LINK_BOMB; SDS_NO_YLINK_BOMB=1), a holder's own pummel read only where the freeze is the pummel's
+// (SDS_NO_PUMMEL_FREEZE=1), and a Fox laser on a thrown fighter as the throw lets go, unfrozen
+// (SDS_NO_RELEASE_FOX_LASER=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1935,7 +1939,20 @@ function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices
   }
   if (held && holderWas.actionStateId === PUMMEL_STATE) {
     const pummel = getPummelDamageRange(info.name);
-    const ownPummel = pummel && transfer.damages.some((d) => damage - d > pummel.min * STALE_DAMAGE_FLOOR - EXACT_DAMAGE_TOLERANCE && damage - d < pummel.max + EXACT_DAMAGE_TOLERANCE);
+    // And the victim's freeze is the pummel's: the transfer is put on outside the frame's hit list and adds nothing to
+    // the freeze (above), so a holder's own pummel freezes its victim for the pummel alone -- its whole number read
+    // both ways, as a staled hit lands a hair under the percent's figure. 20230112T024436 f5477: a Jigglypuff held by a
+    // pummelling Sheik took 9.00 and froze 6 as a Pikachu's up smash hit the Sheik for 19.00 -- the up smash's 18 halved
+    // on a held fighter, freezing 6, and no transfer, as a hit of 6 or more by anybody else launches the held fighter
+    // alone (ftCo_8008EC90) -- and this read 9.00 as the grab's 6 and a pummel of 3, which freezes 4. Counted
+    // (.cache/debug/own-pummel.mjs, every replay, 22 Oct 2026): of the hits this reading answers, the freeze is the
+    // pummel's on 21, each the holder's by the record, and not on 2, each another fighter's -- f5477 and 20220419T185030
+    // f10379 (8.10, freezing 4: not 2.10's 3). Measured (SDS_EXPERIMENTS=pummel-freeze, .cache/full-lbp against
+    // .cache/full-cap, beside the cape, the overrule and Young Link's bomb, each changed answer put to its change, 22 Oct
+    // 2026): those two fixed, f5477 to the Pikachu by exact damage and f10379 to the Jigglypuff by move timing, and nothing
+    // else changed. SDS_NO_PUMMEL_FREEZE=1 turns it off.
+    const pummelFroze = (rest) => process.env.SDS_NO_PUMMEL_FREEZE === "1" || [Math.trunc(rest + 0.01), Math.trunc(rest - 0.01)].some((w) => hitlagForWhole(Math.max(w, 0), false, false) === vNow.hitlagRemaining);
+    const ownPummel = pummel && transfer.damages.some((d) => damage - d > pummel.min * STALE_DAMAGE_FLOOR - EXACT_DAMAGE_TOLERANCE && damage - d < pummel.max + EXACT_DAMAGE_TOLERANCE && pummelFroze(damage - d));
     if (ownPummel) return { index: holder, method: "transfer" };
   }
   return null;
@@ -2915,6 +2932,24 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   // roughly one time in eleven. This method answers 4,133 labelled hits at 98.91%;
   // one wrong veto in eleven of the ones it triggers on swamps the 13 fixes.
   // resolveViaLandedSignature answers 468 at 95.94%, and there the same trade wins.
+  //
+  // Asked again since the launch has been read at float precision (launchModelFits: "cannot have produced it" wrong
+  // about one time in 550 rather than one in 11), and only where the fighter whose move fits froze afresh on the frame:
+  // a hitbox that connects freezes its owner on that frame (ftCommon_CalcHitlag, as ownHitlag reads it), so one who did
+  // not cannot have launched the victim with it, whatever the arithmetic says. Counted over every move-timing answer
+  // (.cache/debug/overrule-count.mjs, 14,771 answers, 22 Oct 2026): where move timing's pick cannot have produced the
+  // launch and exactly one other fighter's move can, the other is the record's attacker on 19 -- seventeen of them a
+  // fighter hit by a third on the frame their own hit landed, which move timing reads as the third's freeze, the other
+  // two a Shine credited over a back aerial landing with it (20221126T180609 f6081) and a down aerial from 32 units over
+  // a fighter mid-throw who never froze (20220629T210914 f7732) -- and move timing's pick on 6, five of whose launching
+  // fighters never froze and the sixth a Mario's cape the launch model did not read (CAPE_ELEMENT, src/knockback.mjs). Measured (SDS_EXPERIMENTS=launch-overrule, .cache/full-lbp against .cache/full-cap,
+  // the cape read, each changed answer put to its change, 22 Oct 2026): the 19 fixed, each to the record's attacker --
+  // two over replays 1-600 and 17 over the older ones past 600 -- and nothing anywhere turned wrong or open; the
+  // scoreable figures unchanged. SDS_NO_LAUNCH_OVERRULE=1 turns it off.
+  if (process.env.SDS_NO_LAUNCH_OVERRULE !== "1" && launchFits(frame, frames[frameNumber - 1], victimIndex, chosen, characterByIndex, frames, frameNumber) === false) {
+    const fitting = others.filter((i) => i !== chosen && launchFits(frame, frames[frameNumber - 1], victimIndex, i, characterByIndex, frames, frameNumber) === true);
+    if (fitting.length === 1 && freshHitlag(frame.players[fitting[0]]?.post, frames[frameNumber - 1]?.players[fitting[0]]?.post)) return { index: fitting[0], method: "launch-overrule" };
+  }
   return { index: chosen, method: "move-timing" };
 }
 
@@ -3067,6 +3102,13 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices,
   if (candidates.length !== 1) return null;
   const thrower = candidates[0];
   if (!noFreshHitlag(now, before) && !throwHitboxConnected(frames, frameNumber, thrower, pair) && !releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thrower, characterByIndex)) return null;
+  // A Fox laser landing as the throw lets go freezes nobody either, so an unfrozen thrown fighter can have taken one with
+  // the release: where the damage is the release and Fox lasers exactly, it is the lasers' (resolveViaReleaseProjectile).
+  // SDS_NO_RELEASE_FOX_LASER=1 turns it off.
+  if (process.env.SDS_NO_RELEASE_FOX_LASER !== "1" && !((now.hitlagRemaining ?? 0) > 0)) {
+    const shot = resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
+    if (shot) return shot;
+  }
   return { index: thrower, method: "throw" };
 }
 
@@ -3168,7 +3210,21 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
   const prev = frames?.[frameNumber - 1];
   const now = frame?.players[victimIndex]?.post;
   const before = prev?.players[victimIndex]?.post;
-  if (!now || !before || !THROWN_STATES.includes(before.actionStateId) || !freshHitlag(now, before)) return null;
+  if (!now || !before || !THROWN_STATES.includes(before.actionStateId)) return null;
+  // A Fox laser freezes nobody (measured, .cache/debug/laser-freeze.mjs, every replay, 22 Oct 2026: of the lone hits
+  // where one laser vanished within 20 units of its victim and the record names its owner, a Fox's left the victim
+  // unfrozen on 21,329, a freeze already counting down on 388 and froze them afresh on 10; a Falco's froze them afresh on
+  // 14,060 and left 3 unfrozen) -- and a release freezes nobody either, so one landing as the throw lets go leaves the
+  // thrown fighter unfrozen, and the rule reads it with no freeze, from Fox lasers alone. 20220503T000138 f3592: a Falco
+  // up-thrown by a Jigglypuff took 13.73 unfrozen, her up throw's 11 and a Fox laser at 0.91, 2.73, from a Fox 68 units
+  // off, lastHitBy naming the Fox; and 20220426T205750 f9077, a Sheik's up throw's 2 and a laser, 5.00. Counted
+  // (.cache/debug/release-noflinch.mjs, every replay): of 61 hits with no fresh freeze on a thrown fighter as the throw
+  // let go, another fighter's projectile spent beside them, those two are the only ones with more than the release, and
+  // the record names the laser's owner on both. Measured (SDS_EXPERIMENTS=release-fox-laser, .cache/full-rfl against
+  // .cache/full-lbp, 22 Oct 2026): f9077 and f3592 fixed, each to the Fox who fired the laser, and nothing else changed
+  // anywhere. SDS_NO_RELEASE_FOX_LASER=1 turns it off.
+  const unfrozenFoxLaser = process.env.SDS_NO_RELEASE_FOX_LASER !== "1" && !((now.hitlagRemaining ?? 0) > 0);
+  if (!freshHitlag(now, before) && !unfrozenFoxLaser) return null;
   const pair = PAIRS[before.actionStateId];
   const damage = hitDamage(now, before);
   if (!pair || !(damage > 0)) return null;
@@ -3196,6 +3252,7 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
     if (Math.hypot(it.positionX - before.positionX, it.positionY - before.positionY) > EXACT_VANISHED_ITEM_RADIUS) continue;
     // Only a projectile with a figure: a Fox's or Falco's Blaster, the gun itself, goes when its owner is hit and
     // deals nothing (projectileDamages has no figure for it, PROJECTILE_DAMAGES' comment).
+    if (unfrozenFoxLaser && it.typeId !== FOX_LASER_ITEM) continue;
     const ownerName = infoFor(characterByIndex?.get(owner))?.name;
     const shot = ownerName ? staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, it.spawnId) : null;
     const figure = shot ? projectileDamages(ownerName, it.typeId, shot.moveId, it) : null;
@@ -3223,7 +3280,7 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
           // The freeze is the frame's largest hit's whole damage: the projectile's, or the release's where it is the
           // larger -- f4913, its laser at 0.89 by the stale table (2.67) and the release 3.00, freezing 4.
           const largest = Math.trunc(Math.max(one, let_go) + 1e-6) || 1;
-          if (hitlagForWhole(largest, false, freezeCrouched(now, before)) !== now.hitlagRemaining) return false;
+          if (!unfrozenFoxLaser && hitlagForWhole(largest, false, freezeCrouched(now, before)) !== now.hitlagRemaining) return false;
           for (let n = 1; n <= items.length; n++) if (Math.abs(let_go + n * one - damage) <= EXACT_DAMAGE_TOLERANCE) return true;
           return false;
         }),
@@ -4126,6 +4183,28 @@ const PROJECTILE_DAMAGES = {
 // whoever threw it, and anybody can pick one up — the one that started this
 // was a Jigglypuff's.
 const PROJECTILE_RANGES = { 94: [3, 25], 99: [6, 8.2], 58: [1, 7.2], 59: [1, 7.2] };
+// Young Link's bomb explodes for 2, and can hit one fighter three times. Both Links' bombs play one state table
+// (it_803F6888, itlinkbomb.c; both kinds' entries in it/it_3F2F.c, at 79b13a3), whose state 5, the explosion, plays the
+// article's description 2. Off the disc (article 0 of PlCl.dat, its description 2 command by command,
+// scripts/read-item-scripts.mjs): the script loops three times over clearing its hitboxes, waiting 2 frames, making a
+// hitbox of 2 -- 6.64 across, angle 110 -- and waiting 1, a fresh hitbox each pass, so a fighter inside is hit at the
+// explosion's frames 2, 5 and 8 (Link's, the same description of PlLk.dat, makes one hitbox of 4 and shrinks it). The
+// project's figure for Link's explosion is that 4 (PROJECTILE_DAMAGES); Young Link's had none, so a 2.00 beside his bomb
+// went to whoever else was near: 20230102T173136 f213, f216 and f219, a Peach hit three times, three frames apart, beside a
+// Young Link's bomb, given to a Sheik whose needle was beside her (the projectile rule asks a shot's owner to face the
+// victim, and he had his back to her). Counted first (scripts/probe-bomb-explosion.mjs, every replay, 22 Oct 2026): a hit
+// of 2.00 in the explosion's first ten frames beside one of his bombs is given by the record to the bomb's owner every
+// time it names anybody -- 172 answered right already, 16 open, the three wrong -- and to nobody else. A figure for state 5
+// only: held or flying, the bomb deals its contact damage, which runs with its speed (PROJECTILE_RANGES).
+// Measured (SDS_EXPERIMENTS=ylink-bomb, .cache/full-lbp against .cache/full-cap, each changed answer put to its change,
+// 22 Oct 2026): over the replays scored against lastHitBy four errors fixed -- f213, f216, f219 and 20230102T170003 f890,
+// a contested signature's -- and 28 open hits answered, and 216 right answers moved to exact damage from the projectile
+// and signature rules, the same player each, 22 of them over the scoreable replays; every one of the 248 has a bomb of its
+// answer's exploding within 25 units of the victim (.cache/debug/bomb-beside.mjs). Nothing anywhere turned wrong or open.
+// SDS_NO_YLINK_BOMB=1 turns it off.
+const YOUNG_LINK_BOMB = 59;
+const BOMB_EXPLODING = 5;
+if (process.env.SDS_NO_YLINK_BOMB !== "1") PROJECTILE_DAMAGES["Young Link"] = { [YOUNG_LINK_BOMB]: [2] };
 const THROW_MOVE_IDS = [53, 54, 55, 56];
 const EXACT_ITEM_RADIUS = 25;
 const EXACT_VANISHED_ITEM_RADIUS = 60;
@@ -4362,6 +4441,8 @@ function projectileDamages(characterName, typeId, spawnMoveId, item = null) {
   if (samus) return samus;
   const jolt = characterName === "Pikachu" ? pikachuJoltDamage(item) : null;
   if (jolt) return jolt;
+  // Young Link's bomb deals its 2 exploding, and no figure otherwise ([], which every caller reads as no fit).
+  if (process.env.SDS_NO_YLINK_BOMB !== "1" && characterName === "Young Link" && typeId === YOUNG_LINK_BOMB) return item?.state === BOMB_EXPLODING ? PROJECTILE_DAMAGES["Young Link"][YOUNG_LINK_BOMB] : [];
   const entry = PROJECTILE_DAMAGES[characterName]?.[typeId];
   if (entry === "laser") return THROW_MOVE_IDS.includes(spawnMoveId) ? [2] : [3];
   return entry ?? null;
@@ -5465,6 +5546,18 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
     if (ctx.charge > 1) damages.push(Math.trunc(Math.fround((box.damage ?? 0) * ctx.charge)));
     damages.push(...computedSpecialDamages(box, ctx));
     let fits = false;
+    // A cape hit's fixed speed, where the victim was turned around rather than launched (CAPE_ELEMENT in
+    // src/knockback.mjs): in the air, or laid along a flat floor. Counted (scripts/probe-cape-launch.mjs, every replay,
+    // 22 Oct 2026): of the hits beside a Mario or Dr. Mario caping, both frozen afresh, the launch is 2.0 exactly on 294,
+    // 2.25 x |cos 110| on 257 and one of those combined with the last launch on 25. Measured (SDS_EXPERIMENTS=cape-launch,
+    // .cache/full-cap against .cache/full-fin5): no answer changed -- every cape hit was answered before a launch verdict
+    // decided it -- and beside the move-timing overrule it keeps a cape's right answer from being overruled
+    // (20221221T182304 f5284). SDS_NO_CAPE_LAUNCH=1 turns it off.
+    if (process.env.SDS_NO_CAPE_LAUNCH !== "1" && box.element === CAPE_ELEMENT) {
+      predicted = true;
+      const capeSpeeds = [CAPE_AIR_SPEED, CAPE_GROUND_SPEED * Math.abs(Math.cos(((box.angle ?? 0) * Math.PI) / 180))];
+      fits = capeSpeeds.some((s) => launchModelNear(s, measured) || ranges.some((range) => launchModelWithin(range, s)));
+    }
     for (const d of new Set(damages)) {
       const raw = launchSpeed(box, d, percent, weight);
       if (raw == null) continue;

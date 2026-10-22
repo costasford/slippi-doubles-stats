@@ -8,8 +8,9 @@
 // frames, 2 waits until frame n, 3-4 loop, 5 calls a subroutine at the next word's address, 6 returns, 7
 // goes to one, 8 waits out the animation), and 10 on are it_803F22A8[command - 10]: 10 spawns an effect
 // (five words, it_80278F2C), 11 creates a hitbox (six, it_802790C0: the damage the first word's low 13 bits,
-// times the item's xC40), 12 sets a live hitbox's damage (it_80279544), 13 its size, 14 clears one, 16 is
-// two words or three by its sub-op (it_8027978C), and 15 and 17-25 one word each.
+// times the item's xC40), 12 sets a live hitbox's damage (it_80279544), 13 its size, 14 clears one (it_80272560),
+// 15 clears all four (it_802796C4 -> it_802725D4, it_2725.c), 16 is two words or three by its sub-op (it_8027978C),
+// and 17-25 one word each. Commands 3 and 4 loop: printed as they stand, the body once.
 //
 // An item state is not a description. Each item kind's state table in the code (its ItemStateTable) gives
 // every state the description it plays as its first field, and the disc does not record how many
@@ -105,6 +106,11 @@ function walk(start, out, depth = 0, seen = new Set()) {
       const offset = [(w1 << 16) >> 16, (w2 | 0) >> 16, (w2 << 16) >> 16].map((n) => (n / 256).toFixed(2)).join(", ");
       out.push(`f${frame} create hitbox ${(w >>> 23) & 7}: damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, angle ${w3 >>> 23}, growth ${(w3 >>> 14) & 0x1ff}, base ${u32(at + 16) >>> 23}, bone ${(w >>> 13) & 0x7f}, offset (${offset})`);
     }
+    // A loop is printed as it stands, its body once, its frames those of the first pass: Young Link's bomb's explosion
+    // makes its hitbox of 2 three times this way, a fresh one each pass (PlCl.dat article 0, description 2).
+    if (op === 3) out.push(`f${frame} loop ${w & 0x03ffffff} times:`);
+    if (op === 4) out.push(`f${frame} end of the loop (frames above are its first pass)`);
+    if (op === 15) out.push(`f${frame} clear every hitbox`);
     if (op === 12) out.push(`f${frame} set hitbox ${(w >>> 23) & 7}'s damage to ${w & 0x1fff}`);
     if (op === 14) out.push(`f${frame} clear hitbox ${w & 7}`);
     if (op === 5 || op === 7) {

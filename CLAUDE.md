@@ -73,7 +73,7 @@ documented it in forty lines.
 |---|---|
 | stale-move queue, attack instances, `ft_80089118`; how often the rebuilt table is right, and what it misses (`scripts/probe-stale-misses.mjs`); when a move starts a new instance within a state — Bowser's Fire Breath by its flames (`breathInstance`) | `src/staleMoves.mjs` |
 | knockback, launch velocity, the Sakurai angle, weights | `src/knockback.mjs` |
-| what the game does to a launch after the formula — the slide, bounce, jab reset, air cut and combine (`recordedLaunchSpeeds`, `combinedLaunchRange`), and the rules reading it (`launchModelFits`) | `src/knockback.mjs`; `src/resolveAttacker.mjs`; each fighter's traction in `src/data/ground-friction.json` |
+| what the game does to a launch after the formula — the slide, bounce, jab reset, air cut and combine (`recordedLaunchSpeeds`, `combinedLaunchRange`), and the rules reading it (`launchModelFits`); a cape hit's launch, a fixed speed rather than the formula's (`CAPE_ELEMENT`, `CAPE_AIR_SPEED`, `CAPE_GROUND_SPEED`) | `src/knockback.mjs`; `src/resolveAttacker.mjs`; each fighter's traction in `src/data/ground-friction.json` |
 | the crouch a hit resolves in, which cuts the freeze and the knockback alike (`crouchedAtHit`, put on the posts as `post.crouchedAtHit`) | `src/knockback.mjs`; the pre-frame's state, stick and buttons read by `src/replayFlags.mjs` (`readPreFrames`) and kept beside the frame cache as `.cache/frames/*.pre.v8` |
 | hitbox and hit-window lookups, the disc tables, throws; a state that carries the hitbox of the state before it (`CARRIED_HITBOX_STATES`: Luigi's Green Missile in flight), the state a move's own hit puts its attacker in (`HIT_STATES`: Rollout's `SpecialNHit`, the missile's `SpecialAirSEnd`), and where a state's hits land, keyed to the frame before on a trade (`scripts/probe-state-hits.mjs`) | `src/framedata.mjs` |
 | the damage on the frame a move is on — each disc window's damage (`getMoveDamageWindows`), read off the attacker's counter by every damage test (`damagesOutOn`; a frozen fighter's counter stands still, `counterOneFrameOn`) | `src/framedata.mjs`; `src/resolveAttacker.mjs` |
@@ -91,9 +91,9 @@ documented it in forty lines.
 | the disc: one move's subaction script command by command, each with its frame — when a throw lets go (command 20, index 0), its slots' damage, a smash charge, self-damage | `scripts/dump-subaction.mjs` |
 | the frame every throw lets go of its victim on, and whether a throw had let go by a frame (`throwLetGo`: the thrower's counter advanced at the throw's rate); the frames Fox's and Falco's throws fire a shot on (`shotFrames`, `throwFiresNow`) | `scripts/read-throw-release.mjs` into `src/data/throw-release.json`; read in `src/resolveAttacker.mjs` |
 | the disc: rebuilding the hitbox tables | `scripts/build-framedata-disc.mjs` |
-| the disc: `ftCommonData` and the stale slot values | `scripts/read-ftcommondata.mjs` |
+| the disc: `ftCommonData` and the stale slot values, the cape's launch speeds | `scripts/read-ftcommondata.mjs` |
 | the disc: each fighter's own attributes — traction, Kirby's star damage, the computed specials' figures (Luigi's Green Missile's among them), Peach's turnip faces and a thrown item's speed term (`ItemCommonData`), the Blaster's shot speed | `scripts/read-fighter-attributes.mjs` |
-| the disc: a fighter's articles, each state description's script decoded for the hitboxes it makes and their damage (a state plays the description its `ItemStateTable` names, so each article is read with its count) — Samus's charge shot by level, her missile by kind (`samusProjectileDamage`); the Links' boomerangs by state (`boomerangDamage`); Mario's cape and Dr. Mario's sheet, which make none — props, their damage the fighter's own (`isProp`); each hitbox's bone and offset, read where an item's own hitbox is swept over the frame — a Thunder bolt's, an Illusion's, a Phantasm's (`itemHitboxReached`) | `scripts/read-item-scripts.mjs`; the figures in `src/resolveAttacker.mjs` |
+| the disc: a fighter's articles, each state description's script decoded for the hitboxes it makes and their damage (a state plays the description its `ItemStateTable` names, so each article is read with its count) — Samus's charge shot by level, her missile by kind (`samusProjectileDamage`); the Links' boomerangs by state (`boomerangDamage`); Mario's cape and Dr. Mario's sheet, which make none — props, their damage the fighter's own (`isProp`); each hitbox's bone and offset, read where an item's own hitbox is swept over the frame — a Thunder bolt's, an Illusion's, a Phantasm's (`itemHitboxReached`); a script's loops, printed as they stand — Young Link's bomb explodes three times (`YOUNG_LINK_BOMB`) | `scripts/read-item-scripts.mjs`; the figures in `src/resolveAttacker.mjs` |
 | the disc: the reflectors' multipliers and the lasers' item scripts — their hitboxes' offsets, and the scale a laser's beam stretches to (`FoxLaserAttr`) | `scripts/read-reflection-data.mjs`; the beam read in `resolveViaItem` (`inLaserBeam`) |
 | the disc: the stages' camera bounds (where the glass counts) and blast zones | `scripts/read-stage-bounds.mjs` |
 | the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs` |
@@ -159,7 +159,9 @@ documented it in forty lines.
   crouch off `post.crouchedAtHit` (`OUTSTANDING.md` 2b), before calling a freeze impossible for
   one hit. And a hit overwrites its victim's hitlag, so on a fighter already frozen it can read as
   a countdown — one below the frame before, the hit's own freeze (`victimFroze`,
-  `scripts/probe-hidden-freeze.mjs`; `OUTSTANDING.md` 2b) — before calling a victim unfrozen.
+  `scripts/probe-hidden-freeze.mjs`; `OUTSTANDING.md` 2b) — before calling a victim unfrozen. And a Fox laser freezes
+  nobody, where a Falco laser freezes its victim (`OUTSTANDING.md` 2d, measured over every replay): a Fox laser's hit
+  shows in no freeze.
 - **The launch the replay records is not the formula's.** `attackX`/`attackY` are the velocity
   `ftCo_8008DCE0` makes of the knockback: combined, a component at a time, with what is left of the
   victim's last launch once that hit is 10 or more frames old outside hitlag; laid along the floor
