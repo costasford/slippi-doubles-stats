@@ -5655,11 +5655,25 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
   // An electric credited hit (the two-hit freeze, above), asked only where a candidate has an
   // electric hitbox.
   const electricFreeze = twoHitFreeze() && electricLength(vNow.hitlagRemaining, sum);
-  if (!(vNow.hitlagRemaining < plainOne) && !electricFreeze) return null;
+  const P = (f, j) => f?.players[j]?.post;
+  // Or the attackers' own freezes show it: two or more fighters froze afresh on the frame, unhurt, and each for less
+  // than one hit of the whole sum freezes the one who lands it (Fighter_procCollResolve freezes an attacker for the
+  // damage it dealt, x1914), so none of them dealt it alone. 20260729T160650 f1665: two Foxes' Shines on a third,
+  // 9.45, each Fox freezing 4 where a hit of 9 freezes 6 -- and the victim 6, which one plain hit of 9 gives as well as
+  // two electric Shines do, so the victim's freeze could not show it. Measured over the whole collection
+  // (SDS_EXPERIMENTS=split-attacker-freeze, .cache/full-saf against .cache/full-snl, 21 Oct 2026), every answer
+  // compared: three open hits answered, every one the record's -- f1665, 20220406T235819 f1342 and 20220620T184257
+  // f6588 -- and no other answer changed anywhere. SDS_NO_SPLIT_ATTACKER_FREEZE=1 turns it off.
+  const byAttackers =
+    process.env.SDS_NO_SPLIT_ATTACKER_FREEZE !== "1" &&
+    (() => {
+      const froze = playerIndices.filter((j) => j !== victimIndex && P(frame, j) && P(prev, j) && freshHitlag(P(frame, j), P(prev, j)) && !(hitDamage(P(frame, j), P(prev, j)) > 0.001));
+      return froze.length >= 2 && froze.every((j) => P(frame, j).hitlagRemaining < hitlagForWhole(lowerWhole(sum), false, false));
+    })();
+  if (!(vNow.hitlagRemaining < plainOne) && !electricFreeze && !byAttackers) return null;
   const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
   if (weight == null) return null;
   const percent = Math.trunc(vWas.percent) + sum;
-  const P = (f, j) => f?.players[j]?.post;
   const hits = new Map();
   for (const j of playerIndices) {
     if (j === victimIndex) continue;
@@ -5734,7 +5748,16 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
           if (kbA == null || kbB == null) continue;
           const tie = Math.abs(kbA - kbB) < KNOCKBACK_TIE;
           const exactTie = Math.abs(kbA - kbB) < KNOCKBACK_EXACT_TIE;
-          credited.add(tie ? (splitTieLower() && exactTie ? Math.min(candidates[a], candidates[b]) : "tie") : kbA > kbB ? candidates[a] : candidates[b]);
+          // A near tie, past float precision, to the larger knockback, as the game's strict comparison has it
+          // (ftColl_8007A06C). 20260716T181506 f5906: a Fox's Shine, 83.600, and a Peach's down smash, 83.543 -- 14
+          // at 0.89 and the Shine's 5, freezing 7 times the Shine's 1.5 -- the record naming the Fox. Measured over the
+          // whole collection (SDS_EXPERIMENTS=split-near-larger, .cache/full-snl against .cache/full-fin2, 21 Oct 2026),
+          // every answer compared: four open hits answered, every one the record's -- f5906, 20221217T212434 f7435,
+          // 20220424T213312 f3991 (the Fox at 119.484 and the Jigglypuff at 119.488 that giving near ties to the lower
+          // index had got wrong, above) and 20220517T195312 f3201 -- and no other answer changed anywhere.
+          // SDS_NO_SPLIT_NEAR_LARGER=1 turns it off.
+          const nearLarger = process.env.SDS_NO_SPLIT_NEAR_LARGER !== "1" && tie && !exactTie;
+          credited.add(tie && !nearLarger ? (splitTieLower() && exactTie ? Math.min(candidates[a], candidates[b]) : "tie") : kbA > kbB ? candidates[a] : candidates[b]);
         }
   if (!splits || credited.size !== 1 || credited.has("tie")) return null;
   const [pick] = credited;

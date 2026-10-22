@@ -73,8 +73,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > open labelled; and 2e's Green Missile in flight, carrying the launch's hitbox: 197,496 / 11, 18 open labelled; and
 > 2d's item hitboxes read off the disc and swept over the frame — a Thunder bolt's, an Illusion's and a Phantasm's:
 > 197,498 / 11, 16 open labelled; and 2e's state a move's own hit puts its attacker in, Rollout's and the Green
-> Missile's, and 2d's Fire Breath, its instance by its flames and several flames on one frame: **197,499 / 11, 15
-> open** labelled and **3,481 / 0, 2 open** flinchless. The figures in this paragraph are the ones before them.
+> Missile's, and 2d's Fire Breath, its instance by its flames and several flames on one frame: 197,499 / 11, 15
+> open labelled; and 2e's split giving a near knockback tie to the larger, and asked where the attackers' own freezes
+> show two hits: **197,501 / 11, 13 open** labelled and **3,481 / 0, 2 open** flinchless. The figures in this
+> paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -84,9 +86,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,499 / 11, 15 open | **3,481 / 0**, 2 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,501 / 11, 13 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,259 / 13, 38 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,260 / 13, 37 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -503,22 +505,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-fin2`, `.cache/ledger-full-fin2.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-fin3`, `.cache/ledger-full-fin3.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 4 | – / 1 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | 2 | – | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 11 | 15 | – / 2 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 4 | – / 1 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | 1 | 1 | – / 1 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 11 | 13 | – / 2 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -625,7 +627,10 @@ hits on one frame, a Luigi's missile landing on a thrown Captain Falcon as the F
 f4257); and 2d's item hitboxes, swept over the frame, two from the items, a Fox's Illusion that jumped across a Falco
 and a Thunder bolt's hitbox 20 below the bolt (20260629T192809 f4771, 20260629T193435 f2756). And 2e's state a move's
 own hit puts its attacker in took one from two hits on one frame, a Jigglypuff's Rollout of 17 beside a Pikachu's
-freeze, which Rollout's own hit had shown in a state no lookup gave a hitbox (20260629T193105 f9807).
+freeze, which Rollout's own hit had shown in a state no lookup gave a hitbox (20260629T193105 f9807). And 2e's split
+took two more: a Fox's Shine and a Peach's down smash 0.057 apart in knockback, the larger credited
+(20260716T181506 f5906), and two Foxes' Shines whose victim's freeze fit one hit, where the Foxes' own did not
+(20260729T160650 f1665).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -964,6 +969,13 @@ or the rules learn them.
    every loop — the decomp's, and the replay's own instance record shows it — and several flames on one frame read
    in exact damage, each its 2 off the disc. One open hit answered over the older replays; f7432 stays open, the
    table naming the wrong flames of a dozen.
+46. **A near knockback tie goes to the larger** (21 Oct 2026; 2e). The game's comparison is strict, and the split
+   had left any two within 0.5 open. Four open hits answered, every one the record's, and nothing else changed.
+   Labelled **197,500 / 11, 14 open**. The ledger 28 → 27.
+47. **The split asked where the attackers' own freezes show two hits** (21 Oct 2026; 2e). Two electric Shines
+   freeze their victim as long as one plain hit of their sum does, so the victim's freeze could not show them; each
+   Fox's own freeze, shorter than a hit of the sum gives, does. Three open hits answered, nothing else changed.
+   Labelled **197,501 / 11, 13 open**. The ledger 27 → 26.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3985,6 +3997,36 @@ anywhere turned wrong or open. Made the default (`.cache/full-stxd`, identical a
 
 The ledger: 67 → **60** (`.cache/ledger-full-stxd.txt`), two hits on one frame 16 → 9. One tie the probe counts
 stays open, 20260729T160650 f1665 (two Foxes at 83.600): the rule's split there differs from the probe's, not read.
+*Read since (21 Oct 2026): the rule was never asked there — "Two hits the victim's freeze cannot show", below.*
+
+**And a near tie goes to the larger — shipped** (21 Oct 2026). The same strict comparison settles a near tie as
+plainly as an exact one: the larger knockback is kept. f3991 above was that, and giving near ties to the lower index
+got it wrong; the split had left every gap under 0.5 open for want of trusting its knockbacks that far — which the
+launch model, reproducing 99.82% of readable launches to float precision (2c), no longer needs. 20260716T181506
+f5906: a Fox's Shine and a Peach's down smash on one Fox, 14 at 0.89 and 5, 17.46, freezing 7 × the Shine's 1.5 —
+83.600 against 83.543, the record naming the Fox. Measured (`SDS_EXPERIMENTS=split-near-larger`, `.cache/full-snl`
+against `.cache/full-fin2`), every answer compared: four open hits answered, every one the record's — f5906,
+20221217T212434 f7435, 20220424T213312 f3991 and 20220517T195312 f3201 — and no other answer changed anywhere.
+`SDS_NO_SPLIT_NEAR_LARGER=1` turns it off.
+
+### Two hits the victim's freeze cannot show, and the attackers' freezes can — shipped
+
+*21 Oct 2026, from two hits on one frame.* 20260729T160650 f1665: two Foxes Shined a third from either side, 9.45 —
+one Shine at 0.89 and one fresh, 4.45 + 5.00, exactly the stale table's — and the knockbacks tie exactly (the
+Shine's knockback is set, so it is the same from either), which the lower index wins, the record's. Open, because
+the split was never asked: it asks only where the victim's freeze shows more than one hit, and here it does not —
+two electric Shines freeze their victim 4 × 1.5 = 6, which one plain hit of 9 does too. *That corrects the
+split section's reading of f1665 ("which Fox's staling is which decides it"): the staling was right.* The split
+also turns down a frame where only two fresh attackers show two hits — a single hit of the whole is likelier, and a
+split found one by coincidence. But each Fox's freeze says more than that it froze: an attacker freezes for the
+damage it dealt (`Fighter_procCollResolve`, `x1914`), each Fox froze 4, and one hit of 9.45 would freeze its dealer
+6, so neither dealt it alone.
+
+**Built:** the split is asked, too, where two or more fighters froze afresh on the frame, unhurt, each for less
+than one hit of the whole sum freezes the one who lands it. Measured (`SDS_EXPERIMENTS=split-attacker-freeze`,
+`.cache/full-saf` against `.cache/full-snl`), every answer compared: three open hits answered, every one the
+record's — f1665, 20220406T235819 f1342 and 20220620T184257 f6588 — and no other answer changed anywhere.
+`SDS_NO_SPLIT_ATTACKER_FREEZE=1` turns it off.
 
 ### The freeze on a two-hit frame: the credited hit's element, the landed float's whole number — shipped
 
@@ -4117,6 +4159,14 @@ and all 303,712 answers.
 > so the launch rule credits the Pikachu (`.cache/full-wdd`).
 
 ### Transfer frames: the credit is the hit's, not the transfer's
+
+> **Read since, not built** (21 Oct 2026): the ledger's open holder hit, 20260626T184639 f3906. A Fox's Shine hit a
+> Peach mid-forward-throw (counter 13 to 14; it lets go on 15) and the Jigglypuff she threw: the Peach 4.90, freezing
+> 6, the Shine's 5 at 0.98 and its electric 1.5; the Jigglypuff 7.45, freezing 4, the record naming the Fox. The
+> forward throw's transfer is its slot-1 3 (`getHoldTransfer`). A halved Shine, 2.45, freezing 3 × 1.5 = 4 as the
+> Marth example below has it, leaves 5.00 — no 3 staled makes it; an unhalved 4.90 and the transfer at 0.85, 2.55,
+> make the sum but freeze 6 by the same reading. Neither is settled, and Peach's forward throw has a hitbox of its
+> own on that frame or not (the throw class's 20260629T215640 f1374, "5 + 2 + 3") is not read.
 
 Phase 2's next item: the residue ledger's holder class, twelve hits on a held or thrown
 fighter on the frame their holder was launched, which the transfer above had not fixed. Ten
@@ -4506,7 +4556,9 @@ move); and 20220816T183040 f9914 — and nothing else changed anywhere. `SDS_NO_
 
 **Read beside it, not built:** 20260729T160650 f1665, two Foxes' Shines on a third Fox from both sides on one frame,
 9.45 — two Shines of 5 at different staling, the record naming the lower index — whose knockbacks differ by less
-than the split's near-tie margin, so it stands open; which Fox's staling is which decides it.
+than the split's near-tie margin, so it stands open; which Fox's staling is which decides it. *Superseded (21 Oct
+2026): the staling was right and the knockbacks tie exactly; the split was never asked — "Two hits the victim's
+freeze cannot show", above — and it is answered.*
 
 ### Luigi's Green Missile in flight: the launch's hitbox, carried — shipped
 
