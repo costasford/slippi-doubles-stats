@@ -171,6 +171,13 @@ const pk = by("Pikachu");
 console.log(`  Pikachu's Thunder Jolt      +14 the grounded neutral special's item kind ${pk.a.i32(pk.ext + 0x14)}, +18 the aerial one's ${pk.a.i32(pk.ext + 0x18)}`);
 const lg = by("Luigi");
 console.log(`  Luigi's Green Missile       +4 smash ${lg.a.f32(lg.ext + 0x4)}, +8 starting charge ${lg.a.f32(lg.ext + 0x8)}, +C most charge ${lg.a.f32(lg.ext + 0xc)}, +10 base ${lg.a.f32(lg.ext + 0x10)}, +14 a frame ${lg.a.f32(lg.ext + 0x14)}, +44 misfire one in ${lg.a.f32(lg.ext + 0x44)}`);
+// Mewtwo's Shadow Ball (ftMewtwoAttributes, ftMewtwo/types.h at 79b13a3): launched by it_802C53F0 with the charge his
+// neutral special counted, (float)(u32) x2234_shadowBallCharge, against +0 as its most (ftmewtwospecialn.c), and dealing
+// a whole number lerped between its article's special attributes +10 and +14 at charge / most (itmewtwoshadowball.c).
+// His article 1 is the ball (ftmewtwo.c).
+const mt = by("Mewtwo");
+const ballAttrs = mt.a.u32(mt.a.u32(mt.a.u32(mt.ftData + 0x48) + 4 * 1) + 0x4);
+console.log(`  Mewtwo's Shadow Ball        +0 most charge ${mt.a.f32(mt.ext + 0x0)}, +C iterations ${mt.a.i32(mt.ext + 0xc)}; the ball's +10 ${mt.a.f32(ballAttrs + 0x10)} to +14 ${mt.a.f32(ballAttrs + 0x14)}`);
 console.log(`
 Peach's turnip (article 1, itPeachTurnipAttributes): lifetime ${peach.a.f32(turnipAttrs)}, ${turnipCount} faces`);
 for (const f of faces) console.log(`  ${String(f.face)} ${f.name.padEnd(13)} odds ${String(f.odds).padStart(4)}   damage ${f.damage}`);

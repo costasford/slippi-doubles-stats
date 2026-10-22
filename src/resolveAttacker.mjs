@@ -211,7 +211,8 @@ function allow(result) {
 // (SDS_NO_PUMMEL_FREEZE=1), and a Fox laser on a thrown fighter as the throw lets go, unfrozen
 // (SDS_NO_RELEASE_FOX_LASER=1). And the grab release's holder by the game's holding bit (SDS_NO_RELEASE_HOLDER_BIT=1),
 // and Nana's own throws and hits -- the throw rule asking her state, move timing her hit frame where she froze afresh
-// (SDS_NO_NANA_THROW=1, SDS_NO_NANA_WINDOW=1). Nothing is gated on it at the moment.
+// (SDS_NO_NANA_THROW=1, SDS_NO_NANA_WINDOW=1), and as the thrower of a flying body (throwerOf; SDS_NO_NANA_THROWN=1). And
+// Mewtwo's Shadow Ball by its state (SHADOW_BALL_DAMAGE; SDS_NO_SHADOW_BALL=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -3571,7 +3572,15 @@ function throwerOf(frames, frameNumber, flyerIdx, playerIndices) {
     if (state == null) return null;
     const pair = PAIRS[state];
     if (pair) {
-      const by = playerIndices.filter((i) => i !== flyerIdx && pair.attackerStates.includes(frames[t].players[i]?.post?.actionStateId));
+      // Or Nana, who throws on her own (the throw rule's nana-throw, resolveViaThrowRelease). 20220327T003411 f6077: a
+      // Sheik forward-thrown by a Nana landed on a downed Jigglypuff, 6.00, the record naming the climbers, while Popo
+      // crouched; read off Popo, the body had no thrower and the contested signature gave the hit to the Sheik. Compared
+      // on every hit of the 106 games with an Ice Climbers player (.cache/debug/ab-ics.mjs, 18,115 hits, 22 Oct 2026):
+      // f6077 fixed and three open hits answered, every one the record's; nothing else changed. Measured
+      // (SDS_EXPERIMENTS=nana-thrown, .cache/full-sbn against .cache/full-fin7, beside shadow-ball, each changed answer put
+      // to its change): f6077 fixed and two open hits answered (20220327T003411 f2916, f2924), the third in a replay
+      // neither harness scores; nothing else changed. SDS_NO_NANA_THROWN=1 turns it off.
+      const by = playerIndices.filter((i) => i !== flyerIdx && (pair.attackerStates.includes(frames[t].players[i]?.post?.actionStateId) || (process.env.SDS_NO_NANA_THROWN !== "1" && pair.attackerStates.includes(frames[t].followers?.[i]?.post?.actionStateId))));
       return by.length === 1 ? by[0] : null;
     }
     if (!inRange(state, DAMAGE_RANGE)) return null;
@@ -4239,6 +4248,24 @@ const PROJECTILE_RANGES = { 94: [3, 25], 99: [6, 8.2], 58: [1, 7.2], 59: [1, 7.2
 // SDS_NO_YLINK_BOMB=1 turns it off.
 const YOUNG_LINK_BOMB = 59;
 const BOMB_EXPLODING = 5;
+// Mewtwo's Shadow Ball, by its state, as Samus's charge shot is (samusProjectileDamage). Launched, the ball takes its
+// charge's state, charge + 1 -- its state table plays description n in state n (it_803F7760, itmewtwoshadowball.c at
+// 79b13a3) -- and each of states 1-8 makes one hitbox, read off the disc (scripts/read-item-scripts.mjs, PlMt.dat
+// article 1, the ball by ftmewtwo.c): 3, 5, 8, 11, 14, 17, 20 and 25. (it_802C53F0 also lerps a whole number between the
+// article's special attributes +10 and +14, 3 and 25, at charge / 7 -- scripts/read-fighter-attributes.mjs -- which is
+// not this: one cycle gives it 6.) 20230311T234646 f237 and 20230311T235156 f1681: a 3.00 the record gives a Mewtwo 40
+// units off, beside his vanished ball; with no figure for it, exact damage gave both to a Sheik's needle, 3 too.
+// Counted first (scripts/probe-shadow-ball.mjs, every replay, 22 Oct 2026): where one of his balls vanished within 25
+// units of a hit, the record names him on every hit but five, and the damage is its state's figure, or below it as
+// staling takes it, on all of his but one -- a 2.00 at charge 1 from a ball still in his hands the frame before -- charge
+// c in state c + 1 once the ball has left his hands. Measured (SDS_EXPERIMENTS=shadow-ball, .cache/full-sbn against .cache/full-fin7,
+// each changed answer put to its change, 22 Oct 2026): f237 and f1681 fixed -- exact damage, two fits now, standing aside
+// for the item rule's ball -- and 69 right answers moved to exact damage from the item rule, the same player each, every
+// one with a launched ball of its answer's beside the victim (.cache/debug/ball-beside.mjs); nothing turned wrong or open.
+// SDS_NO_SHADOW_BALL=1 turns it off.
+const SHADOW_BALL_ITEM = 112;
+const SHADOW_BALL_DAMAGE = [3, 5, 8, 11, 14, 17, 20, 25]; // states 1-8
+if (process.env.SDS_NO_SHADOW_BALL !== "1") PROJECTILE_DAMAGES.Mewtwo = { [SHADOW_BALL_ITEM]: SHADOW_BALL_DAMAGE };
 if (process.env.SDS_NO_YLINK_BOMB !== "1") PROJECTILE_DAMAGES["Young Link"] = { [YOUNG_LINK_BOMB]: [2] };
 const THROW_MOVE_IDS = [53, 54, 55, 56];
 const EXACT_ITEM_RADIUS = 25;
@@ -4476,6 +4503,8 @@ function projectileDamages(characterName, typeId, spawnMoveId, item = null) {
   if (samus) return samus;
   const jolt = characterName === "Pikachu" ? pikachuJoltDamage(item) : null;
   if (jolt) return jolt;
+  // Mewtwo's Shadow Ball deals its state's figure launched, and none held ([]).
+  if (process.env.SDS_NO_SHADOW_BALL !== "1" && characterName === "Mewtwo" && typeId === SHADOW_BALL_ITEM) return item?.state >= 1 && item.state <= 8 ? [SHADOW_BALL_DAMAGE[item.state - 1]] : [];
   // Young Link's bomb deals its 2 exploding, and no figure otherwise ([], which every caller reads as no fit).
   if (process.env.SDS_NO_YLINK_BOMB !== "1" && characterName === "Young Link" && typeId === YOUNG_LINK_BOMB) return item?.state === BOMB_EXPLODING ? PROJECTILE_DAMAGES["Young Link"][YOUNG_LINK_BOMB] : [];
   const entry = PROJECTILE_DAMAGES[characterName]?.[typeId];
