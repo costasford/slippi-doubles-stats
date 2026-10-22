@@ -209,7 +209,9 @@ function allow(result) {
 // the launch overruling move timing where the fighter it fits froze afresh (SDS_NO_LAUNCH_OVERRULE=1), Young Link's bomb's
 // explosion (YOUNG_LINK_BOMB; SDS_NO_YLINK_BOMB=1), a holder's own pummel read only where the freeze is the pummel's
 // (SDS_NO_PUMMEL_FREEZE=1), and a Fox laser on a thrown fighter as the throw lets go, unfrozen
-// (SDS_NO_RELEASE_FOX_LASER=1). Nothing is gated on it at the moment.
+// (SDS_NO_RELEASE_FOX_LASER=1). And the grab release's holder by the game's holding bit (SDS_NO_RELEASE_HOLDER_BIT=1),
+// and Nana's own throws and hits -- the throw rule asking her state, move timing her hit frame where she froze afresh
+// (SDS_NO_NANA_THROW=1, SDS_NO_NANA_WINDOW=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -2855,7 +2857,17 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
       const onWindowNow = live.filter((otherIdx) => {
         const post = frame.players[otherIdx]?.post;
         const info = infoFor(characterByIndex.get(otherIdx));
-        return !!post && !!info && isOnHitFrame(info.name, post);
+        // Or Nana, on a hit frame of her own and frozen afresh by it, as a hitbox that connects freezes its owner --
+        // read off Popo alone, a climbers' slot whose Nana landed the hit dropped out here whenever Popo could not
+        // attack. 20220327T010253 f2808: a Jigglypuff took 8.00, freezing 5, from a Nana's forward tilt on its frame 5,
+        // Nana frozen afresh for 5 while Popo, hit a few frames before, counted down; this kept the Fox whose neutral
+        // aerial was on a hit frame. Compared on every hit of the 106 games with an Ice Climbers player
+        // (.cache/debug/ab-ics.mjs, 18,115 hits, 22 Oct 2026): asked without the fresh freeze it fixed f2808 and turned
+        // 20210223T014610 f6462 wrong -- a Nana on a hit frame of her Ice Shot whose freeze was running out; with it,
+        // f2808 alone changed. Measured (SDS_EXPERIMENTS=nana-window, .cache/full-nan against .cache/full-rhb, beside
+        // nana-throw): f2808 fixed, and nothing else changed. SDS_NO_NANA_WINDOW=1 turns it off.
+        const nana = process.env.SDS_NO_NANA_WINDOW !== "1" ? frame.followers?.[otherIdx]?.post : null;
+        return (!!post && !!info && isOnHitFrame(info.name, post)) || (!!nana && isOnHitFrame(FOLLOWER_NAME, nana) && freshHitlag(nana, frames[frameNumber - 1]?.followers?.[otherIdx]?.post));
       });
       if (onWindowNow.length === 1) live = onWindowNow;
     }
@@ -3094,7 +3106,18 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices,
   let candidates = playerIndices.filter((otherIdx) => {
     if (otherIdx === victimIndex) return false;
     const other = prevFrame.players[otherIdx]?.post;
-    return other && pair.attackerStates.includes(other.actionStateId);
+    // Or Nana, who grabs and throws on her own, the slot credited for it. 20230116T010154 f4695: a Captain Falcon
+    // down-thrown by an Ice Climbers' Nana took the release, 6.00, unfrozen, lastHitBy naming the climbers, while Popo
+    // ran; read off Popo alone, the throw had no thrower and move timing gave it to a Peach beside him. Compared on every
+    // hit of the 106 games with an Ice Climbers player (.cache/debug/ac-ics.mjs, 18,115 hits, 22 Oct 2026): three errors
+    // fixed -- f4695, 20210223T020028 f6321 and 20220327T003635 f4032, a forward throw whose Nana was hit as it let go --
+    // 32 right answers moved here, the same player each, and two hits with no record answered; nothing turned wrong or
+    // open. Measured (SDS_EXPERIMENTS=nana-throw, .cache/full-nan against .cache/full-rhb, beside nana-window below, each
+    // changed answer put to its change, 22 Oct 2026): f4032 and f4695 fixed and 21 right answers moved here, the same
+    // player each, all over the replays scored against lastHitBy; nothing turned wrong or open (f6321 lies in a replay
+    // neither harness scores). SDS_NO_NANA_THROW=1 turns it off.
+    const nana = process.env.SDS_NO_NANA_THROW !== "1" ? prevFrame.followers?.[otherIdx]?.post : null;
+    return (!!other && pair.attackerStates.includes(other.actionStateId)) || (!!nana && pair.attackerStates.includes(nana.actionStateId));
   });
   // Two players throwing the same way at once: the thrown player is carried
   // by their own thrower, so only a decisively nearer one counts.
@@ -3888,6 +3911,18 @@ function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) 
     if (otherIdx === victimIndex) continue;
     const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
     if (!was || !inRange(was.actionStateId, GRABBING_RANGE)) continue;
+    // Holding somebody, by the game's own bit where the replay carries it (holdingSomebody): a fighter reaching for a
+    // grab (Catch, CatchDash) holds nobody, and can be nearer than the holder. 20220409T000443 f5296: a Pikachu held by
+    // a Fox took the Fox's grab figure, 2.00, unfrozen as the Fox was hit, lastHitBy naming the Fox; a Jigglypuff
+    // reaching for a grab 7 units off was nearer than the Fox at 13, and this, finding her still reaching, declined.
+    // Counted first (scripts/probe-grab-release-holder.mjs, every replay, 22 Oct 2026): of 1,451 fighters let go with
+    // damage and no fresh freeze, every one in a replay carrying the bit, the nearest in a grab state and the nearest
+    // holding by the bit are the record's attacker together on 1,435; the nearest holding is, and the nearest in a grab
+    // state was reaching, on 10. Measured (SDS_EXPERIMENTS=release-holder-bit, .cache/full-rhb against .cache/full-fin6,
+    // 22 Oct 2026), every answer compared: those 10 -- three errors fixed (f5296, 20220601T174410 f1925, 20220607T195443
+    // f4529), an open hit answered, and six right answers moved here from the contested signature, the same player each,
+    // two of them over the scoreable replays -- and nothing else changed. SDS_NO_RELEASE_HOLDER_BIT=1 turns it off.
+    if (process.env.SDS_NO_RELEASE_HOLDER_BIT !== "1" && was.stateFlags != null && !holdingSomebody(was)) continue;
     const dist = Math.hypot(was.positionX - before.positionX, was.positionY - before.positionY);
     if (dist < nearest) {
       nearest = dist;

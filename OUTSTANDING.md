@@ -81,8 +81,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > replays scored against `lastHitBy`, 21 errors fixed and 62 open hits answered; and 2c's cape launched at its fixed
 > speed, the launch overruling move timing where the fighter it fits froze afresh, 2d's Young Link's bomb exploding
 > three times and a Fox laser on a thrown fighter as the throw lets go, and 2e's own pummel read only where the freeze
-> is its own — over the same replays, 27 errors fixed and 28 open hits answered, the scoreable figures unmoved again.
-> The figures in this paragraph are the ones before them.
+> is its own — over the same replays, 27 errors fixed and 28 open hits answered, the scoreable figures unmoved again;
+> and 2e's grab release reading its holder by the game's bit, and Nana's own throws and hits — six more errors fixed
+> and an open hit answered there. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -511,22 +512,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-fin6`, `.cache/ledger-full-fin6.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-fin7`, `.cache/ledger-full-fin7.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 3 | – / 1 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | 1 | – / 1 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 10 | 12 | – / 2 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 3 | – / 1 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | 1 | – / 1 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 10 | 12 | – / 2 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -1014,6 +1015,11 @@ or the rules learn them.
    victim's freeze to be the pummel's: two errors fixed.
 56. **A Fox laser freezes nobody** (22 Oct 2026; 2d). Measured over 21,727 lone hits; so one landing on a thrown fighter
    as the throw lets go is read with no freeze: two errors fixed.
+57. **The release's holder, by the game's bit** (22 Oct 2026; 2e). A fighter reaching for a grab holds nobody: the grab
+   release takes the nearest fighter the game says is holding. Three errors fixed and an open hit answered over the
+   older replays.
+58. **Nana's own throws and hits** (22 Oct 2026; 2e). The throw rule asks Nana's state as well as Popo's, and move
+   timing counts her hit frame where she froze afresh. Three errors fixed over the older replays.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -4549,6 +4555,49 @@ right answers moved here from the signatures, the same player each; nothing anyw
 1-600 92,261 / 13 → **92,274 / 11**; 600-1700 171,100 / 33 → **171,110 / 31**; 3000-5356 352,131 / 66 →
 **352,181 / 51**. `SDS_NO_CATCH_RELEASE=1` turns it off. Captain Falcon's Falcon Dive may be the same shape on its
 own catch (20250424T210542 f4749, 2d) — its catch's transfer is not in the table, so not read.
+
+### The release's holder, by the game's bit — shipped
+
+*22 Oct 2026, from the older replays' errors.* 20220409T000443 f5296: a Pikachu held by a Fox took the Fox's grab
+figure, 2.00, unfrozen, as the Fox was hit; the record names the Fox. `resolveViaGrabRelease` takes the nearest
+fighter in a grab state as the holder, and a Jigglypuff reaching for a grab (`Catch`) 7 units off was nearer than the
+Fox at 13; finding her still reaching the next frame, it declined, and move timing gave the hit to a Peach. A fighter
+reaching for a grab holds nobody, and the game says who does: the holding bit (8h; `holdingSomebody`).
+
+**Counted** (`scripts/probe-grab-release-holder.mjs`, every replay): of 1,451 fighters let go with damage and no fresh
+freeze, every one in a replay carrying the bit, the nearest in a grab state and the nearest holding by the bit are the
+record's attacker together on 1,435; the nearest holding is and the nearest in a grab state was reaching (`Catch` or
+`CatchDash`) on 10; on 3 both are another fighter, and on 2 neither answers. Where two fighters hold by the bit, each a
+victim of their own, the nearer is the one (20220529T151735 f1594).
+
+**Built:** the rule skips a fighter in a grab state whose bit is clear, where the replay carries it. Measured
+(`SDS_EXPERIMENTS=release-holder-bit`, `.cache/full-rhb` against `.cache/full-fin6`), every answer compared: the 10 —
+three errors fixed (f5296, 20220601T174410 f1925, 20220607T195443 f4529), an open hit answered (20220529T210349
+f3681), and six right answers moved here from the contested signature, the same player each, two of them over the
+scoreable replays — and nothing else changed. `SDS_NO_RELEASE_HOLDER_BIT=1` turns it off.
+
+### Nana's own throws and hits — shipped
+
+*22 Oct 2026, from the older replays' errors.* Four of them were an Ice Climbers' Nana acting on her own while the
+rules read Popo: two throws — 20230116T010154 f4695, a Captain Falcon down-thrown by Nana, the release 6.00 unfrozen,
+while Popo ran; 20220327T003635 f4032, a forward throw whose Nana was hit as it let go — and two hits — 20220327T010253
+f2808, her forward tilt on its frame 5, frozen afresh for 5 as her victim was while Popo counted down from a hit of his
+own; and 20230111T141516 f6392, her back aerial, which exact damage read off Popo. The game credits the slot for what
+Nana lands. Move timing reads her moves already, but the throw rule asked only Popo's state for the thrower, and move
+timing's narrowing to a candidate on a hit frame right now read only Popo's; exact damage reads only the leader
+throughout (`resolveViaExactDamage`).
+
+**Compared** on every hit of the 106 games with an Ice Climbers player (`.cache/debug/ac-ics.mjs` and
+`.cache/debug/ab-ics.mjs`, scratch copies of the resolver against the default, 18,115 hits): the throw rule asking
+Nana's state too fixed f4695, f4032 and 20210223T020028 f6321, moved 32 right answers to itself, the same player each,
+and turned nothing wrong or open. Move timing counting Nana's hit frame fixed f2808 and turned 20210223T014610 f6462
+wrong — a Nana on a hit frame of her Ice Shot, her freeze running out; counting it only where she froze afresh on the
+frame, as a hitbox that connects freezes its owner, f2808 alone changed.
+
+**Built** both. Measured (`SDS_EXPERIMENTS=nana-throw,nana-window`, `.cache/full-nan` against `.cache/full-rhb`, each
+changed answer put to its change): f4032, f4695 and f2808 fixed, and 21 right answers moved to the throw rule, the same
+player each; nothing anywhere turned wrong or open (f6321 lies in a replay neither harness scores).
+`SDS_NO_NANA_THROW=1` and `SDS_NO_NANA_WINDOW=1` turn them off. Exact damage reading Nana — f6392 — is not built.
 
 ### A clank over the victim: the swing that recoils was already spent
 
