@@ -200,7 +200,12 @@ function allow(result) {
 // Breath, its instance renewed after the first flame of every twelve (src/staleMoves.mjs, breathInstance;
 // SDS_NO_BREATH_INSTANCE=1) and several of its flames on one frame (KOOPA_FLAME_ITEM; SDS_NO_FLAME_COUNT=1), and the
 // state a move's own hit puts its attacker in carrying the hitbox that hit -- Rollout's SpecialNHit, the Green
-// Missile's end (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1). Nothing is gated on it at the moment.
+// Missile's end (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1). And a near knockback tie in a two-source split
+// going to the larger (SDS_NO_SPLIT_NEAR_LARGER=1), the split where the attackers' own freezes show two hits
+// (SDS_NO_SPLIT_ATTACKER_FREEZE=1), a hit's freeze its victim's countdown hides (victimFroze; SDS_NO_HIDDEN_FREEZE=1),
+// Pikachu's Thunder Jolt by its kind and state (pikachuJoltDamage; SDS_NO_JOLT_BY_STATE=1), a boomerang flying home
+// (boomerangFigure; SDS_NO_BOOMERANG_HOME=1), and a grab caught as its grabber is launched (resolveViaCatchRelease;
+// SDS_NO_CATCH_RELEASE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -925,6 +930,12 @@ function isProp(item) {
   return process.env.SDS_NO_CAPE_PROP !== "1" && PROP_ITEMS.includes(item.typeId);
 }
 
+function boomerangCannotDeal(item, damage) {
+  if (process.env.SDS_NO_BOOMERANG_HOME === "1" || !BOOMERANG_DAMAGE[item.typeId]) return false;
+  const figure = boomerangFigure(item.typeId, item.state);
+  return figure != null && item.state !== 1 && damage > figure * MOVE_DAMAGE_CEILING + 0.01;
+}
+
 function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices) {
   if (!prevFrame) return null;
   const victimPost = frame.players[victimIndex]?.post;
@@ -933,7 +944,17 @@ function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndi
   const damage = hitDamage(victimPost, prevVictimPost);
   if (!(damage > 0) || damage > PROJECTILE_MAX_DAMAGE) return null;
 
-  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item) && !isProp(item));
+  // Nor a boomerang whose state cannot deal the hit: flying home, Young Link's deals 2 and Link's 3 (boomerangFigure).
+  // 20230102T164525 f6165 and f6178: a victim took 3.00, freezing 4, with a Young Link's boomerang flying home 16
+  // units off, and this rule gave it the Young Link where lastHitBy names the fighter who froze for it (measured with
+  // boomerangFigure's state 3, above).
+  // A weapon counts here, and measured, it should: leaving out Fox's and Falco's Blasters and the Links' bows (74-77,
+  // the stale table's WEAPON_ITEM_TYPES; SDS_EXPERIMENTS=projectile-no-weapons, .cache/full-pnw against .cache/full-fin4,
+  // 22 Oct 2026), prompted by 20220510T145609 f4024 -- a Falco's gun 4 units from a victim lastHitBy gives another --
+  // left f4024 open and turned five flinchless hits wrong and three right answers open, two of them scoreable: a Fox's
+  // gun beside his victim is where his point-blank shots, which hit on the frame they are fired and never reach the
+  // item list, came from (20260709T192445 f3818-f3868). Deleted.
+  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item) && !isProp(item) && !boomerangCannotDeal(item, damage));
   if (!items.length) return null;
 
   const owners = new Set();
@@ -3731,6 +3752,43 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
   return { index: chosen, method: "freeze" };
 }
 
+// A grab that catches on the frame its grabber is launched. When a holder is launched, the fighter they hold, if not
+// hit, is let go with the holder's slot-1 damage, the credit the holder's and no freeze (OUTSTANDING.md 2e, "Transfer
+// frames"; ftCo_800DCFD4) -- and a grab can catch and its grabber be launched on one frame, so the replay never shows
+// the catch: 20221226T152443 f4703, a Marth reaching for a grab (Catch) was hit for 7.00 as a Dr. Mario beside him,
+// never shown held, took 2.00 with no freeze, lastHitBy naming the Marth -- his grab's transfer, 2 (getHoldTransfer).
+// Counted first (scripts/probe-catch-release.mjs, every replay, 22 Oct 2026): of 339 hits with real damage and no fresh
+// freeze beside a fighter reaching for a grab the frame before, within 25 units and hurt on the frame, the damage that
+// grab's transfer, the record names the grabber on 335 and nobody on 4; the chain had 193 right, 54 open and 19 wrong.
+// That the grab caught on that frame is inferred from these, not traced through the frame loop. Measured over the whole
+// collection (SDS_EXPERIMENTS=catch-release, .cache/full-ctr against .cache/full-bhm, 22 Oct 2026), every answer
+// compared: over the replays scored against lastHitBy, 19 errors fixed -- 15 of them move timing's, two the contested
+// signature's and two the projectile rule's, among them 20220510T145609 f4024, which a Blaster beside the victim had
+// stood in for -- and 54 open hits answered, every one the record's; 62 right answers moved here from the signatures,
+// the same player each; nothing anywhere turned wrong or open. The scoreable replays' harness files these hits as
+// unrecorded (its instance record unchanged, no fresh freeze) and does not score them. SDS_NO_CATCH_RELEASE=1 turns it
+// off.
+const REACHING_STATES = [0xd4, 0xd5, 0xd6, 0xd7]; // Catch, CatchPull, CatchDash, CatchDashPull
+const CATCH_RELEASE_RADIUS = 25;
+function resolveViaCatchRelease(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_CATCH_RELEASE === "1") return null;
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before || freshHitlag(now, before)) return null;
+  const damage = hitDamage(now, before);
+  if (!(damage > 0.5)) return null;
+  const grabbers = playerIndices.filter((g) => {
+    if (g === victimIndex) return false;
+    const a = frames[frameNumber].players[g]?.post;
+    const b = frames[frameNumber - 1].players[g]?.post;
+    if (!a || !b || !REACHING_STATES.includes(b.actionStateId) || !(hitDamage(a, b) > 0.001)) return false;
+    if (Math.hypot(b.positionX - before.positionX, b.positionY - before.positionY) > CATCH_RELEASE_RADIUS) return false;
+    const transfer = getHoldTransfer(infoFor(characterByIndex?.get(g))?.name, b.actionStateId);
+    return !!transfer && transfer.damages.some((t) => Math.abs(t - damage) <= EXACT_DAMAGE_TOLERANCE);
+  });
+  return grabbers.length === 1 ? { index: grabbers[0], method: "catch-release" } : null;
+}
+
 // Grab release. When a player holding someone takes knockback, Melee lets go
 // of the held player by hitting them with a hitbox of the holder's own and
 // credits the holder (ftCo_800DCFD4 in the decomp). Its damage is fixed by
@@ -4250,13 +4308,26 @@ function samusProjectileDamage(item) {
 // 135 right answers moved here, each to the same player; nothing scored turned wrong or open.
 // SDS_NO_BOOMERANG_EXACT=1 turns it off.
 const BOOMERANG_DAMAGE = { 60: [null, 8, 6], 61: [null, 11, 7] }; // Link's, Young Link's: by state
+// And flying home, state 3: the third description of each article, 3 for Link's and 2
+// for Young Link's (scripts/read-item-scripts.mjs, the section above). Measured over the scoreable replays
+// (.cache/debug/boomerang-home.mjs, a scratch probe, 22 Oct 2026): a hit the record gives a Link with his boomerang
+// flying home within 15 units is 3.00 twice and 2.73 (3 at 0.91) once, and 4.45 once, not read; no Young Link's. Measured over
+// the whole collection (SDS_EXPERIMENTS=boomerang-home, .cache/full-bhm against .cache/full-fin4, 22 Oct 2026), every
+// answer compared, with the projectile rule's cap below: two errors fixed (20230102T164525 f6165, f6178) and eight open
+// hits answered, every one the record's, exact damage fitting a boomerang flying home; 84 right answers moved, the same
+// player each; nothing anywhere turned wrong or open. SDS_NO_BOOMERANG_HOME=1 turns it off.
+const BOOMERANG_HOME_DAMAGE = { 60: 3, 61: 2 };
+function boomerangFigure(typeId, state) {
+  if (state === 3) return process.env.SDS_NO_BOOMERANG_HOME !== "1" ? (BOOMERANG_HOME_DAMAGE[typeId] ?? null) : null;
+  return BOOMERANG_DAMAGE[typeId]?.[state] ?? null;
+}
 const BOOMERANG_DECELERATION = 0.047;
 function boomerangOn() {
   return process.env.SDS_NO_BOOMERANG_EXACT !== "1";
 }
 /** What a boomerang of this state deals at a stale factor, or null where its state gives no figure. */
 function boomerangDamage(item, factor) {
-  const base = BOOMERANG_DAMAGE[item.typeId]?.[item.state];
+  const base = boomerangFigure(item.typeId, item.state);
   if (base == null) return null;
   const hitbox = Math.fround(base * factor);
   if (item.state !== 1) return hitbox;
@@ -6421,6 +6492,9 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // A carried player let go, the same way -- see resolveViaCargoRelease.
   const cargoReleased = allow(resolveViaCargoRelease(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
   if (cargoReleased) return cargoReleased;
+  // A grab that caught on the frame its grabber was launched -- see resolveViaCatchRelease.
+  const catchReleased = frames ? allow(resolveViaCatchRelease(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
+  if (catchReleased) return catchReleased;
 
   // Half a hit's damage, held back until the victim's freeze ran out — see
   // resolveViaPhantomHit.

@@ -76,8 +76,10 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > Missile's, and 2d's Fire Breath, its instance by its flames and several flames on one frame: 197,499 / 11, 15
 > open labelled; and 2e's split giving a near knockback tie to the larger, and asked where the attackers' own freezes
 > show two hits: 197,501 / 11, 13 open labelled; and 2b's freeze its victim's countdown hides, and 2d's Thunder Jolt
-> by its kind and state: **197,503 / 10, 12 open** labelled and **3,481 / 0, 2 open** flinchless. The figures in
-> this paragraph are the ones before them.
+> by its kind and state: **197,503 / 10, 12 open** labelled and **3,481 / 0, 2 open** flinchless; and 2d's boomerang
+> flying home and 2e's grab caught as its grabber is launched, which the scoreable figures do not move — over the
+> replays scored against `lastHitBy`, 21 errors fixed and 62 open hits answered. The figures in this paragraph are the
+> ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -89,7 +91,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 |---|---|---|---|
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,503 / 10, 12 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,260 / 13, 37 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,274 / 11, 25 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -506,22 +508,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-fin4`, `.cache/ledger-full-fin4.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-fin5`, `.cache/ledger-full-fin5.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | 3 | 3 | – / 1 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | 1 | – / 1 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 10 | 12 | – / 2 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | 1 | 1 | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | 3 | 3 | – / 1 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 2 | 5 | – | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | 1 | – / 1 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 2 | – | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 10 | 12 | – / 2 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -988,6 +990,13 @@ or the rules learn them.
    grounded special fires deals 10 falling and 7 running along the floor, the second its companion's; SSBWiki's 7
    and 10 for both kinds had let a running jolt fit 9.00. An error fixed. Labelled **197,503 / 10, 12 open**. The
    ledger 25 → 24.
+50. **A boomerang flying home** (22 Oct 2026; 2d). Its third state, read off the disc — Link's 3, Young Link's 2 —
+   for exact damage, and the projectile rule turning down one that cannot deal the hit. Over the replays scored
+   against `lastHitBy`, two errors fixed and eight open hits answered; the scoreable figures unchanged.
+51. **A grab caught as its grabber is launched** (22 Oct 2026; 2e). A grab that catches on the frame its grabber is
+   hit lets its catch go at once, with the grab's transfer and the grabber's credit, and no freeze — the replay never
+   shows the catch. 335 of 339 such frames name the grabber. Over the replays scored against `lastHitBy`, 19 errors
+   fixed and 54 open hits answered; the scoreable replays' harness does not score these hits.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2996,6 +3005,26 @@ unchecked beyond that fit. 135 right answers moved to exact damage, each to the 
 wrong or open. Made the default (`.cache/full-bxd`, identical answer for answer); `SDS_NO_BOOMERANG_EXACT=1` turns
 it off.
 
+**Flying home, state 3 — built since** (22 Oct 2026). The third description of each article: 3 for Link's, 2 for
+Young Link's. Measured over the scoreable replays (`.cache/debug/boomerang-home.mjs`, a scratch probe): a hit the
+record gives a Link with his boomerang flying home within 15 units is 3.00 twice and 2.73 (3 at 0.91) once, and
+4.45 once, not read; no Young Link's. Read by exact damage (`boomerangFigure`), and by the projectile rule, which
+had credited the owner of any item beside the victim: one whose state cannot deal the hit no longer counts —
+20230102T164525 f6165 and f6178, a victim taking 3.00, freezing 4, with a Young Link's boomerang flying home 16
+units off, credited to the Young Link where `lastHitBy` names the fighter who froze for it. Measured
+(`SDS_EXPERIMENTS=boomerang-home`, `.cache/full-bhm` against `.cache/full-fin4`), every answer compared: those two
+fixed and eight open hits answered, every one the record's, exact damage fitting a boomerang flying home; 84 right
+answers moved, the same player each; nothing anywhere turned wrong or open; the scoreable figures unchanged.
+`SDS_NO_BOOMERANG_HOME=1` turns it off.
+
+**And a weapon stays in the projectile rule — measured, and deleted** (22 Oct 2026). The rule counts Fox's and
+Falco's Blasters and the Links' bows, which deal nothing. Leaving them out (`SDS_EXPERIMENTS=projectile-no-weapons`,
+`.cache/full-pnw` against `.cache/full-fin4`), prompted by 20220510T145609 f4024 — a Falco's gun 4 units from a
+victim `lastHitBy` gives another — left f4024 open and turned five flinchless hits wrong and three right answers
+open, two of them scoreable: a Fox's gun beside his victim is where his point-blank shots came from, which hit on the
+frame they are fired and never reach the item list (20260709T192445 f3818-f3868). f4024 was a grab caught as its
+grabber was launched (2e).
+
 The ledger: 59 → **58** (`.cache/ledger-full-bxd.txt`), the items 15 → 14.
 
 ### Mario's cape and Dr. Mario's sheet: props, not projectiles — shipped
@@ -4379,6 +4408,34 @@ pummels had been filed there.
   release with the victim not frozen, to the holder; six were open. Measured (`.cache/full-gft`): labelled
   197,431 / 30, 64 open → **197,437 / 30, 58 open**, those six answered; replays 1-600 four more answered
   and the older replays twelve open hits answered and one error fixed; no answer anywhere turned wrong.
+
+### A grab caught as its grabber is launched — shipped
+
+*22 Oct 2026, from the projectile rule's errors.* 20221226T152443 f4703: a Marth reaching for a grab (`Catch`) was
+hit for 7.00 by a Young Link, and a Dr. Mario beside him, never shown held, took 2.00 with no freeze, `lastHitBy`
+naming the Marth. The projectile rule had given it to the Young Link's boomerang. Marth's grab transfer is 2,
+unstaled (`getHoldTransfer`).
+
+**Read as the release above, on the frame of the catch.** When a holder is launched, the fighter they hold, if not
+hit, is let go with the holder's slot-1 damage, the credit the holder's and no freeze ("Transfer frames", above;
+`ftCo_800DCFD4`). A grab can catch and its grabber be launched on one frame, and then the replay never shows the
+catch — the caught fighter goes straight from whatever they were doing to the release. That the grab caught on
+that frame is inferred from the replays, not traced through the frame loop.
+
+**Counted** (`scripts/probe-catch-release.mjs`, every replay): of 339 hits with real damage and no fresh freeze beside
+a fighter reaching for a grab the frame before — `Catch`, `CatchPull`, `CatchDash`, `CatchDashPull` — within 25 units
+and hurt on the frame, the damage that grab's transfer, the record names the grabber on **335** and nobody on 4.
+The chain had 193 right, 54 open and 19 wrong — move timing's and the projectile rule's, mostly. The scoreable
+replays' harness files these hits as unrecorded (no instance change, no fresh freeze) and does not score them.
+
+**Built:** `resolveViaCatchRelease`, beside the grab release: exactly one such grabber, the damage their grab's
+transfer exactly. Measured (`SDS_EXPERIMENTS=catch-release`, `.cache/full-ctr` against `.cache/full-bhm`), every
+answer compared: over the replays scored against `lastHitBy`, 19 errors fixed — among them 20220510T145609 f4024,
+which a Blaster beside the victim had stood in for (2d) — and 54 open hits answered, every one the record's; 62
+right answers moved here from the signatures, the same player each; nothing anywhere turned wrong or open. Replays
+1-600 92,261 / 13 → **92,274 / 11**; 600-1700 171,100 / 33 → **171,110 / 31**; 3000-5356 352,131 / 66 →
+**352,181 / 51**. `SDS_NO_CATCH_RELEASE=1` turns it off. Captain Falcon's Falcon Dive may be the same shape on its
+own catch (20250424T210542 f4749, 2d) — its catch's transfer is not in the table, so not read.
 
 ### A clank over the victim: the swing that recoils was already spent
 
