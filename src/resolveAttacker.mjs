@@ -194,7 +194,10 @@ function allow(result) {
 // (resolveViaReleaseProjectile; SDS_NO_RELEASE_PROJECTILE=1). And a throw's shot on the frame it is fired, and after
 // its thrower is hit out of the throw (throwFiresNow; SDS_NO_THROW_SHOT_FRAMES=1), and a phantom's half at least 1
 // (phantomFloorFits; SDS_NO_PHANTOM_FLOOR=1). And the two-source split reading only the hitboxes out on the frame
-// (SDS_NO_SPLIT_BOXES_ON_FRAME=1). Nothing is gated on it at the moment.
+// (SDS_NO_SPLIT_BOXES_ON_FRAME=1). And Luigi's Green Missile in flight, carrying the launch's hitbox (CARRIED_HITBOX_STATES in
+// src/framedata.mjs; SDS_NO_MISSILE_FLIGHT=1), and an item's own hitbox swept over the frame, read off the disc for a
+// Thunder bolt, a Fox's Illusion and a Falco's Phantasm (itemHitboxReached; SDS_NO_ITEM_HITBOX=1). Nothing is gated on
+// it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -4045,6 +4048,68 @@ const THROW_MOVE_IDS = [53, 54, 55, 56];
 const EXACT_ITEM_RADIUS = 25;
 const EXACT_VANISHED_ITEM_RADIUS = 60;
 
+// Where an item's own hitbox was on the frame, for exact damage's item suspects (below), for the items whose hitbox is
+// read off the disc (ITEM_HITBOXES).
+//
+// An item's hitbox is a capsule from where it was the frame before to where it is now: on its first frame both ends
+// are its new position, and on every frame after, the end it had becomes the start and the new position the end
+// (it_80272674, it/it_2725.c at 79b13a3), and lbColl_80006E58 tests the whole capsule against the hurtboxes
+// (lb/lbcollision.c). So an item that moves far in one frame hits along the way: a Fox's Illusion follows its owner's
+// afterimage positions (itFoxillusion_Phys, ftFx_SpecialS_CopyGhostPosIndexed, it/kinds/itfoxillusion.c), and at
+// 20260629T192809 f4771 it held at the dash's start, 54.4, for five frames, then jumped to 7.2 and took a Falco
+// standing at 28.2 for its 7 -- 26.2 off where it had been, so exact damage, which read an item where it was the
+// frame before, never saw it.
+//
+// Not the same as reading an item's root a frame's travel further. The radius the suspects allow, EXACT_ITEM_RADIUS,
+// is a catch-all measured from the root the frame before, for items of every size, and stretched along the sweep it
+// reached too far for some: measured (SDS_EXPERIMENTS=item-sweep, .cache/full-igeo against .cache/full-mfl, 21 Oct
+// 2026, with the Thunder bolt below), it answered f4771 and three open hits more and fixed an error (20220629T232706
+// f398, a Sheik needle), and made two, a Fox's Illusion whose hitbox passed some 15 units from a Jigglypuff
+// (20220531T213819 f1707) and a Samus missile that came 1.3 units nearer, inside the radius by 0.8, with its hitbox
+// some 19 from the victim's body (20230104T155636 f390) -- and was deleted. So the sweep is tested with the item's own
+// hitbox only: the capsule from its offset on the frame before to its offset now, against the victim's body, their
+// feet LASER_BODY_HEIGHT up, within LASER_REACH less the laser's hitbox and plus the item's own -- the laser beam's
+// figures were measured for a laser's 1.17 across (scripts/probe-laser-reach.mjs), and the game reaches by the two
+// radii together (lbColl_80006E58), so a wider hitbox reaches that much further. That scaling is inferred, not
+// measured on these items: at 20220408T235025 f1178 a Thunder bolt's hitbox passed 10.6 units from a Peach's body,
+// which LASER_REACH alone turned down and the bolt's 7.03 comes within.
+//
+// The hitboxes, read off the disc by scripts/read-item-scripts.mjs: a Fox's Illusion (56), PlFx.dat article 2, and a
+// Falco's Phantasm (57), PlFc.dat article 3, each one 7-damage hitbox 4.16 across on bone 0, at (0, 3.91) and (0, 6).
+// And Pikachu's Thunder: each bolt (It_Kind_Pikachu_Thunder, 81: it/forward.h at 79b13a3 lists it 27 kinds after the
+// Fox laser's 54) carries one hitbox, PlPk.dat article 0, description 0, which both its falling and its shrinking state
+// play (it_803F70C8, it/kinds/itpikachuthunder.c): 10 damage, 7.03 across, angle 70, on bone 0 at (0, -20), 20 units
+// below the item's position -- and nearer as the bolt shrinks in its second state, which scales it in y
+// (itPikachuthunder_UnkMotion2_Anim), so there anywhere from its root to 20 below. A bolt passes through whoever it hits
+// (itPikachuThunder_Logic39_DmgDealt returns false), so nothing vanishes or changes state; at 20260629T193435 f2756 a
+// bolt 38.6 units above a Falco's feet took him for 9.10, its 10 at 0.91, freezing 9 (6 times the electric 1.5), and
+// no rule had a figure for it.
+//
+// Measured over the whole collection (SDS_EXPERIMENTS=item-hitbox, .cache/full-ihb against .cache/full-mfl, 21 Oct
+// 2026), every answer compared: ten open hits answered, every one the record's attacker -- f4771 and f2756; over replays
+// 1-600 a Thunder bolt's 9.10 (20221203T010535 f6126); over the older replays six more of a Thunder bolt's, 10.00 or
+// 9.10, each freezing 9 (20220405T205457 f7186, 20220408T235025 f1178, 20220408T235528 f3515, 20220426T213530 f1072 and
+// f1232, 20230114T231932 f6673), and a Falco's Phantasm swept 16.5 units across a fighter below its line
+// (20230114T233113 f3439) -- and 399 right answers moved to exact damage from the item signature and the contested and
+// plain signatures, the same player each, most of them a Thunder bolt's hit that now has its figure; nothing anywhere
+// turned wrong or open. SDS_NO_ITEM_HITBOX=1 turns it off.
+const THUNDER_BOLT_ITEM = 81;
+const THUNDER_BOLT_SHRINKING = 2;
+const ITEM_HITBOXES = { 56: { y: 3.91, radius: 4.16 }, 57: { y: 6, radius: 4.16 }, [THUNDER_BOLT_ITEM]: { y: -20, radius: 7.03 } };
+const LASER_HITBOX_RADIUS = 1.17; // a Blaster laser's beam hitboxes (scripts/read-reflection-data.mjs)
+if (process.env.SDS_NO_ITEM_HITBOX !== "1") PROJECTILE_DAMAGES.Pikachu[THUNDER_BOLT_ITEM] = [10];
+/** Did an item's own hitbox, swept over the frame, reach the victim's body: true or false, or null where it is not read. */
+function itemHitboxReached(item, after, victim) {
+  const box = process.env.SDS_NO_ITEM_HITBOX !== "1" ? ITEM_HITBOXES[item.typeId] : null;
+  if (!box || !victim) return null;
+  const last = after ?? item;
+  const shrinking = item.typeId === THUNDER_BOLT_ITEM && (item.state === THUNDER_BOLT_SHRINKING || last.state === THUNDER_BOLT_SHRINKING);
+  const from = [item.positionX, item.positionY + (shrinking ? 0 : box.y)];
+  const to = [last.positionX, last.positionY + box.y];
+  const feet = [victim.positionX, victim.positionY];
+  return segmentDistance(from, to, feet, [feet[0], feet[1] + LASER_BODY_HEIGHT]) <= LASER_REACH - LASER_HITBOX_RADIUS + box.radius;
+}
+
 // The same damages by the move that fires them, for a projectile that hit on
 // the frame it was fired, which the item list never shows (see FIRING_MOVES).
 // Where shooter and victim stand closer than this, their bodies overlap, and which of them is in
@@ -4441,9 +4506,11 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     // Near the victim the frame before (one that vanished on the hit can have
     // been a frame's flight away), or fired on this very frame and already
     // beside them.
+    const nowById = new Map(nowItems.map((item) => [item.spawnId, item]));
     const suspects = [
-      ...beforeItems.map((item) => ({ item, vanished: !present.has(item.spawnId), dist: Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY) })),
-      ...nowItems.filter((item) => !earlier.has(item.spawnId)).map((item) => ({ item, vanished: false, dist: Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) })),
+      // An item whose own hitbox, swept over the frame, reached the victim counts as beside them (itemHitboxReached).
+      ...beforeItems.map((item) => ({ item, vanished: !present.has(item.spawnId), dist: itemHitboxReached(item, nowById.get(item.spawnId), before) ? 0 : Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY) })),
+      ...nowItems.filter((item) => !earlier.has(item.spawnId)).map((item) => ({ item, vanished: false, dist: itemHitboxReached(item, null, now) ? 0 : Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) })),
     ];
     for (const { item, vanished, dist } of suspects) {
       const owner = item.owner;
@@ -5174,9 +5241,16 @@ const GROUND_FRICTION = groundFrictionData.friction;
 // The specials whose damage is computed as they run (OUTSTANDING.md 2e, "Damage the hitbox tables do
 // not carry"; the figures off the disc by scripts/read-fighter-attributes.mjs): Donkey Kong's punch,
 // its base and 2 a swing up to 10; Marth's Shield Breaker short of a full charge, 7 and 5 a step;
-// Jigglypuff's Rollout, trunc(3 x (2 + its speed)), the speed read either side of the hit.
+// Jigglypuff's Rollout, trunc(3 x (2 + its speed)), the speed read either side of the hit. And Luigi's Green Missile
+// in flight (CARRIED_HITBOX_STATES in src/framedata.mjs; SDS_NO_MISSILE_FLIGHT=1 turns it off): the launch writes its
+// hitbox's damage, 5 + 0.2333 a charge frame (PlLg.dat's +10 and +14), the charge from 0 or 20 up to 91
+// (ftLg_SpecialS_SetVars, ftLg_SpecialSHold_Anim), through ftColl_8007ABD0, which takes it as a u32 -- so a whole
+// number, 5 to 26 (ftcoll.c and ftluigispecials.c at 79b13a3). A misfire keeps its script's 25.
 const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
+const GREEN_MISSILE_FLIGHT = 351;
+const GREEN_MISSILE_DAMAGES = [...new Set([...Array(92).keys()].map((n) => Math.trunc(Math.fround(5 + Math.fround(n * Math.fround(0.23333333432674408))))))];
 function computedSpecialDamages(box, ctx) {
+  if (process.env.SDS_NO_MISSILE_FLIGHT !== "1" && ctx.attackerName === "Luigi" && ctx.state === GREEN_MISSILE_FLIGHT && box.damage === 10) return GREEN_MISSILE_DAMAGES;
   if (moveIdOf(ctx.attackerName, ctx.state) !== 18) return [];
   if (ctx.attackerName === "Donkey Kong") return [...Array(11).keys()].map((n) => (box.damage ?? 0) + 2 * n);
   if (ctx.attackerName === "Marth" && box.damage === 7) return [7, 12, 17, 22];

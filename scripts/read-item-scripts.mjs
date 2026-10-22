@@ -98,8 +98,12 @@ function walk(start, out, depth = 0, seen = new Set()) {
     if (op === 2) frame = Math.max(frame, w & 0x03ffffff);
     if (op === 11) {
       const w1 = u32(at + 4);
+      const w2 = u32(at + 8);
       const w3 = u32(at + 12);
-      out.push(`f${frame} create hitbox ${(w >>> 23) & 7}: damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, angle ${w3 >>> 23}, growth ${(w3 >>> 14) & 0x1ff}, base ${u32(at + 16) >>> 23}`);
+      // The bone is word 0's bits 19-13, and the offset word 1's low half and word 2's halves, in 256ths (as
+      // scripts/read-reflection-data.mjs reads them: it_802790C0, spawn_hitbox_1 and _2 in lb/types.h at 79b13a3).
+      const offset = [(w1 << 16) >> 16, (w2 | 0) >> 16, (w2 << 16) >> 16].map((n) => (n / 256).toFixed(2)).join(", ");
+      out.push(`f${frame} create hitbox ${(w >>> 23) & 7}: damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, angle ${w3 >>> 23}, growth ${(w3 >>> 14) & 0x1ff}, base ${u32(at + 16) >>> 23}, bone ${(w >>> 13) & 0x7f}, offset (${offset})`);
     }
     if (op === 12) out.push(`f${frame} set hitbox ${(w >>> 23) & 7}'s damage to ${w & 0x1fff}`);
     if (op === 14) out.push(`f${frame} clear hitbox ${w & 7}`);

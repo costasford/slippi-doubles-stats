@@ -972,6 +972,12 @@ export function getHoldTransfer(characterName, holderState) {
 export function getMoveHitboxes(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves) return null;
+  // A state that carries the hitbox of the state before it (CARRIED_HITBOX_STATES, below): that state's hitboxes.
+  const carried = carriedHitboxState(characterName, actionStateId);
+  if (carried) {
+    const boxes = carried.from.flatMap((state) => getMoveHitboxes(characterName, state) ?? []);
+    return boxes.length ? boxes : null;
+  }
   const byName = DISC_ONLY_STATE_ACTIONS[actionStateId];
   if (byName) {
     const hitboxes = discHitboxesByActionName(characterName, byName);
@@ -1264,6 +1270,18 @@ function landingHitbox(characterName, actionStateId) {
 // and 14 once -- a charge move, which is why the disc's static 10 never
 // appears: Green Missile is one of the moves whose damage the game writes at
 // runtime (ftColl_8007ABD0, listed beside Shield Breaker and Giant Punch).
+//
+// > Superseded (21 Oct 2026, read off the decomp at 79b13a3): 352 is not the
+// > state the hitbox is out in. ftluigi.c names it ftLg_MS_SpecialAirSEnd, the
+// > state the missile's own hit puts Luigi in (ftLg_SpecialS_OnGiveDamage, its
+// > deal_dmg_cb), at counter 0, on the hit's own frame -- which is why every hit
+// > shows there. The hitbox is the launch's, carried into the flight, 351, and
+// > that is where a hit shows when Luigi is hurt on the same frame
+// > (CARRIED_HITBOX_STATES, below). The window at counter 0 stays: it is where an
+// > unhurt Luigi's hits show. And the damage runs to 26, not 25: trunc(5 + 0.2333
+// > a charge frame) at up to 91 frames, with a misfire's 25 -- four hits of 26
+// > over every replay (scripts/probe-state-hits.mjs), every one answered right by
+// > move timing within MOVE_DAMAGE_CEILING. The range below is left as measured.
 // Ness's up smash is the other. Its disc window opens on frame 13 and the
 // script never closes it, and the vendored file has no entry for the subaction
 // to supply an animation length, so it could not be placed. The replays place
@@ -1302,6 +1320,36 @@ const MEASURED_STATES = {
 // animation loops.
 const MEASURED_NO_LOOP = 1e6;
 
+// Luigi's Green Missile in flight: a state that carries the hitbox of the state before it. Read off the decomp
+// (ftluigi.c and ftluigispecials.c at 79b13a3) and the disc. The launch's script (PlLg.dat subactions 299 and 305;
+// 300 and 306 for a misfire) makes the missile's one hitbox on its frame 4, and on that frame the launch's animation
+// callback writes the hitbox's damage and calls ftLg_SpecialSFly_Enter, which takes Luigi into ftLg_MS_SpecialAirS2
+// (351) at the launch's own frame with Ft_MF_SkipHit -- the flag that keeps the hitboxes through a change of state.
+// The flight's script (subaction 301) makes and clears none, so the launch's hitbox is out from counter 4 for the
+// whole flight; the flight ends into ftLg_MS_SpecialAirSEnd (352), with no SkipHit, when the missile hits
+// (ftLg_SpecialS_OnGiveDamage, its deal_dmg_cb), runs out, or meets a wall or the floor. 20260804T171447 f4257: a
+// Luigi in the flight, counter 22, landed his missile on a thrown Captain Falcon on the frame the Falcon's body hit
+// him, so the hit's frame shows Luigi in a damage state and the frame before in 351, which no lookup gave a hitbox.
+// Its damage is the launch's, written as it runs (computedSpecialDamages in src/resolveAttacker.mjs): a whole number,
+// 5 to 26, or a misfire's 25.
+//
+// Measured before it was built (scripts/probe-state-hits.mjs, every replay, the game's lastHitBy as the attacker, 21
+// Oct 2026): of 282 missile hits, 255 show Luigi in 352 on counter 0 -- the state the missile's own hit puts him in,
+// on the hit's frame, which is why MEASURED_STATES' 352 entry, above, found every hit there -- and 22 show him in 351
+// the frame before a hit that hurt him as well. 18 of those trades were answered right, by the trade rule, and 4 were
+// open: f4257, and three at 4.55, the missile's 5 at 0.91. Then over the whole collection (SDS_EXPERIMENTS=
+// missile-flight, .cache/full-mfl against .cache/full-sshd, 21 Oct 2026), every answer compared: the four answered,
+// each the record's attacker -- f4257 by the two-hit launch, 20221220T191448 f8261, 20221221T224757 f2454 and
+// 20220629T234018 f2694 by exact damage -- and eighteen right answers moved from the trade rule to move timing or exact
+// damage, the same player each; nothing anywhere turned wrong or open. SDS_NO_MISSILE_FLIGHT=1 turns it off.
+const CARRIED_HITBOX_STATES = {
+  Luigi: { 351: { from: [353, 354], windows: [{ start: 4, end: MEASURED_NO_LOOP - 1 }], damage: { min: 5, max: 26 } } },
+};
+function carriedHitboxState(characterName, actionStateId) {
+  if (process.env.SDS_NO_MISSILE_FLIGHT === "1") return null;
+  return CARRIED_HITBOX_STATES[characterName]?.[actionStateId] ?? null;
+}
+
 function characterStateEntry(characterName, actionStateId) {
   const damage = ssbwikiStates.characters[characterName]?.[actionStateId];
   const timing = libmeleeStates.characters[characterName]?.[actionStateId];
@@ -1310,7 +1358,7 @@ function characterStateEntry(characterName, actionStateId) {
 
 /** Hit windows for a move the vendored data lacks, in getMoveHitFrameWindows' shape. */
 function getSupplementalHitFrameWindows(characterName, actionStateId) {
-  const measured = MEASURED_STATES[characterName]?.[actionStateId];
+  const measured = MEASURED_STATES[characterName]?.[actionStateId] ?? carriedHitboxState(characterName, actionStateId);
   if (measured) return measured.windows.map((w) => ({ totalFrames: MEASURED_NO_LOOP, start: w.start, end: w.end }));
   const landing = landingHitbox(characterName, actionStateId);
   if (landing) {
@@ -1342,7 +1390,7 @@ const MEASURED_DAMAGE = {
 
 /** Damage range for a move the vendored data lacks: a landing hitbox's, else its SSBWiki page, else what the replays measure, else the character page's moveset table. */
 function getSupplementalDamageRange(characterName, actionStateId) {
-  const measured = MEASURED_STATES[characterName]?.[actionStateId];
+  const measured = MEASURED_STATES[characterName]?.[actionStateId] ?? carriedHitboxState(characterName, actionStateId);
   if (measured) return { ...measured.damage };
   const landing = landingHitbox(characterName, actionStateId);
   if (landing) return landing.damage ? { min: landing.damage.min, max: landing.damage.max } : null;

@@ -161,6 +161,12 @@ console.log(`  Jigglypuff's Rollout        +80 ${pr.a.f32(pr.ext + 0x80)}, +84 $
 const fx = by("Fox");
 const fc = by("Falco");
 console.log(`  Fox's and Falco's Blaster   +14 shot speed ${fx.a.f32(fx.ext + 0x14)} and ${fc.a.f32(fc.ext + 0x14)} a frame`);
+// Luigi's Green Missile (ftLuigiAttributes, ftLuigi/types.h at 79b13a3): the launch writes its hitbox's damage as it
+// runs, chargeFrames x +14 + +10 (ftLg_SpecialS_Anim, ftColl_8007ABD0, ftluigispecials.c), chargeFrames starting at +8
+// or 0 by the stick (ftLg_SpecialS_SetVars) and counting up a frame at a time while held, to +C at most; a misfire,
+// one in +44, keeps its script's damage.
+const lg = by("Luigi");
+console.log(`  Luigi's Green Missile       +4 smash ${lg.a.f32(lg.ext + 0x4)}, +8 starting charge ${lg.a.f32(lg.ext + 0x8)}, +C most charge ${lg.a.f32(lg.ext + 0xc)}, +10 base ${lg.a.f32(lg.ext + 0x10)}, +14 a frame ${lg.a.f32(lg.ext + 0x14)}, +44 misfire one in ${lg.a.f32(lg.ext + 0x44)}`);
 console.log(`
 Peach's turnip (article 1, itPeachTurnipAttributes): lifetime ${peach.a.f32(turnipAttrs)}, ${turnipCount} faces`);
 for (const f of faces) console.log(`  ${String(f.face)} ${f.name.padEnd(13)} odds ${String(f.odds).padStart(4)}   damage ${f.damage}`);
