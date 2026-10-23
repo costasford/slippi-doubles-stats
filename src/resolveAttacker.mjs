@@ -219,8 +219,11 @@ function allow(result) {
 // fighter on a frame their thrower is launched, read in the order the game runs the frame (resolveViaTransferFrame): the
 // throw's own hitbox coming out on it (ownHitOnLaunch; SDS_NO_THROW_OWN_HIT=1), the release and a hit on the frame it
 // lets go (releaseAndHit; SDS_NO_RELEASE_AND_HIT=1), nothing transferred on that frame (SDS_NO_TRANSFER_AFTER_RELEASE=1),
-// and a transfer's hit under a freeze the countdown hides (SDS_NO_TRANSFER_HIDDEN_FREEZE=1). Nothing is gated on it at
-// the moment.
+// and a transfer's hit under a freeze the countdown hides (SDS_NO_TRANSFER_HIDDEN_FREEZE=1). And the throw rule counting
+// its own hitbox once (throwHitboxUnspent; SDS_NO_THROW_HITBOX_SPENT=1) and reading the release with its thrower unhurt
+// (SDS_NO_RELEASE_AND_OTHER_HIT=1), a thrown body's own 6 read first (resolveViaThrownBody; SDS_NO_THROWN_BODY_FIRST=1),
+// and a body's thrower the nearer of two throwing at once (throwerOf; SDS_NO_THROWER_OF_NEARER=1). Nothing is gated on
+// it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -2139,7 +2142,7 @@ function ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, charact
 // 20220407T000807 f8839 and 20230116T015140 f2252 wrong, 20220601T160708 f4421 open -- and 79 right answers moved here,
 // the same player each, from the throw rule, the launch, move timing and the signatures; nothing anywhere turned wrong
 // or open. SDS_NO_RELEASE_AND_HIT=1 turns it off.
-function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holder, info, animation) {
+function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holder, info, animation, strikers) {
   const frame = frames[frameNumber];
   const prev = frames[frameNumber - 1];
   const vNow = frame.players[victimIndex].post;
@@ -2160,9 +2163,14 @@ function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characte
     .filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing))
     .flatMap((box) => factors.map((f) => ({ box, landed: Math.fround(box.damage * f) })));
   const damage = hitDamage(vNow, vWas);
-  const struck = resolveAttacker(frame, holder, playerIndices, characterByIndex, frames, frameNumber);
-  const striker = struck?.index != null && struck.index !== victimIndex && struck.index !== holder ? struck.index : null;
-  const strikes = striker == null ? [] : strikerHits(frames, frameNumber, playerIndices, characterByIndex, striker, hitDamage(frame.players[holder].post, prev.players[holder].post), 1);
+  // Whose hit can ride on the release: the fighter who launched the thrower, where the thrower was launched; otherwise
+  // the strikers the caller names, each with their hits whole.
+  if (!strikers) {
+    const struck = resolveAttacker(frame, holder, playerIndices, characterByIndex, frames, frameNumber);
+    const striker = struck?.index != null && struck.index !== victimIndex && struck.index !== holder ? struck.index : null;
+    strikers = striker == null ? [] : [{ index: striker, hits: strikerHits(frames, frameNumber, playerIndices, characterByIndex, striker, hitDamage(frame.players[holder].post, prev.players[holder].post), 1) }];
+  }
+  const strikes = strikers.flatMap((s) => s.hits.map((hit) => ({ ...hit, index: s.index })));
   const whole = (x) => (x > 0 ? Math.trunc(x) || 1 : 0);
   const credits = new Set();
   let undecided = false;
@@ -2176,6 +2184,7 @@ function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characte
           credits.add(holder);
           continue;
         }
+        const striker = strike?.index;
         const percent = Math.trunc(vWas.percent) + sum;
         const kbOwn = own ? knockbackUnits(own.box, own.box.damage, percent, weight) : null;
         const kbStrike = strike?.box ? knockbackUnits(strike.box, strike.box.damage, percent, weight) : null;
@@ -3404,7 +3413,30 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices,
   if (candidates.length > 1) candidates = disambiguateByGrabProximity(candidates, prevFrame, victimIndex);
   if (candidates.length !== 1) return null;
   const thrower = candidates[0];
-  if (!noFreshHitlag(now, before) && !throwHitboxConnected(frames, frameNumber, thrower, pair) && !releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thrower, characterByIndex)) return null;
+  // The frame the throw lets go, its thrower unhurt and the thrown fighter frozen afresh: the release, and whatever
+  // landed after it, read as releaseAndHit reads it with the thrower launched -- the strikers the fighters who froze
+  // afresh on the frame, each hit whole. 20220620T140859 f8754: a Captain Falcon forward-thrown by a Jigglypuff took her
+  // release and her own 7 as a Marth's forward smash, 14, landed on him, its knockback (169) beating the 7's (145) -- and
+  // the throw rule gave it to the Jigglypuff, whose 7 had connected. Answered only where the reading names somebody
+  // besides the thrower, or cannot tell: taken for the thrower too, it moved 3,561 more right answers here off the
+  // throw rule and exact damage, the thrown body's own freeze reading as "the release alone" (.cache/full-tro). Measured
+  // so (SDS_EXPERIMENTS=release-and-other-hit, .cache/full-tro2 against .cache/full-tdef, 23 Oct 2026), every answer
+  // compared: replays 3000-5356 352,214 / 24 -> 352,216 / 22, f8754 and 20220520T165849 f7059 fixed; 128 right answers
+  // moved here, the same player each, 85 of them the two-hit launch's; labelled, replays 1-600 and 600-1700 unchanged,
+  // and nothing anywhere turned wrong or open. SDS_NO_RELEASE_AND_OTHER_HIT=1 turns it off.
+  if (process.env.SDS_NO_RELEASE_AND_OTHER_HIT !== "1" && freshHitlag(now, before)) {
+    const throwerInfo = infoFor(characterByIndex?.get(thrower));
+    const animation = throwerInfo && throwLetGo(frames, frameNumber, thrower, throwerInfo.name) === true ? throwerAnimation(frames, frameNumber, thrower) : null;
+    if (animation && !(hitDamage(frames[frameNumber].players[thrower]?.post ?? {}, prevFrame.players[thrower]?.post ?? {}) > 0)) {
+      const strikers = playerIndices
+        .filter((j) => j !== victimIndex && j !== thrower && freshHitlag(frames[frameNumber].players[j]?.post, prevFrame.players[j]?.post))
+        .map((j) => ({ index: j, hits: strikerHits(frames, frameNumber, playerIndices, characterByIndex, j, 0, 1) }));
+      const read = releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, thrower, throwerInfo, animation, strikers);
+      // Where it reads the thrower, the throw rule's own tests answer as they always have.
+      if (read === null || (read && read.index !== thrower)) return read;
+    }
+  }
+  if (!noFreshHitlag(now, before) && !throwHitboxConnected(frames, frameNumber, thrower, pair, victimIndex, infoFor(characterByIndex?.get(thrower))?.name) && !releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thrower, characterByIndex)) return null;
   // A Fox laser landing as the throw lets go freezes nobody either, so an unfrozen thrown fighter can have taken one with
   // the release: where the damage is the release and Fox lasers exactly, it is the lasers' (resolveViaReleaseProjectile).
   // SDS_NO_RELEASE_FOX_LASER=1 turns it off.
@@ -3621,9 +3653,43 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
 // other two the hit on the player being thrown knocked the thrower out of the
 // throw into a flinch animation, frozen but undamaged. The one who really
 // landed each hit froze cleanly on that frame, every time.
-function throwHitboxConnected(frames, frameNumber, throwerIdx, pair) {
+function throwHitboxConnected(frames, frameNumber, throwerIdx, pair, victimIdx, characterName) {
   const now = frames[frameNumber]?.players[throwerIdx]?.post;
-  return !!now && pair.attackerStates.includes(now.actionStateId) && connectedThisFrame(frames, frameNumber, throwerIdx) === true;
+  if (!now || !pair.attackerStates.includes(now.actionStateId) || connectedThisFrame(frames, frameNumber, throwerIdx) !== true) return false;
+  // A hitbox lands on a fighter once while it is out: the throw's own hitbox can have caught the thrown fighter on this
+  // frame only where it came out on it, or has been out since without hurting them. 20220520T165849 f7059: a Captain
+  // Falcon's up throw, out from frame 11 and spent on the thrown Sheik there, caught a Jigglypuff on the frame it let go,
+  // freezing the Falcon -- while the Jigglypuff's forward aerial hit the Sheik. Measured with the release reading for an
+  // unhurt thrower (resolveViaThrowRelease; SDS_EXPERIMENTS=throw-hitbox-spent, .cache/full-tro2 against
+  // .cache/full-tdef, 23 Oct 2026), every answer compared: 12 right answers moved off the throw rule to the freeze and the
+  // two-hit launch, the same player each, and nothing else changed for it. SDS_NO_THROW_HITBOX_SPENT=1 turns it off.
+  if (process.env.SDS_NO_THROW_HITBOX_SPENT !== "1" && characterName && victimIdx != null) return throwHitboxUnspent(frames, frameNumber, throwerIdx, victimIdx, characterName) !== false;
+  return true;
+}
+
+/**
+ * Could the throw's own hitbox still land on the fighter thrown? True where a window of it is out on this frame and came
+ * out on it, or came out earlier without the fighter thrown being hurt since; false where none can; null where the
+ * thrower's animation cannot be told.
+ */
+function throwHitboxUnspent(frames, frameNumber, throwerIdx, victimIdx, characterName) {
+  const animation = throwerAnimation(frames, frameNumber, throwerIdx);
+  if (!animation) return null;
+  const state = frames[frameNumber - 1].players[throwerIdx].post.actionStateId;
+  const windows = getMoveDamageWindows(characterName, state)?.windows ?? [];
+  return windows.some((w) => {
+    if (!(w.start <= animation.to + 0.01 && (w.end ?? Infinity) >= animation.to - 0.01)) return false;
+    if (w.start > animation.from + 0.01) return true;
+    for (let t = frameNumber - 1; t > frameNumber - OWN_HITLAG_LOOKBACK; t--) {
+      const thrower = frames[t]?.players[throwerIdx]?.post;
+      const was = frames[t]?.players[victimIdx]?.post;
+      const before = frames[t - 1]?.players[victimIdx]?.post;
+      if (!thrower || !was || !before || thrower.actionStateId !== state) return false;
+      if (hitDamage(was, before) > 0) return false;
+      if (thrower.actionStateCounter < w.start - 0.01) return true;
+    }
+    return false;
+  });
 }
 
 // The thrown player can also freeze on the release
@@ -3716,6 +3782,51 @@ function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thro
 // too. The instance record is what settles it.
 const THROWN_COLLISION_LOOKBACK = 30;
 const THROWN_COLLISION_RADIUS = 30;
+
+// A thrown body's own hitbox, read exactly. Every fighter's DamageFly scripts --
+// DamageFlyHi, N, Lw, Top and Roll -- make hitbox 0 of 6 on their first frame (read off the disc with
+// scripts/dump-subaction.mjs, Fox's, Jigglypuff's and Marth's alike), a box flagged to come out only on a fighter being
+// thrown (ftAction_8007121C at 79b13a3 skips a create command flagged xF_b4 where x1064_thrownHitbox has no owner). Its
+// hit is logged to the thrower (ftColl_80076ED8: x1064_thrownHitbox.x134.owner), and the flyer's own lastAttackLanded
+// turns to 1 on the frame it lands. So a bystander who took exactly 6.00 -- 3.00 held, halved -- on a frame a flyer's
+// lastAttackLanded turned to 1 took the body, and the thrown-collision rule, asked after move timing because a frozen
+// flyer beside a victim is weak evidence alone, is asked first there. 20230102T000305 f700: a Falco down-thrown by a
+// Captain Falcon was let go into a Sheik, 6.00 freezing 5, and move timing gave it to a Fox beside her.
+//
+// Measured with the nearer thrower in throwerOf (SDS_EXPERIMENTS=thrown-body-first, .cache/full-tbf2 against
+// .cache/full-tro2, 23 Oct 2026), every answer compared: replays 1-600 92,277 / 9 -> 92,278 / 8, 600-1700 171,159 / 11
+// -> 171,160 / 10 and 3000-5356 352,216 / 22 -> 352,220 / 19, scored against lastHitBy -- 20221217T213540 f1027, f700,
+// 20220426T163120 f7440, 20220426T205326 f751 and 20220706T200738 f975 fixed and 20220719T193425 f6273 answered;
+// labelled, broken and flinchless unchanged, and 3,140 right answers moved here, the same player each, 3,062 of them
+// the thrown-collision rule's and 78 move timing's; nothing anywhere turned wrong or open. Asked without the fresh
+// freeze (.cache/full-tbf) it took f358 as well. SDS_NO_THROWN_BODY_FIRST=1 turns it off.
+const THROWN_BODY_DAMAGE = 6;
+function resolveViaThrownBody(frames, frameNumber, victimIndex, playerIndices) {
+  if (process.env.SDS_NO_THROWN_BODY_FIRST === "1") return null;
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before) return null;
+  const held = inRange(before.actionStateId, HELD_LINKED) || THROWN_STATES.includes(before.actionStateId);
+  const body = THROWN_BODY_DAMAGE * (held ? HELD_DAMAGE_SCALE : 1);
+  if (Math.abs(hitDamage(now, before) - body) > EXACT_DAMAGE_TOLERANCE) return null;
+  // The body's hit is logged, so its victim freezes afresh for it, for the body's whole damage. A held fighter let go by
+  // a holder the body launched takes the holder's slot-1 3 unfrozen (ftCo_800DCFD4), which a held 3.00 also is:
+  // 20221222T144527 f358, a Sheik down-thrown by a Falco took his throw's 3 as a thrown Marth's body hit him, her
+  // countdown going on, and asked no fresh freeze this read it as the Marth's thrower's.
+  if (!freshHitlag(now, before) || now.hitlagRemaining !== hitlagForWhole(body, false, freezeCrouched(now, before))) return null;
+  const booked = new Set();
+  for (const i of playerIndices) {
+    if (i === victimIndex) continue;
+    const flyer = frames[frameNumber].players[i]?.post;
+    const flyerBefore = frames[frameNumber - 1].players[i]?.post;
+    if (flyer?.lastAttackLanded !== 1 || flyerBefore?.lastAttackLanded === 1) continue;
+    const thrower = throwerOf(frames, frameNumber, i, playerIndices);
+    if (thrower != null && thrower !== victimIndex) booked.add(thrower);
+  }
+  if (booked.size !== 1) return null;
+  const read = resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices);
+  return read && booked.has(read.index) ? { index: read.index, method: "thrown-body" } : null;
+}
 function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
@@ -3875,7 +3986,13 @@ function throwerOf(frames, frameNumber, flyerIdx, playerIndices) {
       // (SDS_EXPERIMENTS=nana-thrown, .cache/full-sbn against .cache/full-fin7, beside shadow-ball, each changed answer put
       // to its change): f6077 fixed and two open hits answered (20220327T003411 f2916, f2924), the third in a replay
       // neither harness scores; nothing else changed. SDS_NO_NANA_THROWN=1 turns it off.
-      const by = playerIndices.filter((i) => i !== flyerIdx && (pair.attackerStates.includes(frames[t].players[i]?.post?.actionStateId) || (process.env.SDS_NO_NANA_THROWN !== "1" && pair.attackerStates.includes(frames[t].followers?.[i]?.post?.actionStateId))));
+      let by = playerIndices.filter((i) => i !== flyerIdx && (pair.attackerStates.includes(frames[t].players[i]?.post?.actionStateId) || (process.env.SDS_NO_NANA_THROWN !== "1" && pair.attackerStates.includes(frames[t].followers?.[i]?.post?.actionStateId))));
+      // Two throwing the same way at once: the thrown fighter is carried by their own thrower, so the decisively nearer
+      // one, as the throw rule settles it. 20220706T200738 f975: a Fox forward-thrown by a Sheik was let go into a Marth
+      // that a Jigglypuff, forward-throwing too, had thrown, 6.00 freezing 5, and the body had no thrower. Measured with
+      // the thrown body read first (resolveViaThrownBody; SDS_EXPERIMENTS=thrower-of-nearer, .cache/full-tbf2): f975
+      // fixed with it, and no answer anywhere changed by it alone. SDS_NO_THROWER_OF_NEARER=1 turns it off.
+      if (by.length > 1 && process.env.SDS_NO_THROWER_OF_NEARER !== "1") by = disambiguateByGrabProximity(by, frames[t], flyerIdx);
       return by.length === 1 ? by[0] : null;
     }
     if (!inRange(state, DAMAGE_RANGE)) return null;
@@ -6640,6 +6757,10 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   // signature, the launch.
   const transferFrame = frames ? allow(resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
   if (transferFrame) return transferFrame;
+  // A thrown body's own hitbox, read exactly, ahead of the rules that read the body's traces as someone else's
+  // (resolveViaThrownBody).
+  const thrownBody = frames ? allow(resolveViaThrownBody(frames, frameNumber, victimIndex, playerIndices)) : null;
+  if (thrownBody) return thrownBody;
   // A Kirby's spat star landing on the victim (resolveViaKirbyStar).
   const kirbyStar = frames && process.env.SDS_NO_KIRBY_STAR !== "1" ? allow(resolveViaKirbyStar(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
   if (kirbyStar) return kirbyStar;
