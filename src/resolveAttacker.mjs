@@ -230,7 +230,9 @@ const KNOCKED_LOOSE = [];
 // and a body's thrower the nearer of two throwing at once (throwerOf; SDS_NO_THROWER_OF_NEARER=1). And the thrown body
 // with its thrower's own hitbox (SDS_NO_THROWN_BODY_AND_OWN=1), and no rule naming a holder knocked into a damage state
 // unhurt (knockedLooseHolder; SDS_NO_KNOCKED_LOOSE_HOLDER=1). And the own-hit reading taking a holder's pummel
-// (SDS_NO_PUMMEL_OWN_HIT=1). Nothing is gated on it at the moment.
+// (SDS_NO_PUMMEL_OWN_HIT=1), a throw shot's beam by its own hitboxes (inLaserBeam; SDS_NO_THROW_SHOT_BEAM=1), and a Samus
+// bomb's explosion over the 18 frames its hitbox is out (samusBombExplosionOut; SDS_NO_BOMB_EXPLOSION_FRAMES=1). Nothing is
+// gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -518,8 +520,22 @@ function segmentDistance(p1, q1, p2, q2) {
   }
   return Math.hypot(p1[0] + d1[0] * s0 - (p2[0] + d2[0] * t0), p1[1] + d1[1] * s0 - (p2[1] + d2[1] * t0));
 }
+// A laser fired during a back, up or down throw is the laser's state 1, and its two hitboxes are 2, electric, and far
+// wider than a Blaster shot's: Falco's size 7.81 at -3.91 and -7.81 down the beam, Fox's 6.64 at -0.78 and -2.54, where a
+// Blaster shot's are 1.17 (read off the disc, scripts/read-reflection-data.mjs). So its beam ends at its own last hitbox
+// and reaches across as much farther as its hitboxes are wider; its model is taken to stretch as a Blaster shot's does
+// (FoxLaserAttr), which is not read for state 1. 20250418T230259 f3134: two Falco up-throw shots, 1.82 each, landed on a
+// Sheik 13 and 12 units across their beams -- 3.64, freezing 4 (electric) -- and, one of them out of a Blaster shot's
+// reach, the item rule's cap of one shot turned it down. Measured (SDS_EXPERIMENTS=throw-shot-beam, .cache/full-tsb
+// against .cache/full-tpd, 23 Oct 2026), every answer compared: labelled 197,509 / 6, 10 open -> 197,510 / 5, 10 open,
+// f3134 fixed; replays 3000-5356 an open hit answered (20221122T182640 f8225); four right answers moved to the item
+// rule, the same player each; nothing anywhere turned wrong or open. SDS_NO_THROW_SHOT_BEAM=1 turns it off.
+const THROW_SHOT_STATE = 1;
+const THROW_SHOT_LAST_HITBOX = { 54: 2.54, 55: 7.81 };
+const THROW_SHOT_WIDER = { 54: 6.64 - 1.17, 55: 7.81 - 1.17 };
 function inLaserBeam(frames, frameNumber, item, victimWas) {
-  const last = LASER_LAST_HITBOX[item.typeId];
+  const throwShot = process.env.SDS_NO_THROW_SHOT_BEAM !== "1" && item.state === THROW_SHOT_STATE && THROW_SHOT_LAST_HITBOX[item.typeId] != null;
+  const last = throwShot ? THROW_SHOT_LAST_HITBOX[item.typeId] : LASER_LAST_HITBOX[item.typeId];
   const speed = Math.hypot(item.velocityX ?? 0, item.velocityY ?? 0);
   if (!last || !frames || !victimWas || !(speed > 0.5)) return false;
   // Its age, from the first frame its spawn id is in the list.
@@ -532,7 +548,7 @@ function inLaserBeam(frames, frameNumber, item, victimWas) {
   const tail = [item.positionX - (item.velocityX / speed) * behind, item.positionY - (item.velocityY / speed) * behind];
   const head = [item.positionX + item.velocityX, item.positionY + item.velocityY];
   const feet = [victimWas.positionX, victimWas.positionY];
-  return segmentDistance(tail, head, feet, [feet[0], feet[1] + LASER_BODY_HEIGHT]) <= LASER_REACH;
+  return segmentDistance(tail, head, feet, [feet[0], feet[1] + LASER_BODY_HEIGHT]) <= LASER_REACH + (throwShot ? THROW_SHOT_WIDER[item.typeId] : 0);
 }
 // Items already this close to their own expiration weren't "cut short by a
 // hit" — they were about to disappear on their own regardless, so a vanish
@@ -1126,6 +1142,26 @@ const ITEM_HIT_SIGNATURES = {
   61: ["2->3"], // Young Link's boomerang turning back
 };
 const ITEM_SIGNATURE_RADIUS = 20;
+// A Samus bomb's explosion is its state 3, and its hitbox -- 4, size 6 -- comes out on the state's frame 0 and is cleared
+// on frame 18 (read off the disc: scripts/read-item-scripts.mjs PlSs.dat 0:2, description 1), while the bomb stays in
+// state 3 for 80 frames (counted over 112 bombs in 12 Samus games, 111 of them). So it can land on the frames after the
+// bomb turns 3 as well as on the one it does, while its hitbox is out. 20260715T154659 f412: a Samus bomb that exploded
+// the frame before caught a Marth for 3.36 (4 at 0.84), and nothing answered it. Measured (SDS_EXPERIMENTS=bomb-explosion-
+// frames, .cache/full-tbx against .cache/full-tsb, 23 Oct 2026), every answer compared: labelled 197,510 / 5, 10 open ->
+// 197,513 / 4, 8 open -- 20260715T155526 f1030 fixed, f412 and 20260715T160319 f2267 answered; replays 1-600 an open hit
+// answered (20221218T132000 f6005); 22 right answers moved to the signature, the same player each; nothing anywhere turned
+// wrong or open. SDS_NO_BOMB_EXPLOSION_FRAMES=1 turns it off.
+const SAMUS_BOMB_ITEM = 93;
+const SAMUS_BOMB_EXPLODING = 3;
+const SAMUS_BOMB_HITBOX_FRAMES = 18;
+function samusBombExplosionOut(frames, frameNumber, item) {
+  let entry = frameNumber;
+  for (let f = frameNumber - 1; f >= frameNumber - SAMUS_BOMB_HITBOX_FRAMES; f--) {
+    if (!(frames[f]?.items ?? []).some((it) => it.spawnId === item.spawnId && it.state === SAMUS_BOMB_EXPLODING)) break;
+    entry = f;
+  }
+  return frameNumber - entry < SAMUS_BOMB_HITBOX_FRAMES;
+}
 // Two more of a turnip's (SDS_NO_TURNIP_SIGNATURES=1 turns them off). Every turnip
 // that hits goes to state 1 -- itPeachTurnip_Logic56_DmgDealt bounces it off its victim and sets it,
 // from whatever state it was in -- and its states are, by the code that enters them, 2 thrown and 3
@@ -1320,7 +1356,8 @@ function resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices
     const was = before.get(item.spawnId);
     const change = !was ? `new->${item.state}` : was.state === item.state ? `${item.state}` : `${was.state}->${item.state}`;
     const more = turnipSignaturesOn() && item.typeId === 99 && TURNIP_MORE_SIGNATURES.includes(change);
-    if (!signatures.includes(change) && !more) continue;
+    const bombStill = process.env.SDS_NO_BOMB_EXPLOSION_FRAMES !== "1" && item.typeId === SAMUS_BOMB_ITEM && change === `${SAMUS_BOMB_EXPLODING}` && samusBombExplosionOut(frames, frameNumber, item);
+    if (!signatures.includes(change) && !more && !bombStill) continue;
     const dNow = Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY);
     const dBefore = was ? Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY) : Infinity;
     if (Math.min(dNow, dBefore) > ITEM_SIGNATURE_RADIUS) continue;
