@@ -1952,6 +1952,17 @@ where the rule it overrides is weaker than it is.**
 > his down aerial — and none move timing's. Measured (`SDS_EXPERIMENTS=launch-overrule-null`, `.cache/full-oni` against
 > `.cache/full-fin8`, beside the Ice Shot): the two fixed, and nothing else changed. `SDS_NO_OVERRULE_NULL=1` turns it
 > off.
+>
+> **And a pick whose own freeze contradicts landing the hit — counted, not built** (22 Oct 2026). Three older errors
+> are a thrown body landing on a bystander while move timing names a fighter whose freeze only counted down from an
+> earlier hit (20220426T205326 f751, 3 → 2; 20230102T000305 f700, 4 → 3; and 20220529T203542 f4901), where landing the
+> 6.00 would have set it to 5. Counted over every move-timing answer whose victim froze afresh
+> (`.cache/debug/mt-lander-freeze.mjs`, scratch): a pick unhurt, not frozen afresh, its freeze not the damage's lander
+> freeze, on 4 — the 3 errors and one right answer, and none over the scoreable replays. The right one breaks the
+> premise: 20230104T213129 f10932, a Mario's forward smash hit a Jigglypuff (8.91) and a Sheik (18.00) on one frame and
+> his freeze went on counting down, 5 → 4, rather than being set to the 18's 9 — so a fighter already frozen can land a
+> hit without its freeze being reset, at least there (one hit, not traced in the decomp). A filter built on the freeze
+> would turn that kind of hit away; not built.
 
 ### The guards, each measured on its own
 
