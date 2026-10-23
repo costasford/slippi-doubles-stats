@@ -215,7 +215,8 @@ function allow(result) {
 // Mewtwo's Shadow Ball by its state (SHADOW_BALL_DAMAGE; SDS_NO_SHADOW_BALL=1). And the move-timing overrule where the
 // pick gets no launch verdict (SDS_NO_OVERRULE_NULL=1), and the Ice Climbers' Ice Shot by its speed (ICE_SHOT_ITEM;
 // SDS_NO_ICE_SHOT=1). And the needle rule standing aside for a fighter in an attack frozen afresh beside the victim for
-// exactly the damage (SDS_NO_NEEDLE_FREEZE=1). Nothing is gated on it at the moment.
+// exactly the damage (SDS_NO_NEEDLE_FREEZE=1), and exact damage reading Nana's moves (SDS_NO_EXACT_NANA=1). Nothing is
+// gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -4727,11 +4728,21 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   // Owners of an item beside the victim that could have dealt this damage but
   // has no single figure to fit (see PROJECTILE_RANGES below).
   const ranged = new Set();
-  for (const otherIdx of playerIndices) {
+  // Each fighter, and Nana: she attacks on her own and the game credits the slot for what she lands, and read off Popo
+  // alone her move was never weighed here. 20230111T141516 f6392: a Falco took 12.00, freezing 7, from a Nana's back
+  // aerial on its frame 7, Nana frozen afresh for 7 while Popo's was on frame 13 and unfrozen; read off Popo, a Sheik's
+  // move fitted 12 and took it. Her damages are her own frame data's (FOLLOWER_NAME), her staling the slot's. Compared on
+  // every hit of the 106 games with an Ice Climbers player (.cache/debug/ab-ics.mjs, 18,115 hits, 22 Oct 2026): f6392
+  // fixed, 247 right answers moved here, the same player each, and 31 hits with no record answered as before; nothing
+  // turned wrong or open. Measured (SDS_EXPERIMENTS=exact-nana, .cache/full-exn against .cache/full-fin10, 22 Oct 2026),
+  // every answer compared: f6392 fixed, and 180 right answers moved here, the same player each, five of them over the
+  // scoreable replays; nothing turned wrong or open. SDS_NO_EXACT_NANA=1 turns it off.
+  const exactGroups = (i) => [[i, "players"], ...(process.env.SDS_NO_EXACT_NANA !== "1" && frames[frameNumber].followers?.[i] ? [[i, "followers"]] : [])];
+  for (const [otherIdx, group] of playerIndices.flatMap(exactGroups)) {
     if (otherIdx === victimIndex) continue;
-    const other = frames[frameNumber].players[otherIdx]?.post;
-    const was = frames[frameNumber - 1].players[otherIdx]?.post;
-    const info = infoFor(characterByIndex?.get(otherIdx));
+    const other = frames[frameNumber][group]?.[otherIdx]?.post;
+    const was = frames[frameNumber - 1][group]?.[otherIdx]?.post;
+    const info = group === "followers" ? { name: FOLLOWER_NAME } : infoFor(characterByIndex?.get(otherIdx));
     if (!other || !was || !info) continue;
     let stateFrame;
     // Hit as the travel began, a Firefox's fighter is recorded in the damage state, so the charge before it
