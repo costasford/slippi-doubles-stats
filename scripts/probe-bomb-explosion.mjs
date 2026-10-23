@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { attackerByInstance } from "../src/resolveAttacker.mjs";
 import * as fc from "./lib/frame-cache.mjs";
+import { replayIndex, replaysWith } from "./lib/replay-index.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -37,14 +38,14 @@ const [answersDir, folder] = plain;
 const ROOT = folder ?? "D:/Slippi/doubles";
 const answers = new Map();
 for (const d of (answersDir ?? "").split(",").filter(Boolean)) for (const f of fs.readdirSync(d)) for (const a of JSON.parse(fs.readFileSync(path.join(d, f), "utf8"))) answers.set(`${a[0]}:${a[1]}:${a[2]}`, a);
-const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(d, e.name)] : []));
 const dir = fc.cacheDir(path.join(here, ".."));
 const BOMBS = { 58: "Link's", 59: "Young Link's" };
 const EXPLODING = 5;
 const RADIUS = 25;
 const tally = new Map();
 const lines = [];
-for (const file of walk(ROOT).slice(FROM, LIMIT)) {
+// Only the replays with a Link or a Young Link in them, from the index (scripts/lib/replay-index.mjs), in walk order.
+for (const { file } of replaysWith(replayIndex(ROOT).slice(FROM, LIMIT), "Link", "Young Link")) {
   const g = fc.read(dir, file);
   if (!g?.frames) continue;
   const F = g.frames;

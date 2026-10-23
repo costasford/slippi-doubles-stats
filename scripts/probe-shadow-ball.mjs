@@ -19,6 +19,7 @@ import { characters } from "@slippi/slippi-js";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { attackerByInstance } from "../src/resolveAttacker.mjs";
 import * as fc from "./lib/frame-cache.mjs";
+import { replayIndex, replaysWith } from "./lib/replay-index.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -30,11 +31,11 @@ const FROM = opt("--from", 0);
 const LIMIT = opt("--limit", Infinity);
 const plain = args.filter((a, i) => !a.startsWith("--") && !["--from", "--limit"].includes(args[i - 1]));
 const ROOT = plain[0] ?? "D:/Slippi/doubles";
-const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(d, e.name)] : []));
 const dir = fc.cacheDir(path.join(here, ".."));
 const SHADOW_BALL = 112;
 const tally = new Map();
-for (const file of walk(ROOT).slice(FROM, LIMIT)) {
+// Only the replays with a Mewtwo in them, from the index (scripts/lib/replay-index.mjs), in walk order.
+for (const { file } of replaysWith(replayIndex(ROOT).slice(FROM, LIMIT), "Mewtwo")) {
   const g = fc.read(dir, file);
   if (!g?.frames) continue;
   const nameOf = new Map(g.settings.players.map((p) => [p.playerIndex, characters.getCharacterInfo(p.characterId)?.name]));

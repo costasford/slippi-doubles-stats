@@ -101,7 +101,20 @@ documented it in forty lines.
 ## Measuring
 
 - `node scripts/measure.mjs D:/Slippi/doubles --workers 6` — the whole collection,
-  **~11-13 minutes**, sharded, frame-cache backed. This is the harness. Use it.
+  **~11-13 minutes**, sharded, frame-cache backed. This is the harness. Use it. (About 16 minutes at 8694f55,
+  22 Oct 2026, the resolver having grown.)
+- `node scripts/validate-precision.mjs D:/Slippi/doubles --from A --limit B --workers 6` — the older replays,
+  scored against `lastHitBy`. `--workers` shards it as `measure.mjs` shards its harness and writes the same files and
+  lines one process writes (checked byte for byte over replays 0-600, 22 Oct 2026); six workers take 0-600 from 283 s
+  to about 140 s, and twelve took 163 s.
+- **Where a run's time goes** (measured 22 Oct 2026 with scratch profiles): about 70% loading the frame cache — a
+  replay's entry is 15-17 MB, read off the disk in about 50 ms and rebuilt by `v8.deserialize` in 210-280 ms — and about
+  30% the resolver, about 107 ms a replay with the record masked. About six loads at once saturate this 12-core, 16 GB
+  machine, so more workers, or the two harnesses side by side, buy nothing.
+- **A probe that wants some characters' games** asks `scripts/lib/replay-index.mjs` first: `replayIndex(root)` gives
+  every replay in walk order with its players — built once in about a minute, kept in `.cache/replay-index.json` —
+  and `replaysWith(rows, ...names)` the ones with those characters, so it opens 23 Mewtwo games rather than 5,362
+  (`probe-shadow-ball.mjs`: 15 s, against 10-15 minutes reading every replay).
 - `scripts/diff-variants.mjs` parses replays without the cache and takes **hours** over
   the same range. It answers hit-by-hit transitions; do not reach for it when
   `measure.mjs` answers the question.

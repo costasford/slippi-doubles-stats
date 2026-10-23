@@ -23,6 +23,7 @@ import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { attackerByInstance } from "../src/resolveAttacker.mjs";
 import { combinedLaunchRange, LAUNCH_DECAY } from "../src/knockback.mjs";
 import * as fc from "./lib/frame-cache.mjs";
+import { replayIndex, replaysWith } from "./lib/replay-index.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -39,7 +40,6 @@ const [answersDir, folder] = plain;
 const ROOT = folder ?? "D:/Slippi/doubles";
 const answers = new Map();
 for (const d of (answersDir ?? "").split(",").filter(Boolean)) for (const f of fs.readdirSync(d)) for (const a of JSON.parse(fs.readFileSync(path.join(d, f), "utf8"))) answers.set(`${a[0]}:${a[1]}:${a[2]}`, a);
-const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(d, e.name)] : []));
 const dir = fc.cacheDir(path.join(here, ".."));
 const CAPERS = ["Mario", "Dr. Mario"];
 const CAPE_STATES = [345, 346];
@@ -49,7 +49,8 @@ const near = (a, b) => Math.abs(a - b) <= 2e-4 * Math.max(1, b);
 const fresh = (now, was) => (now.hitlagRemaining ?? 0) > 0 && !(was.hitlagRemaining > 0 && now.hitlagRemaining === was.hitlagRemaining - 1);
 const tally = new Map();
 const lines = [];
-for (const file of walk(ROOT).slice(FROM, LIMIT)) {
+// Only the replays with a Mario or a Dr. Mario in them, from the index (scripts/lib/replay-index.mjs), in walk order.
+for (const { file } of replaysWith(replayIndex(ROOT).slice(FROM, LIMIT), "Mario", "Dr. Mario")) {
   const g = fc.read(dir, file);
   if (!g?.frames) continue;
   const F = g.frames;
