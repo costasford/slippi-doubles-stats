@@ -214,7 +214,8 @@ function allow(result) {
 // (SDS_NO_NANA_THROW=1, SDS_NO_NANA_WINDOW=1), and as the thrower of a flying body (throwerOf; SDS_NO_NANA_THROWN=1). And
 // Mewtwo's Shadow Ball by its state (SHADOW_BALL_DAMAGE; SDS_NO_SHADOW_BALL=1). And the move-timing overrule where the
 // pick gets no launch verdict (SDS_NO_OVERRULE_NULL=1), and the Ice Climbers' Ice Shot by its speed (ICE_SHOT_ITEM;
-// SDS_NO_ICE_SHOT=1). Nothing is gated on it at the moment.
+// SDS_NO_ICE_SHOT=1). And the needle rule standing aside for a fighter in an attack frozen afresh beside the victim for
+// exactly the damage (SDS_NO_NEEDLE_FREEZE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1026,7 +1027,7 @@ function needleCountOn() {
   return process.env.SDS_NO_NEEDLE_COUNT !== "1";
 }
 
-function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices) {
+function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const victimPost = frames?.[frameNumber]?.players[victimIndex]?.post;
   const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   if (!victimPost || !prevVictimPost) return null;
@@ -1055,6 +1056,31 @@ function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices) {
     const flying = new Set((frames[frameNumber - 1]?.items ?? []).filter((it) => it.typeId === SHEIK_NEEDLE_ITEM && it.state === NEEDLE_FLYING_STATE).map((it) => it.spawnId));
     const landed = (frames[frameNumber].items ?? []).filter((it) => it.typeId === SHEIK_NEEDLE_ITEM && it.state === NEEDLE_BOUNCED_STATE && it.owner === owner && flying.has(it.spawnId) && Math.hypot(it.positionX - victimPost.positionX, it.positionY - victimPost.positionY) <= NEEDLE_HIT_RADIUS).length;
     if (landed < 2 || damage > landed * PROJECTILE_MAX_DAMAGE) return null;
+  }
+  // And not where another fighter froze afresh beside the victim, unhurt, for exactly what this damage freezes the
+  // fighter who lands it, in an attack the frame before (isAttackState: a fighter knocked down and frozen is not one)
+  // with a move that can deal it: a hitbox that connects freezes its owner (ftCommon_CalcHitlag,
+  // as ownHitlag reads it), and a needle does not freeze the Sheik who threw it. 20230101T224710 f3886: a Jigglypuff took
+  // 3.00 as a Fox, 12 units off, froze 4 unhurt on his down aerial -- 3 freezes its lander 4 -- and a needle bounced
+  // beside her; the record names the Fox. Counted over every answer this rule gave (.cache/debug/needle-vs-freeze.mjs,
+  // 22 Oct 2026): another fighter frozen so beside the victim on 34 of them, the record naming that fighter on 3 (f3886,
+  // 20220504T202950 f4402, 20260629T195251 f5489) and the needle's owner on the 8 of the rest it scores, 7 of them under
+  // 1.51, where any lander freezes 3. Built first without the attack the frame before, it turned 20260810T203034 f79 open
+  // -- the frozen fighter a Sheik lying knocked down. Measured with it (SDS_EXPERIMENTS=needle-freeze, .cache/full-ndf
+  // against .cache/full-fin9, 22 Oct 2026), every answer compared: f5489 fixed over the scoreable replays -- labelled
+  // 197,503 / 10, 12 open -> 197,504 / 9, 12 open -- and f3886 and f4402 over the older ones; the rule's other answers that
+  // changed, 7 broken hits over the scoreable replays and 11 with no record, went to exact damage and the item owner, the
+  // same player each; nothing turned wrong or open. SDS_NO_NEEDLE_FREEZE=1 turns it off.
+  if (process.env.SDS_NO_NEEDLE_FREEZE !== "1") {
+    const whole = [Math.trunc(damage + 0.01), Math.trunc(Math.max(damage - 0.01, 0))];
+    const struck = playerIndices.some((i) => {
+      if (i === victimIndex || i === owner) return false;
+      const a = frames[frameNumber].players[i]?.post;
+      const b = frames[frameNumber - 1].players[i]?.post;
+      if (!a || !b || hitDamage(a, b) > 0.001 || !freshHitlag(a, b) || !isAttackState(b.actionStateId) || Math.hypot(b.positionX - prevVictimPost.positionX, b.positionY - prevVictimPost.positionY) > MOVE_HIT_FRAME_RADIUS) return false;
+      return whole.some((w) => hitlagForWhole(w, false, false) === a.hitlagRemaining) && freezeCouldDeal(frames, frameNumber, i, characterByIndex, damage, false);
+    });
+    if (struck) return null;
   }
   return { index: owner, method: "needle" };
 }
@@ -6405,7 +6431,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // beside the victim, and only one of them is a hitbox on the victim.
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
-      allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+      allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
       allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
@@ -6550,7 +6576,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
       // beside the victim, and only one of them is a hitbox on the victim.
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
-        allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+        allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
         allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
         allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
@@ -6766,7 +6792,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
     // (see the item branch of resolveViaExactDamage).
     (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null) ??
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
-    allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices)) ??
+    allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
