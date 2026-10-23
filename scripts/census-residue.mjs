@@ -70,7 +70,10 @@ const HELD_LINKED = [0xdf, 0xe4];
 const HOLDING_LINKED = [0xd4, 0xd9];
 const THROW_STATES = [0xdb, 0xdc, 0xdd, 0xde];
 const THROWN_STATES = [0xef, 0xf0, 0xf1, 0xf2];
+// 356 is Captain Falcon's and Ganondorf's dive throw (SpecialHiThrow) and nobody else's: for Samus it is a bomb's
+// state, and her two bomb hits were filed as throws (20260715T154659 f412, 20260715T155526 f1030; 23 Oct 2026).
 const SPECIAL_THROWS = [356];
+const SPECIAL_THROWERS = ["Captain Falcon", "Ganondorf"];
 const DAMAGE_RANGE = [0x4b, 0x5b];
 const SQUAT = [0x27, 0x28];
 const COMMAND_GRABBED = [
@@ -161,7 +164,7 @@ for (const [file, list] of byGame) {
     const aName = nameOf.get(a);
     const aHurt = hurt(a);
     const aState = aHurt && aWas ? aWas.actionStateId : aNow?.actionStateId;
-    const throwing = [aNow, aWas].some((p) => p && (THROW_STATES.includes(p.actionStateId) || SPECIAL_THROWS.includes(p.actionStateId)));
+    const throwing = [aNow, aWas].some((p) => p && (THROW_STATES.includes(p.actionStateId) || (SPECIAL_THROWS.includes(p.actionStateId) && SPECIAL_THROWERS.includes(aName))));
     const inTheirThrow = thrownBy !== undefined && aWas?.actionStateId === thrownBy;
 
     const dist = aNow ? Math.hypot(aNow.positionX - vNow.positionX, aNow.positionY - vNow.positionY) : Infinity;

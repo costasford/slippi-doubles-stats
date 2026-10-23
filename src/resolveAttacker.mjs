@@ -229,7 +229,8 @@ const KNOCKED_LOOSE = [];
 // (SDS_NO_RELEASE_AND_OTHER_HIT=1), a thrown body's own 6 read first (resolveViaThrownBody; SDS_NO_THROWN_BODY_FIRST=1),
 // and a body's thrower the nearer of two throwing at once (throwerOf; SDS_NO_THROWER_OF_NEARER=1). And the thrown body
 // with its thrower's own hitbox (SDS_NO_THROWN_BODY_AND_OWN=1), and no rule naming a holder knocked into a damage state
-// unhurt (knockedLooseHolder; SDS_NO_KNOCKED_LOOSE_HOLDER=1). Nothing is gated on it at the moment.
+// unhurt (knockedLooseHolder; SDS_NO_KNOCKED_LOOSE_HOLDER=1). And the own-hit reading taking a holder's pummel
+// (SDS_NO_PUMMEL_OWN_HIT=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1986,6 +1987,18 @@ function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices
     const animation = process.env.SDS_NO_THROW_OWN_HIT !== "1" ? throwerAnimation(frames, frameNumber, holder) : null;
     const own = animation ? ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holder, info, transfer, animation) : undefined;
     if (own !== undefined) return own;
+  } else if (held && holderWas.actionStateId === PUMMEL_STATE && process.env.SDS_NO_PUMMEL_OWN_HIT !== "1") {
+    // A pummel is a holder's own hitbox as a throw's is, and the transfer the grab's figure, unstaled. 20220621T204937
+    // f3600: a Fox's pummel, 3 on its frame 4, landed on the Sheik he held as a Jigglypuff's forward aerial hit him for
+    // 12.00 -- 3, the aerial's 6 and the grab's 2, 11.00 freezing 5, the pummel's knockback (42) beating the aerial's
+    // (37), so the transfer went on at 9 -- and move timing gave it to the Jigglypuff. Measured (SDS_EXPERIMENTS=pummel-
+    // own-hit, .cache/full-tpo against .cache/full-tkd, 23 Oct 2026), every answer compared: replays 3000-5356 352,222 /
+    // 17 -> 352,225 / 16, f3600 fixed and 20220607T192438 f6200 and 20220719T195236 f7107 answered; 40 right answers
+    // moved here, the same player each, 21 of them the transfer rule's own pummel; labelled and the other replays
+    // unchanged, and nothing anywhere turned wrong or open. SDS_NO_PUMMEL_OWN_HIT=1 turns it off.
+    const animation = throwerAnimation(frames, frameNumber, holder);
+    const own = animation ? ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holder, info, transfer, animation) : undefined;
+    if (own !== undefined) return own;
   }
   // Hit on the frame: frozen fresh, or -- held, whose transfer is a grab's exact figure --
   // dealt more than the transfer. Not hit, they were let go by ftCo_800DCFD4, with the holder's
@@ -2127,7 +2140,7 @@ function ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, charact
       }
     }
   if (undecided || credits.size > 1) return null;
-  return credits.size === 1 ? { index: [...credits][0], method: "throw-own-hit" } : undefined;
+  return credits.size === 1 ? { index: [...credits][0], method: state === PUMMEL_STATE ? "pummel-own-hit" : "throw-own-hit" } : undefined;
 }
 
 // The release and a hit on the frame a throw lets go, its thrower launched. The release runs in the thrower's animation
