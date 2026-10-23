@@ -89,7 +89,8 @@ documented it in forty lines.
 | conversions and combos | `src/doubles{Conversion,Combo}Computer.mjs` |
 | the disc: FST, HSD archives, subaction scripts | `scripts/extract-hitboxes.mjs` |
 | the disc: one move's subaction script command by command, each with its frame — when a throw lets go (command 20, index 0), its slots' damage, a smash charge, self-damage | `scripts/dump-subaction.mjs` |
-| the frame every throw lets go of its victim on, and whether a throw had let go by a frame (`throwLetGo`: the thrower's counter advanced at the throw's rate); the frames Fox's and Falco's throws fire a shot on (`shotFrames`, `throwFiresNow`) | `scripts/read-throw-release.mjs` into `src/data/throw-release.json`; read in `src/resolveAttacker.mjs` |
+| the frame every throw lets go of its victim on, its script's loops walked (a throw that hits over and over runs them: Jigglypuff's down throw lets go on 63), and whether a throw had let go by a frame (`throwLetGo`: the thrower's counter advanced at the throw's rate, `throwerAnimation`); the frames Fox's and Falco's throws fire a shot on (`shotFrames`, `throwFiresNow`) | `scripts/read-throw-release.mjs` into `src/data/throw-release.json`; read in `src/resolveAttacker.mjs` |
+| what lands on a thrown fighter on the frame their thrower is hit, in the order the game runs a frame — the script and the release first (`Fighter_procAnim`), then the hits, credited by the largest knockback, then the transfer: the throw's own hitbox coming out on it (`ownHitOnLaunch`), the release and a hit (`releaseAndHit`), and a striker's hits on the thrown fighter, halved or not (`strikerHits`) | `src/resolveAttacker.mjs` (`resolveViaTransferFrame`); `OUTSTANDING.md` 2e, "A throw's own hitbox, and its release, on the frame its thrower is hit" |
 | the disc: rebuilding the hitbox tables | `scripts/build-framedata-disc.mjs` |
 | the disc: `ftCommonData` and the stale slot values, the cape's launch speeds | `scripts/read-ftcommondata.mjs` |
 | the disc: each fighter's own attributes — traction, Kirby's star damage, the computed specials' figures (Luigi's Green Missile's, Mewtwo's Shadow Ball's charge among them), Peach's turnip faces and a thrown item's speed term (`ItemCommonData`), the Blaster's shot speed | `scripts/read-fighter-attributes.mjs` |
@@ -174,7 +175,9 @@ documented it in forty lines.
   a countdown — one below the frame before, the hit's own freeze (`victimFroze`,
   `scripts/probe-hidden-freeze.mjs`; `OUTSTANDING.md` 2b) — before calling a victim unfrozen. And a Fox laser freezes
   nobody, where a Falco laser freezes its victim (`OUTSTANDING.md` 2d, measured over every replay): a Fox laser's hit
-  shows in no freeze.
+  shows in no freeze. And on the frame a throw lets go, its release lands first and its damage counts in the freeze
+  of whatever else lands on the thrown fighter that frame — a release of 10 and a hit of 1.72 froze 6, not 3
+  (`OUTSTANDING.md` 2e, "A throw's own hitbox, and its release, on the frame its thrower is hit").
 - **The launch the replay records is not the formula's.** `attackX`/`attackY` are the velocity
   `ftCo_8008DCE0` makes of the knockback: combined, a component at a time, with what is left of the
   victim's last launch once that hit is 10 or more frames old outside hitlag; laid along the floor

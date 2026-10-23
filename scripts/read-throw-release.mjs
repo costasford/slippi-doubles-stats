@@ -11,10 +11,11 @@
 // command too (ftCo_CatchPull.c and ftCo_Attack100.c read the flag), so a reader takes the frame of the state it
 // knows to be a throw.
 //
-// Read on 20 Oct 2026 off the user's disc (GALE01, v1.02): Peach's forward throw lets go on frame 15, Captain Falcon's
-// down throw on 20, Sheik's forward throw on 24 and her down throw on 36 (scripts/dump-subaction.mjs prints each
-// script whole). And the frames each throw fires a shot on (command 24, below), which only Fox's and Falco's carry:
-// their back throws on 15, 18 and 21, up throws on 18, 20 and 24, down throws on 23, 25, 28 and 31.
+// Read on 20 Oct 2026 off the user's disc (GALE01, v1.02), and again on 23 Oct 2026 with its loops walked: Peach's
+// forward throw lets go on frame 15, Captain Falcon's down throw on 20, Sheik's forward throw on 24 and her down throw
+// on 36 (scripts/dump-subaction.mjs prints each script whole). And the frames each throw fires a shot on (command 24,
+// below), which only Fox's and Falco's carry: their back throws on 15, 18 and 21, up throws on 18, 20 and 24, down
+// throws on 23, 25, 28 and 31.
 //
 // Usage: node scripts/read-throw-release.mjs <disc image> [--json]   (--json writes src/data/throw-release.json)
 import fs from "node:fs";
@@ -94,6 +95,12 @@ for (let i = 1; i < entryCount; i++) {
   for (let s = 0; s < count; s++) {
     let cursor = u32(actions + s * 24 + 0xc);
     const stack = [];
+    // Command 3 opens a loop of n passes and 4 closes it (lbcommand.c), as scripts/extract-hitboxes.mjs runs them. A
+    // throw that hits its victim over and over before letting go is one: Jigglypuff's down throw is four passes of a
+    // 1 thirteen frames apart, a 3 on frame 62 and the release on 63, which read with the loop walked once came out
+    // 24 -- frames 24 to 62 taken for let go while the victim was still held (23 Oct 2026). Bowser's up throw (52, not
+    // 24) and Ness's down throw (30, not 14) were the others among the throws.
+    const loops = [];
     let frame = 0;
     for (let step = 0; step < 600 && cursor > 0 && cursor + 4 <= dataEnd; step++) {
       const word = u32(cursor);
@@ -101,6 +108,21 @@ for (let i = 1; i < entryCount; i++) {
       if (op === 0) {
         if (!stack.length) break;
         cursor = stack.pop();
+        continue;
+      }
+      if (op === 3) {
+        loops.push({ body: cursor + 4, count: word & 0x3ffffff });
+        cursor += 4;
+        continue;
+      }
+      if (op === 4) {
+        const top = loops[loops.length - 1];
+        if (top && --top.count > 0) {
+          cursor = top.body;
+          continue;
+        }
+        loops.pop();
+        cursor += 4;
         continue;
       }
       if (op === 1) frame += word & 0x3ffffff;
@@ -149,7 +171,7 @@ if (WRITE) {
   const doc = {
     source:
       "Read off the disc (GALE01, v1.02, the user's own dump) by scripts/read-throw-release.mjs: every command 20 with index 0 in every fighter's subaction scripts -- ftAction_800718A4, entry 10 of ftAction_803C06E8 (ft/ftaction.c in doldecomp/melee at 79b13a3), which sets throw_flags_b3, the flag ftCo_800DD724 (ftCo_Throw.c) lets go of a thrown fighter on. Keyed by character, then subaction (the submotion index src/framedata.mjs keys moves by), each entry the animation frames the command runs on.",
-    read: "2026-10-20",
+    read: "2026-10-23",
     characters: out,
     shots:
       "Every command 24 in a throw subaction (ThrowF, ThrowB, ThrowHi, ThrowLw) -- ftAction_80071974, entry 14 of ftAction_803C06E8, which sets throw_flags_b0, the flag a Fox's or Falco's throw fires a Blaster shot on (ftCheckThrowB0, ftFox/ftfoxspecialn.c at 79b13a3). Keyed as the release frames are.",

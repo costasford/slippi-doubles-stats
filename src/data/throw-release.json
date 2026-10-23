@@ -1,6 +1,6 @@
 {
   "source": "Read off the disc (GALE01, v1.02, the user's own dump) by scripts/read-throw-release.mjs: every command 20 with index 0 in every fighter's subaction scripts -- ftAction_800718A4, entry 10 of ftAction_803C06E8 (ft/ftaction.c in doldecomp/melee at 79b13a3), which sets throw_flags_b3, the flag ftCo_800DD724 (ftCo_Throw.c) lets go of a thrown fighter on. Keyed by character, then subaction (the submotion index src/framedata.mjs keys moves by), each entry the animation frames the command runs on.",
-  "read": "2026-10-20",
+  "read": "2026-10-23",
   "characters": {
     "Captain Falcon": {
       "42": [
@@ -1247,7 +1247,16 @@
         225,
         234,
         243,
-        252
+        252,
+        261,
+        270,
+        279,
+        288,
+        297,
+        306,
+        315,
+        324,
+        333
       ],
       "78": [
         4
@@ -1627,7 +1636,7 @@
         18
       ],
       "249": [
-        24
+        52
       ],
       "250": [
         56
@@ -2207,7 +2216,17 @@
         210,
         217,
         224,
-        231
+        231,
+        238,
+        245,
+        252,
+        259,
+        266,
+        273,
+        280,
+        287,
+        294,
+        301
       ],
       "78": [
         2
@@ -2559,7 +2578,7 @@
         36
       ],
       "250": [
-        14
+        30
       ]
     },
     "Pichu": {
@@ -3160,7 +3179,7 @@
         8
       ],
       "250": [
-        24
+        63
       ]
     },
     "Sheik": {
@@ -3170,45 +3189,48 @@
       "50": [
         4,
         10,
+        16,
+        22,
+        28,
+        34,
         4,
         10,
+        16,
+        22,
+        28,
+        34,
         4,
         10,
+        16,
+        22,
+        28,
+        34,
         4,
         10,
+        16,
+        22,
+        28,
+        34,
         4,
         10,
+        16,
+        22,
+        28,
+        34,
         4,
         10,
+        16,
+        22,
+        28,
+        34,
         4,
         10,
+        16,
+        22,
+        28,
+        34,
         4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4,
-        10,
-        4
+        10
       ],
       "78": [
         2
@@ -3426,7 +3448,7 @@
         6
       ],
       "242": [
-        26
+        41
       ],
       "243": [
         33
@@ -3446,7 +3468,7 @@
     },
     "Yoshi": {
       "42": [
-        23
+        29
       ],
       "78": [
         2

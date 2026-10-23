@@ -215,8 +215,12 @@ function allow(result) {
 // Mewtwo's Shadow Ball by its state (SHADOW_BALL_DAMAGE; SDS_NO_SHADOW_BALL=1). And the move-timing overrule where the
 // pick gets no launch verdict (SDS_NO_OVERRULE_NULL=1), and the Ice Climbers' Ice Shot by its speed (ICE_SHOT_ITEM;
 // SDS_NO_ICE_SHOT=1). And the needle rule standing aside for a fighter in an attack frozen afresh beside the victim for
-// exactly the damage (SDS_NO_NEEDLE_FREEZE=1), and exact damage reading Nana's moves (SDS_NO_EXACT_NANA=1). Nothing is
-// gated on it at the moment.
+// exactly the damage (SDS_NO_NEEDLE_FREEZE=1), and exact damage reading Nana's moves (SDS_NO_EXACT_NANA=1). And a thrown
+// fighter on a frame their thrower is launched, read in the order the game runs the frame (resolveViaTransferFrame): the
+// throw's own hitbox coming out on it (ownHitOnLaunch; SDS_NO_THROW_OWN_HIT=1), the release and a hit on the frame it
+// lets go (releaseAndHit; SDS_NO_RELEASE_AND_HIT=1), nothing transferred on that frame (SDS_NO_TRANSFER_AFTER_RELEASE=1),
+// and a transfer's hit under a freeze the countdown hides (SDS_NO_TRANSFER_HIDDEN_FREEZE=1). Nothing is gated on it at
+// the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1954,15 +1958,49 @@ function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices
   const info = infoFor(characterByIndex?.get(holder));
   const transfer = info ? getHoldTransfer(info.name, holderWas.actionStateId) : null;
   if (!transfer) return null;
+  if (thrownBy !== undefined) {
+    // A throw lets go in its thrower's animation update (ftCo_800DD724, ftCo_Throw.c at 79b13a3, which clears the
+    // thrower's victim_gobj), and every fighter's animation runs before any hitbox is checked (fighter.c's procs at
+    // 79b13a3: Fighter_procAnim at priority 1 -- the script through ftAnim_8006EBA4, then the state's anim_cb --
+    // Fighter_procAttackColl at 13, Fighter_procCollResolve at 14). So on the frame it lets go nobody holds the thrown
+    // fighter by the time a hit lands: nothing is transferred. 20220718T152454 f7476: a Jigglypuff forward-thrown by a
+    // Marth took his release, 4.00, on the frame it let go, as a Fox's grab caught the Marth for 2.00 -- read here as
+    // half the Marth's 2.00 and the throw's 3, and given to the Fox. Measured with the readings below (OUTSTANDING.md 2e,
+    // "A throw's own hitbox, and its release, on the frame its thrower is hit"): f7476 fixed, and one right answer moved
+    // to move timing, the same player. SDS_NO_TRANSFER_AFTER_RELEASE=1 turns it off.
+    if (throwLetGo(frames, frameNumber, holder, info.name) === true) {
+      const animation = process.env.SDS_NO_RELEASE_AND_HIT !== "1" ? throwerAnimation(frames, frameNumber, holder) : null;
+      const read = animation ? releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holder, info, animation) : undefined;
+      if (read !== undefined) return read;
+      if (process.env.SDS_NO_TRANSFER_AFTER_RELEASE !== "1") return null;
+    }
+    const animation = process.env.SDS_NO_THROW_OWN_HIT !== "1" ? throwerAnimation(frames, frameNumber, holder) : null;
+    const own = animation ? ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holder, info, transfer, animation) : undefined;
+    if (own !== undefined) return own;
+  }
   // Hit on the frame: frozen fresh, or -- held, whose transfer is a grab's exact figure --
   // dealt more than the transfer. Not hit, they were let go by ftCo_800DCFD4, with the holder's
   // figure and credit both, which the release rules answer; and a release of a 3 or a 6 beside
   // a holder hit for about twice what is left can pass for the same hitbox below.
-  const hit = freshHitlag(vNow, vWas) || (held && !transfer.stales && damage > Math.max(...transfer.damages) + EXACT_DAMAGE_TOLERANCE);
+  const hurt = hitDamage(frame.players[holder].post, holderWas);
+  const half = hurt * HELD_DAMAGE_SCALE;
+  // Or frozen for it under a freeze the countdown hides (victimFroze): already frozen, and hit for one below what they
+  // had left. Read where one hitbox's whole damage gives the holder's freeze and its half the victim's, electric or not
+  // alike, the transfer outside the freeze. 20220517T201735 f1863: a Sheik forward-thrown by a Fox, frozen 4 by the
+  // throw's own 4 the frame before, took 5.00 freezing 3 as her partner's up tilt hit the frozen Fox for 4.00 -- the
+  // tilt's 2 and the transfer's 3 -- and the throw rule, reading no fresh freeze, gave it to the Fox. Measured with the
+  // throw readings (SDS_EXPERIMENTS=transfer-hidden-freeze, .cache/full-trh against .cache/full-toh, 23 Oct 2026):
+  // f1863 fixed, and it changed no other answer. SDS_NO_TRANSFER_HIDDEN_FREEZE=1 turns it off.
+  const whole = (x) => (x > 0 ? Math.trunc(x) || 1 : 0);
+  const hiddenHalf =
+    process.env.SDS_NO_TRANSFER_HIDDEN_FREEZE !== "1" &&
+    (vWas.hitlagRemaining ?? 0) > 0 &&
+    vNow.hitlagRemaining === vWas.hitlagRemaining - 1 &&
+    [false, true].some((electric) => hitlagForWhole(whole(hurt), electric, false) === frame.players[holder].post.hitlagRemaining && hitlagForWhole(whole(half), electric, false) === vNow.hitlagRemaining);
+  const hit = freshHitlag(vNow, vWas) || hiddenHalf || (held && !transfer.stales && damage > Math.max(...transfer.damages) + EXACT_DAMAGE_TOLERANCE);
   if (!hit) return null;
   const fits = (rest) =>
     transfer.damages.some((d) => (transfer.stales ? rest > d * STALE_DAMAGE_FLOOR - EXACT_DAMAGE_TOLERANCE && rest < d + EXACT_DAMAGE_TOLERANCE : Math.abs(rest - d) < EXACT_DAMAGE_TOLERANCE));
-  const half = hitDamage(frame.players[holder].post, holderWas) * HELD_DAMAGE_SCALE;
   const rest = damage - half;
   const sameHitbox = half >= HOLD_TRANSFER_BELOW - EXACT_DAMAGE_TOLERANCE ? Math.abs(rest) < EXACT_DAMAGE_TOLERANCE : fits(rest);
   if (sameHitbox) {
@@ -1988,6 +2026,207 @@ function resolveViaTransferFrame(frames, frameNumber, victimIndex, playerIndices
     if (ownPummel) return { index: holder, method: "transfer" };
   }
   return null;
+}
+
+// The throw's own hitbox, out on the frame its thrower is launched. A throw that hits the fighter it holds before letting
+// go -- a Captain Falcon's forward throw's 5 on frames 11-17, a Jigglypuff's forward throw's 7 on frame 10, her down
+// throw's four 1s and a 3 -- makes the hitbox in the thrower's animation update, which runs before any hitbox is checked
+// (resolveViaTransferFrame, above), so it lands on its first frame however the thrower is hit on it. Three things are
+// then settled (ft/ftcoll.c and ftCo_Damage.c at 79b13a3):
+//
+//   - the credit: the hit with the largest knockback in the victim's damage log (ftColl_8007A06C, which writes lastHitBy
+//     and the attack instance through ftColl_8007861C) -- the throw's own, or a hit of the fighter who launched the
+//     thrower where theirs caught the victim too: halved on a held fighter (ftColl_800765F0), its knockback from the
+//     hitbox's damage as set all the same (the log's count is hit0->unk_count, ftColl_80076ED8), both knockbacks at the
+//     victim's percent with the log's damage on it (ftColl_80079AB0);
+//   - the transfer: the thrower launched while holding them, ftCo_8008EC90 puts the throw's slot-1 hitbox on the victim
+//     (ftCo_800DE854) where their credited hit was the thrower's own (x221C_b0) or the log's damage is under 6 (inlineB1,
+//     ftCommonData x3C0) -- its damage on top, and no credit: ftCo_800DE854 books the hit through ftColl_8007891C (the
+//     stale queue, the combo count), never ftColl_8007861C;
+//   - the freeze: the log's largest whole damage (x183C_applied; under 1 counts 1, ftColl_80076640's getEnvDmg), the
+//     transfer outside it, times 1.5 where the credited hit is electric (ftCommon_CalcHitlag).
+//
+// So the damage is read every way it can be made -- the own hit and the transfer; the own hit, a hit of the striker's
+// halved, and the transfer; those two hits without it -- at each fighter's rebuilt stale factors, and a reading stands
+// where its sum is exact, its freeze is the victim's and its transfer is the one its knockbacks call for. The answer is
+// the credit every standing reading gives. Where none stands the frame is read as before (undefined); where they give
+// two, or one cannot tell, it is not answered here (null).
+//
+// Measured (SDS_EXPERIMENTS=throw-own-hit, .cache/full-toh against .cache/full-tloop, 23 Oct 2026), every answer
+// compared: labelled 197,504 / 9, 12 open -> 197,508 / 7, 10 open; replays 600-1700 171,156 / 13 -> 171,158 / 12 and
+// 3000-5356 352,206 / 29 -> 352,211 / 26, scored against lastHitBy; replays 1-600 unchanged. Ten fixed -- 20250425T160926
+// f4378, 20260629T215640 f1374, 20220520T164247 f5156, 20230107T221625 f3223 and 20220424T000528 f177 wrong, and
+// 20250414T231945 f926, 20260626T184639 f3906, 20220419T192643 f8754, 20220620T141324 f7392 and 20230101T234330 f4850
+// open -- and 14 right answers moved here, the same player each; nothing anywhere turned wrong or open.
+// SDS_NO_THROW_OWN_HIT=1 turns it off.
+function ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holder, info, transfer, animation) {
+  const frame = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  const vNow = frame.players[victimIndex].post;
+  const vWas = prev.players[victimIndex].post;
+  const state = prev.players[holder].post.actionStateId;
+  const firing = (w) => w.start > animation.from + 0.01 && w.start <= animation.to + 0.01;
+  const ownBoxes = (getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing));
+  if (!ownBoxes.length) return undefined;
+  const throwMove = moveIdOf(info.name, state);
+  const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
+  if (throwMove == null || weight == null) return undefined;
+  // The thrower's table as it stands, and before the throw's own push: the hitbox is staled as it comes out, after any
+  // earlier hit of the same throw pushed it (a Jigglypuff's down throw's 3 at 0.91 after its 1s); the slot-1 hitbox as the
+  // throw writes it on its first frame (getHoldTransfer), before.
+  const factors = [
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, throwMove),
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, throwMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+  ].filter((f) => f != null);
+  if (!factors.length) return undefined;
+  const damage = hitDamage(vNow, vWas);
+  const transfers = transfer.damages.flatMap((d) => (transfer.stales ? factors : [1]).map((f) => Math.fround(d * f)));
+  const struck = resolveAttacker(frame, holder, playerIndices, characterByIndex, frames, frameNumber);
+  const striker = struck?.index != null && struck.index !== victimIndex && struck.index !== holder ? struck.index : null;
+  const strikes = striker == null ? [] : strikerHits(frames, frameNumber, playerIndices, characterByIndex, striker, hitDamage(frame.players[holder].post, prev.players[holder].post), HELD_DAMAGE_SCALE);
+  const whole = (x) => (x > 0 ? Math.trunc(x) || 1 : 0);
+  const credits = new Set();
+  let undecided = false;
+  for (const box of ownBoxes)
+    for (const f of factors) {
+      const own = Math.fround(box.damage * f);
+      for (const strike of [null, ...strikes]) {
+        const logged = own + (strike?.landed ?? 0);
+        const percent = Math.trunc(vWas.percent) + logged;
+        const kbOwn = knockbackUnits(box, box.damage, percent, weight);
+        const kbStrike = strike?.box ? knockbackUnits(strike.box, strike.box.damage, percent, weight) : null;
+        // The log's credit: the own hit alone; of two, the larger knockback, where both are known and not a near tie.
+        const byKnockback = !strike ? holder : kbOwn != null && kbStrike != null && Math.abs(kbOwn - kbStrike) >= KNOCKBACK_TIE ? (kbOwn > kbStrike ? holder : striker) : undefined;
+        for (const added of [0, ...transfers]) {
+          if (Math.abs(damage - logged - added) > EXACT_DAMAGE_TOLERANCE) continue;
+          // The transfer is the game's own word on the knockbacks where the log's damage is 6 or more: on, the thrower's
+          // hit was credited; off, the striker's.
+          let credit = byKnockback;
+          if (added > 0 && logged >= HOLD_TRANSFER_BELOW) {
+            if (credit === striker) continue;
+            credit = holder;
+          } else if (added === 0) {
+            if (logged < HOLD_TRANSFER_BELOW || !strike || credit === holder) continue;
+            credit = striker;
+          }
+          const D = Math.max(whole(own), whole(strike?.landed ?? 0));
+          const froze = (who) => (who === holder ? [box.element === "electric"] : strike?.box ? [strike.box.element === "electric"] : [false, true]).some((electric) => hitlagForWhole(D, electric, false) === vNow.hitlagRemaining);
+          const standing = (credit === undefined ? [holder, striker] : [credit]).filter(froze);
+          if (standing.length > 1) undecided = true;
+          else if (standing.length === 1) credits.add(standing[0]);
+        }
+      }
+    }
+  if (undecided || credits.size > 1) return null;
+  return credits.size === 1 ? { index: [...credits][0], method: "throw-own-hit" } : undefined;
+}
+
+// The release and a hit on the frame a throw lets go, its thrower launched. The release runs in the thrower's animation
+// update, before any hitbox is checked (resolveViaTransferFrame, above): the throw's slot-0 hitbox lands, its damage
+// through ftColl_80076640 -- into the frame's sum and its largest whole damage -- and the credit to the thrower through
+// ftColl_80078710, and the thrower lets go (ftCo_Throw.c at 79b13a3). What lands after it
+// lands on a fighter nobody holds: unhalved, and logged, so the largest knockback in the log takes the credit from the
+// release (ftColl_8007A06C writes the source over it), and the freeze is the frame's largest whole damage, the release's
+// among them, times 1.5 for an electric credited hit. With nothing logged the release's credit stands, and nothing freezes
+// them for it -- but a thrown fighter's body landing on somebody freezes them as its attacker (20220718T152454 f7476), so
+// that reading asks no freeze. The damage is read as the release; with the throw's own hitbox where one comes out on the
+// frame; and either with the striker's hit -- at the stale factors, the freeze and the credit as the own-hit reading
+// (ownHitOnLaunch) has them.
+//
+// Measured with the hidden freeze in resolveViaTransferFrame (SDS_EXPERIMENTS=release-and-hit, .cache/full-trh against
+// .cache/full-toh, 23 Oct 2026), every answer compared: labelled unchanged at 197,508 / 7, 10 open; replays 600-1700
+// 171,158 / 12 -> 171,159 / 11 and 3000-5356 352,211 / 26 -> 352,214 / 24, scored against lastHitBy. Three fixed here --
+// 20220407T000807 f8839 and 20230116T015140 f2252 wrong, 20220601T160708 f4421 open -- and 79 right answers moved here,
+// the same player each, from the throw rule, the launch, move timing and the signatures; nothing anywhere turned wrong
+// or open. SDS_NO_RELEASE_AND_HIT=1 turns it off.
+function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holder, info, animation) {
+  const frame = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  const vNow = frame.players[victimIndex].post;
+  const vWas = prev.players[victimIndex].post;
+  const state = prev.players[holder].post.actionStateId;
+  const release = getThrowReleaseDamage(info.name, state);
+  const throwMove = moveIdOf(info.name, state);
+  const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
+  if (release == null || throwMove == null || weight == null) return undefined;
+  // Both slots are written on the throw's first frame, so the release is staled as the transfer is (ownHitOnLaunch).
+  const factors = [
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, throwMove),
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, throwMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+  ].filter((f) => f != null);
+  if (!factors.length) return undefined;
+  const firing = (w) => w.start > animation.from + 0.01 && w.start <= animation.to + 0.01;
+  const owns = (getMoveHitboxes(info.name, state) ?? [])
+    .filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing))
+    .flatMap((box) => factors.map((f) => ({ box, landed: Math.fround(box.damage * f) })));
+  const damage = hitDamage(vNow, vWas);
+  const struck = resolveAttacker(frame, holder, playerIndices, characterByIndex, frames, frameNumber);
+  const striker = struck?.index != null && struck.index !== victimIndex && struck.index !== holder ? struck.index : null;
+  const strikes = striker == null ? [] : strikerHits(frames, frameNumber, playerIndices, characterByIndex, striker, hitDamage(frame.players[holder].post, prev.players[holder].post), 1);
+  const whole = (x) => (x > 0 ? Math.trunc(x) || 1 : 0);
+  const credits = new Set();
+  let undecided = false;
+  for (const f of factors) {
+    const released = Math.fround(release * f);
+    for (const own of [null, ...owns])
+      for (const strike of [null, ...strikes]) {
+        const sum = released + (own?.landed ?? 0) + (strike?.landed ?? 0);
+        if (Math.abs(damage - sum) > EXACT_DAMAGE_TOLERANCE) continue;
+        if (!own && !strike) {
+          credits.add(holder);
+          continue;
+        }
+        const percent = Math.trunc(vWas.percent) + sum;
+        const kbOwn = own ? knockbackUnits(own.box, own.box.damage, percent, weight) : null;
+        const kbStrike = strike?.box ? knockbackUnits(strike.box, strike.box.damage, percent, weight) : null;
+        const credit = !strike ? holder : !own ? striker : kbOwn != null && kbStrike != null && Math.abs(kbOwn - kbStrike) >= KNOCKBACK_TIE ? (kbOwn > kbStrike ? holder : striker) : undefined;
+        const D = Math.max(whole(released), whole(own?.landed ?? 0), whole(strike?.landed ?? 0));
+        const froze = (who) => (who === holder ? [own.box.element === "electric"] : strike?.box ? [strike.box.element === "electric"] : [false, true]).some((electric) => hitlagForWhole(D, electric, false) === vNow.hitlagRemaining);
+        const standing = (credit === undefined ? [holder, striker] : [credit]).filter(froze);
+        if (standing.length > 1) undecided = true;
+        else if (standing.length === 1) credits.add(standing[0]);
+      }
+  }
+  if (undecided || credits.size > 1) return null;
+  return credits.size === 1 ? { index: [...credits][0], method: "release-and-hit" } : undefined;
+}
+
+// A striker's hits on a fighter beside the one they launched, at `scale` -- halved on a held fighter (ftColl_800765F0),
+// whole on one just let go: each hitbox of the move they are in that is out on the frame (by its windows, as the
+// two-source split reads them) at their rebuilt stale factors; and the hit they landed on the holder, which is the same
+// hitbox's where one caught both -- with the box that dealt it, where one of the move's does.
+function strikerHits(frames, frameNumber, playerIndices, characterByIndex, striker, holderHurt, scale) {
+  const now = frames[frameNumber].players[striker]?.post;
+  const was = frames[frameNumber - 1].players[striker]?.post;
+  const info = infoFor(characterByIndex?.get(striker));
+  const out = [];
+  if (now && was && info) {
+    const hurt = hitDamage(now, was) > 0.001;
+    const clanked = REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId);
+    const state = hurt || clanked ? was.actionStateId : now.actionStateId;
+    const stateFrame = hurt || clanked ? frameNumber - 1 : frameNumber;
+    const moveId = moveIdOf(info.name, state);
+    let boxes = moveId == null || moveId === 1 ? [] : (getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
+    const windows = getMoveDamageWindows(info.name, state);
+    if (windows?.totalFrames) {
+      const at = (hurt || clanked ? counterOneFrameOn(was) : now.actionStateCounter) % windows.totalFrames;
+      const on = boxes.filter((box) => (box.windows ?? []).some((w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1)));
+      if (on.length) boxes = on;
+    }
+    const factors =
+      moveId == null
+        ? []
+        : [
+            staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, striker, moveId),
+            staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, striker, moveId, { beforeOwnAttack: true, stateFrame }),
+          ].filter((f) => f != null);
+    for (const box of boxes) for (const f of factors) out.push({ box, landed: Math.fround(Math.fround(box.damage * f) * scale) });
+  }
+  if (holderHurt > 0) {
+    const box = out.find((s) => Math.abs(s.landed / scale - holderHurt) < EXACT_DAMAGE_TOLERANCE)?.box ?? null;
+    out.push({ box, landed: holderHurt * scale });
+  }
+  return out;
 }
 
 /**
@@ -3186,9 +3425,26 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices,
 function throwLetGo(frames, frameNumber, throwerIdx, characterName) {
   const was = frames[frameNumber - 1]?.players[throwerIdx]?.post;
   if (!was || !characterName) return null;
-  const subaction = getSubactionIndex(characterName, was.actionStateId);
-  const release = subaction == null ? null : throwReleaseData.characters?.[characterName]?.[subaction]?.[0];
+  const release = throwReleaseFrame(characterName, was.actionStateId);
   if (release == null) return null;
+  const animation = throwerAnimation(frames, frameNumber, throwerIdx);
+  return animation ? animation.to >= release - 0.01 : null;
+}
+
+/** The frame a throw lets go on, read off the disc (src/data/throw-release.json), or null. */
+function throwReleaseFrame(characterName, state) {
+  const subaction = getSubactionIndex(characterName, state);
+  return subaction == null ? null : (throwReleaseData.characters?.[characterName]?.[subaction]?.[0] ?? null);
+}
+
+/**
+ * A thrower's animation over this frame, as throwLetGo reads it: `from` the frame they were on the frame before, `to`
+ * that frame advanced at the throw's rate, or not at all while they are still frozen. A script command on a frame
+ * after `from` and on or before `to` runs on this frame. Null where the rate cannot be told.
+ */
+function throwerAnimation(frames, frameNumber, throwerIdx) {
+  const was = frames[frameNumber - 1]?.players[throwerIdx]?.post;
+  if (!was) return null;
   let rate = null;
   for (let t = frameNumber - 1; t > frameNumber - OWN_HITLAG_LOOKBACK; t--) {
     const a = frames[t]?.players[throwerIdx]?.post;
@@ -3201,8 +3457,7 @@ function throwLetGo(frames, frameNumber, throwerIdx, characterName) {
     }
   }
   if (rate === null) return null;
-  const counter = was.actionStateCounter + ((was.hitlagRemaining ?? 0) >= 2 ? 0 : rate);
-  return counter >= release - 0.01;
+  return { from: was.actionStateCounter, to: was.actionStateCounter + ((was.hitlagRemaining ?? 0) >= 2 ? 0 : rate) };
 }
 
 // One hitbox on two fighters, halved on the held one. A hit on a held fighter is halved unless it is the holder's
