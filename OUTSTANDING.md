@@ -3224,7 +3224,10 @@ anywhere turned wrong or open. `SDS_NO_RELEASE_PROJECTILE=1` turns it off.
 Measured (`.cache/debug/laser-freeze.mjs`, every replay): of the lone hits where one laser vanished within 20 units of
 its victim and the record names its owner, nobody else frozen beside them, a Fox's left the victim unfrozen on 21,329,
 a freeze already counting down on 388 and froze them afresh on 10; a Falco's froze them afresh on 14,060 and left 3
-unfrozen. Why, in the code, is not traced. So a Fox laser landing on a thrown fighter as the throw lets go leaves them
+unfrozen. Why, in the code, is not traced. *Traced since (23 Oct 2026):* a Fox's Blaster shot has no knockback at all — growth,
+weight-set and base 0, read off the disc with `scripts/read-reflection-data.mjs` (PlFx.dat's laser, state 0) — and
+`Fighter_procCollResolve` takes the victim's hitlag from `x183C_applied` only inside `if (kb_applied)` (`fighter.c` at
+79b13a3): its damage lands and nothing freezes. Falco's has growth 100 and weight-set 5, and freezes. So a Fox laser landing on a thrown fighter as the throw lets go leaves them
 unfrozen, as the release alone does, and the throw rule — which gives the thrower a release that started no freeze —
 took it: 20220503T000138 f3592, a Falco up-thrown by a Jigglypuff, 13.73, her 11 and a Fox laser at 0.91 from a Fox 68
 units off, the record naming the Fox; and 20220426T205750 f9077, a Sheik's up throw's 2 and a laser, 5.00. Counted
@@ -5116,6 +5119,28 @@ against `.cache/full-fin11`): no answer changed anywhere.
   (`ftColl_80078754`, called from `Fighter_procGrabColl`: the instance credited, then `x18c4_source_ply = 6`). Why the
   own hit does not write it again is not traced, nor how the 7,531 split between replays with the attack-instance record
   and without.
+
+### A throw's shots are electric, and wide — read, not built
+
+*23 Oct 2026, from the throw class.* Read off the disc (`scripts/read-reflection-data.mjs`, which now prints each item
+hitbox's angle, growth, weight-set, base and element, decoded from the top bit as `spawn_hitbox_3` and
+`it_create_hitbox_4` declare them): a laser fired during a back, up or down throw is the laser's state 1, and its two
+hitboxes are **2, electric** — Falco's growth 100 and base 30, size **7.81**, at −3.91 and −7.81 down the beam; Fox's
+with no knockback, size 6.64 — where a Blaster shot is 3, normal, size 1.17. So a Falco throw shot freezes its victim
+electric: 2 freezes 3 × 1.5 = 4. The throw class's last three are this, or beside it:
+
+- 20260722T104617 f10193 (open): a Luigi on a Falco's down-throw Blaster took his shots, 2.00 and 1.82 freezing 4 each
+  (f10187, f10191, f10196) — and at f10193 4.82 freezing 6: a shot's 1.82 and a Sheik needle's 3.00 (the needle beside
+  him changed state that frame), the larger whole damage 3 freezing 4 and the credited shot's electric 1.5 making it 6,
+  the record naming the Falco. Two items on one frame; no rule splits a laser and a needle.
+- 20250418T230259 f3134 (wrong): two Falco up-throw shots, 1.82 each, 3.64 freezing 4 (electric), the two vanishing on the
+  frame, their Blaster 44 units off — past the throw-laser rule's 30-unit reach, which counts the Blaster, and over
+  its cap of one Blaster's worth. The shots were 18 and 27 units from the Sheik's position; their size 7.81, against
+  the 1.17 the beam's measured reach was built on (2d, "A laser's beam"), is the lead. Not built: the reach a
+  throw shot needs is to be measured, not guessed.
+- 20250417T213122 f9387 (open, flinchless): a Jigglypuff shielding took 3.00 unfrozen, her `lastHitBy` turning to 6,
+  her attack instance still the Marth whose thrown body hit her shield three frames before. A hit with no attacker
+  credited (`ftColl_8007861C` with none writes 6), the instance stale. Not read further.
 
 ### A thrown body's own hitbox, read off the disc — shipped
 

@@ -32,6 +32,8 @@
 import fs from "node:fs";
 
 const iso = process.argv[2];
+// A hitbox's element, by its number (scripts/extract-hitboxes.mjs's ELEMENTS).
+const ITEM_ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "screw", "poison", "sleep"];
 if (!iso) {
   console.error("usage: node scripts/read-reflection-data.mjs <disc image>");
   process.exit(1);
@@ -156,7 +158,14 @@ for (const { file, who, a, ftData } of fighters) {
         const w1 = a.u32(at + 4) | 0;
         const w2 = a.u32(at + 8) | 0;
         const offset = [(w1 << 16) >> 16, w2 >> 16, (w2 << 16) >> 16].map((n) => (n / 256).toFixed(2)).join(", ");
-        out.push(`f${frame} create hitbox ${(w >>> 23) & 7}, damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, bone ${(w >>> 13) & 0x7f}, offset (${offset})`);
+        // Words 3 and 4: angle, growth and weight-set knockback, then base knockback and element -- bitfields from the
+        // word's top bit, as spawn_hitbox_3 and it_create_hitbox_4 declare them (lb/types.h at 79b13a3, read by
+        // it_802790C0). A shot with no knockback at all freezes nobody: Fighter_procCollResolve takes the victim's hitlag
+        // from x183C_applied only where kb_applied is set (fighter.c at 79b13a3).
+        const w3 = a.u32(at + 12) >>> 0;
+        const w4 = a.u32(at + 16) >>> 0;
+        const knockback = `angle ${w3 >>> 23}, growth ${(w3 >>> 14) & 511}, weight-set ${(w3 >>> 5) & 511}, base ${w4 >>> 23}, element ${ITEM_ELEMENTS[(w4 >>> 18) & 31] ?? (w4 >>> 18) & 31}`;
+        out.push(`f${frame} create hitbox ${(w >>> 23) & 7}, damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, bone ${(w >>> 13) & 0x7f}, offset (${offset}), ${knockback}`);
         at += 24;
       } else if (op === 12) {
         out.push(`f${frame} set hitbox ${(w >>> 23) & 7}'s damage to ${w & 0x1fff}`);
