@@ -27,7 +27,7 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer, getMoveDamageWindows, getSubactionIndex } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer } from "./framedata.mjs";
 import { flagByte, charactersOnFrame } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
@@ -231,8 +231,9 @@ const KNOCKED_LOOSE = [];
 // with its thrower's own hitbox (SDS_NO_THROWN_BODY_AND_OWN=1), and no rule naming a holder knocked into a damage state
 // unhurt (knockedLooseHolder; SDS_NO_KNOCKED_LOOSE_HOLDER=1). And the own-hit reading taking a holder's pummel
 // (SDS_NO_PUMMEL_OWN_HIT=1), a throw shot's beam by its own hitboxes (inLaserBeam; SDS_NO_THROW_SHOT_BEAM=1), and a Samus
-// bomb's explosion over the 18 frames its hitbox is out (samusBombExplosionOut; SDS_NO_BOMB_EXPLOSION_FRAMES=1). Nothing is
-// gated on it at the moment.
+// bomb's explosion over the 18 frames its hitbox is out (samusBombExplosionOut; SDS_NO_BOMB_EXPLOSION_FRAMES=1). And a
+// dive caught as its diver is launched (getReachTransfer; SDS_NO_DIVE_CATCH_RELEASE=1), and a command grab's captured
+// fighter taking hits halved (commandCaptured; SDS_NO_COMMAND_CAPTURE_HALVED=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1845,6 +1846,25 @@ const COMMAND_GRABBED = [
   [271, 292],
   [301, 304],
 ];
+// The command grabs' captures that hold a fighter as a grab does -- Yoshi's (276), Koopa's on the ground and in the air
+// (278-280, 283-285), Kirby's (288-289), Mewtwo's (301-302); ftCommon/forward.h at 79b13a3 -- whose captured fighter
+// takes a hit halved like a held one: ftColl_800765F0 halves any hit on a fighter who has a holder (victim_gobj) by
+// somebody else. A Captain Falcon's (CAPTURE_CAPTAIN) was already read so. 20260730T162421 f2762: a Luigi in a Kirby's
+// inhale took a Bowser's down aerial, 3 at 0.91 halved, 1.36 -- unhalved it needs 0.45, under any staling -- and move
+// timing, weighing it whole, found nobody. Measured (SDS_EXPERIMENTS=command-capture-halved, .cache/full-tcc against
+// .cache/full-tdc, 23 Oct 2026), every answer compared: labelled 197,514 / 4, 7 open -> 197,515 / 4, 6 open, f2762
+// answered by exact damage; replays 3000-5356 an open hit answered (20220606T182656 f3825); two right answers moved,
+// the same player each; nothing anywhere turned wrong or open. SDS_NO_COMMAND_CAPTURE_HALVED=1 turns it off.
+const COMMAND_CAPTURED = [
+  [276, 276],
+  [278, 280],
+  [283, 285],
+  [288, 289],
+  [301, 302],
+];
+function commandCaptured(state) {
+  return process.env.SDS_NO_COMMAND_CAPTURE_HALVED !== "1" && COMMAND_CAPTURED.some((range) => inRange(state, range));
+}
 function resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerIndices) {
   if (process.env.SDS_NO_COMMAND_GRAB === "1") return null;
   const frame = frames?.[frameNumber];
@@ -2920,10 +2940,11 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   // Jigglypuff back aerial dealing a carried Marth 5.46, which is its 12
   // staled and halved, was weighed against the unhalved 6.6 floor and refused.
   const victimWasHeld =
-    (prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) || carried(prevVictimPost.actionStateId) || prevVictimPost.actionStateId === CAPTURE_CAPTAIN || (!!thrownPair && !letGoByThrow) : false) ||
+    (prevVictimPost ? inRange(prevVictimPost.actionStateId, HELD_RANGE) || carried(prevVictimPost.actionStateId) || prevVictimPost.actionStateId === CAPTURE_CAPTAIN || commandCaptured(prevVictimPost.actionStateId) || (!!thrownPair && !letGoByThrow) : false) ||
     inRange(victimPost.actionStateId, HELD_RANGE) ||
     carried(victimPost.actionStateId) ||
-    victimPost.actionStateId === CAPTURE_CAPTAIN;
+    victimPost.actionStateId === CAPTURE_CAPTAIN ||
+    commandCaptured(victimPost.actionStateId);
   // A hitbox really connected with the victim on this frame: they froze.
   const victimFroze = prevVictimPost ? freshHitlag(victimPost, prevVictimPost) : false;
   // Every hitbox that connects freezes the fighter it hits, so it's tempting
@@ -4310,7 +4331,7 @@ function resolveViaAttackerFreeze(frames, frameNumber, victimIndex, playerIndice
   }
   // Only damage their move could have dealt (frozenMoveDamageRange). A thrown
   // victim's damage can include the throw's release, so it isn't checked.
-  const heldByAnother = inRange(before.actionStateId, HELD_RANGE) && !inRange(frames[frameNumber - 1].players[chosen]?.post?.actionStateId ?? -1, GRABBING_RANGE);
+  const heldByAnother = (inRange(before.actionStateId, HELD_RANGE) || commandCaptured(before.actionStateId)) && !inRange(frames[frameNumber - 1].players[chosen]?.post?.actionStateId ?? -1, GRABBING_RANGE);
   if (!THROWN_STATES.includes(before.actionStateId) && !freezeCouldDeal(frames, frameNumber, chosen, characterByIndex, hitDamage(now, before), heldByAnother)) {
     return no("freeze: the damage is outside what the frozen player's move deals");
   }
@@ -4370,9 +4391,18 @@ function resolveViaCatchRelease(frames, frameNumber, victimIndex, playerIndices,
     if (g === victimIndex) return false;
     const a = frames[frameNumber].players[g]?.post;
     const b = frames[frameNumber - 1].players[g]?.post;
-    if (!a || !b || !REACHING_STATES.includes(b.actionStateId) || !(hitDamage(a, b) > 0.001)) return false;
+    if (!a || !b || !(hitDamage(a, b) > 0.001)) return false;
+    const name = infoFor(characterByIndex?.get(g))?.name;
+    // Or a dive reaching for somebody, whose own slot-1 hitbox it hands them (getReachTransfer). 20250424T210542 f4749: a
+    // Captain Falcon's dive caught a Fox as a Jigglypuff's aerial Pound launched him, and the Fox took the dive's 6
+    // unfrozen, the record naming the Falcon. Measured (SDS_EXPERIMENTS=dive-catch-release, .cache/full-tdc against .cache/full-tbd2,
+    // 23 Oct 2026), every answer compared: labelled 197,513 / 4, 8 open -> 197,514 / 4, 7 open, f4749 answered; one right
+    // answer moved here, the same player; nothing else changed. SDS_NO_DIVE_CATCH_RELEASE=1 turns it off.
+    const reaching = REACHING_STATES.includes(b.actionStateId);
+    const dive = !reaching && !THROW_STATES.includes(b.actionStateId) && process.env.SDS_NO_DIVE_CATCH_RELEASE !== "1" ? getReachTransfer(name, b.actionStateId) : null;
+    if (!reaching && !dive) return false;
     if (Math.hypot(b.positionX - before.positionX, b.positionY - before.positionY) > CATCH_RELEASE_RADIUS) return false;
-    const transfer = getHoldTransfer(infoFor(characterByIndex?.get(g))?.name, b.actionStateId);
+    const transfer = dive ?? getHoldTransfer(name, b.actionStateId);
     return !!transfer && transfer.damages.some((t) => Math.abs(t - damage) <= EXACT_DAMAGE_TOLERANCE);
   });
   return grabbers.length === 1 ? { index: grabbers[0], method: "catch-release" } : null;
@@ -5183,7 +5213,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
   const damage = hitDamage(now, before);
   if (!(damage > 0)) return null;
   const cargo = carried(before.actionStateId) || carried(now.actionStateId);
-  const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId) || cargo;
+  const held = inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId) || cargo || commandCaptured(before.actionStateId) || commandCaptured(now.actionStateId);
   const fits = new Set();
   // Owners of an item beside the victim that could have dealt this damage but
   // has no single figure to fit (see PROJECTILE_RANGES below).

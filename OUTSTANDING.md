@@ -97,8 +97,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > no rule naming a holder knocked into a damage state unhurt: **197,509 / 6, 10 open** labelled, and over the replays
 > scored against `lastHitBy` two errors fixed and one turned open; and the own pummel read with a striker's half —
 > an error fixed and two open hits answered there; and a throw shot's beam by its own hitboxes, and a Samus bomb's
-> explosion over the 18 frames its hitbox is out: **197,513 / 4, 8 open** labelled. The figures in this paragraph are
-> the ones before them.
+> explosion over the 18 frames its hitbox is out: **197,513 / 4, 8 open** labelled; and a dive caught as its diver is
+> launched, and a command grab's captured fighter taking hits halved: **197,515 / 4, 6 open**. The figures in this
+> paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -108,7 +109,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,513 / 4, 8 open | **3,481 / 0**, 2 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,515 / 4, 6 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,279 / 7, 24 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -527,22 +528,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-tbd2`, `.cache/ledger-full-tbd2.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-tcd`, `.cache/ledger-full-tcd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | – | 1 | – / 1 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 4 | – | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | 1 | – / 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 4 | 8 | – / 2 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | – | 1 | – / 1 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 2 | 4 | – | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 4 | 6 | – / 2 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -664,7 +665,8 @@ holder took the guessBusy error, a Fox's jab beside a holder named before (20250
 356 as a throw only for Captain Falcon and Ganondorf, whose dive throw it is: two Samus bomb hits move from the throws to
 the items (20260715T154659 f412, 20260715T155526 f1030; at 87bffce they are in the throws' 5). And 2e's throw shot
 beam took one of the throws (two Falco up-throw shots, 20250418T230259 f3134), and 2d's bomb explosion three of the items,
-both of those and another (20260715T160319 f2267).
+both of those and another (20260715T160319 f2267). And 2e's dive caught as its diver is launched took the no-freeze
+class's Falcon (20250424T210542 f4749), and 8h's capture halving the command-grab class's last (20260730T162421 f2762).
 
 **The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
@@ -1078,6 +1080,10 @@ or the rules learn them.
    Labelled **197,510 / 5, 10 open**, the throw class's f3134 fixed.
 72. **A Samus bomb's explosion over the 18 frames its hitbox is out** (23 Oct 2026; 2d). Labelled **197,513 / 4, 8
    open**; and the census reads 356 as a throw only for Captain Falcon and Ganondorf.
+73. **A dive caught as its diver is launched** (23 Oct 2026; 2e, "A grab caught as its grabber is launched"). The
+   dive's own slot-1 6, read off the disc. An open hit answered.
+74. **A command grab's captured fighter takes hits halved** (23 Oct 2026; 8h, "The holding bit, read: command grabs").
+   Labelled **197,515 / 4, 6 open**.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3098,6 +3104,9 @@ The ledger: 72 → **67** (`.cache/ledger-full-crd.txt`), the hits with no freez
 victim taking 6.00 with no freeze (20250424T210542 f4749). The dive's own throw (state 356) writes 12 (slot 0)
 and a release of 8 (slot 1), and his up special stood fresh, so not the release; 6.00 is the catch's 5 and the
 dive's 1 together, or the explosion's 12 halved on a held victim — which, not read.
+> **Superseded** (23 Oct 2026; 2e, "A grab caught as its grabber is launched"): neither. The dive writes its own slot-1
+> hitbox, 6, on its frame 13 (`scripts/dump-subaction.mjs` PlCa.dat 307 and 308), and the Fox took that, unfrozen,
+> handed over as the Falcon was launched on the frame he caught him. Answered since.
 
 ### A turnip that bounces without changing state — shipped
 
@@ -3422,10 +3431,13 @@ Fox's Shine hit a Fox mid-forward-throw (4.60, freezing 6) and the Falco he thre
 9.30, freezing 4, the record naming the thrower. On that frame the throw is on its frame 10, where Fox's forward
 throw has a hitbox of its own, 4 (`getMoveHitboxes`), and the thrower's launch makes it a transfer frame, adding his
 slot-1 3: 4 + 3 and the Shine halved, 2.30, make 9.30, the freeze the hitbox's whole 4. No rule adds a holder's own
-hitbox, a transfer and a halved hit. And 20250424T210542 f4749: a Captain Falcon's aerial Falcon Dive
+hitbox, a transfer and a halved hit. *One does since (23 Oct 2026; 2e, "A throw's own hitbox, and its release, on the
+frame its thrower is hit"); f926 answered.* And 20250424T210542 f4749: a Captain Falcon's aerial Falcon Dive
 (`SpecialAirHi`, 354) knocked out of it by a Jigglypuff's Pound on the frame a Fox beside him took 6.00 with no freeze,
 the record naming the Falcon's instance — read as the Dive catching the Fox and losing him on the same frame, let go
 with a slot's damage as a held fighter is when the holder is launched; which slot, and the catch's code, not read.
+*The slot read since (23 Oct 2026): the dive's own slot 1, 6, written on its frame 13; answered (2e, "A grab caught as
+its grabber is launched").*
 
 ### A Samus bomb's explosion, over the 18 frames its hitbox is out — shipped
 
@@ -4763,7 +4775,15 @@ which a Blaster beside the victim had stood in for (2d) — and 54 open hits ans
 right answers moved here from the signatures, the same player each; nothing anywhere turned wrong or open. Replays
 1-600 92,261 / 13 → **92,274 / 11**; 600-1700 171,100 / 33 → **171,110 / 31**; 3000-5356 352,131 / 66 →
 **352,181 / 51**. `SDS_NO_CATCH_RELEASE=1` turns it off. Captain Falcon's Falcon Dive may be the same shape on its
-own catch (20250424T210542 f4749, 2d) — its catch's transfer is not in the table, so not read.
+own catch (20250424T210542 f4749, 2d) — its catch's transfer is not in the table, so not read. *Read and built since
+(23 Oct 2026):* it is. A dive's own script writes the slot-1 hitbox as it reaches — Captain Falcon's and Ganondorf's
+SpecialHi and SpecialAirHi, 6, on frame 13, beside the catch's boxes (`scripts/dump-subaction.mjs` PlCa.dat and PlGn.dat
+307 and 308; in the disc tables' throw hitboxes) — and the rule reads a dive by that slot as it reads a reaching grab
+by its own (`getReachTransfer`). f4749: the Falcon's dive caught a Fox as a Jigglypuff's aerial Pound (13 at 0.91) launched
+him, and the Fox
+took the 6 unfrozen. Measured (`.cache/full-tdc` against `.cache/full-tbd2`), every answer compared: labelled 197,513 /
+4, 8 open → **197,514 / 4, 7 open**, f4749 answered; one right answer moved here, the same player; nothing else
+changed. `SDS_NO_DIVE_CATCH_RELEASE=1` turns it off.
 
 ### The release's holder, by the game's bit — shipped
 
@@ -6173,9 +6193,20 @@ damage to whichever bystander's move fitted the number. The ledger's command-gra
   over the way section 2e's release hands over a grab's — `ftCo_8008EC90` runs
   `ftCo_800DCFD4` on a held fighter nobody hit when their holder is launched. Read in the
   decomp for ordinary grabs, inferred from these frames for the dive; its slot has not
-  been read.
+  been read. *Read since (23 Oct 2026): slot 1, 6, written by the dive's own script on its frame 13 (PlCa.dat and
+  PlGn.dat subactions 307 and 308; 2e, "A grab caught as its grabber is launched").*
 - **Left in the class: two**, both with the victim freezing fresh, so outside the rule — a
   hit landing on a captured fighter, which is another shape.
+  *Read since (23 Oct 2026), for the one left at 7c90789:* a hit on a captured fighter is halved, as on a held one —
+  `ftColl_800765F0` halves any hit on a fighter who has a holder (`victim_gobj`) by somebody else. 20260730T162421
+  f2762: a Luigi in a Kirby's inhale (CaptureKirby) took a Bowser's down aerial, 3 at 0.91 (his stale table)
+  halved, 1.36 — unhalved it needs 0.45, under any staling — and move timing, which halved only for ordinary holds,
+  a Donkey Kong's carry and a Falcon dive's capture, found nobody. **Built** (`commandCaptured`): move timing, exact
+  damage and the freeze rule halve for the captures that hold a fighter as a grab does — Yoshi's, Koopa's on the
+  ground and in the air, Kirby's, Mewtwo's (`ftCommon/forward.h` at 79b13a3). Measured (`.cache/full-tcc` against
+  `.cache/full-tdc`), every answer compared: labelled 197,514 / 4, 7 open → **197,515 / 4, 6 open**, f2762 answered;
+  replays 3000-5356 an open hit answered; two right answers moved, the same player each; nothing anywhere turned
+  wrong or open. `SDS_NO_COMMAND_CAPTURE_HALVED=1` turns it off.
 
 **The character byte, read: Zelda and Sheik transform** (3 Oct 2026; a field the list at the
 top of this section missed). Byte 0x07 of every post-frame is the fighter's `kind`, offset 0x04

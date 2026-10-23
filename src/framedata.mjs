@@ -958,6 +958,23 @@ export function getHoldTransfer(characterName, holderState) {
 }
 
 /**
+ * The slot-1 throw hitbox a special writes as it reaches for somebody -- a Captain Falcon's or Ganondorf's dive, 6, on
+ * its frame 13 (scripts/dump-subaction.mjs, PlCa.dat and PlGn.dat subactions 307 and 308) -- which it hands the fighter
+ * it catches if it is launched on the frame it catches them, as a grab hands its own (getHoldTransfer). Staled as the
+ * command writes it, by the move. Null where the state's subaction writes none.
+ *
+ * @returns {{ damages: number[], stales: boolean } | null}
+ */
+export function getReachTransfer(characterName, actionStateId) {
+  if (DISC_DISABLED) return null;
+  const index = getSubactionIndex(characterName, actionStateId);
+  if (index == null) return null;
+  const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
+  const damages = (character?.[index]?.throwHitboxes ?? []).filter((hitbox) => hitbox.slot === 1).map((hitbox) => hitbox.damage);
+  return damages.length ? { damages, stales: true } : null;
+}
+
+/**
  * Every disc hitbox for whatever move a character's action state corresponds to.
  *
  * getMoveHitboxAngles answers one question off these; predicting a launch speed
