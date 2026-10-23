@@ -143,8 +143,13 @@ const DISABLED_METHODS = new Set(
 );
 
 function allow(result) {
-  return result && !DISABLED_METHODS.has(result.method) ? result : null;
+  if (!result || DISABLED_METHODS.has(result.method)) return null;
+  const excluded = KNOCKED_LOOSE[KNOCKED_LOOSE.length - 1];
+  return excluded != null && result.index === excluded ? null : result;
 }
+// The holder whom the hit on the fighter they held knocked loose (knockedLooseHolder), whom no rule may name for that
+// fighter on that frame: one per resolution, a stack because a rule can resolve another fighter's hit on the way.
+const KNOCKED_LOOSE = [];
 
 // Candidate-change hook for the accuracy harness, same spirit as
 // SDS_DISABLE_METHODS: name experiments in SDS_EXPERIMENTS (comma
@@ -222,8 +227,9 @@ function allow(result) {
 // and a transfer's hit under a freeze the countdown hides (SDS_NO_TRANSFER_HIDDEN_FREEZE=1). And the throw rule counting
 // its own hitbox once (throwHitboxUnspent; SDS_NO_THROW_HITBOX_SPENT=1) and reading the release with its thrower unhurt
 // (SDS_NO_RELEASE_AND_OTHER_HIT=1), a thrown body's own 6 read first (resolveViaThrownBody; SDS_NO_THROWN_BODY_FIRST=1),
-// and a body's thrower the nearer of two throwing at once (throwerOf; SDS_NO_THROWER_OF_NEARER=1). Nothing is gated on
-// it at the moment.
+// and a body's thrower the nearer of two throwing at once (throwerOf; SDS_NO_THROWER_OF_NEARER=1). And the thrown body
+// with its thrower's own hitbox (SDS_NO_THROWN_BODY_AND_OWN=1), and no rule naming a holder knocked into a damage state
+// unhurt (knockedLooseHolder; SDS_NO_KNOCKED_LOOSE_HOLDER=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -3801,19 +3807,18 @@ const THROWN_COLLISION_RADIUS = 30;
 // the thrown-collision rule's and 78 move timing's; nothing anywhere turned wrong or open. Asked without the fresh
 // freeze (.cache/full-tbf) it took f358 as well. SDS_NO_THROWN_BODY_FIRST=1 turns it off.
 const THROWN_BODY_DAMAGE = 6;
-function resolveViaThrownBody(frames, frameNumber, victimIndex, playerIndices) {
+function resolveViaThrownBody(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   if (process.env.SDS_NO_THROWN_BODY_FIRST === "1") return null;
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   if (!now || !before) return null;
   const held = inRange(before.actionStateId, HELD_LINKED) || THROWN_STATES.includes(before.actionStateId);
   const body = THROWN_BODY_DAMAGE * (held ? HELD_DAMAGE_SCALE : 1);
-  if (Math.abs(hitDamage(now, before) - body) > EXACT_DAMAGE_TOLERANCE) return null;
   // The body's hit is logged, so its victim freezes afresh for it, for the body's whole damage. A held fighter let go by
   // a holder the body launched takes the holder's slot-1 3 unfrozen (ftCo_800DCFD4), which a held 3.00 also is:
   // 20221222T144527 f358, a Sheik down-thrown by a Falco took his throw's 3 as a thrown Marth's body hit him, her
   // countdown going on, and asked no fresh freeze this read it as the Marth's thrower's.
-  if (!freshHitlag(now, before) || now.hitlagRemaining !== hitlagForWhole(body, false, freezeCrouched(now, before))) return null;
+  if (!freshHitlag(now, before)) return null;
   const booked = new Set();
   for (const i of playerIndices) {
     if (i === victimIndex) continue;
@@ -3824,8 +3829,41 @@ function resolveViaThrownBody(frames, frameNumber, victimIndex, playerIndices) {
     if (thrower != null && thrower !== victimIndex) booked.add(thrower);
   }
   if (booked.size !== 1) return null;
+  const [thrower] = booked;
+  const damage = hitDamage(now, before);
+  const crouched = freezeCrouched(now, before);
+  const reads = (sum, whole) => Math.abs(damage - sum) <= EXACT_DAMAGE_TOLERANCE && now.hitlagRemaining === hitlagForWhole(whole, false, crouched);
+  // Or the body and its thrower's own hitbox, coming out on the frame the throw let go, both the thrower's: the freeze
+  // the larger whole damage's. 20220425T000807 f50: a Jigglypuff's forward throw let go of a Marth whose body hit a Fox
+  // as her throw's own 7 did -- 13.00, freezing 5 -- and exact damage gave it to the other Marth. Measured
+  // (SDS_EXPERIMENTS=thrown-body-and-own, .cache/full-tkl against .cache/full-tbd, 23 Oct 2026), every answer compared:
+  // f50 fixed, and 35 right answers moved here off the two-hit launch, the same player each; nothing else changed for
+  // it. SDS_NO_THROWN_BODY_AND_OWN=1 turns it off.
+  const withOwn = () =>
+    !held &&
+    process.env.SDS_NO_THROWN_BODY_AND_OWN !== "1" &&
+    throwOwnHits(frames, frameNumber, playerIndices, characterByIndex, thrower).some((own) => own.box.element !== "electric" && reads(body + own.landed, Math.max(body, Math.trunc(own.landed) || 1)));
+  if (!reads(body, body) && !withOwn()) return null;
   const read = resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices);
-  return read && booked.has(read.index) ? { index: read.index, method: "thrown-body" } : null;
+  return read && read.index === thrower ? { index: read.index, method: "thrown-body" } : null;
+}
+
+/** A thrower's own hitboxes coming out on this frame, at their rebuilt stale factors, unhalved. */
+function throwOwnHits(frames, frameNumber, playerIndices, characterByIndex, thrower) {
+  const was = frames[frameNumber - 1]?.players[thrower]?.post;
+  const name = infoFor(characterByIndex?.get(thrower))?.name;
+  if (!was || !name || !THROW_STATES.includes(was.actionStateId)) return [];
+  const animation = throwerAnimation(frames, frameNumber, thrower);
+  const moveId = moveIdOf(name, was.actionStateId);
+  if (!animation || moveId == null) return [];
+  const factors = [
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, moveId),
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, moveId, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+  ].filter((f) => f != null);
+  const firing = (w) => w.start > animation.from + 0.01 && w.start <= animation.to + 0.01;
+  return (getMoveHitboxes(name, was.actionStateId) ?? [])
+    .filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing))
+    .flatMap((box) => factors.map((f) => ({ box, landed: Math.fround(box.damage * f) })));
 }
 function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
@@ -6667,6 +6705,46 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
 }
 
 function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
+  KNOCKED_LOOSE.push(frames && process.env.SDS_NO_KNOCKED_LOOSE_HOLDER !== "1" ? knockedLooseHolder(frames, frameNumber, victimIndex, playerIndices, characterByIndex) : null);
+  try {
+    return resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber);
+  } finally {
+    KNOCKED_LOOSE.pop();
+  }
+}
+
+// A held or thrown fighter knocked loose by another's hit. When the hit on a held
+// fighter is 6 or more and not their holder's own (inlineB1 false: x1838_percentTemp at ftCommonData x3C0 or over, and
+// x221C_b0 unset), and the holder was not hit, ftCo_8008EC90 lets them go and puts the holder through ftCo_800DE2F0 --
+// ftCommonData x380's hitbox, no damage in the replay's percent, and a launch: the holder goes into a damage animation
+// unhurt (ftCo_Damage.c, ftCo_Throw.c at 79b13a3). So a holder in a damage state unhurt on the frame says the credited
+// hit on the fighter they held was not theirs. Counted (.cache/debug/knocked-loose.mjs, every replay, 23 Oct 2026):
+// 2,729 such frames; the record names the holder on 41, every one an Ice Climbers holder, whose Nana hits as another
+// fighter under the same player index, and somebody else on the other 2,688 -- 2,673 with a holder not an Ice Climber.
+// The chain named the holder on three of those. 20220630T005716 f6634: a Sheik back-thrown by a Ness took a Captain
+// Falcon's forward smash, 20 halved, as the Ness went into DamageN1 unhurt, and exact damage read the 10.00 as the
+// Ness's. Measured with the thrown body and its thrower's own hit (SDS_EXPERIMENTS=knocked-loose-holder,
+// .cache/full-tkl against .cache/full-tbd, 23 Oct 2026), every answer compared: labelled 197,508 / 7, 10 open ->
+// 197,509 / 6, 10 open, the ledger's 20250416T211607 f2216 fixed (a Fox's jab, the holder beside it named before);
+// replays 3000-5356 f6634 fixed; replays 1-600 20221211T212540 f5495 wrong to open (a needle beside a back throw's own
+// 5, read by no rule); nothing else changed for it. SDS_NO_KNOCKED_LOOSE_HOLDER=1 turns it off.
+function knockedLooseHolder(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const vWas = frames[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!vWas || !frames[frameNumber]?.players[victimIndex]?.post) return null;
+  const held = inRange(vWas.actionStateId, HELD_LINKED);
+  const thrownBy = THROW_STATES[THROWN_STATES.indexOf(vWas.actionStateId)];
+  if (!held && thrownBy === undefined) return null;
+  const holders = playerIndices.filter((h) => {
+    if (h === victimIndex) return false;
+    const was = frames[frameNumber - 1].players[h]?.post;
+    const now = frames[frameNumber].players[h]?.post;
+    if (!was || !now || (held ? !inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId !== thrownBy)) return false;
+    return inRange(now.actionStateId, DAMAGE_RANGE) && !(hitDamage(now, was) > 0.001) && infoFor(characterByIndex?.get(h))?.name !== "Ice Climbers";
+  });
+  return holders.length === 1 ? holders[0] : null;
+}
+
+function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   const victimPost = frame.players[victimIndex]?.post;
   if (!victimPost) return null;
 
@@ -6759,7 +6837,7 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
   if (transferFrame) return transferFrame;
   // A thrown body's own hitbox, read exactly, ahead of the rules that read the body's traces as someone else's
   // (resolveViaThrownBody).
-  const thrownBody = frames ? allow(resolveViaThrownBody(frames, frameNumber, victimIndex, playerIndices)) : null;
+  const thrownBody = frames ? allow(resolveViaThrownBody(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
   if (thrownBody) return thrownBody;
   // A Kirby's spat star landing on the victim (resolveViaKirbyStar).
   const kirbyStar = frames && process.env.SDS_NO_KIRBY_STAR !== "1" ? allow(resolveViaKirbyStar(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
