@@ -212,7 +212,9 @@ function allow(result) {
 // (SDS_NO_RELEASE_FOX_LASER=1). And the grab release's holder by the game's holding bit (SDS_NO_RELEASE_HOLDER_BIT=1),
 // and Nana's own throws and hits -- the throw rule asking her state, move timing her hit frame where she froze afresh
 // (SDS_NO_NANA_THROW=1, SDS_NO_NANA_WINDOW=1), and as the thrower of a flying body (throwerOf; SDS_NO_NANA_THROWN=1). And
-// Mewtwo's Shadow Ball by its state (SHADOW_BALL_DAMAGE; SDS_NO_SHADOW_BALL=1). Nothing is gated on it at the moment.
+// Mewtwo's Shadow Ball by its state (SHADOW_BALL_DAMAGE; SDS_NO_SHADOW_BALL=1). And the move-timing overrule where the
+// pick gets no launch verdict (SDS_NO_OVERRULE_NULL=1), and the Ice Climbers' Ice Shot by its speed (ICE_SHOT_ITEM;
+// SDS_NO_ICE_SHOT=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -2955,11 +2957,22 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   // fighter hit by a third on the frame their own hit landed, which move timing reads as the third's freeze, the other
   // two a Shine credited over a back aerial landing with it (20221126T180609 f6081) and a down aerial from 32 units over
   // a fighter mid-throw who never froze (20220629T210914 f7732) -- and move timing's pick on 6, five of whose launching
-  // fighters never froze and the sixth a Mario's cape the launch model did not read (CAPE_ELEMENT, src/knockback.mjs). Measured (SDS_EXPERIMENTS=launch-overrule, .cache/full-lbp against .cache/full-cap,
-  // the cape read, each changed answer put to its change, 22 Oct 2026): the 19 fixed, each to the record's attacker --
-  // two over replays 1-600 and 17 over the older ones past 600 -- and nothing anywhere turned wrong or open; the
-  // scoreable figures unchanged. SDS_NO_LAUNCH_OVERRULE=1 turns it off.
-  if (process.env.SDS_NO_LAUNCH_OVERRULE !== "1" && launchFits(frame, frames[frameNumber - 1], victimIndex, chosen, characterByIndex, frames, frameNumber) === false) {
+  // fighters never froze and the sixth a Mario's cape the launch model did not read (CAPE_ELEMENT, src/knockback.mjs).
+  // Measured (SDS_EXPERIMENTS=launch-overrule, .cache/full-lbp against .cache/full-cap, the cape read, each changed
+  // answer put to its change, 22 Oct 2026): the 19 fixed, each to the record's attacker -- two over replays 1-600 and 17
+  // over the older ones past 600 -- and nothing anywhere turned wrong or open; the scoreable figures unchanged.
+  // SDS_NO_LAUNCH_OVERRULE=1 turns it off.
+  //
+  // And where move timing's pick gets no verdict at all (launchFits null: the launch model can say nothing of the move
+  // the pick was in), the same way. Counted over every move-timing answer (.cache/debug/overrule-null.mjs, 14,736
+  // answers, 22 Oct 2026): exactly one other fighter's move fitting, that fighter frozen afresh, on 2 hits, both the
+  // record's attacker -- 20221227T212016 f7248, a Falco whose up tilt clanked (ReboundStop) as a Marth's forward tilt
+  // landed, and 20220601T170948 f8651, a Jigglypuff's forward throw's own hitbox on the fighter it threw beside a
+  // Ganondorf landing his down aerial -- and none move timing's. Measured (SDS_EXPERIMENTS=launch-overrule-null,
+  // .cache/full-oni against .cache/full-fin8, beside the Ice Shot, each changed answer put to its change, 22 Oct 2026):
+  // the two fixed, and nothing else changed. SDS_NO_OVERRULE_NULL=1 turns it off.
+  const pickFit = launchFits(frame, frames[frameNumber - 1], victimIndex, chosen, characterByIndex, frames, frameNumber);
+  if (process.env.SDS_NO_LAUNCH_OVERRULE !== "1" && (pickFit === false || (pickFit == null && process.env.SDS_NO_OVERRULE_NULL !== "1"))) {
     const fitting = others.filter((i) => i !== chosen && launchFits(frame, frames[frameNumber - 1], victimIndex, i, characterByIndex, frames, frameNumber) === true);
     if (fitting.length === 1 && freshHitlag(frame.players[fitting[0]]?.post, frames[frameNumber - 1]?.players[fitting[0]]?.post)) return { index: fitting[0], method: "launch-overrule" };
   }
@@ -4266,6 +4279,25 @@ const BOMB_EXPLODING = 5;
 const SHADOW_BALL_ITEM = 112;
 const SHADOW_BALL_DAMAGE = [3, 5, 8, 11, 14, 17, 20, 25]; // states 1-8
 if (process.env.SDS_NO_SHADOW_BALL !== "1") PROJECTILE_DAMAGES.Mewtwo = { [SHADOW_BALL_ITEM]: SHADOW_BALL_DAMAGE };
+// The Ice Climbers' Ice Shot, by its speed. itClimbersice_Phys_inline (it/kinds/itclimbersice.c at 79b13a3) sets the
+// block's hitbox to (u32)|vel.x x x30| + x2C -- itClimbersIceAttributes' s32 x2C and u32 x30 (it/itCharItems.h), 3 and 1
+// off the disc (PlPp.dat article 0, the ice by ftpopo.c) -- in its sliding state's physics and in its flying one's only
+// when it_802C1854 holds; otherwise the block keeps the hitbox its description made it with, 5 (the same article). So 5,
+// or 3 and the whole number of its speed. Counted first (scripts/probe-ice-shot.mjs, every replay, 22 Oct 2026): where
+// one climbers' block vanished within 25 units of a hit, the record names the climbers on all but six, the damage 5.00
+// or staled from it on almost every hit in the flying state, 2, and 3 and the speed's whole number -- 4.00 at the 1.50
+// it slides at -- or staled from it on almost every hit in the sliding one, 3. 20230102T163619 f11875 (4.00, given to a
+// Samus's bomb beside the victim) and 20220327T010253 f197 (2.49, 3 at 0.83 from a block slowed to 0.13, given to a
+// Fox). Measured (SDS_EXPERIMENTS=ice-shot, .cache/full-oni against .cache/full-fin8, beside the move-timing overrule's
+// null case, each changed answer put to its change, 22 Oct 2026): f11875 fixed -- exact damage, two fits now, standing
+// aside for the item rule's block -- an open hit answered (20230111T141131 f6781), and 104 right answers moved to exact
+// damage from the item rule, the same player each, four of them over the scoreable replays, every one with a block of
+// its answer's beside the victim (.cache/debug/ice-beside.mjs); nothing turned wrong or open. f197 stays wrong: a Sheik's
+// needle vanished beside the block, 3 too. SDS_NO_ICE_SHOT=1 turns it off.
+const ICE_SHOT_ITEM = 106;
+const ICE_SHOT_MADE = 5;
+const ICE_SHOT_BASE = 3;
+if (process.env.SDS_NO_ICE_SHOT !== "1") PROJECTILE_DAMAGES["Ice Climbers"] = { [ICE_SHOT_ITEM]: [ICE_SHOT_MADE] };
 if (process.env.SDS_NO_YLINK_BOMB !== "1") PROJECTILE_DAMAGES["Young Link"] = { [YOUNG_LINK_BOMB]: [2] };
 const THROW_MOVE_IDS = [53, 54, 55, 56];
 const EXACT_ITEM_RADIUS = 25;
@@ -4503,6 +4535,8 @@ function projectileDamages(characterName, typeId, spawnMoveId, item = null) {
   if (samus) return samus;
   const jolt = characterName === "Pikachu" ? pikachuJoltDamage(item) : null;
   if (jolt) return jolt;
+  // The Ice Climbers' block deals the 5 it was made with, or 3 and its speed's whole number.
+  if (process.env.SDS_NO_ICE_SHOT !== "1" && characterName === "Ice Climbers" && typeId === ICE_SHOT_ITEM) return [...new Set([ICE_SHOT_MADE, ICE_SHOT_BASE + Math.trunc(Math.abs(item?.velocityX ?? 0))])];
   // Mewtwo's Shadow Ball deals its state's figure launched, and none held ([]).
   if (process.env.SDS_NO_SHADOW_BALL !== "1" && characterName === "Mewtwo" && typeId === SHADOW_BALL_ITEM) return item?.state >= 1 && item.state <= 8 ? [SHADOW_BALL_DAMAGE[item.state - 1]] : [];
   // Young Link's bomb deals its 2 exploding, and no figure otherwise ([], which every caller reads as no fit).
