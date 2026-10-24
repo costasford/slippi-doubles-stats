@@ -241,7 +241,10 @@ const KNOCKED_LOOSE = [];
 // SDS_NO_THROWN_BODY_PHANTOM=1), and Sheik's chain, its hitboxes carried through its states (SHEIK_CHAIN_CARRY in
 // src/framedata.mjs; SDS_NO_SHEIK_CHAIN=1). And a Beam Sword a Peach pulled, thrown or knocked loose, read the turnip's way
 // (THROWN_COMMON_ITEMS; SDS_NO_THROWN_SWORD=1), and a Bowser's flame a hit's projectile only while its hitbox lives
-// (src/staleMoves.mjs, FLAME_HITBOX_LIFETIME; SDS_NO_STALE_FLAME_LIFE=1). Nothing is gated on it at the moment.
+// (src/staleMoves.mjs, FLAME_HITBOX_LIFETIME; SDS_NO_STALE_FLAME_LIFE=1). And the throw-laser rule taking a bystander
+// thrown by somebody else within its look-back (SDS_NO_THROW_LASER_BYSTANDER=1), and a Fox's unseen throw shot on a
+// thrown fighter as the throw lets go (resolveViaReleaseProjectile; SDS_NO_RELEASE_THROW_SHOT=1). Nothing is gated on
+// it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1579,7 +1582,19 @@ function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
       const ownerThen = frames[t]?.players[owner]?.post;
       if (!victimThen || !ownerThen) return false;
       const pair = PAIRS[victimThen.actionStateId];
-      if (pair) return pair.attackerStates.includes(ownerThen.actionStateId);
+      // Thrown or held by somebody else within the look-back is not in their hands now: a bystander is whoever stands
+      // in the spray, asked below of the victim as they are. 20220517T210159 f6619: a Fox up-throwing took his
+      // teammate for 1.82, unfrozen, the teammate up-thrown by somebody else 56 frames before, and the look-back's find
+      // of that throw turned the Fox down. Measured over the whole collection (SDS_EXPERIMENTS=throw-laser-bystander,
+      // .cache/full-tlb against .cache/full-sfld, beside release-throw-shot, each changed answer put to its change), every
+      // answer compared: f6619 fixed and an open hit answered (20220817T200537 f1824), both over replays 3000-5356, and
+      // four right answers moved here, the same player each; nothing anywhere turned wrong or open.
+      // SDS_NO_THROW_LASER_BYSTANDER=1 turns it off.
+      if (pair) {
+        if (pair.attackerStates.includes(ownerThen.actionStateId)) return true;
+        if (process.env.SDS_NO_THROW_LASER_BYSTANDER === "1") return false;
+        break;
+      }
     }
     // ...or a bystander standing in the spray. The shots go where the throw
     // sends them, not where anybody is, and in doubles there is a fourth
@@ -3786,6 +3801,32 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
       ),
     );
     if (fit) fits.push(owner);
+  }
+  // And a Fox's throw shot fired and landed on the frame, which never reaches the item list: its Blaster beside the
+  // victim on a frame the throw fires (throwFiresNow, resolveViaThrowLaser), the shot's 2 at the throw's factor before it
+  // first landed. A Fox's shot has no knockback, so it leaves the thrown fighter unfrozen as the release does.
+  // 20230113T182017 f383: a Fox's up throw let a Fox go for 2.00 as the other Fox's back throw fired, 1.82, 3.82
+  // unfrozen, lastHitBy naming the back-throwing Fox -- the shot's hit writes it after the release has (ftColl_8007861C,
+  // the release in Fighter_procAnim, the hit in the collision after it). Measured over the whole collection
+  // (SDS_EXPERIMENTS=release-throw-shot, .cache/full-tlb against .cache/full-sfld, beside throw-laser-bystander), every
+  // answer compared: f383 fixed, over replays 600-1700, and no other answer changed anywhere. SDS_NO_RELEASE_THROW_SHOT=1
+  // turns it off.
+  if (process.env.SDS_NO_RELEASE_THROW_SHOT !== "1" && unfrozenFoxLaser) {
+    for (const owner of playerIndices) {
+      if (owner === victimIndex || owner === thrower || fits.includes(owner)) continue;
+      const ownerInfo = infoFor(characterByIndex?.get(owner));
+      if (ownerInfo?.name !== "Fox" || !throwShotFrames() || !throwFiresNow(frames, frameNumber, owner, "Fox")) continue;
+      const blaster = (prev.items ?? []).find((it) => it.typeId === 74 && it.owner === owner);
+      if (!blaster || Math.hypot(blaster.positionX - before.positionX, blaster.positionY - before.positionY) > THROW_LASER_RADIUS + THROW_SHOT_SPEED[74]) continue;
+      const shotMove = moveIdOf("Fox", prev.players[owner].post.actionStateId);
+      if (shotMove == null || shotMove === 1) continue;
+      const shotFactors = [
+        staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, shotMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+        staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, shotMove),
+      ].filter((f) => f !== null);
+      const fit = shotFactors.some((sf) => releaseFactors.some((rf) => Math.abs(Math.fround(release * rf) + Math.fround(2 * sf) - damage) <= EXACT_DAMAGE_TOLERANCE));
+      if (fit) fits.push(owner);
+    }
   }
   return fits.length === 1 ? { index: fits[0], method: "release-projectile" } : null;
 }
