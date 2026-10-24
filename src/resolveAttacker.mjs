@@ -33,6 +33,7 @@ import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCE
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
 import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
 import turnipFaces from "./data/turnip-faces.json" with { type: "json" };
+import itemThrowData from "./data/item-throw.json" with { type: "json" };
 import throwReleaseData from "./data/throw-release.json" with { type: "json" };
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage, isSelfDamage } from "./magnifyingGlass.mjs";
@@ -254,7 +255,9 @@ const KNOCKED_LOOSE = [];
 // SDS_NO_EXPIRY_ONE=1). And exact damage's firing branch reading a throw's shot only on a frame the throw fires
 // (SDS_NO_FIRING_THROW_FRAMES=1), that frame read strictly (throwFiresNow; SDS_NO_SHOT_FRAME_STRICT=1). And Link's and
 // Young Link's bombs read by state, thrown or dropped the thrown-item formula on their contact, unstaled (bombDamages,
-// bombUnstaled; SDS_NO_BOMB_FIGURE=1). Nothing is gated on it at the moment.
+// bombUnstaled; SDS_NO_BOMB_FIGURE=1). And a held item thrown and landing on one frame at its thrower's speed, read off the
+// disc (throwSpeedOf, src/data/item-throw.json), and Mr. Saturn among the thrown items (SDS_NO_THROW_SPEED=1). Nothing is
+// gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1416,12 +1419,40 @@ function turnipExactOn() {
 function turnipDamage(face, speed) {
   return Math.max(1, Math.fround(Math.fround(TURNIP_FACE_DAMAGE[face] + Math.fround(speed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
 }
+// The speed a held item leaves the hand at, read off the disc (src/data/item-throw.json, scripts/read-item-throw.mjs):
+// the thrower's throw motion's speed (PlCo.dat's item-throw table, ftCo_80095D5C) times their item_throw_velocity
+// multiplier times the item's own throw_speed_mul (it_80273748, it/it_2725.c at 79b13a3) -- the motion the thrower shows
+// the frame before, or on the frame -- or null where neither is a throw. The turnip's measured throw speeds
+// (turnip-faces.json, 11 Oct 2026: 1.56, 2.184, 1.98, 1.86, 1.404 and 2.04) are five of the table's speeds times Peach's 1
+// and the turnip's 0.6, and the sixth 2.6 x 0.9 x 0.6, a thrower whose multiplier is 0.9; and over every Peach, Link and
+// Young Link game in both scored sets (.cache/debug/pointblank.mjs, 24 Oct 2026) it gives exactly what landed on 191
+// turnips, 71 bombs and two Mr. Saturns thrown from a hand on the frame they hit -- one a turnip halved on a held fighter --
+// and misses one, a Young Link's bomb thrown from an aerial smash up. Measured (SDS_EXPERIMENTS=throw-speed, .cache/full-ts
+// against .cache/full-bfd, both scored sets, every answer compared): 20220426T184555 f7791 fixed (a Mr. Saturn thrown
+// point-blank, below), an open hit answered over the older replays and one over the second set, and 32 right answers moved
+// to the turnip, thrown-item and exact-damage readings, the same player each, three of them over the scoreable replays;
+// nothing anywhere turned wrong or open. SDS_NO_THROW_SPEED=1 turns it off, and the Saturn with it.
+function throwSpeedOf(frames, frameNumber, ownerIdx, characterByIndex, typeId) {
+  if (process.env.SDS_NO_THROW_SPEED === "1") return null;
+  const item = itemThrowData.items[typeId];
+  const name = infoFor(characterByIndex?.get(ownerIdx))?.name;
+  const fighter = name ? itemThrowData.fighters[name] : null;
+  if (!item || !fighter) return null;
+  for (const t of [frameNumber - 1, frameNumber]) {
+    const motion = itemThrowData.motions[frames?.[t]?.players[ownerIdx]?.post?.actionStateId];
+    if (motion) return Math.fround(Math.fround(motion.speed * fighter.itemThrow) * item.throwSpeedMul);
+  }
+  return null;
+}
 // What a turnip seen on the frame before can deal: its face's damage at either reading of its speed -- the velocity
-// then with one fall step on, to at most its fall's top, or as recorded -- or, thrown or pulled, at a throw's speeds.
-function turnipDamagesOf(was) {
+// then with one fall step on, to at most its fall's top, or as recorded -- or, thrown or pulled, at a throw's speeds:
+// its thrower's (throwSpeedOf) where that is read, else the speeds measured.
+function turnipDamagesOf(was, throwSpeed = null) {
   const speeds =
     was.state === 0 || was.state === 4
-      ? turnipFaces.throwSpeeds
+      ? throwSpeed != null
+        ? [throwSpeed]
+        : turnipFaces.throwSpeeds
       : [Math.hypot(was.velocityX, Math.max(Math.fround(was.velocityY - turnipFaces.fallSpeed), -turnipFaces.fallSpeedMax)), Math.hypot(was.velocityX, was.velocityY)];
   return speeds.map((speed) => turnipDamage(was.turnipFace, Math.fround(speed)));
 }
@@ -1455,10 +1486,15 @@ function turnipBounced(was, item) {
 // (20220621T212950 f9350, f9558), and two right answers moved here from the contested signature, the same player
 // each -- the collection's five; nothing anywhere turned wrong or open. SDS_NO_THROWN_SWORD=1 turns it off.
 const THROWN_COMMON_ITEMS = { 12: { state: 3, damage: 5, fallSpeed: 0.08, fallSpeedMax: 2 } };
+// And Mr. Saturn (7): its hitbox of 3 is in its state 5 alone (it/kinds/itdosei.c at 79b13a3), held in 4, its fall 0.074
+// to at most 1.2 (ItCo.usd's ItemAttr, scripts/read-item-throw.mjs). 20220426T184555 f7791: a Peach threw a Saturn
+// point-blank into a Sheik from an aerial smash throw down, 10.72 -- 3 + 3 x (3.3 x 1 x 0.82) - 0.4, its speed
+// (throwSpeedOf) -- and move timing gave it to the Sheik's teammate. Measured with throwSpeedOf, above.
+if (process.env.SDS_NO_THROW_SPEED !== "1") THROWN_COMMON_ITEMS[7] = { state: 5, held: 4, damage: 3, fallSpeed: 0.074, fallSpeedMax: 1.2 };
 function thrownCommonDamage(entry, speed) {
   return Math.max(1, Math.fround(Math.fround(entry.damage + Math.fround(speed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
 }
-function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
+function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   if (!turnipExactOn()) return null;
   const now = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
@@ -1473,11 +1509,15 @@ function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
   const thrown = new Set(); // owners found by a common item's thrown hitbox, not a turnip's
   for (const was of prev.items ?? []) {
     const common = process.env.SDS_NO_THROWN_SWORD !== "1" ? THROWN_COMMON_ITEMS[was.typeId] : null;
-    if (common && was.state === common.state && was.owner !== victimIndex && playerIndices.includes(was.owner)) {
+    // Or thrown from the hand on this very frame, its speed its thrower's (throwSpeedOf).
+    const pointBlank = common && common.held != null && was.state === common.held && after.get(was.spawnId)?.state === common.state;
+    if (common && (was.state === common.state || pointBlank) && was.owner !== victimIndex && playerIndices.includes(was.owner)) {
       const item = after.get(was.spawnId);
       const d = Math.min(Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY), item ? Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY) : Infinity);
       if (d > TURNIP_EXACT_RADIUS) continue;
-      const speeds = [Math.hypot(was.velocityX, Math.max(Math.fround(was.velocityY - common.fallSpeed), -common.fallSpeedMax)), Math.hypot(was.velocityX, was.velocityY)];
+      const thrownSpeed = pointBlank ? throwSpeedOf(frames, frameNumber, was.owner, characterByIndex, was.typeId) : null;
+      if (pointBlank && thrownSpeed == null) continue;
+      const speeds = pointBlank ? [thrownSpeed] : [Math.hypot(was.velocityX, Math.max(Math.fround(was.velocityY - common.fallSpeed), -common.fallSpeedMax)), Math.hypot(was.velocityX, was.velocityY)];
       const scales = held ? [HELD_DAMAGE_SCALE, 1] : [1];
       if (speeds.some((speed) => scales.some((scale) => Math.abs(thrownCommonDamage(common, Math.fround(speed)) * scale - damage) <= EXACT_TURNIP_TOLERANCE))) {
         owners.add(was.owner);
@@ -1493,7 +1533,8 @@ function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
     const d = Math.min(Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY), Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY));
     if (d > TURNIP_EXACT_RADIUS) continue;
     const scales = held ? [HELD_DAMAGE_SCALE, 1] : [1];
-    if (turnipDamagesOf(was).some((dealt) => scales.some((scale) => Math.abs(dealt * scale - damage) <= EXACT_TURNIP_TOLERANCE))) owners.add(was.owner);
+    const throwSpeed = was.state === 0 || was.state === 4 ? throwSpeedOf(frames, frameNumber, was.owner, characterByIndex, TURNIP_ITEM) : null;
+    if (turnipDamagesOf(was, throwSpeed).some((dealt) => scales.some((scale) => Math.abs(dealt * scale - damage) <= EXACT_TURNIP_TOLERANCE))) owners.add(was.owner);
   }
   if (owners.size !== 1) return null;
   const [owner] = owners;
@@ -5302,11 +5343,14 @@ function bombFigure(characterName, typeId) {
   return process.env.SDS_NO_BOMB_FIGURE !== "1" && ((characterName === "Link" && typeId === LINK_BOMB) || (characterName === "Young Link" && typeId === YOUNG_LINK_BOMB));
 }
 // A thrown or dropped bomb lands unstaled; its callers add 1 to the factors they read it at.
-function bombUnstaled(item) {
-  return process.env.SDS_NO_BOMB_FIGURE !== "1" && !!item && BOMB_CONTACT[item.typeId] != null && (item.state === BOMB_THROWN || item.state === BOMB_DROPPED);
+// And a bomb held (state 0) and thrown on the frame it lands, at its thrower's speed (throwSpeedOf), thrown too.
+const BOMB_HELD = 0;
+function bombUnstaled(item, throwSpeed = null) {
+  return process.env.SDS_NO_BOMB_FIGURE !== "1" && !!item && BOMB_CONTACT[item.typeId] != null && (item.state === BOMB_THROWN || item.state === BOMB_DROPPED || (item.state === BOMB_HELD && throwSpeed != null));
 }
-function bombDamages(item) {
+function bombDamages(item, throwSpeed = null) {
   const contact = BOMB_CONTACT[item.typeId];
+  if (item.state === BOMB_HELD && throwSpeed != null) return [Math.max(1, Math.fround(Math.fround(contact + Math.fround(throwSpeed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)))];
   if (item.state === BOMB_EXPLODING) return item.typeId === LINK_BOMB ? PROJECTILE_DAMAGES.Link[LINK_BOMB] : [2];
   if (item.state !== BOMB_THROWN && item.state !== BOMB_DROPPED) return [];
   const thrown = (speed) => Math.max(1, Math.fround(Math.fround(contact + Math.fround(Math.fround(speed) * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
@@ -5315,8 +5359,8 @@ function bombDamages(item) {
   if (item.typeId === LINK_BOMB) out.push(...PROJECTILE_DAMAGES.Link[LINK_BOMB]);
   return [...new Set(out)];
 }
-function projectileDamages(characterName, typeId, spawnMoveId, item = null) {
-  if (item && bombFigure(characterName, typeId)) return bombDamages(item);
+function projectileDamages(characterName, typeId, spawnMoveId, item = null, throwSpeed = null) {
+  if (item && bombFigure(characterName, typeId)) return bombDamages(item, throwSpeed);
   const samus = characterName === "Samus" ? samusProjectileDamage(item) : null;
   if (samus) return samus;
   const jolt = characterName === "Pikachu" ? pikachuJoltDamage(item) : null;
@@ -5673,7 +5717,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         // exact damage -- 70 from move timing -- the same player each, 20 of them over the scoreable replays; nothing turned
         // wrong or open. SDS_NO_TURNIP_FIGURE=1 turns it off.
         if (process.env.SDS_NO_TURNIP_FIGURE !== "1" && turnipExactOn() && item.typeId === TURNIP_ITEM && item.turnipFace != null) {
-          if ((held ? [HELD_DAMAGE_SCALE, 1] : [1]).some((scale) => turnipDamagesOf(item).some((dealt) => Math.abs(dealt * scale - damage) <= EXACT_TURNIP_TOLERANCE))) ranged.add(owner);
+          if ((held ? [HELD_DAMAGE_SCALE, 1] : [1]).some((scale) => turnipDamagesOf(item, item.state === 0 || item.state === 4 ? throwSpeedOf(frames, frameNumber, owner, characterByIndex, TURNIP_ITEM) : null).some((dealt) => Math.abs(dealt * scale - damage) <= EXACT_TURNIP_TOLERANCE))) ranged.add(owner);
         } else if (scaled >= range[0] - EXACT_DAMAGE_TOLERANCE && scaled <= range[1] + EXACT_DAMAGE_TOLERANCE) ranged.add(owner);
       }
       // A projectile that changed hands, read the game's way (projectileDamage) -- before the
@@ -5716,7 +5760,9 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         if (factors.some((factor) => { const dealt = boomerangDamage(item, factor); return dealt !== null && Math.abs(dealt * scale - damage) <= EXACT_DAMAGE_TOLERANCE; })) fits.add(owner);
         continue;
       }
-      if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId, item), bombUnstaled(item) ? [...factors, 1] : factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+      // A bomb held the frame before and thrown on this one lands at its thrower's speed (throwSpeedOf).
+      const bombThrow = BOMB_CONTACT[item.typeId] != null && item.state === BOMB_HELD && nowById.get(item.spawnId) && nowById.get(item.spawnId).state !== BOMB_HELD ? throwSpeedOf(frames, frameNumber, owner, characterByIndex, item.typeId) : null;
+      if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId, item, bombThrow), bombUnstaled(item, bombThrow) ? [...factors, 1] : factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
     }
     // Several of one owner's flames on one frame (KOOPA_FLAME_ITEM, above): n of those whose own hitbox, swept over the
     // frame, reached the victim, each the flame's 2 at a factor of its breath, and the victim's freeze one flame's
@@ -7415,7 +7461,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
       allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
-      allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
+      allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
@@ -7560,7 +7606,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
       allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
         allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
-        allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
+        allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
         allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
       allow(resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
         allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
@@ -7776,7 +7822,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
     (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null) ??
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
     allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
-    allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices)) ??
+    allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaItemSignature(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices)) ??
     // Exactly one player's move or projectile fitting the damage exactly (see

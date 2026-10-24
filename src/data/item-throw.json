@@ -1,0 +1,304 @@
+{
+  "source": "Read off the disc (Super Smash Bros. Melee v1.02, the user's own dump) by scripts/read-item-throw.mjs: PlCo.dat's ftLoadCommonData +4, the item-throw table (Fighter_LoadCommonData, ft/fighter.c at 79b13a3), three floats a motion from ftCo_MS_LightThrowF; each fighter's co_attrs +0xB0 and +0xB4 (item_throw_velocity_multiplier, heavy_throw_velocity_multiplier, ft/types.h); each item's ItemAttr +0x4, +0x10 and +0x14 (x4_throw_speed_mul, its fall and its fall's top, it/types.h).",
+  "note": "A thrown item leaves at the motion's speed times its thrower's itemThrow (ftCo_80095D5C, ftCo_ItemThrow.c) times its own throwSpeedMul (it_80273748, it/it_2725.c), at the motion's angle in degrees, unless the throw's command overrides them; its hitbox's damage is made times the motion's scale times the thrower's heavyThrow (Item_8026AD20, it/item.c, xC44; it_802790C0).",
+  "motions": {
+    "94": {
+      "name": "LightThrowF",
+      "speed": 2.5999999046325684,
+      "angle": 16.999999334703237,
+      "scale": 1
+    },
+    "95": {
+      "name": "LightThrowB",
+      "speed": 2.5999999046325684,
+      "angle": 16.999999334703237,
+      "scale": 1
+    },
+    "96": {
+      "name": "LightThrowHi",
+      "speed": 3.0999999046325684,
+      "angle": 90.00000250447816,
+      "scale": 1
+    },
+    "97": {
+      "name": "LightThrowLw",
+      "speed": 3.299999952316284,
+      "angle": -90.00000250447816,
+      "scale": 1
+    },
+    "98": {
+      "name": "LightThrowDash",
+      "speed": 3.4000000953674316,
+      "angle": 12.000000333930423,
+      "scale": 1
+    },
+    "99": {
+      "name": "LightThrowDrop",
+      "speed": 2.0999999046325684,
+      "angle": 100.0000005060238,
+      "scale": 0.5
+    },
+    "100": {
+      "name": "LightThrowAirF",
+      "speed": 2.5999999046325684,
+      "angle": 16.999999334703237,
+      "scale": 1
+    },
+    "101": {
+      "name": "LightThrowAirB",
+      "speed": 2.5999999046325684,
+      "angle": 16.999999334703237,
+      "scale": 1
+    },
+    "102": {
+      "name": "LightThrowAirHi",
+      "speed": 3.0999999046325684,
+      "angle": 90.00000250447816,
+      "scale": 1
+    },
+    "103": {
+      "name": "LightThrowAirLw",
+      "speed": 3.299999952316284,
+      "angle": -90.00000250447816,
+      "scale": 1
+    },
+    "104": {
+      "name": "HeavyThrowF",
+      "speed": 3,
+      "angle": 60.000001669652114,
+      "scale": 1
+    },
+    "105": {
+      "name": "HeavyThrowB",
+      "speed": 3,
+      "angle": 60.000001669652114,
+      "scale": 1
+    },
+    "106": {
+      "name": "HeavyThrowHi",
+      "speed": 5,
+      "angle": 90.00000250447816,
+      "scale": 1
+    },
+    "107": {
+      "name": "HeavyThrowLw",
+      "speed": 5,
+      "angle": -90.00000250447816,
+      "scale": 1
+    },
+    "108": {
+      "name": "LightThrowF4",
+      "speed": 3.640000104904175,
+      "angle": 11.000000021511672,
+      "scale": 1
+    },
+    "109": {
+      "name": "LightThrowB4",
+      "speed": 3.640000104904175,
+      "angle": 11.000000021511672,
+      "scale": 1
+    },
+    "110": {
+      "name": "LightThrowHi4",
+      "speed": 4.340000152587891,
+      "angle": 90.00000250447816,
+      "scale": 1
+    },
+    "111": {
+      "name": "LightThrowLw4",
+      "speed": 4.619999885559082,
+      "angle": -90.00000250447816,
+      "scale": 1
+    },
+    "112": {
+      "name": "LightThrowAirF4",
+      "speed": 2.5999999046325684,
+      "angle": 12.999999792575526,
+      "scale": 1
+    },
+    "113": {
+      "name": "LightThrowAirB4",
+      "speed": 2.5999999046325684,
+      "angle": 12.999999792575526,
+      "scale": 1
+    },
+    "114": {
+      "name": "LightThrowAirHi4",
+      "speed": 3.0999999046325684,
+      "angle": 90.00000250447816,
+      "scale": 1
+    },
+    "115": {
+      "name": "LightThrowAirLw4",
+      "speed": 3.299999952316284,
+      "angle": -90.00000250447816,
+      "scale": 1
+    },
+    "116": {
+      "name": "HeavyThrowF4",
+      "speed": 4.199999809265137,
+      "angle": 16.999999334703237,
+      "scale": 1
+    },
+    "117": {
+      "name": "HeavyThrowB4",
+      "speed": 4.199999809265137,
+      "angle": 16.999999334703237,
+      "scale": 1
+    },
+    "118": {
+      "name": "HeavyThrowHi4",
+      "speed": 7,
+      "angle": 90.00000250447816,
+      "scale": 1
+    },
+    "119": {
+      "name": "HeavyThrowLw4",
+      "speed": 7,
+      "angle": -69.99999967119774,
+      "scale": 1
+    }
+  },
+  "fighters": {
+    "Mario": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Fox": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Captain Falcon": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Donkey Kong": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Kirby": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Bowser": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Link": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Sheik": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Ness": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Peach": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Popo": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Nana": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Pikachu": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Samus": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Yoshi": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Jigglypuff": {
+      "itemThrow": 0.8999999761581421,
+      "heavyThrow": 0.949999988079071
+    },
+    "Mewtwo": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Luigi": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Marth": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Zelda": {
+      "itemThrow": 0.800000011920929,
+      "heavyThrow": 1
+    },
+    "Young Link": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Dr. Mario": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Falco": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    },
+    "Pichu": {
+      "itemThrow": 0.8999999761581421,
+      "heavyThrow": 0.8999999761581421
+    },
+    "Mr. Game & Watch": {
+      "itemThrow": 1,
+      "heavyThrow": 0.8999999761581421
+    },
+    "Ganondorf": {
+      "itemThrow": 0.8999999761581421,
+      "heavyThrow": 1
+    },
+    "Roy": {
+      "itemThrow": 1,
+      "heavyThrow": 1
+    }
+  },
+  "items": {
+    "7": {
+      "name": "Mr. Saturn (ItCo common item 7)",
+      "throwSpeedMul": 0.8199999928474426,
+      "fall": 0.07400000095367432,
+      "fallMax": 1.2000000476837158
+    },
+    "12": {
+      "name": "Beam Sword (ItCo common item 12)",
+      "throwSpeedMul": 1,
+      "fall": 0.07999999821186066,
+      "fallMax": 2
+    },
+    "58": {
+      "name": "Link's bomb (PlLk.dat article 0)",
+      "throwSpeedMul": 0.5199999809265137,
+      "fall": 0.04800000041723251,
+      "fallMax": 2.299999952316284
+    },
+    "59": {
+      "name": "Young Link's bomb (PlCl.dat article 0)",
+      "throwSpeedMul": 0.5,
+      "fall": 0.04899999871850014,
+      "fallMax": 2.299999952316284
+    },
+    "99": {
+      "name": "Peach's turnip (PlPe.dat article 1)",
+      "throwSpeedMul": 0.6000000238418579,
+      "fall": 0.050999999046325684,
+      "fallMax": 1.7999999523162842
+    }
+  }
+}
