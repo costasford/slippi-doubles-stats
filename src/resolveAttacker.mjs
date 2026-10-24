@@ -236,7 +236,10 @@ const KNOCKED_LOOSE = [];
 // fighter taking hits halved (commandCaptured; SDS_NO_COMMAND_CAPTURE_HALVED=1). And a Sheik's needle bouncing off its
 // victim's body where its owner's record says it landed (needleOnBody; SDS_NO_NEEDLE_BODY=1), and the stale table pushing a
 // shot that landed as the second of two hits on one frame (src/staleMoves.mjs, staleSecondShot;
-// SDS_NO_STALE_SECOND_SHOT=1). Nothing is gated on it at the moment.
+// SDS_NO_STALE_SECOND_SHOT=1). And projectiles among the two-source split's sources (splitProjectileOptions;
+// SDS_NO_SPLIT_PROJECTILES=1), a thrown body's tip hit read by the phantom rules (phantomExactFits;
+// SDS_NO_THROWN_BODY_PHANTOM=1), and Sheik's chain, its hitboxes carried through its states (SHEIK_CHAIN_CARRY in
+// src/framedata.mjs; SDS_NO_SHEIK_CHAIN=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -5586,6 +5589,26 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       if (damageFitsExactly(damage, damages, factors, 0.5 * (held && !holding ? HELD_DAMAGE_SCALE : 1), SMASH_MOVE_IDS.includes(moveId)) || phantomFloorFits(damage, damages, factors, held && !holding)) fits.add(otherIdx);
     }
   }
+  // A thrown body's tip hit: the body's hitbox, THROWN_BODY_DAMAGE, is a hitbox like
+  // any, credited to its thrower (resolveViaThrownBody), and a tip of it logs half its whole damage and lands it as the
+  // freeze runs out (ftColl_80076ED8, ft/ftcoll.c at 79b13a3). 20250417T213122 f9387: a Marth's forward throw let a Marth
+  // go on f9383 beside a shielding Jigglypuff, who froze 4 without damage, her record moving to the thrower -- a half of
+  // 3 freezes 4 -- and 3.00 landed on her on f9387 as that freeze ran out, the record naming the thrower. The flyer's
+  // own fighter is no candidate above: thrown, it is in no move. The thrower is throwerOf's: thrown within its lookback
+  // and still fast enough to be a hitbox. Measured over the whole collection (SDS_EXPERIMENTS=thrown-body-phantom,
+  // .cache/full-spc against .cache/full-ssnd, beside split-projectiles and sheik-chain-carry, each changed answer put to its
+  // change), every answer compared: f9387 answered -- flinchless 3,481 / 0, 2 open -> 3,482 / 0, 1 open -- and no other
+  // answer changed anywhere. SDS_NO_THROWN_BODY_PHANTOM=1 turns it off.
+  if (process.env.SDS_NO_THROWN_BODY_PHANTOM !== "1") {
+    for (const flyerIdx of playerIndices) {
+      if (flyerIdx === victimIndex) continue;
+      const flyer = frames[start].players[flyerIdx]?.post;
+      if (!flyer || Math.hypot(flyer.positionX - victimThen.positionX, flyer.positionY - victimThen.positionY) > MOVE_HIT_FRAME_RADIUS) continue;
+      const thrower = throwerOf(frames, start, flyerIdx, playerIndices);
+      if (thrower == null || thrower === victimIndex || fits.has(thrower)) continue;
+      if (damageFitsExactly(damage, [THROWN_BODY_DAMAGE], [1], 0.5 * (held ? HELD_DAMAGE_SCALE : 1), false)) fits.add(thrower);
+    }
+  }
   return fits;
 }
 
@@ -6506,6 +6529,97 @@ function hitlagForWhole(D, electric, crouching) {
   const scaled = Math.trunc(base * (electric ? ELECTRIC_HITLAG : 1));
   return crouching ? Math.trunc(scaled * (2 / 3)) : scaled;
 }
+// Projectiles as the split's sources. The split's candidates were the fighters who
+// froze afresh or clanked, read at their attack, and its own record says what that leaves out: "an item or
+// projectile" (OUTSTANDING.md 2e, "Not split, and why"). 20260713T151014 f4959: a Falco's laser and a Fox's jab took a
+// Jigglypuff together, 6.40, freezing her 4 where one hit of 6 freezes 5; the trade rule gave it to the Fox, whose jab
+// deals 4 at most, and the record names the Falco -- the laser's knockback, set by its weight-set 5, 24.1 on her
+// against the jab's 21.4. 20260722T104617 f10193: a Falco's down-throw shot and a Sheik's needle on a Luigi, 1.82 and
+// 3.00, the freeze 6 the needle's whole 3 times the shot's electric 1.5, the shot the larger knockback (its base 30).
+// A spent projectile is a source where the game says it landed: a laser vanishing with its beam on the victim
+// (inLaserBeam), a needle bouncing within NEEDLE_HIT_RADIUS of their feet, and its owner's lastAttackLanded turning to
+// its move on the frame (an item's hit writes it, ftColl_80078998 through ftColl_800763C0, ft/ft_0763.c at 79b13a3).
+// Its damage is its hitbox's as made, staled then (projectileBase, factorAt); its knockback its hitbox's, read off the
+// disc: Falco's and Fox's lasers PlFc.dat and PlFx.dat article 0, the Blaster's shot state 0 and a throw's state 1
+// (scripts/read-reflection-data.mjs); Sheik's thrown needle PlSk.dat article 0, description 0
+// (scripts/read-item-scripts.mjs). A throw's shot fired and landed on the frame never reaches the item list: its
+// Blaster beside the victim on a frame the throw fires (throwFiresNow, resolveViaThrowLaser), staled by the throw
+// before it first landed (a shot takes the throw's attack, it_8027B070). And where a projectile is a source and no
+// candidate's one hit deals the whole sum, the split is asked whatever the freeze says: two hits landed. Measured over the
+// whole collection (SDS_EXPERIMENTS=split-projectiles, .cache/full-spc against .cache/full-ssnd, beside
+// thrown-body-phantom and sheik-chain-carry, each changed answer put to its change by re-running it under each alone,
+// .cache/debug/attribute.mjs), every answer compared: f4959 fixed and f10193 answered, and sixteen right answers moved
+// to the split from the launch rules, the trade rule and move timing -- six over the scoreable replays, three over
+// replays 1-600, seven over the older ones -- the same player each; nothing anywhere turned wrong or open.
+// SDS_NO_SPLIT_PROJECTILES=1 turns it off.
+function splitProjectiles() {
+  return process.env.SDS_NO_SPLIT_PROJECTILES !== "1";
+}
+const SPLIT_PROJECTILE_BOXES = {
+  [FALCO_LASER_ITEM]: {
+    0: { knockbackGrowth: 100, weightSetKnockback: 5, baseKnockback: 0, element: "normal" },
+    1: { knockbackGrowth: 100, weightSetKnockback: 0, baseKnockback: 30, element: "electric" },
+  },
+  [FOX_LASER_ITEM]: {
+    0: { knockbackGrowth: 0, weightSetKnockback: 0, baseKnockback: 0, element: "normal" },
+    1: { knockbackGrowth: 0, weightSetKnockback: 0, baseKnockback: 0, element: "electric" },
+  },
+  [SHEIK_NEEDLE_ITEM]: { 0: { knockbackGrowth: 34, weightSetKnockback: 0, baseKnockback: 24, element: "slash" } },
+};
+const SPLIT_THROW_SHOT = { Fox: { typeId: FOX_LASER_ITEM, blaster: 74 }, Falco: { typeId: FALCO_LASER_ITEM, blaster: 75 } };
+function splitProjectileOptions(frames, frameNumber, victimIndex, playerIndices, characterByIndex, vNow, vWas) {
+  const out = new Map();
+  const add = (owner, option) => {
+    if (!out.has(owner)) out.set(owner, []);
+    out.get(owner).push(option);
+  };
+  const frame = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  const after = new Map((frame.items ?? []).map((it) => [it.spawnId, it]));
+  for (const item of prev.items ?? []) {
+    const owner = item.owner;
+    const box = SPLIT_PROJECTILE_BOXES[item.typeId]?.[item.state];
+    if (!box || owner === victimIndex || !playerIndices.includes(owner)) continue;
+    const later = after.get(item.spawnId);
+    const needle = item.typeId === SHEIK_NEEDLE_ITEM;
+    if (needle ? later?.state !== NEEDLE_BOUNCED_STATE : !!later) continue;
+    const reached = needle ? Math.hypot(later.positionX - vNow.positionX, later.positionY - vNow.positionY) <= NEEDLE_HIT_RADIUS : inLaserBeam(frames, frameNumber, item, vWas);
+    if (!reached) continue;
+    const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+    if (!spawn || spawn.owner !== owner) continue;
+    const oNow = frame.players[owner]?.post;
+    const oWas = prev.players[owner]?.post;
+    if (!oNow || !oWas || oNow.lastAttackLanded === oWas.lastAttackLanded || oNow.lastAttackLanded !== spawn.moveId) continue;
+    let base = projectileBase(item.typeId, spawn.moveId);
+    let madeAt = spawn.frame;
+    if (item.typeId === FOX_LASER_ITEM && spawn.moveId === BLASTER_MOVE && frameNumber - spawn.frame >= FOX_LASER_LATE_AGE) {
+      base = FOX_LASER_LATE_DAMAGE;
+      madeAt = spawn.frame + FOX_LASER_LATE_AGE;
+    }
+    if (base == null) continue;
+    const f = staleMoves.factorAt(frames, madeAt, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId);
+    if (f != null) add(owner, { lo: Math.fround(base * f), box: { ...box, damage: base }, charge: 1 });
+  }
+  for (const owner of playerIndices) {
+    if (owner === victimIndex) continue;
+    const info = infoFor(characterByIndex?.get(owner));
+    const shot = info ? SPLIT_THROW_SHOT[info.name] : null;
+    if (!shot || !throwShotFrames() || !throwFiresNow(frames, frameNumber, owner, info.name)) continue;
+    const blaster = (prev.items ?? []).find((it) => it.typeId === shot.blaster && it.owner === owner);
+    if (!blaster || Math.hypot(blaster.positionX - vWas.positionX, blaster.positionY - vWas.positionY) > THROW_LASER_RADIUS + THROW_SHOT_SPEED[shot.blaster]) continue;
+    const was = prev.players[owner].post;
+    const moveId = moveIdOf(info.name, was.actionStateId);
+    if (moveId == null || moveId === 1) continue;
+    const factors = [
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, moveId, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, moveId),
+    ].filter((f) => f != null);
+    const box = { ...SPLIT_PROJECTILE_BOXES[shot.typeId][THROW_SHOT_STATE], damage: 2 };
+    for (const f of factors) add(owner, { lo: Math.fround(2 * f), box, charge: 1 });
+  }
+  return out;
+}
+
 function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   if (process.env.SDS_NO_TWO_SOURCE_SPLIT === "1") return null;
   const frame = frames?.[frameNumber];
@@ -6537,7 +6651,7 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
       const froze = playerIndices.filter((j) => j !== victimIndex && P(frame, j) && P(prev, j) && freshHitlag(P(frame, j), P(prev, j)) && !(hitDamage(P(frame, j), P(prev, j)) > 0.001));
       return froze.length >= 2 && froze.every((j) => P(frame, j).hitlagRemaining < hitlagForWhole(lowerWhole(sum), false, false));
     })();
-  if (!(vNow.hitlagRemaining < plainOne) && !electricFreeze && !byAttackers) return null;
+  if (!splitProjectiles() && !(vNow.hitlagRemaining < plainOne) && !electricFreeze && !byAttackers) return null;
   const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
   if (weight == null) return null;
   const percent = Math.trunc(vWas.percent) + sum;
@@ -6584,6 +6698,13 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     const options = [];
     for (const box of boxes) for (const f of factors) options.push({ lo: Math.fround(box.damage * f), box, charge });
     if (options.length) hits.set(j, options);
+  }
+  if (splitProjectiles()) {
+    const shots = splitProjectileOptions(frames, frameNumber, victimIndex, playerIndices, characterByIndex, vNow, vWas);
+    for (const [owner, options] of shots) hits.set(owner, [...(hits.get(owner) ?? []), ...options]);
+    // Where a projectile is a source and no candidate's one hit deals the whole sum: two hits, whatever the freeze says.
+    const noneAlone = shots.size > 0 && hits.size >= 2 && [...hits.values()].every((options) => options.every((o) => o.lo * o.charge < sum - EXACT_DAMAGE_TOLERANCE));
+    if (!(vNow.hitlagRemaining < plainOne) && !electricFreeze && !byAttackers && !noneAlone) return null;
   }
   if (electricFreeze && ![...hits.values()].some((options) => options.some((o) => o.box.element === "electric"))) return null;
   const candidates = [...hits.keys()];

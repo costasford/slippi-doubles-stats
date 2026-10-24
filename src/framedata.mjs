@@ -1387,9 +1387,37 @@ const HIT_STATES = {
   Jigglypuff: { 362: { from: [350, 358], windows: [{ start: 0, end: 0 }], damage: { min: 1, max: 18 } } },
   Luigi: { 352: { from: [353, 354], windows: [{ start: 0, end: 0 }], damage: { min: 5, max: 26 } } },
 };
+// Sheik's chain: its hitboxes carried through the chain's states. Read off the decomp (ftseakspecials.c at 79b13a3) and the
+// disc. SpecialSStart (349) and SpecialAirSStart (352) make the chain's hitboxes on their frame 22 -- 5 at the tip, 3
+// behind it (PlSk.dat, the disc tables) -- and no script clears them; the chain item moves them onto its links each frame
+// (ftSk_SpecialS_UpdateHitboxes, called from itseakchain.c, writes x914[hitbox_id]'s position), so the hit is Sheik's
+// own. And every change of state the chain makes keeps them: into SpecialS (350) and SpecialAirS (353), and into the
+// ends (351, 354), with Ft_MF_SkipHit, and between the ground and air versions with transition_flags, which carry it.
+// So 350, 351, 353 and 354 have the start's hitboxes out at every counter, where the disc tables give them none and
+// the census filed 20250418T224533 f6152 -- a Sheik in 351 on its counter 28 hitting a Fox for 3.00, the chain item
+// gone the frame before -- as a data gap. Counted (scripts/probe-state-hits.mjs, every replay, the game's lastHitBy as
+// the attacker, 23 Oct 2026): 154 hits in 350, 100 in 351, 18 in 353 and 9 in 354, at counters 0 to 34, every one a 3
+// or a 5 or one of them staled (2.73, 4.55, 2.49, 2.79) but for four of 1 -- three in 351, one in 353 -- not read. Measured over the whole collection
+// (SDS_EXPERIMENTS=sheik-chain-carry, .cache/full-spc against .cache/full-ssnd, beside split-projectiles and
+// thrown-body-phantom, each changed answer put to its change by re-running it under each alone), every answer compared:
+// f6152 answered, and two open hits over the replays scored against lastHitBy (20221221T231506 f89, 20230107T203006
+// f984), and 102 right answers moved, every one a Sheik's -- 94 from the freeze rule to exact damage, the rest from the
+// contested signature, projectile proximity and the trade rule -- the same player each; nothing anywhere turned wrong or
+// open. SDS_NO_SHEIK_CHAIN=1 turns it off.
+const SHEIK_CHAIN_CARRY = {
+  Sheik: {
+    350: { from: [349], windows: [{ start: 0, end: MEASURED_NO_LOOP - 1 }], damage: { min: 3, max: 5 } },
+    351: { from: [349], windows: [{ start: 0, end: MEASURED_NO_LOOP - 1 }], damage: { min: 3, max: 5 } },
+    353: { from: [352], windows: [{ start: 0, end: MEASURED_NO_LOOP - 1 }], damage: { min: 3, max: 5 } },
+    354: { from: [352], windows: [{ start: 0, end: MEASURED_NO_LOOP - 1 }], damage: { min: 3, max: 5 } },
+  },
+};
+const sheikChainCarry = () => process.env.SDS_NO_SHEIK_CHAIN !== "1";
 function carriedHitboxState(characterName, actionStateId) {
   const hitState = process.env.SDS_NO_HIT_STATE !== "1" ? HIT_STATES[characterName]?.[actionStateId] : null;
   if (hitState) return hitState;
+  const chain = sheikChainCarry() ? SHEIK_CHAIN_CARRY[characterName]?.[actionStateId] : null;
+  if (chain) return chain;
   if (process.env.SDS_NO_MISSILE_FLIGHT === "1") return null;
   return CARRIED_HITBOX_STATES[characterName]?.[actionStateId] ?? null;
 }

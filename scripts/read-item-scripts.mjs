@@ -25,6 +25,7 @@
 // charge shot's and missile's figures were inside their arrays and stand.)
 //
 // Usage: node scripts/read-item-scripts.mjs <disc image> <fighter file, e.g. PlSs.dat> <article>:<count> [...]
+// or the common items' archive, ItCo.usd, its articles numbered by item kind: ItCo.usd 12:5 is the Beam Sword.
 // e.g. node scripts/read-item-scripts.mjs <iso> PlSs.dat 0:2 1:9 2:4
 import fs from "node:fs";
 
@@ -80,8 +81,11 @@ const u32 = (o) => data.readUInt32BE(DATA + o);
 const f32 = (o) => data.readFloatBE(DATA + o);
 const valid = (o) => o > 0 && o + 4 <= dataEnd;
 const ftData = [...roots].find(([n]) => n.startsWith("ftData"))?.[1];
-if (ftData == null) {
-  console.error(`${fileName} has no ftData root`);
+// Or the common items (ItCo.usd on a US disc, ItCo.dat): the itPublicData root's common_items, +4 (Item_r13_Data,
+// it/types.h at 79b13a3), an Article per item kind (it/forward.h: 12 the Beam Sword), read as a fighter's are.
+const publicData = roots.get("itPublicData");
+if (ftData == null && publicData == null) {
+  console.error(`${fileName} has no ftData root and no itPublicData`);
   process.exit(1);
 }
 
@@ -141,7 +145,7 @@ function walk(start, out, depth = 0, seen = new Set()) {
   }
 }
 
-const items = u32(ftData + 0x48);
+const items = ftData != null ? u32(ftData + 0x48) : u32(publicData + 4);
 console.log(`${header.subarray(0, 6).toString("latin1")} ${fileName}`);
 for (const [n, count] of articleArgs.map((a) => a.split(":").map(Number))) {
   const article = u32(items + 4 * n);
