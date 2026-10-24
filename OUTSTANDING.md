@@ -116,7 +116,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 |---|---|---|---|
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,522 / 2, 1 open | **3,482 / 0**, 1 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,280 / 7, 23 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,282 / 5, 23 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -533,22 +533,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-tlbd`, `.cache/ledger-full-tlbd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-ptsd`, `.cache/ledger-full-ptsd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | – | – | – | 0 | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | – | 1 | – | 1 | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | – | – | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 2 | 1 | – / 1 | 4 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | – | – | – | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | – | 1 | – | 1 | 1 | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | – | – | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 2 | 1 | – / 1 | 4 | 4 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 **The older replays' residue, with the scoreable one down to four** (23 Oct 2026). Of the four left above, three are a
 move landing farther out than the reach the rules allow it, which only the hitboxes' real positions could speak for
@@ -558,7 +558,8 @@ carry the record are the larger residue now: 33 labelled errors scored against `
 (`.cache/answers-sfld`, `.cache/answers-older-sfld`: every answer whose `lastHitBy` disagrees), put into a pseudo-arm
 by `scripts/older-residue.mjs sfld` (`.cache/older-sfld/instance-errors.json`) and classed by the same census (`.cache/ledger-older-sfld.txt`): item 10,
 twoHits 5, guessIdle 5, throw 4, guessBusy 3, noFreeze 2, dataGap 2, inFlight 1, not understood 1 — **31** since,
-the throws 4 → 2 (2e, "A Fox's throw shots on a bystander and on a release"; `.cache/ledger-older-tlbd.txt`). Its truth is the
+the throws 4 → 2 (2e, "A Fox's throw shots on a bystander and on a release"; `.cache/ledger-older-tlbd.txt`), and **29**
+since, an item and a guess (2d, "Peach's Toad, a prop, and its spore's 3"; `.cache/ledger-older-ptsd.txt`). Its truth is the
 record's attacker as `lastHitBy` holds it — the hit the game credited, `ftColl_8007861C` writing it on every credited
 hit — not the attack-instance record the scoreable ledger uses.
 
@@ -1118,6 +1119,9 @@ or the rules learn them.
 78. **A Fox's throw shots on a bystander and on a release** (23 Oct 2026; 2e), and the older replays' residue listed
    (`scripts/older-residue.mjs`, What remains). Two of its errors fixed (f6619, f383) and an open hit answered over the
    older replays; the residue 33 → 31; the scoreable figures unmoved.
+79. **Peach's Toad, a prop, and its spore's 3** (24 Oct 2026; 2d). Two errors fixed over replays 1-600, **92,282 / 5**;
+   the older residue 31 → 29. And measured worse and deleted: a thrown fighter's freeze read as their own body's on the
+   release frame, and exact damage held to the freeze its fit would give (2e).
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3309,6 +3313,24 @@ reason, each to the same player; over the older replays two more so. Nothing any
 `SDS_NO_CAPE_PROP=1` turns it off. The sheet's line in the projectile table's comment is marked superseded where it
 stands.
 
+
+### Peach's Toad, a prop, and its spore's 3 — shipped
+
+*23 Oct 2026, from the older replays' residue.* Peach's counter holds up her Toad, `PlPe.dat` article 3
+(`It_Kind_Peach_Toad`, the replays' 104; `it/forward.h` and `ftpeach.c` at 79b13a3), whose two states play two
+descriptions (`itpeachtoad.c`'s `it_803F7528`) carrying no script at all; what the counter hits with is its spore,
+article 4 (`It_Kind_Peach_ToadSpore`, 111), one hitbox of 3 — angle 80, base 80 — cleared on its frame 12
+(`scripts/read-item-scripts.mjs PlPe.dat 3:2 4:2`). So the Toad is a prop, as the cape and the sheet are (above): it goes
+when its Peach is hit out of the counter, and vanishes on frames it hit nothing. 20221217T213217 f1972: a Jigglypuff's
+forward smash on its frame 12 took a Peach in her counter and a Marth beside her for 16.00 each, the Peach's Toad
+vanishing, and the item rule gave the Marth's to the Peach. And the spore had no figure: 20221221T163443 f27, a Falco
+took 3.00 beside a Peach's spore, the record naming the Peach, and exact damage gave it to the other Falco. **Built:**
+the Toad among the props (`PROP_ITEMS`), and the spore's 3 in `PROJECTILE_DAMAGES`. Measured
+(`SDS_EXPERIMENTS=toad-prop,peach-spore`, `.cache/full-pts` against `.cache/full-tlbd`), every answer compared: f1972
+and f27 fixed, over replays 1-600, and 44 right answers moved, the same player each — the spores' hits from the item
+rule to exact damage, hits beside a Toad from projectile proximity to the contested signature; nothing anywhere turned
+wrong or open. Made the default (`.cache/full-ptsd`); `SDS_NO_TOAD_PROP=1` and `SDS_NO_PEACH_SPORE=1` turn them off.
+
 ### A projectile on a thrown fighter as the throw lets go — shipped
 
 *20 Oct 2026, from the items.* 20260722T115750 f4913: a Sheik's down throw let go of a Peach on its frame 36 as a
@@ -4557,6 +4579,21 @@ are what the ceiling still decides on, and what widening the split would take fr
 candidates since (23 Oct 2026), where the game says they landed: "Projectiles among the split's sources", below —
 sixteen right answers moved to it, and no answer anywhere turned wrong or open.*
 
+### Exact damage held to the freeze its fit would give — measured, not built
+
+*23 Oct 2026, from the older replays' residue.* 20221222T154109 f100: a Fox's down aerial, 2, and a Jigglypuff's
+forward aerial, 10, took a Luigi at the game's start, 12.00, freezing him 6 — the 10's — where one hit of 12 freezes
+7; the record names the Fox, and exact damage gave it to the Jigglypuff, her clean 12 at 1.00 fitting the sum. A
+frame-wide test (the freeze shorter than one hit of the sum at either reading of its whole number, as the item
+signature defers) let it stand, as the lower reading — a staled 12 landing a hair under — freezes 6. Read per fit
+instead — the fit's own landed damage, the hitbox at its factor, truncated, giving the victim's freeze, 1.5 times for an
+electric move and two thirds crouched, asked of a victim frozen afresh and not held — it was measured
+(`SDS_EXPERIMENTS=exact-two-hits`, `.cache/full-rbx` against `.cache/full-tlbd`, each changed answer put to its change):
+f100 and 20220728T221108 f8857 fixed, three errors made (20250421T204548 f7160; 20221226T145245 f3813, 20230110T212240
+f4502), and some 1,800 right answers moved off exact damage to move timing and the throw rule. The freeze turned a fit
+down on far more frames than had two hits on them; which of its readings misleads there is not read. Deleted, its
+numbers recorded in `resolveViaExactDamage`.
+
 ### An exact knockback tie goes to the lower index — shipped
 
 *15 Oct 2026, from the ledger's two hits on one frame.* `resolveViaTwoSourceSplit` declined a split whose two
@@ -5510,6 +5547,20 @@ damage, read as the thrower's. Measured (`SDS_EXPERIMENTS=thrown-body-phantom`, 
 answer compared: f9387 answered — flinchless **3,481 / 0, 2 open → 3,482 / 0, 1 open** — and no other answer changed
 anywhere. Made the default (`.cache/full-spcd`, identical answer for answer); `SDS_NO_THROWN_BODY_PHANTOM=1` turns it
 off.
+
+### A thrown fighter frozen by their own body on the release frame — measured, not built
+
+*23 Oct 2026, from the older replays' residue.* 20230111T153656 f7744: an Ice Climbers' forward throw let a Sheik go into
+the climbers' Ness, 6.00 credited to the climbers, and the Sheik, taking the release's 4.75, froze 5 — what a hit of 6
+freezes its dealer — her `lastAttackLanded` turning to 1, the body's. The release rule reads a fresh freeze on the
+thrown fighter as a hit on them, and a Ness item that vanished beside her took the answer. Reading that freeze as the
+body's, the release alone — the flyer's record turning to 1, a fighter beside them taking the body's 6 (3 held), their
+freeze 5, nobody else frozen afresh unhurt — was measured (`SDS_EXPERIMENTS=release-body-freeze`, `.cache/full-rbx`
+against `.cache/full-tlbd`, beside the next, each changed answer put to its change): f7744 fixed, and seven right
+answers turned wrong, every one the throw rule's where the release-and-hit reading or the thrown body had had them
+(20250420T223018 f151, 20260713T142446 f4857, 20260716T184644 f1583 over the scoreable replays; 20220426T165445 f9713,
+20221226T141844 f726, 20230109T144704 f7941, 20220510T170036 f4778 over the older). There the freeze was the body's
+and a hit's at once. Deleted, its numbers recorded in `resolveViaThrowRelease`.
 
 ### A holder knocked into a damage state unhurt was not credited — shipped
 

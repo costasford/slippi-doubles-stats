@@ -243,8 +243,9 @@ const KNOCKED_LOOSE = [];
 // (THROWN_COMMON_ITEMS; SDS_NO_THROWN_SWORD=1), and a Bowser's flame a hit's projectile only while its hitbox lives
 // (src/staleMoves.mjs, FLAME_HITBOX_LIFETIME; SDS_NO_STALE_FLAME_LIFE=1). And the throw-laser rule taking a bystander
 // thrown by somebody else within its look-back (SDS_NO_THROW_LASER_BYSTANDER=1), and a Fox's unseen throw shot on a
-// thrown fighter as the throw lets go (resolveViaReleaseProjectile; SDS_NO_RELEASE_THROW_SHOT=1). Nothing is gated on
-// it at the moment.
+// thrown fighter as the throw lets go (resolveViaReleaseProjectile; SDS_NO_RELEASE_THROW_SHOT=1). And Peach's Toad a prop
+// (PROP_ITEMS; SDS_NO_TOAD_PROP=1), and her Toad's spore's 3 (PROJECTILE_DAMAGES; SDS_NO_PEACH_SPORE=1). Nothing is gated
+// on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -978,7 +979,17 @@ function isStuckNeedle(item) {
 // to another rule, each to the same player, four of them the freeze rule for the same reason; over
 // the older replays two more so. Nothing anywhere turned wrong or open. SDS_NO_CAPE_PROP=1 turns it
 // off.
-const PROP_ITEMS = [83, 84];
+// And Peach's Toad, the one her counter (Peach's neutral special) holds up: PlPe.dat's article 3, It_Kind_Peach_Toad, the
+// replays' 104 (it/forward.h at 79b13a3; ftpeach.c loads it so), whose two states play two descriptions (itpeachtoad.c's
+// it_803F7528) that carry no script at all (scripts/read-item-scripts.mjs, 23 Oct 2026). What the counter hits with is its
+// spore, article 4 (It_Kind_Peach_ToadSpore, 111), one hitbox of 3 for its first 12 frames. The Toad goes when its Peach
+// is hit out of the counter, so it vanishes on frames it hit nothing: 20221217T213217 f1972, a Jigglypuff's forward smash
+// took a Peach in her counter and a Marth beside her for 16.00 each, the Peach's Toad vanishing, and the item rule gave
+// the Marth's to the Peach. Measured over the whole collection (SDS_EXPERIMENTS=toad-prop,peach-spore, .cache/full-pts against
+// .cache/full-tlbd), every answer compared: f1972 and f27 fixed, over replays 1-600, and 44 right answers moved, the same
+// player each -- the spores' hits from the item rule to exact damage, and hits beside a Toad from projectile proximity to
+// the contested signature; nothing anywhere turned wrong or open. SDS_NO_TOAD_PROP=1 turns it off.
+const PROP_ITEMS = [83, 84, ...(process.env.SDS_NO_TOAD_PROP !== "1" ? [104] : [])];
 function isProp(item) {
   return process.env.SDS_NO_CAPE_PROP !== "1" && PROP_ITEMS.includes(item.typeId);
 }
@@ -3587,6 +3598,15 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices,
   // compared: replays 3000-5356 352,214 / 24 -> 352,216 / 22, f8754 and 20220520T165849 f7059 fixed; 128 right answers
   // moved here, the same player each, 85 of them the two-hit launch's; labelled, replays 1-600 and 600-1700 unchanged,
   // and nothing anywhere turned wrong or open. SDS_NO_RELEASE_AND_OTHER_HIT=1 turns it off.
+  // Measured and deleted (23 Oct 2026): reading the thrown fighter's fresh freeze on the release frame as their own body's
+  // landing, the release alone -- their lastAttackLanded turning to 1, a fighter beside them taking THROWN_BODY_DAMAGE,
+  // their freeze the 5 a hit of 6 freezes its dealer, nobody else frozen afresh unhurt. Prompted by 20230111T153656 f7744,
+  // an Ice Climbers' forward throw letting a Sheik go into the climbers' Ness (6.00), the Sheik frozen 5 and the release
+  // given to a Ness item. SDS_EXPERIMENTS=release-body-freeze, .cache/full-rbx against .cache/full-tlbd, beside
+  // exact-two-hits, each changed answer put to its change: f7744 fixed, and seven right answers turned wrong, every one
+  // the throw rule's where the release-and-hit reading or the thrown body had had them -- 20250420T223018 f151,
+  // 20260713T142446 f4857 and 20260716T184644 f1583 over the scoreable replays, 20220426T165445 f9713, 20221226T141844
+  // f726, 20230109T144704 f7941 and 20220510T170036 f4778 over the older ones: there the freeze was the body's and a hit's.
   if (process.env.SDS_NO_RELEASE_AND_OTHER_HIT !== "1" && freshHitlag(now, before)) {
     const throwerInfo = infoFor(characterByIndex?.get(thrower));
     const animation = throwerInfo && throwLetGo(frames, frameNumber, thrower, throwerInfo.name) === true ? throwerAnimation(frames, frameNumber, thrower) : null;
@@ -4852,6 +4872,11 @@ const PROJECTILE_DAMAGES = {
   "Mr. Game & Watch": { 124: [6] },
   Yoshi: { 86: [10, 12] },
 };
+// Peach's Toad's spore, 3 (PlPe.dat article 4, description 0: one hitbox of 3, angle 80, base 80, cleared on its frame 12;
+// scripts/read-item-scripts.mjs, 23 Oct 2026). 20221221T163443 f27: a Falco took 3.00 beside a Peach's spore, the record
+// naming the Peach, and exact damage, with no figure for the spore, gave it to the other Falco. Measured beside Toad's
+// prop, above. SDS_NO_PEACH_SPORE=1 turns it off.
+if (process.env.SDS_NO_PEACH_SPORE !== "1") PROJECTILE_DAMAGES.Peach[111] = [3];
 // What the projectiles with no single figure can deal, for ruling them in
 // rather than out. Samus's charge shot is 3% to 25% by how long it was held
 // ("nsdmg", and 3, 5, 8, 11, 14, 18, 21 and 25 all show up over 700 replays);
@@ -5401,6 +5426,15 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       fits.add(otherIdx);
     }
   }
+  // Measured and deleted (23 Oct 2026): turning down a fighter's fit whose own landed damage -- the hitbox at its factor,
+  // truncated -- would freeze the victim otherwise than they froze (1.5 times for an electric move, two thirds crouched),
+  // asked of a victim frozen afresh and not held. Prompted by 20221222T154109 f100, a Fox's down aerial and a Jigglypuff's
+  // forward aerial on a Luigi, 12.00 freezing 6, which exact damage gave the Jigglypuff's clean 12. SDS_EXPERIMENTS=
+  // exact-two-hits, .cache/full-rbx against .cache/full-tlbd, beside release-body-freeze, each changed answer put to its
+  // change: f100 and 20220728T221108 f8857 fixed, and three errors made -- 20250421T204548 f7160 over the scoreable replays,
+  // 20221226T145245 f3813 and 20230110T212240 f4502 over the older ones -- with some 1,800 right answers moved off exact
+  // damage to move timing and the throw rule. The freeze turned the fit down on far more frames than had two hits on them;
+  // which of its readings misleads is not read.
   // A throw's release deals its damage without freezing the thrower, so the
   // one throwing this player is a suspect of its own: a Marth's back throw for
   // 10 went to the other Marth, mid-attack beside them, for want of one.
