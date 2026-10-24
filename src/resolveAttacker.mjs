@@ -258,7 +258,9 @@ const KNOCKED_LOOSE = [];
 // bombUnstaled; SDS_NO_BOMB_FIGURE=1). And a held item thrown and landing on one frame at its thrower's speed, read off the
 // disc (throwSpeedOf, src/data/item-throw.json), and Mr. Saturn among the thrown items (SDS_NO_THROW_SPEED=1). And a held
 // bomb thrown on the frame it lands measured from where it shows then (SDS_NO_BOMB_HELD_POSITION=1), and the climbers'
-// throws read under their disc name, Popo (THROW_RELEASE_NAMES; SDS_NO_IC_RELEASE=1). Nothing is gated on it at the moment.
+// throws read under their disc name, Popo (THROW_RELEASE_NAMES; SDS_NO_IC_RELEASE=1), and their item throws so too
+// (SDS_NO_IC_ITEM_THROW=1). And a held or thrown fighter hit by their own bomb going off, the hit theirs (ownBombOnHeld;
+// SDS_NO_OWN_BOMB_HELD=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1437,7 +1439,11 @@ function throwSpeedOf(frames, frameNumber, ownerIdx, characterByIndex, typeId) {
   if (process.env.SDS_NO_THROW_SPEED === "1") return null;
   const item = itemThrowData.items[typeId];
   const name = infoFor(characterByIndex?.get(ownerIdx))?.name;
-  const fighter = name ? itemThrowData.fighters[name] : null;
+  // The file keys the climbers as Popo, as throw-release.json does (THROW_RELEASE_NAMES). Measured
+  // (SDS_EXPERIMENTS=ic-item-throw, .cache/full-obic2 against .cache/full-bhicd, both scored sets): no answer changed --
+  // a climbers' Popo throwing an item from the hand onto a fighter on the same frame is not in the collection -- made the
+  // default as the read the data asks for. SDS_NO_IC_ITEM_THROW=1 turns it off.
+  const fighter = name ? itemThrowData.fighters[process.env.SDS_NO_IC_ITEM_THROW !== "1" ? (THROW_RELEASE_NAMES[name] ?? name) : name] : null;
   if (!item || !fighter) return null;
   for (const t of [frameNumber - 1, frameNumber]) {
     const motion = itemThrowData.motions[frames?.[t]?.players[ownerIdx]?.post?.actionStateId];
@@ -5356,6 +5362,27 @@ function bombFigure(characterName, typeId) {
 // A thrown or dropped bomb lands unstaled; its callers add 1 to the factors they read it at.
 // And a bomb held (state 0) and thrown on the frame it lands, at its thrower's speed (throwSpeedOf), thrown too.
 const BOMB_HELD = 0;
+function ownBombOnHeld(frames, frameNumber, victimIndex) {
+  const now = frames[frameNumber]?.players[victimIndex]?.post;
+  const before = frames[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before || !(hitDamage(now, before) > 0)) return false;
+  const held = (s) => inRange(s, HELD_RANGE) || THROWN_STATES.includes(s);
+  if (!held(before.actionStateId) && !held(now.actionStateId)) return false;
+  // A bomb's hit freezes its victim, where a throw's release, landing on a held fighter as often, freezes nobody.
+  if (!freshHitlag(now, before)) return false;
+  const damage = hitDamage(now, before);
+  return (frames[frameNumber - 1].items ?? []).some((item) => {
+    if (BOMB_CONTACT[item.typeId] == null || item.owner !== victimIndex || item.state !== BOMB_EXPLODING) return false;
+    // The explosion's hitbox is out on its own frames only: a Link's made on its frame 0 and cleared on 6, a Young Link's
+    // three passes on 2, 5 and 8 (PlLk.dat, PlCl.dat article 0, description 2; scripts/read-item-scripts.mjs), its timer
+    // starting at 80. 20220718T184513 f5531: a Link released from a Fox's up throw, 2.00 -- the release -- beside his own
+    // bomb 21 frames into its explosion, its 4 halved being 2 as well, and unfrozen.
+    if (80 - item.expirationTimer > (item.typeId === LINK_BOMB ? 5 : 8)) return false;
+    if (Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY) > 20) return false;
+    const figure = item.typeId === LINK_BOMB ? PROJECTILE_DAMAGES.Link[LINK_BOMB][0] : 2;
+    return Math.abs(Math.fround(figure * HELD_DAMAGE_SCALE) - damage) <= EXACT_DAMAGE_TOLERANCE;
+  });
+}
 function bombUnstaled(item, throwSpeed = null) {
   return process.env.SDS_NO_BOMB_FIGURE !== "1" && !!item && BOMB_CONTACT[item.typeId] != null && (item.state === BOMB_THROWN || item.state === BOMB_DROPPED || (item.state === BOMB_HELD && throwSpeed != null));
 }
@@ -7373,6 +7400,20 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
   if (isSelfDamage(victimPost, frames?.[frameNumber - 1]?.players?.[victimIndex]?.post)) {
     return { index: victimIndex, method: "self-damage" };
   }
+  // A fighter held or being thrown, hit by their own bomb going off. A bomb hurts its owner, and where the owner is free
+  // the record says so -- lastHitBy names them, which the harness takes as it is -- but a held one's hit leaves lastHitBy
+  // as it was (not traced), and the pairing gave it the holder. Counted (.cache/debug/own-bomb.mjs, every Link and Young
+  // Link game in both scored sets, 24 Oct 2026): beside an owner's own exploding bomb the record names the owner on every
+  // hit of the explosion's figure on a free owner (139 of the record's and 100 of lastHitBy's at 2 and 4, 3 of the
+  // record's at 1.82), and on a held one
+  // the three of 20261014T160203 f45, f48 and f51, a Young Link up-thrown by a Fox taking his bomb's three passes, 1.00 each
+  // -- its 2 halved -- the attack-instance record naming him. Read: a held or thrown victim, their own bomb exploding within
+  // 20 units, the damage its figure halved, unstaled, the victim frozen afresh, the explosion's hitbox out
+  // (ownBombOnHeld). Measured (SDS_EXPERIMENTS=own-bomb-held, .cache/full-obic2 against .cache/full-bhicd, both scored
+  // sets): f45, f48 and f51 fixed, and no other answer changed anywhere. Measured first without the freeze and the
+  // explosion's frames (.cache/full-obic): the three fixed, and a right answer turned wrong -- 20220718T184513 f5531, a
+  // throw's release of 2 beside the victim's own bomb long past its hitbox, unfrozen. SDS_NO_OWN_BOMB_HELD=1 turns it off.
+  if (process.env.SDS_NO_OWN_BOMB_HELD !== "1" && frames && ownBombOnHeld(frames, frameNumber, victimIndex)) return { index: victimIndex, method: "own-item" };
 
   const prevFrame = frames?.[frameNumber - 1];
   const prevPrevFrame = frames?.[frameNumber - 2];
