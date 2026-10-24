@@ -98,8 +98,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > scored against `lastHitBy` two errors fixed and one turned open; and the own pummel read with a striker's half —
 > an error fixed and two open hits answered there; and a throw shot's beam by its own hitboxes, and a Samus bomb's
 > explosion over the 18 frames its hitbox is out: **197,513 / 4, 8 open** labelled; and a dive caught as its diver is
-> launched, and a command grab's captured fighter taking hits halved: **197,515 / 4, 6 open**. The figures in this
-> paragraph are the ones before them.
+> launched, and a command grab's captured fighter taking hits halved: **197,515 / 4, 6 open**; and the stale table
+> pushing a shot that landed as the second of two hits on one frame, and 2d's needle read off the victim's body where its
+> owner's record says it landed: **197,517 / 3, 5 open**. The figures in this paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -109,7 +110,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,515 / 4, 6 open | **3,481 / 0**, 2 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,517 / 3, 5 open | **3,481 / 0**, 2 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,279 / 7, 24 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -528,22 +529,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-tcd`, `.cache/ledger-full-tcd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-ssnd`, `.cache/ledger-full-ssnd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | – | 1 | – / 1 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | 2 | 4 | – | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 4 | 6 | – / 2 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | – | 1 | – / 1 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | 1 | 3 | – | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 3 | 5 | – / 2 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -1084,6 +1085,12 @@ or the rules learn them.
    dive's own slot-1 6, read off the disc. An open hit answered.
 74. **A command grab's captured fighter takes hits halved** (23 Oct 2026; 8h, "The holding bit, read: command grabs").
    Labelled **197,515 / 4, 6 open**.
+75. **A shot as the second of two hits on one frame, pushed; a needle off the body, by the game's record** (23 Oct 2026;
+   2e and 2d). The stale table pushes a shot its shooter's `lastAttackLanded` says landed beside a hit the record names
+   another for, and the needle rule reads a needle off the victim's body where its owner's record turned to it. An error
+   fixed (f5570) and an open hit answered (f2493); labelled **197,517 / 3, 5 open**. And read beside them: a full hit
+   cancels a phantom's half (section 2), and `lastAttackLanded` moves only where the attacker's last victim allows it
+   (2e).
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1449,6 +1456,26 @@ hit, staled and halved for a hold, is under 2. Measured (`.cache/full-pf` agains
 compared: f8358 right and f8994 answered, both by exact damage; three labelled and one broken right answer moved to
 exact damage over the scoreable replays and two over the older ones, each to the same player. Nothing anywhere
 turned wrong or open. `SDS_NO_PHANTOM_FLOOR=1` turns it off.
+
+### A full hit cancels a phantom's half — read, and measured; nothing to change
+
+*23 Oct 2026, from the stale push f2493 was missing (2e, "A shot as the second of two hits on one frame").*
+20250420T224042: a Falco's laser, fired on f905 with his stale table empty after a KO, tipped his teammate Link on
+f913 — the Link froze 3 without damage, his record moving to the laser's own attack instance (249) — and on f916, as
+that freeze ran out, the Link took 11.46: a Jigglypuff's late neutral aerial, 9 at her 0.94, 8.46, and the laser's
+whole 3.00, the 11.46 freezing him 5 as a hit of 8 does (one of 11 would freeze 6). The tip's half, 1.5, never landed.
+
+**The decomp says why.** `Fighter_procCollResolve` (`ft/fighter.c` at 79b13a3) counts a pending phantom down
+(`dmg.x189C`) and lands its half (`ftColl_8007BE3C`) as the count runs out only `if (!fp->dmg.kb_applied)` — no
+hit applied knockback to the fighter on that frame — and a hit that does sets the count to 0. So a hit with knockback
+on the phantom's victim before its half is due, or on the frame it is due, cancels the half, and with it the half's
+push (`ftColl_8007BE3C` is what pushes it).
+
+**Measured** (`.cache/debug/phantom-cancel.mjs`, replays 1700-2300 of the walk): of 263 fighters frozen afresh
+without damage, their record moving, not in a shield — a phantom's shape — and then hit with damage and a fresh freeze
+before that freeze's own count ran out, damage landed as it ran out on **none**; of 210 with nothing in between, on
+157 (the other 53 are freezes of that shape that were not phantoms; not read). No rule here reads a half landing
+where one was cancelled, and the stale table pushes a phantom's half only where it sees one land, so nothing changes.
 
 ## 2b. Freezing: the mechanic is reliable, its silence is not
 
@@ -2706,10 +2733,27 @@ needle's): within 15 of the feet, 1,070 / 3; **only within 15 of the body** (a s
 reach would fix one error (20260722T120451 f5570: the needle 20 units above its victim's feet, a nearer
 flying needle of another Sheik credited) and make another, the needle rule running before move timing
 (20260708T171814 f8464: another fighter's needle bouncing at the victim's body as move timing's right
-answer lands — a needle knocked off by that hitbox, likely, not checked). One for one, explaining
+answer lands — ~~a needle knocked off by that hitbox, likely, not checked~~ *read since (23 Oct 2026): not knocked
+off — it landed on the Young Link whose jab took the victim, 9 units from his feet, his own 3.00 the record's for it,
+the Sheik's lastAttackLanded turning to 18 on the frame; "Sheik's needles from the body, by the game's record", below*). One for one, explaining
 nothing the other side does not: not built. And two needles bouncing together, which the rule's
 one-needle damage cap refuses: 4 / 0 over the whole collection, one of them open (20260810T203034 f79,
 6.00, two needles) — too few to build on.
+
+### Sheik's needles from the body, by the game's record — shipped
+
+*23 Oct 2026, from the ledger's f5570.* The measurement above stopped at one for one: the body's reach fixed
+20260722T120451 f5570 and made 20260708T171814 f8464. Read through, f8464's needle had not been knocked off: it landed
+on the Young Link whose jab took the victim, 9 units from his feet, and its Sheik's `lastAttackLanded` turned to 18 on
+the frame — as it did at f5570, where her needle bounced 20.1 units above a Falco's feet and 6.3 from his body. An
+item's hit writes it (`ftColl_80078998` through `ftColl_800763C0`; 2e, "A shot as the second of two hits on one
+frame"). **Built:** a needle within `NEEDLE_HIT_RADIUS` of the victim's body, `LASER_BODY_HEIGHT` high, counts
+where its owner's `lastAttackLanded` turned to the needle's 18 on the frame and no other fighter hurt on the frame
+has it within `NEEDLE_HIT_RADIUS` of their feet, where it would be theirs (`needleOnBody`). Measured
+(`SDS_EXPERIMENTS=needle-body`, `.cache/full-ssn` against `.cache/full-tcd`, beside 2e's second shot, each changed
+answer put to its change), every answer compared: f5570 fixed, f8464 still right, and ten right answers moved to the
+needle rule from projectile proximity and the contested signature — four over the scoreable replays, six over the older
+ones — the same player each; nothing anywhere turned wrong or open. `SDS_NO_NEEDLE_BODY=1` turns it off.
 
 ### A shot fired point-blank, its shooter's back to the victim — shipped
 
@@ -4025,6 +4069,10 @@ shield's and the phantom's, both guarded since; how many others the 433 hold is 
 > own push, as the game shows at f1319, f1321 and f1323, three back-throw shots of 1.82, a throw shot's 2 at the
 > throw's 0.91 (`.cache/debug/stale-trace.mjs`). Every hit the record credits to that Falco before his first laser is
 > in the table; where the game's Blaster entry comes from is not found. f1030 not read.
+> *Both found since.* f1030, the bomb's explosion out over its hitbox's 18 frames (2d, "A Samus bomb's explosion,
+> over the 18 frames its hitbox is out", 23 Oct 2026). And f2493's push (23 Oct 2026): a laser of the Falco's that
+> landed on f916 beside a Jigglypuff's aerial, both on his teammate, the record naming the aerial — "A shot as the
+> second of two hits on one frame", below.
 
 ### A shot landing as its shooter freezes on a shield — shipped
 
@@ -4051,6 +4099,48 @@ froze in (`staleShieldShot`). With it the Falco's factor at f10699 is the game's
 against `.cache/full-sbfd`), every answer compared: f10699 answered by exact damage, and four right answers in that
 game — the lasers at f10334, f10678 and f11041 and the Shine at f10235 — and one older moved to exact damage, the
 same player each; nothing anywhere turned wrong or open. `SDS_NO_STALE_SHIELD_SHOT=1` turns it off.
+
+### A shot as the second of two hits on one frame — shipped
+
+*23 Oct 2026, from the ledger's f2493 ("Read since", above).* 20250420T224042 f916: a Falco's laser and a
+Jigglypuff's late neutral aerial took his teammate Link together — the laser's 3 at 1.00, the Falco's table empty
+since his KO on f751, and the aerial's 9 at her 0.94, 8.46 — 11.46, freezing the Link 5 as a hit of 8 does (one of 11
+freezes 6). The record names the aerial, the larger knockback. The laser pushed his Blaster as it landed
+(`ftColl_80078998` → `plStale_UpdateStaleMovesFromItem`, `ft/ftcoll.c` at 79b13a3), but the table's second-hit
+push reads an attacker frozen afresh by a hit nobody's record names, and a shot does not freeze its shooter. So his
+table was a Blaster short for the rest of the stock: 1.00 at f1694 where his laser landed at 0.94, 0.91 at f2493
+where it landed at 0.86. (The laser had tipped the Link three frames earlier, on f913 — a freeze of 3 and no damage,
+his record moving to the laser's own attack instance — and that tip's half never landed: section 2, "A full hit
+cancels a phantom's half".)
+
+**What shows instead.** `ftColl_80078998` also books the hit to the shooter, `ftColl_8007646C` →
+`ftColl_800763C0` (`ft/ft_0763.c` at 79b13a3) writing the shot's attack id into the shooter's `x208C` — the
+replay's `lastAttackLanded` — here 0 → 18. It writes it only where the shooter's last victim, `x2094`, is empty or
+the fighter now hit; `x2094` is set on a landing and cleared in the attacker's own animation step, on a frame they
+are not frozen, once that victim has been out of hitstun (`x221C_b6`, the replay's flags byte 4 `0x02`) for
+`ftCommonData` `x4CC` frames — **2**, read off the disc (`ftColl_800764DC`, `ftCo_Damage.c`). So the field
+turning to a shot's move says the shot landed on that frame, and it standing still says nothing on its own. Rebuilt
+from the replays (`.cache/debug/x2094-emulation.mjs`, replays 1700-2000 of the walk, credited hits of a move the field
+did not already hold): where the rebuilt `x2094` is empty, the field turns on 23,418 of 23,454; where it holds the
+victim hit, 1,927 of 1,930; where it holds another, it turned on 552 of 1,192 — the rebuild's clearing is not yet the
+game's, and nothing reads it.
+
+**Built:** a push for a shooter not pushed on the frame and not frozen afresh, whose `lastAttackLanded` turned to a
+shot's move, one of whose shots of that move vanished on the frame within `VANISHED_PROJECTILE_RADIUS` of a fighter
+hurt on it whom the record credits to somebody else (`staleSecondShot`). A needle that bounces stays in the item
+list, so it reads the shots that vanish on their hit. With it the Falco's table holds [18, 54, 21, 13, 18] at f2493,
+0.86 — the 2.58 his laser dealt — and f1694's 0.94.
+
+**Measured** on the lasers first (`.cache/debug/laser-stale-arms.mjs`, every one of the 4,392 games with a Fox or a
+Falco, the table built with and without it, each laser hit of the record's attacker — or a valid `lastHitBy` —
+against 3 at the Blaster factor, as `scripts/probe-laser-stale.mjs` scores it): of 20,104 laser hits the table had
+19,873 right without it; with it **45 more**, 38 Falco's and 7 Fox's, and none of the 19,873 wrong. Then over the
+whole collection (`SDS_EXPERIMENTS=stale-second-shot`, `.cache/full-ssn` against `.cache/full-tcd`, beside 2d's
+needle-body, each changed answer put to its change), every answer compared: f2493 answered right — labelled
+**197,517 / 3, 5 open** with 2d's needle — and 143 right answers moved to exact damage from move timing and the
+item, needle and projectile rules, the same player each: 46 over the scoreable replays, 17 over replays 1-600, 80 over the
+older ones; nothing anywhere turned wrong or open. Made the default (`.cache/full-ssnd`); `SDS_NO_STALE_SECOND_SHOT=1`
+turns it off.
 
 ### The holder transfer, modelled and shipped
 

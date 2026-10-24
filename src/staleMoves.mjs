@@ -182,6 +182,9 @@ const SECOND_HIT_RADIUS = 40;
 // A shot landing as its shooter freezes on a shield (where the table pushes, below). SDS_NO_STALE_SHIELD_SHOT=1 turns
 // it off.
 const staleShieldShot = () => process.env.SDS_NO_STALE_SHIELD_SHOT !== "1";
+// A shot as the second of two hits on one fighter on one frame (where the table pushes, below). SDS_NO_STALE_SECOND_SHOT=1
+// turns it off.
+const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
 
 // Moves whose code calls ft_800892A0: a new attack instance when the state's
 // counter starts over.
@@ -562,13 +565,58 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // her aerial never pushed.
           let phantomed = false;
           for (let t = j + 1; t <= j + (ap.hitlagRemaining ?? 0) + 1 && !phantomed; t++) {
-            phantomed = hitDamage(frames[t]?.players[a]?.post, frames[t - 1]?.players[a]?.post) > 0;
+            // The game can end inside the look ahead, and hitDamage reads both posts.
+            const later = frames[t]?.players[a]?.post;
+            const earlier = frames[t - 1]?.players[a]?.post;
+            if (!later || !earlier) break;
+            phantomed = hitDamage(later, earlier) > 0;
           }
           if (phantomed) continue;
           const at = game.sims.get(`players${a}`)?.byFrame.get(j);
           if (!at || at.moveId === 1) continue;
           pushes.push({ player: a, moveId: at.moveId, key: at.instance });
           trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit, state ${at.state} move ${at.moveId} instance ${at.instance}` });
+        }
+      }
+      // A shot as the second of two hits on one fighter on one frame. The record names the hit with the most knockback
+      // (ftColl_8007A06C); a shot landing beside it pushed too (ftColl_80078998, plStale_UpdateStaleMovesFromItem), but
+      // its shooter does not freeze, so the rule above never sees it. What shows is the shooter's lastAttackLanded moving
+      // to the shot's move on the frame -- ftColl_80078998 writes it beside the push, through ftColl_800763C0, where the
+      // shooter's last victim (x2094) is empty or this one (ft/ft_0763.c at 79b13a3) -- and the shot spent beside a
+      // fighter hurt on the frame whom the record credits to somebody else. 20250420T224042 f916: a Falco's laser and a
+      // Jigglypuff's late neutral aerial took his teammate Link together, 3.00 and 9 at 0.94, 8.46, the 11.46 freezing
+      // 5 as a hit of 8 does; the record names the aerial, and the Falco's lastAttackLanded turned from 0 to 18. A needle
+      // that bounces stays in the list, so this reads the shots that vanish on their hit. Measured on the lasers first
+      // (.cache/debug/laser-stale-arms.mjs, every Fox's and Falco's game, the table with and without it, each laser hit of
+      // the record's attacker -- or a valid lastHitBy -- against 3 at the Blaster factor, 23 Oct 2026): of the 20,104 laser hits in
+      // 4,392 games the table had 19,873 right without it, and with it 45 more, 38 of them Falco's and 7 Fox's, and none of
+      // the 19,873 wrong.
+      // Then over the whole collection (SDS_EXPERIMENTS=stale-second-shot, .cache/full-ssn against .cache/full-tcd, beside
+      // needle-body, each changed answer put to its change), every answer compared: 20250420T224042 f2493, an open hit,
+      // answered right, the Falco's laser at the 0.86 it landed at; and 143 right answers moved to exact damage
+      // from move timing and the item rules, the same player each; nothing anywhere turned wrong or open.
+      if (staleSecondShot()) {
+        for (const a of game.playerIndices) {
+          if (pushes.some((p) => p.player === a)) continue;
+          const ap = frame.players[a]?.post;
+          const aw = prev.players[a]?.post;
+          if (!ap || !aw || ap.lastAttackLanded === aw.lastAttackLanded || !(ap.lastAttackLanded > 1)) continue;
+          // A shooter frozen afresh may have landed the move themselves.
+          if ((ap.hitlagRemaining ?? 0) > 0 && !((aw.hitlagRemaining ?? 0) > 0 && ap.hitlagRemaining < aw.hitlagRemaining)) continue;
+          for (const item of prev.items ?? []) {
+            if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId)) continue;
+            const spawn = game.spawns.get(item.spawnId);
+            if (!spawn || spawn.thrown || spawn.moveId !== ap.lastAttackLanded) continue;
+            const beside = game.playerIndices.some((v) => {
+              const now = frame.players[v]?.post;
+              const was = prev.players[v]?.post;
+              return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a && Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= VANISHED_PROJECTILE_RADIUS;
+            });
+            if (!beside) continue;
+            pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
+            trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}` });
+            break;
+          }
         }
       }
     }

@@ -28,6 +28,9 @@
 // e.g. node scripts/read-item-scripts.mjs <iso> PlSs.dat 0:2 1:9 2:4
 import fs from "node:fs";
 
+// A hitbox's element, by its number (scripts/extract-hitboxes.mjs's ELEMENTS).
+const ITEM_ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "screw", "poison", "sleep"];
+
 const [iso, fileName, ...articleArgs] = process.argv.slice(2);
 if (!iso || !fileName || !articleArgs.length || articleArgs.some((a) => !/^\d+:\d+$/.test(a))) {
   console.error("usage: node scripts/read-item-scripts.mjs <disc image> <fighter file> <article>:<descriptions> [...]");
@@ -104,7 +107,10 @@ function walk(start, out, depth = 0, seen = new Set()) {
       // The bone is word 0's bits 19-13, and the offset word 1's low half and word 2's halves, in 256ths (as
       // scripts/read-reflection-data.mjs reads them: it_802790C0, spawn_hitbox_1 and _2 in lb/types.h at 79b13a3).
       const offset = [(w1 << 16) >> 16, (w2 | 0) >> 16, (w2 << 16) >> 16].map((n) => (n / 256).toFixed(2)).join(", ");
-      out.push(`f${frame} create hitbox ${(w >>> 23) & 7}: damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, angle ${w3 >>> 23}, growth ${(w3 >>> 14) & 0x1ff}, base ${u32(at + 16) >>> 23}, bone ${(w >>> 13) & 0x7f}, offset (${offset})`);
+      // Words 3 and 4's bitfields from the top bit, as spawn_hitbox_3 and it_create_hitbox_4 declare them (lb/types.h at
+      // 79b13a3, read by it_802790C0): angle, growth and weight-set knockback; base knockback and element (ITEM_ELEMENTS).
+      const w4 = u32(at + 16);
+      out.push(`f${frame} create hitbox ${(w >>> 23) & 7}: damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, angle ${w3 >>> 23}, growth ${(w3 >>> 14) & 0x1ff}, weight-set ${(w3 >>> 5) & 0x1ff}, base ${w4 >>> 23}, element ${ITEM_ELEMENTS[(w4 >>> 18) & 31] ?? (w4 >>> 18) & 31}, bone ${(w >>> 13) & 0x7f}, offset (${offset})`);
     }
     // A loop is printed as it stands, its body once, its frames those of the first pass: Young Link's bomb's explosion
     // makes its hitbox of 2 three times this way, a fresh one each pass (PlCl.dat article 0, description 2).

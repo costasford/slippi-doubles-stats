@@ -16,6 +16,7 @@ import { characters } from "@slippi/slippi-js";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
+import { replayIndex, replaysWith } from "./lib/replay-index.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -35,14 +36,14 @@ if (!character || !stateList) {
 }
 const STATES = stateList.split(",").map(Number);
 const ROOT = folder ?? "D:/Slippi/doubles";
-const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(d, e.name)] : []));
 const dir = fc.cacheDir(path.join(here, ".."));
 
 const counts = new Map(STATES.map((s) => [s, new Map()]));
 const lines = [];
 const out = [];
 let games = 0;
-for (const file of walk(ROOT).slice(FROM, LIMIT)) {
+// Only the games with this character, asked of the replay index (scripts/lib/replay-index.mjs), in walk order.
+for (const file of replaysWith(replayIndex(ROOT).slice(FROM, LIMIT), character).map((row) => row.file)) {
   const g = fc.read(dir, file);
   if (!g?.settings?.players) continue;
   const mine = g.settings.players.filter((p) => characters.getCharacterInfo(p.characterId)?.name === character).map((p) => p.playerIndex);

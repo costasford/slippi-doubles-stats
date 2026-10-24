@@ -233,7 +233,10 @@ const KNOCKED_LOOSE = [];
 // (SDS_NO_PUMMEL_OWN_HIT=1), a throw shot's beam by its own hitboxes (inLaserBeam; SDS_NO_THROW_SHOT_BEAM=1), and a Samus
 // bomb's explosion over the 18 frames its hitbox is out (samusBombExplosionOut; SDS_NO_BOMB_EXPLOSION_FRAMES=1). And a
 // dive caught as its diver is launched (getReachTransfer; SDS_NO_DIVE_CATCH_RELEASE=1), and a command grab's captured
-// fighter taking hits halved (commandCaptured; SDS_NO_COMMAND_CAPTURE_HALVED=1). Nothing is gated on it at the moment.
+// fighter taking hits halved (commandCaptured; SDS_NO_COMMAND_CAPTURE_HALVED=1). And a Sheik's needle bouncing off its
+// victim's body where its owner's record says it landed (needleOnBody; SDS_NO_NEEDLE_BODY=1), and the stale table pushing a
+// shot that landed as the second of two hits on one frame (src/staleMoves.mjs, staleSecondShot;
+// SDS_NO_STALE_SECOND_SHOT=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1058,6 +1061,36 @@ const NEEDLE_FREEZE_MAX = 4;
 function needleCountOn() {
   return process.env.SDS_NO_NEEDLE_COUNT !== "1";
 }
+// A needle that hits a fighter's body or head bounces where it touched, up to about 20 units above their feet and so
+// beyond NEEDLE_HIT_RADIUS of them: within that radius of a body LASER_BODY_HEIGHT high it was the record's attacker's
+// 115 times in 116 over every scoreable replay (scripts/probe-needle-reach.mjs, 10 Oct 2026), and counted that way alone
+// it fixed one error and made another -- 20260708T171814 f8464, a needle bouncing beside a Pikachu's body as a Young
+// Link's jab took him, the needle having landed on the Young Link, 9 units from his feet. So counted only where the game
+// says a needle of its owner's landed on the frame -- their lastAttackLanded turning to the needle's move, which an
+// item's hit writes through ftColl_800763C0 beside its push (ftColl_80078998; ft/ft_0763.c at 79b13a3) -- and no other
+// fighter hurt on the frame has it within NEEDLE_HIT_RADIUS of their feet, where it would be theirs. 20260722T120451
+// f5570: a Sheik's needle bounced 20.1 units above a Falco's feet, 6.3 from his body, as her lastAttackLanded turned to
+// 18, and a nearer flying needle of the other Sheik's, which flew on, had been credited. Measured over the whole
+// collection (SDS_EXPERIMENTS=needle-body, .cache/full-ssn against .cache/full-tcd, beside stale-second-shot, each changed
+// answer put to its change), every answer compared: f5570 fixed, f8464 still right, and ten right answers moved here --
+// four over the scoreable replays, six over the older ones -- from projectile proximity and the contested signature, the
+// same player each; nothing anywhere turned wrong or open.
+// SDS_NO_NEEDLE_BODY=1 turns it off.
+const SHEIK_NEEDLE_MOVE = 18;
+function needleOnBody(frames, frameNumber, needle, victimIndex, victimAt, playerIndices) {
+  if (process.env.SDS_NO_NEEDLE_BODY === "1") return false;
+  const feet = [victimAt.positionX, victimAt.positionY];
+  if (segmentDistance([needle.positionX, needle.positionY], [needle.positionX, needle.positionY], feet, [feet[0], feet[1] + LASER_BODY_HEIGHT]) > NEEDLE_HIT_RADIUS) return false;
+  const ownerNow = frames[frameNumber]?.players[needle.owner]?.post;
+  const ownerBefore = frames[frameNumber - 1]?.players[needle.owner]?.post;
+  if (!ownerNow || !ownerBefore || ownerNow.lastAttackLanded === ownerBefore.lastAttackLanded || ownerNow.lastAttackLanded !== SHEIK_NEEDLE_MOVE) return false;
+  return !playerIndices.some((i) => {
+    if (i === victimIndex || i === needle.owner) return false;
+    const now = frames[frameNumber]?.players[i]?.post;
+    const was = frames[frameNumber - 1]?.players[i]?.post;
+    return !!now && !!was && hitDamage(now, was) > 0 && Math.hypot(needle.positionX - now.positionX, needle.positionY - now.positionY) <= NEEDLE_HIT_RADIUS;
+  });
+}
 
 function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const victimPost = frames?.[frameNumber]?.players[victimIndex]?.post;
@@ -1079,7 +1112,7 @@ function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, ch
       if (it.typeId !== SHEIK_NEEDLE_ITEM || it.state !== NEEDLE_BOUNCED_STATE) continue;
       if (!flyingBefore.has(it.spawnId) && seenBefore.has(it.spawnId)) continue;
       if (it.owner === victimIndex || !playerIndices.includes(it.owner)) continue;
-      if (Math.hypot(it.positionX - victimAt.positionX, it.positionY - victimAt.positionY) <= NEEDLE_HIT_RADIUS) owners.add(it.owner);
+      if (Math.hypot(it.positionX - victimAt.positionX, it.positionY - victimAt.positionY) <= NEEDLE_HIT_RADIUS || needleOnBody(frames, frameNumber, it, victimIndex, victimAt, playerIndices)) owners.add(it.owner);
     }
   }
   if (owners.size !== 1) return null;
