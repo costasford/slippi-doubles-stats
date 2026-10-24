@@ -248,8 +248,10 @@ const KNOCKED_LOOSE = [];
 // reading the swing of a fighter sung to sleep as it landed (DAMAGE_SONG_STATE; SDS_NO_SUNG_ATTACKER=1), and a shot fired
 // by a shooter the hit on the frame turned round (SDS_NO_FIRING_FACING_HIT=1). And a turnip whose face is known ruled in
 // by its figure where exact damage stands aside for items (turnipDamagesOf; SDS_NO_TURNIP_FIGURE=1), and a Pikachu's jolt
-// companion's 7 kept through a reflection (PIKACHU_COMPANION_DAMAGE; SDS_NO_JOLT_REFLECTED=1). Nothing is gated on it at
-// the moment.
+// companion's 7 kept through a reflection (PIKACHU_COMPANION_DAMAGE; SDS_NO_JOLT_REFLECTED=1). And a Link's dropped bomb
+// going off as an item signature (MORE_ITEM_SIGNATURES; SDS_NO_BOMB_DROPPED=1), and Din's Fire's explosion appearing
+// (SDS_NO_DIN_EXPLOSION=1), and an item expiring only from a timer of 1 (ITEM_NATURAL_EXPIRY_THRESHOLD;
+// SDS_NO_EXPIRY_ONE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -570,7 +572,17 @@ function inLaserBeam(frames, frameNumber, item, victimWas) {
 // Items already this close to their own expiration weren't "cut short by a
 // hit" — they were about to disappear on their own regardless, so a vanish
 // this close to naturally timing out isn't good evidence of a collision.
-const ITEM_NATURAL_EXPIRY_THRESHOLD = 2;
+// Measured since (24 Oct 2026): the timer counts down before the replay shows it -- it_80273130 (it/it_2725.c at
+// 79b13a3) takes one off and expires the item at 0 -- so an item last showing 1 is gone the next frame and one showing 2
+// is not. Over replays 0-1000 (.cache/debug/expiry-probe2.mjs), an item that vanished last showing 1 had no hit beside it
+// 13,660 times, and where a hit landed beside one the record named its owner on 19 of 125 victims; one last showing 2 had
+// a hit beside it on 26 victims, the record naming its owner on 25, as at 3 to 6 (27 of 28, 38 of 38, 24 of 25, 42 of 45). 20230311T234646 f12178: a Mewtwo's Shadow Ball showing 2
+// vanished 8 units from a Falco, 2.97 -- its 3 staled to 0.99 fits it -- the record naming the Mewtwo, and the projectile
+// rule gave it to a Link's bomb 11 units off. Measured (SDS_EXPERIMENTS=expiry-one, .cache/full-bde against
+// .cache/full-tjd, beside two item signatures, each changed answer re-run under each change alone): f12178 fixed, eight
+// open hits answered over the older replays, and 46 right answers moved, the same player each, six of them over the
+// scoreable replays; nothing anywhere turned wrong or open. SDS_NO_EXPIRY_ONE=1 puts the threshold back at 2.
+const ITEM_NATURAL_EXPIRY_THRESHOLD = process.env.SDS_NO_EXPIRY_ONE === "1" ? 2 : 1;
 
 /**
  * Doubles has team attack on at all times, so any player's projectile
@@ -1282,15 +1294,43 @@ const TURNIP_MORE_SIGNATURES = ["3->1", "4->1"];
 // Watch's two sausages for 8.00 that move timing gave a Sheik (20260715T162959 f5809), and five open hits,
 // his sausages, Kirby's two waves and Link's bomb -- and 15 more open hits answered on the replays before
 // 3.16, nothing anywhere turned wrong or open. SDS_NO_MORE_ITEM_SIGNATURES=1 turns them off.
+//
+// And a Link's dropped bomb going off, 3 -> 5. The bomb's logic table (it/it_3F2F.c at 79b13a3, its fields as
+// ItemLogicTable names them in it/kinds/types.h) enters state 2 when the bomb is thrown (it_8029E5D0) and 3 when it is
+// dropped (it_8029EC34), and both states play description 1 (it_803F6888, itlinkbomb.c), its contact hitbox -- 1 for
+// Link's (PlLk.dat article 0), 2 for Young Link's (PlCl.dat), scripts/read-item-scripts.mjs -- as a turnip's dropped state
+// is to its thrown one (TURNIP_MORE_SIGNATURES). Counted over every replay with a Link or Young Link
+// (.cache/debug/bomb-signature.mjs, 24 Oct 2026, against lastHitBy: none of these on a replay that carries the record), a
+// Link's bomb going 3 -> 5 within 20 units of a victim frozen fresh is its owner's on 29 of 29, as 2 -> 5 is on 255 of
+// 257. 20220602T181008 f5529: a Link's dropped bomb went off 12 units from his teammate Marth, 1.00, the record naming the
+// Link, and the contested signature gave it to a Jigglypuff. Measured (SDS_EXPERIMENTS=bomb-dropped, .cache/full-bde
+// against .cache/full-tjd, each changed answer re-run under each change alone): f5529 fixed, two open hits answered,
+// and 22 right answers moved here, the same player each, all over the older replays; nothing anywhere turned wrong or
+// open. SDS_NO_BOMB_DROPPED=1 turns it off.
+//
+// And Zelda's Din's Fire going off, new -> 0. Its explosion (It_Kind_Zelda_DinFire_Explode, the replays' 109;
+// itzeldadinfireexplode.c at 79b13a3) sets its hitbox's damage on every update to (u32)(scale x 0.17 + 3), staled
+// through it_80272460: 0.17 and 3 its article's x10 and xC (PlZd.dat article 1's special attributes,
+// scripts/read-item-scripts.mjs), the scale the frames its flame travelled, counted to at most 60 and handed over as the
+// flame's timer runs out (itzeldadinfire.c, it_802C4580) -- so at most 13, its cap. Counted over every replay with a
+// Zelda (.cache/debug/item-changes.mjs, 15 of them, 24 Oct 2026, against lastHitBy): an explosion appearing within 20
+// units of a victim frozen fresh is its owner's on 9 of 9 (one already standing, 4 of 7, is not a signature). The hit
+// lands on the frame the explosion first shows, though its script makes the hitbox on its frame 2 and its timer reads 58
+// of its 60 there; why is not traced. 20220529T203542 f4901: a Zelda's Din's Fire went off 4 units from her teammate Fox,
+// 6.72 -- 7 staled to 0.96 fits it -- and move timing gave it to a Jigglypuff 26 units off. Measured
+// (SDS_EXPERIMENTS=din-explosion, .cache/full-bde against .cache/full-tjd, each changed answer re-run under each change
+// alone): f4901 fixed, three open hits answered, and 25 right answers moved here, the same player each, all over the
+// older replays; nothing anywhere turned wrong or open. SDS_NO_DIN_EXPLOSION=1 turns it off.
 const MORE_ITEM_SIGNATURES = {
   122: ["0->1"],
-  58: ["2->5", "0->5"],
+  58: ["2->5", "0->5", ...(process.env.SDS_NO_BOMB_DROPPED !== "1" ? ["3->5"] : [])],
   50: ["0"],
   93: ["new->3"],
   95: ["0->2"],
   56: ["0", "new->0"],
+  ...(process.env.SDS_NO_DIN_EXPLOSION !== "1" ? { 109: ["new->0"] } : {}),
 };
-const MORE_ITEM_CAPS = { 122: 5, 58: 7, 50: 6 };
+const MORE_ITEM_CAPS = { 122: 5, 58: 7, 50: 6, ...(process.env.SDS_NO_DIN_EXPLOSION !== "1" ? { 109: 13 } : {}) };
 function moreItemSignatures() {
   return process.env.SDS_NO_MORE_ITEM_SIGNATURES !== "1";
 }
