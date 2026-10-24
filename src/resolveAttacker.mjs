@@ -239,7 +239,9 @@ const KNOCKED_LOOSE = [];
 // SDS_NO_STALE_SECOND_SHOT=1). And projectiles among the two-source split's sources (splitProjectileOptions;
 // SDS_NO_SPLIT_PROJECTILES=1), a thrown body's tip hit read by the phantom rules (phantomExactFits;
 // SDS_NO_THROWN_BODY_PHANTOM=1), and Sheik's chain, its hitboxes carried through its states (SHEIK_CHAIN_CARRY in
-// src/framedata.mjs; SDS_NO_SHEIK_CHAIN=1). Nothing is gated on it at the moment.
+// src/framedata.mjs; SDS_NO_SHEIK_CHAIN=1). And a Beam Sword a Peach pulled, thrown or knocked loose, read the turnip's way
+// (THROWN_COMMON_ITEMS; SDS_NO_THROWN_SWORD=1), and a Bowser's flame a hit's projectile only while its hitbox lives
+// (src/staleMoves.mjs, FLAME_HITBOX_LIFETIME; SDS_NO_STALE_FLAME_LIFE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1346,6 +1348,23 @@ function turnipBounced(was, item) {
   if (process.env.SDS_NO_TURNIP_BOUNCE === "1" || (was.velocityX === 0 && was.velocityY === 0)) return false;
   return Math.sign(item.velocityX) !== Math.sign(was.velocityX) || Math.sign(item.velocityY) !== Math.sign(was.velocityY);
 }
+// A common item a Peach pulls and throws, or has knocked from her hand, read the turnip's way: its thrown state's hitbox,
+// plus 3 times its speed, less 0.4, at least 1 (it_8026B1D4), its speed the velocity the frame before with one fall step
+// on, to at most its fall's top, or as recorded; unstaled, a thrown item's move id being 1. Read off the disc
+// (ItCo.usd, itPublicData's common_items by kind, scripts/read-item-scripts.mjs; its ItemAttr's fall, +0x10 and +0x14):
+// the Beam Sword (12) plays description 1 in its state 3 (it_803F5800, it/kinds/itsword.c at 79b13a3), one hitbox of 5,
+// and falls 0.08 a frame to at most 2. 20260626T183249 f4328: knocked from a Peach's hand by a Fox's aerial with no speed,
+// it fell one step and took a Sheik for 5 + 3 x 0.08 - 0.4, 4.84, the record naming the Peach. Counted first
+// (.cache/debug/common-items.mjs, every Peach game, 23 Oct 2026): 7 swords pulled in 849 games, and every hit beside one in
+// state 3 that the record gives its owner fits -- 15.93, 12.28, 12.18, 10.60 (its fall at the top) and 4.84 -- and
+// none that it does not. Measured over the whole collection (SDS_EXPERIMENTS=thrown-sword, .cache/full-tsw against
+// .cache/full-spcd), every answer compared: f4328 answered, and over replays 3000-5356 two open hits answered
+// (20220621T212950 f9350, f9558), and two right answers moved here from the contested signature, the same player
+// each -- the collection's five; nothing anywhere turned wrong or open. SDS_NO_THROWN_SWORD=1 turns it off.
+const THROWN_COMMON_ITEMS = { 12: { state: 3, damage: 5, fallSpeed: 0.08, fallSpeedMax: 2 } };
+function thrownCommonDamage(entry, speed) {
+  return Math.max(1, Math.fround(Math.fround(entry.damage + Math.fround(speed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
+}
 function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
   if (!turnipExactOn()) return null;
   const now = frames?.[frameNumber];
@@ -1358,7 +1377,21 @@ function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
   const held = inRange(victimBefore.actionStateId, HELD_RANGE) || inRange(victimNow.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimBefore.actionStateId);
   const after = new Map((now.items ?? []).map((item) => [item.spawnId, item]));
   const owners = new Set();
+  const thrown = new Set(); // owners found by a common item's thrown hitbox, not a turnip's
   for (const was of prev.items ?? []) {
+    const common = process.env.SDS_NO_THROWN_SWORD !== "1" ? THROWN_COMMON_ITEMS[was.typeId] : null;
+    if (common && was.state === common.state && was.owner !== victimIndex && playerIndices.includes(was.owner)) {
+      const item = after.get(was.spawnId);
+      const d = Math.min(Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY), item ? Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY) : Infinity);
+      if (d > TURNIP_EXACT_RADIUS) continue;
+      const speeds = [Math.hypot(was.velocityX, Math.max(Math.fround(was.velocityY - common.fallSpeed), -common.fallSpeedMax)), Math.hypot(was.velocityX, was.velocityY)];
+      const scales = held ? [HELD_DAMAGE_SCALE, 1] : [1];
+      if (speeds.some((speed) => scales.some((scale) => Math.abs(thrownCommonDamage(common, Math.fround(speed)) * scale - damage) <= EXACT_TURNIP_TOLERANCE))) {
+        owners.add(was.owner);
+        thrown.add(was.owner);
+      }
+      continue;
+    }
     if (was.typeId !== TURNIP_ITEM || was.turnipFace == null || was.owner === victimIndex || !playerIndices.includes(was.owner)) continue;
     const item = after.get(was.spawnId);
     // A dropped turnip can bounce off its victim without changing state; its velocity turns instead
@@ -1373,7 +1406,9 @@ function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
     const scales = held ? [HELD_DAMAGE_SCALE, 1] : [1];
     if (speeds.some((speed) => scales.some((scale) => Math.abs(turnipDamage(was.turnipFace, Math.fround(speed)) * scale - damage) <= EXACT_TURNIP_TOLERANCE))) owners.add(was.owner);
   }
-  return owners.size === 1 ? { index: [...owners][0], method: "turnip" } : null;
+  if (owners.size !== 1) return null;
+  const [owner] = owners;
+  return { index: owner, method: thrown.has(owner) ? "thrown-item" : "turnip" };
 }
 const EXACT_TURNIP_TOLERANCE = 0.006;
 

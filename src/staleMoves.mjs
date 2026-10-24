@@ -228,6 +228,18 @@ export function moveIdOf(characterName, state) {
 // changes none of the hits read. SDS_NO_BREATH_INSTANCE=1 turns it off.
 const breathInstance = () => process.env.SDS_NO_BREATH_INSTANCE !== "1";
 const KOOPA_FLAME_ITEM = 100;
+// A flame's hitbox lives its first 20 frames: itKoopaFlame_UnkMotion0_Anim (it/kinds/itkoopaflame.c at 79b13a3) counts
+// the flame's frames and clears its hitboxes (it_802725D4) once the count passes its attributes' x4_hitbox_lifetime, 20
+// off the disc (PlKp.dat article 0, +4; scripts/read-item-scripts.mjs), where the flame itself lasts its x0, 28. So a flame
+// vanishing is its life running out, not a hit, and past 20 frames it can have landed nothing. 20260708T175833 f7385: a
+// Bowser's breath took a Fox for 2.00, the record naming the instance of the flames 2.5 to 3.2 units from him, and the
+// table took the breath's first flame, 28 frames old, vanishing on the frame -- an instance of its own -- and pushed it,
+// a Blaster too many for the rest of the breath: 0.76 at f7432 where its flames landed at 0.83. Measured over the whole collection (SDS_EXPERIMENTS=stale-flame-life, .cache/full-sfl against .cache/full-tsw), every
+// answer compared: f7432 answered, and seven right answers moved between exact damage, the projectile rule and move
+// timing, the same player each, every one a Bowser's in three games; nothing anywhere turned wrong or open.
+// SDS_NO_STALE_FLAME_LIFE=1 turns it off.
+const FLAME_HITBOX_LIFETIME = 20;
+const staleFlameLife = () => process.env.SDS_NO_STALE_FLAME_LIFE !== "1";
 const BREATH_START_STATES = [341, 344];
 const FLAMES_A_INSTANCE = 12;
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
@@ -403,6 +415,10 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             let bestScore = Infinity;
             const consider = (item, dist, vanished) => {
               if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId)) return;
+              if (staleFlameLife() && item.typeId === KOOPA_FLAME_ITEM) {
+                const spawned = game.spawns.get(item.spawnId)?.frame;
+                if (spawned != null && j - spawned > FLAME_HITBOX_LIFETIME) return;
+              }
               if (dist > (vanished ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS)) return;
               const score = (vanished ? 0 : 1000) + dist;
               if (score < bestScore) {

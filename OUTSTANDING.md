@@ -102,8 +102,9 @@ right against 82 wrong, 99.961%**, from 207,720 against 93.
 > pushing a shot that landed as the second of two hits on one frame, and 2d's needle read off the victim's body where its
 > owner's record says it landed: **197,517 / 3, 5 open**; and 2e's two-source split taking projectiles among its
 > sources, a thrown body's tip read by the phantom rules, and Sheik's chain, its hitboxes carried through its states:
-> **197,520 / 2, 3 open** labelled and **3,482 / 0, 1 open** flinchless. The figures in this paragraph are the ones
-> before them.
+> **197,520 / 2, 3 open** labelled and **3,482 / 0, 1 open** flinchless; and 2d's Beam Sword read the turnip's way, and
+> a Bowser's flame a hit's projectile only while its hitbox lives: **197,522 / 2, 1 open**. The figures in this
+> paragraph are the ones before them.
 
 The third of those raised the error count by one, deliberately, for 15 more right answers
 and 16 fewer left open; it is recorded as a trade in 8b rather than presented as free. The
@@ -113,7 +114,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,520 / 2, 3 open | **3,482 / 0**, 1 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,522 / 2, 1 open | **3,482 / 0**, 1 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,280 / 7, 23 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
@@ -532,22 +533,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-spcd`, `.cache/ledger-full-spcd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-sfld`, `.cache/ledger-full-sfld.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | – | – | – | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | – | 3 | – | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 2 | 3 | – / 1 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | – | – | – | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | – | 1 | – | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | – | – | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 2 | 1 | – / 1 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -1097,7 +1098,11 @@ or the rules learn them.
 76. **Projectiles in the split, a thrown body's tip, and Sheik's chain carried** (23 Oct 2026; 2e, the thrown body's
    tip, and 2d). An error fixed (f4959), two open hits answered (f6152, f10193) and the flinchless f9387; labelled
    **197,520 / 2, 3 open**, flinchless **3,482 / 0, 1 open**. And read beside them: the Beam Sword's 4.84 reproduced
-   (2d, f4328), not built.
+   (2d, f4328) — *built since: item 77*.
+77. **A thrown Beam Sword, and a flame's hitbox life** (23 Oct 2026; 2d). Two open hits answered (f4328, f7432), and two
+   more over replays 3000-5356; labelled **197,522 / 2, 1 open**. And measured and not built: the reach table rebuilt
+   on five times the replays, which reaches none of the ledger's three far hits, and a lying fighter's reach, no
+   longer than a standing one's.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1425,6 +1430,13 @@ wrong.**
 phantom rule reads, half of a Ganondorf's down smash's 8 at 1.00 landing as its freeze ran out, but 33.3 units from
 the Ganondorf, past the rule's 30 (the down smash has no measured reach). A fighter lying down reaches along the
 floor from their position; widening the radius without reading that would be tuning.
+*Measured since (23 Oct 2026; `.cache/debug/lying-reach.mjs`, every clean connect on the scoreable replays — the
+victim and the record's attacker the two frozen afresh, the attacker unhurt): a lying fighter is not reached from
+farther than a standing one. Face down, 2,510 connects, p99 30.1 and p99.9 36.2; face up, 3,172, p99 28.8 and 33.7;
+standing, 12,745, p99 30.2 and 37.1 — the far ones leaning toward the end the lying fighter faces (163 to 59 face
+down, 175 to 116 face up, beyond 20), the reach no longer. So the lying body is not what reached; the down smash's own
+reach is the question: over replays 601-1400 it connected from as far as 37.3 (`.cache/reach`), on 15 connects, fewer
+than the move-reach table's rule takes.*
 
 ### A phantom on a held fighter — shipped
 
@@ -2992,6 +3004,16 @@ scratch readers in `.cache/debug`):
   thrown one; a bomb is none of these. One other hit has its shape: 20260708T165858 f615, a bomb rising
   slowly six units off the floor, unexploded, 0.70 at a factor of 0.70 — what 1 damage would make — its launch again below
   the hitbox's at a damage of 0 (18.876 against 18.930). Two hits, one shape, no mechanism found.
+  *Read further (23 Oct 2026), still not understood.* At f777 the Sheik was rising into the bomb from a ledge jump
+  (`CliffJumpQuick2`, 263), intangible (hurtbox state 2) on f775 and f776 and not on f777; the bomb's fall turned upward
+  on f776 (−1.03 → +0.64) without it leaving its falling state, 1 — whose code is a fall and a landing into state 0, no
+  bounce (`itSamusbomb_UnkMotion1_Phys`, `_Coll`, `it/kinds/itsamusbomb.c` at 79b13a3); the one callback that turns a
+  bomb upward is its reflection's (`it_2725_Logic50_Reflected`, `vel.y = -vel.y × xC70`, its owner cleared), with no
+  reflector near. And a bomb that deals damage explodes (`itSamusBomb_Logic50_DmgDealt`, into state 3), where this one
+  went on in state 1 — so the 0.77 may not be the bomb's hitbox landing at all. Nothing on the victim's side scales it:
+  `dmg.x182c_behavior`, which multiplies every hit's damage in `ftColl_80077C60`, is written only as a fighter is set up
+  and by Yoshi's egg (`fighter.c`, `ftCo_YoshiEgg.c`). And both of the shape's damages, 0.77 and 0.70, are stale factors
+  of a hit of 1 — a lead, not checked.
 
 Found beside them, and not identified: a bomb's touch dealing exactly half, 2 at the drop's factor, **11** times
 over replays 1700-3000; on the two whose victim had no earlier launch to combine with (20250420T130353 f59,
@@ -3422,7 +3444,17 @@ hitbox of 5, size 4.30, growth 100, base 10, slash (`ItCo.usd` article 12 — `s
 common items' archive since, through `itPublicData`'s `common_items`); and its fall is 0.08 a frame to at most 2 (its
 `ItemAttr` +0x10 and +0x14, `.cache/debug/itemattr.mjs`). Knocked loose on f4327 with no speed, it fell one step and hit
 at 0.08: 5 + 3 × 0.08 − 0.4 = **4.84**, unstaled — the drop took Peach's attack as it stood, a dash, move id 1, and her
-`lastAttackLanded` turned to 1 as the sword landed. No rule reads a common item's thrown hitbox; not built. And 20260708T175833 f7432: a Bowser's Fire Breath, two flames on one frame — each `PlKp.dat` article
+`lastAttackLanded` turned to 1 as the sword landed. ~~No rule reads a common item's thrown hitbox; not built.~~ *Built
+since (23 Oct 2026):* the turnip rule reads the sword's thrown state as it reads a turnip's flight, its hitbox of 5 in
+place of a face (`THROWN_COMMON_ITEMS`), after counting the population first (`.cache/debug/common-items.mjs`, every
+Peach game): 7 swords pulled in 849 games, and every hit beside one in its thrown state that the record gives its owner
+fits — 15.93, 12.28, 12.18, 10.60 (its fall at its top, 2) and 4.84 — and none that it does not. Measured
+(`SDS_EXPERIMENTS=thrown-sword`, `.cache/full-tsw` against `.cache/full-spcd`), every answer compared: f4328 answered,
+and over replays 3000-5356 two open hits answered (20220621T212950 f9350, f9558), and the other two moved to it from the
+contested signature, the same player each — the collection's five; nothing anywhere turned wrong or open.
+`SDS_NO_THROWN_SWORD=1` turns it off. Mr. Saturn (7) and the Bob-omb (6) are not read: the Saturn's hitbox of 3 is in
+its state 5 alone (`it/kinds/itdosei.c`), and the one hit beside a thrown Saturn checked against it
+(20221229T162301 f9044, 10.08) did not fit; not followed. And 20260708T175833 f7432: a Bowser's Fire Breath, two flames on one frame — each `PlKp.dat` article
 0's one hitbox of 2 (2.73 across, angle 60), here at 0.83, 3.32 together, each whole 1 freezing 3. Exact damage reads
 one item at a time and holds no figure for a flame; a count of flames, as the needles have, is the rule it would
 want. *Built since, the same day — "Bowser's Fire Breath", below; f7432 is still open.*
@@ -3450,7 +3482,9 @@ end (`.cache/debug/breath-instances.mjs`, a scratch reader).
 dozen flames the nearest is not always the one: it gave f7385's hit to the breath's first flame, where the record's
 instance is the second twelve's, and f7396's to an older flame than the record's. Flames of one twelve share their
 victims (`xAC4_ignoreItemID`, `it_8026FCF8`, `it/itcoll.c`), so one that has already hit a fighter cannot hit them
-again; which of the rest touched is not read here. So f7432 stays open.
+again; which of the rest touched is not read here. So f7432 stays open. *f7385's read since (23 Oct 2026): the breath's
+first flame was 28 frames old there, vanishing as its life ran out, and its hitbox had been cleared at 20 — "A flame's
+hitbox lives its first 20 frames", below; f7432 answered. f7396's is still not read.*
 
 **The count, built:** in exact damage, n of one owner's flames whose own hitbox, swept over the frame, reached the
 victim (2d, "An item's own hitbox, swept over the frame": `PlKp.dat` article 0's one hitbox, 2 damage, 2.73
@@ -3464,6 +3498,25 @@ every answer compared and each changed one put to its experiment): together the 
 which neither answers alone, and move 99 right answers of a Bowser's to exact damage, 95 of them from the projectile
 rule, the same player each. Nothing anywhere turned wrong or open. `SDS_NO_BREATH_INSTANCE=1` and
 `SDS_NO_FLAME_COUNT=1` turn them off. Kirby's copy of the breath is not read.
+
+### A flame's hitbox lives its first 20 frames — shipped
+
+*23 Oct 2026, from the ledger's f7432 (above).* The table's one push too many was f7385's: a Fox took 2.00 from the
+breath, the record naming the instance of the second twelve's flames, 2.5 to 3.2 units from him (`.cache/debug/flame-hits.mjs`),
+and the table took the breath's first flame — the one that keeps the breath's own instance — because it vanished on
+the frame, and the table takes a projectile vanishing beside a hit as the one that landed it. A laser vanishes on its
+hit; a flame does not. `itKoopaFlame_UnkMotion0_Anim` (`it/kinds/itkoopaflame.c` at 79b13a3) counts a flame's frames
+and clears its hitboxes (`it_802725D4`) once the count passes its attributes' `x4_hitbox_lifetime`, **20** off the
+disc (`PlKp.dat` article 0, +4, `scripts/read-item-scripts.mjs`), where the flame itself lasts its `x0`, 28; its
+script makes its one hitbox once and never again. So that flame, 28 frames old, had had no hitbox for 8 frames, and
+its instance was pushed for nothing — a Blaster too many for the rest of the breath, 0.76 at f7432 where its flames
+landed at 0.83. Read beside it, the table's every other flame of that breath carries the instance the replay records
+on the flame itself (`.cache/debug/flame-groups.mjs`). **Built:** a Bowser's flame more than 20 frames old is no
+hit's projectile (`FLAME_HITBOX_LIFETIME`, `src/staleMoves.mjs`). Measured (`SDS_EXPERIMENTS=stale-flame-life`,
+`.cache/full-sfl` against `.cache/full-tsw`), every answer compared: f7432 answered — labelled **197,522 / 2, 1 open** —
+and seven right answers moved between exact damage, the projectile rule and move timing, the same player each, every
+one a Bowser's in three games; nothing anywhere turned wrong or open. Made the default (`.cache/full-sfld`);
+`SDS_NO_STALE_FLAME_LIFE=1` turns it off.
 
 ### Pikachu's Thunder Jolt, by its kind and state — shipped
 
@@ -5150,6 +5203,18 @@ under each alone: it answers 189 labelled hits over the scoreable replays, every
 signature, the launch, exact damage and move timing had right already; over replays 1-600 an open hit answered
 (20221212T174632 f2291) and 81 right answers moved, over the older replays 511, the same player each. Nothing
 anywhere turned wrong or open. `SDS_NO_SOLE_FREEZE=1` turns it off.
+
+**The reach table rebuilt on five times the replays — measured, not built** (23 Oct 2026). Three of the ledger's last six
+are a move landing past the reach the rules allow it: 20250428T192741 f8331, a Marth's back aerial at 34.0; 20260722T122912
+f9845, a Falco's forward tilt at 30.4 on a held Jigglypuff; and 20250424T204135 f7209, a Ganondorf's down smash's tip at
+33.3 on a Falco lying down (section 2). `src/data/move-reach.json` was built from replays 601-1400; re-run over every
+replay outside both scored slices (`scripts/probe-move-reach.mjs` over 1401-1700 and 3001-5362 beside the old four,
+`.cache/reach`; `scripts/build-move-reach.mjs --min 20 --kth 3 --dry`, `.cache/reach/build-v2-dry.txt`), the same rule
+adds 58 moves and lengthens 28, none shortened — and reaches none of the three: the back aerial comes to 32.8 (1,313
+clean connects, the farthest 34.1, 33.7, 32.3), the forward tilt to 30.3 (213; 34.8, 31.3, 29.8), and the down smash
+still has fewer than 20 connects. They are hits farther out than the third-farthest rule allows by construction, which
+only the hitboxes' real positions — their bones', in the animations on the disc, which this project does not read —
+could speak for. A rule that moves 86 moves' reach and answers none of the hits that prompted it is not built.
 
 **Read beside it, not built.** Two errors past the reach table that it does not reach. 20250428T192741 f8331: a
 Marth's back aerial on a Ganondorf at 34.0 units — the back aerial has no reach entry, so 30 — on a frame the other
