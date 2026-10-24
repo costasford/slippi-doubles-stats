@@ -251,7 +251,9 @@ const KNOCKED_LOOSE = [];
 // companion's 7 kept through a reflection (PIKACHU_COMPANION_DAMAGE; SDS_NO_JOLT_REFLECTED=1). And a Link's dropped bomb
 // going off as an item signature (MORE_ITEM_SIGNATURES; SDS_NO_BOMB_DROPPED=1), and Din's Fire's explosion appearing
 // (SDS_NO_DIN_EXPLOSION=1), and an item expiring only from a timer of 1 (ITEM_NATURAL_EXPIRY_THRESHOLD;
-// SDS_NO_EXPIRY_ONE=1). Nothing is gated on it at the moment.
+// SDS_NO_EXPIRY_ONE=1). And exact damage's firing branch reading a throw's shot only on a frame the throw fires
+// (SDS_NO_FIRING_THROW_FRAMES=1), that frame read strictly (throwFiresNow; SDS_NO_SHOT_FRAME_STRICT=1). Nothing is gated
+// on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1619,6 +1621,15 @@ function throwFiresNow(frames, frameNumber, ownerIdx, characterName) {
   }
   if (rate === null) return false;
   const counter = was.actionStateCounter + ((was.hitlagRemaining ?? 0) >= 2 ? 0 : rate);
+  // The command on frame f runs on the update that takes the counter from f or under to past f, read in float32 with no
+  // tolerance. 20260713T142446 f4869: a Falco's up throw (shots on 18, 20 and 24) stood at 19.99999619 and fired its second
+  // shot on the next frame, where the tolerance had it fire on that one; 20220530T181117 f37: a Fox's stood at exactly
+  // 20.0, its second shot in no item list there and landing the frame after, on its firing frame. Measured
+  // (SDS_EXPERIMENTS=shot-frame-strict, .cache/full-ftfs against .cache/full-bded, with exact damage's firing branch
+  // asking it, each changed answer re-run under each change alone and both): 12 right answers moved by it alone, between
+  // the throw-laser rule and the signatures, the same player each, three over the scoreable replays, and 79 by the two
+  // together (exact damage's firing branch); nothing turned wrong or open. SDS_NO_SHOT_FRAME_STRICT=1 turns it off.
+  if (process.env.SDS_NO_SHOT_FRAME_STRICT !== "1") return shots.some((f) => was.actionStateCounter <= f && counter > f);
   return shots.some((f) => was.actionStateCounter < f - 0.01 && counter >= f - 0.01);
 }
 function resolveViaThrowLaser(frames, frameNumber, victimIndex, playerIndices) {
@@ -5716,6 +5727,19 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         const moveId = post ? moveIdOf(info.name, post.actionStateId) : null;
         const damages = FIRING_DAMAGES[info.name][moveId];
         if (!damages || !FIRING_MOVES[info.name]?.includes(moveId)) continue;
+        // A throw fires only on its shot frames (throwFiresNow: command 24 of the throw's script, the frames in
+        // src/data/throw-release.json's shotFrames, read off the disc) -- a back throw on 15, 18 and 21. 20220425T151848
+        // f7856: a Falco on frame 2 of his back throw, 19 units from a Peach, fitted her 2.00 by his shot's 2, where a
+        // Jigglypuff's down aerial landed on her -- her lastAttackLanded turning to it, the only fighter hurt the Peach,
+        // whose freeze her own countdown hid (victimFroze). Measured (SDS_EXPERIMENTS=firing-throw-frames, .cache/full-ftfs
+        // against .cache/full-bded, with throwFiresNow read strictly, each changed answer re-run under each change alone and
+        // both): f7856 fixed and 20230113T182017 f395 (a Fox's second up-throw shot, given to the other Fox), and 29 right
+        // answers moved to exact damage, the same player each, five over the scoreable replays; and with the strict reading
+        // 79 right answers moved off exact damage to the throw-laser rule, 47 over the scoreable replays; nothing turned
+        // wrong or open. Alone, against the tolerant reading (.cache/full-ftf), it left two right answers open --
+        // 20260713T142446 f4869, 20220530T181117 f37 -- shots the tolerance put a frame early. SDS_NO_FIRING_THROW_FRAMES=1
+        // turns it off.
+        if (process.env.SDS_NO_FIRING_THROW_FRAMES !== "1" && THROW_MOVE_IDS.includes(moveId) && !throwFiresNow(frames, frameNumber, shooterIdx, info.name)) continue;
         const factor = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, shooterIdx, moveId);
         if (factor !== null && damageFitsExactly(damage, damages, [factor], held ? HELD_DAMAGE_SCALE : 1, false)) {
           fits.add(shooterIdx);
