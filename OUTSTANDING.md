@@ -116,7 +116,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 |---|---|---|---|
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,522 / 2, 1 open | **3,482 / 0**, 1 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,282 / 5, 23 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,284 / 3, 23 open | — |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -533,22 +533,22 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ptsd`, `.cache/ledger-full-ptsd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-sffd`, `.cache/ledger-full-sffd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | – | – | – | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | – | 1 | – | 1 | 1 | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | – | – | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 2 | 1 | – / 1 | 4 | 4 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at afdac25 | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | – | – | – | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | – | 1 | – | 1 | 1 | 1 | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | – | – | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 2 | 1 | – / 1 | 4 | 4 | 4 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 **The older replays' residue, with the scoreable one down to four** (23 Oct 2026). Of the four left above, three are a
 move landing farther out than the reach the rules allow it, which only the hitboxes' real positions could speak for
@@ -559,9 +559,22 @@ carry the record are the larger residue now: 33 labelled errors scored against `
 by `scripts/older-residue.mjs sfld` (`.cache/older-sfld/instance-errors.json`) and classed by the same census (`.cache/ledger-older-sfld.txt`): item 10,
 twoHits 5, guessIdle 5, throw 4, guessBusy 3, noFreeze 2, dataGap 2, inFlight 1, not understood 1 — **31** since,
 the throws 4 → 2 (2e, "A Fox's throw shots on a bystander and on a release"; `.cache/ledger-older-tlbd.txt`), and **29**
-since, an item and a guess (2d, "Peach's Toad, a prop, and its spore's 3"; `.cache/ledger-older-ptsd.txt`). Its truth is the
+since, an item and a guess (2d, "Peach's Toad, a prop, and its spore's 3"; `.cache/ledger-older-ptsd.txt`), and **27**
+since, its two dataGap hits, a swing and a shot exact damage did not read (2e, "A swing landing as its attacker is sung
+to sleep"; 2d, "A shot fired as a hit turns its shooter round"; `.cache/ledger-older-sffd.txt`). Its truth is the
 record's attacker as `lastHitBy` holds it — the hit the game credited, `ftColl_8007861C` writing it on every credited
 hit — not the attack-instance record the scoreable ledger uses.
+
+Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
+Falcon on his shoulders was hit by his teammate's forward aerial, 5.70, and the Falcon took 3.00 unfrozen, `lastHitBy`
+naming the Donkey Kong — the holder transfer, `ftCo_800DE854` (`ftCo_Thrown.c` at 79b13a3) adding the holder's slot-1
+throw hitbox's damage as set and booking it to him. The carry (`ThrowFWait`, `ThrowFTurn`, `PlDk.dat` subactions 305,
+309, 310) makes no throw hitbox, and the forward throw that lifts into it sets slot 1 to 10 (subaction 247,
+`scripts/dump-subaction.mjs`); over every Donkey Kong game (`.cache/debug/cargo-hit.mjs`, 39 hits on a carried fighter)
+26 are exactly that 10.00, unfrozen, the record naming the Donkey Kong — three of them with the Donkey Kong unhurt, not
+read — and most of the rest a hit of its own on the carried fighter, frozen. f10119's 3 is the slot-1 damage his back,
+up and down throws set (subactions 248, 249 and 250, each `throw hitbox slot 1 damage 3` by `scripts/dump-subaction.mjs`,
+24 Oct 2026); how a carry entered by the forward throw came to hold it here is not read.
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -1122,6 +1135,9 @@ or the rules learn them.
 79. **Peach's Toad, a prop, and its spore's 3** (24 Oct 2026; 2d). Two errors fixed over replays 1-600, **92,282 / 5**;
    the older residue 31 → 29. And measured worse and deleted: a thrown fighter's freeze read as their own body's on the
    release frame, and exact damage held to the freeze its fit would give (2e).
+80. **A swing landing as its attacker is sung to sleep, and a shot fired as a hit turns its shooter round** (24 Oct
+   2026; 2e and 2d). Two errors fixed over replays 1-600, **92,284 / 3**, and two open hits answered over 3000-5356;
+   the older residue 29 → 27; the scoreable figures unmoved.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -2838,6 +2854,27 @@ where the throw-laser and signature rules had answered — a thrown victim behin
 ledger: 126 → **122** (`.cache/ledger-full-fo.txt`), throws 15 → 14 and items 37 → 34. Made the
 default and re-measured with no switch set (`.cache/full-fod`, `.cache/precision-0-600-fod.txt`,
 `.cache/answers-fod`): every list the same, and all 303,712 answers.
+
+### A shot fired as a hit turns its shooter round — shipped
+
+*24 Oct 2026, from the older replays' residue.* 20221210T172116 f386: a Sheik's needle took a Jigglypuff for 2.49 — fired
+and landing on one frame, never in the item list — as a Luigi's back aerial took the Sheik for 11.00 from her other
+side; `lastHitBy` names the Sheik, and the contested signature gave the Jigglypuff's 2.49 to the Luigi, her own
+teammate. The branch of exact damage that reads such a shot (the section above) asks, beyond 8 units, that the shooter
+face the victim, and the Sheik, as the replay records her at the frame's end, faced the Luigi. A hit turns its victim
+as it puts them into the damage state — `ftCo_8008DCE0` sets `facing_dir` to the hit's `dmg.facing_dir_1`
+(`ftCo_Damage.c` at 79b13a3), reached from `Fighter_procCollResolve` by `ftCo_8008EC90` (`fighter.c:2869`) once the
+frame's collisions are done — and the needle had gone the way she faced the frame before, landing in front of her
+there; that it left before the turn is read off where it landed, the spawn not traced. 20220620T181203 f2562, over
+replays 3000-5356, is the same: a Sheik's needle took a Fox for 2.52 as the other Fox's neutral aerial took her for
+12.00 from his side, and the hit was left open.
+
+**Built:** a shooter hurt on the frame passes the facing check where the victim stands in front of her as she faced the
+frame before. Measured with 2e's "A swing landing as its attacker is sung to sleep"
+(`SDS_EXPERIMENTS=firing-facing-hit`, `.cache/full-sff` against `.cache/full-ptsd`, every answer compared and each
+changed one re-run under each change alone): f386 fixed and f2562 answered, the record's attacker each, and four right
+answers moved to exact damage from the item rule, the same player each; nothing anywhere turned wrong or open. Made the
+default (`.cache/full-sffd`); `SDS_NO_FIRING_FACING_HIT=1` turns it off.
 
 ### The items, read one by one: six more signatures, and a turnip's damage exactly — shipped
 
@@ -5735,6 +5772,33 @@ from a holder by the pairing to the Jigglypuff, whose state shows her Rollout la
 held, 10 halved (20221228T182324 f4474); and 909 right answers moved, the same player each — 908 Rollout hits, 855 of
 them from the freeze, and one Green Missile hit. Nothing anywhere turned wrong or open. `SDS_NO_HIT_STATE=1` turns it
 off. Left: 20220413T211825 f6856, a Rollout trade in 350 for 18, still open — not read.
+
+### A swing landing as its attacker is sung to sleep — shipped
+
+*24 Oct 2026, from the older replays' residue.* 20221203T010535 f10896: a Marth's down smash took a sleeping Pikachu
+(`DamageSongWait`, 298) and the singing Jigglypuff for 11.00 each, both frozen 6, `lastHitBy` naming the Marth, on the
+frame the Sing put him to sleep: he shows `DamageSong` (297, `ftCo_MS_DamageSong` in `ft/kinds/ftCommon/forward.h` at
+79b13a3) at counter 0, no damage taken and no freeze of his own, his `lastAttackLanded` turning to the down smash's 12.
+Exact damage reads an unhurt attacker's move on the frame they freeze for their own hit, and a hurt one's off the frame
+before — a fighter hit as their swing lands is in a damage state by the frame's end. A fighter sung to sleep is
+neither, so the Marth's swing was never read, and move timing gave the Pikachu's 11 to the Jigglypuff.
+20220601T175102 f7916, over replays 3000-5356, is the same: a Fox's down tilt took a singing Jigglypuff for 9.10 as the
+Sing put him to sleep, unfrozen and unhurt, and the hit was left open.
+
+**Counted** (`.cache/debug/sung-probe.mjs`, a scratch probe, every replay with a Jigglypuff, 4,299 of them, 24 Oct
+2026): of 348 entries into `DamageSong`, 6 come on a frame somebody else is hurt with `lastHitBy` naming the sleeper —
+each from an attack state (a dash attack, two down tilts, an up smash, two down smashes), unhurt, and with no freeze of
+their own, hitlag 0 on all six; their `lastAttackLanded` turns to the move on five, and on the sixth, f7916, already
+stood at it (a repeat leaves it as it was: Measuring, in `CLAUDE.md`). Those six, with seven victims between them, are
+every hit the change below moved.
+
+**Built:** exact damage reads the move of a fighter who entered `DamageSong` on the frame from an attack state off the
+frame before. Measured with 2d's "A shot fired as a hit turns its shooter round" (`SDS_EXPERIMENTS=sung-attacker`,
+`.cache/full-sff` against `.cache/full-ptsd`, every answer compared and each changed one re-run under each change
+alone): f10896 fixed and f7916 answered, the record's attacker each, and five right answers moved to exact damage from
+the contested signature, the same player each — f10896's other victim among them; nothing anywhere turned wrong or
+open. Made the default (`.cache/full-sffd`); `SDS_NO_SUNG_ATTACKER=1` turns it off. Why a Sing leaves its sleeper no
+freeze of their own is not traced.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 

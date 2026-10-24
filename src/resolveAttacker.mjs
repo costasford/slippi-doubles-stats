@@ -244,8 +244,9 @@ const KNOCKED_LOOSE = [];
 // (src/staleMoves.mjs, FLAME_HITBOX_LIFETIME; SDS_NO_STALE_FLAME_LIFE=1). And the throw-laser rule taking a bystander
 // thrown by somebody else within its look-back (SDS_NO_THROW_LASER_BYSTANDER=1), and a Fox's unseen throw shot on a
 // thrown fighter as the throw lets go (resolveViaReleaseProjectile; SDS_NO_RELEASE_THROW_SHOT=1). And Peach's Toad a prop
-// (PROP_ITEMS; SDS_NO_TOAD_PROP=1), and her Toad's spore's 3 (PROJECTILE_DAMAGES; SDS_NO_PEACH_SPORE=1). Nothing is gated
-// on it at the moment.
+// (PROP_ITEMS; SDS_NO_TOAD_PROP=1), and her Toad's spore's 3 (PROJECTILE_DAMAGES; SDS_NO_PEACH_SPORE=1). And exact damage
+// reading the swing of a fighter sung to sleep as it landed (DAMAGE_SONG_STATE; SDS_NO_SUNG_ATTACKER=1), and a shot fired
+// by a shooter the hit on the frame turned round (SDS_NO_FIRING_FACING_HIT=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -2490,6 +2491,7 @@ function moveDamageRangeOn(characterName, post) {
 // How far back to look for a swing having already connected with the victim.
 const SPENT_LOOKBACK = 20;
 const DAMAGE_RANGE = [State.DAMAGE_START ?? 0x4b, State.DAMAGE_END ?? 0x5b];
+const DAMAGE_SONG_STATE = 297; // ftCo_MS_DamageSong: put to sleep by a Sing
 const GUARD_RANGE = [State.GUARD_START ?? 0xb2, State.GUARD_END ?? 0xb6];
 
 /**
@@ -5377,6 +5379,14 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     const intoTravel = inRange(other.actionStateId, DAMAGE_RANGE) && !!firefoxTravelAfter(info.name, was);
     if (connectedThisFrame(frames, frameNumber, otherIdx) === true) stateFrame = intoTravel ? frameNumber - 1 : frameNumber;
     else if (hitDamage(other, was) > 0 && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
+    // Put to sleep by a Jigglypuff's Sing on the frame their own hit lands: DamageSong (297, ftCo_MS_DamageSong in
+    // ft/kinds/ftCommon/forward.h at 79b13a3) is entered with no damage, so the test above never reads the swing.
+    // 20221203T010535 f10896: a Marth's down smash landed 11.00 on a sleeping Pikachu and a singing Jigglypuff as the Sing
+    // put him to sleep, and move timing gave the Pikachu's to the Jigglypuff. Measured (.cache/full-sff against
+    // .cache/full-ptsd, every answer compared and each changed one put to its change): f10896 fixed, an open hit answered
+    // over the older replays (20220601T175102 f7916, a fighter sung to sleep as their own swing landed), five right answers moved to exact
+    // damage, the same player each; nothing turned wrong or open. SDS_NO_SUNG_ATTACKER=1 turns it off.
+    else if (process.env.SDS_NO_SUNG_ATTACKER !== "1" && other.actionStateId === DAMAGE_SONG_STATE && was.actionStateId !== DAMAGE_SONG_STATE && isAttackState(was.actionStateId)) stateFrame = frameNumber - 1;
     // A swing that clanked is still a swing. Two attacks that collide put both
     // players in ReboundStop, which has no move behind it, so the sword that
     // caught a bystander on its way is invisible here and the damage goes to
@@ -5608,7 +5618,16 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       const apart = Math.hypot(shooter.positionX - now.positionX, shooter.positionY - now.positionY);
       if (apart > FIRING_RADIUS) continue;
       const overlapping = firingOverlapOn() && apart < FIRING_OVERLAP;
-      if ((now.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0 && !overlapping) continue;
+      // A shooter hit on the frame may have been turned by the hit (Fighter_procCollResolve runs after the collisions), and
+      // the shot left in their animation step before it, facing as they faced the frame before. 20221210T172116 f386: a
+      // Sheik's needle took a Jigglypuff for 2.49 as a Luigi's back aerial, landing from her other side, turned her round;
+      // read at her facing on the frame, the Jigglypuff was behind her. Measured (.cache/full-sff against .cache/full-ptsd,
+      // every answer compared and each changed one put to its change): f386 fixed, an open hit answered over the older
+      // replays (20220620T181203 f2562), four right answers moved off the item rule, the same player each; nothing turned
+      // wrong or open. SDS_NO_FIRING_FACING_HIT=1 turns it off.
+      const shooterWas = frames[frameNumber - 1].players[shooterIdx]?.post;
+      const turnedByHit = process.env.SDS_NO_FIRING_FACING_HIT !== "1" && !!shooterWas &&hitDamage(shooter, shooterWas) > 0 && (now.positionX - shooterWas.positionX) * (shooterWas.facingDirection ?? 0) >= 0;
+      if ((now.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0 && !overlapping && !turnedByHit) continue;
       for (const post of [shooter, frames[frameNumber - 1].players[shooterIdx]?.post]) {
         const moveId = post ? moveIdOf(info.name, post.actionStateId) : null;
         const damages = FIRING_DAMAGES[info.name][moveId];
