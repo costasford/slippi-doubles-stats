@@ -119,6 +119,13 @@ documented it in forty lines.
   every replay in walk order with its players — built once in about a minute, kept in `.cache/replay-index.json` —
   and `replaysWith(rows, ...names)` the ones with those characters, so it opens 23 Mewtwo games rather than 5,362
   (`probe-shadow-ball.mjs`: 15 s, against 10-15 minutes reading every replay).
+- **A second scored set, `D:/Slippi/2026-10`** (24 Oct 2026): 252 doubles games recorded by Slippi 3.19.1, every one
+  carrying the record (and 32 singles, which the harness skips), kept apart from `D:/Slippi/doubles` at the user's
+  choice so that collection's walk order, and every range here, stays as it was. Measure it beside the main run with
+  `node scripts/measure.mjs D:/Slippi/2026-10 --workers 6`, keeping its six files apart as the main run's are, and
+  census it with `node scripts/census-residue.mjs <arm> D:/Slippi/2026-10 --list`. A probe that reads it takes its own
+  index file, `replayIndex("D:/Slippi/2026-10", ".cache/replay-index-2026-10.json")`: given another root, the default
+  index file is rewritten for it.
 - `scripts/diff-variants.mjs` parses replays without the cache and takes **hours** over
   the same range. It answers hit-by-hit transitions; do not reach for it when
   `measure.mjs` answers the question.

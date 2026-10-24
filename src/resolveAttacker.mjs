@@ -252,8 +252,9 @@ const KNOCKED_LOOSE = [];
 // going off as an item signature (MORE_ITEM_SIGNATURES; SDS_NO_BOMB_DROPPED=1), and Din's Fire's explosion appearing
 // (SDS_NO_DIN_EXPLOSION=1), and an item expiring only from a timer of 1 (ITEM_NATURAL_EXPIRY_THRESHOLD;
 // SDS_NO_EXPIRY_ONE=1). And exact damage's firing branch reading a throw's shot only on a frame the throw fires
-// (SDS_NO_FIRING_THROW_FRAMES=1), that frame read strictly (throwFiresNow; SDS_NO_SHOT_FRAME_STRICT=1). Nothing is gated
-// on it at the moment.
+// (SDS_NO_FIRING_THROW_FRAMES=1), that frame read strictly (throwFiresNow; SDS_NO_SHOT_FRAME_STRICT=1). And Link's and
+// Young Link's bombs read by state, thrown or dropped the thrown-item formula on their contact, unstaled (bombDamages,
+// bombUnstaled; SDS_NO_BOMB_FIGURE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -3891,7 +3892,7 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
     ].filter((f) => f !== null);
     const fit = bases.some((base) =>
-      factors.some((pf) =>
+      (bombUnstaled(items[0]) ? [...factors, 1] : factors).some((pf) =>
         releaseFactors.some((rf) => {
           const one = Math.fround(base * pf);
           const let_go = Math.fround(release * rf);
@@ -5269,7 +5270,53 @@ function pikachuJoltDamage(item) {
   if (item.typeId === PIKACHU_JOLT_COMPANION) return [7];
   return null;
 }
+// Link's and Young Link's bombs by state. Thrown, a bomb enters state 2, dropped state 3 (the bombs' logic table,
+// it/it_3F2F.c at 79b13a3, it_8029E5D0 and it_8029EC34), and both play description 1 (it_803F6888, itlinkbomb.c), its
+// contact hitbox -- 1 for Link's (PlLk.dat article 0), 2 for Young Link's (PlCl.dat), scripts/read-item-scripts.mjs. The
+// thrower hands the item its throw's scale (Item_8026AD20, it/item.c, xC44, which entering a state with ITEM_DROP_UPDATE
+// makes the damage multiplier xC40 that a script's hitbox is made with, it_802790C0), and it_8026B1D4 (it/it_26B1.c), as
+// the hit lands, adds 3 times the item's speed less 0.4 while its flags.x14 holds -- which every state change clears
+// (Item_80268E5C) -- at least 1, unstaled (a thrown item's move id is 1, turnip-faces.json's note). Counted
+// (.cache/debug/bomb-speed-reading.mjs, every replay with a Link or Young Link in both scored sets, 24 Oct 2026, the
+// attack-instance record where the replay carries it, else lastHitBy, the owner's hits beside a bomb of theirs in state 2
+// or 3 within 25 units): the contact plus 3 times the speed less 0.4, the speed the velocity the frame before with one
+// fall step on (ItemAttr +0x10, Link's 0.048, Young Link's 0.049; uncapped, as three hits falling at the top showed) or
+// as recorded, is exact on 341 of them -- 153 of Link's, 188 of Young Link's -- at a throw's scale of 1 (no other scale
+// was tried), and the bare contact on 276, the speed's term gone with a state re-entered (inferred). The rest are the
+// owner's other hits beside their bomb. A Link's explosion makes its 4 on its own frame 0, so on the frame a bomb goes off its 4 can
+// land too. 20261014T151621 f929: a Young Link's thrown bomb took a Falco for 5.41, 2 + 3 x 1.28 - 0.4, left open with no
+// figure for a bomb not exploding. Measured (SDS_EXPERIMENTS=bomb-figure, .cache/full-bf against .cache/full-ftfsd, both
+// scored sets, every answer compared): over D:/Slippi/2026-10, 26 of its 40 open labelled hits answered and a broken hit
+// fixed (20261014T152647 f4892, a Young Link's bomb on a held fighter, 2.87, that the pairing gave the holder), and 183
+// right answers moved to exact damage; over D:/Slippi/doubles three open hits answered over the older replays and 371
+// right answers moved to exact damage -- 20 of them over the scoreable replays -- the same player every one, and two broken
+// hits went from the pairing to a bomb's owner, a held fighter taking its contact halved (20220529T223442 f2586, the
+// Link's lastAttackLanded turning to 1, a thrown item's move; 20230102T172823 f6850); nothing anywhere turned wrong or open.
+// SDS_NO_BOMB_FIGURE=1 turns it off.
+const LINK_BOMB = 58;
+const BOMB_CONTACT = { [LINK_BOMB]: 1, [YOUNG_LINK_BOMB]: 2 };
+const BOMB_FALL = { [LINK_BOMB]: 0.048, [YOUNG_LINK_BOMB]: 0.049 };
+const BOMB_THROWN = 2;
+const BOMB_DROPPED = 3;
+function bombFigure(characterName, typeId) {
+  return process.env.SDS_NO_BOMB_FIGURE !== "1" && ((characterName === "Link" && typeId === LINK_BOMB) || (characterName === "Young Link" && typeId === YOUNG_LINK_BOMB));
+}
+// A thrown or dropped bomb lands unstaled; its callers add 1 to the factors they read it at.
+function bombUnstaled(item) {
+  return process.env.SDS_NO_BOMB_FIGURE !== "1" && !!item && BOMB_CONTACT[item.typeId] != null && (item.state === BOMB_THROWN || item.state === BOMB_DROPPED);
+}
+function bombDamages(item) {
+  const contact = BOMB_CONTACT[item.typeId];
+  if (item.state === BOMB_EXPLODING) return item.typeId === LINK_BOMB ? PROJECTILE_DAMAGES.Link[LINK_BOMB] : [2];
+  if (item.state !== BOMB_THROWN && item.state !== BOMB_DROPPED) return [];
+  const thrown = (speed) => Math.max(1, Math.fround(Math.fround(contact + Math.fround(Math.fround(speed) * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
+  const fell = Math.hypot(item.velocityX, Math.fround(item.velocityY - BOMB_FALL[item.typeId]));
+  const out = [contact, thrown(fell), thrown(Math.hypot(item.velocityX, item.velocityY))];
+  if (item.typeId === LINK_BOMB) out.push(...PROJECTILE_DAMAGES.Link[LINK_BOMB]);
+  return [...new Set(out)];
+}
 function projectileDamages(characterName, typeId, spawnMoveId, item = null) {
+  if (item && bombFigure(characterName, typeId)) return bombDamages(item);
   const samus = characterName === "Samus" ? samusProjectileDamage(item) : null;
   if (samus) return samus;
   const jolt = characterName === "Pikachu" ? pikachuJoltDamage(item) : null;
@@ -5669,7 +5716,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         if (factors.some((factor) => { const dealt = boomerangDamage(item, factor); return dealt !== null && Math.abs(dealt * scale - damage) <= EXACT_DAMAGE_TOLERANCE; })) fits.add(owner);
         continue;
       }
-      if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId, item), factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+      if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId, item), bombUnstaled(item) ? [...factors, 1] : factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
     }
     // Several of one owner's flames on one frame (KOOPA_FLAME_ITEM, above): n of those whose own hitbox, swept over the
     // frame, reached the victim, each the flame's 2 at a factor of its breath, and the victim's freeze one flame's
@@ -5979,7 +6026,7 @@ function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, c
       staleMoves.factor(frames, start, playerIndices, characterByIndex, owner, spawn.moveId),
     ].filter((f) => f !== null);
     const scale = held ? HELD_DAMAGE_SCALE : 1;
-    if (bases.some((base) => factors.some((factor) => Math.abs(itemTipDamage(base, factor, scale) - damage) <= EXACT_DAMAGE_TOLERANCE))) owners.add(owner);
+    if (bases.some((base) => (bombUnstaled(item) ? [...factors, 1] : factors).some((factor) => Math.abs(itemTipDamage(base, factor, scale) - damage) <= EXACT_DAMAGE_TOLERANCE))) owners.add(owner);
   }
   return owners.size === 1 ? { index: [...owners][0], method: "item-tip" } : null;
 }
