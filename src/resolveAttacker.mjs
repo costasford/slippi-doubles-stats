@@ -246,7 +246,10 @@ const KNOCKED_LOOSE = [];
 // thrown fighter as the throw lets go (resolveViaReleaseProjectile; SDS_NO_RELEASE_THROW_SHOT=1). And Peach's Toad a prop
 // (PROP_ITEMS; SDS_NO_TOAD_PROP=1), and her Toad's spore's 3 (PROJECTILE_DAMAGES; SDS_NO_PEACH_SPORE=1). And exact damage
 // reading the swing of a fighter sung to sleep as it landed (DAMAGE_SONG_STATE; SDS_NO_SUNG_ATTACKER=1), and a shot fired
-// by a shooter the hit on the frame turned round (SDS_NO_FIRING_FACING_HIT=1). Nothing is gated on it at the moment.
+// by a shooter the hit on the frame turned round (SDS_NO_FIRING_FACING_HIT=1). And a turnip whose face is known ruled in
+// by its figure where exact damage stands aside for items (turnipDamagesOf; SDS_NO_TURNIP_FIGURE=1), and a Pikachu's jolt
+// companion's 7 kept through a reflection (PIKACHU_COMPANION_DAMAGE; SDS_NO_JOLT_REFLECTED=1). Nothing is gated on it at
+// the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -729,6 +732,27 @@ function projectileExactDamage(frames, frameNumber, item, playerIndices, charact
   if (hands.length < 2) return null;
   const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
   if (!spawn) return null;
+  // A Pikachu's jolt companion (kind 90; itpikachutjoltair.c at 79b13a3) keeps no reflected damage. A reflection
+  // (Item_80269F14, it/item.c) hands the item to the reflector and calls its own callback before rebuilding the live
+  // hitboxes at the reflector's multiplier; the companion's, it_2725_Logic107_Reflected, re-enters its one state with
+  // ITEM_ANIM_UPDATE alone, and Item_80268E5C, without ITEM_HIT_PRESERVE, disables every hitbox (it_802725D4,
+  // lbColl_80008428) and restarts the state's script -- so the rebuild finds none live, and the script's frame 0 makes its
+  // two hitboxes of 7 again (PlPk.dat article 2, description 0, scripts/read-item-scripts.mjs), staled through
+  // it_80272460 by its owner then (it_802790C0, it/itanimlist.c). Its jolt re-places it the same way each time it meets
+  // the floor (it_802B3F88). So a reflected companion deals 7 at its owner's factor. 20221203T010035 f73: a Jigglypuff's
+  // powershield (GuardReflect, 182) made a Pikachu's companion hers at f29-f30, and at f73 it took her teammate Marth for
+  // 7.00, the record naming her; with no figure for it here and the item rule's cap halving it to 4 (reflectedCap),
+  // exact damage gave the hit to the Pikachu, whose running jolt is 7 too. Counted first (.cache/debug/jolt-reflected.mjs,
+  // every replay with a Pikachu, 183, 24 Oct 2026): three hits beside a jolt that had changed hands, and f73 the one where
+  // the companion vanished on its victim -- 7.00, the 7 at the reflector's factor, where the halved rebuild gives 4.
+  // Measured (SDS_EXPERIMENTS=jolt-reflected, .cache/full-tj against .cache/full-sffd, with the turnip's figure in exact
+  // damage, each changed answer re-run under each alone): f73 fixed, and a right answer moved to exact damage from the
+  // contested signature, the same player (20230114T175618 f10813, the other game whose companion changed hands); nothing
+  // turned wrong or open. SDS_NO_JOLT_REFLECTED=1 turns it off.
+  if (process.env.SDS_NO_JOLT_REFLECTED !== "1" && item.typeId === PIKACHU_JOLT_COMPANION) {
+    const factor = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, hands.at(-1).owner, spawn.moveId);
+    return factor === null ? null : Math.fround(PIKACHU_COMPANION_DAMAGE * factor);
+  }
   // A Samus missile or charge shot sent back carries its own state's figure (samusProjectileDamage).
   const base = projectileBase(item.typeId, spawn.moveId) ?? samusProjectileDamage(item)?.[0] ?? null;
   if (base === null) return null;
@@ -758,6 +782,8 @@ function projectileExactDamage(frames, frameNumber, item, playerIndices, charact
 /** The most an item can deal after its changes of hands: each read reflection rounded up, any other at 1.5 times as before. */
 function reflectedCap(frames, frameNumber, item, characterByIndex) {
   let m = pikachuJoltDamage(item)?.[0] ?? ITEM_MAX_DAMAGE[item.typeId] ?? Infinity;
+  // A Pikachu's jolt companion makes its 7 again after a reflection (projectileExactDamage).
+  if (process.env.SDS_NO_JOLT_REFLECTED !== "1" && item.typeId === PIKACHU_JOLT_COMPANION) return PIKACHU_COMPANION_DAMAGE;
   for (const hand of flightOf(frames, frameNumber, item.spawnId).slice(1)) {
     const mul = reflectorMultiplier(frames, hand, characterByIndex);
     m = mul === null ? m * ITEM_REFLECT_MULTIPLIER : Math.trunc(Math.fround(Math.fround(m * mul) + Math.fround(0.99)));
@@ -1347,6 +1373,15 @@ function turnipExactOn() {
 function turnipDamage(face, speed) {
   return Math.max(1, Math.fround(Math.fround(TURNIP_FACE_DAMAGE[face] + Math.fround(speed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)));
 }
+// What a turnip seen on the frame before can deal: its face's damage at either reading of its speed -- the velocity
+// then with one fall step on, to at most its fall's top, or as recorded -- or, thrown or pulled, at a throw's speeds.
+function turnipDamagesOf(was) {
+  const speeds =
+    was.state === 0 || was.state === 4
+      ? turnipFaces.throwSpeeds
+      : [Math.hypot(was.velocityX, Math.max(Math.fround(was.velocityY - turnipFaces.fallSpeed), -turnipFaces.fallSpeedMax)), Math.hypot(was.velocityX, was.velocityY)];
+  return speeds.map((speed) => turnipDamage(was.turnipFace, Math.fround(speed)));
+}
 // A turnip that kept its state across the hit but whose velocity turned -- bounced off the victim without the
 // state change the decomp's hit callback makes elsewhere. Measured before it was built
 // (scripts/probe-turnip-bounce.mjs, every scoreable replay, 16 Oct 2026, on the final copy's items): of 302 turnips
@@ -1414,12 +1449,8 @@ function resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices) {
     if (!item || (item.state === was.state && !turnipBounced(was, item))) continue;
     const d = Math.min(Math.hypot(was.positionX - victimBefore.positionX, was.positionY - victimBefore.positionY), Math.hypot(item.positionX - victimNow.positionX, item.positionY - victimNow.positionY));
     if (d > TURNIP_EXACT_RADIUS) continue;
-    const speeds =
-      was.state === 0 || was.state === 4
-        ? turnipFaces.throwSpeeds
-        : [Math.hypot(was.velocityX, Math.max(Math.fround(was.velocityY - turnipFaces.fallSpeed), -turnipFaces.fallSpeedMax)), Math.hypot(was.velocityX, was.velocityY)];
     const scales = held ? [HELD_DAMAGE_SCALE, 1] : [1];
-    if (speeds.some((speed) => scales.some((scale) => Math.abs(turnipDamage(was.turnipFace, Math.fround(speed)) * scale - damage) <= EXACT_TURNIP_TOLERANCE))) owners.add(was.owner);
+    if (turnipDamagesOf(was).some((dealt) => scales.some((scale) => Math.abs(dealt * scale - damage) <= EXACT_TURNIP_TOLERANCE))) owners.add(was.owner);
   }
   if (owners.size !== 1) return null;
   const [owner] = owners;
@@ -5180,6 +5211,7 @@ function boomerangDamage(item, factor) {
 // same player each; nothing else changed anywhere. SDS_NO_JOLT_BY_STATE=1 turns it off.
 const PIKACHU_JOLT = 89;
 const PIKACHU_JOLT_COMPANION = 90;
+const PIKACHU_COMPANION_DAMAGE = 7; // PlPk.dat article 2, description 0: two hitboxes of 7
 function pikachuJoltDamage(item) {
   if (process.env.SDS_NO_JOLT_BY_STATE === "1" || !item) return null;
   if (item.typeId === PIKACHU_JOLT) return item.state === 0 ? [10] : [7];
@@ -5534,7 +5566,17 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       const range = info.name === "Samus" && samusProjectileDamage(item) ? null : PROJECTILE_RANGES[item.typeId];
       if (range && dist <= (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS) && !(vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD)) {
         const scaled = damage / (held ? HELD_DAMAGE_SCALE : 1);
-        if (scaled >= range[0] - EXACT_DAMAGE_TOLERANCE && scaled <= range[1] + EXACT_DAMAGE_TOLERANCE) ranged.add(owner);
+        // A turnip whose face is known has a figure (turnipDamagesOf, resolveViaTurnip's), and is ruled in by it rather
+        // than by the range. 20220310T215030 f466: a Peach's turnip bounced off her teammate Jigglypuff for 8.04, its
+        // figure, as that Jigglypuff's forward aerial took the other Jigglypuff for 7.00, 14.6 units from the turnip, the
+        // record naming the aerial's; inside the range, the turnip stood the damage check aside, and the item signature
+        // gave the 7.00 to the Peach. Measured (SDS_EXPERIMENTS=turnip-figure, .cache/full-tj against .cache/full-sffd, with
+        // the reflected jolt's 7, each changed answer re-run under each alone): f466 fixed, and 72 right answers moved to
+        // exact damage -- 70 from move timing -- the same player each, 20 of them over the scoreable replays; nothing turned
+        // wrong or open. SDS_NO_TURNIP_FIGURE=1 turns it off.
+        if (process.env.SDS_NO_TURNIP_FIGURE !== "1" && turnipExactOn() && item.typeId === TURNIP_ITEM && item.turnipFace != null) {
+          if ((held ? [HELD_DAMAGE_SCALE, 1] : [1]).some((scale) => turnipDamagesOf(item).some((dealt) => Math.abs(dealt * scale - damage) <= EXACT_TURNIP_TOLERANCE))) ranged.add(owner);
+        } else if (scaled >= range[0] - EXACT_DAMAGE_TOLERANCE && scaled <= range[1] + EXACT_DAMAGE_TOLERANCE) ranged.add(owner);
       }
       // A projectile that changed hands, read the game's way (projectileDamage) -- before the
       // owner's own projectiles below, which a Fox laser now a Falco's is not.
@@ -5555,7 +5597,9 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       // as hers and took a Marth for 7.00, where the hit went to the Pikachu
       // beside him whose own jolt is 7% too — was let through and taken
       // unstaled, and it changed nothing over the first 200 replays or the
-      // unseen ones. Whatever leaves that hit wrong, it isn't this.
+      // unseen ones. Whatever leaves that hit wrong, it isn't this. *Read since (24 Oct 2026):* it is 20221203T010035
+      // f73, and what left it wrong was a jolt that had changed hands having no figure in the branch above and a cap
+      // halved by the powershield -- a companion keeps its 7 through a reflection (projectileExactDamage).
       const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
       if (!spawn || spawn.owner !== owner) continue;
       // A Fox Blaster laser deals 2 from its sixteenth frame, staled by its owner's queue as it
