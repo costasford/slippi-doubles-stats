@@ -256,8 +256,9 @@ const KNOCKED_LOOSE = [];
 // (SDS_NO_FIRING_THROW_FRAMES=1), that frame read strictly (throwFiresNow; SDS_NO_SHOT_FRAME_STRICT=1). And Link's and
 // Young Link's bombs read by state, thrown or dropped the thrown-item formula on their contact, unstaled (bombDamages,
 // bombUnstaled; SDS_NO_BOMB_FIGURE=1). And a held item thrown and landing on one frame at its thrower's speed, read off the
-// disc (throwSpeedOf, src/data/item-throw.json), and Mr. Saturn among the thrown items (SDS_NO_THROW_SPEED=1). Nothing is
-// gated on it at the moment.
+// disc (throwSpeedOf, src/data/item-throw.json), and Mr. Saturn among the thrown items (SDS_NO_THROW_SPEED=1). And a held
+// bomb thrown on the frame it lands measured from where it shows then (SDS_NO_BOMB_HELD_POSITION=1), and the climbers'
+// throws read under their disc name, Popo (THROW_RELEASE_NAMES; SDS_NO_IC_RELEASE=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -3773,9 +3774,19 @@ function throwLetGo(frames, frameNumber, throwerIdx, characterName) {
 }
 
 /** The frame a throw lets go on, read off the disc (src/data/throw-release.json), or null. */
+// The file keys the climbers by their disc file's fighter, Popo, as src/framedata.mjs keys its tables
+// (FRAMEDATA_NAME_OVERRIDES); asked as slippi-js names them, "Ice Climbers", it gave nothing, so no rule reading a release
+// ever read a climbers' throw. 20261022T193936 f1107: a Popo's down throw let a Sheik go as her own teammate Falco's laser
+// reached her, 9.00 -- the release's 6 and the laser's 3 -- the record naming the Falco, left open. Measured
+// (SDS_EXPERIMENTS=ic-release, .cache/full-bhic against .cache/full-tspd, both scored sets, each changed answer re-run under
+// each alone): f1107 answered, and three right answers moved to the release-and-hit rule, the same player each
+// (20221206T153531 f7931, 20221206T154601 f5300, 20261022T193546 f8116); nothing anywhere turned wrong or open.
+// SDS_NO_IC_RELEASE=1 turns it off.
+const THROW_RELEASE_NAMES = { "Ice Climbers": "Popo" };
 function throwReleaseFrame(characterName, state) {
   const subaction = getSubactionIndex(characterName, state);
-  return subaction == null ? null : (throwReleaseData.characters?.[characterName]?.[subaction]?.[0] ?? null);
+  const name = process.env.SDS_NO_IC_RELEASE !== "1" ? (THROW_RELEASE_NAMES[characterName] ?? characterName) : characterName;
+  return subaction == null ? null : (throwReleaseData.characters?.[name]?.[subaction]?.[0] ?? null);
 }
 
 /**
@@ -5686,7 +5697,19 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     const nowById = new Map(nowItems.map((item) => [item.spawnId, item]));
     const suspects = [
       // An item whose own hitbox, swept over the frame, reached the victim counts as beside them (itemHitboxReached).
-      ...beforeItems.map((item) => ({ item, vanished: !present.has(item.spawnId), dist: itemHitboxReached(item, nowById.get(item.spawnId), before) ? 0 : Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY) })),
+      // A bomb held the frame before shows where it was picked up, not where its holder has it (as a held turnip does,
+      // resolveViaTurnip), so one thrown on this frame is measured from where it shows now as well. 20261014T162126 f5237:
+      // a Young Link's bomb, held at (-32.0, 91.4), thrown from an aerial smash back into a Jigglypuff and going off 8.5
+      // units from her, 5.50 -- 2 + 3 x (2.6 x 1 x 0.5) - 0.4 (throwSpeedOf) -- was 89 units off and left open. Measured
+      // (SDS_EXPERIMENTS=bomb-held-position, .cache/full-bhic against .cache/full-tspd, both scored sets, beside the
+      // climbers' release, each changed answer re-run under each alone): f5237 answered, and 43 right answers moved to exact
+      // damage, the same player each; nothing anywhere turned wrong or open. SDS_NO_BOMB_HELD_POSITION=1 turns it off.
+      ...beforeItems.map((item) => {
+        const after = nowById.get(item.spawnId);
+        const thrownNow = process.env.SDS_NO_BOMB_HELD_POSITION !== "1" && BOMB_CONTACT[item.typeId] != null && item.state === BOMB_HELD && !!after && after.state !== BOMB_HELD;
+        const dist = itemHitboxReached(item, after, before) ? 0 : Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY);
+        return { item, vanished: !present.has(item.spawnId), dist: thrownNow ? Math.min(dist, Math.hypot(after.positionX - now.positionX, after.positionY - now.positionY)) : dist };
+      }),
       ...nowItems.filter((item) => !earlier.has(item.spawnId)).map((item) => ({ item, vanished: false, dist: itemHitboxReached(item, null, now) ? 0 : Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) })),
     ];
     for (const { item, vanished, dist } of suspects) {
