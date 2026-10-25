@@ -261,7 +261,12 @@ const KNOCKED_LOOSE = [];
 // throws read under their disc name, Popo (THROW_RELEASE_NAMES; SDS_NO_IC_RELEASE=1), and their item throws so too
 // (SDS_NO_IC_ITEM_THROW=1). And a held or thrown fighter hit by their own bomb going off, the hit theirs (ownBombOnHeld;
 // SDS_NO_OWN_BOMB_HELD=1). And a Link's or Young Link's bomb's explosion a hitbox only on its own frames
-// (bombExplosionSpent; SDS_NO_BOMB_EXPLOSION_OUT=1). Nothing is gated on it at the moment.
+// (bombExplosionSpent; SDS_NO_BOMB_EXPLOSION_OUT=1), and its hitboxes swept over the frame against the victim's body
+// by state (BOMB_HITBOX_RADII; SDS_NO_BOMB_HITBOX=1); and a thrown or dropped one whose owner's lastAttackLanded turns
+// to the thrown item's move a source for the two-source split (BOMB_SPLIT_BOXES; SDS_NO_SPLIT_BOMBS=1). And the phantom
+// rule's guard skipped for a victim in a damage state, not a thrown body (SDS_NO_PHANTOM_HURT_VICTIM=1), and a clanked
+// attacker read at the state before (SDS_NO_PHANTOM_CLANK=1); and an item's tip hit read off a laser's beam
+// (SDS_NO_TIP_BEAM=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -3059,18 +3064,44 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
     if (release === null || hitDamage(victimThen, victimBefore) > release + 0.01) return null;
   }
   const others = playerIndices.filter((i) => i !== victimIndex);
+  // Somebody beside the victim hit, or hit on their shield, as the freeze began: the victim's damage-free freeze may be
+  // their own attack landing on them. Not for a victim in a damage state the frame before, who had no attack out -- a
+  // thrown body aside, which carries a hitbox of its own (resolveViaThrownBody). 20261001T215052 f6368: a Sheik's down
+  // smash took a Falco for 13.00 and phantomed the tumbling Fox beside him, who froze 5 without damage and took 6.50 as
+  // the freeze ran out, the record naming the Sheik; the guard turned it down, and move timing gave it to a Fox 20 units
+  // off. Counted first, the rule alone on every hurt victim of the scoreable replays and the second set
+  // (.cache/debug/phantom-guard.mjs, 24 Oct 2026): seven open hits answered, every one the record's, and no answer
+  // turned wrong. Measured (SDS_EXPERIMENTS=phantom-hurt-victim, beside phantom-clank and tip-beam, .cache/full-ptx
+  // against .cache/full-sbx, both scored sets and the older replays, every answer compared, each changed answer re-run
+  // under each alone, .cache/debug/attribute.mjs; 24 Oct 2026): with phantom-clank, f6368 fixed; alone, an open hit
+  // answered over the older replays (20230102T164525 f2672), the record's, and seventeen answers moved here from exact
+  // damage, the same player each -- fourteen right, six over the scoreable replays and eight over the older ones, and
+  // three with no truth to score; nothing anywhere turned wrong or open. SDS_NO_PHANTOM_HURT_VICTIM=1 turns it off.
+  const unarmed = process.env.SDS_NO_PHANTOM_HURT_VICTIM !== "1" && inRange(victimBefore.actionStateId, DAMAGE_RANGE) && throwerOf(frames, start, victimIndex, playerIndices) == null;
   for (const otherIdx of others) {
     const other = frames[start].players[otherIdx]?.post;
     const otherBefore = frames[start - 1].players[otherIdx]?.post;
     if (!other || !otherBefore) continue;
     const near = Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY) <= MOVE_HIT_FRAME_RADIUS;
-    if (near && freshHitlag(other, otherBefore) && (hitDamage(other, otherBefore) > 0 || inRange(other.actionStateId, GUARD_RANGE))) return null;
+    if (near && freshHitlag(other, otherBefore) && (hitDamage(other, otherBefore) > 0 || inRange(other.actionStateId, GUARD_RANGE)) && !unarmed) return null;
   }
   const candidates = others.filter((otherIdx) => {
     const other = frames[start].players[otherIdx]?.post;
     const info = infoFor(characterByIndex.get(otherIdx));
     if (!other || !info) return false;
     const dist = Math.hypot(other.positionX - victimThen.positionX, other.positionY - victimThen.positionY);
+    // An attacker whose move clanked as it landed shows the rebound on the frame, not the move: read them at the state
+    // before, one frame on, as the two-source split reads one (counterOneFrameOn). f6368's Sheik, above: her down smash
+    // on its frame 5, its 13 halved, and ReboundStop on the frame it landed. Measured beside the guard's reading, above:
+    // f6368 fixed with it, and nothing changed by it alone. SDS_NO_PHANTOM_CLANK=1 turns it off.
+    const otherWas = frames[start - 1]?.players[otherIdx]?.post;
+    if (process.env.SDS_NO_PHANTOM_CLANK !== "1" && otherWas && REBOUND_STATES.includes(other.actionStateId) && !REBOUND_STATES.includes(otherWas.actionStateId)) {
+      const was = { ...otherWas, actionStateCounter: counterOneFrameOn(otherWas) };
+      if (dist <= Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, was.actionStateId) ?? 0) && isOnHitFrame(info.name, was)) {
+        const range = moveDamageRangeOn(info.name, was);
+        if (!(range && (doubled < minimumDamage(range, false) || doubled > range.max * MOVE_DAMAGE_CEILING))) return true;
+      }
+    }
     for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
       const past = frames[start - k]?.players[otherIdx]?.post;
       // As far as the move reaches (see resolveViaMoveHitFrame).
@@ -5173,9 +5204,22 @@ if (flameCount()) {
   PROJECTILE_DAMAGES.Bowser = { [KOOPA_FLAME_ITEM]: [KOOPA_FLAME_DAMAGE] };
   ITEM_HITBOXES[KOOPA_FLAME_ITEM] = { y: 0, radius: 2.73 };
 }
+// The Links' bombs, by state: thrown or dropped the contact hitbox, 3.66 across, exploding the explosion's -- a Link's
+// 5.00, a Young Link's 6.64 -- each on bone 0 at its root (PlLk.dat and PlCl.dat article 0, descriptions 1 and 2;
+// scripts/read-item-scripts.mjs), and none in any other state. 20261014T152413 f4351 and 20261020T172458 f12914: a Fox
+// and another fighter below the stage's edge took a Young Link's explosion, 2.00 each, their feet 25.2 and 25.3 units
+// below the bomb -- past exact damage's 25 -- and their bodies 11.3 and 11.5 from it, inside its reach; open. Measured
+// (SDS_EXPERIMENTS=bomb-hitbox, .cache/full-bhx against .cache/full-beod, both scored sets and the older replays, every
+// answer compared, 24 Oct 2026): both answered, each the record's attacker; six right answers moved, the same player
+// each -- three to exact damage from the contested signature over the older replays, one from exact damage to the item
+// rule, and two from exact damage to move timing, a bomb now beside the victim standing exact damage aside (above); nothing
+// anywhere turned wrong or open. SDS_NO_BOMB_HITBOX=1 turns it off.
+const BOMB_HITBOX_RADII = { 58: { 2: 3.66, 3: 3.66, 5: 5 }, 59: { 2: 3.66, 3: 3.66, 5: 6.64 } }; // LINK_BOMB, YOUNG_LINK_BOMB
 /** Did an item's own hitbox, swept over the frame, reach the victim's body: true or false, or null where it is not read. */
 function itemHitboxReached(item, after, victim) {
-  const box = process.env.SDS_NO_ITEM_HITBOX !== "1" ? ITEM_HITBOXES[item.typeId] : null;
+  const bombRadius = process.env.SDS_NO_BOMB_HITBOX !== "1" && process.env.SDS_NO_ITEM_HITBOX !== "1" ? BOMB_HITBOX_RADII[item.typeId] : null;
+  if (bombRadius && !bombRadius[item.state]) return null;
+  const box = bombRadius ? { y: 0, radius: bombRadius[item.state] } : process.env.SDS_NO_ITEM_HITBOX !== "1" ? ITEM_HITBOXES[item.typeId] : null;
   if (!box || !victim) return null;
   const last = after ?? item;
   const shrinking = item.typeId === THUNDER_BOLT_ITEM && (item.state === THUNDER_BOLT_SHRINKING || last.state === THUNDER_BOLT_SHRINKING);
@@ -6125,7 +6169,17 @@ function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, c
   for (const item of items.values()) {
     const owner = item.owner;
     if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || owners.has(owner) || isStuckNeedle(item) || isProp(item)) continue;
-    if (Math.hypot(item.positionX - victimThen.positionX, item.positionY - victimThen.positionY) > EXACT_ITEM_RADIUS) continue;
+    // Or a laser whose beam reached the victim, though its position is past EXACT_ITEM_RADIUS: the beam trails behind
+    // it (inLaserBeam). 20261001T193008 f4263: a Falco's laser passed under a rising Jigglypuff's head, she froze 3
+    // without damage, the record turning to the Falco, and 1.00 -- half its 2 -- landed as the freeze ran out, the laser
+    // 34 units off by its position and going on. Counted first, the rule alone on every hurt victim of the scoreable
+    // replays and the second set (.cache/debug/tip-beam.mjs, 24 Oct 2026): three open hits answered, every one the
+    // record's, and no answer turned wrong. Measured (SDS_EXPERIMENTS=tip-beam, beside the phantom rule's two readings,
+    // .cache/full-ptx against .cache/full-sbx, every answer compared, each changed answer re-run under each alone): f4263
+    // answered, and a right answer moved here from the contested signature, the same player (20250420T133919 f6946, a
+    // flinchless hit); nothing anywhere turned wrong or open. SDS_NO_TIP_BEAM=1 turns it off.
+    const beam = process.env.SDS_NO_TIP_BEAM !== "1" && LASER_LAST_HITBOX[item.typeId] != null && inLaserBeam(frames, start, item, victimBefore);
+    if (!beam && Math.hypot(item.positionX - victimThen.positionX, item.positionY - victimThen.positionY) > EXACT_ITEM_RADIUS) continue;
     const info = infoFor(characterByIndex?.get(owner));
     if (!info) continue;
     const spawn = staleMoves.spawnOf(frames, start, playerIndices, characterByIndex, item.spawnId);
@@ -6961,6 +7015,15 @@ const SPLIT_PROJECTILE_BOXES = {
   },
   [SHEIK_NEEDLE_ITEM]: { 0: { knockbackGrowth: 34, weightSetKnockback: 0, baseKnockback: 24, element: "slash" } },
 };
+const THROWN_ITEM_MOVE = 1;
+const BOMB_CONTACT_RADIUS = 3.66;
+const BOMB_SPLIT_BOXES = {
+  [LINK_BOMB]: {
+    contact: { knockbackGrowth: 30, weightSetKnockback: 0, baseKnockback: 60, element: "fire" },
+    explosion: { damage: 4, knockbackGrowth: 60, weightSetKnockback: 0, baseKnockback: 60, element: "fire" },
+  },
+  [YOUNG_LINK_BOMB]: { contact: { knockbackGrowth: 30, weightSetKnockback: 0, baseKnockback: 50, element: "fire" } },
+};
 const SPLIT_THROW_SHOT = { Fox: { typeId: FOX_LASER_ITEM, blaster: 74 }, Falco: { typeId: FALCO_LASER_ITEM, blaster: 75 } };
 function splitProjectileOptions(frames, frameNumber, victimIndex, playerIndices, characterByIndex, vNow, vWas) {
   const out = new Map();
@@ -6994,6 +7057,39 @@ function splitProjectileOptions(frames, frameNumber, victimIndex, playerIndices,
     if (base == null) continue;
     const f = staleMoves.factorAt(frames, madeAt, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId);
     if (f != null) add(owner, { lo: Math.fround(base * f), box: { ...box, damage: base }, charge: 1 });
+  }
+  // A Link's or Young Link's bomb, thrown or dropped, with its owner's lastAttackLanded turning to the thrown item's move,
+  // 1, on the frame: its contact hitbox landed (ftColl_800763C0 writes x208C beside an item's hit), whether the bomb went
+  // off on it or not. Over every Link and Young Link game of both scored sets (.cache/debug/bomb-split.mjs, 24 Oct 2026),
+  // 440 hits had that shape with the bomb exploding and the victim's damage one of its figures, and 50 with the bomb
+  // staying as it was, every one the record's owner's. Its damage is
+  // its figures (bombDamages), unstaled; its knockback its hitbox's, read off the disc (PlLk.dat and PlCl.dat article 0,
+  // description 1: Link's 1, growth 30, base 60, Young Link's 2, growth 30, base 50; a Link's explosion, out on its frame
+  // 0, description 2: 4, growth 60, base 60; all fire, none weight-set; scripts/read-item-scripts.mjs); its reach its
+  // contact hitbox's, 3.66, swept over the frame against the victim's body as an item's own hitbox is (itemHitboxReached).
+  // 20261014T152413 f4340: a Marth's Dolphin Slash on its frame 10, 7 at 0.92, 6.44, and a Young Link's bomb's contact,
+  // 2.00, on the Young Link's teammate, 8.44, freezing her 5 -- the larger hit's whole 6 -- the bomb's knockback 57.2
+  // against the Marth's 48.6, the record naming the Young Link; open. And 20261014T164003 f5967: a Jigglypuff's down aerial
+  // hit a Young Link's dropped bomb and froze it, then hit his teammate, a Sheik, on the frame the frozen bomb did, 2 and
+  // 2 + 3 x 0.74 - 0.4 at the speed the aerial gave it, 3.81, 5.81, freezing her 4 -- the bomb's whole 3 -- its knockback
+  // the larger, the record naming the Young Link; open. Measured (SDS_EXPERIMENTS=split-bombs, .cache/full-sbx against
+  // .cache/full-bhx, both scored sets and the older replays, every answer compared, 24 Oct 2026): both answered, and no
+  // other answer changed anywhere. SDS_NO_SPLIT_BOMBS=1 turns it off.
+  if (process.env.SDS_NO_SPLIT_BOMBS !== "1") {
+    for (const item of prev.items ?? []) {
+      const owner = item.owner;
+      const box = BOMB_SPLIT_BOXES[item.typeId];
+      if (!box || (item.state !== BOMB_THROWN && item.state !== BOMB_DROPPED) || owner === victimIndex || !playerIndices.includes(owner)) continue;
+      const later = after.get(item.spawnId);
+      if (!later || ![BOMB_THROWN, BOMB_DROPPED, BOMB_EXPLODING].includes(later.state)) continue;
+      const oNow = frame.players[owner]?.post;
+      const oWas = prev.players[owner]?.post;
+      if (!oNow || !oWas || oNow.lastAttackLanded === oWas.lastAttackLanded || oNow.lastAttackLanded !== THROWN_ITEM_MOVE) continue;
+      const feet = [vWas.positionX, vWas.positionY];
+      const reach = segmentDistance([item.positionX, item.positionY], [later.positionX, later.positionY], feet, [feet[0], feet[1] + LASER_BODY_HEIGHT]);
+      if (reach > LASER_REACH - LASER_HITBOX_RADIUS + BOMB_CONTACT_RADIUS) continue;
+      for (const d of bombDamages(item)) add(owner, { lo: d, box: { ...(d === box.explosion?.damage ? box.explosion : box.contact), damage: d }, charge: 1 });
+    }
   }
   for (const owner of playerIndices) {
     if (owner === victimIndex) continue;
