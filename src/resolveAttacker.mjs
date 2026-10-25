@@ -260,7 +260,8 @@ const KNOCKED_LOOSE = [];
 // bomb thrown on the frame it lands measured from where it shows then (SDS_NO_BOMB_HELD_POSITION=1), and the climbers'
 // throws read under their disc name, Popo (THROW_RELEASE_NAMES; SDS_NO_IC_RELEASE=1), and their item throws so too
 // (SDS_NO_IC_ITEM_THROW=1). And a held or thrown fighter hit by their own bomb going off, the hit theirs (ownBombOnHeld;
-// SDS_NO_OWN_BOMB_HELD=1). Nothing is gated on it at the moment.
+// SDS_NO_OWN_BOMB_HELD=1). And a Link's or Young Link's bomb's explosion a hitbox only on its own frames
+// (bombExplosionSpent; SDS_NO_BOMB_EXPLOSION_OUT=1). Nothing is gated on it at the moment.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1066,7 +1067,7 @@ function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndi
   // left f4024 open and turned five flinchless hits wrong and three right answers open, two of them scoreable: a Fox's
   // gun beside his victim is where his point-blank shots, which hit on the frame they are fired and never reach the
   // item list, came from (20260709T192445 f3818-f3868). Deleted.
-  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item) && !isProp(item) && !boomerangCannotDeal(item, damage));
+  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item) && !isProp(item) && !boomerangCannotDeal(item, damage) && !bombExplosionSpent(item));
   if (!items.length) return null;
 
   const owners = new Set();
@@ -5386,8 +5387,22 @@ function ownBombOnHeld(frames, frameNumber, victimIndex) {
 function bombUnstaled(item, throwSpeed = null) {
   return process.env.SDS_NO_BOMB_FIGURE !== "1" && !!item && BOMB_CONTACT[item.typeId] != null && (item.state === BOMB_THROWN || item.state === BOMB_DROPPED || (item.state === BOMB_HELD && throwSpeed != null));
 }
+// A bomb's explosion is a hitbox on its own frames only: a Link's made on its frame 0 and cleared on 6, a Young Link's
+// three passes on 2, 5 and 8 (PlLk.dat, PlCl.dat article 0, description 2; scripts/read-item-scripts.mjs), the
+// explosion's timer starting at 80 -- as Samus's bomb's is (samusBombExplosionOut) -- though it stays in the item list for
+// all 80. 20261014T153037 f5029: a Falco's back throw let a Sheik go, 2.00, the record naming the Falco, and projectile
+// proximity gave it to a Young Link's bomb 17 units off, 26 frames into its explosion. Measured
+// (SDS_EXPERIMENTS=bomb-explosion-out, .cache/full-beo against .cache/full-obic2d, both scored sets, every answer
+// compared): f5029 fixed, and a right answer moved from projectile proximity to the freeze rule, the same player; no
+// other answer changed anywhere. SDS_NO_BOMB_EXPLOSION_OUT=1 turns it off.
+const BOMB_EXPLOSION_TIMER = 80;
+function bombExplosionSpent(item) {
+  if (process.env.SDS_NO_BOMB_EXPLOSION_OUT === "1" || BOMB_CONTACT[item?.typeId] == null || item.state !== BOMB_EXPLODING) return false;
+  return BOMB_EXPLOSION_TIMER - item.expirationTimer > (item.typeId === LINK_BOMB ? 5 : 8);
+}
 function bombDamages(item, throwSpeed = null) {
   const contact = BOMB_CONTACT[item.typeId];
+  if (bombExplosionSpent(item)) return [];
   if (item.state === BOMB_HELD && throwSpeed != null) return [Math.max(1, Math.fround(Math.fround(contact + Math.fround(throwSpeed * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd)))];
   if (item.state === BOMB_EXPLODING) return item.typeId === LINK_BOMB ? PROJECTILE_DAMAGES.Link[LINK_BOMB] : [2];
   if (item.state !== BOMB_THROWN && item.state !== BOMB_DROPPED) return [];
