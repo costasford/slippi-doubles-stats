@@ -30,10 +30,11 @@
 //
 // Usage: node scripts/read-reflection-data.mjs <disc image>
 import fs from "node:fs";
+import { ELEMENTS } from "./extract-hitboxes.mjs";
 
 const iso = process.argv[2];
-// A hitbox's element, by its number (scripts/extract-hitboxes.mjs's ELEMENTS).
-const ITEM_ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "screw", "poison", "sleep"];
+// A hitbox's element, by its number: HitElement's names (scripts/extract-hitboxes.mjs's ELEMENTS).
+const ITEM_ELEMENTS = ELEMENTS;
 if (!iso) {
   console.error("usage: node scripts/read-reflection-data.mjs <disc image>");
   process.exit(1);

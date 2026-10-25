@@ -2403,7 +2403,12 @@ same shape on `move-timing`") it keeps a cape's right answer, 20221221T182304 f5
 `SDS_NO_CAPE_LAUNCH=1` turns it off. Read beside it and flagged, not changed: the disc table's element names are wrong
 from index 5 against `HitElement` (`lb/forward.h` at 79b13a3) — `scripts/extract-hitboxes.mjs` calls Ice "darkness",
 Nap "screw", Sleep "poison" and Catch "sleep" — which nothing reads but "electric", right at index 2; the cape is
-stored by its number, "10". The rest are 78 hits in
+stored by its number, "10". *Fixed since (24 Oct 2026):* the table carries `HitElement`'s names in its order (normal,
+fire, electric, slash, coin, ice, nap, sleep, catch, ground, cape, inert, disable, dark, scball, lipstick, leadead), and
+the disc's own moves bear the order out — index 8 is every grab and Captain Falcon's dive, 6 Jigglypuff's Sing, 4 the
+Marios' coin punch, 10 Mario's cape and Dr. Mario's sheet, 13 Mewtwo's attacks. `framedata-disc.json`, rebuilt, differs
+from the old in 700 hitboxes' element and nothing else; the item readers share the table; `CAPE_ELEMENT` is "cape".
+No answer changed (`.cache/full-hel` against `.cache/full-obic2d`, both scored sets, 0 of 888,807). The rest are 78 hits in
 59 moves of one or two each, not looked at. One game's nine misses, all one Link's
 (20250413T173950), had looked like a setting on the player: they are six adjusted damages and three
 down-aerial hits of 8 that no window carries, and that game's handicap and offense and defense ratios

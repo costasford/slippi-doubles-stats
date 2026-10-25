@@ -28,9 +28,10 @@
 // or the common items' archive, ItCo.usd, its articles numbered by item kind: ItCo.usd 12:5 is the Beam Sword.
 // e.g. node scripts/read-item-scripts.mjs <iso> PlSs.dat 0:2 1:9 2:4
 import fs from "node:fs";
+import { ELEMENTS } from "./extract-hitboxes.mjs";
 
-// A hitbox's element, by its number (scripts/extract-hitboxes.mjs's ELEMENTS).
-const ITEM_ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "screw", "poison", "sleep"];
+// A hitbox's element, by its number: HitElement's names (scripts/extract-hitboxes.mjs's ELEMENTS).
+const ITEM_ELEMENTS = ELEMENTS;
 
 const [iso, fileName, ...articleArgs] = process.argv.slice(2);
 if (!iso || !fileName || !articleArgs.length || articleArgs.some((a) => !/^\d+:\d+$/.test(a))) {

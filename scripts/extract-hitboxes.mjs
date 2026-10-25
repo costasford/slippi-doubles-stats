@@ -158,8 +158,13 @@ const RETURN = 6;
 const GOTO = 7;
 const GENERIC_WITH_POINTER = new Set([SUBROUTINE, GOTO]);
 
-// Hitbox element, the low bits of spawn_hitbox_4 after base knockback.
-const ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "darkness", "screw", "poison", "sleep", "9", "10", "11", "grounded", "13", "14", "disabled", "ice"];
+// Hitbox element, the low bits of spawn_hitbox_4 after base knockback: HitElement's names, lower-cased, in its order
+// (lb/forward.h at 79b13a3) -- Nap a sleep of 103 frames, Sleep of 412, Scball the Screw Attack's, Leadead a ReDead's
+// grab. Named until 24 Oct 2026 from index 5 on by some other ordering -- Ice as "darkness", Nap "screw", Sleep "poison",
+// Catch "sleep", Disable "grounded", Lipstick "disabled", Leadead "ice", and Ground, Cape, Inert, Dark and Scball by
+// their numbers -- against which the disc's own moves bear the decomp out: index 8 is every grab and Captain Falcon's
+// dive, 6 Jigglypuff's Sing, 4 the Marios' coin punch, 10 Mario's cape and Dr. Mario's sheet, 13 Mewtwo's attacks.
+export const ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "ice", "nap", "sleep", "catch", "ground", "cape", "inert", "disable", "dark", "scball", "lipstick", "leadead"];
 
 /**
  * Every hitbox a character's file creates, keyed by subaction index.

@@ -245,13 +245,13 @@ export const SMASH_CHARGING_KNOCKBACK = 1.2;
 export const LAUNCH_COMBINE_AFTER = 10;
 /**
  * A cape hit is not launched by the formula. A hitbox with the cape element (HitElement_Cape, 10, lb/forward.h; the disc
- * table names it by its number, "10") turns its victim around: ftCo_8008EC90 hands it to ftCo_800C3538, which -- unless
+ * table names it "cape", by HitElement's names -- by its number, "10", until 24 Oct 2026) turns its victim around: ftCo_8008EC90 hands it to ftCo_800C3538, which -- unless
  * the victim's x2222_b2 is set or their x2071_b0_3 is 9 to 11 -- calls ftCo_800C3598 and skips the launch, and that sets
  * the launch at a fixed speed along the hitbox's angle, x signed by the side the victim is on and not negated again
  * (ftCo_Damage.c, ftCo_DamageSong.c, ftCo_0C35.c at 79b13a3). ftCommonData x64C for an airborne victim and x650 for a
  * grounded one, laid along the floor, read off the disc (scripts/read-ftcommondata.mjs).
  */
-export const CAPE_ELEMENT = "10";
+export const CAPE_ELEMENT = "cape";
 /** ftCommonData x64C: the launch speed of a cape hit on an airborne victim. */
 export const CAPE_AIR_SPEED = 2.0;
 /** ftCommonData x650: the same on a grounded victim, before it is laid along the floor. */

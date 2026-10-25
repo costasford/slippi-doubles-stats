@@ -1,8 +1,8 @@
 // A cape hit's launch: is it the cape's fixed speed rather than the knockback formula's?
 //
 // Mario's and Dr. Mario's side specials (states 345 and 346, SpecialS and SpecialAirS: ftmario.c's table at 79b13a3) make
-// hitboxes with element 10, HitElement_Cape (lb/forward.h at 79b13a3; the disc table stores it as "10"). A hit with that
-// element is turned around rather than launched: ftCo_8008EC90 hands it to ftCo_800C3538, which -- unless the victim's
+// hitboxes with element 10, HitElement_Cape (lb/forward.h at 79b13a3; the disc table names it "cape", stored as "10"
+// until 24 Oct 2026). A hit with that element is turned around rather than launched: ftCo_8008EC90 hands it to ftCo_800C3538, which -- unless the victim's
 // x2222_b2 is set or their x2071_b0_3 is 9 to 11 -- calls ftCo_800C3598 and skips the launch. That one sets the launch
 // at a fixed speed along the hitbox's angle: ftCommonData x64C for an airborne victim, x650 for a grounded one laid along
 // the floor (ftCo_DamageSong.c, ftCo_0C35.c, ftCo_Damage.c at 79b13a3). Off the disc (scripts/read-ftcommondata.mjs):
