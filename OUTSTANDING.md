@@ -5166,6 +5166,27 @@ older replays, every answer compared): f4340 and f5967 answered, and no other an
 which the two-hit launch rule answers first. Made the default, checked in `.cache/full-ptx`; `SDS_NO_SPLIT_BOMBS=1` turns
 it off.
 
+### Three hits on one frame: two Fox shots beside a down aerial — read, not built
+
+*24 Oct 2026, from the second set's twoHits class.* 20261008T114756 f11344: a Fox up-throwing a Falco fired two shots
+(#90, #91), and on f11344 both vanished on the Falco as his teammate Jigglypuff's down aerial landed on him, her
+`lastAttackLanded` turning to 17 and her freezing 3 afresh. The Falco took 5.64 and froze 3: the aerial's **2**, at 1,
+and the two shots' **1.82** each, 2 at the up throw's 0.91 — the largest whole damage 2 freezing 3, the credited hit not
+electric (a throw shot is, 2d's "A throw's shots are electric", and would make it 4). The record names the Jigglypuff:
+a Fox shot has no knockback at all (2d), so the aerial's is the larger. The item rule gave it to the Fox. The split does
+not reach it twice over: it models two hits, and here are three; and it reads a shot only where its owner's
+`lastAttackLanded` turns to the shot's move on the frame, and the Fox's stood at 55, the up throw's, from the throw's
+earlier landing — a repeat leaves it as it was (CLAUDE.md, "`lastAttackLanded` moves on a landing").
+
+**A shorter rule, measured and rejected.** That a Fox shot, with no knockback, never takes the credit from another hit
+on its frame: counted (`.cache/debug/fox-shot-credit.mjs`, every replay of both sets, a Fox shot vanishing with its
+beam on a victim who froze afresh, against `.cache/full-ptxd`'s answers), with another fighter frozen afresh beside, the
+record names the Fox on 67 and that fighter on 48 — and with the victim in a damage state the frame before, so that the
+freeze is no attack of the victim's own, the Fox on 31 and the other on 12. Most of those Fox's are the Fox's own throw
+on the frame, a thrown victim freezing 7 for 1.82, his throw beside his shot. Which hit froze the victim has to be read;
+the shot's zero knockback alone does not say it. Not built: a split of three hits, an owner's several shots summed as
+one source with one shot's whole damage in the freeze, is the lead, and f11344 is the only hit it is known to reach.
+
 ### The freeze on a two-hit frame: the credited hit's element, the landed float's whole number — shipped
 
 The two rules above ask first whether the victim's freeze shows more than one hit, and they
