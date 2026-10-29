@@ -9889,6 +9889,13 @@ same day:** data the project acquires may be used, provided where it came from i
 with it, provenance being the part that matters most (`CLAUDE.md`, "Data sources"). The
 table is read against that.
 
+**The user restated it on 29 Oct 2026:** working from any source is fine — keeping its data or its files a while to
+read from, in `.cache`, the scratchpad or a probe — so long as every source the project draws on is acknowledged as what
+it was built on (`README.md`, "Sources and acknowledgements") and none is copied outright: what the repository commits is
+its own code and its own reading of the game, the source cited, never a source's files or long passages of them. A
+licence still decides what may be vendored at all. The two rows below that said "never stored" are read against that:
+what they mean now is that nothing of those sources is committed.
+
 | source | what the repository holds from it | terms | standing |
 |---|---|---|---|
 | the user's disc | `src/data/framedata-disc.json` (2.3 MB), built by `scripts/build-framedata-disc.mjs`; the `ftCommonData` constants, read by `scripts/read-ftcommondata.mjs` | Nintendo's game data, extracted first-hand | the project's authoritative source |
@@ -9896,8 +9903,8 @@ table is read against that.
 | libmelee | `src/data/framedata-libmelee.json`, `src/data/framedata-libmelee-states.json` | LGPL-3.0 | licensed; recorded in each file |
 | SSBWiki | `src/data/framedata-ssbwiki*.json`, `src/data/weights.json` | CC BY-SA | page and revision recorded per entry; what share-alike asks of these files has not been considered |
 | FightCore | nothing | GPL-3.0 | used in `.cache` to check figures, as intended |
-| the Slippi wiki (`project-slippi/slippi-wiki`) | nothing; facts about the replay format, cited with the commit they were read at (71c6a39, section 8h) | **no licence** (GitHub reports none) | read through `gh api`, never stored, like the decomp (added 1 Oct 2026) |
-| Slippi's recording code (`project-slippi/slippi-ssbm-asm`) | nothing; which fighter bytes the post-frame's five flag bytes are, cited with the commit read (fcf47f1, section 8h) | GPL-3.0 | read through `gh api` to check one figure, never stored, as FightCore is used (added 2 Oct 2026) |
+| the Slippi wiki (`project-slippi/slippi-wiki`) | nothing; facts about the replay format, cited with the commit they were read at (71c6a39, section 8h) | **no licence** (GitHub reports none) | read through `gh api` ~~, never stored,~~ (*nothing of it committed*, 29 Oct 2026) like the decomp (added 1 Oct 2026) |
+| Slippi's recording code (`project-slippi/slippi-ssbm-asm`) | nothing; which fighter bytes the post-frame's five flag bytes are, cited with the commit read (fcf47f1, section 8h); and which fighter and item fields the replay's animation counter and an item's expiration timer are (3948055, 2d and 2e, 28-29 Oct 2026) | GPL-3.0 | read through `gh api` to check figures ~~, never stored,~~ (*none of its code committed*, 29 Oct 2026), as FightCore is used (added 2 Oct 2026) |
 | the decomp | `src/data/move-ids.json` (26 KB) and `src/data/special-states.json` (21 KB), extracted mechanically at pinned commits by `scripts/extract-decomp-move-ids.mjs` and `scripts/extract-decomp-special-states.mjs`; elsewhere, function and field names and short quoted excerpts in comments and in this document | **no licence** (GitHub reports none) | both data files record the commit they were read at, so they meet the standard. (Against fair use they had been marked "scraping", open — settled by the user's standard) |
 
 The two decomp files map action states to move ids and to subactions. Those tables are
@@ -9908,7 +9915,8 @@ each table is and how it is laid out, the way `read-ftcommondata.mjs` reads
 make the two tables first-hand rather than make them permissible.
 
 Nine complete decomp source files that an earlier session had saved into `.cache/decomp`
-were removed. They were gitignored and read by nothing tracked.
+were removed. They were gitignored and read by nothing tracked. *(Keeping such a working copy is fine under the user's
+standard of 29 Oct 2026; committing one is not.)*
 
 ## How to measure anything
 

@@ -268,9 +268,11 @@ upstream singles behaviour). Both must pass.
   project has read off the disc, with a self-check, in a tenth of a second.
 - **The decompilation** (`doldecomp/melee`) reconstructs the *executable* and ships **no
   game data**, so values live on the disc and only the structure is in the decomp. It has
-  **no licence** (GitHub reports none). It is read through `gh api` or WebFetch and its
-  source files are **never stored** — not cloned, not downloaded, not saved into `.cache`
-  (an earlier session saved nine there; they were removed).
+  **no licence** (GitHub reports none). It is read through `gh api` or WebFetch. ~~Its
+  source files are never stored — not cloned, not downloaded, not saved into `.cache`~~
+  *superseded by the user's standard of 29 Oct 2026, below: a working copy kept a while to
+  read from is fine; none of its files, nor long passages of them, goes into the repository.*
+  (An earlier session saved nine into `.cache`; they were removed.)
 - **Data the project acquires may be used — in the repository, in rules, in data files —
   so long as where it came from is recorded with it.** That is the user's standard, set
   on 29 Sep 2026, and provenance is the part that matters most: a data file says its
@@ -278,6 +280,14 @@ upstream singles behaviour). Both must pass.
   `OUTSTANDING.md` says what it was read off or measured over. The two files extracted
   from the decomp, `src/data/move-ids.json` and `src/data/special-states.json`, record
   the commit they were read at, so they meet it (`OUTSTANDING.md` section 9).
+- **Working from a source is not copying it** — the user's standard, restated 29 Oct 2026.
+  Data or code from the disc, the decomp, the Slippi wiki, Slippi's recording code or
+  anywhere else may be used, and kept a while to work from (in `.cache`, the scratchpad, a
+  probe), so long as every source the project draws on is acknowledged as what it was built
+  on (`README.md`, "Sources and acknowledgements"; `OUTSTANDING.md` section 9) and none is
+  copied outright: what the repository commits is its own code and its own reading of the
+  game, with the source cited, never a source's files or long passages of them. A licence
+  still decides what may be vendored at all (FightCore's GPL-3.0, below).
   - To read a file, pipe it straight into `grep`, `sed` or `awk`:
     `gh api -H "Accept: application/vnd.github.raw" repos/doldecomp/melee/contents/<path>`.
     To find a function's callers:
@@ -286,7 +296,7 @@ upstream singles behaviour). Both must pass.
     not identify, and a meaning read off a name is a guess until something checks it.
 - **The Slippi wiki** (`project-slippi/slippi-wiki`) specifies the replay format in
   `SPEC.md`: every field a replay carries, with the version that added it. It has **no
-  licence**; read it like the decomp, through `gh api`, never stored, and cite the commit.
+  licence**; read it like the decomp, nothing of it committed, and cite the commit.
   slippi-js does not parse every field it lists — the five state-bit-flag bytes of the
   post-frame, for one — so check the parser (`slpReader.cjs`) before concluding a field is
   unavailable, and the frame cache's `POST_FIELDS` before concluding the code has it
@@ -294,7 +304,7 @@ upstream singles behaviour). Both must pass.
 - **Slippi's recording code** (`project-slippi/slippi-ssbm-asm`) is what writes each field,
   so it says which fighter byte a replay field is — the five flag bytes are `0x2218`,
   `0x221A`, `0x221B`, `0x221C` and `0x221F`, not a run of five (8h's correction). It is
-  **GPL-3.0**: read it through `gh api` to check a figure, cite the commit, store nothing.
+  **GPL-3.0**: read it to check a figure and cite the commit; none of its code is committed.
 - **slippi-js**: `src/data/framedata.json` is a byte-for-byte copy of the move data
   bundled in `@slippi/slippi-js`, LGPL-3.0-or-later like this repository; the header of
   `src/framedata.mjs` says why it is vendored.

@@ -673,6 +673,26 @@ Test fixtures are already checked into `slp/` (pulled from
 `project-slippi/slippi-js`'s own test suite). To add more, drop any `.slp`
 file into that folder or point the CLI at a path elsewhere on disk.
 
+## Sources and acknowledgements
+
+This project's reading of Melee is built on the work of others, acknowledged here as what
+it drew on. The repository holds its own code and its own reading of the game; beyond the
+licensed data files listed under License, nothing of these sources is copied into it, and
+each figure in the code or in `OUTSTANDING.md` names what it was read off.
+
+- **Super Smash Bros. Melee** (HAL Laboratory and Nintendo), v1.02: the game's own data —
+  hitboxes, subaction scripts, fighter and item attributes, `ftCommonData` — read off a
+  disc by the scripts in `scripts/`.
+- **The Melee decompilation** (github.com/doldecomp/melee): how the game uses that data,
+  read for its structure and cited by function, file and commit; two motion-state tables
+  extracted from it (below).
+- **Project Slippi**: slippi-js, the replay parser this builds on and whose move data is
+  vendored; the Slippi wiki's replay specification (`SPEC.md`); and slippi-ssbm-asm,
+  Slippi's recording code, read to learn which game field each replay field records.
+- **libmelee** (github.com/altf4/libmelee): frame data, vendored (below).
+- **SmashWiki** (ssbwiki.com): frame data and weights (below).
+- **FightCore** (github.com/FightCore/frame-data): used to check figures; nothing taken.
+
 ## License
 
 LGPL-3.0-or-later, matching `@slippi/slippi-js`. Several files in `src/` are
