@@ -715,5 +715,7 @@ motion-state tables of the Melee decompilation project
 (github.com/doldecomp/melee); each file records the commit it was read from.
 
 None of this is affiliated with, endorsed by, or submitted to Project
-Slippi — it's independent analysis of publicly available, MIT/LGPL-licensed
-source.
+Slippi, the Melee decompilation project, HAL Laboratory or Nintendo. It's
+independent analysis built on the sources acknowledged above, whose licenses
+differ — the decompilation carries none, and Slippi's recording code is
+GPL-3.0 — and of them only the data files listed here are copied in.
