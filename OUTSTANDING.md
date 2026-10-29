@@ -1188,6 +1188,9 @@ or the rules learn them.
 92. **An item's tip hit read off a laser's beam** (24 Oct 2026; 2d). An open hit answered over the second set.
 93. **A release caught by another fighter's grab: the record names the catcher** (24 Oct 2026; section 1). Measured,
    not entered: the second set's f5800 is f6193's shape.
+94. **A throw's shots fired by its script's own timer** (28 Oct 2026; 2e). No outcome changed anywhere; 100 right
+   answers moved between rules, the same player each, and every observed shot frame of a shooting throw is one the timer
+   predicts.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3830,6 +3833,10 @@ both throws' first shots, on 18, were fired on the frames their counters went pa
 the command on frame f runs on the update that takes the counter from f or under to past f, in float32, with no
 tolerance — read off these four shots, not traced in the subaction interpreter.
 
+> **Superseded (28 Oct 2026).** Traced since in the interpreter, and the counter is not what times the script: its own
+> timer is (the next section). The strict reading was right on these four by float residue, and a frame late on every
+> shot of a throw at a whole rate.
+
 **Built:** that reading in `throwFiresNow`, which the throw-laser rules ask too. Measured with the branch
 (`SDS_EXPERIMENTS=firing-throw-frames,shot-frame-strict`, `.cache/full-ftfs` against `.cache/full-bded`, every
 answer compared and each changed one re-run under each change alone and both): f7856 and f395 fixed by the branch, and
@@ -3840,6 +3847,53 @@ nothing anywhere turned wrong or open, and no change belonged to neither. Made t
 `SDS_NO_FIRING_THROW_FRAMES=1` and `SDS_NO_SHOT_FRAME_STRICT=1` turn them off. The four at the edge of the section
 above, each "on a frame its throw fired: the counter crossed 18 or 20", were read with the tolerance; they stay right
 under the strict reading.
+
+### A throw's shots fired by its script's own timer — shipped
+
+*24-28 Oct 2026, from the second set's twoHits class.* 20261019T192129 f5593: a Fox down-throwing a Jigglypuff, his
+counter at exactly 23.0, his `lastAttackLanded` turning to 56 and the Jigglypuff taking 2.50 on that frame — his shot on
+frame 23 halved, 1.0, and her teammate's down aerial — and 0.91 on the frame his counter stood at exactly 25.0, his
+frame-25 shot, unfrozen. The strict reading put both a frame later.
+
+**The decomp says when a command runs.** A subaction script keeps its own timer (`ftAction_80073240`, `ft/ftaction.c` at
+79b13a3, the throws' through `ftAction_80073354`): each update sets `frame_count` to the animation frame plus
+`x898_unk`, takes the animation rate (`frame_speed_mul`) off the timer, and runs commands while the timer is 0 or under.
+A "wait until frame N" (`Command_02`, `lb/lbcommand.c`) sets the timer to N less `frame_count` then; a "wait N frames"
+(`Command_01`) adds N to it. Every stop in Fox's and Falco's shooting throws is a wait until a frame
+(`scripts/read-throw-release.mjs`, `src/data/throw-release.json`'s `shotTimers`, read off the disc 24 Oct 2026). And the
+shot is fired in the throw's own anim callback, `ftFx_Throw_Anim` (`ftfoxspecialn.c`), on the flag command 24 sets — the
+same for the back, up and down throws. So a shot waits N less the frame its stop before ran on, in float32: at a whole
+rate it fires on the update the counter reaches N; at f37's 4/3, `fround(20 − 18.666666)` less 1.3333334 leaves
++0.0000006, and the shot waits a frame though the counter shows exactly 20.0. The strict reading was right on f37 and
+f4869 by that residue.
+
+**Counted first** (`.cache/debug/throw-shot-timer.mjs`, every Fox and Falco throw of both scored sets, against a shot's
+first frame in the item list and a down throw's point-blank damage on its thrown fighter): 26,259 of 26,301 observable
+shots fired where the timer has them, against 22,356 under the strict reading — which had every shot of a throw at a whole
+rate a frame late (all 1,517 of the Fox down throws', 260 of the Fox up throws' at a whole rate, 84 back throws') — and
+23,268 under the old tolerance, right at a whole rate and a frame early on 2,666 Fox up-throw shots at a fraction.
+
+Forty-two are a frame off under the timer too, 34 on Fox up throws and 8 on Falco down throws, and none is a shot the timer
+misplaced (the residue investigation of 28 Oct 2026, `.cache/debug/wf-timer-walk2.mjs` and `-walk3.mjs`, every Fox and
+Falco back, up and down throw of both sets, read off the raw replays). Each is a throw at a rate that puts two shots on
+consecutive frames — Fox's up throw at 5/3 and at 1.2500001, Falco's down throw at 5/3 — one of which left no trace on its
+own frame: it landed as it fired and so was never listed, or landed on its thrown fighter with a fresh freeze, which the
+count leaves out by design. So the count paired it with its neighbour. Over those throws no observed shot frame is off the
+timer's: 26,347 predicted shots were seen on their frame, and of the 6,480 not seen, 5,958 fell beside a fighter hurt with
+the thrower as `lastHitBy`, 404 beside one hurt with someone else as it, 67 on a shield and 51 beside nothing. The gaps the
+timer could have were each checked in the decomp at 79b13a3: `x898_unk` stays 0 through a throw (`Fighter_ChangeMotionState`
+resets it, and only a loop wrap grows it); the rate is the animation's own (`ftAnim_8006F0FC`); a frozen thrower's script
+stands still (`Fighter_procAnim` runs it only under `!x2219_b5`); and the replay's counter is `cur_anim_frame` itself
+(`fp+0x894`, read off slippi-ssbm-asm at 3948055, `SendGamePostFrame.asm`).
+
+**Built:** `throwFiresNow` runs the timer from the throw's first frame — its counter there one update at the rate — over
+the frames its counter advanced, a frozen thrower's script standing still, and the strict reading kept where the timer
+cannot run. Measured (`SDS_EXPERIMENTS=shot-timer`, beside split-thrown, `.cache/full-shtx` against `.cache/full-ptxd`,
+both scored sets and the older replays, every answer compared, each changed answer re-run under each alone): 100 right
+answers moved, the same player each — to exact damage from the throw-laser rule, whose shots its firing branch now sees
+on the frames they fire, and to the throw-laser rule from the signatures — and nothing anywhere turned wrong or open:
+the strict reading's own 79, moved off exact damage onto the throw-laser rule (above), largely moved back.
+`SDS_NO_SHOT_TIMER=1` turns it off.
 
 ### An item's own hitbox, swept over the frame — shipped
 

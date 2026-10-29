@@ -15,7 +15,9 @@
 // forward throw lets go on frame 15, Captain Falcon's down throw on 20, Sheik's forward throw on 24 and her down throw
 // on 36 (scripts/dump-subaction.mjs prints each script whole). And the frames each throw fires a shot on (command 24,
 // below), which only Fox's and Falco's carry: their back throws on 15, 18 and 21, up throws on 18, 20 and 24, down
-// throws on 23, 25, 28 and 31.
+// throws on 23, 25, 28 and 31. And, read on 24 Oct 2026, each shooting throw's timer commands (shotTimers): every one
+// a 2, "wait until frame N", so a shot fires on the update whose timer -- N less the frame the stop before ran on, less
+// the rate each update -- reaches 0, which on a throw at a whole rate is the update its counter reaches N.
 //
 // Usage: node scripts/read-throw-release.mjs <disc image> [--json]   (--json writes src/data/throw-release.json)
 import fs from "node:fs";
@@ -68,6 +70,7 @@ const nameAt = (nameOffset) => {
 const out = {};
 const names = {};
 const shots = {};
+const timers = {};
 for (let i = 1; i < entryCount; i++) {
   const at = i * 12;
   if (fst[at] === 1) continue;
@@ -102,6 +105,10 @@ for (let i = 1; i < entryCount; i++) {
     // 24) and Ness's down throw (30, not 14) were the others among the throws.
     const loops = [];
     let frame = 0;
+    // The script's own timer, as ftAction_80073240 (ft/ftaction.c at 79b13a3) runs it: each timer command in order --
+    // 1 adds its value to the timer, 2 sets it to its value less the animation frame then (Command_01, Command_02,
+    // lb/lbcommand.c) -- with the number of shots (command 24) after it before the next. Kept for the throws.
+    const steps = [[0, 0, 0]];
     for (let step = 0; step < 600 && cursor > 0 && cursor + 4 <= dataEnd; step++) {
       const word = u32(cursor);
       const op = word >>> 26;
@@ -127,6 +134,8 @@ for (let i = 1; i < entryCount; i++) {
       }
       if (op === 1) frame += word & 0x3ffffff;
       if (op === 2) frame = word & 0x3ffffff;
+      if (op === 1 || op === 2) steps.push([op, word & 0x3ffffff, 0]);
+      if (op === SHOT_FLAG) steps[steps.length - 1][2]++;
       if (op === 5) {
         if (stack.length > 8) break;
         stack.push(cursor + 8);
@@ -154,7 +163,10 @@ for (let i = 1; i < entryCount; i++) {
         let end = 0x20 + namePointer;
         while (data[end] !== 0) end++;
         const subName = data.subarray(0x20 + namePointer, end).toString("latin1").replace(/Ply\w+_Share_ACTION_|_figatree/g, "");
-        if (THROW_NAMES.includes(subName)) ((shots[character] ??= {})[s] ??= []).push(frame);
+        if (THROW_NAMES.includes(subName)) {
+          ((shots[character] ??= {})[s] ??= []).push(frame);
+          (timers[character] ??= {})[s] = steps;
+        }
       }
       const length = op >= 10 ? FIGHTER_CMD_WORDS[op - 10] : GENERIC_WORDS[op];
       if (!length) break;
@@ -162,6 +174,7 @@ for (let i = 1; i < entryCount; i++) {
     }
   }
 }
+for (const [character, subactions] of Object.entries(timers)) console.log(`${character} shot timers: ${Object.entries(subactions).map(([s, steps]) => `${s} ${steps.map(([op, v, n]) => `${op === 1 ? "+" : op === 2 ? "@" : ""}${v}${n ? "x" + n : ""}`).join(" ")}`).join("; ")}`);
 for (const [character, subactions] of Object.entries(shots)) console.log(`${character} shots: ${Object.entries(subactions).map(([s, frames]) => `${s} ${frames.join("/")}`).join("; ")}`);
 for (const [character, subactions] of Object.entries(out)) {
   console.log(`${character}: ${Object.entries(subactions).map(([s, frames]) => `${s} ${names[character][s]} ${frames.join("/")}`).join("; ")}`);
@@ -176,6 +189,9 @@ if (WRITE) {
     shots:
       "Every command 24 in a throw subaction (ThrowF, ThrowB, ThrowHi, ThrowLw) -- ftAction_80071974, entry 14 of ftAction_803C06E8, which sets throw_flags_b0, the flag a Fox's or Falco's throw fires a Blaster shot on (ftCheckThrowB0, ftFox/ftfoxspecialn.c at 79b13a3). Keyed as the release frames are.",
     shotFrames: shots,
+    shotTimerNote:
+      "Each shooting throw's script timer, as ftAction_80073240 (ft/ftaction.c at 79b13a3) runs it: its timer commands in order, each [op, value, shots] -- op 1 adds its value to the timer and 2 sets it to its value less the animation frame then (Command_01, Command_02, lb/lbcommand.c), the first entry the commands before any timer -- and the number of shots (command 24) after it before the next. The commands run on the update whose timer, less the animation rate each update, reaches 0 or under, in float32. Read on 2026-10-24.",
+    shotTimers: timers,
   };
   fs.writeFileSync(target, JSON.stringify(doc, null, 2) + "\n");
   console.log(`wrote ${target}`);

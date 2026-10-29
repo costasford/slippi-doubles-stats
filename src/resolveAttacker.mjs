@@ -266,7 +266,8 @@ const KNOCKED_LOOSE = [];
 // to the thrown item's move a source for the two-source split (BOMB_SPLIT_BOXES; SDS_NO_SPLIT_BOMBS=1). And the phantom
 // rule's guard skipped for a victim in a damage state, not a thrown body (SDS_NO_PHANTOM_HURT_VICTIM=1), and a clanked
 // attacker read at the state before (SDS_NO_PHANTOM_CLANK=1); and an item's tip hit read off a laser's beam
-// (SDS_NO_TIP_BEAM=1). Nothing is gated on it at the moment.
+// (SDS_NO_TIP_BEAM=1). And a throw's shots fired by its script's own timer (throwFiresNow, src/data/throw-release.json's
+// shotTimers; SDS_NO_SHOT_TIMER=1). And, an experiment, the two-source split on a thrown victim (split-thrown).
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -1657,6 +1658,7 @@ function throwShotFrames() {
 }
 const THROW_SHOT_SPEED = { 74: 7, 75: 5 }; // by the Blaster's item kind: Fox's, Falco's
 const THROW_SHOOTER = { 74: "Fox", 75: "Falco" };
+const THROW_TIMER_LOOKBACK = 120; // longer than any shooting throw and its freezes
 function throwFiresNow(frames, frameNumber, ownerIdx, characterName) {
   const was = frames[frameNumber - 1]?.players[ownerIdx]?.post;
   if (!was || !THROW_STATES.includes(was.actionStateId)) return false;
@@ -1675,9 +1677,60 @@ function throwFiresNow(frames, frameNumber, ownerIdx, characterName) {
     }
   }
   if (rate === null) return false;
+  // The script's own timer, as ftAction_80073240 (ft/ftaction.c at 79b13a3) runs it. Every stop in a shooting throw's
+  // script is a 2, "wait until frame N" (src/data/throw-release.json, shotTimers): the timer is set to N less the
+  // animation frame on the update the stop before ran on (Command_02, lb/lbcommand.c), less the animation rate each
+  // update after, and the commands run on the update it reaches 0 or under, in float32; a frozen thrower's script stands
+  // still. So a throw at a whole rate fires on the update its counter reaches N, and one at a fraction where the float
+  // residue says. Counted first (.cache/debug/throw-shot-timer.mjs, every Fox and Falco throw of both scored sets, 24 Oct
+  // 2026, against a shot's first frame in the item list and a down throw's point-blank damage on its thrown fighter):
+  // 26,259 of 26,301 shots fired where the timer has them, against 22,356 where the strict reading below does -- which
+  // put every shot of a throw at a whole rate a frame late. The 42 are no shot the timer misplaced (the residue
+  // investigation of 28 Oct 2026, .cache/debug/wf-timer-walk2.mjs and -walk3.mjs, every Fox and Falco back, up and down
+  // throw of both sets, read raw): each is a throw at a rate that puts two shots on consecutive frames -- Fox's up throw
+  // at 5/3 and 1.2500001, Falco's down throw at 5/3 -- one of which left no trace on its own frame, landing as it fired
+  // or on its thrown fighter with a fresh freeze, so the count paired it with its neighbour; no observed shot frame of
+  // any of those throws is off the timer's. 20261019T192129 f5593: a Fox's down-throw shot on frame 23,
+  // fired as his counter reached 23.0, and his victim's teammate's down aerial on one frame. Measured
+  // (SDS_EXPERIMENTS=shot-timer, beside split-thrown, .cache/full-shtx against .cache/full-ptxd, both scored sets and the
+  // older replays, every answer compared, each changed answer re-run under each alone): 100 right answers moved, the same
+  // player each -- to exact damage from the throw-laser rule, whose shots its firing branch now sees on the frames they
+  // fire, and to the throw-laser rule from the signatures -- and nothing anywhere turned wrong or open.
+  // SDS_NO_SHOT_TIMER=1 turns it off, and the strict reading below answers alone.
+  if (process.env.SDS_NO_SHOT_TIMER !== "1") {
+    const steps = throwReleaseData.shotTimers?.[characterName]?.[subaction];
+    let entry = frameNumber - 1;
+    while (entry > frameNumber - THROW_TIMER_LOOKBACK && frames[entry - 1]?.players[ownerIdx]?.post?.actionStateId === was.actionStateId) entry--;
+    const whole = frames[entry - 1]?.players[ownerIdx]?.post?.actionStateId !== was.actionStateId;
+    if (steps?.length > 1 && whole) {
+      const counterAt = (f) => frames[f].players[ownerIdx].post.actionStateCounter;
+      // The first frame of the state shows one update, from frame 0 at the animation rate.
+      const step = Math.fround(counterAt(entry));
+      if (step > 0) {
+        // The entry runs the commands before any timer and sets the first, on frame 0, to its value either way.
+        let at = 1;
+        let timer = Math.fround(steps[1][1]);
+        const update = (frameCount) => {
+          timer = Math.fround(timer - step);
+          let fired = false;
+          while (at < steps.length && timer <= 0) {
+            if (steps[at][2]) fired = true;
+            at++;
+            if (at < steps.length) timer = steps[at][0] === 2 ? Math.fround(steps[at][1] - frameCount) : Math.fround(timer + steps[at][1]);
+          }
+          return fired;
+        };
+        for (let f = entry; f < frameNumber; f++) if (f === entry || counterAt(f) !== counterAt(f - 1)) update(counterAt(f));
+        if ((was.hitlagRemaining ?? 0) >= 2) return false;
+        return update(Math.fround(was.actionStateCounter + step));
+      }
+    }
+  }
   const counter = was.actionStateCounter + ((was.hitlagRemaining ?? 0) >= 2 ? 0 : rate);
-  // The command on frame f runs on the update that takes the counter from f or under to past f, read in float32 with no
-  // tolerance. 20260713T142446 f4869: a Falco's up throw (shots on 18, 20 and 24) stood at 19.99999619 and fired its second
+  // Where the timer cannot be run -- a throw with no timers read, or one longer than THROW_TIMER_LOOKBACK -- the command
+  // on frame f runs on the update that takes the counter from f or under to past f, read in float32 with no tolerance.
+  // That was the reading before the timer (24 Oct 2026), right on the cases below and a frame late on every shot of a
+  // throw at a whole rate (above). 20260713T142446 f4869: a Falco's up throw (shots on 18, 20 and 24) stood at 19.99999619 and fired its second
   // shot on the next frame, where the tolerance had it fire on that one; 20220530T181117 f37: a Fox's stood at exactly
   // 20.0, its second shot in no item list there and landing the frame after, on its firing frame. Measured
   // (SDS_EXPERIMENTS=shot-frame-strict, .cache/full-ftfs against .cache/full-bded, with exact damage's firing branch
@@ -7121,7 +7174,26 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
   const sum = hitDamage(vNow, vWas);
   if (!(sum > 0.001)) return null;
   const heldOrThrown = (s) => inRange(s, [0xdf, 0xe8]) || inRange(s, [0xef, 0xf2]) || inRange(s, [266, 304]);
-  if (heldOrThrown(vWas.actionStateId) || heldOrThrown(vNow.actionStateId)) return null;
+  // A thrown victim whose thrower is not hurt and whose throw does not let go on the frame: neither the transfer nor the
+  // release is in it, and every hit is halved but the thrower's own fighter hitboxes -- the halving's exemption is the
+  // holder's (damageFitsExactly's note, ftcoll.c) -- a shot halved whoever's it is. 20261019T192129 f5593: a Fox
+  // down-throwing a Jigglypuff, his shot on frame 23 (throwFiresNow), 2 halved, and her teammate Fox's down aerial on
+  // its frame 5, 3 halved: 2.50, freezing her 3, the aerial credited by its knockback (a Fox shot has none), the record
+  // naming it. Counted first (.cache/debug/split-thrown.mjs, the split alone on every hurt thrown victim of the scoreable
+  // replays and the second set, 24 Oct 2026): nine open hits answered, every one the record's, none turned wrong. An
+  // experiment: SDS_EXPERIMENTS=split-thrown.
+  let holder = null;
+  if (experiment("split-thrown") && THROWN_STATES.includes(vWas.actionStateId) && THROWN_STATES.includes(vNow.actionStateId)) {
+    const pair = PAIRS[vWas.actionStateId];
+    const throwers = pair ? playerIndices.filter((i) => i !== victimIndex && pair.attackerStates.includes(prev.players[i]?.post?.actionStateId)) : [];
+    if (throwers.length !== 1) return null;
+    holder = throwers[0];
+    const hNow = frame.players[holder]?.post;
+    const hWas = prev.players[holder]?.post;
+    const hName = infoFor(characterByIndex?.get(holder))?.name;
+    if (!hNow || !hWas || !hName || hitDamage(hNow, hWas) > 0.001 || throwLetGo(frames, frameNumber, holder, hName)) return null;
+  } else if (heldOrThrown(vWas.actionStateId) || heldOrThrown(vNow.actionStateId)) return null;
+  const halved = (lo, fighter) => (holder != null && fighter !== holder ? Math.fround(lo) * HELD_DAMAGE_SCALE : lo);
   const crouching = freezeCrouched(vNow, vWas);
   const plainOne = hitlagForWhole(lowerWhole(sum), false, crouching);
   // An electric credited hit (the two-hit freeze, above), asked only where a candidate has an
@@ -7187,12 +7259,12 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     ].filter((f) => f != null);
     const charge = SMASH_MOVE_IDS.includes(moveId) ? (getSmashCharge(info.name, state)?.multiplier ?? 1.3671) : 1;
     const options = [];
-    for (const box of boxes) for (const f of factors) options.push({ lo: Math.fround(box.damage * f), box, charge });
+    for (const box of boxes) for (const f of factors) options.push({ lo: halved(Math.fround(box.damage * f), j), box, charge });
     if (options.length) hits.set(j, options);
   }
   if (splitProjectiles()) {
     const shots = splitProjectileOptions(frames, frameNumber, victimIndex, playerIndices, characterByIndex, vNow, vWas);
-    for (const [owner, options] of shots) hits.set(owner, [...(hits.get(owner) ?? []), ...options]);
+    for (const [owner, options] of shots) hits.set(owner, [...(hits.get(owner) ?? []), ...options.map((o) => ({ ...o, lo: halved(o.lo, null) }))]);
     // Where a projectile is a source and no candidate's one hit deals the whole sum: two hits, whatever the freeze says.
     const noneAlone = shots.size > 0 && hits.size >= 2 && [...hits.values()].every((options) => options.every((o) => o.lo * o.charge < sum - EXACT_DAMAGE_TOLERANCE));
     if (!(vNow.hitlagRemaining < plainOne) && !electricFreeze && !byAttackers && !noneAlone) return null;
