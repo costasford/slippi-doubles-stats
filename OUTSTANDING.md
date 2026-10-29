@@ -117,7 +117,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,523 / 2, none open | **3,482 / 0**, 1 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,294 / 0, 16 open | — |
-| **the second set**, `D:/Slippi/2026-10`, *252 games, every one recorded: see below* | 1,388 / 1, none open | 42,215 / 1, none open | **694 / 0**, none open |
+| **the second set**, `D:/Slippi/2026-10`, *252 games, every one recorded: see below* | **1,389 / 0 — 100.00%**, none open | 42,215 / 1, none open | **694 / 0**, none open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -135,11 +135,14 @@ have a Young Link in them, against nineteen in the whole of the main collection.
 with the rules at b3c8ed0 (`.cache/full-new-ftfsd`): labelled **42,171 / 5, 40 open**, broken 1,383 / 6, flinchless
 694 / 0 — the figure the rules give replays they were never worked on: five errors where the main collection, with
 nearly five times the hits, has two. Of its 40 open labelled hits, 32 were a Young Link's (the census:
-`.cache/ledger-full-new-ftfsd.txt`). Its row above is at HEAD, and its residue there 2 (`.cache/ledger-full-new-rxd.txt`), both
+`.cache/ledger-full-new-ftfsd.txt`). Its row above is at HEAD, and its residue there 1 (`.cache/ledger-full-new-kbt.txt`),
+f7278 P3 below; at b94a9c7 it was 2 (`.cache/ledger-full-new-rxd.txt`), both
 noFreeze; at 0c5f66f it was 11 (`.cache/ledger-full-new-ptxd.txt`): item 4, twoHits 2, noFreeze 2, dataGap 2, throw 1,
 the readings of the residue investigation of 28 Oct 2026 (2d and 2e) taking all but those two. One of them,
 20261007T185815 f5800, is a hit the record itself names wrongly, as f6193's (section 1, "Closed by a ground-truth
-exception, not a rule"), and not entered as one. The other is 20261020T153405 f7278 P3: on the frame a Sheik's needle
+exception, not a rule"), ~~and not entered as one~~ *entered as one since, at the repository owner's word (29 Oct 2026;
+section 1, "Entered, and the record's naming read off the decomp"), its truth corrected and no answer changed*. The
+other is 20261020T153405 f7278 P3: on the frame a Sheik's needle
 and a Peach's down aerial took the Peach's teammate (2e, the needle sources of the two-source split), P3 took 2.73
 credited to the Peach, which exact damage gives to the Sheik's needle. The investigation's proposal, that the needle
 had landed on the teammate and so not on P3, was refuted by its own refuter in scratch: one needle hit two fighters on
@@ -1220,7 +1223,7 @@ or the rules learn them.
    second set, **42,207 / 3**, and an open hit answered over the older replays.
 92. **An item's tip hit read off a laser's beam** (24 Oct 2026; 2d). An open hit answered over the second set.
 93. **A release caught by another fighter's grab: the record names the catcher** (24 Oct 2026; section 1). Measured,
-   not entered: the second set's f5800 is f6193's shape.
+   ~~not entered~~ *entered 29 Oct 2026, item 118*: the second set's f5800 is f6193's shape.
 94. **A throw's shots fired by its script's own timer** (28 Oct 2026; ~~2e~~ 2d). No outcome changed anywhere; 100 right
    answers moved between rules, the same player each, and every observed shot frame of a shooting throw is one the timer
    predicts.
@@ -1313,6 +1316,11 @@ or the rules learn them.
 117. **A throw's shots land each on its own, two on one frame** (29 Oct 2026; 2d). An open hit answered over replays
    600-1700 (20230102T171523 f1166, two Fox up-throw shots for 3.64, which the throw-laser rule's one-Blaster cap had
    refused); 13 right answers moved to that rule, the same player each; nothing else changed.
+118. **The second set's f5800, entered as a ground-truth exception** (29 Oct 2026; section 1). At the repository
+   owner's word, after three refuters — the damage, the record, the precedent — failed to break its evidence. The
+   second set's broken **1,389 / 0** and its residue 2 → 1, no answer changed anywhere (`.cache/full-new-kbt`). Read
+   off the decomp with it: a grab that connects is itself a credit call, stamping its victim with the grabber's
+   instance and setting `lastHitBy` to 6, after the frame's release has landed.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1406,17 +1414,60 @@ Jigglypuff's forward throw release damage is exactly 5, and the Falco's grab —
 Catch to CatchPull on this very frame — deals nothing at all. One figure fits, one
 is impossible.
 
-**A second of the shape, in the second set — measured, not entered** (24 Oct 2026). 20261007T185815 f5800: a Sheik's
+**A second of the shape, in the second set — measured, ~~not entered~~ *entered 29 Oct 2026, below*** (24 Oct 2026).
+20261007T185815 f5800: a Sheik's
 down throw let a Falco go, 3.00 — the throw's release, 3 (`getThrowReleaseDamage`) — on the frame his teammate Marth's
 dash grab caught him (CatchDash to CatchDashPull, the Falco to CapturePulledHi), the only other fighter a Captain
-Falcon in his shield 35 units off. The record names the Marth, and `lastHitBy` nobody; the rules gave it to the Sheik (move
+Falcon in his shield ~~35 units off~~ *22.9 units off on the hit's frame, 35.0 the frame before (29 Oct 2026)*. The
+record names the Marth, and `lastHitBy` nobody; the rules gave it to the Sheik (move
 timing), and the harness scores that wrong. Counted (`.cache/debug/release-caught.mjs`, every replay of both sets): a
-thrown fighter caught by another fighter's grab on the frame the throw let them go, 8 times — damage landing on
+thrown fighter caught by another fighter's grab on the frame the throw let them go, 8 times (*three of them an Ice
+Climber's throw caught by the thrower's own Nana, the same port: re-measured below*) — damage landing on
 every one, `lastHitBy` naming nobody on all 8, and the record, on the two replays that carry it, naming the catcher both
-times: f6193 and f5800. So the game stamps the caught fighter with the grab's instance, as f6193 showed. Not entered in
+times: f6193 and f5800. So the game stamps the caught fighter with the grab's instance, as f6193 showed. ~~Not entered in
 `scripts/known-bad-truth.json`: it meets that file's bar by arithmetic, and the only entry there was also watched, so
-whether this one goes in is the repository owner's call. Shipped output on a recorded replay follows the record first,
+whether this one goes in is the repository owner's call.~~ *Entered at the repository owner's word, 29 Oct 2026: below.*
+Shipped output on a recorded replay follows the record first,
 and so credits the catcher on both — a lead for the record's own rule, not read.
+
+**Entered, and the record's naming read off the decomp** (29 Oct 2026). At the repository owner's word, f5800 is the
+second entry in `scripts/known-bad-truth.json`. Before it went in, three refuters, one lens each, tried to break it — the
+frames read by `.cache/debug/f5800-evidence.mjs` and `f5800-instances.mjs`, their own scratch `.cache/debug/wf-f5800-*`
+— and none could:
+
+- *The damage.* The 3.00 is the Sheik's release unstaled, though her down throw was in her stale queue by then. The
+  throw's own 5-damage hitbox (PlSk.dat subaction 250, frame 31, off the disc with `scripts/dump-subaction.mjs`) took
+  the Falco for 5.00 on f5789, her `lastAttackLanded` turning 52 → 56 and her freezing 4, so the rebuilt table
+  (`createStaleMoves`) gives the down throw 0.91 from f5790 and a release staled by it would land 2.73. Read off the
+  decomp (doldecomp/melee at 598987c): a throw slot's damage is staled when the script's command writes it
+  (`ftColl_8007ABD0` into `ft_80089228`), on the throw's frame 0, f5759, at 1.0, and the release lands it as stored
+  (`ftCo_800DDDE4`). The Marth could not have dealt it: CatchDash and CatchDashPull both play PlMs.dat subaction 243,
+  damage-0 grab boxes and a slot-1 of 2 that reaches a held fighter only when its holder is knocked loose, and he is
+  unhurt; his one 3, the pummel, he never entered. The same throw hitbox took the Marth for 5.00 on f5796 as he
+  dashed in, its knockback 0 (growth 0, base 0) — the Sheik froze 4 and he did not, which fits a zero-knockback hit
+  freezing its victim not at all; inferred from this replay's two such landings, not traced through the code.
+- *The record.* Slippi records `instanceHitBy` from the fighter's +0x18EC and `lastHitBy` from +0x18C4 (slippi-ssbm-asm
+  3948055, `Recording/SendGamePostFrame.asm`). In the decomp at 598987c a grab that connects is itself a credit call:
+  `Fighter_procGrabColl` → `ftColl_80078754` → `ftColl_8007861C` → `pl_80038144` writes the grabber's attack instance
+  (`x2088`, the Marth's CatchDash instance 1773) into the victim's 0x18EC, then sets the victim's 0x18C4 to 6, with no
+  damage on the way; and it runs at proc priority 12, after the release in `Fighter_procAnim` (1). The release's own
+  credit wrote nothing: `pl_80038144` skips an instance its victim already holds, and the Falco held the throw's 1767
+  from f5789. So the record names the catcher because the grab's connection is the frame's last credit — not, as
+  f6193's entry glosses it, because it names "the event that changed the victim's state": the states change after the
+  stamp, in the grab's callbacks. The ids fit that order on both entries (f5800: 1777 carried by nobody, 1778 the
+  Marth's CatchDashPull, 1779 the Falco's CapturePulledHi; f6193: 1920, 1921, 1922) — consistent with it, read off the
+  ids, not traced.
+- *The precedent.* Re-measured over every replay of both sets (`.cache/debug/wf-f5800-precedent.mjs`): still 8, and on
+  all 8 the damage is the thrower's release exactly at its stale factor, the thrower's animation stepping over the
+  throw's release frame on that frame, `lastHitBy` naming nobody, the catcher unhurt and unfrozen. Three are an Ice
+  Climber's throw caught by the thrower's own Nana (20221206T153217 f7069, 20230111T154653 f7805, 20230111T152643
+  f6162), for which `release-caught.mjs`, reading players only, found no catcher.
+
+Measured with the entry in (`.cache/full-new-kbt`): the second set's broken **1,389 / 0**, every one of its 44,299
+answers as it was (`scripts/diff-answers.mjs` against `.cache/answers-new-rxd`), its residue 1
+(`.cache/ledger-full-new-kbt.txt`). The lead above is sharper for the reading — on a recorded replay, a grab's
+connection stamps the record and sets `lastHitBy` to 6 on the same frame, which a rule for the record could read — and
+is not built.
 
 That file is the only hand adjustment to a measured number anywhere in this
 project, so the mechanism is built to fail loudly rather than drift. An entry with

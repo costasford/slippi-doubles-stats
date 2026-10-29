@@ -12,6 +12,17 @@
       "evidence": "A Jigglypuff (p1) is on frame 10 of ThrowForward (state 219) having thrown the Fox (p3), who sits in ThrownForward (239) until this frame. On this frame the Fox goes to CapturePulledHi (223) and takes 33.90 -> 38.90 = exactly 5.00, while the Falco (p2) moves Catch (212) -> CatchPull (213): his grab has just connected and pulled the Fox out of the air. Jigglypuff's forward throw release damage is exactly 5 (getThrowReleaseDamage). A grab deals no damage at all. So the 5.00 can only be the Jigglypuff's throw, and cannot be the Falco's grab -- yet the game stamps the Fox's instanceHitBy with 1919, the Falco's grab instance. The record is naming the event that changed the victim's state rather than the one that dealt the damage.",
       "confirmedBy": "replay arithmetic, and watched frame by frame by the repository owner",
       "addedOn": "2026-09-28"
+    },
+    {
+      "file": "Game_20261007T185815.slp",
+      "frame": 5800,
+      "victim": 3,
+      "recordNames": 1,
+      "actualAttacker": 2,
+      "damage": 3.0,
+      "evidence": "A Sheik (p2) is on frame 36 of ThrowLw (222), her counter 35 -> 36 after a 4-frame freeze. Her script, PlSk.dat subaction 250 off the disc (scripts/dump-subaction.mjs), writes throw slot 0 = 3 on frame 0 and lets go on frame 36 (src/data/throw-release.json; getThrowReleaseDamage). On this frame the Falco (p3) leaves ThrownLw (242) for CapturePulledHi (223) and takes 40.40 -> 43.40 = exactly 3.00 (a float32 difference of 3.0), unfrozen, while the Marth (p1) goes CatchDash (214) -> CatchDashPull (215): his dash grab caught the Falco as the throw let go. The 3 is unstaled although the same throw's 5-damage hitbox landed on the Falco on f5789 and put her down throw in her stale queue from f5790, so that a reader staling the release by the table on f5800 would expect 2.73: a throw slot's damage is staled when its command runs (ftColl_8007ABD0 -> ft_80089228, doldecomp/melee at 598987c), which was on f5759 at factor 1.0, and the release applies it as stored (ftCo_800DDDE4). The Marth cannot have dealt it. CatchDash and CatchDashPull both play PlMs.dat subaction 243, whose grab boxes on his frame 9 deal 0 and whose slot-1 2 reaches a held fighter only if he is knocked loose; he is unhurt (118.18 unchanged). His only 3 is the pummel (CatchAttack, 217), which he never enters. Nobody else can have dealt it either: the Captain Falcon (p0) is in Guard, unhurt, landing nothing, 22.9 units off; there are no items; the glass's tick is 1. Yet the game stamps the Falco's instanceHitBy with 1773, the Marth's CatchDash instance (carried by him alone, f5791-f5799), and lastHitBy names nobody. Read off the decomp at 598987c: a grab that connects is itself a credit call (Fighter_procGrabColl -> ftColl_80078754 -> ftColl_8007861C -> pl_80038144), writing the grabber's instance into the victim's 0x18EC, the field Slippi records as instanceHitBy (slippi-ssbm-asm 3948055, SendGamePostFrame.asm), and setting the victim's 0x18C4, lastHitBy, to 6. It runs at proc priority 12, after the release in procAnim (1), and the release's own credit wrote nothing, because the Falco already held the throw's instance 1767 from f5789.",
+      "confirmedBy": "replay arithmetic, the disc and the decomp, each checked by three independent refuters on 29 Oct 2026, none of whom could refute it; entered at the repository owner's word. Not watched on video, unlike f6193.",
+      "addedOn": "2026-10-29"
     }
   ]
 }
