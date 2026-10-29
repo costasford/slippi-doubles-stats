@@ -37,6 +37,11 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =
 
 // Melee's damage states. The aerial ones (DamageFly*) are 0x53-0x5b; the grounded
 // ones (DamageHi/Neutral/Lw and the rolls) sit below that.
+// Superseded (29 Oct 2026, the ftCommon_MotionState enum in ftCommon/forward.h at
+// 79b13a3, counted from DeadDown = 0): 0x53 is DamageLw3, DamageAir1-3 are
+// 0x54-0x56 and DamageFlyHi-DamageFlyRoll 0x57-0x5b, so the range below holds
+// DamageLw3 and DamageAir1-3 as well as the DamageFly states. What this probe
+// reported with it is not re-checked.
 const AERIAL_DAMAGE = [0x53, 0x5b];
 
 if (isChild) {

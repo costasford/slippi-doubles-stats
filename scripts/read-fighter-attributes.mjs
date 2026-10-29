@@ -29,6 +29,10 @@
 //     attributes (Article+0x0, ItemAttr in it/types.h at 79b13a3) carry its throw-speed multiplier at
 //     +0x4, its fall speed at +0x10 and the most it falls at at +0x14, which the turnip's physics passes
 //     to it_80272860 (itpeachturnip.c).
+//   - Link's and Young Link's down aerial after it lands (ftLk_DatAttrs, ftLink/types.h at 79b13a3, which both share):
+//     lwOnHit (ftlinkattackair.c) sets the y speed to ext_attr +0x4C and a countdown of +0x50 animation frames, and
+//     lwOnAnim, where it runs out short of +0x54 (0 on the disc, set at load to the move's animation length), re-makes
+//     hitboxes 0-2 with +0x58, +0x5C and +0x60 as their damage (resolveAttacker.mjs, dairRearm).
 //
 // The read checks itself: every file's co_attrs +0x88 is the fighter's weight, and must come out at
 // src/data/weights.json's figure. If one does not, nothing is printed.
@@ -178,6 +182,9 @@ console.log(`  Luigi's Green Missile       +4 smash ${lg.a.f32(lg.ext + 0x4)}, +
 const mt = by("Mewtwo");
 const ballAttrs = mt.a.u32(mt.a.u32(mt.a.u32(mt.ftData + 0x48) + 4 * 1) + 0x4);
 console.log(`  Mewtwo's Shadow Ball        +0 most charge ${mt.a.f32(mt.ext + 0x0)}, +C iterations ${mt.a.i32(mt.ext + 0xc)}; the ball's +10 ${mt.a.f32(ballAttrs + 0x10)} to +14 ${mt.a.f32(ballAttrs + 0x14)}`);
+for (const lk of [by("Link"), by("Young Link")]) {
+  console.log(`  ${`${lk.name}'s down aerial`.padEnd(27)} +4C bounce ${lk.a.f32(lk.ext + 0x4c)}, +50 re-made after ${lk.a.f32(lk.ext + 0x50)}, +54 before ${lk.a.f32(lk.ext + 0x54)} (set at load), +58/+5C/+60 re-made damage ${lk.a.u32(lk.ext + 0x58)} ${lk.a.u32(lk.ext + 0x5c)} ${lk.a.u32(lk.ext + 0x60)}`);
+}
 console.log(`
 Peach's turnip (article 1, itPeachTurnipAttributes): lifetime ${peach.a.f32(turnipAttrs)}, ${turnipCount} faces`);
 for (const f of faces) console.log(`  ${String(f.face)} ${f.name.padEnd(13)} odds ${String(f.odds).padStart(4)}   damage ${f.damage}`);

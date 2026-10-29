@@ -155,6 +155,28 @@ const THROWN_ITEM_TYPES = new Set([99]);
 // sat beside the player his lasers were hitting for 120 frames, and taken for
 // the projectile, every laser counted as the same one.
 const WEAPON_ITEM_TYPES = new Set([74, 75, 76, 77]);
+// And Ness's bat and yo-yo, the replays' 101 and 102: props whose descriptions make no hitbox (PlNs.dat's
+// articles 9 and 10, scripts/read-item-scripts.mjs; resolveAttacker's isProp has the rest), never the projectile that
+// hit either. The resolver reads them so under the same switch, which reaches this table through its broken hits
+// (resolveBroken); this is the table's own reading, of a labelled hit whose attacker did not freeze. 20220630T002834
+// f11786: a Sheik took 1.58 -- 2 at 0.79, a PK Fire's figure -- freezing 3, lastHitBy naming a Ness on frame 14 of his
+// forward smash, whose hitboxes come out on 16 (PlNs.dat subaction 62, scripts/dump-subaction.mjs), his lastAttackLanded
+// standing at 19, the PK Fire's move; his bat lay about 5 units from her and his PK Fire about 9, and the table took the
+// nearer bat and pushed his forward smash, so when that smash took her two frames on for 18.00, a fresh 18, it read the
+// smash at 0.91. Read in scratch by the port of 29 Oct 2026, not by the harness: over every Ness game (89, in
+// D:/Slippi/doubles; .cache/debug/f7744-stale-scan.mjs) the table named a bat, and never a yo-yo, on three labelled hits
+// and on f4045 of 20220629T233346, a broken one the resolver answers; with this (.cache/debug/f7744-stale-compare.mjs) the
+// other two labelled ones push the same move and instance as before, f11786 pushes the PK Fire and the 18.00 reads at
+// 1.0, and with it no note names either item; the three games run as validate-precision runs them
+// (.cache/debug/f7744-older-game.mjs) give every answer they gave without it. Measured with the other readings of the
+// residue investigation of 28 Oct 2026, all on together (.cache/full-rx28, full-new-rx28 and precision-*-rx28 against
+// their shtx arms), every changed answer re-run under each alone (.cache/debug/attr-rx28/join.txt): no answer changed
+// in 20220630T002834, 20220614T212933 or 20220630T001414, the three games besides f4045's where this reading had
+// named a bat; the eight answers the switch moved -- f4045, and seven right answers, the same player each -- are the
+// eight the investigation's scratch count moved, to the same answers, with the resolver's half alone (its copies had
+// no PROP_ITEM_TYPES), so by that comparison this half moved none of them; nothing anywhere turned wrong or open.
+// SDS_NO_BAT_PROP=1 turns it off, here and in the resolver.
+const PROP_ITEM_TYPES = new Set(process.env.SDS_NO_BAT_PROP !== "1" ? [101, 102] : []);
 // A projectile that hits on the frame it's fired never shows in the replay's
 // item list, and a laser freezes nobody. What shows is its shooter, mid-move,
 // facing the player it hit: the moves that fire one, by character.
@@ -178,6 +200,7 @@ const stalePushes = () => process.env.SDS_NO_STALE_PUSHES !== "1";
 const stalePhantom = stalePushes;
 const staleSecondHit = stalePushes;
 const GUARD = [0xb2, 0xb6]; // GuardOn to GuardReflect; 0xb7 on are the downed states
+const REBOUND_STATES = [0xed, 0xee];
 const SECOND_HIT_RADIUS = 40;
 // A shot landing as its shooter freezes on a shield (where the table pushes, below). SDS_NO_STALE_SHIELD_SHOT=1 turns
 // it off.
@@ -185,6 +208,95 @@ const staleShieldShot = () => process.env.SDS_NO_STALE_SHIELD_SHOT !== "1";
 // A shot as the second of two hits on one fighter on one frame (where the table pushes, below). SDS_NO_STALE_SECOND_SHOT=1
 // turns it off.
 const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
+
+// Each Ice Climber pushes under its own attack instance. Popo and Nana are two Fighters, each drawing its own instance
+// as it enters a move (ft_800890D0, ft/ft_0881.c at 79b13a3), and both push into the slot's one table, deduped on (move
+// id, instance) (plStale_UpdateStaleMovesFromFighter and ...FromItem, pl/plstale.c at 79b13a3, both by player_idx); an
+// item takes the attack id and instance of the fighter that made it (it_8027B070 from it_8027B0C4, it/it_279C.c at
+// 79b13a3). The table read every climbers push off Popo: an item took his instance, and a hit took his move, so a Nana
+// landing beside his own was dropped as a repeat, and one landed while he was in no attack pushed nothing.
+// - A block (ICE_SHOT_ITEM) is made by the climber whose Ice Shot makes it: ftPp_SpecialN_8011F500 (ftpopospecialn.c at
+//   79b13a3) passes its own gobj to it_802C1590, and the block first shows on its maker's frame 7 -- the script's command
+//   19 there (ftAction_80071820, set_cmd_var; PlPp.dat and PlNn.dat subactions 295/296 off the disc,
+//   scripts/dump-subaction.mjs). Counted (the residue investigation of 28 Oct 2026, .cache/debug/wf-f197-spawns.mjs and
+//   wf-f197-ref-f.mjs, every block of the 115 games with an Ice Climbers player): exactly one climber is on counter 7 of
+//   341/342 as each of 515 blocks first shows, Nana for 168 of them.
+// - A Blizzard puff (BLIZZARD_ITEM), spawned by fn_80122D2C (ftpopospeciallw.c at 79b13a3) from whichever climber runs
+//   the Blizzard, is Nana's where she is in it and Popo is not.
+// - A hit on a fighter is Nana's where she froze afresh, unhurt, and Popo did not, outside the shield, damage and
+//   rebound states, where a freeze is no landing of hers (as resolveAttacker's ownFreezePossible reads one), and never
+//   by an entry of hers in no attack (move 1, as every grabbing state but the pummel and the throws is in
+//   src/data/move-ids.json), which would take Popo's push away; and, where Popo is in no attack, it is Nana's move
+//   where she is in one, read on the frame before where she was hurt or put in a damage state on this frame, as Popo's
+//   is -- every fighter's hits land, and push, in Fighter_procAttackColl (proc link 13) before any is put in a damage
+//   state in Fighter_procCollResolve (14; ft/fighter.c at 79b13a3). Those three guards are the review of 29 Oct 2026's,
+//   made after the harness measurement below. Read by her freeze alone, the investigation's 910 logged firings of that
+//   branch (.cache/debug/wf-f197-cost-out.json and -cost-new.json, as the review tallied them) had her entry move 1
+//   three times, twice in ReboundStop (237) and once in CatchPull (213), and, as the review read them, one cost a push:
+//   Popo's forward tilt at 20230114T214126 f9757. Read by Popo's hit, a Nana trading as her forward smash landed pushed
+//   nothing (20230114T214126 f7682, the one such frame in the three games the review's scans read, in scratch:
+//   .cache/debug/review-nanatrade-scan.mjs and review-nanaconseq-scan.mjs; it changed none of that game's 226 answers,
+//   review-nanaconseq-run.mjs).
+// 20220327T010253: the climbers' Ice Shots took a Fox for 4.00 at f24 (Popo's block) and 3.64 at f34 (Nana's, 4 x 0.91),
+// then a Jigglypuff for 2.49 at f197 (Popo's, 3 x 0.83) and 3.80 at f214 (Nana's, 5 x 0.76): every landing its own push,
+// where the table gave Nana's blocks Popo's instances, held one Ice Shot at f197 -- 0.91, so the block fitted nothing --
+// and the signature gave the hit to a Fox (.cache/debug/wf-f197-probe.mjs). 20261007T123333: a Nana's Blizzard puff, made
+// and spent unseen, took P1 for 2.00 at f120 while Popo dashed; her puffs after it landed at 0.92 (1.84 at f130, f135,
+// f140, f160), 1 - 0.08, as a Blizzard second in the game's queue would give (SLOT_VALUES) -- inferred from those
+// damages, no replay recording the queue -- where the table held no Blizzard and 1.00 for it
+// (.cache/debug/wf-nana-dbg.mjs, which prints the table's factors). 20230114T214126 f5711: Nana's own up tilt froze her
+// 3 and took P2 for 0.91 with Popo in
+// the same move, pushed on its own (.cache/debug/wf-nana-cost-dump.mjs). Measured in scratch by the residue investigation
+// of 28 Oct 2026, not by the harness, every hit of the 115 games blinded as the harnesses blind them: the blocks by
+// counter 7 and Nana's fresh freeze, in copies (.cache/debug/wf-f197-cost-stale.mjs with -cost-ra.mjs and -cost-ra2.mjs,
+// run by wf-f197-cost-run.mjs): f197 fixed, nothing lost or made, 405 right answers moved between rules, the same
+// player each -- the blocks alone the same fix and 30 moved, and with exact damage reading Nana's own instance
+// (resolveViaExactDamage) 399 moved and 12 fits left to move timing where it had left 25; and the blocks and puffs by
+// Nana's move with the fall-back to it where Popo is in no attack (.cache/debug/wf-nana-cost-sm.mjs,
+// wf-nana-cost-run.mjs): no outcome changed, 97 right answers moved, 16 of them off exact damage to move timing, and
+// with the hidden puff (resolveViaHiddenPuff) the 13 hits that rule answers. Built here as one: the reading of both
+// together was measured by neither investigation. Measured by the harness with the other readings of that
+// investigation, all on together (.cache/full-rx28, .cache/full-new-rx28 and .cache/precision-*-rx28.txt against the
+// shtx arm's), every changed answer re-run under each alone (.cache/debug/attr-rx28/join.txt): 20220327T010253 f197
+// (replays 3000-5356) wrong to right, by exact damage; 349 right answers moved between rules, the same player each --
+// 284 over the older replays, 7 over the main scored set, 58 over the second set, four of those broken hits -- 343 onto
+// exact damage (307 from move timing, 27 from the item rule, f214 above among them, 4 from the pairing, 3 from the
+// two-hit launch, 1 each from the launch and the contested signature) and six off it to move timing (20220327T005428
+// f6787, 20220327T015120 f3168, 20221206T153531 f6064, 20230111T133338 f7549, 20230111T140341 f2008 and the second
+// set's 20261022T193546 f4972); three older broken hits, which nothing scores, answered by the same player; nothing
+// anywhere turned wrong or open. With resolveViaHiddenPuff, nine open hits more, which neither answers alone. The three
+// guards the review of 29 Oct 2026 put on the hit reading (above) were made after that measurement; with them, the
+// defaults (.cache/full-rxd against .cache/full-rx28, every answer compared) moved five right answers more onto exact
+// damage over the older replays, the same player each -- 20230111T143019 f4352, 20230111T144448 f5262, and
+// 20230111T154331 f10632, f10888 and f10961, by Nana's frame chosen by her own hit (re-run with that alone reverted,
+// .cache/debug/rv/, each goes back to move timing) -- and changed no outcome; her freeze's guard moved nothing. Not
+// read: both climbers landing on one frame push once here, where the game pushes twice; Nana's throw releases, phantoms
+// and second hits are still read off Popo; a puff made while both climbers are in their Blizzard is Popo's (which
+// climber's counter made it, 16 + 5n as a block's is 7, is not read); a Nana's own hit on someone's shield, beside a
+// hit of Popo's that does not freeze him, still swaps his push for hers, the limit resolveAttacker's connectedThisFrame
+// has (the review's note); and the fresh freeze is a proxy -- 20220327T005428 f6787's 1.84 = 2 x 0.92 and
+// 20210225T145012 f5218's 8.46 = 9 x 0.94 say one push where it makes two, and f6787 is one of the six above.
+// SDS_NO_CLIMBER_INSTANCES=1 turns it off.
+const climberInstances = () => process.env.SDS_NO_CLIMBER_INSTANCES !== "1";
+const ICE_SHOT_ITEM = 106;
+const ICE_SHOT_STATES = [341, 342];
+const ICE_SHOT_MADE_ON = 7;
+const BLIZZARD_ITEM = 107;
+const BLIZZARD_MOVE = 21;
+// Whether a climbers slot's item, first showing on frame j, is Nana's (climberInstances, above).
+function madeByNana(game, frame, item, j) {
+  if (!climberInstances() || !game.sims.has(`followers${item.owner}`)) return false;
+  if (item.typeId === ICE_SHOT_ITEM) {
+    const nana = frame?.followers?.[item.owner]?.post;
+    return !!nana && ICE_SHOT_STATES.includes(nana.actionStateId) && Math.abs((nana.actionStateCounter ?? -1) - ICE_SHOT_MADE_ON) < 0.01;
+  }
+  if (item.typeId === BLIZZARD_ITEM) {
+    const popo = game.sims.get(`players${item.owner}`)?.byFrame.get(j);
+    const nana = game.sims.get(`followers${item.owner}`).byFrame.get(j);
+    return nana?.moveId === BLIZZARD_MOVE && popo?.moveId !== BLIZZARD_MOVE;
+  }
+  return false;
+}
 
 // Moves whose code calls ft_800892A0: a new attack instance when the state's
 // counter starts over.
@@ -240,6 +352,66 @@ const KOOPA_FLAME_ITEM = 100;
 // SDS_NO_STALE_FLAME_LIFE=1 turns it off.
 const FLAME_HITBOX_LIFETIME = 20;
 const staleFlameLife = () => process.env.SDS_NO_STALE_FLAME_LIFE !== "1";
+// A Samus bomb's hit, read by the hitbox that landed it. Its touch (4, PlSs.dat article 0, description 0) is one hitbox
+// with one hit list through its states 0-2 and its bounces: each of those states is entered keeping its hitboxes
+// (Item_80268E5C with 0x11, ITEM_HIT_PRESERVE; it/kinds/itsamusbomb.c and it/item.c at 79b13a3), and a bounce re-makes
+// only a hitbox's damage (it_80275640 -> it_80272460, it/ithitbox.c and it/itcoll.c, which set its damage and nothing
+// else). Its explosion, state 3, is a new hitbox with a new list -- it_802B53CC enters the state with ITEM_ANIM_UPDATE
+// alone, and Item_80268E5C clears the hitboxes (it_802725D4) of a state entered without ITEM_HIT_PRESERVE where the
+// item's xDC8 flag x16 is set (it/item.c at 79b13a3; the flag's meaning not read here) -- the fresh list is what f712 and
+// f713 below show -- out on the state's first 18 frames of the 80 it stays (resolveAttacker.mjs's
+// SAMUS_BOMB_HITBOX_FRAMES: the 18 off the disc, the 80 counted). And a bomb explodes on its touch dealing damage,
+// clanking or meeting a shield (itSamusBomb_Logic50_DmgDealt, _Clanked, _HitShield), or on its timer reading 0 or under
+// the frame before (itSamusBomb_UnkMotion_PreProcess, in the Anim the item runs before its hits): so one first seen
+// already in state 3 touched something on its first frame, and one in state 3 since the frame its touch was credited
+// with a victim is the explosion that touch made. A touch dealing a whole 0 explodes nothing (ftColl_80077C60 sets the
+// item's xC34_damageDealt to the damage's whole number, and Item_8026A294 runs the damage-dealt callback only where
+// that, or the item's xC4C, a field not read here, is not 0), and that bomb's later explosion is not the touch's: f777's
+// bomb below touched for 0.77 and went off on its timer twenty frames on, at f797 (the review of 29 Oct 2026, which
+// found the first build scoring such an explosion as the touch's against that victim for the rest of its 18 frames;
+// each credit keeps the frame it was booked on now, in bombHits). So, in the pick below (projectileOf): a bomb whose
+// touch, or whose explosion, is already credited with this victim did not land on them again with it; an explosion
+// past its 18 frames has no hitbox -- one vanishing as its 80 run out reads as an item lost on the hit, which it is not
+// (at 20260715T155526 f777 an older bomb's explosion did, and was taken as lost on the hit over the bomb that hit, 12.14
+// units from the victim against 12.11; the investigation's refute check); and a bomb first seen already exploded, or
+// exploded on the frame its touch was credited with this victim, is scored as one lost on the hit, ahead of every item
+// still there. A credit is booked under the bomb's state on the frame before -- a bomb new on the frame booking its
+// touch -- or as its explosion where its timer read 0 or under the frame before (bombBoomsNow, in landHits; the review
+// of 29 Oct 2026 found the first build booking that as a touch: 20260625T200646's bomb read timer 0 on f935 and took P1
+// for 3.72 on f936 with its explosion). One that touched and exploded on one frame already shows state 3 on it, and
+// booked by that its explosion's own next hit would be barred (the investigation's first build did, and
+// 20250420T145352 f1581 and f2671 lost exact damage).
+// 20260715T155526 f712: a Samus bomb touched a Sheik for 3.36 (4 at 0.84) and exploded, its explosion taking her on f713
+// for 3.08 (4 at 0.77), so the touch had pushed; the table gave both to an older bomb's explosion, 8.9 units off against
+// 11.2, which had already taken her on f698 -- its instance already in the queue -- and so held 0.84 through f777, where
+// a third bomb took her for 0.77 (resolveAttacker.mjs's samusBombBounced). The two exclusions alone, as first
+// proposed, push twice where the game pushed once as a Samus bomb-jumps on a shield, a bomb new and already exploded
+// beside an older live explosion, the record naming the new bomb on both frames (20260625T194731 f13299/f13300,
+// 20250420T135055 f6935/f6936, 20230102T173647 f8447/f8448): the fresh bomb's score is what keeps that to one push.
+// Measured in scratch by the residue investigation of 28 Oct 2026 (.cache/debug/wf-f777-cost-stale2.mjs, built by
+// wf-f777-cost-make2.mjs, and wf-f777-cost-walk.mjs over every hit the harness asks in every game with a Samus, 115
+// scored and 123 older, blinded as it blinds them), not by the harness: alone, 26 right answers on the scored set and 10
+// on the older replays moved onto exact damage, none off it, nothing fixed, lost or made wrong; with bomb-bounce, f777
+// answered right and 39 and 11 moved onto exact damage. The two exclusions alone took 7 right answers off exact damage
+// in the same walk. Found on the hits whose cost it removes, with no held-out Samus set (the second set has 2 Samus
+// games). Then by the harness, with the other readings of the residue investigation of 28 Oct 2026, all on together
+// (.cache/full-rx28 against .cache/full-shtx, both scored sets and the older replays), every changed answer re-run
+// under each alone (.cache/debug/attr-rx28/join.txt) -- the arm, and the re-runs of each alone, made before the
+// review's two fixes above: alone, 36 right answers moved onto exact damage, the same player
+// each and the very hits the scratch walk moved -- 26 over the main scored set (18 from the item signature, 6 from
+// move timing, 2 from the projectile rule; 20260715T155526 f713 among them, and 20260715T154659 f412 and
+// 20260715T155526 f1030, which OUTSTANDING.md 2d and 2e had as the table a push short), 10 over the older replays (9
+// from the item signature, 1 from move timing); and with resolveAttacker.mjs's samusBombBounced, 20260715T155526 f777
+// answered right, the main set's one open labelled hit before, which neither answers alone. None of the arm's changed
+// answers over the second set was its, and nothing anywhere turned wrong or open. With the review's fixes, the
+// defaults (.cache/full-rxd against .cache/full-rx28, every answer compared) moved one right answer more onto exact
+// damage, 20260625T194731 f4610, by a timer explosion booked as one (bombBoomsNow: re-run with that alone reverted,
+// .cache/debug/rv/, it goes back to the item signature), and changed no outcome; the fresh-bomb test moved nothing.
+// SDS_NO_BOMB_PICK=1 turns it off.
+const bombPick = () => process.env.SDS_NO_BOMB_PICK !== "1";
+const SAMUS_BOMB_ITEM = 93;
+const SAMUS_BOMB_EXPLODING = 3;
+const SAMUS_BOMB_HITBOX_FRAMES = 18;
 const BREATH_START_STATES = [341, 344];
 const FLAMES_A_INSTANCE = 12;
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
@@ -295,6 +467,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       sims: new Map(), // group+player -> { state, counter, moveId, instance, dead, byFrame: Map(frame -> { instance, moveId }) }
       tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [{ frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map() }])),
       spawns: new Map(), // item spawn id -> { frame, owner, instance, moveId }
+      bombHits: new Map(), // Samus bomb spawn id -> Map of `${group}${victim}:pre` or `:boom` credited -> its frame (bombPick)
+      bombBoom: new Map(), // Samus bomb spawn id -> the first frame it shows in state 3 (bombPick)
       building: false,
     };
     games.set(frames, game);
@@ -342,9 +516,14 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         sim.dead = dead;
       }
     }
+    if (bombPick()) {
+      for (const item of frame?.items ?? []) {
+        if (item?.typeId === SAMUS_BOMB_ITEM && item.state === SAMUS_BOMB_EXPLODING && !game.bombBoom.has(item.spawnId)) game.bombBoom.set(item.spawnId, j);
+      }
+    }
     for (const item of frame?.items ?? []) {
       if (item?.spawnId == null || game.spawns.has(item.spawnId) || !game.playerIndices.includes(item.owner)) continue;
-      const byFrame = game.sims.get(`players${item.owner}`)?.byFrame;
+      const byFrame = game.sims.get(`${madeByNana(game, frame, item, j) ? "followers" : "players"}${item.owner}`)?.byFrame;
       let owner = byFrame?.get(j);
       for (let back = 1; owner && owner.moveId === 1 && back <= SPAWN_LOOKBACK; back++) {
         const earlier = byFrame.get(j - back);
@@ -392,11 +571,16 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     if (frame?.players && prev?.players) {
       const present = new Set((frame.items ?? []).map((item) => item?.spawnId));
       const previous = new Set((prev.items ?? []).map((item) => item?.spawnId));
+      // A Samus bomb whose timer read 0 or under the frame before explodes in this frame's Anim, before any hit lands
+      // (itSamusBomb_UnkMotion_PreProcess -> it_802B53CC, it/kinds/itsamusbomb.c; Anim is the item's proc link 1, its
+      // hits links 13 and 14, it/item.c, all at 79b13a3): whatever it lands now is its explosion's (bombPick, above).
+      const bombBoomsNow = (item) =>
+        item.state === SAMUS_BOMB_EXPLODING || (previous.has(item.spawnId) && item.state >= 0 && item.state < SAMUS_BOMB_EXPLODING && item.expirationTimer <= 0);
       // A fighter frozen by a hit of their own starting on this frame. Hurt and hit alike read
       // the frame's damage less the magnifying glass's point, which no hit dealt (hitDamage).
-      const frozeFresh = (p) => {
-        const now = frame.players[p]?.post;
-        const was = prev.players[p]?.post;
+      const frozeFresh = (p, group = "players") => {
+        const now = frame[group]?.[p]?.post;
+        const was = prev[group]?.[p]?.post;
         return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && !(hitDamage(now, was) > 0);
       };
       for (const v of game.playerIndices) {
@@ -414,13 +598,25 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             let best = null;
             let bestScore = Infinity;
             const consider = (item, dist, vanished) => {
-              if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId)) return;
+              if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId) || PROP_ITEM_TYPES.has(item.typeId)) return;
               if (staleFlameLife() && item.typeId === KOOPA_FLAME_ITEM) {
                 const spawned = game.spawns.get(item.spawnId)?.frame;
                 if (spawned != null && j - spawned > FLAME_HITBOX_LIFETIME) return;
               }
+              // A Samus bomb's touch or explosion already credited with this victim, or an explosion whose hitbox is
+              // gone; and one first seen exploded, or exploded on the frame its touch was credited with them, as one
+              // lost on the hit (bombPick, above). An item the frame before is read at its state then -- for the credit
+              // test, one whose timer ran out then as its explosion (bombBoomsNow).
+              let freshBomb = false;
+              if (bombPick() && item.typeId === SAMUS_BOMB_ITEM) {
+                const credited = game.bombHits.get(item.spawnId);
+                if (credited?.has(`${group}${v}:${bombBoomsNow(item) ? "boom" : "pre"}`)) return;
+                if (item.state === SAMUS_BOMB_EXPLODING && j - (game.bombBoom.get(item.spawnId) ?? j) >= SAMUS_BOMB_HITBOX_FRAMES) return;
+                const touchedOn = credited?.get(`${group}${v}:pre`);
+                freshBomb = item.state === SAMUS_BOMB_EXPLODING && (!previous.has(item.spawnId) || (touchedOn != null && game.bombBoom.get(item.spawnId) === touchedOn));
+              }
               if (dist > (vanished ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS)) return;
-              const score = (vanished ? 0 : 1000) + dist;
+              const score = (vanished || freshBomb ? 0 : 1000) + dist;
               if (score < bestScore) {
                 bestScore = score;
                 best = item;
@@ -484,6 +680,13 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             });
           const item = attackerFroze && !shieldShot ? null : projectileOf(attacker);
           if (item) {
+            // A Samus bomb's credit, booked under its state the frame before -- its touch, or its explosion -- or as its
+            // explosion where its timer ran out then (bombBoomsNow), with the frame it was first booked on (bombPick).
+            if (bombPick() && item.typeId === SAMUS_BOMB_ITEM) {
+              if (!game.bombHits.has(item.spawnId)) game.bombHits.set(item.spawnId, new Map());
+              const key = `${group}${v}:${previous.has(item.spawnId) && bombBoomsNow(item) ? "boom" : "pre"}`;
+              if (!game.bombHits.get(item.spawnId).has(key)) game.bombHits.get(item.spawnId).set(key, j);
+            }
             const spawn = game.spawns.get(item.spawnId);
             if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance });
             note(spawn ? `projectile type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${spawn.thrown ? " (thrown item, no push)" : ""}` : `projectile type ${item.typeId} with no spawn record`);
@@ -549,7 +752,25 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // pushed (20260629T230026 f2874).
           const knockedNow = stalePushes() && !!attackerNow && !!attackerBefore && inRange(attackerNow.actionStateId, DAMAGE_STATES) && !inRange(attackerBefore.actionStateId, DAMAGE_STATES);
           const hitNow = !!attackerNow && !!attackerBefore && (hitDamage(attackerNow, attackerBefore) > 0 || knockedNow);
-          const at = game.sims.get(`players${attacker}`)?.byFrame.get(throwRelease || hitNow ? j - 1 : j);
+          let at = game.sims.get(`players${attacker}`)?.byFrame.get(throwRelease || hitNow ? j - 1 : j);
+          // Or Nana's: her own hit, she frozen afresh and unhurt and Popo not, on this frame; or, Popo in no attack, the
+          // move she is in (climberInstances, above).
+          // Her freeze is her own hit's only outside a shield's, a hit's and a rebound's, as resolveAttacker's
+          // ownFreezePossible reads it; her frame is the one before where she was hit herself, as Popo's is; and an entry
+          // of hers in no attack never takes his push away (the review of 29 Oct 2026).
+          const nana = climberInstances() && !throwRelease ? game.sims.get(`followers${attacker}`)?.byFrame : null;
+          const nanaNow = frame.followers?.[attacker]?.post;
+          const nanaBefore = prev.followers?.[attacker]?.post;
+          const nanaOwnFreeze = !!nanaNow && !inRange(nanaNow.actionStateId, GUARD) && !inRange(nanaNow.actionStateId, DAMAGE_STATES) && !REBOUND_STATES.includes(nanaNow.actionStateId);
+          const nanaHit =
+            !!nanaNow && !!nanaBefore && (hitDamage(nanaNow, nanaBefore) > 0 || (stalePushes() && inRange(nanaNow.actionStateId, DAMAGE_STATES) && !inRange(nanaBefore.actionStateId, DAMAGE_STATES)));
+          if (nana && !attackerFroze && nanaOwnFreeze && frozeFresh(attacker, "followers")) {
+            const hers = nana.get(j);
+            if (hers && hers.moveId !== 1) at = hers;
+          } else if (nana && (!at || at.moveId === 1)) {
+            const hers = nana.get(nanaHit ? j - 1 : j);
+            if (hers && hers.moveId !== 1) at = hers;
+          }
           if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance });
           note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}` : "melee, no state");
         }
@@ -602,7 +823,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       // fighter hurt on the frame whom the record credits to somebody else. 20250420T224042 f916: a Falco's laser and a
       // Jigglypuff's late neutral aerial took his teammate Link together, 3.00 and 9 at 0.94, 8.46, the 11.46 freezing
       // 5 as a hit of 8 does; the record names the aerial, and the Falco's lastAttackLanded turned from 0 to 18. A needle
-      // that bounces stays in the list, so this reads the shots that vanish on their hit. Measured on the lasers first
+      // that bounces stays in the list, so this reads the shots that vanish on their hit [and a needle bounces only one
+      // landing in three and vanishes on the other two, which this reads as it reads a shot: it_2725_Logic109_DmgDealt,
+      // it/kinds/itseakneedlethrown.c at 79b13a3, read since, 29 Oct 2026]. Measured on the lasers first
       // (.cache/debug/laser-stale-arms.mjs, every Fox's and Falco's game, the table with and without it, each laser hit of
       // the record's attacker -- or a valid lastHitBy -- against 3 at the Blaster factor, 23 Oct 2026): of the 20,104 laser hits in
       // 4,392 games the table had 19,873 right without it, and with it 45 more, 38 of them Falco's and 7 Fox's, and none of
@@ -620,7 +843,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // A shooter frozen afresh may have landed the move themselves.
           if ((ap.hitlagRemaining ?? 0) > 0 && !((aw.hitlagRemaining ?? 0) > 0 && ap.hitlagRemaining < aw.hitlagRemaining)) continue;
           for (const item of prev.items ?? []) {
-            if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId)) continue;
+            if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || PROP_ITEM_TYPES.has(item.typeId)) continue;
             const spawn = game.spawns.get(item.spawnId);
             if (!spawn || spawn.thrown || spawn.moveId !== ap.lastAttackLanded) continue;
             const beside = game.playerIndices.some((v) => {

@@ -264,7 +264,13 @@ export const DOWN_STATES = [183, 184, 185, 191, 192, 193];
  * slid along the floor, bounced off it, or cut for an airborne victim.
  *
  * @param {number} speed    the formula's launch speed, any crouch or smash-charge factor already in it
- * @param {number} angle    the hitbox's angle in degrees; 361, the Sakurai angle, never points into the floor
+ * @param {number} angle    the hitbox's angle in degrees; 361, the Sakurai angle, never points into the floor -- a flat
+ *                          one. On a floor rising the way the victim goes, a hitbox pointing below its slope (361's 0
+ *                          among them, and its 44 on a floor steeper than 44) points into it: below tumble it is laid
+ *                          along the floor at speed x |cos(angle)|, and at tumble, more than 10 degrees into it, it
+ *                          bounces (ftCo_8008DCE0 at 79b13a3) -- shapes made here only for an angle past 180.
+ *                          Nothing is lost at 0; floors have been seen to 45 degrees (STEEPEST_FLOOR_DEGREES in
+ *                          src/resolveAttacker.mjs); how often a fit is lost is not measured
  * @param {object} options  jabReset: the victim was lying down and took under JAB_RESET_UNDER on the frame
  * @returns {{speed: number, shape: string}[]}
  */

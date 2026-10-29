@@ -11,7 +11,8 @@
 // The decomp (itsamusbomb.c at 79b13a3): a bomb that deals damage, clanks or meets a shield explodes
 // (itSamusBomb_Logic50_DmgDealt -> it_802B53CC), entering state 3, which plays description 1 (the state
 // table it_803F7220 gives each state its description). The explosion's script makes a new hitbox, and the
-// state change does not preserve the hit list (Item_80268E5C without ITEM_HIT_PRESERVE), so a victim the bomb
+// state change does not preserve the hit list (Item_80268E5C without ITEM_HIT_PRESERVE, where the item's xDC8
+// flag x16 is set -- the clear tests both, it/item.c at 79b13a3, the flag's meaning not read), so a victim the bomb
 // touched can be hit again by its explosion; an item's hitbox is staled as it is made (it_80272460), after
 // the touch has pushed the bomb into its owner's queue.
 //
@@ -21,13 +22,19 @@
 //     times -- the touch's push taken -- and 12 neither: one two sources (20260715T160319 f2267, 3.04 and a
 //     Luigi's 1.00), and eleven 4 at a factor below the rebuilt table's on the hit frame (3.32 where it
 //     says 0.91, 3.04 where it says 0.83), read off the --list as the table missing the touch's push and
-//     not checked one push at a time (2e, "Pushes the stale table did not see");
+//     not checked one push at a time (2e, "Pushes the stale table did not see") -- one way it can, read since
+//     (29 Oct 2026): the table's pick giving the touch to an older bomb's explosion whose instance it already held,
+//     as on 20260715T155526 f712 and f713 (OUTSTANDING.md 2d, "A bomb's bounce re-makes its hitbox"); whether f713
+//     is among the eleven, and how many of them that accounts for, not checked;
 //   an explosion's first hit on a victim (3->3, new->3): 4 at the drop's factor 63, at the hit frame's 5;
 //   a bomb that did not explode (1->1): two, 0.70 and 0.77, neither -- not understood (OUTSTANDING.md 2d).
 // The 11 halves are not tip hits: a tip hit deals half the whole number of the staled damage
 // (ftColl_80077C60), which makes 1.5 of 4 x 0.91, and one of them dealt 1.82. On the two whose victim had no
 // launch to combine with (20250420T130353 f59, 20260810T202347 f1175), the launch is the formula's at a
 // damage of 2, to float precision. What halves them is not identified.
+// Superseded (28 Oct 2026): both shapes are a bomb's bounce, which re-makes its hitbox at its staled damage times
+// ItemAttr x58 (0.6), a whole number, staled again -- 4 x 0.77 x 0.6 = 1.848 -> 1 -> 0.77, and trunc(4s x 0.6) = 2
+// wherever s >= 0.834 -- and a hit under 1 explodes nothing (OUTSTANDING.md 2d, the f777 note).
 //
 // Reads the frame cache. Usage: node scripts/probe-samus-bombs.mjs [--list] [folder]
 import fs from "node:fs";

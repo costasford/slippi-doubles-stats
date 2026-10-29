@@ -114,10 +114,10 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,522 / 2, 1 open | **3,482 / 0**, 1 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,523 / 2, none open | **3,482 / 0**, 1 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,287 / 2, 21 open | — |
-| **the second set**, `D:/Slippi/2026-10`, *252 games, every one recorded: see below* | 1,387 / 2, none open | 42,207 / 3, 6 open | **694 / 0**, none open |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,294 / 0, 16 open | — |
+| **the second set**, `D:/Slippi/2026-10`, *252 games, every one recorded: see below* | 1,388 / 1, none open | 42,215 / 1, none open | **694 / 0**, none open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -135,9 +135,16 @@ have a Young Link in them, against nineteen in the whole of the main collection.
 with the rules at b3c8ed0 (`.cache/full-new-ftfsd`): labelled **42,171 / 5, 40 open**, broken 1,383 / 6, flinchless
 694 / 0 — the figure the rules give replays they were never worked on: five errors where the main collection, with
 nearly five times the hits, has two. Of its 40 open labelled hits, 32 were a Young Link's (the census:
-`.cache/ledger-full-new-ftfsd.txt`). Its row above is at HEAD, and its residue there 11 (`.cache/ledger-full-new-ptxd.txt`): item 4, twoHits 2,
-noFreeze 2, dataGap 2, throw 1. One of the two noFreeze, 20261007T185815 f5800, is a hit the record itself names wrongly,
-as f6193's (section 1, "Closed by a ground-truth exception, not a rule"), and not entered as one.
+`.cache/ledger-full-new-ftfsd.txt`). Its row above is at HEAD, and its residue there 2 (`.cache/ledger-full-new-rxd.txt`), both
+noFreeze; at 0c5f66f it was 11 (`.cache/ledger-full-new-ptxd.txt`): item 4, twoHits 2, noFreeze 2, dataGap 2, throw 1,
+the readings of the residue investigation of 28 Oct 2026 (2d and 2e) taking all but those two. One of them,
+20261007T185815 f5800, is a hit the record itself names wrongly, as f6193's (section 1, "Closed by a ground-truth
+exception, not a rule"), and not entered as one. The other is 20261020T153405 f7278 P3: on the frame a Sheik's needle
+and a Peach's down aerial took the Peach's teammate (2e, the needle sources of the two-source split), P3 took 2.73
+credited to the Peach, which exact damage gives to the Sheik's needle. The investigation's proposal, that the needle
+had landed on the teammate and so not on P3, was refuted by its own refuter in scratch: one needle hit two fighters on
+one frame at 20260624T180434 f168 and 20220701T210051 f2820. Its alternative, a veto by the launch, is unmeasured;
+not built.
 
 The replays 1-600 row carries no attack-instance record, so its labelled hits are scored
 against `lastHitBy` (`scripts/validate-precision.mjs --from 0 --limit 600`). Re-run with
@@ -200,7 +207,9 @@ two open hits and leave one right answer open — the needle rule's, a needle co
 open hits there, both right — a cape no longer standing in the freeze rule's way, and the one fresh freeze past the
 reach table: 92,254 / 13, 43 open (`.cache/precision-0-600-x4.txt`). The four after them answered one more, a
 projectile on a thrown fighter as the throw let go: 92,255 / 13, 42 open (`.cache/precision-0-600-x5.txt`). The throw
-shot on the frame it is fired one more: 92,256 / 13, 41 open (`.cache/precision-0-600-pfd.txt`).
+shot on the frame it is fired one more: 92,256 / 13, 41 open (`.cache/precision-0-600-pfd.txt`). The readings of the residue investigation of 28 Oct 2026 (2d and 2e) fixed both errors
+left there and answered five open hits, the defaults verified in the arm rxd: **92,294 / 0, 16 open**
+(`.cache/precision-0-600-rxd.txt`), broken unchanged at 2,597 with none left open.
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -461,6 +470,14 @@ multi-contributor model rather than a veto.
 > one signature's owner froze afresh for less than the victim's freeze allows, their hit was the smaller one, and the
 > victim's came from somebody else (20250425T162559 f1818).
 
+> **Superseded in part (29 Oct 2026, by 2e, "A hit on a shield freezes the shielder, who landed nothing").** "A freeze
+> proves a hitbox of mine landed" does not hold for a shielder: a hit on a shield freezes the shielder too, unhurt,
+> from the shield hit's damage (`Fighter_procCollResolve`'s `x19A4` branch, `ft/fighter.c` at 79b13a3). Neither the
+> probe whose four shapes the table is (`froze` in `scripts/probe-labelled-errors.mjs`) nor the census that keeps its
+> definitions (`connected` in `scripts/census-residue.mjs`) reads a state, so a shielder counts as connected — the
+> older replays' 20220426T131750 f4718 was filed `guessBusy` for a Jigglypuff whose shield was hit
+> (`.cache/ledger-older-ptxd.txt`). How many of the 32 above were shielders is not counted.
+
 ### What else the second pass settled, so none of it is retried blind
 
 - **Not reciprocal trades.** `resolveViaReciprocalTrade` needs the candidate own
@@ -545,44 +562,47 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ptxd`, `.cache/ledger-full-ptxd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-rxd`, `.cache/ledger-full-rxd.txt` per hit; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at 23d667f | at 22846d7 | at 42ef36c | at d91b7a9 | at 84d300f | at b3c8ed0 | at 07c0ed7 | at c15b02f | at 38c05a9 | at afdac25 | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | – | 1 | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 2 | 1 | – / 1 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at c14454d | at 23d667f | at 22846d7 | at 42ef36c | at d91b7a9 | at 84d300f | at b3c8ed0 | at 07c0ed7 | at c15b02f | at 38c05a9 | at afdac25 | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | – | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | 2 | – | – / 1 | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
-**The older replays' residue, with the scoreable one down to four** (23 Oct 2026). Of the four left above, three are a
+**The older replays' residue, with the scoreable one down to four** (23 Oct 2026; *the scoreable one three since, f777
+read and answered, 29 Oct 2026, 2d, "A bomb's bounce re-makes its hitbox"*). Of the four left above, three are a
 move landing farther out than the reach the rules allow it, which only the hitboxes' real positions could speak for
-(2d, "The reach table rebuilt on five times the replays"), and one is not understood (f777, 2d). The replays too old to
-carry the record are the larger residue now: 33 labelled errors scored against `lastHitBy` at a391c1f — 7 over replays
-1-600, 10 over 600-1700, 16 over 3000-5356 — each listed from the answers the precision harness wrote
-(`.cache/answers-sfld`, `.cache/answers-older-sfld`: every answer whose `lastHitBy` disagrees), put into a pseudo-arm
-by `scripts/older-residue.mjs sfld` (`.cache/older-sfld/instance-errors.json`) and classed by the same census (`.cache/ledger-older-sfld.txt`): item 10,
-twoHits 5, guessIdle 5, throw 4, guessBusy 3, noFreeze 2, dataGap 2, inFlight 1, not understood 1 — **31** since,
-the throws 4 → 2 (2e, "A Fox's throw shots on a bystander and on a release"; `.cache/ledger-older-tlbd.txt`), and **29**
-since, an item and a guess (2d, "Peach's Toad, a prop, and its spore's 3"; `.cache/ledger-older-ptsd.txt`), and **27**
-since, its two dataGap hits, a swing and a shot exact damage did not read (2e, "A swing landing as its attacker is sung
-to sleep"; 2d, "A shot fired as a hit turns its shooter round"; `.cache/ledger-older-sffd.txt`), and **25** since, its
-one hit not understood and an item (2d, "A turnip ruled in by its figure where exact damage stands aside" and "A
-reflected jolt companion keeps its 7"; `.cache/ledger-older-tjd.txt`), and **22** since, three items (2d, "A Link's
-dropped bomb going off", "Din's Fire's explosion, as its own signature" and "An item expires from a timer of 1, not
-2"; `.cache/ledger-older-bded.txt`), and **20** since, a throw and a hit the victim's freeze hid, both a throw's shot
-read on a frame its throw does not fire (2d, "A throw's shot read only on a frame it fires, the frame read strictly";
-`.cache/ledger-older-ftfsd.txt`), and **19** since, a Mr. Saturn thrown from the hand (2d, "A held item's throw speed,
-read off the disc"; `.cache/ledger-older-tspd.txt`). Its truth is the
-record's attacker as `lastHitBy` holds it — the hit the game credited, `ftColl_8007861C` writing it on every credited
-hit — not the attack-instance record the scoreable ledger uses.
+(2d, "The reach table rebuilt on five times the replays"), and one is not understood (f777, 2d). *(Read since, 28 Oct
+2026: a bomb's bounce, 2d.)* The replays too old to carry the record are the larger residue now: 33 labelled errors
+scored against `lastHitBy` at a391c1f — 7 over replays 1-600, 10 over 600-1700, 16 over 3000-5356 — each listed from the
+answers the precision harness wrote (`.cache/answers-sfld`, `.cache/answers-older-sfld`: every answer whose `lastHitBy`
+disagrees), put into a pseudo-arm by `scripts/older-residue.mjs sfld` (`.cache/older-sfld/instance-errors.json`) and
+classed by the same census (`.cache/ledger-older-sfld.txt`): item 10, twoHits 5, guessIdle 5, throw 4, guessBusy 3,
+noFreeze 2, dataGap 2, inFlight 1, not understood 1 — **31** since, the throws 4 → 2 (2e, "A Fox's throw shots on a
+bystander and on a release"; `.cache/ledger-older-tlbd.txt`), and **29** since, an item and a guess (2d, "Peach's Toad,
+a prop, and its spore's 3"; `.cache/ledger-older-ptsd.txt`), and **27** since, its two dataGap hits, a swing and a shot
+exact damage did not read (2e, "A swing landing as its attacker is sung to sleep"; 2d, "A shot fired as a hit turns its
+shooter round"; `.cache/ledger-older-sffd.txt`), and **25** since, its one hit not understood and an item (2d, "A turnip
+ruled in by its figure where exact damage stands aside" and "A reflected jolt companion keeps its 7";
+`.cache/ledger-older-tjd.txt`), and **22** since, three items (2d, "A Link's dropped bomb going off", "Din's Fire's
+explosion, as its own signature" and "An item expires from a timer of 1, not 2"; `.cache/ledger-older-bded.txt`), and
+**20** since, a throw and a hit the victim's freeze hid, both a throw's shot read on a frame its throw does not fire
+(2d, "A throw's shot read only on a frame it fires, the frame read strictly"; `.cache/ledger-older-ftfsd.txt`), and
+**19** since, a Mr. Saturn thrown from the hand (2d, "A held item's throw speed, read off the disc";
+`.cache/ledger-older-tspd.txt`), and **2** since, the readings of the residue investigation of 28 Oct 2026 (2d and
+2e; `.cache/ledger-older-rxd.txt`): two Sheik needle hits the item rules give elsewhere, 20220506T223053 f261 and
+20220629T232706 f398 (2d, "Sheik's needles from the body, by the game's record"), both classed item. Its truth is the record's attacker as `lastHitBy` holds it — the hit the game credited,
+`ftColl_8007861C` writing it on every credited hit — not the attack-instance record the scoreable ledger uses.
 
 Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
 Falcon on his shoulders was hit by his teammate's forward aerial, 5.70, and the Falcon took 3.00 unfrozen, `lastHitBy`
@@ -594,6 +614,16 @@ throw hitbox's damage as set and booking it to him. The carry (`ThrowFWait`, `Th
 read — and most of the rest a hit of its own on the carried fighter, frozen. f10119's 3 is the slot-1 damage his back,
 up and down throws set (subactions 248, 249 and 250, each `throw hitbox slot 1 damage 3` by `scripts/dump-subaction.mjs`,
 24 Oct 2026); how a carry entered by the forward throw came to hold it here is not read.
+
+> **Superseded (29 Oct 2026; 2d, "A cargo throw begun as its Donkey Kong is launched").** Two things above are wrong,
+> read off the decomp at 79b13a3 and the disc. The carried Falcon, unfrozen, was not hit, so it was not `ftCo_800DE854`,
+> which adds the slot to a held fighter's own hit: `ftCo_8008EC90` lets a held fighter not hit go through
+> `ftCo_800DCFD4` (`ftCo_CaptureCut.c`), the slot's damage alone, no hitlag, the credit the holder's (2e, "Transfer
+> frames"). And the 3 is not one his back, up and down throws (subactions 248-250) wrote: on that frame the Donkey Kong
+> pressed A with the stick up and began his up cargo throw, ThrowFHi, whose frame 0 (`PlDk.dat` subaction 317) writes
+> slot 1 as 3 over the forward throw's 10 in the input phase, before the frame's hits resolve. The carried Falcon's
+> pre-frame records ThrownFHi, and the Donkey Kong's `lastAttackLanded` turned 52 → 59, that throw's move. Answered
+> since; `SDS_NO_CARGO_SLOT=1` turns it off.
 
 What moved, and why: two hits on one frame lost 20 to section 2e's launch rule, and the ticks
 lost 23 to 8h's offscreen bit, which identified them as the magnifying glass — the guess this
@@ -958,6 +988,7 @@ or the rules learn them.
    coin; f6315 is an item's tip hit, half the whole number of a staled super missile landing as the freeze
    runs out; f777 is not understood. Leads, neither built nor netted: the phantom rule reading an item's tip
    hit, and the two-source split on f2267. Not identified: a bomb's touch dealing exactly half, 11 times.
+   *Both read since (28 Oct 2026): a bomb's bounce re-makes its hitbox at 0.6 of its damage, a whole number (2d).*
 21. **An item's tip hit** (15 Oct 2026; 2d, "An item's tip hit, landing as the freeze runs out"). Half the whole
    number of an item's staled damage, logged and landing as the freeze runs out (`ftColl_80077C60`), read the
    way `resolveViaPhantomHit` reads a fighter's. Flinchless **3,478 / 1, 6 open**: two open hits answered and
@@ -1154,6 +1185,8 @@ or the rules learn them.
 79. **Peach's Toad, a prop, and its spore's 3** (24 Oct 2026; 2d). Two errors fixed over replays 1-600, **92,282 / 5**;
    the older residue 31 → 29. And measured worse and deleted: a thrown fighter's freeze read as their own body's on the
    release frame, and exact damage held to the freeze its fit would give (2e).
+   *Built since in a narrower form, both freezes asked (29 Oct 2026; 2e, "One hit freezes its lander and its victim
+   alike").*
 80. **A swing landing as its attacker is sung to sleep, and a shot fired as a hit turns its shooter round** (24 Oct
    2026; 2e and 2d). Two errors fixed over replays 1-600, **92,284 / 3**, and two open hits answered over 3000-5356;
    the older residue 29 → 27; the scoreable figures unmoved.
@@ -1188,9 +1221,98 @@ or the rules learn them.
 92. **An item's tip hit read off a laser's beam** (24 Oct 2026; 2d). An open hit answered over the second set.
 93. **A release caught by another fighter's grab: the record names the catcher** (24 Oct 2026; section 1). Measured,
    not entered: the second set's f5800 is f6193's shape.
-94. **A throw's shots fired by its script's own timer** (28 Oct 2026; 2e). No outcome changed anywhere; 100 right
+94. **A throw's shots fired by its script's own timer** (28 Oct 2026; ~~2e~~ 2d). No outcome changed anywhere; 100 right
    answers moved between rules, the same player each, and every observed shot frame of a shooting throw is one the timer
    predicts.
+95. **A bomb's bounce re-makes its hitbox** (29 Oct 2026; 2d). The main set's one open labelled hit answered,
+   20260715T155526 f777, a Samus bomb's touch re-made by a bounce, which neither the bounce nor the stale table's pick
+   of a bomb answers alone: in the arm of all 28 switches, labelled **197,523 / 2, 0 open**, f777 the one outcome moving
+   there. 50 right answers moved onto exact damage, the same player each, 39 over the main scored set and 11 over the
+   older replays; nothing anywhere turned wrong or open.
+96. **A partner caught mid-attack trades only with a hitbox out** (29 Oct 2026; 2e). A partner hit mid-attack voids
+   the thrown body's trade only with a hitbox of their move out on the frame, every script running before any hit is
+   found. The second set's f10702 fixed; one right answer moved between rules over replays 1-600, the same player.
+97. **A bomb picked up, caught or turned by a cape deals its own figure for its new owner** (29 Oct 2026; 2d). Five open
+   hits answered, each the truth's — the second set's 20261014T153301 f1487, and four over the older replays, three of
+   them a bomb a Dr. Mario's sheet turned — and 12 right answers moved to exact damage, the same player each; nothing
+   anywhere turned wrong or open.
+98. **A needle that lands vanishes two times in three** (29 Oct 2026; 2e). Seven open hits answered, the truth's each,
+   three over the second set (20261020T153405 f7261, f7270, f7278) and four over the older replays, and with Samus's
+   missile a split source too an eighth (20221214T230452 f9460); 13 right answers moved to the split, the same player
+   each; nothing turned wrong or open.
+99. **The item rule stands aside for a Fox's shots alone** (29 Oct 2026; 2e). An error fixed over the second set,
+   20261008T114756 f11344: two Fox up-throw shots, which have no knockback, beside a Jigglypuff's down aerial, now the
+   two-hit launch's; of the 768 answers the residue investigation's readings changed, the one it gives alone.
+100. **A shot and another fighter's hit on a thrown fighter, the larger knockback credited** (29 Oct 2026; 2e). A broken
+   hit fixed over the second set (f5593, a Fox's down-throw shot beside his victim's teammate's down aerial): the
+   item-owner rule defers to the two-hit rules where another fighter shows a landing of their own, and the split reads a
+   thrown victim. Neither alone gave a changed answer, and together they gave no other; the second set's broken
+   **1,388 / 1** with the other readings of 28 Oct 2026 (`.cache/full-new-rx28`).
+101. **Nana's own attack instance, her throw read off her, and a Blizzard puff spent unseen** (29 Oct 2026; 2e). The
+   stale table pushes each climber's landing under its own attack instance, the throw rule reads a Nana throw off
+   her own posts, and a puff made and spent on one frame is read by the spawn id no item list carries: an error
+   fixed over replays 3000-5356 (f197), two open hits answered over the second set (f140, f287) and nine over the
+   older replays; 350 right answers moved between rules, the same player each.
+102. **Ness's bat and yo-yo make no hitbox, and an attack with none out trades with nobody** (29 Oct 2026; 2d). An error
+   fixed over replays 600-1700 (f7744, the Popo's by the throw rule), and a broken hit over 3000-5356 given to another
+   player (f4045, the Marth's by move timing, no longer the Ness's bat's); 199 right answers moved between rules, the
+   same player each, 192 of them from exact damage to the throw rule; nothing anywhere turned wrong or open.
+103. **Samus's missile among the split's sources** (29 Oct 2026; 2e). An error fixed over replays 600-1700 (f10589, a
+   super missile and a cape on the Samus's teammate), an open hit answered over 3000-5356 (f4462), and one over replays
+   1-600 with a needle read vanished beside the missile (f9460); one right answer moved from the launch rule to the
+   split, the same player, and nothing anywhere turned wrong or open.
+104. **Two hits on a held fighter, every one halved but the holder's** (29 Oct 2026; 2e). The two-source split asked of
+   a held victim with its one holder: an error fixed over replays 3000-5356 (20220721T215528 f2138, a Marth's pummel
+   and a Fox's halved down aerial on the Sheik he held, which the pairing gave the Marth), and five broken hits moved
+   from the pairing to it, four to the same player; nothing else changed for it.
+105. **A pummel landing as its pummeler is knocked loose** (29 Oct 2026; 2e). An error fixed over replays 0-600
+   (20221126T181942 f8599) and an open hit answered over 600-1700 (20230102T020242 f6772), the pummeler each; three
+   right answers moved to exact damage from the contested signature, the same player each; neither scored set moved.
+   And 8f's `onlyHitGrabbed`, set on 25 of the 26 pummels, is not the bit the game holds a hitbox to.
+106. **One hit freezes its lander and its victim alike: exact damage held to both freezes** (29 Oct 2026; 2e). A fit is
+   turned down where its fighter's fresh freeze and the victim's are both short of one hit of it, the frame left to the
+   rules after exact damage. Two errors fixed over the older replays (f100, f8857) and four right answers moved off
+   exact damage, the same player each; no other answer changed.
+107. **A two-hit launch points the credited hitbox's way** (29 Oct 2026; 2e). One error fixed over the older replays
+   (20230107T213315 f7823) and eleven right answers moved to the two-hit launch from the split and move timing, the same
+   player each; no answer changed on either scored set, and nothing turned wrong or open.
+108. **A cargo throw begun as its Donkey Kong is launched** (29 Oct 2026; 2d). A cargo throw's frame 0 writes slot 1 as 3
+   before the frame's hits resolve, and the carried fighter, let go unhit (`ftCo_800DCFD4`), takes it: an error fixed
+   over replays 3000-5356, the older residue's one noFreeze hit (20220602T184139 f10119); no other changed answer was
+   this reading's.
+109. **A throw begun and cut short inside one frame** (29 Oct 2026; 2e). An error fixed over replays 600-1700,
+   20221226T152005 f996: a back throw cut short on the frame it began, its victim's body — the thrower's own script's 8,
+   subaction 263 — hitting a bystander, read off the held fighter's `lastAttackLanded` turning to 1; no other answer
+   changed for it.
+110. **A needle carries a hitbox only while it flies** (29 Oct 2026; 2d). The item rule passes over a Sheik needle not
+   flying on the frame before: an error fixed over replays 3000-5356 (20220327T003858 f8354, a bounced needle
+   vanishing beside a Jigglypuff's jab); no other answer that changed anywhere is one it gives alone.
+111. **A launched Shadow Ball deals at most its state's figure** (29 Oct 2026; 2d). The item rule caps a ball in states
+   1-8 at its state's figure, so where a Fox's Shine landed with one on one frame and took the credit by its larger
+   knockback, the two-hit launch answers: 20220909T005908 f4689 fixed over the older replays, the one changed answer
+   it alone gives.
+112. **A throw let go short of tumble lands no body** (29 Oct 2026; 2e). The thrown-collision rule reads a flyer only
+   in a DamageFly state on the frame before, a Thrown or cargo-thrown one aside: an error fixed over the older replays
+   (600-1700, f11817; `thrown` there **119 / 0**), and a flinchless right answer moved between rules, the same player;
+   no other changed answer is its.
+113. **A Vanish that lands on nobody leaves its owner's record standing** (29 Oct 2026; 2e). An error fixed over the
+   older replays at 600-1700 (20230110T212613 f7167: a Jigglypuff's hit the item signature gave to a Sheik's Vanish,
+   which did not turn her `lastAttackLanded` to 20). Of the 768 answers the residue investigation's readings changed
+   together it is the only one this reading gives alone, and nothing anywhere turned wrong or open.
+114. **A hit on a shield freezes the shielder, who landed nothing** (29 Oct 2026; 2e). An error fixed over the older
+   replays (20220426T131750 f4718) and two open hits answered, there and over replays 1-600 (20220602T173530 f685,
+   20220701T210727 f1652), each where the landed signature had read a shield's freeze as its holder's landing; a second
+   error there, 20220327T010253 f197, left open by it alone and answered right with the climbers' instances told apart;
+   one right answer moved between rules over the second set, the same player.
+115. **A Link's down aerial, cleared as it lands and re-made thirty frames on** (29 Oct 2026; 2e). An error fixed over
+   the older replays (20220602T192603 f7007, a re-made 6 landing as its Link was hit), and 31 right answers moved from
+   the freeze rule to exact damage, the same player each; nothing turned wrong or open.
+116. **Move timing's window, projected for a fighter hit on the frame** (29 Oct 2026; 2e). An error fixed over replays
+   1-600 (20221221T175045 f1434), and 19 right answers moved between rules, the same player each, 16 of them the launch
+   overrule's; nothing turned wrong or open.
+117. **A throw's shots land each on its own, two on one frame** (29 Oct 2026; 2d). An open hit answered over replays
+   600-1700 (20230102T171523 f1166, two Fox up-throw shots for 3.64, which the throw-laser rule's one-Blaster cap had
+   refused); 13 right answers moved to that rule, the same player each; nothing else changed.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -1210,7 +1332,8 @@ The list this replaced, kept because its items are still the leads the ledger ra
   `sharedVictim` frames on Melee's largest-knockback pick (item 4), the global "your
   hitbox did not land" preference (the third pass; *measured since, 20 Oct 2026, and unsound as written — a
   countdown does not rule a fighter out — while the narrower one fresh freeze is built, 2e*), the side rule as positive evidence
-  (8c), 8f's two flags, and 8h's state bit flags — *defender in hitlag* above all — and
+  (8c), 8f's two flags (*read off the decomp since, 29 Oct 2026: neither is what its name says, 8f*), and 8h's state
+  bit flags — *defender in hitlag* above all — and
   hitstun reading, which the replays record and nothing here has ever read;
 - the launch rules scoring lower on replays 1-600 than on the scoreable set (section 2c),
   not examined;
@@ -1701,6 +1824,14 @@ note at `ownHitlag` about returning `null` rather than `false` "where it can't b
 told" -- but the distinction is not applied consistently, and the measured table
 above is what a future rule should be checked against instead of intuition.
 
+> **Superseded in part (29 Oct 2026, by 2e, "A hit on a shield freezes the shielder, who landed nothing").** The last
+> row is too wide. A fighter whose shield is hit freezes afresh, unhurt, from the shield hit's damage, by the
+> `ftCommon_CalcHitlag` a hit's freeze is set with (`Fighter_procCollResolve`'s `x19A4` branch, `ft/fighter.c` at
+> 79b13a3), in GuardSetOff, a Yoshi's GuardDamage or ShieldBreakFly, with nothing of theirs landed: in none of the four
+> silences, and no evidence for. `ownFreezePossible` refused the guard states already (the comment above
+> `connectedThisFrame` counts a shielder the frozen bystander beside a victim at least 454 times over the first 400
+> replays); the landed signature refuses all three since.
+
 ### The residue is two mechanics, and both are now named
 
 `scripts/probe-freeze-residue.mjs` asks a sharper question than the table above: which
@@ -1934,6 +2065,20 @@ up to the fraction of the percent before it, and on a frame where two hits land 
 includes both. `src/knockback.mjs` uses the unfloored percent; what the difference is worth
 has not been measured.
 
+*And for an item's hit, `d` is the whole number of its staled damage* — read off the decomp at 79b13a3 in the residue
+investigation of 28 Oct 2026: `ftColl_80077C60` logs `size_of_xC = (size_t) raw_dmg`, and for an item `raw_dmg` is the
+hitbox's `damage` (`it_8026B1D4`), which `it_80272460` sets staled; `ftColl_8007A06C` passes it as `d`. A fighter's
+hit logs `hit0->unk_count` instead, the whole damage as set (`ftColl_80076ED8`; the launch section's "the hitbox's
+damage as set"). Checked on seven Samus bomb hits only — 20260715T155526 f697, f698, f712 (crouched, × 2/3), f713 and
+f777, and 20260708T165858 f615, each fitting `d` = the staled damage's whole number to four places and none fitting
+`d` = 4 (`.cache/debug/wf-f777-kbd.mjs`) — not over the collection; whether the launch rules read an item's `d` so is
+not checked.
+And on Samus's missile, in scratch by the same investigation (`.cache/debug/wf-f10589-ref-walk.mjs`, the 245 Samus games
+read of the main collection and the second set): of the 764 hits a missile's staled figure dealt alone, its owner the
+truth and the victim freezing afresh, the 363 whose staled whole number is not the unstaled 5 or 12 fit the launch's
+magnitude at `d` = that whole number alone on 342, at the unstaled whole or the staled float alone on none, and at none
+of the three on 20 (2e, "Samus's missile among the split's sources").
+
 ### Which inputs the formula takes, settled by measuring all three readings
 
 Over labelled hits from single-hitbox moves, 200 replays
@@ -2039,6 +2184,15 @@ degrees, the angle picks the truth 18 times against 4. The predicted **speed** p
 it **29 times against 2**, and the two together score 27 against 11 -- so the speed
 subsumes the angle and the angle only adds false positives. The angle is kept
 because it is understood and cheap to re-derive, not because a rule uses it.
+
+> **Superseded (29 Oct 2026; 2e, "A two-hit launch points the credited hitbox's way").** A rule uses it now, in a
+> shape this section did not try: not as a discriminator on the errors, where the speed subsumes it, but as a tiebreak
+> among candidates that already fit the speed, on a two-hit frame whose old launch is spent — 361 allowed either of
+> 8a's branches, the airborne 45 or the grounded angle at the launch's knockback, ramp included; a hitbox into the
+> floor, an ice one or a cape's never ruled out; below tumble, a launch laid up a sloped floor allowed. Measured with
+> the residue investigation's other readings, every changed answer re-run under each switch alone: one error fixed and
+> eleven right answers moved to the two-hit launch, the same player each, all over the older replays; nothing
+> anywhere turned wrong or open.
 
 ### Why it cannot override, and what it is for instead
 
@@ -2164,6 +2318,15 @@ where the rule it overrides is weaker than it is.**
 > f6081, 20221220T193006 f6629) and 17 past 600, 20230107T210328 f8171 among them; nothing anywhere turned wrong or open;
 > the scoreable figures unchanged. `SDS_NO_LAUNCH_OVERRULE=1` turns it off. The rule above stands, its terms read
 > again: on these frames the launch is now the stronger signal, and the attacker's own freeze fences off its misses.
+>
+> *Since (29 Oct 2026): move timing's narrowing reads a fighter hit on the frame at their state before, one frame on
+> (2e, "A fighter hit mid-attack had their hitbox out for that frame's collisions"), the shape of seventeen of the 19.
+> Of the 19 hits answered `launch-overrule` in the arm that reading was measured against (`.cache/precision-*-shtx.txt`:
+> 2, 7 and 10 over replays 1-600, 600-1700 and 3000-5356), the null verdict's f7248 (below) among them, 16 were answered
+> by move timing or the launch rule with it, 8 each, the same player each (`.cache/debug/attr-rx28/join.txt`): 15 of the
+> 19 above, f6629 and f8171 among them, and 20220327T003411 f2007, which the overrule had taken since. The overrule kept
+> three: f6081, 20220606T181328 f1260 and f7248. The other two of the 19 above, f7732 and 20220603T170607 f5093, had
+> gone to the release-and-hit rule before. Why the projection leaves f1260 to the overrule is not read.*
 >
 > **And where the pick gets no launch verdict at all** (22 Oct 2026): `launchFits` null, the launch model able to say
 > nothing of the move the pick was in. Counted the same way (`.cache/debug/overrule-null.mjs`, 14,736 move-timing
@@ -2394,6 +2557,8 @@ decomp at 800752f, through `gh api`, and each constant off the disc:
   or a special's computed damage (2e, "Damage the hitbox tables do not carry"). And a hitbox's damage
   can change while it is out — "Adjust Hitbox Damage", which `framedata-disc.json` keeps as each
   window's own damage and no lookup returns: a Link up aerial is 16 on its frames 5-7 and 12 on 8-49.
+  *For an item's hit `d` is instead the whole number of its staled damage (the note under "Which percent, exactly", read
+  28 Oct 2026; 2e, "Samus's missile among the split's sources").*
 
 **Measured** (`scripts/probe-launch-residue.mjs`, every scoreable replay, 10 Oct 2026;
 `.cache/probe-launch-residue-final.txt`): every labelled hit where the victim froze and the record's
@@ -2437,7 +2602,11 @@ frame-data gap "The errors the two rules make" records; Pikachu's Thunder Jolt, 
 probe takes for its owner's body. Across the moves, 26 are ×1.2 exactly — victims charging a smash
 the probe's test (the animation counter still for two frames) missed — and 18 the slide's speed
 exactly along floors steeper than the 31° the probe allows, several at 45°, which Pokémon Stadium's
-transformed floors may be (a guess: the stages are not checked). One is a Dr. Mario's cape, whose
+transformed floors may be (a guess: the stages are not checked). *Read in part since (29 Oct 2026; 2e,
+"A two-hit launch points the credited hitbox's way"): the two-hit angle's port read the stage off the Game Start for a
+handful of floor-laid launches, in scratch — Pokémon Stadium (stage 3) for the second set's at 18.43 to 45.00, the
+victim grounded on the hit frame by `isAirborne`, and Yoshi's Story (stage 8) for two at 11.77 in the main collection;
+whether these 18 lie on such floors is not checked.* One is a Dr. Mario's cape, whose
 element, 10, is `HitElement_Cape` (lb/forward.h), and `ftCo_DamageFall.c` returns before any damage
 state for it, as for `Disable`, `Nap` and `Sleep`: the victim keeps their state and a fixed 2.0 at
 110° whatever their percent — where that velocity comes from is not traced. *Traced since (22 Oct 2026):*
@@ -2707,7 +2876,10 @@ hitbox of their own mid-throw, which pushes the throw into the queue before it l
 the release wants the table before the throw's own push — the `beforeOwnAttack` reading
 exact damage's general loop already gives every other move. With it, the six go right and
 the chain is right on all 100. The guard is left as it was: nothing here needed it narrowed.
-`SDS_NO_THROW_WRITE_STALE=1` turns it off.
+`SDS_NO_THROW_WRITE_STALE=1` turns it off. *The guard has been narrowed
+since (29 Oct 2026): a bystander hit mid-attack counts as a possible trade only with a
+window of their move out, where the disc gives their move windows (2d, "Ness's bat and yo-yo
+make no hitbox, and an attack with none out trades with nobody").*
 
 **Measured** over the whole collection (`.cache/full-tws` against `.cache/full-ts`): labelled
 **197,372 / 47, 130 open → 197,381 / 45, 123 open**, broken and flinchless unchanged, and no
@@ -2735,6 +2907,9 @@ freezes 6.
   shot landed, so is no longer "still throwing". Two are a Luigi standing on a Falco's
   down-throw Blaster. *The edge three and the thrower hit out of the throw, read since: 2d, "A throw's shot on the
   frame it is fired" (20 Oct 2026) — the first-frame travel, off the disc.*
+  *And the cap, built since (29 Oct 2026; 2d, "A throw's shots land each on its own, two on one frame"): it counts the
+  owner's shots that can land on the frame at a throw shot's 2, the Blasters' allowance kept as its floor. Which hits
+  the 3.64 and the 5.46 were is not recorded here, and whether the cap answers them was not checked.*
 - **A throw's own hitbox and release landing on the frame the thrower is hit** — three (a
   Peach's 8 and 2, a Jigglypuff's 7 and 5, a Fox's 3 and 4 with a Shine's half): the throw
   rule's `throwHitboxConnected` asks the thrower to be still throwing on the frame (section
@@ -2917,6 +3092,8 @@ was (`ftColl_800763C0`) — so it did not turn. Relaxing that alone answers neit
 rules before the needle rule answer first. At f398 exact damage gives it to a Ness's PK Fire beside the Marth, the needle
 25.2 units off on the frame before and so outside the item radius exact damage reads from there, though 15.5 where it
 bounced; at f261 the item rule gives it to the other Sheik's needle, one that vanished on another victim the same frame.
+*Since (29 Oct 2026; 2e, "A needle that lands vanishes two times in three"): the two-source split takes a needle
+whose owner's record stood, and answers neither hit either; neither changed when it was measured.*
 
 ### A shot fired point-blank, its shooter's back to the victim — shipped
 
@@ -3137,10 +3314,15 @@ scratch readers in `.cache/debug`):
 - *f2267 is two sources: a bomb's explosion hitting again, and a Luigi's coin.* On f2266 the bomb touches the
   Sheik (3.32, 4 at 0.83) and explodes. In the decomp, a bomb that deals damage explodes
   (`itSamusBomb_Logic50_DmgDealt` → `it_802B53CC`), its explosion's script makes a new hitbox, the change of
-  state does not keep the hit list (`Item_80268E5C` without `ITEM_HIT_PRESERVE`), and an item's hitbox is
+  state does not keep the hit list (`Item_80268E5C` without `ITEM_HIT_PRESERVE` — *and, read since, only
+  where the item's `xDC8` flag `x16` is set, which the clear tests too: `it/item.c` at 79b13a3, the flag's meaning not
+  read, the review of 29 Oct 2026; that the list is fresh is what the 120 below show*), and an item's hitbox is
   staled as it is made (`it_80272460`) — after the touch's push. Measured over replays 1700-3000: an explosion
   hit a victim its bomb had touched the frame before **120** times at 4 at the factor the table gives on that
-  frame, and eleven more at a factor below the table's, read as the table missing the touch's push. On f2267
+  frame, and eleven more at a factor below the table's, read as the table missing the touch's push (*one way it
+  can, read since, 29 Oct 2026: its pick giving the touch to an older bomb's explosion whose instance it already
+  held, as on 20260715T155526 f712 and f713 — 2d, "A bomb's bounce re-makes its hitbox"; whether f713 is among the
+  eleven, and how many of them that accounts for, is not checked*). On f2267
   the explosion deals 3.04 (4 at 0.76, the table's), and a Luigi on frame 13 of his up special lands its
   1-damage coin hitbox (frames 6-23, `framedata-disc.json`'s Luigi `SpecialHi`, off the disc) on the Sheik
   and on Samus, who takes 1.00 on that frame as the Luigi's last landed attack turns to his up special. 3.04 +
@@ -3180,6 +3362,27 @@ scratch readers in `.cache/debug`):
   bomb's spawn (f715) and on the frame — 0.77 would be the table one push of hers longer, [21, 21, 52, 21], which is not
   read. What hitbox deals 1 is not found.
 
+  > **Superseded (28 Oct 2026, the residue investigation; its refuter re-read every source).** f777 and f615 are a
+  > bomb's bounce, and the claim above that the falling state's code has no bounce is wrong. A falling bomb that meets
+  > the ground or a platform bounces before it can land (`it_8026E248` → `it_80276FC4`, `it/itgroundcoll.c` and
+  > `it/itmaplib.c` at 79b13a3: `it_8027781C` mirrors the velocity and scales it by the item's `x58`; it lands only
+  > once the bounced speed is at most `x5c`, `it_8026DC24`), and on a fresh contact the bounce re-makes every live
+  > hitbox at its staled damage times `x58` (`it_80275640` → `it_80272460(hit, hit->damage * x58)`, which takes a
+  > `u32`: a whole number), staled again by the owner's table (`ft_80089228`). Samus's bomb's `ItemAttr`, read off
+  > the disc (`PlSs.dat` article 0, `.cache/debug/wf-f777-itemattr.mjs`): fall 0.03, most fall 1.2, `x58` 0.6,
+  > `x5c` 0.2 — and f777's bomb went from −1.03 to +0.636 = (1.03 + 0.03) × 0.6 on f776. So 4 × 0.77 = 3.08, × 0.6 =
+  > 1.848 → 1, × 0.77 = 0.77: the percent exact in float32, 74.9300003 + 0.77 = 75.6999969. A bomb whose hit is under 1
+  > does not explode: `ftColl_80077C60` sets the item's `xC34_damageDealt` to the whole number of the damage, 0, and
+  > `Item_8026A294` runs the damage-dealt callback, which explodes it, only when that is not 0 — over the 117 Samus games
+  > scored by the record, every bounced hit of at least 1 exploded its bomb and both under 1 did not. The table's 0.84 at
+  > f777 is the table missing bomb #7's push on f712, its pick taking #6's lingering explosion (8.9 units off) over #7's
+  > touch (11.2): the game's factor was 0.77 from f712, read off #7's explosion on f713, 4 × 0.77. And the launch is the
+  > formula's: for an item's hit `d` is the whole number of the staled damage (2c, "Which percent, exactly"), 0 here,
+  > and `p` the whole percent before plus the frame's damage, 74.77 — 23.058432 against 23.058431 recorded. The 23.12
+  > above took the percent unfloored. f615 is the same, 4 × 0.70 × 0.6 = 1.68 → 1, × 0.70, its knockback 18.875895
+  > against 18.875894. Shipped as `bomb-pick` and `bomb-bounce` (2d, "A bomb's bounce re-makes its
+  > hitbox").
+
 Found beside them, and not identified: a bomb's touch dealing exactly half, 2 at the drop's factor, **11** times
 over replays 1700-3000; on the two whose victim had no earlier launch to combine with (20250420T130353 f59,
 20260810T202347 f1175) the launch is the formula's at a damage of 2, to float precision. Not a tip hit — half
@@ -3187,11 +3390,26 @@ the whole number of 3.64 is 1.5, and one dealt 1.82 — nor, so far as the state
 victim (`ftCommonData` `x128`, which `ftColl_80077C60` applies to an item's hit when the struck fighter's
 `victim_gobj` is set): the nine not already frozen were rolling, standing, falling, flying or in an aerial.
 
+> **Superseded (28 Oct 2026, the residue investigation).** The halves are a bounce too (the f777 note above): the
+> bounced hitbox's whole number, trunc(4s × 0.6), is 2 wherever the drop's factor s is 0.834 or more, so it deals 2 × s.
+> Measured over the 117 Samus games the record scores (`.cache/debug/wf-f777-bounce.mjs`, its output beside it): 13
+> bomb hits fit trunc(4·s·0.6)·s exactly, the 11 halves among them, with f615 and 20250420T140609 f10085, which landed on
+> an earlier freeze; f777 is the fourteenth once the table has #7's push. No bomb that had bounced dealt 4 × s through its
+> own hitbox: the two that fit 4 × s after a bounce are bombs whose timer ran out on that frame (`expirationTimer` 0 the
+> frame before), a fresh explosion's hit. f59's launch at a damage of 2 is the item's `d`, 2 × 1.00's whole number.
+
 Read since (15 Oct 2026), not built: 20260715T154659 f412, filed with the throws — a bomb that appeared on f410
 and exploded on f411 with nobody hurt, a Luigi in his neutral aerial 8 units off, its explosion then taking a
 Marth for 3.36, 4 at 0.84 where the rebuilt table has 0.92 — one push it does not see. That the Luigi's aerial
 clanked with the bomb (`itSamusBomb_Logic50_Clanked` explodes it too) and that a clank pushes its owner's
 queue is a guess from the frames, not checked.
+
+*Read since (29 Oct 2026):* with the stale table's pick of a bomb (2d, "A bomb's bounce re-makes its hitbox") exact
+damage fits f412, 4 at 0.84, and 20260715T154659 f378 before it, on another victim (`.cache/debug/attr-rx28/join.txt`),
+though the table pushes nothing for a clank. The investigation's trace has the table as it stood taking an older bomb's
+explosion over the record's bomb on f377 and f378 (`.cache/debug/wf-f777-tablepick2.txt`), the shape of
+20260715T155526 f712 and f713; that this is the push f412 lacked is inferred, not traced, so the clank guess above is
+not needed for f412, and neither confirmed nor ruled out by it.
 
 ### An item's tip hit, landing as the freeze runs out — shipped
 
@@ -3271,7 +3489,9 @@ rebuilt table had missed one of the Falco's pushes, his Blaster at 0.69 where th
 48 open → **92,250 / 13, 47 open**; 600-1700 171,061 → **171,060**; 3000-5356 unchanged. The two right answers
 lost were the needle rule's, each one needle bouncing in the final timeline counted once per copy, against
 two needles' damage (20221212T161453 f11444, 5.73; 20230114T233703 f9067, 6.00) — right for a reason that was
-not one. The other 24 answers that changed went to the same player. Made the default (`.cache/full-ifd`,
+not one. *f11444 answered since (29 Oct 2026; 2e, "A needle that lands vanishes two times in three"): by the
+two-source split, its bounced needle a source by its owner's record standing at 18, lastHitBy naming that Sheik.* The
+other 24 answers that changed went to the same player. Made the default (`.cache/full-ifd`,
 identical answer for answer); `SDS_NO_ITEM_FINAL=1` turns it off.
 
 **The stale table, re-measured.** The rebuilt table reads items to find which projectile hit
@@ -3339,6 +3559,11 @@ the carried alike, through `Fighter_UnkTakeDamage_8006CC30` — damage and knock
 (`ftCo_Shouldered_Anim`, `ft/kinds/ftCommon/ftCo_Shouldered.c` at 79b13a3). `resolveViaGrabRelease` reads that
 mechanism for a grab; its `HELD_RANGE` stops at 232 and never reached a carry. On the other two the carried
 fighter took the 10 as the Donkey Kong was hit instead; that path is not read in the decomp.
+> **Superseded (29 Oct 2026; "A cargo throw begun as its Donkey Kong is launched", below).** The path had been read: it
+> is the branch 2e's "Transfer frames" reads ("The branch, read in full", 2 Oct 2026) — `ftCo_8008EC90` on a holder
+> launched while the fighter they hold is not hit, letting that fighter go through `ftCo_800DCFD4` (`ftCo_CaptureCut.c`
+> at 79b13a3) with the holder's slot 1, no hitlag, the credit the holder's. That a carrying Donkey Kong takes it is
+> shown by f10119 there; these two hits were not re-read against it.
 
 **The population first** (`scripts/probe-cargo-release.mjs`, every scoreable replay): of 8 carries that ended with
 damage, **6** were the release's 10.00 with no freeze, the record naming the Donkey Kong carrying them all 6
@@ -3363,6 +3588,73 @@ dive's 1 together, or the explosion's 12 halved on a held victim — which, not 
 > **Superseded** (23 Oct 2026; 2e, "A grab caught as its grabber is launched"): neither. The dive writes its own slot-1
 > hitbox, 6, on its frame 13 (`scripts/dump-subaction.mjs` PlCa.dat 307 and 308), and the Fox took that, unfrozen,
 > handed over as the Falcon was launched on the frame he caught him. Answered since.
+
+### A cargo throw begun as its Donkey Kong is launched — shipped
+
+*From the older replays' residue; read in the residue investigation of 28 Oct 2026.* 20220602T184139 f10119, the older
+residue's one noFreeze hit (`.cache/ledger-older-ptxd.txt`): a Donkey Kong carrying a Captain Falcon, in ThrowFKneebend
+(356) the frame before, was knocked into DamageN3 by the other Falcon, his teammate, with a forward aerial, 5.70, and
+the carried Falcon took 3.00 unfrozen, `lastHitBy` naming the Donkey Kong. Move timing gave it to the Falcon whose
+aerial hit the carrier. The carry's slot 1 holds the forward throw's 10 ("A Donkey Kong's carry, released", above), and
+how it came to hold a 3 was not read ("Read in the older residue, not built", in "What remains", superseded there).
+
+**The frame**, read off its pre- and post-frames by the investigation's scratch (`.cache/debug/wf-f10119-*`). The
+Donkey Kong's pre-frame shows A newly pressed with the stick up (0.99); the carried Falcon's records ThrownFHi (273),
+which no post-frame shows; the Donkey Kong's `lastAttackLanded` turned 52 → 59, his up cargo throw's move; and a
+slot-1 hitbox of 3 at the Sakurai angle, growth 100, base 40, at the Falcon's percent as a whole number, 130, gives his
+recorded launch to within a float32 ULP (`attackX` = `attackY` = 2.1766412, with `knockbackUnits`).
+
+**What the game does**, read off the decomp at 79b13a3 and the disc. From the carry's states, A or B with the stick
+begins a cargo throw: `ftCo_8009BF3C` (`ft/kinds/ftCommon/ftCo_CargoThrow.c`), which the carry states' interrupts call
+(`ftCo_CargoWait_IASA`, `ftCo_CargoKneebend_IASA`, and the walk's, turn's, jump's and fall's), picks forward, back, up
+or down off the stick (`inlineA0`), and `ftCo_8009C02C` changes state — `Fighter_ChangeMotionState` setting the throw's
+move id (`ft_800890D0`) — runs the new script's frame-0 commands at once (`ftAnim_8006EBA4`) and puts the carried
+fighter in ThrownFF + i (`ftCo_800DE3FC`). Each of the four (`PlDk.dat` subactions 315-318, ThrowFF, ThrowFB,
+ThrowFHi and ThrowFLw, by `scripts/dump-subaction.mjs`) writes its release to slot 0 (8, 8, 7, 6) and 3 to slot 1 on
+frame 0, over the forward throw's 10, staled by its own move, 57-60, as the command writes it (2e, "The holder
+transfer, modelled and shipped"); the air throws, 365-368, play the same four. An interrupt runs in `Fighter_procInput`
+(priority 3, `ft/fighter.c`), before the frame's hits resolve in `Fighter_procCollResolve` (priority 14). So a hit that
+launches the Donkey Kong on that frame finds the 3 in his slot, and `ftCo_8008EC90` (`ftCo_Damage.c`), on a holder
+launched while the fighter he holds is not hit, lets that fighter go through `ftCo_800DCFD4` (`ftCo_CaptureCut.c`):
+the holder's `xDF4[1]` put onto them, its damage and its knockback with no hitlag, booked to the holder through
+`ftColl_8007891C` — which writes his `lastAttackLanded`, here the throw's 59 — and the credit his. It is the release
+of 2e's "Transfer frames" and "A grab caught as its grabber is launched", on the frame the slot is written, as a
+dive's is there; the replay never shows the cargo throw, which the hit turns into a damage state on the same frame.
+The branch wants the holder's bit, `x221B_b5`, which a grab sets (`ftcoll.c`, `updateFighterGrabTarget`); that it
+stands through the throw and the carry was not traced, and f10119's credit is what shows it does.
+
+**Counted before it was built**, in scratch (the residue investigation's `.cache/debug/wf-f10119-ra.mjs`, `-ref-ra.mjs`
+and `-cost-ra.mjs`, blinded as the harness blinds, over the main collection; by the replay index, the second set has
+no Donkey Kong game): over the 39 hits on a fighter carried the frame before, in every Donkey Kong game, f10119 alone
+changed, wrong to right, the carry release's answers 26 → 27; over the 24,883 scored hits of the 152 Donkey Kong games,
+the new branch was reached on no other frame. Naming the throw by the carried fighter's pre-frame state instead would
+hang on port order: over the 242 cargo-throw starts there, the pre-frame shows the thrown state on 151 of 151 where the
+Donkey Kong has the lower port and on 0 of 91 where he has the higher. Not built that way.
+
+**Built:** `cargoThrowSlotFits`, in `resolveViaCargoRelease` (`src/resolveAttacker.mjs`). A carried fighter let go
+unfrozen who took other than the 10 passes the same gates — carried the frame before and not now, no fresh freeze,
+exactly one Donkey Kong within `CARGO_RELEASE_RADIUS` — and is credited to him where the damage is one of the four
+throws' slot-1 3 (`getReachTransfer`, states 361-364) at his factor for that throw's move, the table's before the
+frame's hits: the throw begins on the frame, so no instance of its own can be in it. The review of 29 Oct 2026 changed
+nothing in it: it traced the rules ahead of the carry release and found none that takes a fighter carried the frame
+before and unfrozen, and re-read the decomp's path and `PlDk.dat` 247, 315 and 317 off the disc.
+
+**Measured** with the residue investigation's other readings, all on together (`.cache/full-rx28` against
+`.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run under each switch alone
+(`.cache/debug/attr-rx28/join.txt`): of the 768 answers the 28 changed, one is this reading's — f10119, wrong to right,
+over replays 3000-5356 (the carry release 8 → 9 answers there, `.cache/precision-3000-5356-rx28.txt` against `-shtx`);
+it moved no right answer, and nothing anywhere turned wrong or open. `SDS_NO_CARGO_SLOT=1` turns it off.
+
+**Not read.** The staling: f10119's factor is 1 for all four throws (the investigation's scratch,
+`.cache/debug/wf-f10119-chk.mjs`), and no other hit reached the rule, so a staled factor is untested; a wrong one turns
+the rule down on a real cargo-throw release, which leaves the hit to the rules after it, as f10119 was left. The game
+books the release to the cargo throw's move, 59 (`ftColl_8007891C` → `plStale_UpdateStaleMovesFromFighter`,
+`pl/plstale.c`, which pushes the fighter's attack id; the `lastAttackLanded` above). The stale table, by its code
+(`src/staleMoves.mjs`, read, not run on the frame), pushes the move the carrier was in the frame before, the carry's
+53, the forward throw's (`moveIdOf`): it reads the hit as his, and he was hit on it. That would move only his later
+factors, and what it costs is not measured. A carried fighter hit as well on that frame — the transfer,
+`ftCo_800DE854` — is not read for a carry (`getHoldTransfer` has no figure for the carry's states). And only the main
+collection's 152 Donkey Kong games can reach it.
 
 ### A turnip that bounces without changing state — shipped
 
@@ -3572,6 +3864,105 @@ answer turned wrong — 20220718T184513 f5531, a Link released from a Fox's up t
 into its explosion, its 4 halved being 2 too, and unfrozen. With both (`.cache/full-obic2`): the three fixed and no
 other answer changed anywhere. Made the default (`.cache/full-obic2d`); `SDS_NO_OWN_BOMB_HELD=1` turns it off.
 
+### A bomb picked up, caught or turned by a cape deals its own figure for its new owner — shipped
+
+*29 Oct 2026, from the second set's open hits, by the residue investigation of 28 Oct 2026.* 20261014T153301 f1487: a
+Young Link's bomb, dropped (state 3) at f1389, was picked up by the Falco on the other team (LightGet, 92; the bomb his
+from f1398, back in its held state 0), who threw it from an aerial smash down (LightThrowAirLw4, 115) into the Young
+Link at f1480 — 6.55, 2 + 3 × (3.3 × 1 × 0.5) − 0.4 at the throw's speed ("A held item's throw speed, read off the
+disc"), the Falco's `lastAttackLanded` turning to 1 — and the bomb went into its explosion (state 5) on that frame,
+beside them both. At f1487 its first pass took each of them for 2.00, freezing each 3, the record naming the Falco on
+both (the frames read by the investigation, `.cache/debug/wf-f1487-bomb.mjs`). Exact damage read a bomb's figures only
+for a Link or a Young Link owning it (`bombFigure`), and sent an item that had changed hands to the reflection reading,
+which has no base for a bomb (`projectileExactDamage`); projectile proximity asked the Falco to face the Young Link, who
+was behind him; neither signature had a change to read, the bomb in state 5 since f1480 and the Falco's
+`lastAttackLanded` standing at 1; and the freeze rule found the bomb's owner hurt by the same pass. So it was left open
+(each rule asked alone, in scratch: `.cache/debug/wf-f1487-rules.mjs`, `wf-f1487-facing.mjs`).
+
+**Off the decomp and the disc** (79b13a3, read through `gh api`). An item's hitbox is made by its own script and staled
+as it is made through its owner of the moment for the item's attack id — `it_80272460` (`it/itcoll.c`) calls
+`ft_80089228(item->owner, xD88_attackID, ...)` — and nothing in that is the owner's character. A pickup (`it_802742F4`,
+`it/it_2725.c`) makes the picker the owner and leaves `xD88` as it was; a catch changes the owner byte too
+(20230312T000114, a Marth in the air, `.cache/debug/wf-f1487-why.mjs`), not traced through the code. A throw or a drop
+runs `it_80273F34` (through `it_80274198`, `it_802741F4`, `it_80274250` and `it_8027429C`, all in `it/it_2725.c`), which
+gives the item its thrower's own attack id (`it_8027B070`, `it/it_279C.c`). A thrown item's is 1 (`turnip-faces.json`'s
+note), which never stales (`src/staleMoves.mjs`); that it was 1 here is read off the Falco's `lastAttackLanded`, which
+`ftColl_8007646C` (`ft/ft_0763.c`) has `ftColl_800763C0` write from the item's attack id (`itGetAttackId`, `xD88`,
+`it/it_26B1.c`) as its hit lands. A bomb that goes off in a hand is dropped as it does (`it_8029F69C`,
+`it/kinds/itlinkbomb.c`, through `it_8027429C`), so it takes its holder's attack id of that moment. The explosion is a
+Young Link's three passes of 2, a Link's one of 4 (`PlCl.dat` and `PlLk.dat` article 0, description 2,
+`scripts/read-item-scripts.mjs`; "Young Link's bomb: three hits of 2"). A turn in flight is another thing. Mario's cape
+reflects with the fighter's own `cape_reflection` (`ftColl_CreateReflectHit`, `ft/kinds/ftMario/ftmariospecials.c`),
+and Dr. Mario's sheet runs the same code (`ft/kinds/ftDrMario/ftdrmario.c` gives his state 345 `ftMr_SpecialS_Anim` and
+its kin); that a bomb so turned goes through `Item_80269F14` (`it/item.c`), as a Shine's projectile does (2e,
+"Reflected projectiles"), is inferred from its owner changing. That function runs the item's `reflected` callback —
+the bomb's is `itLinkBomb_Logic16_Reflected`, in that slot of both bombs' logic tables (`it/it_3F2F.c`; the slots'
+order in `it/kinds/types.h`), and calls `it_80273030`, which turns its velocity round and returns false — then rebuilds
+only the hitboxes live at that moment, at `(int)(damage × xC6C + 0.99)`, and leaves `xD88` alone. So an explosion a
+turned bomb's script makes afterwards deals its own figure, staled through its new owner for the attack id it already
+had, and a contact live at the turn deals the reflector's rounding, at a multiplier this project does not read
+(`reflectorMultiplier` reads a Shine's and a powershield's; `scripts/read-reflection-data.mjs` reads no cape's).
+
+**Counted, in scratch** (the residue investigation of 28 Oct 2026, not the harness). A copy of the resolver with the
+reading (`.cache/debug/wf-f1487-ra.mjs`) was walked over every damaged hit of the doubles games with a Link or a Young
+Link in both collections (`wf-f1487-arm.mjs`, 24,142 hits); a copy built apart from the same sketch for the cost check
+(`wf-f1487-cost-ra.mjs`) over the same 126 games (`wf-f1487-cost-walk.mjs`, 23,920 hits, which matched the harness's
+answer files on kind, truth and answer on all 23,157 they share); and the first copy a third time over the harness's
+own hit lists in 117 of those games (`wf-f1487-ref-walk.mjs`, 23,157 hits) — each blinded as the harnesses blind them.
+Each found the same: five open hits answered — f1487, and against `lastHitBy` 20220602T175905 f143, a Link's bomb a
+Captain Falcon had picked up, 4.00 (its thrown contact, 4.49, had landed at f142), and 20230102T170003 f493, f496 and
+f499, a Young Link's bomb a Dr. Mario's sheet had turned, its three passes of 2.00 on the Young Link — and 13 right
+answers moved to exact damage, the same player each, nothing turning wrong or open. In the cost walk the branch was
+entered on 30 hits and added a fit on 18, on each the player the record or `lastHitBy` names. The hands under them
+(`wf-f1487-why.mjs`) were pickups, an aerial catch, and a Mario's cape or a Dr. Mario's sheet. Where the branch was
+entered and found no fit, the bomb's explosion was spent or the bomb was held and not thrown, or its figure missed by 1
+(below).
+
+**Built:** in exact damage, ahead of the reflection reading, a Link's or Young Link's bomb that changed hands with no
+Shine or powershield among the hands it passed to (`reflectorMultiplier` null for each) is read with its own kind's
+figures (`bombDamages`, with `throwSpeedOf` where it was held the frame before and thrown on this one) for whoever owns
+it now, at a factor of 1 alone, halved on a held victim, behind that reading's vanish and distance gates — and, where it
+has not been in its owner's hand since it became theirs (`bombHeldSince`: turned in flight, not picked up or caught),
+only while it explodes. The investigators' copies read a turned bomb's contact too; the cost check found two contacts a
+Mario's cape had turned landing 1 over the bare formula — 20261014T152110 f547, 3.04 against 2.04, and 20261014T160543
+f9291, 8.09 against 7.09: the contact's 2 rebuilt as 3, `(int)(2m + 0.99)` for a cape's multiplier m of at least 1.005
+and under 1.505, inferred from those two hits — so the port reads a turned bomb exploding only. That leaves one of the
+13, 20230102T170003 f488, a sheet's bomb landing its bare 2.00 contact, with the contested signature, still right
+(re-run in scratch over the twelve games the copy's branch was entered in, every hit in order: the other 17 changed
+answers as the copy's, and nothing else). The review of 29 Oct 2026 found no defect in the code; its one note on the
+comment — which had a bomb going off in a hand carrying an earlier id, where the drop gives it its holder's — was
+checked against `it_8029F69C`, `it_8027429C`, `it_80273F34` and `it_8027B070` at 79b13a3 and taken.
+
+Measured with the other readings of the residue investigation of 28 Oct 2026, all on together (`.cache/full-rx28`
+against `.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run under each alone
+(`.cache/debug/attr-rx28/join.txt`): the five open hits answered, each the truth's — f1487 over the second set, f493,
+f496 and f499 over the older replays at 600-1700, f143 at 3000-5356 — and 12 right answers moved to exact damage, the
+same player each: eight from projectile proximity (20261014T153301 f1493, 20261014T160543 f9298, f9301 and f9304, and
+20261014T160911 f178, f183, f186 and f189), two from the contested signature (20261014T153301 f1480, 20230312T000114
+f7918) and two from the item signature (20220602T175905 f142, 20230312T000114 f7917); f488 did not move. None of its
+answers changed over the main collection's scoreable replays, and nothing anywhere turned wrong or open. Made the
+default; `SDS_NO_CAUGHT_BOMB=1` turns it off.
+
+**Not read, and not covered.** The cape's and the sheet's multipliers: a bomb either turned is read only while it
+explodes. Why the sheet's bomb at f488 landed its bare contact where the cape's two landed 1 over is not understood —
+each fighter's reflect takes his own `cape_reflection`, so the two multipliers may differ, and that the sheet's rounds a
+2 to 2 is a guess, neither read off the disc. A bomb turned while one of its explosion's passes is live would have that
+pass rebuilt, and the reading takes it at its plain figure; none was seen. The factor of 1 is inferred, from the
+Falco's `lastAttackLanded` on f1480 and the turnip note — what makes a thrower's own attack id 1 for an item throw is
+not traced — and a bomb that goes off in a hand, carrying its holder's id of that moment, fits only where that id is 1
+or unstaled, and otherwise declines. `reflections` begins its look-back two frames before the hit and goes back at most
+240 (`ITEM_OWNER_LOOKBACK`), limits it shares with the reflection reading; a change of hands outside them is not read.
+The bomb's timer stood at 80 from f1480 to f1486, before the first pass at f1487; the investigators read that as the
+bomb frozen in its own hitlag, which is not checked (an item's own hitlag, through `it_8026B718`, not read).
+20261014T161232 f3013: a Jigglypuff threw a Young Link's bomb she held from an aerial smash up (LightThrowAirHi4, 114)
+and it landed 4.78, 1 under the 5.785 that `throwSpeedOf`'s speed gives (3.1 × 0.9 × 0.5 = 1.395; 2 + 3 × 1.395 − 0.4;
+the cost check's figures); it finds no fit, and the contested signature answers it right. Not understood — perhaps the
+one miss "A held item's throw speed, read off the disc" records (the cost check's guess, not checked). The Falco's own
+2.00 at f1487, the record naming him, is a self-hit the harness does not score. And noticed beside it, not checked (the
+investigation's refute check): a bomb its own Link or Young Link threw, exploding without changing hands, is read in
+exact damage's owner path at the factors of the move that made it — `bombUnstaled` holds only in states 2 and 3 and on
+the throw — where the throw gave it its thrower's attack id, 1 for the Falco's throw at f1480 above.
+
 ### Din's Fire's explosion, as its own signature — shipped
 
 *24 Oct 2026, from the older replays' residue.* 20220529T203542 f4901: a Zelda's Din's Fire ran out its timer 4 units
@@ -3614,6 +4005,76 @@ of 25 and 42 of 45.
 changed answer re-run under each change alone): f12178 fixed, eight open hits answered over the older replays, and 46
 right answers moved, the same player each, six of them over the scoreable replays; nothing anywhere turned wrong or
 open. Made the default (`.cache/full-bded`); `SDS_NO_EXPIRY_ONE=1` puts it back at 2.
+
+### A needle carries a hitbox only while it flies — shipped
+
+*28-29 Oct 2026, from the older replays' residue, where it had been a guess (`guessIdle`) since that residue was first
+listed (`.cache/ledger-older-sfld.txt`).* 20220327T003858 f8354: a Fox took 3.00 from a Jigglypuff's second jab — state
+45, counter 5; `Attack12` is one hit of 3 from three hitboxes on bone 34, out on frames 5-6 (`framedata-disc.json`) — as
+her teammate Sheik's needle vanished 6.8 units off him. The needle had bounced off the Jigglypuff at f8297 (friendly
+fire, on in that game) and fallen in state 4 since, its timer standing at 120. Both froze 4, floor(3/3 + 3); the
+Jigglypuff's `lastAttackLanded` turned 0 to 3 and the Sheik's stood; `lastHitBy` named the Jigglypuff. The item rule,
+asked ahead of move timing, gave the hit to the Sheik: hers was the one owner's item gone beside the victim, the 3.00
+within a needle's cap, and its timer nowhere near the expiry guard's 1 (2d, "An item expires from a timer of 1, not 2").
+Those figures were read off the frame cache by the residue investigation of 28 Oct 2026 (`.cache/debug/wf-f8354-jab.mjs`
+and `wf-f8354-needle.mjs`) and re-derived by its refute verdict (`wf-f8354-ref-needle.mjs`). That the jab took the
+needle is inferred, not read: the jab's were the only live hitboxes near it, and their bone's position is not in the
+replay.
+
+**Off the decomp and the disc.** A Sheik needle carries a hitbox only in state 0, flying. Its state table
+(`it_803F6F50`, `it/kinds/itseakneedlethrown.c` at 79b13a3) plays description n in state n, and `PlSk.dat` article 0's
+description 0 makes four hitboxes of 3 where descriptions 1-4 make none (`scripts/read-item-scripts.mjs`, re-read 29 Oct
+2026). Every entry to another state is `Item_80268E5C` with `ITEM_ANIM_UPDATE` alone, which without `ITEM_HIT_PRESERVE`
+turns every live hitbox off (`it_802725D4`, `it/it_2725.c`; `it/item.c`): state 1, falling from rest (`it_802B00F4`
+zeroes its velocity, and the state's Phys only adds gravity: a dropped needle); state 2, stuck, from three ground
+contacts in five while flying and from every landing of a bounced one; state 4, bounced, from the other two contacts in
+five, from every landing of a dropped one, and one time in three on dealing damage, clanking, being hit or hitting a
+shield (`it_2725_Logic109_DmgDealt`, `_Clanked`, `_DmgReceived`, `_HitShield`; otherwise each returns true, which
+destroys it — through `processCallback`, `it/item.c`, for the first three, and `Item_80269DC8` for the shield). Nothing
+in the file enters state 3, and nothing but its launch (`it_802AFF08`) enters state 0. And a bounced needle does not run
+out: every entry to state 4 sets its timer to the attributes' x4, 120 off the disc (`it_80275158`), and state 4's Anim,
+alone of the five, never calls `it_80273130`, the countdown, so the expiry guard cannot speak for it. It leaves state 4
+by landing, into state 2, where the count runs again from 120 (`itSeakneedlethrown_UnkMotion4_Coll`), and, as
+`it/item.c` was read, leaves the list by a blast zone (`Item_802696CC`) or by being hit, two times in three
+(`OnTakeDamageThink`). So a needle gone beside a victim, not flying on the frame before, dealt nothing.
+
+**Counted first, in scratch** (the residue investigation of 28 Oct 2026: copies of the resolver with the change,
+`.cache/debug/wf-f8354-ra.mjs`, `wf-f8354-ref-ra.mjs` and `wf-f8354-cost-ra.mjs`, and the walks `wf-f8354-net.mjs`,
+`wf-f8354-rerun.mjs`, `wf-f8354-ref-scan.mjs` and `wf-f8354-cost-walk.mjs`; not the harness). Over every Sheik and Zelda
+game of both scored sets (543 and 129) and of the older replays at walk indices 0-610 and 3014-3599, each game re-asked
+in full under both, blinded as its harness blinds, wherever such a needle vanished on a frame someone was hurt (26, 2
+and 31 games), and the 19 older games, of all 2,295, where one vanished within the item rule's reach of an asked victim:
+f8354 wrong → right, by move timing, and nothing else changed. Of the 29 asked hits found with such a needle so near, in
+the Sheik and Zelda games the item rule answers anything in (`wf-f8354-net.mjs`), exact damage answers 28 ahead of the
+item rule; the item rule's own answer, asked alone, turned from wrong to none on two, 20220529T220041 f8201 among those
+28 and 20220423T223901 f1625 (`wf-f8354-ref-scan.mjs`, every 7th Sheik and Zelda game it answers nothing in), exact
+damage answering both right either way. About 1,680 older Sheik and Zelda games were not walked.
+
+**Built:** in `resolveViaItem`'s loop over the items that vanished, beside the stuck needle and the props, a needle
+whose copy on the frame before was not in state 0 (`NEEDLE_FLYING_STATE`) is passed over. It is the reading two of its
+neighbours already made: the two-source split keys a needle's box to state 0 alone (`SPLIT_PROJECTILE_BOXES`), and the
+item rule's own count of needles bouncing off the victim takes only those flying the frame before. The review of 29 Oct
+2026 found no defect in the code; its one note, that the comment gave the jab one hitbox where `framedata-disc.json`
+gives three of 3, holds, and the comment says three. Measured with the other readings of the residue investigation of 28
+Oct 2026, all on together (`.cache/full-rx28` against `.cache/full-shtx`, both scored sets and the older replays), every
+changed answer re-run under each alone (`.cache/debug/attr-rx28/join.txt`): f8354 fixed over replays 3000-5356, the item
+rule's Sheik giving way to move timing's Jigglypuff, `lastHitBy`'s; it alone gives none of the other 767 answers that
+changed between the arms, so the risk its port named — a hit the item rule had turned down for two owners' items gone
+beside the victim, one of them a spent needle, which it would now answer — shows in none of them; nothing anywhere
+turned wrong or open. `SDS_NO_NEEDLE_SPENT=1` turns it off.
+
+**Not read, and not covered.** The four other rules that pass over a stuck needle — projectile proximity, the
+release-projectile rule, exact damage's item suspects and the item tip (`resolveViaProjectileProximity`,
+`resolveViaReleaseProjectile`, `resolveViaExactDamage`, `resolveViaItemTipHit`) — still pass over only that one, by its
+speed (`isStuckNeedle`), so a dropped or bounced needle within their reach is still a candidate there. The finding named
+the frame-before test as a follow-up for two of them, the release-projectile rule's items of the frame before and the
+item tip's, and said projectile proximity, which reads the frame's own items, must not take it, a needle that has just
+hit and bounced being in state 4 on that frame; its notes put two of those three places in the wrong functions (its
+refute verdict), and exact damage's own item filter they did not name. None of it was built or measured. Exact damage
+answered 28 of the 29 hits above before the item rule was asked, every one right; whether its item suspects ever take in
+a spent needle is not checked. Nor does the stale table's pick of the projectile a hit came from (`projectileOf`,
+`src/staleMoves.mjs`) read a needle's state; whether that matters is not checked. What took the needle at f8354 is
+inferred, but the fix does not rest on it: nothing gives a needle in state 4 a hitbox, whatever removed it.
 
 ### A Link's or Young Link's boomerang, by its state — shipped
 
@@ -3710,6 +4171,93 @@ and f27 fixed, over replays 1-600, and 44 right answers moved, the same player e
 rule to exact damage, hits beside a Toad from projectile proximity to the contested signature; nothing anywhere turned
 wrong or open. Made the default (`.cache/full-ptsd`); `SDS_NO_TOAD_PROP=1` and `SDS_NO_PEACH_SPORE=1` turn them off.
 
+### Ness's bat and yo-yo make no hitbox, and an attack with none out trades with nobody — shipped
+
+*28 Oct 2026, from the older replays' residue; built 29 Oct 2026.* 20230111T153656 f7744, over replays 600-1700: a
+Popo's forward throw let a Sheik go for its release, 4.75 — 5 at 0.95, set on the throw's frame 0, letting go on its
+28 (`PlPp.dat` subaction 247, `scripts/dump-subaction.mjs`) — and her body took the climbers' Ness 2.9 units off for
+6.00 as he held his forward smash's charge, `lastHitBy` naming the Popo. The release rule reads a thrown fighter's fresh
+freeze as their own body's where they took no more than the release and the body struck a bystander in reach
+(`releaseDamageOnly`), and the Ness was struck; but its trade guard turned it down, reading the Ness, hit mid-attack,
+as perhaps having caught the Sheik as she caught him. The item rule then credited the Ness, whose bat vanished 1.4
+units from her (both distances the investigation's). 2e's "A thrown fighter frozen by their own body on the release
+frame" had read f7744 as the release rule taking the Sheik's freeze for a hit on her; it is marked where it stands.
+
+**What the disc and the decomp say.** Ness's bat and yo-yo are `PlNs.dat`'s articles 9 and 10 (`It_Kind_Ness_Bat` and
+`It_Kind_Ness_Yoyo`, the replays' 101 and 102, `it/forward.h` at 79b13a3; `ftNs_Init_OnLoad` in `ftness.c` loads them
+so), and neither makes a hitbox: the bat's two descriptions none, the yo-yo's first none and its other three no script
+(`scripts/read-item-scripts.mjs PlNs.dat 9:2 10:4`, read again 29 Oct 2026). What hits is Ness: his forward smash
+starts its charge on frame 10 and makes 18 to 24 on frames 16-17 (`PlNs.dat` subaction 62), his up smash 9 then 6 and
+his down smash 11 then 7 (subactions 66 and 67); and both yo-yo smashes put his hitbox 0 at a point read off his bone
+61, detached from a bone of its own (`ftNs_AttackHi4_YoyoSetHitPos`; `ftNs_AttackHi4_YoyoUpdateHitPos`, their
+`accessory4_cb`, through `ftColl_8007B8A8`; `ftnessattackhi4.c` and `ftnessattacklw4.c`) — the yo-yo's position by the
+decomp's name for it (`yoyo_hitbox_pos`), not checked further. Both items go when Ness is hit: the forward smash where
+it makes the bat (`ftNs_AttackS4_Enter`, `ftnessattacks4.c`) and the yo-yo's maker for both smashes
+(`ftNs_AttackHi4_YoyoCreateItem`, where none is set) set `take_dmg_cb` to `ftNs_Init_OnDamage`, which despawns the
+yo-yo and removes the bat (`ftness.c`), and `ftCo_8008EC90` runs it, through `ftCommon_8007DB58`, only where the hit
+applied knockback (`ftCo_Damage.c`). So both are props, as the cape, the sheet and the Toad are (above), and vanish on
+frames they hit nothing. And a fighter with no hitbox out hits nobody: `ftColl_80078C70` tests a fighter's hitboxes
+against another only while live, passing over a `HitCapsule_Disabled` one (`ft/ftcoll.c` at 79b13a3). The guard read
+`isAttackState` — the standard attacks, the grabs and throws, the floor and edge attacks, and every state from 341 up
+— and Ness's forward smash is 341, his first own state (`ftNs_MS_AttackS4 = ftCo_MS_Count`, `ftNess/forward.h` at
+79b13a3), held at its charge or not.
+
+**Built.** The bat and the yo-yo among the props (`PROP_ITEMS`, read through `isProp` wherever the cape is), and the
+stale table's own reading of a projectile passing them over too (`PROP_ITEM_TYPES` in `src/staleMoves.mjs`: its
+projectile pick and its second-shot rule) — the port's addition, which the investigation's copies did not have. And
+the trade guard counting a bystander hit mid-attack only with a window of their move out on the frame they were on or
+the one after (`hitboxCouldBeOut`, the windows read as every damage test reads them, `damagesOutOn`); where the disc
+gives the state no windows, or window damage is off (`SDS_NO_WINDOW_DAMAGE=1`), it stands as it was.
+
+**Counted first, in scratch** (the residue investigation of 28 Oct 2026, `.cache/debug/wf-f7744-*.mjs`, blinded as
+each harness blinds; not the harness). The props alone, over every stored hit of the 89 Ness games: f7744 right, but
+by move timing, reading the Popo's throw's own hitbox of frame 24 (a 6, `PlPp.dat` subaction 247), which had landed on
+the Sheik on f7737 — the right player by a reading that is not what happened; a broken hit, 20220629T233346 f4045,
+from the bat to a Marth's Dancing Blade, and with it three right answers in that game from move timing to exact damage,
+f4045 no longer pushing Ness's forward smash onto his stale table; four more beside a yo-yo, the same player each;
+nothing wrong or open. The guard, on every frame the two guards disagree on over the scoreable replays of both sets
+(284, in 243 replays) and over the older replays' 72 Ness games and walk indices 600-900 and 3000-3350: f7744 right by
+the throw rule, and 82 right answers from exact damage to the throw rule, the same player each (50 scoreable, 32
+older). And the port's scan of the table's half (`.cache/debug/f7744-stale-scan.mjs`, every Ness game): it had named a
+bat, never a yo-yo, on three labelled hits and on f4045. On 20220630T002834 f11786 a Sheik took 1.58 — 2 at 0.79, a PK
+Fire's figure — freezing 3, `lastHitBy` naming a Ness on frame 14 of his forward smash, and the table took his bat
+about 5 units from her over his PK Fire about 9 off and pushed the smash, so its fresh 18.00 two frames on read at
+0.91; with the bat a prop the PK Fire is pushed and the 18.00 reads at 1.0, the other two pushes unchanged.
+
+**The review of 29 Oct 2026** found nothing wrong in this reading's own code. One provenance note was taken: the stale
+table's note on f11786 had called the Ness the record's, and 20220630T002834 is a 3.12 replay, which carries no record
+— the table reads `lastHitBy` there (`post.lastHitBy`, in its walk) — so the note was made to say `lastHitBy`. Its
+finding on the stale table's switch reader — built once, at module load, so that `scripts/diff-variants.mjs`'s two
+arms, which set `SDS_EXPERIMENTS` between them, shared one reading of bat-prop — went with that reader: the table's
+half reads `SDS_NO_BAT_PROP`, which `diff-variants` never sets, so both its arms read the one value their resolvers do.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (`.cache/full-rx28`,
+`.cache/full-new-rx28` and `.cache/precision-*-rx28.txt` against their `shtx` arms), every changed answer re-run under
+each alone (`.cache/debug/attr-rx28/join.txt`). The props: f4045 as the scratch count had it, from the Ness's item to
+the Marth by move timing, over replays 3000-5356; and the seven right answers the scratch count had moved, to the same
+answers, the same player each — f4401, f4450 and f4456 of that game from move timing to exact damage,
+20220522T214019 f4555 and 20220629T233614 f867 so too, over 3000-5356, and replay#bdb07938ac f4695 so and its f6164
+the other way, over 600-1700. No answer changed in 20220630T002834, 20220614T212933 or 20220630T001414, the three games
+besides f4045's where the table's own half had named a bat. Alone, the props give f7744 to the Popo by move timing, the
+spent hitbox: not the run's answer, so not counted to them. The guard: f7744 wrong → right, the Popo by the throw rule,
+one of the seven errors over replays 600-1700; and 192 right answers moved from exact damage to the throw rule, the
+same player each — 45 over the main collection's scoreable replays and 5 over the second set, the same 50 hits the
+scratch count found, and 142 over the older replays (23 over replays 1-600, 30 over 600-1700, 89 over 3000-5356), the
+scratch count's 32 among them. Nothing anywhere turned wrong or open. Made the default; `SDS_NO_BAT_PROP=1` and
+`SDS_NO_RELEASE_GUARD_HITBOX=1` turn them off.
+
+**Not read, and not covered.** Under the props alone, move timing gave f7744 to the Popo by a throw's own hitbox that
+had already landed on the fighter it throws (the investigation's reading); whether move timing reads a spent throw
+hitbox so elsewhere was not looked for. That the eight answers the props moved are the resolver's half's, not the stale
+table's, rests on the comparison above — the scratch copies had no table half and moved the same eight to the same
+answers — the run turning both halves on and off together. The yo-yo's 4% while charging, in `PROJECTILE_DAMAGES`'
+figures for item 102, was not read off the disc; no rule reads the entry while the yo-yo is a prop (the review's
+reading of its readers). The guard reads a bystander's state on the frame before, and a state the disc tables give no
+windows — a projectile special — still reads as a trade with nothing out. And read beside it: kind 103, which
+`ITEM_MAX_DAMAGE` had labelled Peach's Toad since bff0cd3 (26 Sep 2026), is `It_Kind_Peach_Parasol` (`it/forward.h` at
+79b13a3; the Toad is 104, above). The label is corrected where it stands; its cap of 5, measured off the replays, and
+`PROJECTILE_DAMAGES`' 1 and 5 for it, the parasol's, are unchanged.
+
 ### A projectile on a thrown fighter as the throw lets go — shipped
 
 *20 Oct 2026, from the items.* 20260722T115750 f4913: a Sheik's down throw let go of a Peach on its frame 36 as a
@@ -3793,6 +4341,13 @@ frame it is fired never reaches the item list. Through a throw the Blaster is re
 so the throw-laser rule measures its 30 units from the thrower's feet. Each of the four at the edge was on a frame
 its throw fired: the counter crossed 18 or 20.
 
+> **Superseded in part (29 Oct 2026; read off the decomp at 79b13a3 and seen on one shot, not counted).** A shot that
+> lands as it fires is destroyed by its hit, and so never listed, only where the damage it dealt, truncated, is 1 or
+> more: `ftColl_80077C60` sets the item's `xC34_damageDealt` to that whole number, and `Item_8026A294` runs a laser's
+> `dmg_dealt`, which destroys it, only where that, or `xC4C`, is not 0. A throw's shot on its own thrown fighter is
+> halved, 2 × f × 0.5, under 1 wherever the throw is staled: 20261019T192129 f5597's #34, 0.91, stayed listed (2e, "A
+> shot and another fighter's hit on a thrown fighter").
+
 **Built:** in `resolveViaThrowLaser`, on a frame the owner's throw fires (`throwFiresNow`, the counter advanced at
 the throw's rate as `throwLetGo` reads it), the reach is the 30 plus the shot's first frame of travel; and a
 thrower hit out of the throw on this frame still owns a shot already out. Measured (`.cache/full-tsf` against
@@ -3853,7 +4408,8 @@ under the strict reading.
 *24-28 Oct 2026, from the second set's twoHits class.* 20261019T192129 f5593: a Fox down-throwing a Jigglypuff, his
 counter at exactly 23.0, his `lastAttackLanded` turning to 56 and the Jigglypuff taking 2.50 on that frame — his shot on
 frame 23 halved, 1.0, and her teammate's down aerial — and 0.91 on the frame his counter stood at exactly 25.0, his
-frame-25 shot, unfrozen. The strict reading put both a frame later.
+frame-25 shot, unfrozen. The strict reading put both a frame later. *The item-owner rule gave f5593 to the thrower;
+answered since (29 Oct 2026): 2e, "A shot and another fighter's hit on a thrown fighter".*
 
 **The decomp says when a command runs.** A subaction script keeps its own timer (`ftAction_80073240`, `ft/ftaction.c` at
 79b13a3, the throws' through `ftAction_80073354`): each update sets `frame_count` to the animation frame plus
@@ -3894,6 +4450,77 @@ answers moved, the same player each — to exact damage from the throw-laser rul
 on the frames they fire, and to the throw-laser rule from the signatures — and nothing anywhere turned wrong or open:
 the strict reading's own 79, moved off exact damage onto the throw-laser rule (above), largely moved back.
 `SDS_NO_SHOT_TIMER=1` turns it off.
+
+### A throw's shots land each on its own, two on one frame — shipped
+
+*28-29 Oct 2026, from the residue investigation of 28 Oct 2026: the one answer not right on the frames of the timer's 42
+(the section before).* 20230102T171523 f1166, over the older replays: a Peach in flight (state 91) and unfrozen took
+3.64, her `lastHitBy` turning 2 to 3, an up-throwing Fox. His frame-18 shot was listed on 1165, 14.6 units off her, and
+gone on 1166; his frame-20 shot fired on 1166, his counter at exactly 20.0 at 5/3 and the script's timer at −7.2e-7 (the
+refuting verdict's reading, `fround(20 − 18.33333397) − 1.66666675`). Two shots of 1.82. The throw-laser rule refused it
+on its cap, one Blaster's 3 × 1.15 + 0.01, 3.46, and no later rule answered: of the 37 answers on the 42's own frames,
+the one not right (the refuting verdict's count).
+
+**What the game does.** A throw's shot is an item of its own, made by the throw's anim callback on the flag command 24
+sets (the section before), and an item's hit on a fighter adds its damage to the frame's sum (`ftColl_80077C60`,
+`ft/ftcoll.c` at 79b13a3: `x1838_percentTemp += scaled_dmg`), so two shots landing on one victim on one frame deal both.
+At some rates the script's timer puts two shots on consecutive frames — a Fox's up throw at 5/3 and at 1.2500001, a
+Falco's down throw at 5/3 — and not at others: at 4/3 the 20-shot's timer stands at +5.96e-7 when the counter reads
+20.0, and it fires two frames after the 18-shot (20260720T162057, the refuting verdict), so a pair is a rate's float
+residue, not a threshold. A shot out since the frame before and one fired on the frame can then land together. And a
+throw's shot is the laser's state 1, two hitboxes of 2, electric, for Fox and Falco alike (2e, "A throw's shots are
+electric, and wide", read off the disc by `scripts/read-reflection-data.mjs`), not the Blaster shot's 3 that
+`ITEM_MAX_DAMAGE[74]` carries. The rule's cap counted Blasters, one gun to a thrower, at that 3.
+
+**Counted first, in scratch, not by the harness.** The investigation's cap counted the owner's shots that can land —
+those of his Blaster's kind out on the frame before within the rule's 30 units of the victim, and one where
+`throwFiresNow` has the throw fire — at the Blaster's 3 a shot. Over the 21 candidates its filter took off the raw
+replays of all 4,594 Fox and Falco replays by the rule's own guards (`.cache/debug/wf-timer-cands2.mjs`, then
+`wf-timer-ra.mjs`, one setting per process): f1166 open to right, and 14 right answers moved to the throw-laser rule,
+the same player each — nine from `signature-contested`, three from `signature` and two from the thrown rule. Two
+verdicts re-measured it. The cost verdict pre-filtered every Fox and Falco replay of three or more players — 1,094 at
+walk indices 1700-2999, the second set's 193 and the older 3,298 — and put every frame of the flagged replays where a
+fighter's percent rose by more than 3.4 to the rule off and on (`wf-timer-cost-ra.mjs`, asked by
+`wf-timer-cost-a2.mjs`; with no pre-filter, over the second set's 193 and 142 older replays, the same events), then the
+3,949 scored hits of the 21 replays where the rule's output changed, blinded: the first filter's 21 frames and its
+result, nothing lost. The refuting verdict widened the set to 525 candidates, thrown victims among them — the first
+filter had left them out, where the rule's branch for its thrower's own victim takes them — and found the same
+(`wf-timer-ref-ra.mjs`). Both found the per-shot 3 looser than the mechanism: 20221211T220332 f10940, a Peach's 7.82
+freezing 5, is a thrown Fox's body's 6, the Fox freezing 5 too, and one Falco shot's 1.82 — the freeze `floor(6/3 + 3)`
+— which the thrown rule had, and three shots at 3 × 1.15 admitted it. At 2 a shot it stays with the thrown rule: the
+refuting verdict measured 2 flat, without `MOVE_DAMAGE_CEILING`, over its 525 (`wf-timer-ref-arm-cap2.txt`) — f1166
+open to right and 13 of the 14 moved — and of the 27 caps that run logged, none puts a damage between that cap and
+2 × 1.15 a shot. The cost verdict reported the same at 2 × 1.15 (`WF_COST_PER_SHOT=2`), but no saved output shows it:
+its older run's, which lists f10940 admitted, was at 3 a shot.
+
+**Built:** in `resolveViaThrowLaser`, the cap is the larger of the Blasters' allowance, as it was, and the shots that
+can land on the frame, counted as the investigation counted them, at a throw shot's 2 × `MOVE_DAMAGE_CEILING`; the shot
+fired on the frame is counted only under `throwShotFrames`, as the rule's other firing reads are, which the cost verdict
+asked for. Its port asked it on and off over every damage frame, 11,521, of 59 replays — the 21 and the near-miss
+throws' — before it was merged, in scratch: f1166 open to right, 13 right answers moved here, f10940 left with the
+thrown rule, and nothing else changed. The review of 29 Oct 2026 found no defect in the code. It found the comment's
+provenance filing the cost run, the 3,949 and the 525 under a shot's 2: checked against the scratch copies and their
+outputs, the cost run and the 3,949 were at 3 a shot, and the 525 at 3 and at 2 flat.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (`.cache/full-rx28`
+against `.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run under each alone
+(`.cache/debug/attr-rx28/join.txt`): f1166 open to right, over replays 600-1700; 13 right answers moved to the
+throw-laser rule, the same player each — nine from `signature-contested` and three from `signature`
+(`resolveViaLandedSignature`), and one from the thrown rule, 20260805T202223 f6066, a bystander's 3.48 freezing 4 beside
+a thrown Sheik's 0.87, half of 1.74 — two Falco down-throw shots of 1.74 by the cost verdict's reading, the freeze
+fitting either; seven over the scoreable replays, three over replays 600-1700 and three over 3000-5356, none in the
+second set; f10940 left with the thrown rule in both arms; nothing anywhere turned wrong or open.
+`SDS_NO_THROW_SHOT_CAP=1` turns it off.
+
+**Not read, or not covered.** The shots are counted by kind, not by state: a neutral-B shot of the owner's still flying
+within 30 units would count at 2, where it deals 3 — not looked for, and not narrowed. Their reach is the rule's 30
+units from where the victim stood on the frame before, not the beam `inLaserBeam` reads. `SDS_NO_THROW_SHOT_FRAMES=1`
+with the cap on was checked only on f1166, which it leaves open. Replays with a Kirby and no Fox or Falco were outside
+every scratch walk, a copied Blaster's being out in a throw guessed impossible; and the cost verdict ran with
+split-thrown off, the port's check not beside it, where the harness had it on in both arms. The thrown body's test for
+its thrower's lasers (`shotByOwnThrower`) still caps by Blasters at the Blaster shot's 3 — unchanged, and not measured
+here. And beside the 42 the investigation saw a Fox's throw shots on his own teammate, a Marth, leave the teammate's
+`lastHitBy` reading 6 (20221212T154020 f4155, 20220702T195735 f7490): observed twice, not explained.
 
 ### An item's own hitbox, swept over the frame — shipped
 
@@ -4026,7 +4653,9 @@ rule, the same player each. Nothing anywhere turned wrong or open. `SDS_NO_BREAT
 breath, the record naming the instance of the second twelve's flames, 2.5 to 3.2 units from him (`.cache/debug/flame-hits.mjs`),
 and the table took the breath's first flame — the one that keeps the breath's own instance — because it vanished on
 the frame, and the table takes a projectile vanishing beside a hit as the one that landed it. A laser vanishes on its
-hit; a flame does not. `itKoopaFlame_UnkMotion0_Anim` (`it/kinds/itkoopaflame.c` at 79b13a3) counts a flame's frames
+hit *(one of 1 or more; a laser dealing under 1 stays — 2e, "A shot and another fighter's hit on a thrown fighter",
+29 Oct 2026)*; a flame does not.
+`itKoopaFlame_UnkMotion0_Anim` (`it/kinds/itkoopaflame.c` at 79b13a3) counts a flame's frames
 and clears its hitboxes (`it_802725D4`) once the count passes its attributes' `x4_hitbox_lifetime`, **20** off the
 disc (`PlKp.dat` article 0, +4, `scripts/read-item-scripts.mjs`), where the flame itself lasts its `x0`, 28; its
 script makes its one hitbox once and never again. So that flame, 28 frames old, had had no hitbox for 8 frames, and
@@ -4123,6 +4752,118 @@ had named a Sheik), f412 and 20260715T160319 f2267 answered; replays 1-600 an op
 to the signature, the same player each; nothing anywhere turned wrong or open. `SDS_NO_BOMB_EXPLOSION_FRAMES` turns it
 off.
 
+### A bomb's bounce re-makes its hitbox — shipped
+
+*28 Oct 2026, from the main set's one open labelled hit; the residue investigation.* 20260715T155526 f777: a Sheik took
+0.77 from a Samus's bomb, freezing 3, the record naming the Samus, and no rule answered it — the ledger's one open item
+hit (`.cache/ledger-full-ptxd.txt`), filed not understood in "Samus's charge shot and missile, by their state": 0.77 is
+4 at no stale factor, and the bomb went on unexploded in its falling state. Two things the game does make it, and the
+project read neither: a bounce, and the stale table's pick of a bomb.
+
+**The bounce**, read off the decomp at 79b13a3. A falling bomb, state 1, meeting the stage — a floor, a platform, a wall
+or a ceiling — runs `itSamusbomb_UnkMotion1_Coll` → `it_8026E248` (`it/kinds/itsamusbomb.c`, `it/itgroundcoll.c`),
+which calls `it_80276FC4` (`it/itmaplib.c`) before it lets the bomb land: that mirrors the velocity and scales its speed
+by `ItemAttr` `x58` (`it_8027781C`), and on a contact not already there the frame before (`it_80276D9C`) re-makes every
+live hitbox at `x58` of its damage (`it_80275640`, `it/ithitbox.c`) through `it_80272460` (`it/itcoll.c`), which takes
+the damage as a `u32`, a whole number, and stales it again by its owner's queue as it stands then (`ft_80089228`).
+States 0 and 2 never call it (`it_8026D62C`, `it_8026E8C4`). Off the disc (`PlSs.dat` article 0's `ItemAttr`, read with
+the investigation's scratch reader, `.cache/debug/wf-f777-itemattr.mjs`): `x58` 0.6, and the fall stepping by `x10`
+0.03 until its speed down reaches `x14` 1.2, where `it_80272860` (`it/it_2725.c`) stops stepping rather than clamping.
+f777's bomb, dropped at 0.77 (3.08), bounced on f776, −1.03 to +0.636 = (1.03 + 0.03) × 0.6, its touch re-made at
+trunc(1.848) = 1 and staled to 0.77. And a touch under 1 explodes nothing: `ftColl_80077C60` (`ft/ftcoll.c`) sets the
+item's `xC34_damageDealt` to the damage's whole number, 0, and `Item_8026A294` (`it/item.c`) runs the damage-dealt
+callback that explodes the bomb (`itSamusBomb_Logic50_DmgDealt`) only where that, or the item's `xC4C` (a field not read
+here), is not 0 — so it stayed in state 1 and went off on its timer at f797 (the review's frame-cache check).
+20260708T165858 f615 is the same bounce, 2.80 re-made at 1 and staled to 0.70. The halves beside them in "Samus's
+charge shot and missile, by their state" are it too, trunc(4s × 0.6) = 2 wherever the drop's factor s is 0.834 or more
+(the note there of 28 Oct 2026); and f777's and f615's launches are the formula's with an item's `d`, the whole
+number of its staled damage, 0 (2c, "Which percent, exactly", the note of 28 Oct 2026).
+
+**The pick.** The 0.77 also needs the table at 0.77 at the drop and the bounce, where it held 0.84. The table pushes a
+projectile's hit by `projectileOf` — the item its owner lost on the frame nearest the victim, else one still beside them
+— and read a Samus bomb as any item. But a bomb's touch (4, `PlSs.dat` article 0, description 0) is one hitbox with one
+hit list through states 0-2 and their bounces — every change among them made with 0x11 (`it_802B4C10`, `it_802B4CF4`,
+`itSamusBomb_Logic50_EnteredAir`), which holds `ITEM_HIT_PRESERVE` (1 << 4, `it/forward.h`), and a bounce re-making
+only the damage — and its explosion, state 3, a new hitbox with a new list: `it_802B53CC` enters it with
+`ITEM_ANIM_UPDATE` alone, and `Item_80268E5C` (`it/item.c`) clears the hitboxes of a state entered without
+`ITEM_HIT_PRESERVE` where the item's `xDC8` flag `x16` is set (the flag's meaning not read; that the list is fresh is
+what f712 and f713 below show), the explosion's then out on the state's first 18 frames ("A Samus bomb's explosion,
+over the 18 frames its hitbox is out", above). A bomb explodes on its touch dealing damage, clanking or meeting a shield
+(`itSamusBomb_Logic50_DmgDealt`, `_Clanked`, `_HitShield`), or on its timer reading 0 or under the frame before
+(`itSamusBomb_UnkMotion_PreProcess`, in the item's Anim, `Item_80269528` at proc link 1, before the hit procs at links
+13 and 14). At f712 a bomb touched the Sheik for 3.36, 4 at 0.84, and exploded, its explosion taking her on f713 for
+3.08, 4 at 0.77 — so the touch had pushed; the table gave both to an older bomb's explosion, 8.9 units off against 11.2,
+which had taken her on f698, its instance already in the queue, and so held 0.84 through f777.
+
+**Built.** In the stale table (`bombPick`, `src/staleMoves.mjs`): a bomb whose touch, or whose explosion, is already
+credited with this victim did not land on them again with it; an explosion past its 18 frames has no hitbox; and a bomb
+first seen already exploded, or exploded on the frame its touch was credited with this victim, is scored as one lost on
+the hit, ahead of every item still there. A credit is booked under the bomb's state the frame before — a bomb new on the
+frame booking its touch, and one whose timer ran out then its explosion (the review's fix, below) — so one that touched
+and exploded on one frame does not bar its explosion's own next hit (the investigation's first build booked the state
+on the frame, and 20250420T145352 f1581 and f2671 lost exact damage); and the fresh bomb's score is what keeps a Samus
+bomb-jumping on a shield to one push — a bomb new and already exploded beside an older live explosion, the record naming
+the new bomb on both frames (20260625T194731 f13299/f13300, 20250420T135055 f6935/f6936, 20230102T173647
+f8447/f8448) — where the two exclusions alone pushed twice. In exact damage (`samusBombBounced`,
+`src/resolveAttacker.mjs`): a Samus's bomb in states 0-2 the frame before that has bounced since its drop is fitted at 4
+at its drop's factor and then trunc(D × 0.6) at the factor at each bounce, in place of 4 at a factor — a bounce read off
+the replay as state 1 landing (1 → 0), or as state 1 kept with a velocity off its fall step by more than 0.002 — but not
+a bomb whose timer read 0 or under the frame before, which explodes fresh on the frame (the replay's expiration timer is
+the item's `0xD44`, `Recording/SendItemInfo.s` in `slippi-ssbm-asm` at 3948055, the decomp's `xD44_lifeTimer`).
+
+**Counted first, in scratch** — the investigation's walks, not the harness. Over the 117 Samus games the record
+scores, both sets (`.cache/debug/wf-f777-bounce.mjs`, its output beside it), 13 bomb hits fit the bounced figure
+exactly, and no bomb that had bounced dealt 4 × s through its touch: the two that fit 4 × s after a bounce
+(20260625T200646 f936, 20260712T171825 f6656) are timer explosions, by the investigation's reading. Walked over every
+hit the harness asks in every game with a Samus, 115 scored and 123 older, blinded as it blinds them
+(`.cache/debug/wf-f777-cost-walk.mjs`): with both, f777 right and 39 and 11 right answers onto exact damage, none off
+it; the pick alone 26 and 10; its two exclusions alone took 7 off exact damage. The bounce without the timer's
+exception withdrew the plain fit from four timer explosions that were right (20260625T200646 f936, 20260712T171825
+f6656, 20221228T183355 f11407, 20220712T193314 f7515). That walk counted a bounce out of state 2 as well; the port
+reads state 1 alone, on the decomp's word only — no checked hit tells the two apart.
+
+**The review of 29 Oct 2026** fixed two things in the pick, each a decomp reading the code had not followed, neither
+shown by the review to change a hit. A bomb whose timer read 0 the frame before is in state 0-2 there and explodes in
+this frame's Anim before any hit lands, and was booked as a touch: it is booked as its explosion now (`bombBoomsNow`;
+20260625T200646's bomb read timer 0 on f935 and took P1 for 3.72 on f936). And a touch credited with a victim made any
+later explosion of that bomb fresh against them for the rest of its 18 frames, where a touch dealing a whole 0 explodes
+nothing — f777's own bomb: each credit keeps the frame it was booked on now (`bombHits`), and an explosion is fresh
+after a touch only where it began on that frame. A reviewer's scratch copy with and without the first fix gave the same
+picks and queues on every frame of 20260715T155526 and 20260712T171825.
+
+**Measured** by the harness with the other readings of the residue investigation of 28 Oct 2026, all on together
+(`.cache/full-rx28` against `.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run
+under each switch alone (`.cache/debug/attr-rx28/join.txt`). The arm, and the re-runs of these two alone, were made
+before the review's two fixes, so they measured the pick without them; with them, the defaults (`.cache/full-rxd`
+against `.cache/full-rx28`, every answer compared) moved one right answer more onto exact damage, 20260625T194731
+f4610, by a timer explosion booked as one (`bombBoomsNow`: re-run with that fix alone reverted, `.cache/debug/rv/`,
+it goes back to the item signature), and changed no outcome; the fresh-bomb test moved nothing. Over the main set the
+arm's one change of outcome was f777, labelled 197,522 / 2, 1 open → **197,523 / 2, 0 open**, answered right by exact
+damage under the two together and under neither alone. The pick alone moved 36 right answers onto exact damage, the
+same player each and the very hits the scratch walk moved: 26 over the main scored set (18 from the item signature, 6
+from move timing, 2 from the projectile rule) and 10 over the older replays (9 from the item signature and 1 from move
+timing; two over 1-600, seven over 600-1700, one over 3000-5356). Among the 26 are f713 of f777's game, and two hits
+these notes had as the table a push short — 20260715T154659 f412 ("Samus's charge shot and missile, by their state")
+and 20260715T155526 f1030 (2e, "Pushes the stale table did not see") — which exact damage now fits; which credit the
+pick changed to get there is not traced. The bounce alone moved 14, the scratch walk's own: the 13 bounced figures over
+the main scored set (12 from the item signature, f615 from the projectile rule) and 20230108T121333 f584 over
+600-1700, from the item signature. The four timer explosions, the shield bomb-jumps above and f1581 and f2671 kept
+their right answers by exact damage in the arm. None of the answers the arm changed over the second set, which has two
+Samus games, was either's, and nothing anywhere turned wrong or open. `SDS_NO_BOMB_PICK=1` and `SDS_NO_BOMB_BOUNCE=1`
+turn them off.
+
+**Not covered.** Both were found on the very hits whose costs they remove, with no held-out Samus set — the second set
+has two Samus games. The bounce is read off the replay's velocity, not the contact: any change of velocity in state 1
+off the fall step reads as a re-make — rightly for a contact `it_80276FC4` re-makes on, a wall's or a ceiling's
+included, but wrongly for one `it_80276D9C` turns down, whose velocity `it_8027781C` has mirrored all the same; no bomb
+that bounced twice was among the hits. Where it applies it stands in for the plain fit, so a wrong bounce reading would
+withdraw a right one; none was seen. `x58`, `x10` and `x14` are written into `resolveAttacker.mjs` off the scratch
+reader, and no script here reads a bomb's `ItemAttr` (as `scripts/read-fighter-attributes.mjs` reads a turnip's `x10`
+and `x14`). A bomb whose Anim is skipped (`Item_80269528`, where its `xDC8` flag `x9` is set — hitlag, by the review's
+reading; the flag's meaning not checked) would not go off on its timer that frame, and neither `bombBoomsNow` nor the
+bounce's timer exception reads the flag. And an item's knockback `d`, the whole number of its staled damage (2c, "Which
+percent, exactly"), is checked only on the bomb hits that note names, and built nowhere.
+
 ### Young Link's bomb: three hits of 2 — shipped
 
 *22 Oct 2026, from the older replays' errors.* 20230102T173136 f213, f216 and f219: a Peach took 2.00 three times,
@@ -4170,6 +4911,9 @@ cycle gives it 6 — but that is not the damage: launched, the ball enters its c
 description makes its hitbox (`it_803F7760` plays description n in state n), and off the disc (`PlMt.dat` article 1,
 the ball by `ftmewtwo.c`) states 1-8 make **3, 5, 8, 11, 14, 17, 20 and 25** — Samus's charge shot's table but for
 17 and 20 where hers has 18 and 21.
+*Description n in state n for states 0-9 only: states 10-17, the ball bursting on the stage, play descriptions 1-8
+again (`it_803F7760` at 79b13a3, re-read 29 Oct 2026; "A launched Shadow Ball deals at most its state's figure",
+below).*
 
 **Counted** (`scripts/probe-shadow-ball.mjs`, every replay): where one of his balls vanished within 25 units of a hit,
 charge c rides in state c + 1 every time it has left his hands, the damage is that state's figure or below it as
@@ -4182,6 +4926,72 @@ f237 and f1681 fixed — exact damage, two fits now, standing aside for the item
 to exact damage from the item rule, the same player each, every one with a launched ball of its answer's beside the
 victim (`.cache/debug/ball-beside.mjs`); nothing turned wrong or open. `SDS_NO_SHADOW_BALL=1` turns it off. Not
 answered: 20220909T005908 f4689, a Fox's electric Shine credited over a ball landing with it on one frame.
+*Answered since (29 Oct 2026; "A launched Shadow Ball deals at most its state's figure", below): the item rule's cap on
+a launched ball is its state's figure, and the two-hit launch names the Fox.*
+
+### A launched Shadow Ball deals at most its state's figure — shipped
+
+*28 Oct 2026, from the older replays' residue.* 20220909T005908 f4689: a Marth took 8.00 and froze 6 as a Fox's Shine
+(state 360, counter 1, the Fox frozen 4 afresh, his `lastAttackLanded` turning to 21) and his teammate Mewtwo's Shadow
+Ball in state 1 (12.3 units off the Marth the frame before, gone on f4689, the Mewtwo's `lastAttackLanded` turning to
+18) landed on him together: 5 + 3, both unstaled — read off the frame cache, the stale factors off the rebuilt tables,
+by the residue investigation (`.cache/debug/wf-f4689-kb.mjs`). `lastHitBy` names the Fox. The item rule, asked before
+the two-hit launch, gave the hit to the Mewtwo, the one owner with an item gone beside the victim: the ball's figure
+(the section above) had gone into exact damage only, kind 112 has no entry in `ITEM_MAX_DAMAGE`, and `reflectedCap`
+left a ball uncapped. It was the one hit the section above left unanswered.
+
+**What the game does.** It credits the hit of the larger knockback and takes that hit's element (`ftColl_8007A06C`,
+`ft/ftcoll.c` at 79b13a3). The Shine's hitbox is 5, weight-set 80, electric (the disc, `getMoveHitboxes`): 79.39 on a
+weight-87 Marth. The ball's, `PlMt.dat` article 1's description 1, is 3, growth 35, base 15, dark
+(`scripts/read-item-scripts.mjs`): 25.49 at 32. The replay bears the Shine out: `attackX` −2.38171124 is 79.3904 ×
+0.03, its launch, and the freeze 6 is an electric 5's, where one hit of 8 freezes 5, or 7 electric. And a launched ball
+deals no more than its state's figure, staled: its state plays the description of its number (`it_803F7760`,
+`it/kinds/itmewtwoshadowball.c` at 79b13a3), each of descriptions 1-8 making one hitbox, 3 to 25. Its reflection
+callback, `it_2725_Logic101_Reflected`, only turns its angle round and enters no state, so a reflected ball keeps its
+live hitbox for the rebuild at the reflector's multiplier (2e, "Reflected projectiles") — read off the decomp, not
+checked on a hit.
+
+**Counted before it was built** — in scratch, by the residue investigation of 28 Oct 2026, not by the harness: copies of
+the resolver without and with the cap (`.cache/debug/wf-f4689-ra.mjs`, `wf-f4689-ra2.mjs`), walked by
+`wf-f4689-walk.mjs`, `wf-f4689-ref-walk.mjs` and `wf-f4689-cost-run.mjs` over every hit of all 24 Mewtwo games — 23 of
+the main collection, every one scored against `lastHitBy`, and one of the second set — blinded as the harnesses blind
+them: 4,763 frames of damage, 83 with one of his balls gone within 23 units of the victim (44 in state 1, 14 in state 8,
+21 in states 2-7, three still in his hands in state 0, one in state 10), the cap read on 9 frames and binding on 3.
+f4689 was the one answer it changed, right; the other two, 20230312T000114 f5798 (16.00) and 20220909T005327 f8357
+(6.00), are answered right by earlier rules either way. The record cannot check it: the second set's one Mewtwo game
+has no ball gone beside a hurt victim.
+
+**Built:** `shadowBallCap`. The item rule's cap on a ball in states 1-8 is its state's figure (`SHADOW_BALL_DAMAGE`),
+read in `reflectedCap` ahead of `ITEM_MAX_DAMAGE`, as a jolt's state is (`pikachuJoltDamage`), any reflections applied
+to it as to every item. On f4689 the cap of 3 turns the 8.00 down (3.46 with the ceiling's slack), the item rule stands
+aside, and the two-hit launch names the Fox. State 0, a ball still in his hands, stays uncapped: one at charge 7 the
+frame before dealt 24.25 (20230311T234646 f3120). The review of 29 Oct 2026 read the change against the decomp — the
+state table, the launch into charge + 1, the burst, the reflection callback — recomputed the two knockbacks and the
+launch, and changed nothing in it.
+
+**Measured** with the other readings of the residue investigation, all on together (arm rx28 against arm shtx, 29 Oct
+2026: `.cache/full-rx28`, `.cache/full-new-rx28` and `.cache/precision-*-rx28.txt` against their shtx counterparts),
+every changed answer re-run under each switch alone (`.cache/debug/attr-rx28/join.txt`): f4689 fixed over the older
+replays at walk indices 3000-5356, P3 by the item rule to P1 by the two-hit launch — of the 768 answers the readings
+changed, the one this alone gives; it moved no right answer between methods and changed nothing over either scored set,
+and nothing anywhere turned wrong or open. `SDS_NO_BALL_CAP=1` turns it off, and `SDS_NO_SHADOW_BALL=1` with the figure.
+
+**Not read, and not covered.** One hit carries it, scored against `lastHitBy`, not the record. States 9-17 stay
+uncapped. Re-read for this section (29 Oct 2026, the decomp at 79b13a3 and the disc): state 9 is the forward throw's
+ball by the decompilers' names — `it_802C519C` enters it, called through `ftMt_SpecialN_Shoot` (`ftmewtwospecialn.c`),
+which `ftCo_ThrowF_Anim` calls (`ftCo_Throw.c`) — and description 9 makes one hitbox of 1, angle 54, growth 100, base
+40; states 10-17 are the ball bursting on the stage (`it_802C5E5C`, run where a flying ball meets a floor, ceiling or
+wall, `it_802C4F50`), charge + 10, whose entries in `it_803F7760` play descriptions 1-8 again, the hitbox's scale times
+the article's attribute +24, 1.5. So a burst would deal its charge's figure again — inferred from the table; one hit
+of the scratch walk fits it (20230311T233838 f5749, 2.94 beside a ball gone in state 10, under its description's 3,
+answered right by the item rule either way). The cap is a ceiling, not the game's choice between hits: beside a ball
+whose figure admits the frame's whole damage the item rule still names the ball's owner without weighing knockback —
+read off the rule, not counted. The cap is read only in `reflectedCap`: with `SDS_NO_PROJECTILE_DAMAGE=1` a ball is
+uncapped as before. The item-owner rule, which reads `ITEM_MAX_DAMAGE` alone, counts no ball at all: an unlisted kind
+gives it 0, and it names only an owner whose items give more (`resolveViaItemOwnerSignature`). Kirby's copied ball is a
+kind of its own (`It_Kind_Kirby_MewtwoShadowBall`, `it/forward.h` at 79b13a3), with no figure in the resolver. And
+Samus's charge shot, whose states carry its levels the same way, is still capped at 25 in every state in the item rule
+(`ITEM_MAX_DAMAGE[94]`); not touched.
 
 ### The Ice Climbers' Ice Shot, by its speed — shipped
 
@@ -4209,6 +5019,24 @@ moved to exact damage from the item rule, the same player each, four of them ove
 block of its answer's beside the victim (`.cache/debug/ice-beside.mjs`); nothing turned wrong or open.
 `SDS_NO_ICE_SHOT=1` turns it off. Not answered: 20220327T010253 f197, 2.49 from a block slowed to 0.13 — 3 at 0.83 —
 with a Sheik's needle vanishing beside it, 3 too.
+
+> **Superseded in part (29 Oct 2026, by 2e, "A hit on a shield freezes the shielder, who landed nothing").** f197 was
+> answered, wrongly, by the contested signature (`.cache/answers-older-shtx`): the Fox's only signature in its window
+> was his shield's freeze on the frame — Guard to GuardSetOff, a fresh freeze of 4, unhurt; the hit on the shield, it
+> is inferred, the climbers' other block's, 10 units off and turning on the frame after (the residue investigation of
+> 28 Oct 2026, off the frame cache, `.cache/debug/frame-dump.mjs`; `wf-f4718-ref-walk.txt`) — read as his landing.
+> Refusing that reading alone leaves the hit open, the launch rule not answering there; with the climbers' instances
+> told apart it is right by exact damage, the table holding Nana's pushes (`climber-instances`, `src/staleMoves.mjs`)
+> — both measured in the rx28 arm against shtx, each changed answer put to the readings that give it alone
+> (`.cache/debug/attr-rx28/join.txt`, and `guard-not-landing.json` beside it).
+
+> **Superseded (28 Oct 2026, the residue investigation; answered 29 Oct 2026).** The needle is why the item rules stood
+> aside — two owners' items gone beside the victim — but it does not fit: made at its Sheik's 0.91, it deals 2.73, and
+> the block at the table's 0.91 for the climbers' Ice Shot 4.55 or 2.73 (`.cache/debug/wf-f197-probe.mjs`, scratch). The
+> 0.83 is the game's: the climbers' blocks had landed at f24 (Popo's) and f34 (Nana's), each pushed under its own
+> climber's instance, where the stale table gave Nana's block Popo's and so held one Ice Shot, 0.91. Answered since by
+> exact damage, wrong to right (2e, "Nana's own attack instance, her throw read off her, and a Blizzard puff spent
+> unseen").
 
 ### A needle beside a fighter frozen for the damage — shipped
 
@@ -4528,6 +5356,12 @@ smash charge model above reads the charge for the damage only; no launch rule ap
 > both credited by the record to the Kirby. Measured (`.cache/full-ks`, `.cache/precision-*-ks.txt`):
 > labelled 197,429 / 31, 65 open → **197,431 / 30, 64 open**, those two and no other answer anywhere —
 > replays 1-600 and the older replays the same, answer for answer.
+>
+> **Since** (29 Oct 2026): a move that is not a special sets its hitboxes' damage as it runs too. A Link's or Young
+> Link's down aerial that lands has every hitbox cleared, and where it landed before its frame 60, thirty animation
+> frames on its anim callback re-makes three through `ftColl_8007ABD0` with ext_attr figures off the disc — 6, 8, 8 and
+> 8, 9, 9, where the script has 19, and 17 to 21, out from its frame 16 to 64 (`ftlinkattackair.c` at 79b13a3). Exact
+> damage reads them (`dairRearm`; 2e, "A Link's down aerial, cleared as it lands and re-made thirty frames on", below).
 
 ### The damage on the frame the move is on — shipped
 
@@ -4568,6 +5402,10 @@ reading it one on, cost a Jigglypuff forward aerial, frozen on its frame 8 and h
 read as the 7 (20221227T203714 f7965). `counterOneFrameOn` holds it. The hit-frame tests' own
 projection (`isOnHitFrame` asked of the state one frame on) still adds the frame regardless; that is
 not measured.
+*Since (29 Oct 2026), move timing's narrowing to a candidate on a window asks it so too, of a fighter hit on the frame
+(2e, "A fighter hit mid-attack had their hitbox out for that frame's collisions"): on none of the 20 answers that
+changed was the projected fighter frozen the frame before, the two counters agreeing on each (the port's scratch check,
+`port-frozen.mjs`); the rest is not measured.*
 
 **Measured** as `SDS_EXPERIMENTS=window-damage` (`.cache/full-wd`, `.cache/precision-*-wd.txt`) and
 made the default with the frozen counter held (`.cache/full-wdd`, `.cache/precision-*-wdd.txt`), every
@@ -4618,6 +5456,106 @@ which the whole move's other windows had let in:
   (the grabber hit on its frame 6, `lastAttackLanded` unchanged). **Not understood.**
 
 The ledger: 97 → **94** (`.cache/ledger-full-wdd.txt`); not understood 4 → 2.
+
+> **Since** (29 Oct 2026): the windows are the script's, and one move's callbacks overrule them. A Link's or Young
+> Link's down aerial clears every hitbox as it lands and, where it landed before its frame 60, re-makes three thirty
+> animation frames on with figures of its own, out past the window's end, 64, where it landed on its frame 35 or later;
+> until then, and after a landing past 60 puts the move back to 60, nothing is out where the window is open
+> (`ftlinkattackair.c` at 79b13a3). Exact damage reads that in place of the windows (`dairRearm`); move timing and every
+> other rule still read the script's (2e, "A Link's down aerial, cleared as it lands and re-made thirty frames on",
+> below).
+
+### A Link's down aerial, cleared as it lands and re-made thirty frames on — shipped
+
+*28 Oct 2026, from the older replays' residue.* 20220602T192603 f7007, over replays 3000-5356: a Link's down aerial
+landed on a Sheik on its frame 34 for 19.00, the Link freezing 9 and his y speed standing at 1.33; on its frame 64,
+thirty animation frames on, the Donkey Kong beneath took 5.46, freezing 4, as a Jigglypuff's neutral aerial hit the
+Link, and `lastHitBy` names the Link. Move timing gave it to the Jigglypuff: the script has the Link's 19 out on 64, and
+no stale factor takes 19 to 5.46 (19 × `STALE_DAMAGE_FLOOR` is 10.45). 5.46 is 6 at the down aerial's 0.91, and the
+script's figures for the move are 22, 20 and 19.
+
+**Off the decomp** (`ft/kinds/ftLink/ftlinkattackair.c` at 79b13a3, which Link and Young Link both run, by
+`ft/kinds/ftCommon/ftCo_AttackAir.c`'s `decideFighter`). `ftLk_AttackAir_Enter` gives the down aerial a `deal_dmg_cb`,
+`lwOnHit`, and an `anim_cb`, `lwOnAnim`. `lwOnHit` clears every hitbox the fighter has out (`ftColl_8007AFF8`), sets his
+y speed to ext_attr +0x4C and a countdown to +0x50, and past frame +0x54 − +0x50 puts the move back to that frame
+(`Fighter_ChangeMotionState`, into the same state). `lwOnAnim` takes the animation's rate off the countdown and, where
+it runs out with the move short of +0x54, re-makes hitboxes 0-2 (`lwDoAnimHitCapsule`): `ftColl_8007B064` turns each
+back on with its victims forgotten, and `ftColl_8007ABD0` writes +0x58, +0x5C and +0x60 as their damage, a whole number
+staled by `ft_80089228` as the table stands then — the landing's own push in it. `lwDoAnimHitCapsule` makes only those
+two calls, so the rest of each hitbox, its angle and knockback among it, is taken to be as the script made it — inferred
+from the code; no launch was checked against it. Off the disc (`scripts/read-fighter-attributes.mjs`, `PlLk.dat` and
+`PlCl.dat`, re-run 29 Oct 2026): 1.33 and 30 for both, and 6, 8, 8 for Link, 8, 9, 9 for Young Link. +0x54 is 0 there,
+set at load to action 72's animation length (`ftLk_Init_OnLoad`, `ftCl_Init_OnLoad`), 90 off the action-72 figatrees of
+`PlLkAJ.dat` and `PlClAJ.dat` — read in scratch by the residue investigation (`.cache/debug/wf-f7007-ref-anim.mjs`), not
+by a script here. The script itself (subaction 72, `scripts/dump-subaction.mjs`, re-run 29 Oct 2026) makes the three
+hitboxes on 13 — Link's 22, 20, 20, Young Link's 14, 14, 16 — sets them to 19, 19, 19 and 17, 17, 21 on 16, and clears
+them on 65.
+
+**So a landing leaves nothing out for thirty animation frames**, then the re-made figures, where the script's windows
+have its own figures out from 13 to 64 and nothing after. The countdown stands still while the fighter is frozen:
+`Fighter_procAnim` (`ft/fighter.c` at 79b13a3) runs `anim_cb`, as it runs the script, only under `!x2219_b5`, outside
+hitlag. Re-made before the script's clear on 65, the hitboxes go with it; re-made on 65 or later, they stay out until
+they land, which clears them again, or the move ends. On 65 itself the clear runs first, since `Fighter_procAnim` runs
+the script (`ftAnim_8006EBA4`: `ftAnim_8006E9B4`, then `ftAction_80073240`, `ft/ftanim.c`) before `anim_cb`, and at a
+whole rate a command runs on the update the counter reaches its frame (2d, "A throw's shots fired by its script's own
+timer"). A landing past 60 puts the move back to 60, and from there nothing is out: `Fighter_ChangeMotionState` puts
+back the state's own callbacks — the common table's entry for 69 (`ft/ftmotionstates.c`) has `ftCo_AttackAir_Anim` —
+and no `deal_dmg_cb`, so `lwOnAnim` does not run again, and it runs the script on to 60 through `ftAction_80073354`,
+whose command table (`ftAction_803C07AC`, `ft/ftaction.c`) has `ftAction_800715EC`, which skips the command, in hitbox
+creation's place. A landing on 60 itself is not put back (`lwOnHit` tests `>`), and its countdown would run out on 90,
+past the move's last frame, 89 (`getMoveDamageWindows`' `totalFrames`). And a fighter hurt on the frame his hitbox
+lands, phantom-hit, or whose hitbox meets a shield as well runs no `deal_dmg_cb` — `Fighter_procCollResolve`'s else-if
+chain ranks each above a landing, and a fourth, `dmg.int_value`, which this project has not identified — so that
+landing neither bounces him nor puts the move back.
+
+**Counted first**, in scratch by the residue investigation (`.cache/debug/wf-f7007-ref-census.mjs`, its output in
+`wf-f7007-ref-census.txt`; the 126 replays with a Link or Young Link across both collections, the record or `lastHitBy`
+as the truth): 349 bounces — a frame in the down aerial at y speed 1.33 and frozen, the frame before not both — and 36
+hits credited to the fighter after one in the same down aerial, the fighter still in it on the hit's frame. A second
+census that reads a fighter hurt out of it on that frame as well (`-census2.mjs`, its output not kept) counted 32 of the
+re-made figures: the first census's 31 and f7007, by the review of 29 Oct 2026's account of its run. Those 32 were each
+at a factor of the re-made figures, 30 or more animation frames after the bounce, 15 at exactly 30; none was of the
+script's. Each landed on its move's frame 64 or before, or showed the move put back to 60 — ten did, eight of them from
+65 on. The other five came within seven frames of their bounce: three 2.00s and a 3.00, none a figure of the down aerial
+at a stale factor, and an 8.50, a phantom's half of the script's 17 landing as its freeze ran out, the Young Link still
+frozen from the bounce (20230102T164525 f2672; 2e, "The damage on the frame the move is on"). No hit counted was of a
+re-make on 65 — the nearest, 20220602T182253 f7969, followed a bounce on 36 — so the order on 65 is read off the decomp,
+not seen.
+
+**Built:** `dairRearm` (`src/resolveAttacker.mjs`), which exact damage alone asks, for the players group. For a Link or
+Young Link in the down aerial (69) who has bounced in it — looked for back from the frame before the hit to the state's
+start, or to a counter falling on any frame that is not a bounce, which starts a new down aerial; the latest bounce only
+— it gives nothing until thirty animation frames after the bounce, then the re-made figures, and nothing from 65 on
+where they were made before it. Where the hit's own frame shows a fresh bounce, the move's frame is read off the frame
+before, one frame on, as a landing past 60 shows the move put back. Its verdict stands in for the script's figures, and
+for the script's window where the general path asks for a hit frame.
+
+**The review of 29 Oct 2026** found the verdict asked after exact damage's hit-frame test, which reads the script's
+window, 13 to 64: a re-made hitbox landing on 65 or later where nothing puts the move back — its fighter hurt on the
+frame, phantom-hit, or his hitbox on a shield as well — was turned away before the verdict was asked, though the reading
+says those hitboxes stay out. The verdict now stands in for the window. No hit counted above is of that shape, but
+f7007 is a trade on a re-made hitbox, and its bounce one frame later would have put it there. The review's two
+provenance notes — the clear on 65 running before the re-make, and the run on to 60 making no hitbox — were checked
+against the decomp at 79b13a3 on 29 Oct 2026, as above, and are cited in the code.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (`.cache/full-rx28`
+against `.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run under each alone
+(`.cache/debug/attr-rx28/join.txt`): f7007 fixed, from the Jigglypuff by move timing to the Link by exact damage, and 31
+right answers moved from the freeze rule to exact damage, the same player each — 4 over the main collection's scored
+replays, 10 over the second set and 17 over the older replays; nothing anywhere turned wrong or open. The
+investigation's scratch net over the 117 games with a Link or Young Link (`.cache/debug/wf-f7007-cost-ra.mjs`) had found
+the same. That arm ran before the review's change, which reaches only a re-made hitbox landing on 65 or later with no
+put-back shown, none of the 32; the defaults with it (`.cache/full-rxd` against `.cache/full-rx28`, every answer
+compared) moved nothing it reaches. `SDS_NO_DAIR_REARM=1` turns it off.
+
+**Not read, or not covered.** Only exact damage asks `dairRearm`; no other rule knows of the re-made hitboxes. Move
+timing still reads the script's windows: through the thirty frames after a landing, and on 60 to 64 after a put-back, it
+weighs the script's figures where nothing is out, and on 65 or later, where a re-made hitbox may be, it weighs nothing —
+the investigation's named risk, not built. A re-make on exactly 65 is read off the decomp, never seen. A replay that
+records no `selfInducedSpeeds` or `hitlagRemaining` shows no bounce, and there the reading asks nothing (the review;
+every down-aerial frame of a Link or Young Link in the 126 replays carries `selfInducedSpeeds`, the census). The 90 is a
+scratch reading the code does not use; the move's last frame, 89, rests on the disc's `totalFrames` and, by the port's
+own report of 29 Oct 2026 (its script not kept), on three exits to a fall over twenty Link games, each from 89.
 
 ### Pushes the stale table did not see — shipped
 
@@ -4698,6 +5636,11 @@ shield's and the phantom's, both guarded since; how many others the 433 hold is 
 > over the 18 frames its hitbox is out", 23 Oct 2026). And f2493's push (23 Oct 2026): a laser of the Falco's that
 > landed on f916 beside a Jigglypuff's aerial, both on his teammate, the record naming the aerial — "A shot as the
 > second of two hits on one frame", below.
+> *And f1030's factor, read since (29 Oct 2026):* with the stale table's pick of a bomb (2d, "A bomb's bounce re-makes
+> its hitbox") exact damage fits it, 4 at 0.66, as it fits f1002, f1003, f1014 and f1015 before it in that game
+> (`.cache/debug/attr-rx28/join.txt`), so the push the table lacked there is one the pick restores (inferred from the
+> fit, not traced); the investigation's trace has the table as it stood taking an older bomb's explosion over the
+> record's bomb on f1014, f1015 and f1030 itself (`.cache/debug/wf-f777-tablepick2.txt`).
 
 ### A shot landing as its shooter freezes on a shield — shipped
 
@@ -4750,10 +5693,23 @@ did not already hold): where the rebuilt `x2094` is empty, the field turns on 23
 victim hit, 1,927 of 1,930; where it holds another, it turned on 552 of 1,192 — the rebuild's clearing is not yet the
 game's, and nothing reads it.
 
+> **Superseded in part (29 Oct 2026, by the review of the residue investigation's readings, off the decomp at
+> 79b13a3).** The "for `ftCommonData` `x4CC` frames" above is `x4CC` of the victim's own steps, not frames. `x2098` is
+> the victim's: set to `x4CC` as they leave hitstun (`Fighter_ChangeMotionState`, `ft/fighter.c`; `ftCo_8008F744`,
+> `ftCo_Damage.c`) and counted down only in their own `ftColl_800764DC`, which `Fighter_procAnim` calls for a fighter
+> only on a frame they are neither frozen (`x2219_b5`) nor asleep, as it calls the attacker's, which clears `x2094`. So
+> a last victim frozen just after leaving hitstun can stay in `x2094` more than two frames. The rebuild above already
+> counted it down only on the victim's unfrozen frames (`.cache/debug/x2094-emulation.mjs`, read 29 Oct 2026): the
+> simplification is this paragraph's, not the rebuild's. "A Vanish that lands on nobody leaves its owner's record
+> standing", below, reads it.
+
 **Built:** a push for a shooter not pushed on the frame and not frozen afresh, whose `lastAttackLanded` turned to a
 shot's move, one of whose shots of that move vanished on the frame within `VANISHED_PROJECTILE_RADIUS` of a fighter
 hurt on it whom the record credits to somebody else (`staleSecondShot`). A needle that bounces stays in the item
-list, so it reads the shots that vanish on their hit. With it the Falco's table holds [18, 54, 21, 13, 18] at f2493,
+list, so it reads the shots that vanish on their hit. *Read since (29 Oct 2026; "A needle that lands vanishes two
+times in three", below): a needle bounces only one landing in three and is destroyed on its hit the other two, and this
+rule's code reads such a needle as it reads a shot (read off `src/staleMoves.mjs`, not measured on needles).* With it
+the Falco's table holds [18, 54, 21, 13, 18] at f2493,
 0.86 — the 2.58 his laser dealt — and f1694's 0.94.
 
 **Measured** on the lasers first (`.cache/debug/laser-stale-arms.mjs`, every one of the 4,392 games with a Fox or a
@@ -4766,6 +5722,81 @@ needle-body, each changed answer put to its change), every answer compared: f249
 item, needle and projectile rules, the same player each: 46 over the scoreable replays, 17 over replays 1-600, 80 over the
 older ones; nothing anywhere turned wrong or open. Made the default (`.cache/full-ssnd`); `SDS_NO_STALE_SECOND_SHOT=1`
 turns it off.
+
+### A Vanish that lands on nobody leaves its owner's record standing — shipped
+
+*28 Oct 2026, from the older replays' residue (the residue investigation; `.cache/ledger-older-ptxd.txt` classes it
+guessIdle).* 20230110T212613 f7167, scored against `lastHitBy` (walk index 1256): a Falco took 12.00 and froze 7, one
+hit's freeze, as a Jigglypuff's forward aerial froze the Jigglypuff 7 afresh and unhurt, her `lastAttackLanded`
+turning 17 → 14 (`FtMoveId_AttackAirF`); and a Sheik's Vanish appeared on the frame 19.3 units off the Falco's feet
+and 10 below them, the Sheik's `lastAttackLanded` standing at 2, the jab that had landed on the Falco 132 frames before
+(f7035). The Falco was out of hitstun from f7059, and nobody but the Jigglypuff, whom the Falco hit on f7121, was in
+hitstun since, on f7121-f7126 (read off the frame cache, 29 Oct 2026, as the investigation's
+`.cache/debug/wf-f7167-lastland.mjs` and `wf-f7167-ref-flags.mjs` read it). `lastHitBy` names the Jigglypuff. The
+item signature, which credits a Vanish new on the frame within `ITEM_SIGNATURE_RADIUS`, 20 units, of the victim's feet
+(`ITEM_HIT_SIGNATURES`, kind 85, `new->0`), gave the hit to the Sheik; no rule asked before it answered.
+
+**What the game records.** The explosion is an article of its own — Sheik's article 2, `It_Kind_Seak_Vanish` in the
+item list `ft/kinds/ftSeak/ftseak.c` registers at 79b13a3 — with one hitbox, 12, size 10.16, fire, on bone 0 at the
+item's root, cleared on its frame 14 (`scripts/read-item-scripts.mjs`, `PlSk.dat` article 2, off the disc). The
+signature reads only that one appeared near the victim, so it cannot tell one that missed from one that landed. The
+owner's record can. An item's hit on a fighter books the item's attack id to its owner through `ftColl_8007646C` →
+`ftColl_800763C0` (`ft/ft_0763.c` at 79b13a3), into the owner's `x208C`, the replay's `lastAttackLanded`, wherever the
+owner's last victim, `x2094`, is empty or the fighter now hit, a repeat of the move on the same victim leaving the id
+as it was (2e, "A shot as the second of two hits on one frame"); and a Vanish carries its owner's attack id from its
+spawn — `it_8027B070` (`it/it_279C.c` at 79b13a3) copies the fighter's `x2068_attackID` into the item's
+`xD88_attackID` — the up special's, `FtMoveId_SpecialHi`, 20 (`src/data/move-ids.json`). So a Vanish that landed
+reads 20 on its frame wherever `x2094` was empty or held its victim. `x2094` is cleared in the owner's own
+`ftColl_800764DC` once the fighter it holds is out of hitstun (`x221C_b6`, flags byte 4 `0x02`) and that fighter's own
+`x2098` — set to `ftCommonData` `x4CC`, 2 off the disc, as they leave it (`Fighter_ChangeMotionState`, `ft/fighter.c`;
+`ftCo_8008F744`, `ftCo_Damage.c`) — has counted down to 0 in their own `ftColl_800764DC`; and `Fighter_procAnim`
+calls that for a fighter only on a frame they are neither frozen (`x2219_b5`) nor asleep (`ft/fighter.c` at 79b13a3),
+the owner and the last victim alike.
+
+**Counted first, in scratch** (the investigation, `.cache/debug/wf-f7167-vanish.mjs` and `wf-f7167-ref-converse.mjs`:
+every Vanish's first frame in the Sheik and Zelda games of the second set and the main collection's walk indices
+0-2999). Every Vanish hit the record or `lastHitBy` gives its owner read 20 on its frame, **774 of 774**; f7167's
+Sheik read 2. Both checks of the proposal found that `x2094` can hold a Nana: 20230102T162845 f2887, the climbers' Nana
+took 12.00 and froze 7 as the Sheik's `lastAttackLanded` turned 7 → 20.
+
+**Built** (`vanishLandedOnNobody`, asked in `resolveViaItemSignature` once a Vanish is within its radius): a Vanish new
+on the frame, its owner's `lastAttackLanded` there known and not 20, with no fighter but the victim and the Sheik — the
+players and the Nanas, a victim's own Nana counted — in hitstun on any of the three frames before, landed on nobody,
+and the signature passes it over. Flags the replay lacks are read as hitstun, and a `lastAttackLanded` it lacks keeps
+the Vanish. The three frames stand in for the clear: they are what an unfrozen last victim and an unfrozen owner need
+— `x2098` set on the frame E the victim leaves hitstun and 0 by E+2, `x2094` cleared by E+3 at the latest, by the order
+the fighters step, before frame N's collisions wherever E ≤ N−3 (read off `Fighter_procAnim` at 79b13a3 by the review
+of 29 Oct 2026, which changed nothing in this rule's code). Netted in scratch before it was built
+(`wf-f7167-cost-walk.mjs`, over copies of the resolver built by `wf-f7167-cost-make.mjs`), over every scored hit on a
+new Vanish's frame of the main collection's 543 recorded Sheik and Zelda replays, the second set's 129 and the older
+replays at walk indices 600-1700, and every item-signature answer of the older ones outside them: one answer changed,
+f7167's, wrong to P1 by move timing. On four more scored hits the gate passed over a Vanish whose owner the record or
+`lastHitBy` does not name, and exact damage, asked first, answered them either way (20221212T174301 f4017,
+20221228T174728 f4001, 20260730T154646 f5352, 20250416T203936 f631; the cost walk's rows, and checks made as it was
+ported). Those copies read only the players; the Nanas, added as it was ported, can only pass over fewer — counted in
+scratch as it was ported, over the 56 games with a Sheik or Zelda and the climbers, 26 Vanish-victim pairs the rule
+keeps where the copy passed over, none with its victim hurt.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (arm rx28 against
+arm shtx: `.cache/full-rx28`, `.cache/full-new-rx28` and `.cache/precision-*-rx28.txt`, each against its shtx copy),
+every changed answer re-run under each reading alone (`.cache/debug/attr-rx28/join.txt`): of the 768 answers that arm
+changed, this reading alone gives one, f7167's — the older replays' error at walk indices 600-1700 fixed, P2 by the
+item signature to P1 by move timing, as `lastHitBy` has it — and the arm turned nothing anywhere wrong or open.
+`SDS_NO_VANISH_LANDED=1` turns it off.
+
+**Not read, or not covered.** The three frames are not the clear itself, and four of its borders are unchecked: a
+fighter leaving hitstun just on the window's edge, raced against a landing on the hit frame; an owner frozen through
+the window, whose own step does not run to clear `x2094`; a third fighter frozen in the frames after leaving hitstun,
+whose `x2098` stands still while they are, so that `x2094` can hold them many frames past the window; and `x2094` set
+on frame N itself, by another of the owner's hits landing on another fighter before the Vanish's, which frames N−3 to
+N−1 cannot show (by the review's reading, a fighter knocked into a damage state there shows it on that frame's post —
+the Falco's does on f7167 — and a flinchless one only as a fresh freeze; neither is read). The first two were named as
+it was ported, the last two by the review of 29 Oct 2026, off the decomp. Each would leave `x2094` holding a fighter
+the gate does not see, and pass over a Vanish that landed; none turned up among the 774. By the same code, another of
+the owner's hits on the victim booked after the Vanish's on its frame would turn the 20 to its own move
+(`ftColl_800763C0`) — read, not checked on any hit; in what order the game books one frame's hits is not read here. A
+Zelda transformed into Sheik was not checked apart from the rest, and the keep on a missing `lastAttackLanded` is
+defensive: it changed nothing where it was checked.
 
 ### The holder transfer, modelled and shipped
 
@@ -5027,6 +6058,10 @@ its frames:
 - **A held victim** (20220909T004852 f9394, held by a Sheik in her forward throw the frame
   before) taking a Mewtwo's 9 × 0.92 = 8.28 and 2.00 more, freezing 5, an 8's freeze. The split
   leaves a held victim alone; the 2.00 is not identified.
+  *Since (29 Oct 2026; "Two hits on a held fighter, every one halved but the holder's", below): the split is asked of a
+  held victim too, from the held branch with its one holder. Whether that reaches f9394, whose holder was in her forward
+  throw the frame before, is not read; f9394 is answered right by `release-and-hit` in `.cache/answers-older-shtx` and
+  `.cache/answers-older-rx28` alike.*
 - **A data gap** (20230115T225827 f1235): 26.35 credited to a Luigi, freezing 7 — the largest
   hit 12 to 14, so a Sheik forward aerial's 13 × 0.95 = 12.35 and 14.00 more. The Luigi's state,
   352 (move 19, an up special, by `src/data/move-ids.json`), has no hitboxes in the data.
@@ -5043,6 +6078,94 @@ at 1.15. **Still the user's choice.**
 > victims, are answered by the split now, ahead of move timing; the other four stand. The ceiling
 > has not been re-measured since.
 
+### A two-hit launch points the credited hitbox's way — shipped
+
+*28-29 Oct 2026, from the older replays' two hits on one frame.* 20230107T213315 f7823, over replays 600-1700 and scored
+against `lastHitBy` (the older residue's twoHits error at `ptxd`, `.cache/ledger-older-ptxd.txt`): a grounded Jigglypuff
+took 13.65 freezing 5 — a Sheik's forward tilt, 6.65, and her teammate Marth's air Shield Breaker, 7.00, the freeze the
+7's — and was launched (1.1871, 4.1400), 74.00 degrees, 143.56 knockback read back off the speed. Both hits fit the
+speed, the Marth's base-40 tip giving the same knockback as the Sheik's hitbox, so the two-hit launch ("Two hits on one
+frame, settled by the launch", above) declined, the split tied, and move timing named the Marth through Shield Breaker's
+charged ceiling. The Sheik's hitbox is at 74; the Marth's are 361, which at 143.56 knockback is 44 or 45.
+
+**What the game does**, read off the decomp at 79b13a3. `ftColl_8007A06C` (`ft/ftcoll.c`) credits the frame's largest
+knockback, strictly, and takes the launch's angle off that entry's own hitbox (`kb_angle`), so a candidate none of whose
+speed-fitting hitboxes points the way the victim went did not win the credit. Where a hitbox points is `ftCo_8008DCE0`'s
+(`ftCo_Damage.c`): the angle `ftCo_Damage_CalcAngle` gives it — its own, or for 361 8a's Sakurai angle, ramp included —
+at `kb_applied`, the knockback after the victim's crouch or smash charge (`ftCo_Damage_CalcKnockback`), which the
+launch's speed is made of at `x100`'s 0.03 a unit (off the disc), so it is read back off the recorded speed; x is signed
+by the sides the fighters are on (8c), so the angle is read unsigned; and the air cut changes the speed only. Besides
+the combine with what is left of an old launch (2c), three things turn a launch off its hitbox's angle. A grounded
+victim's launch pointing along or into the floor (`lbVector_Angle` of the floor's normal and the launch, 90 degrees or
+more) bounces at tumble where it points more than `x1E8`'s 10 degrees into it, and below tumble is laid along the
+floor, `CalcVel(normal.y x, −normal.x x)` — up a floor rising the way the victim went, above its hitbox's angle. An ice
+hitbox's angle is turned halfway to straight up (`calcAngle`) from knockback level 2: `kb_level_base`, the knockback
+times `x154`'s 0.4 at or above `x15C`'s 21, so from 52.5 (both off the disc by `scripts/read-ftcommondata.mjs`). And a
+cape's launch is a fixed speed along its hitbox's angle, laid along the floor for a grounded victim (2c, "What the game
+does to a launch after the formula").
+
+**Counted first, in scratch, on the sketch it was built from** — 361 at 0, 44 or 45, no floor, cape or ice — by the
+residue investigation of 28 Oct 2026 (`.cache/debug/wf-f7823-rb.mjs` and `-pop.mjs`; the cost check's
+`wf-f7823-cost-ra.mjs` and `-walk.mjs`, every answer of the `ptxd` answers files re-asked; the refute check's
+`wf-f7823-ref-angle.mjs`). Over both scored sets, older 1300-1700 and nine older replays of 600-1300, two answers
+changed: f7823 wrong to right, and 20230406T154039 f6480 the split's to this rule's, the same player. Of 129 frames
+where more than one candidate fit the speed, 92 had the old launch spent; there the angle never dropped the scored
+attacker and left one on 32, the scored attacker every time, 30 of them answered right earlier in the chain, nearly all
+by exact damage. Older 0-600 and 3000-5361 were not walked, and 600-1300 only for the rule's firings. Over main
+1700-2060, the record the truth, the sketch ruled out the credited attacker's own speed-fitting hitbox on 22 of 32,743
+clean launches: 14 laid along a floor at 11.77 degrees, 5 on the Sakurai ramp, 3 a cape on a grounded victim (one also
+on the floor), and one not understood — which is why the floor, the ramp and the cape are in the rule.
+
+**Then by the port** (29 Oct 2026, scratch too, in `.cache/debug`: `ramp-check.mjs`, `slope-probe.mjs`,
+`stage-ids.mjs`, `angle-walk.mjs`, `port-rule.mjs` and `whole-game.mjs`). The ramp, at the recorded speed's
+knockback, reproduces all five ramp launches to 0.001 degrees. The floors were read off recorded launches, not off any
+stage's geometry: over a tenth of the main collection (538 replays), the launches below tumble pointing above every
+hitbox of their `lastHitBy` attacker's move sit at 11.77 — Yoshi's Story's (stage 8, read off the Game Start for two)
+— or at a whole 44, 45 or 50, a hitbox's angle, `lastHitBy` presumably naming another fighter (not checked); and on the
+second set seven were laid along Pokémon Stadium's floors (stage 3) at 18.43 to 45.00, the victim grounded on the hit
+frame (the post-frame's `isAirborne`, read with the stage by `stage-ids.mjs`). The 45.00, which sets the bound, is
+one hit: 20261020T161505 f11592, a Fox's Shine at 0 on a Mario. With that bound, the refute check's population (main
+1700-2060 and the second set, 57,870 clean launches) rules the credited attacker's hitbox out twice, against the
+sketch's 68, and nowhere the sketch did not; on the 94 tied frames both checks listed it fires on 33 of the sketch's
+34, the scored attacker each time.
+
+**Built**, in `resolveViaTwoHitLaunch`: where more than one candidate fits the speed and the victim's old launch is
+spent, a candidate stays only if one of its hitboxes both fits the speed alone (`launchModelFits` on that hitbox) and
+points the way the victim went — within a degree of its angle, or, below tumble, anywhere from a degree under it up to
+`STEEPEST_FLOOR_DEGREES` and a degree; a hitbox into the floor, an ice one or a cape's is never ruled out. One left is
+credited. 361 is allowed both 45 and the grounded figure, the victim's being grounded not read (`SAKURAI_AIR_DEGREES`,
+`sakuraiGroundDegrees`). The rule asks only where it left the frame open before, so it changes none of its old answers,
+and it goes ahead of the split and move timing there; under `SDS_NO_LAUNCH_MODEL=1` it stands aside. The review of
+29 Oct 2026 found no defect in the code; two of its provenance notes were checked against their sources and taken into
+the comment — the 45 resting on one hit, and the ice turn gated on the knockback level, not a damage level.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (arm rx28 against
+shtx: `.cache/full-rx28` and `.cache/full-new-rx28`, and the older replays' `.cache/precision-*-rx28.txt`), every
+changed answer re-run under each switch alone (`.cache/debug/attr-rx28/join.txt`): twelve of the changed answers were
+this switch's, each given by it alone, every one on the older replays scored against `lastHitBy` and none on either
+scored set. f7823 is fixed. Eleven right answers moved to the two-hit launch, the same player each: nine from the
+two-source split — 20221217T212434 f7435 and 20221217T223137 f5555 over replays 0-600, f6480 over 600-1700, and
+20220422T223215 f1682, 20220424T213312 f3991, 20220517T195312 f3201, 20220520T181417 f1062, 20220702T190814 f3337 and
+20220816T183040 f9914 over 3000-5356 — and two from move timing, 20220627T203236 f9136 and 20220809T222119 f409, over
+3000-5356. Ten of the twelve lie in ranges the scratch walks never covered (0-600 and 3000-5361). Three of the split's,
+f7435, f3991 and f3201, are near ties it gives to the larger knockback ("And a near tie goes to the larger", below):
+the direction names the same fighter the larger knockback did. Nothing anywhere turned wrong or open.
+`SDS_NO_TWO_HIT_ANGLE=1` turns it off.
+
+**Not read, or not covered.** The floor itself is not read: the frame cache keeps neither the post-frame's `isAirborne`
+nor the stage (`scripts/lib/frame-cache.mjs`: `POST_FIELDS`, and the settings it keeps), so below tumble a launch at 46
+degrees or under keeps every hitbox pointing at most a degree above it. That costs decisions: 20260727T125254 f585, a
+170 hitbox against a 45-degree launch below tumble, which the sketch settled, stays tied, and exact damage answers it
+either way. Keeping `isAirborne` in the cache would let the floor exception ask only where the victim stayed grounded
+(not tried). The 45 bound rests on f11592 alone. An ice hitbox is never ruled out, though its turn begins only at 52.5
+knockback, and a cape's never. A combined launch (the old one not spent) is not read. A hitbox above the horizontal
+that points into a floor rising more steeply is laid along it below tumble at its speed times the cosine of its angle,
+and bounces at tumble more than 10 degrees into it, shapes `recordedLaunchSpeeds` makes only for a hitbox pointing
+down, so such a candidate can fail the speed fit before its direction is asked — read off `ftCo_8008DCE0`, not seen or
+counted. And two rule-outs of the credited attacker's own hitbox are not understood: 20250413T182307 f10162, a Peach
+state-361 hitbox at 78 recorded at 45, and 20261020T173607 f2789, a held Ganondorf launched at 0 with the record naming
+a Marth's 85.
+
 ### Two sources on one frame, split the way the game builds the frame — shipped
 
 The plan's way to the ceiling "on understanding" (above): hold each candidate to the freeze's
@@ -5058,6 +6181,14 @@ summing to the frame's damage, and the larger one's whole damage giving the vict
 Each split credits its larger knockback; where every split there is credits one fighter, with
 no near-tie, that fighter (`resolveViaTwoSourceSplit`, after the two-hit launch rule).
 `SDS_NO_TWO_SOURCE_SPLIT=1` turns it off.
+
+> **Superseded in part (28 Oct 2026, the residue investigation's reading of Samus's missile; 2e, "Samus's missile among
+> the split's sources").** "each computed with its hitbox's unstaled damage" holds for a fighter's hit, which the log
+> counts at `hit0->unk_count`, its hitbox's whole damage as set (`ftColl_80076ED8`), and not for an item's:
+> `ftColl_80077C60` logs an item's hit at `(size_t) raw_dmg`, `raw_dmg` from `it_8026B1D4`, which starts from the
+> hitbox's damage as `it_80272460` staled it, and `ftColl_8007A06C` passes that to `ftColl_80079AB0` as `d`
+> (`ft/ftcoll.c`, `it/itcoll.c` and `it/it_26B1.c` at 79b13a3). An item's knockback is at its staled damage's whole
+> number.
 
 **The population first** (`scripts/probe-two-source-split.mjs`, every scoreable replay,
 blinded and masked): of the 783 hits whose freeze shows more than one, the record naming an
@@ -5099,6 +6230,115 @@ f4502), and some 1,800 right answers moved off exact damage to move timing and t
 down on far more frames than had two hits on them; which of its readings misleads there is not read. Deleted, its
 numbers recorded in `resolveViaExactDamage`.
 
+> **Superseded in part (29 Oct 2026, by the residue investigation of 28 Oct 2026; "One hit freezes its lander and its
+> victim alike", below).** Which reading misleads is read since, in part. f4502, a 3 freezing 2, froze exactly two
+> thirds of one hit with `post.crouchedAtHit` false, the stick held down out of Landing: a crouch the reading missed,
+> inferred from the freeze; what misled the test on f7160 and f3813 is not read. And the fighter's own freeze, the
+> other witness, is not always its own hits': `Fighter_procCollResolve` (`ft/fighter.c` at 79b13a3) ranks a phantom, a
+> shield hit and a clank above them, and an item its hitbox strikes sets `x1914` outright (`it/itcoll.c`). Held to both
+> freezes, a fit is turned down since: measured with that investigation's other readings, it changed six answers, f100
+> and f8857 fixed and four right answers moved to other rules, and f7160, f3813 and f4502 stayed right.
+
+### One hit freezes its lander and its victim alike: exact damage held to both freezes — shipped
+
+*28-29 Oct 2026, from the older replays' residue; the frames read by the residue investigation of 28 Oct 2026.*
+20221222T154109 f100 (above, "Exact damage held to the freeze its fit would give"): a Fox's down aerial, 2, and a
+Jigglypuff's forward aerial, 10, took a Luigi together, 12.00; the Luigi and the Jigglypuff froze 6 and the Fox 3, where
+one hit of 12 freezes 7. Exact damage gave it to the Jigglypuff, her clean 12 at 1.00 the one hitbox that deals 12.00
+alone (the Fox's down aerial deals 3 at most). `lastHitBy` names the Fox, the larger knockback — 40.40 against the 10's
+38.08, and her 12's 39.76 had it landed (`knockbackUnits`) — and so does the launch the replay records, x −0.41453 and y
+0: his 290 degrees at a speed of 1.212, laid along the floor for a grounded victim below tumble, where her 12 alone
+would have sent the Luigi up at 44 degrees. 20220728T221108 f8857, the other error the deleted test fixed: a Marth's
+down aerial and a Peach's parasol, her up special, on her teammate, a Jigglypuff, 9.20, which the Marth's 10 at his
+0.92 fits exactly; the Jigglypuff and the Marth froze 5, where one hit of 9.20 freezes 6, and the Peach 3, her
+`lastAttackLanded` turning 12 to 20. `lastHitBy` names the Peach, and the two-hit launch rule, asked after exact damage,
+answers her, the launch fitting only her 78-degree box of set knockback 90.
+
+**What the game does.** `Fighter_procCollResolve` (`ft/fighter.c` at 79b13a3) freezes each fighter for one whole damage
+through `ftCommon_CalcHitlag` (`ft/ftcommon.c`), taking the first of these it has: being hurt, the largest whole damage
+of the frame's hits on it (`x183C_applied`, which `ftColl_80076ED8` keeps for a fighter's hit, `ft/ftcoll.c`); a
+phantom's (`x18a0`, freezing for `x1840`); a shield hit (`x19A4`); a clank; and only then `x1914`, the largest whole
+damage it landed on a fighter that frame — `ftColl_80076ED8` keeps the larger, where its hitbox hitting an item sets it
+outright (`it/itcoll.c`). The freeze is trunc(trunc(d × x198 + x19C) × the fighter's own multiplier), cut by x1A0 in
+Squat or SquatWait, the multiplier 1.5 on a victim whose credited hit is electric (set by `ftColl_8007A06C`; "The freeze
+on a two-hit frame", below) and put back to 1 at the end of every `Fighter_procCollResolve`; it is then raised to
+`x1964` where that is longer and clamped to `x194`, 20.0 off `PlCo.dat`, with x198 1/3, x19C 3 and x1A0 2/3 beside it
+(read in scratch by the residue investigation, `.cache/debug/wf-f100-ref-x194.mjs`, `scripts/read-ftcommondata.mjs`'s
+lookup with its self-check, and again 29 Oct 2026; `HITLAG_CAP`). So a victim neither held nor crouched, frozen afresh
+for less than one hit of a whole W freezes, took no single hit of W from anyone; and an unhurt fighter frozen afresh for
+less landed no W on a fighter, unless something ranked above `x1914` set its freeze or an item it struck overwrote
+`x1914`. Where both say so of a fit, the rule reads the fit as more than one hit's sum.
+
+**Why both, read first** (the residue investigation, in scratch). Either freeze alone misleads. Turning a fit down on
+the fighter's own freeze alone (`.cache/debug/wf-f100-ra-on.mjs` walked by `wf-f100-walk.mjs` over the second set's
+44,299 hits) turned down 8 fits, each the record's attacker's: seven moved to other rules, the same player each, and a
+right answer turned wrong, 20261007T181701 f2329, a Fox's down aerial dropped and a Sheik's needle's fit answering. On
+five of the eight the fighter's `instanceHitBy` turned with no damage, which reads as a phantom's freeze, and on two an
+ownerless item changed state beside it (inferred from frame dumps, `.cache/debug/wf-f100-ref-eight.mjs`, not traced).
+The victim's alone is the deleted test above, and one of its three errors, 20230110T212240 f4502, a 3 freezing 2, reads
+as a crouch `post.crouchedAtHit` missed: four victims froze exactly two thirds of one hit with it false — three over
+replays 600-619 (`wf-f100-ra-victim.mjs`), and f4502 asked alone (`wf-f100-one.mjs`) — the stick held at y −0.988 out
+of Landing (f4502, 20221222T145157 f352) or SquatWait (20221222T151654 f7474, 20221222T153059 f9188), the pre-frames
+read by `.cache/debug/wf-f100-ref-pre.mjs`; that each is a crouch missed is inferred from the exact two thirds.
+
+**Built:** in `resolveViaExactDamage`, a fighter's fit — the fighter read on the frame it froze afresh and unhurt, in a
+state whose fresh freeze can be its own hit (`ownFreezePossible`), and not in a throw, whose release does not freeze the
+thrower — is turned down where its own freeze and the victim's fresh one are both under one hit of the fit's whole
+damage (the int the game keeps, truncated or 1; a charged smash's, the lower reading of the frame's) and under
+`HITLAG_CAP`. A victim held, carried, thrown or command-grabbed is not asked, nor one read crouched (`freezeCrouched`),
+and a victim's freeze equal to the fit's crouched reading, or, for a move that could be electric, its crouched electric
+one, lets the fit stand. A fit turned down leaves the whole frame to the rules after exact damage, the two-hit launch
+rule and the split among them, as a tie does.
+
+**Counted first** (in scratch, not the harness). Over 709 replays (`.cache/debug/wf-f100-ra-both2.mjs` walked by
+`wf-f100-walk.mjs`, 118,773 hits) the test changed three answers: f100 and f8857 fixed, and f5659, below, moved. Then
+always on (`wf-f100-cost-ra.mjs` against `wf-f100-cost-base.mjs`, re-asking the hits of the harnesses' answers files
+blinded as each harness blinds them — 888,807 by its summary, 882,913 in the outputs it kept,
+`.cache/debug/wf-f100-cost-walk-*.txt`, which lack the scoreable set's first 30 replays), it turned fits down on 6 hits,
+each the frame's only fit (exact damage had answered each) and each a frame both freezes read as two hits, a second
+fighter's `lastAttackLanded` turning on it too (read off frame dumps: five by the cost check, f100 by the refuting
+one): f100, f8857, and four right answers whose fitted hitbox equalled the frame's sum by coincidence. 20250425T153000
+f5659, a Marth's up tilt, 12.00, both freezes 6, a Sheik's needle beside the Peach gone that frame; 20221221T164618
+f6321, a Peach's dash attack, 12.00, both freezes 6, a Falco's laser beside the victim gone; 20221212T154435 f4958, a
+Marth's forward tilt, 13.00, both freezes 6, beside a Fox in ReboundStop; 20220704T173758 f1642, a Fox's back aerial
+fitting 15 where both freezes of 6 say 9 to 11, beside a Marth frozen 5 and unhurt. The deleted test's three errors
+stayed right.
+
+**The review of 29 Oct 2026** changed what a turned-down fit does. As first built it was only dropped, so a fit beside
+it that the test does not ask — a fighter read off the frame before (hurt, sung to sleep, recoiling from a clank, a
+pummeler knocked loose), a throw's release, an item's, a flame's, a shot's — would answer alone by exact damage, though
+the victim's freeze, a fact of the whole frame, says no single hit of that damage landed; f2329, under the
+fighter-only test, is that shape. Now a fit turned down leaves the frame (`twoFreezesShort`), and the defaults with it
+(`.cache/full-rxd` against `.cache/full-rx28`, every answer compared) changed no answer anywhere.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (29 Oct 2026, arm
+rx28 against shtx: `.cache/full-rx28`, `.cache/full-new-rx28` and the older replays' `.cache/precision-*-rx28.txt`),
+every changed answer re-run under each alone (`.cache/debug/attr-rx28/join.txt`): these six and no other answer. f100
+fixed over replays 600-1700 and f8857 over 3000-5356, both to the two-hit launch rule; f5659 over the scoreable replays
+and f6321 over 0-600 moved to move timing, and f4958 over 0-600 and f1642 over 3000-5356 to the two-hit launch rule,
+the same player each; the second set did not move; nothing anywhere turned wrong or open. Over the replays the record
+scores it fixes nothing. The arm measured the refusal as first built; the review's change differs from it only on a
+frame where a fit turned down sat beside another, which the first build would have answered by exact damage: none of
+the six was, and no other answer changed. `SDS_NO_TWO_FREEZES_SHORT=1` turns it off.
+
+**Not read, and not covered.** A fighter read off the frame before is never asked, nor an item's owner, nor a victim
+held, carried, thrown or command-grabbed, nor a freeze at the cap. No refusal had the two stale readings disagreeing,
+so that path is untried, and a true single hit would be turned down where the rebuilt stale factor is wrong, which the
+counts found nowhere. What sets `x1964` is not read; it can only lengthen a freeze. `scripts/read-ftcommondata.mjs`
+does not print `x194`. The four right answers moved now rest on the rules after exact damage. Two other designs are
+unmeasured: deferring rather than refusing — the two-hit rules asked first, the fit standing where they name nobody,
+as the item signature's two-hit deferral does, which would leave f5659 on exact damage — and the recorded launch as a
+third witness. On f7474 and f9188 the C-stick was newly pressed on the hit's frame (processed bit 0x800000, read in
+scratch off the pre-frames), which `crouchedAtHit` reads as leaving SquatWait (`LEAVING_PRESSES`, `src/knockback.mjs`),
+where the two-thirds freeze says the crouch held as the hit resolved: a hypothesis, not read. f4502 and f352, out of
+Landing, are a case that file's header already lists as not modelled. And on f8857, had the two-hit launch rule
+declined, the split would have credited the Marth (the investigation's run with that rule disabled,
+`.cache/debug/blind-one.mjs`): `getMoveHitboxes` (`src/framedata.mjs`) collapses duplicate hitboxes on angle, growth,
+base, set knockback and damage, keeping the first copy's windows, and the Peach's 78-degree box of set knockback 90 is
+out on frames 10-19 and again on 20-29 (SpecialAirHiStart, `src/data/framedata-disc.json`), so at her counter 21 the
+split saw only her 72-degree box, by the investigation's reading; with the windows merged in scratch
+(`.cache/debug/wf-f8857-one.mjs`, `WF_MERGE_WINDOWS=1`) the split declined. Not measured, not built.
+
 ### An exact knockback tie goes to the lower index — shipped
 
 *15 Oct 2026, from the ledger's two hits on one frame.* `resolveViaTwoSourceSplit` declined a split whose two
@@ -5137,6 +6377,11 @@ f5906: a Fox's Shine and a Peach's down smash on one Fox, 14 at 0.89 and 5, 17.4
 against `.cache/full-fin2`), every answer compared: four open hits answered, every one the record's — f5906,
 20221217T212434 f7435, 20220424T213312 f3991 and 20220517T195312 f3201 — and no other answer changed anywhere.
 `SDS_NO_SPLIT_NEAR_LARGER=1` turns it off.
+
+> **Superseded in part (29 Oct 2026).** "Every one the record's" holds for f5906 alone: f7435, f3991 and f3201 are
+> older replays, scored against `lastHitBy`, not the record (`.cache/debug/attr-rx28/join.txt` labels them so). And all
+> three are answered ahead of the split since, by the two-hit launch's direction, for the same fighter ("A two-hit
+> launch points the credited hitbox's way", above).
 
 ### Two hits the victim's freeze cannot show, and the attackers' freezes can — shipped
 
@@ -5179,7 +6424,16 @@ and element since). A spent projectile is a source where the game says it landed
 victim (`inLaserBeam`), a needle bouncing within `NEEDLE_HIT_RADIUS` of their feet, and its owner's
 `lastAttackLanded` turning to its move on the frame (2e, "A shot as the second of two hits on one frame"). A throw's
 shot fired and landed on the frame never reaches the item list: its Blaster beside the victim on a frame the throw fires
-(`throwFiresNow`), staled by the throw before its first push.
+(`throwFiresNow`), staled by the throw before its first push. *(Read since, 29 Oct 2026: a laser's hit destroys it
+only where it deals 1 or more, so a shot dealing under 1 stays listed and does not vanish — 2e, "A shot and another
+fighter's hit on a thrown fighter".)*
+
+> **Superseded in part** (29 Oct 2026; "A needle that lands vanishes two times in three", below): a needle that lands
+> bounces only one time in three (`it_2725_Logic109_DmgDealt`, `it/kinds/itseakneedlethrown.c` at 79b13a3) and is
+> destroyed on its hit the other two, and its owner's `lastAttackLanded` standing at its move is no sign it missed
+> (`ftColl_800763C0`). So the split reads a needle gone on the frame within `NEEDLE_HIT_RADIUS` of the victim's feet on
+> the frame before, its own lifetime not run out, as well as one bounced, and its owner's value standing at the
+> needle's move as well as turning to it.
 
 **Built:** those as sources in `resolveViaTwoSourceSplit` (`splitProjectileOptions`), and, where one is a source and
 no candidate's one hit deals the whole sum, the split asked whatever the freeze says — two hits landed. Measured
@@ -5189,6 +6443,99 @@ every answer compared: f4959 fixed and f10193 answered, and sixteen right answer
 rules, the trade rule and move timing — six over the scoreable replays, three over replays 1-600, seven over the older
 ones — the same player each; nothing anywhere turned wrong or open. Made the default (`.cache/full-spcd`, identical
 answer for answer); `SDS_NO_SPLIT_PROJECTILES=1` turns it off.
+
+> **Not the game's in one respect, read since (28 Oct 2026; "Samus's missile among the split's sources", below).** These
+> sources carry their unstaled figure as the knockback's `d` — a laser's or the needle's `projectileBase`, a throw's
+> shot's 2 — where the game's is the whole number of the item's staled damage (`ftColl_80077C60`, `ft/ftcoll.c` at
+> 79b13a3). A Falco Blaster shot's weight-set knockback and a Fox laser's none do not read `d`; a Falco throw's shot and
+> a needle do. f4959 and f10193 stand either way, by the formula: the first is a Falco Blaster shot, and at f10193 the
+> shot's base 30 keeps its knockback above the needle's on a Luigi at any percent, at a `d` of 1 or 2. Not changed; what
+> it would move is not measured.
+
+### A needle that lands vanishes two times in three — shipped
+
+*29 Oct 2026, from the second set's open hits, read by the residue investigation of 28 Oct 2026.* 20261020T153405
+f7261, f7270 and f7278: a Sheik's needles and a Peach's down aerial took the Peach's teammate, a Marth, together —
+friendly fire, on in the replay's game start (slippi-js reads it as `friendlyFireEnabled`; the frame cache's settings
+leave it out) — the needle's 2.97, 2.73 and 2.73 and the aerial's 3.00, 2.73 and 2.73: 5.97, 5.46 and 5.46, freezing
+him 4, 3 and 3, the larger hit's whole 3, 2 and 2. The first needle was made at 0.99, before the push of the one that
+had landed on him at f7255, the others at 0.91. Each was gone from the item list on its hit frame, under 10 units from
+his feet where it last showed, on the frame before, and the record names the Sheik on all three: the needle's knockback
+31.13, 32.22 and 33.23 at its unstaled 3, the aerial's 26.49, 28.08 and 29.58 (its box's 3, base 16, growth 50). These
+are the frames as the investigation read them. All three were open. The split read a needle only where it bounced, and
+only where its owner's `lastAttackLanded` turned to its move on the frame; here the needles vanished, and her value had
+stood at 18 since f7255. Left with the Peach alone, the split had nothing to split, and at f7261 it would not have gone
+on at all, his 4 being one hit of 5.97's freeze too.
+
+**What the game does.** A needle that deals its hit is usually destroyed, not bounced. `it_2725_Logic109_DmgDealt`
+(`it/kinds/itseakneedlethrown.c` at 79b13a3) puts it in its bounce state 4 only where `HSD_Randi(3) == 0`; otherwise it
+returns true, and `OnGiveDamageThink`'s `processCallback` (`it/item.c`) destroys the item on true (`Item_8026A8EC`). Its
+`Clanked`, `DmgReceived` and `HitShield` callbacks have the same one-in-three shape (all four re-read through `gh api`,
+29 Oct 2026). Counted in the investigation's scratch walks (`.cache/debug/wf-needles-ref-walk.mjs`: a needle alone
+within 15 units of a victim's body on the frame before, the truth its owner), a needle that landed bounced 195 times of
+593 over the second set, 1,169 of 3,486 over the main collection's 1700-2999 and 593 of 1,745 over its 3600-4200 — 0.31
+to 0.34 at reaches of 10, 15 and 20 units and from the feet, the decomp's one in three. And an owner's
+`lastAttackLanded` standing at the needle's move is no sign the needle missed: `ftColl_800763C0` (`ft/ft_0763.c`) writes
+`x208C` only where `x2094` is empty or the fighter now hit, and leaves it as it was on a repeat of the move on that
+fighter (re-read 29 Oct 2026; 2e, "A shot as the second of two hits on one frame"), so a Sheik whose last victim this is
+shows nothing as her next needle lands on them.
+
+**Built:** in `splitProjectileOptions`, two readings under one switch. A needle flying on the frame before — state 0,
+the one state `SPLIT_PROJECTILE_BOXES` gives it a box in — and gone on the frame is a source where it was within
+`NEEDLE_HIT_RADIUS` of the victim's feet on the frame before, unless its own lifetime ran out (below); and a needle
+whose owner's `lastAttackLanded` stood at its move on both frames passes the owner's gate as one whose value turned
+does, a bounced needle too. Its damage, box and staling, and every later test of the split, are as "Projectiles among
+the split's sources" built them.
+
+**Counted before it was built** (scratch, not the harness: copies of the resolver with the change,
+`.cache/debug/wf-needles-ra.mjs`, `wf-needles-ref-ra.mjs` and `wf-needles-cost-ra.mjs`, and the walk
+`wf-needles-cost-walk.mjs`, blinded as each harness blinds): every hit the harnesses ask in every Sheik and Zelda game
+of both scored sets and of the older replays at walk indices 0-1700, 3600-3900 and 4500-4800 — there the current rules
+re-run only where the copy's answer differed from the answer file — resolved under both. Six open hits answered, the
+truth's each: the three above, 20221212T161453 f11439 and f11444, and 20221228T171836 f4539; eleven right answers moved
+to the split from the launch rule and the contested signature, the same player each; nothing turned wrong or open. The
+two halves are separate readings: each alone leaves the three open; f11444, a bounced needle, is answered by the
+standing record alone, and f4539 by the vanished needle alone.
+
+**Changed by the review of 29 Oct 2026.** A flying needle also leaves the list by its own lifetime:
+`itSeakneedlethrown_UnkMotion0_Anim` returns `it_80273130`'s verdict, true once `xD44_lifeTimer` has counted down to 0
+(`it/it_2725.c`), and `Item_80269528`, the item's animation step, set up at process priority 1, runs it and destroys the
+needle on true, before the procs at 13 the decomp names the item's and the fighters' hit collision (`Item_80269C5C`,
+`Fighter_procAttackColl`; `it/item.c` and `ft/fighter.c` at 79b13a3, re-read 29 Oct 2026). With the standing record
+admitted, nothing on the frame said such a needle landed, so a vanished needle last showing
+`ITEM_NATURAL_EXPIRY_THRESHOLD` or less is refused, as `resolveViaItem` refuses every such item (2d, "An item expires
+from a timer of 1, not 2"). The guard came after the measurement below. It can only take a source away: the review's
+reading of 20261020T153405 found every one of the 14 flying needles that left the list there showing a timer above 1,
+the three above among them; whether it takes away any other answer measured below was not read then, and the defaults
+with it (`.cache/full-rxd` against `.cache/full-rx28`, every answer compared) changed no answer anywhere.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (`.cache/full-rx28`
+against `.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run under each alone
+(`.cache/debug/attr-rx28/join.txt`): seven open hits answered, the truth's each — the three above over the second set,
+and over the older replays f11439, f11444, f4539 and 20220702T202037 f12018 — and thirteen right answers moved to the
+split, the same player each: eleven from the launch rule, 20220630T001713 f5863 from the contested signature and
+20221123T153940 f7058 from move timing; five over the main collection's scoreable replays, one over the second set
+(20261009T161631 f53), seven over the older replays. f12018, f7058 and 20220614T170529 f4267 are in games the scratch
+walks had not reached (walk indices 4853, 5354 and 4468). Among the moved is 20250424T205619 f11852, a needle's 2.73
+and a Fox down aerial's 3.00 (2e, "The freeze on a two-hit frame"), its needle vanished with its owner's record
+standing, as the investigation's walks read it. And with Samus's missile a source too (`split-missile`),
+20221214T230452 f9460, open, was answered, which neither answers alone. Nothing anywhere turned wrong or open.
+`SDS_NO_SPLIT_VANISHED_NEEDLE=1` turns it off.
+
+**Not read, or not covered.** The harness has measured the two halves only together, behind one switch. With the
+standing half, nothing on the frame says this needle landed on this victim: a needle that vanished on another fighter,
+a shield or a clank can be a source, and only the split's exact sum, freeze and knockback tests stand between it and an
+answer — nothing here asks, as `needleOnBody` asks of a needle it reads off a body, whether another fighter hurt on the
+frame had it within `NEEDLE_HIT_RADIUS` of their feet. A vanished needle is read from the victim's feet on the frame
+before, not swept over the frame nor against the body, so one more than 15 units from the feet then is not read, a
+needle that vanished on a head among them; nor is one made on the frame it lands, which the frame before does not
+list. Its knockback is the split's at the needle's unstaled 3, where the missile source (`split-missile`) reads an
+item's hit at its staled figure truncated — 2 at these three, which gives 30.93, 31.80 and 32.61, computed on 29 Oct
+2026 from the percent the figures above imply, not re-read: the credit stands either way here, and which d a needle's
+hit takes was not read off any needle's launch. A held victim's split (`split-held`) reads the same sources, and that
+pair was measured only inside the all-on arm, where every changed answer was reproduced by one setting alone or by one
+of the five pairs re-run, this pair not among them. It answers neither 20220506T223053 f261 nor 20220629T232706 f398
+(2d, "Sheik's needles from the body, by the game's record"); neither changed in the arm.
 
 ### A bomb among the split's sources — shipped
 
@@ -5220,6 +6567,97 @@ older replays, every answer compared): f4340 and f5967 answered, and no other an
 which the two-hit launch rule answers first. Made the default, checked in `.cache/full-ptx`; `SDS_NO_SPLIT_BOMBS=1` turns
 it off.
 
+### Samus's missile among the split's sources — shipped
+
+*28 Oct 2026, from the older replays' residue (the residue investigation); built and measured 29 Oct 2026.*
+20230105T160607 f10589, scored against `lastHitBy`: a Mario's grounded cape, 10 at 0.90000004, **9.000000**, and a
+Samus's super missile, 12 at 0.79999995, **9.599999**, on her own teammate, a Marth: 18.60, freezing him 6 — the larger
+hit's whole 9, where one hit of 18 freezes 9. The missile's knockback at a `d` of 9 is 94.61 on him, the cape's 85.08
+(its 10, growth 80, base 30), and the recorded launch, (−2.0070188, 2.0070188), is the missile's at a `d` of 9 to float
+precision, not at 12 or 9.6; `lastHitBy` names the Samus. The contested signature gave it to the Mario, whose
+`lastAttackLanded` alone turned on the frame, and the older residue's census had it in the item class
+(`.cache/ledger-older-ptxd.txt`). The split could not reach it: a missile was no source.
+
+**What the game does.** A missile lands with the one hitbox its flying state makes, and goes off: its damage-dealt
+callback puts a homing missile, state 0, into state 2 and a super one, state 1, into state 3
+(`it_2725_Logic52_DmgDealt` → `it_802B701C`, `it_802B70A0`; `it/kinds/itsamusmissile.c` at 79b13a3), whose
+descriptions make no hitbox — so its hit shows on its own frame as 0 → 2 or 1 → 3, the change `ITEM_HIT_SIGNATURES`
+and `MORE_ITEM_SIGNATURES` read. Its hitboxes, off the disc (`PlSs.dat` article 2, descriptions 0 and 1,
+`scripts/read-item-scripts.mjs`, re-read 29 Oct 2026): 5, size 1.95, growth 20, base 24, angle 0; and 12, size 2.34,
+growth 100, base 30, angle 361; both fire, neither weight-set. An item's hitbox is staled as it is made
+(`it_80272460`, `it/itcoll.c`, through `ft_80089228`), so its damage is its figure at its owner's factor when it
+spawned (`samusProjectileDamage`, `factorAt`); and its knockback's `d` is that staled figure's whole number, not the
+unstaled whole a fighter's hit carries: `ftColl_80077C60` (`ft/ftcoll.c`) logs an item's hit at `(size_t) raw_dmg`,
+`raw_dmg` the hitbox's `damage` (`it_8026B1D4`), and `ftColl_8007A06C` passes that to `ftColl_80079AB0` as `d` —
+unhalved on a held fighter, whose percent takes the halved figure. And its owner's `lastAttackLanded` can stand as it
+lands: `ftColl_800763C0` (`ft/ft_0763.c`) leaves `x208C` as it was on a repeat of the same move, and unwritten where
+the owner's last victim (`x2094`) is another fighter (CLAUDE.md, "`lastAttackLanded` moves on a landing"). At f10589
+the Samus's had stood at 19, her side special, since her missile before hit a Bowser on f10534, still tumbling; the
+replay cannot say which cause held.
+
+**Counted before it was built**, in scratch by the residue investigation — copies of the resolver with the change
+(`.cache/debug/wf-f10589-ra.mjs`, `wf-f10589-cost-ra.mjs`) and the walks `wf-f10589-walk.mjs`, `wf-f10589-ref-walk.mjs`
+and `wf-f10589-cost-walk.mjs`, not the harness. Over the 913 hurt victims on frames a Samus missile exploded, in the 245
+Samus games read of the main collection and the second set, blinded as the harness blinds, three answers changed: f10589
+wrong → right; 20220609T165538 f4462 open → right, a Captain Falcon's 8 and the missile's 12 on the Samus's teammate,
+20.00, freezing 7; and 20260708T180539 f578 right → right, the same player, from the launch rule to the split. Nothing
+turned wrong or open. An earlier walk over 825 hits — by the investigation's account the super missile's 1 → 3 alone;
+its script was rewritten for both kinds after it ran — changed f10589's and f4462's answers alone, with the
+`lastAttackLanded` gate and without it; and with the unstaled 12 or 5 as `d` instead, no split answer of the 913
+differed. Both harnesses' hit loops over the Samus games each scores (44,180 hits) found the same three, the missile an
+option on six hits and three of those open either way — 20221214T230452 f9460, 20230105T160212 f8660 and 20230110T202014
+f10026, the last an option for the victim's teammate Samus where `lastHitBy` names a Sheik, open only because the Sheik
+did not freeze. And the `d`: of the 764 hits a missile's staled figure dealt alone, its owner the truth and the victim
+freezing afresh, the 363 whose staled whole number is not the unstaled 5 or 12 fit the launch's magnitude (straight or
+× 0.95, at the whole percent before plus the damage) at `d` = that whole number alone on 342, at the unstaled whole or
+the staled float alone on none, and at none of the three on 20.
+
+**Built:** a missile exploding on the frame, 0 → 2 or 1 → 3, a source for the split (`splitProjectileOptions`): its path
+over the frame within the bombs' reach of the victim's body, its own size in the bomb contact's place
+(`MISSILE_HITBOX_RADII`); its spawn its owner's; its owner's `lastAttackLanded` the missile's move after the frame,
+turned or standing — the other sources' gate, a turn on the frame, would not answer f10589; its option its figure at the
+owner's factor at its spawn, its knockback its hitbox's off the disc (`MISSILE_SPLIT_BOXES`) at `d` = the option's whole
+number. The review of 29 Oct 2026 changed nothing in it: it re-read the disc and the decomp at 79b13a3, matched the
+comment's scratch figures against the walks' outputs, and found f10589 and f4462 given the same answer, spawn, factor
+and `lastAttackLanded` under this reading alone and with all 28 switches on — `bomb-pick`'s changes to Samus's stale
+table do not move the missile's factor there.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (29 Oct 2026;
+`.cache/full-rx28` against `.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run
+under each alone (`.cache/debug/attr-rx28/join.txt`): f10589 fixed over replays 600-1700 and f4462 answered over
+3000-5356, each for the Samus `lastHitBy` names; f578's right answer moved from the launch rule to the split over the
+scoreable replays, the same player — a homing missile, 0 → 2, on its owner's teammate, beside the other side's Samus,
+whom both answers name; and f9460, over replays 1-600, answered for `lastHitBy`'s Samus only with a needle read vanished
+beside her missile (`split-vanished-needle`). f9460's frames, read on that one replay (the review of 29 Oct 2026): a Fox
+at 0% took 14.19 and froze 6 as the Samus's super missile went 1 → 3 at 15.5 above his feet, her `lastAttackLanded`
+turning 17 → 19, and a Sheik's needle, flying 9.55 from his feet the frame before, was gone, hers turning 16 → 18; his
+launch's knockback, 62.7576, is the missile's at a `d` of 11 (63.89 at 12). f8660 and f10026 stay open
+(`.cache/answers-older-rx28`). No other changed answer needs it — the twenty others the pair with
+`split-vanished-needle` reproduces, that switch reproduces alone — and nothing anywhere turned wrong or open.
+`SDS_NO_SPLIT_MISSILE=1` turns it off.
+
+**Not read, or not covered.** The gate does little: it asks only that the owner's `lastAttackLanded` read the missile's
+move after the frame, so a missile that landed while her last victim was another fighter and her last landed move
+another fails it; how often is not counted. An explosion is not by itself a landing: a missile goes off too as its life
+timer runs out (`it_802B63F8`; its `xD44_lifeTimer` is the replay's `expirationTimer`, `Recording/SendItemInfo.s` in
+slippi-ssbm-asm at 3948055), on meeting the stage (`it_8026E71C`, `it/itgroundcoll.c`), on a clank or a shield
+(`it_2725_Logic52_Clanked`, `_HitShield`), and once its owner's missile count (`ftSs_SpecialS_8012A068`, raised by one a
+missile in `ftSs_SpecialS_8012A074`, `ft/kinds/ftSamus/ftsamusspecialn.c` at 79b13a3) stands two or more past the one it
+spawned at (`isSamusmissile_MotionAnim` runs the damage-dealt callback then); and the source tells none of these from a
+hit but by the reach and the gate. A timer's explosion could be read off that field, as a needle's expiry now is, which
+is not done, and how often one goes off beside a hurt victim is not counted. The reach is the lasers' and bombs'
+generous body allowance (`LASER_REACH`, the line from the feet to 14 above), not the missile's hitbox on its bone. The
+option entered the split on six hits of 44,180, and f10026 offers it for a player who is not the truth, kept open only
+by the Sheik's missing freeze: a later widening of the split's candidates is to be netted with it in view. The source
+asks nothing of its victim's state, so beside `split-held` and `split-thrown` it reaches a held or thrown victim, halved
+there as an item's hit is and its `d` not. No walk before the merge let the split see a held victim (the review of 29
+Oct 2026), nor, by their run lines, a thrown one (`split-thrown` an experiment then); every changed answer of the all-on
+arm is reproduced by one setting alone or by one of five pairs, none of them this with `split-held` or `split-thrown`
+(`join.txt`), so neither pair is measured apart — and an answer `split-held` alone would give that the missile takes
+away would not show there. And the split's other projectile sources carry their unstaled figure as `d`
+(`projectileBase`, a throw's shot's 2, a bomb's `bombDamages` figure), which this reading says is not the game's; what
+changing them would move is not measured ("Projectiles among the split's sources", above).
+
 ### Three hits on one frame: two Fox shots beside a down aerial — read, not built
 
 *24 Oct 2026, from the second set's twoHits class.* 20261008T114756 f11344: a Fox up-throwing a Falco fired two shots
@@ -5240,6 +6678,205 @@ freeze is no attack of the victim's own, the Fox on 31 and the other on 12. Most
 on the frame, a thrown victim freezing 7 for 1.82, his throw beside his shot. Which hit froze the victim has to be read;
 the shot's zero knockback alone does not say it. Not built: a split of three hits, an owner's several shots summed as
 one source with one shot's whole damage in the freeze, is the lead, and f11344 is the only hit it is known to reach.
+
+> **Superseded (28 Oct 2026, the residue investigation).** The three-hit split is not needed. A Fox shot has no
+> knockback, so it never wins the credit against a hit with any (`ftColl_8007A06C`'s strict largest), and it freezes
+> nobody (the victim's freeze is set only under `kb_applied`, `Fighter_procCollResolve`, `ft/fighter.c` at 79b13a3):
+> a victim who froze afresh with only an owner's Fox shots on them was frozen, and credited, by someone else. The rejected
+> shorter rule's 67 Fox-named cases were mostly the Fox's own throw or hit beside his shot. With the item rule standing
+> aside where the only things that reached a freshly frozen victim are the credited owner's Fox shots, the owner has no
+> hit of his own that could have frozen them, the victim no landing of their own, and another fighter is shown landing,
+> the two-hit launch answers f11344 for the record's Jigglypuff: the launch's x is the aerial's angle-30 box (1.2473 ×
+> cos 30 = 1.0802), its y the up throw's launch decayed (2.6851 less 0.051), and the shots add nothing. The split, built
+> in scratch with the shots summed, reached nothing anywhere it was checked. Shipped as
+> `laser-stand-aside` (2e, "The item rule stands aside for a Fox's shots alone").
+
+### The item rule stands aside for a Fox's shots alone — shipped
+
+*28-29 Oct 2026, the residue investigation of 28 Oct 2026, on the hit read in "Three hits on one frame" (above).*
+20261008T114756 f11344 again, its figures read off the replay, the disc and the decomp at 79b13a3 in scratch
+(`.cache/debug/wf-f11344-figures.mjs` and `-launch.mjs`, and the refuter's `-ref-figures.mjs`). The Fox's up throw let
+the Falco go on f11334 (+2.00, the Fox's `lastAttackLanded` turning to 55, the up throw) into DamageFlyTop, and fired
+#90 on f11342 and #91 on f11343; on f11344 both left the item list with their beams on the Falco as the Jigglypuff's
+down aerial landed on him, its counter 16 → 17, inside its 17-18 window, her `lastAttackLanded` 14 → 17 and her freeze
+3 afresh, unhurt, the Fox unfrozen and still in his up throw. 5.64 is the aerial's 2 at 1 (her queue held no down
+aerial) and each shot's 2 × 0.91, the up throw's factor at its spawn. The launch says which hit was credited: `attackX`
+1.0802 is the aerial's angle-30 hitbox (two of its four boxes are 2 at 30, growth 100, base 10, the other two 2 at 270,
+growth 100, base 20, `src/data/framedata-disc.json`) at 43.64% — the whole percent before, 38, plus the frame's 5.64
+(`ftColl_80079AB0`) — on the Falco's weight 80, speed 1.2473 × cos 30; and `attackY` 2.6341 is f11343's 2.6851 less
+0.051, what was left of the up throw's launch ten frames on, combined a component at a time (2c, "What the game does to
+a launch after the formula"). The shots add nothing to it.
+
+**Why the item rule took it.** It credits the owner of what vanished on the victim wherever the damage fits under what
+those items could deal, and its cap counts a throw shot at the Blaster's 3 (`ITEM_MAX_DAMAGE`), the shot's own
+2 × factor not read there: two shots admit 6 × 1.15, and 5.64 fits. The same shape with one shot, 20250416T204251
+f2485 — the aerial's 2 and one up-throw shot's 1.82, 3.82, freezing 3, the record naming the Jigglypuff — is over one
+shot's 3.46, and the two-hit launch answers it right (the refuter's reading, scratch). Nothing in the rule asked whether
+the shots could have frozen the victim or taken the credit.
+
+**What the game does: neither.** A Fox shot has no knockback — both states of `PlFx.dat` article 0, growth, weight-set
+and base 0 (`scripts/read-reflection-data.mjs`; 2d's "A Fox laser freezes nobody — and one on the release frame",
+measured over 21,727 lone hits). Each item hit is its own `dmg_log0` entry (`ftColl_80077C60`, `ft/ftcoll.c`), weighed
+alone by `ftColl_8007A06C`, which credits the strictly largest knockback, starting from −1; and
+`Fighter_procCollResolve` (`ft/fighter.c`) takes the victim's freeze from `x183C_applied` only inside `if (kb_applied)`
+— all read off the decomp at 79b13a3. So a victim who froze afresh with nothing but one owner's Fox shots on him was
+frozen, and credited, by another hit.
+
+**Built:** `resolveViaItem` answers nothing, and the rules after it are asked, where the victim froze afresh, every item
+of the credited owner's that reached him is a Fox laser, and the frame shows the other hit: the owner did not freeze
+afresh (a hit of his own freezes him, `x1914`) and is not throwing the victim; the victim was in no attack and his
+`lastAttackLanded` stood (no landing of his own); and a player other than the owner and the victim, or that player's
+Nana, froze afresh, unhurt, his `lastAttackLanded` turning (`ftColl_800763C0`; CLAUDE.md, "`lastAttackLanded` moves on
+a landing"). Three of the four come from the decomp's paths, the throw guard from the 67 Fox-named hits that sank the
+shorter rule (above), most of them the Fox's throw beside his shot. None was fitted to the answers: standing aside on
+the bare "only Fox lasers reached a freshly frozen victim" moves the same outcomes over the 399 answers counted below,
+and moves 20220503T002817 f8872 besides, from the item rule to the contested signature, the same player, its victim's
+freeze his own landing. On f11344 the two-hit launch then answers the Jigglypuff: the freeze, 3, is under the 4 one hit
+of 5.64 gives, and only her angle-30 hitbox fits the launch (the investigators' and the refuter's reading, scratch).
+The split is not reached, and the three-hit split recorded above as the lead was not needed. Built in the
+investigators' copy (an owner's shots summed as one source, a repeat of the shot's move taken as a landing) and run
+beside the stand-aside, by their account of the switches set, over the three ledgers' 34 residue hits
+(`.cache/debug/wf-f11344-residue.mjs`) and the second set's Fox and Falco laser frames (`-walk.mjs`), it changed
+nothing the stand-aside did not: f11344 alone moved, by the two-hit launch. It is not built.
+
+**Counted first, in scratch** (the residue investigation of 28 Oct 2026, through patched copies of the resolver —
+`.cache/debug/wf-f11344-rb.mjs`, `-ref-ra.mjs` and `-cost-ra.mjs` — not the harness). Every kept item answer naming a
+Fox, re-run blinded — 185 in `.cache/answers-ptxd`, 26 in `answers-new-ptxd` and 188 in `answers-older-ptxd`, 399 —
+changed on f11344 alone under the guards as first built, off the players alone (`-ref-walk.mjs`; a looser form moved
+f8872's method too, `-walk2.mjs`); so did every hit of the second set on a frame where a Fox or Falco laser vanished,
+2,568 in its 202 games with a Fox or a Falco, with the split on as well by the investigators' account (`-walk.mjs`);
+and every game where the frame's shape appears, among the 936 scoreable Fox games of both sets and the 1,060 of replays
+0-1699, re-run whole in the harness's order and masking, with 113 of 3000-5361 screened, those whose kept answers had
+the item rule naming a Fox (`-cost-walk.mjs`): it fired once, on f11344, and no other answer or method changed. On all
+37 scoreable frames of that shape with an answer the record named someone other than the laser's owner, and
+`lastHitBy` did on all 29 labelled older ones — a count of the frame's shape, whose prefilter does not test that a
+laser reached the victim (`-cost-shape.mjs`; the tally is the cost check's report, its output not kept).
+
+**The review of 29 Oct 2026** found the other-landing test reading the players' posts alone, as every scratch copy had:
+a Nana's landing — her own freeze (`x1914`) and her own `x208C`, which `ftColl_800763C0` writes to the attacking
+fighter's struct (`ft/ft_0763.c` at 79b13a3), both in her own post-frame, which the frame cache keeps among its
+followers — could not meet it, and kept the Fox where the rule means to stand aside. The test reads a Nana's post too
+since. No frame is known where that matters: of the 399 answers, two had a victim frozen afresh with only Fox lasers
+reaching him (`.cache/debug/wf-f11344-ref-walk-*.txt`), f11344, whose lander is a player, and f8872, whose victim's own
+landing holds the rule whoever else landed; the cost walk's prefilter read the players alone, so a frame where a Nana
+alone landed was not looked for there; the defaults with it (`.cache/full-rxd` against `.cache/full-rx28`, every answer
+compared) changed no answer anywhere.
+
+**Measured** with the residue investigation's other readings, all on together (arm rx28 against shtx:
+`.cache/full-rx28`, `.cache/full-new-rx28` and `.cache/precision-*-rx28.txt` against their shtx files), every changed
+answer re-run under each reading alone (`.cache/debug/attr-rx28/join.txt`): f11344 fixed, the second set's item rule's
+one error in shtx, P3 by the item rule to P1 by the two-hit launch, the record's. Of the 768 answers the arm changed it
+is the one this reading gives alone, and under it alone no other of the 768 moved; nothing anywhere turned wrong or
+open. The arm, like every scratch copy, read the other landing off the players alone; the review's Nana reading came
+after it. `SDS_NO_LASER_STAND_ASIDE=1` turns it off.
+
+**Not checked.** A reflected Fox laser is taken to keep its zero knockback: `itFoxLaser_Logic94_Reflected` only turns
+it and resets its beam, and `Item_80269F14` then re-makes each live hitbox's damage alone (`it_80272460`,
+`it/itcoll.c`), its growth, weight-set and base as made (`it/kinds/itfoxlaser.c`, `it/item.c` at 79b13a3) — read off
+the decomp, not on a replay. A frame where the hit beside the Fox's shots is another fighter's item, not his own
+landing, was not looked for: the test asks for a fighter frozen afresh by a landing of his own. The item rule's cap
+still counts a throw shot at the Blaster's 3. And the reading reaches one hit: over every population walked it changes
+f11344 alone, a narrow repair of the item rule, not a class of errors.
+
+### A shot and another fighter's hit on a thrown fighter: the larger knockback credited — shipped
+
+*28-29 Oct 2026, from the second set's broken hits.* 20261019T192129 f5593: a Fox down-throwing a Jigglypuff, his
+counter at 23.0 and his `lastAttackLanded` turning 0 → 56, and her teammate Fox in his down aerial at its counter 5.0,
+12.96 units off, freezing 3 afresh and unhurt, his own turning 15 → 17. The Jigglypuff took **2.50** (85.0790634 →
+87.5790634) and froze 3; the record names the aerial's Fox, and the item-owner rule gave the thrower. Read off the
+replay, the disc and the decomp at 79b13a3 by the residue investigation of 28 Oct 2026, and reproduced by its refuter:
+two hits, each halved. The down throw's frame-23 shot — `PlFx.dat` article 0's state 1: 2, growth 0, base 0,
+weight-set 0, electric (`scripts/read-reflection-data.mjs`) — landed as it fired: its spawn id, #33, never shows in the
+item list, which goes from the Blaster, #32, to the next shot, #34, on f5597. It dealt 1.00: `ftColl_80077C60`
+(`ft/ftcoll.c`) halves an item's hit, by `ftCommonData` `x128`, 0.5, on a fighter whose `victim_gobj` is set and
+`x221B_b5` clear, with no test of whose item it is, where the fighter paths (`inlineB3`, `ftColl_800765F0`) exempt
+the holder's own hitboxes. The aerial dealt its 3 on its window 5-6 at a factor of 1, halved, 1.50 — the 2 beside it
+on that window does not fit. Her freeze is the larger hit's, its whole damage 1 freezing 3, so the credited hit is not
+electric (an electric one would freeze 4, `ftCommon_CalcHitlag`), and a Fox shot has no knockback to take the credit
+with (`ftColl_8007A06C`, the strict largest). The other freezes fit: the aerial's Fox froze 3 for the 1.50 he dealt
+(`x1914`; the unhalved 3 freezes 4, though the aerial's 2 unhalved would freeze 3 as well, so his freeze alone shows
+neither the halving nor the hitbox), the throwing Fox 3, the holder's. And the next two hits bear it out: on f5597 the
+throw's frame-25 shot alone dealt 0.91, 2 × 0.91 halved, the record naming the thrower — his shot halved on his own
+thrown fighter — and on f5598 the aerial dealt the thrower 1.82, 2 × 0.91, its 17 in its Fox's table from f5593.
+
+**Why the rules missed it.** `resolveViaItemOwnerSignature` reads an owner's `lastAttackLanded` turning with him
+unhurt and his item beside the victim — the Blaster, under a unit from her, its cap of 3 above the 2.50 — and both
+held: the shot did land. But it took the item's hit for the frame's only one. Standing it aside would not have helped
+(asked of the frame in scratch by the residue investigation): the thrown branch's pairing then named the thrower again,
+move timing passed over because his record had turned to a throw (`throwJustLanded` reads the shot's 56 as the throw
+landing), and the two-source split, the rule that sums both hits, is not asked on that branch and turned a thrown
+victim away besides. Nor could the victim's freeze show two hits, which `resolveViaItemSignature`'s deferral keys on
+("The item signature on a two-hit frame", below): one hit of 2.50 freezes 3, as these two do, the larger's whole
+damage 1.
+
+**Counted before it was built** — scratch, the residue investigation's, not the harness's. Over the record-bearing
+replays with a fighter whose item the rule caps (`.cache/debug/wf-f5593-walk.mjs`, against the record), the rule as it
+stood named an owner on 3,941 hits, and another fighter frozen afresh unhurt, `lastAttackLanded` turning, within reach
+of the victim showed on 4: the record names that fighter on three — f5593; 20260624T192409 f3312, a turnip beside a
+Jigglypuff's back aerial; 20260722T104001 f4637, a Shine on a thrown Sheik — and the owner on one, 20261009T161631
+f53, where the other fighter's dash attack landed on a third fighter. With the turn left out there are 36 such frames,
+the owner the record's on 30: the turn carries the signal. The cost walk (`.cache/debug/wf-f5593-cost-walk.mjs`, over
+copies of the resolver with and without each change, `.cache/debug/wf-f5593-cost-ra-*.mjs`) asked the rule of every
+damage frame directly, masked — the 1,192 scoreable replays of the main collection it read (208,573 frames, an owner
+named on 3,357), the second set's 250 (44,528; 532), the older replays 0-600 (586 replays; 97,616; 1,371) and the 8
+older replays the rule answers on (1,618; 32) — and re-asked every hit of each replay where the other fighter showed,
+in harness order. The other fighter showed on two frames of each scored set and on none of the older replays scanned,
+and three of the four are answered by an earlier rule; with the split reading a thrown victim f5593 alone changed, to
+the record's answer, and without it nothing did. About 3,346 older replays were not scanned. And earlier, in scratch
+too, the split asked alone, outside the chain, of every hurt thrown victim (`.cache/debug/split-thrown.mjs`, the
+scoreable replays and the second set, 24 Oct 2026, against the record) answered nine it had declined, every one the
+record's, none wrong.
+
+**Built, the two together.** Where the item-owner rule names one owner and another fighter shows a landing of their
+own on the frame — frozen afresh unhurt (`connectedThisFrame`), their `lastAttackLanded` turned (`x208C`, written beside
+a landing by `ftColl_800763C0`, `ft/ft_0763.c`), standing within the larger of `MOVE_HIT_FRAME_RADIUS` and their move's
+reach in either frame's state — the two-hit launch and the two-source split are asked first, and the owner stands where
+neither names anybody, as in `resolveViaItemSignature`'s deferral (`SDS_NO_ITEM_OWNER_DEFER=1` turns it off). It is
+not the rule measured and rejected beside 20261008T114756 f11344 ("Three hits on one frame", above; 5ba7bb4), that a
+Fox shot never takes the credit: the split's knockback comparison decides. And the split reads a thrown victim whose one
+thrower is unhurt and whose throw does not let go on the frame, every hit halved but the thrower's own fighter hitboxes,
+a shot halved whoever's it is — split-thrown, committed in c14454d as an experiment (`SDS_NO_SPLIT_THROWN=1` turns it
+off). On f5593 it pairs the aerial's 1.50 with the shot's 1.00, read off the Blaster on a frame the throw fires
+("Projectiles among the split's sources", above), freezing 3, the aerial the larger knockback. The review of 29 Oct
+2026 found no defect in the deferral, nor in the split's gate for a thrown victim, which it read beside it; its one
+note, taken here, is that the deferral's doing nothing without split-thrown is a measurement, not a consequence of the
+code: on a thrown victim the split answers only by split-thrown's reading, and from the held branch, asked without a
+holder, never; but the two-hit launch, asked first, has no such gate, and in the cost walk it answered one of the four
+frames, f3312, which the item signature's own deferral answers earlier.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (`.cache/full-rx28`
+against `.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run under each alone and
+five pairs (`.cache/debug/attr-rx28/join.txt`): f5593 fixed, P3 `item-owner` → P2 `two-source-split`, given by the two
+together and by neither alone — the second set's broken 1,387 / 2 → **1,388 / 1** is that hit — and no other changed
+answer came from either, split-thrown beside split-held giving nothing split-held does not give alone; nothing
+anywhere turned wrong or open. Before, beside the shot timer, no answer had moved to or from the split
+(`.cache/full-shtx` against `.cache/full-ptxd`).
+
+**Read beside it: a laser that deals under 1 survives its hit** — the refuter's reading, off the decomp at 79b13a3 and
+one shot, not counted. #34 landed on f5597, its firing frame, and stayed in the item list, its timer 34, 33, then 1 on
+f5599, where #33, landing on f5593, never showed. `ftColl_80077C60` sets the item's `xC34_damageDealt` to the whole
+number of the damage it dealt; `Item_8026A294` (`it/item.c`) runs the item's `dmg_dealt` only where that or `xC4C` is
+not 0; and a Fox's or Falco's laser's `dmg_dealt` is `itFoxLaser_Logic94_Clanked` (`it/kinds/itfoxlaser.c`), which
+returns true, so `processCallback` destroys it (the table in `it/it_3F2F.c`, its slots in `it/kinds/types.h`'s
+order) — the rule a Samus bomb's touch under 1 shows (2d, the f777 note of 28 Oct 2026). #33's 1.00 is 1; #34's 0.91
+is 0. A throw's shot on its own thrown fighter deals 2 × f × 0.5 = f, under 1 wherever the throw is staled at all;
+unhalved, a 2 or a 3 is at least 1.10 at the deepest staling the table holds (0.55, `SLOT_VALUES` in
+`src/staleMoves.mjs`). So "a shot that lands on the frame it is fired never reaches the item list" (2d, "A throw's
+shot on the frame it is fired") and a laser vanishing as the sign it landed ("Projectiles among the split's sources",
+above) hold for a hit of 1 or more; how often a shot under 1 lands is not counted.
+
+**Not read.** The other fighter is read by their own record, so a repeat of one move, which leaves `lastAttackLanded`
+as it was, and an `x2094` still holding an earlier victim (CLAUDE.md, "`lastAttackLanded` moves on a landing") can
+hide them: of the 36 frames the walk found with the turn left out, the record names the other fighter on six — the
+three above and 20250413T181935 f1181, 20260708T180539 f578 and 20260808T125936 f8213, whose other fighter's record
+stood still — none of those three the rule's final answer. `connectedThisFrame` counts a Nana's fresh freeze, but the
+record and the position read are the leader's, so a Nana landing alone is not read. Where the other fighter's hit
+landed on somebody else (f53) the deferral relies on the two-hit rules declining, as they did there. Its answer goes
+through the item-owner rule's own `allow()` at the call site, so an answer turned down there moves the chain on to the
+throw-laser rule, not back to the owner — on no frame checked. And on a thrown victim `throwJustLanded` still passes
+over move timing wherever the thrower's shot lands on the frame, the shot writing the throw's move into his
+`lastAttackLanded`: on f5593 it is why the pairing would have named the thrower too. A neighbouring defect, not
+measured.
 
 ### The freeze on a two-hit frame: the credited hit's element, the landed float's whole number — shipped
 
@@ -5370,6 +7007,10 @@ and all 303,712 answers.
 > *Since* (10 Oct 2026): none of the three is open. 2c's launch read the way the game builds it answered
 > f11852 and f3398, and 2e's damage on the frame the move is on f3803 — the Fox's frame holds only his 9,
 > so the launch rule credits the Pikachu (`.cache/full-wdd`).
+>
+> *f11852 the split's since (29 Oct 2026; 2e, "A needle that lands vanishes two times in three", above): its needle
+> vanished on the frame, its owner's record standing at 18 (read so in the investigation's scratch walks), and the
+> split reads such a needle; the same player.*
 
 ### Transfer frames: the credit is the hit's, not the transfer's
 
@@ -5658,6 +7299,228 @@ way (18,115 hits): f6077 fixed and three open hits answered, every one the recor
 answer put to its change): f6077 fixed and two open hits answered (f2916, f2924), the third in a replay neither harness
 scores; nothing else changed. `SDS_NO_NANA_THROWN=1` turns it off.
 
+> **Read since (29 Oct 2026).** The throw rule found a Nana's throw by her state, but asked every test after it —
+> whether it had let go, its own hitbox, the release's figure — of the slot's Popo. Those tests are asked only where the
+> thrown fighter froze on the frame (`noFreshHitlag`), so f4695's unfrozen release needed none of them; where the thrown
+> fighter froze and Popo was not throwing too, a Nana throw passed none of them, and 20261007T123616 f287 was left open
+> so. 20220327T003411 f6077's release on the thrown Sheik, the frame whose hit on the Jigglypuff is fixed above, was
+> open too. Both are answered since, the throw read off her ("Nana's own attack instance, her throw read off her, and a
+> Blizzard puff spent unseen", below).
+
+### Nana's own attack instance, her throw read off her, and a Blizzard puff spent unseen — shipped
+
+*29 Oct 2026, from the residue investigation of 28 Oct 2026: an older replay's error and two of the second set's open
+hits, each a climbers slot where the rules read Popo for something Nana did.* 20220327T010253 f197 (scored against
+`lastHitBy`; the older residue's item class, `.cache/ledger-older-ptxd.txt`): a Jigglypuff took 2.49 from Popo's Ice
+Shot, a block slowed to 0.13 — 3 at 0.83 — and the contested signature gave it to a Fox (2d, "The Ice Climbers' Ice
+Shot, by its speed"). The climbers' blocks had taken a Fox for 4.00 at f24 (Popo's) and 3.64 at f34 (Nana's, 4 × 0.91),
+and Nana's took the Jigglypuff again for 3.80 at f214 (5 × 0.76): every landing its own push, where the stale table gave
+Nana's blocks Popo's instance and so held one Ice Shot at f197, 0.91, which the block's 3 does not fit
+(`.cache/debug/wf-f197-probe.mjs`, scratch). 20261007T123333 f140 (the second set; a data gap to the census,
+`.cache/ledger-full-new-ptxd.txt`): a Captain Falcon took 1.84 — 2 × 0.92, freezing 3 — from his teammate Nana's aerial
+Blizzard (358, her counter 36, 17.3 units off) as Popo dashed, and no item list carries the puff that dealt it. A puff
+of that Blizzard, made and spent unseen too, had taken P1 for 2.00 at f120, and her puffs after it landed at 0.92 (1.84
+at f130, f135, f140 and f160): 1 − 0.08, as a Blizzard second in the game's queue would give — inferred from those
+damages, since no replay records the queue — where the table, reading Popo, held no Blizzard and gave 1.00
+(`.cache/debug/wf-nana-dbg.mjs`, which prints the table's factors). 20261007T123616 f287 (the second set, a data gap
+too): a Nana's forward throw let a Jigglypuff go on its frame 28 (`src/data/throw-release.json`, Popo 247; her counter
+27 to 28), 5 × 0.91 = 4.55, its body's 6 taking a Ganondorf and freezing him 5 and the Jigglypuff 5 as its dealer, while
+Popo jumped (25). The throw rule found her throw by her state ("Nana's own throws and hits", above) and asked every test
+after it of Popo: `throwLetGo` found no release for state 25, `throwHitboxConnected` read his state, `releaseDamageOnly`
+found no figure, and the hit was left open (`.cache/debug/wf-nana-dump.mjs`).
+
+**What the decomp and the disc say** (doldecomp/melee at 79b13a3, through `gh api`). Popo and Nana are two fighters,
+each setting its own attack id and instance as it enters a move (`ft_800890D0`, `ft/ft_0881.c`, the instance drawn from
+the game's one counter, `plStale_IncrementAttackInstance`), and both push into their slot's one table:
+`plStale_UpdateStaleMovesFromFighter` and `...FromItem` (`pl/plstale.c`) find the table by `player_idx`, which Nana
+shares, skip an attack id and instance already in it, and push nothing for id 1. An item carries the attack id and
+instance of the fighter that made it (`it_8027B070` from `it_8027B0C4`, `it/it_279C.c`). A block is made by the climber
+whose Ice Shot runs — `ftPp_SpecialN_8011F500` (`ft/kinds/ftPopo/ftpopospecialn.c`) passes its own gobj to `it_802C1590`
+— and first shows on its maker's frame 7, the script's command 19 (`PlPp.dat` and `PlNn.dat` subactions 295 and 296 off
+the disc, `scripts/dump-subaction.mjs`). A puff is made by the climber whose Blizzard runs: `fn_80122D2C`
+(`ftpopospeciallw.c`) spawns item 107 from that climber every `xB8` frames, 5.0 off the disc (both files' special
+attributes), while a flag is set that the script's command 19 sets on frame 15 and clears on 60 (`PlNn.dat` subaction
+312), so its puffs first show on the climber's counter 16, 21 … 56. A puff's script makes its hitbox 3, then 2, then 1,
+ice (`PlNn.dat` article 1, description 0, `scripts/read-item-scripts.mjs`), its first two in the call that spawns it
+(`it_802799E4` and `Command_01`, `itanimlist.c` and `lbcommand.c`, read by the investigation's refute check), so it
+lands 2 from the frame it is made and 1 from age 3. One that deals damage is destroyed before the frame's item list is
+written (`itClimbersBlizzard_DmgDealt` returns true, and `it/item.c` destroys an item on it, read by the investigation
+and again by the review), and its spawn id is the game's own count (`it/item.c`, `x1C = it_804D6D10++`, which
+slippi-ssbm-asm's `SendItemInfo.s` at 394805595f records) — so a puff made and spent on one frame shows only as a spawn
+id no item list carries. And a throw lets go in its own thrower's animation callback (`ftCo_800DD724`, `ftCo_Throw.c`),
+so a Nana's is told by her counter.
+
+**Counted and compared before it was built** — in scratch, by the investigation, over every hit of the 115 games with an
+Ice Climbers player (106 in the main collection, 9 in the second set) blinded as the harnesses blind them, not by the
+harness. Exactly one climber was on counter 7 of 341/342 as each of 515 blocks first showed, Nana for 168
+(`.cache/debug/wf-f197-spawns.mjs`, `wf-f197-ref-f.mjs`). Of 47 hits by puffs gone at ages 1 and 2, 45 were 2 at a
+factor, and the three at age 3 were 1.00 (`wf-nana-ref-ages.mjs`); five spawn ids of f140's game are in no item list,
+each on Nana's counter 16 + 5n at a hit (`wf-nana-ids.mjs`). The blocks by counter 7 and the hits by Nana's fresh
+freeze, in copies (`wf-f197-cost-stale.mjs` with `wf-f197-cost-ra.mjs` and `-cost-ra2.mjs`): f197 fixed, nothing lost or
+made, 405 right answers moved between rules, the same player each; with exact damage reading her factor before her own
+attack by her own instance, 399, and 12 fits left to move timing where 25 had. The blocks and puffs by Nana's move, with
+the fall-back to her move where Popo is in no attack (`wf-nana-cost-sm.mjs`): no outcome changed, 97 right answers
+moved, 16 off exact damage to move timing; with the hidden puff, 13 open hits answered, every one right — f140,
+20221206T160220 f5487, replay#bdb07938ac f5195 to f5225 (seven), 20210225T145012 f1476 and f1481, 20210223T020647 f4381
+and 20210223T015629 f10702 — and none of them without Nana's pushes, the table holding 1.00 for the Blizzard. Nana's
+throw read off her: f287 and 20220327T003411 f6077's release on the thrown Sheik answered, and two right answers moved
+to the throw rule (`wf-nana-ra.mjs`, `wf-nana-cost-ra.mjs`). The port joined the two investigations' readings of the
+hits, which neither had measured together; its own scratch walk, not the harness, found f197 fixed and nothing turned
+wrong or open, with about 400 right answers moved over the main collection's 106 games, read as `validate-precision.mjs`
+reads them, and 58 over the second set.
+
+**Built:** three readings. The stale table (`src/staleMoves.mjs`, `climberInstances`, `madeByNana`) books a block to
+Nana where she is on counter 7 of her Ice Shot as it first shows, a puff to her where she is in her Blizzard and Popo is
+not, a hit on a fighter to her where she froze afresh and unhurt and Popo did not (narrowed by the review, below), and,
+where Popo is in no attack, to the move she is in; and exact damage reads her factor before her own attack by her own
+instance (`resolveViaExactDamage`). The throw rule (`resolveViaThrowRelease`) reads a throw Nana makes and Popo does not
+off her posts in every test — whether it had let go (`throwLetGo`, `throwerAnimation`), its own hitbox
+(`throwHitboxConnected`, `throwHitboxUnspent`; her own fresh unhurt freeze, where `connectedThisFrame` reads Popo's
+first), the release's figure (`releaseDamageOnly`) and the release with a hit (`releaseAndHit`, its factor before her
+own attack by her instance) — her freeze and that factor not in the investigation's copies. And `resolveViaHiddenPuff`,
+the last rule of the chain: a victim frozen afresh as one hit of the damage's whole number freezes, crouched as the
+hit's own frame has it (`freezeCrouched`; the copy took either crouch); one climbers slot with a climber in its Blizzard
+on a puff's frame, its counter 16 + 5n, within 25 units; the damage 2 at the slot's Blizzard factor; and a spawn id
+between the frame before's and the frame after's that no item list carries.
+
+**What the review of 29 Oct 2026 changed** (`.cache/debug/review-result.json`), in the hit reading, after the
+measurement below. Nana's fresh freeze counts as her landing only outside the shield, damage and rebound states, as
+`ownFreezePossible` reads one, and an entry of hers in no attack never takes Popo's push away — which leaves out her
+grabbing states as `ownFreezePossible` does, every one but the pummel and the throws being move 1
+(`src/data/move-ids.json`). Read by her freeze alone, the investigation's 910 logged firings of that branch
+(`.cache/debug/wf-f197-cost-out.json` and `-cost-new.json`, as the review tallied them) had her entry move 1 three
+times, twice in ReboundStop (237) and once in CatchPull (213), and, as the review read them, one cost a push: Popo's
+forward tilt at 20230114T214126 f9757. And her frame is the one before where she was hurt or put in a damage state on
+the frame, as Popo's is, since every fighter's hits land and push in `Fighter_procAttackColl` (proc link 13) before any
+is put in a damage state in `Fighter_procCollResolve` (14, `ft/fighter.c`): read by Popo's hit, a Nana trading as her
+own hit landed pushed nothing. The review's scans found one such frame in the three games they read, 20230114T214126
+f7682, her forward smash, where the change moved none of that game's 226 answers
+(`.cache/debug/review-nanatrade-scan.mjs`, `review-nanaconseq-scan.mjs` and `review-nanaconseq-run.mjs`, scratch). With
+these, the defaults (`.cache/full-rxd` against `.cache/full-rx28`, every answer compared) moved five right answers more
+onto exact damage over the older replays, the same player each — 20230111T143019 f4352, 20230111T144448 f5262, and
+20230111T154331 f10632, f10888 and f10961, all by her frame chosen by her own hit (re-run with that fix alone reverted,
+`.cache/debug/rv/`, each goes back to move timing) — and changed no outcome; her freeze's guard changed no answer
+anywhere.
+
+**Measured** by the harness, with the other readings of the investigation all on together (`.cache/full-rx28`,
+`.cache/full-new-rx28` and `.cache/precision-*-rx28.txt` against the shtx arm's), every changed answer re-run under each
+alone (`.cache/debug/attr-rx28/join.txt`). The climbers' instances alone: f197 (replays 3000-5356) wrong to right, by
+exact damage; 349 right answers moved between rules, the same player each — f214 among them, from the item rule to exact
+damage, as the investigation's refute check predicted — 343 onto exact damage (307 from move timing, 27 from the item
+rule, 4 from the pairing, 3 from the two-hit launch, 1 each from the launch and the contested signature) and six off it
+to move timing: 20220327T005428 f6787, 20220327T015120 f3168, 20221206T153531 f6064, 20230111T133338 f7549 and
+20230111T140341 f2008, all five among the eight the port's walk named, and the second set's 20261022T193546 f4972. 284
+of the 349 are over the older replays, 7 over the main scored set's two Ice Climbers games and 58 over the second set,
+four of those broken hits; and three older broken hits, which nothing scores, are answered by the same player. The
+hidden puff, only with the instances, answered nine open hits right — f140, f5487 (replays 0-600) and
+replay#bdb07938ac's seven (600-1700) — and alone none of them. The investigation's other four puffs, and the other three
+of the port's eight, lie in the 3.9.0 games at walk indices 1700-2999, which carry no record, so neither harness scores
+them. Nana's throw: f287 and f6077's release (replays 3000-5356) open to right, by the throw rule, and 20230111T132627
+f8932 (600-1700) moved from the two-hit launch to the release-and-hit reading, the same player. Nothing anywhere turned
+wrong or open. `SDS_NO_CLIMBER_INSTANCES=1`, `SDS_NO_HIDDEN_PUFF=1` and `SDS_NO_CLIMBER_THROW=1` turn them off.
+
+**Not read.** Both climbers landing on one frame push once here where the game pushes twice, and Nana's fresh freeze is
+a proxy for which of them landed: 20220327T005428 f6787's 1.84 = 2 × 0.92 and 20210225T145012 f5218's 8.46 = 9 × 0.94
+say one push where it makes two, and f6787 is one of the six that left exact damage. Nana's throw releases, phantoms and
+second hits are still read off Popo; a puff made while both climbers are in their Blizzard is booked to Popo — which
+climber's counter made it, 16 + 5n, the puffs' analogue of a block's 7, is not read; a Nana's own hit on someone's
+shield, beside a hit of Popo's that does not freeze him, still swaps his push for hers, the limit `connectedThisFrame`
+has (the review's note); the hidden puff reads the factor before its climber's own attack by Popo's instance, as the
+copy did; a frozen or slowed Blizzard would shift its puffs' frames, whether the spawn runs in hitlag not read; and a
+held victim takes a puff's half, 1.00, which the rule leaves alone.
+
+### A fighter hit mid-attack had their hitbox out for that frame's collisions — shipped
+
+*29 Oct 2026, from the older replays' residue, by the residue investigation of 28 Oct 2026.* 20221221T175045 f1434, over
+replays 1-600, scored against `lastHitBy`, a team game with friendly fire on: a Marth took 12.00, freezing 7, from his
+teammate Mario's neutral aerial (`AttackAirN`, 65) on its frame 5 — the disc tables' 12 on frames 3-6 — on the frame the
+other Marth's up tilt (`AttackHi3`, 56), on its frame 6, landed 9.00 on the Mario. The Mario shows `DamageN` (89),
+frozen 6 for the 9 he took, his `lastAttackLanded` turning from 52 to 13; the up-tilting Marth froze 6 unhurt, his
+turning from 62 to 8. The victim, in a forward aerial before the hit, was launched at 3.466845, the neutral aerial's to
+float precision at a percent of 74. Move timing named the up tilt. (Read off the frame cache by the investigation's
+scratch probes, `.cache/debug/frame-dump.mjs`, `wf-f1434-probe.mjs` and `wf-f1434-launch.mjs`, the windows by
+`wf-f1434-fd.mjs` from `src/framedata.mjs`; reproduced by its refuter's, `wf-f1434-ref-probe.mjs` and
+`wf-f1434-ref-launch.mjs`.)
+
+**What the game does.** Every fighter's hitboxes collide before any fighter's hit resolves: every fighter sets up
+`Fighter_procAttackColl` at proc priority 13 and `Fighter_procCollResolve` at 14 (`ft/fighter.c` lines 909-910 at
+79b13a3), and `HSD_GObj_RunProcs` (`sysdolphin/baselib/gobj.c` at 79b13a3) runs each priority's whole list, across every
+object, before the next. So a fighter recorded in a damage state on a frame still had their hitbox out for that frame's
+collisions, at their state before moved a frame on by `Fighter_procAnim` (priority 1), unless something run between
+changed their state (below) — the projection move timing's candidate builder already makes for a fighter hit on the
+frame. The narrowing after it, to a candidate on a hit frame right now (`resolveViaMoveHitFrame`'s `onWindowNow`), read
+each candidate's current post alone. It saw the Mario in `DamageN` as one who qualified only through the four-frame
+lookback — which is how he was admitted, at counters 4 and 3, not by the builder's projection as the investigation first
+wrote (its refuter, `.cache/debug/wf-f1434-ref-admit.mjs`) — and narrowed to the Marth, whose hitbox was out and had
+landed, on the Mario. The Marth's own freeze rules him out: an unhurt fighter who neither shielded nor clanked, and the
+Marth, still in his up tilt, did neither, freezes for the largest whole damage they dealt that frame (`x1914`,
+`ftColl_80076ED8`, `ft/ftcoll.c` line 477 at 79b13a3, read by `Fighter_procCollResolve`), and his 6 is a hit of 9 to 11.
+Move timing does not read it, and the launch overrule (2c, "The same shape on `move-timing`, measured and deleted") let
+him stand: his up tilt's late box, frames 9-12 and so not out on his frame 6, 9 damage, cut ×0.95 — the air shape
+`recordedLaunchSpeeds` offers every victim — comes to 3.46480, inside `launchModelNear`'s band, so his pick was never
+found unable to have launched the victim.
+
+**Built** beside the narrowing's Nana clause (above, "Nana's own throws and hits"): the narrowing counts a candidate
+hurt on the frame as on a window where their state before, one frame on, is on a hit frame — the state before's counter
+plus one, as the builder projects it for `isOnHitFrame`, not `counterOneFrameOn`. It works two ways. Where one other
+candidate is on a window by their post, as on f1434, it takes that narrowing away: both are on a window, the hurt Mario
+gets no verdict from `connectedThisFrame`, both fighters' `lastAttackLanded` turned, and proximity, the weakest
+tie-break in the chain, names the Mario, 7.7 units off against 31.4 (`disambiguateByGrabProximity`). Where none is, it
+narrows to the hurt candidate alone, as the narrowing does any candidate on a window by their post:
+`connectedThisFrame`, the fresh-hit tie-break and proximity are passed over, a fighter off a window by their post cannot
+veto it, and only the launch overrule can still name another. The review of 29 Oct 2026 found the code's comment
+describing the first way only ("it only ever takes a narrowing away"); the comment was corrected and the code kept,
+being what was measured and following the proc order.
+
+**Counted in scratch first** (the residue investigation's cost walk: `.cache/debug/wf-f1434-cost-ra.mjs`, the projection
+on a copy of the resolver, walked by `wf-f1434-cost-walk.mjs`, the harnesses' hit loops copied and blinded as they blind
+them, over every replay of both sets, a game with no frame it could fire on taken as unchanged; its output
+`wf-f1434-cost-*.txt`): over the 3.16+ replays, 252,014 hits in the games walked, one answer moved, 20260730T163314
+f4551, right by move timing to right by the contested signature; over the older ones, 650,935 hits in the games walked,
+f1434 fixed, 8 launch-overrule answers moved to move timing and 8 to the launch rule with the same fighter, and
+20221216T174038 f1677 and 20230101T225746 f1639 right by move timing to right by the contested signature; nothing turned
+wrong or open. The narrowing changed on 51 of the walk's harness calls and the answer on 20, every one of the 20 the
+first way by its log, one candidate on a window by their post and none narrowed after; whether any of the other 31 was
+the second way was not recorded.
+
+**Measured** with the other switches of the arm rx28 on — the readings of the residue investigation of 28 Oct 2026, all
+together (`.cache/full-rx28`, `.cache/full-new-rx28` and `.cache/precision-*-rx28.txt` against their `shtx` copies) —
+every changed answer re-run under each switch alone (`.cache/debug/attr-rx28/join.txt`): the walk's 20 hits and no
+others, each changed by this reading alone. f1434 fixed, the 12 credited to the Mario by move timing; and 19 right
+answers moved, the same player each — 16 of the 19 answers the launch overrule gave in `shtx`, 8 to move timing and 8 to
+the launch rule, one over replays 1-600 (20221220T193006 f6629), six over 600-1700 and nine over 3000-5356; and f1677,
+f1639 and, over the scoreable replays, f4551 from move timing to the contested signature. Nothing anywhere turned wrong
+or open. `SDS_NO_WINDOW_PROJECTED=1` turns it off. The launch overrule answers three in the measured arm:
+20221126T180609 f6081, 20220606T181328 f1260 and 20221227T212016 f7248 (2c, "The same shape on `move-timing`, measured
+and deleted", its note of 29 Oct 2026).
+
+**Not read, and not covered.** That the hitbox was out is assumed for every hurt candidate whose state before projects
+onto a window, as the builder assumes it, and it fails where the state changed before the collisions — the review's
+provenance note, read here against the decomp at 79b13a3: `Fighter_procMap` (priority 6, `ft/fighter.c` line 904) runs
+the state's `coll_cb`, for an aerial `ftCo_AttackAir_Coll`, which, where `ft_80082C74`'s collision test passes (a
+landing by its use; not traced further), enters `LandingAir`, or `Landing` where the aerial's `cmd_vars[0]` is clear,
+through `ftCo_LandingAir_EnterWithLag`; either is a `Fighter_ChangeMotionState` without `Ft_MF_SkipHit`, which disables
+every hitbox (`ftColl_8007AFF8`, `ft/ftcoll.c`), so a fighter whose aerial touched down on the frame they were hit had
+none out. How often that happens is not counted. A fighter frozen the frame before, whose counter stands still
+(`counterOneFrameOn`; 2e, "The damage on the frame the move is on", which left the hit-frame tests' own projection one
+frame on unmeasured), is projected a frame too far; the port found none such among the 20 changed answers, the two
+counters agreeing on each (a scratch check, `port-frozen.mjs`), and calls where they would differ were not logged.
+
+A bystander hurt mid-attack is put on a window too — f1677's Peach, hit by the same Sheik forward smash as the victim in
+her neutral aerial (the refuter's reading), f4551's Captain Falcon, hit by his teammate Sheik in an up aerial (the cost
+walk's), and f1639's — each left to the contested signature. Such a bystander could be named by proximity on the first
+way, where the fresh-hit tie-break does not decide and it is nearer than `GRAB_PROXIMITY_RATIO` of the attacker's
+distance, and on the second wherever every other candidate is off a window by their post, unless the launch overrule
+names another; neither changed an answer anywhere measured. f1434 itself is put right by proximity, not by the freeze
+that decides it. Three alternatives were raised and none was netted: the refuter's stricter arm, the projection only
+where the projected fighter's `lastAttackLanded` reads the projected move, walked in scratch over part of the
+collection, which keeps f1677 with move timing and is blind to a repeat of one move; withholding the ×0.95 from a victim
+outside `ftCo_Damage_CheckAirMotion`'s states (`ftCo_Damage.c` at 79b13a3: jumps, falls, `DamageFall` and `EscapeAir`,
+asked, by the refuter's reading of its caller, of the victim's state before the hit, a forward aerial on f1434), which
+would let the launch overrule answer f1434 by itself (the refuter's scratch, `wf-f1434-ref-noair.mjs`) — it touches
+every launch verdict; and a move-timing veto reading an unhurt attacker's `x1914` freeze. Why the projection leaves
+f1260 to the launch overrule is not read.
+
 ### A clank over the victim: the swing that recoils was already spent
 
 Two fighters swinging at one victim from either side can clank over them: two Sheik forward
@@ -5741,7 +7604,11 @@ The other 248 are reflectors whose numbers are not read (Zelda's Nayru's Love, M
 Dr. Mario's cape), projectiles of no fixed damage (missiles, turnips) and items caught, listed
 unpredicted. *One kind read since (24 Oct 2026; 2d, "A reflected jolt companion keeps its 7"): a Pikachu's jolt companion
 keeps no reflected damage at all — its own callback disables its hitboxes before the rebuild, and its script makes its 7
-again.*
+again.* *Items caught or picked up, and turned by a cape, read since for the Links' bombs (29 Oct 2026; 2d, "A bomb
+picked up, caught or turned by a cape deals its own figure for its new owner"): such a bomb, with no Shine or
+powershield among its hands, is read for its new owner with its own figures — one a cape or a sheet turned only while it
+explodes, the cape's multiplier (the fighter's own `cape_reflection`, `ft/kinds/ftMario/ftmariospecials.c` at 79b13a3)
+not being read, and two bomb contacts a Mario's cape turned having landed 1 over their bare figure.*
 
 **Read the game's way — shipped** (4 Oct 2026). Exact damage now reads a projectile that
 changed hands by the chain above — its shooter's figure, each reflection rounded up and
@@ -5792,6 +7659,92 @@ than the victim's freeze allows. Measured with the other three (`.cache/full-x4`
 under each alone: f1818 right, by the launch rule; over the older replays one right answer
 moved to the launch rule, the same player. Nothing anywhere turned wrong or open. `SDS_NO_SIGNATURE_FREEZE=1`
 turns it off.
+
+### A hit on a shield freezes the shielder, who landed nothing — shipped
+
+*28 Oct 2026, from the older replays' errors (the residue investigation).* 20220426T131750 f4718 (replays 3000-5356,
+scored against `lastHitBy`): a Captain Falcon's back aerial, still clean, and a Sheik's traded, the two 30.19 units
+apart — 14.00 on the Sheik, who froze 7, and her 14 at 0.85, 11.90, on the Falcon, who froze 6. `lastHitBy` names the
+Falcon; the contested signature named the Sheik's teammate Jigglypuff. 30.19 is past the 30 units exact damage and move
+timing allow a move with no reach entry, as the Falcon's back aerial has none (`MOVE_HIT_FRAME_RADIUS`), and past the
+trade rule's `TRADE_RADIUS`, 30; and the Falcon showed nothing of his own: hurt on the frame, so his freeze was the
+hit's; his `lastAttackLanded` standing since his back aerial took his teammate Peach on f4712, his last victim still her
+and the move the same; his combo count still. The one signature in the window was the Jigglypuff's: shielding, she went
+from Guard (179) to GuardSetOff (181) on f4718, a fresh freeze of 5, unhurt. (Read off the frame cache,
+`.cache/debug/frame-dump.mjs` and `wf-f4718-post.mjs`; the damages off the disc tables and the rebuilt stale table,
+`wf-f4718-moves.mjs` and `wf-f4718-stale.mjs`.) What hit her shield is inferred, not checked against the hitboxes'
+positions: a hitbox new on f4718, her teammate the Sheik's back aerial on its first active frame — the Falcon's had
+been out since f4712, he and she motionless, without touching it.
+
+**What the game does** (the decomp at 79b13a3). A hit on a shield puts its damage, a whole number, in the shielder's
+`x19A4` where it is more than what is there — `ftColl_80076CBC` for a fighter's hitbox, `ftColl_80077688` for an
+item's (`ft/ftcoll.c`; the field's meaning read off its use beside the shield's damage, not off a name) — and
+`Fighter_procCollResolve` (`ft/fighter.c`) reads it in its chain of `else if`s, after the branch for damage taken
+(`dmg.kb_applied`) and before the one for damage dealt (`dmg.x1914`, which calls `deal_dmg_cb`): it calls the shield's
+hit callback, or `ftCo_80098B20` where the shield broke, and the shielder is then frozen by `ftCommon_CalcHitlag` on
+`x19A4`, as a hit's freeze is set. They took no damage, and nothing of theirs landed. The callback the guard states
+register through `ftColl_8007B1B8`, `ftCo_80092E50` (`ftCo_Guard.c`), puts the shielder in GuardSetOff (181, inside
+`GUARD_RANGE`, 178-182), or a Yoshi in his own GuardDamage, 344 (`ftYs_Shield_8012C600`, `ftyoshiguard.c`, changing his
+state to 0x158; his guard states, 341-345, in `src/data/special-states.json`); a break puts them in ShieldBreakFly, 205
+(`ftCo_80098B20`, `ftCo_ShieldBreakFly.c`). `connectedThisFrame` already refused the guard states for a freeze of
+one's own (`ownFreezePossible`; the comment above it counts a shielder as the frozen bystander beside a victim at least
+454 times over the first 400 replays, `scripts/probe-attacker-freeze.mjs`). The landed signature's
+`bodyLandedSomething` took any fresh, unhurt freeze as a landing.
+
+**Counted before it was built** (in scratch, by the residue investigation of 28 Oct 2026, not by the harness). Its
+copy of the resolver with `GUARD_RANGE` alone (`.cache/debug/wf-f4718-ra-guard.mjs`) re-resolved, blinded, the 981
+hits able to reach the signature rule in `.cache/answers-ptxd`, `answers-older-ptxd` and `answers-new-ptxd`
+(`wf-f4718-net.mjs`, its output in `wf-f4718-net-0.txt` to `-2.txt`): f4718 wrong to right, by the launch rule;
+20220602T173530 f685 (replays 3000-5356) and 20220701T210727 f1652 (replays 1-600) open to right, by the contested
+signature, a second fighter showing — a Falco, a Fox — gone with his shield's freeze; 20220327T010253 f197 (replays
+3000-5356) wrong to open, a Fox's shield-stun freeze (Guard to GuardSetOff, 4, unhurt) read as his landing and the
+launch rule not answering there; 20261022T193049 f4476 (the second set) a right answer moved from the launch rule to
+the contested signature, the same player, a Nana's freeze in GuardSetOff (6, on f4475) gone; nothing right lost. The
+refuting check walked the 975 such hits of the shtx sets (`wf-f4718-ref-walk.mjs`, `wf-f4718-ref-walk.txt`): the
+fighters showing a signature changed on the same five, each re-resolved to the same transition, and on one more, three
+to two, whose answer stayed (20260808T125936 f4569). The cost check (`wf-f4718-cost-walk.mjs`, its output in
+`wf-f4718-cost-*.txt`) re-ran every hit within a frame of a body the two readings differ on, over the main collection's
+scored replays, the second set and four 300-replay slices of the older ones, 1,165 games: 5,226 hits in reach, all but
+8 answered by rules asked before the signature, and no change the net had not found. The wider gate, `ownFreezePossible`
+itself (`wf-f4718-ra-own.mjs`), answered two open hits more — 20221203T002146 f6824 and 20221217T230039 f7639 (replays
+1-600), clank freezes (ReboundStop, 237) by the investigation's frame dumps — but turned a right answer open,
+20220423T224141 f10153 (replays 3000-5356): a Jigglypuff knocked out of her pummel into a damage state, frozen 3 unhurt
+for her pummel's own landing, as the knocked-pummel reading has it. It was not built.
+
+**Built** (`shieldHitState`, read by `bodyLandedSomething`; the `lastAttackLanded` and combo-count readings
+untouched): a fresh, unhurt freeze is not a landing where the fighter froze in a guard state (`GUARD_RANGE`), in
+ShieldBreakFly, or, a Yoshi, in his guard states 341-345 — Popo and Nana alike, each read under the slot's character.
+ShieldBreakFly and Yoshi's states go beyond the copy the investigators measured: the refuting check found `GUARD_RANGE`
+missed them, the same branch of `Fighter_procCollResolve` freezing a fighter in them, and no fresh unhurt freeze in
+either in the window of any of the 975 hits. Counted in scratch as it was built (29 Oct 2026,
+`.cache/debug/port-yoshi.mjs` and `port-break.mjs`), the freezes are there: of 377 fresh unhurt freezes a Yoshi showed
+in his guard states over the 81 Yoshi games of both sets, 376 were in GuardDamage; of 12 entries to ShieldBreakFly over
+the first 2,000 replays and the second set's Yoshi games, 8 froze afresh, unhurt, for 4 to 12 frames, and 4 froze
+nothing — a shield run down rather than hit, a guess. The review of 29 Oct 2026 found no defect in it: it read the
+decomp cited here at 79b13a3 again, found nothing that differs from c14454d with the reading off, and no other reading
+of the investigation changing `bodyLandedSomething` or `landedSomething`.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together — the rx28 arm
+against shtx, both scored sets and the older replays (`.cache/full-rx28`, `full-new-rx28` and `precision-*-rx28.txt`,
+each against its shtx files) — every changed answer re-run under each alone (`.cache/debug/attr-rx28/join.txt`; this
+reading's answers alone in `guard-not-landing.json` beside it): alone it changed the five answers the copy had — f4718
+wrong to right, by the launch rule; f685 and f1652 open to right, by the contested signature; f4476's right answer
+moved from the launch rule to the contested signature, the same player; and f197 wrong to open, which with every
+reading on is answered right by exact damage instead, the climbers' stale table holding Nana's pushes
+(`climber-instances`, `src/staleMoves.mjs`). So none of the 768 changed answers is owed to ShieldBreakFly or Yoshi's
+guard states — inferred from the five being the copy's own, and every one of the 768 being given by some reading alone
+or a pair. With all on, nothing anywhere turned wrong or open. `SDS_NO_GUARD_NOT_LANDING=1` turns it off.
+
+**Not read.** `connectedThisFrame` and `ownFreezePossible` refuse neither ShieldBreakFly nor a Yoshi's guard states.
+A clank's freeze (ReboundStop, 237) still counts as a signature, though by `ownFreezePossible`'s comment two attacks
+that collide freeze both players without either landing: f6824 and f7639, which only the wider gate answered, are open
+in the rx28 arm (`.cache/answers-rx28`). A fighter whose hitbox meets a shield freezes too, unhurt, where nothing
+earlier in the chain applies, from the shield hit's damage kept in their own `x1924` (`ftColl_80076CBC`; the last
+branch of `Fighter_procCollResolve`, read at 79b13a3), and still reads as a signature — a landing, though on a shield
+rather than on the victim; not counted. And the census (`scripts/census-residue.mjs`) counts any fresh, unhurt freeze
+as `connected`, shield stun included, so its `guessBusy`, `guessIdle` and `twoHits` classes can misfile a hit like
+this one — the older ledger filed f4718 as `guessBusy` (`.cache/ledger-older-ptxd.txt`), its connected guess the
+Jigglypuff's shield; not changed.
 
 ### The one fresh freeze, past the reach table — shipped
 
@@ -5853,6 +7806,10 @@ error open (20220721T215528 f2138), and turned three right answers open: two lab
 20230104T212508 f136) and a broken one, 20250413T181415 f6786 — a Marth on his pummel's hit frame dealing 3.55 to the
 fighter he held, and the same instance 4.10 to a Fox beside him the next frame. "Every Melee pummel is 3" is not
 what this Marth's pummel lands, and why is not read.*
+*f2138 read since (29 Oct 2026; "Two hits on a held fighter, every one halved but the holder's", below): the Marth's
+pummel and a Fox's down aerial, halved, on the Sheik he held, the Fox her teammate — two hits, which the split asked
+with the holder answers right (`.cache/answers-older-rx28`); f9845 and f6786 it leaves as they were
+(`.cache/answers-rx28` against `.cache/answers-shtx`).*
 
 ### A thrower hit before the throw let go — shipped
 
@@ -6020,6 +7977,8 @@ electric: 2 freezes 3 × 1.5 = 4. The throw class's last three are this, or besi
   open hit answered (20221122T182640 f8225); four right answers moved to the item rule, the same player each; nothing
   anywhere turned wrong or open. `SDS_NO_THROW_SHOT_BEAM` turns it off. (The widening reads a measured reach as hurtbox
   plus hitbox, which the beam's own section measured rather than read.)
+  *Since 29 Oct 2026 (2d, "A throw's shots land each on its own, two on one frame") the throw-laser rule's cap counts
+  the shots that can land on the frame, at a throw shot's 2; its reach still counts from the Blaster.*
 - 20250417T213122 f9387 (open, flinchless): a Jigglypuff shielding took 3.00 unfrozen, her `lastHitBy` turning to 6,
   her attack instance still the Marth whose thrown body hit her shield three frames before. ~~A hit with no attacker
   credited (`ftColl_8007861C` with none writes 6), the instance stale.~~ *Superseded (23 Oct 2026): a tip of the
@@ -6107,6 +8066,173 @@ answer compared: f9387 answered — flinchless **3,481 / 0, 2 open → 3,482 / 0
 anywhere. Made the default (`.cache/full-spcd`, identical answer for answer); `SDS_NO_THROWN_BODY_PHANTOM=1` turns it
 off.
 
+### A partner caught mid-attack trades only with a hitbox out — shipped
+
+*28-29 Oct 2026, from the second set's residue.* 20261019T190110 f10702: a Falco forward-threw a Fox — the throw's own 4
+landing on him on f10693, its release's 3 on f10697 — and the Fox flew in DamageFlyN into his teammate Marth's up tilt.
+On f10702 the up tilt, on its frame 6 at the Marth's rebuilt factor of 0.93, took 7.44 off the Fox and 8.37 off a
+Jigglypuff beside him (its 8 and 9; `PlMs.dat` subaction 58 makes 9, 9, 8 and 12 on frame 6), and the Fox's body took
+exactly 6.00 off the Marth, 38.54 to 44.54, who froze 5 — one hit of 6, and his own freeze for the up tilt besides. The
+record names the Falco: the Marth's `instanceHitBy` turned to the Falco's own instance, and the Fox's `lastAttackLanded`
+16 to 1, the body's booking ("A thrown body's own hitbox, read off the disc", above). Blinded, the rules gave it to the
+Fox himself, by the contested signature. All of it was read off the frame cache and the disc by the residue
+investigation of 28 Oct 2026 (`.cache/debug/frame-dump.mjs`, `.cache/debug/wf-f10702-jp.mjs`,
+`scripts/dump-subaction.mjs`), and reproduced by its refuter (`.cache/debug/wf-f10702-ref-raw.mjs`).
+
+**Why the rules missed it.** The thrown-body read (`resolveViaThrownBody`) passed every test of its own — a fresh
+freeze, 6.00 exactly and the 5 a hit of 6 freezes, one flyer's record turning to 1, `throwerOf` naming the Falco — and
+then asks the thrown-collision read for its thrower. There the Fox, hurt on the frame and not let go on it, stands only
+as having traded with the victim, and that is voided by anyone else beside the victim who connected on the frame or
+whom the victim hit mid-attack (the trade guard in `struckBeside`, for a fighter "who may have landed it as they were
+caught"). The Jigglypuff passed: 11.7 units off the Marth, hurt by him, on her forward aerial. So the read came out
+empty; the landed signature found the Fox's record turning to 1, and `throwerBehind`, which walks a body back to its
+thrower only where it froze unhurt, left him named. The Jigglypuff had landed nothing. She was on the update that took
+her counter from 5 to 6, and her forward aerial makes its first boxes, 12 and 10, on frame 7 (`PlPr.dat` subaction 69);
+its damages at her factor of 1.0 — 12, 10 and 7 — cannot make 6; and her `lastAttackLanded` stood at 0, as it had since
+her respawn on f10445.
+
+**What the game does.** Every fighter's script runs before any hitbox is checked: `Fighter_procAnim` is set up at
+priority 1, `Fighter_procAttackColl` at 13 and `Fighter_procCollResolve` at 14 (`ft/fighter.c` at 79b13a3, read through
+`gh api`; the order "A throw's own hitbox, and its release, on the frame its thrower is hit" reads). So a box whose
+create command is on a later frame than the move has reached on this update does not exist when the frame's hits are
+found, and a fighter caught on that update has landed nothing with the move. That a frame-N box is out on the update
+that takes the counter to N is the convention every damage test reads ("The damage on the frame the move is on": of
+143,451 labelled hits whose attacker froze alone on landing them and whose damage the move fits, 143,421 were fitted by
+a window out on the counter they froze on), and it was checked on these two moves in scratch by the investigation's
+refuter (`.cache/debug/wf-f10702-ref-timing.mjs`, over 55 of the second set's replays with a Jigglypuff or a Marth,
+counting landings where the victim's record named the attacker and his instance): the Jigglypuff forward aerial landed
+at the earliest on the update that takes its counter from 6 to 7 — 175 landings there, none on 5 to 6 — and the Marth
+up tilt on 5 to 6.
+
+**Built:** where the thrown-body read asks, a partner hit mid-attack stands for the trade only where their move had a
+window out on the frame (`hitboxOutOneFrameOn`, off `getMoveHitFrameWindows`): the counter one frame on, held while
+they are frozen at hitlag 2 or more as `counterOneFrameOn` holds it, and otherwise moved on by the step it took onto
+the frame before where it rose in the same state, by one where it did not; a window out from its first frame to just
+short of the frame after its last, wrapped by the move's length. A move with no windows, or a fighter whose character
+is not known, keeps the guard; Nana is read by her own frame data. The chain's own three calls of the thrown-collision
+read keep the guard as it was.
+
+**Counted before it was built** — in scratch by the residue investigation of 28 Oct 2026, not by the harness (the
+patched copies `.cache/debug/wf-f10702-ra.mjs`, `-ref-ra.mjs` and `-cost-ra.mjs`; every hit whose thrown-body or
+thrown-collision reading moved re-run blinded through the full resolver). Over the second set only f10702 moved; over
+replays 1700-3000 nothing; over the older replays at walk indices 0-900, scored against `lastHitBy`, one method,
+20221207T201218 f229 — a thrown body's 6.00, with a Jigglypuff beside the victim on her back aerial's counter 7 to 8 and
+its first window at 9 — from the trade rule to the thrown body, for the same player. The sketch moved a frozen partner's
+counter on by one. Over those three slices (2,452 replays; the copy `-cost-ra.mjs` walked by
+`.cache/debug/wf-f10702-cost-pop.mjs`) the test lifted the guard on 62 partner readings on any thrown-collision call —
+three of them the thrown-body read's, f10702, f229 and 20260708T172332 f572, the last changing nothing — and 12 of
+the 62 were partners frozen at hitlag 2 or more whose counter as it stood was inside a window: 20261014T155237 f1445, a
+Jigglypuff at hitlag 3 on her down aerial's counter 12, inside its 11-12, landed it on the victim on that frame, 2.00,
+the victim's `lastHitBy` turning to her. Held, those 12 stand and the same two hits move (the 14 replays concerned
+re-run in full). Asked on every thrown-collision call, over the same replays, it moved the same two and nothing more;
+so only the thrown-body read asks.
+
+**The review of 29 Oct 2026** found nothing in the code to change. It asked only that the scratch counts — the 62 and
+the 12, and the every-call arm's — name the replays they were counted over (above).
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (`.cache/full-rx28`
+against `.cache/full-shtx`, `.cache/full-new-rx28` against `.cache/full-new-shtx`, and `.cache/precision-*-rx28.txt`
+against `-shtx`: both scored sets and the older replays), every changed answer re-run under each alone
+(`.cache/debug/attr-rx28/join.txt`): f10702 fixed, P0 by the contested signature to P3 by the thrown body — one of the
+two labelled errors the readings together took off the second set, 42,207 / 3 → 42,215 / 1 — and f229's right answer
+moved from the trade rule to the thrown body over replays 1-600, the same player. Of the 768 answers the readings
+together changed, over every set — the older replays at walk indices 900-1700 and 3000-5356, which the scratch counts
+never reached, among them — no other is one it gives alone; an answer it moved that another reading moved back would
+not show there. Neither game had an Ice Climbers in it (the replay indexes' players), so no Nana was read; nothing
+anywhere turned wrong or open. `SDS_NO_PARTNER_HITBOX=1` turns it off.
+
+**Not read, or not covered.** The counter is read under the window convention above, checked on two moves and not
+traced through the subaction interpreter: a move played at a rate other than whole is moved on by its last step, and a
+looping one wrapped by its length, where the script's own timer (2d, "A throw's shots fired by its script's own timer")
+carries a float residue this does not. Nana's windows, read under her own name as the neighbouring rules read them,
+have not been seen to matter. `throwerBehind` still refuses a body hurt on the frame, so where the collision read stays
+empty the landed signature can name a flyer whose only hitbox was its thrower's — the second weakness f10702 showed,
+untested. And the release rule's like guard (`releaseDamageOnly`), which the refuter named, is held since to a hitbox
+out by a test of its own, built in the same investigation (`hitboxCouldBeOut`: a window of the move's damage out on the
+bystander's counter of the frame before, or on that counter one frame on); the two tests ask one question two ways, and
+have not been reconciled.
+
+### A throw let go short of tumble lands no body — shipped
+
+*28 Oct 2026, from the older replays' residue* (its guessIdle class at ptxd, `.cache/ledger-older-ptxd.txt`).
+20230105T152805 f11817, over replays 600-1700: a Marth's forward throw let a Sheik go on f11792 for 4.00, and she went
+from ThrownF (239) straight into DamageAir3 (86) at a launch of 2.343 a frame, staying in it 25 frames, never in a
+DamageFly state. On f11817, overlapping a Mario as his jab hit her for 2.76, she froze fresh — and the Mario took
+12.00, freezing 7, which the thrown-collision rule (`resolveViaThrownCollision`) gave to the Marth. It was a Bowser's
+forward tilt on its first active frame: it took the shielding Marth for 14.00 on the same frame, the Marth and the Mario
+both freezing 7, the Bowser's `lastAttackLanded` turning 0 to 7, and the Mario's 12.00 is its 12 box exactly
+(`PlKp.dat` subaction 55, AttackS3S, makes 14, 12 and 13 on frames 12-16, as the refuter read it off the disc), no room
+beside it for the body's 6; `lastHitBy` names the Bowser. Read off the replay by the residue investigation of 28 Oct
+2026 (`.cache/debug/wf-f11817-look.mjs`, `wf-f11817-speed.mjs`) and re-derived by its refuter, who found besides that
+the Sheik had passed 0.95 and 0.4 units from the Mario on the two frames before without hitting him.
+
+**Why there was no body, read off the disc and the decomp at 79b13a3.** The body is hitbox 0 of 6 made on the first
+frame of DamageFlyHi, N, Lw, Top and Roll (subactions 177-181), kept only where the fighter's `x1064_thrownHitbox` has
+an owner (2e, "A thrown body's own hitbox, read off the disc"). DamageHi1 through DamageAir3 (165-176) make no hitbox at
+all, in every fighter's file (`scripts/dump-subaction.mjs` over 25 files, run on 29 Oct 2026 as the reading was built,
+and by the refuter; `src/data/framedata-disc.json`'s 27 characters alike). The release sets the owner and picks the
+state: `ftCo_800DE7C0` (`ftCo_Thrown.c`) puts `fn_800DE798` in `x21EC` and calls `ftCo_8008DCE0` (`ftCo_Damage.c`),
+which picks the state and enters it through `Fighter_ChangeMotionState` (`fighter.c`) with flags 0x40 — clearing the
+owner, then running `x21EC`, whose `ftColl_8007B8CC` sets it to the thrower again. For a forward, back or up throw the
+state comes from `ftCo_803C5520`, by ground or air, knockback level and `x184c_damaged_hurtbox`: levels 0 to 2 give
+DamageHi1 to DamageAir3 (75-86), level 3 a DamageFly state. So one let go short of tumble lands in DamageHi1 to
+DamageAir3 with an owner and no box, as f11817's Sheik did. A down throw's release is DamageFlyTop whatever its
+knockback: `ftCo_800DD724` (`ftCo_Throw.c`) passes `motion_id == 222`, ThrowLw by the `ftCommon/forward.h` enum,
+which `ftCo_800DE7C0` turns into an `arg1` of 90, and `ftCo_8008DCE0` takes an `arg1` other than −1 as the state, at
+knockback level 3 (read in the review of 29 Oct 2026 and re-read for this section; the investigation's refuter had it as
+the up throw's). A thrown state's script can make a body as well: six throwers' ThrownB, subaction 263, an 8 at 361
+(2e, "A throw begun and cut short inside one frame").
+
+**Counted before it was built** — scratch, by the residue investigation, not the harness. Over every `thrown` answer in
+the ptxd answer files of both scored sets and the older replays — 425, in 382 replays, with the 438 `thrown-body`
+answers in those replays (`.cache/debug/wf-f11817-probe.mjs`, its output beside it, re-tallied by the refuter) — every
+body that booked itself off a release frame, its `lastAttackLanded` turning to 1, was in a DamageFly state on the frame
+before: 254 of 254 among the `thrown-body` answers, and every one among the `thrown` answers too (recounted off the
+probe's output for this section). The cost check's patched copy (`.cache/debug/wf-f11817-cost-ra.mjs`), asked stock and
+patched on every frame and fighter of the main collection's 1,203 recorded games, the second set's 252 and the older
+replays at walk indices 0-1700 (`wf-f11817-cost-walk.mjs`, blinded), changed the rule's own answer on 555 frames: 469
+with a victim who took no damage, which neither harness scores and no stats pass asks — the conversion, combo, knockout
+and flinchless passes call the resolver only on a frame with damage taken (`calcDamageTaken`; read in the review of 29
+Oct 2026) — and the other 86 nearly all the thrower's own throw shots, which earlier rules answer, f11817 and f1507 the
+only two the thrown rule decided. Over the 74,504 hits of the 394 games it changed in, f11817 went right and
+20260715T161309 f1507 moved to the contested signature for the same player, its flyer in DamageAir2 (85), re-hit on
+f1498 since its throw, as the refuter read it.
+
+**Built:** the thrown-collision rule passes over a flyer whose state on the frame before was not a DamageFly state
+(`DAMAGE_FLY_RANGE`), unless it was a Thrown or cargo-thrown one (`letGoNow`): a release frame, where a body that
+landed can show DamageN or DamageAir after, relaunched by a second hit (the Jigglypuff forward throws at
+20221228T172909 f229, 20260709T152502 f6580 and 20220310T212902 f3396, the release's 5 and the throw's own 7 both on
+frame 10 of `PlPr.dat`'s ThrowF, as the refuter read them), or a ThrownB whose script may carry a body. On a swing's
+first frame the flyer was held on the frame before and is passed over, but `throwerOf` walks back only through damage
+states to a Thrown one and names no thrower behind a capture state, so the rule had nothing to give there — read off
+the code, not measured; such a swing is read through the landed signature (`throwerBehind`, `thrown-signature`). The
+state is read off the frame before, the one the collision ran in, unless a landing or a ledge changed it earlier in the
+frame — not checked. The review of 29 Oct 2026 found the gate doing what its comment said and changed no code; it
+narrowed two of the comment's claims — the DamageFly states the only damage states whose scripts make a body, not the
+only states, and a down throw's release DamageFlyTop — each checked against `framedata-disc.json` and the decomp at
+79b13a3 before the comments took it.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (29 Oct 2026;
+`.cache/full-rx28`, `full-new-rx28` and `precision-*-rx28.txt` against the shtx arm's, both scored sets and the older
+replays), every changed answer re-run under each reading alone and in five pairs (`.cache/debug/attr-rx28/join.txt`):
+of the 768 answers that changed, this reading alone gives two. f11817 fixed over replays 600-1700, scored against
+`lastHitBy` — the Marth by `thrown` to the Bowser by the contested signature, `thrown` there 119 / 1 → **119 / 0** —
+and f1507, a flinchless hit of the main collection, moved from `thrown` to the contested signature for the same player,
+flinchless `thrown` 3 → 2 and the contested signature 16 → 17; none over replays 3000-5356, which the scratch walk had
+not reached. Nothing anywhere turned wrong or open. `SDS_NO_FLYER_DAMAGEFLY=1` turns it off.
+
+**Not read, or not covered.** The second arm the investigation proposed — the flyer's launch under 2.3 a frame on the
+frame before (`THROWN_HITBOX_SPEED`, where the decomp switches the body off; `throwerOf`'s note), where f11817's Sheik,
+at 1.12, also was — is not built: in scratch it changed the rule's own answer on 614 frames of the scored sets and 492
+of the older slice, every one beyond the state test's a slow DamageFly flyer beside an unhurt victim, and the same two
+answers, its changes not followed through the stale table in the games only it touches. A flyer relaunched into a
+DamageFly state by an ordinary hit after its throw has no body either, read off the decomp and not checked against a
+replay: `ftCo_8008DCE0`, entered with an `arg1` of −1 for an ordinary hit, passes 0x40 to `Fighter_ChangeMotionState`,
+which clears the owner unless `Ft_MF_SkipThrowException` (1 << 8, `ft/forward.h`) is set, and the release's `x21EC`,
+which set it again, has run and been cleared. Such a flyer passes this gate; how many hits turn on it is not counted.
+And `throwerOf`, which the phantom rules' thrown-body tip and the phantom guard read as a body, still names a thrower
+for a flyer in DamageHi1 to DamageAir3: the gate is the thrown-collision rule's alone.
+
 ### The climbers' throws read under their disc name — shipped
 
 *24 Oct 2026, from the second set.* 20261022T193936 f1107: a Popo's down throw let a Sheik go as her own teammate Falco's
@@ -6125,6 +8251,13 @@ wrong or open. Made the default (`.cache/full-bhicd`); `SDS_NO_IC_RELEASE=1` tur
 `.cache/full-obic2` against `.cache/full-bhicd`): no answer changed, a Popo throwing an item onto a fighter on the frame it
 leaves the hand not being in the collection; `SDS_NO_IC_ITEM_THROW=1` turns it off.*
 
+> **Superseded (29 Oct 2026: 2e, "Nana's own attack instance, her throw read off her, and a Blizzard puff spent
+> unseen").** "Nana's, asked under her own name, were read" is wrong: no rule that asks whether a throw had let go
+> read a Nana's throw either. At c14454d every caller of `throwLetGo` passed the slot's character, "Ice Climbers",
+> never "Nana", and `throwLetGo` and `throwerAnimation` read only the slot's leader's posts (`frames[…].players`): the
+> throw rule asked a Nana throw's release of Popo — at 20261007T123616 f287 it found no release for his jump, state 25,
+> and left the hit open.
+
 ### A thrown fighter frozen by their own body on the release frame — measured, not built
 
 *23 Oct 2026, from the older replays' residue.* 20230111T153656 f7744: an Ice Climbers' forward throw let a Sheik go into
@@ -6140,6 +8273,16 @@ answers turned wrong, every one the throw rule's where the release-and-hit readi
 and a hit's at once. Deleted, its numbers recorded in `resolveViaThrowRelease`. *Read since (24 Oct 2026; "The climbers'
 throws read under their disc name", above): f7744's thrower is an Ice Climbers' Popo, whose throws no release rule had
 read at all; read under Popo, f7744 is unchanged — still the item rule's.*
+
+> **Superseded in part (29 Oct 2026, by the residue investigation of 28 Oct 2026 and its port; 2d, "Ness's bat and
+> yo-yo make no hitbox, and an attack with none out trades with nobody").** "The release rule reads a fresh freeze on
+> the thrown fighter as a hit on them" leaves out what turned f7744 down. Where the thrown fighter takes no more than
+> the release and their body struck a bystander in reach, the rule reads the freeze as the body's (`releaseDamageOnly`),
+> and the Ness was struck; its trade guard refused it, reading him, hit mid-attack, as perhaps having caught the Sheik
+> as she caught him — and he held his forward smash's charge on its frame 10 (the investigation's reading), its
+> hitboxes out only on 16 and 17 (`PlNs.dat` subaction 62). The Ness item that took the answer was his bat, which makes
+> no hitbox (`PlNs.dat` article 9). With the guard reading a bystander as a trade only with a window of their move out,
+> f7744 went to the Popo by the throw rule.
 
 ### A holder knocked into a damage state unhurt was not credited — shipped
 
@@ -6166,6 +8309,191 @@ hitbox: `ftCommonData` x380 is damage 0, angle 361, base 20, read off the disc. 
 make one, and the Falco went to DamageN3, whose script is empty (Falco's DamageHi1 through DamageAir3 read, every one
 empty). The contested
 signature gives it to the Falco.
+
+> **Superseded (28 Oct 2026, the residue investigation).** "Only the DamageFly scripts make one" is wrong: a thrown state
+> makes a body hitbox too, from the thrower's own file. On f996 the Dr. Mario began his back throw and was knocked out of
+> it inside the one frame. `ftCo_800DD398` puts him in ThrowB and `ftCo_800DE3FC` the Falco in ThrownB (240), through
+> `Fighter_ChangeMotionState` with the thrower as its last argument, so she plays his script (`TDrmarioThrowB`,
+> `PlDr.dat` subaction 263), her hitbox's owner is him (`ftColl_8007B8CC`, `x1064_thrownHitbox.x134.owner`), and its
+> frame 0 runs at once (`ftAnim_8006EBA4` → `ftAction_80073240`); all read off the decomp at 79b13a3. That frame makes
+> hitbox 0 of 8 at 361, growth 100, base 20, never cleared (`scripts/dump-subaction.mjs`, off the disc) — the same 8 on
+> Mario's, Luigi's, the climbers', Mewtwo's and Mr. Game & Watch's 263, and Kirby's swallow an 8 at 70. The swung body hit
+> the Mario for 8.00, unstaled (the thrown state's move is 1, `FtMoveId_Default`), logged to the owner
+> (`ftColl_80076ED8`) and turning the Falco's own `lastAttackLanded` to 1; his launch is that hitbox's to float
+> precision. Then the Mario's 7.20 on the Falco let her go into DamageN3 and the Dr. Mario into DamageN1 (`ftCo_8008EC90`,
+> `ftCo_800DE2F0`), so neither ThrowB nor ThrownB reaches a post-frame — the Falco's pre-frame shows 240. Measured over
+> the 927 replays with one of those throwers (`.cache/debug/wf-f996-held-lal1.mjs`): 40 frames where a held fighter's
+> `lastAttackLanded` turns to 1. On 39 the flyer's post shows the back throw (ThrownB, 240), which `throwerAt`
+> settles first; f996 is the one where it does not. On 35 of the 40, f996 among them, a bystander took 8.00 (36 hits,
+> freezing 5, or 3 — what a crouch makes of 8 — at 20220614T165526 f1107), `lastHitBy` naming the holder on every
+> one; on four a bystander took 4.00, half the 8, freezing 4, its `lastHitBy` 6, not the holder's; and on
+> 20230111T144448 f3805 nobody was hurt (`.cache/debug/wf-f996-held-lal1.txt`, the census's output). The ledger's
+> "inFlight" class mislabels it: the Dr. Mario was in hitstun only from the let-go.
+> Shipped as `swungFromHold` (2e, "A throw begun and cut short inside one frame"); `SDS_NO_SWUNG_FROM_HOLD=1`
+> turns it off.
+
+### A pummel landing as its pummeler is knocked loose — shipped
+
+*28 Oct 2026, from the older replays' errors (the residue investigation; the figures off the frame cache).*
+20221126T181942 f8599, over replays 0-600: a Jigglypuff, P1, holding the other side's Jigglypuff, P0, was on her second
+pummel, her counter going 9 to 10 — CatchAttack's hitbox comes out on its frame 10 (`PlPr.dat`,
+`scripts/dump-subaction.mjs`) — as her teammate's Fox, P2, landed a back aerial on P0, 15 at 0.93 halved. P0 took
+9.705, that 6.975 and the pummel's 3 at 0.91, unhalved, the holder's own, and froze 5, the larger hit's whole 6. The
+other Fox, P3, 24.6 units from P1, took 2.73, froze 3, and was launched at 1.308 — the weight-set-30 pummel's launch on
+a Fox (`knockbackUnits`, weight 75) — away from P1: `ftColl_8007A06C` (`ft/ftcoll.c` at 79b13a3) takes the direction
+from the two positions, and P1 stood to his left, P2 to his right. `lastHitBy` names P1. On the frame P1 shows DamageN1
+(78), unhurt and frozen afresh for 3, so exact damage never weighed her — `connectedThisFrame` is null in a damage
+state, and the hurt attacker's reading needs damage — and the freeze rule, which passes over a fighter in a damage
+state, gave the hit to P2, frozen 5 for his own hit on P0.
+
+**What the game does, read off the decomp at 79b13a3.** P0's damage on the frame (`x1838_percentTemp`) was 6 or more
+and the credited hit, the larger knockback, not the holder's (`x221C_b0` unset), so `inlineB1` failed and
+`ftCo_8008EC90` let P0 go and put P1 through `ftCo_800DE2F0` ("A holder knocked into a damage state unhurt was not
+credited", above). That is the resolution pass, `Fighter_procCollResolve`, proc link 14, and every fighter's collision
+pass, `Fighter_procAttackColl`, link 13, runs before any fighter's resolution (`ft/fighter.c`; `baselib/gobj.c` runs
+the procs a link at a time): P1's pummel landed while she was still in CatchAttack, and the damage state came after it.
+The knock freezes nobody: `ftCo_800DE2F0` (`ft/kinds/ftCommon/ftCo_Throw.c`) writes no hitlag, and the branch of
+`ftCo_8008EC90` that freezes the holder, with the held fighter's damage, is the one that knocks nobody loose. And a
+pummel is not held to the fighter held. `ftAction_8007121C` (`ft/ftaction.c`) stores `hit_grabbed_victim_only`, which
+`ftColl_80078C70` alone checks, from byte 1 bit 4 of the word after the five-word hitbox command
+(`create_hitbox_5.x1_b4`, after five `NEXT_CMD`s; `ftAction_803C0870` gives command 11 five words) — the next
+command's bit 12. The command's own bit 12, `spawn_hitbox_0.only_hit_grabbed` in `lb/types.h`, which
+`scripts/extract-hitboxes.mjs` decodes as `onlyHitGrabbed`, is never read there. Over the 29 `Pl*.dat` files on the
+disc with a CatchAttack (`.cache/debug/wf-f8599-grabflag.mjs`, scratch, 28 Oct 2026; re-run 29 Oct 2026, the same),
+every CatchAttack hitbox but Samus's sets its own bit 12, and the word after it is a timer with the bit clear — but for
+Peach's hitboxes 0 and 1, each followed by another hitbox with it set. So no pummel is held to the fighter held but
+those two of Peach's, which agrees with what `scripts/probe-pummel-bystanders.mjs` measured (`frozenMoveDamageRange`),
+and not with 8f's reading of `onlyHitGrabbed`.
+
+**Counted before it was built**, in the investigation's scratch, not by the harness. Of the 762 frames of a holder
+knocked loose out of a pummel that `.cache/knocked-loose.txt` lists — all in `D:/Slippi/doubles`, the list predating the
+second set — 707 of the 708 off the pummel's hit frame showed the holder no fresh freeze, and on the hit frame 38 froze
+afresh, 3 or 4, and 16 did not (`.cache/debug/wf-f8599-pummel-list.mjs`); the one off-frame freeze is inferred to be
+20230102T020242 f6772's, the only such entry and one f6772 must make. The second set's 252 games
+(`wf-f8599-ref-second.mjs`) hold 36 frames of a pummeler going into a damage state unhurt, 2 with a fresh freeze, and
+the 37 fighters hurt beside them, 36 of them held, were answered right with the reading and without. A pummel took a
+bystander on such a frame five times, all over the older replays, `lastHitBy` naming the pummeler each time: f8599,
+wrong, the freeze rule's; f6772, open; and 20220423T224141 f10153, 20220608T222754 f7622 and 20230114T210108 f3436,
+right, the contested signature's. f6772 was open for a second reason: a Fox's pummel had landed on the Jigglypuff he
+held on f6770 for 3.00, and with his counter standing at 4 through that freeze, on the pummel's 4-4 window, its hitbox
+took a Falco for 3.00 on f6772 as the Falco's down aerial on the Jigglypuff knocked the Fox loose; exact damage read
+the frame after as counter + 1, off the window. A patched copy, walked over every replay of both sets whose pre-frames
+show a pummel going into a damage state (`wf-f8599-cost-walk.mjs`, about 1,560 opened, all 7,247 hits of the 40 games
+the condition holds in asked both ways), fired on 46 hits and fitted 5, each the pummeler and the truth's — those five,
+and nothing else changed; on the scored replays it fired 5 times, each on the pummeler's own held fighter, and fitted
+none.
+
+**Built:** exact damage reads a fighter who was pummelling (217) on the frame before and is in a damage state now,
+unhurt and frozen afresh, off the frame before, as it reads a hurt attacker, and reads the frame after by
+`counterOneFrameOn` rather than as counter + 1, a hitbox staying out while its owner is frozen (`pummelKnockedLoose`, in
+`resolveViaExactDamage`). The stale factor, the reach, the holding scale and `knockedLooseHolder`'s veto for the fighter
+held stand as they were. The review of 29 Oct 2026 found no defect in its code; the one interaction it named was
+two-freezes-short's, which turned a fit down one fighter at a time and so could leave a fighter that rule does not ask —
+one read off the frame before, this reading's among them — the lone fit; it was closed in that rule (`twoFreezesShort`
+leaves the whole frame to the two-hit rules). Measured with the other readings of the residue investigation of 28 Oct
+2026, all on together (`.cache/full-rx28` against `.cache/full-shtx`, both scored sets and the older replays), every
+changed answer re-run under each alone (`.cache/debug/attr-rx28/join.txt`): f8599 fixed, over replays 0-600, and f6772
+answered, over replays 600-1700, the pummeler each; f10153 and f7622, over replays 3000-5356, and f3436, over replays
+600-1700, moved to exact damage from the contested signature, the same player each — the scratch walk's five, and no
+other answer moved for it; neither scored set moved for it; nothing anywhere turned wrong or open.
+`SDS_NO_KNOCKED_PUMMEL=1` turns it off.
+
+**Not read, or not covered.** That P3 was inside the pummel's hitbox, 24.6 units from P1, is not read — the project
+reads no hurtboxes — and he moved 3.75 toward her on the frame, about 0.87 of it the back aerial's launch and the rest
+not identified; by the project's laser-measured body reach, Jigglypuff's model scale assumed to be 1, the hit needed
+that move (the investigation's refuting check, an estimate). The `counterOneFrameOn` reading rests on f6772 alone.
+Peach's hitboxes 0 and 1, which the reading above holds to the fighter held, and her hitbox 2, which it does not, have
+the same knockback, so no launch could tell them apart: that half of the reading is unchecked, and the rule does not
+tell them apart either. The count skipped the Ice Climbers' Nana (`knocked-loose.txt` lists players), though the rule
+reads her. A pre-frame can be past the post-frame before it — 20260718T131517 f5189 shows CatchWait in the pre-frame
+while the frame before's post-frame still reads 217 — so on a pummel's last frame the rule could read a pummel already
+ended; over its 46 firings the counter on the frame before was 3 to 15. A bystander within 30 units of a pummeler
+knocked loose, taking exactly the pummel's staled 3 from someone else that frame, would make two fits, and exact damage
+would stand aside; not seen. The 27 replays of walk indices 1700-2999 too old for the record, which neither harness
+scores, that passed the pre-frame filter were not scanned. P0's launch on f8599, about 1.1% under the back aerial's
+formula, is not explained; P0 is answered right by the two-hit launch. And 20221226T152005 f996, read beside "A holder
+knocked into a damage state unhurt was not credited", is not this: the Dr. Mario was in CatchWait (216) on the frame
+before, not pummelling, and showed no freeze on f996 (the investigation, off the frame dump).
+
+### A throw begun and cut short inside one frame — shipped
+
+*28 Oct 2026, from the older replays' residue* (2e, "A holder knocked into a damage state unhurt was not credited", its
+"Read, not understood" — superseded there). 20221226T152005 f996, over replays 600-1700: a Mario's down smash hit the
+Falco a Dr. Mario held, 7.20 halved (14.40 on a Marth beside), and the hold let them go (`ftCo_8008EC90`), her into
+DamageN3 and him into DamageN1 unhurt (`ftCo_800DE2F0`). On that frame her `lastAttackLanded` turned from 16 to 1, and
+the Mario took 8.00, freezing 5, his `lastHitBy` the Dr. Mario's. The contested signature gave it to the Falco; the
+older residue's ledger classed it inFlight (`.cache/ledger-older-ptxd.txt`).
+
+**What the game did, read off the frames, the decomp and the disc.** The Dr. Mario began his back throw on that frame
+and was knocked out of it inside the same one: the Falco's pre-frame shows ThrownB (240) and her facing turned to his
+(scratch, `.cache/debug/wf-f996-pre.mjs`), and neither ThrowB nor ThrownB reaches a post-frame (her post 228 → 80, his
+216 → 78). A throw's victim plays the thrower's own script for the thrown state and runs its frame 0 at once:
+`ftCo_800DE3FC` (`ftCo_Thrown.c` at 79b13a3) calls `Fighter_ChangeMotionState` (`fighter.c`) with the thrower as its
+last argument, which reads the script off the thrower's table and sets `x1064_thrownHitbox.x134.owner` to him through
+`ftColl_8007B8CC` (`ftcoll.c`), and then `ftAnim_8006EBA4`, which runs `ftAction_80073240`. Six characters' thrown-back
+scripts make a hitbox on that frame — subaction 263, `T<thrower>ThrowB`, hitbox 0, 8 at 361, growth 100, base 20, out
+to the end: Mario's and Luigi's (both `TMarioThrowB`), Dr. Mario's, Popo's and Nana's, Mewtwo's and Mr. Game & Watch's
+(`src/data/framedata-disc.json`; `scripts/dump-subaction.mjs` on `PlDr.dat` 263), and no other fighter's 262-265. Its
+hit is logged to the owner (`ftColl_80076ED8`) and turns the flyer's own `lastAttackLanded` to the thrown state's move,
+1, `FtMoveId_Default` (ThrownB's entry in `ftmotionstates.c`; `ftColl_8007891C` in `ftcoll.c`, into `ftColl_800763C0`
+in `ft_0763.c`). A held fighter makes no hitbox of its own — the capture states are entered with no thrower
+(`ftCo_CapturePulled.c` passes `NULL`), and none of their scripts, 251-257, makes one in `framedata-disc.json` — so a
+fighter held the frame before whose `lastAttackLanded` turns to 1 landed a swing, unless an item of theirs carried the
+1 (below). But a throw cut short on the frame it began shows in no post, and `throwerAt` had nothing to read. The
+Mario's launch is that hitbox's to float precision (scratch, `.cache/debug/wf-f996-kb.mjs` and `wf-f996-ref-kb.mjs`),
+not the let-go hitbox's, `ftCommonData` x380, which deals 0. The Dr. Mario is a holder knocked loose (2e, "A holder
+knocked into a damage state unhurt was not credited"), which bars him only for the fighter he held; the Mario was hit
+by that fighter's body, swung, and `lastHitBy` names him.
+
+**Counted before it was built** (scratch, by the residue investigation of 28 Oct 2026, not by the harness). Over the
+927 replays of both sets with one of the six (`.cache/debug/wf-f996-held-lal1.mjs`, 9,033,631 frames): 40 frames where a
+fighter held the frame before has `lastAttackLanded` turn to 1. On 39 the flyer's post shows the back throw (ThrownB),
+which `throwerAt` settles first; f996 is the one where it does not. On 35 of the 40, f996 among them, a bystander took
+8.00 (36 hits, freezing 5, or 3 — what a crouch makes of 8 — at 20220614T165526 f1107), `lastHitBy` naming the holder
+on every one; on four a bystander took 4.00, half the 8, freezing 4, its `lastHitBy` 6, not the holder's (a held one's
+half by its figure; the census did not read whether it was held); and on 20230111T144448 f3805 nobody was hurt. Of the
+six thrown states over those replays seen on one pre-frame and on neither neighbour's
+(`.cache/debug/wf-f996-zero-throw.mjs`), f996's is the only back throw and the only one on which anybody but the flyer
+was hurt. A patched copy (`.cache/debug/wf-f996-cost-pop.mjs` with `wf-f996-cost-ra.mjs`, 923 replays walked)
+re-resolved every hit of the 36 replays with such a frame, blinded as the harness blinds it, 7,013 — 4,965 scored
+against `lastHitBy`, 344 against the record, and 1,704 on nine pre-3.16 replays at walk indices 2942-2964 that neither
+harness scores — and one answer changed: f996, wrong to right. That copy asked nothing of the victim's damage or freeze.
+
+**Built** (`swungFromHold`, asked in `throwerBehind` after `throwerAt`, so by the landed signature): where a fighter
+held the frame before (`HELD_LINKED`) has `lastAttackLanded` turn to 1, the one player holding the frame before —
+several settled by grab proximity — is named, if not the victim and one of the six (`SWING_THROWERS`), and if the
+victim froze afresh for the swing's own hit: 8.00, or 4.00 held or thrown, halved, and the freeze of that one hit, a
+crouch read (`freezeCrouched`). The damage and freeze were added in the port: an item can write the 1 too
+(`ftColl_8007646C` in `ft_0763.c` writes an item's attack id on its owner, and `it_8027B0C4` and `it_8027B1F4`,
+`it_279C.c` at 79b13a3, can set it to 1), so the 1 alone does not say the swing landed. **The review of 29 Oct 2026**,
+reading the code, found the holder read among the players only, so that where a Nana held, a lone other player in a
+holding state — holding somebody else, or only grabbing (Catch and CatchDash are in `HOLDING_LINKED`) — would pass every
+test and be named; by the census above no frame of either collection has that shape. Now a Nana holding the frame
+before makes the rule name nobody, the hit going on as it would without it, unless the one holder the players show is
+her own index, which the credit shares.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all 28 switches on together
+(`.cache/full-rx28` against `.cache/full-shtx`, both scored sets and the older replays), every changed answer re-run
+under each alone (`.cache/debug/attr-rx28/join.txt`), before the review's change — which by the census above alters no
+answer in either collection, f996 being the one of its 40 frames past `throwerAt`, with no Ice Climbers in its game:
+f996 fixed over replays 600-1700, scored against `lastHitBy` — the contested signature's Falco to the thrown signature's
+Dr. Mario, one of the seven errors there that the 28 together took to none (171,171 / 7 → 171,191 / 0), and of the 768
+answers the 28 changed, the only one this gives alone. With the 28 together nothing anywhere turned wrong or open.
+`SDS_NO_SWUNG_FROM_HOLD=1` turns it off.
+
+**Not read.** A Nana's swing, unless her Popo is the one holder the players show: no cut-short swing of hers is in
+either collection by the census above, where 20210225T144324 f3622's Popo stayed in CatchWait (216) as the flyer went to
+ThrownB — likely her throw, a guess, which `throwerAt` settles first, by declining. The review's further tightening,
+leaving the whiff states, Catch and CatchDash, out of a lone holder, is not built. Kirby's swallow, an 8 at 70
+(`TKirbySpecialNDrink`, subaction 284 in `framedata-disc.json`), is no hold this reads. A flyer whose last victim
+(`x2094`) is somebody else, or whose last landing was already 1, moves no `lastAttackLanded` (`ftColl_800763C0`), and
+its swing stays unread. The 4.00 on a held victim is asked but was never seen on a cut-short swing, and where the body's
+4.00 reached a bystander on a throw the posts show, `lastHitBy` was 6 all four times: whom the game credits for it is
+not read. The six are written out (`SWING_THROWERS`), their source in the comment, not built from
+`framedata-disc.json`, for which `src/framedata.mjs` has no lookup of a thrown state's subaction; the Ice Climbers' and
+Mr. Game & Watch's names match slippi-js's, but no cut-short swing by either has been seen. The scratch walk ran before
+the damage-and-freeze test and the review's change, the harness's arm before the review's change only; the defaults
+with it (`.cache/full-rxd` against `.cache/full-rx28`, every answer compared) moved nothing it reaches.
 
 ### The item signature on a two-hit frame — shipped
 
@@ -6199,6 +8527,80 @@ anybody — frozen afresh and unhurt for that hit is the one the record names on
 (`.cache/full-x3`, each changed answer put to its change): it answers f2704 alone, right, and changes nothing else —
 every other hit of the shape is answered earlier, most by the transfer frame. `SDS_NO_HELD_HALF=1` turns it off.
 
+### Two hits on a held fighter, every one halved but the holder's — shipped
+
+*28 Oct 2026, the residue investigation, from the older replays' errors; shipped 29 Oct 2026.* 20220721T215528 f2138,
+over replays 3000-5356: a Marth holding a Sheik pummelled her a fourth time, on the pummel's hit frame, 3 at 0.76,
+**2.28**, as her teammate Fox's down aerial landed on her on its frame 14, 3 at 0.79 halved, **1.185**: 3.465, freezing
+her 3 — the larger hit's whole 2, where one hit of 3.465 freezes 4. The pummel and the aerial's hitbox are each
+weight-set 30, growth 100, base 0 (`framedata-disc.json`: Marth's `CatchAttack`, Fox's `AttackAirLw`), 41.58 on her: an
+exact tie, which goes to the lower index ("An exact knockback tie goes to the lower index", above), and `lastHitBy`
+names the Fox. `pummelThatLanded` declined it, the Fox having connected beside her frozen as long, and the pairing gave
+it to the Marth. The two-source split, which reads two hits on a frame, could not answer it: a held victim's hit goes
+through the held branch, not the general path that asks the split, and wherever the split was asked of a held victim it
+turned the victim away.
+
+**What the game does, read.** A hit on a held fighter is halved unless it is their holder's: `inlineB3` and
+`ftColl_800765F0` (`ft/ftcoll.c` at 79b13a3, read through `gh api`) scale it by `ftCommonData` `x128`, 0.5 off the disc
+(`scripts/read-ftcommondata.mjs`), where the struck fighter's `victim_gobj` is set and is not the attacker and
+`x221B_b5` — which the grab sets on the grabber beside their own `victim_gobj` (`updateFighterGrabTarget`, in
+`ftColl_80078A2C`) — is clear. Each fighter's hit goes into the frame's damage log with its hitbox's damage as set,
+unhalved, for the knockback (`ftColl_80076ED8`'s `dmg_log0` fill: `size_of_xC`, `hit0->unk_count`), and the credit is
+the largest knockback, kept strictly (`ftColl_8007A06C`). So a held fighter's frame splits as any other fighter's does,
+every part halved but the holder's: the halving "A held fighter's exact half of another's hit" (above) reads one hit at
+a time.
+
+**Built** (`resolveViaTwoSourceSplit`'s `heldBy`): in the held branch, after the held half and before the pairing, where
+the victim is in the held states on the frame and the one before and exactly one fighter is in the grabbing states on
+both, the split is asked with that fighter as the holder, every source halved but theirs, as split-thrown halves a
+thrown victim's. Two of its readings change there. The holder is a source only on their pummel's hit frame — in the
+pummel's state, the counter's loop frame in its hit window (`getPummelHitFrame`, as `disambiguateByPummelHitFrame` and
+`pummelThatLanded` read it) — because a holder not hurt freezes with the fighter they hold where that fighter's damage
+on the frame is under 6 (2b's shared freeze, read in full in `ftCo_8008EC90`), so their fresh freeze says nothing of a
+hit of their own; and for the same reason the attackers' freezes ("Two hits the victim's freeze cannot show, and the
+attackers' freezes can", above) are not asked. Its answer comes back as its own method, `held-split`.
+
+**Counted first, in scratch** (the residue investigation of 28 Oct 2026; `.cache/debug/wf-f2138-ra.mjs` and
+`wf-f2138-cost-ra.mjs`, copies of the resolver with the change, blinded as the harness blinds; the tallies in
+`.cache/debug/wf-f2138-cost-*.txt`; split-thrown off): the patched copy asked every hit of each replay on which the new
+block could be entered at all — 845 replays of the main collection's 1,192 scoreable ones, the second set's 252 and
+older replays 4756-5356; 157,322 hits — and an unpatched copy beside it wherever the block answered, and on the first
+eight replays of each slice where it never did, as a check, with no difference. The block answered once, f2138, right,
+and nothing else changed; 1,643 frames passed the split's gates on a held victim in the slices where that was counted
+(all but the main collection's first 300 replays). Of the older replays before 4756 only 0-600's labelled paired and
+open hits were asked, 969 over 410 replays, and it answered none.
+
+**Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together (`.cache/full-rx28`
+against `.cache/full-shtx`, both scored sets and the older replays, 29 Oct 2026), every changed answer re-run under each
+alone (`.cache/debug/attr-rx28/join.txt`): f2138 fixed over replays 3000-5356 — `paired` there 1,458 / 1 → 1,458 / 0,
+`held-split` 1 / 0 — and five broken hits, which carry no record to score, moved from the pairing to it: 20220407T000807
+f9293, 20220419T165435 f7843 and 20220607T182105 f10752 over 3000-5356 and 20221220T203757 f10107 over 0-600 to the same
+player, and 20220425T142549 f11892, over 3000-5356, a Jigglypuff, from the Falco the pairing named to his teammate
+Sheik. None of the five lay in what the scratch walked. It answers nothing on either scored set, and no right answer
+moved. Each of the six was given by split-held alone, and by split-held with split-thrown alike. Nothing anywhere turned
+wrong or open. `SDS_NO_SPLIT_HELD=1` turns it off (and `SDS_NO_TWO_SOURCE_SPLIT=1`, with the general split).
+
+**What the review of 29 Oct 2026 changed.** The answer had been passed through `allow()` before it was renamed
+`held-split`, so `SDS_DISABLE_METHODS=held-split` did not turn it off and `two-source-split` turned off both; it is
+renamed before `allow()` reads it, which changes no answer either harness gives, neither disabling either method. The
+review also found that with every reading on, as shipped, a held victim meets the split's other new sources —
+split-vanished-needle's needle gone on the frame and its owner's `lastAttackLanded` standing at the needle's move, and
+split-missile's explosion (`splitProjectileOptions`), each halved there as the game halves an item's hit on a held
+fighter whoever owns the item (`ftColl_80077C60`) — which were measured on a held victim only all together. Left as it
+stands: those sources changed none of the six answers, each split-held's alone; an answer of its own that they turned
+back to the pairing's would not show, the attribution having re-run only the changed answers.
+
+**Not read, or not covered.** The tie to the lower index rests on the damage log filling in port order, read off ties,
+not off the code, and f2138 is such a tie; the attack ratios (`Player_GetAttackRatio`, which the knockback reads in
+`ftColl_80079C70`) are taken as equal, not read. The split is asked with a holder only from its own place in the held
+branch: the item-owner rule and the item signature's two-hit fallback, asked earlier there, ask it without one, and
+there it still turns a held victim away (`heldOrThrown`). A Nana's hold is not read, the holder being looked for among
+the players' own fighters and Nana a follower (read off the code); nor is a victim held on only one of the two frames,
+and a thrown one is split-thrown's. The holder's pummel window is the vendored table's (`getPummelHitFrame`,
+`src/data/framedata.json`), not the disc's. And 20260722T122912 f9845, a Falco's forward tilt on a Jigglypuff a Marth
+held ("The one fresh freeze, past the reach table", above), is one hit, which this does not read: the pairing's error in
+`.cache/full-rx28` as in `.cache/full-shtx`.
+
 ### The split reads the hitboxes out on the frame — shipped
 
 *20 Oct 2026, from two hits on one frame.* 20260809T191128 f1583: two Foxes' up smashes, each on its frame 7, landed
@@ -6212,6 +8614,9 @@ reading every damage test has used since 2e's "damage on the frame the move is o
 (`.cache/full-sbf` against `.cache/full-pfd`), every answer compared: three open hits answered, every one right —
 f1583; 20250412T203440 f306, two Foxes' forward aerials on a Sheik, each on its own hit (frames 7 and 16 of the
 move); and 20220816T183040 f9914 — and nothing else changed anywhere. `SDS_NO_SPLIT_BOXES_ON_FRAME=1` turns it off.
+
+*Since (29 Oct 2026; "A two-hit launch points the credited hitbox's way", above): f9914 is answered ahead of the split,
+by the two-hit launch's direction, for the same fighter.*
 
 **Read beside it, not built:** 20260729T160650 f1665, two Foxes' Shines on a third Fox from both sides on one frame,
 9.45 — two Shines of 5 at different staling, the record naming the lower index — whose knockbacks differ by less
@@ -6559,6 +8964,11 @@ Two of those three are right and the reason for the third was wrong:
   its input range at the clamp. Every grounded hit in the band between `+14C` and
   `+150` is currently mispredicted — a band the disc has since shown to be 0.1 knockback
   units wide, so almost none.
+  *Read since (29 Oct 2026; 2e, "A two-hit launch points the credited hitbox's way"): a rule reads the ramp now
+  (`sakuraiGroundDegrees`), at the knockback read back off the recorded speed, which `ftCo_8008DCE0` makes of the same
+  `kb_applied` it hands `ftCo_Damage_CalcAngle`. Of the 22 launches on main 1700-2060 (of 32,743 clean ones) whose
+  credited attacker's own hitbox the residue investigation's sketch of 28 Oct 2026 ruled out, five lay on the ramp, and
+  its port's ramp reproduced all five to 0.001 degrees — both in scratch.*
 
 **Read off the disc, and the measurement agreed to the digit.** The values are in
 `PlCo.dat`, whose one root `ftLoadCommonData` is a pointer array whose first entry is
@@ -6808,6 +9218,12 @@ where the chain is open, rather than as a veto where it has already answered. Un
 and it should be measured rather than assumed, since the two rules above were argued
 the same way.
 
+*Since (29 Oct 2026; 2e, "A two-hit launch points the credited hitbox's way"): the launch's angle, read unsigned, is
+used in a nearby shape — not as a veto where the chain has answered, but to settle frames the two-hit launch left
+open, among candidates that already fit the speed, ahead of the split and move timing, whose answers it can replace:
+one error fixed, eleven right answers moved to it, nothing turned wrong or open. The side rule itself is still
+untried.*
+
 ### 8d. A victim who lands mid-knockback has it projected onto the floor, and clamped
 
 > **Heading corrected.** This read "A grounded victim's knockback is projected onto the
@@ -6893,8 +9309,28 @@ Two are one-line vetoes on exactly the population that has been hardest here:
 
 - **`onlyHitGrabbed`** — the hitbox can only hit a grabbed player. A candidate whose
   only fitting hitbox carries this flag did not hit an ungrabbed victim.
+  > **Superseded** (29 Oct 2026; 2e, "A pummel landing as its pummeler is knocked loose"). The game does not read this
+  > bit for the hitbox it belongs to. `ftAction_8007121C` (`ft/ftaction.c` at 79b13a3) never reads
+  > `spawn_hitbox_0.only_hit_grabbed`, the command's own bit 12, which `extract-hitboxes.mjs` decodes here; it stores
+  > `hit_grabbed_victim_only`, which `ftColl_80078C70` alone checks, from byte 1 bit 4 of the word after the five-word
+  > command, the next command's bit 12. `framedata-disc.json` carries this bit on 25 of its 26 pummels, all but Samus's,
+  > and the game holds none of them to the fighter held but Peach's hitboxes 0 and 1, each followed by a hitbox with it
+  > set (read over the 29 `Pl*.dat` files on the disc with a CatchAttack, in scratch,
+  > `.cache/debug/wf-f8599-grabflag.mjs`, 28 Oct 2026). Pummels land on bystanders (measured by
+  > `scripts/probe-pummel-bystanders.mjs` over replays 601-1000, cited at `frozenMoveDamageRange`), and the veto as
+  > worded would have turned down the pummeler's fit on all five bystanders 2e's section names. The bit the game does
+  > read is not extracted, and what it holds after any hitbox but a pummel's has not been read.
 - **`ignoreThrownFighters`** — the hitbox passes through thrown fighters. A candidate
   whose only fitting hitbox carries this flag did not hit a victim in a thrown state.
+  > **Superseded** (29 Oct 2026, read beside 2e's "A pummel landing as its pummeler is knocked loose", on the reading
+  > 2e's "A thrown body's own hitbox, read off the disc" made on 23 Oct 2026). The game reads this bit only to skip the
+  > command: `ftAction_8007121C` (`ft/ftaction.c` at 79b13a3) passes over a create command flagged `xF_b4` where the
+  > fighter's `x1064_thrownHitbox` has no owner (`ftColl_8007B8CC` sets it to the grabber), so the box is made only on
+  > a fighter thrown. That `xF_b4` is this bit is read off `lb/types.h`'s `spawn_hitbox_skip` — fifteen bytes, then the
+  > bits, so byte 0xF bit 4, the fourth word's bit 28, where the extractor reads this flag — and the data bears it out:
+  > the 135 hitboxes `framedata-disc.json` flags are the DamageFly scripts' body hitbox and nothing else, each a 6,
+  > five scripts for each of its 27 fighters, Nana among them (counted 29 Oct 2026). The name is the decompilers'
+  > (`spawn_hitbox_3.ignore_thrown_fighters`), not what the game does with the bit.
 
 The second bears directly on the throw-and-bystander confusion in 2d. Both are
 properties of the hitbox alone, ~~so neither needs a measurement to justify its
@@ -6902,6 +9338,9 @@ semantics — only one to confirm it does not fire where it should not~~. **Corr
 what each flag means is its name, as the extractor labels the bit it decodes. Nothing
 here has checked that against the game's behaviour, so a measurement is needed for the
 meaning as well as for the cost.
+
+> **Superseded** (29 Oct 2026): checked against the decomp since, and neither name is what the game does with its bit
+> (the notes on each bullet above); neither flag, as extracted, is the veto this section describes.
 
 `bone` with the three offsets and `size` describe where a hitbox actually sits, which
 is a better reach model than the single number per move in `move-reach.json`. Useful,
@@ -7413,6 +9852,9 @@ away or nobody within twenty. The count knows the stage's camera bounds, which n
    wide — so a step was the honest model for the right reason. The gain is
    understanding rather than accuracy: expanding 361 to {44, 45, and 0 below the
    threshold} is barely narrower than what the probes already did, so no rule changed.
+   *Since (29 Oct 2026; 2e, "A two-hit launch points the credited hitbox's way"): a rule reads the Sakurai angle, ramp
+   included — the two-hit launch's tiebreak by direction, which fixed one error and moved eleven right answers to it
+   over the older replays, nothing turned wrong or open.*
 2. ~~**8c, the signed direction.**~~ **Done, and it cost an error.** The rule is real at
    99.78% and buys nothing as a veto; see 8c for the numbers and for why.
 3. ~~**8b, the throw hitbox command.**~~ **Done** — extracted, confirmed 17 ways, and
@@ -7423,6 +9865,8 @@ away or nobody within twenty. The count knows the stage's camera bounds, which n
    does not account for the 0.17 cluster after all, and that cluster is back to
    unexplained. The projection itself is still worth modelling.
 5. **8f's two flags.** Cheap, and they need netting rather than deriving.
+   *Superseded (29 Oct 2026; 8f): neither flag is what its name says, and neither, as extracted, is a veto — the
+   first is a bit the game does not read for its own hitbox, the second lets a box be made only on a fighter thrown.*
 6. **8h, the state bit flags.** First read the bytes and check *defender in hitlag* against
    frames whose answer the percent already gives; only if it holds there, against the
    freeze rules' failures. Then the hitstun reading against the 0.17 cluster.

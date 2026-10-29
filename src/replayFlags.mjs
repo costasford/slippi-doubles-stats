@@ -310,6 +310,9 @@ export function attachItemMisc(frames, misc) {
 // rule's, each one needle bouncing off its victim in the final timeline, counted once per copy, against two
 // needles' damage (20221212T161453 f11444, 5.73; 20230114T233703 f9067, 6.00). Broken and flinchless unchanged;
 // the other 24 answers that changed went to the same player. SDS_NO_ITEM_FINAL=1 turns it off.
+// [f11444 answered since, 29 Oct 2026: by the two-source split, its bounced needle a source by its owner's
+// lastAttackLanded standing at 18 (src/resolveAttacker.mjs, splitProjectileOptions; OUTSTANDING.md 2e, "A needle that
+// lands vanishes two times in three").]
 const FRAME_START = 0x3a;
 const ITEM_SPAWN_END = 0x25;
 

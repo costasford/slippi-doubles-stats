@@ -11,6 +11,13 @@
 //     fighter runs into is hit — 6% in the cases looked at — and the hit is
 //     credited to the thrower (ftcoll.c). The thrown fighter freezes in
 //     hitlag on that frame without taking damage.
+//     (Superseded in part, 29 Oct 2026, read off the disc and ftCo_Thrown.c,
+//     ftCo_Damage.c and fighter.c at 79b13a3: the box is not enabled by the
+//     throw itself. The throw and its release give it an owner, and only a
+//     script that makes it carries it -- the DamageFly states', and six
+//     throwers' ThrownB -- so a forward, back or up throw let go short of
+//     tumble leaves a fighter with no body at all; OUTSTANDING.md 2e, "A throw
+//     let go short of tumble lands no body".)
 //   - Fox's and Falco's throws fire lasers of their own, item types 74 and 75
 //     in the replay (types libmelee's projectile list skips), which sit at
 //     the thrower's position rather than flying toward the victim — so the

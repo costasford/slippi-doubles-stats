@@ -122,6 +122,9 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
         yOffset: h.yOffset,
         zOffset: h.zOffset,
         element: h.element,
+        // Neither flag is what its name says (scripts/extract-hitboxes.mjs, readHitbox; OUTSTANDING.md 8f): the first
+        // is the command's own bit 12, which the game never reads, and the second lets the box be made only on a
+        // fighter thrown.
         onlyHitGrabbed: h.onlyHitGrabbed,
         ignoreThrownFighters: h.ignoreThrownFighters,
         // The frames this hitbox is out on, one entry per time the create
@@ -145,6 +148,9 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
     // puts slot 1 onto the fighter being held or thrown when their holder is hit -- a
     // grab writes one there too, 2 damage or 6 for Sheik and Jigglypuff (OUTSTANDING.md
     // 2e). So the slot is written out: it is what says which hitbox that is.
+    // Superseded in part (29 Oct 2026, ftCo_Damage.c and ftCo_CaptureCut.c at 79b13a3; OUTSTANDING.md 2e, "Transfer
+    // frames"): ftCo_800DE854 puts slot 1 onto a held fighter hit as well; one not hit is let go through ftCo_800DCFD4
+    // with the same slot. Donkey Kong's cargo throws write slot 1 too, 3 (PlDk.dat 315-318).
     const thrown = parsed.throws.get(index) ?? [];
     if (thrown.length) {
       bySubaction[index].throwHitboxes = thrown.map((h) => ({

@@ -219,6 +219,13 @@ export function extractHitboxes(data) {
     return {
       id: bits(w0, 6, 3),
       hitGroup: bits(w0, 9, 3),
+      // The command's own bit 12, spawn_hitbox_0.only_hit_grabbed in lb/types.h, and not what the game holds the hitbox
+      // to: ftAction_8007121C (ft/ftaction.c at 79b13a3) never reads it, and stores hit_grabbed_victim_only, which
+      // ftColl_80078C70 alone checks, from byte 1 bit 4 of the word after the five-word command -- the next command's
+      // bit 12, a wait's clear one, or the next hitbox's own where one follows. Set here on 25 of the 26 pummels; the
+      // game holds none of them to the fighter held but Peach's first two (read over the disc in scratch, 28 Oct 2026,
+      // .cache/debug/wf-f8599-grabflag.mjs; OUTSTANDING.md 8f, and 2e's "A pummel landing as its pummeler is knocked
+      // loose").
       onlyHitGrabbed: bits(w0, 12, 1) === 1,
       bone: bits(w0, 13, 8),
       damage: bits(w0, 22, 10),
@@ -229,6 +236,14 @@ export function extractHitboxes(data) {
       angle: bits(w3, 0, 9),
       knockbackGrowth: bits(w3, 9, 9),
       weightSetKnockback: bits(w3, 18, 9),
+      // Bit 28 is byte 0xF bit 4 of the five-word command, the bit lb/types.h's spawn_hitbox_skip names xF_b4 (fifteen
+      // bytes, then the bits, packed from the top as every field here is), which ftAction_8007121C (ft/ftaction.c at
+      // 79b13a3) reads only to skip the command where the fighter's x1064_thrownHitbox has no owner (ftColl_8007B8CC
+      // sets it to the grabber): the box is made only on a fighter thrown (OUTSTANDING.md 2e, "A thrown body's own
+      // hitbox, read off the disc"). The data bears the mapping out: the 135 hitboxes src/data/framedata-disc.json
+      // flags are the DamageFly scripts' body hitbox and nothing else, each a 6, five scripts for each of its 27
+      // fighters, Nana's among them (counted 29 Oct 2026; OUTSTANDING.md 8f). The name is the decompilers'
+      // spawn_hitbox_3.ignore_thrown_fighters, not what the game does.
       ignoreThrownFighters: bits(w3, 28, 1) === 1,
       clank: bits(w3, 30, 1) === 1,
       rebound: bits(w3, 31, 1) === 1,
@@ -448,6 +463,9 @@ export function extractHitboxes(data) {
         // `frame` is the animation frame the command runs on: a hitbox in slot 1 is what
         // ftCo_800DE854 hands a held fighter when their holder is launched, and until a
         // throw's own command runs, the slot still holds the grab's.
+        // (Superseded in part, 29 Oct 2026, ftCo_Damage.c and ftCo_CaptureCut.c at 79b13a3: ftCo_800DE854 hands it to
+        // a held fighter hit as well; one not hit gets it through ftCo_800DCFD4 -- OUTSTANDING.md 2e, "Transfer
+        // frames".)
         throwHitboxes.push({ ...readThrowHitbox(offset), frame: Math.max(0, frame) });
         offset += FIGHTER_CMD_WORDS[id - 10] * 4;
         continue;

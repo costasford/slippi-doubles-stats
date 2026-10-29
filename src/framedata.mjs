@@ -934,6 +934,13 @@ export function getThrowHitboxes(characterName, actionStateId) {
  *     -- except Pikachu's and Pichu's forward, back and up throws, on frames 2 and 3.
  *     Until then the slot still holds the grab's. Not modelled.
  *
+ * Superseded in part (29 Oct 2026, ftCo_Damage.c and ftCo_CaptureCut.c at 79b13a3; OUTSTANDING.md 2e, "Transfer
+ * frames", read it first): ftCo_800DE854 is the path only for a held fighter hit as well -- for under 6, or by the
+ * holder's own hitbox (inlineB1). One not hit is let go through ftCo_800DCFD4, from ftCo_8008EC90's branch for a
+ * launched holder: the same xDF4[1], its damage alone and its knockback, no hitlag, the credit the holder's. Donkey
+ * Kong's cargo throws (PlDk.dat subactions 315-318) write the slot too, 3 on their frame 0, read through
+ * getReachTransfer, not this (OUTSTANDING.md 2d, "A cargo throw begun as its Donkey Kong is launched").
+ *
  * `stales` says whether the damage was staled. ftColl_8007ABD0 stales a throw hitbox's
  * damage when the command writes it (ft_80089228), by the move the holder is in then. A
  * grab's move id is 1, which never stales (staleFactor); a throw's is its own, so a throw's
