@@ -117,7 +117,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,523 / 2, none open | **3,482 / 0**, 1 open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,294 / 0, 16 open | — |
-| **the second set**, `D:/Slippi/2026-10`, *252 games, every one recorded: see below* | **1,389 / 0 — 100.00%**, none open | 42,215 / 1, none open | **694 / 0**, none open |
+| **the second set**, `D:/Slippi/2026-10`, *252 games, every one recorded: see below* | **1,389 / 0 — 100.00%**, none open | **42,216 / 0 — 100.00%**, none open | **694 / 0**, none open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -135,8 +135,9 @@ have a Young Link in them, against nineteen in the whole of the main collection.
 with the rules at b3c8ed0 (`.cache/full-new-ftfsd`): labelled **42,171 / 5, 40 open**, broken 1,383 / 6, flinchless
 694 / 0 — the figure the rules give replays they were never worked on: five errors where the main collection, with
 nearly five times the hits, has two. Of its 40 open labelled hits, 32 were a Young Link's (the census:
-`.cache/ledger-full-new-ftfsd.txt`). Its row above is at HEAD, and its residue there 1 (`.cache/ledger-full-new-kbt.txt`),
-f7278 P3 below; at b94a9c7 it was 2 (`.cache/ledger-full-new-rxd.txt`), both
+`.cache/ledger-full-new-ftfsd.txt`). Its row above is at HEAD, and its residue there **0**
+(`.cache/ledger-full-new-ndvd.txt`), f7278 P3 below answered (2d, "A needle its victim's launch rules out"); at 3fdafa2
+it was 1 (`.cache/ledger-full-new-kbt.txt`), and at b94a9c7 2 (`.cache/ledger-full-new-rxd.txt`), both
 noFreeze; at 0c5f66f it was 11 (`.cache/ledger-full-new-ptxd.txt`): item 4, twoHits 2, noFreeze 2, dataGap 2, throw 1,
 the readings of the residue investigation of 28 Oct 2026 (2d and 2e) taking all but those two. One of them,
 20261007T185815 f5800, is a hit the record itself names wrongly, as f6193's (section 1, "Closed by a ground-truth
@@ -146,8 +147,12 @@ other is 20261020T153405 f7278 P3: on the frame a Sheik's needle
 and a Peach's down aerial took the Peach's teammate (2e, the needle sources of the two-source split), P3 took 2.73
 credited to the Peach, which exact damage gives to the Sheik's needle. The investigation's proposal, that the needle
 had landed on the teammate and so not on P3, was refuted by its own refuter in scratch: one needle hit two fighters on
-one frame at 20260624T180434 f168 and 20220701T210051 f2820. Its alternative, a veto by the launch, is unmeasured;
-not built.
+one frame at 20260624T180434 f168 and 20220701T210051 f2820. ~~Its alternative, a veto by the launch, is unmeasured;
+not built.~~ *The refuter's frames are real, but they do not refute the proposal: they show a needle can land on two
+fighters, not that it did here. P3's launch, straight up, is one no needle's box gives, and is the Peach's to float
+precision; the launch, not the distance, says the needle missed him. Built and measured since, by the launch's
+direction rather than its size, which the investigation of 29 Oct 2026 found wrong on four of the six needles it
+removed (29 Oct 2026; 2d, "A needle its victim's launch rules out").*
 
 The replays 1-600 row carries no attack-instance record, so its labelled hits are scored
 against `lastHitBy` (`scripts/validate-precision.mjs --from 0 --limit 600`). Re-run with
@@ -565,7 +570,7 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-rxd`, `.cache/ledger-full-rxd.txt` per hit; the classes
+The ledger at HEAD (`.cache/full-ndvd`, `.cache/ledger-full-ndvd.txt` per hit, the same three as `.cache/full-rxd`'s; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
 | class | errors | open | flinchless wrong / open | total | at c14454d | at 23d667f | at 22846d7 | at 42ef36c | at d91b7a9 | at 84d300f | at b3c8ed0 | at 07c0ed7 | at c15b02f | at 38c05a9 | at afdac25 | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
@@ -604,7 +609,10 @@ explosion, as its own signature" and "An item expires from a timer of 1, not 2";
 **19** since, a Mr. Saturn thrown from the hand (2d, "A held item's throw speed, read off the disc";
 `.cache/ledger-older-tspd.txt`), and **2** since, the readings of the residue investigation of 28 Oct 2026 (2d and
 2e; `.cache/ledger-older-rxd.txt`): two Sheik needle hits the item rules give elsewhere, 20220506T223053 f261 and
-20220629T232706 f398 (2d, "Sheik's needles from the body, by the game's record"), both classed item. Its truth is the record's attacker as `lastHitBy` holds it — the hit the game credited,
+20220629T232706 f398 (2d, "Sheik's needles from the body, by the game's record"), both classed item — and **1** since,
+f261 answered by the side a needle launches its victim (2d, "A needle its victim's launch rules out";
+`.cache/ledger-older-ndvd.txt`), f398 left, exact damage crediting a PK Fire pillar by a figure it no longer carries
+(the same section, "Not read, or not covered"). Its truth is the record's attacker as `lastHitBy` holds it — the hit the game credited,
 `ftColl_8007861C` writing it on every credited hit — not the attack-instance record the scoreable ledger uses.
 
 Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
@@ -1321,6 +1329,13 @@ or the rules learn them.
    second set's broken **1,389 / 0** and its residue 2 → 1, no answer changed anywhere (`.cache/full-new-kbt`). Read
    off the decomp with it: a grab that connects is itself a credit call, stamping its victim with the grabber's
    instance and setting `lastHitBy` to 6, after the frame's release has landed.
+119. **A needle its victim's launch rules out** (29 Oct 2026; 2d). The launch is the credited hit's, so a needle is
+   not the credited hit where the victim was launched at an angle neither of its boxes gives (0 and 70) from no old
+   launch, or to the side it could not send them: the second set's last error fixed (20261020T153405 f7278, labelled
+   **42,216 / 0**) and one of the older replays' two (20220506T223053 f261), each by one reading alone; and exact
+   damage passing over a spent needle, as the item rule does, which fixed nothing and moved 45 answers between rules.
+   46 answers moved in all, the same player each; nothing turned wrong or open. Read with it: a needle's knockback takes
+   the whole number of its staled damage, and one needle can land on two fighters.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3144,7 +3159,10 @@ rules before the needle rule answer first. At f398 exact damage gives it to a Ne
 25.2 units off on the frame before and so outside the item radius exact damage reads from there, though 15.5 where it
 bounced; at f261 the item rule gives it to the other Sheik's needle, one that vanished on another victim the same frame.
 *Since (29 Oct 2026; 2e, "A needle that lands vanishes two times in three"): the two-source split takes a needle
-whose owner's record stood, and answers neither hit either; neither changed when it was measured.*
+whose owner's record stood, and answers neither hit either; neither changed when it was measured.* *And since (29 Oct
+2026; "A needle its victim's launch rules out", below): f261 answered — the other Sheik's needle the item rule credited
+could not have sent the Falco the way he went, and the landed signature then names the record's Sheik — and f398 read:
+its launch is the needle's, and the PK Fire exact damage credits carries no 3 at that age.*
 
 ### A shot fired point-blank, its shooter's back to the victim — shipped
 
@@ -4126,6 +4144,140 @@ answered 28 of the 29 hits above before the item rule was asked, every one right
 a spent needle is not checked. Nor does the stale table's pick of the projectile a hit came from (`projectileOf`,
 `src/staleMoves.mjs`) read a needle's state; whether that matters is not checked. What took the needle at f8354 is
 inferred, but the fix does not rest on it: nothing gives a needle in state 4 a hitbox, whatever removed it.
+*Exact damage's item suspects read the state since (29 Oct 2026; "A needle its victim's launch rules out", below):
+a needle listed on the frame before in a state other than 0 is no suspect there, `SDS_NO_NEEDLE_SPENT_EXACT=1`; it
+fixed nothing alone and moved 45 answers between rules, the same player each.*
+
+### A needle its victim's launch rules out — shipped
+
+*29 Oct 2026, from the residue: the second set's one error and one of the older replays' two, read by the needle
+investigation of 29 Oct 2026 (a workflow of three investigators and a critic; every figure below re-read by the critic
+or by the build's three reviewers unless marked).* Two hits where the rules credited a Sheik's needle the victim's own
+launch says was not the hit the game credited:
+
+- **20261020T153405 f7278 P3** (the second set). A Falco took 2.73, launched straight up, (3.98e-8, 0.7159), from no
+  launch on the frame before, and the record names a Peach: it is her float down aerial's box 1 (state 348; angle 90,
+  growth 50, base 12, at d = 3) to float precision, through `src/knockback.mjs` at the percent `ftColl_80079AB0` reads
+  (`.cache/debug/wf-ndl-7278-launch.mjs`). A needle flying on the frame before vanished 20.2 units from his feet, having
+  landed on a Marth, whose launch, (−0.97831, 0), is its angle-0 box at d = 2 to float precision. Exact damage fitted the
+  Sheik twice over: by that needle, and by one bounced off the Marth at f7274 and in state 4 since, which carries no
+  hitbox ("A needle carries a hitbox only while it flies", above). Had the needle landed on the Falco too, its knockback
+  (31.68 at d = 2) would have beaten the aerial's 23.86 — the credited hit, launching him its way — and he would have
+  taken 5.46.
+- **20220506T223053 f261 P3** (older, scored against `lastHitBy`). A Falco took 2.73, launched (−1.042, 0), his attackX
+  +1.359 on the frame before, and `lastHitBy` names his teammate Sheik: her needle, flying −x, bounced 16.4 units from
+  his feet as her `currentComboCount` rose 1 to 2 (`ftColl_800763C0`, `ft/ft_0763.c` at 79b13a3, adds to `x2090` only
+  on a repeat on `x2094`, her last victim, him), and his launch is its angle-0 box at d = 2 to five places. The other
+  Sheik's needle, flying +x and left of him, vanished 17.5 units from his feet — on her own teammate, a Jigglypuff,
+  launched +1.013 its way (friendly fire, on in that game) — and the item rule credited it by its radius; the needle
+  rule's window credited her other needle, which had bounced off the Jigglypuff on the frame before.
+
+**What the game does.** Of a frame's hits on a fighter, `ftColl_8007A06C` (`ft/ftcoll.c` at 79b13a3) credits the
+strictly largest knockback, and the launch the replay records is made of that hit's angle and knockback
+(`ftCo_8008DCE0`; 2c, "What the game does to a launch after the formula"). A needle's four hitboxes point at 0 and 70
+degrees, both forward (`PlSk.dat` article 0, description 0, `scripts/read-item-scripts.mjs`: 3, growth 34, base 24, size
+1.95). For an item, `ftColl_8007A06C` sets the launch's side from the item's x velocity where its size is at least
+`ItemCommonData` x78 — the victim launched the way it travels — and below it from the victim's x against the item's
+(8c). x78 is 0.15 off `ItCo.usd` (read in scratch, `.cache/debug/wf-ndl-f261-itco.mjs`; that `it_804D6D28` is
+`ItemCommonData` is inferred from the decomp's type). The velocity read is the flying one: the victim's
+`Fighter_procCollResolve` and the needle's `Item_8026A294` are both process 14, a fighter's on `p_link` 8 and an item's
+on 9, and `HSD_GObjProc_QueueProc` keeps one process in `p_link` order (`ft/fighter.c`, `it/item.c`,
+`sysdolphin/baselib/gobjproc.c`, read at doldecomp master 598987c), and it is `Item_8026A294` that runs the needle's
+`it_2725_Logic109_DmgDealt`, which zeroes its x velocity as it bounces (`it/kinds/itseakneedlethrown.c`). So a launch
+neither box gives, or to a side the needle could not send its victim, is another hit's, whatever needle lay beside them.
+
+**One needle can land on two fighters**, confirmed — the refuter's frames in "Where it stands" were real: at
+20260624T180434 f168 and 20220701T210051 f2820 one needle left the list as two fighters each took its damage, both
+launched by its boxes, the Sheik more than 60 units off (`.cache/debug/wf-ndl-7278-two.mjs`, checked by the critic).
+`Fighter_procAttackColl` (process 13) tests every item's hitboxes against each fighter, skipping a hitbox whose victim
+list holds them, before `Item_8026A294` (14) deals the needle's hit (doldecomp master 598987c). That is why distance
+cannot say a needle missed — the fighters it hit at f168 and f2820 were 16.47 and 15.71 units from its sweep over the
+frame, and the Falco it missed at f7278 16.27 — and the launch can.
+
+**A needle's knockback takes the whole number of its staled damage**, read off needles' own launches
+(`.cache/debug/wf-ndl-7278-pop.mjs` and `wf-ndl-7278-pop-d.mjs`, re-run by the critic): over free victims who took one
+needle's damage and whose record names its owner, the launch fits d = trunc(damage) on 1,101 of 1,105 hits at a whole
+2 (837 of them refusing d = 3), 1,204 of 1,208 at 3 and 10 of 10 at 1 over the main collection's 1700-2999, and 140 of
+140 and 264 of 265 over the second set — as `ftColl_80077C60` logs `(size_t) raw_dmg` for an item. That answers 2e's
+"which d a needle's hit takes was not read off any needle's launch" ("A needle that lands vanishes two times in
+three"). The two-source split's needle source still reads the unstaled 3, which is not the game's figure; unchanged,
+and what changing it would move is not measured.
+
+**Built**, in `needleNotCredited`, read wherever a needle is credited by where it lay — exact damage's item suspects,
+the item rule's vanished needles and the needle rule's bounced ones — two readings, each its own switch:
+
+- **The side** (`SDS_NO_NEEDLE_SIDE=1`). A needle flying on the frame before is given a side only where both branches
+  agree — its x velocity then, and the victim's x against where it hit (a frame's velocity on, or where it shows
+  bounced) — so nothing rests on x78, though a flying needle's x speed is mostly 4 or 2.83 and one of 0.024 was seen.
+  It is not the credited hit if the recorded attackX is against that side and the frame before's is not, so no
+  leftover launch (2c's combine) can have turned it. A spent needle, drifting, is given none.
+- **The angle** (`SDS_NO_NEEDLE_ANGLE=1`). Where the victim's launch on the frame before is zero, the recorded launch
+  mirrored to x ≥ 0 must lie within 1 degree of 70 or within `STEEPEST_FLOOR_DEGREES` of level, read only where the
+  victim took one needle's damage (1.64 to 3.01), froze, and was launched at `SILENT_BELOW_SPEED` or more. The frame
+  cache keeps no `isAirborne` (`scripts/lib/frame-cache.mjs`, `POST_FIELDS`), so every victim gets the floor's
+  allowance. The tumble branch turns neither box: its bounce reflects the world y,
+  `ftCo_Damage_CalcVel(pos.x, -pos.y * x1EC)` in `ftCo_8008DCE0`'s ground branch, so the 0 box stays level, and a jab
+  reset, which takes that branch at any percent (`ftCo_DownDamage.c` calls `ftCo_8008DCE0` with a motion), does the
+  same (both read at doldecomp master 598987c); every victim lying down with no old launch among the probe's rows was
+  launched at 0, 7 over both scored sets. The one shape it does not allow for is the 0 box slid along a floor steeper
+  than `STEEPEST_FLOOR_DEGREES`.
+- Neither is read for a victim held, carried or command-captured on either frame, or thrown on the frame before
+  (`needleLaunchBound`), whose launch need not be a hit's own on them: at 20260722T114744 f3614 a fighter being
+  pummelled took the release's 7.50 and launch, (+3.016, 0), as a needle flying −x landed on his holder, and the record
+  names the needle's owner for both (the review's scratch, `.cache/debug/ndb-mf-look.mjs`).
+
+And beside them, in exact damage's item suspects, **a spent needle is no suspect** (`SDS_NO_NEEDLE_SPENT_EXACT=1`): one
+listed on the frame before in a state other than 0 is passed over, as the item rule passes it over ("A needle carries
+a hitbox only while it flies", above); one new on the frame is kept, having spawned and hit inside the frame.
+
+**Counted first, in scratch** (copies of the resolver, not the harness). The critic's population probe
+(`.cache/debug/wf-ndl-critic-dir.mjs`, over the Sheik and Zelda team games of both scored sets, 130 and 568: every hurt
+victim within 60 units of a needle flying on the frame before and gone on the frame, who took one needle's damage,
+froze, was neither held nor thrown and was launched at 0.05 or more): the angle refused f7278 alone, and none of the
+2,726 rows whose record names the needle's owner, 1,283 of them with no old launch; the side refused none of its rows,
+so it says nothing of the side's cost. The f261 investigator's walk of the side in the item and needle rules
+(`.cache/debug/wf-ndl-f261-cost-walk.mjs`, the Sheik and Zelda games of both scored sets and of the older replays at
+0-1700 and 3000-5362, the 110 where a needle lay within either rule's reach re-run in full, 21,967 hits): f261 fixed and
+nothing else changed. The review's walks of the port (`.cache/debug/ndb-rev-walk.mjs`, the Sheik and Zelda team games of
+the second set and of the main collection's 1700-2999, 22,175 and 93,587 hits) found the two defects the guards above
+fix — the side read for a held victim, and off a spent needle's drift — and nothing turning wrong or open.
+
+**Measured**, all three on together (`SDS_EXPERIMENTS=needle-spent-exact,needle-side,needle-angle`, `.cache/full-ndv`
+against `.cache/full-rxd`, the second set against `.cache/full-new-kbt`; both scored sets and the older replays, every
+answer compared), each changed answer re-run under each switch alone (`.cache/debug/attr-ndv/join.txt`): f7278 fixed by
+the angle alone, P2 by exact damage to P1 by move timing; f261 fixed by the side alone, over replays 3000-5356, P1 by
+the item rule to P0 by the landed signature; and 46 answers moved between rules, the same player each — 44 right
+answers and a broken hit's by the spent reading alone (39 to exact damage, from move timing, the item rule and the
+needle rule; three to the item rule, two to projectile proximity and one to the landed signature, where a spent needle
+had been exact damage's fit), three of them by the angle alone too (20220603T173147 f124, 20250420T131615 f8022,
+20261007T181701 f2329), and one by the angle alone (20230114T181311 f2749). Nothing anywhere turned wrong or open. The
+side changes nothing but f261. The spent reading measures equal, fixing nothing, and is made the default as the decomp's
+reading the item rule already makes, closing the gap "Not read, and not covered" above listed — as the climbers' item
+throw was (2e, "The climbers' throws read under their disc name"). Made the default (`.cache/full-ndvd`, every answer
+the same as `.cache/full-ndv`'s).
+
+**Not built.** The launch's size beside its direction — the needle's boxes put through `launchModelFits` under both
+crouches (`.cache/debug/wf-ndl-7278-make-vt.cjs`): of the six needles it took off a suspect list over both scored sets
+it was wrong on four, each a needle that did land, 13-14 units off, whose launch is the launch model's residue rather
+than the needle's: 20250417T212814 f9459, 1.20001 times the needle's, a victim just reaching a smash's charge frame,
+which `victimCharging` misses; 20260629T194923 f7707 (−0.98928 + 0.33147 − 0.025, a Luigi's traction, the friction
+branch gated off by the |y| ≤ 0.6|x| test) and 20250417T203049 f8644 (−0.91487 + 0.01553, an old launch kept undecayed
+through a freeze), combines `launchModelFits` does not make; 20250421T213306 f2181, not explained (causes inferred from
+the figures by the critic, not traced). Those three are leads for the launch model, not for this rule. And exact
+damage's firing branch passing over a Sheik by the angle (`needle-angle-firing`), deleted unmeasured by the harness: in
+the review's walk it fixed nothing, moved five right answers and refused the Sheik the record names, by another of her
+moves, three times (the comment beside the firing branch).
+
+**Not read, or not covered.** Neither reading reaches projectile proximity (`resolveViaProjectileProximity`), which
+after move timing credits an owner for any needle of theirs in reach, nor the two-source split's needle sources, which
+credit by the larger knockback: a needle refused here can still be credited there. The third older error,
+20220629T232706 f398, is a needle too — the Marth's launch, (1.15942, 0), is its angle-0 box at d = 3 to five places,
+the Sheik's combo count rising 1 to 2 — but exact damage credits a Ness's PK Fire pillar, whose figures in
+`PROJECTILE_DAMAGES` ([2, 3], from SSBWiki) are read at any age where `PlNs.dat` article 1 makes its 3 only for its
+first 9 script frames (measured over 636 credited pillar hits in the 89 Ness games: 3 times a factor at ages 1-7, 2
+from 8, the boundary's frame not explained); the pillar's boxes, angles 90 and 93, cannot give the launch either. Not
+built here: the pillar's figure moves 105 PK Fire bolt hits that exact damage now gets right through the newborn
+pillar's 2, and the bolt's own figure is to be read beside it.
 
 ### A Link's or Young Link's boomerang, by its state — shipped
 
@@ -6583,10 +6735,13 @@ needle that vanished on a head among them; nor is one made on the frame it lands
 list. Its knockback is the split's at the needle's unstaled 3, where the missile source (`split-missile`) reads an
 item's hit at its staled figure truncated — 2 at these three, which gives 30.93, 31.80 and 32.61, computed on 29 Oct
 2026 from the percent the figures above imply, not re-read: the credit stands either way here, and which d a needle's
-hit takes was not read off any needle's launch. A held victim's split (`split-held`) reads the same sources, and that
+hit takes was not read off any needle's launch. *Read since (29 Oct 2026; 2d, "A needle its victim's launch rules
+out"): the whole number of its staled damage, over 2,323 needle launches of the main collection's 1700-2999 and 405 of
+the second set; the split's 3 is not the game's, unchanged.* A held victim's split (`split-held`) reads the same sources, and that
 pair was measured only inside the all-on arm, where every changed answer was reproduced by one setting alone or by one
 of the five pairs re-run, this pair not among them. It answers neither 20220506T223053 f261 nor 20220629T232706 f398
-(2d, "Sheik's needles from the body, by the game's record"); neither changed in the arm.
+(2d, "Sheik's needles from the body, by the game's record"); neither changed in the arm. *f261 answered since, by
+another rule (29 Oct 2026; 2d, "A needle its victim's launch rules out").*
 
 ### A bomb among the split's sources — shipped
 

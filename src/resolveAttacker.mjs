@@ -288,7 +288,9 @@ const KNOCKED_LOOSE = [];
 // (vanishLandedOnNobody; SDS_NO_VANISH_LANDED=1); a shield hit's freeze not a landing (shieldHitState;
 // SDS_NO_GUARD_NOT_LANDING=1); a Link's down aerial re-armed after a bounce (dairRearm; SDS_NO_DAIR_REARM=1); move
 // timing's window projected for a hurt candidate (SDS_NO_WINDOW_PROJECTED=1); and the throw-laser cap by the shots out
-// (SDS_NO_THROW_SHOT_CAP=1).
+// (SDS_NO_THROW_SHOT_CAP=1). And a needle ruled out by its victim's launch, by its side and by its angle
+// (needleNotCredited; SDS_NO_NEEDLE_SIDE=1, SDS_NO_NEEDLE_ANGLE=1), and a spent needle no suspect of exact damage's
+// (SDS_NO_NEEDLE_SPENT_EXACT=1; OUTSTANDING.md 2d, "A needle its victim's launch rules out").
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -928,8 +930,12 @@ function resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, fr
     // giving way to move timing's Jigglypuff, lastHitBy's; it alone gives none of the other 767 answers that changed
     // between the arms; nothing anywhere turned wrong or open. The four other rules that pass over a stuck needle --
     // projectile proximity, the release-projectile rule, exact damage's item suspects and the item tip -- still pass
-    // over only that one (isStuckNeedle), not reading the state. SDS_NO_NEEDLE_SPENT=1 turns it off.
+    // over only that one (isStuckNeedle), not reading the state -- exact damage's suspects read it since
+    // (SDS_NO_NEEDLE_SPENT_EXACT=1 turns that off). SDS_NO_NEEDLE_SPENT=1 turns it off.
     if (process.env.SDS_NO_NEEDLE_SPENT !== "1" && item.typeId === SHEIK_NEEDLE_ITEM && item.state !== NEEDLE_FLYING_STATE) continue;
+    // Nor one the victim's launch rules out (needleNotCredited, above resolveViaNeedleHit), its hit a frame's velocity
+    // on from where it was on the frame before (SDS_NO_NEEDLE_SIDE=1, SDS_NO_NEEDLE_ANGLE=1 turn it off).
+    if (item.typeId === SHEIK_NEEDLE_ITEM && needleNotCredited(frames, frameNumber, victimIndex, item, item.positionX + (item.velocityX ?? 0))) continue;
     const dx = item.positionX - victimPrevPost.positionX;
     const dy = item.positionY - victimPrevPost.positionY;
     const reached = Math.sqrt(dx * dx + dy * dy) <= ITEM_HIT_RADIUS || (laserBeamOn() && inLaserBeam(frames, frameNumber, item, victimPrevPost));
@@ -1144,7 +1150,8 @@ const PROJECTILE_MAX_DAMAGE = 3.05;
 // the other two, and a dropped one (state 1) bounces when it lands. Only the flying state, 0, carries a hitbox: a
 // needle falling in state 1 or 4 moves and can hit no one, which this test by speed does not say (state 3, whose Phys
 // holds it still, nothing in that file enters). resolveViaItem reads the state as well (SDS_NO_NEEDLE_SPENT=1 turns
-// that off); the other rules that call this do not.*
+// that off); the other rules that call this do not, exact damage's suspects aside (SDS_NO_NEEDLE_SPENT_EXACT=1 turns
+// that off).*
 const SHEIK_NEEDLE_ITEM = 79;
 const ITEM_AT_REST_SPEED = 0.05;
 
@@ -1341,6 +1348,173 @@ function needleOnBody(frames, frameNumber, needle, victimIndex, victimAt, player
   });
 }
 
+// A needle ruled out as the hit its victim's launch belongs to (needleNotCredited), read wherever a needle is credited
+// by where it lay: exact damage's item suspects, the item rule's vanished needles and this rule's bounced ones. Of a
+// frame's hits on a fighter ftColl_8007A06C (ft/ftcoll.c at 79b13a3) credits the strictly
+// largest knockback, and the launch the replay records is made of that hit's angle and knockback (ftCo_8008DCE0;
+// OUTSTANDING.md 2c, "What the game does to a launch after the formula"). A needle's four hitboxes point at 0 and 70
+// degrees, both forward (PlSk.dat article 0, description 0, scripts/read-item-scripts.mjs: 3, growth 34, base 24, size
+// 1.95). So a launch neither box gives is another hit's, whatever needle lay beside the victim. Neither reading is made
+// for a victim held, carried or command-captured on either frame, or thrown on the frame before (needleLaunchBound),
+// whose launch need not be a hit's own on them: 20260722T114744 f3614 (the main collection), a fighter being pummelled
+// the frame before (CaptureDamageLw, 228) took 7.50 and was launched (+3.016, 0) as a needle flying -x, with him on that
+// side of it, landed on his holder for 3.00 (launched -1.013, the needle's way); the record names the needle's owner for
+// both, one attack instance, and the side's first form, unguarded, refused that needle for him (the review's scratch,
+// .cache/debug/ndb-mf-look.mjs; the transfer rule answers the hit first either way). Two readings, each its own switch.
+//
+// The side (SDS_NO_NEEDLE_SIDE=1 turns it off). ftColl_8007A06C sets an item hit's direction from the item's x velocity where
+// its size is at least ItemCommonData x78 -- the victim launched the way the item travels -- and below it from the
+// victim's x against the item's, the victim launched away from it; attackX carries the side (OUTSTANDING.md 8c). x78 is
+// 0.15 off ItCo.usd (read in scratch, .cache/debug/wf-ndl-f261-itco.mjs; that it_804D6D28 is ItemCommonData is inferred
+// from the decomp's type), but nothing here rests on it: a needle is given a side only where both branches agree -- its
+// x velocity on the frame before, and the victim's x on the frame against where it hit (its position the frame before
+// and a frame's velocity on; a bounced needle's listed position is already that). The velocity is the one the game
+// reads for a needle that hit: the victim's Fighter_procCollResolve and the needle's Item_8026A294 are both process 14,
+// a fighter's on p_link 8 and an item's on 9 (ft/fighter.c and it/item.c, in the scratch copies under .cache/debug/
+// wf-ndl-7278-decomp), HSD_GObjProc_QueueProc keeps one process in p_link order (sysdolphin/baselib/gobjproc.c, read at
+// doldecomp master 598987c), and it is Item_8026A294 that runs the needle's dmg_dealt, it_2725_Logic109_DmgDealt, which
+// zeroes its x velocity as it bounces (it/kinds/itseakneedlethrown.c, in the scratch copies under .cache/debug/
+// wf-ndl-decomp). A flying needle's x speed is mostly far above x78, but one of 0.024 was seen in flight (the review's
+// scratch population, .cache/debug/ndb-mf-pop-main.json), so the position's branch is kept beside it. Only a needle
+// flying on the frame before is given a side: one bounced or dropped and falling (state 4 or 1) carries no hitbox
+// (resolveViaItem's spent test) and drifts, and its drift is no hit's travel -- 20260805T195944 f62 (the main
+// collection): a needle in state 4 on both frames, drifting +x, was refused by its drift in exact damage's suspects
+// under the port's first form, moving two of this rule's right answers there (the review's walk, below). Where they
+// agree, the needle is not the credited hit if the recorded attackX is against that side and the frame before's is not,
+// so that what was left of an older launch (2c's combine) cannot have turned it. 20220506T223053 f261, scored against
+// lastHitBy: a Falco took 2.73 and was launched (-1.042, 0), his attackX +1.359 the frame before -- the needle's angle-0
+// box at d=2 on him, to five places (src/knockback.mjs, in scratch) -- as one Sheik's needle flying +x, left of him,
+// vanished 17.5 units from his feet, and another of hers, bounced the frame before, lay 10.5 off; both had landed on
+// her teammate, a Jigglypuff (friendly fire, on in that game; her launch +1.013, their box at d=2). The record names the
+// Falco's teammate Sheik, whose needle, flying -x, bounced 16.4 units from his feet as her currentComboCount rose 1 to
+// 2 (ftColl_800763C0, ft/ft_0763.c at 79b13a3, adds to x2090 only for a repeat on x2094, her last victim, the Falco).
+// The item rule, and this rule's window (the bounce a frame early), gave the first Sheik.
+//
+// The angle (SDS_NO_NEEDLE_ANGLE=1 turns it off). Where the victim's launch the frame before is zero there is nothing to
+// combine with, and the recorded launch, mirrored to x >= 0, is the credited hitbox's angle -- or, on the ground below
+// tumble, laid along the floor (STEEPEST_FLOOR_DEGREES, inferred from launches, not read off a stage). The tumble
+// branch, which a jab reset takes at any percent (ftCo_DownDamage.c calls ftCo_8008DCE0 with a motion, which sets its
+// kb_level to 3), turns neither box: a launch more than x1E8 (10 degrees) into the floor bounces with its world y
+// reflected and cut, ftCo_Damage_CalcVel(pos.x, -pos.y * x1EC), and one less far into it is launched as it is
+// (ftCo_8008DCE0's ground branch, ftCo_Damage.c; both read at doldecomp master 598987c), so the 0 box stays level, and
+// the 70 box points into no floor rising less than 70 degrees. Every victim lying down the frame before, with no old
+// launch, among the probe's rows below was launched at 0, 7 over both scored sets (the review's scratch,
+// .cache/debug/ndb-rev-pop-second.json and -main.json). So DOWN_STATES is not excluded: the one shape this does not
+// allow for is the 0 box slid along a floor steeper than STEEPEST_FLOOR_DEGREES, below tumble. The post-frame's
+// isAirborne would tell the air's level 0 from a floor's slope, but the frame cache does not keep it
+// (scripts/lib/frame-cache.mjs, POST_FIELDS), so every victim is given the floor's allowance: a needle's launch lies
+// within NEEDLE_ANGLE_TOLERANCE of 70, or within STEEPEST_FLOOR_DEGREES of level. Read only where the launch is a
+// needle's to give: the victim took one needle's damage -- its 3 (ITEM_MAX_DAMAGE) at STALE_DAMAGE_FLOOR less 0.01, to
+// 3 and 0.01, the 1.64 to 3.01 the probe below read (3 + EXACT_DAMAGE_TOLERANCE would be 3.011) -- froze, and was
+// launched at SILENT_BELOW_SPEED or more. 20261020T153405 f7278 (the second set): a Falco took 2.73 and was launched
+// straight up, (3.98e-8, 0.7159), from nothing the frame before -- a Peach's float down aerial's box 1 (angle 90,
+// growth 50, base 12, at d=3) to float precision -- as a Sheik's flying needle vanished 20.2 units from his feet,
+// having landed on a Marth (his launch its angle-0 box at d=2, to float precision; a needle meets every fighter before
+// its hit is dealt, Fighter_procAttackColl before Item_8026A294 in ft/fighter.c and it/item.c, read at doldecomp master
+// 598987c); exact damage fitted it, and a needle bounced since f7274, for the Sheik, and the record names the Peach.
+//
+// Measured in scratch, not by the harness. Both as a population probe (.cache/debug/wf-ndl-critic-dir.mjs, over the
+// Sheik and Zelda team games of both scored sets, 130 and 568: every hurt victim beside whom, within 60 units of their
+// feet the frame before, a needle flying then was gone on the frame -- vanished needles only -- and who took 1.64 to
+// 3.01, froze, was neither held nor thrown, and was launched at 0.05 or more, every victim given the floor's
+// allowance): the angle refused f7278 alone, and none of the 2,726 rows whose record names the needle's owner, 1,283 of
+// them with no old launch; the side refused none of the probe's 2,842 rows at all, so the probe says nothing of the
+// side's cost. The side in the item rule and this rule only (.cache/debug/wf-ndl-f261-make-ra.cjs, walked by
+// wf-ndl-f261-cost-walk.mjs over the Sheik and Zelda games of both scored sets and of the older replays at walk indices
+// 0-1700 and 3000-5362, the 110 where a needle lay within either rule's reach re-run in full under both, 21,967 hits,
+// blinded as their harnesses blind): f261 wrong to right, by the landed signature, and nothing else changed; it refused
+// 25 other needles, every one of an owner the truth did not name, on hits an earlier rule answered. Neither read exact
+// damage's suspects, where both are read here too. The port's first form -- a side read off any needle listed on the
+// frame before and for any victim, the firing branch under needle-angle -- walked by the review (.cache/debug/
+// ndb-rev-walk.mjs over the Sheik and Zelda team games of the second set and of the main collection's 1700-2999, 130
+// and 568, every asked hit, 22,175 and 93,587, blinded as the instance harness blinds, each switch alone and all on;
+// ndb-rev-walk-second.txt, -main-a.txt and -main-b.txt): all on, f7278 wrong to right, by move timing, and twelve right
+// answers moved to exact damage, the same player each, nothing turning wrong or open; the side alone moved only f62
+// above, by a drifting needle, and refused a needle whose owner the record names on two hits more, each needle in state
+// 4 on both frames (20260716T180654 f4934, 20260815T181513 f2766), no answer changing. This form, against HEAD's copy at
+// 3fdafa2 (.cache/debug/ndb-ab.mjs, every damaged hit of the 130 Sheik and Zelda team games of the second set, 22,264,
+// blinded as the instance harness blinds; ndb-fix-ab-none.txt, ndb-fix-ab-three.txt and ndb-fix-ab-all4.txt): with no
+// switch set none changed; with needle-spent-exact, needle-side and needle-angle on, f7278 wrong to right, by move
+// timing, and two right answers moved to exact damage, the same player each (20261007T181701 f2329, 20261012T172602
+// f90); with the firing branch's angle as well (not built: exact damage, "Not built" beside its firing branch), a
+// third (20261014T150952 f2262). Asked alone, blinded as their harnesses blind
+// (.cache/debug/ndb-fix-one.mjs, each switch alone and together; ndb-fix-one.txt): needle-angle alone turns f7278,
+// needle-side alone turns f261 and no longer moves f62, and 20260722T114744 f3614 is answered by the transfer rule under
+// every switch. The main collection and the older replays were not walked with this form.
+//
+// Neither reading reaches resolveViaProjectileProximity, which after move timing credits an owner for any needle of
+// theirs in reach, nor the two-source split's needle sources (splitProjectileOptions), which credit by the larger
+// knockback: a needle refused here can still be credited there, and an arm is to be read with that in mind.
+//
+// Not built: the launch's size beside its direction, the needle's boxes put through launchModelFits under both
+// crouches, d the whole of its staled damage or 3 (.cache/debug/wf-ndl-7278-make-vt.cjs, WF_NEEDLE_LAUNCH, read in
+// exact damage's suspects and the item rule). Of the six needles it took off a suspect list over the Sheik games of both
+// scored sets it was wrong on four, each a needle that landed 13-14 units off whose launch is the launch model's residue,
+// not the needle's figures: 20250417T212814 f9459, 1.20001 times the needle's, a victim just reaching a smash's charge
+// frame, which victimCharging misses; 20260629T194923 f7707 and 20250417T203049 f8644, combines launchModelFits does not
+// make; 20250421T213306 f2181, not explained (causes inferred from the figures by the review, not traced).
+//
+// Measured as SDS_EXPERIMENTS=needle-side,needle-angle beside needle-spent-exact (exact damage, below), all on together
+// (.cache/full-ndv against .cache/full-rxd, the second set against .cache/full-new-kbt; both scored sets and the older
+// replays, every answer compared), each changed answer re-run under each switch alone (.cache/debug/attr-ndv/join.txt):
+// the side alone fixed f261 above, over replays 3000-5356, P1 by the item rule to P0 by the landed signature, and changed
+// nothing else; the angle alone fixed f7278 above, P2 by exact damage to P1 by move timing, and moved four right answers
+// to exact damage, the same player each (20230114T181311 f2749 and, which the spent reading alone moves too,
+// 20220603T173147 f124, 20250420T131615 f8022 and 20261007T181701 f2329); nothing anywhere turned wrong or open.
+// SDS_NO_NEEDLE_SIDE=1 and SDS_NO_NEEDLE_ANGLE=1 turn them off.
+const NEEDLE_ANGLE_TOLERANCE = 1;
+const NEEDLE_HIGH_ANGLE = 70;
+function needleSideOn() {
+  return process.env.SDS_NO_NEEDLE_SIDE !== "1";
+}
+function needleAngleOn() {
+  return process.env.SDS_NO_NEEDLE_ANGLE !== "1";
+}
+function needleReadingsOn() {
+  return needleSideOn() || needleAngleOn();
+}
+// The side a needle's hit launches its victim, +1 or -1, or 0 where ftColl_8007A06C's two branches disagree. flew: the
+// needle as listed on the frame before; hitX: where it hit.
+function needleSide(flew, hitX, victimX) {
+  const vx = flew.velocityX ?? 0;
+  if (Math.abs(vx) < 0.001) return 0;
+  const travel = Math.sign(vx);
+  return Math.sign(victimX - hitX) === travel ? travel : 0;
+}
+// A victim whose launch need not be a hit's own on them (above): held, carried or command-captured on either frame, or
+// thrown on the frame before. The ranges are read directly, not through commandCaptured, so
+// SDS_NO_COMMAND_CAPTURE_HALVED does not change it.
+function needleLaunchBound(was, now) {
+  const bound = (s) => inRange(s, HELD_RANGE) || carried(s) || COMMAND_CAPTURED.some((range) => inRange(s, range));
+  return bound(was.actionStateId) || bound(now.actionStateId) || THROWN_STATES.includes(was.actionStateId);
+}
+// flew: the needle as listed on the frame before, or null where it was not listed then; a side is read only for one
+// flying then (above), and the angle for any.
+function needleNotCredited(frames, frameNumber, victimIndex, flew, hitX) {
+  const sideOn = needleSideOn() && flew?.state === NEEDLE_FLYING_STATE;
+  const angleOn = needleAngleOn();
+  if (!frames || !(sideOn || angleOn)) return false;
+  const now = frames[frameNumber]?.players[victimIndex]?.post;
+  const was = frames[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !was || needleLaunchBound(was, now)) return false;
+  const x = now.selfInducedSpeeds?.attackX ?? 0;
+  const y = now.selfInducedSpeeds?.attackY ?? 0;
+  const oldX = was.selfInducedSpeeds?.attackX ?? 0;
+  const oldY = was.selfInducedSpeeds?.attackY ?? 0;
+  if (sideOn) {
+    const side = needleSide(flew, hitX, now.positionX);
+    if (side && x * side < -0.01 && oldX * side >= 0) return true;
+  }
+  if (angleOn && Math.hypot(oldX, oldY) < 0.001 && Math.hypot(x, y) >= SILENT_BELOW_SPEED && (now.hitlagRemaining ?? 0) > 0) {
+    const one = ITEM_MAX_DAMAGE[SHEIK_NEEDLE_ITEM];
+    const dealt = hitDamage(now, was);
+    if (!(dealt >= one * STALE_DAMAGE_FLOOR - 0.01 && dealt <= one + 0.01)) return false;
+    const degrees = (Math.atan2(y, Math.abs(x)) * 180) / Math.PI;
+    if (Math.abs(degrees - NEEDLE_HIGH_ANGLE) > NEEDLE_ANGLE_TOLERANCE && Math.abs(degrees) > STEEPEST_FLOOR_DEGREES) return true;
+  }
+  return false;
+}
+
 function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const victimPost = frames?.[frameNumber]?.players[victimIndex]?.post;
   const prevVictimPost = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
@@ -1361,7 +1535,11 @@ function resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, ch
       if (it.typeId !== SHEIK_NEEDLE_ITEM || it.state !== NEEDLE_BOUNCED_STATE) continue;
       if (!flyingBefore.has(it.spawnId) && seenBefore.has(it.spawnId)) continue;
       if (it.owner === victimIndex || !playerIndices.includes(it.owner)) continue;
-      if (Math.hypot(it.positionX - victimAt.positionX, it.positionY - victimAt.positionY) <= NEEDLE_HIT_RADIUS || needleOnBody(frames, frameNumber, it, victimIndex, victimAt, playerIndices)) owners.add(it.owner);
+      if (!(Math.hypot(it.positionX - victimAt.positionX, it.positionY - victimAt.positionY) <= NEEDLE_HIT_RADIUS || needleOnBody(frames, frameNumber, it, victimIndex, victimAt, playerIndices))) continue;
+      // Nor one the victim's launch rules out (needleNotCredited, above), its velocity read off its copy on the frame
+      // before its bounce and its hit where it bounced (SDS_NO_NEEDLE_SIDE=1, SDS_NO_NEEDLE_ANGLE=1 turn it off).
+      if (needleReadingsOn() && needleNotCredited(frames, frameNumber, victimIndex, before.find((b) => b.spawnId === it.spawnId) ?? null, it.positionX)) continue;
+      owners.add(it.owner);
     }
   }
   if (owners.size !== 1) return null;
@@ -6827,6 +7005,54 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       if (owner == null || owner === victimIndex || !playerIndices.includes(owner) || fits.has(owner)) continue;
       const info = infoFor(characterByIndex?.get(owner));
       if (!info || isStuckNeedle(item) || isProp(item)) continue;
+      if (item.typeId === SHEIK_NEEDLE_ITEM) {
+        // A suspect is read off its copy on the frame before where it was listed then (beforeItems; vanished: not
+        // listed on the frame), and off the frame's where it is new. A Sheik's needle not flying on the frame before
+        // carries no hitbox, as the item rule reads it (resolveViaItem, "Nor can a needle that was not flying on the
+        // frame before"; OUTSTANDING.md 2d, "A needle carries a hitbox only while it flies"), where isStuckNeedle reads
+        // only its speed: one bounced off somebody and falling in state 4 moves. So a needle flying then and bounced or
+        // gone on the frame -- one that hit -- stays a suspect, and one already bounced or spent then does not; one new
+        // on the frame has no copy then and is read as it was. 20261020T153405 f7278 (needleNotCredited, above
+        // resolveViaNeedleHit): of the two needles exact damage fitted for the Sheik, one had bounced off a Marth at f7274
+        // and stood in state 4 since, 20.2 units from the Falco's feet. A needle new on the frame and listed bounced
+        // spawned and hit inside the frame, flying when it hit (its launch, it_802AFF08, puts it in state 0), so it is
+        // kept as one that hit. Measured in scratch, not by the harness, in two forms. The investigation's
+        // (.cache/debug/wf-ndl-7278-make-vt.cjs, WF_SPENT_EXACT, beside the launch-size veto not built above, walked by
+        // wf-ndl-7278-cost.mjs over every asked hit of the Sheik games with answer rows, 129 of the second set and 537 of
+        // the main collection's 1700-2999 -- games begun as Zelda not among them -- blinded as the instance harness
+        // blinds) read every suspect by its own state, a needle new on the frame by its state on the frame, and so also
+        // passed over one first listed bounced, which this keeps: nine right answers moved to exact damage, from move
+        // timing, the item rule and the needle rule, the same player each, put to that reading by the veto not firing on
+        // them; nothing turned wrong or open. Of the second set's 1,334 needles, 61 are first listed in a state other
+        // than 0, and 13 of them, all in state 4, within 25 units of a fighter hurt on that frame: where the two forms can
+        // differ (the review's scan, .cache/debug/ndb-rev-newstate-second.txt). This form, walked alone by the review
+        // (.cache/debug/ndb-rev-walk.mjs over the Sheik and Zelda team games of the second set and of the main
+        // collection's 1700-2999, 130 and 568, every asked hit, 22,175 and 93,587, blinded as the instance harness blinds;
+        // ndb-rev-walk-second.txt, -main-a.txt and -main-b.txt): the same nine moved -- 20261007T181701 f2329,
+        // 20261012T172602 f90, 20250414T225347 f3083, 20250420T131615 f8022, 20260626T183011 f13, 20260722T111406 f12882,
+        // and 20260805T195944 f62, two victims, and f65 -- and nothing turned wrong or open. Alone it leaves f7278 to the
+        // vanished needle. The older replays were not walked. Measured as SDS_EXPERIMENTS=needle-spent-exact beside the
+        // launch's two readings (needleNotCredited), all on together (.cache/full-ndv against .cache/full-rxd, the
+        // second set against .cache/full-new-kbt; both scored sets and the older replays, every answer compared), each
+        // changed answer re-run under each switch alone (.cache/debug/attr-ndv/join.txt): it alone fixed nothing, and
+        // moved 44 right answers and a broken hit's between rules, the same player each -- 39 of them to exact damage,
+        // from move timing and the item rule, the needle rule's two at f62 among them; three to the item rule
+        // (20220531T200111 f7740, f7743, f7745), two to projectile proximity (20220607T192645 f3335, 20230105T152805
+        // f10341) and one to the landed signature (20230105T154444 f218), where a spent needle had been exact damage's
+        // fit; nothing anywhere turned wrong or open. Made the default though it measures equal, as the decomp's reading
+        // the item rule already makes, closing a gap OUTSTANDING.md 2d had listed ("A needle carries a hitbox only while
+        // it flies", "Not read, and not covered"). SDS_NO_NEEDLE_SPENT_EXACT=1 turns it off.
+        const listedBefore = earlier.has(item.spawnId);
+        if (process.env.SDS_NO_NEEDLE_SPENT_EXACT !== "1" && listedBefore && item.state !== NEEDLE_FLYING_STATE) continue;
+        // Nor a needle the victim's launch rules out (SDS_NO_NEEDLE_SIDE=1, SDS_NO_NEEDLE_ANGLE=1 turn it off): its hit
+        // where it is listed on the frame, or a frame's velocity on from the frame before where it is gone. A side is
+        // read only for one flying on the frame before, so a spent one drifting beside the victim is left to the test
+        // above.
+        if (needleReadingsOn()) {
+          const after = listedBefore ? nowById.get(item.spawnId) : null;
+          if (needleNotCredited(frames, frameNumber, victimIndex, listedBefore ? item : null, after ? after.positionX : item.positionX + (item.velocityX ?? 0))) continue;
+        }
+      }
       // An item with no single figure can still be ruled in. Where what the victim lost falls inside what that item
       // can deal, it could have been the one, so the damage is no longer
       // evidence for anybody else and the hit is left to the item rules,
@@ -6999,6 +7225,17 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       const shooter = frames[frameNumber].players[shooterIdx]?.post;
       const info = infoFor(characterByIndex?.get(shooterIdx));
       if (!shooter || !info || !FIRING_DAMAGES[info.name]) continue;
+      // Not built: a Sheik's needle -- her one firing move (FIRING_DAMAGES) -- passed over here where the victim's
+      // launch rules a needle out by its angle (needleNotCredited, above resolveViaNeedleHit), the angle reading nothing
+      // of the needle and so holding of one that never reached the item list. None of the hits the readings were drawn
+      // from needed it. Walked in scratch by the review of 29 Oct 2026 (.cache/debug/ndb-rev-walk.mjs over the Sheik and
+      // Zelda team games of the second set and of the main collection's 1700-2999, 130 and 568, every asked hit, blinded
+      // as the instance harness blinds; the site of each refusal in ndb-rev-walk-second.json, -main-a.json and
+      // -main-b.json): its refusal alone moved three right answers from move timing to exact damage, 20261014T150952
+      // f2262, 20260626T185755 f3243 and 20260627T140056 f5290, and beside a refusal in exact damage's suspects two
+      // more; it fixed nothing, and it refused the Sheik the record names, by another of her moves, on three hits
+      // (20250416T211305 f2190, 20250425T160545 f763, 20260810T194847 f4745), which move timing answered right either
+      // way. Built as SDS_EXPERIMENTS=needle-angle-firing and deleted unmeasured by the harness, measuring nothing better.
       const apart = Math.hypot(shooter.positionX - now.positionX, shooter.positionY - now.positionY);
       if (apart > FIRING_RADIUS) continue;
       const overlapping = firingOverlapOn() && apart < FIRING_OVERLAP;
