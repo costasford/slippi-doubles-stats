@@ -39,7 +39,8 @@
 //   Id 11 creates a hitbox (ftAction_8007121C), five words, laid out by
 //   `spawn_hitbox_0..4` in src/melee/lb/types.h — damage, angle, knockback
 //   growth, weight-set knockback, base knockback, element, size, offsets, and
-//   the flags only_hit_grabbed, ignore_thrown_fighters, clank and rebound.
+//   the flags only_hit_grabbed, ignore_thrown_fighters, clank and rebound --
+//   and, from 30 Oct 2026, hit_grounded and hit_aerial.
 //
 // Pointers inside the file are stored as offsets from the start of the data
 // block; the relocation table is the list of places holding one.
@@ -249,6 +250,17 @@ export function extractHitboxes(data) {
       rebound: bits(w3, 31, 1) === 1,
       baseKnockback: bits(w4, 0, 9),
       element: ELEMENTS[bits(w4, 9, 5)] ?? String(bits(w4, 9, 5)),
+      // The last two bits of the command, spawn_hitbox_4's hit_grounded and hit_aerial (lb/types.h at doldecomp
+      // master 598987c: base knockback 9, element 5, shield damage 8, sfx severity 3 and kind 5, then these two).
+      // ftAction_8007121C (ft/ftaction.c) copies them to the HitCapsule's x40_b3 and x40_b2, and ftColl_80078C70
+      // (ft/ftcoll.c), the fighter-hits-fighter loop, takes a hitbox against a victim only where (x40_b2 and the
+      // victim's ground_or_air is GA_Air) or (x40_b3 and it is GA_Ground); the grab loop, ftColl_80078A2C, and
+      // ftColl_8007925C's item loop test the same pair (ft/ftcoll.c at 598987c). Most hitboxes carry both; a few carry
+      // one -- Jigglypuff's down aerial's 270-degree boxes ground only and its 30-degree boxes air only, Fox's up
+      // tilt's 12 ground only and its 9 at 84 degrees air only (its two 9s at 80 hit both; PlFx.dat subaction 58) (read
+      // off the disc in scratch first, .cache/debug/opDv-hbflags.mjs, 30 Oct 2026).
+      hitGrounded: bits(w4, 30, 1) === 1,
+      hitAerial: bits(w4, 31, 1) === 1,
     };
   };
 

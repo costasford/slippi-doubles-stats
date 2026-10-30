@@ -10,6 +10,8 @@
 //     does to a launch after the formula").
 //   - co_attrs +0xE0, kirby_b_star_damage: what a fighter Kirby spits deals as a star
 //     (ftCo_ThrownKirby.c; OUTSTANDING.md 2e, "Damage the hitbox tables do not carry").
+//   - co_attrs +0xE4, normal_landing_lag: the frame a normal Landing's interrupt opens on, and the one frame it can
+//     crouch on (ftCo_Landing_IASA, ftCo_Landing.c at doldecomp master; src/knockback.mjs, landing-crouch).
 //   - the three specials whose damage is computed as they run (the same subsection): Donkey Kong's
 //     punch (ext_attr +2C max swings, +30 damage a swing: ftDk_SpecialN_Anim), Marth's Shield Breaker
 //     (+0 charge steps, +4 base, +8 a step: ftmarsspecialn.c's inlineA0) and Jigglypuff's Rollout
@@ -37,10 +39,10 @@
 // The read checks itself: every file's co_attrs +0x88 is the fighter's weight, and must come out at
 // src/data/weights.json's figure. If one does not, nothing is printed.
 //
-// Usage: node scripts/read-fighter-attributes.mjs <disc image> [--json | --star-json | --turnip-json]
+// Usage: node scripts/read-fighter-attributes.mjs <disc image> [--json | --star-json | --turnip-json | --landing-json]
 //   --json prints the ground friction table as src/data/ground-friction.json holds it, --star-json
 //   the star damage table as src/data/kirby-star-damage.json holds it, --turnip-json the turnip faces
-//   as src/data/turnip-faces.json holds them.
+//   as src/data/turnip-faces.json holds them, --landing-json the landing lag as src/data/landing-lag.json holds it.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +52,7 @@ const iso = process.argv[2];
 const asJson = process.argv.includes("--json");
 const asStarJson = process.argv.includes("--star-json");
 const asTurnipJson = process.argv.includes("--turnip-json");
+const asLandingJson = process.argv.includes("--landing-json");
 if (!iso || iso.startsWith("--")) {
   console.error("usage: node scripts/read-fighter-attributes.mjs <disc image> [--json]");
   process.exit(1);
@@ -112,7 +115,7 @@ for (const [name, file] of Object.entries(FILES)) {
   const weight = a.f32(co + 0x88);
   const expected = weights[name] ?? weights[name === "Popo" || name === "Nana" ? "Ice Climbers" : name];
   if (expected == null || Math.abs(weight - expected) > 1e-4) ok = false;
-  rows.push({ name, file, a, ftData, ext, weight, expected, friction: a.f32(co + 0x18), star: a.f32(co + 0xe0) });
+  rows.push({ name, file, a, ftData, ext, weight, expected, friction: a.f32(co + 0x18), star: a.f32(co + 0xe0), landingLag: a.f32(co + 0xe4) });
 }
 if (!ok) {
   for (const r of rows) console.error(`${r.name.padEnd(17)} weight ${r.weight}, weights.json ${r.expected}`);
@@ -144,14 +147,18 @@ if (asStarJson) {
   console.log(JSON.stringify(Object.fromEntries(rows.map((r) => [r.name, Number(r.star.toFixed(6))]))));
   process.exit(0);
 }
+if (asLandingJson) {
+  console.log(JSON.stringify(Object.fromEntries(rows.map((r) => [r.name, Number(r.landingLag.toFixed(6))]))));
+  process.exit(0);
+}
 if (asJson) {
   const friction = Object.fromEntries(rows.map((r) => [r.name, Number(r.friction.toFixed(6))]));
   console.log(JSON.stringify(friction));
   process.exit(0);
 }
 console.log(`${header.subarray(0, 6).toString("latin1")}: every file's weight (co_attrs +0x88) matches src/data/weights.json\n`);
-console.log("fighter             ground_friction (+0x18)   kirby_b_star_damage (+0xE0)");
-for (const r of rows) console.log(`  ${r.name.padEnd(18)} ${r.friction.toFixed(6).padStart(10)}               ${r.star.toFixed(0).padStart(4)}`);
+console.log("fighter             ground_friction (+0x18)   kirby_b_star_damage (+0xE0)   normal_landing_lag (+0xE4)");
+for (const r of rows) console.log(`  ${r.name.padEnd(18)} ${r.friction.toFixed(6).padStart(10)}               ${r.star.toFixed(0).padStart(4)}                          ${r.landingLag.toFixed(0).padStart(2)}`);
 const by = (name) => rows.find((r) => r.name === name);
 const dk = by("Donkey Kong");
 const ms = by("Marth");

@@ -1014,10 +1014,78 @@ export function getMoveHitboxes(characterName, actionStateId) {
     for (const hitbox of discHitboxes(characterName, move) ?? []) {
       if (hitbox == null) continue;
       const key = `${hitbox.angle}:${hitbox.knockbackGrowth}:${hitbox.baseKnockback}:${hitbox.weightSetKnockback}:${hitbox.damage}`;
-      if (!seen.has(key)) seen.set(key, hitbox);
+      const kept = seen.get(key);
+      if (!kept) {
+        seen.set(key, hitbox);
+        continue;
+      }
+      // The one kept stands for every hitbox collapsed into it, so it can hit whom any of them can (hitboxReaches,
+      // below): 21 collapses on the disc join hitboxes whose ground and air bits differ, and 8 hitboxes kept change by
+      // it -- Peach's down tilt's 270-degree 12, one ground only and two both; Bowser's Koopa Klaw's two 8s, one each
+      // way; Kirby's inhale and four grabs (counted off src/data/framedata-disc.json, 30 Oct 2026). A copy, so the
+      // disc's own entry stays as read.
+      const grounded = kept.hitGrounded !== false || hitbox.hitGrounded !== false;
+      const aerial = kept.hitAerial !== false || hitbox.hitAerial !== false;
+      const bits = grounded !== (kept.hitGrounded !== false) || aerial !== (kept.hitAerial !== false);
+      // And it is out wherever any of them is (remadeWindows, below).
+      const windows = remadeWindows() ? windowsAdded(kept.windows, hitbox.windows) : null;
+      if (bits || windows) seen.set(key, { ...kept, ...(bits ? { hitGrounded: grounded, hitAerial: aerial } : {}), ...(windows ? { windows } : {}) });
     }
   }
   return seen.size ? [...seen.values()] : null;
+}
+
+// The collapse above kept the first copy's windows, so a hitbox a script makes again later, alike on every field the
+// key reads, lost the window it is re-made for. Fox's and Falco's back aerial make a 15, a 15 and a 9 on frame 4 and
+// three 9s on frame 8, out to 19 (cmd 11 re-making them, not cmd 12 adjusting: scripts/dump-subaction.mjs, PlFx.dat and
+// PlFc.dat subaction 70; src/data/framedata-disc.json has both windows), and the collapse made one 9 out on 4-7 only:
+// at a Falco's counter 8 no hitbox showed as out, and the two-source split, falling back to all of them, paired his 15
+// with a Fox's 9 as readily as his 9 with the Fox's 15. 20220413T220925 f3761: a Jigglypuff took 24.00 and froze 8 from
+// a Fox's back aerial on its frame 4 (lal 13 to 15, freezing him 8, 15's) and a Falco's on its frame 8 (freezing him 6,
+// 9's), the launch the Fox's 15 at 78% on weight 60; lastHitBy names the Fox. Read by the residue investigation's
+// verifier of 30 Oct 2026 (group D, f3761: the investigator's own reading, each split option bounded by its lander's
+// freeze, is the single-lander freeze OUTSTANDING.md 2e records as having cost a right answer in the second set, and is
+// not built). Merged, windows of one start, end and damage once. Of the disc's 1,716 collapses, 123 lose a window this
+// way (.cache/debug/buildD-collapse.mjs, 30 Oct 2026, listed in buildD-collapse.txt) -- Pichu's back aerial's 9 out
+// 8-37, Mario's face-up getup attack's 6 on 24-25, Peach's and Samus's grabs and up specials, every getup attack and
+// SwingDash among them -- so the fix is general, and the switch, first named for the back aerial (bair-remade-window),
+// was renamed remade-windows by the review of 30 Oct 2026. Every consumer of a hitbox's windows reads more of them out:
+// the two-source split's, strikerHits', the own hit's (ownHitOnLaunch), the release's (releaseAndHit), the thrown
+// body's own hits (throwOwnHits), launchFits' clanked swing (launch-rebound) and the launch model's window damages
+// (launchModelFits). Asked in scratch, every answer row blinded as each harness blinds it (.cache/debug/buildD-scan.mjs,
+// 30 Oct 2026): over 1,715 games of D:/Slippi/doubles (walk index 0 and 3 mod 6), every Captain Falcon or Ganondorf game
+// (1,550) and the second set (295 games), no answer changed; in its own game f3761 alone; and in 20220728T221108, whose
+// f8857 OUTSTANDING.md 2e records the split declining with the windows merged, none (the two-hit launch answers it
+// first). Measured by the harness (SDS_EXPERIMENTS with the fifteen other build-1 readings, .cache/full-b1 against
+// .cache/full-rchd and .cache/full-new-head30, every changed answer re-run under each switch alone,
+// .cache/debug/attr-b1/join.txt): 1 open hit answered (20220413T220925 f3761); nothing else changed. On by default;
+// SDS_NO_REMADE_WINDOWS=1 turns it off.
+function remadeWindows() {
+  return process.env.SDS_NO_REMADE_WINDOWS !== "1";
+}
+function windowsAdded(kept, more) {
+  const key = (window) => `${window.start}:${window.end}:${window.damage}`;
+  const have = new Set((kept ?? []).map(key));
+  const added = [];
+  for (const window of more ?? []) {
+    if (have.has(key(window))) continue;
+    have.add(key(window));
+    added.push(window);
+  }
+  return added.length ? [...(kept ?? []), ...added].sort((a, b) => a.start - b.start) : null;
+}
+
+/**
+ * Whether a hitbox can hit a victim on the ground ("ground") or in the air ("air"): its hit_grounded and hit_aerial
+ * bits, read off the disc (scripts/extract-hitboxes.mjs, readHitbox). ftColl_80078C70 (ft/ftcoll.c at doldecomp master
+ * 598987c), the fighter-hits-fighter loop, takes a hitbox against a victim only where (x40_b2, hit_aerial, and the
+ * victim's ground_or_air is GA_Air) or (x40_b3, hit_grounded, and it is GA_Ground). True where the side is not known,
+ * and for a hitbox that carries neither key -- an item's figures entered by hand, a move only the vendored data has.
+ */
+export function hitboxReaches(hitbox, side) {
+  if (side === "ground") return hitbox?.hitGrounded !== false;
+  if (side === "air") return hitbox?.hitAerial !== false;
+  return true;
 }
 
 /**
@@ -1138,7 +1206,8 @@ export function getMoveDamageWindows(characterName, actionStateId) {
         const end = window.end == null ? openEnd : window.end;
         const damage = typeof window.damage === "number" ? window.damage : hitbox.damage;
         if (typeof damage !== "number" || end < window.start) continue;
-        windows.push({ start: window.start, end, damage });
+        // Whom its hitbox can hit (hitboxReaches): read only where a rule asks it of the victim's side.
+        windows.push({ start: window.start, end, damage, hitGrounded: hitbox.hitGrounded, hitAerial: hitbox.hitAerial });
         totalFrames = Math.max(totalFrames, end + 1);
       }
     }

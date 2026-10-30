@@ -1,0 +1,37 @@
+{
+  "source": "The user's own disc, Super Smash Bros. Melee (v1.02), GALE01: each character's Pl*.dat, struct ftData's co_attrs +0xE4 (normal_landing_lag, src/melee/ft/types.h in doldecomp/melee at 598987cf347c125c7416517af18bf5c1dc3f15a1), read by scripts/read-fighter-attributes.mjs --landing-json, every file's weight at +0x88 checked against src/data/weights.json.",
+  "read": "2026-10-30",
+  "note": "The frame a normal Landing's interrupt opens on: ftCo_Landing_IASA (src/melee/ft/kinds/ftCommon/ftCo_Landing.c at the same commit) returns while cur_anim_frame is under it, and asks ftCo_SquatWait_CheckInput only while cur_anim_frame is under frame_speed_mul plus it -- one frame, where frame_speed_mul is the rate of 1 ftCo_Landing_Enter_Basic enters Landing at (that the two are one is inferred). src/knockback.mjs, landing-crouch. Popo and Nana are both the Ice Climbers.",
+  "lag": {
+    "Mario": 4,
+    "Fox": 4,
+    "Captain Falcon": 4,
+    "Donkey Kong": 5,
+    "Kirby": 4,
+    "Bowser": 6,
+    "Link": 4,
+    "Sheik": 4,
+    "Ness": 4,
+    "Peach": 4,
+    "Popo": 4,
+    "Nana": 4,
+    "Pikachu": 4,
+    "Samus": 4,
+    "Yoshi": 4,
+    "Jigglypuff": 4,
+    "Mewtwo": 4,
+    "Luigi": 4,
+    "Marth": 4,
+    "Zelda": 4,
+    "Young Link": 4,
+    "Dr. Mario": 4,
+    "Falco": 4,
+    "Pichu": 2,
+    "Mr. Game & Watch": 4,
+    "Ganondorf": 5,
+    "Roy": 4
+  },
+  "aliases": {
+    "Ice Climbers": "Popo"
+  }
+}

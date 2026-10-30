@@ -51,6 +51,7 @@
 //    the same distinction freezing's silence took a while to learn (see
 //    scripts/probe-freeze-pairing.mjs).
 import weightData from "./data/weights.json" with { type: "json" };
+import landingLagData from "./data/landing-lag.json" with { type: "json" };
 import { preFrameAt } from "./replayFlags.mjs";
 
 const WEIGHTS = weightData.weights;
@@ -147,9 +148,83 @@ export function crouchedAtHit(state, stickY, buttons, buttonsBefore) {
   return false;
 }
 
+/*
+ * Landing, one of the states the header above leaves unmodelled, crouches on the one frame its interrupt opens, where
+ * its interrupt runs at all. ftCo_Landing_IASA (src/melee/ft/kinds/ftCommon/ftCo_Landing.c in doldecomp/melee at
+ * 598987c) returns while cur_anim_frame is under the fighter's co_attrs normal_landing_lag -- 4 for most, Pichu's 2,
+ * Donkey Kong's and Ganondorf's 5, Bowser's 6, off the disc (src/data/landing-lag.json,
+ * scripts/read-fighter-attributes.mjs) -- and returns too where Landing was entered with allow_interrupt false, as
+ * ftCo_AirCatch_Coll enters it (ftCo_AirCatch.c at the same commit: a Samus's grapple or a Link's or Young Link's
+ * hookshot landing, through ftCo_Landing_Enter with false; the other entries into Landing go through
+ * ftCo_Landing_Enter_Basic, which passes true). Past both, with no special, attack, grab, jump or dash taken first, it
+ * asks ftCo_SquatWait_CheckInput (the stick's y below -x90) only while cur_anim_frame is under frame_speed_mul plus that
+ * lag: one frame, where frame_speed_mul is the rate of 1 ftCo_Landing_Enter_Basic enters Landing at -- that the two are
+ * one is inferred, as src/data/landing-lag.json says. Read off the replay as the measurements found it: the pre-frame's
+ * state Landing (42), the frame before's counter one short of the lag, the Landing not entered out of AirCatch (the
+ * state ahead of it, walking back from the frame before, not Samus's 357 nor Link's or Young Link's 360 -- the ids
+ * src/framedata.mjs names AirCatch), the stick's y below -x90 and nothing pressed that leaves a crouch
+ * (LEAVING_PRESSES, standing in for the interrupt's earlier checks). 20230101T225746 f417: a Fox in Landing on counter 3
+ * the frame before, his lag 4, the stick at y -1, took a Shine and a Jigglypuff's forward aerial, 15.00, and froze 6 --
+ * the aerial's 10 times 1.5 for the electric credited hit, times two thirds -- launched at 1.672, exactly the Shine's
+ * 83.6 times two thirds times 0.03. Read by the residue investigation of 30 Oct 2026 (group D's M6) and counted over
+ * 1,715 games of D:/Slippi/doubles (walk index 0 and 3 mod 6, .cache/debug/opD-walk.mjs G): of 142 frames opening
+ * Landing's interrupt with the stick down, no new press and one fighter landing, the freeze reads the crouch on 126,
+ * the full freeze on 3 (two with the C-stick held down, one an analog trigger, not read) and either on 13; on the
+ * frames not opening it with the stick down, the full freeze on 744 and the crouch on 1. 20230110T212240 f4502 (a
+ * Jigglypuff, counter 3, lag 4, a 3 freezing 2) and 20221222T145157 f352 (a Donkey Kong, counter 4, lag 5), crouches
+ * OUTSTANDING.md 2e records as missed, fit it too. And over 429 games (68,774 scored rows, .cache/debug/opD-walk2.mjs N),
+ * the crouch set this way changed no chain answer, alone or beside the split's none-alone reading (split-none-alone in
+ * src/resolveAttacker.mjs), which f417 needs as well. Re-asked of the first port, every answer row blinded as each
+ * harness blinds it (.cache/debug/buildD-scan.mjs, 30 Oct 2026): over those 1,715 games, every Captain Falcon or
+ * Ganondorf game (1,550) and the second set (295 games), no answer changed alone, nor beside split-none-alone beyond
+ * what that moves alone; f417 in its own game, beside it; and f4502 and f352 read crouched. The AirCatch refusal is the
+ * review of 30 Oct 2026's: over 324 Samus, Link and Young Link games of D:/Slippi/doubles that port read 16 crouches out
+ * of a Landing entered from AirCatch (Samus 7, Link 7, Young Link 2), one of them on a hit -- 20220602T193215 f3754, a
+ * Link who took 18.00 and froze 9, one uncrouched hit of 18, where crouched it freezes 6 -- and no answer of that game
+ * changed (counted in the review's scratch). The character is a player's post.internalCharacterId and, for a follower,
+ * Nana -- only the Ice Climbers have one -- since the frame cache puts that byte on players' posts alone
+ * (attachCharacters) where slippi-js's own posts carry it on both: keyed by the byte, the harness never read her while
+ * computeDoublesStats did (the same review). Re-asked with both, in scratch (30 Oct 2026): over the 423 Samus, Link,
+ * Young Link and Ice Climbers games of D:/Slippi/doubles the switch reads 6,633 posts crouched that were not, 396 of
+ * them Nana's and none of hers on a hit, and none out of a Landing entered from AirCatch -- f3754 among them, read
+ * uncrouched -- and every answer row blinded as each harness blinds it (.cache/debug/buildDrev-scan.mjs, the 1,715
+ * games, the 1,550 Captain Falcon or Ganondorf games and the second set) changed no answer alone, nor beside
+ * split-none-alone beyond what that moves alone. Measured by the harness (SDS_EXPERIMENTS with the fifteen other
+ * build-1 readings, .cache/full-b1 against .cache/full-rchd and .cache/full-new-head30, every changed answer re-run
+ * under each switch alone, .cache/debug/attr-b1/join.txt): alone it changed no answer; beside split-none-alone it
+ * answers 20230101T225746 f417, open before; nothing turned wrong or open. On by default; SDS_NO_LANDING_CROUCH=1 turns
+ * it off, read when the posts are made (the frame cache's read, computeDoublesStats), so at call time.
+ */
+const LANDING = 0x2a;
+// The internal character ids, the post-frame's own byte (slippi-wiki SPEC.md's Internal Character ID; FighterKind in the
+// decomp), to the names src/data/landing-lag.json is keyed by.
+const INTERNAL_NAMES = [
+  "Mario", "Fox", "Captain Falcon", "Donkey Kong", "Kirby", "Bowser", "Link", "Sheik", "Ness", "Peach", "Popo", "Nana", "Pikachu", "Samus",
+  "Yoshi", "Jigglypuff", "Mewtwo", "Luigi", "Marth", "Zelda", "Young Link", "Dr. Mario", "Falco", "Pichu", "Mr. Game & Watch", "Ganondorf", "Roy",
+];
+// AirCatch, which enters Landing with its interrupt shut (above): Samus's grapple and the Links' hookshots.
+const AIR_CATCH = { Samus: 357, Link: 360, "Young Link": 360 };
+function landingCrouch() {
+  return process.env.SDS_NO_LANDING_CROUCH !== "1";
+}
+function crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post) {
+  const postBefore = frames[number - 1]?.[group]?.[i]?.post;
+  if (now.state !== LANDING || postBefore?.actionStateId !== LANDING) return false;
+  const name = group === "followers" ? "Nana" : INTERNAL_NAMES[post.internalCharacterId];
+  const lag = landingLagData.lag[name];
+  if (lag == null || Math.round(postBefore.actionStateCounter + 1) !== lag) return false;
+  if (AIR_CATCH[name] != null) {
+    let t = number - 1;
+    while (t > number - 60 && frames[t - 1]?.[group]?.[i]?.post?.actionStateId === LANDING) t--;
+    if (frames[t - 1]?.[group]?.[i]?.post?.actionStateId === AIR_CATCH[name]) return false;
+  }
+  return (now.buttons & ~buttonsBefore & LEAVING_PRESSES) === 0 && now.y < CROUCH_BELOW;
+}
+
 /** Puts post.crouchedAtHit on every fighter's post where the replay's pre-frames say it, from readPreFrames' or packPreFrames' packing. */
 export function attachCrouchAtHit(frames, pre) {
   if (!pre || !frames) return frames;
+  const landing = landingCrouch();
   for (const key of Object.keys(frames)) {
     const frame = frames[key];
     const number = frame?.frame ?? Number(key);
@@ -158,7 +233,8 @@ export function attachCrouchAtHit(frames, pre) {
         const post = frame[group][i]?.post;
         const now = post && preFrameAt(pre, group, Number(i), number);
         if (!now) continue;
-        post.crouchedAtHit = crouchedAtHit(now.state, now.y, now.buttons, preFrameAt(pre, group, Number(i), number - 1)?.buttons ?? 0);
+        const buttonsBefore = preFrameAt(pre, group, Number(i), number - 1)?.buttons ?? 0;
+        post.crouchedAtHit = crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post));
       }
     }
   }

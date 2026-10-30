@@ -115,7 +115,13 @@ function walk(start, out, depth = 0, seen = new Set()) {
       // Words 3 and 4's bitfields from the top bit, as spawn_hitbox_3 and it_create_hitbox_4 declare them (lb/types.h at
       // 79b13a3, read by it_802790C0): angle, growth and weight-set knockback; base knockback and element (ITEM_ELEMENTS).
       const w4 = u32(at + 16);
-      out.push(`f${frame} create hitbox ${(w >>> 23) & 7}: damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, angle ${w3 >>> 23}, growth ${(w3 >>> 14) & 0x1ff}, weight-set ${(w3 >>> 5) & 0x1ff}, base ${w4 >>> 23}, element ${ITEM_ELEMENTS[(w4 >>> 18) & 31] ?? (w4 >>> 18) & 31}, bone ${(w >>> 13) & 0x7f}, offset (${offset})`);
+      // And word 4's last two bits, it_create_hitbox_4's x40_b3 and x40_b2, which it_802790C0 (it/itanimlist.c at
+      // doldecomp master 598987c) copies to the HitCapsule as a fighter's create command copies hit_grounded and
+      // hit_aerial (scripts/extract-hitboxes.mjs, readHitbox): ftColl_8007925C (ft/ftcoll.c) takes an item's hitbox
+      // against a fighter only where (x40_b2 and the fighter is in the air) or (x40_b3 and on the ground). Printed
+      // only where one is clear.
+      const reaches = (w4 & 2 ? "" : ", hits nobody on the ground") + (w4 & 1 ? "" : ", hits nobody in the air");
+      out.push(`f${frame} create hitbox ${(w >>> 23) & 7}: damage ${w & 0x1fff}, size ${((w1 >>> 16) / 256).toFixed(2)}, angle ${w3 >>> 23}, growth ${(w3 >>> 14) & 0x1ff}, weight-set ${(w3 >>> 5) & 0x1ff}, base ${w4 >>> 23}, element ${ITEM_ELEMENTS[(w4 >>> 18) & 31] ?? (w4 >>> 18) & 31}, bone ${(w >>> 13) & 0x7f}, offset (${offset})${reaches}`);
     }
     // A loop is printed as it stands, its body once, its frames those of the first pass: Young Link's bomb's explosion
     // makes its hitbox of 2 three times this way, a fresh one each pass (PlCl.dat article 0, description 2).

@@ -11,8 +11,10 @@
 //
 // What it emits is damages and the fields beside them — angle, knockback
 // growth, base and weight-set knockback, size, element, and the two flags
-// nothing here models yet — keyed by character and subaction index, which is
-// how framedata.json already records where each move came from.
+// nothing here models yet (and, since 30 Oct 2026, the two that say whom a
+// hitbox can hit, on the ground and in the air) — keyed by character and
+// subaction index, which is how framedata.json already records where each
+// move came from.
 //
 // It emits hit windows too, which it could not until the command that clears
 // a hitbox was identified -- id 16, ftAction_800717D8, whose body is
@@ -127,6 +129,11 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
         // fighter thrown.
         onlyHitGrabbed: h.onlyHitGrabbed,
         ignoreThrownFighters: h.ignoreThrownFighters,
+        // Whether the hitbox can hit a victim on the ground, and one in the air: spawn_hitbox_4's hit_grounded and
+        // hit_aerial, which ftColl_80078C70 tests against the victim's ground_or_air (scripts/extract-hitboxes.mjs,
+        // readHitbox). Dropped here until 30 Oct 2026, as hitGroup still is.
+        hitGrounded: h.hitGrounded,
+        hitAerial: h.hitAerial,
         // The frames this hitbox is out on, one entry per time the create
         // command runs. An end of null is a hitbox still out when the script
         // stops, which stays out until the animation ends -- a length the
