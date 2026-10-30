@@ -106,7 +106,7 @@ documented it in forty lines.
 | the disc: how fast a thrown item leaves the hand — `PlCo.dat`'s item-throw table (a speed, angle and scale a throw motion), each fighter's two throw multipliers, each item's throw-speed multiplier and fall; read where an item thrown from the hand lands on the frame it is thrown (`throwSpeedOf`) | `scripts/read-item-throw.mjs` into `src/data/item-throw.json`; read in `src/resolveAttacker.mjs` |
 | the disc: the reflectors' multipliers and the lasers' item scripts — their hitboxes' offsets, knockback and element (a throw's shots are electric, Fox's Blaster shot has no knockback and so freezes nobody), and the scale a laser's beam stretches to (`FoxLaserAttr`) | `scripts/read-reflection-data.mjs`; the beam read in `resolveViaItem` (`inLaserBeam`) |
 | the disc: the stages' camera bounds (where the glass counts) and blast zones | `scripts/read-stage-bounds.mjs` |
-| the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs`; the older replays' residue, their errors against `lastHitBy` put into a pseudo-arm the census reads, `scripts/older-residue.mjs` |
+| the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs`; the older replays' residue, their errors against `lastHitBy` and the labelled hits left open put into a pseudo-arm the census reads, `scripts/older-residue.mjs` |
 
 ## Measuring
 
@@ -127,8 +127,10 @@ documented it in forty lines.
   (`probe-shadow-ball.mjs`: 15 s, against 10-15 minutes reading every replay).
 - **A second scored set, `D:/Slippi/2026-10`** (24 Oct 2026): 252 doubles games recorded by Slippi 3.19.1, every one
   carrying the record (and 32 singles, which the harness skips), kept apart from `D:/Slippi/doubles` at the user's
-  choice so that collection's walk order, and every range here, stays as it was. Measure it beside the main run with
-  `node scripts/measure.mjs D:/Slippi/2026-10 --workers 6`, keeping its six files apart as the main run's are, and
+  choice so that collection's walk order, and every range here, stays as it was — and 45 more doubles games since (30 Oct
+  2026), 297 in all, sorting after the first 284 replays so that every walk index before them stands. Measure it beside
+  the main run with `node scripts/measure.mjs D:/Slippi/2026-10 --workers 6`, keeping its six files apart as the main
+  run's are, and
   census it with `node scripts/census-residue.mjs <arm> D:/Slippi/2026-10 --list`. A probe that reads it takes its own
   index file, `replayIndex("D:/Slippi/2026-10", ".cache/replay-index-2026-10.json")`: given another root, the default
   index file is rewritten for it.

@@ -117,12 +117,15 @@ fourth took one away again, and the fifth five more, with nothing traded.
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | **197,525 / 0 — 100.00%**, none open | **3,483 / 0**, none open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,294 / 0, 16 open | — |
-| **the second set**, `D:/Slippi/2026-10`, *252 games, every one recorded: see below* | **1,389 / 0 — 100.00%**, none open | **42,216 / 0 — 100.00%**, none open | **694 / 0**, none open |
+| **the second set**, `D:/Slippi/2026-10`, *297 games, every one recorded: see below* | **1,802 / 0 — 100.00%**, none open | **50,374 / 0 — 100.00%**, none open | **747 / 0**, 1 open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
 *At HEAD (30 Oct 2026, `.cache/full-rchd` and `.cache/full-new-rchd`) no hit of either scored set is wrong or left open: the
-last three answered by 2e, "The last three past the reach".*
+last three answered by 2e, "The last three past the reach".* *The second set's row is its 297 games since 45 were added
+on 30 Oct 2026 (below), measured at 2eafd36 (`.cache/full-new-head30`); its 252 games stood at broken 1,389 / 0, labelled
+42,216 / 0 and flinchless 694 / 0, none open (`.cache/full-new-rchd`). The new games' one open hit is 20261029T224333
+f6289.*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -156,6 +159,13 @@ fighters, not that it did here. P3's launch, straight up, is one no needle's box
 precision; the launch, not the distance, says the needle missed him. Built and measured since, by the launch's
 direction rather than its size, which the investigation of 29 Oct 2026 found wrong on four of the six needles it
 removed (29 Oct 2026; 2d, "A needle its victim's launch rules out").*
+
+Forty-five more doubles games were added to `D:/Slippi/2026-10` on 30 Oct 2026, every one recorded by Slippi 3.19.1 and
+carrying the record: 297 in all. Their names sort after the first 284 replays', so they are walk indices 284-328 and
+every index before them stands (`.cache/replay-index-2026-10.json`). Measured at 2eafd36, before anything was built on
+them (`.cache/full-new-head30` against `.cache/full-new-rchd`): labelled 42,216 / 0 → **50,374 / 0**, broken 1,389 / 0 →
+**1,802 / 0**, flinchless 694 / 0 → **747 / 0, 1 open** — no hit of theirs wrong, and one left open, 20261029T224333
+f6289, a flinchless 1.00.
 
 The replays 1-600 row carries no attack-instance record, so its labelled hits are scored
 against `lastHitBy` (`scripts/validate-precision.mjs --from 0 --limit 600`). Re-run with
@@ -620,6 +630,15 @@ f261 answered by the side a needle launches its victim (2d, "A needle its victim
 (the same section, "Not read, or not covered") — and **0** since, f398 answered by the pillar's own clock, its 3 long
 gone at 38 steps (2d, "A PK Fire pillar's figure, by its own clock"; `.cache/ledger-older-pkcd.txt`). Its truth is the record's attacker as `lastHitBy` holds it — the hit the game credited,
 `ftColl_8007861C` writing it on every credited hit — not the attack-instance record the scoreable ledger uses.
+
+*The older replays' open hits, listed since (30 Oct 2026).* `scripts/older-residue.mjs` writes the labelled hits no rule
+answers beside the errors, as `instance-open-labelled.json`, so the census classes them too; a hit answered as nobody's
+(the glass) is neither, as `validate-precision.mjs` counts it. At 2eafd36 (`.cache/older-rchd`,
+`.cache/ledger-older-open-rchd.txt`) they are the 82 that the precision harness reports as "left unresolved", 16, 30 and 36
+over 0-600, 600-1700 and 3000-5356: item 40, notUnderstood 13, twoHits 11, throw 7, dataGap 7, and one each of holder,
+commandGrab, tick1 and noFreeze. Their truth is `lastHitBy`, which is stale wherever nobody dealt the damage, so the
+census's class says what the frame looks like, not that a hit was landed. Thirteen broken hits, which have no truth, are
+left open beside them (8 over 600-1700, 5 over 3000-5356).
 
 Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
 Falcon on his shoulders was hit by his teammate's forward aerial, 5.70, and the Falcon took 3.00 unfrozen, `lastHitBy`
@@ -8325,7 +8344,8 @@ every older range unchanged; nothing anywhere turned wrong or open. Made the def
 888,807 answers. The ledger: 3 → **0**, and the second set's and the older replays' both 0
 (`.cache/ledger-full-rchd.txt`, `ledger-full-new-rchd.txt`, `ledger-older-rchd.txt`). **No hit of either scored set is
 wrong or left open.** The older replays still leave 16, 30 and 36 hits open over 0-600, 600-1700 and 3000-5356
-(`.cache/precision-*-rchd.txt`), which no ledger here lists.
+(`.cache/precision-*-rchd.txt`), which ~~no ledger here lists~~ *the older ledger lists since
+(`.cache/ledger-older-open-rchd.txt`; "What remains: the residue ledger", the older replays' open hits)*.
 
 **A geometry reader, built in scratch and validated — not built** (29-30 Oct 2026; `.cache/debug/rch-geometry-*`). It
 poses a fighter's parts off the disc — the costume's joint tree (`Pl??Nr.dat`, walked depth first as
