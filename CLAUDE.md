@@ -106,6 +106,7 @@ documented it in forty lines.
 | the disc: how fast a thrown item leaves the hand — `PlCo.dat`'s item-throw table (a speed, angle and scale a throw motion), each fighter's two throw multipliers, each item's throw-speed multiplier and fall; read where an item thrown from the hand lands on the frame it is thrown (`throwSpeedOf`) | `scripts/read-item-throw.mjs` into `src/data/item-throw.json`; read in `src/resolveAttacker.mjs` |
 | the disc: the reflectors' multipliers and the lasers' item scripts — their hitboxes' offsets, knockback and element (a throw's shots are electric, Fox's Blaster shot has no knockback and so freezes nobody), and the scale a laser's beam stretches to (`FoxLaserAttr`) | `scripts/read-reflection-data.mjs`; the beam read in `resolveViaItem` (`inLaserBeam`) |
 | the disc: the stages' camera bounds (where the glass counts) and blast zones | `scripts/read-stage-bounds.mjs` |
+| where a fighter's parts, hitboxes and hurtboxes are on a frame, posed off the disc (joint trees, figatrees, hurtbox tables, the executable's motion-state table) and tested as the game tests a hit — a tool for reading a hit, read by no rule (`fighterOnFrame`, `hitClearance`) | `scripts/lib/geometry.mjs`, with `scripts/lib/disc.mjs`; `OUTSTANDING.md` 2e, "A geometry reader" and its "Since" note |
 | the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs`; the older replays' residue, their errors against `lastHitBy` and the labelled hits left open put into a pseudo-arm the census reads, `scripts/older-residue.mjs` |
 
 ## Measuring

@@ -681,11 +681,15 @@ licensed data files listed under License, nothing of these sources is copied int
 each figure in the code or in `OUTSTANDING.md` names what it was read off.
 
 - **Super Smash Bros. Melee** (HAL Laboratory and Nintendo), v1.02: the game's own data —
-  hitboxes, subaction scripts, fighter and item attributes, `ftCommonData` — read off a
-  disc by the scripts in `scripts/`.
+  hitboxes, subaction scripts, fighter and item attributes, `ftCommonData`, and the
+  fighters' models, animations and hurtboxes — and constants and tables in its executable,
+  read off a disc by the scripts in `scripts/`.
 - **The Melee decompilation** (github.com/doldecomp/melee): how the game uses that data,
-  read for its structure and cited by function, file and commit; two motion-state tables
-  extracted from it (below).
+  read for its structure and cited by function, file and commit — the game's own code, and
+  the decompilation's reconstructions of HAL's sysdolphin library and of the GameCube SDK,
+  whose animation, matrix, quaternion and collision code `scripts/lib/geometry.mjs` follows
+  to pose a fighter and test a hit; its symbol map, by which addresses are read off the
+  executable; and two motion-state tables extracted from it (below).
 - **Project Slippi**: slippi-js, the replay parser this builds on and whose move data is
   vendored; the Slippi wiki's replay specification (`SPEC.md`); and slippi-ssbm-asm,
   Slippi's recording code, read to learn which game field each replay field records.

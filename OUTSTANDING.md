@@ -8373,6 +8373,40 @@ KneeBend or intangible by their script; a contest between two exact fits, a tip 
 reached by another fighter's hitbox were proposed and not walked. It is not built: no rule reads it, and its FObj and
 spline code, ported from the decomp, would be rewritten as this project's own before anything of it is committed.
 
+> **Since (30 Oct 2026): rewritten as this project's own, in `scripts/lib/geometry.mjs` (with `scripts/lib/disc.mjs`,
+> the disc and executable reader it uses), and still read by no rule.** It was rewritten from what the game computes,
+> not from the scratch's port. A review then rebuilt its keyframe interpreter, slerp and blend so that none follows the
+> decomp's control flow, and showed the result bit-identical to the version before the review over 60,253,073 track
+> samples and 35,545 poses (`.cache/debug/geo-equal-tracks.mjs`, `geo-equal-poses.mjs`). Against the scratch reader,
+> every validation population and phantom reading above is reproduced (`.cache/debug/geo-validate4.mjs`,
+> `geo-phantoms.mjs`, `geo-val4-compare.mjs`): every part of all 26 fighters and Nana in 7,109 animations within 1.4e-4,
+> the difference being the scratch's single-precision spline steps. The rewrite found five places where the scratch was
+> wrong, each re-read against its source by the review:
+> - **The hitbox unit.** `ftAction_8007121C` scales a hitbox command's size and offsets by 0.003906, the constant 0x3B7FFBCE
+>   it loads off the executable (`.cache/debug/geo-dolconst2.mjs`), not by 1/256 as `framedata-disc.json`'s figures are
+>   stored. They are 0.0064% too large, which moves a clearance by up to 8.2e-4.
+> - **Command 28 sets only the first hurtbox on the part.** `ftColl_8007B128` returns after the first match. This bears
+>   only on Fox's and Mr. Game & Watch's up smash, which have two hurtboxes on that part: two certain clean connects the
+>   scratch had short (+0.63, +0.60) overlap (−1.39, −0.99).
+> - **The item-holding part is scaled by 1/model scaling.** `ftCommon_8007F6A4`, called from `ftAnim_8006FA58` and
+>   `8006FB88`, sets it. Read off the decomp, not measured: the scratch misplaced item swings, Mr. Game & Watch's jabs and
+>   Ness's bat by up to 6.66 (Pichu).
+> - **The slerp.** `QuatSlerp` is true slerp unless the cosine is within 1e-10 of 1.
+> - **The capsule test.** `lbColl_80006E58`'s own closest-point method and broad phase, where the scratch had a generic
+>   segment distance; they agree but at degenerate thresholds.
+>
+> Its use on the open hits: the read-only investigation of the 82 older open hits and the second set's new one (30 Oct
+> 2026, `.cache/debug/op-result.json`, each group's findings and its refuter's verdicts) found it needed for at most one of
+> 83, 20221216T173041 f11533, where the screw attack's box that lands is decided by where its boxes are. It corroborated
+> readings on most of the rest. It also misled twice:
+> - 20220423T224452 f4535: it put the up aerial 6.28 clear of a fighter caught that frame, who is snapped to the hold
+>   (posed in `CapturePulledLw`, 0.92 inside).
+> - 20230111T154019 f758 and 20220629T233614 f12119: a PK Fire pillar's box landed 20.3 units from the pillar's listed
+>   root, and the bolt 9.0 from where its pillar appeared. Both read off the launches, exact; a veto on listed item
+>   positions would have refused both right answers.
+>
+> So it stands as a tool for reading a hit, not a rule.
+
 **Not read, or not covered.**
 - 20220601T174041 f8156 (older replays, no truth): the landing gives a held Jigglypuff's 0.50, a 1 halved, to a Sheik
   whose rapid jab's `lastAttackLanded` turned 9 to 5 on the frame, her freeze a halved 1's, the holder's pummel off its
