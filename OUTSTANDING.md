@@ -114,12 +114,15 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | 197,523 / 2, none open | **3,482 / 0**, 1 open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | **197,525 / 0 — 100.00%**, none open | **3,483 / 0**, none open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,294 / 0, 16 open | — |
 | **the second set**, `D:/Slippi/2026-10`, *252 games, every one recorded: see below* | **1,389 / 0 — 100.00%**, none open | **42,216 / 0 — 100.00%**, none open | **694 / 0**, none open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
+
+*At HEAD (30 Oct 2026, `.cache/full-rchd` and `.cache/full-new-rchd`) no hit of either scored set is wrong or left open: the
+last three answered by 2e, "The last three past the reach".*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -570,27 +573,29 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-pkcd`, `.cache/ledger-full-pkcd.txt` per hit, the same three as `.cache/full-ndvd`'s; the classes
+The ledger at HEAD (`.cache/full-rchd`, `.cache/ledger-full-rchd.txt` per hit: empty; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at c14454d | at 23d667f | at 22846d7 | at 42ef36c | at d91b7a9 | at 84d300f | at b3c8ed0 | at 07c0ed7 | at c15b02f | at 38c05a9 | at afdac25 | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
-| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
-| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
-| throw — a release or a thrown body | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
-| item — the named attacker's projectile or item beside the victim | – | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
-| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
-| noFreeze — the victim did not freeze, none of the above | – | – | – / 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| dataGap, inFlight | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| guessIdle, guessBusy — the third pass's two error shapes | 1 | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
-| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| all | 2 | – | – / 1 | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
+| class | errors | open | flinchless wrong / open | total | at ac62744 | at c14454d | at 23d667f | at 22846d7 | at 42ef36c | at d91b7a9 | at 84d300f | at b3c8ed0 | at 07c0ed7 | at c15b02f | at 38c05a9 | at afdac25 | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
+| commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
+| tick1 — exactly 1.00 damage and no freeze | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 15 | 15 | 15 | 15 | 15 | 33 | 33 | 33 | 33 | 33 | 56 |
+| throw — a release or a thrown body | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 3 | 5 | 5 | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 13 | 14 | 15 | 15 | 16 | 16 | 16 | 16 | 16 | 17 | 17 | 17 | 17 | 26 | 37 | 37 | 37 | 37 |
+| item — the named attacker's projectile or item beside the victim | – | – | – | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 6 | 6 | 9 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 9 | 10 | 10 | 10 | 14 | 14 | 14 | 14 | 15 | 16 | 16 | 16 | 16 | 18 | 20 | 22 | 34 | 34 | 34 | 34 | 34 | 34 | 37 | 43 | 47 | 47 | 47 | 47 | 50 | 50 | 50 | 51 | 51 | 51 | 51 | 51 | 51 | 51 |
+| twoHits — more than one hit on the frame, by the freeze or by two fresh attackers | – | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 4 | 5 | 5 | 7 | 7 | 9 | 9 | 9 | 9 | 9 | 9 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 21 | 25 | 25 | 25 | 25 | 28 | 28 | 28 | 28 | 29 | 46 | 48 | 48 | 48 | 48 | 51 | 51 | 71 |
+| noFreeze — the victim did not freeze, none of the above | – | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 7 | 9 | 9 | 9 | 9 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| dataGap, inFlight | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| guessIdle, guessBusy — the third pass's two error shapes | – | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 9 | 9 | 9 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| **not understood** | – | – | – | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 4 | 7 | 9 | 17 | 17 | 17 | 17 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| all | – | – | – / – | **0** | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 6 | 10 | 12 | 14 | 18 | 18 | 19 | 19 | 23 | 23 | 24 | 24 | 24 | 24 | 24 | 24 | 26 | 28 | 29 | 32 | 33 | 35 | 42 | 49 | 53 | 56 | 58 | 59 | 60 | 67 | 72 | 73 | 76 | 79 | 81 | 93 | 94 | 97 | 100 | 108 | 122 | 126 | 132 | 137 | 141 | 143 | 160 | 163 | 165 | 182 | 185 | 203 | 212 | 223 | 236 | 257 | 300 |
 
 **The older replays' residue, with the scoreable one down to four** (23 Oct 2026; *the scoreable one three since, f777
-read and answered, 29 Oct 2026, 2d, "A bomb's bounce re-makes its hitbox"*). Of the four left above, three are a
+read and answered, 29 Oct 2026, 2d, "A bomb's bounce re-makes its hitbox"; and none since, the last three answered, 30 Oct
+2026, 2e, "The last three past the reach"*). Of the four left above, three are a
 move landing farther out than the reach the rules allow it, which only the hitboxes' real positions could speak for
-(2d, "The reach table rebuilt on five times the replays"), and one is not understood (f777, 2d). *(Read since, 28 Oct
+(~~2d~~ *2e*, "The reach table rebuilt on five times the replays"; *read since by what the game wrote on each frame, no
+reach needed, 2e, "The last three past the reach"*), and one is not understood (f777, 2d). *(Read since, 28 Oct
 2026: a bomb's bounce, 2d.)* The replays too old to carry the record are the larger residue now: 33 labelled errors
 scored against `lastHitBy` at a391c1f — 7 over replays 1-600, 10 over 600-1700, 16 over 3000-5356 — each listed from the
 answers the precision harness wrote (`.cache/answers-sfld`, `.cache/answers-older-sfld`: every answer whose `lastHitBy`
@@ -1735,6 +1740,13 @@ standing, 12,745, p99 30.2 and 37.1 — the far ones leaning toward the end the 
 down, 175 to 116 face up, beyond 20), the reach no longer. So the lying body is not what reached; the down smash's own
 reach is the question: over replays 601-1400 it connected from as far as 37.3 (`.cache/reach`), on 15 connects, fewer
 than the move-reach table's rule takes.*
+> **Superseded** (30 Oct 2026; 2e, "The last three past the reach"): the Falco was not lying down. He was airborne (y
+> 9.07 at f7205) in DownDamageD, the state a Fox's jab of 4.00 put him in on f7190 out of DownBoundU: `ftCo_8009F184`
+> enters DownDamageU only from DownWaitU, every other lying state going to DownDamageD (`ft/kinds/ftCommon/ftCo_DownDamage.c`,
+> doldecomp/melee master 598987c; the posts f7184-7212). "Face down" is the state's name, not his posture: the
+> measurement of lying reach above stands as measured, but its premise for this hit falls. The hit is a tip of the
+> Ganondorf's front kick, frozen in place by its full hit on a Sheik the frame before, and the only hitbox out on the
+> frame: answered since by that, no radius widened.
 
 ### A phantom on a held fighter — shipped
 
@@ -8157,7 +8169,7 @@ anywhere turned wrong or open. `SDS_NO_SOLE_FREEZE=1` turns it off.
 **The reach table rebuilt on five times the replays — measured, not built** (23 Oct 2026). Three of the ledger's last six
 are a move landing past the reach the rules allow it: 20250428T192741 f8331, a Marth's back aerial at 34.0; 20260722T122912
 f9845, a Falco's forward tilt at 30.4 on a held Jigglypuff; and 20250424T204135 f7209, a Ganondorf's down smash's tip at
-33.3 on a Falco lying down (section 2). `src/data/move-reach.json` was built from replays 601-1400; re-run over every
+33.3 on a Falco ~~lying down~~ *airborne in DownDamageD (section 2's superseded note)*. `src/data/move-reach.json` was built from replays 601-1400; re-run over every
 replay outside both scored slices (`scripts/probe-move-reach.mjs` over 1401-1700 and 3001-5362 beside the old four,
 `.cache/reach`; `scripts/build-move-reach.mjs --min 20 --kth 3 --dry`, `.cache/reach/build-v2-dry.txt`), the same rule
 adds 58 moves and lengthens 28, none shortened — and reaches none of the three: the back aerial comes to 32.8 (1,313
@@ -8165,11 +8177,14 @@ clean connects, the farthest 34.1, 33.7, 32.3), the forward tilt to 30.3 (213; 3
 still has fewer than 20 connects. They are hits farther out than the third-farthest rule allows by construction, which
 only the hitboxes' real positions — their bones', in the animations on the disc, which this project does not read —
 could speak for. A rule that moves 86 moves' reach and answers none of the hits that prompted it is not built.
+*All three answered since by what the game wrote on each frame rather than by reach, and the hitboxes' real positions
+read off the disc in scratch (30 Oct 2026; "The last three past the reach", below).*
 
 **Read beside it, not built.** Two errors past the reach table that it does not reach. 20250428T192741 f8331: a
 Marth's back aerial on a Ganondorf at 34.0 units — the back aerial has no reach entry, so 30 — on a frame the other
 Marth took 24.52 and froze 7, at least two hits, so the far Marth's freeze does not single the Ganondorf out (whose
-the other Marth's hits were is not read); exact damage gave it to that other Marth, his forward aerial on its first
+the other Marth's hits were is not read; *read since: the Ganondorf's up-aerial 12 and the far Marth's back-aerial 13,
+"The last three past the reach", below*); exact damage gave it to that other Marth, his forward aerial on its first
 active frame (4 of 4-7) 20.5 units off. 20260722T122912 f9845: a Falco's
 forward tilt on a Jigglypuff a Marth held, 30.4 units off — the tilt has no entry either — its 9 halved to 4.50, the
 Marth frozen with her (2b's shared freeze); the pairing gave it to the Marth, though every Melee pummel is 3 and none
@@ -8185,6 +8200,184 @@ what this Marth's pummel lands, and why is not read.*
 pummel and a Fox's down aerial, halved, on the Sheik he held, the Fox her teammate — two hits, which the split asked
 with the holder answers right (`.cache/answers-older-rx28`); f9845 and f6786 it leaves as they were
 (`.cache/answers-rx28` against `.cache/answers-shtx`).*
+*f8331 and f9845 answered since (30 Oct 2026; "The last three past the reach", below): the Ganondorf's launch is the
+back aerial's, and the Falco's own `lastAttackLanded` shows his landing on the held Jigglypuff.*
+
+### The last three past the reach, read by what the game wrote — shipped
+
+*30 Oct 2026, from the main set's ledger, its last three hits.* All three were a move landing farther out than the reach
+the rules allow ("The reach table rebuilt on five times the replays", above): 20250428T192741 f8331, a Marth's back
+aerial at 34.0; 20260722T122912 f9845, a Falco's forward tilt at 30.4 on a held Jigglypuff; and 20250424T204135 f7209, a
+Ganondorf's down smash's tip at 33.3. A read-only investigation (29-30 Oct 2026; its scratch under `.cache/debug/rch-*`)
+asked two things of them: where the hitboxes really were, computed off the disc ("A geometry reader, built in scratch",
+below: it can be done, and is not built), and what else the game wrote on each frame. The second gave each hit a
+reading that needs no reach at all. A review of the build (`.cache/debug/rchrev-*`) checked the port against the
+scratch it came from, every claim against its source, and each reading against the ways the game could meet it with
+another attacker, and narrowed all three.
+
+**f7209 is a tip.** On f7204 the Ganondorf's uncharged down smash (`PlGn.dat` subaction 67, `scripts/dump-subaction.mjs`:
+hitboxes 0 and 1, 8 each, out on frames 19-22, size 3.52, angle 160; on bones 12 and 13 by `framedata-disc.json`) took a
+Sheik for 8.00, freezing them both 5, his counter holding at 19 through f7208. On f7205 its front kick, frozen in place,
+froze the Falco 4 without damage, 33.3 units off, the record moving to the Ganondorf's instance; and 4.00 landed on f7209
+with no freeze and no new launch — his vector one frame's 0.051 shorter and turned about 17.6°, DI's shape, inferred and
+not read. Read off doldecomp/melee master 598987c (the files cited the same at 79b13a3, by the review): a tip is tested
+against `ftCommonData` `x7A8` — in `ftColl_80076ED8` for a fighter's hitbox, `ftColl_80077C60` for an item's — 0.01 off
+`PlCo.dat`, read in scratch (`.cache/debug/rch-channels-b-common.mjs`; `scripts/read-ftcommondata.mjs` does not print
+it); where `coll_distance` is under it, `ftColl_80076ED8` logs half the hit's damage (at least 1), freezes the victim by
+that half, and writes nothing to the attacker's `x1914`, so the tip does not freeze its attacker; and
+`Fighter_procCollResolve` counts `x189C` down and lands the half through `ftColl_8007BE3C` when it runs out with no
+knockback applied. Half of 8 at 1.00 is 4.00. The Falco's state changed to Fall on f7209 because his 14-frame DownDamageD
+animation ended (`PlFcAJ.dat`, read in scratch, `.cache/debug/rch-channels-b-anim.mjs`), not because of the hit. No item
+was listed, the Fox was in Wait and the Sheik in DamageFlyN: the kick was the only hitbox out.
+
+**f9845 is a held fighter's landing.** The Falco's forward tilt (AttackS3S, `PlFc.dat` subaction 55: three 9s on frames
+5-9) was at counter 6 on the frame the Jigglypuff a Marth held took 4.50: 9 halved for the hold (`inlineB3`, `ftcoll.c`),
+at 1.00. The Falco froze 4 afresh and unhurt — `x1914` is the whole of the halved damage, and an unhalved 9 would have
+frozen him 6 — and his `lastAttackLanded` turned 0 to 7 on the frame, his combo count 0 to 1. The Marth froze 4 by
+`ftCo_8008EC90`'s shared freeze (`ftCo_Damage.c`), which makes no launch: the Jigglypuff's is (0, 0). His pummel cannot
+have landed: CatchAttack (`PlMs.dat` subaction 245) makes its 3 on frame 6 and clears it on frame 7, and his counter was
+7. **Who writes `lastAttackLanded`**, read by a code search over the decomp (30 Oct 2026), with what the review read
+beside it: `lastAttackLanded` and `currentComboCount` are `x208C` and `x2090` (slippi-ssbm-asm
+`Recording/SendGamePostFrame.asm` at 3948055; slippi-js's `slpReader.cjs` reads them at 0x1E and 0x1F). `x208C` is
+written only by `ftColl_800763C0` (`ft/ft_0763.c`) and `fighter.c`'s init: where the attacker's last victim (`x2094`) is
+empty, `x208C` takes the move and `x2090` 1; where it is the fighter now hit, the same move raises `x2090` and another
+sets `x208C`, `x2090` 0; where it is another fighter, nothing is written. It is reached from `ftColl_8007891C` — called
+from `ftColl_80076ED8` as a fighter's hitbox lands on a hurtbox, beside the damage log, and there too where the struck
+fighter absorbs it (`x221C_b4`, set only by a Kirby's Stone, `ftkirbyspeciallw.c`, nothing logged); from a tip's delayed
+landing (`ftColl_8007BE3C`); and from `ftCo_Throw`, `ftCo_Thrown` and `ftCo_CaptureCut` — and through `ftColl_8007646C`
+for an item's owner. A shield hit never writes it. For a thrown body's hitbox or a Kirby's star, the fighter landing is
+the body itself, the hit logged to its thrower or the Kirby, its own `x208C` turning to 1 — measured on the five flyers
+of "A thrown body's own hitbox, read off the disc" (above); the star's read off the decomp (`ftkirbyspecialn.c` makes the
+Kirby its owner, by the review), not measured.
+
+**f8331 is in the launch.** The Ganondorf took 13.00, freezing 7, and exact damage gave it to the opposing Marth, whose
+forward aerial's 13 fits at 1.00; the Ganondorf's teammate Marth's back aerial's 13 fits too, but 34.02 units off, past
+the radius. The Ganondorf's launch, 4.16877 at 45 degrees, is the back aerial's 13-box (angle 361, growth 70, base 30) at
+percent 137 and weight 109 to float precision; none of the forward aerial's boxes makes it (3.59061, 3.09789, and its
+13-box 4.52877). The opposing Marth's own 24.52 that frame is the Ganondorf's up-aerial 12 at 0.96 (11.52) and the back
+aerial's 13.00, and his launch is the Ganondorf's 12-box's: the back aerial landed on both. All computed with
+`src/knockback.mjs` (`.cache/debug/rch-channels-a-f8331-launch.mjs`). The opposing Marth's `lastAttackLanded` stood at 10,
+which says he landed nothing only if his `x2094` was empty — inferred from the hitstun bits and from his landing nothing
+since before f7900, not read. The record names the teammate: friendly fire.
+
+**Built**, each behind its own switch:
+- **The sole hitbox's tip** (`soleHitboxOut`, in `phantomExactFits`; `SDS_NO_SOLE_HITBOX_TIP=1`). Where nothing within
+  reach fits a tip's half and exactly one fighter past it does, their hitbox on the freeze's own first frame (the tip is
+  logged in that frame's collision), that fighter is credited where theirs is the only hitbox that can have been out
+  then: no item listed from the frame before it to the frame the half lands; no Ice Climbers in the game; every other
+  fighter but the victim on no active frame of any move over the lookback, in no throw (not every throw's hitboxes have
+  a window — Mario's four have none — and a thrower owns the hitbox their victim's thrown script makes), not thrown nor
+  flying from a throw (`throwerOf`), not a Kirby's star, and neither hurt nor frozen afresh on that frame (every
+  fighter's `Fighter_procAttackColl`, priority 13, runs before any `Fighter_procCollResolve`, 14, and Slippi records the
+  post after both: its hook at 0x8006DA34, inside `Fighter_procCamera` by the decomp's `config/GALE01/symbols.txt`);
+  and the victim neither held nor thrown, for those tests skip the victim. No radius is widened. Counted first in
+  scratch (`.cache/debug/rch-channels-b-tips.mjs`, the replays of both scored sets that carry the record), by the
+  active-frame and hurt-or-frozen tests alone: of 314 tips with no item listed and no Ice Climbers in the game, the
+  record's fighter is the only one with a hitbox visibly out on 229, another fighter on 0, two or more on 84, and none
+  on 1 — 20261020T161913 f4337, the thrown Jigglypuff's `TMarioThrowB` 8 (`PlMr.dat` subaction 263), the Mario's, which
+  no window covers. Without the hurt-or-frozen clause the walk (`.cache/debug/rch-channels-b-walk.mjs`) also gave
+  20260715T160622 f1101 to a Sheik 89 units off — a Samus's neutral aerial had tipped a Marth on the frame his down
+  aerial hit her — a net 0; the clause was drawn from that one cost.
+- **The held fighter's landing** (`resolveViaHeldLanding`, in the held branch after the held split and before the
+  pairing; `SDS_NO_HELD_LANDING=1`). The victim held on the frame and the one before, hurt and frozen afresh; exactly one
+  holder grabbing on both frames (the throws included), not on their pummel's hit frame — the vendored window
+  (`getPummelHitFrame`) is the disc's CatchAttack window, start and end, for every fighter file (the review's
+  `.cache/debug/rchrev-provenance-pummel.mjs`), its loop length still the vendored table's; nobody else hurt, Nana
+  included; no Kirby in his Stone (`KIRBY_STONE_STATES`, move 21 by `src/data/move-ids.json`); exactly one other fighter
+  frozen afresh and unhurt, no body thrown nor a star, whose `lastAttackLanded` is a move past 1 and turned on the
+  frame, or whose combo count rose; and nobody else frozen afresh. Counted first in scratch
+  (`.cache/debug/rch-channels-a-walk.mjs` over the rows held on both frames in the answers at ac62744): the condition
+  held on 986, and it names the record's or `lastHitBy`'s attacker on all 351 that carry a truth.
+- **The exact-damage launch overrule** (`exactLaunchOverrule`, around the general path's exact damage;
+  `SDS_NO_EXACT_LAUNCH_OVERRULE=1`): move timing's launch overrule asked of exact damage — the fit's move cannot have
+  produced the launch's speed (its direction is not read), exactly one other fighter's move can, that fighter frozen
+  afresh — only where the frame changed the launch more than one frame's slowing can (`launchWritten`: not standing as
+  the frame before's, nor shortened, a component at a time and keeping its sign, by no more than
+  max(`LAUNCH_DECAY`, the largest traction) + 0.002, 0.102, whoever the victim); on a victim free on both frames (thrown
+  read on the frame before, as exact damage's held flag reads it); and where the fit was a fighter's own move, not an
+  item the fitted fighter owns listed on either frame, nor an Ice Climbers' port, whose fit can be Nana's. Counted first
+  in scratch over every exact-damage row of the answers at ac62744: without the first two guards it fired four times and
+  was right once — 20221126T180959 f6221, a Fox's up-throw shot, which carries no knockback, on a Jigglypuff whose throw
+  launch was decaying; 20250412T210830 f5222, a flinchless 8.28 whose victim's vector stood from an earlier hit;
+  20230114T234425 f392, a Jigglypuff just let go of a hold, `launchFits` reading its stale floor against the halved
+  damage — and those two guards, drawn from the three, refuse them and still name the teammate on f8331. Over 785,795
+  exact-damage answers in both scored sets and the older replays (`.cache/debug/rch-critic-launch-census.mjs`, its
+  outputs `rch-critic-lc-doubles-0` to `-5.json` and `rch-critic-lc-new.json`: 785,668 right, 1 wrong, 126 unscored),
+  `launchFits` is false on 10,900 of the right ones, about 1.4% — a poor veto on its own — and the overrule's
+  conjunction holds on 3 of the 3,445 among them whose launch was not written or whose victim was not free (the three
+  costs), on 0 of the 7,455 with a written launch on a free victim, and on f8331, the census's one wrong exact-damage
+  answer. Its guarded population is one hit.
+
+The review's narrowings came after the arm below — the tip's first frame and the star; the landing past 1, the body,
+the star and the Stone; the launch's own-move guard — each a way the game could meet a reading with another attacker,
+read off the decomp (`.cache/debug/rchrev-reports.txt`), none met on any frame the arm reached. Each only takes answers
+away.
+
+**Measured** (`SDS_EXPERIMENTS=sole-hitbox-tip,held-landing,exact-launch-overrule`, before the narrowings: the main
+collection in `.cache/full-rch` against `.cache/full-pkcd`, the second set in `.cache/full-new-rch` against
+`full-new-pkcd`, the older replays in `.cache/precision-*-rch.txt` against `-pkcd.txt`, every answer compared, each
+changed answer re-run under each switch alone, `.cache/debug/attr-rch/join.txt`): four answers changed, each by one
+switch alone — f7209 open → right by the tip (flinchless 3,482 / 0, 1 open → **3,483 / 0, none open**), f8331 wrong →
+right by the launch and f9845 wrong → right by the landing (labelled 197,523 / 2 → **197,525 / 0**), and 20220601T174041
+f8156, which no truth scores, from the pairing's holder to a Sheik by the landing. Broken 7,171 / 0, the second set and
+every older range unchanged; nothing anywhere turned wrong or open. Made the default with the narrowings
+(`.cache/full-rchd`, `full-new-rchd` and `precision-*-rchd.txt`), identical to the experiment's arm answer for answer,
+888,807 answers. The ledger: 3 → **0**, and the second set's and the older replays' both 0
+(`.cache/ledger-full-rchd.txt`, `ledger-full-new-rchd.txt`, `ledger-older-rchd.txt`). **No hit of either scored set is
+wrong or left open.** The older replays still leave 16, 30 and 36 hits open over 0-600, 600-1700 and 3000-5356
+(`.cache/precision-*-rchd.txt`), which no ledger here lists.
+
+**A geometry reader, built in scratch and validated — not built** (29-30 Oct 2026; `.cache/debug/rch-geometry-*`). It
+poses a fighter's parts off the disc — the costume's joint tree (`Pl??Nr.dat`, walked depth first as
+`ftParts_SetupParts` walks it), the figatrees in `Pl??AJ.dat` by the state's animation (common states mapped off
+`ftmotionstates.c`, specials off `src/data/special-states.json`), blended by `ftData`+0x10's length, the root turned by
+the facing its state began with and scaled by the fighter's model scaling (`co_attrs` +0x8C: Marth 1.15, Ganondorf 1.08,
+Sheik 1.40) — and the hurtboxes off `ftData`+0x30, and measures the closest approach of a hitbox swept from its last
+position to each hurtbox capsule, as `lbColl_80006E58` does. Two things it read that nothing here had: a hitbox's offsets
+go in crosswise — `ftAction_8007121C` puts the command's z offset in the bone's x and its x offset in the bone's z, so
+`framedata-disc.json`'s `zOffset` is the offset along the bone (read off the decomp, and borne out by the validation) —
+and the hurtbox loop stops at the first hurtbox in table order a hitbox meets, a tip included (`ftColl_80078C70`), which
+on 4 of 18 phantom hits blocked a deeper overlap on a later hurtbox (1.09 to 2.82). Measured over `lastHitBy` truth:
+certain clean connects overlap on 842 of 869 (Marth's forward and back aerials, 120 games), 66 of 68 (Falco's forward
+tilt, 320) and 116 of 121 (Ganondorf's down smash, 303), the worst short by 3.45; near misses overlap on 5 of 4,592, 1
+of 318 and 1 of 691; 18 phantom hits fall within ±0.034 of contact, read on the victim's freeze frame — three times the
+game's 0.01 band, so it cannot tell a tip from a shallow full hit on its own. On the three hits: the back aerial's tipper
+1.37 inside the Ganondorf's left foot, every forward-aerial hitbox at least 6.55 clear; the tilt's tip 0.26 inside the
+Jigglypuff's body (a captured fighter's attachment to its grabber not modelled, so that corroborates only); the kick's
+tip 0.0025 inside the Falco's left foot on f7205, 1.45 clear on f7204. Not modelled: a state changing on the hit frame
+(a KneeBend into a jump), procedural rotation in damage states, thrown states' remapped animation, a captured fighter's
+attachment, walk mixing, explicit blend lengths, foot IK, ledge and respawn intangibility, the Links' and Kirby's
+inserted parts. A veto at a clearance past 3.5 would turn away 43 right answers in the main set, 67 in the older replays
+and 2 in the second (`.cache/debug/rch-geometry-costwalk.mjs`, an upper bound off the answer rows), mostly victims in
+KneeBend or intangible by their script; a contest between two exact fits, a tip found by geometry, and a held victim
+reached by another fighter's hitbox were proposed and not walked. It is not built: no rule reads it, and its FObj and
+spline code, ported from the decomp, would be rewritten as this project's own before anything of it is committed.
+
+**Not read, or not covered.**
+- 20220601T174041 f8156 (older replays, no truth): the landing gives a held Jigglypuff's 0.50, a 1 halved, to a Sheik
+  whose rapid jab's `lastAttackLanded` turned 9 to 5 on the frame, her freeze a halved 1's, the holder's pummel off its
+  window; but the Sheik stood 33.3 units from the held fighter, a Captain Falcon shielding between them whose shield-off
+  countdown fell 3 to 2, his shield not hit again — so her fresh freeze is a landing. Nothing here explains the
+  distance, and the rule has no reach test: its premise is `x208C` alone.
+- `launchFits` does not ask whether the frame wrote the vector it reads (f5222: move timing's overrule and the launch
+  rule both read a standing vector as a new launch, seen in a trace, not walked), and reads its stale floor against the
+  halved damage on a victim held the frame before (f392). Putting either inside `launchFits` would change every launch
+  rule; leads, not measured. `launchWritten` is weak: on frames with no hit it passes about 170 to 190 a game (the
+  review's `.cache/debug/rchrev-provenance-bounce2.mjs`, two games), vectors turned or shortened as a freeze ends or
+  dropped to zero.
+- A tip's half pushes the stale queue when it lands (`ftColl_8007BE3C` → `ftColl_8007891C`, which reads the attacker's
+  attack id, `x2068`, then), so an attacker on another move by then would push that move. Corroborated, not checked
+  against `src/staleMoves.mjs`: at the landing the attacker's `lastAttackLanded` takes the id they hold then — the
+  Samus's 14 → 1 at f1101, in DamageAir3; the Mario's 13 → 54 at f4341, in ThrowB (the review's reading of the posts).
+- Proposed by the review and not built: the lander's freeze equal to the victim's; bodies thrown by throws `throwerOf`
+  does not know (command grabs, the barrel, a Kirby's spit); an absolute distance cap on the tip; the hitboxes no window
+  covers beyond the star and the throws — a Link's down aerial re-made after a bounce, an item made and removed inside
+  one frame, a state run past its animation's length — which the census bounds; and for the launch, its direction, a
+  far cap, and a fighter mid-throw.
+- Asking a resolver copy some of a game's hits first and then every hit in order moved three right answers between
+  methods (20260722T122912 f1205, f1746, f5101: exact damage to move timing, the same player each) with no rule changed
+  (`.cache/debug/rch-channels-a-walk-control.txt`). Where the order dependence lives is not read. The harnesses ask in
+  order, so their figures are unaffected.
 
 ### A thrower hit before the throw let go — shipped
 
@@ -8972,9 +9165,11 @@ branch: the item-owner rule and the item signature's two-hit fallback, asked ear
 there it still turns a held victim away (`heldOrThrown`). A Nana's hold is not read, the holder being looked for among
 the players' own fighters and Nana a follower (read off the code); nor is a victim held on only one of the two frames,
 and a thrown one is split-thrown's. The holder's pummel window is the vendored table's (`getPummelHitFrame`,
-`src/data/framedata.json`), not the disc's. And 20260722T122912 f9845, a Falco's forward tilt on a Jigglypuff a Marth
+`src/data/framedata.json`), not the disc's — *checked since (30 Oct 2026): the disc's CatchAttack window, start and end,
+for every fighter file ("The last three past the reach")*. And 20260722T122912 f9845, a Falco's forward tilt on a Jigglypuff a Marth
 held ("The one fresh freeze, past the reach table", above), is one hit, which this does not read: the pairing's error in
-`.cache/full-rx28` as in `.cache/full-shtx`.
+`.cache/full-rx28` as in `.cache/full-shtx`. *Answered since by the Falco's own record (30 Oct 2026; "The last three
+past the reach").*
 
 ### The split reads the hitboxes out on the frame — shipped
 
@@ -9721,6 +9916,11 @@ meaning as well as for the cost.
 is a better reach model than the single number per move in `move-reach.json`. Useful,
 but the offsets are in the character's local frame and the replay records no bone
 positions, so it is a larger job than the two flags and not obviously a win.
+
+*Read since, in scratch (30 Oct 2026; 2e, "The last three past the reach", "A geometry reader"): the bones' positions
+can be computed off the disc's joints and animations, to within a few hundredths of a unit on phantom hits, and the
+offsets go in crosswise — `ftAction_8007121C` puts the command's z offset in the bone's x — so `zOffset` is the offset
+along the bone. Not built.*
 
 ### 8g. What the public frame data projects have, and what they do not
 

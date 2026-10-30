@@ -293,7 +293,10 @@ const KNOCKED_LOOSE = [];
 // (SDS_NO_NEEDLE_SPENT_EXACT=1; OUTSTANDING.md 2d, "A needle its victim's launch rules out"). And a PK Fire pillar's
 // figure read by its own clock (pillarFigure; SDS_NO_PKFIRE_PILLAR_CLOCK=1), and a bolt still flying where it hit fitted
 // at a 2 under 1 (boltUnderOne; SDS_NO_PKFIRE_BOLT_UNDER_ONE=1; OUTSTANDING.md 2d, "A PK Fire pillar's figure, by its
-// own clock").
+// own clock"). And a tip past the reach where its fighter's was the only hitbox out (soleHitboxOut;
+// SDS_NO_SOLE_HITBOX_TIP=1), a held fighter's hit read off its lander's own record (resolveViaHeldLanding;
+// SDS_NO_HELD_LANDING=1), and exact damage's fit read against the launch (exactLaunchOverrule;
+// SDS_NO_EXACT_LAUNCH_OVERRULE=1; OUTSTANDING.md 2e, "The last three past the reach").
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -7500,6 +7503,8 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
   if (hitDamage(victimThen, victimBefore) > 0) return null;
   const held = inRange(victimBefore.actionStateId, HELD_RANGE) || inRange(victimThen.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimBefore.actionStateId);
   const fits = new Set();
+  // Fits past the reach, kept aside for the sole-hitbox reading below (soleHitboxOut).
+  const farFits = new Set();
   for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex) continue;
     const info = infoFor(characterByIndex?.get(otherIdx));
@@ -7511,7 +7516,8 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       if (!past) continue;
       const connected = k === 0 && connectedThisFrame(frames, start, otherIdx) === true;
       if (!connected && !isOnHitFrame(info.name, past)) continue;
-      if (dist > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, past.actionStateId) ?? 0)) continue;
+      const far = dist > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, past.actionStateId) ?? 0);
+      if (far && (!soleHitboxTipOn() || k !== 0)) continue;
       const moveId = moveIdOf(info.name, past.actionStateId);
       if (moveId === null || moveId === 1) continue;
       const damages = hitboxDamagesOn(info.name, past.actionStateId, past.actionStateCounter);
@@ -7521,7 +7527,7 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
         staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId),
         staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame: start - k }),
       ].filter((f) => f !== null);
-      if (damageFitsExactly(damage, damages, factors, 0.5 * (held && !holding ? HELD_DAMAGE_SCALE : 1), SMASH_MOVE_IDS.includes(moveId)) || phantomFloorFits(damage, damages, factors, held && !holding)) fits.add(otherIdx);
+      if (damageFitsExactly(damage, damages, factors, 0.5 * (held && !holding ? HELD_DAMAGE_SCALE : 1), SMASH_MOVE_IDS.includes(moveId)) || phantomFloorFits(damage, damages, factors, held && !holding)) (far ? farFits : fits).add(otherIdx);
     }
   }
   // A thrown body's tip hit: the body's hitbox, THROWN_BODY_DAMAGE, is a hitbox like
@@ -7544,7 +7550,89 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       if (damageFitsExactly(damage, [THROWN_BODY_DAMAGE], [1], 0.5 * (held ? HELD_DAMAGE_SCALE : 1), false)) fits.add(thrower);
     }
   }
+  if (soleHitboxTipOn() && fits.size === 0 && farFits.size === 1) {
+    const [who] = farFits;
+    if (soleHitboxOut(frames, start, who, victimIndex, playerIndices, characterByIndex)) fits.add(who);
+  }
   return fits;
+}
+
+// A tip past the reach, where its fighter's was the only hitbox that can have been out. A tip comes only from a hitbox
+// meeting a hurtbox, tested against ftCommonData x7A8 -- in ftColl_80076ED8 for a fighter's hitbox, in ftColl_80077C60
+// for an item's (ft/ftcoll.c, doldecomp/melee master 598987c; the code cited reads the same at 79b13a3); x7A8 is 0.01
+// off PlCo.dat, read in scratch (.cache/debug/rch-channels-b-common.mjs; scripts/read-ftcommondata.mjs does not print
+// it). Where coll_distance is under it, ftColl_80076ED8 logs half the hit's damage (at least 1), freezes the victim by
+// that half, and writes nothing to the attacker's x1914, so the tip does not freeze its attacker;
+// Fighter_procCollResolve (ft/fighter.c) counts x189C down and lands the half through ftColl_8007BE3C when it runs out
+// with no knockback applied, with no freeze and no new launch. The reach the rule above reads (MOVE_HIT_FRAME_RADIUS,
+// getMoveReach) is a body-to-body distance kept generous, not Melee's: a tip is at the exact contact limit of its
+// hitbox and hurtbox, which only their bones place. So where nothing within reach fits and exactly one fighter past it
+// does -- their hitbox on the freeze's own first frame (k 0 above), for the tip is logged in that frame's collision --
+// that fighter is credited only where theirs is the only hitbox that can have been out then:
+// - no item listed from the frame before it to the frame the half lands, and no Ice Climbers in the game (Nana's
+//   hitboxes are not on Popo's posts);
+// - every other fighter but the victim on no active frame of any move (isOnHitFrame) over the lookback; in no throw
+//   (THROW_STATES), for not every throw's hitboxes have a window -- Mario's four have none, where most fighters' do
+//   (getMoveHitFrameWindows, counted in the review's .cache/debug/rchrev-provenance-throwwin.mjs) -- and a thrower owns
+//   the hitbox their victim's thrown script makes; not thrown, nor flying from a throw, within the lookback (the body's
+//   hitbox, credited to its thrower: throwerOf, which knows the common throws and the Donkey Kong's cargo throws); not
+//   a Kirby's star (KIRBY_STAR_STATES), whose hitbox the Kirby's code makes, no window covering it; and neither hurt
+//   nor frozen afresh on that frame -- a fighter hit there may have had a hitbox out that the post does not show, every
+//   fighter's Fighter_procAttackColl (priority 13) running before any Fighter_procCollResolve (14), as move timing's
+//   window reads it, and Slippi recording the post after both (its post-frame hook at 0x8006DA34, inside
+//   Fighter_procCamera by the decomp's config/GALE01/symbols.txt; read by the review of 30 Oct 2026);
+// - and the victim neither held nor thrown, for the tests above skip the victim: a throw's or a thrown script's hitbox
+//   on the victim itself, or a hold let go inside one frame (swungFromHold), would not be seen.
+//
+// 20250424T204135 f7209: a Falco took 4.00 with no freeze and no new launch, and nothing answered it. On f7204 a
+// Ganondorf's uncharged down smash (PlGn.dat subaction 67, scripts/dump-subaction.mjs: hitboxes 0 and 1, 8 each, out on
+// frames 19-22; on bones 12 and 13 by framedata-disc.json) took a Sheik for 8.00, freezing them both 5; on f7205 its
+// front kick, frozen in place, froze the Falco 4 without damage, 33.3 units off, airborne in DownDamageD, his record
+// moving to the Ganondorf; and half of 8 at 1.00 landed on f7209 as that freeze ran out. No item was listed, the Fox
+// was in Wait and the Sheik in DamageFlyN. A scratch geometry reader, which poses the fighters off the disc's joints
+// and animations (.cache/debug/rch-geometry-*; OUTSTANDING.md 2e, "The last three past the reach"), puts the kick's tip
+// 0.0025 inside the Falco's left foot on f7205. The premise counted in scratch (.cache/debug/rch-channels-b-tips.mjs,
+// every replay of both scored sets that carries the record, 30 Oct 2026), by the active-frame and the hurt-or-frozen
+// tests alone: of 314 tips with no item listed and no Ice Climbers in the game, the record's fighter is the only one
+// with a hitbox visibly out on 229, another fighter on 0, two or more on 84, and none on 1 -- 20261020T161913 f4337,
+// the thrown Jigglypuff's TMarioThrowB 8 (PlMr.dat subaction 263), the Mario's, which no window covers (refused here,
+// for any candidate but the Mario, by his throw, and for any but the Jigglypuff by the body he threw). Counted first in
+// scratch (.cache/debug/rch-channels-b-walk.mjs, every hit of every game it can touch, blinded as each harness blinds,
+// against .cache/answers-pkcd, answers-older-pkcd and answers-new-pkcd): f7209 the only answer changed. Without the
+// hurt-or-frozen clause it also gave 20260715T160622 f1101 to a Sheik 89 units off -- a Samus's neutral aerial had
+// tipped a Marth on the frame his down aerial hit her, and her post on that frame shows DamageAir -- a net 0; the
+// clause was drawn from that one cost. The throw and held-victim refusals were added after the walk (30 Oct 2026, from
+// .cache/debug/rch-critic-f4337.mjs), and the first frame and the star after the arm below, by the review of the build
+// (.cache/debug/rchrev-*); each only narrows it. Measured
+// (SDS_EXPERIMENTS=sole-hitbox-tip,held-landing,exact-launch-overrule, before the review's narrowings: the main
+// collection in .cache/full-rch against .cache/full-pkcd, the second set in full-new-rch against full-new-pkcd and the
+// older replays in .cache/precision-*-rch.txt against -pkcd.txt, every answer compared, each changed answer re-run
+// under each switch alone, .cache/debug/attr-rch/join.txt): f7209 answered -- flinchless 3,482 / 0, 1 open -> 3,483 /
+// 0, none open -- and no other answer changed anywhere. Made the default with the narrowings (.cache/full-rchd,
+// full-new-rchd and precision-*-rchd.txt, identical to the experiment's arm answer for answer).
+// SDS_NO_SOLE_HITBOX_TIP=1 turns it off.
+function soleHitboxTipOn() { return process.env.SDS_NO_SOLE_HITBOX_TIP !== "1"; }
+function soleHitboxOut(frames, start, who, victimIndex, playerIndices, characterByIndex) {
+  const victimThen = frames[start]?.players[victimIndex]?.post;
+  const victimBefore = frames[start - 1]?.players[victimIndex]?.post;
+  if (!victimThen || !victimBefore) return false;
+  if ([victimThen, victimBefore].some((p) => inRange(p.actionStateId, HELD_RANGE) || THROWN_STATES.includes(p.actionStateId))) return false;
+  const landing = start + (victimThen.hitlagRemaining ?? 0);
+  for (let f = start - 1; f <= landing; f++) if ((frames[f]?.items ?? []).length) return false;
+  if (playerIndices.some((j) => infoFor(characterByIndex?.get(j))?.name === "Ice Climbers")) return false;
+  for (const j of playerIndices) {
+    if (j === who || j === victimIndex) continue;
+    const info = infoFor(characterByIndex?.get(j));
+    if (!info || throwerOf(frames, start, j, playerIndices) != null) return false;
+    const now = frames[start]?.players[j]?.post;
+    const was = frames[start - 1]?.players[j]?.post;
+    if (now && was && (freshHitlag(now, was) || hitDamage(now, was) > 0)) return false;
+    for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
+      const past = frames[start - k]?.players[j]?.post;
+      if (past && (isOnHitFrame(info.name, past) || THROW_STATES.includes(past.actionStateId) || KIRBY_STAR_STATES.includes(past.actionStateId))) return false;
+    }
+  }
+  return true;
 }
 
 // A phantom's half is at least 1. ftColl_80076ED8 (ft/ftcoll.c at 79b13a3) logs half the hit's damage, and 1 where that
@@ -9440,6 +9528,184 @@ function resolveViaLandedSignature(frames, frameNumber, victimIndex, playerIndic
   return { index: showing[0], method: hidden ? "signature-contested" : "signature" };
 }
 
+// A held fighter's hit, read off its lander's own record. lastAttackLanded and currentComboCount are the attacker's
+// x208C and x2090 (slippi-ssbm-asm Recording/SendGamePostFrame.asm at 3948055, which records each as a byte, and
+// slippi-js's slpReader.cjs, which reads them at 0x1E and 0x1F; read by the review of 30 Oct 2026). A code search over
+// doldecomp/melee (master 598987c, 30 Oct 2026) finds x208C written only by ftColl_800763C0 (ft/ft_0763.c) and
+// fighter.c's init: where the attacker's last victim (x2094) is empty, x208C takes the move and x2090 1; where it is
+// the fighter now hit, the same move raises x2090 and another sets x208C, x2090 0; where it is another fighter, nothing
+// is written. ftColl_800763C0 is reached from ftColl_8007891C -- called from ftColl_80076ED8 as a fighter's hitbox
+// lands on a hurtbox, beside the hit's damage log, and there too where the struck fighter absorbs it (x221C_b4, set
+// only by a Kirby's Stone, ftkirbyspeciallw.c, no damage logged); from a tip's delayed landing (ftColl_8007BE3C); and
+// from ftCo_Throw, ftCo_Thrown and ftCo_CaptureCut -- and through ftColl_8007646C for an item's owner; a shield hit
+// never writes it. For a thrown body's hitbox or a Kirby's star, the fighter landing is the body itself, the hit logged
+// to its thrower or the Kirby, and its own x208C turns to 1, the thrown state's move -- measured on the five flyers of
+// "A thrown body's own hitbox, read off the disc" (OUTSTANDING.md 2e), the star's read off the decomp's
+// ftkirbyspecialn.c, which makes the Kirby its owner, not measured. So a lander is read where their lastAttackLanded is
+// a move past 1 and turned on the frame, or their combo count rose; they froze afresh, unhurt (x1914, the whole of the
+// halved damage, ftcoll.c), which a tip's delayed half and an item's hit do not give its owner; the held fighter is the
+// only one hurt on the frame, which a throw's damage to its own victim would break; they are no body thrown nor a star,
+// and no fighter is a Kirby in his Stone (KIRBY_STONE_STATES); exactly one holder is grabbing on both frames
+// (GRABBING_RANGE, the throws included); and nobody else froze afresh. The holder cannot have landed off their pummel's
+// hit frame, its hitbox cleared: the vendored window (getPummelHitFrame) is the disc's CatchAttack window, start and
+// end, for every fighter file (the review's .cache/debug/rchrev-provenance-pummel.mjs, and its dump of subaction 245
+// over 26 files), its loop length still the vendored table's. The holder's freeze is ftCo_8008EC90's shared freeze
+// (ft/kinds/ftCommon/ftCo_Damage.c), which makes no launch.
+//
+// 20260722T122912 f9845: a Jigglypuff a Marth held in CatchAttack took 4.50, freezing 4, and the pairing named the
+// Marth. A Falco's forward tilt (AttackS3S, PlFc.dat subaction 55: three 9s on frames 5-9) was at counter 6, 30.39
+// units off, past the radius move timing and exact damage read (MOVE_HIT_FRAME_RADIUS; the tilt has no reach entry): 9
+// halved, at 1.00, is 4.50, and his lastAttackLanded turned 0 to 7 on the frame, his combo count 0 to 1, frozen 4
+// afresh and unhurt, a halved 9's freeze. The Marth's pummel (PlMs.dat subaction 245, scripts/dump-subaction.mjs) makes
+// its 3 on frame 6 and clears it on frame 7, and his counter was 7. The record names the Falco. A scratch geometry
+// reader (.cache/debug/rch-geometry-*; OUTSTANDING.md 2e, "The last three past the reach") has the tilt's tip 0.26
+// inside her body, but does not model how a captured fighter is attached to its grabber, so that corroborates and does
+// not establish. Counted first in scratch (.cache/debug/rch-channels-a-walk.mjs over the rows held on both frames in
+// .cache/answers-pkcd, answers-older-pkcd and answers-new-pkcd; outputs in .cache/debug/rch-channels-a-out/): the
+// condition held on 986, and it names the record's or lastHitBy's attacker on all 351 that carry a truth; 864 were
+// answered before it by move timing, 114 by the Fox-special rule, 5 by the item-owner rule and 1 by exact damage, and
+// the two the pairing answered after it are the two it changes -- f9845, and 20220601T174041 f8156, unscored, a held
+// Jigglypuff's 0.50 (a 1 halved) from the holder to a Sheik whose rapid jab's lastAttackLanded turned 9 to 5 on the
+// frame, her freeze a halved 1's, the holder's pummel off its window. The Sheik stood 33.3 units off, a Captain Falcon
+// shielding between them whose shield-off countdown fell 3 to 2, his shield not hit again, so her fresh freeze is a
+// landing; nothing here explains the distance, and the rule has no reach test, its premise x208C alone. The landing
+// past 1, the body and the star, and the Stone were added after the arm below, by the review of the build
+// (.cache/debug/rchrev-*); each only narrows it. Measured
+// (SDS_EXPERIMENTS=sole-hitbox-tip,held-landing,exact-launch-overrule, before the review's narrowings: the main
+// collection in .cache/full-rch against .cache/full-pkcd, the second set in full-new-rch against full-new-pkcd and the
+// older replays in .cache/precision-*-rch.txt against -pkcd.txt, every answer compared, each changed answer re-run
+// under each switch alone, .cache/debug/attr-rch/join.txt): f9845 fixed, from the pairing's Marth to the Falco, and
+// f8156 moved, unscored; no other answer changed anywhere. Made the default with the narrowings (.cache/full-rchd,
+// full-new-rchd and precision-*-rchd.txt, identical to the experiment's arm answer for answer). SDS_NO_HELD_LANDING=1
+// turns it off.
+function heldLandingOn() { return process.env.SDS_NO_HELD_LANDING !== "1"; }
+// Kirby's down special, the Stone: move 21 by src/data/move-ids.json, its states the ones ftkirbyspeciallw.c sets
+// x221C_b4 in and out of (doldecomp/melee master 598987c).
+const KIRBY_STONE_STATES = [393, 394, 395, 396, 397, 398];
+function resolveViaHeldLanding(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (!heldLandingOn()) return null;
+  const frame = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  const vNow = frame?.players[victimIndex]?.post;
+  const vWas = prev?.players[victimIndex]?.post;
+  if (!vNow || !vWas || !inRange(vNow.actionStateId, HELD_RANGE) || !inRange(vWas.actionStateId, HELD_RANGE)) return null;
+  if (!(hitDamage(vNow, vWas) > 0) || !freshHitlag(vNow, vWas)) return null;
+  const others = playerIndices.filter((i) => i !== victimIndex);
+  const holders = others.filter((i) => inRange(prev.players[i]?.post?.actionStateId ?? -1, GRABBING_RANGE) && inRange(frame.players[i]?.post?.actionStateId ?? -1, GRABBING_RANGE));
+  if (holders.length !== 1) return null;
+  const holder = frame.players[holders[0]].post;
+  if (holder.actionStateId === PUMMEL_STATE) {
+    const info = infoFor(characterByIndex.get(holders[0]));
+    const hitFrame = info && getPummelHitFrame(info.name);
+    if (!hitFrame) return null;
+    const loopFrame = holder.actionStateCounter % hitFrame.totalFrames;
+    if (loopFrame >= hitFrame.start && loopFrame <= hitFrame.end) return null;
+  }
+  // The held fighter the only one hurt on the frame, Nana among the rest.
+  for (const group of ["players", "followers"])
+    for (const i of playerIndices) {
+      if (group === "players" && i === victimIndex) continue;
+      const a = frame[group]?.[i]?.post;
+      const b = prev[group]?.[i]?.post;
+      if (a && b && hitDamage(a, b) > 0.001) return null;
+    }
+  // No Kirby in his Stone, whose hitter's record turns with nobody hurt.
+  if (others.some((i) => infoFor(characterByIndex?.get(i))?.name === "Kirby" && [frame, prev].some((f) => KIRBY_STONE_STATES.includes(f.players[i]?.post?.actionStateId)))) return null;
+  const landers = others.filter((i) => {
+    if (i === holders[0]) return false;
+    const a = frame.players[i]?.post;
+    const b = prev.players[i]?.post;
+    if (!a || !b || !freshHitlag(a, b)) return false;
+    if (throwerOf(frames, frameNumber, i, playerIndices) != null || KIRBY_STAR_STATES.includes(a.actionStateId) || KIRBY_STAR_STATES.includes(b.actionStateId)) return false;
+    const landed = a.lastAttackLanded ?? 0;
+    return landed > 1 && (landed !== b.lastAttackLanded || (a.currentComboCount ?? 0) > (b.currentComboCount ?? 0));
+  });
+  if (landers.length !== 1) return null;
+  // Nobody else frozen afresh, a Nana among them, who could have landed unseen.
+  for (const group of ["players", "followers"])
+    for (const i of playerIndices) {
+      if (group === "players" && (i === victimIndex || i === holders[0] || i === landers[0])) continue;
+      const a = frame[group]?.[i]?.post;
+      const b = prev[group]?.[i]?.post;
+      if (a && b && freshHitlag(a, b)) return null;
+    }
+  return { index: landers[0], method: "held-landing" };
+}
+
+// Exact damage's one fit read against the victim's launch, as move timing's is (launch-overrule, in
+// resolveViaMoveHitFrame): where the fit's move cannot have produced the launch (launchFits === false: no box of the
+// move gives the launch's speed at float precision -- its direction is not read), exactly one other fighter's move can,
+// and that fighter froze afresh on the frame -- a fighter's own hitbox landing a full hit freezes its owner (x1914,
+// ftColl_80076ED8), though a fighter freezes as a victim, a shielder, a holder or a clank's partner as well, so the
+// freeze is needed and not enough -- that fighter is named. Asked only where:
+// - the frame changed the launch more than one frame's slowing can: launchWritten refuses a vector standing as the
+//   frame before's, or shortened, a component at a time and keeping its sign, by no more than the larger of the air
+//   decay and the largest traction (LAUNCH_DECAY, 0.051; GROUND_FRICTION's 0.1) plus 0.002, whoever the victim -- for
+//   launchFits does not ask whether the vector it reads is new. A weak test: on frames with no hit it passes about 170
+//   to 190 a game (the review's .cache/debug/rchrev-provenance-bounce2.mjs over 20250428T192741 and 20250424T204135),
+//   vectors turned or shortened as a freeze ends or dropped to zero;
+// - the victim was free -- neither held, carried nor command-captured on either frame, nor thrown on the frame before,
+//   as exact damage's own held flag reads it -- for launchFits reads its stale floor (STALE_DAMAGE_FLOOR) against the
+//   damage dealt, halved there;
+// - and the fit was a fighter's own move: not where an item the fit's fighter owns is listed on the frame or the one
+//   before, nor where the fit is an Ice Climbers' port, for exact damage fits an item's hit or a Nana's to that port
+//   and launchFits reads only the port's own fighter's move.
+// SDS_DISABLE_METHODS=exact-launch-overrule voids the overrule's answer rather than restoring exact damage's, as move
+// timing's overrule does; ablate it with SDS_NO_EXACT_LAUNCH_OVERRULE=1 instead.
+//
+// 20250428T192741 f8331: a Ganondorf took 13.00, freezing 7, and exact damage gave it to the opposing Marth, whose
+// forward aerial's 13 fits at 1.00 -- the Ganondorf's teammate Marth's back aerial's 13 fits too, but at 34.02 units,
+// past the radius it reads (MOVE_HIT_FRAME_RADIUS; the back aerial has no reach entry). The Ganondorf's launch, 4.16877
+// at 45 degrees, is the back aerial's 13-box (angle 361, growth 70, base 30) at percent 137 and weight 109 to float
+// precision; none of the forward aerial's boxes makes it (3.59061, 3.09789, and its 13-box 4.52877). Computed with
+// src/knockback.mjs (.cache/debug/rch-channels-a-f8331-launch.mjs). The opposing Marth's own 24.52 is the Ganondorf's
+// up-aerial 12 at 0.96 (11.52) and the back aerial's 13.00, and his launch is the Ganondorf's 12-box's, so the back
+// aerial landed on both; the record names the teammate. A scratch geometry reader (.cache/debug/rch-geometry-*;
+// OUTSTANDING.md 2e, "The last three past the reach") has its tipper 1.37 inside the Ganondorf's left foot and every
+// forward-aerial hitbox at least 6.55 clear. Counted first in scratch (.cache/debug/rch-channels-a-walk.mjs over every
+// exact-damage row of .cache/answers-pkcd, answers-older-pkcd and answers-new-pkcd, every game it fired in re-walked in
+// order): without the first two guards it fired four times and was right once -- 20221126T180959 f6221, a Fox's
+// up-throw shot, which carries no knockback, on a Jigglypuff whose throw launch was decaying 0.051 a frame;
+// 20250412T210830 f5222, a flinchless 8.28 whose victim's vector stood from a Dr. Mario's earlier hit; 20230114T234425
+// f392, a Jigglypuff just let go of a hold, the floor read against the halved damage -- and those two guards, drawn
+// from the three, refuse them and still name the teammate on f8331 (.cache/debug/rch-channels-a-walk3-main.txt and
+// -older.txt). Over 785,795 exact-damage answers in both scored sets and the older replays
+// (.cache/debug/rch-critic-launch-census.mjs, its outputs rch-critic-lc-doubles-0 to -5.json and
+// rch-critic-lc-new.json, 30 Oct 2026: 785,668 right, 1 wrong, 126 unscored), launchFits is false on 10,900 of the
+// right ones, about 1.4%, and the overrule's conjunction holds on 3 of the 3,445 among them whose launch was not
+// written or whose victim was not free -- the three costs -- on 0 of the 7,455 with a written launch on a free victim,
+// and on f8331, the census's one wrong exact-damage answer. The third guard was added after the arm below, by the
+// review of the build (.cache/debug/rchrev-*), and only narrows it. Measured
+// (SDS_EXPERIMENTS=sole-hitbox-tip,held-landing,exact-launch-overrule, before the review's narrowings: the main
+// collection in .cache/full-rch against .cache/full-pkcd, the second set in full-new-rch against full-new-pkcd and the
+// older replays in .cache/precision-*-rch.txt against -pkcd.txt, every answer compared, each changed answer re-run
+// under each switch alone, .cache/debug/attr-rch/join.txt): f8331 fixed, from the opposing Marth to the teammate --
+// labelled 197,523 / 2 -> 197,525 / 0 with held-landing's f9845 -- and no other answer changed anywhere. Made the
+// default with the narrowings (.cache/full-rchd, full-new-rchd and precision-*-rchd.txt, identical to the experiment's
+// arm answer for answer). SDS_NO_EXACT_LAUNCH_OVERRULE=1 turns it off.
+function exactLaunchOverruleOn() { return process.env.SDS_NO_EXACT_LAUNCH_OVERRULE !== "1"; }
+const LAUNCH_SHRINK_MAX = Math.max(LAUNCH_DECAY, ...Object.values(GROUND_FRICTION)) + 0.002;
+function launchWritten(now, was) {
+  const r = [now?.selfInducedSpeeds?.attackX ?? 0, now?.selfInducedSpeeds?.attackY ?? 0];
+  const o = [was?.selfInducedSpeeds?.attackX ?? 0, was?.selfInducedSpeeds?.attackY ?? 0];
+  if (Math.hypot(o[0], o[1]) < 0.001) return Math.hypot(r[0], r[1]) >= 0.001;
+  const standing = [0, 1].every((c) => (Math.abs(r[c]) < 0.002 || Math.sign(r[c]) === Math.sign(o[c])) && Math.abs(r[c]) <= Math.abs(o[c]) + 0.002 && Math.abs(o[c]) - Math.abs(r[c]) <= LAUNCH_SHRINK_MAX);
+  return !standing;
+}
+function exactLaunchOverrule(exact, frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (!exactLaunchOverruleOn() || exact?.index == null) return exact;
+  const frame = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  const now = frame?.players[victimIndex]?.post;
+  const was = prev?.players[victimIndex]?.post;
+  if (!now || !was || !launchWritten(now, was)) return exact;
+  if ([was, now].some((p) => inRange(p.actionStateId, HELD_RANGE) || carried(p.actionStateId) || commandCaptured(p.actionStateId)) || THROWN_STATES.includes(was.actionStateId)) return exact;
+  if (infoFor(characterByIndex?.get(exact.index))?.name === "Ice Climbers" || [frame, prev].some((f) => (f.items ?? []).some((it) => it.owner === exact.index))) return exact;
+  if (launchFits(frame, prev, victimIndex, exact.index, characterByIndex, frames, frameNumber) !== false) return exact;
+  const fitting = playerIndices.filter((i) => i !== victimIndex && i !== exact.index && launchFits(frame, prev, victimIndex, i, characterByIndex, frames, frameNumber) === true);
+  return fitting.length === 1 && freshHitlag(frame.players[fitting[0]]?.post, prev.players[fitting[0]]?.post) ? { index: fitting[0], method: "exact-launch-overrule" } : exact;
+}
+
 function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   KNOCKED_LOOSE.push(frames && process.env.SDS_NO_KNOCKED_LOOSE_HOLDER !== "1" ? knockedLooseHolder(frames, frameNumber, victimIndex, playerIndices, characterByIndex) : null);
   try {
@@ -9755,6 +10021,8 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
         if (heldSplit) return heldSplit;
       }
     }
+    const heldLanding = frames ? allow(resolveViaHeldLanding(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
+    if (heldLanding) return heldLanding;
     let candidates = others.filter((otherIdx) => {
       const other = frame.players[otherIdx]?.post;
       return other && inRange(other.actionStateId, GRABBING_RANGE);
@@ -9774,6 +10042,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
     // him the next frame: this Marth's pummel lands more than the 3 the pummel table holds, which is not read.
     // f2138 read since (29 Oct 2026): the Marth's pummel and a Fox's halved down aerial on the Sheik he held, the Fox
     // her teammate -- two hits, which the held victim's split above answers; f9845 and f6786 it leaves as they were.
+    // f9845 answered since (30 Oct 2026), by the Falco's own record (resolveViaHeldLanding, above): one hit, his.
     if (candidates.length === 1) {
       paired = { index: candidates[0], method: "paired" };
     } else if (candidates.length === 0 && frames) {
@@ -10052,7 +10321,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
     // where an item vanished beside the victim and the damage suited somebody
     // else; four ways of standing aside for those were tried and none held
     // (see the item branch of resolveViaExactDamage).
-    (frames ? allow(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true })) : null) ??
+    (frames ? allow(exactLaunchOverrule(resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge: false, requireHitFrame: true }), frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null) ??
     allow(resolveViaItem(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
     allow(resolveViaNeedleHit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaTurnip(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
