@@ -570,7 +570,7 @@ re-measured with every change rather than kept by hand. A lead earns its place b
 of these hits it would explain. Its last row, **not understood**, is the number that has
 to reach zero; every other row is understood at least well enough to name.
 
-The ledger at HEAD (`.cache/full-ndvd`, `.cache/ledger-full-ndvd.txt` per hit, the same three as `.cache/full-rxd`'s; the classes
+The ledger at HEAD (`.cache/full-pkcd`, `.cache/ledger-full-pkcd.txt` per hit, the same three as `.cache/full-ndvd`'s; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
 | class | errors | open | flinchless wrong / open | total | at c14454d | at 23d667f | at 22846d7 | at 42ef36c | at d91b7a9 | at 84d300f | at b3c8ed0 | at 07c0ed7 | at c15b02f | at 38c05a9 | at afdac25 | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
@@ -612,7 +612,8 @@ explosion, as its own signature" and "An item expires from a timer of 1, not 2";
 20220629T232706 f398 (2d, "Sheik's needles from the body, by the game's record"), both classed item — and **1** since,
 f261 answered by the side a needle launches its victim (2d, "A needle its victim's launch rules out";
 `.cache/ledger-older-ndvd.txt`), f398 left, exact damage crediting a PK Fire pillar by a figure it no longer carries
-(the same section, "Not read, or not covered"). Its truth is the record's attacker as `lastHitBy` holds it — the hit the game credited,
+(the same section, "Not read, or not covered") — and **0** since, f398 answered by the pillar's own clock, its 3 long
+gone at 38 steps (2d, "A PK Fire pillar's figure, by its own clock"; `.cache/ledger-older-pkcd.txt`). Its truth is the record's attacker as `lastHitBy` holds it — the hit the game credited,
 `ftColl_8007861C` writing it on every credited hit — not the attack-instance record the scoreable ledger uses.
 
 Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
@@ -1336,6 +1337,14 @@ or the rules learn them.
    damage passing over a spent needle, as the item rule does, which fixed nothing and moved 45 answers between rules.
    46 answers moved in all, the same player each; nothing turned wrong or open. Read with it: a needle's knockback takes
    the whole number of its staled damage, and one needle can land on two fighters.
+120. **A PK Fire pillar's figure, by its own clock** (29 Oct 2026; 2d). A Ness's pillar deals its 3 for its first 7
+   steps after the frame it is made and its 2s, made once, from its 8th, each staled as the queue stood when it was made;
+   it counts no step while frozen, and on the frame it is made it is its bolt's landing, the bolt's 2. The older
+   replays' last error fixed (20220629T232706 f398, a Sheik's needle exact damage gave to a 38-step-old pillar's 3) and
+   five open hits answered, each the truth's; 29 right answers moved to exact damage, the same player each. And a bolt
+   whose hit truncates to 0 flies on and makes no pillar, fitted at its 2 under 1: an unscored held hit given its Ness,
+   and two right answers moved by its push. Nothing turned wrong or open; the second set has no Ness. The older replays'
+   residue **0**.
 
 The list this replaced, kept because its items are still the leads the ledger ranks:
 
@@ -3162,7 +3171,9 @@ bounced; at f261 the item rule gives it to the other Sheik's needle, one that va
 whose owner's record stood, and answers neither hit either; neither changed when it was measured.* *And since (29 Oct
 2026; "A needle its victim's launch rules out", below): f261 answered — the other Sheik's needle the item rule credited
 could not have sent the Falco the way he went, and the landed signature then names the record's Sheik — and f398 read:
-its launch is the needle's, and the PK Fire exact damage credits carries no 3 at that age.*
+its launch is the needle's, and the PK Fire exact damage credits carries no 3 at that age.* *And answered since (29 Oct
+2026; "A PK Fire pillar's figure, by its own clock", below): the pillar read by its own clock is no fit for 3.00 at 38
+steps, and the landed signature names the Sheik.*
 
 ### A shot fired point-blank, its shooter's back to the victim — shipped
 
@@ -4273,11 +4284,168 @@ after move timing credits an owner for any needle of theirs in reach, nor the tw
 credit by the larger knockback: a needle refused here can still be credited there. The third older error,
 20220629T232706 f398, is a needle too — the Marth's launch, (1.15942, 0), is its angle-0 box at d = 3 to five places,
 the Sheik's combo count rising 1 to 2 — but exact damage credits a Ness's PK Fire pillar, whose figures in
-`PROJECTILE_DAMAGES` ([2, 3], from SSBWiki) are read at any age where `PlNs.dat` article 1 makes its 3 only for its
-first 9 script frames (measured over 636 credited pillar hits in the 89 Ness games: 3 times a factor at ages 1-7, 2
-from 8, the boundary's frame not explained); the pillar's boxes, angles 90 and 93, cannot give the launch either. Not
-built here: the pillar's figure moves 105 PK Fire bolt hits that exact damage now gets right through the newborn
-pillar's 2, and the bolt's own figure is to be read beside it.
+`PROJECTILE_DAMAGES` ([2, 3], from SSBWiki) are read at any age where `PlNs.dat` article 1 makes its 3 ~~only for its
+first 9 script frames~~ *for the frame it is made and its first 7 steps, its 2s made on its 8th — the disc reader's
+frame 9 ("A PK Fire pillar's figure, by its own clock", below)* (measured over 636 credited pillar hits in the 89 Ness games: 3 times a factor at ages 1-7, 2
+from 8, ~~the boundary's frame not explained~~ *explained since: the script's first step runs as the pillar is made
+and takes a frame's rate off its timer before frame 0's commands, so its frame-9 commands run on its 8th step after
+that frame; its ages here were frames since it first shows, not its steps*); the pillar's boxes, angles 90 and 93,
+cannot give the launch either. ~~Not built here: the pillar's figure moves 105 PK Fire bolt hits that exact damage now
+gets right through the newborn pillar's 2, and the bolt's own figure is to be read beside it.~~ *Superseded (29 Oct
+2026; "A PK Fire pillar's figure, by its own clock", below): the 105 moved only where the newborn pillar was read without
+its 2 — as its 3 in eb894c8's scratch (`.cache/debug/wf-ndl-f398-make-ra.cjs`, its age 0 under 8), as nothing in the age
+investigator's (`.cache/debug/pkf-age-cost-A.txt`); read as its bolt's landing, its bolt's 2, they stay, and the
+pillar's clock fixes f398.*
+
+### A PK Fire pillar's figure, by its own clock — shipped
+
+*29 Oct 2026, from the older replays' last error.* 20220629T232706 f398 (replays 3000-5356): a Marth took 3.00, freezing
+4, a Sheik's needle's — his launch, (1.15942, 0), its angle-0 box at d = 3 — and exact damage gave it to the Ness whose PK
+Fire pillar stood beside him, 38 steps old, `PROJECTILE_DAMAGES` reading the pillar's [2, 3] (from SSBWiki) at any age.
+
+**Off the disc** (`scripts/read-item-scripts.mjs "<iso>" PlNs.dat 0:1 1:1`, one description each by their state tables,
+`it_803F6B28` and `it_803F6B60`; the pillar's script word by word by the investigation's scratch reader
+`.cache/debug/pkf-age-script.mjs`, 29 Oct 2026). The bolt (item 66), article 0, description 0: one hitbox of 2 (size
+2.15, angle 80, growth 50, base 40, fire). The pillar (67), article 1, description 0: hitbox 0 of 3 (size 2.73, angle 90,
+growth 50, base 10, fire); `04000009`, a wait of 9; a loop opened (`0c00000b`); hitbox 0 of 2 (5.47) and hitbox 1 of 2
+(3.13, y + 9.38), angle 93, base 24; `04000002`; command 16 sub-op 0 (`40000000`), then `04000006` `10000000`
+`00000000`. Attributes: the pillar's life 100 at +0 and at +4 the 3 `Logic24_DmgReceived` multiplies its damage by; the
+bolt's life 20 at +0 and at +4 the 3 its pillar is raised by.
+
+**What the game does, read at doldecomp master 598987c** (copies kept in scratch, `.cache/debug/pkf-critic-decomp`):
+
+- **The pillar is its bolt's landing.** It is made at process 14 by the bolt's `it_2725_Logic23_DmgDealt` or `_Clanked`
+  (`it/kinds/itnesspkfire.c`), run from `Item_8026A294`, at the bolt's position + 3 in y, after process 13's collisions
+  have pushed the bolt's hit (`Fighter_procAttackColl`; `ftColl_80078998`) — that order across objects inferred from each
+  proc's `s_link`, the scheduler not read, and whether process 14's own pushes (`Fighter_procCollResolve`,
+  `ftColl_8007BE3C`) come before the bolt's not read. It copies the bolt's attack id and instance (`it_8027B0C4`,
+  `it/it_279C.c`). A hitbox is staled as the script makes it (`it_802790C0`, `it_80272460`), and one made after process 11
+  is only placed on its first frame (`it_8027129C`): so a pillar lands nothing on the frame it is made. Measured: on a
+  pillar's first frame, 118 hurt victims within 30 took the bolt's 2 at the bolt's factor, and no victim its owner is
+  credited for took a 3 (the age investigator's, `.cache/debug/pkf-age-timer.mjs` over the 89 Ness games, its output
+  not kept); and 136 of 136 bolts gone before their time beside a new pillar of
+  their owner's show it at the bolt's position a frame's velocity on, + 3.00 in y; 77 gone with no pillar hurt nobody
+  within 30 (`HitShield` and `Absorbed` make none); 12 pillars appear with no bolt listed, the bolt fired and landed
+  inside one frame (`.cache/debug/pkf-critic-bolt-end.txt`).
+- **The 3 gives way to the 2s on its 8th step, not its 9th.** `Item_80268E5C` runs the script's first step at once
+  (`it_802799E4`, `it/itanimlist.c`), which takes the frame speed, 1.0 (`it/item.c`), off the timer before frame 0's
+  commands run, and `Command_01` adds the wait: the timer stands at 8 after the pillar is made, so the commands the disc
+  reader prints at frame 9 run on its 8th step after that frame, at process 1, before that frame's collisions. (The
+  fighter throws' frame-late shot of c14454d has the same shape; whether it shares the cause was not checked.)
+- **The 2s are made once.** Command 16 sub-op 0 is three words (`it_8027978C`), so the wait of 6 and the loop's close
+  are taken as its arguments and the loop never closes. Measured: pillars whose bolt pushed nothing (a shield hit,
+  inferred) go on dealing 2.00 at clocks 33-97 where the queue then reads 0.91 (the age investigator's; 20260708T174734
+  pillar #6, six such hits).
+- **A frozen pillar's clock stands.** The script, and the life timer (`itNesspkfirepillar_UnkMotion0_Anim`, 1 a step),
+  run only while `flags.x9` is clear (`Item_80269528`). Hit, the pillar freezes, and `Logic24_DmgReceived` takes 3 times
+  `xC9C` — the damage it has taken in all, which `OnTakeDamageThink` adds each hit to — off its timer, at least 1 left.
+  It also stood for 4 frames from a Marth's Counter catching its hit (three such stands in two of six games probed; the
+  review's `.cache/debug/pkc-rev-stands.txt`); the decomp's other freezes — on dealing damage, clanking or hitting a
+  shield (`Item_8026A294`'s `xCA8` under `flags.xC`, `ItemAttr` `x1_5`, and `xCC0`) — were not read; and a hit it lands
+  on a fighter, a Counter's catch aside, does not freeze it, going by its timers in those six games: every stand there
+  follows a hit it took (62) or a Counter's catch (12), and stands were not counted by cause over the 148 pillars. Over
+  the 148 pillars of the 89 Ness games: every timer starts at 100 (`.cache/debug/pkf-age-census.txt`); 13,814 falls of 1 and 296 stands; of the 47 falls
+  above 1, 35 are 1 + 3k, 5 are 3k straight after a stand (a hit while frozen, its step not run: 20230111T154653 pillar
+  #111 f4678, 82 → 64) and 7 end at 1 (`.cache/debug/pkf-critic-timer.txt`). ~~each 1 + 3 × a whole damage, or clamped~~ (the
+  investigation's first count, corrected by its critic). f398's pillar never froze: first listed at f360 at 100, its
+  timer fell 1 on every frame to 62 at f398, 38 frames on.
+- **A bolt whose hit truncates to 0 flies on.** Every landing destroys the bolt, but its landing runs only where `xC34`,
+  `(int)` the scaled damage (`ftColl_80077C60`, `ft/ftcoll.c`), or `xC4C` is set (`Item_8026A294`): a 2 truncates to 0
+  only on a held fighter (unheld, even at the stale floor 0.55, it is 1.1); held and halved, it truncates at any factor
+  under 1, and the bolt flies on and makes no pillar (the DamageIce
+  scale, `ftCommonData` `x714`, and the victim's `x182C` not read). So does a tip hit, whose branch never writes `xC34`;
+  it lands 1. 20220614T214339 f4451 (unscored, `lastHitBy` 6): a Fox held by a Sheik took 0.91, `fround(2 × 0.91)`
+  halved, freezing 3; the Ness's bolt was 7.8 units off on the frame before (5.9 on f4451) and flew on, listed to f4454
+  and gone on f4455 with 2 left on its timer, no pillar made and nobody hurt (what removed it not read); his
+  `currentComboCount` rose 0 to 1, and the Sheik's `lastAttackLanded` stood at 0 until her pummel landed at f4458. The
+  Ness's by hand — corroborated, not proven: with that push in his queue, his dash attack at f4611 (5 × 1.00) and PK
+  Thunder at f5539 (8 × 0.98) fit exactly.
+- **The 16-frame re-hit is the hitboxes' own.** Every pillar and bolt hitbox's sixth word carries a re-hit count of 16
+  and the bit that sends `ftColl_80077C60` to mode 5, which gives the victim a countdown of 16 on every hitbox of the
+  group, counted down every frame (the age investigator's reading; only the mode-5 choice in `ftColl_80077C60` was
+  re-read by its critic). Measured (`.cache/debug/pkf-age-census.txt`): 204 re-hit gaps of exactly 16, same pillar and
+  victim, and 56 longer; of the 63 shorter, 61 are a 3's victim hit by the fresh 2s from clock 8, and the other 2 fall
+  between two hits by the 2s, each on a frame where another pillar first shows (20220630T004358 f4223, 20220630T005340
+  f1331), put down to the census's attribution and not checked. No rule rests on it.
+
+**The figure by the clock, measured** over the 89 Ness games of `D:/Slippi/doubles` — walk indices 1316-4965, 17 of
+them in 1700-2999; `D:/Slippi/2026-10` has no Ness — isolated hits, the truth the record's attacker where the replay
+carries one, else `lastHitBy`, in `.cache/debug/pkf-age-census.txt`, and `lastHitBy` alone in `pkf-critic-census.txt`
+(the investigation's scratch). The censuses count every fall of the timer, which runs one past the built clock after
+each of the five 3k falls straight after a stand; counting that way changed no answer. Every hit at clock 1-7, 89, is 3 times the factor after the first frame's pushes, none needing the factor before them
+(`.cache/debug/pkf-age-census.txt`: 85 fit only that factor or the queue now, 4 all three); the three at clock 7 are 3s
+and the 58 at clock 8 2s; the six at clock 0 are 2 times a factor (`.cache/debug/pkf-critic-census.txt`). Of 399 at clock
+8 or more, 388 are exactly 2 times the factor of the frame the clock reached 8; of the rest, four are held victims, one
+a two-hit frame, and six hits, two on each of three pillars whose 2s the rebuilt queue stales without a push it
+misses, all three traced (the age investigator's): a bolt fired and landed inside 20220630T004358 f4223, never listed, its push 8 frames late; another pillar's first push landed
+as the second of two hits at 20220630T003326 f8039; and the bolt's push at 20220522T214019 f5145 missing altogether. The
+switch at 8 had been measured before it was read — eb894c8's 636 credited hits, "ages 1-7, 2 from 8", its age the frames
+since the pillar first shows — and the timer's clock is decisive on four hits that age misses: 20230111T154653 f4685
+(2.73 at 17 frames shown, clock 6; 7 counting every fall, as the censuses here do) and 20220629T233614 f12150, f12166 and f12182 (a pillar frozen before clock 8, its 2s
+staled later than its first frame + 8).
+
+**Built** (`pillarClock`, `pillarFigure`, `boltUnderOne`, in `src/resolveAttacker.mjs`, read at the four places that
+read an item's figure with its spawn: exact damage's item suspects, the release-projectile rule's spent filter and its
+fit, and the item tip rule). The pillar's clock is the count of its frames since it was made on which its
+`expirationTimer` fell, but not a fall of a whole multiple of 3 straight after a stand or a hit (a hit taken while
+frozen). By the clock at the hit: 0, its bolt's 2 at the pillar's spawn factors; 1-7, the 3 at the factor after its
+first frame or now; 8 and on, the 2 at the factor of the frame the clock reached 8, or now (`SDS_NO_PKFIRE_PILLAR_CLOCK=1`).
+And in exact damage alone, a bolt flying on the frame before and still listed is fitted only where `fround(2 × f)`, halved
+on a held victim, is under 1, so only on a held victim at a factor under 1 (`SDS_NO_PKFIRE_BOLT_UNDER_ONE=1`). Counting
+every fall in place of the clock changed no answer (`.cache/debug/pkf-critic-walk-PBuX.txt` the same as `-PBu.txt`). No
+fall of a multiple of 3 straight after a fall above 1 was seen: of the nine over the 148 pillars, six follow a stand
+(`pkf-critic-timer.txt`) and three a fall of 1 (the review's `.cache/debug/pkc-rev-rehit.txt`). So the exemption after a
+hit, added on the review's reading after the arm below was measured with the exemption after a stand alone, changes no
+count over these pillars; `.cache/full-pkcd` measures the clock as built.
+
+**Counted first, in scratch** (`.cache/debug/pkf-critic-ra.mjs`, built from eb894c8 by `pkf-critic-make-ra.cjs`,
+re-asking every row of `.cache/answers-ndvd` and `answers-older-ndvd` in the 89 Ness games, 15,846 hits, blinded as each
+harness blinds); the port in `src` reproduced it hit for hit (`.cache/debug/pkf-port-walk-both.txt` against
+`pkf-critic-walk-PBu.txt`).
+
+**Measured** (`SDS_EXPERIMENTS=pkfire-pillar-clock,pkfire-bolt-under-one`: the main collection in `.cache/full-pkc` against
+`.cache/full-ndvd`, the second set in `.cache/full-new-pkc` against `full-new-ndvd`, and the older replays in
+`.cache/precision-*-pkc.txt` against `-ndvd.txt`, every answer compared), each changed answer re-run under each switch alone
+(`.cache/debug/attr-pkc/join.txt`) — the same 38 hits the scratch gave. The pillar's clock alone: f398 fixed, P2 by exact
+damage to P3 by the landed signature; five open hits answered, each the truth's (20220630T004713 f9254 and f9270,
+20220630T005716 f10150, 20220701T212924 f7034 and f7050); and 29 right answers moved to exact damage, the same player
+each — 12 from projectile proximity, 11 from the item rule (two of them the scoreable set's, 20250412T203440 f5760 and
+f5766), and two each from move timing, the needle rule and the contested signature. The bolt under 1 alone: f4451 from
+the Sheik by pairing to the Ness by exact damage, and f4611 and f5539 moved to exact damage by its push, from move timing
+and the item rule, the same player. Nothing anywhere turned wrong or open; the second set did not change. Replays
+3000-5356 **352,267 / 0** from 352,261 / 1 (`.cache/precision-3000-5356-pkc.txt`): the older replays' residue **0** (`.cache/ledger-older-pkcd.txt`). Made the
+default (`.cache/full-pkcd`, every answer the same as `.cache/full-pkc`'s).
+
+**Not built.** The launch's angle for PK Fire, as the needle's is read ("A needle its victim's launch rules out", above):
+a launch from rest, or replacing one whose hit was at most 5 frames back outside hitlag, lies at exactly 80, 87 or 90 on
+432 of 432 hits whose `lastHitBy` names the item's owner, the owner not frozen afresh — 93 reads 87 folded to x ≥ 0; of
+the 5 where he was, 4 lie off all three, his own hitbox credited (inferred) — the rows frozen victims, up to 3.01
+damage, launched at 0.05 or more (`.cache/debug/pkf-critic-angle-pop.txt`). Alone it fixed f398 and moved 11 right
+answers; on top of the clock and the bolt's readings it changed nothing (`pkf-critic-walk-PBA.txt` the same as
+`-PB.txt`, whose answers are `-PBu.txt`'s), so it measures equal. In the critic's scratch too: a newborn pillar read as
+nothing in place of its bolt's 2, which moved 140 right answers beside the same six fixes (`pkf-critic-walk-PN.txt`; the
+105 bolt hits the needle section's "Not read, or not covered" counted, moved by any reading without the newborn's 2,
+among them); and the bolt's 2 wherever it is gone
+on the frame, which on top of the newborn pillar's changed nothing. In the age investigator's (`.cache/debug/
+pkf-age-cost-*.txt`), not re-run: the factor of the frame the 2s were made alone, without the queue as it stands now,
+which turned 20220630T004358 f4301 open, a push the rebuilt queue makes late; the pillar's factor by its bolt's own
+attack id, as `it_8027B0C4` copies it (arm D): no fix, and six more answers moved than arm B, whose newborn pillar is
+read as nothing, not measured against the reading built here; and the bolt's 2 for any bolt still listed (arm E),
+which reads bolts the decomp says did not land. In the bolt investigator's (`.cache/debug/pkf-bolt-arm-bounce.log`
+against `-landed.log`): a bolt bounced off a shield, which rests on
+`itColl_BounceOffShield`'s return value, not read, and reached one hit, right before and after.
+
+**Leads left open.**
+
+- 20220629T233614 f12119: 3.64 freezing 3 — two hits of 1.82, by the freeze — beside pillar #240, new with no bolt listed.
+- Three pushes the rebuilt stale queue misses, from the age investigator's trace (`src/staleMoves.mjs`'s residue):
+  20220630T004358 pillar #22, 20220630T003326 #150, 20220522T214019 #62, above.
+- The spawn record keys a pillar to its Ness's move on the frame it is made, where the game copies the bolt's attack id
+  (`it_8027B0C4`): three pillars carry move 1 where their bolt's is 19, and three a different instance (the age
+  investigator's count).
+- A newborn pillar's 2 is its bolt's, staled when the bolt was made, and is read at the factor before the pillar's first
+  frame or now: the six clock-0 hits of the census are all pillars whose bolt was never listed, so a bolt that flew
+  listed while its owner's queue changed has not been checked against it (the review's note).
 
 ### A Link's or Young Link's boomerang, by its state — shipped
 
@@ -6740,8 +6908,9 @@ out"): the whole number of its staled damage, over 2,323 needle launches of the 
 the second set; the split's 3 is not the game's, unchanged.* A held victim's split (`split-held`) reads the same sources, and that
 pair was measured only inside the all-on arm, where every changed answer was reproduced by one setting alone or by one
 of the five pairs re-run, this pair not among them. It answers neither 20220506T223053 f261 nor 20220629T232706 f398
-(2d, "Sheik's needles from the body, by the game's record"); neither changed in the arm. *f261 answered since, by
-another rule (29 Oct 2026; 2d, "A needle its victim's launch rules out").*
+(2d, "Sheik's needles from the body, by the game's record"); neither changed in the arm. *f261 answered since, by another rule (29 Oct 2026; 2d, "A needle its victim's launch rules out"), and f398 (29 Oct
+2026; 2d, "A PK Fire pillar's figure, by its own clock"), the landed signature naming the Sheik once the pillar's clock
+took the PK Fire off exact damage.*
 
 ### A bomb among the split's sources — shipped
 

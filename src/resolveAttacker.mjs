@@ -290,7 +290,10 @@ const KNOCKED_LOOSE = [];
 // timing's window projected for a hurt candidate (SDS_NO_WINDOW_PROJECTED=1); and the throw-laser cap by the shots out
 // (SDS_NO_THROW_SHOT_CAP=1). And a needle ruled out by its victim's launch, by its side and by its angle
 // (needleNotCredited; SDS_NO_NEEDLE_SIDE=1, SDS_NO_NEEDLE_ANGLE=1), and a spent needle no suspect of exact damage's
-// (SDS_NO_NEEDLE_SPENT_EXACT=1; OUTSTANDING.md 2d, "A needle its victim's launch rules out").
+// (SDS_NO_NEEDLE_SPENT_EXACT=1; OUTSTANDING.md 2d, "A needle its victim's launch rules out"). And a PK Fire pillar's
+// figure read by its own clock (pillarFigure; SDS_NO_PKFIRE_PILLAR_CLOCK=1), and a bolt still flying where it hit fitted
+// at a 2 under 1 (boltUnderOne; SDS_NO_PKFIRE_BOLT_UNDER_ONE=1; OUTSTANDING.md 2d, "A PK Fire pillar's figure, by its
+// own clock").
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -4617,7 +4620,8 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
     if (unfrozenFoxLaser && it.typeId !== FOX_LASER_ITEM) continue;
     const ownerName = infoFor(characterByIndex?.get(owner))?.name;
     const shot = ownerName ? staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, it.spawnId) : null;
-    const figure = shot ? projectileDamages(ownerName, it.typeId, shot.moveId, it) : null;
+    const pillar = shot ? pillarFigure(frames, frameNumber, it, shot, [], playerIndices, characterByIndex, owner) : null;
+    const figure = pillar ? pillar.figures : shot ? projectileDamages(ownerName, it.typeId, shot.moveId, it) : null;
     if (!Array.isArray(figure) || !figure.length) continue;
     if (!spent.has(owner)) spent.set(owner, []);
     spent.get(owner).push(it);
@@ -4628,12 +4632,17 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
     if (!ownerInfo || new Set(items.map((it) => it.typeId)).size !== 1) continue;
     const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, items[0].spawnId);
     if (!spawn || spawn.owner !== owner) continue;
-    const bases = projectileDamages(ownerInfo.name, items[0].typeId, spawn.moveId, items[0]);
-    if (!Array.isArray(bases) || !bases.length) continue;
-    const factors = [
+    let bases = projectileDamages(ownerInfo.name, items[0].typeId, spawn.moveId, items[0]);
+    let factors = [
       staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
     ].filter((f) => f !== null);
+    const pillar = pillarFigure(frames, frameNumber, items[0], spawn, factors, playerIndices, characterByIndex, owner);
+    if (pillar) {
+      bases = pillar.figures;
+      factors = pillar.factors;
+    }
+    if (!Array.isArray(bases) || !bases.length) continue;
     const fit = bases.some((base) =>
       (bombUnstaled(items[0]) ? [...factors, 1] : factors).some((pf) =>
         releaseFactors.some((rf) => {
@@ -6438,6 +6447,148 @@ function bombHeldSince(frames, frameNumber, spawnId, hand) {
   }
   return false;
 }
+// Ness's PK Fire, read by the frame it is on: the bolt (66) and the pillar it makes where it lands (67), whose figures in
+// PROJECTILE_DAMAGES ([2, 3], from SSBWiki) were read at any age (OUTSTANDING.md 2d, "A PK Fire pillar's figure, by its
+// own clock"). 20220629T232706 f398: a Marth took 3.00, freezing 4, a Sheik's needle's -- his launch, (1.15942, 0), its
+// angle-0 box at d = 3 -- and exact damage gave it to the Ness whose pillar stood beside him, 38 steps old and long past
+// its 3. Off the disc (scripts/read-item-scripts.mjs "<iso>" PlNs.dat 0:1 1:1, one description each by their state
+// tables, it_803F6B28 and it_803F6B60; and the script's words one by one by the investigation's scratch reader
+// .cache/debug/pkf-age-script.mjs, 29 Oct 2026): article 0, description 0, the bolt, one hitbox of 2 (size 2.15, angle
+// 80, growth 50, base 40, fire); article 1, description 0, the pillar, hitbox 0 of 3 (size 2.73, angle 90, growth 50,
+// base 10, fire), a wait of 9 (`04000009`), a loop opened, hitboxes 0 and 1 of 2 (angle 93, base 24), a wait of 2, then
+// command 16 sub-op 0 and `04000006` `10000000` `00000000`. What the game does with them, read at doldecomp master
+// 598987c:
+// - The pillar is made at process 14 by its bolt's landing -- it_2725_Logic23_DmgDealt or _Clanked (it/kinds/
+//   itnesspkfire.c), run from Item_8026A294, at the bolt's position + 3 in y -- after process 13's collisions have pushed
+//   the bolt's hit into its owner's queue (Fighter_procAttackColl; ftColl_80078998). That order across objects is
+//   inferred from each proc's s_link, the scheduler not read, and whether process 14's own pushes
+//   (Fighter_procCollResolve, ftColl_8007BE3C) run before the bolt's Item_8026A294 is not read. The pillar copies the
+//   bolt's attack id and instance (it_8027B0C4, it/it_279C.c). Its hitboxes are staled as the script makes them
+//   (it_802790C0, it_80272460), and one made after process 11 is only placed on its first frame (it_8027129C): so a
+//   pillar lands nothing on the frame it is made, and its 3 is staled with that frame's process-13 pushes in the queue.
+// - Item_80268E5C runs the script's first step at once (it_802799E4, it/itanimlist.c), which takes the frame speed, 1.0
+//   (it/item.c), off the timer before frame 0's commands run, and Command_01 adds the wait: the timer stands at 8 after
+//   the pillar is made, so the 2s the disc reader prints at script frame 9 are made on its 8th step after that frame,
+//   at process 1, before that frame's collisions.
+// - Command 16 sub-op 0 is three words (it_8027978C), so the wait of 6 and the loop's close are taken as its arguments:
+//   the loop never closes, and the 2s are made once and kept, staled as the queue stood then.
+// - The script and the pillar's life timer (itNesspkfirepillar_UnkMotion0_Anim, 1 a step) run only while it is not
+//   frozen (Item_80269528's flags.x9). Hit, it freezes, and Logic24_DmgReceived takes 3 times xC9C -- the damage it has
+//   taken in all, which OnTakeDamageThink adds each hit to -- off the timer, at least 1 left. It also stood still for 4
+//   frames from a Marth's Counter catching its hit, measured in scratch (three such stands in two of six games probed,
+//   the review's .cache/debug/pkc-rev-stands.txt); the decomp's other freezes -- on dealing damage, clanking or hitting a
+//   shield (Item_8026A294's xCA8 under flags.xC, ItemAttr x1_5, and xCC0) -- were not read; and a hit it lands on a
+//   fighter, a Counter's catch aside, does not freeze it, going by its timers in those six games -- every stand there
+//   follows a hit it took (62) or a Counter's catch (12) -- stands not counted by cause over the 148 pillars below. So its
+//   clock is the count of its frames on which the replay's expirationTimer fell -- but not a fall of a whole multiple of
+//   3 straight after a stand or a hit, a hit taken while frozen, its step not run. A clamp to 1 straight after a stand
+//   is counted only where its fall is no multiple of 3: 20220630T004358 pillar #22 f4322 (6 -> 1) is, pillar #1 f194
+//   (10 -> 1) is not; both are long past clock 8, and whether the step ran is not read on either (pkf-critic-timer.txt).
+//   No fall of a multiple of 3 straight after a fall above 1 was seen: of the nine over the 148 pillars below, six
+//   follow a stand (pkf-critic-timer.txt) and three a fall of 1 (the review's .cache/debug/pkc-rev-rehit.txt). So the
+//   exemption after a hit, added on the review's reading after the arm below was measured with the exemption after a
+//   stand alone, changes no count over these pillars; .cache/full-pkcd measures the clock as built.
+// - A bolt that lands is gone (DmgDealt, Clanked, HitShield and Absorbed all return true), but its landing runs only
+//   where xC34 = (int) the scaled damage (ftColl_80077C60, ft/ftcoll.c), or xC4C, is set (Item_8026A294). A hit that
+//   truncates to 0 leaves the bolt flying and makes no pillar: a 2 truncates only on a held fighter (unheld, even at the
+//   stale floor 0.55, it is 1.1), held and halved at any factor under 1 -- the DamageIce scale (ftCommonData x714) and
+//   the victim's x182C not read. So does a tip hit, whose
+//   branch (coll_distance under ftCommonData x7A8) never writes xC34; it lands 1, and is not fitted here.
+// So by its clock at the hit (pillarFigure): 0, the bolt that made it landing on this frame, its 2 at the pillar's spawn
+// factors; 1 to 7, the 3 at the factor after the first frame's pushes, or now; 8 or more, the 2 at the factor of the frame
+// the clock reached 8, or now. And a bolt still flying where it hit is fitted only at a 2 under 1 (boltUnderOne, in exact
+// damage). Measured over the 148 pillars of the 89 Ness games of D:/Slippi/doubles, isolated hits, the truth the record's
+// attacker where the replay carries one, else lastHitBy, in pkf-age-census.txt, and lastHitBy alone in
+// pkf-critic-census.txt (the investigation's scratch, whose censuses count every fall of the timer, one past this clock
+// after each 3k fall straight after a stand; D:/Slippi/2026-10 has no Ness): every isolated hit at clock 1-7, 89, is 3
+// times the factor
+// after the first frame, none needing the factor before it (.cache/debug/pkf-age-census.txt: 85 fit only the factor
+// after it or now, 4 all three); the three at clock 7 are 3s, the 58 at clock 8 are 2s, and the six at clock 0 are 2
+// times a factor (pkf-critic-census.txt); the timers make 13,814 falls of 1 and 296 stands, and of the 47 falls above 1,
+// 35 are 1 + 3k, 5 are 3k straight after a stand and 7 end at 1 (pkf-critic-timer.txt); and 136 of 136 bolts gone
+// before their time beside a new pillar of their owner's show it at the bolt's position a frame's velocity on, + 3 in y
+// (pkf-critic-bolt-end.txt). The switch at 8 was measured before it was read: eb894c8's census over 636 credited pillar
+// hits gave 3 at ages 1-7 and 2 from 8, its age the frames since the pillar first shows
+// (.cache/debug/wf-ndl-f398-pillar-census.txt). Counting every fall of the timer in place of this clock changed no
+// answer (.cache/debug/pkf-critic-walk-PBuX.txt the same as -PBu.txt). 20220614T214339 f4451, unscored (lastHitBy 6):
+// a Fox held by a Sheik took 0.91, fround(2 x 0.91) halved, freezing 3, the Ness's bolt 7.8 units off on the frame before (5.9 on f4451) and flying on -- listed to f4454 and gone
+// on f4455 with 2 left on its timer, no pillar made and nobody hurt, what removed it not read -- his currentComboCount
+// rising 0 to 1, the Sheik's lastAttackLanded standing at 0 until her pummel landed at f4458: the Ness's by hand,
+// corroborated, not proven, for with that push in his queue his dash attack at f4611 (5 x 1.00) and PK Thunder at f5539
+// (8 x 0.98) fit exactly. Counted in scratch before it was built (.cache/debug/pkf-critic-ra.mjs, built from eb894c8 by
+// pkf-critic-make-ra.cjs, re-asking every row of .cache/answers-ndvd and answers-older-ndvd in the 89 Ness games, 15,846
+// hits, blinded as each harness blinds), then measured (SDS_EXPERIMENTS=pkfire-pillar-clock,pkfire-bolt-under-one:
+// .cache/full-pkc, full-new-pkc and precision-*-pkc.txt against their ndvd arms, both scored sets and the older replays,
+// every answer compared, each changed answer re-run under each switch alone, .cache/debug/attr-pkc/join.txt), the two
+// giving the same 38 hits. The pillar's
+// clock alone: f398 fixed, P2 by exact damage to P3 by the landed signature; five open hits answered, each the truth's
+// (20220630T004713 f9254 and f9270, 20220630T005716 f10150, 20220701T212924 f7034 and f7050); and 29 right answers moved
+// to exact damage, the same player each -- 12 from projectile proximity, 11 from the item rule (two of them the scoreable
+// set's, 20250412T203440 f5760 and f5766), two each from move timing, the needle rule and the contested signature. The
+// bolt under 1 alone: f4451 from the Sheik by pairing to the Ness by exact damage, and f4611 and f5539 moved to exact
+// damage by its push, from move timing and the item rule, the same player. Nothing anywhere turned wrong or open, and the
+// second set did not change. Made the default (.cache/full-pkcd, full-new-pkcd and precision-*-pkcd.txt, every answer
+// the same as the pkc arms', the clock's exemption after a hit included). SDS_NO_PKFIRE_PILLAR_CLOCK=1 and
+// SDS_NO_PKFIRE_BOLT_UNDER_ONE=1 turn them off.
+// Not built. In the critic's scratch: a newborn pillar read as nothing in place of its bolt's 2, which moved 140 right
+// answers beside the same six fixes (146 changed against the built reading's 35; pkf-critic-walk-PN.txt); and the bolt's
+// 2 wherever it is gone on the frame, which on top of the newborn pillar's changed nothing (pkf-critic-walk-PB.txt the
+// same as -PBu.txt). In the age investigator's (.cache/debug/pkf-age-cost-*.txt), not re-run: the factor of the frame
+// the 2s were made alone, without the queue as it stands now (arm C), which turned 20220630T004358 f4301 open, a push the
+// rebuilt queue makes late; the pillar's factor by the bolt's own attack id, as it_8027B0C4 copies it (arm D), six more
+// moves than arm B, whose newborn pillar is read as nothing, and no fix (src/staleMoves.mjs's spawn record keys a pillar
+// to the Ness's move on its first frame); and the bolt's 2 for any bolt still listed (arm E), which reads bolts the
+// decomp says did not land. In the bolt investigator's (pkf-bolt-arm-bounce.log against -landed.log): a bolt bounced off
+// a shield, which rests on itColl_BounceOffShield's return value, not read, and reached one hit, right before and after.
+const PK_FIRE_BOLT_ITEM = 66;
+const PK_FIRE_PILLAR_ITEM = 67;
+const PK_FIRE_BOLT_FLYING = 0;
+const PK_FIRE_BOLT_DAMAGE = 2;
+const PILLAR_FIRST_DAMAGE = 3;
+const PILLAR_LATER_DAMAGE = 2;
+const PILLAR_LATER_CLOCK = 8;
+function pillarClockOn() { return process.env.SDS_NO_PKFIRE_PILLAR_CLOCK !== "1"; }
+function boltUnderOneOn() { return process.env.SDS_NO_PKFIRE_BOLT_UNDER_ONE !== "1"; }
+/** A pillar's clock at frameNumber -- its steps since the frame it was made -- and the frame it reached 8 (madeLater). */
+function pillarClock(frames, spawnFrame, frameNumber, spawnId) {
+  const at = (t) => frames[t]?.items?.find((it) => it.spawnId === spawnId);
+  let clock = 0;
+  let madeLater = null;
+  for (let t = spawnFrame + 1; t <= frameNumber; t++) {
+    const now = at(t);
+    const was = at(t - 1);
+    if (!now || !was) break;
+    let fell = now.expirationTimer == null || was.expirationTimer == null || now.expirationTimer < was.expirationTimer;
+    // Frozen at t where the frame before was a stand or a hit, its freeze set at process 14 and still running at t's
+    // process 1.
+    const stood = t - 2 >= spawnFrame ? at(t - 2) : null;
+    const frozen = stood && stood.expirationTimer != null && was.expirationTimer != null && (stood.expirationTimer === was.expirationTimer || stood.expirationTimer - was.expirationTimer > 1);
+    if (fell && frozen) {
+      const hits = (was.expirationTimer - now.expirationTimer) / 3;
+      if (Math.abs(hits - Math.round(hits)) < 1e-6) fell = false;
+    }
+    if (fell && ++clock === PILLAR_LATER_CLOCK) madeLater = t;
+  }
+  return { clock, madeLater };
+}
+/**
+ * A Ness's pillar's figures and factors at frameNumber, by its clock (pillarClock), or null where the reading is off or
+ * the item is no pillar: its bolt's 2 at the spawn's factors on the frame it is made, its 3 for its first 7 steps, its 2s
+ * from its 8th, each staled as the queue stood when it was made or as it stands now.
+ */
+function pillarFigure(frames, frameNumber, item, spawn, factors, playerIndices, characterByIndex, owner) {
+  if (!pillarClockOn() || item?.typeId !== PK_FIRE_PILLAR_ITEM || !spawn || infoFor(characterByIndex?.get(owner))?.name !== "Ness") return null;
+  const { clock, madeLater } = pillarClock(frames, spawn.frame, frameNumber, item.spawnId);
+  if (clock === 0) return { figures: [PK_FIRE_BOLT_DAMAGE], factors };
+  const later = clock >= PILLAR_LATER_CLOCK;
+  return {
+    figures: [later ? PILLAR_LATER_DAMAGE : PILLAR_FIRST_DAMAGE],
+    factors: [
+      staleMoves.factorAt(frames, later ? madeLater : spawn.frame + 1, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+    ].filter((f) => f !== null),
+  };
+}
 function projectileDamages(characterName, typeId, spawnMoveId, item = null, throwSpeed = null) {
   if (item && bombFigure(characterName, typeId)) return bombDamages(item, throwSpeed);
   const samus = characterName === "Samus" ? samusProjectileDamage(item) : null;
@@ -7053,6 +7204,16 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
           if (needleNotCredited(frames, frameNumber, victimIndex, listedBefore ? item : null, after ? after.positionX : item.positionX + (item.velocityX ?? 0))) continue;
         }
       }
+      // Not built: a PK Fire bolt or pillar ruled out by its victim's launch, as a needle is above. The boxes launch at 80
+      // (the bolt), 90 and 93 (the pillar), and a launch from rest, or replacing one whose hit was at most 5 frames back
+      // outside hitlag, lies at exactly 80, 87 or 90 on 432 of 432 such hits whose lastHitBy names the item's owner, the
+      // owner not frozen afresh on the frame; of the 5 where he was, 4 lie off all three, his own hitbox credited
+      // (inferred). The rows are frozen victims, up to 3.01 damage, launched at 0.05 or more, not a needle's launch; 93
+      // reads 87 folded to x >= 0 (the critic's scratch, .cache/debug/pkf-critic-angle-pop.txt, the 89 Ness games, 29 Oct
+      // 2026). Alone it fixed 20220629T232706 f398 and moved 11 right answers to exact damage (pkf-critic-walk-A.txt); on
+      // top of the pillar's clock and the bolt's landing (PKC_BOLT=landed, which measures the same as the bolt under 1:
+      // pkf-critic-walk-PB.txt the same as -PBu.txt) it changed nothing (pkf-critic-walk-PBA.txt the same as -PB.txt), so
+      // it measures equal and was not built.
       // An item with no single figure can still be ruled in. Where what the victim lost falls inside what that item
       // can deal, it could have been the one, so the damage is no longer
       // evidence for anybody else and the hit is left to the item rules,
@@ -7143,7 +7304,11 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         continue;
       }
       const boomerang = boomerangOn() && BOOMERANG_DAMAGE[item.typeId] && (info.name === "Link" || info.name === "Young Link");
-      if (!PROJECTILE_DAMAGES[info.name]?.[item.typeId] && !(info.name === "Samus" && samusProjectileDamage(item)) && !boomerang) continue;
+      // A PK Fire bolt flying on the frame before and still listed on this one made no pillar. It may still have landed:
+      // a hit that truncated to 0, fitted here, or a tip hit, not fitted (PK_FIRE_BOLT_ITEM, above projectileDamages;
+      // SDS_NO_PKFIRE_BOLT_UNDER_ONE=1).
+      const boltUnderOne = boltUnderOneOn() && info.name === "Ness" && item.typeId === PK_FIRE_BOLT_ITEM && item.state === PK_FIRE_BOLT_FLYING && earlier.has(item.spawnId) && !vanished;
+      if (!PROJECTILE_DAMAGES[info.name]?.[item.typeId] && !(info.name === "Samus" && samusProjectileDamage(item)) && !boomerang && !boltUnderOne) continue;
       if (vanished && item.expirationTimer <= ITEM_NATURAL_EXPIRY_THRESHOLD) continue;
       if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) continue;
       if (reflections(frames, frameNumber, item.spawnId, owner) > 0) continue;
@@ -7173,6 +7338,11 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         if (factors.some((factor) => { const dealt = boomerangDamage(item, factor); return dealt !== null && Math.abs(dealt * scale - damage) <= EXACT_DAMAGE_TOLERANCE; })) fits.add(owner);
         continue;
       }
+      if (boltUnderOne) {
+        const scale = held ? HELD_DAMAGE_SCALE : 1;
+        if (factors.some((factor) => { const dealt = Math.fround(PK_FIRE_BOLT_DAMAGE * factor) * scale; return dealt < 1 && Math.abs(dealt - damage) <= EXACT_DAMAGE_TOLERANCE; })) fits.add(owner);
+        continue;
+      }
       // A bomb held the frame before and thrown on this one lands at its thrower's speed (throwSpeedOf).
       const bombThrow = BOMB_CONTACT[item.typeId] != null && item.state === BOMB_HELD && nowById.get(item.spawnId) && nowById.get(item.spawnId).state !== BOMB_HELD ? throwSpeedOf(frames, frameNumber, owner, characterByIndex, item.typeId) : null;
       // A Samus bomb that has bounced deals its touch as the bounces re-made it, in place of 4 at a factor -- but not one
@@ -7184,7 +7354,9 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
           continue;
         }
       }
-      if (damageFitsExactly(damage, projectileDamages(info.name, item.typeId, spawn.moveId, item, bombThrow), bombUnstaled(item, bombThrow) ? [...factors, 1] : factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+      // A PK Fire pillar's figure by its own clock (pillarFigure; SDS_NO_PKFIRE_PILLAR_CLOCK=1).
+      const pillar = pillarFigure(frames, frameNumber, item, spawn, factors, playerIndices, characterByIndex, owner);
+      if (damageFitsExactly(damage, pillar ? pillar.figures : projectileDamages(info.name, item.typeId, spawn.moveId, item, bombThrow), pillar ? pillar.factors : bombUnstaled(item, bombThrow) ? [...factors, 1] : factors, held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
     }
     // Several of one owner's flames on one frame (KOOPA_FLAME_ITEM, above): n of those whose own hitbox, swept over the
     // frame, reached the victim, each the flame's 2 at a factor of its breath, and the victim's freeze one flame's
@@ -7508,12 +7680,17 @@ function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, c
     if (!info) continue;
     const spawn = staleMoves.spawnOf(frames, start, playerIndices, characterByIndex, item.spawnId);
     if (!spawn || spawn.owner !== owner) continue;
-    const bases = projectileDamages(info.name, item.typeId, spawn.moveId, item);
+    let bases = projectileDamages(info.name, item.typeId, spawn.moveId, item);
     if (!bases) continue;
-    const factors = [
+    let factors = [
       staleMoves.factorAt(frames, spawn.frame, start, playerIndices, characterByIndex, owner, spawn.moveId),
       staleMoves.factor(frames, start, playerIndices, characterByIndex, owner, spawn.moveId),
     ].filter((f) => f !== null);
+    const pillar = pillarFigure(frames, start, item, spawn, factors, playerIndices, characterByIndex, owner);
+    if (pillar) {
+      bases = pillar.figures;
+      factors = pillar.factors;
+    }
     const scale = held ? HELD_DAMAGE_SCALE : 1;
     if (bases.some((base) => (bombUnstaled(item) ? [...factors, 1] : factors).some((factor) => Math.abs(itemTipDamage(base, factor, scale) - damage) <= EXACT_DAMAGE_TOLERANCE))) owners.add(owner);
   }
