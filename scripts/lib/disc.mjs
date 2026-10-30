@@ -17,8 +17,9 @@
 //   - The executable is a DOL: seven text and eleven data sections, their file offsets at 0x00, their load addresses at
 //     0x48 and their sizes at 0x90, so a memory address the decomp names (config/GALE01/symbols.txt) is read off the disc
 //     by finding the section it falls in.
-// The disc and DOL layouts are the formats' own, and no source for them is recorded here; what bears them out is what
-// they read: every file the readers ask for, found by name, and the 341 animations of the executable's common
+// The disc and DOL layouts are the formats' own, as the GameCube's homebrew and emulation community documents them
+// publicly -- acknowledged as that in README.md, "Sources and acknowledgements" (30 Oct 2026), no one document named as
+// their source. What bears them out is what they read: every file the readers ask for, found by name, and the 341 animations of the executable's common
 // motion-state table matching the decomp's ftmotionstates.c one for one (.cache/debug/geo-states-check.mjs, 30 Oct 2026).
 //
 // The disc is the user's own dump (CLAUDE.md, "Data sources"); SDS_ISO names another.

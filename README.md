@@ -690,6 +690,11 @@ each figure in the code or in `OUTSTANDING.md` names what it was read off.
   whose animation, matrix, quaternion and collision code `scripts/lib/geometry.mjs` follows
   to pose a fighter and test a hit; its symbol map, by which addresses are read off the
   executable; and two motion-state tables extracted from it (below).
+- **The GameCube's format documentation**: the disc image's header and file table and the
+  executable's (DOL) layout, which `scripts/lib/disc.mjs` and the other disc readers walk,
+  as the console's homebrew and emulation community has documented them publicly (YAGCD,
+  "Yet Another GameCube Documentation", among them). No one document is named as the
+  source, and nothing of any is copied.
 - **Project Slippi**: slippi-js, the replay parser this builds on and whose move data is
   vendored; the Slippi wiki's replay specification (`SPEC.md`); and slippi-ssbm-asm,
   Slippi's recording code, read to learn which game field each replay field records.
