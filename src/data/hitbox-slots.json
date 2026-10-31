@@ -1,0 +1,706 @@
+{
+  "source": "Read off the disc (GALE01, v1.02, the user's own dump) by scripts/read-hitbox-slots.mjs, through scripts/extract-hitboxes.mjs's walk of each subaction script: every command that touches a hitbox slot -- 11 create, 12 set damage, 13 set size, 15 remove, 16 clear, 19 set a script variable (ft/ftaction.c's handler table at doldecomp/melee master 598987cf347c125c7416517af18bf5c1dc3f15a1) -- in the order the script runs them, loops, subroutines and gotos walked.",
+  "read": "2026-10-31",
+  "convention": "`frame` is the frame the command runs on as src/data/framedata-disc.json counts its windows, the replay's actionStateCounter: a command at f has run, on the frame whose counter reads f, before that frame's hits are checked; -1 runs as the state is entered. A create's fields are scripts/extract-hitboxes.mjs's; `slot` is the command's hitbox id, `group` its hit group.",
+  "note": "`states` maps each state whose script touches a slot to its subaction (the executable's motion-state tables, scripts/lib/geometry.mjs's animationOf). `attributes` are Ness's ext_attr +0xAC, +0xB0 and +0xB4 (ftNessAttributes, ftNess/types.h at the same commit), the base checked by his weight at co_attrs +0x88. `end` is the frame the walk stopped on, `loopsBackAt` the frame a goto took it back from, if one did.",
+  "characters": {
+    "Ness": {
+      "file": "PlNs.dat",
+      "attributes": {"yoyoChargeDuration":60,"yoyoDamageMul":350,"yoyoRehitRate":30},
+      "states": {"20":12,"23":14,"27":18,"28":19,"44":46,"45":47,"46":48,"50":52,"51":53,"52":54,"53":55,"54":56,"55":57,"56":58,"57":59,"60":62,"63":66,"64":67,"65":68,"66":69,"67":70,"68":71,"69":72,"87":177,"88":178,"89":179,"90":180,"91":181,"120":108,"121":109,"122":110,"123":111,"124":112,"125":113,"126":114,"127":115,"128":116,"129":117,"130":118,"131":119,"132":120,"133":121,"134":122,"135":123,"136":124,"137":125,"138":126,"139":127,"140":128,"141":129,"142":130,"143":131,"144":134,"154":144,"155":145,"156":146,"157":147,"187":187,"195":195,"212":242,"213":242,"214":243,"215":243,"217":245,"222":250,"236":44,"256":221,"257":222,"290":285,"291":284,"341":62,"342":66,"343":295,"344":296,"345":67,"346":297,"347":298,"361":312,"365":316},
+      "subactions": {
+        "12": {"name": "Dash", "end": 14, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":0,"op":"var","index":0,"value":0},
+          {"frame":14,"op":"var","index":0,"value":1}
+        ]},
+        "14": {"name": "RunBrake", "end": 14, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":0,"op":"var","index":0,"value":1},
+          {"frame":14,"op":"var","index":0,"value":0}
+        ]},
+        "18": {"name": "JumpAerialF", "end": 30, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"var","index":0,"value":0},
+          {"frame":30,"op":"var","index":0,"value":1}
+        ]},
+        "19": {"name": "JumpAerialB", "end": 30, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"var","index":0,"value":0},
+          {"frame":30,"op":"var","index":0,"value":1}
+        ]},
+        "44": {"name": "EscapeAir", "end": 30, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":30,"op":"var","index":0,"value":1}
+        ]},
+        "46": {"name": "Attack11", "end": 20, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":3,"op":"create","slot":0,"group":0,"damage":3,"angle":361,"knockbackGrowth":50,"baseKnockback":8,"weightSetKnockback":0,"size":3.515625,"bone":11,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":1,"group":0,"damage":3,"angle":361,"knockbackGrowth":50,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":10,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":2,"group":0,"damage":3,"angle":361,"knockbackGrowth":50,"baseKnockback":8,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":0,"yOffset":3.125,"zOffset":1.171875,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"clear"}
+        ]},
+        "47": {"name": "Attack12", "end": 20, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":3,"op":"create","slot":0,"group":0,"damage":2,"angle":70,"knockbackGrowth":50,"baseKnockback":8,"weightSetKnockback":0,"size":3.3203125,"bone":33,"xOffset":0,"yOffset":0,"zOffset":0.53125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":1,"group":0,"damage":2,"angle":70,"knockbackGrowth":50,"baseKnockback":8,"weightSetKnockback":0,"size":2.9921875,"bone":32,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"clear"}
+        ]},
+        "48": {"name": "Attack13", "end": 30, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":6,"op":"create","slot":0,"group":0,"damage":4,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":2.49609375,"bone":56,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":6,"op":"create","slot":1,"group":0,"damage":4,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":4.65625,"bone":58,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"damage","slot":0,"damage":4},
+          {"frame":8,"op":"damage","slot":1,"damage":4},
+          {"frame":8,"op":"size","slot":0,"size":0.70308},
+          {"frame":8,"op":"size","slot":1,"size":1.09368},
+          {"frame":10,"op":"clear"}
+        ]},
+        "52": {"name": "AttackDash", "end": 40, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":5,"angle":0,"knockbackGrowth":70,"baseKnockback":60,"weightSetKnockback":60,"size":3.515625,"bone":0,"xOffset":7.8125,"yOffset":4.6875,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":false},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":5,"angle":100,"knockbackGrowth":70,"baseKnockback":60,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":7.8125,"yOffset":4.6875,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":false,"hitAerial":true},
+          {"frame":8,"op":"create","slot":2,"group":0,"damage":5,"angle":361,"knockbackGrowth":100,"baseKnockback":18,"weightSetKnockback":0,"size":4.6875,"bone":0,"xOffset":5.859375,"yOffset":4.6875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"clear"},
+          {"frame":15,"op":"create","slot":0,"group":0,"damage":4,"angle":20,"knockbackGrowth":70,"baseKnockback":0,"weightSetKnockback":60,"size":3.90625,"bone":0,"xOffset":17.578125,"yOffset":4.6875,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":16,"op":"clear"},
+          {"frame":22,"op":"create","slot":0,"group":0,"damage":4,"angle":100,"knockbackGrowth":100,"baseKnockback":70,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":24.21875,"yOffset":4.6875,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":23,"op":"clear"}
+        ]},
+        "53": {"name": "AttackS3Hi", "end": 35, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":12,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":2.9921875,"bone":55,"xOffset":0,"yOffset":0,"zOffset":0.6640625,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":12,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":3.90625,"bone":56,"xOffset":0,"yOffset":0,"zOffset":2.7734375,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"clear"}
+        ]},
+        "54": {"name": "AttackS3HiS", "end": 35, "loopsBackAt": -1, "truncated": false, "commands": [
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":12,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":2.9921875,"bone":55,"xOffset":0,"yOffset":0,"zOffset":0.6640625,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":12,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":3.90625,"bone":56,"xOffset":0,"yOffset":0,"zOffset":2.7734375,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"clear"}
+        ]},
+        "55": {"name": "AttackS3S", "end": 35, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":2.9921875,"bone":55,"xOffset":0,"yOffset":0,"zOffset":0.6640625,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":3.90625,"bone":56,"xOffset":0,"yOffset":0,"zOffset":2.7734375,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"clear"}
+        ]},
+        "56": {"name": "AttackS3LwS", "end": 35, "loopsBackAt": -1, "truncated": false, "commands": [
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":2.9921875,"bone":55,"xOffset":0,"yOffset":0,"zOffset":0.6640625,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":3.90625,"bone":56,"xOffset":0,"yOffset":0,"zOffset":2.7734375,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"clear"}
+        ]},
+        "57": {"name": "AttackS3Lw", "end": 35, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":2.9921875,"bone":55,"xOffset":0,"yOffset":0,"zOffset":0.6640625,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":3.90625,"bone":56,"xOffset":0,"yOffset":0,"zOffset":2.7734375,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"clear"}
+        ]},
+        "58": {"name": "AttackHi3", "end": 32, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":5,"op":"create","slot":0,"group":0,"damage":7,"angle":96,"knockbackGrowth":126,"baseKnockback":42,"weightSetKnockback":0,"size":5.859375,"bone":11,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":1,"group":0,"damage":7,"angle":96,"knockbackGrowth":126,"baseKnockback":42,"weightSetKnockback":0,"size":5.859375,"bone":33,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":10,"op":"clear"}
+        ]},
+        "59": {"name": "AttackLw3", "end": 14, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":3,"op":"create","slot":0,"group":0,"damage":3,"angle":0,"knockbackGrowth":50,"baseKnockback":4,"weightSetKnockback":0,"size":3.515625,"bone":56,"xOffset":0,"yOffset":0,"zOffset":4.296875,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":1,"group":0,"damage":3,"angle":0,"knockbackGrowth":50,"baseKnockback":4,"weightSetKnockback":0,"size":2.34375,"bone":55,"xOffset":0,"yOffset":0,"zOffset":1.5625,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":2,"group":0,"damage":3,"angle":0,"knockbackGrowth":50,"baseKnockback":4,"weightSetKnockback":0,"size":2.734375,"bone":4,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":6,"op":"clear"},
+          {"frame":8,"op":"var","index":0,"value":1}
+        ]},
+        "62": {"name": "AttackS4", "end": 50, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":16,"op":"var","index":0,"value":1},
+          {"frame":16,"op":"create","slot":0,"group":0,"damage":18,"angle":361,"knockbackGrowth":62,"baseKnockback":50,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":4.296875,"yOffset":3.515625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":16,"op":"create","slot":1,"group":0,"damage":20,"angle":361,"knockbackGrowth":62,"baseKnockback":50,"weightSetKnockback":0,"size":2.9296875,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":16,"op":"create","slot":2,"group":0,"damage":22,"angle":361,"knockbackGrowth":62,"baseKnockback":50,"weightSetKnockback":0,"size":3.125,"bone":42,"xOffset":0,"yOffset":4.4921875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":16,"op":"create","slot":3,"group":0,"damage":24,"angle":361,"knockbackGrowth":62,"baseKnockback":50,"weightSetKnockback":0,"size":3.3203125,"bone":42,"xOffset":0,"yOffset":8.984375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":18,"op":"var","index":0,"value":0},
+          {"frame":18,"op":"clear"}
+        ]},
+        "66": {"name": "AttackHi4", "end": 49, "loopsBackAt": 15, "truncated": false, "commands": [
+          {"frame":5,"op":"var","index":1,"value":1},
+          {"frame":12,"op":"create","slot":0,"group":0,"damage":9,"angle":70,"knockbackGrowth":80,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":61,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":0,"group":0,"damage":6,"angle":80,"knockbackGrowth":45,"baseKnockback":60,"weightSetKnockback":0,"size":2.34375,"bone":61,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":32,"op":"clear"},
+          {"frame":38,"op":"var","index":0,"value":1},
+          {"frame":38,"op":"var","index":1,"value":2}
+        ]},
+        "67": {"name": "AttackLw4", "end": 59, "loopsBackAt": 13, "truncated": false, "commands": [
+          {"frame":8,"op":"var","index":1,"value":1},
+          {"frame":12,"op":"create","slot":0,"group":0,"damage":11,"angle":70,"knockbackGrowth":80,"baseKnockback":70,"weightSetKnockback":0,"size":2.34375,"bone":61,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":0,"group":0,"damage":7,"angle":70,"knockbackGrowth":60,"baseKnockback":70,"weightSetKnockback":0,"size":2.34375,"bone":61,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":32,"op":"clear"},
+          {"frame":44,"op":"var","index":0,"value":1},
+          {"frame":44,"op":"var","index":1,"value":2},
+          {"frame":44,"op":"clear"}
+        ]},
+        "68": {"name": "AttackAirN", "end": 36, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":5,"op":"var","index":0,"value":1},
+          {"frame":5,"op":"create","slot":0,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":15,"weightSetKnockback":0,"size":3.125,"bone":33,"xOffset":0,"yOffset":0,"zOffset":0.33203125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":1,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":15,"weightSetKnockback":0,"size":3.125,"bone":11,"xOffset":0,"yOffset":0,"zOffset":0.33203125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":2,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":15,"weightSetKnockback":0,"size":4.296875,"bone":4,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":0,"group":0,"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":33,"xOffset":0,"yOffset":0,"zOffset":0.33203125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":1,"group":0,"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.125,"bone":11,"xOffset":0,"yOffset":0,"zOffset":0.33203125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":2,"group":0,"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.90625,"bone":4,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":24,"op":"clear"},
+          {"frame":27,"op":"var","index":0,"value":0}
+        ]},
+        "69": {"name": "AttackAirF", "end": 40, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"var","index":0,"value":1},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":6.640625,"bone":0,"xOffset":9.375,"yOffset":4.65625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":2,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":5.98828125,"yOffset":4.65625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"},
+          {"frame":11,"op":"create","slot":0,"group":0,"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":6.640625,"bone":0,"xOffset":9.375,"yOffset":4.65625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":1,"group":0,"damage":2,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":5.98828125,"yOffset":4.65625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":14,"op":"clear"},
+          {"frame":14,"op":"create","slot":0,"group":0,"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":6.640625,"bone":0,"xOffset":9.375,"yOffset":4.65625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":14,"op":"create","slot":1,"group":0,"damage":2,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":5.98828125,"yOffset":4.65625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"clear"},
+          {"frame":17,"op":"create","slot":0,"group":0,"damage":3,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":6.640625,"bone":0,"xOffset":9.375,"yOffset":4.65625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":1,"group":0,"damage":2,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":5.98828125,"yOffset":4.65625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":20,"op":"clear"},
+          {"frame":20,"op":"create","slot":0,"group":0,"damage":5,"angle":361,"knockbackGrowth":135,"baseKnockback":24,"weightSetKnockback":0,"size":6.640625,"bone":0,"xOffset":9.375,"yOffset":4.65625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":20,"op":"create","slot":1,"group":0,"damage":5,"angle":361,"knockbackGrowth":135,"baseKnockback":24,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":5.98828125,"yOffset":4.65625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":22,"op":"clear"},
+          {"frame":30,"op":"var","index":0,"value":0}
+        ]},
+        "70": {"name": "AttackAirB", "end": 36, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":10,"op":"var","index":0,"value":1},
+          {"frame":10,"op":"create","slot":0,"group":0,"damage":16,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":3.9921875,"bone":56,"xOffset":0,"yOffset":1.49609375,"zOffset":-0.99609375,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":10,"op":"create","slot":1,"group":0,"damage":16,"angle":361,"knockbackGrowth":100,"baseKnockback":16,"weightSetKnockback":0,"size":4.82421875,"bone":56,"xOffset":0,"yOffset":0.99609375,"zOffset":2.66015625,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"create","slot":0,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.66015625,"bone":56,"xOffset":0,"yOffset":1.49609375,"zOffset":-0.99609375,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"create","slot":1,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":4.4921875,"bone":56,"xOffset":0,"yOffset":0.99609375,"zOffset":2.66015625,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":20,"op":"clear"},
+          {"frame":25,"op":"var","index":0,"value":0}
+        ]},
+        "71": {"name": "AttackAirHi", "end": 42, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"var","index":0,"value":1},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":13,"angle":85,"knockbackGrowth":109,"baseKnockback":13,"weightSetKnockback":0,"size":5.82421875,"bone":24,"xOffset":0,"yOffset":3.328125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"clear"},
+          {"frame":27,"op":"var","index":0,"value":0}
+        ]},
+        "72": {"name": "AttackAirLw", "end": 60, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":20,"op":"var","index":0,"value":1},
+          {"frame":20,"op":"create","slot":0,"group":0,"damage":12,"angle":270,"knockbackGrowth":70,"baseKnockback":90,"weightSetKnockback":0,"size":5.32421875,"bone":56,"xOffset":0,"yOffset":0.78125,"zOffset":0.78125,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":29,"op":"clear"},
+          {"frame":29,"op":"var","index":0,"value":0}
+        ]},
+        "108": {"name": "Swing1", "end": 20, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"create","slot":3,"group":0,"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":4.9921875,"bone":42,"xOffset":0,"yOffset":13.3125,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":4.9921875,"bone":42,"xOffset":0,"yOffset":6.65625,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":2,"group":0,"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":3.328125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"}
+        ]},
+        "109": {"name": "Swing3", "end": 36, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":15,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":15,"weightSetKnockback":0,"size":4.9921875,"bone":42,"xOffset":0,"yOffset":13.3125,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":15,"weightSetKnockback":0,"size":4.9921875,"bone":42,"xOffset":0,"yOffset":6.65625,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":11,"angle":361,"knockbackGrowth":100,"baseKnockback":15,"weightSetKnockback":0,"size":3.328125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"clear"}
+        ]},
+        "110": {"name": "Swing4", "end": 56, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":19,"op":"create","slot":3,"group":0,"damage":15,"angle":361,"knockbackGrowth":100,"baseKnockback":28,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":15,"angle":361,"knockbackGrowth":100,"baseKnockback":28,"weightSetKnockback":0,"size":4.9921875,"bone":42,"xOffset":0,"yOffset":13.3125,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":15,"angle":361,"knockbackGrowth":100,"baseKnockback":28,"weightSetKnockback":0,"size":4.9921875,"bone":42,"xOffset":0,"yOffset":6.65625,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":15,"angle":361,"knockbackGrowth":100,"baseKnockback":28,"weightSetKnockback":0,"size":3.328125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":22,"op":"clear"}
+        ]},
+        "111": {"name": "SwingDash", "end": 40, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":4,"op":"create","slot":3,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":0,"group":0,"damage":13,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":3.328125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":1,"group":0,"damage":12,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":4.32421875,"bone":42,"xOffset":0,"yOffset":6.25,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":2,"group":0,"damage":11,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":4.32421875,"bone":42,"xOffset":0,"yOffset":12.5,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"damage","slot":0,"damage":10},
+          {"frame":8,"op":"damage","slot":1,"damage":8},
+          {"frame":8,"op":"damage","slot":2,"damage":6},
+          {"frame":8,"op":"damage","slot":3,"damage":4},
+          {"frame":12,"op":"clear"}
+        ]},
+        "112": {"name": "Swing1", "end": 11, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"create","slot":3,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":4.4921875,"bone":42,"xOffset":0,"yOffset":6.65625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":4.4921875,"bone":42,"xOffset":0,"yOffset":3.328125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":2,"group":0,"damage":7,"angle":361,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":3.328125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"}
+        ]},
+        "113": {"name": "Swing3", "end": 36, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":12,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":4.4921875,"bone":42,"xOffset":0,"yOffset":6.65625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":12,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":4.4921875,"bone":42,"xOffset":0,"yOffset":3.328125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":12,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":3.328125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":12,"op":"clear"}
+        ]},
+        "114": {"name": "Swing4", "end": 22, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":19,"op":"create","slot":3,"group":0,"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":300,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":20,"angle":34,"knockbackGrowth":105,"baseKnockback":195,"weightSetKnockback":0,"size":3.125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":20,"angle":34,"knockbackGrowth":105,"baseKnockback":200,"weightSetKnockback":0,"size":3.515625,"bone":42,"xOffset":0,"yOffset":2.34375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":20,"angle":34,"knockbackGrowth":105,"baseKnockback":205,"weightSetKnockback":0,"size":3.90625,"bone":42,"xOffset":0,"yOffset":4.6875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":22,"op":"clear"}
+        ]},
+        "115": {"name": "SwingDash", "end": 22, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":4,"op":"create","slot":3,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":0,"group":0,"damage":16,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":3.328125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":1,"group":0,"damage":14,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":4.4921875,"bone":42,"xOffset":0,"yOffset":2.9921875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":2,"group":0,"damage":12,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":4.4921875,"bone":42,"xOffset":0,"yOffset":5.98828125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"damage","slot":0,"damage":10},
+          {"frame":8,"op":"damage","slot":1,"damage":8},
+          {"frame":8,"op":"damage","slot":2,"damage":6},
+          {"frame":22,"op":"clear"}
+        ]},
+        "116": {"name": "Swing1", "end": 11, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"create","slot":3,"group":0,"damage":6,"angle":60,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":6,"angle":60,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":5.859375,"bone":42,"xOffset":0,"yOffset":8.59375,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":6,"angle":60,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":4.6875,"bone":42,"xOffset":0,"yOffset":5.46875,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":2,"group":0,"damage":6,"angle":60,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":2.34375,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"}
+        ]},
+        "117": {"name": "Swing3", "end": 11, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"create","slot":3,"group":0,"damage":13,"angle":60,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":13,"angle":60,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":5.859375,"bone":42,"xOffset":0,"yOffset":8.59375,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":13,"angle":60,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":4.6875,"bone":42,"xOffset":0,"yOffset":5.46875,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":2,"group":0,"damage":13,"angle":60,"knockbackGrowth":100,"baseKnockback":10,"weightSetKnockback":0,"size":2.34375,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"}
+        ]},
+        "118": {"name": "Swing4", "end": 22, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":19,"op":"create","slot":3,"group":0,"damage":18,"angle":60,"knockbackGrowth":100,"baseKnockback":24,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":18,"angle":60,"knockbackGrowth":100,"baseKnockback":24,"weightSetKnockback":0,"size":5.859375,"bone":42,"xOffset":0,"yOffset":8.59375,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":18,"angle":60,"knockbackGrowth":100,"baseKnockback":24,"weightSetKnockback":0,"size":4.6875,"bone":42,"xOffset":0,"yOffset":5.46875,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":18,"angle":60,"knockbackGrowth":100,"baseKnockback":24,"weightSetKnockback":0,"size":2.34375,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":22,"op":"clear"}
+        ]},
+        "119": {"name": "SwingDash", "end": 14, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":4,"op":"create","slot":3,"group":0,"damage":11,"angle":60,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":0,"group":0,"damage":11,"angle":60,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":5.859375,"bone":42,"xOffset":0,"yOffset":8.59375,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":1,"group":0,"damage":11,"angle":60,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":4.6875,"bone":42,"xOffset":0,"yOffset":5.46875,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":2,"group":0,"damage":11,"angle":60,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":2.34375,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"damage","slot":0,"damage":10},
+          {"frame":8,"op":"damage","slot":1,"damage":8},
+          {"frame":8,"op":"damage","slot":2,"damage":6},
+          {"frame":14,"op":"clear"}
+        ]},
+        "120": {"name": "Swing1", "end": 13, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"var","index":0,"value":1},
+          {"frame":8,"op":"create","slot":3,"group":0,"damage":2,"angle":174,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":9,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":2,"angle":174,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":6,"size":5.46875,"bone":42,"xOffset":0,"yOffset":8.59375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":2,"angle":174,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":6,"size":4.6875,"bone":42,"xOffset":0,"yOffset":3.7109375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":2,"group":0,"damage":2,"angle":174,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":9,"size":3.515625,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"clear"}
+        ]},
+        "121": {"name": "Swing3", "end": 36, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"var","index":0,"value":1},
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":7,"angle":160,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":60,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":6,"angle":160,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":60,"size":5.46875,"bone":42,"xOffset":0,"yOffset":8.59375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":6,"angle":160,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":60,"size":4.6875,"bone":42,"xOffset":0,"yOffset":3.7109375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":6,"angle":160,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":60,"size":3.515625,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"clear"}
+        ]},
+        "122": {"name": "Swing4", "end": 24, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"var","index":0,"value":1},
+          {"frame":19,"op":"create","slot":3,"group":0,"damage":12,"angle":120,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":140,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":10,"angle":120,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":140,"size":5.46875,"bone":42,"xOffset":0,"yOffset":8.59375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":10,"angle":120,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":140,"size":4.6875,"bone":42,"xOffset":0,"yOffset":3.7109375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":10,"angle":120,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":140,"size":3.515625,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":24,"op":"clear"}
+        ]},
+        "123": {"name": "SwingDash", "end": 22, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"var","index":0,"value":1},
+          {"frame":4,"op":"create","slot":3,"group":0,"damage":6,"angle":120,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":80,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":2,"group":0,"damage":8,"angle":120,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":80,"size":5.859375,"bone":42,"xOffset":0,"yOffset":8.203125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":1,"group":0,"damage":7,"angle":120,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":80,"size":4.6875,"bone":42,"xOffset":0,"yOffset":3.7109375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":0,"group":0,"damage":6,"angle":120,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":80,"size":3.515625,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"damage","slot":0,"damage":5},
+          {"frame":8,"op":"damage","slot":1,"damage":5},
+          {"frame":8,"op":"damage","slot":2,"damage":4},
+          {"frame":22,"op":"clear"}
+        ]},
+        "124": {"name": "Swing1", "end": 10, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"create","slot":3,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":4.6875,"bone":42,"xOffset":0,"yOffset":7.2265625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":3.125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":2,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":5,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"var","index":0,"value":233},
+          {"frame":10,"op":"clear"}
+        ]},
+        "125": {"name": "Swing3", "end": 36, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":15,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":13,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":4.6875,"bone":42,"xOffset":0,"yOffset":7.2265625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":13,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":3.125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":13,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"var","index":0,"value":232},
+          {"frame":10,"op":"var","index":1,"value":0},
+          {"frame":12,"op":"clear"}
+        ]},
+        "126": {"name": "Swing4", "end": 21, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":19,"op":"create","slot":3,"group":0,"damage":22,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":18,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":4.6875,"bone":42,"xOffset":0,"yOffset":7.2265625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":18,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":3.125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":18,"angle":361,"knockbackGrowth":100,"baseKnockback":12,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"var","index":0,"value":231},
+          {"frame":19,"op":"var","index":1,"value":1},
+          {"frame":21,"op":"clear"}
+        ]},
+        "127": {"name": "SwingDash", "end": 22, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":4,"op":"create","slot":3,"group":0,"damage":12,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":0,"group":0,"damage":16,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":4.6875,"bone":42,"xOffset":0,"yOffset":7.2265625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":1,"group":0,"damage":14,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":3.125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":2,"group":0,"damage":12,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"var","index":0,"value":232},
+          {"frame":8,"op":"damage","slot":0,"damage":10},
+          {"frame":8,"op":"damage","slot":1,"damage":8},
+          {"frame":8,"op":"damage","slot":2,"damage":6},
+          {"frame":22,"op":"clear"}
+        ]},
+        "128": {"name": "Swing1", "end": 11, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":8,"op":"create","slot":3,"group":0,"damage":4,"angle":361,"knockbackGrowth":150,"baseKnockback":5,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":0,"group":0,"damage":4,"angle":361,"knockbackGrowth":150,"baseKnockback":5,"weightSetKnockback":0,"size":3.125,"bone":42,"xOffset":0,"yOffset":4.6875,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":1,"group":0,"damage":4,"angle":361,"knockbackGrowth":150,"baseKnockback":5,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":2.734375,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"create","slot":2,"group":0,"damage":4,"angle":361,"knockbackGrowth":150,"baseKnockback":5,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":8,"op":"var","index":0,"value":286},
+          {"frame":11,"op":"clear"}
+        ]},
+        "129": {"name": "Swing3", "end": 36, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":9,"angle":361,"knockbackGrowth":150,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":7,"angle":361,"knockbackGrowth":150,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":42,"xOffset":0,"yOffset":4.6875,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":7,"angle":361,"knockbackGrowth":150,"baseKnockback":8,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":2.734375,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":7,"angle":361,"knockbackGrowth":150,"baseKnockback":8,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"var","index":0,"value":286},
+          {"frame":10,"op":"var","index":1,"value":0},
+          {"frame":12,"op":"clear"}
+        ]},
+        "130": {"name": "Swing4", "end": 21, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":19,"op":"create","slot":3,"group":0,"damage":12,"angle":361,"knockbackGrowth":150,"baseKnockback":12,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":11,"angle":361,"knockbackGrowth":150,"baseKnockback":12,"weightSetKnockback":0,"size":3.125,"bone":42,"xOffset":0,"yOffset":4.6875,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":11,"angle":361,"knockbackGrowth":150,"baseKnockback":12,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":2.734375,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":11,"angle":361,"knockbackGrowth":150,"baseKnockback":12,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"var","index":0,"value":286},
+          {"frame":19,"op":"var","index":1,"value":1},
+          {"frame":21,"op":"clear"}
+        ]},
+        "131": {"name": "SwingDash", "end": 16, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":4,"op":"create","slot":3,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":8,"weightSetKnockback":0,"size":3.125,"bone":7,"xOffset":0,"yOffset":0,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":3.125,"bone":42,"xOffset":0,"yOffset":4.6875,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":1,"group":0,"damage":6,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":2.734375,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"create","slot":2,"group":0,"damage":6,"angle":361,"knockbackGrowth":70,"baseKnockback":35,"weightSetKnockback":0,"size":1.953125,"bone":42,"xOffset":0,"yOffset":0,"zOffset":0,"element":"lipstick","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":4,"op":"var","index":0,"value":286},
+          {"frame":8,"op":"damage","slot":0,"damage":10},
+          {"frame":8,"op":"damage","slot":1,"damage":8},
+          {"frame":8,"op":"damage","slot":2,"damage":6},
+          {"frame":16,"op":"clear"}
+        ]},
+        "134": {"name": "ItemParasolOpen", "end": 10, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":10,"op":"create","slot":0,"group":0,"damage":4,"angle":80,"knockbackGrowth":40,"baseKnockback":70,"weightSetKnockback":0,"size":4.296875,"bone":42,"xOffset":0,"yOffset":7.421875,"zOffset":0,"element":"slash","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "144": {"name": "ItemScrew", "end": 19, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":-1,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":-1,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":-1,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"clear"},
+          {"frame":1,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"clear"},
+          {"frame":3,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"clear"},
+          {"frame":5,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"clear"},
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"clear"},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"},
+          {"frame":11,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"clear"},
+          {"frame":13,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"clear"},
+          {"frame":15,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"clear"},
+          {"frame":17,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"clear"}
+        ]},
+        "145": {"name": "ItemScrewAir", "end": 19, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":-1,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":-1,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":-1,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"clear"},
+          {"frame":1,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"clear"},
+          {"frame":3,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"clear"},
+          {"frame":5,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"clear"},
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"clear"},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"},
+          {"frame":11,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"clear"},
+          {"frame":13,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"clear"},
+          {"frame":15,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"clear"},
+          {"frame":17,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":77,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":36,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"clear"}
+        ]},
+        "146": {"name": "ItemScrewDamage", "end": 21, "loopsBackAt": 1, "truncated": false, "commands": [
+          {"frame":1,"op":"var","index":0,"value":1},
+          {"frame":1,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"clear"},
+          {"frame":3,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"clear"},
+          {"frame":5,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"clear"},
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"clear"},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"},
+          {"frame":11,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"clear"},
+          {"frame":13,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"clear"},
+          {"frame":15,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"clear"},
+          {"frame":17,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"clear"},
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":21,"op":"clear"}
+        ]},
+        "147": {"name": "ItemScrewDamage", "end": 21, "loopsBackAt": 1, "truncated": false, "commands": [
+          {"frame":1,"op":"var","index":0,"value":1},
+          {"frame":1,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":1,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"clear"},
+          {"frame":3,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":3,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"clear"},
+          {"frame":5,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":5,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"clear"},
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"clear"},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"},
+          {"frame":11,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"clear"},
+          {"frame":13,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":13,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"clear"},
+          {"frame":15,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":15,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"clear"},
+          {"frame":17,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":17,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"clear"},
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":1,"angle":100,"knockbackGrowth":100,"baseKnockback":80,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":-1.171875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":3,"group":0,"damage":1,"angle":130,"knockbackGrowth":100,"baseKnockback":40,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":-5.078125,"yOffset":9.375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":21,"op":"clear"}
+        ]},
+        "177": {"name": "DamageFlyHi", "end": -1, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":30,"weightSetKnockback":0,"size":4.6875,"bone":4,"xOffset":0,"yOffset":2.6640625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":true,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "178": {"name": "DamageFlyN", "end": -1, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":30,"weightSetKnockback":0,"size":4.6875,"bone":4,"xOffset":0,"yOffset":2.6640625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":true,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "179": {"name": "DamageFlyLw", "end": -1, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":30,"weightSetKnockback":0,"size":4.6875,"bone":4,"xOffset":0,"yOffset":2.6640625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":true,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "180": {"name": "DamageFlyTop", "end": -1, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":30,"weightSetKnockback":0,"size":4.6875,"bone":4,"xOffset":0,"yOffset":2.6640625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":true,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "181": {"name": "DamageFlyRoll", "end": -1, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":30,"weightSetKnockback":0,"size":4.6875,"bone":4,"xOffset":0,"yOffset":2.6640625,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":true,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "187": {"name": "DownAttackU", "end": 26, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":20,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":5.46875,"bone":58,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":20,"op":"create","slot":1,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":5.46875,"bone":51,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":20,"op":"create","slot":2,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":-11.71875,"yOffset":4.6875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":20,"op":"create","slot":3,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":5.078125,"bone":0,"xOffset":-3.125,"yOffset":4.6875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":22,"op":"clear"},
+          {"frame":24,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":5.46875,"bone":58,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":24,"op":"create","slot":1,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":5.46875,"bone":51,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":24,"op":"create","slot":2,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":11.71875,"yOffset":4.6875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":24,"op":"create","slot":3,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":5.078125,"bone":0,"xOffset":3.125,"yOffset":4.6875,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":26,"op":"clear"}
+        ]},
+        "195": {"name": "DownAttackD", "end": 27, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":19,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":5.859375,"bone":33,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":1,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":3.515625,"bone":9,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":19,"op":"create","slot":2,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":90,"size":5.078125,"bone":0,"xOffset":-11.71875,"yOffset":5.078125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":21,"op":"clear"},
+          {"frame":25,"op":"create","slot":0,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":5.859375,"bone":33,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":25,"op":"create","slot":1,"group":0,"damage":6,"angle":361,"knockbackGrowth":50,"baseKnockback":80,"weightSetKnockback":0,"size":3.515625,"bone":9,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":25,"op":"create","slot":2,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":90,"size":5.078125,"bone":0,"xOffset":11.71875,"yOffset":5.078125,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":27,"op":"clear"}
+        ]},
+        "221": {"name": "CliffAttackSlow", "end": 58, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":39,"op":"create","slot":0,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":90,"size":2.69921875,"bone":56,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":39,"op":"create","slot":1,"group":0,"damage":10,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":90,"size":4.6875,"bone":58,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":42,"op":"clear"}
+        ]},
+        "222": {"name": "CliffAttackQuick", "end": 37, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":24,"op":"create","slot":0,"group":0,"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":90,"size":4.6875,"bone":58,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":24,"op":"create","slot":1,"group":0,"damage":8,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":90,"size":4.6875,"bone":51,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":24,"op":"create","slot":2,"group":0,"damage":6,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":90,"size":4.6875,"bone":24,"xOffset":0,"yOffset":-2.34375,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":37,"op":"clear"}
+        ]},
+        "242": {"name": "Catch", "end": 9, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":7,"op":"create","slot":0,"group":0,"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.3203125,"bone":0,"xOffset":6.640625,"yOffset":5.078125,"zOffset":0,"element":"catch","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":7,"op":"create","slot":1,"group":0,"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":3.125,"yOffset":5.078125,"zOffset":0,"element":"catch","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"clear"}
+        ]},
+        "243": {"name": "CatchDash", "end": 30, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.3203125,"bone":0,"xOffset":7.8125,"yOffset":5.078125,"zOffset":0,"element":"catch","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":1,"group":0,"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.734375,"bone":0,"xOffset":5.078125,"yOffset":5.078125,"zOffset":0,"element":"catch","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":2,"group":0,"damage":0,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":2.34375,"bone":0,"xOffset":2.34375,"yOffset":5.078125,"zOffset":0,"element":"catch","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":11,"op":"clear"}
+        ]},
+        "245": {"name": "CatchAttack", "end": 16, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":15,"op":"create","slot":0,"group":0,"damage":3,"angle":80,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":30,"size":6.25,"bone":24,"xOffset":0,"yOffset":3.90625,"zOffset":0,"element":"normal","onlyHitGrabbed":true,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":16,"op":"clear"}
+        ]},
+        "250": {"name": "ThrowLw", "end": 30, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":10,"op":"create","slot":0,"group":0,"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":0,"yOffset":1.7578125,"zOffset":-6.25,"element":"fire","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":14,"op":"clear"},
+          {"frame":14,"op":"create","slot":0,"group":0,"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":0,"yOffset":1.7578125,"zOffset":-6.25,"element":"fire","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":18,"op":"clear"},
+          {"frame":18,"op":"create","slot":0,"group":0,"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":0,"yOffset":1.7578125,"zOffset":-6.25,"element":"fire","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":22,"op":"clear"},
+          {"frame":22,"op":"create","slot":0,"group":0,"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":0,"yOffset":1.7578125,"zOffset":-6.25,"element":"fire","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":26,"op":"clear"},
+          {"frame":26,"op":"create","slot":0,"group":0,"damage":1,"angle":361,"knockbackGrowth":100,"baseKnockback":0,"weightSetKnockback":0,"size":3.515625,"bone":0,"xOffset":0,"yOffset":1.7578125,"zOffset":-6.25,"element":"fire","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":30,"op":"clear"}
+        ]},
+        "284": {"name": "", "end": -1, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":8,"angle":70,"knockbackGrowth":70,"baseKnockback":70,"weightSetKnockback":0,"size":5,"bone":0,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "285": {"name": "", "end": -1, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":8,"angle":70,"knockbackGrowth":70,"baseKnockback":70,"weightSetKnockback":0,"size":5,"bone":0,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "295": {"name": "AttackHi4", "end": 13, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":13,"op":"create","slot":0,"group":0,"damage":4,"angle":80,"knockbackGrowth":50,"baseKnockback":20,"weightSetKnockback":0,"size":1.953125,"bone":61,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "296": {"name": "AttackHi4", "end": 49, "loopsBackAt": 14, "truncated": false, "commands": [
+          {"frame":14,"op":"create","slot":0,"group":0,"damage":6,"angle":80,"knockbackGrowth":45,"baseKnockback":60,"weightSetKnockback":0,"size":2.34375,"bone":61,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":32,"op":"clear"},
+          {"frame":38,"op":"var","index":0,"value":1},
+          {"frame":38,"op":"var","index":1,"value":2}
+        ]},
+        "297": {"name": "AttackLw4", "end": 13, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":13,"op":"create","slot":0,"group":0,"damage":4,"angle":80,"knockbackGrowth":50,"baseKnockback":20,"weightSetKnockback":0,"size":1.953125,"bone":61,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true}
+        ]},
+        "298": {"name": "AttackLw4", "end": 59, "loopsBackAt": 14, "truncated": false, "commands": [
+          {"frame":14,"op":"create","slot":0,"group":0,"damage":7,"angle":70,"knockbackGrowth":60,"baseKnockback":70,"weightSetKnockback":0,"size":2.34375,"bone":61,"xOffset":0,"yOffset":0,"zOffset":0,"element":"normal","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":32,"op":"clear"},
+          {"frame":44,"op":"var","index":0,"value":1},
+          {"frame":44,"op":"var","index":1,"value":2},
+          {"frame":44,"op":"clear"}
+        ]},
+        "312": {"name": "SpecialHi", "end": 55, "loopsBackAt": null, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":25,"angle":361,"knockbackGrowth":70,"baseKnockback":60,"weightSetKnockback":0,"size":5.6640625,"bone":0,"xOffset":0,"yOffset":3.515625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":20,"angle":361,"knockbackGrowth":65,"baseKnockback":45,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":0,"yOffset":3.515625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"var","index":0,"value":1},
+          {"frame":36,"op":"clear"}
+        ]},
+        "316": {"name": "SpecialHi", "end": 55, "loopsBackAt": -1, "truncated": false, "commands": [
+          {"frame":-1,"op":"create","slot":0,"group":0,"damage":25,"angle":361,"knockbackGrowth":70,"baseKnockback":60,"weightSetKnockback":0,"size":5.6640625,"bone":0,"xOffset":0,"yOffset":3.515625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"create","slot":0,"group":0,"damage":20,"angle":361,"knockbackGrowth":65,"baseKnockback":45,"weightSetKnockback":0,"size":3.90625,"bone":0,"xOffset":0,"yOffset":3.515625,"zOffset":0,"element":"electric","onlyHitGrabbed":false,"ignoreThrownFighters":false,"hitGrounded":true,"hitAerial":true},
+          {"frame":9,"op":"var","index":0,"value":1},
+          {"frame":36,"op":"clear"}
+        ]}
+      }
+    }
+  }
+}

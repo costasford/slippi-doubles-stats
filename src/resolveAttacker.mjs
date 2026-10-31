@@ -37,6 +37,7 @@ import itemThrowData from "./data/item-throw.json" with { type: "json" };
 import throwReleaseData from "./data/throw-release.json" with { type: "json" };
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS, WEAPON_ITEM_TYPES } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage, isSelfDamage } from "./magnifyingGlass.mjs";
+import { lingeringSlotOn } from "./lingeringHitbox.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -11446,6 +11447,12 @@ const ILLUSION_SPLIT_BOXES = {
 // logged first (ftColl_80076808 marks its group as having hit; lastHitBy names the Sheik), which the split does not
 // read. So any change to which screw boxes the split offers is to be checked against f11533: narrowed to the base-80
 // pair it would turn wrong.
+// Since (31 Oct 2026): the split narrows its opposite credits by the launch (splitLaunch, in resolveViaTwoSourceSplit),
+// which drops the base-80 pair here -- its 80 would have launched the Peach into tumble -- and f11533 is the needle's.
+// The warning stands for a change that offers the base-80 pair alone: the split would then credit the Samus, the launch
+// never asked. And "ftColl_80076808 marks its group" was the investigation's slip: ftColl_80076ED8 marks every slot of the
+// group, and ftColl_80076808 is the clank, shield and grab path (OUTSTANDING.md 2e, "The older replays' last two open
+// hits, read -- shipped").
 // Measured by the harness, with build 2's thirty-two other readings on (.cache/full-b2 against .cache/full-b1d, the
 // second set's and the older replays' runs beside them, every changed answer re-run under each switch alone,
 // .cache/debug/attr-b2/join.txt): alone, 1 open hit answered (20220423T223329 f6132) and 4 right answers moved to
@@ -12017,12 +12024,17 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     // turns it off.
     // Since (29 Oct 2026): f9914 is answered ahead of the split, for the same fighter, by the two-hit launch's
     // direction (resolveViaTwoHitLaunch).
+    // The windows each hitbox has out on the frame, kept for the launch's narrowing (splitLaunch, below): a window can
+    // carry a damage of its own.
+    let windowsOut = () => undefined;
     if (process.env.SDS_NO_SPLIT_BOXES_ON_FRAME !== "1") {
       const windows = getMoveDamageWindows(info.name, state);
       if (windows?.totalFrames) {
         const at = (fromBefore ? counterOneFrameOn(was) : now.actionStateCounter) % windows.totalFrames;
-        const out = boxes.filter((box) => (box.windows ?? []).some((w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1)));
+        const isOut = (w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1);
+        const out = boxes.filter((box) => (box.windows ?? []).some(isOut));
         if (out.length) boxes = out;
+        windowsOut = (box) => (box.windows ?? []).filter(isOut);
       }
     }
     // Only those that can hit the victim's side (hitbox-ground-air, sideForBoxes): 20220413T211542 f4001, a grounded
@@ -12039,12 +12051,12 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     ].filter((f) => f != null);
     const charge = SMASH_MOVE_IDS.includes(moveId) ? (getSmashCharge(info.name, state)?.multiplier ?? 1.3671) : 1;
     const options = [];
-    for (const box of boxes) for (const f of factors) options.push({ lo: halved(Math.fround(box.damage * f), j), box, charge });
+    for (const box of boxes) for (const f of factors) options.push({ lo: halved(Math.fround(box.damage * f), j), box, charge, state, stateFrame, windowsOut: windowsOut(box) });
     if (options.length) hits.set(j, options);
   }
   if (splitProjectiles()) {
     const shots = splitProjectileOptions(frames, frameNumber, victimIndex, playerIndices, characterByIndex, vNow, vWas);
-    for (const [owner, options] of shots) hits.set(owner, [...(hits.get(owner) ?? []), ...options.map((o) => ({ ...o, lo: halved(o.lo, null) }))]);
+    for (const [owner, options] of shots) hits.set(owner, [...(hits.get(owner) ?? []), ...options.map((o) => ({ ...o, lo: halved(o.lo, null), shot: true }))]);
     // Where a projectile is a source and no candidate's one hit deals the whole sum: two hits, whatever the freeze says.
     // And where only fighters' hits are (splitNoneAlone), no source the table cannot hold beside them (splitUnlistedSource).
     const fightersAlone = splitNoneAlone() && !splitUnlistedSource(frames, frameNumber, victimIndex, playerIndices, vWas);
@@ -12056,6 +12068,8 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
   if (electricFreeze && ![...hits.values()].some((options) => options.some((o) => o.box.element === "electric"))) return null;
   const candidates = [...hits.keys()];
   const credited = new Set();
+  // Each split's credit and the option credited, for the launch's narrowing (splitLaunch, below).
+  const creditedPairs = [];
   let splits = 0;
   for (let a = 0; a < candidates.length; a++)
     for (let b = a + 1; b < candidates.length; b++)
@@ -12095,11 +12109,117 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
           // older replays, lastHitBy their truth. And all three are answered ahead of the split since, for the same
           // fighter, by the two-hit launch's direction (resolveViaTwoHitLaunch).
           const nearLarger = process.env.SDS_NO_SPLIT_NEAR_LARGER !== "1" && tie && !exactTie;
-          credited.add(tie && !nearLarger ? (splitTieLower() && exactTie ? Math.min(candidates[a], candidates[b]) : "tie") : kbA > kbB ? candidates[a] : candidates[b]);
+          const credit = tie && !nearLarger ? (splitTieLower() && exactTie ? Math.min(candidates[a], candidates[b]) : "tie") : kbA > kbB ? candidates[a] : candidates[b];
+          credited.add(credit);
+          creditedPairs.push({ credit, option: credit === candidates[a] ? ha : credit === candidates[b] ? hb : null, tied: exactTie, pair: [candidates[a], candidates[b]] });
         }
-  if (!splits || credited.size !== 1 || credited.has("tie")) return null;
+  if (!splits || credited.size !== 1 || credited.has("tie")) {
+    const pick = splitLaunch() && holder == null ? splitLaunchPick(frames, frameNumber, frame, prev, victimIndex, characterByIndex, vNow, vWas, weight, creditedPairs) : null;
+    return pick == null ? null : { index: pick, method: "two-source-split" };
+  }
   const [pick] = credited;
   return { index: pick, method: "two-source-split" };
+}
+
+// Splits that credit different fighters, narrowed by the launch the frame wrote (on by default; SDS_NO_SPLIT_LAUNCH=1
+// turns it off). The game
+// credits the strictly largest knockback in the frame's damage log and writes the launch from that entry's own hitbox and
+// knockback (ftColl_8007A06C, ft/ftcoll.c at doldecomp 598987c: `kb > best_kb.v`, out->kb and out->angle off the best
+// entry; read in scratch, .cache/debug/inv3-f11533-launch/decomp/ftcoll.c), so a split whose credited hit could not have
+// written the recorded launch did not happen. Where the splits credit more than one fighter, the split is open; there, a
+// split is dropped where launchModelFits says no, outright, of its credited hit -- its own hitbox, for a fighter's at its
+// damage as set and the damages of the windows it has out on the frame, a smash charge read on the frame the split read
+// its state on; for a shot's at the whole number of its staled damage (ftColl_80077C60 logs an item's hit with
+// (size_t) raw_dmg, unhalved; 2e, "Samus's missile among the split's sources") -- and kept where it says yes or cannot
+// say, and both of its fighters kept where the split tied. The fighter the splits kept credit is the answer where it is
+// one and one of its splits fits. Not on a held or thrown victim (holder), whose launch the transfer replaces or who is
+// not launched, nor on a launch too small to read.
+//
+// 20221216T173041 f11533 (an older replay, lastHitBy the truth): a Peach took 3.86, freezing 4 -- a Sheik's needle,
+// 3.00, and a Samus's aerial Screw Attack, 0.86, on its counter 18 -- and was launched (-1.09848, 0): the needle's
+// angle-0 hitbox at d 3, percent trunc(48.93) + 3.86, weight 90, knockback 36.616, to the last float bit, replacing the
+// launch of f11529's screw hit outright (under xFC's 10 frames). The screw's two pairs out then are a base-25 box at 140
+// degrees (PlSs.dat subaction 308, slots 0-1, group 0) and a base-80 box at 110 (slots 2-3): the needle out-knocks the
+// first and the second out-knocks the needle, so the split credited both and stood open. A logged 80 would have beaten
+// 36.616 and launched her at 2.40 at 110 degrees into tumble, as f11525's and f11529's lone screw hits did; she went into
+// DamageAir2. So the screw landed a base-25 box. The game tests a fighter's slots in index order and gives the first
+// to meet a hurtbox the log's entry, marking every slot of its group with the victim (ftColl_80078C70, ftColl_80076ED8),
+// and the geometry reader (scripts/lib/geometry.mjs) puts slot 0 in her first: corroboration, not the reading, which is
+// the launch's. The screw's hit was a full one, not a tip -- the Samus froze 3 fresh and the 0.86 landed on the frame,
+// where a tip writes no attacker freeze and lands later (the verifier's reading of ftColl_80076ED8). The residue
+// investigation of 31 Oct 2026 (the launch angle, the geometry angle and their verifier, .cache/debug/inv3-f11533-*).
+//
+// Counted in scratch, not by the harness (.cache/debug/inv3-f11533-launch/walk.mjs over the investigation's prototype):
+// every answer row of every game with answer rows, blinded as each harness blinds -- main 1700-2999, 1,192 games,
+// 208,179 rows; the second set, 295 games, 52,924 rows; the older replays 0-600, 600-1700 and 3000-5356, 3,940 games,
+// 636,329 rows -- the split asked directly, with no holder, of every row passing a superset of its gates, and every
+// split call the chain made logged beside it. Its splits credited more than one fighter on 21 frames. On 20 the launch
+// keeps exactly one fighter's, the truth's every time (6 by the record, 14 by lastHitBy); on 20230107T213315 f7823 the
+// two are an exact knockback tie (a Marth's 7 and a Sheik's 7, 143.5619 each), whose fighters the narrowing keeps both
+// of, so the frame stays open. No untied split crediting a fighter the truth does not name fitted the launch (0 of 150).
+// The chain reached an open split on two rows in all, f11533 and 20220529T204345 f1146 (which the launch rule answers
+// after the split, for the same fighter); the other nineteen of the 21, f7823 among them, are answered ahead of it by
+// the two-hit launch. Where the split credits one fighter, a truth-crediting split fitted the launch on 973 of 976 rows,
+// and on all 21 frames above (994 of 997 together); a split crediting one fighter cannot fit another, so there is no
+// wrong-pick figure to give there. The three misses, none of them read by the narrowing, which asks only where the
+// splits disagree: 20261019T185301 f1413 (the victim frozen the frame before, the old launch not decayed),
+// 20220614T223030 f6141 (the victim charging a Sheik's down smash on its frame 2, which launchModelContext's two-frame
+// test misses) and 20230111T135715 f3876 (a Falco's down smash credited at 112.5 against a launch of 3.854 at about 25
+// degrees; not understood). Re-run in the chain on their games (.cache/debug/inv3-f11533-launch/rch-proto.mjs), the two
+// answers changed: f11533 open -> right, and f1146 from the launch rule to the split, the same player; nothing turned
+// wrong or open. Narrowing every split, where it credited one fighter as well -- the investigation's "strict" -- cost
+// f1413 on the second set, the record scoring it, and is not built. A shot's option carries no angle for the needle or
+// the laser (SPLIT_PROJECTILE_BOXES), so only its speed is read; and no split crediting a fighter the truth does not
+// name has had a shot as its credited hit (each of the 38 shot-credited splits credited the truth and fitted;
+// .cache/debug/inv3-f11533-verify/items.mjs), so the test has never had to drop a shot.
+//
+// Reviewed (31 Oct 2026, .cache/debug/b3-review-split): an exact tie keeps both fighters, where the prototype kept the
+// lower index untested; a shot's d is the plain truncation of its staled float, as the other sources' boxes take it,
+// where the prototype read trunc(lo + 1e-6) -- 5 at 0.79999995 lands 3.9999998, which the game logs as 3; a fighter's
+// hitbox is tested with the windows it has out and its charge read on the split's own frame. As built, the 20 games
+// holding the 21 frames re-run in the chain against build 2's answers (.cache/debug/rch-check3.mjs, 3,863 rows;
+// .cache/debug/b3a-fixed): on, the same two answers changed, f11533 open -> P2 and f1146 the launch rule's P2 -> the
+// split's; off, none.
+// Measured by the harness, with build 3's other reading on (.cache/full-b3 against .cache/full-b2d, the second set's and
+// the older replays' runs beside them, every changed answer re-run under each switch alone, .cache/debug/attr-b3/join.txt):
+// alone, 1 open hit answered (20221216T173041 f11533) and 1 right answer moved to the split from the launch rule, the
+// same player (20220529T204345 f1146); nothing else changed anywhere, and nothing turned wrong or open.
+function splitLaunch() {
+  return process.env.SDS_NO_SPLIT_LAUNCH !== "1";
+}
+function splitLaunchPick(frames, frameNumber, frame, prev, victimIndex, characterByIndex, vNow, vWas, weight, creditedPairs) {
+  if (!launchModelOn()) return null;
+  const measured = Math.hypot(vNow.selfInducedSpeeds?.attackX ?? 0, vNow.selfInducedSpeeds?.attackY ?? 0);
+  if (measured < SILENT_BELOW_SPEED) return null;
+  const kept = new Set();
+  const fitting = new Set();
+  for (const { credit, option, tied, pair } of creditedPairs) {
+    // A tie keeps both fighters. The game credits the hit it logged first (`kb > best_kb.v`), and the lower index the
+    // split gives an exact tie (splitTieLower) is a measured reading the record does not always bear out: on
+    // 20230107T213315 f7823, a Marth's 7 and a Sheik's 7 at 143.5619 each, lastHitBy names the higher. And an equal
+    // knockback launches at an equal speed, which is what launchModelFits reads.
+    if (credit === "tie" || tied || !option) {
+      for (const j of pair) kept.add(j);
+      continue;
+    }
+    const name = infoFor(characterByIndex?.get(credit))?.name;
+    if (!name) {
+      kept.add(credit);
+      continue;
+    }
+    const ctx = launchModelContext(frames, frameNumber, frame, prev, victimIndex, credit, characterByIndex, name, option.shot ? -1 : option.state);
+    // A shot charges nothing. A fighter's smash charge is read on the frame the split read its state on -- the frame
+    // before for a fighter hurt or clanked on the frame -- where launchModelContext reads it there for a hurt one alone.
+    ctx.charge = option.shot ? 1 : smashChargeMultiplier(frames, option.stateFrame, "players", credit, name, option.state);
+    const box = { ...option.box, damage: option.shot ? Math.trunc(option.lo) : option.box.damage, windows: option.shot ? undefined : option.windowsOut };
+    const fit = launchModelFits([box], vNow, vWas, weight, ctx);
+    if (fit === false) continue;
+    kept.add(credit);
+    if (fit === true) fitting.add(credit);
+  }
+  if (kept.size !== 1) return null;
+  const [pick] = kept;
+  return pick !== "tie" && fitting.has(pick) ? pick : null;
 }
 
 function resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
@@ -12337,6 +12457,160 @@ function resolveViaHiddenPuffTip(frames, frameNumber, victimIndex, playerIndices
     return factors.some((f) => PUFF_MADE_FIGURES.every((figure) => Math.abs(itemTipDamage(figure, f, scale) - damage) <= EXACT_DAMAGE_TOLERANCE));
   });
   return fits.length === 1 && spawnIdUnshownAt(frames, start) ? { index: fits[0], method: "hidden-puff-tip" } : null;
+}
+
+// A Ness's slot 0 left live by his yo-yo (on by default; SDS_NO_LINGERING_SLOT=1 turns it off).
+// src/lingeringHitbox.mjs runs a fighter's four hitbox slots frame by frame as the game runs them, and its header carries
+// the reading and where each part of it was read: the yo-yo's rehit timer, armed by a hit a yo-yo state dealt with the
+// Ness unhurt, counts down after each frame's script, and where it runs out on the up smash release's counter 32-37 --
+// after the script's clear on 32, before it sets cmd_vars[0] on 38 -- it switches slot 0 back on with x2219_b3 off
+// (ftNs_AttackHi4Release_Anim, lbColl_80008434; ftnessattackhi4.c at doldecomp/melee master 598987c). No state change
+// clears it then (Fighter_ChangeMotionState, fighter.c), and a later create into it of the same group only re-figures it,
+// the damage staled by the creating move as the create runs (ftAction_8007121C, ftColl_8007ABD0): a hitbox of the Ness's
+// own, out in states whose scripts make none, carrying whatever a later script last wrote into it.
+//
+// 20220607T182427 f5657 (an older replay, lastHitBy the truth; the older replays' ledger's last open hit but one,
+// .cache/ledger-older-open-b2d.txt): a Fox took 25.00, freezing 16 -- trunc(11 x 1.5), electric -- from a dashing Ness
+// (P1) whose state's script makes no hitbox, some 620 frames after his last up special. The yo-yo's 9 hit the Fox at f4800
+// (both froze 6); after an 8-frame charge the countdown ran out on f4835, the release's counter 35, three frames after
+// its clear on f4832; the down aerial's create re-figured slot 0 to its 12 at f4878 and the Ness landed (f4880) before
+// its clear; PK Thunder 2's first create re-figured it to its 25 (electric, angle 361, growth 70, base 60, bone 0) as 365
+// began at f5032, and the Ness left 365 on its counter 0 for the rebound and the ledge, its 20 and its clear never run.
+// Nothing cleared it after. The box first reaches the sleeping Jigglypuff at f5653 (25.00, answered right by the freeze
+// rule) and the Fox at f5657, the Ness taking the Fox's back aerial, 15, on that frame (he froze 8, for what he took:
+// Fighter_procCollResolve ranks damage taken above damage dealt); posed as the hits were checked, the geometry reader puts
+// the overlaps at -0.10 and -0.02 (scripts/lib/geometry.mjs, the verifier's re-run of hitframes-geo.mjs) -- corroboration
+// only: neither the damage states' rotation nor the yo-yo's own position was posed, and the margins are tenths against a
+// near miss of +0.33 on the Fox at f5589 (the verifier's caveats). The Fox's launch, 3.81096, is the 25 box's at percent
+// 36 and weight 75 to float precision. The residue investigation of 31 Oct 2026 and its verifier
+// (.cache/debug/inv3-result.json, element 1; scratch in .cache/debug/inv3-f5657-*).
+//
+// The census (.cache/debug/inv3-f5657-frames/census.mjs, the 96 Ness games of both sets, 948,520 Ness frames): 11
+// revivals in 8 games, every one on the release's counter 32-36, and every one of the 11 hits a Ness landed from a state
+// with no hitbox in the tables inside one, none outside; none in walk 1700-2999 or the second set, so the record names none
+// of them and only the older replays' harness can move. The module, in scratch (.cache/debug/b3-linger/episodes.mjs):
+// 12 revivals in 9 games -- the census's 11 frame for frame, and 20230111T152643's on the release's counter 37, f4303 to
+// f4811, in which no fighter was hurt on a frame the Ness froze afresh (the review's ep12.mjs), armed by the charge's 4
+// landing halved on a thrown fighter whose lastHitBy read 6 (f4271), which the census, and the module as first built,
+// did not count (the module's header, its arming; found by the review of the build). Of the census's 11, ten end where the census's do and one sooner (20230111T154653's at
+// f13181, ended at f13606 where the Ness entered a state another fighter's script plays, which the module marks
+// unknown); and the staled figure the module gives is the damage dealt on all 12 lingering hits, the census's 11 and
+// f5657 -- the charged release's 4.55 among them (20230111T154331 f5960, on a Nana: 6 staled at 0.91, charged 10
+// frames, truncated to 5 and staled again, ftNs_AttackHi4_YoyoApplyDamage's double stale, which the investigation had
+// left open).
+//
+// So, asked last: a fighter whose slot 0 the module calls lingering on the frame (lingeringSlotOn), where
+//   - the victim was neither held, carried nor command-captured on the frame or the one before, nor thrown the frame
+//     before, as exactLaunchOverrule reads it -- the review of the build's addition: a hit on such a fighter lands halved
+//     (HELD_DAMAGE_SCALE, as the transfer and split rules read it), where the figure here is whole; inside the 12
+//     episodes no fighter held, carried, captured or thrown was hurt and frozen afresh at all
+//     (.cache/debug/b3-linger/held-in-episodes.mjs), so the halved figure is not offered either;
+//   - his own state -- the frame before's where he was hurt on the frame, as the other rules read a hurt candidate --
+//     has no window of its own out within a frame of its counter (getMoveDamageWindows; the census read the tables a
+//     frame either side too);
+//   - and that state, in the run of it the hits saw, has not itself written the slot's figure since the episode began.
+//     Inside an episode a create of the same group re-figures the live slot without setting x2219_b3 (the module's
+//     header), so a move's own hitbox comes through lingeringSlotOn too, and the tables have no windows for 47 of the
+//     Ness's states whose scripts make a hitbox (.cache/debug/b3-linger/windowless.mjs: the charges' 4, which the review
+//     of the build pointed to, the DamageFly bodies, the item swings, the catches and more), so the window guard alone
+//     would let a charge's 4 begun inside an episode through as this rule's. The review asked for "since the state
+//     began"; the rule asks since the episode began as well, for a release whose countdown runs out after its own clear
+//     still carries the release's own figure: 20230111T154331 f5960, its charged 6 landing on its counter 35 after the
+//     clear on 32 (on a Nana, so unscored), is a lingering hit, which "since the state began" alone refuses
+//     (.cache/debug/b3-linger/provenance.mjs: f6962, the down aerial's own 12, refused either way; the other 11
+//     lingering hits admitted either way);
+//   - he froze afresh on the frame (an addition: a fighter hitbox that lands freezes its fighter on the frame,
+//     Fighter_procCollResolve's dealt branch, or its taken branch where he was hurt as well, as at f5657);
+//   - the victim's damage (hitDamage) is the slot's staled figure within EXACT_DAMAGE_TOLERANCE;
+//   - the victim froze afresh for it: hitlagForWhole of the landed damage truncated (Math.trunc of the staled float, the
+//     d ftColl_80076640 keeps), x 1.5 for an electric box, crouched as the hit resolved, under HITLAG_CAP;
+//   - the slot's box, its ground and air bits allowing the victim's side (boxesReaching -- an addition: the hit loop
+//     takes a box only against a side its bits allow, ftColl_80078C70), fits the launch the frame wrote
+//     (launchModelFits, at the knockback's d the slot's whole damage as set, no smash charge);
+//   - and no other fighter, but the slot's and the victim, froze afresh unhurt on the frame -- the verifier's eighth
+//     guard, read as the cheapest form of it: another fighter's own hitbox landing something on the frame stands it aside.
+// Exactly one such fighter is the answer. Of the verifier's eight guards (its ruleVerdict) the module and this carry
+// seven -- the thrown-only creates skipped, the loop-walked frames, the timer armed on followers, the revival window
+// falling out of the bookkeeping (counters 32-37) rather than set, the three signatures together, the own-window guard
+// and the stand-aside. Left out: the victim taken once until the slot's victims are reset. The source says the slot lands
+// on each fighter once through an episode (the module's header: a re-figure keeps the slot's victim list, and a
+// fighter's hit records its victim with no rehit timer), and the 12 lingering hits bear it out, each on a fighter not hit
+// before in its episode (.cache/debug/b3-linger/episodes.txt: 20230111T153148's on P2, a Nana, P3 and P1;
+// 20230111T154331's on a Nana, P2, P3 and P1; 20220607T182427's on P2 and P3; two more episodes one each) -- a
+// prediction met, not built, for it needs the slot's own landings, the question this rule answers. Not read: where the
+// slot is -- its bone and offsets are carried, the yo-yo's own position while a yo-yo state lasts (accessory4_cb) is not,
+// and nothing poses it; the figure, the freeze and the launch at float precision together are the reading.
+//
+// Walked in scratch, not by the harness (.cache/debug/b3-linger/walk.sh as first built, walk-fixed.sh with the review's
+// fixes: rch-check3.mjs over every answer row of every Ness game of both sets, blinded as each harness blinds, against
+// the b2 arm's answer files -- 89 games and 15,846 rows of D:/Slippi/doubles, 7 and 1,528 of the second set): with
+// lingering-slot on, one row changed, f5657, open to P1, the truth's; with it unset, no row differs; the same before the
+// fixes and after. Asked alone, every other rule's method disabled, over the rows of the games with an episode
+// (.cache/debug/b3-linger/standalone.mjs; with the fixes 1,719 rows of 9 games, standalone-fixed.txt): it answers the 10
+// scored lingering hits, each the truth's -- the nine the chain answers before it (8 by the freeze rule, 1 by the
+// signature) and f5657 -- and no other.
+// Measured by the harness, with build 3's other reading on (.cache/full-b3 against .cache/full-b2d, the second set's and
+// the older replays' runs beside them, every changed answer re-run under each switch alone, .cache/debug/attr-b3/join.txt):
+// alone, 1 open hit answered (20220607T182427 f5657); nothing else changed anywhere, and nothing turned wrong or open.
+const lingeringSlot = () => process.env.SDS_NO_LINGERING_SLOT !== "1";
+function ownWindowNear(characterName, state, counter) {
+  const windows = getMoveDamageWindows(characterName, state);
+  if (!windows?.totalFrames) return false;
+  const at = (counter ?? 0) % windows.totalFrames;
+  return windows.windows.some((w) => at >= w.start - 1 && at <= w.end + 1);
+}
+// The frame on which the state a fighter is in on frameNumber began, as src/lingeringHitbox.mjs tells a change: walked
+// back while the state stands and its counter does not fall.
+function stateBeganOn(frames, frameNumber, idx) {
+  const state = frames[frameNumber]?.players[idx]?.post?.actionStateId;
+  let k = frameNumber;
+  for (;;) {
+    const p = frames[k]?.players[idx]?.post;
+    const q = frames[k - 1]?.players[idx]?.post;
+    if (!p || !q || q.actionStateId !== state || p.actionStateCounter < q.actionStateCounter - 1e-4) return k;
+    k--;
+  }
+}
+function resolveViaLingeringSlot(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (!lingeringSlot() || !frames) return null;
+  const frame = frames[frameNumber];
+  const prevFrame = frames[frameNumber - 1];
+  const now = frame?.players[victimIndex]?.post;
+  const before = prevFrame?.players[victimIndex]?.post;
+  if (!now || !before || !freshHitlag(now, before)) return null;
+  if ([before, now].some((p) => inRange(p.actionStateId, HELD_RANGE) || carried(p.actionStateId) || commandCaptured(p.actionStateId)) || THROWN_STATES.includes(before.actionStateId)) return null;
+  const dealt = hitDamage(now, before);
+  if (!(dealt > 0.001)) return null;
+  const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
+  if (weight == null) return null;
+  const landedOwn = (group, i) => {
+    const a = frame[group]?.[i]?.post;
+    const b = prevFrame[group]?.[i]?.post;
+    return !!a && !!b && freshHitlag(a, b) && !(hitDamage(a, b) > 0.001);
+  };
+  const fits = playerIndices.filter((c) => {
+    if (c === victimIndex) return false;
+    const name = infoFor(characterByIndex?.get(c))?.name;
+    if (!name) return false;
+    const slot = lingeringSlotOn(frames, frameNumber, c, name, { factorAt: (t, move) => staleMoves.factorAt(frames, t, frameNumber, playerIndices, characterByIndex, c, move) });
+    if (!slot || slot.damage == null || slot.whole == null) return false;
+    const cNow = frame.players[c]?.post;
+    const cWas = prevFrame.players[c]?.post;
+    if (!cNow || !cWas || !freshHitlag(cNow, cWas)) return false;
+    const hurt = hitDamage(cNow, cWas) > 0.001;
+    const stateAtHit = hurt ? cWas.actionStateId : cNow.actionStateId;
+    if (ownWindowNear(name, stateAtHit, hurt ? counterOneFrameOn(cWas) : cNow.actionStateCounter)) return false;
+    if (slot.made?.state === stateAtHit && slot.made.frame >= Math.max(slot.start, stateBeganOn(frames, hurt ? frameNumber - 1 : frameNumber, c))) return false;
+    if (Math.abs(slot.damage - dealt) > EXACT_DAMAGE_TOLERANCE) return false;
+    const electric = slot.figure.element === "electric";
+    if (now.hitlagRemaining !== Math.min(hitlagForWhole(Math.trunc(slot.damage), electric, freezeCrouched(now, before)), HITLAG_CAP)) return false;
+    const box = { ...slot.figure, damage: slot.whole, windows: undefined };
+    if (!boxesReaching([box], sideForBoxes(now, before)).length) return false;
+    for (const o of playerIndices) if ((o !== c && o !== victimIndex && landedOwn("players", o)) || landedOwn("followers", o)) return false;
+    const ctx = { ...launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, c, characterByIndex, name, stateAtHit), charge: 1 };
+    return launchModelFits([box], now, before, weight, ctx) === true;
+  });
+  return fits.length === 1 ? { index: fits[0], method: "lingering-slot" } : null;
 }
 
 /**
@@ -13332,7 +13606,9 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
     // returned nothing by the time it is asked.
     allow(resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     // And a Blizzard puff made and spent on the frame, which no item list shows (resolveViaHiddenPuff).
-    allow(resolveViaHiddenPuff(frames, frameNumber, victimIndex, playerIndices, characterByIndex))
+    allow(resolveViaHiddenPuff(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
+    // And last, a Ness's slot 0 his yo-yo left live (resolveViaLingeringSlot; SDS_NO_LINGERING_SLOT=1 turns it off).
+    allow(resolveViaLingeringSlot(frames, frameNumber, victimIndex, playerIndices, characterByIndex))
   );
 }
 

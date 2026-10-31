@@ -116,7 +116,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 |---|---|---|---|
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | **197,525 / 0 — 100.00%**, none open | **3,483 / 0**, none open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,309 / 0, 1 open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,310 / 0, none open | — |
 | **the second set**, `D:/Slippi/2026-10`, *297 games, every one recorded: see below* | **1,802 / 0 — 100.00%**, none open | **50,374 / 0 — 100.00%**, none open | **748 / 0**, none open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
@@ -131,6 +131,9 @@ at b1 (`.cache/full-new-b1`): flinchless 747 / 0, 1 open → 748 / 0, none open.
 *The replays 1-600 row is at b2d since (31 Oct 2026; 2e, "The older replays' open hits, read — the other thirty-three
 shipped"; `.cache/precision-0-600-b2d.txt`): it was 92,298 / 0, 12 open at b1. The other rows stand at b2d as they stood
 (`.cache/full-b2d`, `.cache/full-new-b2d`).*
+*The replays 1-600 row is at b3 since (31 Oct 2026; 2e, "The older replays' last two open hits, read — shipped";
+`.cache/precision-0-600-b3.txt`, and with the defaults `.cache/precision-0-600-b3d.txt`): it was 92,309 / 0, 1 open at b2d. The other rows
+stand at b3 as they stood (`.cache/full-b3`, `.cache/full-new-b3`).*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -138,6 +141,9 @@ order, the collection has grown since they were chosen, and the attack-instance
 record now turns out to sit only in replays 1700-2999 — replays 1701-1740 carry
 none at all. Their figures also predate the last three fixes. Net every change
 over the whole collection instead; see the note at the end of section 3.
+*Superseded in part (31 Oct 2026, counted off `.cache/replay-index.json`): the record's 1,203 replays are walk 1743-2939
+and 5356-5361. 1700-1742 (43, Slippi 3.14.0) and 2940-2999 (60, 3.9.0) carry none, and neither harness scores those 103
+("The end goal", below).*
 
 The second set is 252 doubles games added on 24 Oct 2026 (with 32 singles, which the harness skips), every one recorded by
 Slippi 3.19.1 and so carrying the record, kept in `D:/Slippi/2026-10` apart from `D:/Slippi/doubles` — the user's
@@ -247,6 +253,9 @@ replays' open hits, read") answered four there, 20221203T004028 f5863, 20221203T
 The other thirty-three (2e, "The older replays' open hits, read — the other thirty-three shipped") answered eleven more
 there, every open hit of the range but 20221216T173041 f11533: **92,309 / 0, 1 open** (`.cache/precision-0-600-b2.txt`,
 and with the defaults `.cache/precision-0-600-b2d.txt`), broken unchanged at 2,597 with none left open.
+*And the last since (31 Oct 2026; 2e, "The older replays' last two open hits, read — shipped"): f11533 answered by the
+split narrowed by the launch, **92,310 / 0, none open** (`.cache/precision-0-600-b3.txt`, and with the defaults
+`.cache/precision-0-600-b3d.txt`), broken unchanged.*
 
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
@@ -287,6 +296,34 @@ nothing reads. They are **the only available proxy for how the rules do on the
 collection, where the broken hits are answered by the rules and nothing can check
 the answer. That is the honest reason the labelled errors matter, and it is a stronger reason
 than the one written here before.
+
+**The end goal** (31 Oct 2026). Attribution is finished when four things hold:
+1. *Every hit is scored.* Not yet: two gaps, neither yet measured. The older replays' harness takes a damage frame only
+   where the victim is in a damage, capture or command-grab state (`scripts/validate-precision.mjs`, its victim-state
+   test: slippi-js's `isDamaged`, `isGrabbed` and `isCommandGrabbed`), where the instance harness takes every damaged
+   victim and scores those outside `isBeingHit` as flinchless (`src/doublesFlinchless.mjs`, which also counts the thrown
+   states 239-242 as hit). So over the older replays no flinchless hit and no landing on a fighter in ThrownF, ThrownB,
+   ThrownHi or ThrownLw is scored or counted, labelled or broken — read off the code on 31 Oct 2026, and said nowhere in
+   this document before. And its three ranges leave out the 103 replays too old to carry the record that sit inside the
+   instance harness's band, at walk 1700-1742 (43, Slippi 3.14.0) and 2940-2999 (60, Slippi 3.9.0), which the instance
+   harness does not score either (`.cache/replay-index.json`, counted 31 Oct 2026: the record's 1,203 replays are walk
+   1743-2939 and 5356-5361) — known in passing (2e, "Nana's own attack instance, her throw read off her, and a Blizzard
+   puff spent unseen": "the 3.9.0 games at walk indices 1700-2999, which carry no record, so neither harness scores
+   them"; 2e, "A pummel landing as its pummeler is knocked loose": 27 of them past its pre-frame filter "were not
+   scanned"), never counted or scored.
+2. *Every scored hit is answered right by the rules alone*, blinded as the harnesses blind them, and none is left open.
+   At b3 none is wrong or open in either scored set or over the older replays' three ranges (the table above; 2e, "The
+   older replays' last two open hits, read — shipped").
+3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
+   replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
+   unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
+   the shipped tool leaves blank: the broken hits the game recorded no hit for, which the instance harness counts apart
+   (252 and 89 in the two scored sets at b2d), are each named by the record (`.cache/debug/probe-unrecorded.mjs`, every
+   one resolved unmasked with b2d's rules, 31 Oct 2026). With no truth to score them against, each is read on its frames.
+   Replaying a game in Dolphin and reading the fighters' memory as it plays could give such a hit a truth; that it can
+   is to be checked before anything rests on it.
+4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
+   games were (30 Oct 2026), and anything it turns up is read.
 
 ## The path to 100%
 
@@ -662,6 +699,11 @@ noFreeze hit and four of notUnderstood, none entering; the thirteen broken hits 
 `.cache/older-b2`, `.cache/ledger-older-open-b2.txt`): 1, 0 and 1 over the three ranges, item 1 and dataGap 1 —
 20221216T173041 f11533 and 20220607T182427 f5657 — the 55 answered each the truth's player, none entering; the thirteen
 broken hits still open.*
+*And **0** since (31 Oct 2026; 2e, "The older replays' last two open hits, read — shipped"; `.cache/older-b3`,
+`.cache/ledger-older-open-b3.txt`; the same at b3d, `.cache/ledger-older-open-b3d.txt`): f11533 by the split narrowed by the launch, f5657 by Ness's lingering
+slot 0, each the truth's player, none entering; the thirteen broken hits still open. And the older replays' harness
+takes fewer hits than these figures suggest: no flinchless hit, no landing on a thrown fighter, and not the 103 old
+replays at walk 1700-1742 and 2940-2999 ("Where it stands", "The end goal").*
 
 Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
 Falcon on his shoulders was hit by his teammate's forward aerial, 5.70, and the Falcon took 3.00 unfrozen, `lastHitBy`
@@ -8523,7 +8565,11 @@ spline code, ported from the decomp, would be rewritten as this project's own be
 >
 > Its use on the open hits: the read-only investigation of the 82 older open hits and the second set's new one (30 Oct
 > 2026, `.cache/debug/op-result.json`, each group's findings and its refuter's verdicts) found it needed for at most one of
-> 83, 20221216T173041 f11533, where the screw attack's box that lands is decided by where its boxes are. It corroborated
+> 83, 20221216T173041 f11533, where the screw attack's box that lands is decided by where its boxes are (*since, 31 Oct
+> 2026, 2e, "The older replays' last two open hits, read — shipped": f11533 is decided by its launch, not by where the
+> boxes were — a logged 80 would have launched the Peach into tumble, and she went into DamageAir2 — so the reader is
+> needed for none of the 83; over 1,177 lone aerial-screw landings its first reaching slot is in the launch's pair on
+> 1,151 (97.8%), posed as validated, and on 873 in the frame-before pose: corroboration, not a predicate*). It corroborated
 > readings on most of the rest. It also misled twice:
 > - 20220423T224452 f4535: it put the up aerial 6.28 clear of a fighter caught that frame, who is snapped to the hold
 >   (posed in `CapturePulledLw`, 0.92 inside).
@@ -8579,8 +8625,11 @@ stood, 13 were weakened (the mechanism corrected or narrowed, the truth kept) an
 truth fell. Where `lastHitBy` did not turn on the frame — on 8 of group D's 14, 8 of B's 17, four of A's (f6824, f6787,
 f269 and f272), two of C's (f7972 and f5657), f2733 in E and f9163 in F — it already named the truth, which then rests
 on the recorded launch, a fighter's `lastAttackLanded` or combo count, the knockback order or elimination, as each
-verifier read it; f5657's only probably, by its verifier. The investigation's use of the geometry reader is recorded
-above ("The last three past the reach", its since note): needed for at most one of the 83.
+verifier read it; f5657's only probably, by its verifier (*since, 31 Oct 2026: on the lingering slot's figure, freeze and
+launch together, every hit the reading predicts landing as predicted; 2e, "The older replays' last two open hits, read —
+shipped"*). The investigation's use of the geometry reader is recorded
+above ("The last three past the reach", its since note): needed for at most one of the 83 (*for none, since: that one,
+f11533, is decided by its launch*).
 
 The readings of groups D and F and four of E's (20221203T004028 f5863, 20230114T154717 f5308, 20220424T215332 f3719,
 20220620T133843 f2720), 26 hits, were built by three batches (`.cache/debug/build-flags.json`, `build-F.json` and
@@ -9012,7 +9061,7 @@ groups A, B and C and nine of E's. The investigation's readings for them follow,
 is among the sixteen, and every count is a scratch walk, unnetted. *Built since (31 Oct 2026; "The older replays' open
 hits, read — the other thirty-three shipped", below): as thirty-three readings, each behind its own switch, which in the
 build's scratch check answer every hit below but 20221216T173041 f11533 and 20220607T182427 f5657; the harness's figures
-there.*
+there.* *Both read since (31 Oct 2026; "The older replays' last two open hits, read — shipped", below).*
 
 - **Group A, a Sheik's** (14; item, but f7595 dataGap): a needle made on the hit frame and landing inside it is never
   listed — `shootNeedles` runs in `Fighter_procCollPos` at priority 9, before the attack collisions at 13
@@ -9030,7 +9079,10 @@ there.*
   the frame, 20221211T212540 f5495. Refuted as written: 20221216T173041 f11533, which the investigator left not
   understood — the needle credited over a screw attack whose base-80 box out-knocks it — and the verifier reads as the
   screw's base-25 box, logged first by box order (`ftColl_80076808`) and put on the victim on that frame alone by the
-  geometry reader: the one hit of the 83 that needs where hitboxes were; and 20230105T152157 f8596, whose
+  geometry reader: the one hit of the 83 that needs where hitboxes were (*superseded, 31 Oct 2026, "The older replays'
+  last two open hits, read — shipped": the slot order is `ftColl_80078C70`'s and `ftColl_80076ED8`'s —
+  `ftColl_80076808` is the clank, shield and grab path — and it is the launch that says a base-25 box landed, which
+  needs no hitbox's position*); and 20230105T152157 f8596, whose
   deferred-damage hypothesis fell, the verifier reading an ordinary two-source frame with a Mario fireball, which no
   split source carries.
 - **Group B, the Links', Young Links', Yoshis' and Ice Climbers'** (17, every reading standing): an item hit under 1
@@ -9070,7 +9122,9 @@ there.*
   20221221T163229 f5, two Falcos' lasers vanishing beside two victims (weakened: both Falcos' `lastAttackLanded` turned
   to 18, so each laser landed on somebody, and the higher could have landed only on the Sheik — a reading, not measured,
   that needs no geometry). Not understood: 20220607T182427 f5657, a 25 electric with PK Thunder 2's box out on a dashing
-  Ness. f5218, f8702, f693 and f5657 are the census's dataGap.
+  Ness (*read since, 31 Oct 2026, "The older replays' last two open hits, read — shipped": Ness's yo-yo had left his
+  slot 0 live, carrying the 25 PK Thunder 2 wrote into it some 620 frames before*). f5218, f8702, f693 and f5657 are the
+  census's dataGap.
 - **Group E, the rest of notUnderstood** (9): caught and struck on one frame — `Fighter_procGrabColl` (priority 12) runs
   before `Fighter_procAttackColl` (13), so a frozen attacker's still-out hitbox landing on a fighter caught that frame
   is halved, its knockback the unhalved hitbox's, its freeze the half's, the catcher knocked loose unhurt —
@@ -9094,7 +9148,8 @@ the first sixteen's "What is left"). Where `lastHitBy` did not turn on the frame
 fighter's record or elimination, as each verifier read it (the first sixteen's opening paragraph lists those hits).
 Build 2 took them in four batches: E, five readings, for group E's hits but f6132 and for group C's Firefox charge,
 20220407T000243 f5218; A, six, for group A's fourteen and f6132; B, nine, for group B's seventeen; and C, thirteen, for
-fourteen of group C's, its 20230110T204236 f3052 falling to batch E's push and its 20220607T182427 f5657 left unread.
+fourteen of group C's, its 20230110T204236 f3052 falling to batch E's push and its 20220607T182427 f5657 left unread
+(*read since: "The older replays' last two open hits, read — shipped"*).
 Each batch was built on 562016a, every reading behind its own switch and off, the batches each on the others' changes;
 then reviewed on a snapshot of the tree, a reviewer reading every reading against its source and against the ways
 another attacker could meet it and classing each defect as one that changes answers, a guard, a provenance or a style
@@ -9373,7 +9428,11 @@ source too — 3, `d` 3, growth 34, base 24, 17.90 from the Peach's feet, the Sh
 hit is held open only by the split's two screw-attack pairs crediting opposite fighters: the base-25 box with the needle
 credits the needle (36.6 > 25), the base-80 box the Samus. The verifier's warning stands beside `NEEDLE_LANDED_RADIUS`:
 a change to which screw boxes the split offers is to be checked against f11533, since narrowing them to the base-80 pair
-would turn it wrong ("What is left", below). In scratch (batch A's walk): 1 open hit answered and 4 right answers moved
+would turn it wrong ("What is left", below). *Since (31 Oct 2026; "The older replays' last two open hits, read —
+shipped"): the split narrows its opposite credits by the launch (`split-launch`), which drops the base-80 pair at f11533
+— its 80 would have launched the Peach into tumble — and the needle's is credited. The warning stands for a change that
+would offer the base-80 pair alone: the split would then credit the Samus without the launch being asked.* In scratch
+(batch A's walk): 1 open hit answered and 4 right answers moved
 from the launch rules and move timing to the split, the same player each.
 *Measured by the harness (arm b2, all thirty-three on, against b1d; this switch alone over every changed answer,
 `.cache/debug/attr-b2/join.txt`): alone, 1 open hit answered (20220423T223329 f6132) and 4 right answers moved to
@@ -9948,7 +10007,8 @@ method with the same player (20261014T160543 f7216; 20261014T163635 f1051, f1104
 f522; 20261022T193936 f1992); 20221216T173041 f11533 stayed open. `npm test` (10 of 10) and `node
 scripts/regression-test.mjs` (66, 33 and 126 comparisons, none differing) passed with the switches off and with all on.
 So in scratch the readings answer 55 of the 57: 54 in the target games and f3052 beside them, leaving 20221216T173041
-f11533, over replays 0-600, and 20220607T182427 f5657, over 3000-5356.
+f11533, over replays 0-600, and 20220607T182427 f5657, over 3000-5356 (*both read since: "The older replays' last two
+open hits, read — shipped"*).
 
 **Measured** (`SDS_EXPERIMENTS` with all thirty-three, 31 Oct 2026, arm b2, run from a worktree holding 562016a with
 `.cache/debug/build-2-final.patch` over it: the main collection in `.cache/full-b2` against `.cache/full-b1d`, the
@@ -10050,7 +10110,8 @@ suggestions.
   in hitstun (`x2094`) — is still not pushed; Nana's own hurt landings are not read.
 - **The known-share credit** (group E, for 20220424T215332 f3719 and 20230114T154717 f5308; weakened by its verifier,
   two contradictions unexplained in eleven decided, by its count) is not built; the first sixteen answer both.
-- **20221216T173041 f11533** is not read ("What is left").
+- **20221216T173041 f11533** is not read ("What is left"). *Read since (31 Oct 2026; "The older replays' last two open
+  hits, read — shipped").*
 - **The needle rule's several-needles count over both fates**, `needle-swept-reach`'s reading of f9067 by the
   investigation, was built and taken out unmeasured: the item rule, asked first, already counts a frame's needles over
   both fates, and with the swept reach answers f9067; a note stands at the site. "Each at the factor where it was made"
@@ -10100,7 +10161,8 @@ suggestions.
   owner's shot (the review's follow-up).
 - **Nana's name order**, the one fix that departs from its review: hers first, then Popo's, where the review asked
   Popo's first (above).
-- **20220607T182427 f5657** is not read ("What is left").
+- **20220607T182427 f5657** is not read ("What is left"). *Read since (31 Oct 2026; "The older replays' last two open
+  hits, read — shipped").*
 - **The Illusion in the two-hit launch**: `resolveViaTwoHitLaunch` weighs only fighters frozen afresh, and the split
   answers both targets without it.
 - **The investigator's Din's Fire reading**, the explosion's figure off its own first hit with a three-frame window, is
@@ -10141,6 +10203,336 @@ The older replays' open hits, 57 → **2** at b2 (`.cache/older-b2`, `.cache/led
   show Dash with no attack input. Not understood, the investigation's reading a hypothesis only; its victim's
   `lastHitBy` already named the Ness before the frame, so its truth rests on the same box hitting both victims —
   probably sound, by its verifier.
+
+> **Superseded (31 Oct 2026; "The older replays' last two open hits, read — shipped", below).** Both are read, and the
+> older replays' open labelled hits are 2 → **0** at b3. Two things above are wrong. f11533's slot order is
+> `ftColl_80078C70`'s and `ftColl_80076ED8`'s, not `ftColl_80076808`'s, which is the clank, shield and grab path; and its
+> reading needs no geometry — the launch decides it: a logged 80 would have launched the Peach into tumble — where the
+> frame-before pose that gave +0.65 is the wrong one, measured (873 against 1,151 of 1,177 lone screw landings). And
+> f5657's reading is no longer a hypothesis: the yo-yo's rehit timer switches slot 0 back on after the release's own
+> clear, read off the decomp and the disc, and the module built on it finds the census's 11 revivals frame for frame, its
+> figure the damage dealt on every lingering hit; its truth rests since on the slot's figure, freeze and launch together.
+
+### The older replays' last two open hits, read — shipped
+
+*31 Oct 2026, from the older replays' open hits ("What is left", above).* Build 2 left two labelled hits of the older
+replays open (`.cache/ledger-older-open-b2d.txt`): 20221216T173041 f11533 over replays 0-600 and 20220607T182427 f5657
+over 3000-5356, scored against `lastHitBy`. A read-only residue investigation of 31 Oct 2026 took each from more than one
+side — f11533 by the launch and by the geometry reader, f5657 by its frames and by the decomp — and a verifier per hit
+tried to refute each reading, re-reading it off the frame cache, the disc and the decomp (`.cache/debug/inv3-result.json`;
+scratch in `.cache/debug/inv3-f11533-*` and `inv3-f5657-*`). Both readings stood. Each was built behind its own switch,
+off; reviewed by a reviewer reading it against its source and the ways another attacker could meet it, every finding
+applied or declined with its reason (below); measured together (arm b3), every changed answer re-run under each switch
+alone; and made the default, each with an `SDS_NO_*` switch.
+
+**The split narrowed by the launch** (`split-launch`: `splitLaunchPick`, in `resolveViaTwoSourceSplit`;
+`SDS_NO_SPLIT_LAUNCH=1`). 20221216T173041 f11533: a Peach took 3.86, freezing 4 — a Sheik's needle's 3.00 and a
+Samus's aerial Screw Attack's 0.86 on its counter 18 — and was launched (-1.09848, 0). That launch is the needle's
+angle-0 box at `d` 3, percent trunc(48.93) + 3.86, weight 90 — knockback 36.616, × 0.03 — to the last float bit
+(recomputed with `knockbackUnits` by the investigation and again by its verifier), and it replaced f11529's screw launch
+outright, under `xFC`'s 10 frames ("The combine", 2c). The screw's boxes out on counter 18 (`PlSs.dat` subaction 308,
+which state 354 plays) are a base-25 pair at 140 degrees, slots 0-1, and a base-80 pair at 110, slots 2-3, all of hit
+group 0, growth 0 (`.cache/debug/inv3-f11533-geometry/screw-commands.mjs` off the disc, the id and group bits as
+`scripts/extract-hitboxes.mjs` reads them). `ftColl_8007A06C` credits the strictly largest knockback in the frame's
+damage log and writes the launch from that entry (`kb > best_kb.v`, `out->kb` and `out->angle` off the best entry;
+`ft/ftcoll.c` at doldecomp 598987c, read in scratch), and `Fighter_procAttackColl` logs a victim's fighter hits before
+its items' into the one log (`fighter.c` at 598987c). A logged 80 would have beaten 36.616 and launched her at 2.40 at
+110 degrees into tumble — as the screw's lone hits on f11525 and f11529 did, (0.82085, 2.25526) — where she went into
+DamageAir2. So the screw logged a base-25 box. Its hit was a full one, not a tip: a tip writes no attacker freeze
+(`x1914`) and lands its damage later (`ftColl_80076ED8`'s tip branch, read by the verifier), and the Samus froze 3
+fresh with the 0.86 on the frame. The launch cannot say which of the two base-25 slots it was, nor need it.
+
+How the game picks the slot, read by the geometry angle and checked by its verifier: `ftColl_80078C70` tests an
+attacker's slots in index order and the victim's hurtboxes in table order, the first contact taking the log's entry;
+`ftColl_80076ED8`'s own loop then marks every enabled slot of that group with the victim, so the rest are skipped
+(`ftColl_80076808`, which the first investigation's verifier named, is the clank, shield and grab path). The geometry
+reader (`scripts/lib/geometry.mjs`), posed as validated — the attacker on the hit frame, the victim in its frame-before
+state one counter on at the hit frame's position, the model turned by the facing its state began with — puts slot 0 on
+her first (nearest −1.012; first hurtbox −0.589) and slot 2 too (−1.411), slots 1 and 3 clear. The earlier probe's "box
+1" and "box 3" are slots 0 and 2 mirrored by the facing it turned the model by; the pairs mirror about bone 0, so the
+conclusion is the same. Over all 243 Samus games of `D:/Slippi/doubles` (`count-screw.mjs`, `count-alt.mjs`), 1,177
+lone aerial-screw landings launched to 1e-4 at 0.03 × base — 849 at 25, 328 at 80 or 100 — the reader's first reaching
+slot is in the launch's pair on 1,151 (97.8%), 11 in the wrong pair and 15 with none; in the frame-before pose, on 873
+(104 wrong, 200 none), so that pose, which gave f11533's upper slot +0.65, is the wrong one, measured. Corroboration
+only: 97.8% is too weak for a predicate, and no rule reads the geometry. The launch is the reading.
+
+So the split was open on a split that did not happen. The rule: where the two-source split's splits credit more than one
+fighter, a split is dropped where `launchModelFits` says no, outright, of its credited hit — that hit's own box, for a
+fighter's at its damage as set and the damages of the windows it has out on the frame, with a smash charge read on the
+frame the split read its state on; for a shot's at the whole number of its staled damage (`ftColl_80077C60` logs an
+item's hit with `(size_t) raw_dmg`) — and kept where it says yes or cannot say; an exact knockback tie keeps both of its
+fighters. The fighter the kept splits credit is the answer where it is one and one of its splits fits. Not on a held or
+thrown victim, nor on a launch too small to read.
+
+Counted in scratch over the investigation's prototype, not by the harness (`.cache/debug/inv3-f11533-launch/walk.mjs`;
+every answer row of every game with answer rows, blinded as each harness blinds — main 1700-2999, 1,192 games, 208,179
+rows; the second set, 295 games, 52,924; the older replays, 3,940 games, 636,329 — the split asked directly, with no
+holder, of every row passing a superset of its gates, and every split call the chain made logged beside it): the splits
+credited more than one fighter on 21 frames. On 20 the launch keeps one fighter's, the truth's each time (6 by the
+record, 14 by `lastHitBy`); on 20230107T213315 f7823 the two are an exact knockback tie (a Marth's 7 and a Sheik's 7,
+143.5619 each), whose fighters the rule keeps both of, so the frame stays open there — and is answered ahead of the split
+by the two-hit launch. No untied split crediting a fighter the truth does not name fitted the launch (0 of 150). The
+chain reached an open split on two rows in all — f11533, and 20220529T204345 f1146, which the launch rule answers after
+the split for the same fighter (the investigation said one; its verifier counted two) — and the other nineteen of the
+21, f7823 among them, are answered ahead of it by the two-hit launch. Where the split credits one fighter, a
+truth-crediting split fitted the launch on 973 of 976 rows, and on all 21 frames above (994 of 997 together); a split
+crediting one fighter cannot fit another, so there is no wrong-pick figure to give there. Its three misses, none read by
+the rule, which asks only where the splits disagree: 20261019T185301 f1413, the victim frozen the frame before and the
+old launch not decayed; 20220614T223030 f6141, the victim charging a Sheik's down smash on its frame 2
+(`scripts/dump-subaction.mjs`, `PlSk.dat` subaction 67), which `launchModelContext`'s two-frame test misses; and
+20230111T135715 f3876, a Falco's down smash credited at 112.5 against a launch of 3.854 at about 25 degrees, not
+understood. Narrowing every split, one-fighter credits too (the investigation's "strict"), cost f1413 on the second set,
+the record scoring it, and is not built. A shot's option carries no angle for the needle or the laser, so only its speed
+is read; and no split crediting a fighter the truth does not name has had a shot as its credited hit (each of the 38
+shot-credited splits credited the truth and fitted; `.cache/debug/inv3-f11533-verify/items.mjs`), so the test has never
+had to drop a shot.
+
+*The review* (31 Oct 2026, `.cache/debug/b3-review-split/`, "sound with fixes"; nine findings, all applied):
+- an exact tie kept the lower index untested, where `splitTieLower`'s reading is a measured one the record does not
+  always bear out — f7823's `lastHitBy` names the higher — so a tie now keeps both fighters;
+- a shot's `d` was trunc(lo + 1e-6), where the other sources' boxes take trunc(lo) and the game logs `(size_t) raw_dmg`:
+  thirteen base-by-factor products the queue can reach land within 1e-6 under a whole number (5 × 0.79999995 =
+  3.9999998, which the game logs as 3; the review's `near-whole.mjs`);
+- a fighter's box was tested without its windows, where a window out can carry a damage of its own (455 windows of
+  6,705 disc hitboxes do), and a clanked fighter's smash charge was read at the hit frame for a state left the frame
+  before;
+- and five of the comment's counts and provenance were corrected to the review's recounts, the ones given above.
+None of these changes an answer in scratch: the 20 games holding the 21 frames re-run in the chain against b2's answers
+(`.cache/debug/rch-check3.mjs`, 3,863 rows; `.cache/debug/b3a-fixed/`), on, gave the prototype's two changes, f11533
+open → P2 and f1146 the launch rule's P2 → the split's, and off, none.
+
+**Ness's yo-yo leaves his slot 0 live: the lingering slot** (`lingering-slot`: `resolveViaLingeringSlot`, the chain's last
+rule; the slots in `src/lingeringHitbox.mjs`, the commands off the disc in `src/data/hitbox-slots.json`;
+`SDS_NO_LINGERING_SLOT=1`). 20220607T182427 f5657: a Fox took 25.00, freezing 16 — `trunc(11 × 1.5)`, an electric 25's
+— from a Ness (P1) in Dash, whose state's script makes no hitbox, some 620 frames after his last up special; on the same
+frame the Fox's back aerial took the Ness for 15, and the Ness froze 8. Four frames before, at f5653, a sleeping
+Jigglypuff had taken the same 25.00 freezing 16 while the Ness froze 11 unhurt and his `lastAttackLanded` turned 19 → 1.
+Both launches are PK Thunder 2's 25 box (electric, angle 361, growth 70, base 60) at 2c's percent to float precision:
+the Fox's 3.81096 at percent 36 and weight 75, the Jigglypuff's 4.85707 at 54 and 60 (the verifier's recomputation).
+The teams are P0 Captain Falcon and P1 Ness against P2 Jigglypuff and P3 Fox (the frame cache's settings, read by the
+verifier).
+
+What the game does, read off doldecomp/melee master 598987c (working copies in the investigation's scratch; the
+parasol's and the hammer's files read through `gh api` at the same commit):
+- `Fighter_ChangeMotionState` (`ft/fighter.c`) clears a fighter's four hitbox slots (`ftColl_8007AFF8`: every slot off,
+  `x2219_b3` cleared) only where its flags argument lacks `Ft_MF_SkipHit` and `x2219_b3` is set. The motion-state
+  table's flag word does not feed that test; it goes to `ft_800895E0`. The changes a Ness can make that pass
+  `Ft_MF_SkipHit`: PK Thunder 2's swap between the ground and the air, 361 ↔ 365 (`FTNESS_JIBAKU_COLL_FLAG`,
+  `ftnessspecialhi.c`); the hammer's states among themselves, 307-313 (`ftCo_800C54C4`, `Ft_MF_SkipHit |
+  Ft_MF_UpdateCmd` where `ftCo_800C53E4` finds `fp->motion_id` — the state being left — among them; every hammer
+  state's entry asks it); and the parasol's opening into its fall, 144 → 145 or 146 (`ftCo_ItemParasolOpen_Anim`
+  through `ftCo_800CF280` and `ftCo_800CF3C8`, `Ft_MF_SkipHit | Ft_MF_SkipParasol`) — found by a GitHub code search
+  for `Ft_MF_SkipHit` (46 files, some only for `Ft_MF_SkipHitStun`), which is not promised complete.
+- A script's create (`ftAction_8007121C`, `ft/ftaction.c`) into a slot that is off, or holds another hit group,
+  switches it on, sets `x2219_b3` and gives it the victim list of another live slot of its group, or an empty one
+  (`ftColl_800768A0`, `lbColl_80008440`); into a live slot of the same group it only writes the figures, the victim
+  list kept, the damage staled by the fighter's `x2068_attackID` as the command runs (`ftColl_8007ABD0` →
+  `ft_80089228`). A create flagged `ignore_thrown_fighters` is skipped outright where the fighter's
+  `x1064_thrownHitbox` has no owner (`ftAction_800715EC`).
+- A state entered with an `anim_start` runs its script up to that frame with the skip table (`ftAction_80073354`,
+  `ftAction_803C07AC`: every hitbox command skipped, variables still set) — Ness's charge states from 12 and his
+  releases from 13 (`ftNs_AttackHi4Charge_Enter`, `_Release_Enter`; the down smash's in `ftnessattacklw4.c`), each
+  Enter then running the next frame of the script itself (`ftAnim_8006EBA4`), so these begin on a counter one past
+  their start; PK Flash's releases, 350 and 354, from the frame the hold is on. One entered with `Ft_MF_UpdateCmd` runs
+  its script to its start through `ftAction_8007349C` instead, which skips every fighter command, variables too.
+  `Ft_MF_UpdateCmd` is a flag of its own: PK Thunder 2's swap and the hammer's changes pass both; PK Thunder's other
+  swaps (361 → 364 on a wall among them), PK Flash's and PSI Magnet's pass `Ft_MF_UpdateCmd` alone, from the frame the
+  state left was on (`ftCommon/inlines.h`'s swap inlines pass `fp->cur_anim_frame`). Of those states only 361's and
+  365's scripts touch a slot (`src/data/hitbox-slots.json`), so only theirs change anything for a Ness.
+- The yo-yo's `deal_dmg_cb`, `ftNs_AttackHi4_YoyoStartTimedRehit`, set by every yo-yo state's Enter, sets its rehit
+  timer to ext_attr +0xB4, **30** off the disc (`PlNs.dat`, by `scripts/read-hitbox-slots.mjs`, the base checked by his
+  weight at co_attrs +0x88). `Fighter_procCollResolve` runs `deal_dmg_cb` only in its branch on `dmg.x1914`, the most
+  the fighter's hits dealt (raised in `ftcoll.c` as each lands), which it reaches only where none of the branches before
+  it ran — on the damage taken, on `dmg.x18a0`, on `x19A4` (the one that runs `shield_hit_cb`) and on `dmg.int_value`.
+  The field names are the decompilers'; what `x18a0` and `int_value` hold (a phantom hit, a shield or a clank, the
+  investigation's reading) is inferred, not checked. The yo-yo states' anim callbacks (342-344, `ftnessattackhi4.c`;
+  345-347 through `ftNs_AttackHi4_YoyoCheckTimedRehit`, `ftnessattacklw4.c`) count it down once a frame while
+  `cmd_vars[0]` is 0, and at 0 empty slot 0's victims (`lbColl_80008440`) and switch it on (`lbColl_80008434`), with
+  no word of `x2219_b3`. `ftNs_AttackHi4_Enter` and `ftNs_AttackLw4_Enter` zero the timer and `cmd_vars`; the charge
+  and release states carry both on.
+- The up smash's release script (subaction 296) clears every slot on its frame 32 and sets `cmd_vars[0]` = 1 only on
+  38; the down smash's (298) clears on 32 and again on 44, where it sets `cmd_vars[0]` (`src/data/hitbox-slots.json`,
+  and the verifier's loop-walking decoder, `.cache/debug/inv3-f5657-verify/script-walk.mjs`). So a countdown ending on
+  the release's counter 32-37 switches slot 0 back on after the clear with `x2219_b3` off. No state change clears it
+  then, a later create into it of the same group re-figures it, and it ends at a script's clear, a respawn
+  (`Fighter_Spawn` calls `ftColl_8007AFF8`), or once a create into another slot sets `x2219_b3` and the state changes.
+  The module's header names this the yo-yo glitch; the reading is off the source alone, and no account of that glitch
+  was checked against it.
+- Through such an episode the slot can land on each fighter once: a re-figure keeps its victim list, and a fighter's
+  hit on a fighter records its victim with no rehit timer (`lbColl_80008688` sets one only for its types 2, 4, 5, 7 and
+  8, and `ftcoll.c` passes 0 or 1) — read off the source by the review, what else might empty a list not searched for;
+  not built, and borne out by the 12 lingering hits, each on a fighter not hit before in its episode (below).
+- `Fighter_procAnim` runs the frame's script (`ftAnim_8006EBA4`) and then `anim_cb`, neither while the fighter is
+  frozen (`x2219_b5`; on a replay, a frame whose hitlag the frame before was more than 1). The procs' order
+  (`Fighter_Create`: hitlag, anim, input, update, map, attack collision, collision resolve) puts every interrupt,
+  landing and hit-made state change after `procAnim`, so the old state's script and anim callback run for the frame
+  first.
+- A charged release re-figures slot 0 as it begins (`ftNs_AttackHi4_YoyoSetChargeDamage` → `YoyoApplyDamage`): its
+  staled damage times (ext_attr +0xB0 × 0.003906 − 1) × (frames charged / +0xAC) + 1, passed to `ftColl_8007ABD0` as a
+  whole number (its `u32` argument) and staled again; the frames charged are `smash_attrs.x2118`, zeroed by
+  `ftNs_AttackHi4_YoyoApplySmash` and counted by `ftCo_800DEF38` (`ft/ft_0DF0.c`) each `procAnim` while its state is
+  4, which is not `SmashState_Release`, so `ftCo_800DEEB8` scales nothing besides. This is the 4.55 the investigation
+  left open (20230111T154331 f5960, on a Nana): 6 staled at 0.91 is 5.46, charged 10 frames is 5.79, truncated to 5
+  and staled again 4.55 — reproduced to the hundredth, one hit; the other charged figure that lands (20230111T154653
+  f15305, 4.86, 43 frames: 6.14 → 6 × 0.81) is also the uncharged figure, so it does not tell the readings apart.
+- A thrown fighter plays the thrower's own animation and script (`ChangeMotionState`'s `arg3`: the thrower's `x24` and
+  `ftData_80085CD8`), so a Ness's slots are not known through a throw — read off `fighter.c`; that a command grab's
+  captive does the same is not read, and the module treats those states as unknown too, until the slots are next
+  cleared.
+
+How it reaches f5657 (the investigation's frames, re-run by the module). The yo-yo's 9 hit the Fox at f4800 (both froze
+6); the charge began at f4806, the release at f4814 on counter 14, 8 frames charged, and the countdown ran out on f4835,
+the release's counter 35, three frames after its clear on f4832 — so slot 0 came back on with `x2219_b3` off. The down
+aerial's create re-figured it to its 12 at f4878 and the Ness landed (f4880, counter 21) before its clear on 29; PK
+Thunder 2's first create re-figured it to its 25 as 365 began at f5032, and the Ness left 365 on its counter 0 for the
+rebound (f5033) and the ledge (f5034), its 20 (counter 9) and its clear (counter 36) never run. Nothing touched it after
+until the neutral aerial's creates at f5712. Posed as the hits were checked, the geometry reader puts the box on the
+Jigglypuff at f5653 (−0.10; +1.30 the frame before) and on the Fox at f5657 (−0.02, deepest −2.17; +1.78 the frame
+before), the closest miss before that +0.33 on the Fox at f5589 — corroboration only: damage-state rotation and the
+yo-yo's own position are not posed, and the margins are tenths against that near miss. The Ness's freeze of 8 at f5657
+is what he took (`Fighter_procCollResolve` ranks damage taken above damage dealt), 11 at f5653 what he dealt,
+`floor(25/3 + 3)`; `lastAttackLanded` 19 → 1 is Dash's move id, logged as `x2068_attackID` at the hit
+(`ftColl_800763C0`), Dash's 1 read off the DOL's common motion table by the verifier.
+
+Corrections the verifier made: PK Thunder 2's 20 and its clear are on script frames 10 and 37 — its loops walked, 5 × a
+wait of 2, then 9 × 3 — which are the replay's counters 9 and 36 (below), not the frames 2 and 32
+`scripts/dump-subaction.mjs` prints: that dumper does not expand loops (its header says so), and its wait-until after
+them is overtaken, so "absolute waits after a loop are unaffected" was wrong for 312 and 316. And the investigation's
+census ran the DamageFly scripts' thrown-only creates as if they fired.
+
+The census (`.cache/debug/inv3-f5657-frames/census.mjs`, `census-out.json`: the 96 Ness games, 89 in `D:/Slippi/doubles`
+and 7 in `D:/Slippi/2026-10`, 97 Ness ports, 948,520 Ness frames): 11 revivals in 8 games (walk 1320, 1323, 1324, 1325
+×4, 1626, 4005, 4337, 4798), every one on the up smash release's counter 32-36; every one of the 11 hits a Ness landed
+from a state with no hitbox in the tables inside one, none outside; none in walk 1700-2999 or the second set, so the
+attack-instance record names none of them and only the older replays' harness can move. The 6 hits of 25.00 a Ness
+dealt outside his up special are all lingering, and so are the 6 launches fitting PK Thunder 2's box exactly.
+
+Built: `scripts/read-hitbox-slots.mjs` → `src/data/hitbox-slots.json`, every Ness subaction's commands that touch a slot
+— create (slot, group, and `getMoveHitboxes`'s fields), set damage, set size, remove, clear, and every set-variable —
+each at the frame it runs on, read through `scripts/extract-hitboxes.mjs`'s own walk (its new `onCommand` hook; the table
+it builds rebuilt byte-identical), with Ness's yo-yo attributes (60, 350, 30) and each state's subaction: 74 subactions,
+played in 79 states. Checked: the windows the stream implies match `framedata-disc.json`'s on all 69 subactions with a
+create; against the verifier's decoder, the same commands in the same order on all 74, each frame equal or one less (320
+and 223 commands; the walk here starts at −1, as the extractor's does; the review's field-by-field comparison, 543
+commands, found no mismatch). `src/lingeringHitbox.mjs` runs the bookkeeping above per Ness port frame by frame, cached
+per frames object, and gives one query for rules, `lingeringSlotOn` (slot 0 live with `x2219_b3` off: its figures, its
+staled damage and whole number, the frame and state that wrote it, the episode's revival). `resolveViaLingeringSlot`,
+asked last, names a fighter whose slot 0 lingers on the frame, where the victim was neither held, carried,
+command-captured nor thrown (a hit on one lands halved, the figure here is whole); his own state (the frame before's
+where he was hurt) has no window out within a frame of its counter; the slot's figure was not written by that state, in
+the run of it the hits saw, since the episode began; he froze afresh on the frame; the victim's damage is the slot's
+staled figure within `EXACT_DAMAGE_TOLERANCE`, frozen afresh for it (the landed damage truncated, ×1.5 electric, crouched
+as the hit resolved, under `HITLAG_CAP`); the slot's box is allowed the victim's side by its ground and air bits and fits
+the launch (`launchModelFits` at the slot's whole damage); and no other fighter froze afresh unhurt on the frame. Not
+read: where the slot is.
+
+The frame convention, measured (`.cache/debug/b3-linger/convention.mjs`; every Ness game of both sets; scratch). A
+command at frame f has run, on the frame whose `actionStateCounter` reads f, before the frame's hits are checked; −1 on
+entry — the convention `framedata-disc.json`'s windows use. Of the 3,318 hits a Ness landed from a state whose script
+touches a slot — he froze afresh unhurt, a victim whose `lastHitBy` names him froze afresh — a slot the module has on at
+the frame carries the damage, staled as made, on 3,251, and every window's edge holds on the counters the hits land on:
+PK Thunder 2's 25 on 0-8 and its 20 from 9 (37 and 39 hits in 365), the down aerial's 12 on 20-28 (468, none on 19 or
+29), the dash attack's one-frame 5 on 8 and 4s on 15 and 22 (50 and 194, each on its frame), the back aerial's 16 on
+10-11 then 10 from 12. A frame out either way would put the dash attack's 244 off their windows. Of the 67 not carried,
+44 are the bat's forward smash dealing more than any of its slots, as a charge would (`ftCo_800DEEB8` at
+`SmashState_Release`, not modelled), and the other 23, read off the list and not each checked, a sum of two hits, a
+held victim's half or a stale factor a push off the rebuilt table's; none outside its window. The hits outside every
+state's own windows are the lingering ones.
+
+The arming, counted (`.cache/debug/b3-linger/arming-tests.mjs`; every Ness game of both sets): on 118 frames a Ness in a
+yo-yo state froze afresh unhurt beside a fighter hurt and frozen afresh. A hurt fighter's `lastHitBy` names him on 113;
+on 4 none does but one reads 6, no port — each a fighter held or thrown taking the yo-yo's figure halved
+(20230111T152643 f4271, a ThrownB victim's 2.00, the charge's 4; 20230111T154653 f3777 and 20220607T182105 f10928 on a
+CaptureDamageLw victim; 20220630T010206 f8609 on a ThrownLw one); on 1 every one names another port (20220701T212924
+f965). The module arms on the first two kinds. As first built it took the first alone, as the census had, and so missed
+a revival (the review's `arm-variants.mjs`): reading a `lastHitBy` of no port as the Ness's adds 20230111T152643's, on
+the release's counter 37; not reading `lastHitBy` at all, which would arm on f965 as well, makes no revival more.
+
+The module's episodes against the census (`.cache/debug/b3-linger/episodes.mjs`, `episodes-fixed.txt`): 12 revivals in 9
+games — the census's 11 frame for frame, and 20230111T152643 f4303 (walk 1319), to f4811, in which no fighter was hurt
+on a frame the Ness froze afresh. Ten of the census's end where the census's do and one sooner: 20230111T154653's f13181
+episode at f13606, where the Ness was forward-thrown (the thrower's script), which the census ran on through the
+DamageFly create. Every one of the census's 11 lingering hits, and f5657, falls inside an episode with the module's
+staled figure equal to the damage dealt: 11.16 (12 × 0.93), 18.80 (20 × 0.94), 25.00, 4.55 (above), 4.86 (6 × 0.81). One
+more landing inside an episode, 20220522T214911 f6962, is the down aerial's own 12 on its counter 20 re-figuring the live
+slot — the rule's own-window and provenance guards both keep it out. The 12 lingering hits fall on distinct fighters
+within each episode.
+
+*The review* (31 Oct 2026; `.cache/debug/b3-review-linger/`, "sound with fixes"; six findings):
+- *Applied* — the arming read only a `lastHitBy` naming the Ness, missing the held and thrown victims' 6 (above); and
+  the simulation, built once at the first call, could keep a harness's mask: built with 20220607T182427 f4800's
+  `lastHitBy` masked it lost that game's episode for every later call. Not seen in the harness — no game's first open
+  row is an arming frame — and now not possible: the build keeps every `lastHitBy` its arming read and runs again where
+  one has changed, and a frame's own arming changes nothing on that frame (the timer is armed after its hits), so a
+  read masked by the call asking cannot change that call's answer (`.cache/debug/b3-linger/mask-revalidate.mjs`).
+- *Applied* — the parasol's two `Ft_MF_SkipHit` changes (the review's find), and `Ft_MF_UpdateCmd` carried apart from
+  `Ft_MF_SkipHit`, the Ness's `UpdateCmd`-only swaps and PK Flash's `anim_start` listed; neither changed an episode or
+  the convention's count. *Declined in part:* the review read the hammer's flags as conditional on more than the
+  module tested; `ftCo_800C53E4` tests the state being left alone, and every hammer state's entry passes
+  `ftCo_800C54C4`'s flags, so a change from one hammer state into another is the whole condition, as tested.
+- *Applied, refined* — the own-window guard reads `getMoveDamageWindows`, which has no windows for 47 of the Ness's
+  states whose scripts make a hitbox (`.cache/debug/b3-linger/windowless.mjs`), the charges' 4 among them: a charge
+  begun inside an episode would re-figure the slot without `x2219_b3` and its 4 come through as this rule's. The review
+  asked the rule to stand aside where the slot's figure was written by the state the hits saw since that state began;
+  that alone refuses 20230111T154331 f5960, a lingering hit (the release's 6, written as the release began, landing on
+  its counter 35 after its own clear and the revival), so the rule asks "since the state and the episode began"
+  (`provenance.mjs`). No scored row moves either way.
+- *Applied* — victims held, carried, command-captured or thrown passed over (inside the 12 episodes no such fighter was
+  hurt and frozen afresh); comments corrected (the freeze reads the landed damage truncated; the geometry is
+  corroboration only; `procCollResolve`'s branches named by the decompilers' fields, their meanings inferred).
+- *Recorded, not built* — the victim taken once per episode, a prediction the 12 lingering hits meet; building it needs
+  the slot's own landings, the question the rule answers.
+
+Walked in scratch (`.cache/debug/b3-linger/walk-fixed.sh`: `.cache/debug/rch-check3.mjs` over every answer row of every
+Ness game, blinded as each harness blinds, against b2's answers — 89 games and 15,846 rows of `D:/Slippi/doubles`, 7 and
+1,528 of the second set): with `lingering-slot` on, one row changed, f5657, open → P1, the truth's; with it unset, none.
+Asked alone, every other rule's method disabled, over the 1,719 rows of the 9 games with an episode
+(`standalone-fixed.txt`): it answers the 10 scored lingering hits, each the truth's — the nine the chain answers before
+it (eight by the freeze rule, f7703 by the signature) and f5657 — and no other row.
+
+**Measured** (`SDS_EXPERIMENTS=split-launch,lingering-slot`, 31 Oct 2026, arm b3: the main collection in `.cache/full-b3`
+against `.cache/full-b2d`, the second set in `.cache/full-new-b3` against `full-new-b2d`, the older replays in
+`.cache/precision-*-b3.txt` against `precision-*-b2d.txt`, every answer in `.cache/answers-b3`, `answers-older-b3` and
+`answers-new-b3`; `.cache/debug/compare-b2d-b3.txt`): the main collection unchanged — labelled 197,525 / 0, broken
+7,171 / 0, flinchless 3,483 / 0, none open — and the second set's unchanged, 50,374 / 0, 1,802 / 0 and 748 / 0, none
+open; the older replays labelled 92,309 / 0, 1 open → **92,310 / 0, none open** over 0-600, 171,221 / 0 unchanged over
+600-1700, and 352,302 / 0, 1 open → **352,303 / 0, none open** over 3000-5356, their broken hits unchanged (2,597, 4,300
+and 9,798, with 0, 8 and 5 left without an attacker). Three answers changed, all over the older replays: 20221216T173041
+f11533 open → P2 by the split, the truth's; 20220607T182427 f5657 open → P1 by the lingering slot, the truth's; and
+20220529T204345 f1146, P2, from the launch rule to the split. Nothing turned wrong or open. Each re-run under each switch
+alone (`.cache/debug/attr-b3/join.txt`): `split-launch` alone gives f11533 and f1146, `lingering-slot` alone f5657;
+with neither the three are b2d's answers, with both b3's.
+
+**Made the default**, each with its switch: `SDS_NO_SPLIT_LAUNCH=1` and `SDS_NO_LINGERING_SLOT=1`. With no switch set,
+the defaults give b3's answer on every row of every game either reading can reach — the split's 20 games and every Ness
+game of both sets, 116 games and 21,237 rows, none differing — and with both switches set, b2d's on the same rows
+(`.cache/debug/b3-default/`). Verified with the defaults: b3d, run from a worktree holding these files (7809769 with
+`.cache/debug/build-3-final.patch` over it), gave b3's answer on every hit — 303,710, 540,798 and 52,924, none changed
+(`.cache/debug/compare-b3-b3d.txt`) — and its censuses are empty: nothing in the main collection or the second set
+(`.cache/ledger-full-b3d.txt`, `.cache/ledger-full-new-b3d.txt`), and none of the older replays' labelled hits wrong or
+open (`.cache/older-b3d`, `.cache/ledger-older-open-b3d.txt`).
+
+**Not read, or open.**
+- How a lingering hit is booked in the stale queue: its landing logs the landing state's attack id (Dash's 1 at f5653),
+  while its damage was staled under the creating move. Whether `src/staleMoves.mjs` books these hits as the game does,
+  and whether its queue drifts after them, was not checked.
+- The episodes' ends are the model's, from the bookkeeping; no observation shows a slot cleared, only that no
+  hitbox-less landing falls outside the episodes.
+- Other routes that switch a slot on without `x2219_b3` (common or item code), or pass `Ft_MF_SkipHit` or an
+  `anim_start` on a Ness's change, are not ruled out; the code search is not exhaustive. And the slots are run for Ness
+  alone: `src/data/hitbox-slots.json` holds his subactions only.
+- Whether a shield hit fires `deal_dmg_cb` — the `int_value` branch comes first in `Fighter_procCollResolve`, and
+  reading it as the shield's is the investigation's inference. The module arms only on a fighter's damage.
+- `ftNs_AttackHi4_YoyoThink_IsRemove` is read as never true, and the yo-yo's own position (`accessory4_cb`) is not
+  posed.
+- Whether other probes or readings in this document took `scripts/dump-subaction.mjs`'s frames after a loop at face
+  value was not checked.
+- The split's launch narrowing reads a shot by its speed alone, and has never had to drop a shot (above).
+
+**What is left.** The older replays' open labelled hits, 2 → **0** at b3 (`.cache/older-b3`,
+`.cache/ledger-older-open-b3.txt`; the same at b3d, `.cache/older-b3d`, `.cache/ledger-older-open-b3d.txt`): no labelled hit of any scored set is wrong or left open. Left are the
+thirteen broken hits of the older replays that no rule names anybody for — 8 over 600-1700, 5 over 3000-5356 — which no
+truth scores, and the hits the older replays' harness does not take at all ("Where it stands", "The end goal").
 
 ### A thrower hit before the throw let go — shipped
 
@@ -11149,6 +11541,9 @@ The two scored slices are named by index, the collection has grown since they
 were chosen, and replays 1701-1740 now carry no record at all. Netting over the
 whole collection is not merely faster — it is the only way that stays correct as
 replays arrive.
+*Superseded in part (31 Oct 2026, counted off `.cache/replay-index.json`): the record's 1,203 replays are walk 1743-2939
+and 5356-5361, not all of 1700-2999 — 1700-1742 (43, Slippi 3.14.0) and 2940-2999 (60, 3.9.0) carry none, and neither
+harness scores those 103 ("Where it stands", "The end goal").*
 
 ## 4. The real gap: character coverage
 

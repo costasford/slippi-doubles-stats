@@ -170,10 +170,16 @@ export const ELEMENTS = ["normal", "fire", "electric", "slash", "coin", "ice", "
 /**
  * Every hitbox a character's file creates, keyed by subaction index.
  *
+ * `onCommand`, where given, is called as the walk reaches each fighter command (ids 10 and up) of each subaction's
+ * script, with (subaction index, { id, offset, frame, word, hitbox }): `frame` the frame the walk below puts it on, the
+ * one its windows are measured in, and `hitbox` a create command's decoded fields (readHitbox, below), null for any
+ * other. It changes nothing the walk returns; scripts/read-hitbox-slots.mjs reads the commands that touch a fighter's
+ * hitbox slots through it, so that its frames are this walk's own (31 Oct 2026).
+ *
  * @param {Buffer} data the contents of one Pl__.dat
  * @returns {{ rootName: string, count: number, subactions: Map<number, object[]>, scripts: Map<number, object>, names: Map<number, string> }}
  */
-export function extractHitboxes(data) {
+export function extractHitboxes(data, { onCommand = null } = {}) {
   const dataSize = data.readUInt32BE(0x04);
   const relocCount = data.readUInt32BE(0x08);
   const rootCount = data.readUInt32BE(0x0c);
@@ -308,7 +314,7 @@ export function extractHitboxes(data) {
   // and the rest are noise. Sheik's rapid jab, the longest real case, needs
   // six. The walk itself is not cut short, so the damages are untouched.
   const MAX_WINDOWS = 16;
-  const runScript = (start) => {
+  const runScript = (start, index) => {
     const order = [];
     const byOffset = new Map();
     const live = new Map();
@@ -350,6 +356,7 @@ export function extractHitboxes(data) {
       const word = data.readUInt32BE(offset);
       const id = word >>> 26;
       const value = word & VALUE_MASK;
+      if (onCommand && id >= 10) onCommand(index, { id, offset, frame, word, hitbox: id === CREATE_HITBOX ? readHitbox(offset) : null });
 
       if (id === 0) break;
       if (id === RETURN) {
@@ -544,7 +551,7 @@ export function extractHitboxes(data) {
     if (at(base) + ENTRY_SIZE > relocStart) break;
     if (relocated.has(base)) names.set(index, symbol(data.readUInt32BE(at(base))));
     if (!relocated.has(base + 0x0c)) continue;
-    const script = runScript(at(data.readUInt32BE(at(base + 0x0c))));
+    const script = runScript(at(data.readUInt32BE(at(base + 0x0c))), index);
     scripts.set(index, { frames: script.frames, loopsBackAt: script.loopsBackAt, truncated: script.truncated });
     if (script.hitboxes.length) subactions.set(index, script.hitboxes);
     if (script.throwHitboxes.length) throws.set(index, script.throwHitboxes);
