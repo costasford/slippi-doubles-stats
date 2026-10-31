@@ -858,20 +858,68 @@ const DISC_ONLY_STATE_ACTIONS = {
   257: "CliffAttackQuick",
 };
 
+// Nana's name-keyed frame data (on by default; SDS_NO_NANA_FRAMEDATA=1 turns it off). Every lookup above that goes by a
+// subaction's name found nothing for her: src/data/framedata-disc.json ("the game's own character files") names only 4
+// of her 76 entries -- her SpecialS2, SpecialAirS2, SpecialHiThrow and SpecialAirHiThrow, at keys 313, 314, 316 and 319
+// -- where Popo's 76 carry 70 names, his six unnamed keys being 284, 285 and those four (read off framedata-disc.json by
+// the review of 30 Oct 2026, .cache/debug/rev2-B-nanadisc.mjs, and again here), and the supplements read for the states
+// the vendored data lacks (supplementalTiming, characterStateEntry, the SSBWiki damage and src/data/move-reach.json) are
+// keyed "Ice Climbers", slippi-js's one name for the pair. So her floor attacks and ledge attacks had no hitbox, no
+// window and no damage, and her pummel no hitbox (its window and damage come from the vendored data's own Nana entry),
+// to every rule. Her subactions are Popo's scripts: her 76 entries carry the hitboxes and throw hitboxes his do, key for
+// key (read off framedata-disc.json, 30 Oct 2026, by the residue investigation of that day, group B, and its verifier,
+// and again here). So her name-keyed disc entries are read by her own four names where she has them, and otherwise at the
+// keys Popo's names sit at -- her own entries there, every subaction name, her throws' and grabs' among them, as that
+// investigation's scratch copy (.cache/debug/opB-patch.cjs) read them -- and her supplements under "Ice Climbers" in
+// the five states the disc is read by name for (nanaNameKeyedAs). Hers first: Popo names a SpecialS2 and a SpecialAirS2
+// of his own at 298 and 300, other scripts than her 313 and 314 (2s where those carry 4s, in both files alike), so
+// reading his names first would turn her SpecialS2 to his 298. As built, Popo's names alone were read: her
+// SpecialHiThrow and SpecialAirHiThrow, which he does not name, went unfound (the review of 30 Oct 2026, which asked
+// his names first and hers after), and her SpecialS2 and SpecialAirS2 read his 298 and 300; no caller asks any of the
+// four for a field their entries carry today (every
+// framedata export diffed for Nana over states 0-400, off against on, by that review: .cache/debug/rev2-B-nanafd-off.txt
+// and -on.txt), so the order moves no answer. 20220327T004443 f4041, scored against lastHitBy: Nana's
+// quick ledge attack (257, counters 28-29; its two hitboxes of 8 out on frames 27-30) took a Fox for 8.00, both freezing 5
+// afresh, Popo in a jump; no rule answered it. Walked in scratch as built, not by the harness
+// (.cache/debug/build-B-walk.mjs: every answer row of every Ice Climbers game with answer rows, 73 of the main collection
+// and 9 of the second set, 12,834 and 1,291 rows, re-asked in order, blinded as each harness blinds, against the b1 arm's
+// answers): f4041 answered by exact damage, the truth's, and 14 right answers moved, the same player each -- 10 from the
+// contested signature to move timing, 2 from it to exact damage (f4036, her ledge attack's first landing, among them), 1
+// from move timing to exact damage, and the second set's 20261022T193304 f522 from the freeze rule to exact damage --
+// as that investigation's copy measured it; nothing turned wrong or open.
+// Measured by the harness, with build 2's thirty-two other readings on (.cache/full-b2 against .cache/full-b1d, the
+// second set's and the older replays' runs beside them, every changed answer re-run under each switch alone,
+// .cache/debug/attr-b2/join.txt): alone, 1 open hit answered (20220327T004443 f4041) and 14 right answers moved to
+// another rule, the same player each (1 in the second set and 13 over the older replays); nothing turned wrong or open.
+const nanaFramedata = () => process.env.SDS_NO_NANA_FRAMEDATA !== "1";
+/** The name a state's supplemental lookups are keyed by: "Ice Climbers" for Nana in a name-keyed state (nanaFramedata). */
+function nanaNameKeyedAs(characterName, actionStateId) {
+  return characterName === "Nana" && nanaFramedata() && (SUPPLEMENTAL_STATE_MOVES[actionStateId] || DISC_ONLY_STATE_ACTIONS[actionStateId]) ? "Ice Climbers" : characterName;
+}
+
 const discByActionName = new Map();
 function discHitboxesByActionName(characterName, actionName, field = "hitboxes") {
   if (DISC_DISABLED) return null;
   const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
   if (!character) return null;
-  const key = `${characterName}:${actionName}:${field}`;
+  // Nana's entries carry four names: hers by those, and otherwise hers at the key Popo's name sits at (nanaFramedata,
+  // above).
+  const byPopo = characterName === "Nana" && nanaFramedata();
+  const key = `${characterName}${byPopo ? "@Popo" : ""}:${actionName}:${field}`;
   if (!discByActionName.has(key)) {
     const suffix = `_ACTION_${actionName}_figatree`;
     let found = null;
-    for (const entry of Object.values(character)) {
-      if (typeof entry?.name === "string" && entry.name.endsWith(suffix)) {
-        found = entry[field]?.length ? entry[field] : null;
-        break;
+    let named = false;
+    for (const names of byPopo ? [character, disc.characters.Popo ?? {}] : [character]) {
+      for (const [index, entry] of Object.entries(names)) {
+        if (typeof entry?.name === "string" && entry.name.endsWith(suffix)) {
+          const own = character[index];
+          found = own?.[field]?.length ? own[field] : null;
+          named = true;
+          break;
+        }
       }
+      if (named) break;
     }
     discByActionName.set(key, found);
   }
@@ -1215,11 +1263,34 @@ export function getMoveDamageWindows(characterName, actionStateId) {
   return windows.length ? { totalFrames, windows } : null;
 }
 
+/**
+ * The length of an action state's animation as the vendored move data gives it -- slippi-js's totalFrames
+ * (src/data/framedata.json), not checked against the disc's figatrees, with the corrections getMoveDamageWindows reads --
+ * whether or not the move makes a hitbox; null where no entry gives one (a disc-only entry's NO_KNOWN_LOOP is no length).
+ * Where getMoveDamageWindows has windows its totalFrames is at least this (never below it over the 853 states with disc
+ * windows: the review of 30 Oct 2026, in scratch, .cache/debug/rev2-E-fd3.mjs); a move with none has no length there at
+ * all: Falco's Fire Bird charge (states 353 and 354, PlyFalco5K_Share_ACTION_SpecialHiHold and SpecialHiHoldAir,
+ * subactions 307 and 308) makes no hitbox on the disc, and is 42 frames here, as Fox's is. For Falco's charge the 42
+ * agrees with the 532 charges measured leaving on frame 42 (OUTSTANDING.md 2d; scripts/probe-firefox-transitions.mjs);
+ * read by firefox-charge-end (src/resolveAttacker.mjs).
+ *
+ * @returns {number | null}
+ */
+export function getMoveAnimationLength(characterName, actionStateId) {
+  const moves = movesFor(characterName);
+  if (!moves) return null;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => correctedMove(characterName, key, moves[key])) : [correctedSpecial(characterName, getSpecialEntry(characterName, actionStateId))];
+  const lengths = entries.map((move) => move?.totalFrames).filter((n) => typeof n === "number" && n > 0 && n < NO_KNOWN_LOOP);
+  return lengths.length ? Math.max(...lengths) : null;
+}
+
 // How far from the victim this action state's move has been seen to connect,
 // body to body, where that passes the 30 units move timing allowed every move
 // (src/data/move-reach.json, built by scripts/build-move-reach.mjs from
 // replays outside both scored slices); null for any other.
 export function getMoveReach(characterName, actionStateId) {
+  characterName = nanaNameKeyedAs(characterName, actionStateId);
   // The measured table first, then the confirmed exceptions: moves that connect
   // too rarely for the 20-connect rule that built the table, whose entry rests
   // on something else. Each one carries its evidence in the file.
@@ -1489,6 +1560,38 @@ const SHEIK_CHAIN_CARRY = {
   },
 };
 const sheikChainCarry = () => process.env.SDS_NO_SHEIK_CHAIN !== "1";
+// Jigglypuff's Rollout between the ground and the air: a state that, entered from another, keeps that state's hitbox
+// and makes none of its own -- keyed on the state before, which the tables above cannot be, so read by the resolver
+// (carriesHitboxesFrom; on by default, SDS_NO_ROLLOUT_CARRY=1 in src/resolveAttacker.mjs turns it off). Read off the
+// decomp (ftpurinspecialn.c, doldecomp/melee master 598987c, by the residue investigation of 30 Oct 2026, group E, and
+// its verifier): rolling off a ledge, ftPr_SpecialNRelease_Coll takes SpecialNRelease (350) into
+// SpecialAirNChargeRelease (358), and landing, ftPr_SpecialAirNChargeRelease_Coll takes 358 into 350, each with
+// Ft_MF_SkipHit -- which stops Fighter_ChangeMotionState clearing the hitboxes out (fighter.c) -- and Ft_MF_UpdateCmd,
+// which runs the new state's script up to its frame through ftAction_8007349C (ftaction.c), skipping every command that
+// is not generic, so the new state's frame-0 hitbox commands never run. Off the disc (PlPr.dat, the investigation's
+// opE-hbflags.mjs): 350 makes three 20-degree hitboxes on its frame 0 (growth 120, base 30), 358 one of 90 degrees
+// (growth 102, base 30), and neither script makes another. A 350 run entered from 348 or 349 takes neither flag
+// (ftpurinspecialn.c), and makes its own. 20220413T211825 f6856: a Jigglypuff landed out of her air roll into 350 and,
+// two frames on, hurt on the frame, rolled into a Jigglypuff at 36 + 18 percent: the 18, trunc(3 x (2 + 4.20)),
+// launched her straight up at 4.342, which 358's hitbox gives at float precision and 350's (4.950) does not. Counted in
+// scratch by the investigation over a 1-in-16 sample of the older replays (.cache/debug/opE-walk.mjs, 254 games): 3
+// Rollout hits whose 350 run was entered from 358, every one fitting 358's hitbox and not 350's; 35 whose run came from
+// 348, 349 or 351, 34 fitting 350's only and 1 neither. The turn (351) and the hit state (362) are not read here; three
+// hits in 351 fit neither hitbox.
+const ENTRY_CARRIED_HITBOX_STATES = {
+  Jigglypuff: { 350: [358], 358: [350] },
+};
+/**
+ * Whether an action state entered straight from `fromState` keeps that state's hitboxes and makes none of its own
+ * (ENTRY_CARRIED_HITBOX_STATES): then getMoveHitboxes(fromState) is what is out, carried back through each such entry.
+ */
+export function carriesHitboxesFrom(characterName, actionStateId, fromState) {
+  return !!ENTRY_CARRIED_HITBOX_STATES[characterName]?.[actionStateId]?.includes(fromState);
+}
+/** Whether any entry to this action state carries the hitboxes of the state before it (ENTRY_CARRIED_HITBOX_STATES). */
+export function hasEntryCarriedHitboxes(characterName, actionStateId) {
+  return !!ENTRY_CARRIED_HITBOX_STATES[characterName]?.[actionStateId];
+}
 function carriedHitboxState(characterName, actionStateId) {
   const hitState = process.env.SDS_NO_HIT_STATE !== "1" ? HIT_STATES[characterName]?.[actionStateId] : null;
   if (hitState) return hitState;
@@ -1506,6 +1609,7 @@ function characterStateEntry(characterName, actionStateId) {
 
 /** Hit windows for a move the vendored data lacks, in getMoveHitFrameWindows' shape. */
 function getSupplementalHitFrameWindows(characterName, actionStateId) {
+  characterName = nanaNameKeyedAs(characterName, actionStateId);
   const measured = MEASURED_STATES[characterName]?.[actionStateId] ?? carriedHitboxState(characterName, actionStateId);
   if (measured) return measured.windows.map((w) => ({ totalFrames: MEASURED_NO_LOOP, start: w.start, end: w.end }));
   const landing = landingHitbox(characterName, actionStateId);
@@ -1538,6 +1642,7 @@ const MEASURED_DAMAGE = {
 
 /** Damage range for a move the vendored data lacks: a landing hitbox's, else its SSBWiki page, else what the replays measure, else the character page's moveset table. */
 function getSupplementalDamageRange(characterName, actionStateId) {
+  characterName = nanaNameKeyedAs(characterName, actionStateId);
   const measured = MEASURED_STATES[characterName]?.[actionStateId] ?? carriedHitboxState(characterName, actionStateId);
   if (measured) return { ...measured.damage };
   const landing = landingHitbox(characterName, actionStateId);

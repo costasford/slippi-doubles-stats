@@ -154,7 +154,7 @@ const THROWN_ITEM_TYPES = new Set([99]);
 // record them, it/forward.h at 79b13a3*). A Fox's Blaster
 // sat beside the player his lasers were hitting for 120 frames, and taken for
 // the projectile, every laser counted as the same one.
-const WEAPON_ITEM_TYPES = new Set([74, 75, 76, 77]);
+export const WEAPON_ITEM_TYPES = new Set([74, 75, 76, 77]);
 // And Ness's bat and yo-yo, the replays' 101 and 102: props whose descriptions make no hitbox (PlNs.dat's
 // articles 9 and 10, scripts/read-item-scripts.mjs; resolveAttacker's isProp has the rest), never the projectile that
 // hit either. The resolver reads them so under the same switch, which reaches this table through its broken hits
@@ -177,6 +177,89 @@ const WEAPON_ITEM_TYPES = new Set([74, 75, 76, 77]);
 // no PROP_ITEM_TYPES), so by that comparison this half moved none of them; nothing anywhere turned wrong or open.
 // SDS_NO_BAT_PROP=1 turns it off, here and in the resolver.
 const PROP_ITEM_TYPES = new Set(process.env.SDS_NO_BAT_PROP !== "1" ? [101, 102] : []);
+// And a Link's or Young Link's arrow that is not flying (on by default; SDS_NO_STUCK_ARROW=1 turns it off). Both kinds,
+// It_Kind_Link_Arrow and _CLink_Arrow, the replays' 64 and 65 (it/forward.h at doldecomp/melee master 598987c), play
+// one state table, it_803F6A28 (it/kinds/itlinkarrow.c; it/it_3F2F.c's logic table gives it to both), which gives
+// description 0 -- the hitbox -- to state 1 alone and -1 to the other four, and every entry to another state is
+// Item_80268E5C with ITEM_ANIM_UPDATE alone, which turns the live hitboxes off without ITEM_HIT_PRESERVE (it/item.c):
+// the stuck needle's shape (resolveAttacker's isStuckNeedle and the item rule's needle state). PlLk.dat article 3 agrees,
+// description 0 making the hitbox and description 1 clearing it (scripts/read-item-scripts.mjs, as the investigation
+// below read it). So an arrow lying stuck is never the projectile that hit. 20220602T175237, scored against lastHitBy:
+// at f662 a Link's boomerang (sp11) landed on a Sheik for 4.14 -- 6 x 0.69 -- and the pick below took his arrow, kind
+// 64 lying in state 4 0.35 units from her, over the boomerang 10.7 units off, and pushed his neutral special (18) for
+// it; so the boomerang's next landings read at a factor too fresh: f671 at 0.74 where it landed 3 x 0.65 = 1.95, and
+// f760, the next boomerang turning, at 0.70 where it landed 6 x 0.65 = 3.90, left open. With the side special (19)
+// pushed at f662, f671 is the same instance and pushes nothing, and 0.65 stands from f663 to f760 (the residue
+// investigation of 30 Oct 2026, group B, .cache/debug/opB-stale-trace.mjs and opB-stale.mjs, and its verifier,
+// opBv-stale.mjs). scripts/probe-stale-misses.mjs over every recorded Link and Young Link game, 9 of the main collection
+// (1700-2999) and 34 of the second set, one game a run, off and on (.cache/debug/build-B-stalemiss.sh, summed by
+// build-B-stalemiss-sum.mjs): the table's factor gives the damage on 3,229 of the 3,275 hits it reads, against 3,219
+// without, its misses too fresh 14 to 4 -- the ten mended a Young Link's up special in 20261014T163635, f946 to f1051 --
+// too stale 36 to 36, and no miss it did not make before. Walked in scratch as built, not by the harness
+// (.cache/debug/build-B-walk.mjs: every answer row of every Link and Young Link game with answer rows, 84 of the main
+// collection and 33 of the second set, 16,623 and 6,534 rows, re-asked in order, blinded as each harness blinds,
+// against the b1 arm's answers): f760 answered by exact damage, the truth's, and 4 right answers moved to exact damage,
+// the same player each -- f671 and 20261014T163635 f1051 from projectile proximity, 20221121T213840 f1377 from move
+// timing and its f3115 from the item signature; nothing turned wrong or open.
+// Measured by the harness, with build 2's thirty-two other readings on (.cache/full-b2 against .cache/full-b1d, the
+// second set's and the older replays' runs beside them, every changed answer re-run under each switch alone,
+// .cache/debug/attr-b2/join.txt): alone, 1 open hit answered (20220602T175237 f760) and 4 right answers moved to
+// another rule, the same player each (1 in the second set and 3 over the older replays); nothing turned wrong or open.
+const stuckArrow = () => process.env.SDS_NO_STUCK_ARROW !== "1";
+const ARROW_ITEM_TYPES = new Set([64, 65]);
+const ARROW_FLYING_STATE = 1;
+// A Link's or Young Link's bomb knocked out of the hand (on by default; SDS_NO_BOMB_DROP_PUSH=1 turns it off). The
+// table books every pulled item as thrown (`thrown` below, PULLING_MOVES), whose hits carry the throw's move id, 1, and
+// push nothing. A bomb its holder is hit out of is not thrown: ftCo_8008DCE0 (ft/kinds/ftCommon/ftCo_Damage.c,
+// doldecomp/melee master 598987c), the launch, first calls Fighter_8006CDA4 (ft/fighter.c), which drops a held item by
+// chance through Item_8026ABD8 (it/item.c) -- its dropped callback, entering the bomb's state 3 and making its contact
+// hitbox, then it_80274198 -> it_80273F34 -> it_8027B070 (it/it_2725.c, it/it_279C.c), which copies the holder's attack
+// id and instance (x2068, x206C) into the bomb's xD88 and xD8C -- and only then calls Fighter_ChangeMotionState into
+// the damage state, which is where ft_800890D0 (ft/ft_0881.c) gives the holder a new attack id. So the bomb carries the
+// move its holder was in when hit, and plStale_UpdateStaleMovesFromItem (pl/plstale.c) pushes that move and instance
+// when it lands on anybody but its owner (any move but 1, deduped on the pair); and its explosion's hitbox, made after
+// (it_8029F69C -> state 5, it/kinds/itlinkbomb.c), is staled by that move as the queue stands then (it_80272460 ->
+// ft_80089228). Read as the holder's move and attack instance on the frame before, as the simulator has them, for a bomb
+// held then and dropped (state 3) on a frame its holder took damage; the bomb's spawn record keeps them as `drop`, and
+// resolveAttacker's exact damage reads the explosion by them (bombDroppedFactors). 20220602T165205 f3547, scored against
+// lastHitBy: a Link pulled a bomb at f3461 and held it into an aerial up special (357, move 20); a Jigglypuff's down
+// special took him for 13 at f3545 and the bomb dropped; on f3546 its contact took her for 1.00 and it went off, and on
+// f3547 the explosion took them both for 3.40 = 4 x 0.85, which no move in the table's queue gives -- [13, 13, 20, 19, 13,
+// 17, 17, 10, 14], the 20 an earlier up special's (f1749) -- and with the contact's landing pushed as (20, that up
+// special's instance) the queue is [20, 13, 13, 20, ...] and 20's factor 1 - 0.09 - 0.06 = 0.85. The hypothesis is the
+// verifier's of the residue investigation of 30 Oct 2026, group B; checked here against the decomp as above, and against
+// the replays (.cache/debug/build-B-bombdrop.mjs, every bomb dropped from the hand on a frame its holder was hurt, over
+// every Link and Young Link game of both scored sets: 58 drops, 39 of them in move 1, 15 in the pull, 21, its own move
+// still -- a bomb never thrown keeps the pull's id it was made with (it_8027B0C4) -- 2 in the up special and 2 in the
+// neutral special, 18): the explosions that landed on another fighter after a drop in a move other than 1 come out at
+// that move's factor, the contact's landing pushed, and not at 1, and with this exact damage fits each of them, where it
+// fitted none before -- 20230112T032810 f6726 and f6729, 1.82 = 2 x 0.91 after a drop in the pull, and 20230311T234646
+// f372, 3.64 = 4 x 0.91; and in the second set, the record naming the Young Link each time, 20261014T161232 f3688-f3694
+// (1.82, the neutral special), 20261014T163635 f11049-f11055 (1.82, the pull), 20261014T162126 f13400 and f13403 (1.84
+// = 2 x 0.92, the pull a push older) and 20261014T160911 f4349-f4355 (1.58, the neutral special). Of the 19 drops in a
+// move, every explosion seen landing on another fighter is one of those or the bare figure where the reading gives it
+// too: 20220602T164520 f10's 4.00, the pull not yet in its Link's queue. scripts/probe-stale-misses.mjs over every
+// recorded Link and Young Link game, 9 of the main collection (1700-2999) and 34 of the second set, one game a run, off
+// and on (.cache/debug/build-B-stalemiss.sh, summed by build-B-stalemiss-sum.mjs): the table's factor gives the damage on
+// 3,238 of the 3,275 hits it reads, against 3,219 without, its misses too stale 36 to 17, too fresh 14 to 14, every
+// mended one a Young Link's in 20261014T161232 or 20261014T162126, and no miss it did not make before. Walked in scratch
+// as built, not by the harness (resolveAttacker's bombDroppedFactors has that walk). The record ends the frame the bomb
+// is next listed in a hand (`until`): taken up again and thrown, it carries the throw's id, 1, which pushes nothing
+// (it_80273F34 -> it_8027B070, as above), and a pickup by anyone else makes the picker its owner, which the push's
+// owner test already refuses. The review of 30 Oct 2026 found the record outlived a pickup by its holder; of the 58
+// drops, none was held again by its holder and one was taken by another fighter (20261014T160543 sp1, a Young Link's
+// bomb dropped on f93 and picked up by another on f152), read off the
+// frame cache by that review (.cache/debug/rev2-B-droplater.mjs), so ending it moves nothing in either set (the walk
+// re-run, .cache/debug/rev3-B-walk, and the stale probe, rev3-B-stalemiss-bomb-drop-push, as before). A bomb
+// dropped a second time after its holder took it up again is not read (the record is made once).
+// Measured by the harness, with build 2's thirty-two other readings on (.cache/full-b2 against .cache/full-b1d, the
+// second set's and the older replays' runs beside them, every changed answer re-run under each switch alone,
+// .cache/debug/attr-b2/join.txt): alone, 1 open hit answered (20220602T165205 f3547) and 23 right answers moved to
+// another rule, the same player each (20 in the second set and 3 over the older replays); nothing turned wrong or open.
+const bombDropPush = () => process.env.SDS_NO_BOMB_DROP_PUSH !== "1";
+const DROPPABLE_BOMB_TYPES = new Set([58, 59]);
+const BOMB_HELD_STATE = 0;
+const BOMB_DROPPED_STATE = 3;
 // A projectile that hits on the frame it's fired never shows in the replay's
 // item list, and a laser freezes nobody. What shows is its shooter, mid-move,
 // facing the player it hit: the moves that fire one, by character.
@@ -208,6 +291,92 @@ const staleShieldShot = () => process.env.SDS_NO_STALE_SHIELD_SHOT !== "1";
 // A shot as the second of two hits on one fighter on one frame (where the table pushes, below). SDS_NO_STALE_SECOND_SHOT=1
 // turns it off.
 const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
+// The second of two hits landed by an attacker hurt on the same frame (on by default; SDS_NO_STALE_UNCREDITED_PUSH=1
+// turns it off). The second-hit push below asks for an attacker frozen fresh and unhurt, the only freeze a landing of
+// theirs shows; an attacker hurt on the frame freezes for the hit on them whether or not they landed, so a landing of
+// theirs the record credits to nobody was never pushed. Their lastAttackLanded says it: ftColl_8007891C, every landing
+// of a fighter's hit, credited or not, pushes the move (plStale_UpdateStaleMovesFromFighter) and turns x208C to it
+// beside the push (ftColl_80076444 to ftColl_800763C0, the attacker's x2068 attack id) -- a throw's too, ftCo_800DDDE4
+// clearing the thrower's victim_gobj and booking its first throw hitbox through it (ft/ftcoll.c, ft/ft_0763.c and
+// ft/kinds/ftCommon/ftCo_Throw.c, doldecomp/melee master 598987c, read 30 Oct 2026) -- and nothing else writes x208C but
+// fighter.c's init (the code search resolveAttacker.mjs's resolveViaHeldLanding cites). So a
+// hurt attacker whose lastAttackLanded turned on the frame to the move they were in on the frame before pushed it, as
+// the rule below otherwise reads a second hit: beside a fighter hurt fresh whom the record credits to somebody else,
+// no shield near, no phantom's half after -- keyed by the state's instance, or by a shot's own where a shot of that move
+// is gone beside a fighter so hurt (hurtLanded, below; the review of 30 Oct 2026). A value standing says nothing (a
+// repeat of a move, or a last victim still in hitstun, writes nothing), so a landing it hides is still not pushed.
+// 20221228T171836: at f5953 a Fox's Firefox
+// travel landed 14 on a Jigglypuff as the other Fox's Illusion hit them both -- she took 21.00 = 14 + 7, credited to
+// the Illusion's Fox, and the first Fox's lastAttackLanded turned 21 to 20 in a damage state -- and the table pushed
+// nothing; his later landings show the game's queue held two 20s (f6025 and f6029, the charge's 2 for 1.66 = 2 x 0.83;
+// f6072 and f6599, the travel's 14 for 11.62), where the table held one and read 0.91, and at f6599 exact damage fitted
+// nobody (the residue investigation of 30 Oct 2026, group E, and its verifier, .cache/debug/opE-stalemiss.mjs and
+// opEv-lal.mjs). Counted in scratch by that investigation over a 1-in-32 sample of the older replays (127 games,
+// opE-stalemiss-s32.txt): 15 such landings with the fighter hurt on the frame -- 11 a pummel or a throw (states 217 to
+// 222), 4 a fighter's aerial or jab -- none of them pushed; the cost of pushing them, every later factor of those
+// attackers moved, was not measured there. Asked as built, in scratch, not by the harness (30 Oct 2026): every answer row
+// of each game with such a landing beside another fighter hurt fresh, blinded as each harness blinds it, against the b1
+// answers (.cache/debug/build-E-cands.mjs and build-E-scan.sh; D:/Slippi/doubles at walk index 0 mod 8, 671 games, and
+// the whole second set, 297): 104 games, f6599 answered, and 58 right answers moved to exact damage, the same player
+// each -- 57 from move timing, among them that game's f6021, f6025, f6029 and f6072, and 1 from the projectile rule;
+// nothing turned wrong or open. And scripts/probe-stale-misses.mjs over the 51 of those games that carry the
+// attack-instance record (14 of the main set, 37 of the second), a game a run (build-E-stalemiss.sh, summed by
+// build-E-stalemiss-sum.mjs): the table's factor gives the damage on 4,190 of the 4,205 hits it reads, against 4,173
+// without the push; its misses too stale 27 to 10, too fresh 3 to 3, and no miss it did not make before. That a push of
+// another move mends a factor that was too stale is read as the nine most recent of the ring's ten slots the factor
+// reads letting an older entry of the move go a push sooner -- inferred from the factors, not traced hit by hit.
+// Measured by the harness, with build 2's thirty-two other readings on (.cache/full-b2 against .cache/full-b1d, the
+// second set's and the older replays' runs beside them, every changed answer re-run under each switch alone,
+// .cache/debug/attr-b2/join.txt): alone, 2 open hits answered (20221228T171836 f6599 and 20230110T204236 f3052) and 415
+// right answers moved to another rule, the same player each (88 in the main collection, 21 in the second set and 306
+// over the older replays); nothing turned wrong or open.
+const uncreditedPush = () => process.env.SDS_NO_STALE_UNCREDITED_PUSH !== "1";
+// A Samus missile gone off carries no hitbox (on by default; SDS_NO_SAMUS_EXPLODE_BOOKING=1 turns it off). A missile
+// that goes off stays listed in its exploded state, a homing one 2 and a super one 3 (resolveAttacker.mjs's
+// MISSILE_EXPLODED), and its item state n plays description n (it_803F7340, itsamusmissile.c), whose descriptions 2 and
+// 3 make no hitbox (PlSs.dat article 2, scripts/read-item-scripts.mjs PlSs.dat 2:4), so a missile in state 2 or 3 on
+// the frame before lands nothing on this one, and the projectile pick below passes it over, as it passes over an arrow
+// not flying (stuckArrow). The pick had scored one as an item still beside the victim and booked a hit to it where it
+// stood nearer than the missile that landed, whose push was then dropped as a repeat of the exploded missile's (move,
+// instance). The switch's first build (30 Oct 2026) scored a missile going off on the frame, 0 -> 2 or 1 -> 3, as one
+// lost on the hit instead; its review that day found that itsamusmissile.c (doldecomp master 598987c) sets a missile
+// off on four paths besides a fighter hit -- a clank, a shield, the stage (its Coll passing it_802B701C or it_802B70A0
+// to it_8026E71C) and its life running out -- so that form outranked a nearer projectile that did land with a missile
+// gone off on a wall or a shield. Counted by the review (.cache/debug/rev2-C-seb.mjs and rev2-C-seb2.mjs, 247 Samus
+// games of both scored sets): the first form changed 17 bookings, every one away from a missile already in state 3 (16)
+// or 2 (1), 30 to 120 frames old, none with another fighter hurt or shielding within 25 of the fresh missile -- so the
+// two forms agree there, and this one reads the mechanism. Re-counted as built (.cache/debug/build-C-r2-seb.mjs and
+// .txt, the same games): 28 bookings change -- the first form's 17, each to the same missile, and 11 it never touched,
+// where an exploded missile was the only one of her projectiles beside the victim and had taken the hit: 8 now go to
+// her own move landing (by the table's melee path), one to a release, one to a phantom's half, and one victim with no
+// attacker no longer shows a sign of a hit (the broken path had read the exploded missile as one). 20230105T160212,
+// scored against lastHitBy: at f7827 a Samus's super missile #68, made at f7794, went 1 -> 3 on a defending Bowser for
+// 10.20, beside her missile #67's explosion, standing since f7798 and already pushed; the table booked the hit to #67
+// and pushed nothing, and every later factor of her side special in the game is a push too fresh: f8660's homing
+// missile landed 3.50, 5 at 0.70 where the table read 0.71, and the turned missile of f7972 needs her 0.77 at f7909
+// where the table read 0.82 (resolveAttacker.mjs's capeReflect); with the push, f8323's 10.20, f8355's 9.48 and f8577's
+// 8.88 come out 12 at 0.85, 0.79 and 0.74, which the table missed (the residue investigation of 30 Oct 2026, group C's
+// verifier, .cache/debug/opCv-itemtrack.mjs and opCv-recent.mjs). Walked in scratch as built, not by the harness (30
+// Oct 2026, .cache/debug/build-C-walk.mjs: every answer row of the 236 and 4 Samus games, 43,769 and 893, resolved in
+// order, blinded as each harness blinds, against the b1 arm's answers): f8660 answered, and 15 right answers moved to
+// exact damage from the item signature and move timing, the same player each -- 13 over the older replays, and
+// 20250420T150332 f6968 and f7679 over the main set's scored replays; nothing turned wrong or open. That walk was the
+// first form's. Walked again as rebuilt (.cache/debug/build-C-r2-walk.sh, the same games and rows): f8660 answered,
+// and 22 right answers moved to exact damage, the same player each -- the first form's 15, and 7 by the 11 new
+// bookings' pushes, 20230110T212240 f6577, f6581, f6585, f6589, f6593 and f7450 and 20220612T210719 f5251; nothing
+// turned wrong or open, and with cape-reflect f7972 as before. And
+// scripts/probe-stale-misses.mjs over the 119 Samus games that carry the record (115 of the main set's 1700-2999, the
+// second set's 4), a game a run (.cache/debug/build-C-stalemiss.sh): 10,738 of the 10,778 hits it reads agree either
+// way, and no miss is made or mended -- it reads fighters' hits by their windows, and none of theirs moved. Re-run as
+// rebuilt (.cache/debug/build-C-r2-stalemiss.sh, summed in build-C-r2-stalemiss-sum.txt): the same, line for line.
+// Measured by the harness, with build 2's thirty-two other readings on (.cache/full-b2 against .cache/full-b1d, the
+// second set's and the older replays' runs beside them, every changed answer re-run under each switch alone,
+// .cache/debug/attr-b2/join.txt): alone, 1 open hit answered (20230105T160212 f8660) and 22 right answers moved to
+// another rule, the same player each (2 in the main collection and 20 over the older replays); with cape-reflect,
+// 20230105T160212 f7972 answered too, which neither answers alone; nothing turned wrong or open.
+const samusExplodeBooking = () => process.env.SDS_NO_SAMUS_EXPLODE_BOOKING !== "1";
+const SAMUS_MISSILE_ITEM = 95;
+const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 
 // Each Ice Climber pushes under its own attack instance. Popo and Nana are two Fighters, each drawing its own instance
 // as it enters a move (ft_800890D0, ft/ft_0881.c at 79b13a3), and both push into the slot's one table, deduped on (move
@@ -469,6 +638,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       spawns: new Map(), // item spawn id -> { frame, owner, instance, moveId }
       bombHits: new Map(), // Samus bomb spawn id -> Map of `${group}${victim}:pre` or `:boom` credited -> its frame (bombPick)
       bombBoom: new Map(), // Samus bomb spawn id -> the first frame it shows in state 3 (bombPick)
+      itemLandings: new Map(), // item spawn id -> Map of `${group}${victim}` -> the frames a landing of it was booked on (landingsOf)
       building: false,
     };
     games.set(frames, game);
@@ -523,7 +693,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     }
     for (const item of frame?.items ?? []) {
       if (item?.spawnId == null || game.spawns.has(item.spawnId) || !game.playerIndices.includes(item.owner)) continue;
-      const byFrame = game.sims.get(`${madeByNana(game, frame, item, j) ? "followers" : "players"}${item.owner}`)?.byFrame;
+      const nana = madeByNana(game, frame, item, j);
+      const byFrame = game.sims.get(`${nana ? "followers" : "players"}${item.owner}`)?.byFrame;
       let owner = byFrame?.get(j);
       for (let back = 1; owner && owner.moveId === 1 && back <= SPAWN_LOOKBACK; back++) {
         const earlier = byFrame.get(j - back);
@@ -531,7 +702,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       }
       if (!owner) continue;
       const pulled = !!PULLING_MOVES[owner.name]?.includes(owner.moveId);
-      game.spawns.set(item.spawnId, { frame: j, owner: item.owner, instance: owner.instance, moveId: owner.moveId, thrown: pulled || THROWN_ITEM_TYPES.has(item.typeId) });
+      // `nana`: made by the slot's Nana (madeByNana), which resolveAttacker's projectile proximity reads
+      // (itemOwnFacing; SDS_NO_ITEM_OWN_FACING=1); nothing here reads it.
+      game.spawns.set(item.spawnId, { frame: j, owner: item.owner, instance: owner.instance, moveId: owner.moveId, thrown: pulled || THROWN_ITEM_TYPES.has(item.typeId), nana });
       // The first flame of every twelve, made with the breath's instance, then a new one (breathInstance, above).
       if (breathInstance() && item.typeId === KOOPA_FLAME_ITEM && owner.name === "Bowser") {
         const sim = game.sims.get(`players${item.owner}`);
@@ -539,6 +712,22 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if ((sim.flames ?? 0) % FLAMES_A_INSTANCE === 0) sim.instance = ++game.counter;
           sim.flames = (sim.flames ?? 0) + 1;
         }
+      }
+    }
+    // A bomb knocked out of its holder's hand takes the move and instance the holder was in (bombDropPush, above), until
+    // it is next held: the frame it is listed in its hand again ends the record (`until`).
+    if (bombDropPush()) {
+      for (const item of frame?.items ?? []) {
+        if (!DROPPABLE_BOMB_TYPES.has(item?.typeId)) continue;
+        const spawn = game.spawns.get(item.spawnId);
+        if (spawn?.drop && spawn.drop.until == null && item.state === BOMB_HELD_STATE && spawn.drop.frame < j) spawn.drop.until = j;
+        if (item.state !== BOMB_DROPPED_STATE || !spawn || spawn.drop) continue;
+        const was = (frames[j - 1]?.items ?? []).find((it) => it?.spawnId === item.spawnId);
+        const holder = frame.players?.[item.owner]?.post;
+        const holderWas = frames[j - 1]?.players?.[item.owner]?.post;
+        if (!was || was.state !== BOMB_HELD_STATE || was.owner !== item.owner || !holder || !holderWas || !(hitDamage(holder, holderWas) > 0)) continue;
+        const at = game.sims.get(`players${item.owner}`)?.byFrame.get(j - 1);
+        if (at) spawn.drop = { frame: j, holder: item.owner, moveId: at.moveId, instance: at.instance };
       }
     }
     game.simsThrough = j;
@@ -599,6 +788,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             let bestScore = Infinity;
             const consider = (item, dist, vanished) => {
               if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId) || PROP_ITEM_TYPES.has(item.typeId)) return;
+              // Nor an arrow not flying, which has no hitbox (stuckArrow, above).
+              if (stuckArrow() && ARROW_ITEM_TYPES.has(item.typeId) && item.state !== ARROW_FLYING_STATE) return;
+              // Nor a Samus missile gone off on the frame before, which has none either (samusExplodeBooking, above).
+              // An item first listed on this frame is read at its state now, which says nothing of its hitbox then.
+              if (samusExplodeBooking() && item.typeId === SAMUS_MISSILE_ITEM && previous.has(item.spawnId) && SAMUS_MISSILE_EXPLODED_STATES.has(item.state)) return;
               if (staleFlameLife() && item.typeId === KOOPA_FLAME_ITEM) {
                 const spawned = game.spawns.get(item.spawnId)?.frame;
                 if (spawned != null && j - spawned > FLAME_HITBOX_LIFETIME) return;
@@ -687,9 +881,18 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               const key = `${group}${v}:${previous.has(item.spawnId) && bombBoomsNow(item) ? "boom" : "pre"}`;
               if (!game.bombHits.get(item.spawnId).has(key)) game.bombHits.get(item.spawnId).set(key, j);
             }
+            // Every item a landing is booked to, by victim and frame, for the readers that ask whether an item could
+            // land on a fighter again (landingsOf); a record, which changes no booking and no factor.
+            if (!game.itemLandings.has(item.spawnId)) game.itemLandings.set(item.spawnId, new Map());
+            const landed = game.itemLandings.get(item.spawnId);
+            if (!landed.has(`${group}${v}`)) landed.set(`${group}${v}`, []);
+            landed.get(`${group}${v}`).push(j);
             const spawn = game.spawns.get(item.spawnId);
-            if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance });
-            note(spawn ? `projectile type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${spawn.thrown ? " (thrown item, no push)" : ""}` : `projectile type ${item.typeId} with no spawn record`);
+            // A bomb knocked out of the hand lands under its holder's move then, not as thrown (bombDropPush, above).
+            const dropped = bombDropPush() && spawn?.drop && spawn.drop.frame < j && j < (spawn.drop.until ?? Infinity) && item.owner === spawn.drop.holder ? spawn.drop : null;
+            if (dropped) pushes.push({ player: attacker, moveId: dropped.moveId, key: dropped.instance });
+            else if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance });
+            note(dropped ? `projectile type ${item.typeId} spawned f${spawn.frame} dropped f${dropped.frame} in move ${dropped.moveId} instance ${dropped.instance}` : spawn ? `projectile type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${spawn.thrown ? " (thrown item, no push)" : ""}` : `projectile type ${item.typeId} with no spawn record`);
             continue;
           }
           // A projectile fired and landed on this frame, which the item list
@@ -775,19 +978,56 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}` : "melee, no state");
         }
       }
+      // A shot of `a`'s of this move, gone on the frame beside a fighter hurt whom the record credits to somebody else: the
+      // first such in the frame before's items, with its spawn record, or null (read by the shot rule below, and by
+      // hurtLanded).
+      const shotGoneBeside = (a, moveId) => {
+        for (const item of prev.items ?? []) {
+          if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || PROP_ITEM_TYPES.has(item.typeId)) continue;
+          const spawn = game.spawns.get(item.spawnId);
+          if (!spawn || spawn.thrown || spawn.moveId !== moveId) continue;
+          const beside = game.playerIndices.some((v) => {
+            const now = frame.players[v]?.post;
+            const was = prev.players[v]?.post;
+            return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a && Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= VANISHED_PROJECTILE_RADIUS;
+          });
+          if (beside) return { item, spawn };
+        }
+        return null;
+      };
       // The second of two hits on one fighter on one frame: the record names only the hit with the
       // most knockback (ftColl_8007A06C), but both landed in full and both pushed (ftColl_80076ED8).
       // It shows as an attacker frozen fresh by a hit of their own that nobody's record names, beside
       // a fighter frozen fresh with damage the record credits to somebody else -- and nobody beside
       // them frozen in a shield, which freezes an attacker without pushing (ftColl_80076CBC).
       if (staleSecondHit()) {
+        // An attacker hurt on this frame whose lastAttackLanded turned to the move they were in on the frame before
+        // (uncreditedPush, above): the sim's entry for that frame, or null. Or the shot that landed, where a shot of that
+        // move is gone beside a fighter hurt credited to somebody else, as the shot rule below reads one: ftColl_80078998
+        // turns its shooter's x208C to the item's attack id beside its push, through ftColl_800763C0 (ft/ftcoll.c and
+        // ft/ft_0763.c, doldecomp/melee master 598987c), the same move as the state's, and the push is keyed by the shot's
+        // own instance -- the state's latest is the newest shot's for a move that starts one a shot, the Blaster -- so a
+        // later landing of that newest shot is not taken for a repeat of this push (the review of 30 Oct 2026). Counted in
+        // scratch over the scan's 104 games (.cache/debug/rev3-E-stalecount.mjs, 30 Oct 2026): 51 pushes of an attacker
+        // hurt on the frame, none of them a shot's; the scan's answers, and scripts/probe-stale-misses.mjs over its 51
+        // recorded games off and on, the same as without the shot, file for file (rev3-E-scan-stale.txt, rev3-E-stalemiss/).
+        const hurtLanded = (a) => {
+          const now = frame.players[a]?.post;
+          const was = prev.players[a]?.post;
+          if (!now || !was || !(hitDamage(now, was) > 0)) return null;
+          const at = game.sims.get(`players${a}`)?.byFrame.get(j - 1);
+          if (!at || !(at.moveId > 1) || now.lastAttackLanded !== at.moveId || was.lastAttackLanded === at.moveId) return null;
+          const shot = shotGoneBeside(a, at.moveId);
+          return shot ? { state: at.state, moveId: shot.spawn.moveId, instance: shot.spawn.instance, shot } : at;
+        };
         const freshWith = (p, hurt) => {
           const now = frame.players[p]?.post;
           const was = prev.players[p]?.post;
           return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && hitDamage(now, was) > 0 === hurt;
         };
         for (const a of game.playerIndices) {
-          if (!frozeFresh(a) || pushes.some((p) => p.player === a)) continue;
+          const hurtLanding = uncreditedPush() ? hurtLanded(a) : null;
+          if ((!frozeFresh(a) && !hurtLanding) || pushes.some((p) => p.player === a)) continue;
           const ap = frame.players[a].post;
           const near = game.playerIndices.filter((p) => {
             const q = frame.players[p]?.post;
@@ -809,10 +1049,10 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             phantomed = hitDamage(later, earlier) > 0;
           }
           if (phantomed) continue;
-          const at = game.sims.get(`players${a}`)?.byFrame.get(j);
+          const at = hurtLanding ?? game.sims.get(`players${a}`)?.byFrame.get(j);
           if (!at || at.moveId === 1) continue;
           pushes.push({ player: a, moveId: at.moveId, key: at.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit, state ${at.state} move ${at.moveId} instance ${at.instance}` });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit${hurtLanding ? " by an attacker hurt on the frame" : ""}${at.shot ? `, a shot, type ${at.shot.item.typeId} spawned f${at.shot.spawn.frame}` : ""}, state ${at.state} move ${at.moveId} instance ${at.instance}` });
         }
       }
       // A shot as the second of two hits on one fighter on one frame. The record names the hit with the most knockback
@@ -842,20 +1082,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (!ap || !aw || ap.lastAttackLanded === aw.lastAttackLanded || !(ap.lastAttackLanded > 1)) continue;
           // A shooter frozen afresh may have landed the move themselves.
           if ((ap.hitlagRemaining ?? 0) > 0 && !((aw.hitlagRemaining ?? 0) > 0 && ap.hitlagRemaining < aw.hitlagRemaining)) continue;
-          for (const item of prev.items ?? []) {
-            if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || PROP_ITEM_TYPES.has(item.typeId)) continue;
-            const spawn = game.spawns.get(item.spawnId);
-            if (!spawn || spawn.thrown || spawn.moveId !== ap.lastAttackLanded) continue;
-            const beside = game.playerIndices.some((v) => {
-              const now = frame.players[v]?.post;
-              const was = prev.players[v]?.post;
-              return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a && Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= VANISHED_PROJECTILE_RADIUS;
-            });
-            if (!beside) continue;
-            pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
-            trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}` });
-            break;
-          }
+          const shot = shotGoneBeside(a, ap.lastAttackLanded);
+          if (!shot) continue;
+          const { item, spawn } = shot;
+          pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}` });
         }
       }
     }
@@ -928,11 +1159,21 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       for (let i = 0; i < 9 && table.moves[j] !== 0; i++, j = j !== 0 ? j - 1 : 9) out.push(table.moves[j]);
       return out;
     },
-    /** The projectile's spawn record: { frame, owner, instance, moveId }, or null. */
+    /** The projectile's spawn record: { frame, owner, instance, moveId, thrown, nana, drop? }, or null. */
     spawnOf(frames, frameNumber, playerIndices, characterByIndex, spawnId) {
       const game = gameFor(frames, playerIndices, characterByIndex);
       if (!ensure(game, frames, frameNumber)) return null;
       return game.spawns.get(spawnId) ?? null;
+    },
+    /**
+     * The frames before frameNumber on which the table booked a landing of this item on this fighter -- by lastHitBy
+     * and the projectile pick (projectileOf), so as good as those are: two of one owner's items beside a victim can
+     * swap -- or null where the table is being built.
+     */
+    landingsOf(frames, frameNumber, playerIndices, characterByIndex, spawnId, victim, group = "players") {
+      const game = gameFor(frames, playerIndices, characterByIndex);
+      if (!ensure(game, frames, frameNumber)) return null;
+      return (game.itemLandings.get(spawnId)?.get(`${group}${victim}`) ?? []).filter((t) => t < frameNumber);
     },
     /** The move id of a player's attack on a frame, as the simulator tracks it. */
     moveAt(frames, frameNumber, playerIndices, characterByIndex, playerIndex, group = "players") {
