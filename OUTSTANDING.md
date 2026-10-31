@@ -116,7 +116,8 @@ fourth took one away again, and the fifth five more, with nothing traded.
 |---|---|---|---|
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | **197,525 / 0 — 100.00%**, none open | **3,483 / 0**, none open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open | 92,310 / 0, none open | — |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open; on a thrown fighter 1,181, none | 92,310 / 0, none open; on a thrown fighter 109 / 0 | 646 / 0, none open; 768 with no truth, 3 left open |
+| **the older replays**, all 4,159 (pre-3.16), *scored against `lastHitBy`: section 3, "The older replays' harness takes every hit"* | 17,099, 13 left open; on a thrown fighter 9,370, none | **631,712 / 5, 1 open**; on a thrown fighter 951 / 1 | **4,564 / 3, 2 open**; 4,727 with no truth, 8 left open |
 | **the second set**, `D:/Slippi/2026-10`, *297 games, every one recorded: see below* | **1,802 / 0 — 100.00%**, none open | **50,374 / 0 — 100.00%**, none open | **748 / 0**, none open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
@@ -134,16 +135,24 @@ shipped"; `.cache/precision-0-600-b2d.txt`): it was 92,298 / 0, 12 open at b1. T
 *The replays 1-600 row is at b3 since (31 Oct 2026; 2e, "The older replays' last two open hits, read — shipped";
 `.cache/precision-0-600-b3.txt`, and with the defaults `.cache/precision-0-600-b3d.txt`): it was 92,309 / 0, 1 open at b2d. The other rows
 stand at b3 as they stood (`.cache/full-b3`, `.cache/full-new-b3`).*
+*The replays 1-600 row's thrown and flinchless figures, and the older replays' row, are arm b3h's (31 Oct 2026; section 3,
+"The older replays' harness takes every hit"; `.cache/precision-*-b3h.txt`), the first a harness has measured: until then
+the older replays' harness took no flinchless hit, no landing on a thrown fighter, and not the 103 replays at walk
+1700-1742 and 2940-2999. The older replays' labelled figure is the four ranges' gate, the 103's five errors and one open
+hit among it, the first labelled residue of the older replays since b3; their 13 broken hits left open are every one the
+same Donkey Kong shape, his 10.00 taken unfrozen as he is launched out of his carry and his cargo let go (section 3, that
+section). The other rows stand as they stood, src as b3d's when b3h ran (cd4dcb1).*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
 order, the collection has grown since they were chosen, and the attack-instance
 record now turns out to sit only in replays 1700-2999 — replays 1701-1740 carry
 none at all. Their figures also predate the last three fixes. Net every change
-over the whole collection instead; see the note at the end of section 3.
+over the whole collection instead; see section 3's note "A measurement-integrity finding worth more than any of the above".
 *Superseded in part (31 Oct 2026, counted off `.cache/replay-index.json`): the record's 1,203 replays are walk 1743-2939
 and 5356-5361. 1700-1742 (43, Slippi 3.14.0) and 2940-2999 (60, 3.9.0) carry none, and neither harness scores those 103
-("The end goal", below).*
+("The end goal", below).* *The older replays' harness scores them since, as its fourth range (31 Oct 2026; section 3, "The
+older replays' harness takes every hit").*
 
 The second set is 252 doubles games added on 24 Oct 2026 (with 32 singles, which the harness skips), every one recorded by
 Slippi 3.19.1 and so carrying the record, kept in `D:/Slippi/2026-10` apart from `D:/Slippi/doubles` — the user's
@@ -311,9 +320,22 @@ than the one written here before.
    puff spent unseen": "the 3.9.0 games at walk indices 1700-2999, which carry no record, so neither harness scores
    them"; 2e, "A pummel landing as its pummeler is knocked loose": 27 of them past its pre-frame filter "were not
    scanned"), never counted or scored.
+   *Both closed since (31 Oct 2026; section 3, "The older replays' harness takes every hit"; arm b3h): a second pass takes
+   every damage frame the gate leaves out, scoring 5,521 more labelled hits over the four ranges and counting 14,097 more
+   broken ones, and the 103 are a fourth range, 15,884 labelled hits scored and 404 broken counted by a harness for the
+   first time. Unscored still, by design or for want of a truth: the glass and a fighter's own move, counted and set
+   aside as damage nobody dealt; a `lastHitBy` naming its own victim, taken as recorded (20 and 125 in the two scored sets
+   at b3d, none off the older replays' gate); the labelled hits whose record names nobody (63 and 18, `.cache/full-b3d.txt`
+   and `.cache/full-new-b3d.txt`); and the two scored sets' 341 hits the record does not move on, which the instance
+   harness counts unrecorded and does not score — asked of the rules alone, 338 of them answer as the record names them
+   (`.cache/debug/hx/probes/p7-run.txt`), the other 3 below.*
 2. *Every scored hit is answered right by the rules alone*, blinded as the harnesses blind them, and none is left open.
    At b3 none is wrong or open in either scored set or over the older replays' three ranges (the table above; 2e, "The
    older replays' last two open hits, read — shipped").
+   *Not since (31 Oct 2026; section 3, "The older replays' harness takes every hit"): the hits the older replays' harness
+   takes now leave 12 labelled hits wrong or open — the 103's gate five wrong and one open, and off the gate three
+   flinchless wrong, two open and one thrown wrong — each read off its frames there and none off a source yet. The two
+   scored sets stand as they stood at b3.*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -322,6 +344,15 @@ than the one written here before.
    one resolved unmasked with b2d's rules, 31 Oct 2026). With no truth to score them against, each is read on its frames.
    Replaying a game in Dolphin and reading the fighters' memory as it plays could give such a hit a truth; that it can
    is to be checked before anything rests on it.
+   *Read since, in part (31 Oct 2026; section 3, "The older replays' harness takes every hit"): every one of the 13 is the
+   same Donkey Kong shape, his 10.00 taken unfrozen as he is launched out of his carry and his cargo let go, read off
+   their frames; what deals him the 10 is not read.* *And superseded in part, the same day:* the 13 are not the only hits
+   of the harnesses' counting the shipped tool leaves blank. The hits off the gate, counted since, add 8 broken-flinchless
+   hits no rule names anybody for — six a Jigglypuff in state 369 or 371 beside two Foxes in their Blaster states, four
+   of them as a Fox's laser vanishes beside her, and two landing as the victim's freeze runs out — and three of the
+   unrecorded hits are the same Donkey Kong shape, which the instance rule gives to whoever the record still names: on two
+   of the three neither the fighter he carried nor anybody near, though, with what deals him the 10 unread, that the name
+   is wrong is not shown.
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
 
@@ -704,6 +735,12 @@ broken hits still open.*
 slot 0, each the truth's player, none entering; the thirteen broken hits still open. And the older replays' harness
 takes fewer hits than these figures suggest: no flinchless hit, no landing on a thrown fighter, and not the 103 old
 replays at walk 1700-1742 and 2940-2999 ("Where it stands", "The end goal").*
+*And **12** since, the harness taking every hit (31 Oct 2026; section 3, "The older replays' harness takes every hit";
+`.cache/ledger-older-open-b3h.txt`, `.cache/ledger-older-offgate-b3h.txt`): 6 on the 103's gate, throw 4 and guessIdle 2,
+and 6 off the gate, flinchless noFreeze 3 and item 2 and labelled twoHits 1; and the thirteen broken hits each the same
+Donkey Kong shape, his 10.00 taken unfrozen as he is launched out of his carry and his cargo let go, read off their
+frames, with 8 broken-flinchless hits off the gate that no rule names anybody for either (3, 1 and 4 over 0-600, 600-1700
+and 3000-5356).*
 
 Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
 Falcon on his shoulders was hit by his teammate's forward aerial, 5.70, and the Falcon took 3.00 unfrozen, `lastHitBy`
@@ -7845,7 +7882,9 @@ frame, as a hitbox that connects freezes its owner, f2808 alone changed.
 
 **Built** both. Measured (`SDS_EXPERIMENTS=nana-throw,nana-window`, `.cache/full-nan` against `.cache/full-rhb`, each
 changed answer put to its change): f4032, f4695 and f2808 fixed, and 21 right answers moved to the throw rule, the same
-player each; nothing anywhere turned wrong or open (f6321 lies in a replay neither harness scores).
+player each; nothing anywhere turned wrong or open (f6321 lies in a replay neither harness scores; *the older replays'
+harness scores it since, as one of the 103 of its fourth range — 31 Oct 2026, section 3, "The older replays' harness takes
+every hit"*).
 `SDS_NO_NANA_THROW=1` and `SDS_NO_NANA_WINDOW=1` turn them off. Exact damage reading Nana — f6392 — is not built.
 *Built since (22 Oct 2026):* exact damage weighs Nana's move as well as each leader's, her damages her own frame data's
 and her staling the slot's. Compared the same way (18,115 hits): f6392 fixed, 247 right answers moved to exact damage,
@@ -7860,7 +7899,9 @@ asks, read only Popo's state, found no thrower, and the contested signature gave
 way (18,115 hits): f6077 fixed and three open hits answered, every one the record's, nothing else changed. Measured
 (`SDS_EXPERIMENTS=nana-thrown`, `.cache/full-sbn` against `.cache/full-fin7`, beside the Shadow Ball, each changed
 answer put to its change): f6077 fixed and two open hits answered (f2916, f2924), the third in a replay neither harness
-scores; nothing else changed. `SDS_NO_NANA_THROWN=1` turns it off.
+scores (*one of the 103 at walk 1700-1742 and 2940-2999, by elimination — the only doubles replays neither harness took —
+which the older replays' harness scores since, in its fourth range: 31 Oct 2026, section 3, "The older replays' harness
+takes every hit"*); nothing else changed. `SDS_NO_NANA_THROWN=1` turns it off.
 
 > **Read since (29 Oct 2026).** The throw rule found a Nana's throw by her state, but asked every test after it —
 > whether it had let go, its own hitbox, the release's figure — of the slot's Popo. Those tests are asked only where the
@@ -7978,7 +8019,8 @@ four of those broken hits; and three older broken hits, which nothing scores, ar
 hidden puff, only with the instances, answered nine open hits right — f140, f5487 (replays 0-600) and
 replay#bdb07938ac's seven (600-1700) — and alone none of them. The investigation's other four puffs, and the other three
 of the port's eight, lie in the 3.9.0 games at walk indices 1700-2999, which carry no record, so neither harness scores
-them. Nana's throw: f287 and f6077's release (replays 3000-5356) open to right, by the throw rule, and 20230111T132627
+them (*the older replays' harness does since, as its fourth range — 31 Oct 2026, section 3, "The older replays' harness
+takes every hit"*). Nana's throw: f287 and f6077's release (replays 3000-5356) open to right, by the throw rule, and 20230111T132627
 f8932 (600-1700) moved from the two-hit launch to the release-and-hit reading, the same player. Nothing anywhere turned
 wrong or open. `SDS_NO_CLIMBER_INSTANCES=1`, `SDS_NO_HIDDEN_PUFF=1` and `SDS_NO_CLIMBER_THROW=1` turn them off.
 
@@ -8513,7 +8555,10 @@ wrong or left open.** The older replays still leave 16, 30 and 36 hits open over
 (`.cache/ledger-older-open-rchd.txt`; "What remains: the residue ledger", the older replays' open hits)*. *57 since,
 12, 24 and 21 (30 Oct 2026; "The older replays' open hits, read", below; `.cache/ledger-older-open-b1.txt`).*
 *2 since, 1, 0 and 1 (31 Oct 2026; "The older replays' open hits, read — the other thirty-three shipped", below;
-`.cache/ledger-older-open-b2.txt`).*
+`.cache/ledger-older-open-b2.txt`).* *0 since (31 Oct 2026; "The older replays' last two open hits, read — shipped",
+below; `.cache/ledger-older-open-b3.txt`), and 3 since the harness took every hit, 1 on the 103's gate and 2 off it,
+beside 9 wrong (31 Oct 2026; section 3, "The older replays' harness takes every hit"; `.cache/ledger-older-open-b3h.txt`,
+`.cache/ledger-older-offgate-b3h.txt`).*
 
 **A geometry reader, built in scratch and validated — not built** (29-30 Oct 2026; `.cache/debug/rch-geometry-*`). It
 poses a fighter's parts off the disc — the costume's joint tree (`Pl??Nr.dat`, walked depth first as
@@ -8606,7 +8651,13 @@ spline code, ported from the decomp, would be rewritten as this project's own be
   order, so their figures are unaffected. *One place it lives, found since (30 Oct 2026, by the build of "The older
   replays' open hits, read", below; `.cache/debug/buildD-leak.mjs`): how far the stale-move simulator has been walked
   — a back aerial's factor at 20221217T230039 f1133 is 1 asked fresh and 0.91 once every row of the game has been
-  asked. Whether it is these three's is not read.*
+  asked. Whether it is these three's is not read.* *Read since (31 Oct 2026; section 3, "The older replays' harness takes
+  every hit", its "Where the stale table's walk order lives"): it fits, and f1133's the same — each attacker's factor as
+  it stood before their own attack drops on a simulator walked past their next death, `resetTable` replacing `beforePush`
+  (`.cache/debug/hx/order/stale-ko.mjs`, its output for these three in `stale-ko-other7.txt`): 0.79 → 0.73, 0.93 → 0.85
+  and 0.83 → 0.76, the first of each the factor its damage fits exactly (3.95, 13.95 and 11.62). That the copy's earlier
+  calls had walked the simulator past those deaths, and that the factor is what moved each answer, is inferred, not
+  traced.*
 
 ### The older replays' open hits, read — the first sixteen shipped
 
@@ -8740,7 +8791,8 @@ with an Ice Climbers — truth the record, else `lastHitBy`): 13 changed — fiv
 and two in 2021 games, 20210223T012359 f6929 and 20210223T014302 f5451; three errors fixed, 20210223T020333 f288, f312
 and f470, the last a Nana 37 frames out of a Jigglypuff's up throw, which `throwerOf`'s speed-held look-back reaches;
 and five right answers moved. The 2021 games sit at walk indices 2944-2955, carry no record, and are scored by neither
-harness.
+harness. *Scored since by the older replays' harness, in its fourth range (31 Oct 2026; section 3, "The older replays'
+harness takes every hit").*
 
 **A flyer that booked its body's landing** (`thrown-body-booked`: `thrownBodyBooked`; `SDS_NO_THROWN_BODY_BOOKED=1`).
 The hurt guard passes over a flyer hurt on the frame unless it was let go on it, traded with the victim or was shot by
@@ -9054,7 +9106,14 @@ holder, commandGrab and noFreeze hit answered and four of notUnderstood, none en
   simulator has been walked. On 20221217T230039 the Marth's back aerial's factor at f1133 is 1 asked fresh and 0.91 once
   every row of the game has been asked, and with the resolution cache cleared after a full walk f1133 moves from exact
   damage to move timing, the same player (`.cache/debug/buildD-leak.mjs`). The harnesses ask each game's rows in frame
-  order, so theirs are the walking answers (cf. "The last three past the reach", its last note).
+  order, so theirs are the walking answers (cf. "The last three past the reach", its last note). *Read since (31 Oct 2026;
+  section 3, "The older replays' harness takes every hit", its "Where the stale table's walk order lives"): a fighter's
+  death replaces their record of the table each attack found before its first landing (`resetTable`, `beforePush`), so a
+  factor asked before the attack falls back on a table holding its own push — f1133 and the three other rows of its game
+  that move the same way on its walked container with a fresh result cache (`.cache/debug/hx/order/control-walked-f1133.txt`)
+  read 1, 1, 1 and 0.89 walked to the frame before their attacker's next death and 0.91, 0.91, 0.91 and 0.82 walked to
+  the frame after it (`.cache/debug/hx/order/stale-ko.mjs`, its output in `stale-ko-other7.txt`). That this factor is
+  what moved each answer is inferred, not traced rule by rule.*
 
 **What is left: 57** (`.cache/ledger-older-open-b1.txt`): item 40, notUnderstood 9, dataGap 7, tick1 1, the hits of
 groups A, B and C and nine of E's. The investigation's readings for them follow, each with its verifier's verdict; none
@@ -10532,7 +10591,10 @@ open (`.cache/older-b3d`, `.cache/ledger-older-open-b3d.txt`).
 **What is left.** The older replays' open labelled hits, 2 → **0** at b3 (`.cache/older-b3`,
 `.cache/ledger-older-open-b3.txt`; the same at b3d, `.cache/older-b3d`, `.cache/ledger-older-open-b3d.txt`): no labelled hit of any scored set is wrong or left open. Left are the
 thirteen broken hits of the older replays that no rule names anybody for — 8 over 600-1700, 5 over 3000-5356 — which no
-truth scores, and the hits the older replays' harness does not take at all ("Where it stands", "The end goal").
+truth scores, and the hits the older replays' harness does not take at all ("Where it stands", "The end goal"). *Taken
+since (31 Oct 2026; section 3, "The older replays' harness takes every hit"), with twelve labelled hits wrong or open and
+eight broken-flinchless hits no rule names anybody for among them, and the thirteen read off their frames as one Donkey
+Kong shape, his 10.00 taken unfrozen as he is launched out of his carry and his cargo let go.*
 
 ### A thrower hit before the throw let go — shipped
 
@@ -11140,7 +11202,8 @@ while the frame before's post-frame still reads 217 — so on a pummel's last fr
 ended; over its 46 firings the counter on the frame before was 3 to 15. A bystander within 30 units of a pummeler
 knocked loose, taking exactly the pummel's staled 3 from someone else that frame, would make two fits, and exact damage
 would stand aside; not seen. The 27 replays of walk indices 1700-2999 too old for the record, which neither harness
-scores, that passed the pre-frame filter were not scanned. P0's launch on f8599, about 1.1% under the back aerial's
+scores (*scored since by the older replays' harness, in its fourth range — 31 Oct 2026, section 3, "The older replays'
+harness takes every hit"*), that passed the pre-frame filter were not scanned. P0's launch on f8599, about 1.1% under the back aerial's
 formula, is not explained; P0 is answered right by the two-hit launch. And 20221226T152005 f996, read beside "A holder
 knocked into a damage state unhurt was not credited", is not this: the Dr. Mario was in CatchWait (216) on the frame
 before, not pummelling, and showed no freeze on f996 (the investigation, off the frame dump).
@@ -11543,7 +11606,176 @@ whole collection is not merely faster — it is the only way that stays correct 
 replays arrive.
 *Superseded in part (31 Oct 2026, counted off `.cache/replay-index.json`): the record's 1,203 replays are walk 1743-2939
 and 5356-5361, not all of 1700-2999 — 1700-1742 (43, Slippi 3.14.0) and 2940-2999 (60, 3.9.0) carry none, and neither
-harness scores those 103 ("Where it stands", "The end goal").*
+harness scores those 103 ("Where it stands", "The end goal").* *The older replays' harness scores them since (31 Oct 2026;
+"The older replays' harness takes every hit", below).*
+
+### The older replays' harness takes every hit — shipped
+
+*31 Oct 2026, from "The end goal" 1 ("Where it stands").* `scripts/validate-precision.mjs` took a damage frame only where
+its victim was in a state slippi-js's `isDamaged`, `isGrabbed` or `isCommandGrabbed` counts, where
+`scripts/validate-instance-truth.mjs` takes every damaged victim and scores the ones outside `isBeingHit`
+(`src/doublesFlinchless.mjs`) as flinchless — and `isBeingHit` counts the thrown states 239-242 as hit, which none of the
+three slippi-js tests counts (the sets listed with the functions themselves over states -5 to 2000,
+`.cache/debug/hx/attack-states.mjs`). So over the older replays no flinchless hit and no landing on a fighter in ThrownF,
+ThrownB, ThrownHi or ThrownLw was scored or counted; and the harness's three ranges left out the 103 replays too old for
+the record inside the instance harness's band, walk 1700-1742 and 2940-2999, which are its fourth range now. Designed
+(`.cache/debug/hx/design.md`), attacked by a reviewer set to break the design (twelve findings, `.cache/debug/hx/attack.md`),
+built with each finding applied or declined, reviewed again (twelve more findings, nine applied and three declined with
+their reasons) and fixed; the build's, the probes', the review's, the order probe's and the fixes' reports are
+`.cache/debug/hx/results/r0.json` to `r4.json`. Before it was committed, two auditors checked every figure and claim of
+this write-up against the files it cites, and their corrections are in it (`.cache/debug/audit-hx/all.txt`).
+
+- **The gate, and everything it takes, unchanged.** The frames it leaves out are taken in a second pass over the game,
+  once every answer of the first is recorded, on a shallow copy of the frames container (`offGatePass`), and classed as
+  the instance harness classes the same frames, but for two things: the magnifying glass, a fighter's own move and a
+  `lastHitBy` naming the victim counted and not asked; *flinchless* where the victim is in no state `isBeingHit` counts,
+  *thrown* where they are in 239-242; *labelled-* where `lastHitBy` names another port, asked with it masked and scored
+  against it, *broken-* where it names none, asked as recorded and counted. The two things: the instance harness has no
+  thrown kind, scoring a hit on 239-242 as labelled or broken, and it sets apart, unscored, a broken hit the record shows
+  no hit for, a test that needs the record and has no counterpart here — on the recorded replays broken-thrown would take
+  every one of those on 239-242, 248 and 89 (`.cache/debug/hx/probes/p1-run.txt`). The new kinds print in a section of
+  their own after the line `ALL`; their answers go to `<SDS_ANSWERS>-offgate`, and the first 400 of each kind answered
+  wrong, left open, given no player or whose call threw (a kind's throws capped apart) to
+  `precision-flinchless-thrown.json`. `scripts/older-residue.mjs` writes the labelled kinds' wrong and open hits to a
+  pseudo-arm of their own, `.cache/older-offgate-<arm>/` — labelled-thrown as the census's labelled population,
+  labelled-flinchless as its flinchless one — and counts the broken kinds' open hits on a line, writing them to no list,
+  as the gate's are written to none.
+- **A replay that carries the record is skipped**, by the instance harness's own version test read off the replay's Game
+  Start before its frame-cache entry is loaded (`gameStartSettings`), so walk 1700-3000 is a fourth range, its 103
+  replays taken and its 1,197 recorded ones skipped, and the two harnesses take every replay between them once. Tested on
+  the cache entry instead, that range took 384 s at four workers; on the Game Start, 88 s, every line and file as before
+  (`.cache/debug/hx/fix/p4-checks.txt`). The instance rule is switched off before the resolver loads, as the instance
+  harness switches it off; no answer of the three old ranges at b3d was the instance rule's (none of their 636,329 answer
+  rows, by the review).
+
+**Checked, each on its own evidence.**
+- *Nothing the harness printed or wrote before has moved.* Over 0-600, HEAD cd4dcb1's harness reproduced arm b3d's summary
+  and answers byte for byte, and the extended harness's summary began with that summary's 2,263 bytes, its gate answers
+  and both files it writes in the working directory identical as whole files (`.cache/debug/hx/build/p2-checks.txt`; again
+  with the review's fixes, `.cache/debug/hx/fix/p2-checks.txt`). In arm b3h — the four ranges under the extended harness,
+  src at cd4dcb1, 31 Oct 2026 (`.cache/precision-*-b3h.txt`; the answers in `.cache/answers-b3h` and
+  `.cache/answers-older-b3h`, the second pass's beside them with `-offgate`) — each old range's gate answers are
+  byte-identical to b3d's, and each summary begins with b3d's whole summary. The main collection and the second set were
+  not run again: when b3h ran, `src/`, `scripts/measure.mjs` and `scripts/validate-instance-truth.mjs` were as b3d ran
+  them, at cd4dcb1.
+- *`lastHitBy` is a truth for the new kinds, where it can be checked.* On the recorded replays, where the record can check
+  it, a cross-walk run without the resolver (`.cache/debug/hx/probes/p1-run.txt`) first reproduced the instance harness's
+  taxonomy hit by hit — its flinchless 9,348 hits as 5,863 glass, 2 own move and 3,483 scored, the second set's 2,091 as
+  1,338, 5 and 748, against `.cache/full-b3d/` and `.cache/full-new-b3d/` — and then found `lastHitBy` naming the record's
+  attacker on every hit of both labelled kinds: flinchless 1,818 of 1,818 and 339 of 339, thrown 368 of 368 and 57 of 57.
+  The "carried" among them — `lastHitBy` as on the frame before, the victim neither freezing afresh nor coming out of a
+  freeze, the shape the attack feared would score a later hit of a throw against a striker's standing name — agreed as
+  well, 463 and 69, 74 and 19. That the older replays' `lastHitBy` is the same field is inferred, not checked: the game
+  writes it and Slippi records it, but those replays carry no record to check it against. The harness prints each
+  labelled kind split by carried and not carried, as a diagnostic.
+- *The copy gives the in-order answers.* Over walk 0-600 and the 103 (703 games, `.cache/debug/hx/order/`), the first
+  pass's 111,910 rows, each asked again in its order on a fresh copy, came out as they were, and one pass over every kind
+  in frame order — the instance harness's regime — gave the copy's answer on every one of the 3,160 hits off the gate and
+  moved none of the 111,910. On the container the first pass has walked instead, 7 of the 3,160 moved, each to the same
+  player by another method: five of the 1,673 flinchless hits, asked there as production asks a flinchless hit —
+  `src/computeDoublesStats.mjs` resolves them after the conversion walk — and two of the 1,487 on a thrown fighter, which
+  production asks inside that walk instead ("Where the stale table's walk order lives", below).
+- *No replay is lost.* The 116 replays of the three old ranges with no answer row at b3d (14, 32 and 70) are 106 with no
+  positive damage on any frame and 10 with damage only off the gate, 35 frames, taken now
+  (`.cache/debug/hx/probes/p5-run.txt`). The fourth range's replays line closes exactly — 103 taken, 1,197 skipped as
+  recorded, none not doubles, none unreadable — on the index's 103 replays older than 3.16.0 in walk 1700-2999
+  (`.cache/debug/hx/review/p4-check.mjs`).
+
+**What it reports** (arm b3h; every accounting line of its summaries closes "(exact)"; `.cache/debug/b3h/totals.mjs`
+parses them into `totals.txt`):
+
+| range | gate, labelled | gate, broken | off the gate | glass | flinchless, labelled | flinchless, broken | thrown, labelled | thrown, broken |
+|---|---|---|---|---|---|---|---|---|
+| 0-600 | 92,310 / 0 | 2,597 | 5,473 | 2,769 | 646 / 0 | 768, 3 open | 109 / 0 | 1,181 |
+| 600-1700 | 171,221 / 0 | 4,300, 8 open | 10,055 | 4,906 | 1,387 / 3 | 1,159, 1 open | 249 / 0 | 2,351 |
+| 1700-3000, the 103 | **15,878 / 5, 1 open** | 404 | 980 | 524 | 141 / 0 | 118 | 12 / 0 | 185 |
+| 3000-5356 | 352,303 / 0 | 9,798, 5 open | 22,422 | 11,111 | 2,390 / 0, 2 open | 2,682, 4 open | 581 / 1 | 5,653 |
+| **all 4,159** | **631,712 / 5, 1 open** | **17,099, 13 open** | **38,930** | **19,310** | **4,564 / 3, 2 open** | **4,727, 8 open** | **951 / 1** | **9,370** |
+
+Off the gate, a fighter's own move took 2 frames, over 3000-5356, and no `lastHitBy` named its victim; no call threw and no
+game's pass stopped. *Off the gate* counts every damage frame the gate left out, *glass* the magnifying glass's among
+them. The 103's gate is scored by a harness for the first time — 15,975 labelled frames, 91 of them the glass — and every
+one of its broken hits is answered; scratch scans had asked some of its hits against `lastHitBy` before (2e, "The older
+replays' open hits, read — the first sixteen shipped": 20210223T020333 f288, f312 and f470; 2e, "Nana's own throws and
+hits": f6321).
+
+**The residue it shows** — first readings off the frames, each a lead for its investigation; none is read off a source yet:
+- *The 103's gate*, 6 (`.cache/ledger-older-open-b3h.txt`): 20230425T215837 f7627, f7628 and f7631, a Sheik let go by the
+  opposing Fox who held her (CaptureJump, 230), hit three times for 1.82 by her own teammate's up-throw shots, which the
+  pairing gives to the Fox who let her go; 20230425T223603 f3163, a Fox's aerial shine landing 5.00 on a Link and on the
+  Fox's own teammate, the Fox in SpecialAirLwStart (365) at counter 1 on the frame — the shine begun out of a jump, its 5
+  out on its first frame (`ftFx_MS_SpecialAirLwStart` = 365 in the decomp's `ftfox.c` at 800752f; `src/data/framedata.json`)
+  — which the item rule gives to the Link's item that vanished on it; 20210223T020333 f3247, a Popo frozen 3 by 1.82 of a
+  Fox's down aerial on the frame a Falco's back-throw shot lands 1.82 on another fighter and freezes that one 4 — a throw's
+  shot is electric (2e, "A throw's shots are electric, and wide"), and would have frozen the Popo the 4 it froze the
+  other — which the throw-laser rule gives to the Falco; and, open, 20210225T144324 f6467, a Fox taking 3.00 credited to
+  the Popo back-throwing him, on the frame a Marth's forward smash lands on the Popo, freezing 5 where one hit of 3
+  freezes 4.
+- *Off the gate, labelled*, 6 (`.cache/ledger-older-offgate-b3h.txt`): 20220408T235025 f8347, a Fox whom the Peach holding
+  him begins to back-throw on the frame, taking 1.24 — half the 2.49 a Jigglypuff's pummel lands on the Pikachu she holds
+  — credited to the Jigglypuff, which the pairing gives to the Peach; 20221229T161101 f8816 (4.50) wrong and
+  20220529T202639 f8247 (4.00) and 20220616T152757 f7350 (4.50) open, each landing as the victim's own freeze runs out,
+  1 → 0, the shape of a phantom's half (section 2) — f7350's 4.50 half its truth's back aerial's 9, a Fox's, and f8816's
+  truth a Marth in DamageFlyN whose `lastAttackLanded` turns 10 → 1 on the frame; 20230107T203602 f3410 (5.50) wrong; and
+  20230114T231932 f83 (3.00) wrong, landing as the Pikachu's freeze runs out too, but by its frames the Fox's own laser,
+  gone beside her as his `lastAttackLanded` turns 0 → 18 and her `lastHitBy` 1 → 0, a fresh Blaster's 3.
+- *Broken*, 21 hits no rule names anybody for. **Every one of the gate's 13 is the same shape: a Donkey Kong's 10.00,
+  taken unfrozen as he is launched out of his carry and his cargo let go**, read off their frames
+  (`.cache/debug/b3h/profile.mjs`): a Donkey Kong in one of his carry states (351-360, ThrowFWait0 to ThrowFWait2 in the
+  decomp's `ftdonkey.c` at 800752f; these 13 in 351, 352, 354, 357 and 358) takes exactly 10.00 into DamageN2 or DamageAir2
+  (79, 85), unfrozen, his `lastHitBy` 6 before and after, launched (±0.804, 0.776) or (±0.790, 0.790), and on the same
+  frame the fighter he carried (266 or 268 the frame before), 1.5-5.4 units off, takes 10.00 unfrozen, credited to him —
+  that one the forward throw's slot-1 10, let go through `ftCo_800DCFD4` ("What remains: the residue ledger, and the plan
+  built on it", the reading of 24 Oct 2026 and its correction; 2d, "A cargo throw begun as its Donkey Kong is launched").
+  What deals the Donkey Kong his 10 is not read. `scripts/validate-instance-truth.mjs` reads the shape as the game
+  charging him as his cargo breaks free, citing SSBWiki's "Donkey Kong (SSBM)", not the decomp — nothing on the frames
+  shows a mash-out — and that he takes his own throw's slot-1 figure, a fighter's own move hurting him, is a guess off the
+  two tens. Three of the same shape, both fighters and all, sit in the recorded replays, where the record does not move
+  and the instance harness counts them unrecorded and scores nothing: 20250418T223024 f1806, 20250421T203433 f6681 and
+  20250421T204010 f2250. Asked of the rules alone they are the only 3 of the two scored sets' 341 unrecorded hits left
+  open, the other 338 answered as the record names them (`.cache/debug/hx/probes/p7-run.txt`); shipped, the instance rule
+  answers them, as it answered all 341 with the rules at b2d (`.cache/debug/probe-unrecorded.mjs`), so each goes to
+  whoever the record still names — an opposing Falco, Sheik and Marth (`.cache/debug/hx/probes/p7-out/p7-enriched.txt`),
+  the Sheik at 20250421T203433 f6681 the fighter he carried and the other two neither carried nor near (42.8 and 66.9
+  units off); with what deals him the 10 unread, that the name is wrong is not shown. Off the gate, 8 broken-flinchless:
+  six a Jigglypuff in state 369 or 371, held 101-170 frames, taking damage with no freeze, no launch and `lastHitBy`
+  standing at 6, beside two Foxes in their Blaster states (342, 343), four of them as a Fox's laser vanishes beside her —
+  5.22 and then 4.77 ten frames on, in two games, 20221220T162312 f1555 and f1565 and 20221123T153222 f8019 and f8029, with
+  1.68 at f8079 and 2.10 at 20220601T160708 f4030. By the stale table before each frame (`createStaleMoves`;
+  `.cache/debug/audit-hx-figures/laser-figure.txt`), f4030's 2.10 is a fresh laser's 3 at either Fox's Blaster factor,
+  0.70, though no laser shows on that frame or the one before, and f8019's 5.22 is one fresh laser from each Fox,
+  3 × 0.91 + 3 × 0.83; 1.68, 4.77 and f1555's 5.22 are no laser's figure, alone or two together. And two land as the
+  victim's freeze runs out, 1 → 0, as `lastHitBy` turns to 6 on the frame — 20221212T160831 f8818, 1.00 on a Fox in
+  GuardOn (178), the field naming a Falco the frame before, and 20230104T213129 f10936, 4.45 on a Mario in his forward
+  smash (60), the field naming a Sheik.
+
+**Where the stale table's walk order lives.** The seven that moved on the walked container are read as one thing, and so
+are f1133, which batch D found moving ("The older replays' open hits, read — the first sixteen shipped", its notes), the
+three other rows of 20221217T230039 that move the same way on its walked container with a fresh result cache, f2999, f3656
+and f7620 (`.cache/debug/hx/order/control-walked-f1133.txt`, 31 Oct 2026), and the three of 20260722T122912 ("The last
+three past the reach, read by what the game wrote — shipped", its last note: f1205, f1746 and f5101): each attacker's
+factor as it stood before their own attack reads one figure on a simulator walked to the frame before that attacker's
+next death, and a smaller one walked to the frame after it — 1 and 0.91 on ten of them; 0.89 and 0.82, 0.79 and 0.73,
+0.93 and 0.85, 0.83 and 0.76 on the other four (`.cache/debug/hx/order/stale-ko-7.txt` and `stale-ko-other7.txt`, by
+`stale-ko.mjs`, 31 Oct 2026). That this factor is the one each answer turned on is inferred, not traced rule by rule: each
+of the seven's damages is a whole number, the factor-1 figure (`.cache/debug/hx/results/r3.json`), and each of the three
+of 20260722T122912 is its first factor's figure exactly — 5 × 0.79 = 3.95, 15 × 0.93 = 13.95, 14 × 0.83 = 11.62 — and
+that the calls before them in the regime they moved in had walked the simulator past those deaths is inferred too. Read
+off `src/staleMoves.mjs`: `push` keeps, under each attack instance, the table as it stood before that instance's first
+landing (`beforePush`), and `factor(..., { beforeOwnAttack })` reads it there; `resetTable`, run on the first frame of a
+fighter's death, empties the table (`emptyTable`, which holds the moves, keys and index alone) and then replaces the whole
+of `beforePush` with a line of its own, where the table's `history`, kept by frame, survives; so once the simulator has
+walked past a death, every earlier attack's record of that fighter's is gone, and the factor falls back on the table
+before the frame, which holds the attack's own push. Shipped, a valid `lastHitBy` is taken as it is
+(`resolveAttackerUncachedBody`), so only a broken hit resolved on a walked container can meet this: a broken flinchless
+hit, after the conversion walk, and a knockout's broken last hit, which `src/doublesKnockouts.mjs` resolves after the same
+walk under a character map of its own, so that the walk's cached answer is not reused (`resolveAttacker`'s result cache
+keys on the frames and then on that map). Over those 703 games no broken-flinchless answer moved on the walked container,
+886 of 886; the knockouts' last hits were not asked. That `resetTable` could leave `beforePush` as it stands is a
+hypothesis, to be built behind its own switch and netted.
+
+Not done: the census classes no broken hit (it takes a hit's attacker from its truth, so it could only count one
+unreadable), and the carried flag is in the kept samples alone, not in the answer rows.
 
 ## 4. The real gap: character coverage
 

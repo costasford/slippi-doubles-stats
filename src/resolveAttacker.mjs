@@ -5437,7 +5437,8 @@ function resolveViaThrowRelease(frames, frameNumber, victimIndex, playerIndices,
     // open. Measured (SDS_EXPERIMENTS=nana-throw, .cache/full-nan against .cache/full-rhb, beside nana-window below, each
     // changed answer put to its change, 22 Oct 2026): f4032 and f4695 fixed and 21 right answers moved here, the same
     // player each, all over the replays scored against lastHitBy; nothing turned wrong or open (f6321 lies in a replay
-    // neither harness scores). SDS_NO_NANA_THROW=1 turns it off.
+    // neither harness scores -- scored since by the older replays' harness, in its fourth range: 31 Oct 2026,
+    // OUTSTANDING.md 3, "The older replays' harness takes every hit"). SDS_NO_NANA_THROW=1 turns it off.
     const nana = process.env.SDS_NO_NANA_THROW !== "1" ? prevFrame.followers?.[otherIdx]?.post : null;
     return (!!other && pairHolds(pair, other)) || (!!nana && pairHolds(pair, nana, true));
   });
@@ -6247,7 +6248,8 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
 // Climbers; truth the record where the replay carries it, else lastHitBy), not by the harness: the five together
 // changed 38 answers, and this alone 13. Five open hits answered -- f3527, f3528, f9163, and 20210223T012359 f6929 and
 // 20210223T014302 f5451 -- three errors fixed, 20210223T020333 f288, f312 and f470, the 2021 games at walk indices
-// 2944-2955 carrying no record and so scored by neither harness (the investigation's note); f470 a Nana 37 frames out
+// 2944-2955 carrying no record and so scored by neither harness (the investigation's note; scored since by the older
+// replays' harness, in its fourth range: 31 Oct 2026, OUTSTANDING.md 3); f470 a Nana 37 frames out
 // of a Jigglypuff's up throw and still at 2.38, which the investigation's 30-frame walk did not reach and throwerOf's
 // speed-held look-back does. Five right answers moved here, the same player each: 20221206T155511 f6486,
 // 20230111T140039 f6588, 20230111T153148 f2201, 20230114T214126 f9279 and the second set's 20261022T193304 f8689, a
@@ -6469,7 +6471,9 @@ function throwerOf(frames, frameNumber, flyerIdx, playerIndices, group = "player
       // f6077 fixed and three open hits answered, every one the record's; nothing else changed. Measured
       // (SDS_EXPERIMENTS=nana-thrown, .cache/full-sbn against .cache/full-fin7, beside shadow-ball, each changed answer put
       // to its change): f6077 fixed and two open hits answered (20220327T003411 f2916, f2924), the third in a replay
-      // neither harness scores; nothing else changed. SDS_NO_NANA_THROWN=1 turns it off.
+      // neither harness scores (one of the 103 at walk 1700-1742 and 2940-2999, by elimination, which the older replays'
+      // harness scores since, in its fourth range: 31 Oct 2026, OUTSTANDING.md 3); nothing else changed.
+      // SDS_NO_NANA_THROWN=1 turns it off.
       let by = playerIndices.filter((i) => i !== flyerIdx && (pairHolds(pair, frames[t].players[i]?.post) || (process.env.SDS_NO_NANA_THROWN !== "1" && pairHolds(pair, frames[t].followers?.[i]?.post, true))));
       // Two throwing the same way at once: the thrown fighter is carried by their own thrower, so the decisively nearer
       // one, as the throw rule settles it. 20220706T200738 f975: a Fox forward-thrown by a Sheik was let go into a Marth
@@ -12301,7 +12305,8 @@ function resolveViaLaunchSpeed(frames, frameNumber, victimIndex, playerIndices, 
 // re-run under each alone and beside climber-instances (.cache/debug/attr-rx28/join.txt): nine open hits answered
 // right, every one only with climber-instances -- f140 (the second set), f5487 (replays 0-600) and replay#bdb07938ac's
 // seven (600-1700) -- and alone none of them; nothing anywhere turned wrong or open. The other four of the 13 lie in
-// 3.9.0 games at walk indices 1700-2999, which carry no record, so neither harness scores them. Not read: a frozen or
+// 3.9.0 games at walk indices 1700-2999, which carry no record, so neither harness scores them (the older replays' harness
+// does since, in its fourth range: 31 Oct 2026, OUTSTANDING.md 3). Not read: a frozen or
 // slowed Blizzard would shift the puffs' frames (whether the spawn runs in hitlag is not read); a held victim takes
 // half, 1.00, which this leaves alone; and the factor before its climber's own attack is read by Popo's instance, as
 // the copy read it.

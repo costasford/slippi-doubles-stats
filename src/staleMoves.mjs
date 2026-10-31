@@ -1131,6 +1131,12 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
      * the table as it stood before the frame's hits, or, with beforeOwnAttack,
      * before this player's current attack first landed (a hitbox that already
      * hit one player deals a second what it dealt the first). null if unknown.
+     * Unlike tableBefore's history, the record beforeOwnAttack reads (beforePush)
+     * is not kept by frame: resetTable replaces it at the player's death, so asked
+     * on a simulator walked past their next death it falls back on the table
+     * before the frame, which holds the attack's own push (OUTSTANDING.md 3, "The
+     * older replays' harness takes every hit", its "Where the stale table's walk
+     * order lives", 31 Oct 2026; not changed here).
      */
     factor(frames, frameNumber, playerIndices, characterByIndex, playerIndex, moveId, { beforeOwnAttack = false, stateFrame = frameNumber, group = "players" } = {}) {
       const game = gameFor(frames, playerIndices, characterByIndex);

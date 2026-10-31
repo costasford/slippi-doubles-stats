@@ -116,7 +116,7 @@ documented it in forty lines.
 | the disc: the reflectors' multipliers and the lasers' item scripts — their hitboxes' offsets, knockback and element (a throw's shots are electric, Fox's Blaster shot has no knockback and so freezes nobody), and the scale a laser's beam stretches to (`FoxLaserAttr`); Mario's cape and Dr. Mario's sheet as reflectors, their ReflectDesc at ext_attr +0x60, 1.5 (`capeMultiplier`, `CAPE_REFLECT_MULTIPLIER`; read with a scratch reader modelled on the script, `.cache/debug/opC-cape.mjs`, not yet by the script); a shot reflected inside the frame it was made, its maker's hand put first (`reflectedAtBirth`, `projectileMaker`); and two owners' lasers narrowed to the one whose record turned and whose lasers reached this victim alone (`laser-landed-record`, in `resolveViaItem`) | `scripts/read-reflection-data.mjs`; the beam read in `resolveViaItem` (`inLaserBeam`); the rest in `src/resolveAttacker.mjs`, `OUTSTANDING.md` 2e, "The older replays' open hits, read — the other thirty-three shipped" |
 | the disc: the stages' camera bounds (where the glass counts) and blast zones | `scripts/read-stage-bounds.mjs` |
 | where a fighter's parts, hitboxes and hurtboxes are on a frame, posed off the disc (joint trees, figatrees, hurtbox tables, the executable's motion-state table) and tested as the game tests a hit — a tool for reading a hit, read by no rule (`fighterOnFrame`, `hitClearance`) | `scripts/lib/geometry.mjs`, with `scripts/lib/disc.mjs`; `OUTSTANDING.md` 2e, "A geometry reader" and its "Since" note |
-| the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs`; the older replays' residue, their errors against `lastHitBy` and the labelled hits left open put into a pseudo-arm the census reads, `scripts/older-residue.mjs` |
+| the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs`; the older replays', `scripts/validate-precision.mjs` — its victim-state gate, every hit the gate leaves out asked in a second pass on a copy of the frames (`offGatePass`), and a replay that carries the record skipped off its Game Start (`gameStartSettings`); the older replays' residue, their errors against `lastHitBy` and the labelled hits left open put into a pseudo-arm the census reads, and the labelled hits off the gate answered wrong or left open into one of their own, `.cache/older-offgate-<arm>/`, `scripts/older-residue.mjs` |
 
 ## Measuring
 
@@ -126,7 +126,17 @@ documented it in forty lines.
 - `node scripts/validate-precision.mjs D:/Slippi/doubles --from A --limit B --workers 6` — the older replays,
   scored against `lastHitBy`. `--workers` shards it as `measure.mjs` shards its harness and writes the same files and
   lines one process writes (checked byte for byte over replays 0-600, 22 Oct 2026); six workers take 0-600 from 283 s
-  to about 140 s, and twelve took 163 s.
+  to about 140 s, and twelve took 163 s. Since 31 Oct 2026 it takes every damage frame: what its victim-state gate
+  takes prints first, as it always has, and the hits the gate leaves out — flinchless, and a fighter in ThrownF, ThrownB,
+  ThrownHi or ThrownLw — follow in a section of their own after the line `ALL`, asked in a second pass on a copy of the
+  frames, their answers in `<SDS_ANSWERS>-offgate`, and the first 400 of each kind answered wrong, left open, given no
+  player or whose call threw (a kind's throws capped apart) in `precision-flinchless-thrown.json`. It skips a replay that
+  carries the record, by the instance harness's own version test read off the Game Start, so `--from 1700 --limit 3000`
+  scores the 103 replays there too old for it, in about 90 s at four workers. Over 0-600 at four workers the extended
+  harness took 4 min 53 s, and 4 min 29 s with its review's fixes, against HEAD cd4dcb1's 3 min 47 s, one run each
+  (`.cache/debug/hx/p2/`, `.cache/debug/hx/fix/p2/`); single-process the second pass took 80 s beside a 260 s load and a
+  156 s first pass (`.cache/debug/hx/order/out-0-600/summary.txt`; `OUTSTANDING.md` 3, "The older replays' harness takes
+  every hit").
 - **Where a run's time goes** (measured 22 Oct 2026 with scratch profiles): about 70% loading the frame cache — a
   replay's entry is 15-17 MB, read off the disk in about 50 ms and rebuilt by `v8.deserialize` in 210-280 ms — and about
   30% the resolver, about 107 ms a replay with the record masked. About six loads at once saturate this 12-core, 16 GB
@@ -154,7 +164,8 @@ documented it in forty lines.
 - Only **1,203 of 5,362** replays carry an attack-instance record to score against, and
   they sit at walk indices **1743-2939 and 5356-5361** (counted off `.cache/replay-index.json`, 31 Oct 2026; this said
   1700-2999, which also holds 103 replays too old for the record, at 1700-1742 and 2940-2999, that neither harness
-  scores). A probe run over indices 1-300 scores nothing.
+  scored until `scripts/validate-precision.mjs` took them, 31 Oct 2026, as the fourth range `--from 1700 --limit 3000`).
+  A probe run over indices 1-300 scores nothing against the record.
   Probes that take `lastHitBy` as the truth instead work on any replays —
   `probe-launch-speed.mjs` does, and many other `probe-*` scripts; check the one you use.
 - **What the harness measures.** It blinds the resolver to the record it scores against
@@ -183,9 +194,10 @@ documented it in forty lines.
 - **Every answer, hit by hit.** A change can move many right answers between methods with
   every total and every list staying put — taking the glass's point off a frame's damage
   moved 133 that way (`OUTSTANDING.md` 8h). `SDS_ANSWERS=<dir>` makes both harnesses, and
-  `measure.mjs`'s workers, write every answer they give to `<dir>`, and
-  `node scripts/diff-answers.mjs <dir a> <dir b>` lists every hit whose answer or method
-  changed, by transition.
+  `measure.mjs`'s workers, write every answer they give to `<dir>` — the older replays'
+  harness its hits off the victim-state gate to the sibling `<dir>-offgate` (since 31 Oct
+  2026) — and `node scripts/diff-answers.mjs <dir a> <dir b>` lists every hit whose answer or
+  method changed, by transition; run it on the `-offgate` pair as well.
 - **Two hits on one frame show in the freeze.** The victim's hitlag is
   `floor(d/3 + 3)`, d the largest single hit's whole damage (`ftColl_80076640` keeps the
   largest truncated damage of the frame's hits in `x183C_applied`, whichever hit wins the

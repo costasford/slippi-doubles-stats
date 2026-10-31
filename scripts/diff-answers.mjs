@@ -6,7 +6,9 @@
 // write with SDS_ANSWERS=<dir> (scripts/validate-instance-truth.mjs, through scripts/measure.mjs,
 // and scripts/validate-precision.mjs) and lists every hit whose answer or method differs, by
 // transition, each with its frame. A hit present in one arm and not the other is listed too: the
-// populations a change scores are part of what it changes.
+// populations a change scores are part of what it changes. scripts/validate-precision.mjs writes
+// the hits off its victim-state gate to the sibling folder <dir>-offgate (since 31 Oct 2026), so
+// run this on that pair of folders as well to see them.
 //
 // Replays are named as the harnesses name them (scripts/lib/replay-label.mjs), never by file.
 //
