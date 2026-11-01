@@ -405,8 +405,10 @@ const KNOCKED_LOOSE = [];
 // credited to the older shot's owner (resolveViaTwoBlasterShots; SDS_NO_TWO_SHOTS_CREDIT=1); with, in
 // src/staleMoves.mjs, a carried fighter's breakout pushing nothing (cargoBreakoutCarrier; SDS_NO_CARGO_BREAKOUT_PUSH=1),
 // both of those two shots pushed (blasterPairOn; SDS_NO_TWO_SHOTS_PUSH=1) and the record an attack's first landing
-// found kept by frame (recordsByFrame; SDS_NO_STALE_RECORDS_BY_FRAME=1). Since then experiment() is read by nothing in
-// this file; it stays as the hook a later experiment takes.
+// found kept by frame (recordsByFrame; SDS_NO_STALE_RECORDS_BY_FRAME=1). From then experiment() was read by nothing in
+// this file but, for a few hours of 1 Nov 2026, an unlisted Falco shot's tip (unlisted-shot-tip,
+// resolveViaUnlistedShotTip), measured and made the default the same day (SDS_NO_UNLISTED_SHOT_TIP=1); it stays as the
+// hook a later experiment takes.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -13240,6 +13242,294 @@ function resolveViaHiddenPuffTip(frames, frameNumber, victimIndex, playerIndices
   return fits.length === 1 && spawnIdUnshownAt(frames, start) ? { index: fits[0], method: "hidden-puff-tip" } : null;
 }
 
+// An unlisted shot's tip (the default since 1 Nov 2026, SDS_NO_UNLISTED_SHOT_TIP=1 turning it off;
+// SDS_DISABLE_METHODS=unlisted-shot-tip stands it aside through allow()): a Falco's Blaster shot made, tipping its
+// victim and spent, all inside one frame, so that no item list shows it. 20221212T160831 f8818 (walk 0-600,
+// broken-flinchless; Slippi 3.14.0, no attack-instance record): a Fox in GuardOn (178) froze 3 unhurt on f8815 and took
+// 1.00 on f8818 as that freeze ran out (hitlag 3, 2, 1, 0), lastHitBy reading 1 on f8814-f8817 and 6 on f8818; the
+// Falco (P1), his opponent, 10.8 units off and facing him, was in SpecialAirNLoop (345) on its counter 7 on f8814, one
+// short of its shot frame (BLASTER_SHOT_FRAMES), and in Landing (42) on f8815; no laser was listed on f8814-f8818, the
+// only item his Blaster prop (75), to f8815; no rule answered it. The reading is the residue investigation's of 1 Nov
+// 2026, its decomp, census and rules readers and its verifier, whose verdicts held 36 of the readers' 41 claims, 3
+// weakened, 1 refuted and 1 (the census's C9) left open
+// (.cache/debug/f8818-result: decomp.json, census.json, rules.json, verdict.txt; scratch in .cache/debug/f8818-decomp,
+// -census, -rules and -verify), off doldecomp/melee at 598987c. The shot is made in his Fighter_procAnim (s_link 1):
+// ftFx_SpecialAirNLoop_Anim, on the cmd_vars[2] PlFc.dat subaction 299 sets on its frame 8, fires through
+// ftFox_SpecialN_FireBlasterShot and it_8029C504, and Item_80268E5C runs the shot's script at once (it_802799E4) --
+// four hitboxes of 3 (PlFc.dat article 0, description 0, scripts/read-item-scripts.mjs: size 1.17, growth 100,
+// weight-set 5, base 0, normal element), each staled as it is made (it_802790C0 -> it_80272460 -> ft_80089228). In the
+// Fox's Fighter_procAttackColl (s_link 13, ftColl_8007925C) one of them tipped his hurtbox -- ftColl_80077C60's tip
+// branch, which only puts him on the victims_2 of every live hitbox of its group (it_8026FC00 -> lbColl_80008820) and
+// spends nothing of the
+// shot -- and one met his GuardOn bubble (ftColl_80077688), a later id than the tip's if all four are group 0, which
+// only a scratch decode reads (decomp.json's D2 and D9; verdict.txt, "Still open" 8), so at s_link 14 Item_8026A294
+// took hit_shield (Item_80269DC8), which returns true for a Falco laser (it/it_3F2F.c), and the shot was freed
+// (Item_8026A8EC) before Slippi wrote the frame's item list at s_link 15 (SendItemInfo.s,
+// project-slippi/slippi-ssbm-asm at 394805595f, and at 612bf437975f, which stood from Jul 2020 until 07ee80de77ca, Sep
+// 2023, and so wrote this Dec 2022 replay, the verifier's reading). That the tip was a P1 item made and freed inside
+// f8815 is the verifier's reading by elimination (verdict.txt, D9): the freeze says a tip with knockback was logged,
+// its credit (ftColl_8007A06C -> ftColl_8007861C) writes its owner's port, or 6 for an item with none, and lastHitBy
+// stood at 1, on Final Destination, with no ownerless item; the Falco's own scripts there make no hitbox (PlFc.dat 299, scripts/dump-subaction.mjs; Landing's not
+// dumped), and no rollback copy of f8814-f8818 lists a laser. The shield shows what spent it (D8), read raw off the
+// .slp, for the frame cache keeps no shield size (scripts/lib/frame-cache.mjs, POST_FIELDS): the Fox's fell 0.28 a
+// frame through GuardOn, its decay at full press (ftCo_800925A4), 60.00 on f8809 to 58.60 on f8814, then 1.68 on f8815
+// -- 1.40 beyond the decay, 0.7 x a shield hit of whole damage 2, (int)(3 x 0.91) (Fighter_procCollResolve,
+// ftColl_80077688; the constants off PlCo.dat) -- and he never entered GuardSetOff, for Fighter_procCollResolve takes a
+// tip (x18a0) ahead of a shield hit (x19A4) in its else-if chain. The frame froze him by the tip, CalcHitlag(1) = 3
+// (ftCommon_CalcHitlag), and its half, 0.5 x 2 = 1.00, landed as x189C ran out on f8818 (ftColl_8007BE3C), where
+// ftCommon_800804FC wrote lastHitBy 6, as on every grounded landing with no knockback. Not read: the geometry (which
+// hitbox tipped, which met the bubble, the beam's scale on its first frame), and why the shot did not bounce off the
+// shield (its hitboxes' x42_b3 is set; that it did not is read only off its not being listed). A Fox's shot never fits:
+// PlFx.dat article 0's hitboxes have growth, weight-set and base 0, so its tip sets x18a0 to 0, freezing nobody and
+// landing no half (ftColl_80079AB0, Fighter_procCollResolve) -- derived from the source, not measured; the verifier's
+// raw census found no Fox tip of the shape over 26,955 Fox shot frames. Counted twice, independently, over every
+// doubles game of both collections, 5,659: the investigation's census over the frame cache with the resolver's own
+// functions (.cache/debug/f8818-census/census.mjs; summary.txt, shape.json) and the verifier's over the raw .slp
+// (.cache/debug/f8818-verify/converse.mjs; converse-summary.txt) find the shape once, f8818 -- 1,688 freezes run out
+// with damage after a fresh start without any, 120 of them with no fighter's or listed item's tip fitting and nothing
+// listed near (B), 91 of those with no fighter's hitbox window near either (B strict). That frame has no truth: no
+// record, and lastHitBy reads 6 where the half lands. The user's decision (1 Nov 2026) is to credit the Falco, whom the
+// game's source field named on the tip's frame, as resolveViaHiddenPuffTip credits an unseen item's tip half to its
+// owner (20230111T154019 f481, scored right against lastHitBy). A shot missing from the list says nothing alone -- of
+// 1,633 Falco shot frames with no laser listed the verifier counted 1,543 beside an event that could have spent it
+// (verdict.txt, R17) -- so this reads the freeze, the figure, and nothing else near:
+// - the victim's freeze runs out with damage, hitlag 1 -> 0 (Fighter_procCollResolve counts x189C down and lands the
+//   half, ftColl_8007BE3C), and its fresh first frame, walked back as the item tip rule walks it, carried none: a tip
+//   logs on its frame and lands later (ftColl_80077C60);
+// - frozen there as a plain tip of the damage's whole freezes, crouched as the hit's frame has it (hitlagForWhole,
+//   freezeCrouched): the shot is normal element, and the tip's freeze is taken ahead of the lander's own and a shield
+//   hit's;
+// - exactly one Falco other than the victim at his Loop's shot frame on that frame's post, or one short of it on the
+//   frame before's and unfrozen there, a frozen fighter's script standing still (blasterFiresOn; BLASTER_SHOT_FRAMES
+//   has the disc read) -- never a Fox (above). The frame's own post is read only where his counter came to the shot
+//   frame on it: one standing there since the frame before, in the same state, ran the shot's command then or earlier,
+//   frozen through the frame or not (the review of 1 Nov 2026; counterOneFrameOn holds a frozen fighter's counter).
+//   Counted in scratch over every Falco doubles game of both collections in the frame cache, 1,785
+//   (.cache/debug/f8818-fix/falco-stood.mjs, falco-stood.txt): of 31,174 posts at the shot frame, 31,171 came to it on
+//   their frame, a laser of his first listed on 29,885 of them, and 3 stood there frozen since the frame before (one
+//   freeze, 20220503T005538 f7822-f7824), none with a laser first listed; none stood there unfrozen. No team is read: friendly fire is on in every doubles game of both sets
+//   (5,362 of 5,362 of the main collection, OUTSTANDING.md 8h, "Friendly fire"; 297 of 297 of the second set, read off
+//   their game starts, .cache/debug/f8818-build/ff-second.txt), and every rule here takes a teammate as a source; the
+//   frame cache's settings leave friendlyFireEnabled out (scripts/lib/frame-cache.mjs keeps isTeams, slpVersion and the
+//   players; OUTSTANDING.md 2e, "A needle that lands vanishes two times in three"), so a replay with it off would need
+//   that field carried before this rule, or any, could read it -- the premise 8h names;
+// - within FIRING_RADIUS of the victim and facing him, read at the post the shot frame was read on, the victim's on the
+//   same frame: the stale table's and exact damage's catch-all, not a reach read off the game (the shot's speed, its
+//   hitboxes' 9.38 offset and its first frame's scale are not posed);
+// - no laser (LASER_ITEM_TYPES) first listed on that frame under anybody: his shot of the frame flew on
+//   (blasterShotListedOn), or another's was reflected as it was made (blasterPairOn's refusal);
+// - no laser that can freeze by its tip (TIPPING_LASER_TYPES) listed on that frame or the one before under anybody but
+//   the Falco and the victim, at any distance: a listed laser can tip past the beam's reach inLaserBeam gives it --
+//   20250420T223734 f9871, read by the verifier as a listed Falco laser 41-46 units off tipping, its owner's
+//   lastAttackLanded turning 15 to 18 as the half landed, which only ftColl_8007BE3C's item branch writes there (a lead,
+//   not posed: verdict.txt, C9 and "Still open" 6) -- and another owner's comes from a second Falco, a reflector (a
+//   Fox's 21 shows 55 on 20 readings, about ten lasers, .cache/debug/f8818-build/item-makers.txt) or a powershield, by
+//   inference (move 1
+//   lists 55 there under eight characters besides the Falco); the Falco's own would credit him the same, and the
+//   victim's own is passed over as the item loop below passes it over (the review of 1 Nov 2026);
+// - no other item listed on that frame or the one before near the victim, as he stood on either -- within
+//   EXACT_ITEM_RADIUS, or EXACT_VANISHED_ITEM_RADIUS for one listed the frame before and gone on that frame, which can
+//   have been a frame's flight further off (as exact damage's item suspects and resolveViaCaughtAndStruck read them; the
+//   stale table's VANISHED_PROJECTILE_RADIUS, a bound of its own, not a figure off the game) -- or with its beam on him
+//   (inLaserBeam), but the victim's own, the weapons (WEAPON_ITEM_TYPES) and props (isProp): wider than the item tip
+//   rule's loop, which reads the same items, so no item tip's owner stands beside the shot (the weapons have no figure);
+// - the damage the tip of the shot's 3 at his Blaster's factor on that frame, halved first on a held victim
+//   (itemTipDamage; staleMoves.factor, the table before the frame's hits, as exact damage's firing branch reads a shot
+//   made on the frame): a weak gate, every factor under 1 tipping 1.00 and only 1 tipping 1.50 (verdict.txt, R12);
+// - and nothing else that could have frozen him so: no fighter's half fitting exactly (phantomExactFits empty -- the
+//   rules before answer only one fit); no fighter but the victim and the Falco, players and followers, on that frame or
+//   the one before, in a move that makes an item (ITEM_MAKING_MOVES, below), at any distance -- a Blizzard's puff among
+//   them (the hidden puff's tip); no other fighter's hitbox window open on the posts phantomCandidateReads reads, nor
+//   their freeze a landing of theirs there (connectedThisFrame), nor a throw or a Kirby's star over move timing's
+//   look-back, nor a thrown body (throwerOf), nor a Nana in an attack over that look-back -- each at any distance, as
+//   soleHitboxOut reads its own: a tip past the reach is real (OUTSTANDING.md 2e, "The last three past the reach"), and
+//   phantomExactFits finds one only through soleHitboxOut, which stands aside wherever an item is listed, as the
+//   Falco's Blaster (75) is through his Blaster states (the review of 1 Nov 2026); and the victim's own attack not
+//   landing on that frame (ownAttackLanded), for a landing of 1 or 2 freezes 3 too.
+// Left out: the spawn-id gap (spawnIdUnshownAt) -- an item made and freed inside a frame takes an id no list shows, but
+// no spawn id is listed after f8815 in that game, the prop's 85 the last, and the test, which wants a later one,
+// refuses f8818 itself (verdict.txt, R15); any read of the victim's records on that frame -- the tip writes lastHitBy
+// there, and on a labelled half that is the truth's neighbour; the shield, which the frame cache does not keep; and any
+// stale push. ftColl_8007BE3C books the half under the object the tip stored (x1894), the shot, freed on f8815, its
+// classifier overwritten by HSD_ObjFree's free-list link, so the game most likely booked nothing at f8818 -- no push,
+// no damage-given stat (pl_8003EB30), no lastAttackLanded (ftColl_8007646C -> ftColl_800763C0, ft/ft_0763.c) --
+// inferred, not measured (decomp.json's D12, verdict.txt's R9); the stale table books nothing there ("broken, no sign
+// of a hit"), and agrees.
+// In scratch, not by the harness (1 Nov 2026, .cache/debug/f8818-build): re-asked in order, blinded as each harness
+// blinds, over every answer row of 20221212T160831 and of the other 36 games of the census's 33 loosened-shape frames
+// and of the B frames .cache/debug/f8818-census/relax.txt names (check-run.sh, with .cache/debug/rch-check3.mjs,
+// against arm b4d's answers): with the switch off, none of 6,990 rows differs (3,476 on the gate and 156 off it over 20
+// games too old for the record, 2,782 recorded over 14, 576 of the second set over 3; check-control-*.txt); with it on,
+// one, f8818 P3, open to P1 by this rule (check-on-*.txt). Asked out of order on every frame of the census's population
+// A, 1,688 over 1,427 games -- every frame this rule's first gates admit, B's 120 and B strict's 91 among them -- by
+// itself and as the resolver asks it (ask-pop.mjs, ask-pop.txt): it fires on f8818 alone. npm test (10 tests) and
+// scripts/regression-test.mjs (66, 33 and 126 comparisons) pass with the switch off and on (npm-test-*.txt,
+// regression-*.txt). The review of 1 Nov 2026 (.cache/debug/f8818-review) re-ran population A on that build with each
+// refusal numbered (pop-trace.mjs, pop-summary.json: 278 refused at the freeze, 1,408 at the shooter, 1 at the laser
+// first listed, f8818 alone answered) and asked for the five refusals since added -- the other fighters at any distance,
+// another owner's laser that can tip, the wider radius for an item gone, the census's missing moves, the frame's own
+// post only where the counter came to the shot frame -- each only refusing more: a second Falco dropped from the
+// shooters is still refused by his Blaster move (ITEM_MAKING_MOVES), so the rule fires on no frame it did not before.
+// Re-run on them (.cache/debug/f8818-fix, check-run.sh, the same 37 games and answers): with the switch off, none of
+// the 6,990 rows differs; with it on, f8818 P3 alone, open to P1 by this rule (check-control-*.txt, check-on-*.txt);
+// npm test and scripts/regression-test.mjs pass as before, both ways (npm-test-*.txt, regression-*.txt).
+// Measured over every scored set (arm b5, 1 Nov 2026: the defaults with SDS_EXPERIMENTS=unlisted-shot-tip, .cache/full-b5,
+// .cache/full-new-b5 and .cache/precision-*-b5.txt against arm b4d, every answer compared with scripts/diff-answers.mjs):
+// one answer changed in all, f8818 P3, open to P1 by this rule; every other answer file byte-identical, the main
+// collection's and the second set's summaries identical but for their timing line, and the older replays'
+// broken-flinchless left open 2 -> 1 (.cache/debug/b5/totals.txt). Made the default.
+const unlistedShotTip = () => process.env.SDS_NO_UNLISTED_SHOT_TIP !== "1";
+const UNLISTED_SHOOTER = "Falco";
+const UNLISTED_SHOT_DAMAGE = 3; // PlFc.dat article 0, description 0: four hitboxes of 3
+const BLASTER_MOVE_ID = 18;
+// The lasers: a Fox's (54) and a Falco's (55), and Kirby's copies of them, It_Kind_Kirby_FoxLaser and _FalcoLaser (136,
+// 137, numbered as the replays record item kinds, it/forward.h at doldecomp/melee 598987c -- the count puts Kirby's
+// copied needles at 152 and 153, as the census below lists them); none of Kirby's is listed in these games.
+const LASER_ITEM_TYPES = [54, 55, 136, 137];
+// The ones whose tip can freeze, or which nothing here has read: a Falco's, its hitboxes' knockback off the disc
+// (above), and Kirby's two, whose hitboxes nothing here has read off the disc; not a Fox's, whose have none (above).
+const TIPPING_LASER_TYPES = [55, 136, 137];
+// The moves that make an item, by character: every move but 1 (no attack) under which an item of theirs, not a prop or
+// weapon (isProp's, WEAPON_ITEM_TYPES), was first listed, on that frame's post or the frame before's, players and
+// followers alike -- over every doubles game of both collections, 5,659, with 293,253 first listings with an owner,
+// props among them, read off the frame cache (.cache/debug/f8818-build: item-makers.mjs, item-makers.txt, and the
+// table, item-makers-table.mjs and -table.txt; 1 Nov 2026). Taken as it stands, a rare entry and all: a move read off
+// the frame before that only began the move that made it (a Peach's smashes before her pull), a Popo's attack while
+// Nana made it, a reflector's move (a Fox's 21, a Mario's cape), each only refusing more. Move 1's first listings are
+// left out, for wider would refuse wherever such a fighter stood still: most are read on the other post -- a shot made
+// as its move ended, a Falco's laser first listed as he lands, f8815's own shape (his items first listed with move 1 on
+// that frame's post 4,171 times and on the frame before's twice, 4,045 of those 4,173 readings his lasers,
+// item-makers.txt), or a Nana's on her own post -- and over a fifth of the games 269 of 58,290 first listings show move
+// 1 on every post (item-makers-one.mjs, item-makers-one.txt), 248 of them a Samus's grapple beam (96), made in her grab,
+// which no move names: not read here.
+// The census is complete only over these games. Added to it, read off the item kinds it/forward.h names at 598987c and
+// the move ids src/data/move-ids.json gives, not measured, for none of these moves' items is listed in these games (the
+// one Pichu game, 20220502T234935, is 167 frames with every post in move 1, .cache/debug/f8818-review/pichu-items.txt):
+// Kirby's copied neutral specials whose kinds forward.h lists, each by its name (22 Mario's fireball, 23 Fox's laser,
+// 26 Bowser's flame, 27 Link's arrow, 29 PK Flash, 30 Peach's Toad and its spore, 31 the Ice Shot, 32 Pikachu's jolt,
+// 33 the charge shot, 36 the Shadow Ball, 37 Luigi's fireball, 40 Young Link's arrow, 41 the pill, 42 Falco's laser, 43
+// Pichu's jolt, 44 the Chef's sausage; 28, the needles, the census's own); Pichu's 18 and 21, for his jolt (91 and
+// 92) and Thunder (82), as Pikachu's row has them; a Game & Watch's 21, Oil Panic (It_Kind_GameWatch_Panic, 121); and
+// Yoshi's egg lay, 18, and Kirby's copy of it, 34 (It_Kind_Yoshi_EggLay and _Kirby_YoshiEggLay, 87 and 157), whose
+// names the decomp's own comments mark as guesses -- neither kind is listed in these games, which an item made and
+// freed inside a frame would not be either (the review of 1 Nov 2026 named Kirby's and Pichu's; the other two by the
+// same read). Each only refuses more.
+const ITEM_MAKING_MOVES = {
+  Bowser: [18],
+  "Dr. Mario": [18],
+  Falco: [18, 19, 21, 54, 55, 56],
+  Fox: [18, 19, 21, 54, 55, 56],
+  "Ice Climbers": [2, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 51, 52, 53, 54, 56, 61, 62],
+  Kirby: [19, 20, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 40, 41, 42, 43, 44],
+  Link: [18, 19, 21],
+  Luigi: [18],
+  Mario: [18, 19],
+  Mewtwo: [18, 21, 53],
+  "Mr. Game & Watch": [2, 6, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 50],
+  Ness: [18, 19, 20],
+  Peach: [6, 7, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 53, 62],
+  Pichu: [18, 21],
+  Pikachu: [12, 13, 16, 17, 18, 20, 21],
+  Samus: [18, 19, 21],
+  Sheik: [18, 19, 20],
+  Yoshi: [18, 20, 21],
+  "Young Link": [18, 19, 21],
+  Zelda: [19],
+};
+/** Whether a fighter's post shows a move that makes an item (ITEM_MAKING_MOVES). */
+function makesItemIn(name, post) {
+  const moveId = post ? moveIdOf(name, post.actionStateId) : null;
+  return moveId != null && !!ITEM_MAKING_MOVES[name]?.includes(moveId);
+}
+function resolveViaUnlistedShotTip(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  if (!unlistedShotTip()) return null;
+  const now = frames?.[frameNumber]?.players[victimIndex]?.post;
+  const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1 || !(hitDamage(now, before) > 0)) return null;
+  const damage = hitDamage(now, before);
+  let start = frameNumber - 1;
+  for (;;) {
+    const cur = frames[start]?.players[victimIndex]?.post;
+    const prev = frames[start - 1]?.players[victimIndex]?.post;
+    if (!cur || !prev || prev.hitlagRemaining == null || start <= frameNumber - OWN_HITLAG_LOOKBACK) return null;
+    if (freshHitlag(cur, prev)) break;
+    start--;
+  }
+  const victimThen = frames[start].players[victimIndex].post;
+  const victimBefore = frames[start - 1].players[victimIndex].post;
+  if (hitDamage(victimThen, victimBefore) > 0) return null;
+  if (victimThen.hitlagRemaining !== hitlagForWhole(Math.trunc(damage + EXACT_DAMAGE_TOLERANCE) || 1, false, freezeCrouched(victimThen, victimBefore))) return null;
+  // The shooter: one Falco at his shot frame, then or one short of it the frame before, unfrozen.
+  const shooters = [];
+  for (const p of playerIndices) {
+    if (p === victimIndex) continue;
+    for (const [t, onFrame] of [[start, true], [start - 1, false]]) {
+      const post = frames[t]?.players[p]?.post;
+      if (!post || infoFor(charactersOnFrame(frames[t], characterByIndex)?.get(p))?.name !== UNLISTED_SHOOTER || !blasterFiresOn(UNLISTED_SHOOTER, post, onFrame)) continue;
+      if (!onFrame && post.hitlagRemaining > 0) continue;
+      // The frame's own post only where his counter came to the shot frame on it.
+      const was = onFrame ? frames[t - 1]?.players[p]?.post : null;
+      if (was && was.actionStateId === post.actionStateId && Math.round(was.actionStateCounter ?? -1) === Math.round(post.actionStateCounter ?? -1)) continue;
+      shooters.push({ falco: p, read: t, post });
+      break;
+    }
+  }
+  if (shooters.length !== 1) return null;
+  const [{ falco, read, post: shooter }] = shooters;
+  const victimAtShot = frames[read].players[victimIndex].post;
+  if (Math.hypot(shooter.positionX - victimAtShot.positionX, shooter.positionY - victimAtShot.positionY) > FIRING_RADIUS) return null;
+  if ((victimAtShot.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) return null;
+  // No laser first listed on the frame, no laser that can tip listed under anybody else, and no other item near.
+  const listedBefore = new Set((frames[start - 1]?.items ?? []).map((item) => item?.spawnId));
+  const listedNow = new Set((frames[start]?.items ?? []).map((item) => item?.spawnId));
+  if ((frames[start]?.items ?? []).some((item) => LASER_ITEM_TYPES.includes(item?.typeId) && !listedBefore.has(item.spawnId))) return null;
+  const around = [...(frames[start - 1]?.items ?? []), ...(frames[start]?.items ?? [])];
+  if (around.some((item) => TIPPING_LASER_TYPES.includes(item?.typeId) && item.owner !== falco && item.owner !== victimIndex)) return null;
+  for (const item of around) {
+    if (!item || item.owner === victimIndex || WEAPON_ITEM_TYPES.has(item.typeId) || isProp(item)) continue;
+    const beam = LASER_LAST_HITBOX[item.typeId] != null && inLaserBeam(frames, start, item, victimBefore);
+    const radius = listedNow.has(item.spawnId) ? EXACT_ITEM_RADIUS : EXACT_VANISHED_ITEM_RADIUS;
+    if (beam || [victimBefore, victimThen].some((v) => Math.hypot(item.positionX - v.positionX, item.positionY - v.positionY) <= radius)) return null;
+  }
+  // The figure: the tip of the shot's 3 at his Blaster's factor on the frame.
+  const held = inRange(victimBefore.actionStateId, HELD_RANGE) || inRange(victimThen.actionStateId, HELD_RANGE) || THROWN_STATES.includes(victimBefore.actionStateId);
+  const factor = staleMoves.factor(frames, start, playerIndices, characterByIndex, falco, BLASTER_MOVE_ID);
+  if (factor == null || Math.abs(itemTipDamage(UNLISTED_SHOT_DAMAGE, factor, held ? HELD_DAMAGE_SCALE : 1) - damage) > EXACT_DAMAGE_TOLERANCE) return null;
+  // Nothing else that could have frozen him so.
+  const fits = phantomExactFits(frames, start, damage, victimIndex, playerIndices, characterByIndex);
+  if (!fits || fits.size) return null;
+  if (ownAttackLanded(frames, start, victimIndex, playerIndices)) return null;
+  for (const c of playerIndices) {
+    if (c === victimIndex || c === falco) continue;
+    for (const t of [start, start - 1]) {
+      const name = infoFor(charactersOnFrame(frames[t], characterByIndex)?.get(c))?.name;
+      if (name && ["players", "followers"].some((group) => makesItemIn(name, frames[t]?.[group]?.[c]?.post))) return null;
+    }
+    const name = infoFor(charactersOnFrame(frames[start], characterByIndex)?.get(c))?.name;
+    const other = frames[start].players[c]?.post;
+    if (!name || !other) continue;
+    // Each at any distance, as soleHitboxOut reads its own.
+    for (const { k, past } of phantomCandidateReads(frames, start, c, playerIndices)) {
+      if (!past) continue;
+      const connected = k === 0 && connectedThisFrame(frames, start, c) === true;
+      if (!connected && !isOnHitFrame(name, past)) continue;
+      const moveId = moveIdOf(name, past.actionStateId);
+      if (moveId == null || moveId === 1) continue;
+      return null;
+    }
+    if (throwerOf(frames, start, c, playerIndices) != null) return null;
+    for (let k = 0; k <= MOVE_TIMING_LOOKBACK; k++) {
+      const past = frames[start - k]?.players[c]?.post;
+      if (past && (THROW_STATES.includes(past.actionStateId) || KIRBY_STAR_STATES.includes(past.actionStateId))) return null;
+      const nana = frames[start - k]?.followers?.[c]?.post;
+      if (!nana) continue;
+      const nanaMove = moveIdOf(name, nana.actionStateId);
+      if (nanaMove != null && nanaMove !== 1) return null;
+    }
+  }
+  return { index: falco, method: "unlisted-shot-tip" };
+}
+
 // A Ness's slot 0 left live by his yo-yo (on by default; SDS_NO_LINGERING_SLOT=1 turns it off).
 // src/lingeringHitbox.mjs runs a fighter's four hitbox slots frame by frame as the game runs them, and its header carries
 // the reading and where each part of it was read: the yo-yo's rehit timer, armed by a hit a yo-yo state dealt with the
@@ -14273,6 +14563,10 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
     // And a Blizzard puff's, the puff gone before any item list showed it -- see resolveViaHiddenPuffTip.
     const puffTip = allow(resolveViaHiddenPuffTip(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
     if (puffTip) return puffTip;
+    // And a Falco's shot made, tipping and spent inside one frame, so never listed -- see resolveViaUnlistedShotTip
+    // (SDS_NO_UNLISTED_SHOT_TIP=1 turns it off).
+    const shotTip = allow(resolveViaUnlistedShotTip(frames, frameNumber, victimIndex, playerIndices, characterByIndex));
+    if (shotTip) return shotTip;
   }
 
   // Nothing state-specific explained it — zero-knockback, an ambiguous
