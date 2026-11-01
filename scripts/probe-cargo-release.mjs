@@ -3,8 +3,13 @@
 // Donkey Kong's forward throw lifts its victim onto his back (the carried fighter in ShoulderedWait to
 // ShoulderedTurn, 266-270; ftCo_Shouldered.c at 79b13a3). Its throw command writes a release hitbox, slot 1 --
 // 10 damage, angle 361, growth 100, weight-set 30, read off the disc (src/framedata.mjs getThrowHitboxes, state
-// 219) -- and when the carried fighter mashes free, ftCo_Shouldered_Anim applies the stored release hitbox
-// (xDF4[1]) to the Donkey Kong and to them alike, through Fighter_UnkTakeDamage_8006CC30: damage and knockback
+// 219) -- and when the carried fighter mashes free, ftCo_Shouldered_Anim ~~applies the stored release hitbox
+// (xDF4[1]) to the Donkey Kong and to them alike~~ *gives each the other's xDF4[1] (corrected 31 Oct 2026, read off
+// ftCo_Shouldered.c at doldecomp 598987c and 79b13a3): the Donkey Kong takes the carried fighter's own slot 1, an
+// unstaled 10 that PlDk.dat subaction 262, TDonkeyThrowF, wrote on them as they entered ThrownF, and then
+// ftCo_8009C744 lets them go with his, this release hitbox, staled by his move 53; both credited to him on the
+// carried fighter alone (ftColl_80078710), nothing naming anyone for his 10 (src/resolveAttacker.mjs,
+// resolveViaCargoBreakout)*, through Fighter_UnkTakeDamage_8006CC30: damage and knockback
 // with no hitlag. This takes every hit on the scoreable replays where the victim was carried the frame before
 // and is not now, and asks whether the damage is the release's 10, whether the victim froze, and whether the
 // record names the Donkey Kong that carried them.

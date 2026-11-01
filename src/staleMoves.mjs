@@ -133,6 +133,16 @@ const CARGO_THROWN = [271, 274];
 // Held (CapturePulledHi to CaptureFoot), and shouldered, thrown from a shoulder or caught by a command
 // grab (ShoulderedWait to the end of the special captures).
 const CAPTURED = [[223, 232], [266, 304]];
+// A Donkey Kong's carry: the fighter on his shoulders (ShoulderedWait to ShoulderedTurn), and the 10 he takes as they
+// mash free -- the carried fighter's own throw slot 1, which PlDk.dat subaction 262, TDonkeyThrowF, writes on them
+// unstaled (resolveAttacker's resolveViaCargoBreakout). His breakout, read off the mark attachCargoBreakouts
+// (src/magnifyingGlass.mjs) puts on his post (cargo-breakout-push, where the release is booked, below; on by default,
+// SDS_NO_CARGO_BREAKOUT_PUSH=1 turns it off).
+// The range is resolveAttacker's SHOULDERED_RANGE, copied, and kept in step by hand.
+const CARGO_SHOULDERED = [266, 270];
+function cargoBreakoutCarrier(frame, carrier) {
+  return !!frame.players[carrier]?.post?.cargoBreakout;
+}
 const DAMAGE_STATES = [0x4b, 0x5b];
 const CARGO_THROWING = [361, 368];
 // Marth's and Roy's Dancing Blade: every swing after the first is entered with x21EC set to
@@ -177,6 +187,15 @@ export const WEAPON_ITEM_TYPES = new Set([74, 75, 76, 77]);
 // no PROP_ITEM_TYPES), so by that comparison this half moved none of them; nothing anywhere turned wrong or open.
 // SDS_NO_BAT_PROP=1 turns it off, here and in the resolver.
 const PROP_ITEM_TYPES = new Set(process.env.SDS_NO_BAT_PROP !== "1" ? [101, 102] : []);
+// And Link's and Young Link's hookshots, the replays' 62 and 63, under the resolver's switch (hookshot-prop; on by
+// default, SDS_NO_HOOKSHOT_PROP=1 turns it off): an article with no state descriptions, the grab's boxes Link's own
+// (resolveAttacker's HOOKSHOT_ITEMS has the reading, and what arm b4 measured). Measured in scratch by the residue
+// investigation of 31 Oct 2026 beside the resolver's half, over every Link and Young Link game with answer rows
+// (.cache/debug/inv4-shine-hit-rules, variant F2t against F2): no answer moved by this half.
+const HOOKSHOT_ITEM_TYPES = new Set([62, 63]);
+const hookshotProp = () => process.env.SDS_NO_HOOKSHOT_PROP !== "1";
+/** Whether an item kind is a prop, never the projectile that hit (PROP_ITEM_TYPES; the hookshots, SDS_NO_HOOKSHOT_PROP). */
+const propItemType = (typeId) => PROP_ITEM_TYPES.has(typeId) || (hookshotProp() && HOOKSHOT_ITEM_TYPES.has(typeId));
 // And a Link's or Young Link's arrow that is not flying (on by default; SDS_NO_STUCK_ARROW=1 turns it off). Both kinds,
 // It_Kind_Link_Arrow and _CLink_Arrow, the replays' 64 and 65 (it/forward.h at doldecomp/melee master 598987c), play
 // one state table, it_803F6A28 (it/kinds/itlinkarrow.c; it/it_3F2F.c's logic table gives it to both), which gives
@@ -274,11 +293,188 @@ export const FIRING_MOVES = {
   Samus: [19, 21],
 };
 export const FIRING_RADIUS = 60;
+// A Blaster fires only on its Loop's shot frame (blaster-loop-frames; on by default, SDS_NO_BLASTER_LOOP_FRAMES=1 turns it
+// off), where
+// FIRING_MOVES lets in a Fox or Falco in any Blaster state, Start and End among them. A shot is made on cmd_vars[2] --
+// by ftFx_SpecialNLoop_Anim, by ftFx_SpecialAirNLoop_Anim, and by the Loop's accessory callback,
+// ftFx_SpecialN_CreateBlasterShot, installed as accessory4_cb as the Start's animation runs out and as the Loop is
+// entered and run by Fighter_procCollPos, each testing it (ft/kinds/ftFox/ftfoxspecialn.c and ft/fighter.c at doldecomp
+// 598987c; the three named at the review of 31 Oct 2026) -- and only the Loop scripts set it: PlFx.dat's and PlFc.dat's
+// subactions 296 and 299, the ground and air SpecialNLoop, at frame 5 for a Fox and 16 on the ground and 8 in the air for
+// a Falco, once a loop; their 295, 297, 298 and 300 never do (read off the disc by the residue investigation of 31 Oct
+// 2026 with scripts/dump-subaction.mjs, command 19 decoded as set_cmd_var per lb/types.h -- its scratch copy,
+// .cache/debug/inv4-sleeping-puff-frames/dump-subaction-cmdvar.mjs -- and re-read with it by the review). Measured by
+// that investigation over every Fox or Falco doubles game of both collections, read raw off each .slp
+// (blaster-frame-candidates.mjs there, cand-main.txt and cand-second.txt): every laser first listed with its owner in a
+// Blaster state then or the frame before was first listed on a frame his post shows his Loop at the shot frame, or the
+// frame before's one short of it, the shooter landed, hit, grabbed or KO'd on the frame (his state on it 42, 75-91, 223
+// or 226, 0 or 2, and on six frames Wait, 14) -- 24,284 a Fox's and 31,079 a Falco's in the main collection, 1,468 and
+// 2,845 in the second set, none on any other frame (a throw's shots, made in no Blaster state, aside). Keyed by the Loop
+// states, 342 on the ground and 345 in the air; the counter the post's, rounded. And neither reading lets him in where a
+// laser of his, his Blaster's kind (BLASTER_SHOT_ITEM: a Fox's 54, a Falco's 55), is first listed on the frame
+// (blasterShotListedOn): the Loop makes one shot a frame at most, and one listed as the frame ends flew on and did not
+// land on it -- as blasterPairOn, below, reads it of a Fox (added at the review of 31 Oct 2026; f4030's shot was never
+// listed). Re-asked in scratch, not by the harness, over every answer row of every answers folder of both collections
+// on whose frame a Fox or Falco other than the victim shows his shot frame with his laser listed, at any distance (829
+// rows; .cache/debug/rev4-W-listed-scan.mjs and rev4-W-listed-reask.sh, the trees before and after the guard): with
+// blaster-loop-frames' reading alone, and with the batch's four readings on, it moves three from the item rule to
+// exact damage, the same player each, where the shooter whose laser flew on had been a second fit -- 20221123T150308
+// f19 and 20261008T123637 f10, right before and after, and 20220510T163036 f22, broken -- and nothing else; the stale
+// table's bookings and the stale probes below give what they gave without it. Not netted by the harness as built (arm
+// b4 has since, below).
+// Read by the stale table's firing test (landHits) and by resolveAttacker's exact damage, both turned off by the one
+// switch, SDS_NO_BLASTER_LOOP_FRAMES=1. As built, in scratch (31 Oct 2026, .cache/debug/build4-W; not by the harness):
+// re-asked in order over the batch's target games (.cache/debug/build4-W-run.sh, 2,076 rows), alone it answers
+// 20220601T160708 f4030, open as shipped, P1 by exact damage, and moves no other row; the stale table's bookings over
+// the second set's 226 Fox or Falco doubles games and every fifth of the main collection's 4,392 (stale-trace.mjs,
+// 188,481 bookings), with the two-shot readings below on beside it, differ only where those readings book
+// (20221220T162312 f1545, f1555, f1565) -- the firing test changes no booking there.
+// Measured with the other fifteen of build 4 over every scored set (arm b4, 1 Nov 2026: .cache/full-b4,
+// .cache/full-new-b4 and .cache/precision-*-b4.txt against b3d and b3h, every changed answer re-asked under each switch
+// alone, .cache/debug/attr-b4/join.txt): alone, 30 right answers and 4 broken ones moved, the same player each -- the
+// three the listed-laser guard moves among them -- and 20220601T160708 f4030, open, answered, P1 by exact damage;
+// nothing turned wrong or open; made the default.
+export const BLASTER_SHOT_FRAMES = { Fox: { 342: 5, 345: 5 }, Falco: { 342: 16, 345: 8 } };
+const blasterLoopFrames = () => process.env.SDS_NO_BLASTER_LOOP_FRAMES !== "1";
+/** Whether a Blaster shooter's post shows the frame its shot is made: its Loop at its shot frame on the frame's own post (onFrame), one short of it on the frame before's. */
+export function blasterFiresOn(name, post, onFrame) {
+  const at = BLASTER_SHOT_FRAMES[name]?.[post?.actionStateId];
+  return at != null && Math.round(post.actionStateCounter ?? -1) === (onFrame ? at : at - 1);
+}
+const BLASTER_SHOT_ITEM = { Fox: 54, Falco: 55 };
+/** Whether a laser of this Fox's or Falco's own, his Blaster's kind, is first listed on frame j: his shot of the frame, flying on. */
+export function blasterShotListedOn(frames, j, owner, name) {
+  const kind = BLASTER_SHOT_ITEM[name];
+  if (kind == null) return false;
+  const before = new Set((frames[j - 1]?.items ?? []).map((it) => it?.spawnId));
+  return (frames[j]?.items ?? []).some((it) => it?.typeId === kind && it.owner === owner && !before.has(it.spawnId));
+}
+// Two Fox Blaster shots landing on one victim on one frame, two owners' on every frame it was read on (blasterPairOn, in
+// the simulator; on by default: two-shots-push pushes both here and two-shots-credit has resolveAttacker credit the
+// frame by it, SDS_NO_TWO_SHOTS_PUSH=1 and SDS_NO_TWO_SHOTS_CREDIT=1 turning each off).
+// A Fox laser has no knockback -- PlFx.dat article 0's hitboxes have growth, weight-set and base 0, read off the disc
+// with scripts/read-item-scripts.mjs -- so neither shot freezes anybody, and exact damage, fitting one shot at a time,
+// leaves the frame open; and on a grounded victim lastHitBy reads 6, as on every no-knockback damage frame:
+// Fighter_procCollResolve runs ftCommon_800804FC after the credit is written, and it sets a grounded fighter's x18c4 to
+// 6 (ft/fighter.c, ft/ftcommon.c at doldecomp 598987c; measured by the residue investigation's verifier, read raw off
+// the second set's 173 Fox doubles games and 359 of the main collection's 3,583, every tenth, on 438 of 438 grounded
+// landings of one quiet laser reading 6 and 2,772 of 2,772 airborne ones naming its owner: lhb-check.mjs in
+// .cache/debug/inv4-sleeping-puff-verify). Read off the frames as the residue investigation of 31 Oct 2026 found it
+// (group sleeping-puff, its frames angle, .cache/debug/inv4-sleeping-puff-frames: walk.mjs, w-162312.txt and
+// w-153222.txt), and float32-exact against each Fox's own run of 3 x a whole-percent step: 20221220T162312 f1555's 5.22
+// is one Fox's listed laser, 2.73, gone beside a resting Jigglypuff, and another Fox's shot, 2.49, made 7.0 units from
+// her at his Loop's shot frame and landing on that frame, never listed; f1565's 4.77 is 2.49 + 2.28; 20221123T153222
+// f8019 and f8029 the same two sums, the point-blank Fox 21.4 units off. A shot is a listed Fox laser gone on the frame
+// within TWO_SHOT_LASER_RADIUS of the victim the frame before (exact damage's EXACT_VANISHED_ITEM_RADIUS), its owner's
+// since it was made, its timer not run out, of the Blaster's move by its spawn record, at 3 at its owner's factor when it
+// was made, or from its sixteenth frame at 2, at the factor on its sixteenth frame, as exact damage reads a late laser
+// (resolveAttacker's FOX_LASER_LATE_AGE); or a shot made and landed on the frame: a Fox -- the settings' character -- at
+// his Loop's shot frame on the frame's own post (BLASTER_SHOT_FRAMES; not the frame before's one short of it, which the
+// investigation's prototype did not read), facing the victim within FIRING_RADIUS, no new laser of his listed on the
+// frame, at 3 and his factor before the frame. And no Fox laser first listed on the frame but by a Fox at his own Loop's
+// shot frame, then or one short of it the frame before (blasterFiresOn): a shot reflected inside the frame it is made is
+// listed under its reflector from its first frame (resolveAttacker's reflectedAtBirth reads that case where the reflector
+// is of another character), so a new one under anybody else may be the unseen shot, gone elsewhere -- and a throw's shot
+// listed on the frame refuses the unseen ones too, stricter than it need be (added at the review of 31 Oct 2026). Read
+// where the victim, a player, froze for nothing afresh -- nor for a hit the countdown hides (hiddenFreeze, below) -- is
+// not held or thrown, and took more than 0.001; where two or more shots are found, none alone the damage within exact
+// damage's 0.011, and exactly one pair of them sums to it (the prototype took the last of several pairs that credited
+// one owner; no frame had two). The credit is the older shot's owner, a
+// decomp inference no replay here can check: ftColl_8007925C walks the item list in its order, a new item appended
+// after every item of its priority (Item_8026862C's GObj_Create(ITEM, 9, 0), 9 HSD_GOBJ_PLINK_ITEM by it/forward.h;
+// gobj_first_lower_prio in sysdolphin/baselib/gobjplink.c), ftColl_80077C60 logs each item hit in that walk's order,
+// and ftColl_8007A06C, its best knockback starting at -1.0, takes a later entry only on a strictly larger knockback,
+// so of two shots of 0 it keeps the first logged (ft/ftcoll.c, it/item.c at 598987c; read by the investigation and
+// checked link by link by its verifier). The five frames of this shape in either collection are all on a grounded
+// victim, whose lastHitBy the frame clears, none on a recorded replay, and the 279 recorded two-Fox games hold none.
+// The pair is any two of the shots found: a listed laser and a shot never listed, as on all five frames, or two listed
+// lasers of two owners, or two of one Fox's, read by the same inference (neither of the last two found). A listed laser
+// is made on its first listed frame, a shot never listed on the frame it lands; two made on one frame are not told
+// apart, and that pair is not read; a pair of one Fox's shots is his. Both shots push, each its own owner's:
+// ftColl_80078998 runs plStale_UpdateStaleMovesFromItem beside each item hit it logs (ft/ftcoll.c at 598987c) -- the
+// listed laser under its spawn record's move and instance, its landing booked as the projectile pick's are
+// (itemLandings), the shot never listed under its Fox's state on the frame, as the unseen-projectile push below is.
+// As built, in scratch (31 Oct 2026, .cache/debug/build4-W; not by the harness), re-asked in order over the batch's
+// target games (.cache/debug/build4-W-run.sh): the two readings and blaster-loop-frames together credit 20221220T162312
+// f1555 and f1565 to P2 and 20221123T153222 f8019 and f8029 to P1, all four open as shipped; give f8079, open, and
+// f8039, f8049, f8059 and f8069, P1 by projectile proximity as shipped, to P3 by exact damage, as the figure chain has
+// them; and with 20220601T160708 f4030 (blaster-loop-frames) answer every target. Every other row that moves keeps its
+// player: 20221220T162312 f1545 to the credit, P2 as before, f1575 and 20221123T153222 f8040, f8050, f8060 and f8070 to
+// exact damage, all off the gate with no truth, and six labelled hits on it to exact damage, right before and after
+// (20221220T162312 f1975, f1980, f2107, f3376, f3827; 20221123T153222 f8252). The push alone gives f8039-f8079 to P3 and
+// the same moves of the same players; the credit alone answers f8019 alone of the four (and takes f1545, and moves
+// f8040-f8070 to exact damage, the same player): without the push the point-blank shot goes unbooked, and its Fox's
+// factor is a step fresh on the next such frame -- the point-blank Fox's 0.91 before 20221220T162312 f1555 where the pair
+// needs 0.83, 0.83 before 20221123T153222 f8029 where it needs 0.76 (shots-on.mjs and .txt). The verifier's census re-run on
+// this port (two-shot-fires.mjs, its own simulator and the resolver both) has the reading fire on the same five frames
+// and on none of the other 257, the resolver crediting those five by it; its withdrawal checks re-run
+// (build4-W-withdraw.sh) move none of the 335 rows exact damage answers beside a Blaster that the shot frame could take
+// away, nor any of the 756 of its quarter sample beside a laser of the shooter's own; the table's bookings over the
+// second set's 226 Fox or Falco doubles games and every fifth of the main collection's (stale-trace.mjs) change on
+// 20221220T162312 f1545, f1555 and f1565 alone; and scripts/probe-laser-stale.mjs over the recorded Fox or Falco doubles
+// games of both collections (laser-stale.mjs) gives what it gives without them, 7,211 of 7,299 laser hits and 1,727 of
+// 1,745 at the table's factor, every miss it lists the same.
+// The review of 31 Oct 2026 added the stray laser's and the hidden freeze's guards, above. Its scan of every hurt player
+// victim-frame of every Fox doubles game of both collections, 3,583 and 173 games and 629,271 victim-frames, with
+// two-shots-push and blaster-loop-frames on (.cache/debug/rev4-W-pairscan.mjs and .sh, in scratch), has the reading fire
+// on the same five frames with the guards as without, each a listed laser and an unseen shot on a victim at hitlag 0
+// both frames, no new Fox laser listed; and every row of the batch's target games, the withdrawal checks, the table's
+// bookings (stale-trace.mjs) and the two stale probes come out as they did before the guards, but for the listed-laser
+// guard's own move of 20221123T150308 f19 (BLASTER_SHOT_FRAMES).
+// Measured with the other fifteen of build 4 over every scored set (arm b4, 1 Nov 2026: .cache/full-b4,
+// .cache/full-new-b4 and .cache/precision-*-b4.txt against b3d and b3h, every changed answer re-asked under each switch
+// alone and the two together, .cache/debug/attr-b4/join.txt): the push alone, 6 right answers and 9 broken ones moved
+// -- 20221123T153222 f8039, f8049, f8059 and f8069 from P1 by projectile proximity to P3 by exact damage, its targets,
+// every other the same player -- and f8079, open, answered, P3; with the credit, the five open targets answered
+// (f1555, f1565, f8019, f8029 and f8079), 6 right answers and 10 broken ones moved, the four above the only ones to
+// change player; nothing turned wrong or open; made the default (resolveAttacker's resolveViaTwoBlasterShots has the
+// credit's own line).
+const FOX_LASER_ITEM = 54;
+const BLASTER_MOVE = 18;
+const FOX_LASER_DAMAGE = 3;
+const FOX_LASER_LATE_AGE = 16;
+const FOX_LASER_LATE_DAMAGE = 2;
+const TWO_SHOT_LASER_RADIUS = 60;
+const TWO_SHOT_TOLERANCE = 0.011;
+// resolveAttacker's ITEM_NATURAL_EXPIRY_THRESHOLD: an item last showing 1 or under was gone on its own.
+const LASER_EXPIRY_THRESHOLD = process.env.SDS_NO_EXPIRY_ONE === "1" ? 2 : 1;
+// How far back a listed laser's earlier owners are read (resolveAttacker's ITEM_OWNER_LOOKBACK): one that changed hands
+// was reflected, its figure another.
+const LASER_OWNER_LOOKBACK = 240;
+// A hit the victim's countdown hides -- resolveAttacker's victimFroze, its test copied here and kept in step by hand,
+// with its helpers (lowerWhole, nearestWhole, hitlagForWhole, ELECTRIC_HITLAG): a hit overwrites its victim's hitlag with
+// its own freeze (Fighter_procCollResolve, ft/fighter.c at doldecomp 79b13a3), so a fighter already frozen who is hit
+// for a freeze one below what they had left reads as a countdown. Read where the frame's damage, at either whole number
+// it truncates from, plain or electric, crouched or not, freezes one hit exactly as long as the post shows. Not turned
+// off by SDS_NO_HIDDEN_FREEZE, which turns victimFroze's off. Read by blasterPairOn (added at the review of 31 Oct
+// 2026): a frame one hit of its damage could have frozen so is not read as two lasers, which freeze nobody.
+const HIDDEN_FREEZE_ELECTRIC = 1.5;
+function hiddenFreeze(now, was, damage) {
+  if (now?.hitlagRemaining == null || was?.hitlagRemaining == null) return false;
+  if (!(damage > 0.5) || !(was.hitlagRemaining > 0) || now.hitlagRemaining !== was.hitlagRemaining - 1) return false;
+  const lower = damage - 0.005 <= 0 ? 0 : Math.trunc(damage - 0.005) || 1;
+  const nearest = damage < 0.005 ? 0 : Math.floor(damage + 0.005) || 1;
+  const freeze = (D, electric, crouching) => {
+    const scaled = Math.trunc(Math.trunc(D * Math.fround(1 / 3) + 3) * (electric ? HIDDEN_FREEZE_ELECTRIC : 1));
+    return crouching ? Math.trunc(scaled * (2 / 3)) : scaled;
+  };
+  return [lower, nearest].some((D) => [false, true].some((electric) => [false, true].some((crouching) => freeze(D, electric, crouching) === now.hitlagRemaining)));
+}
+const HELD = [223, 232];
 const PULLING_MOVES = { Peach: [21], Link: [21], "Young Link": [21] };
 // How far back from a projectile's first frame to look for the move that made
 // it: a laser can first show up after its owner has left the Blaster.
 const SPAWN_LOOKBACK = 5;
 const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
+// A candidate change run without being made the default, named in SDS_EXPERIMENTS (comma separated); off unless named.
+// Read at each call, as this file's other switches are, where resolveAttacker's experiment() reads a set built once as
+// it loads: a process that changed SDS_EXPERIMENTS after loading the two would see them disagree. The harnesses take it
+// from the environment, once; scripts/diff-variants.mjs, which sets it between two loads of resolveAttacker, shares one
+// copy of this file between them, so cannot set this file's switches apart either way. No switch reads it since build
+// 4's readings in this file became the default on 1 Nov 2026 -- hookshot-prop, blaster-loop-frames,
+// stale-records-by-frame, two-shots-push and cargo-breakout-push, each now an SDS_NO_* switch (its note has it); it
+// stays as the hook a later experiment takes.
+const experiment = (name) => (process.env.SDS_EXPERIMENTS ?? "").split(",").some((n) => n.trim() === name);
 const stalePushes = () => process.env.SDS_NO_STALE_PUSHES !== "1";
 const stalePhantom = stalePushes;
 const staleSecondHit = stalePushes;
@@ -634,7 +830,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       tableThrough: first - 1,
       counter: 0,
       sims: new Map(), // group+player -> { state, counter, moveId, instance, dead, byFrame: Map(frame -> { instance, moveId }) }
-      tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [{ frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map() }])),
+      // `records` and `resets`: every push's record and every reset's frame, kept by frame (stale-records-by-frame, at
+      // resetTable).
+      tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [{ frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map(), records: new Map(), resets: [] }])),
       spawns: new Map(), // item spawn id -> { frame, owner, instance, moveId }
       bombHits: new Map(), // Samus bomb spawn id -> Map of `${group}${victim}:pre` or `:boom` credited -> its frame (bombPick)
       bombBoom: new Map(), // Samus bomb spawn id -> the first frame it shows in state 3 (bombPick)
@@ -733,10 +931,61 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     game.simsThrough = j;
   }
 
+  // The record factor(..., { beforeOwnAttack }) reads -- the table as it stood before an attack instance's first landing
+  // -- kept by frame (on by default; SDS_NO_STALE_RECORDS_BY_FRAME=1 turns it off). beforePush holds one record a key, the
+  // latest push's, and resetTable replaces the whole of it at the player's death; so a read made after the simulator has
+  // walked past the attacker's next death found no record and fell back on the table before the frame, which already
+  // holds the attack's own push -- one step too stale, and only on a container walked that far. Every push appends its
+  // record to its key's list (`records`) and every reset its frame (`resets`), with the reading off too, where nothing
+  // reads them; with it on the read takes the instance's latest record made before the frame asked, unless a reset
+  // falls after that record and at or before that frame, where it falls back on the table before the frame as before:
+  // the reading the simulator gives where it has been walked exactly to the frame asked (advanceSims runs a frame's reset
+  // before landHits pushes on it), kept by frame. A read that lags the walk is read as of the frame asked, where
+  // beforePush reads it as of the walk; the five production reads below that differ are of that kind. It does not model
+  // the game's own rule -- a hitbox's factor is fixed when it is made (ftColl_8007ABD0) -- so an Ice Climbers hitbox made
+  // before the other climber's death and landing after it is read after the reset (no case found);
+  // and a star or fall KO's reset still falls on the first dead frame, where the game resets the table after the KO's
+  // countdowns, about 131 and 94 frames on (ft/ft_0D31.c and pl/plstale.c at doldecomp 598987c; the countdowns read off
+  // PlCo.dat by the investigation's scratch reader, .cache/debug/inv4-stale-walk-order-fix/read-dead-timers.mjs) -- a
+  // defect of its own, unmeasured, which neither reading touches.
+  // Found by the residue investigation of 31 Oct 2026 (group stale-walk-order, .cache/debug/inv4-stale-walk-order-fix,
+  // its INV4_MODE=v3, and its verifier's independent copy, .cache/debug/inv4-stale-walk-order-verify), all in scratch,
+  // not by the harness: the 14 hits whose answers moved with the walk (.cache/debug/hx/order/stale-ko-7.txt and
+  // stale-ko-other7.txt) read the factor of the in-order walk at every walk point; over walk 0-600 and the 103 (703
+  // games) the order probe's in-order regimes were byte-identical to arm b3h's files, and on a walked container 0 of
+  // 49,561 rows moved, against 984 as shipped; read beside the shipped reading on every read in the instance harness's
+  // regime (1,487 recorded games, 235,290 reads) and on 340 older games (50,723), it gave the same record and factor on
+  // each; in production (computeDoublesStats over every 20th game, 269 doubles games) 5 of 1,185 reads differed, each a
+  // Fox's or Falco's down throw landing exactly 1.00 on a broken hit after the walk, read at 1.00 where the walk past
+  // the thrower's death gave 0.91, and no answer moved. Not taken: resetTable alone leaving beforePush as it stands (the
+  // investigation's v1), under which a second push of a key still hides the first on a walked container (20210223T011037
+  // f3138) and a read across a reset takes the record before it (20221206T154300 f671, a 4 landing 4.00 after the Nana's
+  // death).
+  // As built, in scratch (31 Oct 2026, .cache/debug/build4-W; not by the harness): the 14 read the in-order walk's factor
+  // at every walk point, and with the reading off the one shipped before it (stale-ko-src.mjs, stale-ko-on.txt and
+  // -off.txt); on a walked container with a fresh result cache none of their nine games' 1,531 rows moves, against 46
+  // with the reading off (control-walked-src.mjs); the order probe over walk 0-600 and the 103
+  // (.cache/debug/hx/order/vp-order.mjs, run by .cache/debug/build4-W-order.sh, compared by compare-order.mjs) gives
+  // arm b3h's gate and off-gate files byte for byte in order and, walked, the in-order answers, the seven of 0-600 that
+  // had moved among them; the walked sweep over the 103 and every third game of 0-600 (sweep-walked-src.mjs, 49,561
+  // rows) moves none; computeDoublesStats over every
+  // 20th game of the main collection (production.mjs, 269 doubles games) gives the same 3,232 knockouts and 622
+  // flinchless hits, attacker and method, with the reading on and off; and scripts/probe-stale-misses.mjs over the
+  // recorded Fox and Falco doubles games of both collections, this reading and the batch's three Blaster readings on
+  // together (stale-misses.mjs), what it gives without them, 72,999 of 73,401 hits and 18,012 of 18,095 at the table's
+  // factor, every miss it lists the same.
+  // Measured with the other fifteen of build 4 over every scored set (arm b4, 1 Nov 2026: .cache/full-b4,
+  // .cache/full-new-b4 and .cache/precision-*-b4.txt against b3d and b3h, every changed answer re-asked under each
+  // switch alone, .cache/debug/attr-b4/join.txt, and this switch alone over the 217, .cache/debug/b4/alone-three.txt): in
+  // order nothing moves, none of the 217 changed answers being its alone, as batch W measured; its measure is the walked
+  // container above (.cache/debug/build4-W/); made the default.
+  const recordsByFrame = () => process.env.SDS_NO_STALE_RECORDS_BY_FRAME !== "1";
+
   function resetTable(game, p, j) {
     const table = game.tables.get(p);
     Object.assign(table, emptyTable());
     table.beforePush = new Map();
+    table.resets.push(j);
     table.history.push({ frame: j, moves: [...table.moves], index: table.index });
   }
 
@@ -744,7 +993,10 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     if (moveId === 1 || moveId === null) return;
     const table = game.tables.get(p);
     for (let i = 0; i < 10; i++) if (moveId === table.moves[i] && key === table.keys[i]) return;
-    table.beforePush.set(key, { frame: j, moves: [...table.moves], index: table.index });
+    const record = { frame: j, moves: [...table.moves], index: table.index };
+    table.beforePush.set(key, record);
+    if (table.records.has(key)) table.records.get(key).push(record);
+    else table.records.set(key, [record]);
     table.moves[table.index] = moveId;
     table.keys[table.index] = key;
     table.index = table.index === 9 ? 0 : table.index + 1;
@@ -780,6 +1032,24 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const freshFreeze = (post.hitlagRemaining ?? 0) > 0 && !((before.hitlagRemaining ?? 0) > 0 && post.hitlagRemaining < before.hitlagRemaining);
           const raw = post.lastHitBy;
           let attacker = game.playerIndices.includes(raw) && !(raw === v && group === "players") ? raw : null;
+          // Two Fox Blaster shots on the victim on the frame, both pushed, whatever lastHitBy names (blasterPairOn;
+          // on by default, SDS_NO_TWO_SHOTS_PUSH=1 turns it off): the record names one shot at most, and the grounded
+          // victims this was read on name none.
+          const pair = process.env.SDS_NO_TWO_SHOTS_PUSH !== "1" && group === "players" && !freshFreeze ? blasterPairOn(game, frames, j, v) : null;
+          if (pair) {
+            for (const s of pair.shots) {
+              const made = s.kind === "listed" ? game.spawns.get(s.spawnId) : game.sims.get(`players${s.owner}`)?.byFrame.get(j);
+              if (made) pushes.push({ player: s.owner, moveId: made.moveId, key: made.instance });
+              // The listed laser's landing booked as the projectile pick's are, below (landingsOf).
+              if (s.kind !== "listed") continue;
+              if (!game.itemLandings.has(s.spawnId)) game.itemLandings.set(s.spawnId, new Map());
+              const landed = game.itemLandings.get(s.spawnId);
+              if (!landed.has(`${group}${v}`)) landed.set(`${group}${v}`, []);
+              landed.get(`${group}${v}`).push(j);
+            }
+            trace?.({ frame: j, victim: v, group, attacker, damage: hitDamage(post, before), what: `two Blaster shots: ${pair.shots.map((s) => `P${s.owner} ${s.kind} made f${s.made}`).join(" + ")}` });
+            continue;
+          }
           // The projectile that hit: one its owner lost on this frame, nearest
           // the victim, or else one beside them — still there, or fired on this
           // very frame.
@@ -787,7 +1057,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             let best = null;
             let bestScore = Infinity;
             const consider = (item, dist, vanished) => {
-              if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId) || PROP_ITEM_TYPES.has(item.typeId)) return;
+              if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) return;
               // Nor an arrow not flying, which has no hitbox (stuckArrow, above).
               if (stuckArrow() && ARROW_ITEM_TYPES.has(item.typeId) && item.state !== ARROW_FLYING_STATE) return;
               // Nor a Samus missile gone off on the frame before, which has none either (samusExplodeBooking, above).
@@ -834,6 +1104,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             if ((post.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) return null;
             for (const t of [j, j - 1]) {
               const at = game.sims.get(`players${p}`)?.byFrame.get(t);
+              // A Blaster only on its Loop's shot frame, and not where his shot of it is listed (blasterLoopFrames, above),
+              // as exact damage's firing branch reads it.
+              if (at && blasterLoopFrames() && at.moveId === 18 && BLASTER_SHOT_FRAMES[at.name] && (!blasterFiresOn(at.name, frames[t]?.players[p]?.post, t === j) || blasterShotListedOn(frames, j, p, at.name))) continue;
               if (at && FIRING_MOVES[at.name]?.includes(at.moveId)) return at;
             }
             return null;
@@ -915,6 +1188,46 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // on a victim still frozen from the hit before resets their freeze to
           // what it was counting down to), or a throw letting go.
           if (!(freshFreeze || attackerFroze || throwRelease)) {
+            // Not a shouldered fighter mashing free (on by default; SDS_NO_CARGO_BREAKOUT_PUSH=1 turns it off). Their 10 is
+            // let go by ftCo_8009C744, which, unlike the holder-hit release ftCo_800DCFD4, calls no ftColl_8007891C, so
+            // the game pushes nothing for it; the Donkey Kong carrying them takes a 10 of his own on the frame (ft/kinds/
+            // ftCommon/ftCo_Shouldered.c and ftCo_CaptureCut.c at doldecomp 79b13a3; resolveAttacker's
+            // resolveViaCargoBreakout has the reading). Read off the carrier's mark (cargoBreakoutCarrier), ahead of the
+            // phantom's half below as well as the captured fighter's release: a fighter carried and still counting down a
+            // freeze from an earlier hit can break out as it runs out, and the phantom branch took 20221228T181957 f10383
+            // that way. Measured by the residue investigation of 31 Oct 2026
+            // (.cache/debug/inv4-cargo-breakout-census/stale-breakouts.mjs, createStaleMoves' trace hook over the 157
+            // Donkey Kong games): the table booked all 17 breakouts as a push of his 53, 16 as a captured fighter's
+            // release and f10383 as a phantom's half, which the decomp says the game does not make (ftCo_8009C744 calls
+            // no ftColl_8007891C). His lastAttackLanded agrees, as far as it can speak -- standing still says nothing on
+            // its own, a repeat of the move leaving it as it was: it stood on all 17 and was never 53 beforehand on the
+            // 16, so a push of 53 would have turned it, his last victim (x2094) permitting; where the census has him hit
+            // as the fighter he carried was let go, 10 times, it turned on 9, through ftCo_800DCFD4 -- to 53 on 8, to 59,
+            // the up cargo throw he had begun, at 20220602T184139 f10119 -- and stood only at f10383, the 17th breakout,
+            // which the reading puts ahead of the hit (.cache/debug/inv4-cargo-breakout-verify/scan.txt, the verifier's
+            // scan).
+            // As first built, the carrier read inline and the 16 alone, after the phantom branch, in scratch (31 Oct
+            // 2026, not by the harness): that trace re-run gives "no push" on the 16 and every other booking of those
+            // frames as before; the forward throw's factor at the lifts of 20221226T161309 f11688 and 20221228T181957
+            // f10334 goes 0.93 and 0.94 to 1, where the game then landed the release at 10.0000 (f11750, f10383); every
+            // answer row of the 157 games re-asked in order (.cache/debug/build4-K-arms.txt) moves four right answers from
+            // move timing to exact damage, the same player each, a Donkey Kong's hit at the factor the push had left too
+            // fresh -- 20221227T202939 f8866, 12.18 = 14 x 0.87 where the table gave 0.89, and f9798, 12.46 = 14 x 0.89
+            // (0.91); 20220602T184451 f1002, 12.09 = 13 x 0.93 (0.94); 20220602T192603 f10528, 1.96 = 2 x 0.98 (0.99) --
+            // and nothing else; and scripts/probe-stale-misses.mjs over the Donkey Kong games of both collections (a copy
+            // walking those alone, .cache/debug/build4-K-stale-misses.mjs) gives what it gave before, 2,377 of 2,389 hits
+            // and 476 of 480 at the table's factor, every one it lists the same (it scores record-labelled hits only, so
+            // the 31 recorded and 5 second-set games; in the older games, where 13 of the 16 pushes and all four moved
+            // answers are, the in-order re-ask above is the measure). Measured with the other fifteen of build 4 over
+            // every scored set (arm b4, 1 Nov 2026: .cache/full-b4, .cache/full-new-b4 and .cache/precision-*-b4.txt
+            // against b3d and b3h, every changed answer re-asked under each switch alone, .cache/debug/attr-b4/join.txt,
+            // and this switch alone over the 217, .cache/debug/b4/alone-three.txt): the same four right answers moved,
+            // move timing to exact damage, the same player each, and no other of the 217 moved; nothing turned wrong or
+            // open; made the default.
+            if (process.env.SDS_NO_CARGO_BREAKOUT_PUSH !== "1" && inRange(before.actionStateId, CARGO_SHOULDERED) && cargoBreakoutCarrier(frame, attacker)) {
+              note("a shouldered fighter's breakout, no push");
+              continue;
+            }
             // A phantom's half, landing on a fighter already frozen: ftColl_8007BE3C pushes it as it
             // lands, by the attacker it stored when the phantom connected -- which was when the
             // freeze it lands in began.
@@ -983,7 +1296,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       // hurtLanded).
       const shotGoneBeside = (a, moveId) => {
         for (const item of prev.items ?? []) {
-          if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || PROP_ITEM_TYPES.has(item.typeId)) continue;
+          if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) continue;
           const spawn = game.spawns.get(item.spawnId);
           if (!spawn || spawn.thrown || spawn.moveId !== moveId) continue;
           const beside = game.playerIndices.some((v) => {
@@ -1125,6 +1438,69 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     return history[lo];
   }
 
+  // Two Fox Blaster shots on victim v on frame j (FOX_LASER_ITEM, above, has the reading): { credit, shots }
+  // -- the older shot's owner, and the pair, each { owner, made, damage, kind: "listed" with its spawnId, or "unseen" } --
+  // or null. Reads the table before frame j, so it is asked once the simulator has been walked to j.
+  function blasterPairOn(game, frames, j, v) {
+    const frame = frames[j];
+    const prev = frames[j - 1];
+    const now = frame?.players?.[v]?.post;
+    const was = prev?.players?.[v]?.post;
+    if (!now || !was) return null;
+    // Not frozen afresh, as resolveAttacker's freshHitlag reads a freeze, nor for a hit the countdown hides
+    // (hiddenFreeze, as its victimFroze reads one); not held, nor thrown the frame before.
+    if (now.hitlagRemaining != null && now.hitlagRemaining > 0 && !(was.hitlagRemaining != null && now.hitlagRemaining === was.hitlagRemaining - 1)) return null;
+    if (inRange(was.actionStateId, HELD) || inRange(now.actionStateId, HELD) || THROWN.includes(was.actionStateId)) return null;
+    const damage = hitDamage(now, was);
+    if (!(damage > 0.001) || hiddenFreeze(now, was, damage)) return null;
+    const present = new Set((frame.items ?? []).map((it) => it?.spawnId));
+    const previous = new Set((prev.items ?? []).map((it) => it?.spawnId));
+    // A Fox laser first listed on the frame but by a Fox at his own Loop's shot frame -- a shot reflected inside the
+    // frame it was made, under its reflector, or a throw's -- refuses every unseen shot (the comment at FOX_LASER_ITEM).
+    const strayLaser = (frame.items ?? []).some(
+      (it) =>
+        it?.typeId === FOX_LASER_ITEM &&
+        !previous.has(it.spawnId) &&
+        !(game.names.get(it.owner) === "Fox" && (blasterFiresOn("Fox", frame.players?.[it.owner]?.post, true) || blasterFiresOn("Fox", prev.players?.[it.owner]?.post, false))),
+    );
+    const shots = [];
+    for (const item of prev.items ?? []) {
+      if (item?.typeId !== FOX_LASER_ITEM || item.owner === v || present.has(item.spawnId)) continue;
+      if (item.expirationTimer <= LASER_EXPIRY_THRESHOLD) continue;
+      if (Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) > TWO_SHOT_LASER_RADIUS) continue;
+      let handed = false;
+      for (let t = j - 2; t >= j - LASER_OWNER_LOOKBACK && !handed; t--) {
+        const earlier = frames[t]?.items?.find((it) => it.spawnId === item.spawnId);
+        if (!earlier) break;
+        handed = earlier.owner !== item.owner;
+      }
+      if (handed) continue;
+      const spawn = game.spawns.get(item.spawnId);
+      if (!spawn || spawn.owner !== item.owner || spawn.moveId !== BLASTER_MOVE || !game.tables.has(item.owner)) continue;
+      const late = j - spawn.frame >= FOX_LASER_LATE_AGE;
+      const f = staleFactor(tableBefore(game.tables.get(item.owner), Math.min(late ? spawn.frame + FOX_LASER_LATE_AGE : spawn.frame, j)), BLASTER_MOVE);
+      shots.push({ owner: item.owner, made: spawn.frame, damage: Math.fround((late ? FOX_LASER_LATE_DAMAGE : FOX_LASER_DAMAGE) * f), kind: "listed", spawnId: item.spawnId });
+    }
+    for (const s of strayLaser ? [] : game.playerIndices) {
+      if (s === v || game.names.get(s) !== "Fox" || !game.tables.has(s)) continue;
+      const shooter = frame.players?.[s]?.post;
+      if (!shooter || !blasterFiresOn("Fox", shooter, true)) continue;
+      if ((now.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) continue;
+      if (Math.hypot(shooter.positionX - now.positionX, shooter.positionY - now.positionY) > FIRING_RADIUS) continue;
+      if ((frame.items ?? []).some((it) => it?.typeId === FOX_LASER_ITEM && it.owner === s && !previous.has(it.spawnId))) continue;
+      const f = staleFactor(tableBefore(game.tables.get(s), j), BLASTER_MOVE);
+      shots.push({ owner: s, made: j, damage: Math.fround(FOX_LASER_DAMAGE * f), kind: "unseen" });
+    }
+    if (shots.length < 2 || shots.some((s) => Math.abs(s.damage - damage) <= TWO_SHOT_TOLERANCE)) return null;
+    const pairs = [];
+    for (let a = 0; a < shots.length; a++)
+      for (let b = a + 1; b < shots.length; b++) if (Math.abs(shots[a].damage + shots[b].damage - damage) <= TWO_SHOT_TOLERANCE) pairs.push([shots[a], shots[b]]);
+    if (pairs.length !== 1) return null;
+    const [x, y] = pairs[0];
+    const older = x.made < y.made ? x : y.made < x.made ? y : x.owner === y.owner ? x : null;
+    return older ? { credit: older.owner, shots: pairs[0] } : null;
+  }
+
   return {
     /**
      * The stale factor a hitbox of this player's move would carry on this frame:
@@ -1136,13 +1512,26 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
      * on a simulator walked past their next death it falls back on the table
      * before the frame, which holds the attack's own push (OUTSTANDING.md 3, "The
      * older replays' harness takes every hit", its "Where the stale table's walk
-     * order lives", 31 Oct 2026; not changed here).
+     * order lives", 31 Oct 2026). *Every push's record and every reset's frame
+     * are kept by frame as well (`records`, `resets`), with the reading off too,
+     * unread; with it on -- built as an experiment on 31 Oct 2026, the default
+     * since 1 Nov 2026, SDS_NO_STALE_RECORDS_BY_FRAME=1 turning it off and
+     * leaving beforePush's read above -- the read takes the instance's latest
+     * record made before frameNumber unless a reset falls after it, at or before
+     * frameNumber -- what the simulator reads walked exactly to the frame, however
+     * far it has been walked (resetTable has the reading and its measurement).*
      */
     factor(frames, frameNumber, playerIndices, characterByIndex, playerIndex, moveId, { beforeOwnAttack = false, stateFrame = frameNumber, group = "players" } = {}) {
       const game = gameFor(frames, playerIndices, characterByIndex);
       if (!ensure(game, frames, frameNumber) || !game.tables.has(playerIndex)) return null;
       const table = game.tables.get(playerIndex);
-      if (beforeOwnAttack) {
+      if (beforeOwnAttack && recordsByFrame()) {
+        const at = game.sims.get(`${group}${playerIndex}`)?.byFrame.get(stateFrame);
+        const list = at ? table.records.get(at.instance) : null;
+        let earlier = null;
+        for (let i = (list?.length ?? 0) - 1; i >= 0 && !earlier; i--) if (list[i].frame < frameNumber) earlier = list[i];
+        if (earlier && !table.resets.some((r) => r > earlier.frame && r <= frameNumber)) return staleFactor(earlier, moveId);
+      } else if (beforeOwnAttack) {
         const at = game.sims.get(`${group}${playerIndex}`)?.byFrame.get(stateFrame);
         const earlier = at ? table.beforePush.get(at.instance) : null;
         if (earlier && earlier.frame < frameNumber) return staleFactor(earlier, moveId);
@@ -1180,6 +1569,12 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       const game = gameFor(frames, playerIndices, characterByIndex);
       if (!ensure(game, frames, frameNumber)) return null;
       return (game.itemLandings.get(spawnId)?.get(`${group}${victim}`) ?? []).filter((t) => t < frameNumber);
+    },
+    /** Two Fox Blaster shots on a player on this frame (blasterPairOn): { credit, shots }, or null. */
+    twoBlasterShots(frames, frameNumber, playerIndices, characterByIndex, victimIndex) {
+      const game = gameFor(frames, playerIndices, characterByIndex);
+      if (!ensure(game, frames, frameNumber)) return null;
+      return blasterPairOn(game, frames, frameNumber, victimIndex);
     },
     /** The move id of a player's attack on a frame, as the simulator tracks it. */
     moveAt(frames, frameNumber, playerIndices, characterByIndex, playerIndex, group = "players") {

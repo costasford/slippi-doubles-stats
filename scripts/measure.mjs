@@ -56,13 +56,14 @@ const run = ([from, to], i) =>
 const shards = await Promise.all(slices.map(run));
 fs.rmSync(tmp, { recursive: true, force: true });
 
-const merged = { games: 0, selfRecorded: 0, selfDisagrees: 0, selfDamaged: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], openLabelled: [], flinchlessDiag: [], exceptionsApplied: [], exceptionsStale: [], unrecorded: [] };
+const merged = { games: 0, selfRecorded: 0, selfDisagrees: 0, selfDamaged: 0, cargoBreakouts: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], openLabelled: [], flinchlessDiag: [], exceptionsApplied: [], exceptionsStale: [], unrecorded: [] };
 const add = (map, key, n) => map.set(key, (map.get(key) ?? 0) + n);
 for (const s of shards) {
   merged.games += s.games;
   merged.selfRecorded += s.selfRecorded;
   merged.selfDisagrees += s.selfDisagrees;
   merged.selfDamaged += s.selfDamaged ?? 0;
+  merged.cargoBreakouts += s.cargoBreakouts ?? 0;
   merged.instanceDisagreesWithLastHitBy += s.instanceDisagreesWithLastHitBy;
   for (const [k, n] of s.noPlayer) add(merged.noPlayer, k, n);
   for (const [name, k] of Object.entries(s.kinds)) {
@@ -100,6 +101,7 @@ if (merged.noPlayer.size) console.log(`damage with a cause but no player (not sc
 console.log(`instance names someone other than a valid lastHitBy: ${merged.instanceDisagreesWithLastHitBy}`);
 console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${merged.selfRecorded}; the instance names someone else on ${merged.selfDisagrees}`);
 console.log(`frames a fighter's own move damaged them, no hit (isSelfDamage; not scored): ${merged.selfDamaged}`);
+if (merged.cargoBreakouts) console.log(`frames a Kong Karry breakout damaged its Donkey Kong, no hit (isCargoBreakout; not scored): ${merged.cargoBreakouts}`);
 console.log(`broken hits with no hit recorded (not scored): ${merged.unrecorded.length}`);
 for (const [name, kind] of Object.entries(merged.kinds)) {
   const scored = kind.hits - kind.noTruth;

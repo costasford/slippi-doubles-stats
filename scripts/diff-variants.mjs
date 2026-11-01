@@ -12,7 +12,21 @@
 // module afresh, and it reads SDS_EXPERIMENTS at evaluation time.
 //
 // The experiment flags only reach resolveAttacker.mjs itself; both instances
-// share one framedata.mjs. To diff a change to the frame data, load one side
+// share one framedata.mjs. (Correction, 31 Oct 2026: src/staleMoves.mjs reads
+// SDS_EXPERIMENTS as well, at each call, and both instances share that copy
+// too, so a switch of its own -- stale-records-by-frame, two-shots-push,
+// cargo-breakout-push, the stale table's side of hookshot-prop and of
+// blaster-loop-frames -- takes --b's value in both arms, which is set before
+// either runs, and the two report no transition; a --a-src/--b-src copy reads
+// the same environment, so this cannot set those switches apart at all. Diff
+// one with two runs of the harness, each its own process.) [Superseded in part,
+// 1 Nov 2026: build 4's sixteen readings, those five among them, are defaults
+// read at each call as process.env.SDS_NO_* (src/resolveAttacker.mjs, the note
+// above EXPERIMENTS), and experiment() is read by nothing in either file; an
+// SDS_NO_* switch takes the one process's environment in both arms, so --a/--b
+// set none of them apart, and only an SDS_EXPERIMENTS experiment read by
+// resolveAttacker's experiment() can be diffed this way.] To diff a change to
+// the frame data, load one side
 // from another copy of src/ with --a-src / --b-src: every module in a copy,
 // framedata.mjs and its JSON included, is a separate instance. To compare the
 // working tree against the last commit:

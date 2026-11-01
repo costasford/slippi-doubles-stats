@@ -83,7 +83,7 @@ const onAHitFrame = (name, post) =>
   });
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
 const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
-const { isMagnifyingGlassTick, glassTickDiagnostics, isSelfDamage } = await import("../src/magnifyingGlass.mjs");
+const { isMagnifyingGlassTick, glassTickDiagnostics, isSelfDamage, isCargoBreakout } = await import("../src/magnifyingGlass.mjs");
 const { replayLabel } = await import("./lib/replay-label.mjs");
 
 // Every answer, for netting two arms hit by hit rather than by their totals
@@ -132,6 +132,11 @@ let games = 0;
 let selfRecorded = 0;
 // Damage a fighter's own move dealt them (src/magnifyingGlass.mjs, isSelfDamage): no hit, the record unmoved.
 let selfDamaged = 0;
+// A Donkey Kong's 10 as the fighter he carries mashes free (isCargoBreakout): no hit, his record unmoved. On by default
+// since 1 Nov 2026, SDS_NO_CARGO_BREAKOUT=1 turning it off; arm b4 counted 3 over the main collection, the three
+// recorded breakouts, its unrecorded broken hits going 252 to 249 (.cache/full-b3d.txt, .cache/full-b4.txt), and none
+// in the second set.
+let cargoBreakouts = 0;
 let selfDisagrees = 0;
 const unrecorded = { broken: [] };
 let instanceDisagreesWithLastHitBy = 0;
@@ -267,6 +272,10 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         selfDamaged++;
         continue;
       }
+      if (isCargoBreakout(post, prevPost)) {
+        cargoBreakouts++;
+        continue;
+      }
       const raw = post.lastHitBy;
       // A player's own attack landing on them (Link's bomb) is recorded as
       // such, and the resolver takes that as it is ("self"), so it's neither a
@@ -284,13 +293,23 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       // instance names then is left over from an earlier hit — a Donkey Kong
       // who lost the player on his shoulders took 10% with the record still
       // naming a Marth's attack from long before, which is the game charging
-      // him for the breakout ("Donkey Kong (SSBM)", Kong Karry: 10%). The record can come a frame
-      // ahead of the damage: a Captain Falcon's Falcon Dive records its catch
-      // as it grabs, and deals its 5% on the next frame. Counted apart, not
-      // scored — for broken hits only: a labelled hit's valid lastHitBy agrees
-      // with the instance every time, and a hit landing again on a victim
-      // still frozen (a Fox's multi-hit aerial) can leave both the instance and
-      // the freeze looking unchanged.
+      // him for the breakout ("Donkey Kong (SSBM)", Kong Karry: 10%). (Corrected
+      // 31 Oct 2026 with the decomp's reading beside the wiki's: ftCo_Shouldered_Anim,
+      // ft/kinds/ftCommon/ftCo_Shouldered.c at doldecomp 598987c and 79b13a3,
+      // puts the carried fighter's own throw slot 1 on him as their mash runs
+      // out -- a 10 that Donkey Kong's TDonkeyThrowF, PlDk.dat subaction 262,
+      // wrote on them -- and both credit calls on the way, ftColl_80078710(Donkey
+      // Kong, carried), write the carried fighter's record, not his, so his
+      // record stands on the frame; src/resolveAttacker.mjs,
+      // resolveViaCargoBreakout.) (Since 1 Nov 2026 such a frame is counted apart
+      // above, isCargoBreakout, and reaches this test only with
+      // SDS_NO_CARGO_BREAKOUT=1.) The record can come a frame ahead of the
+      // damage: a Captain Falcon's Falcon Dive records its catch as it grabs, and
+      // deals its 5% on the next frame. Counted apart, not scored — for broken
+      // hits only: a labelled hit's valid lastHitBy agrees with the instance
+      // every time, and a hit landing again on a victim still frozen (a Fox's
+      // multi-hit aerial) can leave both the instance and the freeze looking
+      // unchanged.
       const hl = post.hitlagRemaining ?? 0;
       const prevHl = prevPost.hitlagRemaining ?? 0;
       const twoBack = frames[k - 2]?.players[v]?.post;
@@ -438,6 +457,7 @@ if (shardOut) {
       selfRecorded,
       selfDisagrees,
       selfDamaged,
+      cargoBreakouts,
       instanceDisagreesWithLastHitBy,
       noPlayer: [...noPlayer],
       kinds: Object.fromEntries(Object.entries(kinds).map(([name, k]) => [name, { hits: k.hits, noTruth: k.noTruth, unresolved: k.unresolved, byMethod: [...k.byMethod] }])),
@@ -462,6 +482,7 @@ if (noPlayer.size) {
 console.log(`instance names someone other than a valid lastHitBy: ${instanceDisagreesWithLastHitBy}`);
 console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${selfRecorded}; the instance names someone else on ${selfDisagrees}`);
 console.log(`frames a fighter's own move damaged them, no hit (isSelfDamage; not scored): ${selfDamaged}`);
+if (cargoBreakouts) console.log(`frames a Kong Karry breakout damaged its Donkey Kong, no hit (isCargoBreakout; not scored): ${cargoBreakouts}`);
 console.log(`broken hits with no hit recorded (not scored): ${unrecorded.broken.length} (written to instance-unrecorded.json)`);
 for (const s of disagreementSamples) console.log(`  ${s}`);
 for (const [name, kind] of Object.entries(kinds)) {

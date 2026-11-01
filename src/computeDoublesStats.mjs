@@ -6,7 +6,7 @@ import { DoublesComboComputer } from "./doublesComboComputer.mjs";
 import { DoublesStockComputer, DoublesInputComputer, DoublesActionsComputer } from "./doublesSimpleComputers.mjs";
 import { generateDoublesOverallStats } from "./doublesOverall.mjs";
 import { computeKnockouts } from "./doublesKnockouts.mjs";
-import { countMagnifyingGlass, attachGlassCharges, attachSelfDamage } from "./magnifyingGlass.mjs";
+import { countMagnifyingGlass, attachGlassCharges, attachSelfDamage, attachCargoBreakouts, countCargoBreakouts } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 import { Frames } from "@slippi/slippi-js";
 import { attachStateFlags, packPreFrames, attachFinalItems } from "./replayFlags.mjs";
@@ -43,6 +43,7 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
   attachFinalItems(rawFrames, itemCopies);
   attachGlassCharges(rawFrames, settings.stageId);
   attachSelfDamage(rawFrames, settings.players);
+  attachCargoBreakouts(rawFrames, settings.players);
   attachCrouchAtHit(rawFrames, packPreFrames(rawFrames));
   // Only keep frames that are complete for every player — mirrors upstream's
   // FINALIZED_FRAME semantics. getFrames() can include partially-populated
@@ -116,6 +117,7 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
 
   const knockouts = computeKnockouts(frames, frameKeys, settings);
   const magnifyingGlass = countMagnifyingGlass(frames, frameKeys, settings);
+  const cargoBreakouts = countCargoBreakouts(frames, frameKeys, settings);
   const flinchlessHits = computeFlinchlessHits(frames, frameKeys, settings);
   const overall = generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount, knockouts, flinchlessHits });
   const gameEnd = game.getGameEnd();
@@ -135,9 +137,10 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
       resolvedHitCount: conversionComputer.resolvedHitCount,
       unresolvedHitCount: conversionComputer.unresolvedHitCount,
       magnifyingGlass,
+      cargoBreakouts,
       flinchlessHitCount: flinchlessHits.length,
       flinchlessUnresolvedCount: flinchlessHits.filter((hit) => hit.playerIndex == null).length,
-      note: "unresolvedHitCount = damage frames with no clean attacker-side pairing (zero-knockback, ambiguous, or long-tail cases) — see Root Cause in the writeup. Those hits are still counted toward percent/conversion tracking, with playerIndex: null. magnifyingGlass is damage the game itself deals: a point a second charged to anyone who leaves the camera. No move carries it because no move landed it, but something did — the rule is the cause, and the resolver answers those frames with that cause and a null attacker rather than declining them, so they are not in unresolvedHitCount. Counting them as both, which is what happened before, made the unexplained pile look three and a half times bigger than it is — 206 of 288 on one held-out slice. flinchlessHitCount is hits that put the victim in no damage state, which are in no punish and are carried by the flinchlessHits block instead — see src/doublesFlinchless.mjs.",
+      note: "unresolvedHitCount = damage frames with no clean attacker-side pairing (zero-knockback, ambiguous, or long-tail cases) — see Root Cause in the writeup. Those hits are still counted toward percent/conversion tracking, with playerIndex: null. magnifyingGlass is damage the game itself deals: a point a second charged to anyone who leaves the camera. No move carries it because no move landed it, but something did — the rule is the cause, and the resolver answers those frames with that cause and a null attacker rather than declining them, so they are not in unresolvedHitCount. Counting them as both, which is what happened before, made the unexplained pile look three and a half times bigger than it is — 206 of 288 on one held-out slice. cargoBreakouts is damage nobody dealt too: the 10% a Donkey Kong takes as the fighter on his shoulders mashes free, which the game charges him with no attacker named (src/magnifyingGlass.mjs, attachCargoBreakouts), answered the glass's way. flinchlessHitCount is hits that put the victim in no damage state, which are in no punish and are carried by the flinchlessHits block instead — see src/doublesFlinchless.mjs.",
     },
   };
 }

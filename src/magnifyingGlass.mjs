@@ -536,6 +536,11 @@ export function hitDamage(now, was) {
     rise -= now.selfDamage;
     if (Math.abs(rise) < EPSILON) return 0;
   }
+  // Nor is a Donkey Kong's 10 as the fighter he carries mashes free (attachCargoBreakouts).
+  if (now.cargoBreakout && cargoBreakoutOn() && rise > now.cargoBreakout - EPSILON) {
+    rise -= now.cargoBreakout;
+    if (Math.abs(rise) < EPSILON) return 0;
+  }
   if (!now.glassCharge || !glassChargeOn() || !(rise > TICK_DAMAGE - EPSILON)) return rise;
   const left = rise - TICK_DAMAGE;
   return Math.abs(left) < EPSILON ? 0 : left;
@@ -599,4 +604,128 @@ export function attachSelfDamage(frames, players) {
     }
   }
   return frames;
+}
+
+// Kong Karry's breakout: the 10 a Donkey Kong takes as the fighter on his shoulders mashes free, which no hit deals
+// and nothing names an attacker for. The reading is off the decomp: the carried fighter's ftCo_Shouldered_Anim
+// (ft/kinds/ftCommon/ftCo_Shouldered.c at doldecomp 598987c and 79b13a3) damages him with their own throw slot 1 as
+// their grab timer runs out, PlDk.dat subaction 262's 10, never staled, and lets them go (ftCo_8009C744), and neither
+// credit call writes his record (src/resolveAttacker.mjs, resolveViaCargoBreakout, has it in full, with what it was
+// checked against). Reported as damage nobody dealt, as the glass's point is -- the user's call, 31 Oct 2026, over
+// the Donkey Kong himself or the fighter who broke free -- so hitDamage takes it off, isCargoBreakout tells the
+// resolver and the instance harness that a frame whose whole damage it was is no hit, and countCargoBreakouts gives
+// computeDoublesStats its line. On by default since 1 Nov 2026 (build 4; resolveViaCargoBreakout has what arm b4
+// measured): SDS_NO_CARGO_BREAKOUT=1 turns off every reading of the mark here (cargoBreakoutOn: hitDamage's, which
+// every caller reads, the stale table's freeze and damage tests among them, isCargoBreakout's and the line's) and the
+// resolver's rule with it; the mark is still made, and the stale table's no-push test reads it under its own switch
+// (cargoBreakoutCarrier; SDS_NO_CARGO_BREAKOUT_PUSH=1).
+//
+// Marked off the frames, on the Donkey Kong's post: doubles only, as the resolver reads the glass; a Donkey Kong in
+// 351-360 the frame before, who took 10 or more, whose lastAttackLanded stood; and exactly one fighter, a player or a
+// Nana, in 266-270 the frame before within 30 of him, out of those states now, hurt with no fresh freeze, whose
+// lastHitBy names him. The carry states are his ThrowFWait0 to ThrowFWait2 and their turns (351-360, ftdonkey.c's
+// ftDk_MS_* at doldecomp 800752f); the other two figures are resolveAttacker's SHOULDERED_RANGE and
+// CARGO_RELEASE_RADIUS, copied and kept in step by hand. Where he froze afresh, the freeze must be one hit's of what
+// is left once the 10 is off and no hit's of the whole -- the 10 sets no freeze, and a hit's freeze is floor(d/3 + 3),
+// times 1.5 electric, d the hit's whole damage (CLAUDE.md, "Two hits on one frame show in the freeze"). That takes
+// in 20221228T181957 f10383, the one breakout a hit coincides with: 12.31, frozen 3 -- 2.31's freeze, where 12.31's
+// is 7, a Fox's down aerial by the investigation's inference. And it keeps out a release by a hit of 10 or more on
+// him, which goes through ftCo_800DCFD4 and so turns his lastAttackLanded too (ftColl_8007891C), where his last victim
+// lets it: over the census of 157 Donkey Kong games it turned on 11 of 11 such releases, and stood on all 17 breakouts
+// (.cache/debug/inv4-cargo-breakout-verify/scan.txt). A replay without the hitlag field marks nothing: both freeze
+// tests need it.
+const CARGO_BREAKOUT_DAMAGE = 10;
+const CARGO_CARRYING = [351, 360];
+const CARGO_SHOULDERED = [266, 270];
+const CARGO_RELEASE_RADIUS = 30;
+const ELECTRIC_HITLAG = 1.5;
+
+function cargoBreakoutOn() {
+  return process.env.SDS_NO_CARGO_BREAKOUT !== "1";
+}
+
+const within = (state, [lo, hi]) => state != null && state >= lo && state <= hi;
+// No fresh freeze: none, or the frame before's counting down (resolveAttacker's noFreshHitlag).
+const noFreshFreeze = (now, was) => now.hitlagRemaining != null && (now.hitlagRemaining === 0 || (was.hitlagRemaining != null && now.hitlagRemaining === was.hitlagRemaining - 1));
+// The freezes one hit dealing `damage` gives, plain and electric, its whole number read both ways a staled hit can
+// land (resolveAttacker's hitlagForWhole, uncrouched: a carrying Donkey Kong is not crouching), each cut to the 20 the
+// game clamps every freeze to (resolveAttacker's HITLAG_CAP, ftCommonData x194 off PlCo.dat). Cut, a freeze of 20 that
+// what the 10 leaves and the whole could both give is read as either, and the frame is not marked; uncut, the rest's
+// plain 51-53 freezing 20 would be marked though a single hit of 61-63 freezes 20 too. No frame of either collection
+// is either: the mark's 17 posts are the same with the cut and without (.cache/debug/b4-marker/on.txt, and
+// on-capped.txt, 1 Nov 2026).
+const HITLAG_CAP = 20;
+function oneHitFreezes(damage) {
+  const out = new Set();
+  for (const whole of new Set([Math.trunc(damage), Math.trunc(damage + 0.011)])) {
+    const base = Math.trunc(whole * Math.fround(1 / 3) + 3);
+    out.add(Math.min(base, HITLAG_CAP));
+    out.add(Math.min(Math.trunc(base * ELECTRIC_HITLAG), HITLAG_CAP));
+  }
+  return out;
+}
+
+/** Whether the whole of a frame's damage was a Kong Karry breakout's (attachCargoBreakouts): no hit at all. */
+export function isCargoBreakout(now, was) {
+  if (!now?.cargoBreakout || !was || !cargoBreakoutOn()) return false;
+  return Math.abs(now.percent - was.percent - now.cargoBreakout) < EPSILON;
+}
+
+/** Marks each Donkey Kong's post on whose frame the fighter he carried mashed free (post.cargoBreakout, the 10). */
+export function attachCargoBreakouts(frames, players) {
+  if (!frames || !players?.length) return frames;
+  const keys = Object.keys(frames)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const kongs = players.filter((p) => p.characterId != null && characters.getCharacterInfo(p.characterId)?.name === "Donkey Kong").map((p) => p.playerIndex);
+  for (const k of keys) for (const port of kongs) if (frames[k]?.players?.[port]?.post) delete frames[k].players[port].post.cargoBreakout;
+  if (players.length <= 2) return frames;
+  for (const port of kongs) {
+    for (const k of keys) {
+      const now = frames[k]?.players?.[port]?.post;
+      const was = frames[k - 1]?.players?.[port]?.post;
+      if (!now || !was || !within(was.actionStateId, CARGO_CARRYING) || now.lastAttackLanded !== was.lastAttackLanded) continue;
+      const dealt = hitDamage(now, was);
+      if (!(dealt > CARGO_BREAKOUT_DAMAGE - EPSILON)) continue;
+      if (!noFreshFreeze(now, was)) {
+        const rest = dealt - CARGO_BREAKOUT_DAMAGE;
+        if (!(rest > EPSILON) || !oneHitFreezes(rest).has(now.hitlagRemaining) || oneHitFreezes(dealt).has(now.hitlagRemaining)) continue;
+      }
+      let breakers = 0;
+      for (const player of players) {
+        for (const group of ["players", "followers"]) {
+          if (group === "players" && player.playerIndex === port) continue;
+          const is = frames[k]?.[group]?.[player.playerIndex]?.post;
+          const then = frames[k - 1]?.[group]?.[player.playerIndex]?.post;
+          if (!is || !then || !within(then.actionStateId, CARGO_SHOULDERED) || within(is.actionStateId, CARGO_SHOULDERED)) continue;
+          if (Math.hypot(then.positionX - was.positionX, then.positionY - was.positionY) > CARGO_RELEASE_RADIUS) continue;
+          if (noFreshFreeze(is, then) && hitDamage(is, then) > 0 && is.lastHitBy === port) breakers++;
+        }
+      }
+      if (breakers === 1) now.cargoBreakout = CARGO_BREAKOUT_DAMAGE;
+    }
+  }
+  return frames;
+}
+
+/**
+ * The breakouts' 10s over a game, by the Donkey Kong who took them: damage nobody dealt, on its own line as the
+ * glass's is. Nothing is counted with the reading switched off (SDS_NO_CARGO_BREAKOUT=1).
+ *
+ * @returns {{ count: number, damage: number, byPlayer: Record<number, number> }}
+ */
+export function countCargoBreakouts(frames, frameKeys, settings) {
+  const byPlayer = {};
+  let count = 0;
+  if (!cargoBreakoutOn()) return { count, damage: 0, byPlayer };
+  for (const player of settings.players) {
+    const index = player.playerIndex;
+    for (const frameNumber of frameKeys) {
+      const amount = frames[frameNumber]?.players?.[index]?.post?.cargoBreakout;
+      if (!amount) continue;
+      count++;
+      byPlayer[index] = (byPlayer[index] ?? 0) + amount;
+    }
+  }
+  return { count, damage: count * CARGO_BREAKOUT_DAMAGE, byPlayer };
 }

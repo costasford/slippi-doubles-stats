@@ -42,7 +42,10 @@
 //     dmg.x1914, the most the fighter's hits dealt on the frame (raised in ftcoll.c as each lands), which it reaches only
 //     where none of the branches before it ran -- on the damage taken, on dmg.x18a0, on x19A4 (the one that runs
 //     shield_hit_cb) and on dmg.int_value. The field names are the decompilers'; what x18a0 and int_value hold (a
-//     phantom hit, a shield or a clank, the investigation's reading) is inferred, not checked. The arming below reads
+//     phantom hit, a shield or a clank, the investigation's reading) is inferred, not checked. [Superseded in part, 31
+//     Oct 2026: int_value is the clank's own whole damage, written nonzero only by updateClankDamage (ftcoll.c at
+//     doldecomp/melee 598987c; fighter.c only zeroes it), checked against a Marth's Rebound rate (body-let-go's notes
+//     in resolveAttacker.mjs's resolveViaTransferFrame); what x18a0 holds is still inferred.] The arming below reads
 //     the frame's hits for it (landedOnSomebody). The yo-yo states' anim callbacks (342-344 in ftnessattackhi4.c,
 //     345-347 through ftNs_AttackHi4_YoyoCheckTimedRehit in ftnessattacklw4.c) count it down once a frame while
 //     cmd_vars[0] is 0, and at 0 empty slot 0's victim list (lbColl_80008440) and switch it on (lbColl_80008434), with

@@ -129,6 +129,11 @@ function printSummary({ file, settings, stats, error }) {
         `${magnifyingGlass?.damage ?? 0}% to the magnifying glass over ${magnifyingGlass?.ticks ?? 0} ticks`,
     );
   }
+  // A Donkey Kong's 10% as the fighter he carries mashes free, which nobody dealt either.
+  const { cargoBreakouts } = stats.resolution;
+  if (cargoBreakouts?.count) {
+    console.log(`  dealt by nobody: ${cargoBreakouts.damage}% to Donkey Kong over ${cargoBreakouts.count} Kong Karry breakout${cargoBreakouts.count === 1 ? "" : "s"}`);
+  }
 
   console.log(`  conversions: ${stats.conversions.length}, combos: ${stats.combos.length}`);
   console.log("  overall:");

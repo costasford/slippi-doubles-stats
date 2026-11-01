@@ -8,6 +8,17 @@
 // reads — the last player to have hit them, held until a grab wipes it or a
 // grounded timer runs it out, and if it is still empty the death is a
 // self-destruct that nobody is credited with.
+// [Superseded in part, 1 Nov 2026: a third thing wipes it, ftCommon_800804FC
+// (ft/ftcommon.c at doldecomp 598987c), which sets a grounded fighter's slot
+// to 6 on a damage frame with no knockback, after the frame's credit was
+// written (Fighter_procCollResolve, ft/fighter.c) -- read by the residue
+// investigation of 31 Oct 2026 and measured over the recorded replays of walk
+// 1743-2939, 2,778 of 2,778 such frames on a grounded fighter, unfrozen or
+// their freeze running out, reading 6 after it
+// (.cache/debug/inv4-freeze-out-phantom/gc-1743-2940.txt);
+// scripts/validate-precision.mjs's header has the reading in full. What it
+// does to a death's credit -- a grounded fighter dying with that 6 standing
+// -- is not measured.]
 //
 // The stats' own killCount is a different figure, and deliberately so: it
 // counts kills that end a punish, crediting the conversion the death belongs

@@ -102,16 +102,38 @@
 // are known to set it to 6, a grab that connects (OUTSTANDING.md, "What remains: the residue ledger, and the plan built
 // on it", item 118, read off
 // the decomp there) and a timer that runs once the victim has landed free (src/doublesKnockouts.mjs, the note above
-// KILL_LOOKBACK, read off the decomp and measured there). Of the hits scripts/validate-instance-truth.mjs finds the
-// record shows no hit for, where lastHitBy names no other port (the only ones it lists), all 252 read 6
-// (.cache/full-b3/instance-unrecorded.json), 248 of them in ThrownLw (242) and four in damage states: which they would
-// whether such a hit leaves the 6 the grab set or writes 6 itself, so they cannot tell the two apart. Where a striker's
-// credited hit has written their name, then, a later damage frame of the same throw that credited nobody and left the
-// field standing would be scored against that striker (.cache/debug/hx/attack.md, F3: inferred; on the recorded
-// replays, where the record can check it, it did not occur -- the record equals lastHitBy on every carried labelled hit,
-// 463 and 69 flinchless, 74 and 19 thrown, .cache/debug/hx/probes/p1-run.txt, 31 Oct 2026). So each
-// labelled kind is split, and scored apart, by whether the frame shows a hit of its own: "carried" where the victim's
-// lastHitBy is what it was on the frame before and the victim neither froze afresh nor came out of a freeze --
+// KILL_LOOKBACK, read off the decomp and measured there). [Superseded in part, 1 Nov 2026: a third is known,
+// ftCommon_800804FC (ft/ftcommon.c at doldecomp 598987c), which sets a grounded fighter's x18c4 to 6 and x18C8 to -1.
+// Fighter_procCollResolve runs it on a damage frame with no knockback (!forceAppliedOnHit && x1838_percentTemp,
+// ft/fighter.c), after the frame's credit was written -- a hit with no knockback, a Fox laser's, and a phantom's half,
+// which lands only with no knockback applied -- and ftCo_8008EC90's branch for a hit that leaves a held fighter held runs
+// it too (inlineB2, ftCo_Damage.c), as do ftCo_8008E9D0 and an inline in ftCo_Damage.c (hits with no damage reaction)
+// and ftCo_800C3598 (ftCo_0C35.c; a cape hit, by the investigation's launch fit, not traced) -- read by the residue
+// investigation of 31 Oct 2026 (groups sleeping-puff, freeze-out and pummel-half) and its verifiers. Measured over the
+// recorded replays, where the record can check it: a grounded fighter's lastHitBy read 6 after every damage frame with
+// no knockback and no freeze running, or one running out, 2,778 of 2,778 over walk 1743-2939, and turned to 6 on none of
+// 6,928 such frames airborne (.cache/debug/inv4-freeze-out-phantom/ground-clear.mjs, gc-1743-2940.txt; 33 of 41 read 6
+// on a grounded fighter frozen partway, a case this does not read); and 3,446 of the 3,448 unfrozen grounded damage
+// frames of the recorded replays of both scored sets (the main collection's walk 1743-2939, 1,197 games, and the second
+// set's 297), the other two a Game & Watch's Judge hurting himself, not a hit
+// (.cache/debug/inv4-sleeping-puff-frames/lhb-ground-census2.mjs, lhb-census2-main-recorded.txt,
+// lhb-census2-second-set.txt). On a held or thrown fighter, then, lastHitBy survives a hit only off the ground: of the
+// 69 hits on a fighter captured the frame before and thrown on the hit frame, those in CaptureHi named a port 15 of 15
+// times and those in CaptureLw read 6 on 54 of 54 (.cache/debug/inv4-pummel-half-rules/throw-begun.txt, lhb-height.txt,
+// airborne.txt). So the 252 hits below (249 at arm b4, .cache/full-b4/instance-unrecorded.json: three of the four in
+// damage states were the recorded Kong Karry breakouts, their Donkey Kong's lastHitBy 6 standing from the frame before,
+// counted apart since 1 Nov 2026 by isCargoBreakout), 248 of them in ThrownLw, may read 6 by this third writer rather
+// than by the grab -- a guess, not checked (the freeze-out verifier's verdict on the two headers, index 15 of
+// .cache/debug/inv4-result/freeze-out.json's verdicts, counted from 0).] Of the hits
+// scripts/validate-instance-truth.mjs finds the record shows no hit for, where lastHitBy names no other port (the only
+// ones it lists), all 252 read 6 (.cache/full-b3/instance-unrecorded.json), 248 of them in ThrownLw (242) and four in
+// damage states: which they would whether such a hit leaves the 6 the grab set or writes 6 itself, so they cannot tell
+// the two apart. Where a striker's credited hit has written their name, then, a later damage frame of the same throw
+// that credited nobody and left the field standing would be scored against that striker (.cache/debug/hx/attack.md, F3:
+// inferred; on the recorded replays, where the record can check it, it did not occur -- the record equals lastHitBy on
+// every carried labelled hit, 463 and 69 flinchless, 74 and 19 thrown, .cache/debug/hx/probes/p1-run.txt, 31 Oct 2026).
+// So each labelled kind is split, and scored apart, by whether the frame shows a hit of its own: "carried" where the
+// victim's lastHitBy is what it was on the frame before and the victim neither froze afresh nor came out of a freeze --
 // scripts/validate-instance-truth.mjs's test for a hit the game recorded, its two freeze terms as they stand, lastHitBy
 // in place of instanceHitBy, without its term for a record that moved a frame early -- and "not carried" otherwise. A
 // diagnostic: a repeat hit by the same attacker that freezes nobody (a Fox laser) is carried by this test as well, and
