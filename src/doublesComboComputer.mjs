@@ -13,6 +13,7 @@
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, isDead, Timers } from "@slippi/slippi-js";
 import { didDie, lostStock } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
+import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
 
 export class DoublesComboComputer {
   playerIndices = [];
@@ -160,7 +161,8 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
       }
       if (state.move) {
         state.move.hitCount += 1;
-        state.move.damage += damageTaken;
+        // A player's move takes the hit's own part, as in doublesConversionComputer.
+        state.move.damage += attributed && playerIndices.length > 2 && dealtMoveDamage() ? hitDamage(victimFrame, prevVictimFrame) : damageTaken;
       }
       if (attributed) {
         const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;

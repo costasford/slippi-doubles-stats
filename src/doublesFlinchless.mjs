@@ -29,7 +29,7 @@
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js";
 import { resolveAttacker } from "./resolveAttacker.mjs";
-import { isMagnifyingGlassTick, isSelfDamage } from "./magnifyingGlass.mjs";
+import { isMagnifyingGlassTick, isSelfDamage, hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
 
 /** Thrown, and carried-then-thrown, which is doubles-only and not upstream's. */
 function isThrown(actionStateId) {
@@ -75,7 +75,9 @@ export function computeFlinchlessHits(frames, frameKeys, settings) {
         victimIndex,
         playerIndex: attributed ? attributed.index : null,
         method: attributed ? attributed.method : null,
-        damage,
+        // A player's hit takes its own part, less what nobody dealt on the frame (the glass's point), as the
+        // conversions' moves do (src/magnifyingGlass.mjs, dealtMoveDamage).
+        damage: attributed?.index != null && dealtMoveDamage() ? hitDamage(post, before) : damage,
       });
     }
   }

@@ -19,7 +19,7 @@ import path from "node:path";
 import { SlippiGame, characters, isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../src/computeDoublesStats.mjs";
 import { isBeingHit } from "../src/doublesFlinchless.mjs";
-import { isMagnifyingGlassTick } from "../src/magnifyingGlass.mjs";
+import { isMagnifyingGlassTick, hitDamage } from "../src/magnifyingGlass.mjs";
 import { attackerByInstance } from "../src/resolveAttacker.mjs";
 
 const root = process.argv[2];
@@ -88,7 +88,13 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const attacker = attackerByInstance(frames, k, v, idxs);
       if (attacker === null || attacker === v) continue;
       if (teamOf.get(attacker) === teamOf.get(v)) continue;
-      recorded.set(attacker, recorded.get(attacker) + dmg);
+      // The hit's own part, as the game books its attacker's damage given: pl_8003EB30 adds the hit's damage, and the
+      // glass's point, a fighter's own move's damage and a Kong Karry breakout's 10 on the same frame reach no
+      // attacker's figure (src/magnifyingGlass.mjs, dealtMoveDamage; hitDamage reads the marks computeDoublesStats
+      // put on these frames above), whichever way the stats are switched. Until 1 Nov 2026 this summed the frame's whole
+      // rise, as the stats did, so the two agreed on those points and neither was the game's; and a lone glass point on a
+      // fighter in a state isBeingHit counts, which the skip above leaves in, went to whoever the stale record named.
+      recorded.set(attacker, recorded.get(attacker) + hitDamage(post, before));
     }
   }
   for (const overall of Object.values(stats.overall ?? {})) {

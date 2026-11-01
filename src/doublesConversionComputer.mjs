@@ -26,6 +26,7 @@
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, Timers } from "@slippi/slippi-js";
 import { didDie, lostStock } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
+import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
 
 export class DoublesConversionComputer {
   playerIndices = [];
@@ -267,7 +268,10 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
       }
       if (state.move) {
         state.move.hitCount += 1;
-        state.move.damage += damageTaken;
+        // A player's move takes the hit's own part: in doubles, the frame's damage less what nobody dealt on it -- the
+        // glass's point, a fighter's own move's damage, a Kong Karry breakout's 10 -- which the game books to no
+        // attacker (src/magnifyingGlass.mjs, dealtMoveDamage; hitDamage). A move with nobody behind it keeps the lot.
+        state.move.damage += attributed && playerIndices.length > 2 && dealtMoveDamage() ? hitDamage(victimFrame, prevVictimFrame) : damageTaken;
       }
       if (attributed) {
         const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index]?.post : undefined;

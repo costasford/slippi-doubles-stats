@@ -4292,7 +4292,10 @@ but for their timing line; and the six kept files of each set identical (`.cache
 - The stats around the 10: a conversion's move sums slippi-js's `calcDamageTaken` (`src/doublesConversionComputer.mjs`),
   which takes off neither the glass's point nor the 10, so where a punish on the Donkey Kong is open its moves carry the
   10 as they carry the glass's point — on f10383 the Fox's entry 12.31 beside the line's 10. Read off the code, not run;
-  the effect on conversions, combos and openings is not measured, here or for the glass.
+  the effect on conversions, combos and openings is not measured, here or for the glass. *Since 1 Nov 2026 a player's
+  move entry takes the hit's part, the 10 and the glass's point off it, and the effect is measured (8h, "Off a hitter's
+  figure in the stats too"): f10383's Fox entry 13.73 → 3.73 — the entry holding an earlier frame's hit beside the 12.31
+  — and his total unmoved, the Donkey Kong being his teammate.*
 - `x1868`: that the hit resolution's overlay is its only writer is not searched in full (the verifier's one weakened
   verdict); the breakout writes none of `x1864` to `x186c`.
 
@@ -14863,9 +14866,64 @@ frame's damage and 29 of whether a fighter was hurt — and so does the stale qu
   rule had credited wrongly and which is now left open. Nobody hit any of the three.
 
 Not done: ~~the count replaces nothing in the glass rule, whose tests it would correct on those three
-and the 23 above~~ *taken up since: "The glass rule takes the count's points", below*; and the stats
+and the 23 above~~ *taken up since: "The glass rule takes the count's points", below*; ~~and the stats
 (`src/doublesConversionComputer.mjs` and the rest) still credit a hit with the point that landed
-with it.
+with it~~ *taken up since: "Off a hitter's figure in the stats too", next (1 Nov 2026)*.
+
+**Off a hitter's figure in the stats too — shipped** (1 Nov 2026, at the user's word: what the game credits nobody for,
+the tool credits nobody for). Where a player's hit landed on the frame the glass charges its point — or a fighter's own
+move hurts them, or a Kong Karry breakout's 10 lands (2d, "A Donkey Kong's 10 as his cargo mashes free, dealt by
+nobody") — the stats' move entry took the frame's whole rise, slippi-js's `calcDamageTaken`, so the hitter was given
+damage the game gives nobody. Read off the decomp at 598987c (1 Nov 2026): all three go through
+`Fighter_TakeDamage_8006CC7C` (`ft/fighter.c`), whose only stat call is `pl_8003EC9C`, the victim's own damage taken
+(`xC60`) and highest percent (`xC64`); an attacker's damage given (`xC78`, by victim) is added only by `pl_8003EB30`
+(`pl/plbonuslib.c`), with the hit's own damage, which only `ftColl_8007891C` and `ftColl_80078998` call
+(`ft/ftcoll.c`) — a hit's push — and which neither the glass's charge nor the breakout reaches: its
+`ftColl_80078710` calls only the record's writer, `ftColl_8007861C`, its `ftColl_80079C70` only `ftColl_80079AB0` and
+`gm_8016B248`, and its `ftCo_8009C744` neither push (`ft/kinds/ftCommon/ftCo_Shouldered.c`). So the game's own figure
+for the hitter is the hit's part. Built (`dealtMoveDamage`, `src/magnifyingGlass.mjs`; `SDS_NO_DEALT_MOVE_DAMAGE=1`
+turns it off): in doubles, a move entry credited to a player takes `hitDamage`, the hit's part, in the conversions and
+the combos (`src/doublesConversionComputer.mjs`, `src/doublesComboComputer.mjs`), and so does a flinchless hit credited
+to one (`src/doublesFlinchless.mjs`); a move with nobody behind it keeps the frame's whole rise, as before; and the
+glass's block counts a point charged beside a hit too (`withHits`), which no figure carries once it is off the hitter —
+the breakout's line already counted all 17. Singles keeps upstream's figure, which the regression comparisons hold it
+to. `scripts/check-damage-totals.mjs`' record side takes the hit's part as well, whichever way the stats are switched:
+summing the frame's whole rise, it agreed with the stats on those points, neither being the game's, and it gave a lone
+glass point to the attacker the stale record named wherever the victim was in a state `isBeingHit` counts, which its
+skip of the glass leaves out.
+
+- **Where it reaches** (`.cache/debug/b5-dealt/probe.mjs` over every doubles game of both collections off the frame
+  cache, 5,659, into `frames.json`): 22 frames — 21 glass points beside a hit and the one breakout, 20221228T181957
+  f10383; no fighter's own move landed beside a hit. Every one's hit is answered `raw`, the hitter's `lastHitBy`: 17 in
+  a damage state and 3 flinchless, credited to an opponent, and one glass point and the breakout credited to the victim's
+  teammate — the breakout's Fox is the Donkey Kong's teammate, so his 10 was in no overall total, only in the move
+  entry. What each leaves the hit reads as a move's figure: 3, 5 and 12 whole, and staled ones such as 10.92 (12 × 0.91)
+  and 12.74 (13 × 0.98).
+- **End to end** (`.cache/debug/b5-dealt/verify.mjs`, the 21 games parsed afresh and run through `computeDoublesStats`
+  with the reading off and on, `verify.txt`): `totalDamage` moved −20.00 in all, the 20 opponent-credited points the probe
+  predicts, one each off 20 players; every move entry that changed is one of the 22 frames, the conversions' and the
+  combos' alike (f10383's Fox 13.73 → 3.73, the entry holding an earlier frame's hit too), and no move list changed its
+  length; each game's glass block gained its one point, the breakout line unchanged; `damagePerOpening` moved where the
+  point fell in the player's own opening (20221212T154959's P0, 26.241 → 26.191).
+- **Against the game's own record** (`scripts/check-damage-totals.mjs` over the seven recorded games among them, copied
+  into `.cache/debug/b5-dealt/recorded/`): HEAD's check with the reading off, 20 of 28 player totals within 0.5 and
+  9,457 against the record's 9,465 — its eight −1.00 its own: eight lone glass points, on fighters in DamageFall (38)
+  on seven and in 86 on one, each given to the attacker the stale record named, one to each of the eight players
+  (`.cache/debug/b5-dealt/record-side.mjs`, `record-side.txt`); the new check with
+  the reading off, 21 of 28, its seven +1.00 the points beside hits; the new check with it on, **28 of 28, 9,450 against
+  9,450**. Over every recorded doubles game of both collections, 1,500 (`.cache/debug/b5-dealt/full-check.sh`, eight
+  shards each, into `full/`; the totals summed off the shards' rounded figures): HEAD's check with the reading off,
+  **4,902 of 6,000** player totals within 0.5, the stats 1,959,138 against the record's 1,960,277 (99.94%); the new check
+  with it on, **5,928 of 6,000**, 1,959,131 against 1,958,934 (100.01%) — the stats' side down 7, the seven recorded
+  frames' points. The 72 still off are the record's limits and the glass count's, not this reading's, read on a sample
+  (`.cache/debug/b5-dealt/plus2.mjs`; `plus2.txt`, `minus1.txt`): a hit `lastHitBy` names its player for and the record
+  names nobody — the "small surplus" `README.md` describes, +2.00 and +6.00 here on a victim in state 88, which HEAD's
+  check's lone glass points had partly cancelled — and a glass point the glass rule takes and the count does not mark
+  (no `glassCharge`, so nothing comes off), which the stale record still gives its attacker, −1.00 each — the six games
+  at walk 5356-5361 are off for seven players, −1.00 or −2.00 and the same under either check, and the one of them read
+  is three such points (`minus1.txt`); the other six players there are not read.
+- `npm test` 10/10 and the regression comparisons, 66, 33 and 126, unchanged with the reading off and on
+  (`.cache/debug/b5-dealt/tests.txt`). Neither attribution harness reads it: the resolver does not.
 
 **The glass rule takes the count's points — shipped** (9 Oct 2026). `isMagnifyingGlassTick` decided
 the glass from the point's shape and the fighter's place: exactly one point, no freeze, nobody

@@ -407,13 +407,17 @@ export const GLASS_REACH = FIGHTER_REACH;
 export const GLASS_ITEM_REACH = null; // no item test: see FIGHTER_REACH above.
 
 /**
- * What the magnifying glass took off everybody over a game.
+ * What the magnifying glass took off everybody over a game. In doubles, with the stats taking damage nobody dealt off a
+ * hit's figure (dealtMoveDamage), its points charged on the frame a hit landed too, which no move's figure carries
+ * then: `withHits` of the `ticks`.
  *
- * @returns {{ ticks: number, damage: number, byPlayer: Record<number, number> }}
+ * @returns {{ ticks: number, damage: number, byPlayer: Record<number, number>, withHits: number }}
  */
 export function countMagnifyingGlass(frames, frameKeys, settings) {
   const byPlayer = {};
   let ticks = 0;
+  let withHits = 0;
+  const besideHits = settings.players.length > 2 && dealtMoveDamage();
   for (const player of settings.players) {
     const index = player.playerIndex;
     byPlayer[index] = 0;
@@ -423,10 +427,36 @@ export function countMagnifyingGlass(frames, frameKeys, settings) {
       if (isMagnifyingGlassTick(post, before, { frames, frameNumber, playerIndex: index })) {
         ticks++;
         byPlayer[index] += TICK_DAMAGE;
+      } else if (besideHits && post?.glassCharge && before && glassChargeOn() && post.percent - before.percent > TICK_DAMAGE + EPSILON) {
+        // The point hitDamage takes off the frame's hit.
+        ticks++;
+        withHits++;
+        byPlayer[index] += TICK_DAMAGE;
       }
     }
   }
-  return { ticks, damage: ticks * TICK_DAMAGE, byPlayer };
+  return { ticks, damage: ticks * TICK_DAMAGE, byPlayer, withHits };
+}
+
+// Damage nobody dealt taken off a hit's figure in the stats as well, where the resolver and the stale queue already
+// read the hit without it (hitDamage): the glass's point, a fighter's own move's damage and a Kong Karry breakout's
+// 10, landing on the frame a hit lands. Each goes through Fighter_TakeDamage_8006CC7C (ft/fighter.c at doldecomp
+// 598987c), whose only stat call is pl_8003EC9C, the victim's own damage taken (xC60) and highest percent (xC64);
+// an attacker's damage given, xC78 by victim, is added only by pl_8003EB30, with the hit's own damage, from
+// ftColl_8007891C and ftColl_80078998 (ft/ftcoll.c), which a hit's push calls and the breakout's ftColl_80078710,
+// ftColl_80079C70 and ftCo_8009C744 do not (pl/plbonuslib.c, ft/kinds/ftCommon/ftCo_Shouldered.c; read 1 Nov 2026).
+// So the game's own figure for the hitter is the hit's part. Doubles only: singles keeps upstream's figure, the
+// frame's whole rise, which the regression comparisons hold it to.
+// Measured as SDS_EXPERIMENTS=dealt-move-damage (1 Nov 2026, .cache/debug/b5-dealt/): over every doubles game of both
+// collections, 5,659, it reaches 22 frames -- 21 glass points beside a hit and 20221228T181957 f10383's breakout --
+// every hit answered `raw` (probe.mjs, frames.json); the stats of those 21 games run off and on (verify.mjs):
+// totalDamage -20.00, one point off each of the 20 players a point was credited to on the other team, nothing else
+// moved, no move list changed its length; and scripts/check-damage-totals.mjs, its record side taking the hit's part
+// too, over every recorded doubles game, 1,500: 4,902 of 6,000 player totals within 0.5 of the game's record with HEAD's
+// check and the reading off, 5,928 of 6,000 with the new check and the reading on (full-check.sh, full/). Made the
+// default; SDS_NO_DEALT_MOVE_DAMAGE=1 turns it off.
+export function dealtMoveDamage() {
+  return process.env.SDS_NO_DEALT_MOVE_DAMAGE !== "1";
 }
 
 // The glass's own count, run from the replay: the frames it charges its point on.

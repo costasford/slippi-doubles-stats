@@ -663,6 +663,17 @@ exactly; over the 700 held-out games, 910,920 against 910,826 with 2,776 of
 player — it names the attack instance, but no player still carries that
 instance by then, while `lastHitBy` names them plainly.
 
+Those figures are the check as it was then. Since 1 November 2026 both sides
+count only a hit's own part: the magnifying glass's point, a fighter's own
+move's damage, or a Donkey Kong's 10 as his cargo mashes free, landing on the
+same frame, is damage the game books to no attacker, and the stats no longer
+give it to the hitter either. The check had counted it on both sides, and had
+given a lone glass point on a tumbling fighter to whoever the stale record
+named. Over all 1,500 recorded doubles games, HEAD's check matched 4,902 of
+6,000 player totals and the new one matches 5,928, the rest the record's own
+gaps and glass points the glass's count misses (`OUTSTANDING.md` 8h, "Off a
+hitter's figure in the stats too").
+
 ## Setup
 
 ```
