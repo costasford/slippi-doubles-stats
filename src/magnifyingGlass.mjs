@@ -218,6 +218,11 @@ function offscreenByTheGame(post, before) {
 // past 600, against lastHitBy, 523,019 / 149, 382 open -> 523,017 / 149, 358 open, the resolver
 // answering these frames the glass. Every one of the 48 answers that changed or left is one of the
 // probe's points. SDS_NO_GLASS_COUNT=1 turns it off.
+// *Superseded in part (1 Nov 2026):* "the record never moved for any of the 59 it can judge" read the record on the
+// point's frame and the one before only; on 20250416T202113 f8493 and 20250420T223734 f9871, two of the 59, it turned
+// three frames earlier, as the tip whose half the point is froze the fighter -- 24 of the 97 points the tests alone
+// called the glass are tips' halves landing as a freeze runs out (.cache/debug/glass-result/rules.json; the verifier's
+// R9 and C12 in verdict.txt), which the third test's freeze guard below gives to their tippers.
 function chargedAlone(post, before) {
   return !!post?.glassCharge && !!before && Math.abs((post.percent ?? 0) - (before.percent ?? 0) - TICK_DAMAGE) <= EPSILON && process.env.SDS_NO_GLASS_COUNT !== "1";
 }
@@ -238,6 +243,43 @@ export function isMagnifyingGlassTick(post, before, context = null) {
   )
     return true;
   if (!isTickShape(post, before)) return false;
+  // Not a freeze running out (SDS_NO_GLASS_SHAPE_FREEZE_OUT=1 turns it off), as the offscreen test above
+  // already refuses it: a 1.00 landing as the frame before's freeze runs out is a tip's half, never the glass's point.
+  // A tip holds its half back and lands it as the victim's freeze ends (Fighter_procCollResolve's x189C countdown ->
+  // ftColl_8007BE3C, ft/fighter.c and ft/ftcoll.c at doldecomp 598987c), while the glass charges in Fighter_procAnim
+  // through Fighter_TakeDamage_8006CC7C, which makes no freeze and goes through no collision; a point and a half on
+  // one frame would show 2.00 or more. Read by the investigation of 1 Nov 2026 and its verifier
+  // (.cache/debug/glass-result/: decomp.json, census.json, rules.json, verdict.txt; scratch in
+  // .cache/debug/glass-decomp, -census, -rules and -verify): over all 5,659 doubles games of both collections this
+  // test took 26 points, 25 of them a 1.00 landing as a freeze begun without damage ran out -- the census of f8818's
+  // side finding -- every one a tip's half by the source and by the record: on 24 the fighter was inside the stage's
+  // camera bounds from the frame before the freeze to the landing, the count at 0; on 20220630T003326 f10665 the count
+  // had charged two frames earlier, the frozen Sheik's 1.00 at f10663 (the first test's), and the 1.00 at f10665 was a
+  // Falco laser's tip's half; lastHitBy turned on the freeze's first frame to the tipping player on 24 of 24, the
+  // record did on the 3 recorded ones (20250416T202113 f8493, 20261007T184649 f4847, 20250420T223734 f9871), the
+  // tipper's lastAttackLanded turned as the half landed on 15 of the 24, and 21 of the 25 carry a record write the
+  // glass's path never makes (the verifier's D14). The count itself runs while the fighter is frozen -- it sits ahead
+  // of Fighter_procAnim's frozen-bit gate (x2219_b5) -- so the count's own points at a freeze running out, 33 over the
+  // collections, are the first test's and untouched here (the verifier's R15). Re-asked in scratch with this guard and
+  // the next on, on a fresh copy of each game, blinded as each harness blinds: all 25 go to the player lastHitBy named
+  // on the freeze's first frame, the record's on the 3 recorded, lastHitBy's at the landing on the 15 labelled
+  // (verdict.txt, R12; .cache/debug/glass-verify/summary.txt).
+  // Measured with the guard below over every scored set (arm b6, 1 Nov 2026, as SDS_EXPERIMENTS=glass-shape-freeze-out,
+  // glass-shape-percent: .cache/full-b6, .cache/full-new-b6 and .cache/precision-*-b6.txt against arm b5, every answer
+  // compared with scripts/diff-answers.mjs, the -offgate pairs too): the 25 and nothing else moved, every one off the
+  // glass to the tipping player -- the 19 with a truth all right, scored for the first time: 3 recorded flinchless hits
+  // (20250416T202113 f8493, 20250420T223734 f9871, 20261007T184649 f4847), 15 labelled-flinchless off the older replays'
+  // gate and 20220621T201431 f2160 on it -- and 6 broken-flinchless answered; flinchless 3,483 -> 3,485 / 0 over the
+  // main collection, 748 -> 749 / 0 over the second set, none wrong or open either; the older replays' labelled
+  // flinchless 4,568 -> 4,583 / 0, 1 open, and the glass's points off their gate 19,310 -> 19,289
+  // (.cache/debug/b6/totals.txt). Made the default.
+  if (process.env.SDS_NO_GLASS_SHAPE_FREEZE_OUT !== "1" && (before.hitlagRemaining ?? 0) > 0) return false;
+  // Nor at 150% or more (SDS_NO_GLASS_SHAPE_PERCENT=1 turns it off): the game counts and charges only under
+  // ftCommonData x7B0, 150 off the disc (ft/fighter.c at 598987c, the dmg.x1910 block), as the count and the offscreen
+  // test above already hold; this test alone had no such gate, and took one point past it, f9871 at 176.90%, which the
+  // freeze guard above takes too -- so alone it releases that point only, by the verifier's count (verdict.txt, the
+  // census of the third test's 26 points), and measured with the guard above in arm b6. Made the default.
+  if (process.env.SDS_NO_GLASS_SHAPE_PERCENT !== "1" && (before.percent ?? 0) >= GLASS_STOPS_AT_PERCENT) return false;
   if (!context?.frames || context.frameNumber == null || context.playerIndex == null) return true;
 
   // A single 1% no-hitlag event near the stage is not enough evidence. Real
@@ -303,6 +345,19 @@ export function isMagnifyingGlassTick(post, before, context = null) {
 // every real hit in 5,362 replays, and it recovers 7 more ticks that a bystander
 // standing 20.3 to 22.0 units away was blocking, every one of them a player
 // recovering below the stage.
+// *Weakened since (1 Nov 2026):* four tips' halves this test took by "nothing
+// within 20" -- real hits by the source, the tipper's 1.00 landing as a freeze ran
+// out (20230116T023030 f3237 at 20.02, 20230109T224106 f5467 at 20.46,
+// 20220422T225238 f5174 at 20.63, 20220609T163758 f537 at 20.7, the nearest other
+// fighter on the landing frame; .cache/debug/glass-verify/summary.txt) -- had real
+// hitters in the 20-to-22 band, all four standing at y 0 to 14.2, so none was one
+// of the 7 below the stage. They were the glass's when the band was swept, so
+// they were not among the 115; the third test's freeze guard above refuses them
+// now, ahead of this distance, and the band was not swept again. And the item
+// test's ground below -- "a candidate with no hitlag cannot be one" -- holds for a
+// full hit, not a tip's half, which lands with no hitlag of its own: 13 of those
+// 25 fit an item's tip (OUTSTANDING.md 8h, "The glass's shape test refuses a tip's
+// half, and 150%").
 //
 // Second, the item test had to go, and the sweep only found it because the two
 // distances were finally moved separately instead of as one constant. An item

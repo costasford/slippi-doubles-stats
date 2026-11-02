@@ -309,6 +309,10 @@ shipped output on a 3.16+ replay — there the instance rule answers first and
 every one of these hits is attributed to whoever the record names. What the
 figures measure is whether the rules can stand alone, which is the only thing
 that matters for the 4,159 replays too old to carry a record at all.
+*Since (1 Nov 2026; "The path to 100%", (a), its note): the instance rule does not answer first — the glass's check and
+the raw `lastHitBy` stand ahead of it, and between them a fighter's own move, a held fighter's own bomb and a Kong
+Karry breakout (`src/resolveAttacker.mjs` 14078 and 14127 against 14141 at ded737e, the rules reader's R11 in 8h, "The
+glass's shape test refuses a tip's half, and 150% — shipped").*
 
 The flip side: on that hit, agreeing with the record is agreeing with something video
 shows is wrong. The correction lives only in the harness — nothing in `src/` reads
@@ -350,6 +354,16 @@ than the one written here before.
    and `.cache/full-new-b3d.txt`); and the two scored sets' 341 hits the record does not move on, which the instance
    harness counts unrecorded and does not score — asked of the rules alone, 338 of them answer as the record names them
    (`.cache/debug/hx/probes/p7-run.txt`), the other 3 below.*
+   *Since (1 Nov 2026; 8h, "The glass's shape test refuses a tip's half, and 150% — shipped"): 25 of the frames set
+   aside as the glass's were not its points but tips' halves, each a 1.00 landing as a freeze begun without damage ran
+   out — 3 in the two scored sets (20250416T202113 f8493 and 20250420T223734 f9871 in the main collection,
+   20261007T184649 f4847 in the second), 22 over the older replays (21 off the gate, 20220621T201431 f2160 on it),
+   counted off the census's walk indices (`.cache/debug/glass-census/glass-a.txt`) — and the glass's third test, with
+   its two guards on (`glass-shape-freeze-out`, `glass-shape-percent`; made the default (1 Nov 2026)), refuses them,
+   so they are scored, or counted where nothing names a truth: arm b6 (1 Nov 2026; `.cache/full-b6`,
+   `.cache/full-new-b6`, `.cache/precision-*-b6.txt` against b5) scored them: the 3 flinchless hits in the instance
+   harness, right; off the older replays' gate 15 labelled hits, right, and 6 broken hits answered; on its gate f2160
+   among the labelled hits, right; nothing else moved.*
 2. *Every scored hit is answered right by the rules alone*, blinded as the harnesses blind them, and none is left open.
    At b3 none is wrong or open in either scored set or over the older replays' three ranges (the table above; 2e, "The
    older replays' last two open hits, read — shipped").
@@ -414,6 +428,13 @@ attribution is whatever the game's own record says. Of 209,363 hits over the
 by the rules at all; it is limited by the record, which is wrong at least once
 (section 1). The rules' own contribution to output on these replays is the
 magnifying-glass classification, and that is where section 2's glass-radius change went.
+*Since (1 Nov 2026; 8h, "The glass's shape test refuses a tip's half, and 150% — shipped"): the glass's check stands
+ahead of the record, and so does the raw `lastHitBy`, which takes every labelled hit ("Where it stands"), with a
+fighter's own move, a held fighter's own bomb and a Kong Karry breakout between them — `src/resolveAttacker.mjs`
+14078 and 14127 against 14141 at ded737e (the rules reader's R11) — so "whatever the game's own record says" is not
+the whole of it: as shipped at ded737e, the glass gave 20250416T202113 f8493, 20250420T223734 f9871 and
+20261007T184649 f4847, which the record names P2, P3 and P3, to nobody, each a tip's half by that reading. How often
+the raw `lastHitBy` and the record differ on these replays is not counted here.*
 
 **(b) The rules standing alone — the real target.** This is what the blinded
 harness measures and what the other 78% of the drive depends on. Everything in
@@ -1743,6 +1764,12 @@ throw. What it did do was block **12** plain glass ticks, every one a player 36 
 130 units from the nearest fighter, below the stage, with a stray laser or bomb
 drifting past — including the one at 130.4 units this section used to list as
 unexplained.
+*Weakened since (1 Nov 2026; 8h, "The glass's shape test refuses a tip's half, and 150% — shipped", under "Still
+open"; the rules reader's R8): a projectile's tip lands its half with no hitlag of its own as the freeze it began runs
+out — 13 of the 25 tips' halves the glass's third test took fit an item's tip (`resolveViaItemTipHit`, run by the
+census; 8h's C7) — so a candidate with no hitlag can be one where the frame before was frozen. The third test's freeze
+guard, where it is on, refuses that frame before the reach or any item is asked; whether the item test guarded any of
+them before it went is not re-swept.*
 
 **The fighter radius has a mechanism too.** Of those 115 real 1-damage
 no-hitlag hits, **106 are a throw** and 7 are a phantom hit — a throw's release
@@ -1753,6 +1780,13 @@ band holds no real hit at all, so 20 is the first round figure clear of every re
 hit in 5,362 replays rather than a tuned value. It recovers **7** more ticks that
 a bystander 20.3 to 22.0 units away was blocking, all of them below the stage —
 this section used to list two.
+*Weakened since (1 Nov 2026; 8h, "The glass's shape test refuses a tip's half, and 150% — shipped", under "Still
+open"; the rules reader's R3, its open part answered by the verifier): on four tips' halves the glass's third test took
+by nobody within 20, the nearest other fighter on the landing frame stood 20.02-20.7 units off — 20230116T023030 f3237,
+20230109T224106 f5467, 20220422T225238 f5174 and 20220609T163758 f537 (`.cache/debug/glass-verify/summary.txt`) — so
+real hits do sit in the 20-to-22 band. Past 19.17, they are not among the 115; each stood on or above the stage's floor
+(y 0 to 14.2, the same summary), so by this paragraph's own description not among the 7 recovered below the stage
+either, though not matched frame by frame. Not re-swept.*
 
 Netted hit by hit with `scripts/diff-error-lists.mjs`: **1 fixed, 0 broken,
 nothing even answered differently**, with labelled at 197,047/96 and broken at
@@ -12899,6 +12933,10 @@ conversion is one read, `unlistedShotTip`; with it, npm test and the regression 
   an unlisted shot. Which one tipped, past `inLaserBeam`'s
   reach, is not read (`f8818-census/win-223734-f9871.txt`). It is why the rule refuses beside another owner's listed
   laser at any distance; f9871 itself, its Falco off his shot frame, the rule's shooter gate refuses.
+  *Since (1 Nov 2026; 8h, "The glass's shape test refuses a tip's half, and 150% — shipped"): the glass cannot have
+  charged it — the Ganondorf at 176.90%, past `x7B0`, 150 — and the glass's third test, its guards on, does not take it
+  (made the default (1 Nov 2026)); re-asked in scratch with them on, it is answered P3 by `signature-contested`, not by
+  a reading of its tip. Which item tipped is still not read.*
 - The laser's hitbox group, shield damage and rehit timer, read only by the decomp reader's scratch decoder; and the r13
   SDA base the
   reading of `SendItemInfo.s`'s walk takes, assumed.
@@ -12914,6 +12952,11 @@ conversion is one read, `unlistedShotTip`; with it, npm test and the regression 
   `isTickShape` tests 1.00 at the post's hitlag 0 without looking at the frame before's 1. Neither harness scores them:
   the instance harness skips glass ticks before scoring (`scripts/validate-instance-truth.mjs`), and the older replays'
   harness counts the glass's answers apart. Not netted, not built.
+  *Read since (1 Nov 2026; 8h, "The glass's shape test refuses a tip's half, and 150% — shipped"): every one a tip's
+  half, by the source — the glass's charge makes no freeze and no credit, and only a tip's freeze lands damage of its
+  own as it runs out — by the count, at 0 inside the stage's camera bounds on 24 and charged two frames earlier on
+  20220630T003326 f10665 (8h's R4, C5 and C6), and by the record, 21 of the 25 carrying a write the glass's path never
+  makes; the glass's third test, its two guards on, refuses them (its guards made the default (1 Nov 2026)).*
 
 ### A thrower hit before the throw let go — shipped
 
@@ -15238,11 +15281,26 @@ dying fighters over replays 241-300 and the percent moved on none:
 - **What is left.** 36 of the 78 charges that do not land and 47 of the 97 points off a charge are
   in six tournament replays outside Slippi's own naming, not looked into. Of the other 50 points,
   23 cannot be the glass — the fighter inside the bounds the frame before (22), or at 150 or more
-  (1) — ~~so the glass rule's position tests take a few points that are not its~~ *and are not
+  (1) — ~~so the glass rule's position tests take a few points that are not its~~ ~~*and are not
   hits either, where anything can say: the two of them the attack-instance record can judge, it
   never moved for (`scripts/probe-glass-rule.mjs`, 9 Oct 2026). Most are fighters standing on
   the stage, taking exactly a point with no freeze and nobody within twenty, in replays with no
-  record; what they are is not known;* 27 are out of phase
+  record; what they are is not known;*~~ *superseded (1 Nov 2026; "The glass's shape test refuses
+  a tip's half, and 150% — shipped", below): they are hits, every one a tip's half — a 1.00 landing
+  as a freeze begun without damage three or four frames before runs out, the frame before it frozen
+  — matched frame by frame to the 9 Oct probe's list, whose counts are these (97, 47 of them in the
+  tournament replays, 22 and 1), the 5 Oct counter probe's list (`.cache/glass-counter.txt`
+  57-153) the same 97 points by label, frame and player (compared on those three, 1 Nov 2026):
+  `.cache/debug/glass-rules/join.txt` and `ruleonly.txt` find its 22 inside the bounds outside the
+  tournament replays and its 1 at 150 or more, 20250420T223734 f9871, all of that shape (the
+  rules reader's R9, by `join.mjs` and `ruleonly.mjs`, and the verifier's C12, which name the 22;
+  the census reader's C12 inferred it without a match). And the record moved for both of
+  them it can judge, on the freeze's first frame, which the probe did not read: 20250416T202113
+  f8493, 2777 → 2819, and f9871, 3025 → 3041 (the rules reader's R9, the verifier's R9). So the
+  first reading here, struck on 9 Oct (e8a40f8), was right: the position tests took points that
+  are not the glass's. One of the 27 that follow, 20220630T003326 f10665, is a tip's half too
+  (C6 there; listed at `.cache/glass-counter.txt` line 103, its nearest charge −2, the glass's own
+  point two frames before);* 27 are out of phase
   with a charge within 60 frames, a few of them fighters hit as they crossed a line and the rest
   not explained. Two variants were tried on these and dropped: holding the position through a
   frame that ends in hitlag put right 5 of the 78 and 4 of the 97, and zeroing the count in one
@@ -15356,8 +15414,16 @@ away or nobody within twenty. The count knows the stage's camera bounds, which n
   the stage's bottom bound, recovering or tumbling with the camera still on them. On the 20 of them
   the attack-instance record can judge, it never moved for 19; the 20th moved the frame before,
   for the hit that froze the fighter. The rule alone calls 97 the glass, the count missing them —
-  47 in the six tournament replays, most of the rest a charge a few frames off — and the record
-  never moved for any of the 59 it can judge. Both detectors find points nobody dealt.
+  47 in the six tournament replays, most of the rest a charge a few frames off — ~~and the record
+  never moved for any of the 59 it can judge. Both detectors find points nobody dealt.~~
+  *superseded (1 Nov 2026; "The glass's shape test refuses a tip's half, and 150% — shipped", next):
+  the probe read the record on the point's frame and the one before only (`scripts/probe-glass-rule.mjs`
+  129-131, the verifier's R9), and on two of the 59, 20250416T202113 f8493 and 20250420T223734 f9871,
+  it had turned three frames earlier, as the tip whose half the point is froze the fighter (2777 →
+  2819 and 3025 → 3041; listed "record still" at `.cache/glass-rule.txt` lines 84 and 87); 24 of the
+  97 are such halves — 22 inside the bounds, the one at 150 or more and one beyond the bounds with a
+  charge near (`.cache/debug/glass-rules/ruleonly.txt`). So the rule's 97 are not all points nobody
+  dealt; the count's 75 were not re-read with the wider window.*
 - **The rule** (`chargedAlone`, `src/magnifyingGlass.mjs`): a point alone on a frame the count
   charges is the glass, whatever the fighter is doing; the old tests stay beside it.
   `SDS_NO_GLASS_COUNT=1` turns it off.
@@ -15373,6 +15439,189 @@ away or nobody within twenty. The count knows the stage's camera bounds, which n
   hits nothing answers are still six. Of the ledger's 15 one-point "hits", the 12 on a charge are
   these, and the ledger goes from 160 to **143** ("What remains: the residue ledger", where the
   other five are named).
+
+**The glass's shape test refuses a tip's half, and 150% — shipped** (1 Nov 2026; from f8818's census, its
+side finding). The census that found f8818's shape once (2e, "A Falco laser made, tipped and spent on a shield inside one
+frame — shipped", under "Still open"; `.cache/debug/f8818-result/census.json`, its side-finding claim;
+`.cache/debug/f8818-census/glass-a.txt`) found the glass taking 25 frames of its population A — a freeze begun without
+damage on its first frame (S below) running out with damage on its last (L, hitlag 1 → 0) — every one a 1.00: on 24 a
+tip rule fitted a player, and on all 3 recorded ones the record turned to a player on S. Neither harness scored them,
+both skipping the glass before they score, and that they were tips' halves taken for the glass's points was an
+inference. Read since by three readers — the decomp's, the census's and the rules' — and a verifier who checked the
+claims again, all but D5's `gm/gmscene.c`, D12's sweep of `ftcoll.c` 186-800, part of D2 and C11
+(`.cache/debug/glass-result/`: `decomp.json`, `census.json` and `rules.json`, each claim with its status and
+provenance, and `verdict.txt`; scratch in `.cache/debug/glass-decomp/`, `glass-census/`, `glass-rules/` and
+`glass-verify/`), off the decomp at 598987c, Slippi's recording code at 3948055 (the rules reader's at e03af7f), the
+disc, and the frame cache over all 5,659 doubles games of both collections, six shards a load — the census reader's
+twice, the verifier's once, and once more over the 1,488 recorded games by its count (`verify2.mjs`). None of the
+readers' claims was refuted; seven were weakened, extended or narrowed. They are cited by the verifier's labels: D the
+decomp reader's, C the census reader's, R the rules reader's.
+
+- **The count runs while the fighter is frozen** (D1-D3, C1, C3). The glass's charge, the `dmg.x1910` block, sits in
+  `Fighter_procAnim`, the fighter's proc at `s_link` 1 (`ft/fighter.c` 900), gated only by `is_sleeping` (1450) and
+  ahead of the frozen-bit gate, `if (!fp->x2219_b5)` (1662), which holds back only the animation step — as this section
+  read it on 2 Oct ("Settled since, 2 Oct 2026: the count runs during hitlag", above) — and procs run in ascending
+  priority across every fighter (`HSD_GObj_RunProcs`, `gobj.c`, read by the verifier; D1, R4). The count is zeroed where
+  the bubble or the player's flag is off and held at 150% or more (`x7B0`, 150 off the disc; D3). The hypothesis that it
+  holds through a freeze — one way a charge could have slipped onto L unseen — was tested and refuted, by the source
+  and by the census's variants of the count (`glass-census/census.mjs`, `summary.txt`, `parting.txt`; the readings'
+  totals reproduced exactly by the verifier's `glass-verify/verify.mjs`, the parting rows summed by it, not recomputed,
+  C3): the shipped count predicts 31,740 charges and 31,658 land, 108 of them on a frame the fighter is still frozen
+  after (the verifier's class, `glass-verify/summary.txt`; the census counts them among its 1.00s alone), which a held
+  count cannot charge; where the hold reading (held while frozen at `procAnim`) parts from it, 2,829 charges, the
+  shipped count's own land 1,484 and nowhere 46, the hold
+  reading's land 3 and nowhere 1,296, each of its 3 two to six frames after one of the shipped count's that landed; and
+  a count zeroed by a freeze lands none of its own (nowhere 588).
+- **A tip's half is held back and landed as the freeze runs out** (D8-D12). A tip logged on S at `s_link` 13 freezes its
+  victim at 14, `x195c` set from the half's whole number and `x189C` set equal to it; the two count down to 0 on the
+  same frame, L, where `Fighter_procCollResolve` calls `ftColl_8007BE3C` only where no knockback was applied, adding the
+  half, `x1898`, into the frame's damage and pushing it (`fighter.c` 2844-2850 and 2983, `ft/ftcoll.c` 3099-3114). A
+  knockback hit in between or on L zeroes `x189C`, and the half is lost (D10); only the tip's branch sets `x189C` (D12,
+  `fighter.c` 2907-2909). A fighter's half is 0.5 × the damage, 1 where that truncates to 0 (`ftcoll.c` 416-419); an
+  item's is 0 where its whole number is 0, but that logs no freeze and so makes no such frame (D9). A half of 1.00
+  freezes 3, 4 electric, 2 crouched: 24 of the 25 froze 3 on S, and 20220504T173920 f5435's 4 is taken for an electric
+  tip, its tipper a Pikachu in state 357, move 20 by the move-ids table, at S (the verifier's D11;
+  `glass-verify/tipper-moves.txt`), the hitbox's element not read.
+- **The glass makes no freeze and credits nobody** (D7). Its only call, `Fighter_TakeDamage_8006CC7C` (`fighter.c`
+  2648-2669), writes no hitlag, no frozen bit, no `percentTemp` and no source, and its stat call, `pl_8003EC9C`
+  (`pl/plbonuslib.c` 719-729), touches only the victim's own `xC60`, `xC64` and `xD10`. So a glass point cannot begin a
+  freeze, and it lands at `s_link` 1, ahead of the half at 14: a point and a half on one frame would show 2.00 or more,
+  and a 1.00 on the last frame of a tip's freeze is the half alone. That coincidence cannot be seen in this data: of
+  the 1,688 A frames 6 have the count running at L (C9), and of the 480 on recorded replays none has a charge at L (the
+  verifier's `verify2.mjs`, `summary2.txt`).
+- **No other freeze without damage lands anything** (D12; its sweep of `ftcoll.c` 186-800 not re-done by the verifier).
+  A shield hit, a clank, the frozen fighter's own hit landing or meeting a shield, and a held fighter frozen as their
+  holder is hit (`ftCo_8008EC90`) freeze without damage, credit nobody and set no `x189C`, so only a tip's freeze lands
+  damage of its own on its last frame; any other ends with damage only where a separate source lands then — the glass
+  (the 16 under "What a guard would cost"), a throw's release, self-damage, or a full hit with no knockback such as a
+  Fox laser (D12). The reflect and absorb callbacks are not read.
+- **The census** (C4-C7, R2, R3, R5-R8, D14; `glass-census/glass-a.txt`, `merged.json`, `pass2.txt`; every third-test
+  point printed frame by frame in the verifier's `glass-verify/summary.txt`). The glass rule takes 31,737 points over
+  both collections: 31,637 by its first test, the count's mark (`chargedAlone`), 74 by its second, the offscreen bit,
+  and 26 by its third, the tick's shape with its context tests — 9 by |x| or |y| over 100, 17 by nobody within 20, none
+  by a partner point 60 frames off. The 25 of the 26 with hitlag above 0 on the frame before are exactly the 25 A
+  frames (of A's 1,688, 142 are exactly 1.00). The second test already refused that frame, its comment naming it the
+  phantom's shape — the shape its first version took three of ("Decided and done, 1 Oct 2026", its bullet "The rule",
+  above) — and the third, which predates it, never did (R8). The 26th, 20220703T153523 f9372, is beyond the bounds with
+  no freeze, the nearest charge predicted 18 frames later and landing nothing: a glass point out of phase, which the
+  guards leave to the glass.
+  - On 24 the fighter stood inside the stage's camera bounds on every frame from the one before S to L, the count at 0
+    on L-1 and on L, and the offscreen bit's run before L was 0 frames on 23 and 10 on the 24th (C5, R5): no count ran.
+    The 100-unit test sits inside every stage's horizontal bounds (123.75 to 170), and of the 8 A frames it took, 7 were
+    on camera, inside their stage's bounds (R7), 20220621T201431 f2160 among them, a Sheik in DamageFlyTop past the
+    hit-state test that way.
+  - 20220630T003326 f10665, beyond Battlefield's left bound at x −179: the Sheik froze 3 unhurt on f10662, her
+    `lastHitBy` 2 → 3; the count reached 60 on f10663 and its 1.00 landed there while she was frozen (hitlag 3 → 2), the
+    first test taking it; then 1.00 again on f10665 as the freeze ran out, a Falco laser's tip's half
+    (`resolveViaItemTipHit` fits P3: his laser's beam on her, 3 at his 0.83, whole number 2, half 1) — the glass and a
+    tip's half two frames apart (C6). The offscreen bit's run would put the 60th count at f10663 or f10664, the render
+    order inferred, not traced; never at f10665.
+  - 20250420T223734 f9871, the Ganondorf at 176.90%: past `ftCommonData` `x7B0`, 150 off the disc, under which alone the
+    game counts and charges (`fighter.c` 1598) — a gate the count and the second test hold and the third did not (R6).
+  - The records (D14, extended by the verifier to 21 of the 25): `lastHitBy` turned on S on 16, and on S it names the
+    player the re-ask below answers on all 25 (R10); the record turned on S to a player on all 3 recorded ones —
+    20250416T202113 f8493 P2, 2777 → 2819; f9871 P3, 3025 → 3041; 20261007T184649 f4847 P3, 1585 → 1608; and
+    `lastHitBy` went from the player to 6 on L on 7, each grounded there by its state (24, 20, 14, 71, 64, 50, 74; the
+    airborne flag not read, R10), which `ftCommon_800804FC` writes as the collision step applies damage (`ftcommon.c`
+    1807-1813) and the glass's path never does — the `x18C8` timer, which also writes 6, ruled out on 6 of the 7 by
+    its reset on a credit (`ftcoll.c` 1191 and 1195; `x814` 60 off the disc by
+    the verifier's scratch reader `glass-verify/read-x814.mjs`, which `scripts/read-ftcommondata.mjs` does not print)
+    and improbable on 20221226T150556 f10431, which shows no credit on S. With three writes at L on the attacker's side,
+    which only a hit's push makes — 20221221T164343 f1405 (the Falco's `lastAttackLanded` 53 → 18), 20230102T002046
+    f8174 (the Fox's 15 → 1) and f2160 (the Peach's combo count 1 → 2) — 21 of the 25 carry a record write the glass's
+    path cannot make. The other 4, 20221226T141844 f10069, 20230102T020242 f4346, 20220422T225238 f5174 and
+    20220823T212420 f2465, are inside the bounds, the bit off, the count at 0, a tip fitting.
+  - The tipper (C7): the fitting player's `lastAttackLanded` turned on L on 15 of the 24 with a fit, and on S on none of
+    the 25; on f9871, which no rule fits, the Falco the record names turned 15 → 18 on L. `ftColl_8007BE3C` lands the
+    half through `ftColl_8007891C` or `ftColl_80078998`, the pushes that write `x208C`; the glass writes no attacker's
+    record.
+- **What a guard would cost, read before building it** (R15, C8; the verifier's "The cost"). None of the frames it
+  releases had the count running at L: on 24 it stood at 0 inside the bounds, and on f10665 the charge had landed at
+  f10663, which the first test still takes — so none of the 25 is a glass point handed to a player. The count's own
+  points at a freeze running out are the first test's, untouched by a guard on the third: 33 over both collections
+  (`pass2.txt` section iii, 34 charges on a freeze-out and 33 landing 1.00), 16 after a freeze begun without damage —
+  the victim's own attack landing on S on 12, `lastHitBy` turning on S on none — and 17 after a full hit, which zeroes
+  `x189C`, so no half was pending (`fighter.c` 2852-2857). Of all 1,704 freeze-outs after a damage-free fresh freeze by
+  the raw rise, those 16 are the only ones on a charge, all exactly 1.00.
+- **The guards** (`isMagnifyingGlassTick`, `src/magnifyingGlass.mjs`: in its third test, after `isTickShape` and ahead
+  of the context tests, the comment above them the reading's statement in the code; the comment above `chargedAlone`,
+  which carried the 59's claim above, marked superseded in part where it stands). A point is refused where the frame
+  before had hitlag above 0, `(before.hitlagRemaining ?? 0) > 0`, written as the second test writes it
+  (`glass-shape-freeze-out`); and where the fighter stood at 150% or more on the frame before (`GLASS_STOPS_AT_PERCENT`;
+  `glass-shape-percent`), the game's own gate, which the count and the second test already hold — over both collections
+  it releases f9871 alone, which the freeze guard releases too, and is its own switch so that it can be armed apart.
+  Both were built off, named in `SDS_EXPERIMENTS`, and are the default since (below), `SDS_NO_GLASS_SHAPE_FREEZE_OUT=1`
+  and `SDS_NO_GLASS_SHAPE_PERCENT=1` turning them off. Only the third test changes: the count's marks, `hitDamage`,
+  `withHits`, `dealtMoveDamage` and the stale queue read none of it (R13, weakened by the verifier only in that
+  `scripts/check-damage-totals.mjs` and three other checks skip the glass only off `isBeingHit`, so never skipped f2160,
+  a Sheik in 90). `npm test` (10 tests) and the regression comparisons (66, 33 and 126) pass with the guards off and on
+  (`glass-result/tests.txt`).
+- **Re-asked in scratch** (R12; `glass-verify/verify.mjs`, its scratch src HEAD's plus a path tag and the guards'
+  switch; `glass-verify/summary.txt`, every line): all 25 with both guards on, on a fresh copy of each game, blinded as
+  each harness blinds — every answer a player, the one `lastHitBy` named on S on all 25, the record's on the 3 recorded
+  and `lastHitBy`'s at L on the 15 the older replays' harness labels: by the phantom rule 6, exact damage 5, the item
+  tip 13 and `signature-contested` 1, f9871's P3. Only these 25 were re-asked. As shipped at ded737e, and with the
+  guards off, the glass answers the three recorded ones on a 3.16+ replay too, its check standing ahead of the record
+  (`src/resolveAttacker.mjs` 14078 against 14141, R11), so the tool's own output overruled the record's P2, P3 and P3
+  there ("The path to 100%", (a), and its note).
+- **Measured** in arm b6 (both guards on, every scored set against arm b5): arm b6 (1 Nov 2026, the two guards on as
+`SDS_EXPERIMENTS`, every scored set against arm b5: `.cache/full-b6`, `.cache/full-new-b6`, `.cache/precision-*-b6.txt`;
+`scripts/diff-answers.mjs` over the answer folders, the `older-` and `new-` ones and both `-offgate` pairs, and
+`scripts/net-arms.mjs`) moved exactly the 25 frames, magnifying-glass → the tipping player, and nothing else in any
+answer file: in the instance harness 3 flinchless hits newly scored, 20250416T202113 f8493 P2 (phantom) and
+20250420T223734 f9871 P3 (signature-contested) in the main collection and 20261007T184649 f4847 P3 (item-tip) in the
+second set, all right — flinchless 3,483 → 3,485 / 0 and 748 → 749 / 0, none wrong or open; off the older replays' gate
+15 labelled-flinchless hits newly scored, all right — 20221221T164343 f1405 over 0-600 and 14 over 600-1700 and
+3000-5356, 8 by the item tip, 3 by the phantom rule and 3 by exact damage — labelled-flinchless 4,568 → 4,583 / 0, 1
+open, and 6 broken-flinchless answered, 4,727 → 4,733 counted, 1 left open; on its gate 20220621T201431 f2160 from the
+no-attacker glass row to P2 by exact damage, right, 631,718 → 631,719 / 0; the glass's points 19,310 → 19,289 off the
+gate and 3,891 → 3,890 on it (`.cache/debug/b6/totals.txt`). The stats of the 25 frames' games run with the guards off
+and on (`.cache/debug/b6/stats-verify.mjs`, `stats-verify.txt`): the glass block's ticks down 25, 24 flinchless entries
+added, `totalDamage` up 19.00 — the other six credits a teammate's, which no total counts — and f2160 into P2's
+conversion move, 0.91 → 2.74, which takes in a following 0.83 the resolver credits P2 that had sat in the no-player
+entry (a separate defect of the conversion computer's, an attacker's hit booked into a no-player entry that falls inside
+their move, flagged for its own session); and `scripts/check-damage-totals.mjs` over the three recorded games, 12 of 12
+players within 0.5 either way, 4,950 → 4,953 on both sides (`.cache/debug/b6/check-off.txt`, `check-on.txt`).
+- Made the default (1 Nov 2026), the two switches turned into `SDS_NO_GLASS_SHAPE_FREEZE_OUT=1` and
+`SDS_NO_GLASS_SHAPE_PERCENT=1`, which turn them off; npm test and the regression comparisons pass with the conversion
+(`.cache/debug/b6/tests-default.txt`), and the changed games re-asked under it give b6's answers
+(`.cache/debug/rch-check3.mjs` over 20250416T202113, 20250420T223734, 20261007T184649, 20220621T201431 and
+20220630T003326: 0 rows differ)
+
+**Still open.**
+- The count's phase (the verifier's "Open"; C11): 82 of the count's charges land nowhere — 36 in the six tournament
+  replays (walk 5356-5361), 34 elsewhere with a freeze in the window, 17 of those landing 6-27 frames late, which
+  neither hold reading predicts, and 12 elsewhere with none; the third test's one point beyond the bounds that is not an
+  A frame, 20220703T153523 f9372, its charge predicted 18 frames later landing nothing, left to the glass by the guards;
+  and whether the bubble rather than the bounds drives the count. A guess, not checked (D6): a scene loop that runs more
+  than one logic frame per render (`gm/gmscene.c` 292-377) would hold the bubble still across them.
+- f9871's item: no listed item reaches the victim, yet the Falco's `lastAttackLanded` turned 15 → 18 on L (2e, "A Falco
+  laser made, tipped and spent on a shield inside one frame — shipped", under "Still open"). Released from the glass, it
+  is answered P3 by `signature-contested`, not by a reading of its tip.
+- 20221226T150556 f10431's turn to 6 on L (the `x18C8` timer improbable, not excluded); 20220422T225238 f5174's
+  tipper's combo count reset on S, 4 → 1, not explained; and the reflect and absorb callbacks in
+  `Fighter_procCollResolve`, not read.
+- *Not measured* — a fighter tip's stale push (D15; read before and not measured: 2e, "Pushes the stale table did not
+  see — shipped", its note "The phantom's half, read since and not measured", and 2e, "The last three past the reach",
+  under "Not read, or not covered"). Reached at L through `ftColl_8007BE3C` → `ftColl_8007891C`,
+  `plStale_UpdateStaleMovesFromFighter` reads the tipper's move and instance as they stand at L and skips move 1
+  (`pl/plstale.c` 39-61 and 68-90, read off `.cache/debug/f8818-verify/decomp/`'s copy; `ft_800890D0`, `ft/ft_0881.c`
+  323-328, resets them on a motion change), where `src/staleMoves.mjs` (1231-1247 at ded737e) books the move as it
+  stood at the freeze's start, or the frame before where the attacker was hurt then (`hitThen`, 1242-1243). Now with
+  data (`glass-verify/tipper-moves.txt`): on 4 Fox tips — 20230116T023030 f3237, 20250416T202113 f8493,
+  20221226T153509 f4547 and 20230102T002046 f8174 — the Fox's `lastAttackLanded` turned to 1 on L, his move 1 there
+  where it had been 20 or 17 before or at S, so by the source the game pushed nothing for those tips, where the table
+  books the move as the freeze began; what the table pushed on these four is not read, and the effect on factors is not
+  netted. It needs its own arm.
+- *Not measured* — `FIGHTER_REACH`'s "nothing real has ever been found past 19.17" (section 2, "Fixed: the item test
+  never guarded anything, and 22 was two units too shy", and the constant's comment in `src/magnifyingGlass.mjs`),
+  weakened (R3): on 4 of the 17 points the third test took by nobody within 20, the nearest other fighter on L stood
+  20.02-20.7 units off — f3237, 20230109T224106 f5467, f5174 and 20220609T163758 f537 — each a tip's half by the reading
+  above, so real hits sit in the 20-to-22 band that sweep found empty; and the two rationales the reach's comment gives
+  in `src/magnifyingGlass.mjs` ("a hitbox that connects always gives its victim hitlag", 287 at ded737e, and the
+  removed item test's, a projectile with no hitlag cannot be one, 315), fail on exactly this frame (R8), both comments to
+  be marked, as section 2's two claims are marked where they stand. The freeze guard, where it is on, refuses them
+  before the reach is asked; whether the reach still takes anything real is not re-swept.
 
 ### The order these are worth doing
 

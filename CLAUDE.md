@@ -81,7 +81,7 @@ documented it in forty lines.
 | the damage on the frame a move is on — each disc window's damage (`getMoveDamageWindows`), read off the attacker's counter by every damage test (`damagesOutOn`; a frozen fighter's counter stands still, `counterOneFrameOn`); and a Link's or Young Link's down aerial after it lands, its hitboxes cleared and re-made thirty animation frames on with ext_attr figures off the disc, which exact damage alone reads, in the script's place (`dairRearm`) | `src/framedata.mjs`; `src/resolveAttacker.mjs`; `OUTSTANDING.md` 2e, "A Link's down aerial, cleared as it lands and re-made thirty frames on" |
 | every attribution rule, and the ablation hooks | `src/resolveAttacker.mjs` (4,000 lines) |
 | hits that cause no hitstun | `src/doublesFlinchless.mjs` |
-| damage nobody dealt — the off-camera tick, a fighter's own move hurting them (`attachSelfDamage`, `isSelfDamage`), and a Donkey Kong's 10 as the fighter he carries mashes free, marked on his post, counted on its own line and taken off a hit it coincides with (`attachCargoBreakouts`, `isCargoBreakout`, `countCargoBreakouts`; answered as nobody's by `resolveViaCargoBreakout`) | `src/magnifyingGlass.mjs`; the rule in `src/resolveAttacker.mjs`; the self-damage read off the disc by `scripts/read-self-damage.mjs` into `src/data/self-damage.json`; `OUTSTANDING.md` 2d, "A Donkey Kong's 10 as his cargo mashes free, dealt by nobody" |
+| damage nobody dealt — the off-camera tick (`isMagnifyingGlassTick`: its third test, the tick's shape, refusing a 1.00 as the frame before's freeze runs out, a tip's half, and a fighter at 150% or more (`SDS_NO_GLASS_SHAPE_FREEZE_OUT=1` and `SDS_NO_GLASS_SHAPE_PERCENT=1` turning its two guards off)), a fighter's own move hurting them (`attachSelfDamage`, `isSelfDamage`), and a Donkey Kong's 10 as the fighter he carries mashes free, marked on his post, counted on its own line and taken off a hit it coincides with (`attachCargoBreakouts`, `isCargoBreakout`, `countCargoBreakouts`; answered as nobody's by `resolveViaCargoBreakout`) | `src/magnifyingGlass.mjs`; the rule in `src/resolveAttacker.mjs`; the self-damage read off the disc by `scripts/read-self-damage.mjs` into `src/data/self-damage.json`; `OUTSTANDING.md` 2d, "A Donkey Kong's 10 as his cargo mashes free, dealt by nobody", and 8h, "The glass's shape test refuses a tip's half, and 150% — shipped" |
 | the frames the glass charges (`attachGlassCharges`), and a hit's damage with its point, a fighter's own move's damage and a breakout's 10 taken off (`hitDamage`) | `src/magnifyingGlass.mjs` |
 | the post-frame's state-bit flags, which slippi-js skips (offscreen, hitlag, holding...) | `src/replayFlags.mjs`; kept beside the frame cache as `.cache/frames/*.flags.v8` |
 | the character a fighter is on each frame (Zelda and Sheik transform), `charactersOnFrame` | `src/replayFlags.mjs`; the byte kept beside the frame cache as `.cache/frames/*.chars.v8` |
@@ -174,7 +174,9 @@ documented it in forty lines.
 - **What the harness measures.** It blinds the resolver to the record it scores against
   (`SDS_DISABLE_METHODS=instance`, `validate-instance-truth.mjs:67`), so its figures say
   whether the rules stand alone — which is what the 4,159 replays too old to carry a
-  record depend on — not what ships on a 3.16+ replay, where the record answers first.
+  record depend on — not what ships on a 3.16+ replay, where the record answers ahead of the
+  rules, behind only the glass, a fighter's own move or bomb, a Kong Karry breakout and the raw
+  `lastHitBy` (`OUTSTANDING.md` "The path to 100%", (a), its 1 Nov 2026 note).
 - **Keep each arm's output, because the next run destroys it.** `measure.mjs` writes six
   fixed-name files into the repository root (`instance-errors.json`, the three
   `instance-open*.json`, `instance-flinchless-diag.json`, `instance-unrecorded.json`) and
