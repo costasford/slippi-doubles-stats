@@ -59,13 +59,23 @@
 // push the game made and the table did not, or one it made that the game did
 // not. Seven were found, and the table makes them now: 86,416 of 86,953, 99.38%.
 // - A phantom's half, pushed as it lands (ftColl_8007BE3C), by the attacker's
-//   move when the freeze it lands in began.
+//   move when the freeze it lands in began. *The decomp has the push read the
+//   tipper's move as it stands when the half lands, not when the freeze began
+//   (plStale_UpdateStaleMovesFromFighter, read 2 Nov 2026), and an item's tip push
+//   the item's own; the default reads a fighter's so since 2 Nov 2026, phantom-push-live-move, at
+//   the phantom branch in landHits -- at the frame before for a tipper hurt on the
+//   landing frame, as the record reads it, and as shipped beside an item of the
+//   tipper's -- whose note has what it measured.*
 // - The second of two hits on one fighter on one frame: both land in full and
 //   both push (ftColl_80076ED8 runs ftColl_8007891C for each), though the record
 //   names one. Read as an attacker frozen fresh by nobody's named hit beside a
 //   fighter frozen fresh with somebody else's -- not beside a shield, this frame
 //   or the one before (a shield hit freezes without pushing, ftColl_80076CBC),
-//   and not frozen by a phantom of somebody else's landing on them.
+//   and not frozen by a phantom of somebody else's landing on them. *Since 2 Nov
+//   2026 a shield beside does not veto an attacker whose lastAttackLanded turned
+//   on the frame to the move pushed (second-hit-shield-landed), and a move id 1
+//   on the frame reads the frame before's (second-hit-throw-move), their notes in
+//   landHits.*
 // - Donkey Kong's cargo throws, whose release pushes as an ordinary throw's.
 // - Marth's and Roy's Dancing Blade: each swing after the first is a new attack
 //   (x21EC, run by Fighter_ChangeMotionState: ft_800892A0), though its move id
@@ -473,7 +483,10 @@ const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
 // copy of this file between them, so cannot set this file's switches apart either way. No switch reads it since build
 // 4's readings in this file became the default on 1 Nov 2026 -- hookshot-prop, blaster-loop-frames,
 // stale-records-by-frame, two-shots-push and cargo-breakout-push, each now an SDS_NO_* switch (its note has it); it
-// stays as the hook a later experiment takes.
+// stays as the hook a later experiment takes. *Read for a few hours of 2 Nov 2026 by the three experiments of the
+// f10936 reading -- second-hit-throw-move and second-hit-shield-landed in the second-hit rule (landHits, its
+// knockedLanding and landedPastShield), and phantom-push-live-move in its phantom branch -- measured (arm b7) and made
+// the default the same day, each now an SDS_NO_* switch; each note there has its reading and what it measured.*
 const experiment = (name) => (process.env.SDS_EXPERIMENTS ?? "").split(",").some((n) => n.trim() === name);
 const stalePushes = () => process.env.SDS_NO_STALE_PUSHES !== "1";
 const stalePhantom = stalePushes;
@@ -1241,8 +1254,95 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               }
               const hitThen = hitDamage(frames[start]?.players[attacker]?.post, frames[start - 1]?.players[attacker]?.post) > 0;
               const then = game.sims.get(`players${attacker}`)?.byFrame.get(hitThen ? start - 1 : start);
+              // The tipper's move as the half lands, and nothing where that is 1 (phantom-push-live-move;
+              // SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1 turns it off; the default since arm b7, 2 Nov 2026: alone it moved 242 right
+              // answers to another method, the same player each, and nothing else, .cache/debug/attr-b7/join.txt). ftColl_8007BE3C, run from the victim's Fighter_procCollResolve as
+              // dmg.x189C counts out, keeps no move: it hands what it stored at the tip (dmg.x1894) to ftColl_8007891C for a
+              // fighter, whose plStale_UpdateStaleMovesFromFighter reads that fighter's x2068 and x206C as they stand then
+              // and pushes nothing for move id 1, or to ftColl_80078998 for an item (ft/ftcoll.c and pl/plstale.c at
+              // doldecomp 598987c, read 2 Nov 2026); and the f10936 census found the tipper's lastAttackLanded, which
+              // ftColl_80076444 turns beside that push, taking the move live at the landing on 10 of the 10 landings
+              // where it moved there and the move had changed since the tip (.cache/debug/f10936-result/census.json).
+              // Read at the landing frame, but at the frame before for a tipper hurt or knocked into a damage state on it.
+              // The post is written after every fighter's Fighter_procCollResolve, and the record says the push read the
+              // move from before the damage state: over every phantom booking of both collections, 5,659 games, whose
+              // tipper was hurt or knocked into a damage state on the landing frame with a move other than 1 on the frame
+              // before, their lastAttackLanded turned to that move on 192, to 1 on 2 -- two Sheiks' pummel releases,
+              // 20221223T142815 f8014 and 20260713T141413 f1309 -- and stood on 225, which says nothing (the review of the
+              // build, .cache/debug/stale2-review: halves-hurt.mjs, countdown-hurt.mjs and their .txt, over its scan-all.json).
+              // The procs of one priority run in the order of the object list (HSD_GObj_RunProcs, sysdolphin/baselib/gobj.c;
+              // HSD_GObjProc_QueueProc, gobjproc.c, at 598987c, read 2 Nov 2026); which fighter comes first in it is not
+              // read, and the port does not say: on the pummel releases among those, the victim's freeze run out on the
+              // landing frame, 11 turns to the pummel had the tipper's port first and 11 the victim's (halves-hurt.txt).
+              // And where an item of the tipper's, not a weapon or a prop, lay within VANISHED_PROJECTILE_RADIUS of the
+              // victim on the freeze's first frame or the frame before it -- the widest reach this file grants a
+              // projectile, so that the test errs toward the shipped reading -- the shipped reading stands: an item's tip
+              // pushes the item's own attack id and instance (ftColl_80078998), which it took from its owner as it spawned
+              // (it_8027B0C4 through it_8027B070, it/it_279C.c), not its owner's move at the landing. The review's scan
+              // (stale2-review/scan-sum.txt) found three bookings where the victim's freeze had run out, the move at the
+              // landing 1 and an item of the tipper's within 40 of the victim at the freeze's start -- 20220823T214710
+              // f750, a Falco landing out of his Blaster with his laser 30.9 off, 20230116T014813 f5296 and 20220728T221108
+              // f8866. The item's own move and instance would be the decomp's reading for those; not built.
+              // In scratch, not by the harness (2 Nov 2026). As first built -- the landing frame for every tipper, items
+              // too -- it cost (.cache/debug/stale2-build): one right answer of the check's rows moved alone, 20261007T121333
+              // f7101, exact damage to move timing (check-S3-*.txt), and scripts/probe-stale-misses.mjs over the 1,500
+              // recorded games gave 109,840 of 110,450 at the table's factor against 109,846 off, 38 misses mended and 44
+              // made (psm/S3-*.txt). Its phantom census, every 16th main-set game and the whole second set, 633 games
+              // (phantom-census.mjs, phantom-census-sum.txt), found 63 of 234 bookings where it pushed nothing for the
+              // shipped reading's move, 49 of them with the tipper hurt or knocked into a damage state on the landing
+              // frame -- f7101's is f7005 of that game, a Falcon's 16 at 0.91 on two fighters already frozen as a Ganondorf
+              // hit him, the shipped reading's move right, f7101's 13.28 being 16 at 0.83; and 20261007T121333 f1118, a
+              // Ganondorf held by that Falcon and still frozen, let go for 2.00 as a Jigglypuff hit the Falcon a frame into
+              // his pummel (217 at counter 0 the frame before), where the shipped reading, at the freeze's start, read his
+              // Catch, move id 1, and pushed nothing. As it stands (.cache/debug/stale2-fix, run-check.sh): the check's
+              // rows, alone, 4 right answers in 20261007T121333 move from move timing to exact damage (f1382, f2277, f2848,
+              // f3509), the same player each, and f7101 stays; with the other two, those 4 and the 50 of theirs; nothing
+              // turned wrong or open (check-S3-*.txt, check-S123-*.txt) -- file for file the rows of the builder's scratch
+              // copy without the item test (check-S3b-*.txt, check-S1+S2+S3b-*.txt). And scripts/probe-stale-misses.mjs over
+              // the 1,500 recorded games (the builder's copy listing every miss, run by run-psm.sh, summed by psm-sum.mjs
+              // into psm-S3.txt and psm-S123.txt): alone, 109,887 of 110,450 at the table's factor against 109,846 off,
+              // 41 misses mended and none made -- the 41 of that scratch copy, miss for miss, so the item test changes
+              // nothing there; with the other two, 109,901, 55 mended -- these 41 and their 14, none in common -- and none
+              // made. Over every game of both collections, 5,659, all three on (stale2-fix/scan.mjs, scan-sum.txt): 1,793
+              // bookings here -- 1,087 read at the landing frame, 148 of them unlike the shipped reading; 667 at the frame
+              // before, 26 unlike it; 39 as shipped beside an item, where the landing frame's move would have differed on
+              // three, the review's three above.
+              let tipItemBeside = false;
+              if (process.env.SDS_NO_PHANTOM_PUSH_LIVE_MOVE !== "1") {
+                tipItemBeside = [start - 1, start].some((t) => {
+                  const vp = frames[t]?.[group]?.[v]?.post;
+                  return (
+                    !!vp &&
+                    (frames[t]?.items ?? []).some(
+                      (it) =>
+                        it?.owner === attacker &&
+                        !WEAPON_ITEM_TYPES.has(it.typeId) &&
+                        !propItemType(it.typeId) &&
+                        Math.hypot(it.positionX - vp.positionX, it.positionY - vp.positionY) <= VANISHED_PROJECTILE_RADIUS,
+                    )
+                  );
+                });
+                if (!tipItemBeside) {
+                  const tipNow = frame.players[attacker]?.post;
+                  const tipWas = prev.players[attacker]?.post;
+                  const tipKnocked =
+                    !!tipNow && !!tipWas && (hitDamage(tipNow, tipWas) > 0 || (inRange(tipNow.actionStateId, DAMAGE_STATES) && !inRange(tipWas.actionStateId, DAMAGE_STATES)));
+                  const live = game.sims.get(`players${attacker}`)?.byFrame.get(tipKnocked ? j - 1 : j);
+                  if (live && live.moveId !== 1) pushes.push({ player: attacker, moveId: live.moveId, key: live.instance });
+                  note(
+                    live
+                      ? `a phantom's half, the tipper's move as it landed${tipKnocked ? " (the frame before's, the tipper hurt or knocked into a damage state on the frame)" : ""}: state ${live.state} move ${live.moveId} instance ${live.instance}${live.moveId === 1 ? " (no push)" : ""}; its freeze from f${start}: ${then ? `state ${then.state} move ${then.moveId} instance ${then.instance}` : "no state"}`
+                      : "a phantom's half, no state",
+                  );
+                  continue;
+                }
+              }
               if (then) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
-              note(then ? `a phantom's half, its freeze from f${start}: state ${then.state} move ${then.moveId} instance ${then.instance}` : "a phantom's half, no state");
+              note(
+                then
+                  ? `a phantom's half, its freeze from f${start}: state ${then.state} move ${then.moveId} instance ${then.instance}${tipItemBeside ? " (an item of the tipper's beside the victim at the freeze's start, read as shipped)" : ""}`
+                  : "a phantom's half, no state",
+              );
               continue;
             }
             // A fighter held, shouldered, thrown or in a command grab's capture, taking damage its
@@ -1333,6 +1433,116 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const shot = shotGoneBeside(a, at.moveId);
           return shot ? { state: at.state, moveId: shot.spawn.moveId, instance: shot.spawn.instance, shot } : at;
         };
+        // For the two experiments below, as hurtLanded reads it: the shot of a's that turned their lastAttackLanded to the
+        // move of `at`, where a shot of that move is gone beside a fighter hurt credited to somebody else
+        // (shotGoneBeside), its spawn's move and instance; otherwise `at`. An item's landing turns its owner's x208C to the
+        // item's attack id, ftColl_80078998 to ftColl_8007646C to ftColl_800763C0 (ft/ftcoll.c and ft/ft_0763.c), and
+        // the item took its owner's x2068 and x206C as it was spawned (it_8027B0C4 through it_8027B070, it/it_279C.c), so
+        // a turn to the move can be a shot's, keyed by the shot's own instance (doldecomp 598987c, read 2 Nov 2026; the
+        // review of the build, .cache/debug/stale2-review, its finding 3). Its count is in each switch's note.
+        const shotOrState = (a, at) => {
+          if (at.shot) return at;
+          const shot = shotGoneBeside(a, at.moveId);
+          return shot ? { state: at.state, moveId: shot.spawn.moveId, instance: shot.spawn.instance, shot } : at;
+        };
+        // An attacker whose state on the frame has move id 1, their lastAttackLanded turned on it to the move they were in
+        // on the frame before (second-hit-throw-move;
+        // SDS_NO_SECOND_HIT_THROW_MOVE=1 turns it off; the default since arm b7, 2 Nov 2026: alone it moved 95 right answers
+        // and one answered broken hit to another method, the same player each, and with second-hit-shield-landed it answers
+        // 20230104T213129 f10936, open to P0 by exact damage, .cache/debug/attr-b7/join.txt): the move and
+        // instance of the frame before, as hurtLanded reads an attacker hurt on the frame. The rule read the frame's own
+        // state, move id 1, and pushed nothing. A fighter's landing pushes in Fighter_procAttackColl, priority 13
+        // (ftColl_80076ED8 to ftColl_8007891C: plStale_UpdateStaleMovesFromFighter, then ftColl_80076444 turning x208C to
+        // the same x2068), and every fighter's Fighter_procCollResolve, priority 14, runs after every fighter's
+        // Fighter_procAttackColl -- the priorities Fighter_Create gives them (ft/fighter.c), and HSD_GObj_RunProcs
+        // (sysdolphin/baselib/gobj.c) running every object's proc of one priority before any of the next (with
+        // ft/ftcoll.c, ft/ft_0763.c and pl/plstale.c, at doldecomp 598987c, read 2 Nov 2026). x208C turns nowhere but in
+        // ftColl_800763C0, beside a fighter's push (ftColl_8007891C, through ftColl_80076444, to the fighter's x2068) or an
+        // item's (ftColl_80078998, through ftColl_8007646C, to the item's attack id, its owner's move as it spawned: the
+        // shot read by shotOrState, above). So a lastAttackLanded turned to the frame before's move says the push read
+        // that move, ahead of whatever then put them in a state of move id 1 -- a holder knocked loose (ftCo_800DE2F0,
+        // ft/kinds/ftCommon/ftCo_Throw.c, called from ftCo_8008EC90's damage reaction: OUTSTANDING.md 2e, "A holder knocked
+        // into a damage state unhurt was not credited"), a clank's rebound. 20230104T213129 f10859: a Sheik's forward throw's own 6 landed on the Captain Falcon she held as a
+        // Jigglypuff's Rest on him knocked her loose -- her lastAttackLanded 52 to 53, combo count 1, frozen 5,
+        // CalcHitlag(6) -- and the table pushed nothing, so at f10932 her neutral aerial read 0.98 where its 9 landed
+        // 8.91, 0.99, and the hit its tip's half lands at f10936 stayed open (the f10936 reading's verifier,
+        // .cache/debug/f10936-verify, verdict.txt R8 and R9). Over 5,654 games the shape -- a fighter into a damage state
+        // unhurt, frozen fresh, their lastAttackLanded turning or mid-throw -- shows on 44 frames (its loose-table.txt):
+        // the table pushed 9 and nothing on 35, 32 of them with lastAttackLanded turning. A Mario in GuardSetOff 22.8 units
+        // off vetoes f10859 as well, so this answers it only with second-hit-shield-landed (below).
+        // In scratch, not by the harness (2 Nov 2026, .cache/debug/stale2-build). Over the 44 (loose-table.mjs,
+        // loose-S1.txt, loose-S1+S2.txt) it pushes 27 of the 35 alone, and with second-hit-shield-landed 29, f10859 and
+        // 20220608T224513 f7157 past a shield; of the 32 with lastAttackLanded turning it leaves 20221211T212540 f5495, a
+        // repeat of a (move, instance) the table held, and 20230107T212656 f1116 and 20220615T225336 f3249, a thrower hit
+        // afresh inside the freeze on the frame after, which the phantom look-ahead below takes for a phantom's half. It
+        // reads a hitbox landing and clanking on one frame too, the attacker in Rebound (237): 20250420T223734 f7868, a
+        // Falco's jab landing (lastAttackLanded 17 to 2) as he rebounds, which mends three of his later hits' misses below
+        // (s1-notes.mjs). With second-hit-shield-landed, 20230104T213129's table reads [53,52,52,18,18,6,15,18,13] from
+        // f10860, 0.99, and f10936 is answered P0 by exact damage (f10936.mjs, f10936-*.txt), as the verifier's injected
+        // push gave, off f10927. Every answer row of the 48 games of those frames and of the f10936 census's five hidden
+        // tips (46 of the main set, 2 of the second), resolved in order, blinded as each harness blinds, against arm b6's
+        // answers (run-check.sh; 9,144 rows, the gate's, the off-gate's and the second set's, none moving with every
+        // switch off): alone, 44 move -- 38 from move timing and 5 from the needle rule to exact damage, the same player
+        // each, and 20220608T230715 f1225, a right answer, from exact damage to the item rule (check-S1-*.txt); nothing
+        // turned wrong or open. f1225 is a Sheik's needle, 2.94, 3 at 0.98, read at 0.99: this pushes her pummel at f825,
+        // which landed (lastAttackLanded 17 to 52), where the rule as shipped had pushed one at f789 that had not -- her
+        // pummel at counter 7, short of its hitbox's frame (9, getPummelHitFrame), frozen 4 by the shared freeze a hit on
+        // the Falcon she held gives its holder (resolveAttacker's note at KIRBY_YOSHI_CAPTURE, ftCo_8008EC90): the Falcon
+        // took 5.00 there, a Marth's forward tilt's 10 halved alone, and 7.55 at f825, that tilt at 0.91 halved and her
+        // pummel at 1.00, where the shipped table has her pummel at 0.91, 7.28 (f825.mjs, f825.txt; series-f825.txt).
+        // Shipped, the two errors cancel; this mends one, so the other shows -- a defect of the second-hit rule as shipped,
+        // a holder's shared freeze read as a landing, not built here. And scripts/probe-stale-misses.mjs over every
+        // recorded game, 1,500 (walk 1743-2939 and 5356-5361 of D:/Slippi/doubles, and the second set; a copy listing every
+        // miss, probe-stale-misses-all.mjs, run by run-psm.sh, summed by psm-sum.mjs): 109,855 of 110,450 hits at the
+        // table's factor, against 109,846 off; nine misses mended, none made (psm/S1-*.txt against psm/off-*.txt).
+        // Read through shotOrState since (the review's finding 3; .cache/debug/stale2-fix, 2 Nov 2026): the check's rows
+        // the same, file for file, alone and with second-hit-shield-landed (check-S1-*.txt, check-S12-*.txt, against the
+        // builder's); the probe with second-hit-shield-landed the same, 109,860, the same 14 misses mended (psm-S12.txt;
+        // alone, not re-run). Over every game of both collections, 5,659, all three on (scan.mjs, scan-sum.txt): 106
+        // pushes of this switch and the next -- 62 of an attacker put in a state of move id 1 as their hit landed (28 a
+        // holder knocked loose into 78, 34 a clank's rebound, 237; the review's scan-sum.txt, by state transition; the
+        // trace below labels all of them "knocked loose"), 36 past a shield, 8 both -- none of them a shot's.
+        const knockedLanding = (a) => {
+          if (process.env.SDS_NO_SECOND_HIT_THROW_MOVE === "1") return null;
+          const byFrame = game.sims.get(`players${a}`)?.byFrame;
+          const cur = byFrame?.get(j);
+          const at = byFrame?.get(j - 1);
+          if (!cur || cur.moveId !== 1 || !at || !(at.moveId > 1)) return null;
+          const now = frame.players[a]?.post;
+          const was = prev.players[a]?.post;
+          return !!now && !!was && now.lastAttackLanded === at.moveId && was.lastAttackLanded !== at.moveId ? shotOrState(a, at) : null;
+        };
+        // A shield beside an attacker whose lastAttackLanded turned on the frame to the move the rule pushes
+        // (second-hit-shield-landed;
+        // SDS_NO_SECOND_HIT_SHIELD_LANDED=1 turns it off; the default since arm b7, 2 Nov 2026: alone it moved 58 right
+        // answers to another method, the same player each, .cache/debug/attr-b7/join.txt): the turn lets the push past the
+        // shield veto below, which stands where no turn shows. A hit on a shield pushes nothing and turns nothing --
+        // ftColl_80076CBC reaches no push: it records the hit list (ftColl_80076808) and, on its x221C_b2 branch, calls
+        // ftCo_80094138, ftCo_800BFFD0 and pl_8003E150, the last a counter in the stale table's extension, not its queue
+        // (pl/plbonuslib.c) -- and x208C turns only in ftColl_800763C0, reached only beside a push (ftColl_8007891C,
+        // ftColl_80078998; ft/ftcoll.c and ft/ft_0763.c at doldecomp 598987c, read 2 Nov 2026), so a turn to the move says
+        // it landed on a fighter on the frame, whatever froze the attacker on a shield as well -- a shot's landing among
+        // them, read by shotOrState, above; a value standing says nothing (a repeat of the move, a last victim still in
+        // hitstun).
+        // 20230104T213129 f10859: a Mario in GuardSetOff, counting down the Rest his shield took at f10855, 22.8 units
+        // from the Sheik, vetoed her throw's push (the f10936 verifier's R9).
+        // In scratch, not by the harness (2 Nov 2026, .cache/debug/stale2-build). Alone it pushes nothing at f10859, the
+        // frame's state reading move id 1 (second-hit-throw-move, above, reads it), nor on any of the 44 frames there; with
+        // that switch, two of them. The check's rows (run-check.sh, check-S2-*.txt): alone, 4 move, all in 20220530T180804
+        // (f2151, f2730, f2760, f2808), from move timing to exact damage, the same player each -- a Fox's Shine landing at
+        // f2075 beside a shield, his lastAttackLanded turning to 21, so it reads 0.91 at f2151, 4.55 = 5 x 0.91, where the
+        // shipped table had 1.00 (inspect.mjs, inspect-f2151-*.txt); with second-hit-throw-move, 50 -- that switch's 44,
+        // these 4, 20230104T213129 f10932 (move timing to exact damage, the same player) and f10936 (open to P0 by exact
+        // damage); nothing turned wrong or open. scripts/probe-stale-misses.mjs over the 1,500 recorded games: 109,850 of
+        // 110,450 at the table's factor, against 109,846 off; four misses mended, none made (psm/S2-*.txt); with
+        // second-hit-throw-move, 109,860, fourteen mended -- each switch's alone and 20250413T191620 f5351 -- and none made
+        // (psm/S12-*.txt). Through shotOrState since: the same, as second-hit-throw-move's note says.
+        const landedPastShield = (a, at) => {
+          if (!at || !(at.moveId > 1) || process.env.SDS_NO_SECOND_HIT_SHIELD_LANDED === "1") return null;
+          const now = frame.players[a]?.post;
+          const was = prev.players[a]?.post;
+          return !!now && !!was && now.lastAttackLanded === at.moveId && was.lastAttackLanded !== at.moveId ? shotOrState(a, at) : null;
+        };
         const freshWith = (p, hurt) => {
           const now = frame.players[p]?.post;
           const was = prev.players[p]?.post;
@@ -1342,13 +1552,23 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const hurtLanding = uncreditedPush() ? hurtLanded(a) : null;
           if ((!frozeFresh(a) && !hurtLanding) || pushes.some((p) => p.player === a)) continue;
           const ap = frame.players[a].post;
+          // The move they landed: the frame before's for an attacker hurt on the frame (hurtLanded) or knocked loose by
+          // it (knockedLanding), otherwise this frame's.
+          const knocked = hurtLanding ? null : knockedLanding(a);
+          let at = hurtLanding ?? knocked ?? game.sims.get(`players${a}`)?.byFrame.get(j);
           const near = game.playerIndices.filter((p) => {
             const q = frame.players[p]?.post;
             return p !== a && !!q && Math.hypot(q.positionX - ap.positionX, q.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
           });
           // A shield on the frame before counts: a Fox's Shine refroze on a shield in its stun as somebody
           // else's hit broke through it, and pushed nothing.
-          if (near.some((p) => (freshWith(p, false) && inRange(frame.players[p].post.actionStateId, GUARD)) || inRange(prev.players[p]?.post?.actionStateId ?? -1, GUARD))) continue;
+          let pastShield = false;
+          if (near.some((p) => (freshWith(p, false) && inRange(frame.players[p].post.actionStateId, GUARD)) || inRange(prev.players[p]?.post?.actionStateId ?? -1, GUARD))) {
+            const past = landedPastShield(a, at);
+            if (!past) continue;
+            at = past;
+            pastShield = true;
+          }
           if (!near.some((p) => freshWith(p, true) && frame.players[p].post.lastHitBy !== a)) continue;
           // Frozen with no damage by a phantom of somebody else's, whose half lands on them as the
           // freeze runs out: a Sheik mid forward aerial froze 5 that way and took 12.00 at its end, and
@@ -1362,10 +1582,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             phantomed = hitDamage(later, earlier) > 0;
           }
           if (phantomed) continue;
-          const at = hurtLanding ?? game.sims.get(`players${a}`)?.byFrame.get(j);
           if (!at || at.moveId === 1) continue;
           pushes.push({ player: a, moveId: at.moveId, key: at.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit${hurtLanding ? " by an attacker hurt on the frame" : ""}${at.shot ? `, a shot, type ${at.shot.item.typeId} spawned f${at.shot.spawn.frame}` : ""}, state ${at.state} move ${at.moveId} instance ${at.instance}` });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit${hurtLanding ? " by an attacker hurt on the frame" : ""}${knocked ? " by an attacker knocked loose on the frame (move id 1 on it, the frame before's move)" : ""}${pastShield ? " past a shield" : ""}${at.shot ? `, a shot, type ${at.shot.item.typeId} spawned f${at.shot.spawn.frame}` : ""}, state ${at.state} move ${at.moveId} instance ${at.instance}` });
         }
       }
       // A shot as the second of two hits on one fighter on one frame. The record names the hit with the most knockback

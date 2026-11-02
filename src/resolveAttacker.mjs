@@ -10186,6 +10186,23 @@ function tieFitSpent(frames, frameNumber, victimIndex, characterByIndex, j, by) 
 // that grazed a Captain Falcon for 3.96 while it hit a Fox, were left open by
 // it. Measured on the same 357 games: both went right, with nothing else
 // changed on any slice.
+//
+// Not built (2 Nov 2026): reading a tip hidden inside the victim's own freeze, where the walk back below stops at the
+// freeze's start and not at the tip's frame. A tip on a fighter already frozen overwrites his countdown with its own
+// freeze and its half lands as that runs out (Fighter_procCollResolve, x195c and x189C, ft/fighter.c at doldecomp
+// 598987c), so the tip's frame shows only as lastHitBy turning with no damage, the countdown read one below, and -- where
+// he landed a hit of his own that frame -- a freeze shorter than his landing's: 20230104T213129 f10932, a Sheik's neutral
+// aerial tipping a Mario frozen by his own forward smash, its half landing at f10936 (OUTSTANDING.md 2e, "A tip hidden
+// inside its victim's own freeze, and the stale table's missed throw push"). The rule as designed (.cache/debug/
+// f10936-result/verdict.txt, its recommendation's gates G1-G8): phantomExactFits asked at the tip's frame t, where t plus
+// the tip's freeze is the landing, the hitlag on t one below t-1 and the freeze of the half's whole number, no damage and
+// no launch on t, lastHitBy turning on t to another port, the victim not held, thrown, carried or command-grabbed, the
+// walk's start not itself a tip, and no other owner's item in reach. Its population over both collections is five
+// frames, and with the stale table's missed throw push mended (staleMoves' second-hit-throw-move and
+// second-hit-shield-landed) it would move no answer: f7430 P2, f825 P1, f4222 P3, f10936 P0, f8192 none, each as this
+// rule already gives them read off the freeze's start (the census, .cache/debug/f10936-census; the verifier's C9). It
+// would correct only which frame two of them are read off, which no harness can score, so by the method it is recorded
+// here and not built.
 function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;

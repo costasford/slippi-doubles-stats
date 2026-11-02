@@ -114,11 +114,11 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
-| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | **197,525 / 0 — 100.00%**, none open | **3,483 / 0**, none open |
+| **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | **197,525 / 0 — 100.00%**, none open | **3,485 / 0**, none open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
-| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open; on a thrown fighter 1,181, none | 92,310 / 0, none open; on a thrown fighter 109 / 0 | 646 / 0, none open; 768 with no truth, none left open |
-| **the older replays**, all 4,159 (pre-3.16), *scored against `lastHitBy`: section 3, "The older replays' harness takes every hit"* | 17,099, none left open, the 13 breakouts answered as damage nobody dealt; on a thrown fighter 9,370, none | **631,718 / 0, none open**; on a thrown fighter 952 / 0 | **4,568 / 0, 1 open**; 4,727 with no truth, 1 left open |
-| **the second set**, `D:/Slippi/2026-10`, *297 games, every one recorded: see below* | **1,802 / 0 — 100.00%**, none open | **50,374 / 0 — 100.00%**, none open | **748 / 0**, none open |
+| replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open; on a thrown fighter 1,181, none | 92,310 / 0, none open; on a thrown fighter 109 / 0 | 647 / 0, none open; 768 with no truth, none left open |
+| **the older replays**, all 4,159 (pre-3.16), *scored against `lastHitBy`: section 3, "The older replays' harness takes every hit"* | 17,099, none left open, the 13 breakouts answered as damage nobody dealt; on a thrown fighter 9,370, none | **631,719 / 0, none open**; on a thrown fighter 952 / 0 | **4,583 / 0, 1 open**; 4,733 with no truth, none left open |
+| **the second set**, `D:/Slippi/2026-10`, *297 games, every one recorded: see below* | **1,802 / 0 — 100.00%**, none open | **50,374 / 0 — 100.00%**, none open | **749 / 0**, none open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
 
@@ -162,7 +162,28 @@ right but one left open, 20220616T152757 f7350, and every broken one answered bu
 broken-flinchless left open 2 → 1 of 4,727, 20230104T213129 f10936 alone, and 1 → none over 1-600, every other figure as
 b4d's; the main collection's and the second set's rows as they stood (`.cache/full-b5`, `.cache/full-new-b5`, their
 summaries b4d's but for the timing line); the table's two cells are b5's. Made the default (1 Nov 2026);
-`SDS_NO_UNLISTED_SHOT_TIP=1` turns it off.*
+`SDS_NO_UNLISTED_SHOT_TIP=1` turns it off.* *(Not since arm b6, 1 Nov 2026, which moved both cells and three more, the
+table not following: 8h, "The glass's shape test refuses a tip's half, and 150% — shipped", "Measured", and the next
+note.)*
+*20230104T213129 f10936 is read since (2 Nov 2026; 2e, "A tip hidden inside its victim's own freeze, and the stale
+table's missed throw push — shipped"): a tip of the Sheik's neutral aerial on f10932 that overwrote the countdown of the
+Mario's own landing freeze with its own 4, so that no fresh freeze showed it — only his `lastHitBy` turning and his own
+landing on the Sheik that frame freezing him 4, not 9 (`Fighter_procCollResolve` at 598987c; the overwrite measured on
+19 no-damage `lastHitBy` turns, read as tips, that cut a freeze short) — its half 4.455 the 8.91 the same hitbox dealt
+the Jigglypuff halved, bit for bit. The stale table had that aerial at 0.98 for want of one push the game made: the
+Sheik's forward throw's own 6 on the Captain Falcon at f10859, as a hit on him knocked her loose, which the table's
+second-hit rule refused at its shield veto and by reading her move on the frame — 32 such pushes missed over both
+collections. Three switches mend the table, the third pushing a phantom's half under the tipper's move as it lands;
+with the first two, exact damage answers f10936 P0. Arm b7 (2 Nov 2026; `.cache/full-b7`, `.cache/full-new-b7`,
+`.cache/precision-*-b7.txt`, totalled in `.cache/debug/b7/totals.txt`) measured the older replays' broken-flinchless
+left open 1 → 0, 20230104T213129 f10936 answered P0 by exact damage, every other count as b6's and 402 right answers
+changing method, the same player each; the table's cells are b7's: five had been left at b5's though arm b6 moved them
+(8h, "The glass's shape test refuses a tip's half, and 150% — shipped", "Measured"; `.cache/debug/b6/totals.txt`) —
+every scoreable replay's flinchless 3,483 → 3,485 / 0, the replays 1-600 row's flinchless 646 → 647 / 0, the older
+replays' labelled 631,718 → 631,719 / 0 and flinchless 4,568 → 4,583 / 0, 1 open, 4,727 → 4,733 with no truth, and the
+second set's flinchless 748 → 749 / 0 — and b7 the older replays' broken-flinchless left open 1 → none. Made the default
+(2 Nov 2026); `SDS_NO_SECOND_HIT_THROW_MOVE=1`, `SDS_NO_SECOND_HIT_SHIELD_LANDED=1` and
+`SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1` turn them off.*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -412,6 +433,14 @@ than the one written here before.
    Made the default (1 Nov 2026); `SDS_NO_UNLISTED_SHOT_TIP=1` turns it off. 20230104T213129 f10936 alone is left, a
    Sheik's neutral-aerial tip hidden inside the Mario's own landing
    freeze, its lead not built.*
+   *And f10936 is read since (2 Nov 2026; 2e, "A tip hidden inside its victim's own freeze, and the stale table's missed
+   throw push — shipped"): the tip hides because a tip on a fighter already frozen overwrites his countdown with its own
+   freeze (`Fighter_procCollResolve` at 598987c), and the rules could not credit the half because the stale table was
+   one push short — the Sheik's forward throw's own 6 at f10859, which its second-hit rule refused. With that push
+   (`second-hit-throw-move` and `second-hit-shield-landed`) exact damage answers it P0 by the half's figure, though off
+   f10927, the Mario's own landing freeze, not the tip's frame. Arm b7 measured the older replays' broken-flinchless
+   left open 1 → 0 (`.cache/precision-*-b7.txt`): no broken hit the harnesses count is left without an answer or a
+   reading of why the game names nobody. Made the default (2 Nov 2026); the three `SDS_NO_*` switches turn them off.*
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
 
@@ -819,6 +848,11 @@ Kong's 10 as his cargo mashes free, dealt by nobody"); of the 8 broken-flinchles
 its half credited to the Falco by `unlisted-shot-tip`: arm b5's ledgers (`node scripts/older-residue.mjs b5`,
 `.cache/older-b5/` and `.cache/older-offgate-b5/`): no labelled hit wrong or open on the gate, one labelled-flinchless
 hit open of 4,569, 20220616T152757 f7350, and one broken hit left open, broken-flinchless, 20230104T213129 f10936.*
+*And f10936 is read since (2 Nov 2026; 2e, "A tip hidden inside its victim's own freeze, and the stale table's missed
+throw push — shipped"), answered P0 by exact damage in scratch once the stale table pushes the Sheik's forward throw at
+f10859 (`.cache/debug/stale2-fix/check-S123-final-offgate.txt`): arm b7's ledgers (`node scripts/older-residue.mjs b7`,
+`.cache/older-b7/` and `.cache/older-offgate-b7/`): no labelled hit wrong or open on the gate, one labelled-flinchless
+hit open of 4,584, 20220616T152757 f7350, and no broken hit left open of 14,103.*
 
 Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
 Falcon on his shoulders was hit by his teammate's forward aerial, 5.70, and the Falcon took 3.00 unfrozen, `lastHitBy`
@@ -6636,6 +6670,22 @@ not, each read in the decomp at 79b13a3:
 `plStale_UpdateStaleMovesFromFighter` pushes the attacker's attack id and instance as they stand at the landing, nothing
 for id 1, so where the tipper is in a damage state as the half lands the game pushes nothing, where the table pushes the
 tipping move as it stood when the phantom connected; the effect on factors is not measured.*
+*Built and measured since (2 Nov 2026; 2e, "A tip hidden inside its victim's own freeze, and the stale table's missed
+throw push — shipped"), as `phantom-push-live-move`, and qualified: a tipper already in a damage state pushes nothing,
+but one hurt or put in one on the landing frame itself pushed the move of the frame before, by their
+`lastAttackLanded`, on 192 of 194 turns (the review's count over every phantom booking of both collections); beside an
+item of the tipper's the table keeps the move from when the phantom connected. And the second hit's two refusals, read
+the same day: an attacker put in a state of move id 1 as their hit lands — the table's last row's shape, which the
+second-hit rule did not read — is read at the frame before where their `lastAttackLanded` turned to that move
+(`second-hit-throw-move`), and the shield guard no longer refuses an attacker whose `lastAttackLanded` turned to the
+move pushed, a hit on a shield turning nothing (`second-hit-shield-landed`); the Shine on a shield it was written for
+turns nothing, and is refused as before. Together, over the 1,500 recorded games, 109,846 → 109,901 of 110,450 hits
+at the table's factor, 55 misses mended and none made; with the two second-hit readings the table makes the push
+20230104T213129 f10936 wanted, a forward throw's own 6 landing as its thrower is knocked loose. Arm b7 (2 Nov 2026)
+moved 402 right answers to another method, the same player each, one answered broken hit likewise, and answered f10936;
+nothing turned wrong or open (`.cache/debug/attr-b7/join.txt`). made the default (2 Nov 2026);
+`SDS_NO_SECOND_HIT_THROW_MOVE=1`, `SDS_NO_SECOND_HIT_SHIELD_LANDED=1` and `SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1` turn them
+off.*
 
 With all seven the table gives the damage on **86,416 of 86,953, 99.38%**; the misses are 877 → 433. Off
 by character, with six of the seven in, every one under 1.1% but Kirby's 2.6% (10 of 386) and Bowser's
@@ -11167,6 +11217,10 @@ broken 7,171 and flinchless 3,483 / 0; labelled 50,374 / 0, broken 1,802 and fli
 answers moving rule, the same player each.
 *f8818 is read since (1 Nov 2026; "A Falco laser made, tipped and spent on a shield inside one frame — shipped", after
 this section), its half credited to the Falco: P1 by `unlisted-shot-tip` at arm b5 (`.cache/answers-b5-offgate`).*
+*And f10936 since (2 Nov 2026; "A tip hidden inside its victim's own freeze, and the stale table's missed throw push —
+shipped", after this section): the Sheik's tip on f10932, hidden inside the Mario's own landing freeze, credited by
+exact damage once the stale table pushes her forward throw at f10859 — P0 by exact damage at arm b7
+(`.cache/answers-older-b7-offgate`).*
 
 **Batch W: the stale table's walk order, and the six hits on a sleeping Jigglypuff.** Four readings off two of the
 investigation's groups (`.cache/debug/inv4-result/stale-walk-order.json` and `sleeping-puff.json`): the walk order that
@@ -12047,6 +12101,10 @@ phantom's half — 20220529T202639 f8247 over replays 3000-5356 and 20221229T161
 20220616T152757 f7350 over 3000-5356, labelled, 20221212T160831 f8818 over 0-600 and 20230104T213129 f10936 over
 600-1700, broken — each a tip on its freeze's first frame whose half landed as the freeze ran out. The two switches
 answer the first two; the other three stay open (below).*
+> **Superseded in part (2 Nov 2026; "A tip hidden inside its victim's own freeze, and the stale table's missed throw
+> push — shipped").** "Each a tip on its freeze's first frame" is wrong of f10936, as its bullet below already read it:
+> its tip came on f10932, five frames into the freeze of the Mario's own landing begun on f10927, and overwrote that
+> freeze's countdown with its own 4, the freeze's first frame being his landing's.
 
 **What a tip does, read.** A fighter's hitbox that meets a hurtbox inside `ftCommonData` x7A8 logs half the hit's
 damage (1 where that truncates to 0), freezes the victim by its whole number and moves the victim's `lastHitBy` to the
@@ -12250,7 +12308,9 @@ off.
 
 **Left open by both: the residue's other three phantom halves.** Read by the investigation and its verifier; none
 answered, and none of their leads built. *f8818's lead is built since (1 Nov 2026; its bullet's note, and "A Falco laser
-made, tipped and spent on a shield inside one frame — shipped", below).*
+made, tipped and spent on a shield inside one frame — shipped", below).* *And f10936's two things not read are read
+since, its stale table's missing push found and built (2 Nov 2026; its bullet's note, and "A tip hidden inside its
+victim's own freeze, and the stale table's missed throw push — shipped", below), answered P0 by exact damage at arm b7.*
 - *20220616T152757 f7350*, over replays 3000-5356, labelled-flinchless: a Fox took 4.50 as his freeze ran out, his
   `lastHitBy` 0. The freeze began on f7346, 4 without damage, his `lastHitBy` turning 2 → 0. On that frame the other
   Fox, P0, landed his back aerial (67, counter 4) on his own teammate, the Marth, for 15.00, both freezing 8, and tipped
@@ -12316,7 +12376,22 @@ made, tipped and spent on a shield inside one frame — shipped", below).*
   the game's 258 gate rows walked in order (`factor-in-order.mjs`), where the game's 8.91 means 0.99 — the table one
   push short after her last landing of it (f9880, instance 2704), whose 9 at 0.98 halves to 4.41, not 4.455. The
   table's trace shows no phantom-half push by her in that window (`stale-trace.mjs`, re-run by the verifier from f9800),
-  so the hypothesis that the phantom push caused it is refuted; the missing push is not found.
+  so the hypothesis that the phantom push caused it is refuted; ~~the missing push is not found~~ *found since: the
+  Sheik's forward throw's own 6 on the Captain Falcon at f10859 (below)*.
+  *Read since (2 Nov 2026; "A tip hidden inside its victim's own freeze, and the stale table's missed throw push —
+  shipped", below), both things this bullet left not read. The tip hides because a tip on a fighter already frozen
+  overwrites his countdown with its own freeze rather than taking the longer — `Fighter_procCollResolve`'s tip branch
+  setting `x195c` and the half's count `x189C` alike (`ft/fighter.c` at 598987c, the decomp reader's D1-D2); measured
+  since by the verifier on 19 no-damage `lastHitBy` turns, read as tips, that cut a freeze short, every one of the 8
+  whose next damage came at a freeze's end taking it on the tip's frame plus its freeze — so the half lands on f10932 +
+  4, and his own 18.00 on the Sheik that frame froze him 4, not 9, a second sign of the tip (D4). The missing push is
+  the Sheik's forward throw's own 6 on the Captain Falcon at f10859, landing as a Jigglypuff's Rest on him knocked her
+  loose — her `lastAttackLanded` 52 → 53, frozen 5, `CalcHitlag(6)` (R8) — which the table's second-hit rule refused
+  at its shield veto, a Mario in GuardSetOff 22.8 units off on the frame before, and by reading her move on the frame,
+  move id 1 (R9); injected, the table reads 0.99 from f10860 and the half 4.455 comes out bit-exact. One of 32 such
+  pushes the table missed over both collections. Built as `second-hit-throw-move` and `second-hit-shield-landed`, with
+  which exact damage answers f10936 P0 — off f10927, the right player on the wrong frame; the hidden-tip rule that
+  would read f10932 is recorded and not built, moving no answer. P0 by exact damage at arm b7.*
 
 Why the last two are broken. A grounded fighter's damage taken without knockback runs `ftCommon_800804FC`, which sets
 `x18c4_source_ply` (`lastHitBy`) to 6 and `x18C8` to −1 when `ground_or_air` is ground (`ft/ftcommon.c` at 598987c),
@@ -12342,7 +12417,17 @@ half as the tipper's live attack id and instance at the landing — nothing for 
 "A Falco laser made, tipped and spent on a shield inside one frame — shipped", below, D12, inferred from the decomp, not
 measured): `ftColl_8007BE3C` books the half by the class of the object the tip stored (`x1894`). So for an item freed
 before its half lands, as f8818's laser was on f8815 by that section's reading, the push holds only where an item or a
-fighter has since taken the freed slot; at f8818 most likely none had, and the game booked no push.*
+fighter has since taken the freed slot; at f8818 most likely none had, and the game booked no push.* *Built since (2 Nov
+2026; "A tip hidden inside its victim's own freeze, and the stale table's missed throw push — shipped", below), as
+`phantom-push-live-move`, the push read off the code by that reading's verifier (`plStale_UpdateStaleMovesFromFighter`
+reading the tipper's live `x2068` and `x206C`) — and qualified: "nothing for id 1, a damage state's" holds for a tipper
+already in a damage state, while one hurt or put in one on the landing frame itself is read at the frame before, their
+`lastAttackLanded` saying the push read that move on 192 of 194 turns (its review's count over every phantom booking of
+both collections); and beside an item of the tipper's the shipped reading stands, the item's own move and instance, the
+decomp's reading for an item, not built. Its effect on factors measured since: `scripts/probe-stale-misses.mjs` over
+the 1,500 recorded games, 109,846 → 109,887 of 110,450 hits at the table's factor, 41 misses mended and none made.
+arm b7 measured it alone moving 242 right answers to another method, the same player each, and nothing else
+(`.cache/debug/attr-b7/join.txt`). made the default (2 Nov 2026); `SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1` turns it off.*
 
 *Batch R, a thrown-back body's let-go and a pummel on another's thrown fighter (the groups release-freeze,
 `.cache/debug/inv4-result/release-freeze.json`, scratch in `inv4-release-freeze-frames/`, `-decomp/` and
@@ -12925,6 +13010,13 @@ conversion is one read, `unlistedShotTip`; with it, npm test and the regression 
   `nothing-falco-all.txt`, `nothing-fox-all.txt`). Untested candidates, each a guess: a spawn refused, a laser spawned
   into a wall, `SendItemInfo`'s `MAX_ITEMS` cap, a clank with an item.
 - A Fox laser's tip, predicted to change only `lastHitBy`, has never been observed.
+  *Candidates since (2 Nov 2026; "A tip hidden inside its victim's own freeze, and the stale table's missed throw push —
+  shipped", below; that reading's census, C5, which its verifier did not re-read, and C10, which it re-derived on a
+  sample; that either is a laser's tip is the census's inference, not told apart from a credit written a frame early):
+  20230117T204804 f2837, a Roy frozen, his `lastHitBy` turning to a Fox 126 units off with no damage and his countdown
+  unbroken, no half after; and 58 unfrozen victims whose `lastHitBy` turned to a Fox with no damage and who took
+  1.10-3.44 the next frame with no freeze — a laser's tip and then its hit, or a credit written a frame early, not told
+  apart (the census's open question).*
 - 20250420T223734 f9871 (C9; a recorded replay, given to the glass as shipped): a Ganondorf in 356 froze 3 unhurt on
   f9868, his `lastHitBy` 2 → 3 and his instance 3025 → 3041, the Falco's (P3), and took 1.00 on f9871 as the freeze ran
   out, the Falco's `lastAttackLanded` turning 15 → 18 there — which on that frame only `ftColl_8007BE3C`'s item branch
@@ -12957,6 +13049,410 @@ conversion is one read, `unlistedShotTip`; with it, npm test and the regression 
   own as it runs out — by the count, at 0 inside the stage's camera bounds on 24 and charged two frames earlier on
   20220630T003326 f10665 (8h's R4, C5 and C6), and by the record, 21 of the 25 carrying a write the glass's path never
   makes; the glass's third test, its two guards on, refuses them (its guards made the default (1 Nov 2026)).*
+
+### A tip hidden inside its victim's own freeze, and the stale table's missed throw push — shipped
+
+*2 Nov 2026, from the residue "The older replays' new residue, read — shipped" left (its "Left open by both: the
+residue's other three phantom halves", the f10936 bullet).* 20230104T213129 f10936, over replays 600-1700, off the gate,
+broken-flinchless (Slippi 3.14.0, no attack-instance record): a Mario, P2, in his forward smash (60) took 4.455 as a
+freeze ran out, his `lastHitBy` 0 → 6, and no rule answered it, in arms b3h, b4, b4d, b5 and b6
+(`.cache/answers-older-b6-offgate/answers-precision-600-1700.json`, and the same row in the other four arms' folders;
+R1). Its bullet had read it as a tip of the Sheik's (P0) neutral aerial on f10932, hidden inside the freeze of the
+Mario's own landing on f10927, and left two things not read: how a tip hides inside its victim's own freeze, and why the
+stale table has that aerial at 0.98 there, where the 8.91 it dealt the Jigglypuff (P1) on the same frame says 0.99 —
+"the missing push is not found". A read-only investigation of 2 Nov 2026 took it from three sides — the decomp
+(`.cache/debug/f10936-result/decomp.json`; scratch in `.cache/debug/f10936-decomp/`), a census of the shape over every
+doubles game read raw off the .slp (`census.json`; `f10936-census/`) and the rules that leave it open (`rules.json`;
+`f10936-rules/`) — and a verifier tried to refute every claim (`verdict.txt`; `f10936-verify/`), checking the decomp
+copies against a fresh `gh api` fetch (`ft_fighter.c` and `ft_ftcoll.c` byte-identical to the glass and f8818 readers'
+copies, which it reused) and loading the frame cache one process and one game at a time. By its verdict every claim
+stands but these: D13, "the missing push is not found", superseded by R8, which found it; R9, that the table has no
+branch for it because "a release freezes no thrower", refuted for f10859; C4, its arithmetic standing and weakened as a
+finding; and D12, weakened only as not exhaustive — with C2 re-read for f10936 alone, C1 and C10 standing on a sample,
+R2 in outcome only, each guard's reason not re-traced, C5, C7 and C8 not re-read, and R6, a design, left open. A
+claim's letter and number below are the verifier's: D the decomp reader's, C the census's, R the rules reader's, each
+its file's order. The decomp is doldecomp/melee at 598987c throughout, and Slippi's recording code
+project-slippi/slippi-ssbm-asm at e03af7f3df45 (GPL-3.0; read, nothing of it committed). The stale table's three changes
+were built behind three switches, off; reviewed, "sound-with-fixes", six findings; fixed, all six applied
+(`.cache/debug/stale2-result/built.txt`, `review.txt`, `fixed.txt`; scratch in `.cache/debug/stale2-build/`,
+`stale2-review/` and `stale2-fix/`). The hidden tip's own rule was not built (below).
+
+**A tip on a fighter already frozen overwrites his countdown** (D1-D3, D7; `Fighter_procCollResolve`, `ft/fighter.c`,
+and `ft/ftcoll.c`). The frame's hitlag is picked by the else-if chain "The older replays' new residue, read — shipped"
+reads ("What a tip does, read"): the tip's branch, `else if (x18a0)`, takes `x1840`, the largest whole half of the
+frame's tips, and sets `x195c` to `ftCommon_CalcHitlag` of it — raised only to `x1964`, which only a shield hit writes
+(`ftColl_80076CBC`, and an item's hit on a shield; a gh code search for `x1964` returns only `fighter.c`, `ftcoll.c` and
+`types.h`), and capped at `ftCommonData` x194, 20 — and, with `bool4`, `x189C`, the half's own count, to the same. Not
+the longer of the two: a tip on a fighter frozen by something else replaces what was left of his freeze with its own, as
+a full hit's freeze does (2b, "A hit's freeze its victim's countdown hides"). `x195c` counts down in
+`Fighter_procHitlag` (priority 0) and `x189C` at the top of `Fighter_procCollResolve` (14), once a frame each, every
+object's proc of one priority running before any of the next (`HSD_GObj_RunProcs`, `sysdolphin/baselib/gobj.c`), so the
+half lands on the tip's frame plus its freeze, through `ftColl_8007BE3C` (D2). A tip shorter than the countdown cuts the
+freeze short and a longer one lengthens it, the half landing on the tip's frame plus its freeze either way (D3) — read
+off the code by the decomp reader, and measured since by the verifier off the census's own scan records
+(`f10936-verify/cut-short.txt`): of the census's 105 no-damage `lastHitBy` turns on a fighter already frozen whose
+hitlag did not read as a countdown, 19 cut it short — 20230102T004001 T11292, 6 → 4, its 5.98 landing on T + 4 — and the
+8 of those 19 whose next damage came as a freeze ran out took it on exactly T plus the hitlag on T; the other 86 are
+longer. A take-the-longer reading cannot cut a freeze short. Three more cases, read off the code and not measured: (a) a
+landing, clank or shield hit of the victim's own before the half is due re-sets `x195c` and not `x189C`, so the half
+lands with him still frozen; (b) a knockback hit on or before that frame cancels the half, `x189C` set to 0 and the half
+landing only `if (!kb_applied)` — section 2, "A full hit cancels a phantom's half", which the census's 11 tips followed
+by a full hit and no half bear out (C3); (c) a second tip is refused while a half is pending, the tip gate testing
+`!x189C`. And a victim never takes a tip and a full hit on one frame: a full hit, a fighter's or an item's, empties his
+tip log, and a tip is logged only while no full hit is (D7; `ftColl_80076ED8` L415 and L467, `ftColl_80077C60` L922 and
+L994; read off the code).
+
+**What f10932 shows** (D4, D5, D8-D11; the posts off the investigation's
+`.cache/debug/inv4-freeze-out-phantom/out-windows.txt`, the figures re-read by the verifier,
+`f10936-verify/figures.mjs`, `figures.txt`). On f10932 the Sheik's neutral aerial (65), at counter 30 — the last active
+frame of its 9s, out over 7-30 (`getMoveDamageWindows('Sheik', 65)`) — took her teammate the Jigglypuff for 8.91, her
+`lastHitBy` 2 → 0 and a fresh freeze of 5, and tipped the Mario, his `lastHitBy` 6 → 0 with no damage and his hitlag 5 →
+4; on f10936, f10932 + 4, he took 4.455 as it ran out. The 4 is the tip's (D4): his frozen forward smash took the Sheik
+for 18.00 on the same frame, a landing that alone freezes him 9 (`CalcHitlag(18)`, the 9 he took on f10927 landing it on
+the Jigglypuff), and the tip's branch stands ahead of the lander's own `x1914` in the chain, so neither `deal_dmg_cb`
+nor `ftCommon_8007EE0C` runs; a clank, `int_value` 8, would have frozen him 5. A second sign of the tip, apart from
+`lastHitBy`. What the tip writes on its frame (D5): `ftColl_8007AB80` → `ftColl_8007A06C` credits the largest-knockback
+tip through `ftColl_8007861C` — `x18c4` (`lastHitBy`) the tipper's port, `x18C0` her spawn number, `x18C8` −1, `x18CC`
+1, `x18D0` her kind — and through `pl_80038144` (`pl/pltrick.c`) `x18ec`, the instance hit by, her `x2088`, where that
+is 0 or differs from what stands there; it sets `x18a0` to the tip's knockback, `x1894` to the tipper's object and
+`x1898` to the float half; it adds no percent, makes no push and leaves the tipper's `lastAttackLanded` as it was.
+Slippi records the post-frame from `Fighter_procCamera`, priority 18, after all of it (`SendGamePostFrame.asm`, injected
+at 8006da34). The verifier's caveat: `x18a0` is the best tip's knockback (`x187c`), so a tip of no knockback writes
+`lastHitBy` and sets no freeze and no half — a Fox laser's, by "A Falco laser made, tipped and spent on a shield inside
+one frame — shipped"; and the instance fields are read off the code only, this replay carrying no record. The half is
+0.5f × the hitbox's damage as the victim takes it, kept as a float, 1 where that truncates to 0 (D8; `ftColl_80076ED8`
+and its `inlineB3`), so twice the half is what the other victim took, bit for bit, where both carry the same
+multipliers: 127.3399887 + f32(0.5 × f32(9 × 0.99)) = 131.79498291, the Mario's f10936 post exactly, and 81.24 + 8.91 =
+90.14999389, the Jigglypuff's on f10932; at 0.98 the Mario's would read 131.74998474. `x182c_behavior`, the third
+multiplier, is written only by `Fighter_ChangeMotionState`, which resets it to 1.0, and by the Yoshi-egg files (gh code
+search), so taking it equal for both is grounded. The damage is staled once, as the hitbox is made (D9;
+`ftColl_8007ABD0`, from the create and adjust-damage commands, `ft/ftaction.c`): the Mario's forward smash dealt 18.00
+on f10927 and 18.00 again on f10932, after its own push. The Sheik's 9s are made on script frame 7 of `PlSk.dat`
+subaction 68 (`scripts/dump-subaction.mjs`, `f10936-decomp/plsk-68.txt`; 14, 14, 14 and 10 on frame 3 before them); she
+entered 65 on f10903 at counter 1 and read 7 on f10909 (D10; `f10936-verify/sheik-window.txt`), and from f10860 to
+f10931 she had no items, dealt and took no damage, never froze and her `lastAttackLanded` never turned, so the factor
+the 9s were made at is the table's anywhere in that span. The aerial's landing on the Jigglypuff pushed it on f10932,
+nothing testing teams; the half pushed nothing on f10936, the Sheik in a damage state (89), move id 1 (D11); and her
+`lastAttackLanded` stood at 53 through both, her last victim (`x2094`) the Captain Falcon since f10859 and he in hitstun
+(89) through f10938.
+
+**Why every rule missed it** (R2, R3, D14; read off src at 2c70a90 against the investigation's dump, and run by the
+verifier: the chain null, `phantomExactFits` [] at f10927 and at f10932, `f10936-verify/inject-none.txt`; the guards'
+reasons the rules reader's, not re-traced, and the distances off the investigation's
+`inv4-freeze-out-phantom/out-rules.txt`). The phantom
+rules walk back to the first frame of the freeze that ends on the landing — f10927, the Mario's own landing (0 → 9, his
+forward smash on the Jigglypuff for 18.00, his `lastAttackLanded` 20 → 10, his `lastHitBy` standing at 6) — reading
+f10932's 5 → 4 as countdown, as `noFreshHitlag` reads every step of exactly −1. `resolveViaPhantomHit` stands aside at
+its guard against a hurt neighbour (the Jigglypuff, 7.3 units off); `phantomExactFits` at f10927 refuses the Sheik for
+the stale factor alone — her aerial at counter 25, inside its 9s' window, 24.0 units off, and 0.5 × 9 × 0.98 = 4.41, not
+4.455; and the item tip, hidden-puff tip and unlisted-shot tip rules find nothing of theirs. So with the table right the
+shipped rule credits the Sheik off f10927, a frame she did not tip him on: the right player read off the wrong frame
+(R3). Only a tip whose freeze happens to equal the countdown hides from the walk (D14).
+
+**The census: 18 hidden turns in 5,654 games** (C1-C14; `f10936-census/census-summary.txt` first, the rows in
+`hidden-census.txt`). Every doubles game of both collections read raw off its .slp with slippi-js's post-frame offsets,
+the airborne byte 0x2F among them, in six shards — 5,654 of 5,659, the main collection's walk 282, 3124, 3153, 3360 and
+4563 failing the raw reader's header test, not investigated — and the frame cache loaded, one game at a time, only for
+the 124 games with a frozen-shape turn, through a copy of src at 2c70a90 that only adds an export line; the shipped
+answers arm b6's. A turn: `lastHitBy` naming a new port on T. 590,260 turns came with damage and 3,561 without, no
+percent change on T — fresh 3,201, unfrozen 236, frozen-refreeze 105, hidden 18 (frozen on T − 1, the hitlag one below
+on T) and frozen-out 1 (C10). The 18, all on players, none on a Nana (C1; re-derived by the verifier on 73 games, the
+18's and 55 more, its 65 turns each the census's: `sample-turns.txt`, `sample-turns-second.txt`):
+- 4 tips whose half lands as the freeze runs out, the f10936 shape (C2): 20221218T130718 f7430 (a Fox's back aerial, 9
+  at 1.00, 4.50), f10936 (4.455), 20250421T212955 f825 (a Falco's forward aerial, 8 at 0.91, 3.64) and 20260708T190355
+  f4222 (a Jigglypuff's forward aerial, 7 at 1.00, 3.50), each half the table's figure or half of another victim's full
+  hit (`hidden-detail.txt`); the verifier re-read f10936 alone, bit for bit;
+- 11 tips followed 1-4 frames later by a full hit of the tipper's same move, with no half (C3) — the half cancelled, (b)
+  above;
+- 20230117T204804 f2837, a Fox's laser tip 126 units off with no half after; 20230114T231331 f8191, a Fox in his aerial
+  Blaster, the hitlag 1 on T — too short for a tip's freeze — and his 3.00 landing a frame on; and 20220423T220309
+  f4482, a Jigglypuff's up special (366) putting the victim in 297 with no damage: the readings of the laser and of 297
+  inferences, not read off the decomp (C5, not re-read).
+
+On all 15 tips with a known figure the hitlag on T is the freeze the half gives (C4, `hidden-freeze-check.txt`) — which
+follows from how a hidden turn is picked, a tip overwriting the countdown (the verifier), and so says only that a
+take-the-longer reading is wrong. Of the four halves, f825's and f4222's victims were airborne as the half landed, in
+recorded replays, labelled and answered right by signature; f7430's and f10936's grounded, `lastHitBy` 6 there,
+broken-flinchless with no truth — f7430 answered P2 by exact damage through the walk back to f7423, the Marth's own
+landing freeze, the Fox's 9 out there as well: the census's tipper read off the wrong frame (C7, not re-read) — and
+f10936 open; none the glass's (C6). Seen from the landing (C9; `lscan.mjs`, `lscan-summary.txt`): of 5,233 player frames
+where a freeze runs out with damage, 5 hold a hidden turn inside it — the four and f8192 — and `phantomExactFits` asked
+at T gives [2], [], [1], [3] and [] on f7430, f10936, f825, f4222 and f8192: the shipped players on three, f10936
+refused at the table's 0.98. On the 4 hidden turns of recorded replays (T f821 and f4218 of those two halves,
+20250417T211124 f1579 and 20260624T182651 f1489) the record's instance turned on T to the tipper's own and stood to the
+landing; over the 1,500 recorded games every one of the 70 hidden-shaped turns of the record alone is a grab (54), a
+holder knocked loose (13) or a command grab (3), none a tip (C8, not re-read). Of the 105 frozen-refreeze turns, every
+one with a truth is right at b6 and the 15 broken ones answered, the phantom exact rule's walk stopping on the turn
+frame on all 47 whose half lands at the freeze-out: the visible variant needs nothing (C11). Among the hidden turns the
+stale table agrees with the game on 12 of the 13 fighter-move figures that could be checked; f10936's is the one that
+does not (C12).
+
+**Where the tipper's `lastAttackLanded` moves** (C13; `lal-timing-summary.txt`, `lal-id.txt`, `lal-diff.txt`). Over
+1,121 frames where a freeze begun by a visible tip (1,116) or holding a hidden one (5) runs out with damage, the
+tipper's `lastAttackLanded` moved on the landing frame on 786, on T on 50 (48 of them beside a landing of the tipper's
+own on T), in between on 15 and not at all on 270; where the tipper's move id differed between T and the landing (22 of
+the 930 read, Zelda and Sheik tippers left out), it took the move live at the landing on 10 of the 10 that moved there,
+never T's, 8 of them move id 1. The push behind it is read off the code since (the verifier, C13): `ftColl_8007BE3C` →
+`ftColl_8007891C` → `plStale_UpdateStaleMovesFromFighter` reads the tipper's live `x2068` and `x206C` (`pl/plstale.c`
+L46-64) — against the table's phantom branch, which pushed the move from when the freeze began; a no-op on f10936 (D11).
+Built as `phantom-push-live-move`, below. And on an airborne half `lastHitBy` still names the tipper as the half lands,
+so a rule reading T would be scored by the older replays' harness, which masks `lastHitBy` on the landing frame alone,
+against its own signal (C14).
+
+**The stale table's 0.98: the Sheik's forward throw at f10859** (R7, R8, D13; the verifier's `sheik-queue.txt`,
+`inject.mjs`, `inject-*.txt`, `figures.txt`). With the slot weights 0.09 down to 0.01 (`SLOT_VALUES`), one
+neutral-aerial entry gives 0.98 as the 8th most recent and 0.99 as the 9th, and any second at most 0.97 (R7): the table,
+`[52,52,18,18,6,15,18,13,12]` before f10909, held her f9880 aerial (instance 2704) behind seven newer entries where the
+game held its last behind eight — one push the game made and the table did not. The decomp reader's other reading, a
+push of the table's at f9880 that the game did not make with an older aerial in the unread 10th slot, is refuted: the
+table held 7 entries before f9881, `[13,12,18,18,13,13,18]` (D13). The push is the Sheik's forward throw on the Captain
+Falcon (P3) at f10859 (R8). On f10858 she was in ThrowF (219) at counter 19; on f10859 in a damage state (78), unhurt,
+launched (0.6, 0), the release on frame 24 never come (`src/data/throw-release.json`); frozen 5, `CalcHitlag(6)`, the
+freeze a fighter's own landing gives (`x1914`) — the throw's own 6, out on 20-23 (`getMoveDamageWindows('Sheik', 219)`),
+not a release, which freezes nobody; her `lastAttackLanded` 52 → 53, combo count 1. The Falcon's +20.00, 22.75 → 42.75
+bit-exact, is the Jigglypuff's Rest (28; 371, window 1-1) halved to 14, the hit on a held fighter of somebody not his
+holder (`inlineB3`, `ftCommonData` x128), and the holder's 6 unhalved; his freeze 7 is `CalcHitlag(14)`, and the
+Jigglypuff's re-set 9 → 7 her own landing of 14. By 2e's reading in "A holder knocked into a damage state unhurt was not
+credited" (read at 79b13a3, not re-read here), the frame's damage on the held Falcon, 6 or more, the credited hit not
+hers, let him go and put her through `ftCo_800DE2F0` (`ftCo_8008EC90`) in the resolution pass
+(`Fighter_procCollResolve`, priority 14) — after her throw's hitbox had landed in the collision pass
+(`Fighter_procAttackColl`, 13). `ftColl_800763C0`, the only writer of `lastAttackLanded`, is reached only beside a push
+(`ftColl_8007891C` → `ftColl_80076444`; `ftColl_80078998` → `ftColl_8007646C`), and 53 was not in her table, so the game
+added an entry. Injected, that one push (a probe copy of src at 2c70a90 with the census's export line, pushing her sim
+entry of f10858 under `F10936_INJECT=10859:0`, `f10936-verify/probe/src/staleMoves.mjs`) gives
+`[53,52,52,18,18,6,15,18,13]` from f10860, 0.99, and the half 4.455 bit-exact; and the shipped chain answers f10936 P0
+by exact damage, `phantomExactFits` [0] at f10927 and at f10932 (`inject-10859.txt`), where without it the chain answers
+nothing. The verifier's re-run of `stale-trace.mjs` from f9800 shows no throw push and 0.98 (R11).
+
+**Why the table missed it** (R9, refuted for f10859; the second-hit rule, `src/staleMoves.mjs` 1316-1369 at 2c70a90, and
+2e, "Pushes the stale table did not see"). It was not a release, and the thrower did freeze. The second-hit rule reads
+exactly this shape — an attacker frozen fresh by a hit of their own that nobody's record names, beside a fighter frozen
+fresh with damage the record credits to somebody else — and the Sheik passes its first gate (`frozeFresh`, 0 → 5,
+unhurt). It refused her at two later ones. The shield veto: on f10858 the Mario was in GuardSetOff (181), 22.8 units
+off, inside `SECOND_HIT_RADIUS` (40), still counting down the freeze of the Rest his shield took at f10855, and the rule
+counts any shield on the frame before (`GUARD`, 178-182). And the move: read on f10859 itself, where her state (78) has
+move id 1, so it pushes nothing; `hurtLanded` reads the frame before, but only for an attacker hurt on the frame. The
+rules reader's "a release freezes no thrower, so none of the table's branches can see it" is refuted for this frame.
+
+**How common** (the verifier's raw scan over the census's 5,654 games, `f10936-verify/loose-scan.mjs`, six shards,
+tabled by `loose-table.mjs` into `loose-table.txt`; started with a subshell `&` rather than `run_in_background`, against
+this repository's rule, and finished under a 900-second timeout, nothing left running). 44 frames where a fighter went
+into a damage state (75-91) unhurt, froze afresh, and had their `lastAttackLanded` turn (40) or was mid-throw (4) —
+almost all a holder's pummel (217) or throw (219-222) landing on the fighter held as somebody else's hit on that fighter
+knocks the holder loose. The shipped table pushed 9 of them and nothing on 35; on 32 of the 35 `lastAttackLanded`
+turned, pushes the game made and the table missed, f10859 among them.
+
+**The three switches** (`src/staleMoves.mjs`, `landHits`; each an experiment, off unless named in `SDS_EXPERIMENTS`,
+whose note in the code states its reading and what it measured; read off the decomp at 598987c, 2 Nov 2026):
+- **`second-hit-throw-move`** (`knockedLanding`, in the second-hit rule). An attacker whose state on the frame has move
+  id 1, their `lastAttackLanded` turned on it to the move they were in on the frame before, is read at the frame
+  before's move and instance, as `hurtLanded` reads an attacker hurt on the frame. The reading: a fighter's landing
+  pushes in `Fighter_procAttackColl`, priority 13 — `ftColl_80076ED8` → `ftColl_8007891C`:
+  `plStale_UpdateStaleMovesFromFighter`, then `ftColl_80076444` turning `x208C` to the same `x2068` — and every
+  fighter's `Fighter_procCollResolve`, 14, runs after every fighter's `Fighter_procAttackColl` (the priorities
+  `Fighter_Create` gives, `ft/fighter.c`; `HSD_GObj_RunProcs`); `x208C` turns nowhere but in `ftColl_800763C0`, beside a
+  fighter's push or an item's. So a turn to the frame before's move says the push read that move, ahead of whatever then
+  put the attacker in a state of move id 1 — a holder knocked loose, a clank's rebound. It reads a hitbox landing and
+  clanking on one frame too, the attacker in Rebound (237): 20250420T223734 f7868, a Falco's jab landing
+  (`lastAttackLanded` 17 → 2) as he rebounds, which mends three of his later hits' misses — f7898, f8114 and f8545
+  (`stale2-build/psm/S1-*.txt` against `off-*.txt`; `s1-notes.mjs`, its output not kept).
+  Over the 44 (`stale2-build/loose-*.txt`) it pushes 27 of the 35 alone, and 29 with the next switch, f10859 and
+  20220608T224513 f7157 past a shield; of the 32 with `lastAttackLanded` turning it leaves 20221211T212540 f5495, a
+  repeat of a (move, instance) the table already held, and 20230107T212656 f1116 and 20220615T225336 f3249, a thrower
+  hit afresh inside the freeze on the frame after, which the rule's look-ahead takes for a phantom's half landing on
+  them.
+- **`second-hit-shield-landed`** (`landedPastShield`). A shield beside an attacker whose `lastAttackLanded` turned on
+  the frame to the move the rule pushes no longer vetoes the push; where no turn shows, the veto stands — so the Shine
+  refreezing on a shield in its stun that the veto was written for (20250415T212257 f4763), which turns nothing, is
+  still refused. The reading: a hit on a shield reaches no push and turns nothing — `ftColl_80076CBC` records the hit
+  list (`ftColl_80076808`) and, on its `x221C_b2` branch, calls `ftCo_80094138`, `ftCo_800BFFD0` and `pl_8003E150`, the
+  last a counter in the stale table's extension, not its queue (`pl/plbonuslib.c`) — and `x208C` turns only beside a
+  push, so a turn says the move landed on a fighter on the frame, whatever froze the attacker on a shield as well. Alone
+  it pushes nothing at f10859, whose state reads move id 1, nor on any other of the 44; with `second-hit-throw-move`,
+  two of them.
+- **`shotOrState`**, for both: where a shot of the pushed move is gone on the frame beside a fighter hurt whom the
+  record credits to somebody else (`shotGoneBeside`, as `hurtLanded` reads one), the push is keyed by the shot's spawn
+  move and instance, not the state's. An item takes its owner's `x2068` and `x206C` as it spawns (`it_8027B0C4` →
+  `it_8027B070`, `it/it_279C.c`), and its landing turns its owner's `x208C` to its attack id (`ftColl_80078998` →
+  `ftColl_8007646C` → `ftColl_800763C0`), so a turn can be a shot's (the review's finding 3). It never fired: none of
+  the 106 pushes of the two switches over every game of both collections is a shot's.
+- **`phantom-push-live-move`** (the phantom branch). A phantom's half is pushed under the tipper's move and instance as
+  they stand when it lands, and nothing where that is move id 1, in place of the move from when the freeze began:
+  `ftColl_8007BE3C` keeps no move — it hands what the tip stored (`x1894`) to `ftColl_8007891C` for a fighter, whose
+  `plStale_UpdateStaleMovesFromFighter` reads `x2068` and `x206C` as they stand and skips id 1, or to `ftColl_80078998`
+  for an item. With two exceptions. A tipper hurt, or newly in a damage state, on the landing frame is read at the frame
+  before: over every phantom booking of both collections whose tipper was so, with a move other than 1 on the frame
+  before, their `lastAttackLanded` turned to that move on 192, to 1 on 2 — two Sheiks' pummel releases, 20221223T142815
+  f8014 and 20260713T141413 f1309 — and stood on 225, which says nothing (the review: `stale2-review/halves-hurt.mjs`,
+  `countdown-hurt.mjs` and their `.txt`, over its `scan-all.json`). The procs of one priority run in the order of the
+  object list (`HSD_GObj_RunProcs`; `HSD_GObjProc_QueueProc`, `gobjproc.c`); which fighter comes first in it is not
+  read, and the port does not say: on the pummel releases among those, the victim's freeze run out on the landing frame,
+  11 turns had the tipper's port first and 11 the victim's. And where an item of the tipper's, not a weapon or a prop,
+  lay within `VANISHED_PROJECTILE_RADIUS` (60) of the victim on the freeze's first frame or the frame before it, the
+  shipped reading stands: an item's tip pushes the item's own attack id and instance (`ftColl_80078998`), taken from its
+  owner as it spawned, not its owner's move at the landing; nearness cannot say which item tipped, so pushing an item's
+  own, the decomp's reading, would add pushes nobody has measured (the fixer's call). Over every game three bookings
+  keep the shipped reading where the landing frame's move would have differed: 20220823T214710 f750, a Falco landing out
+  of his Blaster, his laser 30.9 off; 20230116T014813 f5296; and 20220728T221108 f8866.
+
+*The review* (2 Nov 2026; `.cache/debug/stale2-result/review.txt`, scratch `stale2-review/`): every figure of the
+builder's reproduced — the answer re-asks (`rerun.sh`, `re-*.txt`), the probe's sums and the tests with all three on —
+the decomp re-read at master and at 598987c, and a scan of every game of both collections, all three on, through the
+table's trace hook (`scan.mjs`, `scan-sum.txt`). "Sound-with-fixes", six findings; switches 1 and 2 found sound. *An
+error*: `phantom-push-live-move` as first built, the landing frame for every tipper, dropped pushes the game made for a
+tipper hurt on the landing frame (the 192 against 2, above); and the branch takes landings that are not halves — of the
+238 bookings whose victim's freeze ran out on the landing frame and whose tipper was hurt or knocked into a damage state
+on it, 229 by the review's count with the tipper holding someone the frame before (its test not recorded;
+`halves-hurt.txt` has 230 in a grab state, 212-222, 21 of them Catch or CatchDash), mostly captured releases the
+phantom branch takes ahead of the captured-release branch (20261007T121333 f1118's shape). *Two
+guards*: an item's tip read as its owner's live move, and a turn an item caused pushing the state's instance
+(`shotOrState`). *Three of provenance*: in the notes of switches 1 and 2, the order across fighters cited to
+`ft/fighter.c` where `gobj.c` has it, the item path left out of what turns `lastAttackLanded`, and `ftColl_80076CBC`
+said to call only `ftColl_80076808`; in switch 3's, "not read" and "inferred from the factors" where the record now
+answers; and f1118 without its replay. Its attacks that found nothing: a repeat of the move leaving the value as it was
+(both switches need a turn, and on the 44's frames where it did not turn the combo count did not move either,
+`combo-count.mjs`); a double push (both key the throw by one instance, and `push()` dedupes); and the shield veto (every
+push past a shield had a turn to the move pushed). *The fix* (`fixed.txt`; scratch `stale2-fix/`): all six applied, the
+item guard keeping the shipped reading rather than pushing the item's own.
+
+*As first built*, `phantom-push-live-move` cost (`.cache/debug/stale2-build/`): alone, one right answer moved,
+20261007T121333 f7101, exact damage → move timing (`check-S3-*.txt`), and `scripts/probe-stale-misses.mjs` gave 109,840
+of 110,450 hits at the table's factor against 109,846 off, 38 misses mended and 44 made. Its phantom census, every 16th
+game of the main collection and the whole second set, 633 games (`phantom-census.mjs`, `phantom-census-sum.txt`), found
+63 of 234 bookings where it pushed nothing for the shipped reading's move, 49 of them with the tipper hurt or knocked
+into a damage state on the landing frame — f7101's is f7005 of that game, a Falcon's 16 at 0.91 on two fighters already
+frozen as a Ganondorf hit him, the shipped reading's move right, f7101's 13.28 being 16 at 0.83; and f1118, a Ganondorf
+held by that Falcon and still frozen, let go for 2.00 as a Jigglypuff hit the Falcon a frame into his pummel (217 at
+counter 0 the frame before), where the shipped reading, at the freeze's start, read his Catch, move id 1, and pushed
+nothing. The builder's scratch variant reading the frame before for a hurt tipper (`stale2-build/probe-s3b/src`),
+109,887 with 41 mended and none made, is what the fix built; the item guard changes none of it, miss for miss.
+
+*Checked in scratch, not by the harness* (each re-ask by `.cache/debug/rch-check3.mjs` through
+`stale2-fix/run-check.sh`, blinded as each harness blinds, against arm b6's answers). Every answer row of the 48 games
+of the 44 frames and of the census's five frames with a hidden turn inside the freeze — 46 of the main collection, 11 of
+them recorded, and 2 of the second set; 8,605 rows of the main collection's answers (the instance harness's for the 11
+recorded games, the older replays' gate's for the other 35), 208 off the older replays' gate and 331 of the second set,
+9,144 — none moving with every switch off, before the edits and after (`check-off-*.txt`, `check-off-final-*.txt`).
+Every row that moves goes to the same player, and nothing turned wrong or open:
+
+| switches on | rows that move (`check-<arm>-*.txt`) |
+|---|---|
+| `second-hit-throw-move` | 44: 38 from move timing and 5 from the needle rule to exact damage, and 20220608T230715 f1225, right, from exact damage to the item rule |
+| `second-hit-shield-landed` | 4, all of 20220530T180804 (f2151, f2730, f2760, f2808), move timing → exact damage: a Fox's Shine landing past a shield at f2075, his `lastAttackLanded` turning to 21, so 0.91 at f2151, 4.55 = 5 × 0.91, where the table had 1.00 (`stale2-build/inspect-f2151-*.txt`) |
+| both | 50: those 48, and 20230104T213129 f10932 (move timing → exact damage) and f10936 (open → P0 by exact damage) |
+| `phantom-push-live-move` | 4, all of 20261007T121333 (f1382, f2277, f2848, f3509), move timing → exact damage; f7101 stays |
+| all three | 54: the 50 and those 4 |
+
+f1225 is a Sheik's needle, 2.94, 3 at 0.98, read at 0.99 with `second-hit-throw-move`: the switch pushes her pummel at
+f825 of that game, which landed (`lastAttackLanded` 17 → 52), where the rule as shipped had pushed one at f789 that had
+not — her pummel at counter 7, short of its hitbox's frame, 9 (`getPummelHitFrame`), frozen 4 by the shared freeze a hit
+on the Falcon she held gives its holder (`ftCo_8008EC90`; the resolver's note at `KIRBY_YOSHI_CAPTURE`): the Falcon took
+5.00 at f789, a Marth's forward tilt's 10 halved alone, and 7.55 at f825, that tilt at 0.91 halved and her pummel's 3 at
+1.00, where the shipped table has her pummel at 0.91, 7.28 (`stale2-build/f825.mjs`, `f825.txt`, `series-f825.txt`).
+Shipped, the two errors cancel; the switch mends one, so the other shows — a defect of the second-hit rule as shipped, a
+holder's shared freeze read as a landing, not built.
+
+`scripts/probe-stale-misses.mjs` over every recorded game, 1,500 — walk 1743-2939 and 5356-5361 of `D:/Slippi/doubles`,
+and the second set — through the builder's copy listing every miss (`stale2-build/probe-stale-misses-all.mjs`, run by
+`run-psm.sh`, summed by `psm-sum.mjs` into `stale2-fix/psm-S3.txt`, `psm-S12.txt` and `psm-S123.txt`; an arm about 6-14
+minutes at six processes):
+
+| switches on | hits at the table's factor, of 110,450 | misses mended / made |
+|---|---|---|
+| none | 109,846 | — |
+| `second-hit-throw-move` | 109,855 | 9 / 0 |
+| `second-hit-shield-landed` | 109,850 | 4 / 0 |
+| both | 109,860 | 14 / 0: each switch's alone and 20250413T191620 f5351 |
+| `phantom-push-live-move`, as first built | 109,840 | 38 / 44 |
+| `phantom-push-live-move` | 109,887 | 41 / 0 |
+| all three | **109,901** | **55 / 0**: the 41 and the 14, none in common |
+
+The two second-hit switches alone are the builder's, before `shotOrState`; the pair re-run after it gave the same 14,
+and neither alone was re-run. The row with none is the builder's run, copied: with every switch off the code takes the
+shipped path, as the control shows. Over every game of both collections, 5,659, all three on (`stale2-fix/scan.mjs`,
+`scan-sum.txt`): 1,793 phantom bookings — 1,087 read at the landing frame, 148 of them unlike the shipped reading; 667
+at the frame before, 26 unlike it; 39 as shipped beside an item, the three above among them — and 106 pushes of the two
+second-hit switches, 62 of an attacker put in a state of move id 1 as their hit landed (28 a holder knocked loose into
+78, 34 a clank's rebound, 237), 36 past a shield and 8 both (2 and 6), none a shot's (the review's `scan-sum.txt`, by
+state transition; the fix's `scan-sum.txt` and the table's trace label all 70 "knocked loose"). `npm test` (10 tests)
+and `scripts/regression-test.mjs` (66, 33 and 126 comparisons) pass with every switch off and with all three on, on the
+final file (`stale2-fix/test-*-final.txt`, `regression-*-final.txt`).
+
+**The hidden tip's own rule: recorded, not built** (`hidden-tip-half`, the rules reader's R6 sketch as the verifier
+narrowed it). Its gates, as the evidence supports them: G1, the tip's frame t plus its hitlag is the landing frame; G2,
+the hitlag on t exactly one below t − 1's; G3, that hitlag `CalcHitlag` of the damage's whole number, or 1 where that is
+0, electric and crouched each tried both ways; G4, no damage and no launch on t; G5, `lastHitBy` on t turning to a port
+other than the victim's — a lander's freeze overridden (G5′) left out until it is counted; G6, the victim not held,
+thrown, carried, command-grabbed or in a barrel on t − 1 or t (by every decomp writer of `lastHitBy`, a no-damage turn
+to a port is a tip, a hit of no damage, a release or a barrel: R5); G7, the walk-back's start not itself a tip; G8, no
+other owner's item in reach; and the credit `phantomExactFits` at t, the verifier dropping the sketch's other branch,
+the other victim's damage halved, which fits exactly one hit over both collections, a hit the table's push answers
+anyway. Its whole population over both collections is the 5 frames above, and with the table's push in place it would
+move no answer, by `phantomExactFits` asked at t, f10936's with the push injected (C9, extended by the verifier; the
+rule not built) — f7430 P2, f825 P1 and f4222 P3, the shipped answers; f10936 P0, the push's; and on f8192 it fits
+nobody, leaving the shipped answer — and would correct only the frame f10936 and f7430 are read off. A change that
+cannot move an answer cannot measure better, and only one that measures better becomes the default, so it is recorded
+here and not built; its value is explanatory alone. The rules reader's question for the user, whether to credit such a
+tip by its figure or by `lastHitBy` on t, does not arise: exact damage credits f10936 by the half's figure.
+
+**Measured in arm b7** arm b7 (2 Nov 2026; all three switches on as `SDS_EXPERIMENTS`, every scored set against arm b6:
+`.cache/full-b7` and `.cache/full-new-b7` against `.cache/full-b6` and `.cache/full-new-b6`, `.cache/precision-*-b7.txt`
+against `.cache/precision-*-b6.txt`; every changed answer collected over the answer folders and both `-offgate` pairs
+and re-asked under each switch alone by `.cache/debug/attribute-arm2.mjs`, `.cache/debug/attr-b7/join.txt`; totals in
+`.cache/debug/b7/totals.txt`) changed 404 answers — under no switch every one is b6's, under all three b7's — every one
+a switch's: 402 right answers changing method, the same player each — 242 by `phantom-push-live-move` alone, 95 by
+`second-hit-throw-move` alone, 58 by `second-hit-shield-landed` alone, 160 by the two second-hit switches together, the
+counts overlapping — the main collection's labelled exact damage 180,284 → 180,371 and move timing 2,735 → 2,659, the
+second set's 46,076 → 46,104 and 720 → 696 (`scripts/net-arms.mjs`); one answered broken hit, 20220627T210832 f8277
+(broken-thrown), P3 paired → P3 exact damage; and 20230104T213129 f10936, open → P0 by exact damage, by the two
+second-hit switches together; none turned wrong or open in any scored set, every count as b6's but the older replays'
+broken-flinchless left open, 1 → 0 of 4,733. f10936 has no truth, so its answer adds coverage, not accuracy
+(the verifier). Made the default (2 Nov 2026); `SDS_NO_SECOND_HIT_THROW_MOVE=1`, `SDS_NO_SECOND_HIT_SHIELD_LANDED=1` and
+`SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1` turn them off; with them, npm test and the regression comparisons pass
+(`.cache/debug/b7/tests-default.txt`), and the changed games re-asked under them give b7's answers
+(`.cache/debug/rch-check3.mjs` over 20230104T213129, 20220627T210832, 20250417T205304 and 20261007T121333: 0 rows
+differ).
+
+**Still open.**
+- The frame f10936 is read off: exact damage credits the Sheik off f10927, the Mario's own landing freeze, where her 9s
+  were out but she did not tip him, the tip being f10932 (R3); f7430 likewise, P2 off f7423 (C7). The hidden-tip rule
+  above would read the frame right and change no answer.
+- The object order. Which fighter's procs run first within a priority is not read; `lastAttackLanded` says a half
+  pushed for a tipper hurt on the landing frame read the frame before's move 192 times in 194 turns, while the port
+  order splits 11 and 11 on the pummel releases among them — why, if the order is the object list's, is not read.
+- `ftCo_800DE2F0`'s caller, which the build did not read (its switch-1 note says so): this document has it,
+  `ftCo_8008EC90` (2e, "A holder knocked into a damage state unhurt was not credited", read at 79b13a3), not re-read at
+  598987c.
+- Two of the build's labels in `src/staleMoves.mjs`, to correct: switch 1's count of its pushes, "62 knocked
+  loose", and the second-hit trace's label, "knocked loose on the frame", which `knockedLanding` writes for a clank's
+  rebound too — 34 of the 62, and 6 of the 8 with switch 2 (the review's `scan-sum.txt`, by state transition).
+- An item tip's own push: the decomp pushes the item's own attack id and instance (`ftColl_80078998`), where
+  `phantom-push-live-move` keeps the shipped reading beside an item (the three bookings above); not built.
+- The review's 229 of 238 — the bookings whose victim's freeze ran out on the landing frame and whose tipper was hurt or
+  knocked into a damage state on it, 229 with the tipper holding someone the frame before by a test the review did not
+  record (`halves-hurt.txt`: 230 in a grab state, 21 of them Catch or CatchDash): the phantom branch takes captured
+  releases ahead of the captured-release branch (f1118's shape); not addressed.
+- 20230107T212656 f1116 and 20220615T225336 f3249, two of the 32 missed pushes: the thrower hit afresh inside the freeze
+  on the frame after, which the second-hit rule's look-ahead reads as a phantom's half; not addressed.
+- The holder's shared freeze behind 20220608T230715 f1225's move: the second-hit rule as shipped reads it as a landing,
+  pushing a pummel short of its hitbox's frame (f789); not built.
+- Whether the 32 missed pushes change answers beyond the 48 games checked: arm b7 measured them over every scored set:
+  404 answers changed, none turned wrong or open ("Measured in arm b7", above).
+- How many hidden tips come from the player `lastHitBy` already names, showing only as a lander's freeze overridden
+  (G5′): not counted. The census's 22 frames where a freeze runs out on 1.00 with no turn of any kind inside it, the
+  glass's with no answer row (`f10936-census/norow.txt`), are where such a half would hide, unseen in the posts.
+- Whether `x2088`, the record's instance (post-frame 0x53), is the same counter as `x206C`, the stale instance: not
+  read.
+- Whether a tip of no knockback occurs in practice: the census's 20230117T204804 f2837 and its 58 Fox-laser turns on
+  unfrozen victims, `lastHitBy` turning to a Fox with no damage before 1.10-3.44 the next frame, are candidates — a
+  laser's tip and then its hit, or a credit a frame early, not told apart (C5, C10).
+- D3's (a) and (c), a half landing with its victim frozen again by his own landing and a second tip refused while one is
+  pending: read off the code, not measured. And D12's list of push sites, by gh code search over the default branch: not
+  exhaustive.
+- The five replays the raw reader cannot open (main walk 282, 3124, 3153, 3360 and 4563), and the halves of f7430, f825
+  and f4222, not re-read by the verifier.
+- Each second-hit switch alone after `shotOrState` through the probe (the pair's re-run gave the same 14); and the
+  phantom census, a sample — the whole-collection scan counted readings, not misses.
 
 ### A thrower hit before the throw let go — shipped
 
@@ -14129,7 +14625,10 @@ with no attacker. The notes under each bullet say which switch answered which hi
 readings showed wrong is marked where it stands.* *And f8818 since (1 Nov 2026; 2e, "A Falco laser made, tipped and
 spent on a shield inside one frame — shipped"): by the 1 Nov reading (supported, D9) a Falco laser spent on the Fox's
 shield inside f8815, never listed, its half credited to the Falco by `unlisted-shot-tip`, P1 by `unlisted-shot-tip` at
-arm b5 (`.cache/answers-b5-offgate`); f10936 is left with no attacker.*
+arm b5 (`.cache/answers-b5-offgate`); f10936 is left with no attacker.* *And f10936 since (2 Nov 2026; 2e, "A tip hidden
+inside its victim's own freeze, and the stale table's missed throw push — shipped"): the Sheik's tip hidden inside the
+Mario's own landing freeze, and the stale table's missing push found, her forward throw at f10859, which two switches
+make; exact damage answers it P0, at arm b7 (`.cache/answers-older-b7-offgate`).*
 - *The 103's gate*, 6 (`.cache/ledger-older-open-b3h.txt`): 20230425T215837 f7627, f7628 and f7631, a Sheik let go by the
   opposing Fox who held her (CaptureJump, 230), hit three times for 1.82 by her own teammate's up-throw shots, which the
   pairing gives to the Fox who let her go; 20230425T223603 f3163, a Fox's aerial shine landing 5.00 on a Link and on the
@@ -14268,6 +14767,10 @@ arm b5 (`.cache/answers-b5-offgate`); f10936 is left with no attacker.*
   shipped"): what spent the shot inside f8815, by the 1 Nov reading (supported, D9), was the Fox's own shield, its drop
   beyond decay read raw off the .slp (D8), and the half is credited to the Falco by the user's decision
   (`unlisted-shot-tip`); P1 by `unlisted-shot-tip` at arm b5 (`.cache/answers-b5-offgate`). f10936's lead is not built.*
+  *And f10936's since (2 Nov 2026; 2e, "A tip hidden inside its victim's own freeze, and the stale table's missed throw
+  push — shipped"): the tip's freeze overwrote the Mario's countdown, which is how it hid, and what kept the rules from
+  the half was the stale table, one push short — the Sheik's forward throw at f10859 — which two switches now make;
+  P0 by exact damage at arm b7. The hidden-tip rule itself is recorded there, not built: it moves no answer.*
 
 **Where the stale table's walk order lives.** The seven that moved on the walked container are read as one thing, and so
 are f1133, which batch D found moving ("The older replays' open hits, read — the first sixteen shipped", its notes), the
