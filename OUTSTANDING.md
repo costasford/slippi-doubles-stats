@@ -117,7 +117,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 | **every scoreable replay** | **7,171 / 0 — 100.00%**, none open | **197,525 / 0 — 100.00%**, none open | **3,485 / 0**, none open |
 | *the same, before section 2c* | 7,171 / 0 | 197,081 / 92, 389 open | 3,468 / 1, 42 open |
 | replays 1-600 (pre-3.16), *scored against `lastHitBy`: see below* | 2,597, none left open; on a thrown fighter 1,181, none | 92,310 / 0, none open; on a thrown fighter 109 / 0 | 647 / 0, none open; 768 with no truth, none left open |
-| **the older replays**, all 4,159 (pre-3.16), *scored against `lastHitBy`: section 3, "The older replays' harness takes every hit"* | 17,099, none left open, the 13 breakouts answered as damage nobody dealt; on a thrown fighter 9,370, none | **631,719 / 0, none open**; on a thrown fighter 952 / 0 | **4,583 / 0, 1 open**; 4,733 with no truth, none left open |
+| **the older replays**, all 4,159 (pre-3.16), *scored against `lastHitBy`: section 3, "The older replays' harness takes every hit"* | 17,099, none left open, the 13 breakouts answered as damage nobody dealt; on a thrown fighter 9,370, none | **631,719 / 0, none open**; on a thrown fighter 952 / 0 | **4,584 / 0, none open**; 4,733 with no truth, none left open |
 | **the second set**, `D:/Slippi/2026-10`, *297 games, every one recorded: see below* | **1,802 / 0 — 100.00%**, none open | **50,374 / 0 — 100.00%**, none open | **749 / 0**, none open |
 | ~~games 1700-1999~~ *historical* | 1,628 / 0 | 42,767 / 19 | 827 / 2, 20 open |
 | ~~games 2100-2800~~ *historical* | 3,807 / 2 | 114,624 / 60 | 2,042 / 1, 39 open |
@@ -184,6 +184,19 @@ replays' labelled 631,718 → 631,719 / 0 and flinchless 4,568 → 4,583 / 0, 1 
 second set's flinchless 748 → 749 / 0 — and b7 the older replays' broken-flinchless left open 1 → none. Made the default
 (2 Nov 2026); `SDS_NO_SECOND_HIT_THROW_MOVE=1`, `SDS_NO_SECOND_HIT_SHIELD_LANDED=1` and
 `SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1` turn them off.*
+*20220616T152757 f7350 is read since (2 Nov 2026; 2e, "A phantom tie narrowed by the record that had to speak —
+shipped"): of its two fits, the Marth's half is ruled out by his own record — his last change a landing on the victim
+alone at f7213, and nothing since that could have been a landing of his on anybody else, so a half of his on f7350, in a
+damage state, would have written move id 1 (`ftColl_800763C0` at 598987c) where his record stood at (10, 1) — and the
+Fox, the one fit left, is credited by exact damage, P0, as `lastHitBy` has it; an answer by elimination, built as
+`phantom-tie-landed`. Arm b8 (2 Nov 2026, that switch on, every scored set against b7; `.cache/full-b8`,
+`.cache/full-new-b8`, `.cache/precision-*-b8.txt`, totalled in `.cache/debug/b8/totals.txt`) measured
+the older replays' labelled-flinchless 4,583 / 0, 1 open → 4,584 / 0, none open, f7350 the one answer changed, every
+other count as b7's; the table's cell is b8's. Every other answer file is byte-identical and both recorded sets'
+summaries are b7's but for their timing line, so no hit of any scored set is wrong or left open — every cell of the
+current rows none wrong and none open, the row before section 2c and the two historical rows
+kept as they were measured — and the end goal's item 2 holds ("The end goal", below). Made the default (2 Nov 2026);
+`SDS_NO_PHANTOM_TIE_LANDED=1` turns it off.*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -396,6 +409,16 @@ than the one written here before.
    of the twelve are answered right, every reading made the default. The one left is 20220616T152757 f7350, off the gate
    over 3000-5356, a phantom's half that a Fox's back aerial and a Marth's down tilt both fit; the verifier's lead to
    choose between them, the Marth's own `lastAttackLanded`, is not built. The two scored sets stand at b4 as they stood.*
+   *And f7350 since (2 Nov 2026; 2e, "A phantom tie narrowed by the record that had to speak — shipped"): the lead
+   built, each fit's last victim (`x2094`) inferred backward off his own record, with no hitstun bit and no order of the
+   fighters' steps — the Marth's half ruled out because his record had to speak and stood, the Fox the one fit left,
+   P0 by exact damage, by elimination. Arm b8 measured f7350 open → P0 and no other answer changed; the older
+   replays' labelled-flinchless left open 1 → 0, 4,583 / 0, 1 open → 4,584 / 0, none open. So, by
+   `scripts/diff-answers.mjs` over every answer folder and both `-offgate` pairs, no scored hit is wrong or left open —
+   in the main collection, the second set, and the older replays' four ranges, on
+   the gate and off it — and this item holds: every scored hit answered right by the rules alone, blinded, none open,
+   as it held at b3 before the older replays' harness took every hit. The hits item 1 leaves unscored stand as it gives
+   them. Made the default (2 Nov 2026); `SDS_NO_PHANTOM_TIE_LANDED=1` turns it off.*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -704,6 +727,11 @@ multi-contributor model rather than a veto.
   `ftColl_800763C0` writes on the attacker; over 8,035 hits in replays 1801-1840 the
   attacker's moved on 2,872 and the victim's on 70. The pointer beside it, `x2094`, is
   still unrecorded, so the conclusion stands.
+  *Read in part since (2 Nov 2026; 2e, "A phantom tie narrowed by the record that had to speak — shipped"): still
+  unrecorded, `x2094` is inferred backward off a fighter's own record where his last change was a landing on one
+  victim alone and nothing since could have been a landing of his on anybody else — empty or that victim, whatever was
+  cleared between (`phantomHalfUnwritten`); a census's forward rebuild of it is not good enough to gate on (that
+  section, C9).*
 - **One correction to the first pass.** It reported `damageFits` as the strongest
   evidence that the data favours the wrong player, 30 against 12. Most of that gap
   was the probe own fault: 22 of the 30 have the truth in a hitstun state, so it
@@ -853,6 +881,11 @@ throw push — shipped"), answered P0 by exact damage in scratch once the stale 
 f10859 (`.cache/debug/stale2-fix/check-S123-final-offgate.txt`): arm b7's ledgers (`node scripts/older-residue.mjs b7`,
 `.cache/older-b7/` and `.cache/older-offgate-b7/`): no labelled hit wrong or open on the gate, one labelled-flinchless
 hit open of 4,584, 20220616T152757 f7350, and no broken hit left open of 14,103.*
+*And f7350 is read since (2 Nov 2026; 2e, "A phantom tie narrowed by the record that had to speak — shipped"), answered
+P0 by exact damage in scratch once the Marth's half is ruled out by his own record, which had to speak and stood
+(`.cache/debug/f7350-fix/check-build-summary.txt`); arm b8's ledgers (`node scripts/older-residue.mjs b8`,
+`.cache/older-b8/` and `.cache/older-offgate-b8/`) show no labelled hit wrong or open on the gate or off it (4,584
+flinchless, 952 thrown), and no broken hit left open of 14,103 — the older replays' residue empty.*
 
 Read in the older residue, not built (24 Oct 2026). 20220602T184139 f10119 (noFreeze): a Donkey Kong carrying a Captain
 Falcon on his shoulders was hit by his teammate's forward aerial, 5.70, and the Falcon took 3.00 unfrozen, `lastHitBy`
@@ -2957,6 +2990,11 @@ probe counts them: at 5 to 8, replacing fits 1,774 and combining 2; at 9 to 14, 
 10 and 11 frames. So the count skips hitlag — `x2219_b5` being the hitlag flag is inferred from
 that, not a name the decomp gives — and the probe's count runs one short of the game's 10, which is
 not traced.
+*Read off the code since (2 Nov 2026; 2e, "A phantom tie narrowed by the record that had to speak — shipped", D4, the
+verifier standing it): `x2219_b5` is the freeze flag — `Fighter_UnkRecursiveFunc_8006D044` sets it as
+`Fighter_procCollResolve` sets hitlag, and `Fighter_8006D10C` clears it from `Fighter_procHitlag` as `x195c` runs out
+(`ft/fighter.c` L2756, L2799, L2985-2996 and L1416-1425 at 598987c), on a grab partner too. The count's one short is
+still not traced.*
 
 **What is left** (291, by the move the record's attacker was in): Luigi's Cyclone (`SpecialLw`,
 357), 34, a few percent over every hitbox of its own — not read; Fox's Firefox (354), 27, the
@@ -6806,6 +6844,13 @@ game's, and nothing reads it.
 > counted it down only on the victim's unfrozen frames (`.cache/debug/x2094-emulation.mjs`, read 29 Oct 2026): the
 > simplification is this paragraph's, not the rebuild's. "A Vanish that lands on nobody leaves its owner's record
 > standing", below, reads it.
+
+> **Superseded in part (2 Nov 2026; "A phantom tie narrowed by the record that had to speak — shipped", below, the
+> census's C10, the verifier standing it).** The rebuild's own step is off by one on freezes: it reads a fighter at
+> hitlag 1 on the post before as frozen, where `Fighter_procHitlag` (priority 0) unfreezes him before
+> `Fighter_procAnim` (1) runs his step on the frame, and it always steps the victim before the attacker
+> (`x2094-emulation.mjs` L27 and L48-52, against `ft/fighter.c` L1415-1424 at 598987c). So "the simplification is this
+> paragraph's, not the rebuild's" is wrong in that part. That the off-by-one explains its 552 misses is not measured.
 
 **Built:** a push for a shooter not pushed on the frame and not frozen afresh, whose `lastAttackLanded` turned to a
 shot's move, one of whose shots of that move vanished on the frame within `VANISHED_PROJECTILE_RADIUS` of a fighter
@@ -11221,6 +11266,9 @@ this section), its half credited to the Falco: P1 by `unlisted-shot-tip` at arm 
 shipped", after this section): the Sheik's tip on f10932, hidden inside the Mario's own landing freeze, credited by
 exact damage once the stale table pushes her forward throw at f10859 — P0 by exact damage at arm b7
 (`.cache/answers-older-b7-offgate`).*
+*And f7350 since (2 Nov 2026; "A phantom tie narrowed by the record that had to speak — shipped", after this section):
+the Marth's half ruled out by his own record, which had to speak and stood, the Fox the one fit left — P0 by exact
+damage at arm b8, `.cache/answers-older-b8-offgate`.*
 
 **Batch W: the stale table's walk order, and the six hits on a sleeping Jigglypuff.** Four readings off two of the
 investigation's groups (`.cache/debug/inv4-result/stale-walk-order.json` and `sleeping-puff.json`): the walk order that
@@ -12106,6 +12154,10 @@ answer the first two; the other three stay open (below).*
 > its tip came on f10932, five frames into the freeze of the Mario's own landing begun on f10927, and overwrote that
 > freeze's countdown with its own 4, the freeze's first frame being his landing's.
 
+*The other three are answered since, each by a reading of its own ("Left open by both", below): f8818 by
+`unlisted-shot-tip` (1 Nov 2026), f10936 by the stale table's missed throw push (2 Nov 2026), and f7350 by
+`phantom-tie-landed` (2 Nov 2026), P0 by exact damage at arm b8.*
+
 **What a tip does, read.** A fighter's hitbox that meets a hurtbox inside `ftCommonData` x7A8 logs half the hit's
 damage (1 where that truncates to 0), freezes the victim by its whole number and moves the victim's `lastHitBy` to the
 tipper with no damage (`ftColl_80076ED8`, then `ftColl_8007A06C` → `ftColl_8007861C`, `ft/ftcoll.c` at doldecomp/melee
@@ -12311,6 +12363,8 @@ answered, and none of their leads built. *f8818's lead is built since (1 Nov 202
 made, tipped and spent on a shield inside one frame — shipped", below).* *And f10936's two things not read are read
 since, its stale table's missing push found and built (2 Nov 2026; its bullet's note, and "A tip hidden inside its
 victim's own freeze, and the stale table's missed throw push — shipped", below), answered P0 by exact damage at arm b7.*
+*And f7350's lead is built since (2 Nov 2026; its bullet's note, and "A phantom tie narrowed by the record that had to
+speak — shipped", below), answered P0 by exact damage at arm b8: none of the three is left open.*
 - *20220616T152757 f7350*, over replays 3000-5356, labelled-flinchless: a Fox took 4.50 as his freeze ran out, his
   `lastHitBy` 0. The freeze began on f7346, 4 without damage, his `lastHitBy` turning 2 → 0. On that frame the other
   Fox, P0, landed his back aerial (67, counter 4) on his own teammate, the Marth, for 15.00, both freezing 8, and tipped
@@ -12328,6 +12382,15 @@ victim's own freeze, and the stale table's missed throw push — shipped", below
   hitstun, so the Fox's record is silent either way. A lead, not built or costed: `x2094` is not in the replay and would
   have to be inferred from each candidate's landings and their victims' hitstun. The investigation asked instead whether
   a rule should read the geometry; none does.
+  *Superseded in part, and the lead built (2 Nov 2026; "A phantom tie narrowed by the record that had to speak —
+  shipped", below): the lead stands, checked off the posts by that investigation's verifier — the Marth's last record
+  change f7213, on the victim alone, no third fighter hurt after it (only the Marth himself, on f7346), his half's write
+  1 where his record stood at (10, 1). Two parts of it are corrected there. "The Fox's record is silent either way"
+  holds only because the Fox's own record turned 11 → 15 on f7346 by the empty branch, his `x2094` the Marth from then
+  (D8): had it held the victim going into f7346, his half would have written his back aerial, 15. And `x2094` is
+  inferred not from the victims' hitstun but backward off each candidate's own record — his last change a landing on
+  this victim alone, and nothing since that could have been one on anybody else. Built as `phantom-tie-landed`; P0 by
+  exact damage at arm b8.*
 - *20221212T160831 f8818*, over replays 0-600, broken-flinchless: a Fox in GuardOn (178) took 1.00 as his freeze ran
   out, his `lastHitBy` turning 1 → 6 on the frame. The freeze began on f8815, 0 → 3, without damage, the field standing
   at 1, the Falco's. No fighter's hitbox fits. *The investigation's reading, supported and not established* (its claim
@@ -13198,6 +13261,10 @@ L46-64) — against the table's phantom branch, which pushed the move from when 
 Built as `phantom-push-live-move`, below. And on an airborne half `lastHitBy` still names the tipper as the half lands,
 so a rule reading T would be scored by the older replays' harness, which masks `lastHitBy` on the landing frame alone,
 against its own signal (C14).
+*Read since (2 Nov 2026; "A phantom tie narrowed by the record that had to speak — shipped", below, the verifier's R8):
+"moved" here is `lastAttackLanded` alone (`f10936-census/lal-timing.mjs` L28-31), so a half whose write showed only in
+`currentComboCount` counts among the 270 that did not move — 7 at least, found among the 58 of the 270 that section's
+rules reader picked out; the combo count over the rest of the 270 was not read.*
 
 **The stale table's 0.98: the Sheik's forward throw at f10859** (R7, R8, D13; the verifier's `sheik-queue.txt`,
 `inject.mjs`, `inject-*.txt`, `figures.txt`). With the slot weights 0.09 down to 0.01 (`SLOT_VALUES`), one
@@ -13420,6 +13487,11 @@ differ).
 - The object order. Which fighter's procs run first within a priority is not read; `lastAttackLanded` says a half
   pushed for a tipper hurt on the landing frame read the frame before's move 192 times in 194 turns, while the port
   order splits 11 and 11 on the pummel releases among them — why, if the order is the object list's, is not read.
+  *Counted since, not read (2 Nov 2026; "A phantom tie narrowed by the record that had to speak — shipped", below,
+  C2): a census's forward rebuild of `x2094` agrees with the record far better stepping the fighters in port-ascending
+  order — of about 562,000 credited melee landings the model called permitted and visible (of about 688,000), 188 false
+  "permit" calls ascending against 1,157 descending — inferred from the counts, `pl/player.c`'s slot loop not traced;
+  it leaves the 11-and-11 split above unexplained, the turns going the same way whichever port came first — not read.*
 - `ftCo_800DE2F0`'s caller, which the build did not read (its switch-1 note says so): this document has it,
   `ftCo_8008EC90` (2e, "A holder knocked into a damage state unhurt was not credited", read at 79b13a3), not re-read at
   598987c.
@@ -13453,6 +13525,307 @@ differ).
   and f4222, not re-read by the verifier.
 - Each second-hit switch alone after `shotOrState` through the probe (the pair's re-run gave the same 14); and the
   phantom census, a sample — the whole-collection scan counted readings, not misses.
+
+### A phantom tie narrowed by the record that had to speak — shipped
+
+*2 Nov 2026, from the residue "The older replays' new residue, read — shipped" left (its "Left open by both: the
+residue's other three phantom halves", the f7350 bullet).* 20220616T152757 f7350 (walk 4548), over replays 3000-5356,
+off the gate, labelled-flinchless (no attack-instance record): a Fox, P1, took 4.50 as a freeze ran out, and no rule
+answered it in arms b4 to b7 — b7's off-gate row victim 1, truth 0, no answer and no method
+(`.cache/answers-older-b7-offgate/answers-precision-3000-5356.json`), b4's the same (R1). The freeze had begun on
+f7346, 4 without damage, his `lastHitBy` 2 → 0, as the other Fox, P0, landed his back aerial (67, counter 4) on his own
+teammate the Marth, P2, for 15.00 and tipped P1 with its 9: half of 9 at 1.00 is 4.50. `phantomExactFits` fits the Fox
+and the Marth, {0, 2} — the Marth hurt on f7346 and read at his down tilt (57) one step on from counter 7, whose 9 at
+1.00 halves to 4.50 as well (`phantomCandidateReads`) — and `resolveViaPhantomExactDamage` needs one fit; every rule
+after it gives nobody (R2, R3). `narrowExactTie`, which narrows exact damage's ties by the record, cannot be called
+there: the phantom path builds no `fitsBy`, so both its tests refuse, and its one narrowing takes the fit whose record
+turned, which neither did (R6). The bullet left the verifier's lead: the Marth's own `lastAttackLanded`, standing at 10
+where a half of his would have written his move then. A read-only investigation of 2 Nov 2026 took it from three sides
+— the decomp (`.cache/debug/f7350-result/decomp.json`; scratch in `.cache/debug/f7350-decomp/`), a census of every
+phantom's half in both collections off the frame cache (`census.json`; `f7350-census/`) and the rules that leave it
+open (`rules.json`; `f7350-rules/`) — and a verifier tried to refute every claim (`verdict.txt`; `f7350-verify/`),
+re-fetching the decomp by `gh api` (`ft_0763.c`, `ftcoll.c`, `fighter.c` and `ftCo_Damage.c` md5-identical to the
+readers' copies) and loading the frame cache for f7350's game, for 20230104T161957 and for every half of the census. By
+its verdict D1-D12 stand (D4 with an addition, below; D2 as far as it re-read it, not the three ftCommon callers nor
+the shield and clank functions; D12 read, not measured); C1, C7, C8 and C10 stand, and C2 as inferred, not read; C3
+stands within its scope, the halves with a truth, one half without one disagreeing; C5 is consistent with what it
+found; C6 stands, weakened in one respect; C9, R8 and R12 are weakened, and R9 weakened and largely answered (each
+below); R1, R2, R4, R6, R7, R10 and R11 stand, and R3 is supported, its per-rule reasons not re-run; R13, the turn leg,
+is not needed; C4 and R5 were not re-checked. A claim's letter and number below are the verifier's: D the decomp
+reader's, C the census's, R the rules reader's, each its file's order. The decomp is doldecomp/melee at 598987c
+throughout but for C2's reading of `gobjproc.c` and `pl/player.c`, at 79b13a3, and Slippi's recording code
+project-slippi/slippi-ssbm-asm at e03af7f3 (GPL-3.0; read, nothing of it committed). The rule was built behind a switch,
+off; reviewed, "sound-with-fixes", five findings and no error; fixed, four applied and one as a comment
+(`.cache/debug/f7350-result/built.txt`, `review.txt`, `fixed.txt`; scratch in `.cache/debug/f7350-build/`,
+`f7350-review/` and `f7350-fix/`).
+
+**What writes a fighter's record** (D1, D2, D7, D9; `ft/ft_0763.c` L12-35, `ft/ftcoll.c`, `ft/fighter.c`).
+`ftColl_800763C0(attacker, victim, id)` writes the attacker's `lastAttackLanded` (`x208C`) and `currentComboCount`
+(`x2090`) by his last victim, `x2094`: nothing where the attacker is the victim; where `x2094` is empty, `x208C` = id,
+`x2090` = 1 and `x2094` = the victim — the empty branch; where it is this victim, `x2090` one up where id is not 1 and
+`x208C` is already id (`x2092` set to `ftCommonData` x4D8 once `x2090` reaches x4C4, neither read off the disc), else
+`x2090` = 0 and `x208C` = id — the victim branch; and where it is anybody else, nothing, all three standing. So move id
+1 is never a repeat: a landing at 1 on the same victim zeroes the count. It is reached only beside a push.
+`ftColl_8007891C` — a fighter's full hit (`ftColl_80076ED8`, ftcoll.c L533, inside the gate beside the damage log, L481,
+on the victim's `x1988`, `x198C` and `x221D_b6`, fields the decomp leaves unnamed, which the review reads as
+invincibility), a tip's half (`ftColl_8007BE3C`, L3105), `ftCo_Throw`, `ftCo_Thrown` and `ftCo_CaptureCut` — runs
+`plStale_UpdateStaleMovesFromFighter` and then `ftColl_80076444` with the attacker's live `x2068`; `ftColl_80078998` →
+`ftColl_8007646C` passes an item's own attack id, for an item a fighter owns (L1092, and the half's item branch, L3108).
+A shield hit (`ftColl_80076CBC`), a clank (`ftColl_8007699C`) and a grab (`ftColl_80078754`, which writes the victim's
+`lastHitBy` alone) never reach it (the callers by gh code search of the default branch, 2 Nov 2026, and the review's the
+same). `x2068`, the id a half writes, is the state's move id: `Fighter_ChangeMotionState` sets it from the new state's
+`move_id` (`ft_800890D0`, fighter.c L1200, its only caller by gh code search), `Fighter_Spawn` to 1 (`ft_800890BC`,
+L525), and `ft_800892A0` re-sets it as it stands with a new instance (ft_0881.c L385; the review's finding 4) — 1 in
+every common damage state, 75-91 (`src/data/move-ids.json`).
+And a teammate's hit writes it (D7): teammates' boxes are tested only where it is not a team game, friendly fire is on,
+the attacker's `x2225_b4` is set or the teams differ (`ftColl_80078C70` L1422-1428, `gm/gmvs.c` L181-219, the variable
+names the decompilers' guesses), and past that nothing on the full-hit path asks the team — that friendly fire was on
+in this game is inferred from the Marth taking 15.00.
+
+**Where `x2094` is set and cleared** (D3-D5, D11). Set there alone, and only from empty. Cleared by three functions:
+`ftColl_800764DC`, in the holder's own step, once the fighter it holds has the hitstun bit clear and its `x2098` at 0;
+`ftColl_800765AC`, as a fighter is unloaded (`Fighter_Unload_8006DABC`, fighter.c L3102), on every fighter whose
+`x2094` points at it; and `Fighter_UnkInitReset_80067C98` (fighter.c L415-419), which zeroes `x208C`, `x2090`, `x2094`
+and `x2098` and clears the hitstun bit — run by `Fighter_Spawn` from `Fighter_Create`, by the respawn (`ftCo_800D4FF4`,
+`ft_0D4D.c` L110), by `ftLib_80087140`, and by `ftCommon_8007EFC8` on the fighter a Zelda's or Sheik's transform swaps
+in (ftcommon.c L1260-1274). Nothing in a grab, a death state or the victim's death writes it (a gh code search for
+`x2094` finds `ft_0763.c`, `types.h` and `fighter.c` alone, the verifier's the same). `ftColl_800764DC` runs in
+`Fighter_procAnim` (L1688) only for a fighter not asleep (L1450) and not frozen (`x2219_b5`, L1662), and in it a
+fighter counts down his own `x2098` and then clears his own `x2094`. `x2219_b5` is the freeze flag, read off the code
+(D4; 2c had it inferred): `Fighter_UnkRecursiveFunc_8006D044` sets it (L2756), called by `Fighter_procCollResolve` as
+it sets hitlag, and `Fighter_8006D10C` clears it (L2799) from `Fighter_procHitlag` as `x195c` runs out — the two
+carrying it to a grab partner as well (`x1A5C`, `x2219_b7`), so the census's step test below is not exact for a grab
+partner (the verifier's addition). The hitstun bit is `x221C_b6`, flags byte 4, `0x02`: byte 0x221C, which Slippi
+copies to the post-frame (`SendGamePostFrame.asm` L134-160) and `src/replayFlags.mjs` keeps in `post.stateFlags`;
+`x2094`, `x2098` and `x2219` are not recorded, and the recorder's "isHitlag" bit is the decomp's `allow_sdi`,
+`x221A_b2` (D11). It is set on entering a damage state (`ftCo_8008DCE0`, `ftCo_Damage.c` L423) and cleared as the
+hitstun count runs out (`ftCo_8008F744`, L843-857, from the damage states' anim callbacks) or on a state change made
+without `Ft_MF_SkipHitStun` (fighter.c L1035-1038), each clear setting `x2098` to `ftCommonData` x4CC, 2 off the disc
+(CLAUDE.md; not re-read). The procs run by priority — hitlag 0, anim 1, attack collision 13, collision resolve 14
+(fighter.c L899-913) — so a frame's clearing step comes before its collisions (D4, D5).
+
+**A tip's half writes once, as it lands, with the move live then** (D6, R7, R8). On the tip's frame T,
+`ftColl_80076ED8`'s tip branch (ftcoll.c L409-447) logs half the damage and never calls `ftColl_8007891C`: nothing is
+written to the tipper's `x208C`, `x2090` or `x2094`, and `x2094` is not read. `ftColl_8007AB80`, through
+`ftColl_8007A06C`, takes the largest-knockback tip and from that one entry writes the victim's `lastHitBy`
+(`ftColl_8007861C`) and stores its object in `x1894` and its half in `x1898` (L2392-2461; "The older replays' new
+residue, read — shipped", "What a tip does, read"). On the landing frame L, `Fighter_procCollResolve` runs the half out
+(fighter.c L2844-2849): `ftColl_8007BE3C` → `ftColl_8007891C(x1894, victim, x1898)` → `ftColl_800763C0` with that
+object's `x2068` and `x2094` as they stand on L, after L's own clearing step. So one fighter's record alone can move by
+the half — the one `lastHitBy` named on T, which is why that field on the freeze's first frame is the answer itself —
+and it moves to his move on L: 1 for a tipper put in a damage state since. The f10936 census bears it out: where the
+tipper's move id differed between T and L, the `lastAttackLanded` that moved on L took L's, 10 of 10 ("A tip hidden
+inside its victim's own freeze, and the stale table's missed throw push — shipped", C13). Off that census's raw records
+(`f7350-rules/speak-by-id.mjs`, `speak-by-id.txt`), of its 1,121 halves the 786 whose tipper's `lastAttackLanded` moved
+on L took the write the model predicts: 772 the fighter's live id — 763 by the empty branch, 7 by the victim branch, 2
+by the empty branch beside a landing of his own on L — and 14 an item's own id, 18, 19 or 20, through
+`ftColl_8007646C` (items inferred from the ids, not read). The verifier weakened R8: that census's "moved" is
+`lastAttackLanded` alone (`f10936-census/lal-timing.mjs` L28-31), so a write that shows only in the combo count was
+counted as standing — 7 of the 58 below.
+
+**f7350, read off the posts** (D8-D10, C7, R11; the verifier's `f7350-verify/look-7205-7352.txt`, every fighter's
+state, hitlag, hitstun bit, record and `lastHitBy` over f7205-f7352). The Marth's last record change before the tip was
+f7213: his forward smash (60) on P1, the victim, for 14.00, `lastAttackLanded` 20 → 10, `currentComboCount` 1, nobody
+else hurt. From f7214 to f7345 nobody took damage, and on f7346 only the Marth; no fighter's `lastHitBy` turned to him
+over f7214-f7350; he was never thrown or holding anybody and lost no stock; he left the forward smash on f7259 and never
+re-entered a state of move id 10. So his `x2094` on f7350 was empty or P1, whatever was cleared between, and a half of
+his landing then — in DamageFly (88, move id 1) since f7346, unhurt on f7349 and f7350, his freeze counting 5 → 4, not
+fresh — would have written (1, 1) or (1, 0). His record stood at (10, 1): his half did not land. (The decomp reader's
+two caveats — a landing of his on a third fighter after f7213 that moved nothing, and his down tilt landing in full on
+somebody on f7346 — are the third-fighter checks just listed.) The Fox's record turned 11 → 15, `currentComboCount` 1,
+on f7346 itself: the empty branch, his `x2094` the Marth from then, and the Marth's hitstun bit is set from f7346
+through f7352, so a half of the Fox's on f7350 writes nothing and his record's silence says nothing. The bullet's "the
+Fox's record is silent either way" held only on that condition (D8): had his `x2094` held the victim going into f7346,
+the landing on the Marth would have written nothing and his half would have written his back aerial, 15; the posts
+decide it. The stale table cannot separate them either: the Marth's 1 pushes nothing, and the Fox's back-aerial
+instance was pushed on f7346 (D10, `pl/plstale.c` L39-64; his instance unchanged since inferred from his freeze). Left:
+P0, as `lastHitBy` has it — an answer by elimination, right only where `phantomExactFits` holds the tipper, as every
+phantom answer rests on it; the geometry reader putting only the Fox's 9 at contact (the bullet's `out-geometry.txt`)
+corroborates it.
+
+**The census: 1,746 halves, and where the record speaks** (C1-C10; `f7350-census/summary/summary.txt`, `extra.txt`,
+`multi-fit.json`; the verifier's recounts off `full-*.json`). Every doubles game of both collections off the frame
+cache, 5,654 (5 skipped, no hitlag field), through a copy of src at 86ee32c adding one export line: 1,746 phantom halves
+in 1,469 games, 1,688 where the freeze runs out and 58 of the phantom-timer shape; 1,183 with a known tipper, 498 from
+the record and 685 from a labelled `lastHitBy`, 1,177 of them not an Ice Climber and read. The census inferred `x2094`
+forward, in scratch, off the decomp: set on each landing, read off its victim (a fighter hurt whose `lastHitBy` names
+another port); cleared at the holder's own step on a frame whose post before reads hitlag ≤ 1 and the flags not asleep,
+once the victim's hitstun bit is off and its `x2098` has counted 2 to 0 on its own steps; reset on Rebirth or a
+character change; the fighters stepped in port order both ways, ascending and descending, in three variants (plain;
+assist, reading each attacker's own earlier record; wide, any fighter hurt on a frame the record moved a possible
+victim).
+- (a) Under ascending order, on the 1,059 clean halves — no item of the tipper's within 60 units of the victim, no other
+  landing of his on L — the prediction never disagrees with the record: plain, a write permitted and visible moved on
+  794 of 794, one forbidden stood on 154 of 154, one permitted and invisible stood on 103 of 103, 8 undecided (the
+  verifier's recount: 7 maybe, 1 visibility unknown); by `lastAttackLanded` alone, a predicted turn turned on 687 of
+  687 and a repeat stood on 210 of 210. Descending disagrees 4 times. The repeat rule is needed: `lastAttackLanded`
+  alone, with no repeat rule, drops the true tipper on 211 of the 1,059 (C4, not re-checked).
+- Beside an item of the tipper's, 18 halves (plain; 16 under assist and wide) are permitted, visible and stood (C5): 12
+  fit an invisible write under the item's own id, the id inferred from the character and the standing value, not read
+  off the item, a standing 18 (a Blaster or a needle) or 19 (a Samus missile) with count 1, and 6 do not —
+  20230111T143413 f9301, 20230116T014813 f5296, 20221223T152757 f3589, 20220510T153608 f2669, 20230110T213425 f2361
+  and 20220630T003326 f10665.
+- (b) Two fits or more on 4 halves of 1,746 — fit counts 0 on 198, 1 on 1,544 and 2 on 4, recounted by the verifier
+  (C6): f7350, {0, 2} → {0}, truth P0, open at b7; 20230107T205727 f7411, {0, 1} → {0}, truth P0, P0 at b7 by the
+  contested signature; 20220615T224433 f258, {1, 2} → {2}, truth P2, P2 at b7 by move timing; and 20230102T164525
+  f2672, {0, 1}, both forbidden and unchanged, truth P1, P1 at b7 by the phantom rule. The verifier: under strict
+  backward gates only f7350 narrows; f7411 and f258 narrow only under the census's forward model, their fits' last
+  writes having been on other fighters.
+- (c) The cost (C8): of the 1,002 single-fit halves with a truth, the fit the truth on 1,001, the reading drops the
+  true tipper on none under any ascending variant, where descending would drop 2 (20221222T143731 f4218 and
+  20221222T171042 f456); over all 1,177 known tippers taken as fits, none with the item guard and 16-18 without, every
+  one beside an item.
+
+Port-ascending order (C2) is inferred from the counts, not read: over about 688,000 credited melee landings (one to its
+frame, by a fighter not an Ice Climber, the attacker frozen afresh and unhurt; plain): of the about 562,000 it called
+permitted and visible, the record did not show 188 ascending (0.033%) against 1,157 descending (0.206%); of the about
+45,300 it called forbidden, it showed 45 against 488 (`f7350-census/summary/summary.txt`, GLOBAL);
+`HSD_GObjProc_QueueProc` orders procs by the object list and `pl/player.c` creates the fighters slot by slot (both read
+at 79b13a3), but the slot loop's order is not traced. The rule built depends on no order (the verifier). Those 188 false
+"permit" calls are, by the census's own reading, an upper bound on the forward model's dangerous error; from up to 40
+samples a class it called them mostly not `x2094` errors but throws (state 219, the landing probably a thrown body's,
+writing the flyer's own record) and clanks into ReboundStop (237, the id read off the rebound state) (C9). The verifier,
+tallying all 188, weakened that: 59 are throw states; 40 changed state on the frame (237, 360, 365, 369), the id read
+off the wrong state; and 89 are same-state misses, 27 where the census inferred the victim and 62 where it inferred
+empty — two of the 62 read off the posts, each fitting a landing the census cannot see, a thrown body's own (a 1
+standing while in DamageFly) and an uncredited hit on a third fighter, both inferred. So the forward model is no gate.
+And the earlier rebuild, `.cache/debug/x2094-emulation.mjs` ("A shot as the second of two hits on one frame"), is off by
+one on freezes — it reads a fighter at hitlag 1 on the post before as frozen, where `Fighter_procHitlag` unfreezes him
+before `Fighter_procAnim` on the frame — and always steps the victim first (C10, read off the script against fighter.c
+L1415-1424; that this explains its 552 misses is not measured).
+
+**The 58 standing speakers** (R9). Among the f10936 census's 270 halves whose tipper's `lastAttackLanded` stood on L,
+the rules reader found 58 where the id alone says the half's write would show under both branches
+(`f7350-rules/speak-by-id.txt`): any left unexplained would show the model incomplete. Joined against this census by
+the verifier (`f7350-verify/join58.txt`, `join58b.txt`): 41 the tipper's `x2094` holding another fighter by the
+census's forward inference; 7 moved after all, by the combo count; 8 an item of the tipper's beside the victim; 1 an
+Ice Climber; and 1 unexplained, 20230104T161957 f10024, unlabelled — its tipper a Jigglypuff, P2, the victim's
+`lastHitBy` turning to her on T, whose last write was a pummel on the Yoshi she held on f10018 (14 → 52), knocked loose
+on T: the verifier's leading hypothesis an uncredited second pummel landing on T, invisible at 52, the held fighter in
+hitstun then blocking the half — inferred, not checked. The strict gates below drop none of these true tippers.
+
+**The verifier's own reading of the drop** (`f7350-verify/grule.mjs`, `run6.mjs`; `gsum.txt`, `cmp-census.txt`). Each
+candidate's own history read backward — no hitstun bit, no order of the fighters' steps, no step model — under gates
+stricter than R12's sketch (its S4, S5 and S6 tightened, and an item gate on items listed T-1 to L, the item-making
+move left out of the scratch), over every census half, 1,746 in 1,469 games, six shards, 225 s. The drop fires exactly
+once: the Marth at f7350, {0, 2} → {0}, the truth. Of 1,183 true tippers none is dropped; where the gates say a true
+tipper's record must speak, it moved exactly as one branch predicts on 248 of 248 (196 the empty branch, 52 the
+victim's); nothing is dropped on a single-fit half or on a half with no truth. Where the gates say a record speaks, the
+census's forward model says "permit" on 385 of 386, the other "maybe" (20221123T134600 f1472). Not recommended, and
+not built: the turn leg, crediting a fit whose record turned on L as one branch predicts (R13; on f7411 the truth
+turned exactly so, 20 → 1, but b7 already answers it, and its false credit was not measured); and the census's forward
+hitstun model as a gate.
+
+**Built: `phantom-tie-landed`** (`phantomTieNarrowed`, `phantomHalfUnwritten` and `tieBusy` in
+`src/resolveAttacker.mjs`, whose comment states the reading gate by gate; the builder's `built.txt`). Asked by
+`resolveViaPhantomExactDamage` and `resolveViaPhantomTimer` wherever `phantomExactFits`, unchanged, fits two or more,
+their methods kept, `exact-damage` and `phantom-timer`. A fit is dropped only where he passes every gate, the write
+would show, and his record stood from L-1 to L; it answers only where one fit is left, never empties the set — every fit
+dropped leaves the tie open — and never reads the victim's `lastHitBy` on T through L. The gates, each with its reading:
+- *Unreadable, the fit kept*: an Ice Climber, or a character not known; absent on any frame T-1 to L; hurt, frozen
+  afresh or in a new state on L, his `x2068` one the resolve pass could change; no move id or no record on L.
+- *The item gate, kept*: an item of his listed on any frame T-1 to L, or his post on T-1 or T in a move that makes one
+  (`makesItemIn`) — an item's half writes the item's own id (R8's 14, C5), and an item made and freed inside the tip's
+  frame is never listed (the verifier's tightening); T-1 read as well as T (the builder's), as
+  `resolveViaUnlistedShotTip` reads it, `Fighter_procInput`, priority 3, able to leave the state the script, priority
+  1, made the item in.
+- *The thrower gate, kept* (the builder's): the thrower (`throwerOf`) of another player on T, whose body's tip is
+  fitted to him and whose half, by D12's reading of `ftcoll.c` L439-442, writes the thrower's record under his live
+  move (read, not measured).
+- *S3*: u, his latest record change before L, walked back to the game's first frame; one on T or later keeps him, his
+  half's write not told from that frame's.
+- *S4*: on u the victim hurt with `lastHitBy` naming him — read before T, as `tieFitSpent` reads it — and no other
+  fighter, player or follower, hurt at all; or u a reset, `x2094` known empty: his entry into Rebirth (12, off
+  ftCommon's motion-state enum at 598987c; f7350's own Sheik, P3, (12, 1) → (0, 0) on f7210), a transform
+  (`ftCommon_8007EFC8` → `Fighter_UnkInitReset_80067C98`, the review's finding 5; 20230102T173410 P0, (14, 1) → (0, 0)
+  on f4122 as Zelda became Sheik), or no change at all before L.
+- *S5*: on no frame after u through L another fighter hurt while their `lastHitBy` names him, while he froze afresh, or
+  while an item of his was listed or his post on that frame or the one before stood in a move that makes one (the
+  review's finding 2: a projectile does not freeze its owner, so its landing shows nowhere else); no other fighter's
+  `lastHitBy` turning to him; and the victim's character byte unchanged — `x2094` holds a fighter object, and a Zelda's
+  or Sheik's player is two, both made at creation (`pl/player.c` L230 and L246; the review's guard, read off the decomp,
+  not seen in a replay).
+- *S6*: over the same frames not catching, holding or throwing (212-222; the holding bit, flags byte 3, `0x04`; a post
+  with no flags), nor held or thrown (223-232, 239-243, 266-292, 301-304, 327-338; numbered off ftCommon's `forward.h`
+  at 598987c) — wider than the verifier's 212-232, 239-242, 271-274 and 331-332: a release or a pummel can land where
+  nothing else shows it (f10024's shape, and the global check's throw-state misses).
+- *S7*: his stocks unchanged after u, and no frame in Rebirth.
+- *Visibility*: the empty branch's (id, 1) not his record on L-1, and, unless `x2094` is known empty, nor the victim
+  branch's.
+- *The item tip's stand-aside* (the review's finding 3): no answer where `phantomBesideItemTip` says the item tip rule
+  fits another owner's item alone — the narrowed answer is by elimination, and would otherwise pre-empt that rule; the
+  tie is left open, as with the switch unset.
+
+The Rebirth branch, as built, never lets a fit speak: S7 refuses every frame in Rebirth after u, and a fighter stays in
+it 59 or 60 frames (1,358 entries over the first 120 main-collection census games, of the 1,355 tallied 1,288 of 60
+frames and 67 of 59; `f7350-review/rebirth.txt`) — the strict gate, as the verifier's `grule.mjs` has it too (the
+review's finding 1, applied as a comment). V1, refusing only a Rebirth entered after u, let 60 more candidates speak
+over every census half, 36 of them true tippers, every one moved on L, and dropped nobody new
+(`f7350-review/variants-summary.txt`); not built.
+
+*The review* (2 Nov 2026; `review.txt`, scratch `f7350-review/`): "sound-with-fixes", no error. It re-read the combo
+logic, its callers and `x2068` at L, finding no grab, shield or clank path that writes the record. It mutated f7350
+twenty ways (`mutate.txt`): sixteen, a case of each gate, turned the Marth from dropped to kept; three, the victim's
+`lastHitBy` on f7346-f7350 set to 2, 3 or 6, left the drop as it was; and one, his record (1, 2) from f7213 on, both
+branches showing, left him dropped — the review's summary, that all twenty turned him, miscounts its own file. And it
+asked every census half of the whole resolver, out of order and blinded, the switch unset and on: f7350 alone moved,
+open → P0 by exact damage, f7411, f258 and f2672 keeping b7's right answers, and unset the halves with a truth 1,182
+right, 0 wrong, 1 open (`e2e-cmp.txt`). Five findings: three of provenance in the comment — the Rebirth branch dead as
+built (1), `x2068`'s other writers (4), and the transform reset cited to the decomp rather than the census (5) — and two
+guards, S5's item-making move with the victim's character byte (2) and the item tip's stand-aside (3), each measured in
+scratch not to move f7350. *The fix* (`fixed.txt`; `f7350-fix/`): 2-5 applied, 1 as a comment, V1 recorded as not built.
+
+*Checked in scratch, not by the harness* (`.cache/debug/rch-check3.mjs`, blinded as each harness blinds, against arm
+b7's `.cache/answers-b7`, `-older-b7`, `-new-b7` and the `-offgate` pair; re-run on the fixed code in `f7350-fix/`).
+(a) Every answer row of the census's four multi-fit games and 20 games with single-fit halves
+(`f7350-build/sample.txt`), 4,609 rows — 3,330 under the gate, 60 off it, 1,219 of the second set — with the switch
+unset: none differs. (b) On: one, 20220616T152757 f7350 P1, open → P0 by exact damage (`check-build-summary.txt`); the
+same over the review's 15 games, 2,983 rows (`check-review-summary.txt`). (c) Every census half asked out of order with
+the switch on, the fits the census's on all 1,746 (`census-c-summary.txt`): the rule's answer moves on f7350 alone;
+asked of every fit and every known tipper, single-fit halves too, it drops f7350's Marth and nobody else, no known
+tipper of 1,183; 206 known tippers' records speak, every one moved on L — the build's 209 less three that the S5
+item-making move refuses, which with one candidate not a known tipper are a Fox twice, a Sheik and a Peach, each moved
+on L, the victim's character byte refusing none (`which-guard.txt`); against the verifier's gates it lets none speak
+that `grule.mjs` refused, and refuses 72 it let speak — the build's 68 (67 by the item-making move, two of them by T-1
+alone, both a Peach's, and one by the wider S6, CaptureCaptain, 275; `f7350-build/why.txt`) and those four. (d) `npm
+test`, 10 of 10, and `scripts/regression-test.mjs`, 225 comparisons, none differing, with the switch off and on.
+
+**Measured in arm b8** (2 Nov 2026; `SDS_EXPERIMENTS=phantom-tie-landed`, every scored set against arm b7:
+`.cache/full-b8` and `.cache/full-new-b8` against b7's, `.cache/precision-*-b8.txt` against `.cache/precision-*-b7.txt`,
+the totals in `.cache/debug/b8/totals.txt`; every answer compared with `scripts/diff-answers.mjs`):
+one answer changed over every answer folder and its `-offgate` sibling, 20220616T152757 f7350 (off the gate, 3000-5356,
+labelled-flinchless), open → P0 by exact damage, right; every other answer file byte-identical, and both recorded sets'
+summaries b7's but for their timing line; the older replays' labelled-flinchless left open 1 → 0 — 3000-5356 2,400 / 0,
+1 open → 2,401 / 0, none open; all four ranges 4,583 / 0, 1 open → 4,584 / 0, none open; every other count as b7's, and
+with it no hit wrong or open in any scored set. Made the default (2 Nov 2026); `SDS_NO_PHANTOM_TIE_LANDED=1` turns it
+off; npm test and the regression comparisons pass with the default (`.cache/debug/b8/tests-default.txt`), and f7350's
+game re-asked under it gives b8's answers, gate and off-gate (`.cache/debug/b8/default-recheck.txt`); the build's
+comment in `src/resolveAttacker.mjs` corrected as "The review" above has it, sixteen of twenty.
+
+**Still open.**
+- 20230104T161957 f10024's cause: an uncredited second pummel on T, inferred, not checked.
+- The census's 6 halves beside an item of the tipper's that no item id explains (above).
+- Whether an item tip's half writes its owner's record at all once the item is freed, `ftColl_8007BE3C` reading a
+  dangling `x1894`: a guess either way.
+- 87 of the global check's 89 same-state misses, never read.
+- Whether the death and capture states pass `Ft_MF_SkipHitStun`, and the frame a dead fighter is put to sleep — how
+  long `x2094` can hold a dead or captured victim before the respawn's reset: not read.
+- The object order (C2): port-ascending inferred from the counts, the slot loop not traced; the rule built does not
+  depend on it.
+- The review's three residual cases, read off the decomp and not measured, none at f7350 (nobody hurt over
+  f7214-f7345, only the Marth on f7346) — a landing of the fit's after u on another fighter W that the replay cannot
+  show: a hit of 0, or one absorbed (`x221C_b4`), where W's `lastHitBy` already named him; two hits on W on one frame
+  while he was already frozen longer, with no item of his; and a phantom half of his landing on W in (u, L] whose tip
+  predates u, W's `lastHitBy` changed since. And a landing that hurts nobody and freezes nobody, which no gate sees (the
+  builder).
+- V1, a Rebirth entered after u refused in place of every frame in Rebirth: measured in scratch, not built.
+- The turn leg and the census's forward model as a gate: not built; f7411 and f258, which the forward model narrows,
+  are answered right without them.
+- Three of the build's choices that no reader has checked against the decomp or the posts (the builder's list; the
+  review found no error in the code, and its mutations exercised S6's no-flags case) — the thrower gate, the wider S6
+  (a post with no flags among it) and the T-1 item read — each refusing only more.
+- The review's whole-resolver run (`e2e.mjs`) not repeated after the fixes; check (c) found no rule's answer changed
+  against the build's run.
 
 ### A thrower hit before the throw let go — shipped
 
@@ -14628,7 +15001,10 @@ shield inside f8815, never listed, its half credited to the Falco by `unlisted-s
 arm b5 (`.cache/answers-b5-offgate`); f10936 is left with no attacker.* *And f10936 since (2 Nov 2026; 2e, "A tip hidden
 inside its victim's own freeze, and the stale table's missed throw push — shipped"): the Sheik's tip hidden inside the
 Mario's own landing freeze, and the stale table's missing push found, her forward throw at f10859, which two switches
-make; exact damage answers it P0, at arm b7 (`.cache/answers-older-b7-offgate`).*
+make; exact damage answers it P0, at arm b7 (`.cache/answers-older-b7-offgate`).* *And f7350 since (2 Nov 2026; 2e, "A
+phantom tie narrowed by the record that had to speak — shipped"): of its two fits the Marth's half ruled out by his own
+record, which had to speak and stood, the Fox the one fit left, P0 by exact damage at arm b8,
+`.cache/answers-older-b8-offgate` — confirmed: no hit of the residue left.*
 - *The 103's gate*, 6 (`.cache/ledger-older-open-b3h.txt`): 20230425T215837 f7627, f7628 and f7631, a Sheik let go by the
   opposing Fox who held her (CaptureJump, 230), hit three times for 1.82 by her own teammate's up-throw shots, which the
   pairing gives to the Fox who let her go; 20230425T223603 f3163, a Fox's aerial shine landing 5.00 on a Link and on the
@@ -14675,11 +15051,13 @@ make; exact damage answers it P0, at arm b7 (`.cache/answers-older-b7-offgate`).
   a Sheik's back aerial, hurt on that frame, f8816 a Marth's up aerial, hurt there too, where exact damage had fitted a
   Mario's hitbox gone three frames, f7350 a Fox's back aerial beside a Marth's down tilt also out — f8247 and f8816
   answered right by `phantom-hurt-candidate` and `phantom-first-frame`; f7350 left open, both fitting, the Marth's own
-  `lastAttackLanded` the verifier's lead, not built.* *f3410 (`phantom-item-tip`): a Sheik's Vanish's tip, its 12 at
-  0.96 truncated to 11 and halved; the phantom rule now stands aside where the item tip rule fits another owner's item
-  alone, and the hit is answered right, P2 by the item tip rule.* *f83 (`thrown-body-tip-fly`): the phantom-exact rule's
-  thrown-body tip had read a Jigglypuff in DamageAir3, which has no body, as one; the branch now takes the
-  thrown-collision rule's DamageFly gate, and the hit is answered right, P0 by exact damage.*
+  `lastAttackLanded` the verifier's lead, not built.* *f7350 since (2 Nov 2026; 2e, "A phantom tie narrowed by the
+  record that had to speak — shipped"): the lead built as `phantom-tie-landed`, P0 by exact damage at arm b8.*
+  *f3410 (`phantom-item-tip`): a Sheik's Vanish's tip, its 12 at 0.96 truncated to 11 and halved; the phantom rule now
+  stands aside where the item tip rule fits another owner's item alone, and the hit is answered right, P2 by the item
+  tip rule.* *f83 (`thrown-body-tip-fly`): the phantom-exact rule's thrown-body tip had read a Jigglypuff in DamageAir3,
+  which has no body, as one; the branch now takes the thrown-collision rule's DamageFly gate, and the hit is answered
+  right, P0 by exact damage.*
 - *Broken*, 21 hits no rule names anybody for. **Every one of the gate's 13 is the same shape: a Donkey Kong's 10.00,
   taken unfrozen as he is launched out of his carry and his cargo let go**, read off their frames
   (`.cache/debug/b3h/profile.mjs`): a Donkey Kong in one of his carry states (351-360, ThrowFWait0 to ThrowFWait2 in the

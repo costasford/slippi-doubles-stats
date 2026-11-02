@@ -408,7 +408,9 @@ const KNOCKED_LOOSE = [];
 // found kept by frame (recordsByFrame; SDS_NO_STALE_RECORDS_BY_FRAME=1). From then experiment() was read by nothing in
 // this file but, for a few hours of 1 Nov 2026, an unlisted Falco shot's tip (unlisted-shot-tip,
 // resolveViaUnlistedShotTip), measured and made the default the same day (SDS_NO_UNLISTED_SHOT_TIP=1); it stays as the
-// hook a later experiment takes.
+// hook a later experiment takes. For a few hours of 2 Nov 2026 it read a phantom's tie narrowed by its fits' own
+// records (phantom-tie-landed, phantomTieNarrowed), measured (arm b8) and made the default the same day
+// (SDS_NO_PHANTOM_TIE_LANDED=1); it is read by nothing again.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -10217,7 +10219,241 @@ function resolveViaPhantomExactDamage(frames, frameNumber, victimIndex, playerIn
     start--;
   }
   const fits = phantomExactFits(frames, start, damage, victimIndex, playerIndices, characterByIndex);
+  const narrowed = fits?.size > 1 ? phantomTieNarrowed(frames, start, frameNumber, victimIndex, playerIndices, characterByIndex, fits) : null;
+  if (narrowed != null && !phantomBesideItemTip(frames, frameNumber, victimIndex, playerIndices, characterByIndex, narrowed)) return { index: narrowed, method: "exact-damage" };
   return fits?.size === 1 ? { index: [...fits][0], method: "exact-damage" } : null;
+}
+
+// A phantom's tie narrowed by its fits' own records (phantom-tie-landed): the default since 2 Nov 2026,
+// SDS_NO_PHANTOM_TIE_LANDED=1 turning it off; measured at its end. Asked by resolveViaPhantomExactDamage and resolveViaPhantomTimer wherever
+// phantomExactFits, unchanged, fits two or more; it drops a fit whose record says his half did not land, answers only
+// where one fit is left, and never empties the set -- every fit dropped, the tie stays open as before.
+//
+// The game, read off doldecomp/melee at 598987c (ft/ft_0763.c, ft/ftcoll.c, ft/fighter.c and
+// ft/kinds/ftCommon/ftCo_Damage.c, by the investigation of 2 Nov 2026 and re-read by its verifier: .cache/debug/
+// f7350-result/verdict.txt, D1-D9, and decomp.json): ftColl_800763C0(attacker, victim, id) writes a fighter's
+// lastAttackLanded (x208C) and currentComboCount (x2090), and only where his last victim, x2094, is empty -- (id, 1),
+// x2094 set to the victim -- or is this victim -- x2090 one up where id is not 1 and x208C is already id, else (id, 0)
+// -- and writes nothing where x2094 holds somebody else. x2094 is set nowhere else, and cleared only by
+// ftColl_800764DC, ftColl_800765AC and Fighter_UnkInitReset (a gh code search for x2094 on 2 Nov 2026 finds ft_0763.c,
+// types.h and fighter.c alone). A phantom's half lands as its freeze runs out, on the frame L, from the victim's
+// Fighter_procCollResolve: ftColl_8007BE3C, ftColl_8007891C, ftColl_80076444, then ftColl_800763C0 with the tipper's
+// x2068 as it stands on L -- his live move's id, which Fighter_ChangeMotionState sets from the new state's move_id
+// (ft_800890D0, ft/fighter.c L1200) and Fighter_Spawn sets to 1 (ft_800890BC, fighter.c L525; ft/ft_0881.c L311), and
+// ft_800892A0 re-sets as it stands with a new instance (ft_0881.c L385) -- 1 in a damage state. The tip's own frame, T,
+// the freeze's first, calls none of them (ftColl_80076ED8's tip branch).
+//
+// So a fit's record is read backward, with no hitstun bit and no order of the fighters' steps: where his last record
+// change before T was a landing on this victim alone, and nothing since could have been a landing of his on anybody
+// else, x2094 on L is empty or this victim, whatever was cleared between; where the write on L would show under both
+// branches (the empty branch alone where x2094 is known empty), a record standing still from L-1 to L says his half did
+// not land, and he is dropped. A fit whose record moved, or cannot speak, keeps his place. Each gate refuses the
+// reading, and the fit stays (phantomHalfUnwritten):
+//   - unreadable: an Ice Climber, or a character not known; absent on any frame T-1 to L; hurt, frozen afresh, or in a
+//     new state on L; a state with no move id on L, or no record; an item of his listed on any frame T-1 to L, or his
+//     post on T-1 or T in a move that makes one (makesItemIn) -- an item made and freed inside the tip's frame is never
+//     listed, and its half writes the item's id (the verifier's item gate; T-1 read here as well as T, as
+//     resolveViaUnlistedShotTip reads it, Fighter_procInput, priority 3, able to leave the state the script, priority
+//     1, made the item in); or the thrower of a body (throwerOf, read on T for every other player), whose tip is fitted
+//     to him above and whose half writes whichever record ftcoll.c names (the verifier's D12, read, not measured).
+//   - S3: u, the latest frame before L on which his (lastAttackLanded, currentComboCount) changed. One on T or later
+//     refuses: his half's write cannot be told from that frame's.
+//   - S4: on u the victim hurt with lastHitBy naming him, read before T as tieFitSpent reads it (the victim's lastHitBy
+//     is never read on T through L), and no other fighter, player or follower, hurt at all on u; or u his entry into
+//     Rebirth (12, ftCo_MS_Rebirth in ftCommon/forward.h's motion-state enum at 598987c), the record zeroed by
+//     Fighter_UnkInitReset and x2094 empty -- f7350's own Sheik shows it, her record (12, 1) going to (0, 0) on f7210
+//     as she enters Rebirth; or u a transform, his character byte changing (charactersOnFrame): ftCommon_8007EFC8
+//     swaps the player's two fighters and runs Fighter_UnkInitReset_80067C98 on the one swapped in (ft/ftcommon.c
+//     L1260-1274 at 598987c; its only callers ftzeldaspeciallw.c and ftseakspeciallw.c, a gh code search of 2 Nov
+//     2026), which zeroes x208C, x2090 and x2094 (ft/fighter.c L415-419) -- and the posts agree: 20230102T173410 P0's
+//     record went (14, 1) to (0, 0) on f4122 as Zelda became Sheik; or no change at all before L, x2094 never set.
+//     The Rebirth branch, as built, never lets a fit speak: S7 refuses every frame in Rebirth after u, and a fighter
+//     stays in it 59 or 60 frames (1,358 entries over the first 120 main-collection census games, 1,288 of 60 and 67
+//     of 59; the review of 2 Nov 2026, .cache/debug/f7350-review/rebirth.txt). It is the strict gate, as the
+//     verifier's grule.mjs has it too. Refusing only a Rebirth entered after u (the review's V1, in scratch, not by the
+//     harness) let 60 more candidates speak over every census half, 36 of them true tippers, every one moved on L, and
+//     dropped nobody new (variants-summary.txt) -- not built.
+//   - S5: on no frame after u through L another fighter (not the victim, not him) hurt while their lastHitBy names
+//     him, or while he froze afresh, or while an item of his was listed or his post on that frame or the one before
+//     stood in a move that makes one (makesItemIn) -- an item made and freed inside one frame is never listed, and a
+//     projectile does not freeze its owner, so its landing on a fighter whose lastHitBy a larger knockback took shows
+//     nowhere else (the review's guard); and no other fighter's lastHitBy turning to him there -- each a landing of
+//     his on somebody else, credited or not, that would set x2094 to them. And the victim's character byte unchanged
+//     over the same frames: x2094 holds a fighter object, and a Zelda's or Sheik's player is two of them, both made at
+//     creation (pl/player.c L230 and L246 at 598987c), so a half on the one swapped in after u could find x2094 holding
+//     the other, and write nothing (the review's guard, read off the decomp, not seen in a replay).
+//   - S6: on no frame after u through L catching, holding or throwing (Catch through ThrowLw, 212-222; the holding bit,
+//     flags byte 3, 0x04, for a command grab's holder, a post without the flags refusing), nor held or thrown
+//     (CapturePulledHi through CaptureFoot, 223-232; ThrownF through ThrownlwWomen, 239-243; ShoulderedWait through
+//     ThrownKirby, 266-292; CaptureMewtwo through ThrownMewtwoAir, 301-304; and Slippi's second command-grab range,
+//     327-338, CaptureKirbyYoshi and KirbyYoshiEgg among them -- numbered off the same enum): a release or a pummel can
+//     land where nothing else shows it (the verifier's R12 S6: 20230104T161957 f10024's standing Jigglypuff record, an
+//     uncredited second pummel inferred, not checked; and the census's throw-state misses).
+//   - S7: his stocks unchanged after u, and no Rebirth.
+// And the write must show: the empty branch's (id, 1) not his record on L-1, and, unless x2094 is known empty, nor the
+// victim branch's -- (lastAttackLanded, currentComboCount + 1) where id is not 1 and already his lastAttackLanded,
+// else (id, 0). His record standing from L-1 to L then drops him. The fit left is an answer by elimination, right only
+// where phantomExactFits holds the tipper: where the item tip rule fits another owner's item alone
+// (phantomBesideItemTip), it stands aside as the phantom rule does on the general path, the tie left open and the rules
+// after it answering as they do with the switch unset (the review's guard; the item tip rule answers nothing on f7350
+// or on the census's three other two-fit halves, the review's variants-summary.txt).
+//
+// 20220616T152757 f7350 (walk 4548; the older replays' harness asks it off its victim-state gate, flinchless; open
+// before): a Fox's back aerial took his teammate, a Marth, for 15.00 on f7346 and froze the other Fox, P1, 4 without
+// damage, and 4.50 landed on P1 as that freeze ran out on f7350. phantomExactFits fits the Fox, P0, and the Marth, P2,
+// hurt on f7346 and read at his down tilt (57) the frame before (phantomCandidateReads). The Marth's last record change
+// was f7213, his forward smash on P1, 20 to 10 with currentComboCount 1, P1 alone hurt; nobody was hurt from f7214 to
+// f7345 and on f7346 only he was; no stock lost, no grab: his x2094 empty or P1, so a half of his on f7350, in
+// DamageFly (88, move id 1), would write (1, 1) or (1, 0), and his record stood at (10, 1) -- dropped. The Fox's record
+// turned 11 to 15, currentComboCount 1, on f7346 itself, and he keeps his place by S3 (the verifier read his silence
+// off the posts: the empty branch on f7346, his x2094 the Marth from then, whose hitstun bit, flags byte 4, 0x02,
+// stands through f7352, so a half of his writes nothing). Left: P0, as lastHitBy has it.
+//
+// Counted in scratch, not by the harness. The investigation's census (.cache/debug/f7350-census, 2 Nov 2026) found
+// every phantom's half in both collections, 1,746 in 1,469 games, with the fits as the resolver asks them: none on 198,
+// one on 1,544, two on 4 -- f7350, 20230107T205727 f7411, 20220615T224433 f258 and 20230102T164525 f2672. Its verifier
+// read every fit and every known tipper of every half backward with these gates, all but the item-making move, the
+// thrower and the wider S6 this build adds and the review's three guards (.cache/debug/f7350-verify/grule.mjs,
+// gsum.txt): the drop fires once, on f7350's Marth; of the 1,183 halves with a truth no true tipper is dropped; where
+// the gates say a true tipper's record must speak it moved exactly as one branch predicts 248 times of 248 (196 the
+// empty branch, 52 the victim's); and the census's forward model says "permit" on 385 of the 386 such fits
+// (cmp-census.txt; the other "maybe"). f7411 and f258 narrow only under the census's forward hitstun model, not built:
+// their fits' last writes were on other fighters.
+//
+// Not read: the turn leg -- a fit whose record turned on L as one branch predicts, credited -- which answers nothing on
+// f7350 and was not measured for false credit (the verifier's R13); the census's forward hitstun model as a gate, which
+// made 188 false "permit" calls in its global check, 89 of them not explained; whether an item tip's half writes at all
+// once its item is freed; whether the death and capture states pass Ft_MF_SkipHitStun; and a landing that hurts nobody
+// and freezes nobody, which no gate sees.
+//
+// Checks of this build, in scratch, not by the harness (.cache/debug/f7350-build, 2 Nov 2026). (a) Every answer row of
+// the census's four multi-fit games and of 20 games with single-fit halves (sample.txt), 4,609 rows -- 3,330 under the
+// gate, 60 off it, 1,219 of the second set -- re-asked in order with the switch unset against arm b7's answers
+// (.cache/answers-b7, -older-b7 and -new-b7, the -offgate pair in a run of its own; .cache/debug/rch-check3.mjs): none
+// differs (check-off-*.txt). (b) The same with the switch on: one differs, f7350, open to P0 by exact damage
+// (check-on-*.txt). (c) Every census half asked out of order with the switch on, the fits the census's on all 1,746:
+// the rule's answer moves on f7350 alone; asked of every fit and every known tipper, single-fit halves too, it drops
+// f7350's Marth and nobody else -- no known tipper of 1,183. Its gates let 209 known tippers' records speak, every one
+// moved on L and every one among the 248 the verifier found moved as one branch predicts; they refuse 68 fits and
+// tippers the verifier's gates let speak, 67 by the item-making move (two by T-1 alone, both a Peach's) and one by the
+// wider S6 (CaptureCaptain, 275), and let none speak the verifier's refused (census-c-summary.txt, why.txt). (d) npm
+// test, 10 of 10, and scripts/regression-test.mjs, 225 comparisons and none differing, with the switch off and on.
+//
+// The review of 2 Nov 2026 (.cache/debug/f7350-review): ftColl_800763C0's callers re-read, a gh code search finding
+// them in ftcoll.c, ftCo_Throw, ftCo_Thrown and ftCo_CaptureCut alone; f7350 mutated twenty ways (mutate.txt):
+// sixteen, a case of each gate, turning the Marth from dropped to kept, three -- the victim's lastHitBy on T through L
+// set to 2, 3 or 6 -- leaving the drop as it was, and one control, his record (1,2) from f7213 with both branches
+// visible, leaving him dropped (the review's own summary says "20 mutations each turned"; its file says sixteen); and every census half asked of the whole resolver, out of order and blinded, the switch unset and on:
+// f7350 alone moved, and unset the halves with a truth score 1,182 right, 0 wrong, 1 open (e2e-cmp.txt). Its three
+// guards -- the S5 item-making move, the victim's character byte and the item tip stand-aside -- re-checked in scratch,
+// not by the harness (.cache/debug/f7350-fix, 2 Nov 2026): (a) and (b) over the build's sample, 4,609 rows, and the
+// review's own of 15 games, 2,983 rows: none differs with the switch unset, and one with it on, f7350, open to P0 by
+// exact damage (check-build-summary.txt, check-review-summary.txt); (c) the rule's
+// answer moves on f7350 alone, and the drop is f7350's Marth alone, no known tipper of 1,183; 206 known tippers'
+// records speak, every one moved on L -- the build's 209 less three; those three and one candidate not a known tipper,
+// every one of the four with his record moved on L, refused by the S5 item-making move (a Fox twice, a Sheik and a
+// Peach), the victim's character byte refusing none (census-c-summary.txt, which-guard.txt); nothing else moved
+// against the build's run; (d) npm test, 10 of 10, and scripts/regression-test.mjs, 225 comparisons
+// and none differing, with the switch off and on.
+// Measured over every scored set (arm b8, 2 Nov 2026, as SDS_EXPERIMENTS=phantom-tie-landed: .cache/full-b8,
+// .cache/full-new-b8 and .cache/precision-*-b8.txt against arm b7, every answer compared with scripts/diff-answers.mjs,
+// the -offgate pairs too): one answer changed in all, f7350, open to P0 by exact damage, right; every other answer file
+// byte-identical and both recorded sets' summaries b7's but for their timing line; the older replays'
+// labelled-flinchless 4,583 / 0, 1 open -> 4,584 / 0, none open (.cache/debug/b8/totals.txt) -- and with it no hit
+// wrong or open in any scored set. Made the default.
+function phantomTieLanded() {
+  return process.env.SDS_NO_PHANTOM_TIE_LANDED !== "1";
+}
+const REBIRTH_STATE = 12;
+// Held or thrown, as S6 above reads it; Catch through ThrowLw is GRABBING_RANGE.
+const TIE_HELD_RANGES = [HELD_RANGE, [0xef, 0xf3], [266, 292], [301, 304], [State.COMMAND_GRAB_RANGE2_START ?? 327, State.COMMAND_GRAB_RANGE2_END ?? 338]];
+function phantomTieNarrowed(frames, tipFrame, landing, victimIndex, playerIndices, characterByIndex, fits) {
+  if (!phantomTieLanded()) return null;
+  const left = [...fits].filter((j) => !phantomHalfUnwritten(frames, tipFrame, landing, victimIndex, playerIndices, characterByIndex, j));
+  return left.length === 1 ? left[0] : null;
+}
+function tieBusy(post) {
+  return inRange(post.actionStateId, GRABBING_RANGE) || TIE_HELD_RANGES.some((range) => inRange(post.actionStateId, range)) || post.stateFlags == null || holdingSomebody(post);
+}
+function phantomHalfUnwritten(frames, tipFrame, landing, victimIndex, playerIndices, characterByIndex, j) {
+  const post = (k, i = j, group = "players") => frames[k]?.[group]?.[i]?.post;
+  const hurtOn = (k, i, group) => {
+    const now = post(k, i, group);
+    const was = post(k - 1, i, group);
+    return !!now && !!was && hitDamage(now, was) > 0.001;
+  };
+  const nameAt = (k) => infoFor(charactersOnFrame(frames[k], characterByIndex)?.get(j))?.name;
+  // Every fighter but the victim and this fit: the other players, and every follower.
+  const others = [
+    ...playerIndices.filter((i) => i !== victimIndex && i !== j).map((i) => [i, "players"]),
+    ...playerIndices.map((i) => [i, "followers"]),
+  ];
+  // Unreadable.
+  const name = nameAt(landing);
+  if (!name || name === "Ice Climbers") return false;
+  for (let k = tipFrame - 1; k <= landing; k++) if (!post(k)) return false;
+  const now = post(landing);
+  const before = post(landing - 1);
+  if (hurtOn(landing, j, "players") || freshHitlag(now, before) || now.actionStateId !== before.actionStateId) return false;
+  const moveId = moveIdOf(name, now.actionStateId);
+  const lal = before.lastAttackLanded;
+  const combo = before.currentComboCount;
+  if (moveId == null || lal == null || combo == null || now.lastAttackLanded == null || now.currentComboCount == null) return false;
+  for (let k = tipFrame - 1; k <= landing; k++) if ((frames[k]?.items ?? []).some((item) => item?.owner === j)) return false;
+  for (const k of [tipFrame - 1, tipFrame]) {
+    const nameThen = nameAt(k);
+    if (!nameThen || makesItemIn(nameThen, post(k))) return false;
+  }
+  if (playerIndices.some((i) => i !== j && i !== victimIndex && throwerOf(frames, tipFrame, i, playerIndices) === j)) return false;
+  // S3: his last record change before L, walked back to the game's first frame.
+  const changedOn = (k) => {
+    const a = post(k);
+    const b = post(k - 1);
+    return !!a && !!b && (a.lastAttackLanded !== b.lastAttackLanded || a.currentComboCount !== b.currentComboCount);
+  };
+  let u = null;
+  let k = landing - 1;
+  for (; frames[k - 1]; k--) {
+    if (changedOn(k)) {
+      u = k;
+      break;
+    }
+  }
+  if (u !== null && u >= tipFrame) return false;
+  // S4.
+  let knownEmpty = u === null;
+  if (u !== null) {
+    const transformed = charactersOnFrame(frames[u], characterByIndex)?.get(j) !== charactersOnFrame(frames[u - 1], characterByIndex)?.get(j);
+    if ((post(u).actionStateId === REBIRTH_STATE && post(u - 1).actionStateId !== REBIRTH_STATE) || transformed) knownEmpty = true;
+    else {
+      if (!hurtOn(u, victimIndex, "players") || post(u, victimIndex).lastHitBy !== j) return false;
+      if (others.some(([i, group]) => hurtOn(u, i, group))) return false;
+    }
+  }
+  // S5, S6 and S7, from u (or the game's first frame) through L.
+  const from = u ?? k;
+  const stocks = post(from)?.stocksRemaining;
+  for (let t = from + 1; t <= landing; t++) {
+    const a = post(t);
+    const b = post(t - 1);
+    if (!a || !b) continue;
+    if (tieBusy(a) || a.actionStateId === REBIRTH_STATE || a.stocksRemaining !== stocks) return false;
+    if (charactersOnFrame(frames[t], characterByIndex)?.get(victimIndex) !== charactersOnFrame(frames[t - 1], characterByIndex)?.get(victimIndex)) return false;
+    const froze = freshHitlag(a, b);
+    const itemOut = () => (frames[t]?.items ?? []).some((item) => item?.owner === j) || makesItemIn(nameAt(t), a) || makesItemIn(nameAt(t - 1), b);
+    for (const [i, group] of others) {
+      const w = post(t, i, group);
+      const wWas = post(t - 1, i, group);
+      if (!w || !wWas) continue;
+      if (hurtOn(t, i, group) && (w.lastHitBy === j || froze || itemOut())) return false;
+      if (w.lastHitBy === j && wWas.lastHitBy !== j) return false;
+    }
+  }
+  // The write shows, and his record stood.
+  const emptyShows = !(lal === moveId && combo === 1);
+  const victimShows = (moveId !== 1 && lal === moveId) || !(lal === moveId && combo === 0);
+  if (!emptyShows || (!knownEmpty && !victimShows)) return false;
+  return now.lastAttackLanded === lal && now.currentComboCount === combo;
 }
 
 // Who could have landed a phantom hit's half of this damage on the frame its freeze began: the players on an
@@ -10611,6 +10847,8 @@ function resolveViaPhantomTimer(frames, frameNumber, victimIndex, playerIndices,
     if (start + cur.hitlagRemaining === frameNumber) {
       if (!refrozen) return null;
       const fits = phantomExactFits(frames, start, damage, victimIndex, playerIndices, characterByIndex);
+      const narrowed = fits?.size > 1 ? phantomTieNarrowed(frames, start, frameNumber, victimIndex, playerIndices, characterByIndex, fits) : null;
+      if (narrowed != null && !phantomBesideItemTip(frames, frameNumber, victimIndex, playerIndices, characterByIndex, narrowed)) return { index: narrowed, method: "phantom-timer" };
       return fits?.size === 1 ? { index: [...fits][0], method: "phantom-timer" } : null;
     }
     refrozen = true;
