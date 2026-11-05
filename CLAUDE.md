@@ -120,6 +120,7 @@ documented it in forty lines.
 | the disc: the stages' camera bounds (where the glass counts) and blast zones | `scripts/read-stage-bounds.mjs` |
 | where a fighter's parts, hitboxes and hurtboxes are on a frame, posed off the disc (joint trees, figatrees, hurtbox tables, the executable's motion-state table) and tested as the game tests a hit — a tool for reading a hit, read by no rule (`fighterOnFrame`, `hitClearance`) | `scripts/lib/geometry.mjs`, with `scripts/lib/disc.mjs`; `OUTSTANDING.md` 2e, "A geometry reader" and its "Since" note |
 | the accuracy harness | `scripts/measure.mjs`, `scripts/validate-instance-truth.mjs`, which counts a Kong Karry breakout's frame apart, not scored (`isCargoBreakout`; `scripts/measure.mjs` prints the merged count where it is not 0); the older replays', `scripts/validate-precision.mjs` — its victim-state gate, every hit the gate leaves out asked in a second pass on a copy of the frames (`offGatePass`), and a replay that carries the record skipped off its Game Start (`gameStartSettings`); the older replays' residue, their errors against `lastHitBy` and the labelled hits left open put into a pseudo-arm the census reads, and the labelled hits off the gate answered wrong or left open into one of their own, `.cache/older-offgate-<arm>/`, `scripts/older-residue.mjs` |
+| the older replays' Dolphin truth: a replay regenerated in Slippi's playback build, which writes the attack-instance record into it — queues of games hard-fast-forwarded, three Dolphins at a time, hidden, each under a user folder of its own in `.cache/dolphin-oracle`, never the installed configuration (`scripts/regenerate-replays.mjs`); a regenerated game compared with its original (`compareReplays`), its record kept alone in a sidecar under `.cache/oracle-records` (`extractRecord`) and grafted back onto the original's own frames, before the game's first difference only (`graftRecord`, `trustBoundary`); and the instance harness scoring the older replays that have one (`--records`) | `scripts/regenerate-replays.mjs`, `scripts/lib/regenerated-record.mjs`, `scripts/validate-instance-truth.mjs`; `OUTSTANDING.md` 3, "A truth for the older replays: Slippi's playback build regenerates them with the record — measured, not run", and its "The 10% sample, regenerated and scored" |
 
 ## Measuring
 
@@ -157,6 +158,14 @@ documented it in forty lines.
   census it with `node scripts/census-residue.mjs <arm> D:/Slippi/2026-10 --list`. A probe that reads it takes its own
   index file, `replayIndex("D:/Slippi/2026-10", ".cache/replay-index-2026-10.json")`: given another root, the default
   index file is rewritten for it.
+- **The older replays scored against a regenerated record** (5 Nov 2026): `node scripts/regenerate-replays.mjs
+  D:/Slippi/doubles --every 10` regenerated a tenth of them, 414 games, in 7,338 s (`--walk i,j,...` for chosen ones;
+  a game with a sidecar already is skipped, so a run picks up where the last left off), and `node scripts/measure.mjs
+  D:/Slippi/doubles --workers 6 --records` scores every one with a sidecar — 418 in 167 s — on the original's frames,
+  the record grafted on before each game's first difference, and under `SDS_ANSWERS` its answers files are
+  `answers-records-<from>-<limit>.json`. It runs Dolphin on
+  this machine: the full run, some 18 hours, is the user's call, and nothing else that loads the machine should run
+  beside it.
 - `scripts/diff-variants.mjs` parses replays without the cache and takes **hours** over
   the same range. It answers hit-by-hit transitions; do not reach for it when
   `measure.mjs` answers the question.
@@ -168,7 +177,9 @@ documented it in forty lines.
   they sit at walk indices **1743-2939 and 5356-5361** (counted off `.cache/replay-index.json`, 31 Oct 2026; this said
   1700-2999, which also holds 103 replays too old for the record, at 1700-1742 and 2940-2999, that neither harness
   scored until `scripts/validate-precision.mjs` took them, 31 Oct 2026, as the fourth range `--from 1700 --limit 3000`).
-  A probe run over indices 1-300 scores nothing against the record.
+  A probe run over indices 1-300 scores nothing against the record. *(Since 5 Nov 2026 the older games with a
+  regenerated record — 424, 35 of them below walk 300 — are scored with `--records`; a probe reads that record only
+  through `graftRecord`, `scripts/lib/regenerated-record.mjs`.)*
   Probes that take `lastHitBy` as the truth instead work on any replays —
   `probe-launch-speed.mjs` does, and many other `probe-*` scripts; check the one you use.
 - **What the harness measures.** It blinds the resolver to the record it scores against

@@ -59,7 +59,7 @@
 // only ever fires where the answer is already known buys a number nothing
 // reads. The 290 are worth understanding and are not worth closing.
 //
-// Usage: node scripts/validate-instance-truth.mjs <folder> [--from N] [--limit N]
+// Usage: node scripts/validate-instance-truth.mjs <folder> [--from N] [--limit N] [--records]
 
 import fs from "node:fs";
 import path from "node:path";
@@ -107,6 +107,26 @@ const atLeast = (version, min) => {
   for (let i = 0; i < 3; i++) if ((a[i] ?? 0) !== b[i]) return (a[i] ?? 0) > b[i];
   return true;
 };
+// --records (5 Nov 2026): score instead the replays recorded before Slippi 3.16 that carry a regenerated record
+// (scripts/regenerate-replays.mjs, scripts/lib/regenerated-record.mjs; OUTSTANDING.md section 3, "A truth for the older
+// replays: Slippi's playback build regenerates them with the record -- measured, not run"): the record grafted onto the
+// original's own frames, which the rules read as they stand, and only the frames before the regenerated game's first
+// difference from its original scored. Every other replay is skipped, so a run speaks of those replays alone. Off
+// unless given.
+const RECORDS = process.argv.includes("--records");
+const records = RECORDS ? await import("./lib/regenerated-record.mjs") : null;
+const RECORD_DIR = RECORDS ? records.recordDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")) : null;
+let recordsGrafted = 0;
+// A sidecar refused as not its game's (graftRecord: its name, size, last frame or characters differ), apart from one
+// that could not be used at all (unreadable, an unknown version, or a graft that threw).
+let recordsRefused = 0;
+let recordsUnusable = 0;
+// Games with a first difference at all, and the damage frames past it, by the kind they would have been scored as
+// (lastHitBy and the victim's state, which do not read the record).
+let gamesCut = 0;
+let pastFirstDifference = 0;
+const withheld = { labelled: 0, broken: 0, flinchless: 0 };
+const takes = (s) => s?.players && s.players.length >= 3 && (RECORDS ? !atLeast(s.slpVersion, "3.16.0") : atLeast(s.slpVersion, "3.16.0"));
 
 function walk(dir) {
   const out = [];
@@ -180,7 +200,10 @@ const openLabelled = [];
 const flinchlessDiag = [];
 
 for (const file of walk(root).slice(FROM, LIMIT)) {
+  if (RECORDS && !fs.existsSync(records.recordPath(RECORD_DIR, file))) continue;
   let settings, frames;
+  // The frame a grafted record stops being trusted at (--records); every frame otherwise.
+  let trustBefore = Infinity;
   try {
     // --no-cache reads the replay through slippi-js exactly as before, so
     // comparing a cached run against one checks the cache's field list for
@@ -191,7 +214,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     } else {
       const game = new SlippiGame(file);
       settings = game.getSettings();
-      if (!settings?.players || settings.players.length < 3 || !atLeast(settings.slpVersion, "3.16.0")) continue;
+      if (!takes(settings)) continue;
       frames = game.getFrames();
       if (!NO_CACHE) {
         const kept = frameCache.extract(game, file);
@@ -199,7 +222,28 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         ({ settings, frames } = kept);
       }
     }
-    if (!settings?.players || settings.players.length < 3 || !atLeast(settings.slpVersion, "3.16.0")) continue;
+    if (!takes(settings)) continue;
+    if (RECORDS) {
+      const { rec } = records.loadRecord(RECORD_DIR, file);
+      if (!rec) {
+        recordsUnusable++;
+        continue;
+      }
+      let at = null;
+      try {
+        at = records.graftRecord(frames, rec, settings.players, file);
+      } catch {
+        recordsUnusable++;
+        continue;
+      }
+      if (at == null) {
+        recordsRefused++;
+        continue;
+      }
+      recordsGrafted++;
+      trustBefore = at;
+      if (Number.isFinite(at)) gamesCut++;
+    }
   } catch {
     continue;
   }
@@ -227,6 +271,12 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       // nothing, and until this harness looked past the damage states that
       // read as a frame with a hundred-odd points of "damage" on it.
       if (!(dmg > 0)) continue;
+      if (k >= trustBefore) {
+        pastFirstDifference++;
+        const was = post.lastHitBy;
+        withheld[!isBeingHit(post.actionStateId) ? "flinchless" : was != null && idxs.includes(was) && was !== v ? "labelled" : "broken"]++;
+        continue;
+      }
       const st = post.actionStateId;
       const flinchless = !isBeingHit(st);
       let diagRow = null;
@@ -446,7 +496,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
 
 if (ANSWERS_DIR) {
   fs.mkdirSync(ANSWERS_DIR, { recursive: true });
-  fs.writeFileSync(path.join(ANSWERS_DIR, `answers-instance-${FROM}-${LIMIT}.json`), JSON.stringify(answers), "utf8");
+  // a --records run's answers by a name of their own, so one sharing a folder with a recorded run's does not replace it
+  fs.writeFileSync(path.join(ANSWERS_DIR, `answers-${RECORDS ? "records" : "instance"}-${FROM}-${LIMIT}.json`), JSON.stringify(answers), "utf8");
 }
 
 // One slice of a parallel run (scripts/measure.mjs): hand the tallies back as
@@ -457,6 +508,12 @@ if (shardOut) {
     shardOut,
     JSON.stringify({
       games,
+      recordsGrafted,
+      recordsRefused,
+      recordsUnusable,
+      gamesCut,
+      pastFirstDifference,
+      withheld,
       selfRecorded,
       selfDisagrees,
       selfDamaged,
@@ -478,7 +535,11 @@ if (shardOut) {
   process.exit(0);
 }
 
-console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded by Slippi 3.16.0 or later`);
+if (RECORDS) {
+  console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded before Slippi 3.16, each with a regenerated record grafted on (--records)`);
+  console.log(`records refused as not their game's: ${recordsRefused}; unusable (unreadable, an unknown version, or a graft that failed): ${recordsUnusable}`);
+  console.log(`games with a first difference from their regeneration: ${gamesCut}; damage frames past it (not scored): ${pastFirstDifference} (by lastHitBy and state: labelled ${withheld.labelled}, broken ${withheld.broken}, flinchless ${withheld.flinchless})`);
+} else console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded by Slippi 3.16.0 or later`);
 if (noPlayer.size) {
   console.log(`damage with a cause but no player (not scored): ${[...noPlayer.values()].reduce((a, b) => a + b, 0)} (${[...noPlayer].map(([k, n]) => `${k} ${n}`).join(", ")})`);
 }

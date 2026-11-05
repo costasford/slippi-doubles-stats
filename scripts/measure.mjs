@@ -12,7 +12,7 @@
 // unrecorded lists concatenate. The only thing that does not survive is the
 // order of those lists, which nothing depends on.
 //
-// Usage: node scripts/measure.mjs <folder> [--from N] [--limit N] [--workers N]
+// Usage: node scripts/measure.mjs <folder> [--from N] [--limit N] [--workers N] [--no-cache] [--records]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -47,6 +47,8 @@ const run = ([from, to], i) =>
     const out = path.join(tmp, `shard-${i}.json`);
     const args = [path.join(here, "validate-instance-truth.mjs"), root, "--from", String(from), "--limit", String(to), "--shard-json", out];
     if (process.argv.includes("--no-cache")) args.push("--no-cache");
+    // --records: the pre-3.16 replays carrying a regenerated record, grafted (scripts/validate-instance-truth.mjs)
+    if (process.argv.includes("--records")) args.push("--records");
     const child = spawn(process.execPath, args, { stdio: ["ignore", "ignore", "pipe"] });
     let err = "";
     child.stderr.on("data", (d) => (err += d));
@@ -56,10 +58,12 @@ const run = ([from, to], i) =>
 const shards = await Promise.all(slices.map(run));
 fs.rmSync(tmp, { recursive: true, force: true });
 
-const merged = { games: 0, selfRecorded: 0, selfDisagrees: 0, selfDamaged: 0, cargoBreakouts: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], openLabelled: [], flinchlessDiag: [], exceptionsApplied: [], exceptionsStale: [], unrecorded: [] };
+const merged = { recordsGrafted: 0, recordsRefused: 0, recordsUnusable: 0, gamesCut: 0, pastFirstDifference: 0, withheld: { labelled: 0, broken: 0, flinchless: 0 }, games: 0, selfRecorded: 0, selfDisagrees: 0, selfDamaged: 0, cargoBreakouts: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], openLabelled: [], flinchlessDiag: [], exceptionsApplied: [], exceptionsStale: [], unrecorded: [] };
 const add = (map, key, n) => map.set(key, (map.get(key) ?? 0) + n);
 for (const s of shards) {
   merged.games += s.games;
+  for (const k of ["recordsGrafted", "recordsRefused", "recordsUnusable", "gamesCut", "pastFirstDifference"]) merged[k] += s[k] ?? 0;
+  for (const k of Object.keys(merged.withheld)) merged.withheld[k] += s.withheld?.[k] ?? 0;
   merged.selfRecorded += s.selfRecorded;
   merged.selfDisagrees += s.selfDisagrees;
   merged.selfDamaged += s.selfDamaged ?? 0;
@@ -96,7 +100,12 @@ if (merged.exceptionsApplied.length) {
   console.log(`${merged.exceptionsApplied.length} ground-truth exception${merged.exceptionsApplied.length === 1 ? "" : "s"} applied (scripts/known-bad-truth.json):`);
   for (const line of merged.exceptionsApplied) console.log(`  ${line}`);
 }
-console.log(`replays ${FROM + 1}-${end} of ${root}: ${merged.games} games recorded by Slippi 3.16.0 or later`);
+if (process.argv.includes("--records")) {
+  console.log(`replays ${FROM + 1}-${end} of ${root}: ${merged.games} games recorded before Slippi 3.16, each with a regenerated record grafted on (--records)`);
+  console.log(`records refused as not their game's: ${merged.recordsRefused}; unusable (unreadable, an unknown version, or a graft that failed): ${merged.recordsUnusable}`);
+  const w = merged.withheld;
+  console.log(`games with a first difference from their regeneration: ${merged.gamesCut}; damage frames past it (not scored): ${merged.pastFirstDifference} (by lastHitBy and state: labelled ${w.labelled}, broken ${w.broken}, flinchless ${w.flinchless})`);
+} else console.log(`replays ${FROM + 1}-${end} of ${root}: ${merged.games} games recorded by Slippi 3.16.0 or later`);
 if (merged.noPlayer.size) console.log(`damage with a cause but no player (not scored): ${[...merged.noPlayer.values()].reduce((a, b) => a + b, 0)} (${[...merged.noPlayer].map(([k, n]) => `${k} ${n}`).join(", ")})`);
 console.log(`instance names someone other than a valid lastHitBy: ${merged.instanceDisagreesWithLastHitBy}`);
 console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${merged.selfRecorded}; the instance names someone else on ${merged.selfDisagrees}`);

@@ -207,6 +207,15 @@ one game of the 40 regenerated differed on its last three frames, and the offscr
 whether resync can hide a difference is not yet tested; and a game's record is to be trusted only before its first
 difference from its original, over fields not yet chosen. The rows above stand as measured; the run over all 4,159 is not
 started.*
+*And a tenth of them since (5 Nov 2026; section 3, "A truth for the older replays", its "The 10% sample, regenerated and
+scored"): every tenth replay regenerated, 414 games, 411 faithful and three cut at their first difference, the record
+grafted in memory onto the original's own frames. On the 418 games with a regenerated record then (the 414 and four
+regenerated before them), 3,232 of the hits b8 counts broken are scored against it, 3,226 right and 6 wrong — the first
+broken hits of the older replays shown wrong against a truth, each a fighter in a grounded hold hit by somebody other
+than the fighter holding them, credited by the rules to the holder — so item 2 holds for every hit scored before and not
+for these ("The end goal" 2); and on every labelled hit the record names an attacker for, 65,098, `lastHitBy` names the
+same player, on 28 more the record naming nobody. The rows above stand as measured, the older replays' scored against
+`lastHitBy`; the other nine tenths are not run.*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -378,6 +387,13 @@ than the one written here before.
 the record — measured, not run"): those broken hits can be checked, by regenerating the replay in Slippi's playback
 build, which writes the attack-instance record into it — so far on twenty games, 109 broken hits, every one answered
 right. Until the run over all 4,159 the labelled hits stay the proxy for the rest.*
+*And the proxy is checked since on a tenth of the older replays (5 Nov 2026; section 3, "A truth for the older
+replays", its "The 10% sample, regenerated and scored"): on every labelled hit of the 418 games regenerated that the
+record names an attacker for, 65,098, `lastHitBy` names the same player, and 3,226 of the 3,232 broken hits scored there
+are answered right. The six wrong are of a kind the proxy cannot show where they happen: each a fighter in a grounded
+hold hit by somebody other than the holder, and over those games `lastHitBy` stands at 6 on every damage frame of a
+fighter held on the ground (226-228) and is written on every one of a fighter held in the air (225), a scratch scan
+(`.cache/debug/oracle/held-by-state.txt`); why the game writes it in one and not the other is not read.*
 
 **The end goal** (31 Oct 2026). Attribution is finished when four things hold:
 1. *Every hit is scored.* Not yet: two gaps, neither yet measured. The older replays' harness takes a damage frame only
@@ -433,6 +449,11 @@ right. Until the run over all 4,159 the labelled hits stay the proxy for the res
    the gate and off it — and this item holds: every scored hit answered right by the rules alone, blinded, none open,
    as it held at b3 before the older replays' harness took every hit. The hits item 1 leaves unscored stand as it gives
    them. Made the default (2 Nov 2026); `SDS_NO_PHANTOM_TIE_LANDED=1` turns it off.*
+   *Not for the broken hits a regenerated record scores (5 Nov 2026; section 3, "A truth for the older replays", its
+   "The 10% sample, regenerated and scored"): over the 418 games with a regenerated record, 6 of the 3,232 broken hits it
+   scores are answered wrong — walk 570's four, 1410's one and 4290's one, each a fighter in a grounded hold hit by
+   somebody other than the holder and credited to the holder — none left open. Every hit scored as before stands as it
+   stood.*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -494,7 +515,15 @@ right. Until the run over all 4,159 the labelled hits stay the proxy for the res
    yet chosen. The run over all 4,159, about 93 hours of this machine's time, is not started.*
    *Faster since (5 Nov 2026; section 3, "A truth for the older replays: Slippi's playback build regenerates them with
    the record — measured, not run", its "Faster"): fast-forwarding a queue of games, each simulated and not drawn, three
-   Dolphins at a time with their windows hidden, about 18.5 hours, the regenerated games the same as at normal speed.*
+   Dolphins at a time with their windows hidden, about 18.5 hours (about 20 at the rate the 10% sample measured since,
+   the note below), the regenerated games the same as at normal speed.*
+   *And a tenth is run since (5 Nov 2026; section 3, "A truth for the older replays", its "The 10% sample, regenerated
+   and scored"): `scripts/regenerate-replays.mjs` over every tenth replay, 414 games in 7,338 s, 411 faithful; the
+   instance harness, `--records`, on the original's own frames with the record grafted on in memory. On the 418 games
+   with a regenerated record then, 3,232 of the hits b8 counts broken are scored, 3,226 right and 6 wrong (item 2's
+   note). Of the rest of the 31,202 only the batch's other thirteen older games' 77, scored on their regenerated files,
+   and the 63 of six games regenerated since, all right, have a truth. The other nine tenths, some 18 hours at the
+   sample's 522 frames a second, are not run.*
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
    *Since (5 Nov 2026): no doubles replay has come since the 45 of 30 Oct — the newest file under `D:/Slippi` is of 29
@@ -778,6 +807,8 @@ where a labelled hit has a valid `lastHitBy`; their value is as the proxy for th
 pre-3.16 broken hits nothing can check.
 *Superseded in part (5 Nov 2026; section 3, "A truth for the older replays: Slippi's playback build regenerates them with
 the record — measured, not run"): they can be checked, by regenerating the replay; twenty games so far.*
+*And a tenth since (5 Nov 2026; section 3, "A truth for the older replays", its "The 10% sample, regenerated and scored"): 418 games, `lastHitBy` naming the record's player on every labelled hit the
+record names one for, and 3,226 of 3,232 broken hits right, 6 wrong.*
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -793,6 +824,9 @@ the record — measured, not run"): a ground truth can be had on the older repla
 playback build, which writes the attack-instance record into it. Twenty have been, four of them in replays 1-600; 109 of
 their 110 broken hits were scored against the regenerated record, every one right, the 110th naming its own victim. The
 run over all 4,159 is not started.*
+*And a tenth since (5 Nov 2026; section 3, "A truth for the older replays", its "The 10% sample, regenerated and scored"): 418 games regenerated, 61 of them in replays 1-600, and 3,232 of their broken
+hits scored against the record, 3,226 right and 6 wrong — each a fighter in a grounded hold hit by somebody other than
+the holder, credited to the holder. The other nine tenths are not run.*
 
 ### If the aim is the shortest path to a defensible 100%
 
@@ -15242,6 +15276,9 @@ unreadable), and the carried flag is in the kept samples alone, not in the answe
 
 ### A truth for the older replays: Slippi's playback build regenerates them with the record — measured, not run
 
+*A tenth run since (5 Nov 2026): "The 10% sample, regenerated and scored", below. The heading stands as it was, cited by
+name.*
+
 *5 Nov 2026, from "The end goal" 3: "Replaying a game in Dolphin and reading the fighters' memory as it plays could give
 such a hit a truth; that it can is to be checked before anything rests on it."* It can, and no memory needs reading. The
 playback build of Slippi Dolphin that Slippi Launcher installs (`%APPDATA%/Slippi Launcher/playback`; by its own version
@@ -15258,7 +15295,8 @@ harness can score it as it scores the 1,203 recorded replays. *(The string `961c
 as the build's version by, is carried by the installed netplay build as well, Slippi 3.6.4 by its own strings: it is
 neither build's version.)*
 
-**How it was run.** Scratch, not yet a script. `.cache/debug/oracle/regen.mjs` starts the installed playback executable
+**How it was run.** Scratch, not yet a script. *(Since built: `scripts/regenerate-replays.mjs` and
+`scripts/lib/regenerated-record.mjs`, "The 10% sample, regenerated and scored", below.)* `.cache/debug/oracle/regen.mjs` starts the installed playback executable
 with `-u` a user folder of its own under `.cache/dolphin-oracle`, never the installed one: its `Dolphin.ini` copied from
 the installed one with regeneration on, unlimited speed, sound, the spectator server, the jukebox and the rank display
 off, and memory cards of its own; its `GFX.ini` with VSync off from the trial's second run (the first, walk 2484, ran on the installed
@@ -15365,7 +15403,8 @@ recorded (seven 3.18.0, ten 3.19.1, three 3.17.0) and twenty older (three 3.9.0,
   (85.7 GB, 80 GiB by `du`, with the 40 regenerated games' entries the oracle's scoring wrote on 5 Nov; the re-audit's
   `audit2/cache.mjs`), about 15.0 MB a replay, so a regenerated collection with a cache of its own would add about 62.5
   GB; a sidecar of the record alone, beside each original's cache entry as the flags and characters are kept, would add
-  of the order of those sidecars, 1-2 GB by their sizes (0.84 GB and 1.95 GB for the 5,659) — an estimate, not measured.
+  of the order of those sidecars, 1-2 GB by their sizes (0.84 GB and 1.95 GB for the 5,659) — an estimate, not measured. *(Measured since: 175 kB a game, 74.1 MB for 424, about 0.73 GB for all 4,159; the regenerated files are not kept.
+"The 10% sample", below.)*
 
 **Faster, since (5 Nov 2026).** A run need not draw the game. Playback's hard fast-forward, which Slippi uses to seek to a
 `startFrame`, answers each frame before it with `FRAME_RESP_FASTFORWARD` (`EXI_DeviceSlippi.cpp` at bffe989); the
@@ -15395,6 +15434,121 @@ regenerated file aside as Dolphin lets go of it and matching it to its original 
   3072's offscreen bit differs from its original on 27 posts from f3659, at normal speed and fast-forwarding alike.
 - The scale, re-estimated: the older replays' 38.0 million frames at 570 a second, about 18.5 hours, the windows hidden;
   how usable the machine stays meanwhile is not measured.
+  *Measured since (5 Nov 2026; "The 10% sample", below): 522 frames a second over 414 games, every boot and comparison
+  in it — about 20 hours for all of them, about 18 for the nine tenths left. How usable the machine stays is still not
+  measured.*
+
+**The 10% sample, regenerated and scored (5 Nov 2026).** Built since, in place of the scratch:
+`scripts/regenerate-replays.mjs`, which runs the queues above, three Dolphins of twenty games at a time, hidden, a game
+whose last frame is under 900 in a queue of its own; and `scripts/lib/regenerated-record.mjs`, which compares a
+regenerated game with its original as `compare.mjs` did, with its item cut and its pointer rule (`compareReplays`),
+keeps the record alone in a sidecar with the verdict — each fighter's and each follower's `instanceHitBy` and
+`instanceId` and each item's `instanceId`, `.cache/oracle-records/<file>-<size>.record.v8` (`extractRecord`) — and
+grafts it, in memory, onto the original's own frames as the harness reads them (`graftRecord`), once the file's name
+and size, its last frame and its characters are that game's, and only before the game's first difference from its
+regeneration (`trustBoundary`), every post and item from there on carrying 0. Neither the replay nor the frame cache
+is written. So the rules are scored on the original's frames — its own offscreen bit and inputs — with the regenerated
+record as the truth. The instance harness takes it with `--records` (`scripts/validate-instance-truth.mjs`,
+`scripts/measure.mjs`), scoring then only the older replays that have a sidecar.
+- What made the sample is the script and library as they stood before the tooling's review of 5 Nov 2026 was applied:
+  they were loaded once, as the run began at 19:44 UTC, and the library was changed at 20:10 and the script at 21:58
+  (the files' times). That code wrote a version-1 sidecar, its verdict keeping the first difference as it judged it and
+  each field's count of differences, but no first frame by field and no state-bit flags (`firstByField`,
+  `flagsFirstByBit`, version 2's); it took any recorder of 3.16.0 or later, where the script now asks for 3.19.0; it
+  judged a frame on one side only at the shorter game's end, where the library now judges it at that frame; and it
+  piped Dolphin's `--cout`, where the script now writes it to a file (the review's findings,
+  `.cache/debug/oracle/review-findings.txt`). None of this moved the sample: every one of its 414 log lines names
+  recorder 3.19.0, and none of the 418 sidecars has a frame on one side only (the audit's
+  `.cache/debug/oracle/audit3/verdicts.mjs`, `log-stats.mjs`). But its cuts stand as they were judged then and cannot
+  be re-judged from its sidecars; re-judging one means regenerating it. The scoring ran on the current graft and
+  harness. The current script was then run end to end on six older games outside the sample, walks 5, 15, 245, 255,
+  2945 and 3015 (3.9.0 to 3.14.0), one queue, in 203 s: all six faithful, their sidecars version 2
+  (`.cache/oracle-v2-test.txt`, `.cache/oracle-records/log.jsonl`). Scored with the rest by the same command as below
+  (`.cache/oracle-v2test-score.txt`, `.cache/answers-oracle-v2test`), their 965 answers are every one right by the
+  record and every one b8's guess and method, 63 of them broken hits; and the sample's 68,330 answers are unchanged.
+- Two checks. The graft: on four older games, walks 60, 165, 3485 and 4460, regenerated before the sample by the
+  script as it then stood, the graft's 554 answers are identical — kind, truth, guess and method — to the instance
+  harness's on the same games' regenerated files in the batch, first under the graft as it was then
+  (`.cache/oracle-graft4.txt`, `.cache/answers-oracle-graft4`, against `.cache/answers-oracle-b40-older`), and under the
+  current one in the sample's own scoring below (its rows for those four, the audit's
+  `.cache/debug/oracle/audit3/check-graft4.mjs`). And without `--records` the harness's 1,726 answers over walk
+  2300-2310 are arm b8's, before the harness's last edits (`.cache/answers-oracle-plain10`) and after them, during the
+  run (`.cache/answers-oracle-plain10b`).
+- The run: `node scripts/regenerate-replays.mjs D:/Slippi/doubles --every 10`, every tenth replay in walk order, 417
+  of them doubles recorded before 3.16. Walks 60 and 4460 had a sidecar already, two of the four of the graft check; and
+  walk 3360, a game whose last frame is its first, −123, was passed over (the script passes over and names a game ending
+  before frame 0 since). 414 games, 3,830,875 frames, in 7,338 s — 522 frames a second, every boot, comparison and
+  record in it, the windows hidden (`.cache/oracle-sample.txt`, `.cache/oracle-records/log.jsonl`); 226 of them 3.12.0,
+  151 3.14.0, 30 3.13.0 and 7 3.9.0. The regenerated files were not kept, the script deleting each once its record is;
+  the sidecars came to 175 kB a game (74.1 MB for the 424 there are now), about 0.73 GB for all 4,159.
+- 411 were faithful. Three were not, each cut at its first difference by its version-1 verdict: walk 710 (3.14.0) at
+  f4839 and walk 4490 (3.12.0) at f4635, both in their items, on 35 and 30 frames, no fighter's field differing but the
+  benign physical inputs and `post.positionY`, on one post-frame of 710 and two of 4490, whose frames a version-1 verdict
+  does not keep — before frame 0, or past the items' difference; and walk 3310 (3.12.0) at f9478, one post's
+  `actionStateId`, with five `animationIndex` differences. Causes not read.
+- Scored with `SDS_ANSWERS=.cache/answers-oracle-sample node scripts/measure.mjs D:/Slippi/doubles --workers 6
+  --records` at a681f11 with this tooling, b8's defaults, over the 418 games then with a sidecar — the 414, and the four
+  of the graft check, two of them (60 and 4460) tenth replays and two (165 and 3485) not, those two giving 272 of the
+  answers, 7 of them broken — in 167 s (`.cache/oracle-sample-score.txt`, its six files in
+  `.cache/oracle-sample-score/`): labelled 64,606 / 0 (of 64,634, the record naming the attacker on 64,606 and nobody on
+  28), broken 2,752 / 6 (of 2,758), flinchless 966 / 0, none open. Not scored: those 28; the glass's ticks, which the
+  harness sets aside without printing a count, 440 by b8's answers below; 18 hits `lastHitBy` records as the victim's
+  own; three Kong Karry breakouts; 189 damage frames past the three games' first differences; and 69 broken hits on
+  which the record shows no new hit — the victim's `instanceHitBy` unchanged and no fresh freeze, the harness's
+  `recorded` test — the instance it carries the throwing Fox's own: read off the frames, each victim in ThrownLw and a
+  Fox in ThrowLw begun on the same frame, the 0.91s on the throw's frames 24, 27 and 30, 23 throws of three, `lastHitBy`
+  6 (the audit's `.cache/debug/oracle/audit3/lasers.mjs`, `lasers2.mjs`, `lasers3.mjs`); that they are the throw's
+  lasers is inferred, no laser hitbox matched to them.
+- Beside b8's answers on the same 418 games — the older replays' harness on the original files, gate and off it —
+  (`node .cache/debug/oracle/sample-compare.mjs .cache/answers-oracle-sample
+  .cache/answers-b8,.cache/answers-b8-offgate,.cache/answers-older-b8,.cache/answers-older-b8-offgate`, into
+  `.cache/oracle-sample-compare.txt`, its odd hits in `.cache/oracle-sample-odd.txt`; recounted by the audit's
+  `.cache/debug/oracle/audit3/recount.mjs`): 68,330 hits answered by both, every guess and method the same. On all
+  65,098 of them that `lastHitBy` labels (64,517 labelled, 492 labelled-flinchless, 89 labelled-thrown) `lastHitBy` is
+  the record, and on no labelled hit of the 418 games does the record name a player other than `lastHitBy`'s; on the
+  28 above it names nobody. Of the 31,202 broken hits b8 counts over the older replays, 3,336 fall in these games, and
+  3,232 of them are scored against the record — 1,867 broken, 474 broken-flinchless and 891 broken-thrown, to the
+  instance harness its 2,758 broken and 474 of its 966 flinchless — 3,226 right and 6 wrong; on the 414 alone 3,212,
+  3,206 right (the audit's `four.mjs`). The 742 hits b8 answered that the instance harness did not score are each out of
+  its scope: 440 glass ticks; the 28 labelled hits whose record names nobody (13 answered by the release rule, 15 by the
+  catch release); the 18 naming their own victim; the three breakouts; the 69 Fox down-throw hits; and 184 past a first
+  difference — the harness's 189 less five glass ticks off the older harness's gate, which it counts and does not
+  answer (`.cache/debug/oracle/past-boundary.mjs`, into `past-boundary.txt`).
+- The six wrong are one kind: a fighter in a grounded hold (`CapturePulledLw` or `CaptureDamageLw`) hit by somebody
+  other than the fighter holding them, which the rules credit to the holder
+  (`.cache/oracle-sample-score/instance-errors.json`; the frames dumped with the record grafted by
+  `.cache/debug/oracle/dump-errors.mjs` into `dump-errors.txt`, every hit on the held fighter listed by `scan-held.mjs`
+  into `scan-held.txt`, each run's arguments there, and each whole hold by the audit's `audit3/hold.mjs` into
+  `.cache/debug/oracle/hold.txt`):
+  - walk 570, 20221221T181453, f11339, f11716, f11889 and f11942: the Mario (P0), at 186-254%, held by the Marth (P3)
+    from f10373 to f12078, who pummels (`CatchAttack`, 217), while the Marth's partner the Pikachu (P2) jabs him over
+    and over (`Attack11`, 44). Over f11280-11960 the jab alone deals 0.55 and the pummel alone 1.65, on its counter's
+    frame 6; on the four frames 2.20, the pummel on its frame 6, the record naming the jab's instance. Inferred, not
+    checked against the knockback: both hits on each of the four frames, 1.65 and 0.55, the jab credited as the larger
+    knockback. The rules answered the Marth, by move timing.
+  - walk 1410, 20230114T180642, f8201: the Marth (P1) held by the Sheik (P2), whose pummel landed on f8199 (2.73), she
+    frozen since at its counter 9; on f8201 3.185, the record naming the Jigglypuff's (P0) forward aerial
+    (`AttackAirF`, 66). The rules answered the Sheik, by move timing — her swing still at the state and counter it last
+    landed on.
+  - walk 4290, 20220602T195533, f4164: the Jigglypuff (P3) caught by the Link's (P1) hookshot and being pulled in
+    (`CapturePulledLw`, 226; the Link in 215, his hookshot, item 62, out), 4.55, the record naming the Donkey Kong's
+    (P0) neutral special (his state 372, move id 18 by `src/data/move-ids.json`), 37.8 units off. The rules answered
+    the Link (`paired`).
+  They are the first broken hits of the older replays shown wrong against a truth; one of the same kind,
+  20221228T182324 f4474, a Jigglypuff's Rollout on the fighter a holder held, had been read wrong off its frames before
+  (2e, "The state a move's own hit puts its attacker in — shipped"). They are read no further than this. The kind is
+  not rare and is mostly answered right: over the 418 games, before each first difference, 360 damage frames on a
+  fighter in a grounded hold (226-228) have a record naming somebody other than a fighter in a grab or throw state, 1,461
+  the holder, and 2 nobody (a scratch scan, the audit's `.cache/debug/oracle/audit3/held-by-state.mjs`, into
+  `.cache/debug/oracle/held-by-state.txt`).
+- What the labelled proxy can see of it: on every one of those 1,823 frames in 226-228 `lastHitBy` stands at 6, and on
+  every one of the 239 in an airborne hold (`CaptureDamageHi`, 225) it is written — 34 of them a non-holder's, labelled,
+  answered right (the same scan); in all three games the held fighter's `lastHitBy` is 6 through the whole hold
+  (`hold.txt`). So hits on a fighter held on the ground are broken hits, and the labelled hits never showed this kind
+  there. Why the game writes `lastHitBy` in one hold and not the other is not read.
+- A tenth is a sample: 3,336 of the 31,202 broken hits b8 counts fall in its 418 games, about 11%, 3,232 of them
+  scored, the six wrong falling in three of the 418 games, four of them in one. Whether resync can hide a difference is
+  still not tested.
 
 **What it gives, and what it does not yet.** A truth for every hit of the older replays that the regenerated record
 names an attacker for — the broken hits "The end goal" 3 answers without one, and the labelled ones' `lastHitBy` checked
@@ -15411,6 +15565,17 @@ resync can hide a difference a hit would make. A hit that landed differently wou
 or state, each compared after the frame, so it would show — reasoning, not a measurement. A stage out of phase showed on
 walk 2134 in its stage events, which replays before 3.18.0 do not record; on those it could show only through what
 touches it.
+*Since (5 Nov 2026; "The 10% sample, regenerated and scored", above): the script is built and the graft with it, the
+rules scored on the original's own frames; a game's first difference is taken over every pre- and post-frame field and
+the item fields `compareReplays` compares but the benign ones named there — the state-bit flags, the offscreen bit among
+them, and the Game Start are not part of it, the rules reading the original's own; and the build's version string and
+the recorder's version are checked by the script as it runs. The regenerated files are not kept, the windows are
+hidden, and the sidecars come to about 0.73 GB for all 4,159. A tenth of the older replays is regenerated and scored:
+3,226 of 3,232 broken hits right, and `lastHitBy` the record's player on every labelled hit it names one for — the
+tenth's sidecars version 1, their cuts as judged then. The rest — about 34 million frames by the sample's 678 bytes a
+frame (2.60 GB of originals over its 3,830,875 frames), some 18 hours at its 522 frames a second — is not run, the
+user's call; the causes of walk 2134's stage, walk 1917's, the offscreen bit and the sample's three first differences
+are not read; and whether resync can hide a difference is not tested.*
 
 ## 4. The real gap: character coverage
 
@@ -16780,7 +16945,7 @@ what they mean now is that nothing of those sources is committed.
 | Slippi's recording code (`project-slippi/slippi-ssbm-asm`) | nothing; which fighter bytes the post-frame's five flag bytes are, cited with the commit read (fcf47f1, section 8h); and which fighter and item fields the replay's animation counter and an item's expiration timer are (3948055, 2d and 2e, 28-29 Oct 2026); and its Recording and Playback codes, as the playback build bundles them, run (not copied) to regenerate replays, `Playback/Core/RestoreGameFrame.asm` read at d0ce23a for what resync overwrites (section 3, "A truth for the older replays: Slippi's playback build regenerates them with the record — measured, not run"; 5 Nov 2026) | GPL-3.0 | read through `gh api` to check figures ~~, never stored,~~ (*none of its code committed*, 29 Oct 2026), as FightCore is used (added 2 Oct 2026) |
 | the decomp | `src/data/move-ids.json` (26 KB) and `src/data/special-states.json` (21 KB), extracted mechanically at pinned commits by `scripts/extract-decomp-move-ids.mjs` and `scripts/extract-decomp-special-states.mjs`; elsewhere, function and field names and short quoted excerpts in comments and in this document | **no licence** (GitHub reports none) | both data files record the commit they were read at, so they meet the standard. (Against fair use they had been marked "scraping", open — settled by the user's standard) |
 | the GameCube's format documentation (the homebrew and emulation community's: YAGCD among it) | nothing; the disc image's header and file table and the executable's DOL layout, which `scripts/lib/disc.mjs` and the other disc readers walk | public documentation; no one document is named as the source | acknowledged in `README.md`, "Sources and acknowledgements", at the user's agreement (30 Oct 2026); before that, `scripts/lib/disc.mjs` recorded no source for the layouts |
-| Slippi's playback Dolphin (`project-slippi/Ishiiruka`) | nothing; the user's installed playback build, Slippi playback 3.5.2, run as a tool from scratch scripts in `.cache/debug/oracle` to regenerate replays; its source (`EXI_DeviceSlippi.cpp`, `SlippiReplayComm.cpp`, `DolphinWX/Main.cpp`) read through `gh api` at tag v3.5.2, bffe989, and at the `slippi` branch's 7333463, a copy of `EXI_DeviceSlippi.cpp` at each kept in `.cache/debug` to read from (section 3, "A truth for the older replays: Slippi's playback build regenerates them with the record — measured, not run") | GPL-2.0 | read to explain what the build was seen to do; none of its code committed. Not yet in `README.md`'s "Sources and acknowledgements": nothing committed draws on it; to be added, at the user's agreement, if a script in `scripts/` comes to run it (added 5 Nov 2026) |
+| Slippi's playback Dolphin (`project-slippi/Ishiiruka`) | nothing; the user's installed playback build, Slippi playback 3.5.2, run as a tool from scratch scripts in `.cache/debug/oracle` to regenerate replays; its source (`EXI_DeviceSlippi.cpp`, `SlippiReplayComm.cpp`, `DolphinWX/Main.cpp`) read through `gh api` at tag v3.5.2, bffe989, and at the `slippi` branch's 7333463, a copy of `EXI_DeviceSlippi.cpp` at each kept in `.cache/debug` to read from (section 3, "A truth for the older replays: Slippi's playback build regenerates them with the record — measured, not run") | GPL-2.0 | read to explain what the build was seen to do; none of its code committed. Not yet in `README.md`'s "Sources and acknowledgements": nothing committed draws on it; to be added, at the user's agreement, if a script in `scripts/` comes to run it (added 5 Nov 2026); *superseded in part (5 Nov 2026): run since by `scripts/regenerate-replays.mjs`, so the acknowledgement is owed, raised with the user* |
 
 The two decomp files map action states to move ids and to subactions. Those tables are
 static data in the decomp's C sources, which compile into the executable, so they should
