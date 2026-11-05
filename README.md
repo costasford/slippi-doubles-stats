@@ -707,8 +707,13 @@ each figure in the code or in `OUTSTANDING.md` names what it was read off.
   "Yet Another GameCube Documentation", among them). No one document is named as the
   source, and nothing of any is copied.
 - **Project Slippi**: slippi-js, the replay parser this builds on and whose move data is
-  vendored; the Slippi wiki's replay specification (`SPEC.md`); and slippi-ssbm-asm,
-  Slippi's recording code, read to learn which game field each replay field records.
+  vendored; the Slippi wiki's replay specification (`SPEC.md`); slippi-ssbm-asm, Slippi's
+  recording and playback code, read to learn which game field each replay field records
+  and what playback restores each frame; and Slippi's playback Dolphin, the Ishiiruka fork
+  (github.com/project-slippi/Ishiiruka) at v3.5.2 as Slippi Launcher installs it, run as a
+  tool by `scripts/regenerate-replays.mjs` to regenerate older replays with the
+  attack-instance record, its source read to explain what it does. Nothing of
+  slippi-ssbm-asm or of the playback Dolphin is committed.
 - **libmelee** (github.com/altf4/libmelee): frame data, vendored (below).
 - **SmashWiki** (ssbwiki.com): frame data and weights (below).
 - **FightCore** (github.com/FightCore/frame-data): used to check figures; nothing taken.
