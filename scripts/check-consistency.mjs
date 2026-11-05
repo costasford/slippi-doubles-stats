@@ -22,6 +22,9 @@
 // of an answer, and a test that reads only the replay needs no ground truth —
 // which matters because 4,159 of the 5,362 replays in one collection predate
 // the attack-instance record and have no truth to be scored against at all.
+// (Superseded in part, 5 Nov 2026: a truth can be had for those, by regenerating the
+// replay in Slippi's playback build -- OUTSTANDING.md section 3, "A truth for the older
+// replays: Slippi's playback build regenerates them with the record -- measured, not run".)
 //
 // What it is not is a proof. A signature can go unconsumed for reasons that
 // have nothing to do with a wrong attribution: an attack that connected with

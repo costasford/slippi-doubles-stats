@@ -173,6 +173,9 @@ const openFlinchless = [];
 // collection against 86 answered wrongly. They are never asked in production -- a
 // labelled hit has a valid lastHitBy and the resolver takes it -- but they are the
 // proxy for the pre-3.16 broken hits nothing can check, so a gap here is a gap there.
+// (Superseded in part, 5 Nov 2026: a truth can be had for those, by regenerating the
+// replay in Slippi's playback build -- OUTSTANDING.md section 3, "A truth for the older
+// replays: Slippi's playback build regenerates them with the record -- measured, not run".)
 const openLabelled = [];
 const flinchlessDiag = [];
 
