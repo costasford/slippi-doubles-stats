@@ -492,6 +492,9 @@ right. Until the run over all 4,159 the labelled hits stay the proxy for the res
    under 1% of the 31,202 broken hits the older replays' harness counts at b8; whether resync can hide a difference is not
    yet tested; and a game's record is to be trusted only before its first difference from its original, over fields not
    yet chosen. The run over all 4,159, about 93 hours of this machine's time, is not started.*
+   *Faster since (5 Nov 2026; section 3, "A truth for the older replays: Slippi's playback build regenerates them with
+   the record — measured, not run", its "Faster"): fast-forwarding a queue of games, each simulated and not drawn, three
+   Dolphins at a time with their windows hidden, about 18.5 hours, the regenerated games the same as at normal speed.*
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
    *Since (5 Nov 2026): no doubles replay has come since the 45 of 30 Oct — the newest file under `D:/Slippi` is of 29
@@ -15269,7 +15272,7 @@ Dolphin plays one replay; `.cache/debug/oracle/batch.mjs` runs three side by sid
 slippi-js parses, for every fighter and every Nana, on every frame, and eight fields of every frame's items (spawn id,
 type, state, both positions, damage, owner and timer), the original's rollback copies cut to each spawn id's last
 listing — not, as `readItemCopies` cuts them, to the final copy's list, a difference that leans toward calling a game
-unfaithful. It judges a difference benign only where it is understood: the physical buttons and triggers
+unfaithful *(since cut to the final copy, as `attachFinalItems` cuts it: "Faster", below)*. It judges a difference benign only where it is understood: the physical buttons and triggers
 (`physicalButtons`, `physicalLTrigger`, `physicalRTrigger`), which playback does not hand the game — it hands it the
 processed inputs, the raw stick bytes and the seed; a position before frame 0, the countdown, where no hit can land; and
 those rollback copies. It does not read the post-frame's state-bit flags, the stage events, the Game End, or an item's
@@ -15356,7 +15359,7 @@ recorded (seven 3.18.0, ten 3.19.1, three 3.17.0) and twenty older (three 3.9.0,
   measured on its own.
 - The scale, estimated: the older replays are 25.88 GB (the files of the 4,159 older rows `.cache/replay-index.json`
   lists, their sizes summed, 5 Nov 2026), at
-  the twenty older games' 681 bytes a frame about 38.0 million frames, about 93 hours at the batch's rate. A regenerated
+  the twenty older games' 681 bytes a frame about 38.0 million frames, about 93 hours at the batch's rate *(about 18.5 hours fast-forwarding: "Faster", below)*. A regenerated
   older file was 94% of its original's size (104 MB against 110 MB for the twenty; the recorded twenty's 84%), about 24.4
   GB in all. The frame cache is 85.1 GB for the 5,659 replays of the main collection and the second set's doubles
   (85.7 GB, 80 GiB by `du`, with the 40 regenerated games' entries the oracle's scoring wrote on 5 Nov; the re-audit's
@@ -15364,13 +15367,42 @@ recorded (seven 3.18.0, ten 3.19.1, three 3.17.0) and twenty older (three 3.9.0,
   GB; a sidecar of the record alone, beside each original's cache entry as the flags and characters are kept, would add
   of the order of those sidecars, 1-2 GB by their sizes (0.84 GB and 1.95 GB for the 5,659) — an estimate, not measured.
 
+**Faster, since (5 Nov 2026).** A run need not draw the game. Playback's hard fast-forward, which Slippi uses to seek to a
+`startFrame`, answers each frame before it with `FRAME_RESP_FASTFORWARD` (`EXI_DeviceSlippi.cpp` at bffe989); the
+playback code then runs the engine loop again before the render, so a frame is simulated and not drawn, the camera's
+tasks run each frame all the same (`Playback/Core/FastForward/FastForward.asm` at slippi-ssbm-asm d0ce23a), and
+`setHardFFW` overclocks the emulated CPU fourfold (`SlippiPlayback.cpp` at bffe989). With `startFrame` set to a replay's
+own last frame the whole game runs so, and is recorded as it runs. Playback's queue mode (`{"mode": "queue", "queue":
+[{path, startFrame}, …]}`, `[NO_GAME]` on `--cout` once it is empty: `SlippiReplayComm.cpp` at bffe989) plays many
+replays in one Dolphin, so a game costs no boot of its own. `.cache/debug/oracle/queue.mjs` runs one queue, moving each
+regenerated file aside as Dolphin lets go of it and matching it to its original by the Game Start's seed and last frame;
+`qpar.mjs` runs several side by side. Measured, one run each (`.cache/debug/oracle/ffw-rates.txt`):
+- The rate: walk 3761 played at 436 frames a second fast-forwarding, against 154 at normal speed in the run made just
+  before it; a queue of ten games at 457, its boot 3 s for all ten; three queues side by side at 225-236 each, 570
+  together. With its window hidden (spawned with `windowsHide`; no visible main window while it ran) a queue ran at 428,
+  within the spread of these runs, and dual-core and hidden at 400, no faster.
+- Faithfulness: sixteen games were regenerated both ways — walks 3761 and 2484, the ten batch games of the first queue
+  (2303, 1917, 2558, 3811, 165, 5304, 989, 2134, 3485 and 4460), and 3211, 4318, 4594 and 3072 — and every fast-forward
+  file is identical to its normal-speed one in every field `compare.mjs` reads. The state-bit flags are identical too,
+  but for the four older batch games 3811, 165, 5304 and 989, where the fast-forward flags match the original and the
+  normal-speed ones were one post off. Walk 2134 diverges at f4105 in both modes. Thirty further older games,
+  regenerated fast-forwarding three queues at a time, are all faithful by `compare.mjs` (`.cache/debug/oracle/judge.mjs`,
+  `judge-last.json`) once two things in it were put right: its item cut, which had kept an item seen in any rollback copy
+  of a frame and now cuts each frame to its final copy as `attachFinalItems` does — the cause of walks 3211's and 4594's
+  differences, read off each copy of their frames (`item-copies.mjs`); and a `miscActionState` whose two values are both
+  game-memory addresses, now judged benign — walk 4318's Jigglypuff from f10364, 0x80C928E0 against 0x80F46D00, a
+  pointer, so heap layout, and a field no rule reads. With both, the batch's verdicts stand as they were, 39 of 40. Walk
+  3072's offscreen bit differs from its original on 27 posts from f3659, at normal speed and fast-forwarding alike.
+- The scale, re-estimated: the older replays' 38.0 million frames at 570 a second, about 18.5 hours, the windows hidden;
+  how usable the machine stays meanwhile is not measured.
+
 **What it gives, and what it does not yet.** A truth for every hit of the older replays that the regenerated record
 names an attacker for — the broken hits "The end goal" 3 answers without one, and the labelled ones' `lastHitBy` checked
 against the record — on the frames before a game's first difference from its original, each game compared before its
 record is trusted. Because a regenerated file differs from its original in the offscreen bit the glass test reads, and
 in the physical inputs the shipped input counts read (`DoublesInputComputer`, through slippi-js's `InputComputer`), the
 rules are better scored on the original files with the record grafted on than on the regenerated files — a design, not
-built. Not done: the run over the 4,159 older replays, the user's call — about 93 hours of this machine's time with
+built. Not done: the run over the 4,159 older replays, the user's call — about 93 hours of this machine's time *(about 18.5, the windows hidden, since: "Faster", above)* with
 Dolphin windows opening on its desktop, and some 24.4 GB of files; a script in `scripts/` in place of the scratch; which
 fields a game's "first difference" is taken over; before the run, the installed playback build checked still 3.5.2 by
 its version strings and its output still Slippi 3.19.0 — a Launcher update could change either, and the trial would be
