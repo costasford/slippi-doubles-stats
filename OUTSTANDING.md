@@ -14978,6 +14978,29 @@ pummel's figure, the split's credit against the record, the sole connector on he
 and together over both scored sets, the older replays with their `-offgate` answers, and every sidecar (`--records`),
 netted hit by hit.
 
+**The census, built since (5 Nov 2026), not run.** `scripts/probe-held-mechanisms.mjs` counts the three mechanisms
+over their whole population, the record as the truth: (a) a holder's pummel phase — arrived, stood or neither — against
+the pummel's staled figure and the record; (b) every arrived frame whose damage exceeds the pummel's figure, the other
+sources taken as the held split takes them, and the game's credit, the strictly larger knockback; (c) a sole connector
+on a held victim, by reach and by the items near. It sets aside what the harness does not score, by the harness's own
+tests, and asks the resolver every counted frame, blinded: on the five games it was tested on its answers are the
+harness's stored ones (130 of 130 on walks 570, 1410 and 4290 against `.cache/answers-oracle-sample`, 17 of 17 on walks
+1750 and 1764 against `.cache/answers-b8`; `.cache/debug/inv-held/census/review-answers.mjs`). On those five, no
+counterexample: 66 arrivals, every one holding the pummel's figure; 178 stood frames, none; the six two-hit frames
+credited as the record credits them; and walk 4290 f4164 the one sole connector past reach, beside the holder's hookshot
+(`.cache/debug/inv-held/census/review-*.txt`). Written and reviewed by two agents; five games are not a census, and it
+is to be run over every replay carrying the record and every sidecar once the Dolphin run is done.
+
+**A fourth blind spot, found by the census: the stale table books the holder's shared freeze as a landing.** On walk
+570 f10376 the Pikachu's jab dealt the Mario 0.56 while the Marth, just entered 217@0, took the shared freeze, and
+`src/staleMoves.mjs`'s second-hit push in `landHits` books the Marth's move 52 on that frame, with no victim and no
+damage: its test that the hurt fighter beside him was not hit by him reads `lastHitBy`, which a grounded hold sets back
+to 6. The blinded resolver answers that frame the Pikachu, right. So the Marth's queue runs one push ahead from there,
+and the hold's first nine pummels, 3.00 down to 1.68, show their figure only at the `beforeOwnAttack` factor — which the
+rules read too, so no answer on the five games moved by it. Traced on that one frame
+(`.cache/debug/inv-held/census/early-push.mjs`, `early-push-trace.mjs`); how far it reaches is untested, and the census
+counts, for every pummel, which factor reading gave its figure.
+
 A lead in passing, a hypothesis on one hit, unmeasured: `ftDk_SpecialN_Anim` (ftdonkeyspecialn.c:142-191 at 2f8eab8)
 caches the 12 box's staled damage once as an s32 on the frame it is made and rewrites the hitbox each frame after as
 `(x10 + xC × x30)`, so counters 18-21 may deal ((s32)(12f) + 2 × swings) × f rather than the 10 box's. On 20250425T162226
