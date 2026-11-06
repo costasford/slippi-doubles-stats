@@ -1134,6 +1134,8 @@ or the rules learn them.
   exact); Marth's Shield Breaker held 30 frames, 7 + 5 = 12 (20260804T180438 f2265, 4.932 exact);
   Jigglypuff's Rollout at 4.20 a frame, trunc(3 × 6.20) = 18, with a Fox down aerial's 2.70 on the
   same frame (20250428T190037 f1864: 20.70; the launch 4.4426 against 4.443).
+  *A lead against the Giant Punch's "four swings" since (5 Nov 2026; 2e, "Six hits on a fighter held on the ground, scored by the regenerated record — read, not built", its last paragraph): its slide reads three, and
+  (s32)(12 × 1) + 2 × 3 = 18 too — a hypothesis on that one hit, unmeasured.*
 - **Kirby's star** (the same subsection): 20260730T161734 f8378, a Kirby spitting a Luigi into a
   Sheik. The star's hitbox deals the swallowed fighter's `kirby_b_star_damage`, 17 for Luigi on the
   disc; the Luigi took the spit's own 10, and froze 8 carrying the star's hit while Kirby did not.
@@ -6494,6 +6496,10 @@ seventeen were these (10 Oct 2026). Each read in the decomp at 800752f, its figu
 | Marth's Shield Breaker (`ftMs_MS_SpecialNEnd0`, 343, and the air one) | `inlineA0`, ftmarsspecialn.c: x4 + (frames charged / 30) × x8, in whole numbers, short of a full charge (`SpecialNEnd1` has hitboxes of its own) | PlMs.dat ext_attr +0, 4 steps; +4, **7**; +8, **5** | 20260804T180438 f2265: 30 frames in the loop, 7 + 5 = 12; launch 4.932, the base-40 box, exact |
 | Jigglypuff's Rollout (`ftPr_MS_SpecialNRelease`, 350, and its turn and air states) | ftpurinspecialn.c: `(s32)(x84 × (x80 + |speed|))`, at least 1, the ground speed or the air one; no hitbox below xCC | PlPr.dat ext_attr +80, **2**; +84, **3**; +CC, 2 | 20250428T190037 f1864: 4.20 on the frame before, trunc(3 × 6.20) = 18 |
 | Luigi's Green Missile (the launch, `ftLg_MS_SpecialS` 347 and `SpecialAirS` 353; *added 21 Oct 2026, at 79b13a3*) | `ftLg_SpecialS_Anim`: charge frames × x14 + x10, through `ftColl_8007ABD0`, which takes a u32 — a whole number; the charge from x8 or 0 by the stick (`ftLg_SpecialS_SetVars`), +1 a frame held, past xC launching; a misfire, one in x44, keeps its script's 25 | PlLg.dat ext_attr +10, **5**; +14, **0.2333**; +8, 20; +C, 90; +44, 8 | 20260804T171447 f4257: no charge, 5 (2e, "Luigi's Green Missile in flight") |
+
+*A lead against the Giant Punch row since (5 Nov 2026; 2e, "Six hits on a fighter held on the ground, scored by the regenerated record — read, not built", its last paragraph): `ftDk_SpecialN_Anim` caches the 12 box's staled damage
+once as an s32 and rewrites the hitbox from it, so f8166 may be the 12 and three swings, as its slide reads, not the 10
+and four — both 18. A hypothesis on one hit, unmeasured; the row stands as it was.*
 
 And **Kirby's star**, which is not a table entry at all: `ftCo_ThrownKirby.c` gives the spat
 fighter's own hitbox (`x914[0]`) their `co_attrs.kirby_b_star_damage` (ft/types.h, +E0) — on the
@@ -14899,6 +14905,87 @@ the contested signature, the same player each — f10896's other victim among th
 open. Made the default (`.cache/full-sffd`); `SDS_NO_SUNG_ATTACKER=1` turns it off. Why a Sing leaves its sleeper no
 freeze of their own is not traced.
 
+### Six hits on a fighter held on the ground, scored by the regenerated record — read, not built
+
+*5 Nov 2026, from section 3, "A truth for the older replays", its "The 10% sample, regenerated and scored": the six
+broken hits the regenerated record says the rules answer wrong, each a fighter in a grounded hold hit by somebody other
+than the holder and credited to the holder.* Read by three readers, one a game, and an adversary over the three
+(`.cache/debug/inv-held/workflow-readings.txt`; the readers' scratch in `.cache/debug/inv-held/` and its `w1410/`, the
+adversary's in `adv/`), with light probes only while the Dolphin run had the machine: each on the original's cached
+frames with the record grafted, the resolver asked blinded as the harness asks it, a scratch copy with its internals
+exported to trace it. The decomp read at doldecomp/melee 79b13a3 and 2f8eab8, its names the decompilers' inferences.
+In all three games the record is right by checks that do not use it.
+
+What the game does to a fighter held on the ground, read off the decomp and checked on these frames:
+- **The holder freezes with every hit on the held fighter.** `ftCo_8008EC90`'s kept-held path (ftCo_Damage.c, about
+  lines 756-769 at 2f8eab8) gives an unhurt holder the held fighter's hitlag, `ftCommon_CalcHitlag(x183C_applied)`, and
+  sets their `x2219_b5`. So a holder's fresh freeze equal to the victim's is no evidence of a landing of their own —
+  which the rules read as one for a holder in CatchAttack (`ownFreezePossible`, `connectedThisFrame`).
+- **A grounded hold's `lastHitBy` is set back to 6 after every hit.** The credited hit writes `x18c4` and `x18ec`
+  (`ftColl_8007A06C` → `ftColl_8007861C`); the kept-held path then calls `inlineB2`, which calls `ftCommon_800804FC`,
+  which sets `x18c4` to 6 only where `ground_or_air == GA_Ground` (ftcommon.c:1807-1813 at 2f8eab8) and leaves `x18ec`,
+  the record, alone. Checked on one frame each by slippi-js's `isAirborne` (walk 1764 f7688, 225, airborne, `lastHitBy`
+  written; walk 1750 f6059, 228, grounded, 6; the adversary's `adv/airborne.mjs`). That is section 3's 1,823 grounded
+  frames at 6 and 239 airborne ones written, and it blinds every test that finds an earlier landing through
+  `lastHitBy`: move timing's spent swing (`swingAlreadyHitVictim`) and exact damage's (`tieFitSpent`).
+- **The record is the credited hit.** For the winner `ftColl_8007A06C` calls `ftColl_8007861C`, which calls
+  `pl_80038144`, writing `x18ec` (pl/pltrick.c:265 at 2f8eab8), the fighter field Slippi records as `instanceHitBy`
+  (+0x18EC, slippi-ssbm-asm `SendGamePostFrame.asm` at e03af7f) — read end to end by the adversary.
+
+The three games:
+- **Walk 570, f11339, f11716, f11889 and f11942: two hits, credited by the larger knockback.** On each of the four
+  frames the Marth's pummel arrives at 217@6 unfrozen, its one hitbox frame, and deals 3 × 0.55 = 1.65; the Pikachu's
+  jab, at 44@2, freezes him 0 → 3 unhurt and deals fround(2 × 0.55) × 0.5 = 0.55, halved by `inlineB3` (ftcoll.c
+  380-395 at 79b13a3) as every hit on a held fighter but the holder's is; no single source deals 2.20. The credit is the
+  strictly larger knockback (`ftColl_8007A06C`), its d the hitbox's whole damage unhalved and unstaled (`unk_count`,
+  set in `ftColl_8007ABD0`), its p `(s32)x1830 + x1838`: the pummel's weight-set 30 a fixed 40.400 on the Mario, the jab
+  0.14p + 16, the larger above 174.3%. Over the hold's six two-hit frames that predicts the Marth twice, then the
+  Pikachu four times — the record exactly (130.96% and 146.91%; then 188.71% to 254.16%); a halved, staled or both d
+  would put the crossover at 232.4%, 224.9% or 273.4% and name the Marth at f11339, which the record refutes. The hold
+  also shows a pummel landing only on the frame it arrives at its window: 36 of 36 arrivals at 217@6 deal the pummel's
+  figure, none of 97 frames standing frozen there does (`adv/entries570.txt`). The rules: `pummelThatLanded` stands
+  down beside the Pikachu's connection (its `alsoConnected`); move timing, asked next in the held branch, keeps both as
+  candidates, and its proximity tie-break picks the holder, 9.5 units against 17.0 — right below 174.3% by chance,
+  wrong above it. The held split ("Two hits on a held fighter, every one halved but the holder's — shipped", above)
+  answers all six right asked alone, but it is asked after move timing.
+- **Walk 1410 f8201: one hit, the holder's pummel spent.** The Jigglypuff's forward aerial's 7, fround(7 × 0.91) × 0.5
+  = 3.185, the frame's damage exactly; she froze 4 afresh and unhurt, and the Marth 4, where a pummel of 2.49 or 2.73
+  freezes 3. The Sheik's pummel landed on f8199 and she stood frozen at 217@9 from then on: a fighter's hitbox hits each
+  victim once (type-0 `victims_1`, no rehit: `lbColl_80008688`, and `lbColl_8000ACFC` in `ftColl_80078C70`), and a
+  fighter in hitlag runs no script, so re-makes no hitbox (`Fighter_procAnim` runs `ftAnim_8006EBA4` only when
+  `!x2219_b5`). Move timing's spent test finds an earlier landing only through `lastHitBy`, 6 throughout, so the Sheik
+  stayed a candidate, the shared freeze counted as her own, and proximity picked her, 7.7 against 19. Exact damage
+  answers the Jigglypuff asked alone, but sits after move timing in the held branch.
+- **Walk 4290 f4164: one hit, a lone distant connector.** The Donkey Kong's Giant Punch at 372@18, uncharged and staled
+  once, 10 × 0.91 × 0.5 = 4.55; he froze 4 afresh and unhurt (an unhalved 9.1 freezes 6). The Link, in 215 pulling his
+  hookshot, has no hitbox and froze 4 by the shared freeze. The Donkey Kong stands 37.8 units off, past the 30 that move
+  timing and exact damage allow him (`src/data/move-reach.json` has no entry for his 372), so neither asks him. The
+  sole-freeze reading (`resolveViaSoleFreeze`), written for this shape, is asked only on the general path, and its item
+  test refuses the Link's hookshot, 17 units from the victim. The pairing took the holder.
+
+Not built. Three changes the adversary proposes, each read off a holder's own state and counter rather than a freeze,
+each behind its own switch, none measured — for one holder in 217 at a single-frame window (Donkey Kong's 9-10,
+Peach's 13-15, the Ice Climbers' 12-13, Jigglypuff's 10-11 and Zelda's 6-8 are longer, and whether each is one hitbox
+made or several is not read): (A) a holder standing at the same 217 state and counter as the frame before is spent for
+move timing (walk 1410); (B) where the holder arrived at the window this frame and `pummelThatLanded` stood down, the
+held split is asked ahead of move timing (walk 570); (C) the sole-freeze reading is asked in the held branch before the
+pairing, passing over a hookshot whose owner is in a grab state, the general path untouched (walk 4290). In scratch
+(`adv/held-arm.mjs`, `adv/ra-adv2.mjs`), over the 323 held damage frames of walks 570, 1410, 4290, 1750 and 1764,
+blinded, all three on: the six fixed and two others moved in method alone — not a net. Both scored 3.16+ sets are at 0
+wrong, so there each can only cost; the gains are on the regenerated older replays. To be measured once the Dolphin run
+is done: each mechanism counted over its whole population with the record as truth (a holder's arrivals against the
+pummel's figure, the split's credit against the record, the sole connector on held victims), then each switch alone
+and together over both scored sets, the older replays with their `-offgate` answers, and every sidecar (`--records`),
+netted hit by hit.
+
+A lead in passing, a hypothesis on one hit, unmeasured: `ftDk_SpecialN_Anim` (ftdonkeyspecialn.c:142-191 at 2f8eab8)
+caches the 12 box's staled damage once as an s32 on the frame it is made and rewrites the hitbox each frame after as
+`(x10 + xC × x30)`, so counters 18-21 may deal ((s32)(12f) + 2 × swings) × f rather than the 10 box's. On 20250425T162226
+f8166 the Donkey Kong's slide on the punch's first live frame, 0.36 = 0.12 × 3 at his traction 0.08 (ext_attr +0x34,
+0.12, by a scratch copy of the attribute reader, `rfa-dk34.mjs`), reads three swings, and 18.00 fresh = 12 + 2 × 3,
+where the 10 box with four swings also gives 18 — the reading 2e's table gives ("Damage the hitbox tables do not carry").
+On f4164 the two coincide, 12 × 0.91 truncating to 10.
+
 ## 3. Structural audit — 17 findings, triaged by measurement
 
 `node scripts/audit-framedata.mjs` walks all 26 characters against the traps the
@@ -15536,7 +15623,9 @@ record as the truth. The instance harness takes it with `--records` (`scripts/va
     the Link (`paired`).
   They are the first broken hits of the older replays shown wrong against a truth; one of the same kind,
   20221228T182324 f4474, a Jigglypuff's Rollout on the fighter a holder held, had been read wrong off its frames before
-  (2e, "The state a move's own hit puts its attacker in — shipped"). They are read no further than this. The kind is
+  (2e, "The state a move's own hit puts its attacker in — shipped"). *Read since (5 Nov 2026; 2e, "Six hits on a
+  fighter held on the ground, scored by the regenerated record — read, not built"): two hits credited by the larger
+  knockback, a holder's pummel spent, and a lone distant connector; not built.* The kind is
   not rare and is mostly answered right: over the 418 games, before each first difference, 360 damage frames on a
   fighter in a grounded hold (226-228) have a record naming somebody other than a fighter in a grab or throw state, 1,461
   the holder, and 2 nobody (a scratch scan, the audit's `.cache/debug/oracle/audit3/held-by-state.mjs`, into
@@ -15545,7 +15634,9 @@ record as the truth. The instance harness takes it with `--records` (`scripts/va
   every one of the 239 in an airborne hold (`CaptureDamageHi`, 225) it is written — 34 of them a non-holder's, labelled,
   answered right (the same scan); in all three games the held fighter's `lastHitBy` is 6 through the whole hold
   (`hold.txt`). So hits on a fighter held on the ground are broken hits, and the labelled hits never showed this kind
-  there. Why the game writes `lastHitBy` in one hold and not the other is not read.
+  there. Why the game writes `lastHitBy` in one hold and not the other is not read. *Read since (5 Nov 2026; 2e, "Six
+  hits on a fighter held on the ground"): the kept-held path resets it to 6 through `ftCommon_800804FC` only for a
+  grounded fighter, read off the decomp and checked on one frame each.*
 - A tenth is a sample: 3,336 of the 31,202 broken hits b8 counts fall in its 418 games, about 11%, 3,232 of them
   scored, the six wrong falling in three of the 418 games, four of them in one. Whether resync can hide a difference is
   still not tested.
