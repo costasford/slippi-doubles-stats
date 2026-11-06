@@ -216,6 +216,12 @@ than the fighter holding them, credited by the rules to the holder — so item 2
 for these ("The end goal" 2); and on every labelled hit the record names an attacker for, 65,098, `lastHitBy` names the
 same player, on 28 more the record naming nobody. The rows above stand as measured, the older replays' scored against
 `lastHitBy`; the other nine tenths are not run.*
+*And all of them since (6 Nov 2026; section 3, "A truth for the older replays", its "The rest, regenerated and
+scored"): every older doubles game but five, 4,154, regenerated, 27 of them cut at a first difference, and scored on
+the original's own frames. 30,240 of the 31,202 hits b8 counts broken are scored against the record, 30,215 right and
+25 wrong — by the reading four of them the record's own error and 21 the rules' (2e, "The full run's 25 wrong, read —
+not built"), three of the four entered since as ground-truth exceptions at the repository owner's word, which leaves 22 (`.cache/oracle-full-kbt-score.txt`) — and on every one of the 634,559 labelled hits the record names an attacker for, `lastHitBy`
+names the same player. The rows above stand as measured.*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -394,6 +400,11 @@ are answered right. The six wrong are of a kind the proxy cannot show where they
 hold hit by somebody other than the holder, and over those games `lastHitBy` stands at 6 on every damage frame of a
 fighter held on the ground (226-228) and is written on every one of a fighter held in the air (225), a scratch scan
 (`.cache/debug/oracle/held-by-state.txt`); why the game writes it in one and not the other is not read.*
+*And over all of them since (6 Nov 2026; section 3, "A truth for the older replays", its "The rest, regenerated and
+scored"): on all 634,559 labelled hits of the 4,154 regenerated games that the record names an attacker for,
+`lastHitBy` names the same player, and 30,215 of the 30,240 broken hits scored are answered right. Of the 21 the rules
+answer wrong, 15 are on a fighter held or caught, 5 on one being thrown and one on a shield (2e, "The full run's 25
+wrong, read — not built").*
 
 **The end goal** (31 Oct 2026). Attribution is finished when four things hold:
 1. *Every hit is scored.* Not yet: two gaps, neither yet measured. The older replays' harness takes a damage frame only
@@ -454,6 +465,10 @@ fighter held on the ground (226-228) and is written on every one of a fighter he
    scores are answered wrong — walk 570's four, 1410's one and 4290's one, each a fighter in a grounded hold hit by
    somebody other than the holder and credited to the holder — none left open. Every hit scored as before stands as it
    stood.*
+   *And over all of them (6 Nov 2026; section 3, its "The rest, regenerated and scored"): 25 of the 30,240 broken hits
+   the regenerated record scores are answered wrong, none left open — by the reading four of them the record's own
+   error, a grab or a catch stamping it over a hit it did not deal, and 21 the rules' (2e, "The full run's 25 wrong,
+   read — not built"); three of the four entered since as ground-truth exceptions at the repository owner's word, which leaves 22 (`.cache/oracle-full-kbt-score.txt`).*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -524,6 +539,11 @@ fighter held on the ground (226-228) and is written on every one of a fighter he
    note). Of the rest of the 31,202 only the batch's other thirteen older games' 77, scored on their regenerated files,
    and the 63 of six games regenerated since, all right, have a truth. The other nine tenths, some 18 hours at the
    sample's 522 frames a second, are not run.*
+   *And the rest is run since (6 Nov 2026; section 3, its "The rest, regenerated and scored"): 3,730 more games in
+   56,730 s, every older doubles game but five now with a sidecar. 30,240 of the 31,202 hits b8 counts broken are
+   scored against the record, 30,215 right and 25 wrong, every wrong one read; the 962 not scored are out of the
+   harness's scope, 677 of them hits whose victim already carries a throwing Fox's instance, inferred to be his throw's
+   lasers.*
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
    *Since (5 Nov 2026): no doubles replay has come since the 45 of 30 Oct — the newest file under `D:/Slippi` is of 29
@@ -809,6 +829,9 @@ pre-3.16 broken hits nothing can check.
 the record — measured, not run"): they can be checked, by regenerating the replay; twenty games so far.*
 *And a tenth since (5 Nov 2026; section 3, "A truth for the older replays", its "The 10% sample, regenerated and scored"): 418 games, `lastHitBy` naming the record's player on every labelled hit the
 record names one for, and 3,226 of 3,232 broken hits right, 6 wrong.*
+*And all of them since (6 Nov 2026; section 3, "A truth for the older replays", its "The rest, regenerated and
+scored"): 4,154 games, `lastHitBy` naming the record's player on all 634,559 labelled hits the record names one for,
+and 30,215 of 30,240 broken hits right, 25 wrong.*
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -827,6 +850,9 @@ run over all 4,159 is not started.*
 *And a tenth since (5 Nov 2026; section 3, "A truth for the older replays", its "The 10% sample, regenerated and scored"): 418 games regenerated, 61 of them in replays 1-600, and 3,232 of their broken
 hits scored against the record, 3,226 right and 6 wrong — each a fighter in a grounded hold hit by somebody other than
 the holder, credited to the holder. The other nine tenths are not run.*
+*And all of them since (6 Nov 2026; section 3, "A truth for the older replays", its "The rest, regenerated and
+scored"): 4,154 games regenerated, 599 of them in replays 1-600, and 30,240 of the 31,202 broken hits b8 counts scored
+against the record, 30,215 right and 25 wrong (2e, "The full run's 25 wrong, read — not built").*
 
 ### If the aim is the shortest path to a defensible 100%
 
@@ -1849,6 +1875,11 @@ answers as it was (`scripts/diff-answers.mjs` against `.cache/answers-new-rxd`),
 (`.cache/ledger-full-new-kbt.txt`). The lead above is sharper for the reading — on a recorded replay, a grab's
 connection stamps the record and sets `lastHitBy` to 6 on the same frame, which a rule for the record could read — and
 is not built.
+*And three more since (6 Nov 2026), at the repository owner's word: the full run of the older replays' regenerated
+records found this shape three times more, walks 1386 f373, 4368 f7659 and 5161 f2308, the record a regenerated one
+grafted from its sidecar (2e, "The full run's 25 wrong, read — not built", its first bullet); a fourth of a new shape,
+walk 4019 f5639, a catch stamping the record between a tip and its half, is left out, not meeting the bar by
+arithmetic. The file holds five.*
 
 That file is the only hand adjustment to a measured number anywhere in this
 project, so the mechanism is built to fail loudly rather than drift. An entry with
@@ -14977,6 +15008,11 @@ is done: each mechanism counted over its whole population with the record as tru
 pummel's figure, the split's credit against the record, the sole connector on held victims), then each switch alone
 and together over both scored sets, the older replays with their `-offgate` answers, and every sidecar (`--records`),
 netted hit by hit.
+*Read since (6 Nov 2026; "The full run's 25 wrong, read — not built", below): over all 4,154 sidecars these six are
+three of seven classes the rules answer wrong; (A) is to be widened to every window, (B) extended by a `dive-split`
+and its arrival test read at a window's first frame, and (C) misses walk 1189 f3978 as written, its amendments given
+there; the census is run. Whether a longer window makes one hitbox or several is read since for the holders read
+there: one made each time (its H1).*
 
 **The census, built since (5 Nov 2026), not run.** `scripts/probe-held-mechanisms.mjs` counts the three mechanisms
 over their whole population, the record as the truth: (a) a holder's pummel phase — arrived, stood or neither — against
@@ -14990,6 +15026,8 @@ counterexample: 66 arrivals, every one holding the pummel's figure; 178 stood fr
 credited as the record credits them; and walk 4290 f4164 the one sole connector past reach, beside the holder's hookshot
 (`.cache/debug/inv-held/census/review-*.txt`). Written and reviewed by two agents; five games are not a census, and it
 is to be run over every replay carrying the record and every sidecar once the Dolphin run is done.
+*Run since (6 Nov 2026) over every replay with a record: "The full run's 25 wrong, read — not built", below, its
+census.*
 
 **A fourth blind spot, found by the census: the stale table books the holder's shared freeze as a landing.** On walk
 570 f10376 the Pikachu's jab dealt the Mario 0.56 while the Marth, just entered 217@0, took the shared freeze, and
@@ -15000,6 +15038,8 @@ and the hold's first nine pummels, 3.00 down to 1.68, show their figure only at 
 rules read too, so no answer on the five games moved by it. Traced on that one frame
 (`.cache/debug/inv-held/census/early-push.mjs`, `early-push-trace.mjs`); how far it reaches is untested, and the census
 counts, for every pummel, which factor reading gave its figure.
+*Counted since (6 Nov 2026; "The full run's 25 wrong", below, its census): arrivals whose figure shows only at
+`beforeOwnAttack`'s factor, 111 over the sidecars and 25 and 7 on the 3.16+ sets; how many are this push is not read.*
 
 A lead in passing, a hypothesis on one hit, unmeasured: `ftDk_SpecialN_Anim` (ftdonkeyspecialn.c:142-191 at 2f8eab8)
 caches the 12 box's staled damage once as an s32 on the frame it is made and rewrites the hitbox each frame after as
@@ -15008,6 +15048,177 @@ f8166 the Donkey Kong's slide on the punch's first live frame, 0.36 = 0.12 × 3 
 0.12, by a scratch copy of the attribute reader, `rfa-dk34.mjs`), reads three swings, and 18.00 fresh = 12 + 2 × 3,
 where the 10 box with four swings also gives 18 — the reading 2e's table gives ("Damage the hitbox tables do not carry").
 On f4164 the two coincide, 12 × 0.91 truncating to 10.
+
+### The full run's 25 wrong, read — not built
+
+*6 Nov 2026, from section 3, "A truth for the older replays", its "The rest, regenerated and scored": the 24 broken
+hits and the one flinchless hit the regenerated record says the rules answer wrong, over all 4,154 older games with a
+sidecar — the six of the sample ("Six hits on a fighter held on the ground", above) among them.* Read by a workflow:
+five readers, one to a group of the 19 new hits, each followed by an adversary set to refute it, and a synthesis that
+re-checked every point where a reader and its adversary parted, or a claim lacked its provenance (every agent's return
+in `.cache/debug/oracle/full/workflow/`, `00`-`09` the readings and verdicts, `10` the account of the unscored hits,
+`11` the synthesis; their scratch in `.cache/debug/oracle/full/`, under `g228`, `g226`, `g223`, `gthrown`, `gother`,
+`unscored` and `synth`), and the write-up audited before it went in (`.cache/debug/oracle/full/audit/findings.txt`).
+Light probes only, on the original's cached frames with the record grafted (`.cache/debug/oracle/full/dump-errors.mjs`,
+into `dump-errors.txt`), the resolver traced on blinded copies of it at 62454be with its internals exported; the decomp
+read at 79b13a3 and 2f8eab8, its names the decompilers' inferences. No reading was refuted; the adversaries'
+corrections are taken in below. Every change named here was tried in scratch on its own game only, most over every
+damage frame of it, where nothing else moved but walk 3161's two other taunt hits (f7632 and f8268) and walk 2962's four
+right answers (f3234, f3235, f3254 and f3262), each moved to another method with the same player; none is measured.
+
+Four are the record's error, not the rules' — the rules answer all four right:
+- **A grab connecting on a throw's release frame**, f6193's and f5800's shape (section 1, "Entered, and the record's
+  naming read off the decomp"): walk 1386 f373, a Fox's back throw's 2; walk 4368 f7659, a Jigglypuff's forward throw's
+  5; walk 5161 f2308, a Jigglypuff's up throw's 11. Each figure is the release's exactly at factor 1; the catcher, in
+  `CatchPull`, dealt nothing; over the 35 lone throws of the three games, a release alone freezes nobody, and nobody
+  froze here. Read at 2f8eab8 by the reader and fetched again by the adversary: the release books the thrower in
+  `Fighter_procAnim` (`ftCo_800DDDE4`, ftCo_Throw.c 506; `ftColl_8007891C` at 530), writing the throw's own instance
+  as it goes (551, a write inferred, never showing on a frame), and the grab, at proc priority 12, writes the catcher's
+  instance into x18ec after it and sets x18c4 to 6 (`ftColl_80078754` → `ftColl_8007861C` → `pl_80038144`; fighter.c
+  899-911, ftcoll.c 1217-1230, pltrick.c 262-265). All three stood in the precedent census of 29 Oct as "record none".
+  Why walk 4368's forward throw's own 7 did not land on its window is not read.
+- **A catch stamping the record between a tip and its half** (walk 4019 f5639): a Jigglypuff's Rest, 28 at factor 1 on
+  the Fox, tipped on f5632, its half of 14 landing on the Sheik seven frames on, she frozen 7 = floor(14/3 + 3) with no
+  damage of her own. The other Jigglypuff's catch on f5633 rewrote the record (`ftColl_80078754`), and the half lands
+  through `ftColl_8007BE3C` → `ftColl_8007891C`, which never calls `ftColl_8007861C`, so the record still names the
+  catch (read at 2f8eab8 by the adversary). The adversary's caveat: the catcher's own up throw's release, 11, and her
+  slot-1 transfer, 3, also sum to 14, and only her state rules them out — her counter at 3.3 against a let-go on frame 8,
+  the victim still in `ThrownHi`, she unhurt.
+The first three meet `scripts/known-bad-truth.json`'s bar by arithmetic and are entered there since, at the repository
+owner's word of 6 Nov 2026, as f5800's was; walk 4019's does not — the catcher's own figures summing to its 14 are
+ruled out by her state alone — and is left out, an open question. Scored again with the three in, by the same command under `SDS_ANSWERS=.cache/answers-oracle-full-kbt`, in 1,094 s (`.cache/oracle-full-kbt-score.txt`, its six files in `.cache/oracle-full-kbt-score/`): broken 25,506 / 21 and flinchless 9,286 / 1, 22 wrong, the three exceptions printed as applied and none stale, and every answer as it was (`scripts/diff-answers.mjs` against `.cache/answers-oracle-full`: 0 changed).
+
+Twenty-one are the rules', 15 of them on a fighter held or caught, 5 on one being thrown, and one, walk 1217's
+flinchless hit, on a shielding fighter:
+- **H1. A holder's spent pummel kept live**, proposal (A) above (walk 1410 f8201; walk 3027 f14172, the holder's
+  pummel landing on f14170 and her standing frozen at 217@10, a Ganondorf's jab, its 7 box, electric, fround(7 × 0.83) ×
+  0.5 = 2.905, the only fit, its freeze 4 = (int)(floor(2/3 + 3) × 1.5)). Read off the disc for the ten holders' files
+  read, and Luigi's by the adversary (one frame, 16, cleared on 17), the others not read (`g228/catchattack-scripts.txt`):
+  each CatchAttack makes its hitbox or hitboxes on one frame and clears them later — Fox, Marth, Sheik and Mewtwo on one
+  frame, Jigglypuff on 10 cleared on 12, Donkey Kong 9 and 11, Peach three boxes on 13 cleared on 16, Popo and Nana 12
+  and 14, Zelda 6 and 9 — so (A)'s single-frame restriction leaves out the holders whose window is longer, and the
+  synthesis drops it: a holder standing at the same 217 counter as the frame before, anywhere inside the window, spent
+  for move timing; and, behind a switch of its own, a holder past the window's first frame who arrived at it with the
+  victim hurt then. Against it, the census below: on the longer windows a stood holder is credited four times over the
+  sidecars, once a Jigglypuff holding the pummel's figure and three times the Ice Climbers without it, not read — a
+  widened (A) must answer those first.
+- **H2. A lone connector past reach, beside the holder's shared freeze**, proposal (C) (walk 4290 f4164; walk 1189
+  f3978, a Captain Falcon's back aerial on its first live frame, 14 × 0.84 × 0.5 = 5.88, from 30.3 units, past move
+  timing's and exact damage's 30, `move-reach.json` holding nothing for his 67). (C) as written misses walk 1189:
+  `connectedThisFrame` counts a holder in 217 as a connector, `ownFreezePossible` allowing CatchAttack, and with two
+  connectors the sole-freeze reading answers nothing; on walk 4290 the holder was in 215, which it refuses. Amended — a
+  holder in 217 outside his pummel's window whose fresh freeze equals the victim's passed over as a connector, the
+  hookshot pass kept — it answers both (`synth/ra5.mjs`, `ask5.txt`). The census below adds a third condition.
+- **H3. Two hits on a held fighter, the larger knockback credited**, proposal (B) (walk 570's four), and the same on a
+  fighter caught in a dive: walk 4485 f1608, a Sheik in 275 under a Ganondorf's Dark Dive (354 → 355, his up special,
+  not the Flame Choke the reading began from) — the dive's electric 1 at 0.91 unhalved and a Fox's down aerial's 2
+  halved, 0.91 + 1.00 = 1.91, the only exact sum; the same dive box's hit on the Fox, launching him at d = 1 to float
+  precision; the freeze of 4 saying the credited hit is the electric one; knockbacks 93.0 against 41.6. A `dive-split`
+  beside (B): the diver the holder of the split, a source only on his 355 windows (counters 2, 6, 10 and 14), which the
+  scratch that answered it did not gate. That every hit on a 275 victim but the diver's is halved is measured on these
+  frames, not read; that the kept-held path runs for 275 is inferred.
+- **H4. One hitbox on two fighters, halved on the held or thrown one** — the held-half rule's shape
+  (`resolveViaHeldHalf`). Walk 4274 f6375: a Jigglypuff's back aerial, its 12 box at 0.91, takes a Sheik for 10.92 and
+  the held Marth for fround(10.92) × 0.5 = 5.46, while the Sheik's down smash takes the Jigglypuff — a trade, so the
+  hitter is hurt, where held-half asks for an unhurt one, and exact damage ties her with a charged fit of the Sheik's
+  down smash, whose counter ran 1 → 5 without a stand (inferred uncharged). Walk 4262 f11566: the victim is thrown,
+  which held-half does not take (its range `HELD_RANGE`, asked in the held branch only), the hitter a Marth 30.55 units
+  off, nothing in `move-reach.json` for his 370 or 372. Walk 5086 f1936: a Sheik's jab took a Captain Falcon for 3.00 on
+  f1935 and the held Jigglypuff for 1.50 a frame later, the Sheik standing frozen at 45@2 32.5 units off, the record the
+  same instance on both — why the second landing comes a frame late is not read.
+- **D. A hitter whose figure or hitbox no rule can see** (seven). Walk 3161 f7207: a Luigi's taunt, PlLg.dat subaction
+  239 making a 1 on frame 45 and clearing it on 46 (read off the disc by the reader and the adversary; that 264 and 265
+  both play 239 inferred, 240 being blank), the only hitbox in the 27 fighter files' subaction 239 (their AppealL, 240,
+  not read but for Luigi's); `framedata-disc.json` has no Appeal entry and exact damage skips move id 1. Walk 1217
+  f5169, the flinchless one: a Rollout tip's half, the Rollout's computed figure (s32)(3 × (2 + 4.2)) = 18 (the formula
+  in `ftpurinspecialn.c`, its 3 and 2 PlPr.dat's ext_attr as 2e's "Damage the hitbox tables do not carry" reads them,
+  the speed off the posts; and the shield's freeze of 9), which `phantomExactFits` reads as the disc's 10 (traced end to
+  end at 79b13a3 by the adversary). Walk 2962 f3218, f3223 and f3230: Nana's Blizzard puffs on a fighter held or being
+  thrown, halved — `ftColl_80077C60` sets `xC34` from the staled damage times `x128` where the victim is held
+  (`victim_gobj` set) and `!x221B_b5` (the holder, by the adversary's reading, not halved), and `Item_8026A294` runs the
+  puff's `DmgDealt`, which destroys it, only where xC34 is not 0, so a fresh puff's 1.00 is destroyed unseen and a
+  staled one's 0.91 truncates to 0 and stays listed (read at 2f8eab8 by both; measured on all 8 puff hits of the game).
+  Walk 1638 f3614: a Link's own bomb, let go by himself as he fell, its explosion's 4 halved, 2.00, on the first frame
+  the bomb shows exploding (state 5, its timer 80), which `ownBombOnHeld` misses by reading only the frame before's
+  items; that a bomb's state changes before the frame's hits are checked is inferred from this one hit. Walk 5287 f9312:
+  a thrown-back body's 8, halved, on the throw's first frame (`TMewtwoThrowB`, PlMt.dat subaction 263, read off the disc
+  by both), the Mewtwo one of `SWING_THROWERS`; the thrown-collision gate passes over a flyer held on the frame before,
+  and `swungFromHold` refuses with two holders in reach.
+- **S. A stale-table miss** (walk 383 f3920): a Falco's laser, never listed, 3 × 0.91 × 0.5 = 1.365 on a fighter being
+  thrown, where the table gives 0.98. It missed his laser push of f3704, which landed beside his own back aerial on
+  another victim: `landHits` booked the frame's landing as the aerial, and `staleSecondShot` skipped him. Only "the
+  laser pushed before the aerial" gives 0.91, his `x208C` turning to 18 with `x2094` empty bearing it out; the order is
+  inferred from this one frame, not read — an item's push before a fighter's, or the victims' own order (P0 before P2
+  here), which nobody has read.
+- **E. A release figure offered before the throw lets go** (walk 4238 f2857): `hitboxDamagesOn` appends a throw's
+  release figure, 3, whenever a throw hitbox is out, and |3 − 3.0100021| passes `EXACT_DAMAGE_TOLERANCE`, 0.011, against
+  a Jigglypuff's forward aerial's exact fit; the throw lets go on its frame 15 (`throw-release.json`), seen on f2861, so
+  `throwLetGo` is false on the frame. Why the tolerance is 0.011 is not recorded where it is defined.
+
+**The census, run** (6 Nov 2026; `scripts/probe-held-mechanisms.mjs`, above) over every replay with a record: the
+4,154 sidecars (`--records`, into `.cache/held-census-records.txt` and `.json`: 18,788 held damage frames before each
+game's trust boundary, and 95 more on a held victim, in the 27 cut games, withheld past it), the main collection's
+1,203 replays that carry their own (`.cache/held-census-native.txt`, 4,524) and the second set's 297
+(`.cache/held-census-2026-10.txt`, 1,223) — sidecars, main and second set in that order below. Its figures and wording
+checked by the audit (`.cache/debug/oracle/full/audit/census/`).
+- (a) A holder arriving at a single-frame pummel window deals its figure: 11,936, 3,001 and 851 frames, the figure
+  alone and the record the holder's, and 17, 1 and 1 more with one other hit beside it, the record the holder's on 10,
+  1 and 0 of them and another's on the rest, each read in (b). A stood holder deals nothing on a single-frame window: on
+  66, 14 and 3 stood frames that carry damage, the record names somebody else every time, 83 in all — (A)'s premise as
+  written, over its whole population; on the longer windows, which the census sets apart, a stood holder is credited
+  four times over the sidecars (H1, above). Off the prediction: 61, 11 and 1 arrivals deal a figure that is not the
+  pummel's, the record the holder's and the rules right. Over the sidecars 44 lie above it and 17 below, their holders
+  Sheik 46, Marth 7, Captain Falcon 3, Fox 2, and Mario, Mewtwo and Yoshi one each (the main set's 11 Sheik 8 and Marth
+  3), and all but three lie within 0.35 of it, e.g. 2.37 against 2.16 on walk 138 f11760, 3 × 0.79 against 3 × 0.72 — read by nobody;
+  the holder's stale factor is the first suspect, a guess. Three over the sidecars (walk 3226 f7843, 4.50 against 3.00;
+  walks 4770 f332 and 4801 f10102, 3.64 against 2.73) each have an item near and are answered by the held split —
+  presumably a pummel and an item's hit, which the census's sources leave out, not read. And 12, 3 and 1 arrivals deal
+  nothing: 11 of the 16 with the victim frozen 3 (10 a Jigglypuff held in the air, 224, and one a Yoshi in 227), and 5,
+  each a victim in 228, with nobody frozen; not read. Five frames over the sidecars and one on the second set, a holder
+  in 217 off its window, hold the pummel's figure with the record naming another — another's hit of the same figure,
+  presumably, not read.
+- (b) Two hits with a pummel, credited by the larger knockback (d the whole damage unhalved and unstaled, p the
+  percent before, truncated, plus the frame's sum): 12 frames over the sidecars and one on each 3.16+ set, each as the
+  record credits it — walk 570's six among them (f10849, f10983 and the four the rules answer wrong), walk 397's four,
+  walk 1016's and walk 3492's; four exact knockback ties, each credited to the lower port (the order `ownHitTieLower`
+  reads elsewhere); and one frame, walk 4611 f9883, where two of the striker's options of the same figure (2 × 0.7) part
+  on knockback, 46.16 and 36.16 against the pummel's 41.58, the record naming the striker, as the option whose knockback
+  exceeds the pummel's does. The 44 arrivals above the pummel's figure that it finds no pair for are (a)'s 44 above it.
+- (c) A lone connector on a held victim, not the holder: over the sidecars 858 in reach with no item near, 23 with
+  another's item, and 3 past reach — two a Climber 41.8 and 43.8 units off, answered right by move timing, and walk
+  4290, one of the six the rules answer wrong — each the record's attacker except two of the 858, walks 1301 f2949 and
+  2964 f3622, whose lone connector is a fighter in `ThrownB` 3 and 5 units off and whose record names the holder, the
+  Ice Climbers. Read on the cached frames by the audit: a Climber's back throw on its first frame (Popo 220@1.25 on walk
+  1301, Nana 220@1.67 on walk 2964, the other Climber holding the victim), its thrown body's 8 halved, 4.00 — the
+  thrown-back script's hitbox `swungFromHold` reads (`SWING_BODY_DAMAGE`), walk 5287's shape in D, not the DamageFly
+  body's 6 — inferred from the figure and the states, the throw script's hitbox on these frames not read; the rules
+  answer both right, by the pairing. So (C), amended, must also send a thrown connector to its thrower, or it turns these
+  two wrong. And a pummelling holder was the lone connector, the record naming another, on 91, 22 and 8 frames, against
+  15,635, 3,810 and 1,041 naming the holder: the population (C)'s amendment, passing a holder in 217 over as a
+  connector, touches; not read. On the 3.16+ sets every lone connector not a holder is the record's attacker.
+- How far the stale table's push off the holder's shared freeze reaches ("A fourth blind spot", above): arrivals whose
+  figure shows only at `beforeOwnAttack`'s factor, 111, 25 and 7, against 11,842, 2,977 and 845 at the table's factor
+  before the frame; how many of the 143 are that push is not read.
+
+Not built. Each change, behind its own switch, to be counted over the population it touches before it is built — the
+synthesis lists them (`11`, its section 3) — and then measured alone and with the rest over both 3.16+ sets, the older
+replays' harness with its `-offgate` answers, and every sidecar, netted hit by hit: (A) widened, and the after-arrival
+reading; (B), its arrival test read at the window's first frame for a window of any length (tested on none of the 25),
+and a `dive-split`; (C) amended twice; held-half for a hurt hitter by the twice-hurt free fighter's `lastHitBy`, for a
+thrown victim, and — last, once its mechanism is read — a frame late; Luigi's Appeal hitbox in the disc tables (through
+`scripts/build-framedata-disc.mjs`, a new key in both places it is written), its angle and ground and air bits read off
+the disc; the Rollout's computed figure in `phantomExactFits`, with `resolveViaUnlistedShotTip`, which reads an empty
+fit set as a veto, in mind; the Blizzard puff halved and asked on a held or thrown victim (its spawn-id gap test passed
+also by puffs destroyed on a shield, ids 20 and 21 there), and a puff's figure by its age in exact damage, a listed puff
+fitted only where its hit truncates to 0 and a gone one only where it is 1 or more, which only helps with the first;
+`ownBombOnHeld` reading a bomb first listed exploding on the frame, at the bomb's own factor; the thrown-collision gate
+passing a flyer held on the frame before, now in `ThrownB`, under a `SWING_THROWERS` thrower in `ThrowB` by
+`throwerAt`, with the figure test (8, 4 held) and its freeze; the stale table's shot exemption beside a shooter frozen
+by his own melee hit, which moves later factors and so is the broadest; and a release figure offered only where
+`throwLetGo` is not false. Both 3.16+ sets stand at 0 wrong, so each can only cost there; the gains are the sidecars'.
+Open, besides each "not read" above: whether the instance step, which answers ahead of the rules on a 3.16+ replay,
+credits the catcher on the shapes of the four the record names wrongly — the lead section 1 already gives for f5800, a
+guard the harness cannot measure, blinding it.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -15388,6 +15599,7 @@ unreadable), and the carried flag is in the kept samples alone, not in the answe
 
 *A tenth run since (5 Nov 2026): "The 10% sample, regenerated and scored", below. The heading stands as it was, cited by
 name.*
+*And the rest since (6 Nov 2026): "The rest, regenerated and scored", below.*
 
 *5 Nov 2026, from "The end goal" 3: "Replaying a game in Dolphin and reading the fighters' memory as it plays could give
 such a hit a truth; that it can is to be checked before anything rests on it."* It can, and no memory needs reading. The
@@ -15664,6 +15876,57 @@ record as the truth. The instance harness takes it with `--records` (`scripts/va
   scored, the six wrong falling in three of the 418 games, four of them in one. Whether resync can hide a difference is
   still not tested.
 
+**The rest, regenerated and scored (6 Nov 2026).** At the repository owner's go-ahead of 5 Nov 2026, `node
+scripts/regenerate-replays.mjs D:/Slippi/doubles > .cache/oracle-full.txt`, the script as committed at d608975: 3,735
+older doubles games without a sidecar, five of them passed over as ending before frame 0 (walks 282, 3124, 3153, 3360
+and 4563, each's last frame −123), so 3,730 games, 33,939,270 frames, in 379 queues over three Dolphins, from about
+23:52 UTC on 5 Nov to 15:37 on 6 Nov — 56,730 s, 598 frames a second, the machine shared at times with agents' light
+probes (`.cache/oracle-full.txt`, `.cache/oracle-records/log.jsonl`); 2,041 of them 3.12.0, 1,352 3.14.0, 278 3.13.0
+and 59 3.9.0, every one written out by recorder 3.19.0 and kept as a version-2 sidecar. With the sample's 414, the graft
+check's four and the six of the end-to-end test, every older doubles game but those five has a sidecar: 4,154, 0.71 GB.
+- 3,706 of the 3,730 were faithful and 24 were not; with the sample's three, 27 of the 4,154, all but one on a stage
+  with a moving part (each game's Game Start, `.cache/debug/oracle/stage-rates.mjs`): Pokémon Stadium 15 of its 824
+  games, Dream Land 6 of 832, Yoshi's Story 5 of 825, Battlefield 1 of 870 (walk 710, the sample's, in its items) and
+  Final Destination 0 of 803. Yoshi's Story's five all first differ at f−108, in the countdown — `isAirborne` and
+  `lastGroundId` there, `positionY` from f−118, f−113 or f−108 — and are cut there, nothing of them scored; three of
+  them differ in their percent on two frames only and walk 1035 on none, and the fifth, walk 4035, differs in it from
+  f38 on 57 (`.cache/debug/oracle/early-diff.mjs`,
+  off the version-2 verdicts' first frames and counts by field). The other 22 first differ in play: in their items on 9,
+  a post's `actionStateId` on 8 and `positionX` on 5. That the stages' moving parts cause them — Stadium's
+  transformations, Dream Land's wind, Yoshi's Story's cloud — is inferred from the stages alone, not read.
+- Scored with `SDS_ANSWERS=.cache/answers-oracle-full node scripts/measure.mjs D:/Slippi/doubles --workers 6 --records`
+  at 62454be, b8's defaults, over all 4,154, in 1,067 s (`.cache/oracle-full-score.txt`, its six files in
+  `.cache/oracle-full-score/`): labelled 629,985 / 0 (of 630,228, the record naming nobody on 243), broken 25,503 / 24
+  (of 25,527), flinchless 9,286 / 1 (of 9,287), none open. Not scored: those 243; 137 hits `lastHitBy` records as the
+  victim's own; 2 frames of a fighter's own move; 13 Kong Karry breakouts; 677 broken hits on which the record shows no
+  new hit; 2,671 damage frames past the 27 games' first differences; and the glass's ticks, which the harness does not
+  print a count of — 3,882 that b8 answered before a first difference, and at least 13,110 more it leaves unanswered,
+  counted only in the 2,492 games the account below read.
+- Beside b8's answers (`node .cache/debug/oracle/sample-compare.mjs .cache/answers-oracle-full
+  .cache/answers-b8,.cache/answers-b8-offgate,.cache/answers-older-b8,.cache/answers-older-b8-offgate`, into
+  `.cache/oracle-full-compare.txt`): 664,799 hits answered by both, every guess and method the same. On all 634,559 that
+  `lastHitBy` labels and the record names an attacker for, it names the record's player. Every one of the 31,202 broken hits b8 counts over the older replays
+  falls in these 4,154 games, and 30,240 of them are scored against the record — 16,861 broken, 4,713
+  broken-flinchless and 8,666 broken-thrown — 30,215 right and 25 wrong: the 24 broken and the flinchless one, read in
+  2e, "The full run's 25 wrong, read — not built". The 962 not scored are out of the harness's scope: 135 past a first
+  difference, 137 naming their own victim, 13 breakouts and the 677.
+- Three of the 25, the grabs on a release frame, are entered since in `scripts/known-bad-truth.json`, at the repository owner's word (6 Nov 2026; 2e, there). Scored again with them, by the same command under `SDS_ANSWERS=.cache/answers-oracle-full-kbt`, in 1,094 s (`.cache/oracle-full-kbt-score.txt`, its six files in `.cache/oracle-full-kbt-score/`): broken 25,506 / 21 and flinchless 9,286 / 1, the labelled as before, the three exceptions printed as applied and none stale, and every answer as it was (`scripts/diff-answers.mjs` against `.cache/answers-oracle-full`: 0 changed) — so of the 30,240, 30,218 right and 22 wrong.
+- The unscored, accounted for (a reader of the workflow below, `.cache/debug/oracle/full/unscored/`, its chain the
+  harness's own, copied, its set of 677 the run's `instance-unrecorded.json` key by key). The 677 are hits whose
+  victim already carries the instance of a Fox in a throw — measured on all 677, a Fox laser listing that instance on
+  596 of them and an item of his of type 74 on the other 81 — so the harness's `recorded` test, which looks for a change,
+  passes them over: 674 beside his down throw, on his own victim, on the throw's counters 25, 28 and 31 (0.91 on 650 of
+  them, 0.83 to 0.87 on 24, not read; the shot at counter 23 never among them, not read), and 3 beside his back throw, on
+  a bystander. That they are the throw's lasers is inferred, no laser hitbox matched to a victim, and that the record
+  would name the Fox on all 677 too, `attackerByInstance` not called on them. Of the 243 labelled hits whose record names nobody, 242 carry an instance no fighter, follower or item ever
+  carries in the game and one a turnip that changed hands; 234 are a release (91) or a catch release (143); of the nine
+  others, eight are read — three catch releases by a grabber who was grabbed on the frame, two cargo releases, two
+  thrown bodies and the turnip — and walk 714 f996, the 8 a Mario took, is not. b8's 7,548 answers the harness did not score add
+  up exactly to these exclusions.
+- The six of the sample are read in 2e, "Six hits on a fighter held on the ground"; the full run's 25, those six among
+  them, in "The full run's 25 wrong, read — not built", after it, with the held-fighter census run over every replay
+  with a record.
+
 **What it gives, and what it does not yet.** A truth for every hit of the older replays that the regenerated record
 names an attacker for — the broken hits "The end goal" 3 answers without one, and the labelled ones' `lastHitBy` checked
 against the record — on the frames before a game's first difference from its original, each game compared before its
@@ -15690,6 +15953,11 @@ tenth's sidecars version 1, their cuts as judged then. The rest — about 34 mil
 frame (2.60 GB of originals over its 3,830,875 frames), some 18 hours at its 522 frames a second — is not run, the
 user's call; the causes of walk 2134's stage, walk 1917's, the offscreen bit and the sample's three first differences
 are not read; and whether resync can hide a difference is not tested.*
+*And the rest since (6 Nov 2026; "The rest, regenerated and scored", above): every older doubles game but five has a
+sidecar, 4,154; 30,240 of the 31,202 broken hits are scored against the record, 30,215 right and 25 wrong, every wrong
+one read (2e, "The full run's 25 wrong, read — not built"); and `lastHitBy` is the record's player on every labelled
+hit the record names one for. Not read still: the causes of walk 2134's stage, walk 1917's, the offscreen bit and the
+27 first differences, all but one on a stage with a moving part; whether resync can hide a difference is not tested.*
 
 ## 4. The real gap: character coverage
 
