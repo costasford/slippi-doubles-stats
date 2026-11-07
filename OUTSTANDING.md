@@ -31,6 +31,15 @@
 > sixth entry. With it the sidecars score 30,240 of the 30,240 broken hits right, every answer as f3's
 > (`.cache/oracle-f3kbt-score.txt`): every scored hit in every set is answered right by the rules alone. The rules name
 > P0 there by move timing, off the Rest's standing box and not the half, a rule for which is not built (2e, there).*
+>
+> *And every hit scored since (7 Nov 2026; section 3, "Every hit scored"; arm e1, the rules as they were, nothing scored
+> before moving): each class counted apart above is scored in a kind of its own, or written down as having no truth. The
+> rules alone answer right every one of the 1,015 broken hits the record shows no new hit on, the 324 labelled hits whose
+> record names nobody, and the 2,453 hits past a sidecar's first difference that `lastHitBy` labels. Of the 282 hits
+> whose `lastHitBy` names its own victim — a fighter hit by their own bomb, which `lastHitBy` answers in what ships —
+> they answer none right: 268 open and 14 wrong, the one kind "The end goal" 2 does not hold for. 134 hits past a first
+> difference have no truth. The five games with no sidecar hold no frame. No frame set aside as damage nobody dealt shows
+> a hit on its victim.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -498,6 +507,14 @@ f5639 proven the record's own error and entered as a ground-truth exception at t
    `.cache/full-new-b6`, `.cache/precision-*-b6.txt` against b5) scored them: the 3 flinchless hits in the instance
    harness, right; off the older replays' gate 15 labelled hits, right, and 6 broken hits answered; on its gate f2160
    among the labelled hits, right; nothing else moved.*
+   *And every hit scored since (7 Nov 2026; section 3, "Every hit scored"; arm e1): the instance harness scores, each in
+   a kind of its own, the labelled hits whose record names nobody (against `lastHitBy`: 243, 63 and 18 in the sidecars,
+   the main collection and the second set), a `lastHitBy` naming its own victim (against the record: 137, 20 and 125),
+   the hits the record does not move on (against its live carrier: 677, 249 and 89), and the sidecars' frames past a
+   first difference that `lastHitBy` labels (2,454). Left with no truth: 134 frames past a first difference with no
+   valid `lastHitBy`, and the five older games with no sidecar, which hold no frame. Damage nobody dealt is counted
+   apart as before: the glass's points, a fighter's own move and a breakout, read since against the record and the
+   freeze.*
 2. *Every scored hit is answered right by the rules alone*, blinded as the harnesses blind them, and none is left open.
    At b3 none is wrong or open in either scored set or over the older replays' three ranges (the table above; 2e, "The
    older replays' last two open hits, read — shipped").
@@ -547,6 +564,13 @@ f5639 proven the record's own error and entered as a ground-truth exception at t
    word; the sidecars score 30,240 of 30,240 (`.cache/oracle-f3kbt-score.txt`). Every scored hit in every set is
    answered right by the rules alone, blinded, none open — f5639 by move timing off the Rest's standing box, the right
    player for a reason the frames rule out (2e, there).*
+   *Not for the hits scored since (7 Nov 2026; section 3, "Every hit scored"; arm e1): the rules alone answer every new
+   kind right but one. The self kind, a `lastHitBy` naming its own victim, is 282 hits in the three sets, and 281 of them
+   are a fighter hit by their own Link's or Young Link's bomb. The rules answer none of them right: 268 open and 14
+   wrong, each wrong one naming another fighter. `lastHitBy` answers every one of them in what ships. The rules read a
+   fighter's own bomb only for a held or thrown fighter (`own-item`), and they answer right the only broken hits whose
+   record names their own victim (4). A rule for a free fighter is not built. Every hit scored before stands as it
+   stood.*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -630,6 +654,11 @@ f5639 proven the record's own error and entered as a ground-truth exception at t
    *And 30,240 right since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven —
    entered"): f5639 proven the record's own error and entered as a ground-truth exception
    (`.cache/oracle-f3kbt-score.txt`).*
+   *And the 962 since (7 Nov 2026; section 3, "Every hit scored"; arm e1): the 677 are scored against the record's live
+   carrier, every one right, and the 249 and 89 of the two native-record sets with them; the 137 against the record,
+   none right (item 2's note); the 135 past a first difference, against `lastHitBy` where it is valid. One of them,
+   naming its own victim, is left open, and 134 have no truth: 114 broken and 20 flinchless. The 13 breakouts stay
+   counted as nobody's, the record unmoved on every one.*
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
    *Since (5 Nov 2026): no doubles replay has come since the 45 of 30 Oct — the newest file under `D:/Slippi` is of 29
@@ -16470,6 +16499,10 @@ check's four and the six of the end-to-end test, every older doubles game but th
   new hit; 2,671 damage frames past the 27 games' first differences; and the glass's ticks, which the harness does not
   print a count of — 3,882 that b8 answered before a first difference, and at least 13,110 more it leaves unanswered,
   counted only in the 2,492 games the account below read.
+  *Scored since, all but the damage nobody dealt (7 Nov 2026; "Every hit scored", below; arm e1): the 243, the 677 and
+  the 2,454 frames past a first difference that `lastHitBy` labels, every one right; the 137, none right. 134 frames
+  past a first difference have no truth. The glass's frames are counted since: 23,096 before a first difference and 83
+  past one.*
 - Beside b8's answers (`node .cache/debug/oracle/sample-compare.mjs .cache/answers-oracle-full
   .cache/answers-b8,.cache/answers-b8-offgate,.cache/answers-older-b8,.cache/answers-older-b8-offgate`, into
   `.cache/oracle-full-compare.txt`): 664,799 hits answered by both, every guess and method the same. On all 634,559 that
@@ -16508,6 +16541,9 @@ check's four and the six of the end-to-end test, every older doubles game but th
   that reach no post-frame — is inferred from the counter's order, not read off the decomp; it is the case
   `attackerByInstance`'s comment gives, an instance moved on again within the frame.* b8's 7,548 answers the harness did not score add
   up exactly to these exclusions.
+  *And by the harness since (7 Nov 2026; "Every hit scored", below; arm e1): the 677 in the `unmoved` kind, against the
+  record's live carrier, and the 243 in `labelled-silent`, against `lastHitBy`, every one right, as the scratch had it;
+  the instance two carry, read off every frame, is the turnip's.*
 - The six of the sample are read in 2e, "Six hits on a fighter held on the ground"; the full run's 25, those six among
   them, in "The full run's 25 wrong, read — not built", after it, with the held-fighter census run over every replay
   with a record.
@@ -16573,6 +16609,90 @@ f1936, not read.*
 and answered right, 30,239 of the 30,240, the one wrong left the record's own, f5639.*
 *And f5639 since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven — entered"):
 proven the record's own error and entered as a ground-truth exception, 30,240 of the 30,240.*
+*And the hits the harness did not score since (7 Nov 2026; "Every hit scored", below): each scored in a kind of its
+own, or written down as having no truth.*
+
+**Every hit scored (7 Nov 2026).** At ca1ddd8 the instance harness's three kinds scored every hit the record names an
+attacker for, before a sidecar's first difference, and counted the rest apart, unscored: the labelled hits whose record
+names nobody, a `lastHitBy` naming its own victim, the broken hits the record shows no new hit on, and the damage frames
+past a sidecar's first difference — and five older games have no sidecar at all. Each of these is now scored in a kind
+of its own, its truth named, or written down as having none. The kinds are `scripts/lib/more-kinds.mjs`'s, gathered by
+`scripts/validate-instance-truth.mjs` (`liveCarrier`, `silentWhy`, `noteAside`, `askMore`) and merged by
+`scripts/measure.mjs`. They print after the three kinds' tables, and their errors, open hits and no-player answers go to
+a seventh file, `instance-more.json`, so that nothing the three kinds report moves. Arm e1 is ca1ddd8's rules with only
+the harness changed: the sidecars by the `--records` command (`.cache/oracle-e1-score.txt`, 1,646 s), the main
+collection (`.cache/full-e1.txt`, 1,971 s) and the second set (`.cache/full-new-e1.txt`, 194 s), one after another. Each
+has its seven files in the folder of its name and its answers in `.cache/answers-oracle-e1`, `answers-e1` and
+`answers-new-e1`. The times are longer than f3kbt's 992 s and the main run's usual 11-13 minutes, cause not read (the
+machine shared with another session).
+- **Nothing scored before moved.** `scripts/diff-answers.mjs` against f3kbt, f3's instance answers and new-f3 finds 0
+  changed of the 664,799, 208,181 and 52,925 hits scored before. Every changed row is a new one: 3,511, 332 and 232.
+  Five of the six files are the same byte for byte. `instance-unrecorded.json` holds the same rows, each with a
+  `carrier` field added. The three kinds' tables are f3kbt's, f3's and new-f3's.
+- **The five games with no sidecar** (walks 282, 3124, 3153, 3360 and 4563) have no frame to score. Read off their raw
+  event streams (`.cache/debug/every-hit/five-events.mjs`, 7 Nov 2026), each holds one Game Start and 91 to 111 message
+  splitters (event 0x10), and no pre-frame, post-frame, frame bookend or Game End event. slippi-js reads 0 frames from
+  each, and so does the frame cache. The "last frame −123" given for them above is their metadata's `lastFrame`. Why a
+  game was written out with no frame in it is not read.
+- **The broken hits the record shows no new hit on: the `unmoved` kind**, 677, 249 and 89, every one in each set.
+  On each, the victim's instance is unchanged, no fresh freeze began and no freeze ran out. On the frame that instance
+  is carried by the record's one carrier: by his live items on 1,014 of the 1,015, a Fox's laser (54) and his Blaster
+  (74) together on 596, 217 and 77, the Blaster alone on 81, 32 and 11; and on the second set's last one,
+  20261014T170010 f8457, by the Fox's own post, his fresh freeze of 3 hidden in the Sheik's countdown. They are scored
+  against the record, `attackerByInstance`. The rules answer all 1,015 right: exact damage on 677, 249 and 86, and the
+  throw-laser rule on the second set's 3 — the scratch figures (`.cache/debug/cap2/score677-f3.txt`,
+  `.cache/debug/hx/probes/p7-run.txt`) now the harness's. The truth is inferred, not read: the damage is a hit (the
+  glass, a fighter's own move and a breakout are counted apart before it), a hit writes its own instance onto its
+  victim, and an instance that did not change was written again by the one thing carrying it live. A hit that lands
+  without writing the record would break this, as f5639's tip's half did (2e, there). Such a half lands as a freeze
+  runs out, which the harness's `recorded` test takes as a hit, so none is in this kind.
+- **The hits with a valid `lastHitBy` whose record names nobody: `labelled-silent`**, 243, 63 and 18, all right. On the
+  sidecars that is catch release 143, release 91, two each by the contested signature, the thrown body and the cargo
+  release, and one each by the thrown signature, the turnip and the signature. In the main collection it is 35, 27 and
+  one by the contested signature; in the second set 14 and 4. They are scored against `lastHitBy`, which names the
+  record's player on every labelled hit where both name one: 634,559, 199,345 and 50,713, none otherwise (the summaries'
+  new first line). That it holds where the record is silent is inferred from that, not checked. Why the record is
+  silent, read off every frame as `attackerByInstance`'s index reads it: an instance nothing carries on 242, 63 and 18,
+  and an instance two carry on one, the turnip that changed hands.
+- **The damage frames past a sidecar's first difference**, 2,671 over 27 games. The record there is another game's and
+  is grafted as 0; `lastHitBy` is the original's own field. Scored against it: `labelled-past` 2,443 / 0 (exact damage
+  2,245, the throw rule 90, move timing 35 and fourteen methods more) and `flinchless-past` 10 / 0 (exact damage 9, the
+  item tip 1). `self-past` has 1, left open. Counted as the glass, as they are before the difference: 83. With **no
+  truth**: 134, broken 114 and flinchless 20, which have no valid `lastHitBy` while the record is another game's. A truth
+  for them would need the 27 games regenerated again with the regenerated files kept, and a test of whether each
+  fighter's record comes back into step after the difference. That is not run; it is the repository owner's call.
+- **A `lastHitBy` naming its own victim: `self`**, 137, 20 and 125, and `self-past`'s one. They are scored against the
+  record where it names someone, which it does on all 282, never anyone but the victim (`selfDisagrees`, 0 on every
+  set). In what ships, `lastHitBy` answers each of them ahead of the rules (`method: "self"`). Blinded, **the rules
+  answer none right**: 268 open, and 14 wrong, every one naming another fighter (the contested signature 7, the trade 5,
+  the signature 1, move timing 1). What they are was read off each hit's frame and the frame before
+  (`.cache/debug/every-hit/self-carrier.mjs`): the victim's own item carries his instance on all 282. That item is a
+  Link's bomb (58) or a Young Link's (59) on 281. On 266 it is the Links' own: Link 74, 7 and 2, Young Link 56, 13 and
+  114. On fifteen it is a bomb that had become another fighter's, its owner the victim: a Dr. Mario four times (his sheet,
+  84, carrying the same instance on two), a Mewtwo once, a Donkey Kong once, a Jigglypuff six times and a Falco three.
+  How each came to be theirs is not read. On the 282nd it is a Peach's Bob-omb (6), for 25. On the sidecars the bombs'
+  figures are Link's 4 (3.96 and 3.40 once each, staled by the reading of the figure alone) and Young Link's 2; the other
+  two sets' are not tabled. A rule for a free fighter hit
+  by their own item is not built. The rules read one only for a held or thrown fighter (`own-item`: `ownBombOnHeld`,
+  `ownBombNow`), and they answer the only broken hits whose record names their victim, 1 on the sidecars and 3 in the
+  second set, all right by `own-item`. A rule here would be asked in what ships only where `lastHitBy` is broken, which
+  on these 282 it never is. The rules alone fail this kind, so "The end goal" 2 does not hold for it.
+- **The frames counted as no hit, against the record and the freeze.** The glass: 23,096, 6,953 and 1,580 before a first
+  difference. A fighter's own move: 2, 2 and 5. A Kong Karry breakout: 13, 3 and 0. On none of them did the victim's
+  record move. A fresh freeze began on eleven, each the victim's own landing read off the frame and the frame before
+  (`.cache/debug/every-hit/aside-freeze.mjs`), the victim's own record unmoved on every one:
+  - on six, the glass's point lands as the victim's own hit lands on a fighter, below or above the stage. The freezes
+    are the landing's, `floor(d/3 + 3)` of what his victim took. A Fox's up special (state 356) four times: 14, 14,
+    12.88 and 14, freezing 7, his `lastAttackLanded` turning to 20 (Up B) on all four. A Fox's back aerial (state 67):
+    11.40, freezing 6, the record 15 (Back Air) standing as a repeat leaves it. A Ganondorf's up special (state 355):
+    0.85, freezing 3, the record standing at 20 (its victim's freeze of 4 not read);
+  - on three, a Peach's twice and a Jigglypuff's once, nobody else is hurt and items that no player owns (type 210,
+    owner −1) are within about 10 units. That those items are a stage's and that the freeze is a landing on one is
+    inferred;
+  - on two, a Mr. Game & Watch's own move puts 12 on him and 2.00 on another fighter, his `lastAttackLanded` turning to
+    19 (Side B), his freeze 3, the 2's.
+
+  So no frame set aside as damage nobody dealt shows a hit on its victim.
 
 ## 4. The real gap: character coverage
 

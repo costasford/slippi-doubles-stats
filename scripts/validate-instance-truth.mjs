@@ -85,6 +85,11 @@ const { resolveAttacker, attackerByInstance } = await import("../src/resolveAtta
 const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
 const { isMagnifyingGlassTick, glassTickDiagnostics, isSelfDamage, isCargoBreakout } = await import("../src/magnifyingGlass.mjs");
 const { replayLabel } = await import("./lib/replay-label.mjs");
+// The hits the three kinds below do not score, each in a kind of its own with the truth it is scored against named
+// (7 Nov 2026; scripts/lib/more-kinds.mjs, OUTSTANDING.md section 3, "Every hit scored"). Their tallies, answers rows and
+// seventh file are their own, so nothing the three kinds report moves.
+const more = await import("./lib/more-kinds.mjs");
+const M = more.moreTallies();
 
 // Every answer, for netting two arms hit by hit rather than by their totals
 // (scripts/diff-answers.mjs): SDS_ANSWERS=<dir> writes <dir>/answers-instance-<from>-<limit>.json,
@@ -199,6 +204,96 @@ const openFlinchless = [];
 const openLabelled = [];
 const flinchlessDiag = [];
 
+// An unrecorded broken hit's carrier, live on its frame: the record's one carrier (attackerByInstance), where every item
+// on the frame carrying the victim's instance is that carrier's, or where the carrier's own post or Nana's carries it. Over
+// ca1ddd8's unrecorded hits (the sidecars' 677, the native sets' 249 and 89) 1,014 were carried by a Fox's laser, type
+// 54, or his Blaster, 74, and one by the Fox's own post, 20261014T170010 f8457 (.cache/debug/every-hit/carrier.mjs).
+function liveCarrier(frames, k, v, idxs) {
+  const f = frames[k];
+  const inst = f?.players[v]?.post?.instanceHitBy;
+  const truth = attackerByInstance(frames, k, v, idxs);
+  if (!inst || truth === null) return null;
+  const items = (f.items ?? []).filter((it) => it.instanceId === inst);
+  if (items.length && items.every((it) => it.owner === truth)) return { truth, how: `item ${[...new Set(items.map((it) => it.typeId))].sort((a, b) => a - b).join("/")}` };
+  if (f.players[truth]?.post?.instanceId === inst || f.followers?.[truth]?.post?.instanceId === inst) return { truth, how: "the carrier's own post" };
+  return null;
+}
+// Why the record names nobody: the same reading of every frame attackerByInstance makes (src/resolveAttacker.mjs,
+// instanceIndex), kept here because that index is not exported.
+const carriersOf = new WeakMap();
+function silentWhy(frames, k, v, idxs) {
+  const inst = frames[k]?.players[v]?.post?.instanceHitBy;
+  if (!inst) return "no instance";
+  let ix = carriersOf.get(frames);
+  if (!ix) {
+    ix = { fighters: new Map(), items: new Map() };
+    const add = (map, id, p) => id && (map.get(id) ?? map.set(id, new Set()).get(id)).add(p);
+    for (const fr of Object.values(frames)) {
+      for (const p of idxs) {
+        add(ix.fighters, fr?.players?.[p]?.post?.instanceId, p);
+        add(ix.fighters, fr?.followers?.[p]?.post?.instanceId, p);
+      }
+      for (const it of fr?.items ?? []) if (it.owner != null && idxs.includes(it.owner)) add(ix.items, it.instanceId, it.owner);
+    }
+    carriersOf.set(frames, ix);
+  }
+  const c = ix.fighters.get(inst) ?? ix.items.get(inst);
+  return !c ? "an instance nothing carries" : c.size > 1 ? `an instance ${c.size} carry` : "an instance one carries";
+}
+// A frame counted as no hit, read against the record and the freeze: the victim's instance moving, or a fresh freeze
+// beginning, would say a hit landed after all.
+function noteAside(name, c) {
+  const a = (M.setAside[name] ??= { frames: 0, instanceMoved: 0, freshFreeze: 0 });
+  a.frames++;
+  const hl = c.post.hitlagRemaining ?? 0;
+  const prevHl = c.prevPost.hitlagRemaining ?? 0;
+  const moved = c.post.instanceHitBy !== c.prevPost.instanceHitBy;
+  const froze = hl > 0 && !(prevHl > 0 && hl < prevHl);
+  if (moved) a.instanceMoved++;
+  if (froze) a.freshFreeze++;
+  if ((moved || froze) && M.asideSamples.filter((s) => s.kind === name).length < 25) M.asideSamples.push({ kind: name, file: c.base, frame: c.k, victim: c.v, dmg: Number(c.dmg.toFixed(2)), victimSt: c.st, moved, froze, hitlag: hl, hitlagBefore: prevHl });
+}
+// Ask the rules about one of these hits, blinded as the three kinds' hits are, and score them against `truth`.
+function askMore(name, truth, from, c) {
+  const kind = more.kindOf(M, name);
+  kind.hits++;
+  more.bump(kind.truthFrom, from);
+  const { post } = c;
+  const originalRaw = post.lastHitBy;
+  const originalInstance = post.instanceHitBy;
+  post.lastHitBy = INVALID_SENTINEL;
+  post.instanceHitBy = 0;
+  let guess = null;
+  try {
+    guess = resolveAttacker(c.f, c.v, c.idxs, c.charByIdx, c.frames, c.k);
+  } finally {
+    post.lastHitBy = originalRaw;
+    post.instanceHitBy = originalInstance;
+  }
+  if (ANSWERS_DIR) answers.push([replayLabel(c.file), c.k, c.v, name, truth, guess?.index ?? null, guess?.method ?? null]);
+  const tp = c.f.players[truth]?.post;
+  const dist = (p) => (p ? Number(Math.hypot(p.positionX - post.positionX, p.positionY - post.positionY).toFixed(1)) : null);
+  const row = { file: c.base, frame: c.k, victim: c.v, kind: name, truth, truthFrom: from, dmg: Number(c.dmg.toFixed(2)), victimSt: c.st, victimHitlag: post.hitlagRemaining, truthSt: tp?.actionStateId, truthStBefore: c.prev.players[truth]?.post?.actionStateId, truthHitlag: tp?.hitlagRemaining, truthDist: dist(tp) };
+  if (!guess) {
+    kind.unresolved++;
+    M.open.push(row);
+    return;
+  }
+  if (guess.index == null) {
+    kind.noPlayer++;
+    M.noPlayer.push({ ...row, method: guess.method });
+    return;
+  }
+  if (!kind.byMethod.has(guess.method)) kind.byMethod.set(guess.method, { correct: 0, wrong: 0 });
+  const e = kind.byMethod.get(guess.method);
+  if (guess.index === truth) e.correct++;
+  else {
+    e.wrong++;
+    const gp = c.f.players[guess.index]?.post;
+    M.errors.push({ ...row, guess: guess.index, method: guess.method, guessSt: gp?.actionStateId, guessDist: dist(gp) });
+  }
+}
+
 for (const file of walk(root).slice(FROM, LIMIT)) {
   if (RECORDS && !fs.existsSync(records.recordPath(RECORD_DIR, file))) continue;
   let settings, frames;
@@ -271,10 +366,20 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       // nothing, and until this harness looked past the damage states that
       // read as a frame with a hundred-odd points of "damage" on it.
       if (!(dmg > 0)) continue;
+      // what askMore and noteAside read (scripts/lib/more-kinds.mjs)
+      const c = { file, base, f, prev, k, v, idxs, charByIdx, frames, post, prevPost, dmg, st: post.actionStateId };
       if (k >= trustBefore) {
         pastFirstDifference++;
         const was = post.lastHitBy;
         withheld[!isBeingHit(post.actionStateId) ? "flinchless" : was != null && idxs.includes(was) && was !== v ? "labelled" : "broken"]++;
+        // Past the first difference the record is grafted as 0 (graftRecord), the regenerated game's being another game's
+        // there. lastHitBy is the original's own field, and scores every hit it is valid on, in kinds of their own
+        // (7 Nov 2026); the frames counted as no hit are counted as they are below, and the rest have no truth.
+        if (isMagnifyingGlassTick(post, prevPost, { frames, frameNumber: k, playerIndex: v })) more.bump(M.pastSetAside, "glass");
+        else if (isSelfDamage(post, prevPost)) more.bump(M.pastSetAside, "a fighter's own move");
+        else if (isCargoBreakout(post, prevPost)) more.bump(M.pastSetAside, "a breakout");
+        else if (was == null || !idxs.includes(was)) M.pastUnscored[!isBeingHit(post.actionStateId) ? "flinchless" : "broken"]++;
+        else askMore(was === v ? "self-past" : !isBeingHit(post.actionStateId) ? "flinchless-past" : "labelled-past", was, "lastHitBy", c);
         continue;
       }
       const st = post.actionStateId;
@@ -320,23 +425,31 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         };
         flinchlessDiag.push(diagRow);
       }
-      if (isGlass) continue;
+      if (isGlass) {
+        noteAside("glass", c);
+        continue;
+      }
       if (isSelfDamage(post, prevPost)) {
         selfDamaged++;
+        noteAside("a fighter's own move", c);
         continue;
       }
       if (isCargoBreakout(post, prevPost)) {
         cargoBreakouts++;
+        noteAside("a breakout", c);
         continue;
       }
       const raw = post.lastHitBy;
       // A player's own attack landing on them (Link's bomb) is recorded as
       // such, and the resolver takes that as it is ("self"), so it's neither a
       // labelled hit for the rules to reconstruct nor a broken one.
+      // (Since 7 Nov 2026 the rules are asked of them all the same, in a kind of their own, as a proxy for the broken hits
+      // that were a fighter's own: scored against the record where it names someone, lastHitBy where it names nobody.)
       if (raw === v && idxs.includes(raw)) {
         selfRecorded++;
         const truth = attackerByInstance(frames, k, v, idxs);
         if (truth !== null && truth !== v) selfDisagrees++;
+        askMore("self", truth ?? v, truth !== null ? "the record" : "lastHitBy", c);
         continue;
       }
       const labelled = raw !== null && raw !== undefined && idxs.includes(raw) && raw !== v;
@@ -369,8 +482,15 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const recorded = post.instanceHitBy !== prevPost.instanceHitBy || (twoBack && prevPost.instanceHitBy !== twoBack.instanceHitBy) || (hl > 0 && !(prevHl > 0 && hl < prevHl)) || (prevHl > 0 && hl === 0);
       // The test above is for a hit that froze its victim, which a flinchless
       // one by definition did not, so it is not asked of them.
+      // (Since 7 Nov 2026 one whose instance is carried live on the frame by its carrier's item or post is scored in the
+      // unmoved kind, liveCarrier; every one stays on this list, with what carries it.)
       if (!recorded && !labelled && !flinchless) {
-        unrecorded.broken.push({ file: base, frame: k, victim: v, dmg: Number(dmg.toFixed(2)), victimSt: st, lastHitBy: raw });
+        const carried = liveCarrier(frames, k, v, idxs);
+        unrecorded.broken.push({ file: base, frame: k, victim: v, dmg: Number(dmg.toFixed(2)), victimSt: st, lastHitBy: raw, carrier: carried?.how ?? null });
+        if (carried) {
+          more.bump(M.unmovedHow, carried.how);
+          askMore("unmoved", carried.truth, "the record", c);
+        } else M.unrecordedUncarried++;
         continue;
       }
       const kind = flinchless ? kinds.flinchless : labelled ? kinds.labelled : kinds.broken;
@@ -391,8 +511,14 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       if (truth === null) {
         kind.noTruth++;
         if (diagRow) diagRow.outcome = "noTruth";
+        // A valid lastHitBy scores it instead, in a kind of its own (7 Nov 2026).
+        if (labelled) {
+          more.bump(M.silentWhy, silentWhy(frames, k, v, idxs));
+          askMore(flinchless ? "flinchless-silent" : "labelled-silent", raw, "lastHitBy", c);
+        }
         continue;
       }
+      if (labelled) M.bothNamed++;
       if (labelled && truth !== raw) {
         instanceDisagreesWithLastHitBy++;
         if (disagreementSamples.length < 100) disagreementSamples.push(`${base} f${k} victim P${v} lastHitBy=${raw} instance=${truth} dmg=${dmg.toFixed(2)}`);
@@ -529,6 +655,7 @@ if (shardOut) {
       exceptionsApplied,
       exceptionsStale,
       unrecorded: unrecorded.broken,
+      more: more.serialize(M),
     }),
     "utf8",
   );
@@ -538,16 +665,16 @@ if (shardOut) {
 if (RECORDS) {
   console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded before Slippi 3.16, each with a regenerated record grafted on (--records)`);
   console.log(`records refused as not their game's: ${recordsRefused}; unusable (unreadable, an unknown version, or a graft that failed): ${recordsUnusable}`);
-  console.log(`games with a first difference from their regeneration: ${gamesCut}; damage frames past it (not scored): ${pastFirstDifference} (by lastHitBy and state: labelled ${withheld.labelled}, broken ${withheld.broken}, flinchless ${withheld.flinchless})`);
+  console.log(`games with a first difference from their regeneration: ${gamesCut}; damage frames past it (not scored against the record; against lastHitBy below): ${pastFirstDifference} (by lastHitBy and state: labelled ${withheld.labelled}, broken ${withheld.broken}, flinchless ${withheld.flinchless})`);
 } else console.log(`replays ${FROM + 1}-${LIMIT === Infinity ? "end" : LIMIT} of ${root}: ${games} games recorded by Slippi 3.16.0 or later`);
 if (noPlayer.size) {
   console.log(`damage with a cause but no player (not scored): ${[...noPlayer.values()].reduce((a, b) => a + b, 0)} (${[...noPlayer].map(([k, n]) => `${k} ${n}`).join(", ")})`);
 }
 console.log(`instance names someone other than a valid lastHitBy: ${instanceDisagreesWithLastHitBy}`);
-console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${selfRecorded}; the instance names someone else on ${selfDisagrees}`);
+console.log(`hits lastHitBy records as the victim's own (taken as is; scored apart, the self kind below): ${selfRecorded}; the instance names someone else on ${selfDisagrees}`);
 console.log(`frames a fighter's own move damaged them, no hit (isSelfDamage; not scored): ${selfDamaged}`);
 if (cargoBreakouts) console.log(`frames a Kong Karry breakout damaged its Donkey Kong, no hit (isCargoBreakout; not scored): ${cargoBreakouts}`);
-console.log(`broken hits with no hit recorded (not scored): ${unrecorded.broken.length} (written to instance-unrecorded.json)`);
+console.log(`broken hits with no hit recorded (not scored here; the unmoved kind below where a carrier is live): ${unrecorded.broken.length} (written to instance-unrecorded.json)`);
 for (const s of disagreementSamples) console.log(`  ${s}`);
 for (const [name, kind] of Object.entries(kinds)) {
   const scored = kind.hits - kind.noTruth;
@@ -565,6 +692,7 @@ for (const [name, kind] of Object.entries(kinds)) {
   }
   console.log(`  ${"ALL".padEnd(16)} ${String(correct).padStart(7)} ${String(wrong).padStart(7)}   ${correct + wrong ? ((100 * correct) / (correct + wrong)).toFixed(2) : "n/a"}%`);
 }
+more.print(M, { records: RECORDS, disagreements: instanceDisagreesWithLastHitBy });
 if (exceptionsStale.length) {
   console.error(`
 STALE known-bad-truth.json entries -- refusing to correct these:`);
@@ -585,3 +713,4 @@ console.log(`${openLabelled.length} labelled hits left open written to instance-
 fs.writeFileSync("instance-open-flinchless.json", JSON.stringify(openFlinchless, null, 2), "utf8");
 console.log(`${openFlinchless.length} flinchless hits left open written to instance-open-flinchless.json (${openFlinchless.filter((h) => h.labelledToo).length} of them carry a valid lastHitBy, so the replay answers those itself)`);
 fs.writeFileSync("instance-unrecorded.json", JSON.stringify(unrecorded.broken, null, 2), "utf8");
+more.write(M);
