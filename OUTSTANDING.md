@@ -16692,6 +16692,14 @@ in `staleMoves.mjs`, 9 in `magnifyingGlass.mjs`, 7 in `framedata.mjs`, and 1 eac
 `replayFlags.mjs` and `doublesKnockouts.mjs` — which a browser build needs shimmed or replaced by a configuration
 object. The data files are
 imported as JSON modules (`with { type: "json" }`), which a bundler or a current browser takes.*
+*The first since (7 Nov 2026): every reader in `src/replayFlags.mjs` takes the replay's path or its bytes — a
+`Uint8Array`, a Node `Buffer` among them, or an `ArrayBuffer` — and reads every multi-byte field through a `DataView`;
+only a path is read through `node:fs`, which a browser build stubs out and never calls. Checked against HEAD's Buffer
+readers (ca1ddd8) over every replay of both collections, 5,691, each of the six readers called four ways — HEAD's on
+the path, the new on the path, on a plain `Uint8Array` copy and on an `ArrayBuffer` — and each output hashed bit for
+bit, typed arrays by their bytes: 34,146 calls, none different, none threw (`.cache/debug/web/flags/equivalence.mjs`,
+`eq-*.txt`); `npm test` 10 of 10 and the regression test's 225 comparisons unchanged. The `process.env` reads are
+left as they are: a browser bundle defines `process.env` as an empty object, so a page runs the defaults.*
 
 Stopped deliberately to finish accuracy first. The data layer already produces
 every row in the Slippi stats screens — openings, conversions, kills, damage,
