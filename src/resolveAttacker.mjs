@@ -437,6 +437,9 @@ const KNOCKED_LOOSE = [];
 // it, and is measured by arm f2, the fourteen as the defaults: every answer of every scored set and every sidecar
 // f1's, hit for hit (.cache/full-f2, .cache/full-new-f2, .cache/precision-*-f2.txt, .cache/oracle-f2-score.txt;
 // scripts/diff-answers.mjs, 0 changed). experiment() is read by nothing again.
+// For a few hours of 7 Nov 2026 it read held-half-late (resolveViaHeldHalfLate, a held fighter's half landing a frame
+// late), measured as arm hhl against arm f2 and made the default the same day (SDS_NO_HELD_HALF_LATE=1); it is read by
+// nothing again.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -5908,7 +5911,7 @@ function resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, cha
     const b = prev.players[w]?.post;
     return a && b && !inRange(b.actionStateId, HELD_RANGE) && Math.abs(hitDamage(a, b) - 2 * damage) <= 0.011;
   });
-  if (other === undefined) return null;
+  if (other === undefined) return !thrown && process.env.SDS_NO_HELD_HALF_LATE !== "1" ? resolveViaHeldHalfLate(frames, frameNumber, victimIndex, playerIndices, characterByIndex, now, before, damage) : null;
   const otherNow = frame.players[other].post;
   const otherBefore = prev.players[other].post;
   const fits = playerIndices.filter((x) => {
@@ -5955,6 +5958,117 @@ function resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, cha
     }
   }
   return fits.length === 1 ? { index: fits[0], method: "held-half" } : null;
+}
+
+// held-half-late: the held-half shape a frame or more late -- one hitbox on two fighters, the held one taking exactly
+// half, but on a later frame than the free one, its owner frozen in between. Read for walk 5086 (20220728T215024) f1936
+// (truth P0, a Sheik), by the workflow of 6-7 Nov 2026 (.cache/debug/inv-5086/: four readers, a synthesis, three
+// skeptics; result.json), against the decomp at doldecomp/melee 2f8eab8:
+//   - f1935: the Sheik's jab 2 (Attack12, 45@2, window 2-4) lands 3.00 on a free Captain Falcon; both freeze 4. A
+//     fighter's hitbox stays live while its owner is frozen -- ftColl_80078C70 asks no attacker hitlag, and procCollPos
+//     recomputes the box off the frozen bones, so it stands still -- its hit list holding the Falcon alone.
+//   - f1936: the Jigglypuff her teammate holds (CaptureDamageLw, 228) is unfrozen; procHitlag (priority 0) runs before
+//     procAnim (1), so her animation steps to frame 2 before the collisions (procAttackColl, 13), and her body swings
+//     3.49 units toward the Sheik -- an authored key on the disc, part 3's z translation -7.299 at frame 2 between
+//     -3.589 and -4.223 -- into the standing box: 2.795 clear at frame 1, 0.533 inside at frame 2
+//     (scripts/lib/geometry.mjs, posed by two readers and re-run by a skeptic; a pose, not a Dolphin read). The hold
+//     moved nothing: her holder's catch joint moved 0.003 in x (0.008 in y) and her root 0.0015. That she was tested
+//     at frame 2 is inferred from the frame order -- her post shows the re-entry at 228@0 -- and her x moving on f1936
+//     says her phys, and so her animation, ran. She takes fround(3 x 1.0) x 0.5 = 1.50,
+//     halved as a non-holder's hit on a held fighter (ftColl_80076ED8's inlineB3), and freezes 3.
+//   - Fighter_procCollResolve sets a lander's freeze to ftCommon_CalcHitlag(x1914), x1914 the largest whole of the
+//     (halved) damage it dealt on the frame, raised only to a clank's x1964 and cut to 20; it does not keep the longer
+//     of that and the countdown (read at 2f8eab8; measured, .cache/debug/inv-5086/synth/overwrite-drop.mjs and the cost
+//     skeptic's two other thirds: 21 of 21 falls of 2 or more over the native-record games at walks 1743-2939 land on
+//     hitlag((int) d)). So the Sheik's landing on the Jigglypuff set her freeze to hitlag(1) = 3, the same as her
+//     countdown 4 -> 3, and every rule that reads a landing as a fresh freeze passes her over; she is 32.5 units off,
+//     past move timing's 30 for a move with no reach entry; and the pairing gave the frame to the holder.
+//   - The holder is ruled out by the game's own record: x221C_b0, the post-frame's fourth flag byte's 0x80, which
+//     ftColl_8007A06C's best-knockback loop sets on every frame a fighter's damage log has entries -- 1 where the
+//     credited hit is a fighter hit by her victim_gobj (for a held fighter, her grabber, fn_800DA8E4), 0 otherwise.
+//     Measured by the order skeptic (verify-order/b0-probe.mjs): over all 1,203 native-record games and every third
+//     sidecar game, a held fighter hurt with one holder, it reads 1 where the record names the holder and 0 where it
+//     names someone else on 10,652 of 10,652 frames outside the Ice Climbers (whose Nana's hits are not Popo's gobj, 74
+//     frames of 0 credited to the holder), the victim in 223-228 on both frames, the holder by his holding bit; the
+//     second set, 2026-10, not probed. It reads 0 on f1936. Where a replay carries no flags, the holder's pummel
+//     box out on the frame (CatchAttack on its window at the frame's counter, or one frame on from the frame before)
+//     rules him out instead, as the rules reader's scratch build did.
+// Asked where held-half finds no free fighter at twice the damage on the frame, in the held branch only. The census
+// (the cost skeptic's verify-cost/faithful.mjs, every main walk and the 297 games of 2026-10): this shape -- a held
+// victim, one holder, a fighter standing frozen since his unhurt landing on a free fighter who took exactly twice --
+// occurs 19 times; the record names the standing fighter on 16, his freeze on all 16 equal to min(20, hitlag((int) d)),
+// and the holder on 3, the three where it is not (a getup attack's 6 beside the holder's own landed pummel, walks 972
+// f6125, 2436 f401, 4086 f7335; b0 reads 1 on all three). 15 of the 16 read as a fresh freeze and are answered already;
+// only f1936 reads as a countdown, which is the case this asks. Its gates were chosen on that sample, with no holdout.
+// Measured (arm hhl, SDS_EXPERIMENTS=held-half-late, 7 Nov 2026, against arm f2: .cache/full-hhl, .cache/full-new-hhl,
+// .cache/precision-*-hhl.txt, .cache/oracle-hhl-score.txt; scripts/diff-answers.mjs over every pair, the -offgate
+// pairs too): f1936 alone moved -- the sidecars' wrong to right, P2 paired -> P0 held-half-late, broken 25,525 / 2 ->
+// 25,526 / 1, and the older replays' harness the same hit, a broken hit it has no truth for -- and nothing else of
+// 1,598,252 answers. Made the default; SDS_NO_HELD_HALF_LATE=1 turns it off. Narrowed since by the audit of the build
+// (7 Nov 2026, .cache/debug/inv-5086/audit-result.json) to what the census counted -- the victim in 223-228 on both
+// frames, the freeze test (int) d alone -- which can only take fits away, f1936 passing both (228 -> 228, d 1.50,
+// hitlag(1) = 3); measured again at the defaults as arm f3 (.cache/full-f3, .cache/full-new-f3,
+// .cache/precision-*-f3.txt, .cache/oracle-f3-score.txt): every answer hhl's, 0 changed in every pair (OUTSTANDING.md
+// 2e, "A held fighter's half a frame late, and her own record of whose hit it was").
+function resolveViaHeldHalfLate(frames, frameNumber, victimIndex, playerIndices, characterByIndex, now, before, damage) {
+  const frame = frames[frameNumber];
+  const prev = frames[frameNumber - 1];
+  // Held and linked on both frames, 223-228, where x221C_b0 was measured (HELD_RANGE's 229-232 are let go, or taken to be).
+  if (!inRange(now.actionStateId, HELD_LINKED) || !inRange(before.actionStateId, HELD_LINKED)) return null;
+  const holders = playerIndices.filter((i) => i !== victimIndex && inRange(prev.players[i]?.post?.actionStateId ?? -1, GRABBING_RANGE) && inRange(frame.players[i]?.post?.actionStateId ?? -1, GRABBING_RANGE));
+  if (holders.length !== 1) return null;
+  const holder = holders[0];
+  const holderName = infoFor(characterByIndex?.get(holder))?.name;
+  if (!holderName || holderName === "Ice Climbers") return null;
+  if (now.stateFlags != null) {
+    if ((flagByte(now.stateFlags, 4) & 0x80) !== 0) return null;
+  } else {
+    const ha = frame.players[holder].post;
+    const hb = prev.players[holder].post;
+    if ((ha.actionStateId === PUMMEL_STATE && isOnHitFrame(holderName, ha)) || (hb.actionStateId === PUMMEL_STATE && isOnHitFrame(holderName, { actionStateId: PUMMEL_STATE, actionStateCounter: counterOneFrameOn(hb) }))) return null;
+  }
+  // Nobody but the holder (whose freeze is the held fighter's, shared) landing afresh on the frame.
+  if (playerIndices.some((i) => i !== victimIndex && i !== holder && connectedThisFrame(frames, frameNumber, i) === true)) return null;
+  // The freeze his landing on the held fighter set him: hitlag of the whole of the halved damage, read as the census read
+  // it, (int) d -- not either whole reading, which for a 3.00 admits hitlag(2) = 3 and lets two of the census's three
+  // holder shapes past this test (the audit's code lens, .cache/debug/inv-5086/audit/code-lens/probe-rows.txt).
+  const landed = [Math.min(hitlagForWhole(Math.trunc(damage + 1e-6) || 1, false, false), HITLAG_CAP)];
+  const fits = [];
+  for (const x of playerIndices) {
+    if (x === victimIndex || x === holder) continue;
+    const a = frame.players[x]?.post;
+    const b = prev.players[x]?.post;
+    if (!a || !b || inRange(a.actionStateId, GRABBING_RANGE) || inRange(b.actionStateId, GRABBING_RANGE)) continue;
+    if (!(a.hitlagRemaining > 0) || freshHitlag(a, b) || hitDamage(a, b) > 0 || !landed.includes(a.hitlagRemaining)) continue;
+    // Standing at one state and counter, frozen, back to the frame his freeze began on his own unhurt landing.
+    let k0 = null;
+    for (let k = frameNumber - 1; k >= frameNumber - HITLAG_CAP; k--) {
+      const c = frames[k]?.players[x]?.post;
+      const p = frames[k - 1]?.players[x]?.post;
+      if (!c || !p || c.actionStateId !== a.actionStateId || c.actionStateCounter !== a.actionStateCounter || hitDamage(c, p) > 0) break;
+      if (freshHitlag(c, p)) {
+        k0 = connectedThisFrame(frames, k, x) === true ? k : null;
+        break;
+      }
+    }
+    if (k0 === null) continue;
+    // The held fighter not hurt since -- not on the box's hit list.
+    let hurt = false;
+    for (let k = k0; k < frameNumber && !hurt; k++) hurt = hitDamage(frames[k].players[victimIndex]?.post ?? {}, frames[k - 1].players[victimIndex]?.post ?? {}) > 0.001;
+    if (hurt) continue;
+    const name = infoFor(characterByIndex?.get(x))?.name;
+    if (!name || !isOnHitFrame(name, a)) continue;
+    // On k0, a fighter not held took exactly twice the held one's damage and froze afresh, his freeze matching hers.
+    const twice = playerIndices.some((f) => {
+      if (f === victimIndex || f === x) return false;
+      const fa = frames[k0].players[f]?.post;
+      const fb = frames[k0 - 1].players[f]?.post;
+      if (!fa || !fb || inRange(fb.actionStateId, HELD_RANGE) || inRange(fa.actionStateId, HELD_RANGE)) return false;
+      return freshHitlag(fa, fb) && Math.abs(hitDamage(fa, fb) - 2 * damage) <= 0.011 && freezeMatchesVictimHitlag(frames, k0, x, fa, fb, characterByIndex);
+    });
+    if (twice) fits.push(x);
+  }
+  return fits.length === 1 ? { index: fits[0], method: "held-half-late" } : null;
 }
 
 // A projectile landing on a thrown fighter on the frame the throw lets go. The throw lets go in the thrower's animation

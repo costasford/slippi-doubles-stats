@@ -231,6 +231,11 @@ read. Every count of the table stands as it stood; the arm's answers there move 
 but for those 20 hits as the older replays' harness scores them, broken hits with no truth there (14 through its gate,
 6 off it), which move to the record's player (`.cache/compare-b8-f1.txt`). The defaults, arm f2, give every answer f1
 gave, in every set (2e, there).*
+*And the 21st since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"):
+walk 5086 f1936 read and answered right by held-half-late, made the default — the sidecars' broken hits 25,526 / 1, the
+flinchless 9,287 / 0 and the labelled 629,985 / 0, none open (`.cache/oracle-hhl-score.txt`), nothing else of any set
+moved — so of the 30,240 broken hits scored, 30,239 right and one wrong, walk 4019 f5639, the record's own error. Every
+row of the table stands as it stood.*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -417,6 +422,9 @@ wrong, read — not built").*
 *And 30,238 of the 30,240 since (6 Nov 2026; 2e, "The full run's 21, built — fourteen shipped"): 20 of the rules' 21
 answered right by fourteen readings made the default, the 21st, walk 5086 f1936, not read; the other wrong one is the
 record's own, walk 4019 f5639.*
+*And 30,239 since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"): f1936
+read — a frozen fighter's standing box, a held fighter's own animation swinging her into it a frame late — and answered
+right; the one wrong left is the record's own, f5639.*
 
 **The end goal** (31 Oct 2026). Attribution is finished when four things hold:
 1. *Every hit is scored.* Not yet: two gaps, neither yet measured. The older replays' harness takes a damage frame only
@@ -485,6 +493,15 @@ record's own, walk 4019 f5639.*
    none of any scored set's hits turned wrong or open (arm f1, `.cache/oracle-f1-score.txt`, `.cache/compare-b8-f1.txt`)
    — walk 4019 f5639, the record's own error, and walk 5086 f1936, a held fighter's half landing a frame late, its
    mechanism not read. So item 2 still does not hold, by one hit of the rules'.*
+   *And it holds but for one hit since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose
+   hit it was"): f1936 answered right by held-half-late, nothing else of any set moving (arm hhl; the defaults, arm
+   f3, there). The one
+   wrong left, f5639, is by the reading in 2e, "The full run's 25 wrong, read — not built", the record's own error: the
+   rules answer P0 by move timing, the Jigglypuff whose Rest's half it is, and the record names the catcher, P1, whose
+   own up throw's release and slot-1 transfer also sum to its 14 and are ruled out by her state alone — so it does not
+   meet `scripts/known-bad-truth.json`'s bar by arithmetic and is left out, an open question
+   (`.cache/oracle-hhl-score/instance-errors.json`). So every scored hit is answered right by the rules alone, blinded,
+   none open, but for that one, whose truth is read as wrong.*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -562,6 +579,9 @@ record's own, walk 4019 f5639.*
    lasers.*
    *And 30,238 right and 2 wrong since (6 Nov 2026; 2e, "The full run's 21, built — fourteen shipped"), three of the 25
    entered as ground-truth exceptions and 20 of the rules' 21 built.*
+   *And 30,239 right and one wrong since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of
+   whose hit it was"): the 21st, walk 5086 f1936, read and built as held-half-late; the one wrong left, walk 4019 f5639,
+   is the record's own (`.cache/oracle-hhl-score.txt`).*
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
    *Since (5 Nov 2026): no doubles replay has come since the 45 of 30 Oct — the newest file under `D:/Slippi` is of 29
@@ -779,6 +799,14 @@ candidate is frozen.
 > (`scripts/probe-countdown-landing.mjs`). So the preference as written would credit away from those. What does
 > hold is narrower — the one fresh freeze on the frame with nothing else to have come from — and it is built, past
 > the reach table only.
+> *Read since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"): such a
+> landing does not leave the lander's countdown standing. `Fighter_procCollResolve` sets the lander's freeze to the
+> landing's own, hitlag of the whole damage dealt, and a fighter's hitbox landing while its owner is frozen reads as a
+> countdown only where that freeze is the countdown's next figure — 165 of 167 strict countdown landings by a
+> fighter's hitbox that froze their victim afresh, over every replay with a record, the lander's freeze equal to
+> hitlag(trunc d) (a tip leaves it alone); 21 of 21 falls of 2 or more to exactly that figure over the native-record
+> games at walks 1743-2939. The 361 reproduces at 5023a4d, 344 with the attacker
+> unhurt and 17 hurt (the cost skeptic, `.cache/debug/inv-5086/verify-cost/countdown-orig-1700-3000.txt`).*
 
 It is also exactly the shape of change this file has recorded failing twice: a
 freeze-based rule in the grab branch went 3,798/11 to 3,796/13, and the veto
@@ -851,6 +879,8 @@ record names one for, and 3,226 of 3,232 broken hits right, 6 wrong.*
 scored"): 4,154 games, `lastHitBy` naming the record's player on all 634,559 labelled hits the record names one for,
 and 30,215 of 30,240 broken hits right, 25 wrong.*
 *And 30,238 right, 2 wrong, since (6 Nov 2026; 2e, "The full run's 21, built — fourteen shipped").*
+*And 30,239 right, one wrong, since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose
+hit it was"): the one left, walk 4019 f5639, the record's own error.*
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -875,6 +905,10 @@ against the record, 30,215 right and 25 wrong (2e, "The full run's 25 wrong, rea
 *And 30,238 right and 2 wrong since (6 Nov 2026; 2e, "The full run's 21, built — fourteen shipped"): three of the 25
 the record's error, entered as exceptions, and 20 of the rules' 21 built; of the two left, one is the record's own error
 and one a held fighter's half landing a frame late, whose mechanism is not read.*
+*And 30,239 right and one wrong since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose
+hit it was"): the frame-late half read — a frozen fighter's box standing live, the held fighter's own CaptureDamageLw
+animation swinging her into it — and answered by held-half-late; the one left is the record's own error, walk 4019
+f5639.*
 
 ### If the aim is the shortest path to a defensible 100%
 
@@ -7560,6 +7594,10 @@ lookup with its self-check, and again 29 Oct 2026; `HITLAG_CAP`). So a victim ne
 for less than one hit of a whole W freezes, took no single hit of W from anyone; and an unhurt fighter frozen afresh for
 less landed no W on a fighter, unless something ranked above `x1914` set its freeze or an item it struck overwrote
 `x1914`. Where both say so of a fit, the rule reads the fit as more than one hit's sum.
+*Measured since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"): a
+lander frozen already is set to the landing's freeze, not kept at the longer — 21 of 21 falls of 2 or more, over the
+native-record games, fell to exactly hitlag((int) d) — so a fighter's hitbox landing as its owner's freeze counts down
+reads as a countdown only where the two coincide.*
 
 **Why both, read first** (the residue investigation, in scratch). Either freeze alone misleads. Turning a fit down on
 the fighter's own freeze alone (`.cache/debug/wf-f100-ra-on.mjs` walked by `wf-f100-walk.mjs` over the second set's
@@ -9107,6 +9145,13 @@ projectiles and throws — and only counted down on **361**, 173 of them still i
 hurt somebody else when it began: a hitbox catching a second fighter while its owner stays frozen, as `ownHitlag`'s
 comment records. So the Falcon's countdown did not show he landed nothing, and the third pass's "your hitbox did not
 land" preference would be wrong on those.
+*Read since (7 Nov 2026; "A held fighter's half a frame late, and her own record of whose hit it was", below): the
+landing does set the lander's freeze — to hitlag of the whole damage dealt, not the longer of that and the countdown (21
+of 21 falls of 2 or more over the native-record games at walks 1743-2939 fell to exactly hitlag((int) d)) — so a
+countdown landing is a landing whose own freeze is the countdown's next figure: 165 of the population reader's 167
+strict countdown landings by a fighter's hitbox that froze their victim afresh. The 361 reproduces at 5023a4d, 344 with
+the attacker unhurt and 17 hurt (`.cache/debug/inv-5086/verify-cost/countdown-orig-1700-3000.txt`). That a countdown
+does not rule a fighter out stands.*
 
 **The fresh freeze does.** A fighter frozen afresh and unhurt, on a frame where the only fighter hurt is this
 victim — no shield frozen, nobody recoiling from a clank, no item about — has nothing else to have landed on.
@@ -9348,8 +9393,14 @@ spline code, ported from the decomp, would be rewritten as this project's own be
 > needed for none of the 83; over 1,177 lone aerial-screw landings its first reaching slot is in the launch's pair on
 > 1,151 (97.8%), posed as validated, and on 873 in the frame-before pose: corroboration, not a predicate*). It corroborated
 > readings on most of the rest. It also misled twice:
-> - 20220423T224452 f4535: it put the up aerial 6.28 clear of a fighter caught that frame, who is snapped to the hold
+> - 20220423T224452 f4535: it put the up aerial 6.28 clear of a fighter caught that frame, ~~who is snapped to the hold~~
 >   (posed in `CapturePulledLw`, 0.92 inside).
+>   *Superseded (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"): she is
+>   not moved. A grounded fighter caught on the frame is put in CapturePulledLw at frame 0 and stepped, and only the
+>   holder's x2170 is set (`fn_800DAADC`, the grab callback, run in procGrabColl, priority 12, before the attacks at 13;
+>   read at doldecomp/melee 2f8eab8 by the attach reader); her posted x is f4534's, −10.78. Posed at her post in
+>   CapturePulledLw at 0 and 1 she is 0.921 and 1.339 inside; moved onto the catcher's joint, 5.39 and 3.07 clear. What
+>   changed on the frame was her state, not her place.*
 > - 20230111T154019 f758 and 20220629T233614 f12119: a PK Fire pillar's box landed 20.3 units from the pillar's listed
 >   root, and the bolt 9.0 from where its pillar appeared. Both read off the launches, exact; a veto on listed item
 >   positions would have refused both right answers.
@@ -15157,6 +15208,9 @@ flinchless hit, on a shielding fighter:
   off, nothing in `move-reach.json` for his 370 or 372. Walk 5086 f1936: a Sheik's jab took a Captain Falcon for 3.00 on
   f1935 and the held Jigglypuff for 1.50 a frame later, the Sheik standing frozen at 45@2 32.5 units off, the record the
   same instance on both — why the second landing comes a frame late is not read.
+  *Read and built since (7 Nov 2026; "A held fighter's half a frame late, and her own record of whose hit it was",
+  below): the jab's box stands live through the Sheik's freeze, and the Jigglypuff's own CaptureDamageLw animation,
+  stepped before the collisions as her freeze ran out, swung her body into it a frame later; the hold moved nothing.*
 - **D. A hitter whose figure or hitbox no rule can see** (seven). Walk 3161 f7207: a Luigi's taunt, PlLg.dat subaction
   239 making a 1 on frame 45 and clearing it on 46 (read off the disc by the reader and the adversary; ~~that 264 and 265
   both play 239 inferred, 240 being blank~~ *superseded (6 Nov 2026, the build's reading, in `src/framedata.mjs` beside
@@ -15265,6 +15319,9 @@ guard the harness cannot measure, blinding it.
 held-half, fifteen switches — Luigi's Appeal hitbox as a lookup of the entry `framedata-disc.json` already holds, not a
 new key (D's superseded note); fourteen measured and made the default, the after-arrival reading deleted for moving
 nothing. The sidecars stand at 30,238 of the 30,240 broken hits scored right, 2 wrong.*
+*And the frame-late held-half since (7 Nov 2026; "A held fighter's half a frame late, and her own record of whose hit
+it was", below): its mechanism read and built as held-half-late, made the default (`SDS_NO_HELD_HALF_LATE=1` turning it
+off); the sidecars stand at 30,239 of the 30,240, one wrong, walk 4019 f5639, the record's own.*
 
 ### The full run's 21, built — fourteen shipped
 
@@ -15320,7 +15377,8 @@ provenance):
 - `release-let-go` (E): a throw's release figure offered by exact damage only where the throw has let go by the frame
   (`throwLetGo` not false; `releaseLetGo`) — walk 4238 f2857.
 Not built: H4's third, walk 5086 f1936, the held Jigglypuff's 1.50 landing a frame after the same jab's 3.00 on the
-Captain Falcon — its mechanism not read.
+Captain Falcon — its mechanism not read. *Read and built since (7 Nov 2026; "A held fighter's half a frame late, and her
+own record of whose hit it was", below), as held-half-late.*
 
 **Measured.** Arm f1 (6 Nov 2026), all fifteen on together (`SDS_EXPERIMENTS`, the list in `.cache/f1-switches.txt`),
 over every scored set by `.cache/debug/arm.sh`'s `arm` (`.cache/full-f1`, `.cache/full-new-f1`,
@@ -15378,6 +15436,8 @@ here stands at the defaults.
 
 **Left wrong, two, both read above.** Walk 4019 f5639, the record's own error — the catch stamping it between a tip and
 its half — left out of the exceptions; and walk 5086 f1936, H4's frame-late landing, not built, its mechanism not read.
+*Walk 5086 f1936 read and answered right since (7 Nov 2026; "A held fighter's half a frame late, and her own record of
+whose hit it was", below): one wrong left, f5639, the record's.*
 
 **Open, from the build and its reviews** — each not read, or a cost not guarded:
 - appeal-hitbox lets move id 1 through exact damage alone; six rules still pass it over — `strikerHits`,
@@ -15407,6 +15467,160 @@ its half — left out of the exceptions; and walk 5086 f1936, H4's frame-late la
   read; its widening to the Nanas is untested, no such shape found in the 79 games with Ice Climbers beside a Fox or a
   Falco.
 - held-split-arrived's arrival test on a window longer than one frame is the reading's own, tested on none of the 21.
+
+### A held fighter's half a frame late, and her own record of whose hit it was — shipped
+
+*6-7 Nov 2026: walk 5086 f1936, the 21st of the 21 above, H4's third. Read by a workflow — four readers (the hold's
+attachment, the frame's order, the population, the rules), a synthesis and three skeptics, a lens each — into
+`.cache/debug/inv-5086/` (its result `result.json`, each reader's and skeptic's scratch in its own folder), against the
+decomp at doldecomp/melee 2f8eab8 (working copies in `order/dc_*`, `attach/decomp/`, `verify-order/` and
+`verify-geometry/`, and for the attach reader's frame order the earlier copy at 598987c in
+`.cache/debug/rch-geometry-decomp`; read-only, not committed). Nothing in `src/` was touched until the build, and the
+build and this write-up were audited before the commit, three lenses read-only (`.cache/debug/inv-5086/audit-result.json`).*
+
+**The hit.** 20220728T215024 (walk 5086) f1936: a Jigglypuff (P3) held by the Sheik's teammate, a Jigglypuff (P2), takes 1.50,
+freezes 3 and re-enters CaptureDamageLw (228@0), the holder freezing 3 with her, the shared freeze. The holder is at
+CatchAttack 217@12, its window 10-11 over and its unhalved least 1.64. The record names the Sheik (P0), standing frozen
+at Attack12 (jab 2, 45@2, window 2-4) since f1935, when that jab took a free Captain Falcon for 3.00, both freezing 4. On
+f1936 her freeze counts 4 → 3 and her `lastAttackLanded` stays 3 — x2094 is the Falcon and a repeat of the move writes
+nothing. The rules gave it to P2 by the pairing (the rules reader's traced copy at 5023a4d, `rules/trace-f1936.txt`):
+move timing refused the Sheik on reach alone, 32.5 units, past the 30 of a move with no `move-reach.json` entry (Sheik
+has none for 45); exact damage never weighed her, `connectedThisFrame` false; held-half wants the twice figure on the
+same frame; and the pairing's one candidate was the holder.
+
+**What the game does** (read at 2f8eab8 by a reader and checked by a skeptic, or measured, as marked):
+- *The order of a frame.* Every fighter's procs run by priority, all of one priority before any of the next (`ft/fighter.c`
+  `Fighter_Create`'s table, `baselib/gobj.c`'s runner): procHitlag 0, procAnim 1 (the animation stepped where the hitlag
+  bit x2219_b5 is clear), procUpdate 4 (the state's phys), procMap 6, procCollPos 9 (each hitbox put at its bone),
+  procGrabColl 12, procAttackColl 13, procCollResolve 14. A fighter whose freeze runs out on a frame steps her animation
+  before that frame's collisions. Read by the order reader and both of the other skeptics' lenses; nothing else holds a
+  held fighter's animation (the geometry skeptic: CaptureDamageLw's IASA is empty, its anim callback acts at frame 20,
+  `ftCo_800DB500` only under a Yoshi holder; the x2219_b7 hold link only moves which of the two releases the other's
+  freeze, both at priority 0, the order skeptic).
+- *A frozen fighter's hitbox is live and still.* `ftColl_80078C70`, the fighter-on-fighter test, asks no attacker hitlag,
+  and procCollPos puts the box at its bone off the frozen pose, so it stands where it was; its hit list
+  (`lbColl_80008688`, no rehit timer for a fighter's hit) held the Falcon alone. Her position is the same over f1930-f1939
+  (measured). This is the countdown landing the project measured on 20 Oct 2026 ("The path to 100%", "Third pass: all
+  92 now have a mechanism", its "Measured since (20 Oct 2026)" note), read off the source.
+- *The held fighter swung into it.* P3's freeze ran out in procHitlag on f1935, so she was tested at 228@1 (posted 228@1,
+  0 left), 2.795 clear of the box; on f1936 — by the frame order, inferred, her post showing only the re-entry at 228@0,
+  her x moving 0.0015 on the frame saying her phys, and so her animation step, ran — at 228@2, 0.533 inside: her hurtbox
+  4 (part 5, radius 5.6) moved 3.49 units toward the Sheik while her root moved 0.0015 (`scripts/lib/geometry.mjs`,
+  posed by two readers and again by the geometry skeptic, `verify-geometry/w5086-indep.mjs`). By CaptureDamageLw frame
+  against the standing box: 2.087 clear at 0, 2.793 at 1, −0.533 at 2, 3.595 at 3, 3.001 at 4. The model's specificity,
+  measured by the geometry skeptic: clear on all 26 held hits whose hitter's box was out the frame before (0.073 to
+  7.14), but 3 spurious overlaps of −0.244 to −0.782 over 151 late-landing contrasts — so the depth alone does not
+  decide contact; the hit does (P3's fresh freeze, the 1.50, the record). The swing is in the animation: part 3's z translation is keyed −4.463,
+  −3.589, −7.299 and −4.223 on frames 0-3 (PlyPurin5K, `verify-geometry/keys228.mjs`), and both states' blend lengths are
+  0. Her posted 228@0 on f1936 is the re-entry the hit made (`ftCo_8008EC90`'s held branch, through `ftCo_800DC3A4`). A
+  pose, not a Dolphin read; a twin backs it — walk 4698 (20220627T174548) f3076, a Sheik's standing back-aerial box took
+  a free Falco for 13.86 and two frames later a held Jigglypuff at CaptureDamageLw frame 2 for 6.93, 0.784 and 1.884
+  clear at frames 0 and 1 and 0.045 inside at 2 (the geometry skeptic, `verify-geometry/w4698.txt`).
+- *The hold moved nothing here.* Every capture state's phys (`fn_800DAD18` and its inline copies, 223-228) puts the held
+  fighter's XRotN on the holder's catch joint — the part at ftData +0x8's byte +0x11, Jigglypuff's 48 (read off
+  `ftCo_CatchWait.c`'s `fn_800DA1D8`) — and that joint moved 0.003 in x (0.008 in y) between 217@11 and 217@13, the
+  predicted root matching her post to 0.00000, its z 0 (the attach reader). The orchestrator's guess that the hold
+  carried her in is refuted — at walk 5086: three other held hits answered by a frozen box, walk 2160 f2522, 2987 f321
+  and 5352 f3146, were, by their CapturePulled states the frames before, likely pulled into it by the grab (the cost
+  skeptic; not posed).
+- *The figure.* fround(3 × 1.0) × 0.5 = 1.50, halved as any hit on a held fighter but the holder's (inlineB3, x128).
+- *The lander's freeze is set, not raised.* `Fighter_procCollResolve` sets a lander's freeze to CalcHitlag(x1914), the
+  largest whole of the damage — halved where it was — that she dealt on the frame, raised only to a clank's x1964 and cut
+  to 20, as "One hit freezes its lander and its victim alike" reads it; it does not keep the longer of that and her
+  countdown. Measured (`synth/overwrite-drop.mjs`, over the native-record games at walks 1743-2939 in three thirds of 399,
+  `synth/overwrite-drop-3-1.txt` and the cost skeptic's `verify-cost/overwrite-drop-3-0.txt` and `-3-2.txt`, Ice
+  Climbers left out): of a fighter's own landings freezing its victim afresh, with the lander frozen the frame before
+  and unhurt on the frame, 21 of 21 whose freeze fell by 2 or more fell to exactly hitlag((int) d), which a raise could
+  never give; of the falls of one, 68 of 115 fit, and the 47 that do not are every one a throw state, 219-222 (the first
+  third's 20 by the synthesis, the other two thirds' 27 by the cost skeptic) — by the order skeptic's reading of
+  `ftColl_80078C70`, inferred and not checked row by row, a thrown body's own hitbox, the body the lander whose x1914 it
+  sets and the thrower the one the record logs; of rises and stays 4,604 of 4,673. And of the population reader's
+  strict countdown landings by a fighter's hitbox that froze their victim afresh, 165 of 167 have the lander's freeze
+  equal to hitlag(trunc d) (`synth/overwrite-check.txt`; a tip, which leaves the lander's freeze alone, fits on 7 of
+  74; the two not read: native walk 1905 f6902, a ThrowHi, and older walk 1018 f10932, an 18 beside a second hurt
+  fighter). So the
+  Sheik's landing set her freeze to hitlag(1) = 3, her countdown's own 3: a countdown landing by a fighter's hitbox is a
+  landing whose freeze coincides with the countdown, and every rule that reads a landing as a fresh freeze passes it over.
+
+**The held fighter's own record of whose hit it was.** `ftColl_8007A06C`'s best-knockback loop, on every frame a
+fighter's damage log has entries, sets x221C_b0 to 1 where the winning entry is a fighter hit by her victim_gobj with
+x221B_b5 clear — for a held fighter, her grabber (`fn_800DA8E4`) — and to 0 otherwise; nothing but Fighter init clears
+it besides (read at 2f8eab8 by the order skeptic). A replay carries it wherever it carries the post-frame's flags: the
+fourth flag byte, 0x221C, its 0x80 (`flagByte(post.stateFlags, 4) & 0x80`), named until now only in comments here.
+Measured (`verify-order/b0-probe.mjs`): on a fighter in 223-228 on both frames, hurt, with one holder (by his holding
+bit, the third flag byte's 0x04, the frame before), it reads 1 where the record names the holder and 0 where it names
+somebody else on 3,947 and 493 frames over all 1,203 native-record games and 5,430 and 782 over every third sidecar
+game — 10,652 of 10,652 — besides 74 frames of 0 credited to the holder, every one under an Ice Climbers holder, as
+the source says (Nana's entry is not Popo's gobj). The second set, 2026-10, was not probed. On walk 5086 it reads 1 on
+f1931-f1935, the holder's pummel, and 0 on f1936.
+
+**Built: held-half-late** (`resolveViaHeldHalfLate`, method `held-half-late`), asked in the held branch where held-half
+finds nobody at twice the damage on the frame (its `other === undefined`), not from the thrown branch. On a fighter in
+223-228 on both frames (`HELD_LINKED`, the states x221C_b0 was measured on) and frozen afresh for d, with one holder by
+state, not an Ice Climber:
+- the holder ruled out by her x221C_b0 at 0 — where the replay carries no flags, by his pummel box not out on the frame
+  (the rules reader's gate);
+- nobody but the holder landing afresh on the frame;
+- one fighter outside the grab family, unhurt, his freeze counting down, standing at one state and counter back to the
+  frame k0, at most 20 before, on which his freeze began on his own unhurt landing, his move on a hit frame there, and his
+  freeze now the one his landing on her would set, min(20, hitlag((int) d)), the census's reading;
+- on k0, a fighter not held took exactly 2d (held-half's 0.011) and froze afresh, his freeze matching that fighter's;
+- the held fighter hurt on no frame from k0 to the hit — not on the box's hit list.
+
+The census (the cost skeptic, `verify-cost/faithful.mjs`, all 5,362 main walks and the 297 games of 2026-10): the shape —
+a held victim, one holder, a fighter standing frozen since his unhurt landing on a free fighter who took exactly 2d — is
+found 19 times. The record names the standing fighter on 16, his freeze equal to min(20, hitlag((int) d)) on all 16, and
+the holder on 3: walks 972 f6125, 2436 f401 and 4086 f7335, a getup attack's 6 beside the holder's own landed 3.00
+pummel, where the freeze under (int) d fails and x221C_b0 reads 1, each a guard on all three; and pummelThatLanded
+answers all three first, for the holder (the rules reader's `rules/fires-chain.txt`, and the audit's
+`audit/code-lens/chain.txt`). Fifteen of the 16 read as a fresh freeze and are answered already (move timing 13, the Fox
+special 1, and the second set's walk 169 f2198); f1936 alone reads as a countdown. With no optional gate, the rules
+reader's pass fires on four hits, f1936 and the three, and on no hit does more than one standing fighter fit (re-run by
+the cost skeptic over both sets, `verify-cost/recount.mjs`); the built gates only narrow that. As first built, the
+freeze test took either whole reading of d, and for a 3.00 that admits hitlag(2) = 3, letting 2436 and 4086 past it to
+be refused by x221C_b0 alone (the audit's code lens, `audit/code-lens/probe-rows.txt`); it is narrowed since to the
+census's (int) d, and the victim's states to 223-228, both before arm f3 — narrowing alone, f1936 passing both. The pass
+read the settings' characters and the rule reads the frame's; they agree on all 19 rows of the census, and the arms run
+the real path. Its gates were chosen on that sample, and there is no holdout: its safety is that it fires nowhere else.
+
+**Measured.** Arm hhl (7 Nov 2026, `SDS_EXPERIMENTS=held-half-late` on 5023a4d's defaults, against arm f2;
+`.cache/full-hhl`, `.cache/full-new-hhl`, `.cache/precision-*-hhl.txt`, `.cache/oracle-hhl-score.txt` with its six files
+in `.cache/oracle-hhl-score/`), every answer compared with `scripts/diff-answers.mjs`, the `-offgate` pairs too: f1936
+alone moved — the sidecars' wrong to right, P2 paired → P0 held-half-late, broken 25,525 / 2 → 25,526 / 1, flinchless
+9,287 / 0 and labelled 629,985 / 0 as they were, none open; the older replays' harness the same hit, a broken hit it has
+no truth for — and not one other of the 1,598,252 answers. Made the default; `SDS_NO_HELD_HALF_LATE=1` turns it off.
+The defaults, with the audit's narrowing (above), measured as arm f3 (7 Nov 2026, `SDS_EXPERIMENTS` unset;
+`.cache/full-f3`, `.cache/full-new-f3`, `.cache/precision-*-f3.txt`, `.cache/oracle-f3-score.txt` with its six files in
+`.cache/oracle-f3-score/`, 1,065 s): every answer hhl's, hit for hit — `scripts/diff-answers.mjs` 0 changed over the six
+pairs' 303,712, 52,925, 2,705, 557,177, 16,934 and 664,799 hits — every summary hhl's but for its timing line, and
+every file the two arms kept byte-identical. So every figure here stands at the defaults.
+
+So of the 30,240 broken hits the regenerated record scores, 30,239 are right and one wrong, walk 4019 f5639, the
+record's own error (the catch stamping it between a tip and its half), left out of the exceptions; no other hit the
+rules answer in any scored set is wrong or open.
+
+**Not built, and open:**
+- *The geometry reader's pose of a victim.* Posing a victim whose post shows its state changed or re-entered at the
+  frame before's state stepped one frame (unless frozen), and a held fighter's z off the attachment, takes third
+  fighters' hits on held fighters from 70 of 92 overlapping to 89 and to 91 (the attach reader, `attach/attach.mjs`); but
+  that population does not pin the counter — 87 of 91 at one less, 91 of 92 at the step, 89 at one more, 88 at two
+  (`verify-geometry/offsets-held.txt`) — and the step is supported instead by frozen attackers' late landings, 142 of 158
+  stepped against 89 of 157 not (`verify-geometry/lateland-offsets.txt`). It wants exceptions where the victim's own
+  state changes before the collisions: a catch in procGrabColl, KneeBend, Squat and Landing exits, an animation's end —
+  20220423T224452 f4535 is one (2e, "A geometry reader", its superseded note, above). A tool for reading; no rule reads
+  it.
+- *x221C_b0 as a held rule of its own* — at 1 the holder, at 0 not him — is not built: the rules answer every other
+  such frame right already, and it would want its own arm (the error-list trap).
+- *Not read:* walk 2556 f61, the one held late landing the pose misses (+1.619 at the claimed counter, inside at the
+  next; a guess, the pull-in of a Falco caught two frames before, in 226, or a mash-driven animation rate);
+  20221216T175908 f2464, a third fighter's hit on a held fighter posed 1.759 clear; six held-damage frames whose
+  holder's joint is off by exactly ±0.30 or ±0.20 in x (a guess, procUpdate's player nudge, `ft/fighter.c` line 2327);
+  the overwrite census's 69 rises and stays that do not fit; and the population reader's 341 countdown hits beside the
+  361 of the 20 Oct note ("Third pass", above) — the cost skeptic reproduced the 361 at 5023a4d
+  over walks 1700-3000 as 344 unhurt and 17 hurt (`verify-cost/countdown-orig-1700-3000.txt`), so the reader's unhurt
+  count of 341 stands against 344, three apart.
+- *Established, not only supported, would want* a Dolphin read of P3's hurtbox on f1935 and f1936; Slippi's playback
+  build already regenerates this game.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -16109,7 +16323,15 @@ check's four and the six of the end-to-end test, every older doubles game but th
   would name the Fox on all 677 too, `attackerByInstance` not called on them. Of the 243 labelled hits whose record names nobody, 242 carry an instance no fighter, follower or item ever
   carries in the game and one a turnip that changed hands; 234 are a release (91) or a catch release (143); of the nine
   others, eight are read — three catch releases by a grabber who was grabbed on the frame, two cargo releases, two
-  thrown bodies and the turnip — and walk 714 f996, the 8 a Mario took, is not. b8's 7,548 answers the harness did not score add
+  thrown bodies and the turnip — and walk 714 f996, the 8 a Mario took, is not. *Read since (7 Nov 2026), off its frames
+  with the record grafted (`.cache/debug/oracle/full/unscored/peek.mjs 714 996 14 3 423`): it is the hit of 2e, "A throw
+  begun and cut short inside one frame — shipped", 20221226T152005 f996 — a Dr. Mario's back throw of the Falco he held,
+  begun and knocked out of inside the frame, its thrown-back body's 8 hitting the Mario — and the rules answer it right,
+  the Dr. Mario by the thrown signature, `lastHitBy` his. The record names instance 423, which nothing carries: on f996
+  the ids run 422 (the Mario's down smash, from f992), then 423 and 424, carried by nobody, then 425-428, the four
+  fighters' damage states. That 423 and 424 are the throw and its thrown state — the two state changes of the frame
+  that reach no post-frame — is inferred from the counter's order, not read off the decomp; it is the case
+  `attackerByInstance`'s comment gives, an instance moved on again within the frame.* b8's 7,548 answers the harness did not score add
   up exactly to these exclusions.
 - The six of the sample are read in 2e, "Six hits on a fighter held on the ground"; the full run's 25, those six among
   them, in "The full run's 25 wrong, read — not built", after it, with the held-fighter census run over every replay
@@ -16120,6 +16342,13 @@ check's four and the six of the end-to-end test, every older doubles game but th
   0, the labelled as before, none open — of the 30,240, 30,238 right and 2 wrong. With the fourteen made the default
   since and the fifteenth deleted, scored again under `SDS_ANSWERS=.cache/answers-oracle-f2`, in 1,068 s
   (`.cache/oracle-f2-score.txt`, its six files in `.cache/oracle-f2-score/`): every answer as f1's, 0 changed of
+  664,799, the summary and the six files the same.
+- The 21st since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"), scored
+  by the same command under `SDS_ANSWERS=.cache/answers-oracle-hhl` with `SDS_EXPERIMENTS=held-half-late`, in 1,065 s
+  (`.cache/oracle-hhl-score.txt`, its six files in `.cache/oracle-hhl-score/`): broken 25,526 / 1 and flinchless 9,287
+  / 0, the labelled as before, none open — of the 30,240, 30,239 right and one wrong, walk 4019 f5639. Made the default
+  and narrowed by the build's audit, scored again under `SDS_ANSWERS=.cache/answers-oracle-f3`, in 1,065 s
+  (`.cache/oracle-f3-score.txt`, its six files in `.cache/oracle-f3-score/`): every answer as hhl's, 0 changed of
   664,799, the summary and the six files the same.
 
 **What it gives, and what it does not yet.** A truth for every hit of the older replays that the regenerated record
@@ -16156,6 +16385,8 @@ hit the record names one for. Not read still: the causes of walk 2134's stage, w
 *And 30,238 of the 30,240 right since (6 Nov 2026; 2e, "The full run's 21, built — fourteen shipped"): 20 of the rules'
 21 answered by readings made the default; the two wrong left are walk 4019 f5639, the record's own error, and walk 5086
 f1936, not read.*
+*And f1936 since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"): read
+and answered right, 30,239 of the 30,240, the one wrong left the record's own, f5639.*
 
 ## 4. The real gap: character coverage
 
