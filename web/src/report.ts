@@ -1,0 +1,146 @@
+// The shape the analysis worker hands the page: one game's stats, display-ready and small, built
+// from src/computeDoublesStats.mjs's output by ./buildReport.ts. The page reads nothing else, so
+// what src/ computes and what the page shows meet here.
+
+export type Direction = "up" | "down" | "left" | "right";
+
+/** A ratio as src/ gives it: count over total, the ratio null where total is 0. */
+export interface Ratio {
+  count: number;
+  total: number;
+  ratio: number | null;
+}
+
+export interface Player {
+  /** playerIndex: the port, counted from 0. Every other index in a report is one of these. */
+  index: number;
+  port: number;
+  character: string;
+  characterShort: string;
+  costume: string | null;
+  /** Null outside a teams game. Melee's teams: 0 red, 1 blue, 2 green. */
+  teamId: number | null;
+  /** Display name, else netplay name, else nametag, else "Port n". */
+  name: string;
+  /** Connect code, or "" where the replay has none. */
+  code: string;
+}
+
+export interface PlayerStats {
+  index: number;
+  /** KOs the game credits this player with (src/doublesKnockouts.mjs), opponents only. */
+  kos: number;
+  /** KOs that ended a punish this player finished: Slippi Launcher's "Kills", Openings / Kill's divisor. */
+  punishKills: number;
+  totalDamage: number;
+  /** The part of totalDamage dealt by hits that put nobody in hitstun, and so sit in no punish. */
+  flinchlessDamage: number;
+  openings: number;
+  openingConversion: Ratio;
+  openingsPerKill: Ratio;
+  damagePerOpening: Ratio;
+  neutralWins: Ratio;
+  counterHits: Ratio;
+  beneficialTrades: Ratio;
+  inputsPerMinute: Ratio;
+  digitalInputsPerMinute: Ratio;
+  lCancel: { success: number; fail: number };
+  grabs: { success: number; fail: number };
+  techs: { in: number; away: number; neutral: number; fail: number };
+  wallTechs: { success: number; fail: number };
+  edgeCancels: { success: number; slow: number };
+  throws: { up: number; forward: number; back: number; down: number };
+  rolls: number;
+  airDodges: number;
+  spotDodges: number;
+  wavedashes: number;
+  wavelands: number;
+  dashDances: number;
+  ledgegrabs: number;
+  taunts: number;
+  attacks: Record<string, number>;
+}
+
+export interface Kill {
+  key: string;
+  frame: number;
+  /** The in-game clock at the KO, as the game's timer showed it. */
+  clock: string;
+  victim: number;
+  /** Null for a self-destruct. */
+  killer: number | null;
+  /** The killer is on the victim's own team. Such KOs count in nobody's Kills. */
+  teammate: boolean;
+  move: string | null;
+  /**
+   * Why there is no move where there is a killer: "no-hit" -- the game's record names the killer,
+   * but no hit landed on the victim in the last five seconds; "unnamed" -- the last hit was somebody
+   * else's, or the killer's last attack names no move.
+   */
+  moveNote: "no-hit" | "unnamed" | null;
+  direction: Direction | null;
+  percent: number | null;
+  /** The punish this KO ended, if one did. */
+  punishKey: string | null;
+}
+
+export interface PunishMove {
+  player: number | null;
+  move: string;
+  moveFull: string;
+  hits: number;
+  damage: number;
+}
+
+export interface Punish {
+  key: string;
+  victim: number;
+  /** Who opened it: the first attacker the attribution names. */
+  opener: number | null;
+  /** Where no opener is named, the first player with a move in it. */
+  firstAttacker: number | null;
+  startFrame: number;
+  startClock: string;
+  /** Null where the game ended mid-punish. */
+  endClock: string | null;
+  startPercent: number;
+  endPercent: number;
+  moves: PunishMove[];
+  /** Each attacker's damage inside the punish, largest first; null is damage no attacker was found for. */
+  contribution: { player: number | null; damage: number }[];
+  openingType: "neutral-win" | "counter-attack" | "trade";
+  tradedWith: string | null;
+  didKill: boolean;
+  killedBy: number | null;
+  /** The attacking side: a team id in a teams game, else the opener's index; null where unknown. */
+  side: number | null;
+  /** Opened on the opener's own teammate. */
+  friendly: boolean;
+}
+
+export interface GameReport {
+  fileName: string;
+  stage: string;
+  /** ISO time the game started, from the replay's metadata. */
+  startAt: string | null;
+  /** The playable length, m:ss. */
+  duration: string;
+  gameComplete: boolean;
+  isTeams: boolean;
+  players: Player[];
+  stats: PlayerStats[];
+  kills: Kill[];
+  punishes: Punish[];
+  /** Older replays carry no L-cancel record; their L-cancel row is then "not recorded", not 0%. */
+  lCancelRecorded: boolean;
+  attribution: { resolved: number; open: number; glassDamage: number; glassTicks: number };
+  computeMs: number;
+}
+
+export interface AnalyzeRequest {
+  id: number;
+  fileName: string;
+  bytes: ArrayBuffer;
+}
+
+export type AnalyzeResponse = { id: number; ok: true; report: GameReport } | { id: number; ok: false; error: string };

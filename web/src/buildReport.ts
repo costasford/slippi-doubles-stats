@@ -1,0 +1,271 @@
+// Turns one game's computeDoublesStats output into the page's GameReport (./report.ts). Runs in the
+// worker, beside slippi-js, so that names, clock times and joins are done once and the page bundle
+// carries no stats code. Every stat is src/'s; this only selects, joins by player and labels.
+import { characters, moves, stages, frameToGameTimer, TimerType } from "@slippi/slippi-js";
+import moveIdData from "@sds/data/move-ids.json";
+import type { Direction, GameReport, Kill, Player, PlayerStats, Punish, PunishMove, Ratio } from "./report";
+
+// The parts of slippi-js's and src/'s shapes read here. src/ is plain JS, so these are written out
+// rather than inferred; each is checked against a real game's output (.cache/debug/web/, 7 Nov 2026).
+interface RawRatio {
+  count: number;
+  total: number;
+  ratio?: number | null;
+}
+interface RawPlayer {
+  playerIndex: number;
+  port: number;
+  characterId: number | null;
+  characterColor: number | null;
+  teamId: number | null;
+  nametag: string;
+  displayName: string;
+  connectCode: string;
+}
+interface RawSettings {
+  isTeams: boolean | null;
+  stageId: number | null;
+  timerType?: TimerType;
+  startingTimerSeconds?: number;
+  players: RawPlayer[];
+}
+interface RawMetadata {
+  startAt?: string;
+  players?: Record<string, { names?: { netplay?: string; code?: string } }>;
+}
+interface RawMove {
+  playerIndex: number | null;
+  moveId: number | null;
+  hitCount: number;
+  damage: number;
+}
+interface RawConversion {
+  playerIndex: number;
+  openerIndex: number | null;
+  startFrame: number;
+  endFrame?: number | null;
+  startPercent: number;
+  currentPercent: number;
+  endPercent?: number | null;
+  moves: RawMove[];
+  didKill: boolean;
+  killedBy: number | null;
+  openingType: "neutral-win" | "counter-attack" | "trade";
+  tradedWith?: { playerIndex: number; startFrame: number };
+}
+interface RawKnockout {
+  frame: number;
+  victimIndex: number;
+  killerIndex: number | null;
+  direction?: Direction;
+  percent?: number;
+  moveId: number | null;
+  killMoveFrame: number | null;
+}
+interface RawOverall {
+  playerIndex: number;
+  conversionCount: number;
+  totalDamage: number;
+  flinchlessDamage: number;
+  killCount: number;
+  koCount: number;
+  successfulConversions: RawRatio;
+  openingsPerKill: RawRatio;
+  damagePerOpening: RawRatio;
+  neutralWinRatio: RawRatio;
+  counterHitRatio: RawRatio;
+  beneficialTradeRatio: RawRatio;
+  inputsPerMinute: RawRatio;
+  digitalInputsPerMinute: RawRatio;
+}
+interface RawActions {
+  playerIndex: number;
+  wavedashCount: number;
+  wavelandCount: number;
+  airDodgeCount: number;
+  dashDanceCount: number;
+  spotDodgeCount: number;
+  ledgegrabCount: number;
+  rollCount: number;
+  tauntCount: number;
+  lCancelCount: { success: number; fail: number };
+  grabCount: { success: number; fail: number };
+  groundTechCount: { in: number; away: number; neutral: number; fail: number };
+  wallTechCount: { success: number; fail: number };
+  edgeCancelCount: { success: number; slow: number };
+  throwCount: { up: number; forward: number; back: number; down: number };
+  attackCount: Record<string, number>;
+}
+export interface RawStats {
+  playableFrameCount: number;
+  gameComplete: boolean;
+  conversions: RawConversion[];
+  knockouts: RawKnockout[];
+  overall: RawOverall[];
+  actionCounts: RawActions[];
+  resolution: { resolvedHitCount: number; unresolvedHitCount: number; magnifyingGlass?: { damage: number; ticks: number } };
+}
+
+const UNKNOWN_MOVE = moves.UnknownMove.id;
+
+// Melee's move ids by the decomp's names (src/data/move-ids.json), for the ids slippi-js does not name:
+// Kirby's copied specials, a Donkey Kong's cargo throws, item swings and shots.
+const decompMoveNames = new Map<number, string>(
+  Object.entries(moveIdData.moveIds as Record<string, number>).map(([name, id]) => [
+    id,
+    name
+      .replace(/^FtMoveId_/, "")
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/_/g, " "),
+  ]),
+);
+
+function moveName(id: number | null, short: boolean): string {
+  if (id == null) return "?";
+  const info = moves.getMoveInfo(id);
+  if (info.id !== UNKNOWN_MOVE) return short ? info.shortName : info.name;
+  return decompMoveNames.get(id) ?? `move ${id}`;
+}
+
+const ratio = (r: RawRatio | undefined): Ratio => ({ count: r?.count ?? 0, total: r?.total ?? 0, ratio: r?.ratio ?? null });
+
+/** "07:43.49" -> "7:43". */
+function shortClock(exact: string): string {
+  const m = /^(\d+):(\d{2})/.exec(exact);
+  return m ? `${Number(m[1])}:${m[2]}` : exact;
+}
+
+function elapsed(frame: number): string {
+  const seconds = Math.max(0, Math.floor(frame / 60));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+export function buildReport(fileName: string, settings: RawSettings, metadata: RawMetadata | null, stats: RawStats, lCancelRecorded: boolean, computeMs: number): GameReport {
+  const isTeams = !!settings.isTeams;
+  // The in-game clock: frame 0 is when the game's timer starts; before it the timer stands still.
+  const clock = (frame: number): string => {
+    if (settings.timerType == null || settings.timerType === TimerType.NONE) return elapsed(frame);
+    const exact = frameToGameTimer(Math.max(0, frame), { timerType: settings.timerType, startingTimerSeconds: settings.startingTimerSeconds });
+    return exact === "Infinite" || exact === "Unknown" ? elapsed(frame) : shortClock(exact);
+  };
+
+  const players: Player[] = settings.players.map((p) => {
+    const names = metadata?.players?.[String(p.playerIndex)]?.names;
+    const id = p.characterId ?? -1;
+    return {
+      index: p.playerIndex,
+      port: p.port,
+      character: characters.getCharacterName(id),
+      characterShort: characters.getCharacterShortName(id),
+      costume: p.characterColor != null && id >= 0 ? characters.getCharacterColorName(id, p.characterColor) : null,
+      teamId: isTeams ? p.teamId : null,
+      name: p.displayName || names?.netplay || p.nametag || `Port ${p.port}`,
+      code: p.connectCode || names?.code || "",
+    };
+  });
+  const teamOf = new Map(players.map((p) => [p.index, p.teamId]));
+  const sameTeam = (a: number | null, b: number | null) => isTeams && a != null && b != null && teamOf.get(a) != null && teamOf.get(a) === teamOf.get(b);
+
+  const actionsBy = new Map(stats.actionCounts.map((a) => [a.playerIndex, a]));
+  const statsRows: PlayerStats[] = stats.overall.map((o) => {
+    const a = actionsBy.get(o.playerIndex);
+    return {
+      index: o.playerIndex,
+      kos: o.koCount,
+      punishKills: o.killCount,
+      totalDamage: o.totalDamage,
+      flinchlessDamage: o.flinchlessDamage,
+      openings: o.conversionCount,
+      openingConversion: ratio(o.successfulConversions),
+      openingsPerKill: ratio(o.openingsPerKill),
+      damagePerOpening: ratio(o.damagePerOpening),
+      neutralWins: ratio(o.neutralWinRatio),
+      counterHits: ratio(o.counterHitRatio),
+      beneficialTrades: ratio(o.beneficialTradeRatio),
+      inputsPerMinute: ratio(o.inputsPerMinute),
+      digitalInputsPerMinute: ratio(o.digitalInputsPerMinute),
+      lCancel: a?.lCancelCount ?? { success: 0, fail: 0 },
+      grabs: a?.grabCount ?? { success: 0, fail: 0 },
+      techs: a?.groundTechCount ?? { in: 0, away: 0, neutral: 0, fail: 0 },
+      wallTechs: a?.wallTechCount ?? { success: 0, fail: 0 },
+      edgeCancels: a?.edgeCancelCount ?? { success: 0, slow: 0 },
+      throws: a?.throwCount ?? { up: 0, forward: 0, back: 0, down: 0 },
+      rolls: a?.rollCount ?? 0,
+      airDodges: a?.airDodgeCount ?? 0,
+      spotDodges: a?.spotDodgeCount ?? 0,
+      wavedashes: a?.wavedashCount ?? 0,
+      wavelands: a?.wavelandCount ?? 0,
+      dashDances: a?.dashDanceCount ?? 0,
+      ledgegrabs: a?.ledgegrabCount ?? 0,
+      taunts: a?.tauntCount ?? 0,
+      attacks: a?.attackCount ?? {},
+    };
+  });
+
+  const punishKey = (victim: number, startFrame: number) => `${victim}:${startFrame}`;
+  const punishes: Punish[] = stats.conversions
+    .map((c): Punish => {
+      const shownOpener = c.openerIndex ?? c.moves.find((m) => m.playerIndex != null)?.playerIndex ?? null;
+      const contribution = new Map<number | null, number>();
+      for (const m of c.moves) contribution.set(m.playerIndex, (contribution.get(m.playerIndex) ?? 0) + m.damage);
+      const punishMoves: PunishMove[] = c.moves.map((m) => ({ player: m.playerIndex, move: moveName(m.moveId, true), moveFull: moveName(m.moveId, false), hits: m.hitCount, damage: m.damage }));
+      return {
+        key: punishKey(c.playerIndex, c.startFrame),
+        victim: c.playerIndex,
+        opener: c.openerIndex,
+        firstAttacker: shownOpener,
+        startFrame: c.startFrame,
+        startClock: clock(c.startFrame),
+        endClock: c.endFrame != null ? clock(c.endFrame) : null,
+        startPercent: c.startPercent,
+        endPercent: c.endPercent ?? c.currentPercent,
+        moves: punishMoves,
+        contribution: [...contribution].map(([player, damage]) => ({ player, damage })).sort((x, y) => y.damage - x.damage),
+        openingType: c.openingType,
+        tradedWith: c.tradedWith ? punishKey(c.tradedWith.playerIndex, c.tradedWith.startFrame) : null,
+        didKill: c.didKill,
+        killedBy: c.didKill ? c.killedBy : null,
+        side: shownOpener == null ? null : isTeams ? (teamOf.get(shownOpener) ?? null) : shownOpener,
+        friendly: sameTeam(shownOpener, c.playerIndex),
+      };
+    })
+    .sort((x, y) => x.startFrame - y.startFrame || x.victim - y.victim);
+
+  const killingPunish = new Map<string, string>();
+  for (const c of stats.conversions) if (c.didKill && c.endFrame != null) killingPunish.set(`${c.playerIndex}:${c.endFrame}`, punishKey(c.playerIndex, c.startFrame));
+
+  const kills: Kill[] = stats.knockouts.map((k) => ({
+    key: `${k.victimIndex}:${k.frame}`,
+    frame: k.frame,
+    clock: clock(k.frame),
+    victim: k.victimIndex,
+    killer: k.killerIndex,
+    teammate: sameTeam(k.killerIndex, k.victimIndex),
+    move: k.moveId != null ? moveName(k.moveId, false) : null,
+    moveNote: k.killerIndex == null || k.moveId != null ? null : k.killMoveFrame == null ? "no-hit" : "unnamed",
+    direction: k.direction ?? null,
+    percent: k.percent ?? null,
+    punishKey: killingPunish.get(`${k.victimIndex}:${k.frame}`) ?? null,
+  }));
+
+  return {
+    fileName,
+    stage: stages.getStageName(settings.stageId ?? -1),
+    startAt: metadata?.startAt ?? null,
+    duration: elapsed(stats.playableFrameCount),
+    gameComplete: stats.gameComplete,
+    isTeams,
+    players,
+    stats: statsRows,
+    kills,
+    punishes,
+    lCancelRecorded,
+    attribution: {
+      resolved: stats.resolution.resolvedHitCount,
+      open: stats.resolution.unresolvedHitCount,
+      glassDamage: stats.resolution.magnifyingGlass?.damage ?? 0,
+      glassTicks: stats.resolution.magnifyingGlass?.ticks ?? 0,
+    },
+    computeMs,
+  };
+}

@@ -1,0 +1,92 @@
+import type { Direction, GameReport, Kill } from "../report";
+import { DASH, truncPercent } from "../lib/format";
+import { playerMap } from "../lib/players";
+import { PlayerTag } from "./PlayerTag";
+
+const ARROWS: Record<Direction, string> = { up: "↑", down: "↓", left: "←", right: "→" };
+
+function KillMove({ kill }: { kill: Kill }) {
+  if (kill.killer == null) return <span className="muted">{DASH}</span>;
+  if (kill.move) return <>{kill.move}</>;
+  if (kill.moveNote === "no-hit")
+    return (
+      <span className="muted" title="The game credits this KO, but no hit landed on the victim in the five seconds before it.">
+        no recent hit
+      </span>
+    );
+  return (
+    <span className="muted" title="The last hit on the victim was somebody else's, or the killer's last attack names no move.">
+      not named
+    </span>
+  );
+}
+
+export function KillsTable({ report, onShowPunish }: { report: GameReport; onShowPunish: (key: string) => void }) {
+  const players = playerMap(report);
+  return (
+    <section className="panel" aria-labelledby="kills-heading">
+      <h2 id="kills-heading">Kills</h2>
+      {report.kills.length === 0 ? (
+        <p className="muted">Nobody was KO'd.</p>
+      ) : (
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Victim</th>
+                <th scope="col">Killed by</th>
+                <th scope="col">Move</th>
+                <th scope="col" className="num">
+                  Percent
+                </th>
+                <th scope="col">Direction</th>
+                <th scope="col">Punish</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.kills.map((kill) => (
+                <tr key={kill.key}>
+                  <td className="time">{kill.clock}</td>
+                  <td>
+                    <PlayerTag player={players.get(kill.victim)} />
+                  </td>
+                  <td>
+                    {kill.killer == null ? (
+                      <span className="tag">Self-destruct</span>
+                    ) : (
+                      <>
+                        <PlayerTag player={players.get(kill.killer)} />
+                        {kill.teammate && (
+                          <span className="tag warn" title="A KO by the victim's own teammate counts in nobody's Kills.">
+                            teammate
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </td>
+                  <td>
+                    <KillMove kill={kill} />
+                  </td>
+                  <td className="num">{truncPercent(kill.percent)}</td>
+                  <td>{kill.direction ? <span title={kill.direction}>{ARROWS[kill.direction]}</span> : DASH}</td>
+                  <td>
+                    {kill.punishKey ? (
+                      <button type="button" className="link" onClick={() => onShowPunish(kill.punishKey!)}>
+                        show
+                      </button>
+                    ) : (
+                      <span className="muted" title="The KO came after the punish had ended, or with none.">
+                        {DASH}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
