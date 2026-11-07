@@ -9,11 +9,13 @@
 >   broken hit there answered (17,099 on the victim-state gate, and off it 4,733 flinchless and 9,370 on a thrown
 >   fighter, with no truth);
 > - **the same games against the record Slippi's playback build regenerated** (4,154 sidecars, section 3, "A truth for
->   the older replays"): of the 30,240 broken hits it scores, 30,239 right; labelled 629,985 / 0, flinchless 9,287 / 0;
+>   the older replays"): of the 30,240 broken hits it scores, 30,239 right *(30,240 since, the note below)*; labelled
+>   629,985 / 0, flinchless 9,287 / 0;
 >   and the 677 broken hits it does not score — a throwing Fox's lasers, the record unmoved — the record's carrier on all
 >   677, in scratch.
 >
-> The one wrong is walk 4019 f5639, by the reading the record's own error — a catch stamping it between a tip and its
+> The one wrong *(none since, the note below)* is walk 4019 f5639, by the reading the record's own error — a catch
+> stamping it between a tip and its
 > half — left out of `scripts/known-bad-truth.json` because the catcher's own figures also sum to its 14, ruled out by
 > her state alone: the repository owner's call (2e, "The full run's 25 wrong, read — not built"). Unscored by design,
 > each for a reason written where it is counted: damage nobody dealt (the glass, a fighter's own move, a Kong Karry
@@ -21,6 +23,14 @@
 > sidecar's first difference. What is not read is listed where it was found — each section's "Open" and "Not read" —
 > and none of it is a scored hit answered wrong. The data layer's kills were checked again before the web tool, and the
 > kill's last hit is read off the hit's own damage since (section 7, its "Un-parked" note).
+>
+> *Since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven — entered"): the one
+> wrong's question answered by the replay itself — the catcher's up throw's release lands on its own five frames on,
+> f5644, exactly 11, her `lastAttackLanded` turning to 55 there, so nothing of hers can make the 14, which is the Rest's
+> tip's half — and walk 4019 f5639 entered in `scripts/known-bad-truth.json` at the repository owner's word, the file's
+> sixth entry. With it the sidecars score 30,240 of the 30,240 broken hits right, every answer as f3's
+> (`.cache/oracle-f3kbt-score.txt`): every scored hit in every set is answered right by the rules alone. The rules name
+> P0 there by move timing, off the Rest's standing box and not the half, a rule for which is not built (2e, there).*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -258,6 +268,11 @@ walk 5086 f1936 read and answered right by held-half-late, made the default — 
 flinchless 9,287 / 0 and the labelled 629,985 / 0, none open (`.cache/oracle-hhl-score.txt`), nothing else of any set
 moved — so of the 30,240 broken hits scored, 30,239 right and one wrong, walk 4019 f5639, the record's own error. Every
 row of the table stands as it stood.*
+*And f5639 since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven — entered"):
+proven the record's own error — the catcher's release lands on its own five frames on — and entered as a ground-truth
+exception at the repository owner's word, so of the 30,240 broken hits scored, 30,240 right
+(`.cache/oracle-f3kbt-score.txt`), every answer as f3's, and the end goal's item 2 holds ("The end goal", below). Every
+row of the table stands as it stood.*
 
 The bottom two rows are kept for the record and **should not be re-run as
 though they still mean what they meant**. They are index ranges into the walk
@@ -447,6 +462,8 @@ record's own, walk 4019 f5639.*
 *And 30,239 since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"): f1936
 read — a frozen fighter's standing box, a held fighter's own animation swinging her into it a frame late — and answered
 right; the one wrong left is the record's own, f5639.*
+*And 30,240 since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven — entered"):
+f5639 proven the record's own error and entered as a ground-truth exception at the repository owner's word.*
 
 **The end goal** (31 Oct 2026). Attribution is finished when four things hold:
 1. *Every hit is scored.* Not yet: two gaps, neither yet measured. The older replays' harness takes a damage frame only
@@ -524,6 +541,12 @@ right; the one wrong left is the record's own, f5639.*
    meet `scripts/known-bad-truth.json`'s bar by arithmetic and is left out, an open question
    (`.cache/oracle-hhl-score/instance-errors.json`). So every scored hit is answered right by the rules alone, blinded,
    none open, but for that one, whose truth is read as wrong.*
+   *And it holds since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven — entered"):
+   f5639's open question answered by the replay itself — the catcher's release lands on its own five frames on, so
+   neither of her figures is in the 14 — and the hit entered in `scripts/known-bad-truth.json` at the repository owner's
+   word; the sidecars score 30,240 of 30,240 (`.cache/oracle-f3kbt-score.txt`). Every scored hit in every set is
+   answered right by the rules alone, blinded, none open — f5639 by move timing off the Rest's standing box, the right
+   player for a reason the frames rule out (2e, there).*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -604,6 +627,9 @@ right; the one wrong left is the record's own, f5639.*
    *And 30,239 right and one wrong since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of
    whose hit it was"): the 21st, walk 5086 f1936, read and built as held-half-late; the one wrong left, walk 4019 f5639,
    is the record's own (`.cache/oracle-hhl-score.txt`).*
+   *And 30,240 right since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven —
+   entered"): f5639 proven the record's own error and entered as a ground-truth exception
+   (`.cache/oracle-f3kbt-score.txt`).*
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
    *Since (5 Nov 2026): no doubles replay has come since the 45 of 30 Oct — the newest file under `D:/Slippi` is of 29
@@ -903,6 +929,8 @@ and 30,215 of 30,240 broken hits right, 25 wrong.*
 *And 30,238 right, 2 wrong, since (6 Nov 2026; 2e, "The full run's 21, built — fourteen shipped").*
 *And 30,239 right, one wrong, since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose
 hit it was"): the one left, walk 4019 f5639, the record's own error.*
+*And 30,240 right since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven —
+entered"): f5639 proven the record's own error and entered as a ground-truth exception.*
 
 **5. Character coverage — the ceiling on any claim, and only you can raise it.**
 See section 4. Young Link's aerial grapple is also the one open structural audit
@@ -931,6 +959,8 @@ and one a held fighter's half landing a frame late, whose mechanism is not read.
 hit it was"): the frame-late half read — a frozen fighter's box standing live, the held fighter's own CaptureDamageLw
 animation swinging her into it — and answered by held-half-late; the one left is the record's own error, walk 4019
 f5639.*
+*And 30,240 right since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven —
+entered"): f5639 proven the record's own error and entered as a ground-truth exception at the repository owner's word.*
 
 ### If the aim is the shortest path to a defensible 100%
 
@@ -1958,6 +1988,9 @@ records found this shape three times more, walks 1386 f373, 4368 f7659 and 5161 
 grafted from its sidecar (2e, "The full run's 25 wrong, read — not built", its first bullet); a fourth of a new shape,
 walk 4019 f5639, a catch stamping the record between a tip and its half, is left out, not meeting the bar by
 arithmetic. The file holds five.*
+*And a sixth since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven — entered"), at
+the repository owner's word: walk 4019 f5639, the bar met — by the replay's arithmetic with the disc and the decomp, as
+f5800's was — once the catcher's release was seen landing on its own, five frames on. The file holds six.*
 
 That file is the only hand adjustment to a measured number anywhere in this
 project, so the mechanism is built to fail loudly rather than drift. An entry with
@@ -15191,6 +15224,10 @@ Four are the record's error, not the rules' — the rules answer all four right:
 The first three meet `scripts/known-bad-truth.json`'s bar by arithmetic and are entered there since, at the repository
 owner's word of 6 Nov 2026, as f5800's was; walk 4019's does not — the catcher's own figures summing to its 14 are
 ruled out by her state alone — and is left out, an open question. Scored again with the three in, by the same command under `SDS_ANSWERS=.cache/answers-oracle-full-kbt`, in 1,094 s (`.cache/oracle-full-kbt-score.txt`, its six files in `.cache/oracle-full-kbt-score/`): broken 25,506 / 21 and flinchless 9,286 / 1, 22 wrong, the three exceptions printed as applied and none stale, and every answer as it was (`scripts/diff-answers.mjs` against `.cache/answers-oracle-full`: 0 changed).
+*Answered since (7 Nov 2026; "A catch between a tip and its half: the record's own error, proven — entered", below): the
+caveat does not stand — the catcher's release lands on its own on f5644, exactly 11, five frames after the 14, her
+`lastAttackLanded` turning to 55 and the record to her throw's instance there, and a throw lets go once — so the 14 is
+impossible for her, and walk 4019 is entered at the repository owner's word.*
 
 Twenty-one are the rules', 15 of them on a fighter held or caught, 5 on one being thrown, and one, walk 1217's
 flinchless hit, on a shielding fighter:
@@ -15344,6 +15381,8 @@ nothing. The sidecars stand at 30,238 of the 30,240 broken hits scored right, 2 
 *And the frame-late held-half since (7 Nov 2026; "A held fighter's half a frame late, and her own record of whose hit
 it was", below): its mechanism read and built as held-half-late, made the default (`SDS_NO_HELD_HALF_LATE=1` turning it
 off); the sidecars stand at 30,239 of the 30,240, one wrong, walk 4019 f5639, the record's own.*
+*And at 30,240 since (7 Nov 2026; "A catch between a tip and its half: the record's own error, proven — entered",
+below): f5639 proven the record's own error and entered as a ground-truth exception.*
 
 ### The full run's 21, built — fourteen shipped
 
@@ -15460,6 +15499,8 @@ here stands at the defaults.
 its half — left out of the exceptions; and walk 5086 f1936, H4's frame-late landing, not built, its mechanism not read.
 *Walk 5086 f1936 read and answered right since (7 Nov 2026; "A held fighter's half a frame late, and her own record of
 whose hit it was", below): one wrong left, f5639, the record's.*
+*And f5639 since (7 Nov 2026; "A catch between a tip and its half: the record's own error, proven — entered", below):
+proven the record's own error and entered as a ground-truth exception, none wrong left.*
 
 **Open, from the build and its reviews** — each not read, or a cost not guarded:
 - appeal-hitbox lets move id 1 through exact damage alone; six rules still pass it over — `strikerHits`,
@@ -15620,6 +15661,9 @@ every file the two arms kept byte-identical. So every figure here stands at the 
 So of the 30,240 broken hits the regenerated record scores, 30,239 are right and one wrong, walk 4019 f5639, the
 record's own error (the catch stamping it between a tip and its half), left out of the exceptions; no other hit the
 rules answer in any scored set is wrong or open.
+*Since (7 Nov 2026; "A catch between a tip and its half: the record's own error, proven — entered", below): f5639 proven
+the record's own error and entered as a ground-truth exception at the repository owner's word; the sidecars score 30,240
+of 30,240.*
 
 **Not built, and open:**
 - *The geometry reader's pose of a victim.* Posing a victim whose post shows its state changed or re-entered at the
@@ -15643,6 +15687,106 @@ rules answer in any scored set is wrong or open.
   count of 341 stands against 344, three apart.
 - *Established, not only supported, would want* a Dolphin read of P3's hurtbox on f1935 and f1936; Slippi's playback
   build already regenerates this game.
+
+### A catch between a tip and its half: the record's own error, proven — entered
+
+*7 Nov 2026, from "The full run's 25 wrong, read — not built", its bullet "A catch stamping the record between a tip and
+its half" (walk 4019 f5639, 20220529T154810), left there an open question: the rules answer P0, the Jigglypuff whose
+Rest's tip it was read to be, and the regenerated record names P1, the other Jigglypuff, whose catch stamped it; the
+adversary's caveat held it out of `scripts/known-bad-truth.json` — the catcher's own up throw's release, 11, and her
+slot-1 transfer, 3, also sum to the 14, ruled out only by her state.* Read off the original's cached frames with the
+sidecar grafted (faithful, its trust boundary past the game's end), the disc, and the decomp at doldecomp/melee 2f8eab8;
+put to three refuters, one each for the frames, the decomp and the disc, none of whom could refute it; and the write-up
+and the entry audited before they went in, three auditors, one lens each (every agent's scratch in
+`.cache/debug/inv-4019/`: the refuters' under `skeptic/` and `disc/`, the audit's under `audit/` and its findings in
+`audit-findings.txt`; the decomp files they read, working copies — the decomp refuter's whole folder, `decomp-skeptic/`,
+was one — removed when the reading closed).
+
+**The replay answers the caveat itself: the release lands on its own, five frames on.** On f5644 the catcher's counter
+goes 7.78 → 8.89, at the rate her up throw runs on the Sheik, 1.111, over its let-go frame 8
+(`src/data/throw-release.json`, PlPr.dat subaction 249), and on that frame the Sheik leaves ThrownHi (241) for
+DamageFlyTop (90) and takes exactly 11.000000, her record moving to 1644 — the catcher's ThrowHi instance, carried by
+her alone over f5637-f5673 — her `lastHitBy` to 1, and the catcher's `lastAttackLanded` turning 13 → 55, her up throw. A
+throw lets go once — `ftCo_800DD724` clears `throw_flags_b3` and `ftCo_800DDDE4` nulls the victim (read by the decomp's
+refuter), and the script has one let-go command and no loop — and the release adds slot 0 alone, so 11 + 3 would take
+two mechanisms on one frame, and neither is on f5639. The catcher's one other figure, the slot-1 3, reaches a held
+fighter only through something happening to the holder: a knockback hit on her (`ftCo_8008EC90`'s branches), or her
+throw cut off through `ftCo_800DD168`, which DamageIce, Master Hand and the common `ftCo_ReleaseItemAndVictim` (a
+barrel, a bury, a command grab's capture) call — by `ftCo_800DE854`, which writes no record, or `ftCo_800DCFD4`, which
+does (read by the refuters and the audit at 2f8eab8, not every caller). She is unhurt at 32.72 throughout and stays in
+ThrowHi until f5673; and it is 3. Her up throw's script makes no hitbox at all (`scripts/dump-subaction.mjs`: slot 0 11
+and slot 1 3 on frame 0, the let-go on frame 8, no hitbox command). Jigglypuff's disc carries a whole 14 elsewhere — her
+up smash, an item's dash swing — none of it reachable in ThrowHi with no item on the stage. And a hit of hers credited
+through `ftColl_8007861C` on f5639 would have stamped her live instance, 1644, into the record (`pl_80038144` writes any
+instance that differs), which stands at 1637; the two paths that credit without stamping are ruled out apart — a stored
+half, the Sheik's one pending half being the Rest's, a second tip refused while it pends, and the slot-1 transfer, which
+wants the holder hit. So the 14 is impossible for the player the record names.
+
+**What the frames show** (`carriers.mjs`, and the replay refuter's `skeptic/dump.mjs`, `history.mjs` and `geo.mjs`):
+- *f5632.* P0 enters Rest (371, subaction 325, SpecialLwR), its one box 28, fire, out on its frame 1
+  (`src/data/framedata-disc.json`) — and live through her own freeze, her counter standing at 1.0 to f5643. The Fox
+  takes exactly 28.000000, so her factor was 1.00, and freezes 12, his record moving to 1638, her Rest's instance,
+  carried by her alone over f5632-f5851; her `lastAttackLanded` turns 10 → 21. The Sheik, 7.43 units off, free and
+  uncrouched in SpecialNEnd (344; `ftSk_MS_SpecialNEnd`, `ft/kinds/ftSeak/forward.h` at 2f8eab8), freezes 7 with no
+  damage, her record 1623 → 1638: a tip, its half 0.5 × 28 = 14 (the victim's `x182c` 1.0, by the disc's refuter; no
+  holder's halving, the catch a frame later), its freeze `ftCommon_CalcHitlag(14)` = 7, the fire element no multiplier.
+  The geometry reader puts the box into her hurtbox 1 (part 18) by 0.0098 and into the Fox's by 0.1724 — a tool for
+  reading, approximate, agreeing narrowly.
+- *Before it.* No tip was pending: a full 17 from P0's forward smash on f5583, with knockback, which zeroes the count;
+  thawed on f5591; no fresh freeze and no record motion from f5591 to f5631.
+- *f5633.* The catcher's grab connects (212 → 213); the Sheik goes to CapturePulledLw (226), her record to 1637, the
+  catcher's Catch instance, carried by her alone over f5627-f5632, her `lastHitBy` to 6.
+- *f5637.* The catcher begins ThrowHi (221), the Sheik ThrownHi (241).
+- *f5639.* Seven frames after the tip, the Sheik's freeze runs out, 1 → 0, and she takes exactly 14.000000, unfrozen,
+  her record standing at 1637. Nobody else is hurt or frozen afresh — P0 and the Fox count down, 6 → 5 — there are no
+  items, the Sheik is onscreen, she does not transform (the character byte), and nothing of the glass, self-damage or a
+  breakout is marked. The Rest's standing box, which a held fighter would take halved to 14 too, is 11.23 units clear of
+  her by the geometry reader, and its landing would have frozen her and stamped 1638; it would be P0's besides.
+- *f5644.* The release, above.
+
+**What the decomp says** (2f8eab8, the decomp's refuter; the eleven files it named marked Matching in `configure.py` by
+its read, and the other five cited here — `ft_0763.c`, `plstale.c`, `plbonuslib.c`, `ftCo_Damage.c` and
+`ftCo_DamageIce.c` — by the audit's). On the tip's frame `ftColl_80076ED8`'s tip branch logs the half, 14.0, and keeps
+its whole number in `x1840`, which sets the freeze; `ftColl_8007AB80` → `ftColl_8007A06C` stores the tip's object and
+half, `x1894` and `x1898`, and writes the victim's `lastHitBy` and 0x18EC through `ftColl_8007861C`; and
+`Fighter_procCollResolve` sets the count `x189C` to the tip's freeze. The grab writes the catcher's instance into 0x18EC
+and sets `lastHitBy` to 6 (`Fighter_procGrabColl` → `ftColl_80078754` → `ftColl_8007861C` → `pl_80038144`). No capture
+or thrown code touches `x189C`, `x1894` or `x1898` — their writers are the spawn's reset, the Zelda/Sheik transform and
+`Fighter_procCollResolve`, and the tip's own store, which its gates refuse while a half is pending — and the freeze and
+the count run down on a captured or thrown fighter, gated on sleep alone. As `x189C` runs out with no knockback applied,
+`ftColl_8007BE3C` → `ftColl_8007891C` lands the half, booked to `x1894`: P0's stale call (a no-op here, the Rest's 1638
+already queued by the Fox's hit — the entry's auditor's reading) and `pl_8003EB30`, which adds it to two unnamed fields,
+`xC6C` on P0 and `xC78[0]` on the Sheik, read by the refuter as her damage dealt and the Sheik's taken from her — an
+inference off the structure, so only by that reading do the game's own stats credit P0 — and it never calls
+`ftColl_8007861C`, so 0x18EC, the field Slippi records as `instanceHitBy`, still names the grab. `lastHitBy` at 6 on
+f5639 says little on its own: `ftCommon_800804FC` resets a grounded victim's to 6 after damage without knockback; the
+record standing at 1637 is what speaks.
+
+**Measured: the shape is unique** (`grab-during-tip.mjs`, into `grab-during-tip.txt`, `gdt-rec-*.txt` and
+`gdt-2026-10.txt`). Over every game here with a record — the main collection's 1,203 with the native one and 4,154 with
+a regenerated one, before each sidecar's trust boundary, and the second set's 297 — every fighter frozen afresh, by 2 or
+more and not counting down, with no damage, their record moving, in none of the common capture (223-232) or thrown
+(239-243) states on that frame or the one before, whose freeze then counts down by one a frame to 0 with no damage
+between: 1,443, and all 1,443 took damage as the freeze ran out. One entered a capture or thrown state during the freeze
+(command grabs not counted), this one. So nothing measured says whether a grab ever cancels a tip's half, beyond this
+game's own frames and the decomp; the reading rests on those.
+
+**How the rules answer it.** Move timing names P0 (`.cache/answers-oracle-f3`), 16.9 units off, by her Rest's window,
+her counter standing at 1.0 through her freeze: the right player by the standing box, which the frames rule out (no
+fresh freeze, the record unmoved, 11.23 units clear), and not by the tip's half; the rule's own fit is not traced. A
+rule reading a tip's half on a fighter caught since the tip is not built — the shape is this one hit in 5,654 games — so
+the entry corrects the truth and explains this hit, and it changes no rule.
+
+**Entered** at the repository owner's word (7 Nov 2026), the file's sixth entry, its figure the half's, 14.0, P1 → P0.
+Scored again by the same command under `SDS_ANSWERS=.cache/answers-oracle-f3kbt` (`.cache/oracle-f3kbt-score.txt`, its
+six files in `.cache/oracle-f3kbt-score/`): broken 25,527 / 0, flinchless 9,287 / 0 and labelled 629,985 / 0, none open,
+in 992 s, four exceptions printed as applied — the file's other two are on games with the native record, which this run
+does not score — and none stale; every answer f3's (`scripts/diff-answers.mjs` against `.cache/answers-oracle-f3`: 0
+changed of 664,799); the summary f3's but for the exception count and its new line, the one wrong gone — move timing
+1,664 / 1 → 1,665 / 0, the broken ALL row and the errors line with it — and the time; and of the six files only
+`instance-errors.json` changed, to empty. So of the 30,240 broken hits scored, 30,240 right. The entry's evidence
+was reworded after this run by the audit's findings, its fields as they were; scored again on walk 4019 alone
+(`.cache/debug/inv-4019/check-4019.txt`), it is printed as applied, none stale, no error.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -16350,7 +16494,7 @@ check's four and the six of the end-to-end test, every older doubles game but th
   one on it) is that carrier on all 677, in the games with two or three Foxes as in the rest. That the frame's hit is the
   carrier's rests on the record not moving: a hit that writes the record writes its own instance, and one that lands
   without writing it — the tip's half that leaves f5639's record standing (2e, "The full run's 25 wrong, read — not
-  built") — would be scored here against the wrong player; these are 0.83-0.91 on the down throw's own laser counters,
+  built", and *since* "A catch between a tip and its half: the record's own error, proven — entered") — would be scored here against the wrong player; these are 0.83-0.91 on the down throw's own laser counters,
   which no tip's half is known to be.* Of the 243 labelled hits whose record names nobody, 242 carry an instance no fighter, follower or item ever
   carries in the game and one a turnip that changed hands; 234 are a release (91) or a catch release (143); of the nine
   others, eight are read — three catch releases by a grabber who was grabbed on the frame, two cargo releases, two
@@ -16381,6 +16525,15 @@ check's four and the six of the end-to-end test, every older doubles game but th
   and narrowed by the build's audit, scored again under `SDS_ANSWERS=.cache/answers-oracle-f3`, in 1,065 s
   (`.cache/oracle-f3-score.txt`, its six files in `.cache/oracle-f3-score/`): every answer as hhl's, 0 changed of
   664,799, the summary and the six files the same.
+- f5639 since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven — entered"): entered
+  in `scripts/known-bad-truth.json` at the repository owner's word, and scored again by the same command under
+  `SDS_ANSWERS=.cache/answers-oracle-f3kbt` (`.cache/oracle-f3kbt-score.txt`, its six files in
+  `.cache/oracle-f3kbt-score/`): broken 25,527 / 0, flinchless 9,287 / 0 and labelled 629,985 / 0, none open, in 992 s,
+  four exceptions printed as applied — the file's other two are on games with the native record, which this run does not
+  score — and none stale; every answer f3's (`scripts/diff-answers.mjs` against `.cache/answers-oracle-f3`: 0 changed of
+  664,799); the summary f3's but for the exception count and its new line, the one wrong gone — move timing 1,664 / 1 →
+  1,665 / 0, the broken ALL row and the errors line with it — and the time; and of the six files only
+  `instance-errors.json` changed, to empty. So of the 30,240 broken hits scored, 30,240 right.
 
 **What it gives, and what it does not yet.** A truth for every hit of the older replays that the regenerated record
 names an attacker for — the broken hits "The end goal" 3 answers without one, and the labelled ones' `lastHitBy` checked
@@ -16418,6 +16571,8 @@ hit the record names one for. Not read still: the causes of walk 2134's stage, w
 f1936, not read.*
 *And f1936 since (7 Nov 2026; 2e, "A held fighter's half a frame late, and her own record of whose hit it was"): read
 and answered right, 30,239 of the 30,240, the one wrong left the record's own, f5639.*
+*And f5639 since (7 Nov 2026; 2e, "A catch between a tip and its half: the record's own error, proven — entered"):
+proven the record's own error and entered as a ground-truth exception, 30,240 of the 30,240.*
 
 ## 4. The real gap: character coverage
 
