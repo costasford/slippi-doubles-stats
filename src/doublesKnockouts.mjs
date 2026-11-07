@@ -37,6 +37,7 @@
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations } from "@slippi/slippi-js";
 import { resolveAttacker } from "./resolveAttacker.mjs";
+import { hitDamage } from "./magnifyingGlass.mjs";
 
 const { getDeathDirection } = animations;
 
@@ -167,12 +168,27 @@ export function computeKnockouts(frames, frameKeys, settings) {
 
 // The last hit the victim took before they died, if there was one inside the
 // lookback. Only the newest is wanted, so this stops at it.
+//
+// A hit, not a rise in percent: the frame's own damage with what nobody dealt
+// taken off -- the magnifying glass's point, a fighter's own move, a Kong Karry
+// breakout's 10 (hitDamage, src/magnifyingGlass.mjs, as conversions and combos
+// read it). It read calcDamageTaken until 7 Nov 2026, so a fighter launched
+// offscreen and ticking under the glass on the way out had the glass's tick
+// taken for the kill's last hit: re-running scripts/probe-kill-details.mjs at
+// 00b04ea over its 80 games found two such KOs that b79bfb0 had named a move
+// for, 20230419T233517 f5441 (the glass at f5281, the Jigglypuff's 12.00 at
+// f5278) and 20250413T183431 f2245 (the glass at f2200, the 11.16 at f2195).
+// b79bfb0's resolver credited the glass tick to the killer and so named the
+// killer's lastAttackLanded, right only because it still showed the real hit;
+// the glass rule since names nobody for the tick, and the move was withheld
+// (OUTSTANDING.md 7). SDS_NO_KILL_HIT_OWN_DAMAGE=1 reads calcDamageTaken again.
 function killingHitFrame(frames, deathFrame, victimIndex) {
+  const ownDamage = process.env.SDS_NO_KILL_HIT_OWN_DAMAGE !== "1";
   for (let k = deathFrame; k >= deathFrame - KILL_LOOKBACK; k--) {
     const post = frames[k]?.players[victimIndex]?.post;
     const before = frames[k - 1]?.players[victimIndex]?.post;
     if (!post || !before) continue;
-    if (!calcDamageTaken(post, before)) continue;
+    if (ownDamage ? !(hitDamage(post, before) > 0.001) : !calcDamageTaken(post, before)) continue;
     const state = post.actionStateId;
     if (!(isDamaged(state) || isGrabbed(state) || isCommandGrabbed(state))) continue;
     return k;

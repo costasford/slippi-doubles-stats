@@ -1,5 +1,27 @@
 # Outstanding work
 
+> **At the cap (7 Nov 2026).** Attribution stands at its cap, before the web tool (section 7, un-parked). At the
+> defaults (arm f3: `.cache/full-f3`, `.cache/full-new-f3`, `.cache/precision-*-f3.txt`, `.cache/oracle-f3-score.txt`),
+> the resolver blinded to the record as the harnesses blind it:
+> - **the main collection's 1,203 recorded games**: broken 7,171 / 0, labelled 197,525 / 0, flinchless 3,485 / 0, none
+>   open; **the second set's 297**: 1,802 / 0, 50,374 / 0, 749 / 0, none open;
+> - **the 4,159 older games, against `lastHitBy`**: labelled 631,719 / 0 and flinchless 4,584 / 0, none open, and every
+>   broken hit there answered (17,099 on the victim-state gate, and off it 4,733 flinchless and 9,370 on a thrown
+>   fighter, with no truth);
+> - **the same games against the record Slippi's playback build regenerated** (4,154 sidecars, section 3, "A truth for
+>   the older replays"): of the 30,240 broken hits it scores, 30,239 right; labelled 629,985 / 0, flinchless 9,287 / 0;
+>   and the 677 broken hits it does not score — a throwing Fox's lasers, the record unmoved — the record's carrier on all
+>   677, in scratch.
+>
+> The one wrong is walk 4019 f5639, by the reading the record's own error — a catch stamping it between a tip and its
+> half — left out of `scripts/known-bad-truth.json` because the catcher's own figures also sum to its 14, ruled out by
+> her state alone: the repository owner's call (2e, "The full run's 25 wrong, read — not built"). Unscored by design,
+> each for a reason written where it is counted: damage nobody dealt (the glass, a fighter's own move, a Kong Karry
+> breakout), a `lastHitBy` naming its own victim, the labelled hits whose record names nobody, and frames past a
+> sidecar's first difference. What is not read is listed where it was found — each section's "Open" and "Not read" —
+> and none of it is a scored hit answered wrong. The data layer's kills were checked again before the web tool, and the
+> kill's last hit is read off the hit's own damage since (section 7, its "Un-parked" note).
+
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
 open. The last error was the replay's own record naming the wrong player, which is
@@ -16320,7 +16342,16 @@ check's four and the six of the end-to-end test, every older doubles game but th
   passes them over: 674 beside his down throw, on his own victim, on the throw's counters 25, 28 and 31 (0.91 on 650 of
   them, 0.83 to 0.87 on 24, not read; the shot at counter 23 never among them, not read), and 3 beside his back throw, on
   a bystander. That they are the throw's lasers is inferred, no laser hitbox matched to a victim, and that the record
-  would name the Fox on all 677 too, `attackerByInstance` not called on them. Of the 243 labelled hits whose record names nobody, 242 carry an instance no fighter, follower or item ever
+  would name the Fox on all 677 too, `attackerByInstance` not called on them. *Scored since (7 Nov 2026), in scratch,
+  not by the harness (`.cache/debug/cap2/score677.mjs`, into `score677-f3.txt`): `attackerByInstance` asks no change —
+  it names the one fighter or item owner who ever carries the instance the victim carries on the frame — so, the record
+  grafted as the harness grafts it, every one of the 677, in 200 games, before its game's first difference, has a
+  carrier, and the rules' answer from the older replays' harness at arm f3 (exact damage on all 677, 676 off its gate,
+  one on it) is that carrier on all 677, in the games with two or three Foxes as in the rest. That the frame's hit is the
+  carrier's rests on the record not moving: a hit that writes the record writes its own instance, and one that lands
+  without writing it — the tip's half that leaves f5639's record standing (2e, "The full run's 25 wrong, read — not
+  built") — would be scored here against the wrong player; these are 0.83-0.91 on the down throw's own laser counters,
+  which no tip's half is known to be.* Of the 243 labelled hits whose record names nobody, 242 carry an instance no fighter, follower or item ever
   carries in the game and one a turnip that changed hands; 234 are a release (91) or a catch release (143); of the nine
   others, eight are read — three catch releases by a grabber who was grabbed on the frame, two cargo releases, two
   thrown bodies and the turnip — and walk 714 f996, the 8 a Mario took, is not. *Read since (7 Nov 2026), off its frames
@@ -16473,6 +16504,38 @@ consumer in `src/`, because they all read plain objects with named fields. The
 disk is not the bottleneck and the 74.7 GB is not worth the churn.
 
 ## 7. Parked: the web tool
+
+*Un-parked (7 Nov 2026): accuracy is at its cap (the head of this file), and the web tool is the next work. Before
+it, the data layer's two checks below were run again at 00b04ea by the same command
+(`.cache/kill-details-00b04ea.txt`): 80 games, 984 KOs, 947 credited, every direction defined, no unknown move ids,
+the only KOs at 0% the 10 self-destructs, and L-cancels 6,702 / 1,713, nonzero for 311 of 320 player-slots and zero
+for none that threw an aerial — every figure as below but the named moves, 894 where b79bfb0 named 896. The two were
+read KO by KO (b79bfb0's tree run beside HEAD's, `.cache/debug/kill-b79/per-ko.mjs`, `ko-b79.jsonl` and
+`ko-head.jsonl`), and so was what they showed: `killingHitFrame` (`src/doublesKnockouts.mjs`) took the last rise in
+the victim's percent for the kill's last hit, and a fighter launched offscreen ticks under the magnifying glass on the
+way out, so the glass's 1.00 was the "last hit" of 24 of the 26 credited KOs with a hit and no named move (the frames
+read with the glass's charge and each hit's own damage, `.cache/debug/kill-b79/peek-ko.mjs`). b79bfb0's resolver
+credited two of those ticks to the killer and named his `lastAttackLanded`, right only because it still showed the real
+hit; the glass rule since names nobody for a tick, and the move was withheld. Fixed since: the last hit is read off the
+hit's own damage, the glass's point, a fighter's own move and a breakout's 10 taken off (`hitDamage`, as conversions
+and combos read it; `SDS_NO_KILL_HIT_OWN_DAMAGE=1` turns it off). Checked KO by KO against the record's attacker for
+each new last hit (`.cache/debug/kill-b79/check-ko.mjs`; the native record or a sidecar grafted): over the 80 games 23
+more moves named, 894 → 917, the record naming the killer on all 23, and one KO whose only damage in the 300-frame
+lookback was the glass's now counted with no hit (27 → 28); over the second set's 297 games (`ko-new-head.jsonl`
+against `ko-new-fix.jsonl`, with the flags and item copies `cli.mjs` feeds) 3,697 KOs, 3,494 credited, 80 more named,
+3,314 → 3,394, the record naming the killer on all 80, and 10 more with no hit in the lookback (83 → 93). No killer
+changed and no named move changed or went, in either. The credited KOs with a hit and no named move left — 2 of the
+80 games' 947 and 7 of the second set's 3,494 — are by design: on the two read (20230425T221249 f7069 and
+20230425T224255 f6640) the killer's `lastAttackLanded` on the last hit is 1, `FtMoveId_Default`, which names no
+attack; the second set's seven not read one by one. The probe calls `computeDoublesStats(game)` bare, without the
+post-frame flags or the item copies; given both, over the 80 games, every KO is the same.*
+*What the page needs that the data layer does not yet give a browser (read off the code at 00b04ea): `src/replayFlags.mjs`
+reads the `.slp` off the disk (`import fs from "node:fs"`, `fs.readFileSync` at its line 62) and walks it with Node's
+`Buffer` methods, so a page wants a variant that takes the file's bytes and reads them through a `DataView`; and 284
+lines of `src/` read `process.env` for the ablation switches — 242 in `resolveAttacker.mjs`, 24 in `staleMoves.mjs`, 9
+in `magnifyingGlass.mjs`, 7 in `framedata.mjs`, 1 each in `knockback.mjs` and `replayFlags.mjs`, and the new one in
+`doublesKnockouts.mjs` — which a browser build needs shimmed or replaced by a configuration object. The data files are
+imported as JSON modules (`with { type: "json" }`), which a bundler or a current browser takes.*
 
 Stopped deliberately to finish accuracy first. The data layer already produces
 every row in the Slippi stats screens — openings, conversions, kills, damage,
