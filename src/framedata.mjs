@@ -542,8 +542,31 @@ const UNIVERSAL_KEYS = new Set(Object.values(UNIVERSAL_MOVE_KEYS).flat());
 // below this.
 const LOWEST_SPECIAL_STATE = 342;
 
+// Luigi's taunt, which makes a hitbox (appeal-hitbox; SDS_NO_APPEAL_HITBOX=1 turns it off). PlLg.dat subaction 239,
+// "Appeal", creates hitbox 0 on its frame 45 and clears it on 46: a 1, angle 280, knockback growth 100, weight-set 100,
+// base 0, size 3.125 on bone 51 at no offset, normal, hit_grounded and hit_aerial both set -- read off the disc with
+// scripts/dump-subaction.mjs and scripts/extract-hitboxes.mjs (6 Nov 2026, .cache/debug/build/figures-a/appeal-disc.txt),
+// the very fields src/data/framedata-disc.json already carries at Luigi 239. The file has the hitbox; no state reached
+// it, the taunt being a common state that neither UNIVERSAL_MOVE_KEYS nor special-states.json (a character's own states
+// only) names, so no lookup here saw it. AppealR, 264, plays animation 239: the executable's common motion-state table
+// (ftData_MotionStateList at 0x803C2800, read by scripts/lib/geometry.mjs's animationOf; .cache/debug/build/figures-a/
+// appeal-anim.txt), its figatree 70 frames. AppealL, 265, plays 240, which Luigi's file leaves blank, and ftCo_800DEAE8
+// (ftCo_AppealS.c, doldecomp/melee at 2f8eab8) enters AppealL only for a fighter facing left whose AppealL animation's
+// entry is set (ftData_80085FD4(fp, anim_id)->x8; that x8 is the animation is inferred from 240 being blank) -- so 264
+// alone, not the "264 and 265 both play 239" OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", inferred:
+// over all 318 Luigi games no Luigi is ever in 265, and each taunt holds 264 for 70 frames (find-taunt-all.txt, beside
+// the others). The entry is discOnlyEntry's, its windows closed by the script, no loop. Read by the resolver's rules
+// with the taunt's move id 1 let through (src/resolveAttacker.mjs, appealHitbox). Over those 318 games a fighter is hurt
+// within 40 units of a Luigi on the taunt's frame 45 only in walk 3161 -- f7207 (truth P2, the record's), f7632 and
+// f8268 (two victims) -- the target f7207 (2e, its class D). Built 6 Nov 2026, measured (arm f1) and made the default
+// the same day, with the resolver's half of the switch (appealHitbox's note in src/resolveAttacker.mjs has the numbers).
+const APPEAL_SUBACTIONS = { Luigi: { 264: 239 } };
+const appealHitbox = () => process.env.SDS_NO_APPEAL_HITBOX !== "1";
+
 /** The subaction a character's special action state plays, or null for a state that isn't one. */
 function specialSubaction(characterName, actionStateId) {
+  const appeal = appealHitbox() ? APPEAL_SUBACTIONS[characterName]?.[actionStateId] : undefined;
+  if (appeal != null) return appeal;
   const table = specialStates.characters[characterName]?.states;
   if (table) return table[actionStateId] ?? null;
   // Without this guard the offset lookup was also reached by every

@@ -486,7 +486,10 @@ const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
 // stays as the hook a later experiment takes. *Read for a few hours of 2 Nov 2026 by the three experiments of the
 // f10936 reading -- second-hit-throw-move and second-hit-shield-landed in the second-hit rule (landHits, its
 // knockedLanding and landedPastShield), and phantom-push-live-move in its phantom branch -- measured (arm b7) and made
-// the default the same day, each now an SDS_NO_* switch; each note there has its reading and what it measured.*
+// the default the same day, each now an SDS_NO_* switch; each note there has its reading and what it measured.* *And
+// for a few hours of 6 Nov 2026 by stale-melee-shot in landHits, a reading of the 21 hits the rules got wrong against
+// the older replays' regenerated record, measured (arm f1, with the fourteen in src/resolveAttacker.mjs, whose
+// experiment() note has the run) and made the default the same day (SDS_NO_STALE_MELEE_SHOT=1).*
 const experiment = (name) => (process.env.SDS_EXPERIMENTS ?? "").split(",").some((n) => n.trim() === name);
 const stalePushes = () => process.env.SDS_NO_STALE_PUSHES !== "1";
 const stalePhantom = stalePushes;
@@ -1158,7 +1161,59 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               const ap = frame.players[attacker].post;
               return !!qp && !!qw && inRange(qp.actionStateId, GUARD) && (qp.hitlagRemaining ?? 0) > 0 && !((qw.hitlagRemaining ?? 0) > 0 && qp.hitlagRemaining < qw.hitlagRemaining) && !(hitDamage(qp, qw) > 0) && Math.hypot(qp.positionX - ap.positionX, qp.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
             });
-          const item = attackerFroze && !shieldShot ? null : projectileOf(attacker);
+          // The same shape with a hurt fighter in the shield's place (stale-melee-shot; SDS_NO_STALE_MELEE_SHOT=1 turns it off):
+          // an attacker frozen afresh, unhurt, by his own melee hit on another fighter within SECOND_HIT_RADIUS of him --
+          // hurt and frozen afresh on the frame, lastHitBy naming him -- as this victim, past SECOND_HIT_RADIUS from him,
+          // was hurt too: the projectile pick is asked, so a shot of his beside them is pushed under its own instance,
+          // and not the melee move he froze in. Read by the full run's readers (OUTSTANDING.md 2e, "The full run's 25
+          // wrong, read -- not built", its S; the reading and its adversary's verdict in
+          // .cache/debug/oracle/full/workflow/05 and 08, the scratch GT_MELEE_SHOT in
+          // .cache/debug/oracle/full/gthrown/staleMoves.mjs): 20221217T221342 (walk 383) f3704, a Falco's back aerial
+          // took P2 for 14.10 as his listed laser, gone on the frame, took P0 for 2.91 (3 x 0.97), his lastAttackLanded
+          // turning 17 to 18 with his last victim empty; the table booked both landings as the aerial and so missed the
+          // laser's push (the second-shot block below skips him too: he has a push and froze afresh), and at f3920 his
+          // never-listed shot on the thrown Marth, 3 x 0.91 halved = 1.365, was offered at 0.98 and the pairing named the
+          // thrower. Only the laser pushed before the aerial gives 0.91 (the aerial first gives 0.90), and only it lets
+          // x208C turn to 18 (ftColl_800763C0). The order of an item's push and a fighter's within one frame is not read
+          // in the decomp's frame loop; this frame supports "item before fighter" and "the victims' own order" alike (P0
+          // before P2), and the table pushes a frame's landings in victim order already, which is what this builds on.
+          // The three other frames this switch was seen to fire on, the record naming the laser's instance on the far
+          // victim each time, part the two, the melee victim the lower index, and each shooter's lastAttackLanded turned
+          // to the melee move, as victim order has it and item-first does not where x2094 was empty: 20261022T193936
+          // (D:/Slippi/2026-10 walk 276) f229, 0 -> 21, no landing of his in the game before it, so x2094 empty -- item
+          // first would have left 18; 20261019T194708 (the same set, walk 204) f10506, 18 -> 7, his last landing 131
+          // frames before; 20220503T011237 (walk 3722) f1738, 18 -> 11, his last landing 36 frames before, on the melee
+          // victim, so x2094 not inferred (the build's scratch, .cache/debug/build/stale-release/x2094.mjs and
+          // rec-check.mjs). Inferred from those four frames, not read. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026,
+          // with the other readings of the 21; this one alone over the 263 game runs f1 moved, .cache/debug/attr/
+          // breakdown.txt): 28 answers moved -- f3920 by both of the older replays' harnesses, the sidecars' wrong to
+          // right, the pairing's P2 to P1 by exact damage; 11 other hits by each of those two harnesses and four labelled
+          // hits of the second set, exact damage answering, the factor now the game's, where move timing, the item rule or
+          // the freeze rule had, the same player -- and none turned wrong or open. Made the default.
+          // The melee victim is looked for among the Nanas too, and a far Nana's own Popo may be it (or a far Popo's
+          // Nana): each climber is a fighter of its own, hit and frozen apart. As first built the test read the players
+          // alone and passed over the victim's index in both groups, so a Popo beside the shooter never counted for his
+          // Nana far off, nor a Nana for anybody (the build's review, 6 Nov 2026). Neither shape was found in any of the 79
+          // games with Ice Climbers beside a Fox or a Falco, both collections (a scan of the posts alone, without the
+          // projectile pick, .cache/debug/build/stale-release/review/ic-scan.mjs), so this widening is untested.
+          // A cost not guarded (the review's, 6 Nov 2026, .cache/debug/build/results/reviews.txt): a far victim hit by a
+          // long-reaching melee hitbox of the shooter's, beside a listed shot of his, books a shot push that was not
+          // made; the distance past SECOND_HIT_RADIUS only bounds it, and no figure test is asked.
+          const meleeShot =
+            process.env.SDS_NO_STALE_MELEE_SHOT !== "1" &&
+            attackerFroze &&
+            !shieldShot &&
+            Math.hypot(frame.players[attacker].post.positionX - post.positionX, frame.players[attacker].post.positionY - post.positionY) > SECOND_HIT_RADIUS &&
+            game.playerIndices.some((q) =>
+              ["players", "followers"].some((g) => {
+                if (q === attacker || (q === v && g === group)) return false;
+                const qp = frame[g]?.[q]?.post;
+                const qw = prev[g]?.[q]?.post;
+                const ap = frame.players[attacker].post;
+                return !!qp && !!qw && hitDamage(qp, qw) > 0 && qp.lastHitBy === attacker && (qp.hitlagRemaining ?? 0) > 0 && !((qw.hitlagRemaining ?? 0) > 0 && qp.hitlagRemaining < qw.hitlagRemaining) && Math.hypot(qp.positionX - ap.positionX, qp.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
+              }),
+            );
+          const item = attackerFroze && !shieldShot && !meleeShot ? null : projectileOf(attacker);
           if (item) {
             // A Samus bomb's credit, booked under its state the frame before -- its touch, or its explosion -- or as its
             // explosion where its timer ran out then (bombBoomsNow), with the frame it was first booked on (bombPick).

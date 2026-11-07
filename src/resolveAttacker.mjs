@@ -410,7 +410,33 @@ const KNOCKED_LOOSE = [];
 // resolveViaUnlistedShotTip), measured and made the default the same day (SDS_NO_UNLISTED_SHOT_TIP=1); it stays as the
 // hook a later experiment takes. For a few hours of 2 Nov 2026 it read a phantom's tie narrowed by its fits' own
 // records (phantom-tie-landed, phantomTieNarrowed), measured (arm b8) and made the default the same day
-// (SDS_NO_PHANTOM_TIE_LANDED=1); it is read by nothing again.
+// (SDS_NO_PHANTOM_TIE_LANDED=1); it is read by nothing again. And on 6 Nov 2026 it read the fifteen readings of the 21
+// hits the rules got wrong against the older replays' regenerated record (OUTSTANDING.md 2e, "The full run's 25 wrong,
+// read -- not built", and "The full run's 21, built -- fourteen shipped"), measured all on together over every scored
+// set (arm f1: .cache/full-f1, .cache/full-new-f1, .cache/precision-*-f1.txt and the sidecars'
+// .cache/oracle-f1-score.txt, against arm b8 and .cache/oracle-full-kbt-score, every answer compared with
+// scripts/diff-answers.mjs, the -offgate pairs too): 924 answers moved, none of them right before and wrong or open
+// after, in any set; the sidecars' broken hits 25,506 / 21 -> 25,525 / 2 and their flinchless 9,286 / 1 -> 9,287 / 0,
+// every other set's totals as they were (.cache/compare-b8-f1.txt, .cache/diff-oracle-kbt-f1.txt). Each changed answer
+// was put to its switch by re-running each of the 263 game runs it moved in (141 games, 122 of them under both of the
+// older replays' harnesses), under each switch alone and all fifteen, through the harness that scored it
+// (.cache/debug/attr/run-switches.mjs, analyze.mjs and breakdown.mjs, into attribution.txt and breakdown.txt): all
+// fifteen give f1's 924 back and move nothing else; 918 come back under one switch alone; the other six, walk 2962's,
+// under none alone, and under held-hidden-puff and puff-exact together in the build's one-game runs, by both of the older
+// replays' harnesses (.cache/debug/build/figures-b/runs/XY-2962 and pheld-hidden-puff,puff-exact-2962, with its
+// -offgate); and no switch alone turns a right answer wrong or open, or a labelled hit to another player. Fourteen made
+// the default that day, each with its SDS_NO_* switch and its own line in its note: held-pummel-stood
+// (SDS_NO_HELD_PUMMEL_STOOD=1), held-split-arrived (SDS_NO_HELD_SPLIT_ARRIVED=1), held-sole-freeze
+// (SDS_NO_HELD_SOLE_FREEZE=1), dive-split (SDS_NO_DIVE_SPLIT=1), held-half-record (SDS_NO_HELD_HALF_RECORD=1),
+// held-half-thrown (SDS_NO_HELD_HALF_THROWN=1), appeal-hitbox (SDS_NO_APPEAL_HITBOX=1, here and in src/framedata.mjs),
+// rollout-tip-figure (SDS_NO_ROLLOUT_TIP_FIGURE=1), own-bomb-now (SDS_NO_OWN_BOMB_NOW=1), held-hidden-puff
+// (SDS_NO_HELD_HIDDEN_PUFF=1), puff-exact (SDS_NO_PUFF_EXACT=1), swing-from-hold (SDS_NO_SWING_FROM_HOLD=1) and
+// release-let-go (SDS_NO_RELEASE_LET_GO=1); with, in src/staleMoves.mjs, stale-melee-shot (SDS_NO_STALE_MELEE_SHOT=1).
+// The fifteenth, held-pummel-after-arrival, moved no answer alone (attribution.txt) and was deleted for it (its numbers
+// are at heldPummelPhase); that it moved none beside the others was inferred, every answer f1 moved coming back without
+// it, and is measured by arm f2, the fourteen as the defaults: every answer of every scored set and every sidecar
+// f1's, hit for hit (.cache/full-f2, .cache/full-new-f2, .cache/precision-*-f2.txt, .cache/oracle-f2-score.txt;
+// scripts/diff-answers.mjs, 0 changed). experiment() is read by nothing again.
 const EXPERIMENTS = new Set(
   (process.env.SDS_EXPERIMENTS ?? "")
     .split(",")
@@ -5209,6 +5235,42 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     const info = infoFor(characterByIndex.get(otherIdx));
     if (info && swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, info.name)) spent.add(otherIdx);
   }
+  // A held victim's holder whose pummel has already landed, spent (heldPummelPhase, beside pummelThatLanded, for what
+  // both read and its provenance). Built 6 Nov 2026 with a second clause, held-pummel-after-arrival, deleted the same
+  // day (its numbers are at heldPummelPhase). Measured (arm f1, 6 Nov 2026, with the other readings of the 21; this one
+  // alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 5 answers moved -- both targets' sidecar
+  // answers wrong to right, P0 and P2 by move timing, the older replays' harness moving the same two broken hits alike,
+  // and 2026-10 walk 212 f3718, a broken hit, exact damage to move timing, the same player, right; none turned wrong or
+  // open. Made the default; SDS_NO_HELD_PUMMEL_STOOD=1 turns it off.
+  // held-pummel-stood, (A) widened (OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", H1): a holder
+  // standing at the same 217 counter as the frame before, anywhere inside the pummel's window, the victim hurt on a
+  // frame of this pass through the window that the holder's counter moved on (stoodPummelLanded, added by the review of
+  // 6 Nov 2026: standing is not a landing, walk 1528 f5564). Built for walk 1410
+  // f8201, a Sheik standing frozen at 217@9 since her pummel landed on f8199, where a Jigglypuff's forward aerial's
+  // fround(7 x 0.91) x 0.5 = 3.185 landed (truth P0, answered P2 by move timing's proximity, 7.7 units against 19), and
+  // walk 3027 f14172, a Jigglypuff standing at 217@10 since hers landed on f14170, a Ganondorf's jab's electric
+  // fround(7 x 0.83) x 0.5 = 2.905 the frame's (truth P2, answered P3).
+  // held-pummel-after-arrival, the synthesis's second clause, was its own switch, deleted (heldPummelPhase has it).
+  // Checked one game at a time before it was measured (.cache/debug/build/held-a-b/, battery-*.txt and prec-battery.txt, the
+  // instance harness and the older replays' harness on each, against .cache/answers-oracle-full-kbt, answers-b8,
+  // answers-new-b8 and answers-older-b8): off, every answer of every game as it was; held-pummel-stood, both targets
+  // right and nothing else moved but 2026-10 walk 212 f3718, exact damage to move timing, the same player (P2, right),
+  // over 17 other games where a stood holder is read on a damage frame (eight of them 3.16+) -- walk 1528 f5564,
+  // above, unmoved, and the three Ice Climbers' frames, not read with a Nana on them, unmoved; and
+  // held-pummel-after-arrival, read on 11 damage frames of 11 games (walks 892, 1285, 1591, 3161, 3181, 4579, 4744,
+  // 4789, 4874 and 4933, and the main set's 2070 f149), moved nothing. Those runs were of held-pummel-stood as first
+  // built, without stoodPummelLanded; with it, re-run one game at a time by the review (.cache/debug/build/held-a-b/
+  // review/, runs/ and prec/): off, walks 1410, 3027, 570, 1528, the main set's 1858 and the second set's 212 as they
+  // were; on, alone and with the other two, both targets right, 212 f3718 moved as before, and walks 1528, 166, 2945,
+  // 3072, the main set's 2048 and the second set's 207 unmoved. The test asked directly on the frames (review/
+  // helpers.mjs): 1410 f8201 and 3027 f14172 spent, 1528 f5564 not; held-pummel-after-arrival true at 3161 f7207, where
+  // the pairing answers first, and with it refused (SDS_DISABLE_METHODS=instance,paired) another rule does, unmoved.
+  if (frames && process.env.SDS_NO_HELD_PUMMEL_STOOD !== "1") {
+    for (const otherIdx of others) {
+      const read = heldPummelPhase(frames, frameNumber, victimIndex, otherIdx, characterByIndex);
+      if (read?.phase === "stood" && stoodPummelLanded(frames, frameNumber, victimIndex, otherIdx, read.window)) spent.add(otherIdx);
+    }
+  }
   let live = candidates.filter((otherIdx) => !spent.has(otherIdx));
   // A hitbox connected with the victim, so a candidate who isn't frozen by a
   // hit of their own didn't land it (see ownHitlag) — except the thrower on
@@ -5826,13 +5888,18 @@ function throwerAnimation(frames, frameNumber, throwerIdx, group = "players") {
 // .cache/full-thr, with the item signature's two-hit test, each changed answer put to its change, 20 Oct 2026): it
 // answers f2704 alone, right, and changes nothing else anywhere -- every other hit of that shape is answered earlier,
 // most by the transfer frame. SDS_NO_HELD_HALF=1 turns it off.
-function resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+//
+// `thrown`, passed true only by the thrown branch under held-half-thrown (its note there), lets a victim in a thrown
+// state on the frame before in as well as a held one; the held branch's call leaves it false, as it always was. Asked
+// from the thrown branch, the victim is thrown on the frame, so a victim held the frame before -- a throw's first
+// frame -- is asked there too, which the held branch, reading the frame's state, never asked.
+function resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, characterByIndex, thrown = false) {
   if (process.env.SDS_NO_HELD_HALF === "1") return null;
   const frame = frames[frameNumber];
   const prev = frames[frameNumber - 1];
   const now = frame?.players[victimIndex]?.post;
   const before = prev?.players[victimIndex]?.post;
-  if (!now || !before || !inRange(before.actionStateId, HELD_RANGE) || !freshHitlag(now, before)) return null;
+  if (!now || !before || !(inRange(before.actionStateId, HELD_RANGE) || (thrown && THROWN_STATES.includes(before.actionStateId))) || !freshHitlag(now, before)) return null;
   const damage = hitDamage(now, before);
   if (!(damage > 0)) return null;
   const other = playerIndices.find((w) => {
@@ -5851,6 +5918,42 @@ function resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, cha
     if (!a || !b || inRange(a.actionStateId, GRABBING_RANGE) || inRange(b.actionStateId, GRABBING_RANGE)) return false;
     return connectedThisFrame(frames, frameNumber, x) === true && freezeMatchesVictimHitlag(frames, frameNumber, x, otherNow, otherBefore, characterByIndex);
   });
+  // held-half-record (OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", H4; the reading and its
+  // adversary, .cache/debug/oracle/full/workflow/04 and 09; the synthesis, workflow/11, section 2, "Held half"): where
+  // no fighter froze afresh unhurt for the free fighter's hit -- the hitter traded on the frame, so she is hurt, and
+  // her freeze is a victim's, not the landing's (Fighter_procCollResolve: a hurt fighter's hitlag is the damage taken,
+  // ahead of the damage dealt; read in the adversary's excerpt, .cache/debug/inv-held/fighter.c.txt) -- the free
+  // fighter's own lastHitBy (x18c4, written by the credited hit's ftColl_8007861C and reset only by a grounded hold,
+  // ftCommon_800804FC, as workflow/04 reads it) names the hitter, where it turned on the frame and names a fighter, not
+  // the victim nor the free fighter, hurt on the frame, in an attack state outside the grab family on the frame before,
+  // within MOVE_HIT_FRAME_RADIUS of the victim. That it is the same hitbox on both is the held-half shape (the free
+  // fighter's figure exactly twice the held one's), which the shape's 116 of 116 above measured with an unhurt hitter
+  // only; with a hurt one it is this reading's, on one frame. The hitter's tests read the leader's post, so a Nana who
+  // traded beside an unhurt Popo is not read, and the rule answers nothing there. Built for walk 4274 f6375 (truth P2): a Jigglypuff's back
+  // aerial, its 12 box at 0.91 (frames 9-12 on the disc), took a free Sheik for 10.92 (her lastHitBy 6 -> 2) and her
+  // own teammate, a Marth the other Marth held, for fround(10.92) x 0.5 = 5.46, while the Sheik's down smash, its 10
+  // box at 0.83, took the Jigglypuff for 8.30; exact damage ties her with a charged fit of the down smash, whose counter
+  // ran 1 -> 5 without a stand (inferred uncharged), and the pairing gave it the holder (P0). Tried in scratch as .cache/debug/oracle/full/g228/make-ra3.mjs (G_HALFREC), which also passed a
+  // lastHitBy naming the free fighter herself; refused here. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the
+  // other readings of the 21; this one alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 2 answers
+  // moved, f6375 by both harnesses -- the sidecars' wrong to right, the pairing's P0 to P2 -- and none turned wrong or
+  // open. Made the default; SDS_NO_HELD_HALF_RECORD=1 turns it off.
+  // Checked one game at a time before it was measured (.cache/debug/build/held-half/, shape-*.txt, runs/): read off the posts over
+  // every replay of both sets, the shape with no unhurt fit and this test passing on a victim still held stands on two
+  // frames, walk 4274 f6375 and walk 1539 f5155 (a 0.97, truth P1, which move timing answers first, the same player);
+  // the switch on, f6375 alone moved, right, and nothing else of either game nor of the 70 games of the 116 of 116
+  // first run (the 116 sit in 103 games of walks 1743-2939; the review of 6 Nov 2026 ran the other 33 with both
+  // held-half switches on, .cache/debug/build/held-half/review/pop-rest.txt, and nothing moved).
+  if (fits.length === 0 && process.env.SDS_NO_HELD_HALF_RECORD !== "1") {
+    const hitter = otherNow.lastHitBy;
+    if (hitter !== otherBefore.lastHitBy && hitter !== victimIndex && hitter !== other && playerIndices.includes(hitter)) {
+      const a = frame.players[hitter]?.post;
+      const b = prev.players[hitter]?.post;
+      if (a && b && hitDamage(a, b) > 0 && isAttackState(b.actionStateId) && !inRange(b.actionStateId, GRABBING_RANGE) && Math.hypot(a.positionX - now.positionX, a.positionY - now.positionY) <= MOVE_HIT_FRAME_RADIUS) {
+        return { index: hitter, method: "held-half-record" };
+      }
+    }
+  }
   return fits.length === 1 ? { index: fits[0], method: "held-half" } : null;
 }
 
@@ -6276,7 +6379,7 @@ function throwOwnHits(frames, frameNumber, playerIndices, characterByIndex, thro
     .filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing))
     .flatMap((box) => factors.map((f) => ({ box, landed: Math.fround(box.damage * f) })));
 }
-function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices, characterByIndex = null, bodyRead = false) {
+function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices, characterByIndex = null, bodyRead = false, swingCharacters = null) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
   // The victim was really hit this frame: their hitlag started fresh.
@@ -6440,10 +6543,64 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
     // signature, and f1507, a flinchless hit of the main collection, moved from thrown to the contested signature for
     // the same player -- and none over replays 3000-5356, which the scratch walk had not reached. Nothing anywhere
     // turned wrong or open. SDS_NO_FLYER_DAMAGEFLY=1 turns it off.
+    // swing-from-hold (swungIntoVictim, below): a flyer held the frame before, swung by a back throw begun on the frame.
+    // On the chain's own calls alone (the review of 6 Nov 2026): the thrown-body read (bodyRead) asks this rule for the
+    // DamageFly body's 6, which the swing's 8 is not, and a swinger added to its set could only change that read's
+    // answer, which the reading did not ask.
+    if (!nana && !bodyRead && process.env.SDS_NO_SWING_FROM_HOLD !== "1") {
+      const swinger = swungIntoVictim(frames, frameNumber, flyerIdx, flyerBefore, flyer, victimIndex, playerIndices, characterByIndex ?? swingCharacters, now, before);
+      if (swinger != null) {
+        throwers.add(swinger);
+        continue;
+      }
+    }
     if (process.env.SDS_NO_FLYER_DAMAGEFLY !== "1" && !letGoNow && !inRange(flyerBefore.actionStateId, DAMAGE_FLY_RANGE)) continue;
     if (thrower !== null && thrower !== victimIndex) throwers.add(thrower);
   }
   return throwers.size === 1 ? { index: [...throwers][0], method: "thrown" } : null;
+}
+// swing-from-hold (SDS_NO_SWING_FROM_HOLD=1 turns it off; OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built",
+// D, and its census's (c); the reading and adversary in .cache/debug/oracle/full/workflow/04 and 09, the synthesis,
+// workflow/11, section 2): a back throw's body landing on the throw's first frame. A thrown fighter plays the thrower's
+// own script for the thrown state and runs its frame 0 at once (swungFromHold's note: ftCo_800DE3FC, ftCo_Thrown.c at
+// 79b13a3), and six throwers' ThrownB script, subaction 263, T<thrower>ThrowB, makes hitbox 0 there, an 8 owned by the
+// thrower (SWING_THROWERS, SWING_BODY_DAMAGE; TMewtwoThrowB, PlMt.dat 263, read off the disc by the reader and the
+// adversary). The flyer gate above passes over a flyer held the frame before -- no DamageFly state then and no Thrown
+// one -- and swungFromHold, which reads the hold the frame before, refuses where two holders stand in reach. So here: a
+// flyer held the frame before (HELD_LINKED) and in ThrownB on the frame, whose thrower on the frame, by throwerAt, is in
+// ThrowB and is one of SWING_THROWERS, and a victim who took the swing's 8 -- 4 held or thrown, halved -- and froze as
+// that one hit freezes, crouched as the hit's frame has it (hitlagForWhole, freezeCrouched): the figure test the scratch
+// lacked (.cache/debug/oracle/full/g228/make-ra3.mjs, G_SWING). The flyer's own fresh freeze, its distance and the
+// tests above it stand as they are. Built for walk 5287 f9312 (truth P3, the Mewtwo): a Marth the Mewtwo held went into
+// ThrownB under his ThrowB on the frame and a Fox a Sheik held took 4.00, freezing 4, and the pairing named the Sheik.
+// Its census's walks 1301 f2949 and 2964 f3622 have the shape too (a Climber's back throw on its first frame, Popo
+// 220@1.25 and Nana 220@1.67, the body's 8 halved on a fighter the other Climber holds; truth P2): throwerAt reads the
+// players alone, so it names Popo on walk 1301 and nobody behind Nana on walk 2964, which the pairing answers as it did.
+// The characters are passed by the chain's calls as swingCharacters, where characterByIndex, read by struckBeside, is
+// not. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the other readings of the 21; this one alone over the 263
+// games f1 moved, .cache/debug/attr/breakdown.txt): 76 answers moved -- f9312 by both harnesses, the sidecars' wrong to
+// right, the pairing's P2 to P3; 70 labelled hits, one the main set's 3.16+, three the second set's and 33 the older
+// replays' by each of their two harnesses, the thrown signature to this rule, the same player, right; and four broken
+// hits, two by each of those two harnesses, the pairing to it, the same player -- none turned wrong or open. Made the
+// default. The victim's halving is read off the frame before alone (HELD_LINKED or a Thrown state), as swungFromHold
+// reads it; a victim caught on the frame itself is halved in the game -- the grab procs, priority 12, run before the
+// attack procs, 13 (the puff reading's adversary, held-hidden-puff's note) -- so such a hit is fitted at the unhalved 8
+// and missed, not misread (the review's, 6 Nov 2026, .cache/debug/build/results/reviews.txt).
+// Checked one game at a time before it was measured (.cache/debug/build/figures-b/: shapes.mjs, swing-*.txt, runs/): f9312 right, walk 1301
+// f2949 moved from the pairing to it, the same player, and walk 2964 as it was; on walk 2962 f4779 moved from the
+// thrown signature to it, the same player. Over every 3.16+ game with one of the six (the main set's 201, the second
+// set's 111) the shape -- held, then ThrownB under a ThrowB -- has a hurt fighter on seven frames, five under one of
+// the six, four of those an 8 freezing 5; each of the four moved here from the thrown signature, the same player, the
+// record's (the main set's walk 2329 f2226, the second set's 29 f6783, 297 f5443 and 298 f4484), and nothing else.
+function swungIntoVictim(frames, frameNumber, flyerIdx, flyerBefore, flyer, victimIndex, playerIndices, characterByIndex, vNow, vWas) {
+  if (!inRange(flyerBefore.actionStateId, HELD_LINKED) || flyer.actionStateId !== 0xf0) return null;
+  const by = throwerAt(frames, frameNumber, flyerIdx, victimIndex, playerIndices);
+  if (by == null || frames[frameNumber].players[by]?.post?.actionStateId !== State.THROW_BACK) return null;
+  if (!SWING_THROWERS.has(infoFor(characterByIndex?.get(by))?.name)) return null;
+  const held = inRange(vWas.actionStateId, HELD_LINKED) || THROWN_STATES.includes(vWas.actionStateId);
+  const body = SWING_BODY_DAMAGE * (held ? HELD_DAMAGE_SCALE : 1);
+  if (Math.abs(hitDamage(vNow, vWas) - body) > EXACT_DAMAGE_TOLERANCE) return null;
+  return vNow.hitlagRemaining === hitlagForWhole(body, false, freezeCrouched(vNow, vWas)) ? by : null;
 }
 // A thrown Nana's body, read as any thrown fighter's. No rule read a follower as a flyer: resolveViaThrownBody and this
 // rule walked frames[k].players alone, throwerOf read a Nana only as a thrower (nana-thrown), and both loops skip the
@@ -6883,7 +7040,61 @@ function freezeCouldDeal(frames, frameNumber, playerIdx, characterByIndex, damag
 // (20221212T174632 f2291) and 81 right answers, the same player each; over the older replays 511 more so. Nothing
 // anywhere turned wrong or open. SDS_NO_SOLE_FREEZE=1 turns it off.
 const SOLE_FREEZE_ITEM_RADIUS = 45;
-function resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+// held-sole-freeze, (C) amended (OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", H2; the synthesis,
+// .cache/debug/oracle/full/workflow/11, section 2, "C needs amending"): the sole-freeze reading asked of a held victim,
+// in the held branch ahead of the pairing (resolveViaSoleFreeze with `held`, below), which a held victim's hit never
+// reached -- the general path asks it, and the held branch returns first. Two things beside a held victim look like a
+// second connector or an item near and are neither, and the held reading passes both over:
+//   - the holder's own hookshot, item 62 or 63 (HOOKSHOT_ITEMS) owned by a fighter in a grab state on the frame: an
+//     article with no state description, so no hitbox of its own (the hookshot's row in CLAUDE.md's table; the grab's
+//     boxes are the fighter's), standing within SOLE_FREEZE_ITEM_RADIUS of the fighter it holds;
+//   - the holder, pummelling (217) after a grab state the frame before, outside their pummel's window
+//     (getPummelHitFrame's, the counter wrapped by its loop), frozen afresh for exactly the victim's freeze: the shared
+//     freeze -- an unhurt holder takes the held fighter's hitlag with every hit on them (ftCo_8008EC90's kept-held path,
+//     read at doldecomp/melee 2f8eab8 by the g228 adversary in the saved excerpt, .cache/debug/inv-held/ftCo_Damage.c.txt;
+//     OUTSTANDING.md 2b's shared freeze) -- where ownFreezePossible lets a holder in 217 count as a connector, and the
+//     pummel, its hitbox made on the window's one frame or frames and cleared after (CatchAttack read off the disc for
+//     ten holders' files, g228/catchattack-scripts.txt: H1's note at heldPummelPhase), has nothing out. Only the one
+//     fighter in a grab state on both frames is passed, and not an Ice Climbers holder, whose Nana's pummel the window
+//     does not read; a holder inside the window stays a connector, and the reading then answers nothing.
+// A connector who is a fighter being thrown (THROWN_STATES) makes the reading stand down, as it always has: the census's
+// walks 1301 f2949 and 2964 f3622 (a Climber's back throw on its first frame, its thrown body's 8 halved, 4.00; the
+// record and the pairing name the Ice Climbers) have their thrown fighter as the lone connector, 3 and 5 units off, so in
+// reach as well. The reading still answers only past the reach and with no other item near, so a holder, at the victim,
+// is never its answer.
+// Built for walk 4290 f4164 (truth P0): a Jigglypuff a Link held in 215 took a Donkey Kong's 4.55 from 37.8 units, past
+// the reach, the Link's hookshot 17.1 units from her the one item near (answered P1 by the pairing); and walk 1189 f3978
+// (truth P0): a Donkey Kong a Fox held took a Captain Falcon's back aerial on its first live frame, fround(14 x 0.84) x
+// 0.5 = 5.88, from 30.3 units, past move timing's and exact damage's 30 (move-reach.json has nothing for his 67), the Fox
+// at 217@15, outside his 4, frozen 4 with him (answered P3 by the pairing). Tried in scratch as .cache/debug/oracle/full/
+// synth/ra5.mjs (g228's G_CP with make-adv2.mjs's hookshot pass), answering both (ask5.txt). Off with
+// SDS_NO_HELD_SOLE_FREEZE=1, or with SDS_NO_SOLE_FREEZE=1 as the sole freeze is. Built 6 Nov 2026, measured (arm f1)
+// and made the default the same day (the held branch's note has its numbers).
+// Checked one game at a time before it was measured (.cache/debug/build/held-c-dive/: scan.mjs asking the reading directly of every held damage
+// frame of every game the census lists, its (a) or (c), over the three sets, scan-held-*.txt; the instance harness and
+// the older replays' harness on each game it fires in, runs/ and prec/): it fires on four frames -- the two targets,
+// right, walk 4218 f8156 (a Sheik's 0.50 from 33 units on a fighter a Jigglypuff held at 217@16, the held landing's
+// player, P1) and the main set's walk 2607 f9845 (a Falco's forward tilt, 4.50, from 30.4 units on a Jigglypuff a Marth
+// held at 217@7, the held landing's player, P2; read off the cached posts by the review), each moved here
+// with its player, and nothing else of those games moved; off, every answer of every game run as it was. On the census's
+// frames where a pummelling holder was the lone connector and the record named another (91, 22 and 8, found again by
+// scan.mjs's pummelsole, scan-psole-*.txt), the holder is passed over on 85, 20 and 5, and the reading answers none: no
+// connector is left, or the holder, inside the window, is the one in reach. Walks 1301 and 2964 unmoved.
+function soleFreezePassesHolder(frame, prev, otherIdx, victimIndex, playerIndices, now, characterByIndex) {
+  const hp = frame.players[otherIdx]?.post;
+  const hq = prev.players[otherIdx]?.post;
+  if (!hp || !hq || hp.actionStateId !== PUMMEL_STATE || !inRange(hq.actionStateId, GRABBING_RANGE)) return false;
+  const holders = playerIndices.filter((i) => i !== victimIndex && inRange(frame.players[i]?.post?.actionStateId ?? -1, GRABBING_RANGE) && inRange(prev.players[i]?.post?.actionStateId ?? -1, GRABBING_RANGE));
+  if (holders.length !== 1 || holders[0] !== otherIdx) return false;
+  const info = infoFor(characterByIndex?.get(otherIdx));
+  if (!info || info.name === "Ice Climbers") return false;
+  const w = getPummelHitFrame(info.name);
+  if (!w || !w.totalFrames) return false;
+  const loop = hp.actionStateCounter % w.totalFrames;
+  if (loop >= w.start && loop <= w.end) return false;
+  return freshHitlag(hp, hq) && hp.hitlagRemaining === now.hitlagRemaining;
+}
+function resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex, held = false) {
   if (process.env.SDS_NO_SOLE_FREEZE === "1") return null;
   const frame = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
@@ -6906,6 +7117,8 @@ function resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, c
       if (inRange(a.actionStateId, GUARD_RANGE) && freshHitlag(a, b)) return null;
       if (REBOUND_STATES.includes(a.actionStateId)) return null;
     }
+    // held-sole-freeze: the holder's shared freeze, outside their pummel's window, passed over (soleFreezePassesHolder).
+    if (held && soleFreezePassesHolder(frame, prev, otherIdx, victimIndex, playerIndices, now, characterByIndex)) continue;
     if (connectedThisFrame(frames, frameNumber, otherIdx) === true) connectors.push(otherIdx);
   }
   if (connectors.length !== 1) return null;
@@ -6916,6 +7129,8 @@ function resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, c
   if (!freezeMatchesVictimHitlag(frames, frameNumber, chosen, now, before, characterByIndex)) return null;
   for (const item of [...(frame.items ?? []), ...(prev.items ?? [])]) {
     if (item.owner === chosen) continue;
+    // held-sole-freeze: a holder's own hookshot, which has no hitbox, passed over (soleFreezePassesHolder's note).
+    if (held && HOOKSHOT_ITEMS.includes(item.typeId) && inRange(frame.players[item.owner]?.post?.actionStateId ?? -1, GRABBING_RANGE)) continue;
     if (Math.hypot(item.positionX - now.positionX, item.positionY - now.positionY) <= SOLE_FREEZE_ITEM_RADIUS) return null;
   }
   const info = infoFor(characterByIndex?.get(chosen));
@@ -7583,6 +7798,101 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
   return pummelers[0];
 }
 
+// A held victim's holder, read at their pummel's window (getPummelHitFrame's, of any length), for two readings:
+// held-pummel-stood, which spends the holder for move timing (resolveViaMoveHitFrame), and held-split-arrived, which asks
+// the held split ahead of move timing (the held branch). Built 6 Nov 2026, measured (arm f1) and made the default the
+// same day, each note there with its numbers. From OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", its H1
+// and H3, and the synthesis behind it (.cache/debug/oracle/full/workflow/11, section 2, "The three written proposals"),
+// the proposals (A) and (B) of 2e's "Six hits on a fighter held on the ground"; the scratch they were tried in is
+// .cache/debug/oracle/full/g228/make-ra3.mjs (G_AP) and .cache/debug/inv-held/adv/make-adv2.mjs (ADV_SPENT, ADV_SPLIT).
+//
+// What they read, with its provenance. A CatchAttack script makes its hitbox or hitboxes on one frame and clears them
+// later -- read off the disc for the ten holders' files read (g228/catchattack-scripts.txt; Fox, Marth, Sheik and
+// Mewtwo one frame, Jigglypuff made on 10 and cleared on 12, Donkey Kong 9 and 11, Peach three boxes on 13 cleared on
+// 16, Popo and Nana 12 and 14, Zelda 6 and 9), and Luigi's (g228/luigi-subactions-230-330.txt, made on 16 and cleared
+// on 17), the others not read. A fighter's hitbox hits each victim once
+// (type-0 victims_1, no rehit: lbColl_80008688, and lbColl_8000ACFC in ftColl_80078C70), and a fighter in hitlag runs
+// no script and so re-makes no hitbox (Fighter_procAnim runs ftAnim_8006EBA4 only when !x2219_b5; read at doldecomp/melee
+// 79b13a3 and 2f8eab8, the names the decompilers' inferences). And a grounded hold sets the held fighter's lastHitBy
+// back to 6 after every hit (ftCommon_800804FC, ftcommon.c:1807-1813 at 2f8eab8), so move timing's spent test, which
+// finds an earlier landing only through lastHitBy (swingAlreadyHitVictim), cannot see a pummel that has landed, and an
+// unhurt holder takes the held fighter's freeze with every hit on them (ftCo_8008EC90's kept-held path), so the
+// holder's fresh freeze is no evidence of a landing of their own.
+//
+// The phase this reads: "stood", the holder at the same 217 counter as the frame before, inside the window (frozen
+// there, so the hitbox was made on an earlier frame); "arrived", the holder reaching the window's first frame on this
+// frame (the hitbox made now); "past", the holder inside the window past its first frame, not standing. Over the
+// census of 6 Nov 2026 (scripts/probe-held-mechanisms.mjs into .cache/held-census-records.txt, held-census-native.txt
+// and held-census-2026-10.txt, 66, 14 and 3 such frames; 2e's "The census, run", (a)) a stood holder on a single-frame window dealt nothing on all 83 stood frames
+// that carry damage; on the longer windows, set apart there, a stood holder is credited four times over the sidecars --
+// walk 1528 f5564, a Jigglypuff at 217@10 holding her pummel's 3, and three Ice Climbers without it (walks 166 f2818,
+// 2945 f5100 and 3072 f5375, each Nana's own jab or Blizzard beside a Popo standing at 217@12, read on the cached frames
+// for this build) -- so a stood holder is not a proof, only move timing's reading of one.
+//
+// The Ice Climbers' slot is two fighters, and only Popo's post is read here: a Nana beside him attacks on her own and
+// the game credits the slot for what she lands (the three above). So a Popo is read only where no Nana is on the
+// frame, as swingAlreadyHitVictim declines the slot for the same reason; with a Nana, null.
+function heldPummelPhase(frames, frameNumber, victimIndex, holderIdx, characterByIndex) {
+  const P = (t, i) => frames?.[t]?.players[i]?.post;
+  const v0 = P(frameNumber - 1, victimIndex), v1 = P(frameNumber, victimIndex);
+  const h0 = P(frameNumber - 1, holderIdx), h1 = P(frameNumber, holderIdx);
+  if (!v0 || !v1 || !h0 || !h1 || !inRange(v0.actionStateId, HELD_RANGE) || !inRange(v1.actionStateId, HELD_RANGE)) return null;
+  if (!inRange(h0.actionStateId, GRABBING_RANGE) || h1.actionStateId !== PUMMEL_STATE) return null;
+  const info = infoFor(characterByIndex?.get(holderIdx));
+  if (!info) return null;
+  if (info.name === "Ice Climbers" && frames[frameNumber]?.followers?.[holderIdx]?.post) return null;
+  const w = getPummelHitFrame(info.name);
+  if (!w || !w.totalFrames) return null;
+  const loop = h1.actionStateCounter % w.totalFrames;
+  if (loop < w.start || loop > w.end) return null;
+  if (h0.actionStateId === PUMMEL_STATE && h0.actionStateCounter === h1.actionStateCounter) return { phase: "stood", window: w };
+  return { phase: Math.floor(loop) > w.start ? "past" : "arrived", window: w };
+}
+
+// Measured and deleted: held-pummel-after-arrival (6 Nov 2026), the synthesis's G_AP second clause, a holder past the window's
+// first frame spent for move timing where, walked back through the window to the frame they arrived at its first frame,
+// the victim was hurt on that frame -- the hitbox made there and landed then, carried across the window's later frames,
+// which it cannot land on again; the walk stopped, answering false, where the holder left 217 or the window on the way
+// back (holderArrivedHurting, the phase's pastStart). Built for no hit of the 25, the windows longer than one frame its
+// population. Checked one game at a time (.cache/debug/build/held-a-b/): read on 11 damage frames of 11 games (walks
+// 892, 1285, 1591, 3161, 3181, 4579, 4744, 4789, 4874 and 4933, and the main set's 2070 f149), it moved nothing, and at
+// 3161 f7207, where its test was true, the pairing answers first (and move timing, which asks it, with appeal-hitbox:
+// the same player either way, P2, alone and with all fifteen). Measured (arm f1, 6 Nov 2026, with the other fourteen
+// readings of the 21 over every scored set; alone over the 263 game runs f1 moved, .cache/debug/attr/attribution.txt): it
+// moved no answer alone; that it moved none beside the others was inferred, every answer f1 moved coming back without it,
+// and is measured by arm f2, the fourteen as the defaults: every answer of every scored set and every sidecar f1's,
+// hit for hit (.cache/full-f2, .cache/full-new-f2, .cache/precision-*-f2.txt, .cache/oracle-f2-score.txt;
+// scripts/diff-answers.mjs, 0 changed). Deleted for moving nothing.
+
+// held-pummel-stood's landing, added by the review of 6 Nov 2026: a stood holder is spent only where their pummel is
+// seen to have landed in this pass through the window -- the victim hurt on a frame since the holder reached the
+// window's first frame on which the holder's counter moved (the arrival, or a later window frame reached), walked back
+// over the frames they stood. Standing is not a landing. Walk 1528 f5564 (read on the cached frames for the review): a
+// Jigglypuff arrived at 217@10 on f5561 and the victim froze 3 there with no damage, lastHitBy turning to her and the
+// record turning, then her 3 landed on f5564 as that freeze ran out, with a fresh freeze of 4, she standing at 217@10
+// throughout (frozen 4 from f5562, her teammate in shield stun beside her) and her lastAttackLanded turning to 52, the
+// pummel, on f5564; the census credits her (.cache/held-census-records.json). Why the contact dealt nothing on the
+// arrival and its 3 landed three frames on is not read. Without this test held-pummel-stood spent her there;
+// pummelThatLanded answers that frame first, so it did not show. Walks 1410 f8201 and 3027 f14172 each show the victim
+// hurt on the arrival (f8199, f14170). The walk stops, answering false, where the holder leaves 217 or the window, or
+// at the arrival with the victim unhurt. A cost not guarded (the review's, 6 Nov 2026, .cache/debug/build/results/
+// reviews.txt): the test reads the victim hurt, not hurt by the pummel, so where another fighter's hit lands on the
+// arrival while the pummel makes contact without damage (walk 1528's shape), the holder is still spent. Not seen.
+function stoodPummelLanded(frames, frameNumber, victimIndex, holderIdx, w) {
+  const P = (t, i) => frames?.[t]?.players[i]?.post;
+  for (let t = frameNumber - 1; t > frameNumber - 2 * w.totalFrames; t--) {
+    const a = P(t, holderIdx), b = P(t - 1, holderIdx);
+    if (!a || !b || a.actionStateId !== PUMMEL_STATE) return false;
+    const loop = a.actionStateCounter % w.totalFrames;
+    if (loop < w.start || loop > w.end) return false;
+    if (b.actionStateId === PUMMEL_STATE && b.actionStateCounter === a.actionStateCounter) continue;
+    const va = P(t, victimIndex), vb = P(t - 1, victimIndex);
+    if (va && vb && hitDamage(va, vb) > 0) return true;
+    if (Math.floor(loop) === w.start) return false;
+  }
+  return false;
+}
+
 // Whoever holds a player, or is throwing them, freezes when
 // somebody else's hit lands on that player, so a freeze doesn't tell the holder
 // from the hitter. Damage does, exactly. A hitbox deals its whole-number damage
@@ -7786,6 +8096,55 @@ function yoshiStarBesidePuff(frames, frameNumber, star, victimIndex, damage, sca
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, puff.owner, spawn.moveId),
     ].filter((f) => f !== null);
     return !factors.length || damageFitsExactly(damage, [1], factors, scale, false);
+  });
+}
+// puff-exact (SDS_NO_PUFF_EXACT=1 turns it off; OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", D,
+// its reading and adversary in .cache/debug/oracle/full/workflow/01 and 06, the synthesis, workflow/11, section 2,
+// "Blizzard puffs"): exact damage takes a Blizzard puff as a suspect, which it had no figure for (PROJECTILE_DAMAGES
+// holds only the Ice Shot for the climbers). Its figure by its age, as resolveViaHiddenPuff and yoshiStarBesidePuff
+// read a puff -- its script's 3, 2 and 1, the first two run as it is made, so 2 from the frame it is made and 1 from
+// age 3 (PUFF_ONE_AGE) -- at its owner's factor as it was made or now, halved on a held or thrown victim; within the
+// reach exact damage asks of any item (EXACT_ITEM_RADIUS, EXACT_VANISHED_ITEM_RADIUS for one gone on the frame), and
+// not one gone as its timer ran out (naturalExpiryThreshold). And held to the puff's survival, which the scratch lacked:
+// a puff is destroyed by its hit only where the hit's whole number, the item's xC34, is not 0 (ftColl_80077C60 and
+// Item_8026A294, itClimbersBlizzard_DmgDealt returning true; read at doldecomp/melee 2f8eab8 by the reader and its
+// adversary, measured on all 8 puff hits of walk 2962), so a puff still listed on the frame fits only where its hit
+// truncates to 0, and one gone only where it is 1 or more. Built for walk 2962 f3223 and f3230 (truth P2, the Ice
+// Climbers): a Marth a Jigglypuff was forward-throwing (239) took 0.91, freezing 3, from Nana's puffs 16 (age 0) and 17
+// (age 2), 2 x 0.91 x 0.5, each still listed after; the thrown branch asks exact damage first and no projectile rule,
+// and the throw pairing named the Jigglypuff. Both need the Blizzard at 0.91, which the rules-built stale table gives
+// only where held-hidden-puff has credited f3218 to Nana (the adversary's correction: blinded, the table holds 1.00
+// there otherwise), so this answers them only beside it. Tried in scratch as .cache/debug/oracle/full/g226/make-ra2.mjs
+// (G_PUFF_EXACT, without the survival test, and through PROJECTILE_DAMAGES, which every reader of it shared); there,
+// beside G_HELD_PUFF, four right answers of the game moved to exact damage, the same player each (f3234, f3235, f3254
+// and f3262). Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the other readings of the 21; this one alone over
+// the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 687 answers moved, every one to exact damage and to the same
+// player, none right before and wrong or open after -- 341 by the sidecars' harness and 341 by the older replays' (by
+// each, 272 labelled, 25 flinchless or off the gate and 44 broken), and five labelled hits of the second set, from the
+// item rule, the projectile rule or the pairing. Walk 2962's six -- f3223 and f3230 by both of the older replays'
+// harnesses, the sidecars' wrong to right, the pairing's P1 to P2, and f3234 by each, the projectile rule to exact
+// damage -- move under neither switch alone (.cache/debug/attr/attribution.txt) and under all fifteen, and under this
+// one with held-hidden-puff in the build's one-game runs, by both harnesses (.cache/debug/build/figures-b/runs/XY-2962
+// and pheld-hidden-puff,puff-exact-2962, with its -offgate). Made the default.
+// Checked one game at a time before it was measured (.cache/debug/build/figures-b/, as held-hidden-puff's note says): beside it, f3223 and
+// f3230 right and the same four moved to exact damage, the same player; alone f3235, f3254 and f3262 so. Beside it over
+// the six other games, every answer that moved -- 5 of walk 1314 (f465 to f484, four on a held fighter), 18 of walk
+// 166, 24 of walk 446, 1 of the second set's walk 66 and 4 of its walk 275 -- moved to exact damage from the pairing, the item
+// rule or projectile proximity, the same player, the record's; nothing turned wrong or open.
+function puffExactFits(frames, frameNumber, item, vanished, dist, damage, held, owner, playerIndices, characterByIndex) {
+  if (vanished && item.expirationTimer <= naturalExpiryThreshold(item)) return false;
+  if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) return false;
+  if (reflections(frames, frameNumber, item.spawnId, owner) > 0) return false;
+  const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+  if (!spawn || spawn.owner !== owner) return false;
+  const figure = frameNumber - spawn.frame >= PUFF_ONE_AGE ? 1 : PUFF_MADE_DAMAGE;
+  const factors = [
+    staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+  ].filter((f) => f !== null);
+  return factors.some((f) => {
+    const dealt = Math.fround(figure * f) * (held ? HELD_DAMAGE_SCALE : 1);
+    return Math.abs(dealt - damage) <= EXACT_DAMAGE_TOLERANCE && (vanished ? Math.trunc(dealt) >= 1 : Math.trunc(dealt) === 0);
   });
 }
 // Four items' figures the table had none for, each read off the disc (scripts/read-item-scripts.mjs) and its item code
@@ -8548,7 +8907,8 @@ function bombFigure(characterName, typeId) {
 // A thrown or dropped bomb lands unstaled; its callers add 1 to the factors they read it at.
 // And a bomb held (state 0) and thrown on the frame it lands, at its thrower's speed (throwSpeedOf), thrown too.
 const BOMB_HELD = 0;
-function ownBombOnHeld(frames, frameNumber, victimIndex) {
+// `playerIndices` and `characterByIndex` are read only under own-bomb-now (ownBombNow, below), for the bomb's factor.
+function ownBombOnHeld(frames, frameNumber, victimIndex, playerIndices = null, characterByIndex = null) {
   const now = frames[frameNumber]?.players[victimIndex]?.post;
   const before = frames[frameNumber - 1]?.players[victimIndex]?.post;
   if (!now || !before || !(hitDamage(now, before) > 0)) return false;
@@ -8557,6 +8917,7 @@ function ownBombOnHeld(frames, frameNumber, victimIndex) {
   // A bomb's hit freezes its victim, where a throw's release, landing on a held fighter as often, freezes nobody.
   if (!freshHitlag(now, before)) return false;
   const damage = hitDamage(now, before);
+  if (process.env.SDS_NO_OWN_BOMB_NOW !== "1" && playerIndices && ownBombNow(frames, frameNumber, victimIndex, before, damage, playerIndices, characterByIndex)) return true;
   return (frames[frameNumber - 1].items ?? []).some((item) => {
     if (BOMB_CONTACT[item.typeId] == null || item.owner !== victimIndex || item.state !== BOMB_EXPLODING) return false;
     // The explosion's hitbox is out on its own frames only: a Link's made on its frame 0 and cleared on 6, a Young Link's
@@ -8567,6 +8928,42 @@ function ownBombOnHeld(frames, frameNumber, victimIndex) {
     if (Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY) > 20) return false;
     const figure = item.typeId === LINK_BOMB ? PROJECTILE_DAMAGES.Link[LINK_BOMB][0] : 2;
     return Math.abs(Math.fround(figure * HELD_DAMAGE_SCALE) - damage) <= EXACT_DAMAGE_TOLERANCE;
+  });
+}
+// A held or thrown fighter's own bomb going off on the frame itself (own-bomb-now; SDS_NO_OWN_BOMB_NOW=1 turns it off):
+// first listed exploding on the frame -- state 5, its explosion's timer at 80, not exploding on the frame before -- where
+// ownBombOnHeld reads the frame before's items alone, so a bomb that explodes and lands on the one frame was missed.
+// That a bomb's state changes before the frame's hits are checked is inferred from the one hit below, not traced (the
+// bomb's timer runs out in its Anim, proc priority 1, ahead of the collisions; the timer's explosion as bombDroppedFactors
+// reads it, a reading of it/kinds/itlinkbomb.c at doldecomp/melee 598987c). Every other test as ownBombOnHeld's: the
+// victim held or thrown and frozen afresh (asked by ownBombOnHeld before this), the bomb theirs, within 20 units of them
+// the frame before, the explosion's hitbox out -- its age 0 here, so a Link's bomb alone: a Link's explosion makes its 4
+// on its frame 0, a Young Link's its first 2 on its frame 2 (PlLk.dat, PlCl.dat article 0, description 2, as
+// bombExplosionSpent reads them), so a Young Link's explosion cannot land on the frame it first shows (the review of 6
+// Nov 2026 narrowed it so; the build had taken a Young Link's at age 0 too, its 2 halved). Its figure is the
+// explosion's 4 at the bomb's own factor, halved: a bomb knocked out of its holder's hand by its drop's
+// (bombDroppedFactors), any other by its spawn's, the factor as the queue stood when it was made and as it stands on
+// the frame, as exact damage reads an item's -- not unstaled, as ownBombOnHeld reads it (OUTSTANDING.md 2e, "The full
+// run's 25 wrong, read -- not built", and the synthesis, .cache/debug/oracle/full/workflow/11, its section 2). Built for
+// walk 1638 f3614: a Link let go of his bomb himself as he fell, so it carries no drop record (the synthesis's
+// correction), and held by a Mewtwo's grab took its explosion's 4 at factor 1, halved, 2.00, on the frame it first shows
+// exploding (truth P0, the bomb's owner, the victim himself). Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the
+// other readings of the 21; this one alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 2 answers
+// moved, f3614 by both harnesses -- the sidecars' wrong to right, the pairing's P1 to P0 as his own item -- and none
+// turned wrong or open. Made the default.
+function ownBombNow(frames, frameNumber, victimIndex, before, damage, playerIndices, characterByIndex) {
+  const earlier = frames[frameNumber - 1].items ?? [];
+  return (frames[frameNumber].items ?? []).some((item) => {
+    if (item.typeId !== LINK_BOMB || item.owner !== victimIndex || item.state !== BOMB_EXPLODING || item.expirationTimer !== BOMB_EXPLOSION_TIMER) return false;
+    if (earlier.some((was) => was.spawnId === item.spawnId && was.state === BOMB_EXPLODING)) return false;
+    if (Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY) > 20) return false;
+    const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+    if (!spawn) return false;
+    const factors = bombDroppedFactors(frames, frameNumber, item, spawn, playerIndices, characterByIndex) ?? [
+      staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, item.owner, spawn.moveId),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, item.owner, spawn.moveId),
+    ].filter((f) => f !== null);
+    return damageFitsExactly(damage, [PROJECTILE_DAMAGES.Link[LINK_BOMB][0]], factors, HELD_DAMAGE_SCALE, false);
   });
 }
 // A bomb knocked out of its holder's hand by a hit carries the holder's move and attack instance from then
@@ -8921,7 +9318,9 @@ function thrownByAnother(frame, otherIdx, victimIndex, playerIndices) {
   return playerIndices.some((i) => i !== victimIndex && i !== otherIdx && frame.players[i]?.post?.actionStateId === THROW_STATES[slot]);
 }
 
-function hitboxDamages(characterName, state) {
+// withRelease false leaves out the throw's release figure, unless a hitbox of the move deals the same figure (asked only
+// under release-let-go, releaseLetGo below; every other caller takes the default).
+function hitboxDamages(characterName, state, withRelease = true) {
   if (state === PUMMEL_STATE) {
     const range = getPummelDamageRange(characterName);
     return range ? [...new Set([range.min, range.max])] : [];
@@ -8942,7 +9341,7 @@ function hitboxDamages(characterName, state) {
   // meant never asking it about one. A state with nothing to release still
   // answers null.
   const release = getThrowReleaseDamage(characterName, state);
-  if (release) damages.add(release);
+  if (release && withRelease) damages.add(release);
   return [...damages];
 }
 
@@ -8951,8 +9350,8 @@ function hitboxDamages(characterName, state) {
  * (sideForBoxes), to those whose hitbox can hit it; where no window is out on the frame, the damages a hitbox that can
  * hit it deals somewhere in the move, and every damage no window carries (a release, a vendored figure).
  */
-function hitboxDamagesOn(characterName, state, counter, side = null) {
-  const damages = hitboxDamages(characterName, state);
+function hitboxDamagesOn(characterName, state, counter, side = null, withRelease = true) {
+  const damages = hitboxDamages(characterName, state, withRelease);
   const on = damages.length ? damagesOutOn(characterName, state, counter, side) : null;
   if (!on) {
     if (!side) return damages;
@@ -8960,8 +9359,29 @@ function hitboxDamagesOn(characterName, state, counter, side = null) {
     return damages.filter((d) => !windows.some((w) => w.damage === d) || windows.some((w) => w.damage === d && hitboxReaches(w, side)));
   }
   const release = getThrowReleaseDamage(characterName, state);
-  return [...new Set(release ? [...on.out, release] : on.out)];
+  return [...new Set(release && withRelease ? [...on.out, release] : on.out)];
 }
+
+// A throw's release figure offered by exact damage only where the throw has let go by the frame (throwLetGo not false),
+// in the hitbox loop's figures (hitboxDamagesOn's release append) and in the thrown-pair branch for a thrower unhurt on
+// the frame (resolveViaExactDamage). The release is dealt in the thrower's animation update on the frame its script
+// runs command 20 with index 0 (ftCo_800DD724, ftCo_Throw.c at 79b13a3; throwLetGo has the reading), so before that
+// frame no hit of the release's figure is the release's; a hitbox out of the same figure stays offered. Read by the
+// full run's readers (OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", its E; the reading and its
+// adversary's verdict in .cache/debug/oracle/full/workflow/05 and 08, the scratch GT_RELEASE_LETGO in
+// .cache/debug/oracle/full/gthrown/ra.mjs): 20220602T164918 (walk 4238) f2857, a Fox up-thrown by a Captain Falcon
+// at 221@14 took a Jigglypuff's forward aerial, 7 x 0.86 halved, 3.0100021, the record naming her; exact damage
+// offered the Falcon's release, 3, four frames before his throw lets go on its frame 15 (src/data/throw-release.json,
+// seen on f2861), 0.0100021 off inside EXACT_DAMAGE_TOLERANCE's 0.011, and the tie left the hit to the pairing, which
+// named the Falcon. A throw whose let-go cannot be told (throwLetGo null: no release frame, no rate) is offered its
+// release as before. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the other readings of the 21; this one alone
+// over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 30 answers moved -- f2857 by both of the older
+// replays' harnesses, the sidecars' wrong to right, the pairing's P2 to P1 by exact damage; 12 where exact damage, its
+// release fit gone, no longer answers and the item-owner rule (10: three 3.16+, one the second set's, three by each of
+// the older replays' two harnesses) or the contested signature (2, one by each) names the same player; and 16 where,
+// the tie the release made gone, exact damage answers what move timing, the pairing or the thrown rule had, the same
+// player -- none turned wrong or open. Made the default; SDS_NO_RELEASE_LET_GO=1 turns it off.
+const releaseLetGo = () => process.env.SDS_NO_RELEASE_LET_GO !== "1";
 
 // A player on Donkey Kong's shoulders or thrown from them is held as much as
 // a grabbed one — the decomp's common motion states name them ShoulderedWait,
@@ -9183,6 +9603,22 @@ function tradeReach(frames, frameNumber, victimIndex, playerIndices, characterBy
 // reading x128 0.5 and x1A4 1.5; re-run 29 Oct 2026, the same), which scripts/read-ftcommondata.mjs does not print.
 const HITLAG_CAP = 20;
 
+// Luigi's taunt, AppealR (264), whose script makes a 1 on its frame 45 (appeal-hitbox; SDS_NO_APPEAL_HITBOX=1 turns it
+// off, here and in src/framedata.mjs). Its hitbox, read off the disc, and why 264 alone, are in src/framedata.mjs beside
+// APPEAL_SUBACTIONS, where the same switch lets the lookups see it. The taunt's move id is 1 (src/data/move-ids.json,
+// staleMoves.moveIdOf), which exact damage passes over as no move -- and 1 does not stale (staleFactor returns 1 for
+// it; ft_80089118 pushes no id 1, src/staleMoves.mjs) -- so the taunt is let through there at factor 1. OUTSTANDING.md
+// 2e, "The full run's 25 wrong, read -- not built", its class D: walk 3161 f7207, a Luigi's taunt's 1 halved on a held
+// Bowser, 0.50 (truth P2), answered P3 by the pairing. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the other
+// readings of the 21; this one alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 6 answers moved --
+// f7207 by both of the older replays' harnesses, the sidecars' wrong to right, the pairing's P3 to P2 by move timing,
+// which the lookups' hitbox lets see the taunt out; and four labelled hits, two by each, the freeze rule to exact
+// damage, the same player -- none turned wrong or open. Made the default.
+const LUIGI_APPEAL_STATE = 264;
+function appealHitbox(characterName, state) {
+  return process.env.SDS_NO_APPEAL_HITBOX !== "1" && characterName === "Luigi" && state === LUIGI_APPEAL_STATE;
+}
+
 function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, characterByIndex, { allowCharge = true, requireHitFrame = false } = {}) {
   const now = frames?.[frameNumber]?.players[victimIndex]?.post;
   const before = frames?.[frameNumber - 1]?.players[victimIndex]?.post;
@@ -9294,7 +9730,8 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     const at = stateFrame === frameNumber ? other : was;
     const state = at.actionStateId;
     const moveId = moveIdOf(info.name, state);
-    if (moveId === null || moveId === 1) continue;
+    // A Luigi's taunt let through under appeal-hitbox (appealHitbox, above).
+    if (moveId === null || (moveId === 1 && !appealHitbox(info.name, state))) continue;
     // Where nothing else spoke for the hit, a freeze and the damage alone are
     // thin: a Marth mid-swing beside a Falco took a Fox's drill for 3.00 that
     // way. So there the move has to be on an active frame of its own, as move
@@ -9318,7 +9755,9 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     if (requireHitFrame && (!freshHitlag(now, before) || !onHitFrame)) continue;
     const reach = Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0, tradeReach(frames, frameNumber, victimIndex, playerIndices, characterByIndex, group, other, was, otherIdx));
     if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reach) continue;
-    let damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at), side);
+    // A throw's release figure left out before the throw lets go, under release-let-go (releaseLetGo, above).
+    const releaseNotYet = releaseLetGo() && throwLetGo(frames, frameNumber, otherIdx, info.name, group) === false;
+    let damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at), side, !releaseNotYet);
     if (rearm) damages = rearm;
     const travel = stateFrame === frameNumber - 1 ? firefoxTravelAfter(info.name, at) : null;
     if (travel) damages = [...damages, ...travel];
@@ -9473,6 +9912,9 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         const transfer = getHoldTransfer(info.name, was.actionStateId);
         if (transfer && damage > Math.max(...transfer.damages) + 0.01) continue;
       }
+      // Not before an unhurt thrower's throw lets go, under release-let-go (releaseLetGo, above); a hurt one is read by
+      // the transfer gate just above, as it always has been.
+      if (releaseLetGo() && !(throwerNow && hitDamage(throwerNow, was) > 0) && throwLetGo(frames, frameNumber, otherIdx, info.name) === false) continue;
       const release = getThrowReleaseDamage(info.name, was.actionStateId);
       const moveId = moveIdOf(info.name, was.actionStateId);
       if (release === null || moveId === null) continue;
@@ -9693,6 +10135,12 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
         if (dist > (vanished ? EXACT_VANISHED_ITEM_RADIUS : EXACT_ITEM_RADIUS)) continue;
         const exact = projectileExactDamage(frames, frameNumber, item, playerIndices, characterByIndex);
         if (exact !== null && damageFitsExactly(damage, [exact], [1], held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
+        continue;
+      }
+      // A Blizzard puff by its age, listed only where its hit left it standing (puffExactFits; puff-exact,
+      // SDS_NO_PUFF_EXACT=1 turning it off).
+      if (process.env.SDS_NO_PUFF_EXACT !== "1" && info.name === "Ice Climbers" && item.typeId === BLIZZARD_PUFF_ITEM) {
+        if (puffExactFits(frames, frameNumber, item, vanished, dist, damage, held, owner, playerIndices, characterByIndex)) fits.add(owner);
         continue;
       }
       const boomerang = boomerangOn() && BOOMERANG_DAMAGE[item.typeId] && (info.name === "Link" || info.name === "Young Link");
@@ -10489,8 +10937,32 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       if (far && (!soleHitboxTipOn() || k !== 0)) continue;
       const moveId = moveIdOf(info.name, past.actionStateId);
       if (moveId === null || moveId === 1) continue;
-      const damages = hitboxDamagesOn(info.name, past.actionStateId, past.actionStateCounter, side);
+      let damages = hitboxDamagesOn(info.name, past.actionStateId, past.actionStateCounter, side);
       if (!damages.length) continue;
+      // A Jigglypuff's Rollout tipping at its computed figure (rollout-tip-figure; SDS_NO_ROLLOUT_TIP_FIGURE=1 turns it off).
+      // The Rollout's hitbox damage is written as it rolls, (s32)(3 x (2 + |ground speed|)), at least 1, through
+      // ftColl_8007ABD0 (ftPr_SpecialS_8013D8E4, ftpurinspecialn.c at doldecomp/melee 79b13a3; its 3 and 2 PlPr.dat's
+      // ext_attr, OUTSTANDING.md 2e, "Damage the hitbox tables do not carry"), which computedSpecialDamages reads off the
+      // posts either side of the read -- where hitboxDamagesOn gives the disc's placeholder 10. So a Rollout's tip was
+      // fitted at half the 10, never at half its figure. Read here only where the disc has the Rollout's hitbox out on
+      // the read and reaching the victim's side (the damages above not empty), the figure in the 10's place. OUTSTANDING.md
+      // 2e, "The full run's 25 wrong, read -- not built", its class D, and the reading and verdict in
+      // .cache/debug/oracle/full/workflow/ (07, its adversary tracing the tip end to end at 79b13a3): walk 1217 f5169, a
+      // shielding Falcon taking 9.00 as his freeze ran out, a Rollout's tip on f5163 at (s32)(3 x (2 + 4.1999998)) = 18,
+      // halved, his freeze of 9 on the shield standing on 18 alone (truth P0, the Jigglypuff; answered P1 by move timing,
+      // a Ganondorf whose back aerial cannot make 9). Asked by all three callers: the phantom exact-damage rule and the
+      // phantom timer, which answer it; and resolveViaUnlistedShotTip, which reads a fit as a veto -- but a Rollout fit
+      // here needs the Jigglypuff on a hit frame or connected at one of these same reads, phantomCandidateReads', and that
+      // rule's own loop over the candidates already returns null for any such candidate with a move (moveId not 1), so its
+      // answer cannot move. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the other readings of the 21; this one
+      // alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 6 answers moved, three hits by both of the
+      // older replays' harnesses -- f5169, the sidecars' flinchless hit wrong to right, move timing's P1 to the phantom
+      // timer's P0; a labelled hit from move timing to exact damage and a flinchless one from the contested signature to
+      // exact damage, the same player each -- and none turned wrong or open. Made the default.
+      if (process.env.SDS_NO_ROLLOUT_TIP_FIGURE !== "1" && info.name === "Jigglypuff" && ROLLOUT_STATES.includes(past.actionStateId)) {
+        const computed = computedSpecialDamages({ damage: damages[0] }, { attackerName: info.name, state: past.actionStateId, attackerPosts: [frames[start - k]?.players[otherIdx]?.post, frames[start - k - 1]?.players[otherIdx]?.post].filter(Boolean) });
+        if (computed.length) damages = computed;
+      }
       const holding = inRange(past.actionStateId, GRABBING_RANGE);
       const factors = [
         staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId),
@@ -12916,7 +13388,7 @@ function resolveViaTwoBlasterShots(frames, frameNumber, victimIndex, playerIndic
   return pair ? { index: pair.credit, method: "two-blaster-shots" } : null;
 }
 
-function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, heldBy = null) {
+function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, heldBy = null, dive = false) {
   if (process.env.SDS_NO_TWO_SOURCE_SPLIT === "1") return null;
   const frame = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
@@ -12986,6 +13458,11 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     const hWas = prev.players[holder]?.post;
     const hName = infoFor(characterByIndex?.get(holder))?.name;
     if (!hNow || !hWas || !hName || hitDamage(hNow, hWas) > 0.001 || throwLetGo(frames, frameNumber, holder, hName)) return null;
+  } else if (dive && heldBy != null) {
+    // dive-split (the CaptureCaptain branch's note, at its call): a victim caught in a dive on both frames, its diver in
+    // SpecialHiCatch, the holder of the split -- every hit halved but the diver's, as on a held one.
+    if (vWas.actionStateId !== CAPTURE_CAPTAIN || vNow.actionStateId !== CAPTURE_CAPTAIN || frame.players[heldBy]?.post?.actionStateId !== FALCON_DIVE_HOLD_STATE) return null;
+    holder = heldBy;
   } else if (heldBy != null) {
     // A held victim, asked from the held branch with its one holder (SDS_NO_SPLIT_HELD, there): every hit halved but
     // the holder's, as on a thrown one, and the heldOrThrown guard below passed by. Asked without a holder -- as the
@@ -13043,7 +13520,16 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     // A held victim's holder, frozen with the hits on the fighter they hold, is a source only on their pummel's hit
     // frame (heldBy, the held branch's split): the pummel's state, its loop frame in getPummelHitFrame's window, as
     // disambiguateByPummelHitFrame reads it (pummelThatLanded's reach and connect tests are not asked).
-    if (heldBy != null && j === heldBy) {
+    // dive-split: the diver a source only on a window of SpecialHiCatch's own hitbox out on the frame, read off the disc
+    // tables (getMoveDamageWindows; a Ganondorf's 1 on counters 2, 6, 10 and 14, a Captain Falcon's 5 on 1-2), at the
+    // counter the window filter below reads -- not by that filter, which keeps every hitbox where none is out.
+    if (dive && j === heldBy) {
+      if (state !== FALCON_DIVE_HOLD_STATE) continue;
+      const diveWindows = getMoveDamageWindows(info.name, FALCON_DIVE_HOLD_STATE);
+      if (!diveWindows?.totalFrames) continue;
+      const at = (fromBefore ? counterOneFrameOn(was) : now.actionStateCounter) % diveWindows.totalFrames;
+      if (!diveWindows.windows.some((w) => at >= w.start && at <= (w.end ?? diveWindows.totalFrames - 1))) continue;
+    } else if (heldBy != null && j === heldBy) {
       const hitFrame = getPummelHitFrame(info.name);
       const loopFrame = hitFrame ? now.actionStateCounter % hitFrame.totalFrames : -1;
       if (now.actionStateId !== PUMMEL_STATE || !hitFrame || loopFrame < hitFrame.start || loopFrame > hitFrame.end) continue;
@@ -13381,6 +13867,8 @@ function resolveViaHiddenPuff(frames, frameNumber, victimIndex, playerIndices, c
   const damage = hitDamage(now, before);
   if (!(damage > 0.001) || hitlagForWhole(Math.trunc(damage) || 1, false, freezeCrouched(now, before)) !== now.hitlagRemaining) return null;
   const move = moveIdOf("Ice Climbers", BLIZZARD_STATES[0]);
+  // held-hidden-puff (heldHiddenPuffFits, below): a held or thrown victim's puff halved, and only where it is spent.
+  const heldPuff = heldHiddenPuff() && heldHiddenPuffVictim(now, before);
   const fits = playerIndices.filter((c) => {
     if (c === victimIndex || infoFor(characterByIndex?.get(c))?.name !== "Ice Climbers") return false;
     const puffing = ["players", "followers"].some((group) => {
@@ -13395,9 +13883,59 @@ function resolveViaHiddenPuff(frames, frameNumber, victimIndex, playerIndices, c
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, c, move),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, c, move, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
     ].filter((f) => f != null);
+    if (heldPuff) return factors.some((f) => heldHiddenPuffFits(f, damage) || (!heldHiddenPuffHeldAtHit(now) && Math.abs(Math.fround(PUFF_MADE_DAMAGE * f) - damage) <= EXACT_DAMAGE_TOLERANCE));
     return factors.some((f) => Math.abs(Math.fround(PUFF_MADE_DAMAGE * f) - damage) <= EXACT_DAMAGE_TOLERANCE);
   });
   return fits.length === 1 && spawnIdUnshownAt(frames, frameNumber) ? { index: fits[0], method: "hidden-puff" } : null;
+}
+// held-hidden-puff (SDS_NO_HELD_HIDDEN_PUFF=1 turns it off, here and in the held branch; OUTSTANDING.md 2e, "The full
+// run's 25 wrong, read -- not built", D, its reading and adversary in .cache/debug/oracle/full/workflow/01 and 06, the synthesis, workflow/11,
+// section 2, "Blizzard puffs"): a puff made and spent on one frame on a fighter held or being thrown. ftColl_80077C60
+// scales a hit by x128, 0.5 off the disc, where the victim's victim_gobj is set and x221B_b5 is clear, and sets the
+// item's xC34 to the whole number of the scaled, staled damage; Item_8026A294 runs the item's dmg_dealt only where xC34
+// (or xC4C) is not 0, and the puff's, itClimbersBlizzard_DmgDealt, returns true, which destroys it (read at doldecomp/melee
+// 2f8eab8 by the reader and its adversary; the adversary read the grab proc, priority 12, running before the attack
+// procs, 13, fighter.c, so a fighter caught on the frame is held when the puff lands). So on a held victim a puff's 2
+// lands halved, and is destroyed unseen only where that truncates to 1 or more -- a fresh puff's 2 x 1.00 x 0.5 = 1.00
+// gone, a staled one's 2 x 0.91 x 0.5 = 0.91 left listed (measured on all 8 puff hits of walk 2962 by the reader and
+// the adversary) -- and resolveViaHiddenPuff, which read every puff unhalved, is asked in the held branch too, before
+// the pairing. Held here as the other rules hold a victim (HELD_RANGE then or now, or a thrown state the frame before),
+// the holder, whom x221B_b5 leaves unhalved, being no victim of this test. Built for walk 2962 f3218 (truth P2, the Ice
+// Climbers): a Marth caught on the frame (18 -> 226) by a Jigglypuff took 1.00, freezing 3, Nana in her Blizzard
+// (357@16) 14.6 units off, spawn id 15 in no item list, and the pairing named the Jigglypuff. Its spawn-id gap test is
+// passed too by puffs destroyed on a shield (itClimbersBlizzard_HitShield returns true): ids 20 and 21 of that game,
+// the adversary's finding, a cost this does not guard. Tried in scratch as .cache/debug/oracle/full/g226/make-ra2.mjs
+// (G_HELD_PUFF). Its sibling puff-exact reads the puffs that stay listed. Built 6 Nov 2026. Measured (arm f1, 6 Nov
+// 2026, with the other readings of the 21; this one alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt):
+// 8 answers moved, four broken hits by both of the older replays' harnesses, the pairing to this rule -- f3218, the
+// sidecars' wrong to right, P1 to P2, and three the same player -- and none turned wrong or open; with puff-exact it
+// moves walk 2962's six more, which neither moves alone (puff-exact's note). Made the default.
+// Checked one game at a time before it was measured (.cache/debug/build/figures-b/: shapes.mjs, puff-*.txt, runs/): alone, f3218 right and
+// nothing else of walk 2962 moved; over walks 166, 446 and 1314 and the second set's 66, 275 and 276, where a puff hits
+// a held victim or lies near a hurt one, it moved walk 166 f2793 and f6754 (1.00 on a fighter caught on the frame, the
+// Climbers' own hold) from the pairing, the same player, the record's; nothing else. No hidden puff on a victim already
+// thrown shows in the 115 Ice Climbers games, so the thrown branch does not ask it.
+// The review of 6 Nov 2026: the held test above is exact damage's, which also takes a victim held or thrown only the
+// frame before, or let go on the frame (CaptureCut, CaptureJump); one let go before the frame's hits are checked -- a
+// throw's release runs in Fighter_procAnim, ahead of the collisions (CLAUDE.md's "Measuring" note on the release frame)
+// -- is no longer held when the puff lands, and takes its 2 unhalved. Refusing the unhalved fit there would take away
+// answers the shipped rule gives, so the unhalved fit stands beside the halved one wherever the victim is not in a
+// capture state (HELD_LINKED) or a Thrown state on the frame itself (heldHiddenPuffHeldAtHit). That the hold has ended
+// before the hits on those frames is inferred, not traced for each way out of a hold; no shipped hidden-puff answer of
+// the 13 hits the baselines answer by hidden-puff is on such a victim, nor held at all (.cache/debug/build/figures-b/
+// review/hp-states.mjs and hp-states.txt, every victim free or tumbling on both frames), so it moves none of them.
+function heldHiddenPuff() {
+  return process.env.SDS_NO_HELD_HIDDEN_PUFF !== "1";
+}
+function heldHiddenPuffVictim(now, before) {
+  return inRange(before.actionStateId, HELD_RANGE) || inRange(now.actionStateId, HELD_RANGE) || THROWN_STATES.includes(before.actionStateId);
+}
+function heldHiddenPuffHeldAtHit(now) {
+  return inRange(now.actionStateId, HELD_LINKED) || THROWN_STATES.includes(now.actionStateId);
+}
+function heldHiddenPuffFits(factor, damage) {
+  const dealt = Math.fround(PUFF_MADE_DAMAGE * factor) * HELD_DAMAGE_SCALE;
+  return Math.trunc(dealt) >= 1 && Math.abs(dealt - damage) <= EXACT_DAMAGE_TOLERANCE;
 }
 
 // A hidden puff's tip (on by default; SDS_NO_PUFF_TIP=1 turns it off; a hypothesis, one hit). A puff made and gone on
@@ -14351,7 +14889,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
   // sets): f45, f48 and f51 fixed, and no other answer changed anywhere. Measured first without the freeze and the
   // explosion's frames (.cache/full-obic): the three fixed, and a right answer turned wrong -- 20220718T184513 f5531, a
   // throw's release of 2 beside the victim's own bomb long past its hitbox, unfrozen. SDS_NO_OWN_BOMB_HELD=1 turns it off.
-  if (process.env.SDS_NO_OWN_BOMB_HELD !== "1" && frames && ownBombOnHeld(frames, frameNumber, victimIndex)) return { index: victimIndex, method: "own-item" };
+  if (process.env.SDS_NO_OWN_BOMB_HELD !== "1" && frames && ownBombOnHeld(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) return { index: victimIndex, method: "own-item" };
   // A Donkey Kong's own 10 as the fighter he carries mashes free (resolveViaCargoBreakout; SDS_NO_CARGO_BREAKOUT=1
   // turns it off): ahead of the raw lastHitBy and the instance record, neither of which the breakout writes on him --
   // ahead of the raw one by the decomp's reading alone, no breakout in either collection having a stale name there (its
@@ -14484,7 +15022,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
       // against 3.00 in the first of those -- and the game credits whoever
       // threw them. Asked here, ahead of the pairing that would otherwise
       // credit whoever is holding the victim.
-      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices));
+      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices, null, false, characterByIndex));
       // The three rules the general path still asks that these branches do not
       // -- projectile proximity, the reciprocal trade and the attacker freeze
       // -- were each tried here and none of them earns a place, which is worth
@@ -14504,6 +15042,41 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
       // A held victim can certainly be hit by a projectile; the measurement
       // says this rule cannot tell when well enough to be worth it.
     if (byItem) return byItem;
+    // held-split-arrived, (B) of OUTSTANDING.md 2e, "Six hits on a fighter held on the ground", its arrival test read
+    // at the window's first frame for a window of any length ("The full run's 25 wrong, read -- not built", H3, and the
+    // synthesis, .cache/debug/oracle/full/workflow/11, section 2): where the one holder arrived at their pummel's window
+    // on this frame (heldPummelPhase, "arrived": the hitbox made now, so it lands now) and pummelThatLanded stood down,
+    // the held split, below, is asked here, ahead of move timing. Two hits on a held fighter are credited by the
+    // strictly larger knockback, d the hitbox's whole damage unhalved and unstaled, p (s32)x1830 + x1838
+    // (ftColl_8007A06C, the d set in ftColl_8007ABD0; read at doldecomp/melee 79b13a3 and 2f8eab8), and move timing,
+    // asked first, keeps both as candidates and picks one by proximity. Built for walk 570 f11339, f11716, f11889 and
+    // f11942: a Marth's pummel arriving at 217@6, 3 x 0.55 = 1.65, and a Pikachu's jab, fround(2 x 0.55) x 0.5 = 0.55,
+    // the jab's 0.14p + 16 above the pummel's fixed 40.4 from 174.3% (truth P2, answered P3 by move timing, the holder
+    // 9.5 units against 17.0); its two other two-hit frames, f10849 and f10983, below the crossover, the holder's (P3).
+    // Over the census's (b), 12 frames over the sidecars and one on each 3.16+ set, the record credits as the larger
+    // knockback does, four exact ties to the lower port (2e's "The census, run"). The census's (b) took single-frame
+    // windows only; on a longer one the arrival is this test's own reading, tested on none of the 25. Not for the Ice
+    // Climbers with a Nana on the frame (heldPummelPhase), the split reading Popo alone. Off with SDS_NO_SPLIT_HELD=1 as
+    // the held split is. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the other readings of the 21; this one
+    // alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 56 answers moved -- walk 570's four by both
+    // of the older replays' harnesses, the sidecars' wrong to right, move timing's P3 to P2; 23 other hits by each of
+    // those two harnesses, 18 the held split's own answer (15 broken, 3 labelled) asked here first and 5 move timing's,
+    // the same player; one 3.16+ broken hit of the held split's and one labelled hit of the second set's from move
+    // timing, the same player -- and none turned wrong or open. Made the default; SDS_NO_HELD_SPLIT_ARRIVED=1 turns it
+    // off.
+    // Checked one game at a time before it was measured (.cache/debug/build/held-a-b/, as held-pummel-stood's note in resolveViaMoveHitFrame
+    // says): walk 570's four right and its two others kept, and over the census's (b) games and two with a longer window
+    // (walks 397, 525, 542, 1016, 1687, 3133, 3492, 4336, 4579, 4611 and 5060, the main set's 1770, the second set's
+    // 244) every answer that moved moved here from move timing or the held split below, the same player, the four exact
+    // ties among them; nothing turned wrong.
+    if (frames && process.env.SDS_NO_HELD_SPLIT_ARRIVED !== "1" && pummeler === null && process.env.SDS_NO_SPLIT_HELD !== "1") {
+      const holders = others.filter((i) => inRange(prevFrame?.players[i]?.post?.actionStateId ?? -1, GRABBING_RANGE) && inRange(frame.players[i]?.post?.actionStateId ?? -1, GRABBING_RANGE));
+      if (holders.length === 1 && heldPummelPhase(frames, frameNumber, victimIndex, holders[0], characterByIndex)?.phase === "arrived") {
+        const split = resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, holders[0]);
+        const arrivedSplit = split ? allow({ ...split, method: "held-split-arrived" }) : null;
+        if (arrivedSplit) return arrivedSplit;
+      }
+    }
     const struck = resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
     if (struck) return struck;
     if (frames) {
@@ -14579,8 +15152,29 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
         if (heldSplit) return heldSplit;
       }
     }
+    // held-sole-freeze: the one fighter whose freeze has nothing else to have come from, past the reach, the holder's
+    // shared freeze and hookshot passed over (soleFreezePassesHolder, beside resolveViaSoleFreeze, for what it reads and
+    // the hits it was built for). Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the other readings of the 21; this
+    // one alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 7 answers moved -- walk 4290 f4164 and
+    // walk 1189 f3978 by both of the older replays' harnesses, the sidecars' wrong to right, the pairing's P1 and P3 to
+    // P0; and two of held landing's answers, asked after this, one by both of those harnesses and one 3.16+ labelled hit,
+    // taken here, the same player -- none turned wrong or open. Made the default; SDS_NO_HELD_SOLE_FREEZE=1 turns it off.
+    if (frames && process.env.SDS_NO_HELD_SOLE_FREEZE !== "1") {
+      const sole = resolveViaSoleFreeze(frames, frameNumber, victimIndex, playerIndices, characterByIndex, true);
+      const heldSole = sole ? allow({ ...sole, method: "held-sole-freeze" }) : null;
+      if (heldSole) return heldSole;
+    }
     const heldLanding = frames ? allow(resolveViaHeldLanding(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) : null;
     if (heldLanding) return heldLanding;
+    // held-hidden-puff: a Blizzard puff made and spent on the held fighter, halved (heldHiddenPuffFits, beside
+    // resolveViaHiddenPuff, for what it reads and the hit it was built for) -- before the pairing would give it the holder.
+    // Built 6 Nov 2026, measured (arm f1) and made the default the same day (its note there has its numbers);
+    // SDS_NO_HELD_HIDDEN_PUFF=1 turns it off.
+    if (frames && heldHiddenPuff()) {
+      const puff = resolveViaHiddenPuff(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
+      const heldPuff = puff ? allow({ ...puff, method: "held-hidden-puff" }) : null;
+      if (heldPuff) return heldPuff;
+    }
     let candidates = others.filter((otherIdx) => {
       const other = frame.players[otherIdx]?.post;
       return other && inRange(other.actionStateId, GRABBING_RANGE);
@@ -14679,7 +15273,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
       // against 3.00 in the first of those -- and the game credits whoever
       // threw them. Asked here, ahead of the pairing that would otherwise
       // credit whoever is holding the victim.
-      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices));
+      allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices, null, false, characterByIndex));
       // The three rules the general path still asks that these branches do not
       // -- projectile proximity, the reciprocal trade and the attacker freeze
       // -- were each tried here and none of them earns a place, which is worth
@@ -14699,6 +15293,38 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
       // A held victim can certainly be hit by a projectile; the measurement
       // says this rule cannot tell when well enough to be worth it.
       if (byItem) return byItem;
+      // held-half-thrown (OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", H4; the reading and its
+      // adversary, .cache/debug/oracle/full/workflow/05 and 08; the synthesis, workflow/11, section 2, "Held half"): one
+      // hitbox on two fighters, halved on the thrown one, as resolveViaHeldHalf reads it on a held one -- asked here, after
+      // the item rules and ahead of move timing, with a victim in a thrown state on the frame before let in (its
+      // `thrown`). Every hit on a held or thrown fighter but the holder's is halved (inlineB3, ftcoll.c, the earlier
+      // readers'); the thrower is no fit, in 219-222, inside GRABBING_RANGE. Built for walk 4262 f11566 (truth P1): a
+      // Link in ThrownB under a Jigglypuff's back throw took 3.50, a Marth's Counter (370@4, four 7s on frames 3-9 on the
+      // disc) having taken the other Marth for 7.00 unhalved, the counterattacker frozen afresh 0 -> 5 unhurt, his
+      // lastAttackLanded turning 10 -> 21, 30.55 units from the Link -- past the 30 move timing allows a move with no
+      // reach entry (move-reach.json has no Marth 370 or 372) -- so move timing named the other Marth (P3), 12.4 off,
+      // whose figures cannot make 3.50. That the shape credits on a thrown victim as on a held one is this reading's,
+      // on one frame; the 116 of 116 at resolveViaHeldHalf are held victims only. Tried in scratch as
+      // .cache/debug/oracle/full/gthrown/ra.mjs (GT_HALF_THROWN), nothing else of the four games read there moving. Off
+      // with SDS_NO_HELD_HALF=1 as held-half is; its answer is named held-half-thrown (held-half-record where that
+      // reading answers) before allow() reads it. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026, with the other readings
+      // of the 21; this one alone over the 263 game runs f1 moved, .cache/debug/attr/breakdown.txt): 2 answers moved, f11566
+      // by both of the older replays' harnesses -- the sidecars' wrong to right, move timing's P3 to P1 -- and none turned
+      // wrong or open. Made the default; SDS_NO_HELD_HALF_THROWN=1 turns it off.
+      // Checked one game at a time before it was measured (.cache/debug/build/held-half/, shape-*.txt, ask.mjs, runs/): read off the
+      // posts over every replay of both sets, the rule answers a victim still thrown on ten frames besides f11566 --
+      // walks 2063, 2107, 2468 and 2814 of the 3.16+ replays, 98, 738, 1033, 1083, 3797 and 4373 of the older -- each the
+      // record's player, each answered first by exact damage, the same player; the switch on, f11566 alone moved, right,
+      // and nothing else of those games nor of the 70 games of held-half's 116 of 116 first run. The review of 6 Nov 2026
+      // (.cache/debug/build/held-half/review/): the rule asked directly of every shape frame whose victim is thrown on
+      // the frame (ask-thrown-*.txt) answers one more, a victim held the frame before, on the throw's first frame (the
+      // header's note) -- walk 2041 f8689, a 4.00, P0, the record's, exact damage first, the same player; and the other
+      // 33 of the 103 games the 116 sit in, both held-half switches on, moved nothing (pop-rest.txt).
+      if (process.env.SDS_NO_HELD_HALF_THROWN !== "1") {
+        const half = resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, characterByIndex, true);
+        const thrownHalf = half ? allow(half.method === "held-half" ? { ...half, method: "held-half-thrown" } : half) : null;
+        if (thrownHalf) return thrownHalf;
+      }
       // ...but not when all it has found is the throw itself. A throw's
       // release has a hit window like any other move, so move timing matches
       // the thrower on the very frame the throw lets go, and asked first it
@@ -14730,6 +15356,39 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
           const was = prevFrame?.players[thrower[0]]?.post;
           return !!now && !!was && now.lastAttackLanded !== was.lastAttackLanded && THROW_MOVE_IDS.includes(now.lastAttackLanded);
         })();
+      // dive-split (OUTSTANDING.md 2e, "The full run's 25 wrong, read -- not built", H3; the synthesis,
+      // .cache/debug/oracle/full/workflow/11, section 2, "B stands for walk 570"): two hits on a fighter caught in a dive,
+      // credited as on a held fighter, by the strictly larger knockback (ftColl_8007A06C; the held split's note, in the
+      // held branch) -- the held split asked here, ahead of move timing, with the diver as its holder: the victim in
+      // CaptureCaptain on the frame and the one before, exactly one Captain Falcon or Ganondorf among the others in
+      // SpecialHiCatch (355) on the frame, the diver a source only on a window of 355's own hitbox out on the frame
+      // (resolveViaTwoSourceSplit's `dive`), every other hit halved. That every hit on a 275 victim but the diver's is
+      // halved is measured on walk 4485's frames, not read for a dive capture; that the kept-held path runs for 275 is
+      // inferred (2e's H3). Built for walk 4485 f1608 (truth P0): a Sheik in a Ganondorf's Dark Dive (354 -> 355, his up
+      // special) at 355@6 took 1.91 and froze 4 -- the dive's electric 1 at 0.91, unhalved, and a Fox's down aerial's 2
+      // at 1.00, halved, 1.00, the only exact sum; the same dive box's hit launched the Fox at d = 1 to float precision;
+      // the freeze of 4 = (int)(floor(1/3 + 3) x 1.5) saying the credited hit is the electric one; knockbacks 93.0
+      // against 41.6 (answered P2 by move timing). Tried in scratch as .cache/debug/oracle/full/gother/make-ra4.mjs
+      // (G_DIVE_SPLIT), which did not gate the diver's windows (the split's filter keeps every box where none is out),
+      // as its adversary found; the gate is built here. Off with SDS_NO_SPLIT_HELD=1 as the held split is. Built 6 Nov
+      // 2026. Measured (arm f1, 6 Nov 2026, with the other readings of the 21; this one alone over the 263 game runs f1
+      // moved, .cache/debug/attr/breakdown.txt): 3 answers moved -- f1608 by both of the older replays' harnesses, the
+      // sidecars' wrong to right, move timing's P2 to P0, and walk 2214 f5489, 3.16+, the pairing to this rule, the same
+      // player -- and none turned wrong or open. Made the default; SDS_NO_DIVE_SPLIT=1 turns it off.
+      // Checked one game at a time before it was measured (.cache/debug/build/held-c-dive/, scan-dive-*.txt, runs/): over every Captain Falcon or
+      // Ganondorf game of both sets (1,609 and 104), 1,201 frames pass the gates, a third fighter frozen afresh or hurt on
+      // 49 of them; the split answers two -- f1608, right, and the main set's walk 2214 f5489 (2.15 beside a Ganondorf's
+      // dive at 355@6, a Sheik's needle 10 units off turning from state 0 to 4 on the frame, read off the item list, not
+      // traced; the diver's, P0, as the pairing had it, the record's) -- and nothing else of either game moved,
+      // nor of walks 2363, 2451 and 2626 or the second set's 58, where a third fighter froze; off, every answer as it was.
+      if (frames && process.env.SDS_NO_DIVE_SPLIT !== "1" && stateId === CAPTURE_CAPTAIN && prevFrame?.players[victimIndex]?.post?.actionStateId === CAPTURE_CAPTAIN && process.env.SDS_NO_SPLIT_HELD !== "1") {
+        const divers = others.filter((i) => frame.players[i]?.post?.actionStateId === FALCON_DIVE_HOLD_STATE && [CAPTAIN_FALCON_CHAR_ID, GANONDORF_CHAR_ID].includes(characterByIndex.get(i)));
+        if (divers.length === 1) {
+          const split = resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex, divers[0], true);
+          const diveSplit = split ? allow({ ...split, method: "dive-split" }) : null;
+          if (diveSplit) return diveSplit;
+        }
+      }
       const struck = throwJustLanded ? null : resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex);
       // ...or the captor, for the same reason. A Falcon Dive keeps dealing its
       // own 1% while it holds somebody, so move timing matches whoever is
@@ -14935,7 +15594,7 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
     // (resolveViaTwoSourceSplit).
     allow(resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) ??
-    allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices)) ??
+    allow(resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndices, null, false, characterByIndex)) ??
     allow(resolveViaReciprocalTrade(frames, frameNumber, victimIndex, playerIndices)) ??
     allow(resolveViaFoxSpecialHitbox(frame, prevFrame, victimIndex, playerIndices, characterByIndex)) ??
     allow(resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices, frames, frameNumber, characterByIndex)) ??
