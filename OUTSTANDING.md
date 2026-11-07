@@ -16531,10 +16531,11 @@ attack; the second set's seven not read one by one. The probe calls `computeDoub
 post-frame flags or the item copies; given both, over the 80 games, every KO is the same.*
 *What the page needs that the data layer does not yet give a browser (read off the code at 00b04ea): `src/replayFlags.mjs`
 reads the `.slp` off the disk (`import fs from "node:fs"`, `fs.readFileSync` at its line 62) and walks it with Node's
-`Buffer` methods, so a page wants a variant that takes the file's bytes and reads them through a `DataView`; and 284
-lines of `src/` read `process.env` for the ablation switches — 242 in `resolveAttacker.mjs`, 24 in `staleMoves.mjs`, 9
-in `magnifyingGlass.mjs`, 7 in `framedata.mjs`, 1 each in `knockback.mjs` and `replayFlags.mjs`, and the new one in
-`doublesKnockouts.mjs` — which a browser build needs shimmed or replaced by a configuration object. The data files are
+`Buffer` methods, so a page wants a variant that takes the file's bytes and reads them through a `DataView`; and 285
+lines of `src/` read `process.env` for the ablation switches (`grep -c`, at 0b7d24f) — 242 in `resolveAttacker.mjs`, 24
+in `staleMoves.mjs`, 9 in `magnifyingGlass.mjs`, 7 in `framedata.mjs`, and 1 each in `knockback.mjs`,
+`replayFlags.mjs` and `doublesKnockouts.mjs` — which a browser build needs shimmed or replaced by a configuration
+object. The data files are
 imported as JSON modules (`with { type: "json" }`), which a bundler or a current browser takes.*
 
 Stopped deliberately to finish accuracy first. The data layer already produces
