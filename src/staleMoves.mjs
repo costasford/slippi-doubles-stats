@@ -853,6 +853,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       bombHits: new Map(), // Samus bomb spawn id -> Map of `${group}${victim}:pre` or `:boom` credited -> its frame (bombPick)
       bombBoom: new Map(), // Samus bomb spawn id -> the first frame it shows in state 3 (bombPick)
       itemLandings: new Map(), // item spawn id -> Map of `${group}${victim}` -> the frames a landing of it was booked on (landingsOf)
+      bookings: new Map(), // `${frame}:${group}${victim}` -> [{ attacker, moveId }], each push made for a landing on that fighter (bookedOn)
       building: false,
     };
     games.set(frames, game);
@@ -1040,8 +1041,20 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         const was = prev[group]?.[p]?.post;
         return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && !(hitDamage(now, was) > 0);
       };
+      // Each push this loop makes is booked to the fighter it landed on (bookings, read by bookedOn): the pushes made since
+      // an iteration began are that iteration's, so the next iteration, and the loop's end, file them. The second hits
+      // pushed after the loop land on nobody named and are booked to none.
+      let bookedFrom = 0;
+      let bookedFor = null;
+      const book = () => {
+        if (bookedFor !== null && pushes.length > bookedFrom) game.bookings.set(`${j}:${bookedFor}`, pushes.slice(bookedFrom).map(({ player, moveId }) => ({ attacker: player, moveId })));
+        bookedFrom = pushes.length;
+        bookedFor = null;
+      };
       for (const v of game.playerIndices) {
         for (const group of ["players", "followers"]) {
+          book();
+          bookedFor = `${group}${v}`;
           const post = frame[group]?.[v]?.post;
           const before = prev[group]?.[v]?.post;
           if (!post || !before || !(hitDamage(post, before) > 0.0001)) continue;
@@ -1244,7 +1257,16 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // attack at all (a short-hop laser hitting as its Falco lands, 20250420T142534 f2542) or still
           // in the move that fires.
           const shooterNow = game.sims.get(`players${attacker}`)?.byFrame.get(j);
-          const shooterHit = hitDamage(frame.players[attacker]?.post, prev.players[attacker]?.post) > 0;
+          // A shooter with no post on either frame is a player absent from it -- out of stocks, or until he comes back on
+          // a stock taken from his partner -- whom the victim's lastHitBy still names; read unhurt rather than throw.
+          // slp/doubles.slp f7756: P1, a Ganondorf in his aerial down special (359), takes a 1.00 the glass's shape test
+          // calls the glass and its count does not charge, so hitDamage keeps it, with lastHitBy naming P0, absent from
+          // f7755 to f7782 and back on f7783 on his partner's stock (the KO move's review, 8 Nov 2026). The KO move's
+          // reading first built the table that far (bookedOn). No frame that ran before this guard reads differently:
+          // hitDamage reads both posts, so every one that reached it threw.
+          const shooterPost = frame.players[attacker]?.post;
+          const shooterBefore = prev.players[attacker]?.post;
+          const shooterHit = !!shooterPost && !!shooterBefore && hitDamage(shooterPost, shooterBefore) > 0;
           const frozenVictimShot = stalePushes() && freshFreeze && !shooterHit && !!shooterNow && (shooterNow.moveId === 1 || !!FIRING_MOVES[shooterNow.name]?.includes(shooterNow.moveId));
           const shot = attackerFroze || throwRelease || (freshFreeze && !frozenVictimShot) ? null : firing(attacker);
           if (shot) {
@@ -1307,7 +1329,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
                 if (!cur || !pre) break;
                 if ((cur.hitlagRemaining ?? 0) > 0 && !((pre.hitlagRemaining ?? 0) > 0 && cur.hitlagRemaining < pre.hitlagRemaining)) break;
               }
-              const hitThen = hitDamage(frames[start]?.players[attacker]?.post, frames[start - 1]?.players[attacker]?.post) > 0;
+              // A tipper with no post on either frame, read unhurt, as shooterHit reads one above (the KO move's review, 8 Nov
+              // 2026, which found this line threw on the shape that guard lets through; no replay was seen to reach it).
+              const tipperThen = frames[start]?.players[attacker]?.post;
+              const tipperBefore = frames[start - 1]?.players[attacker]?.post;
+              const hitThen = !!tipperThen && !!tipperBefore && hitDamage(tipperThen, tipperBefore) > 0;
               const then = game.sims.get(`players${attacker}`)?.byFrame.get(hitThen ? start - 1 : start);
               // The tipper's move as the half lands, and nothing where that is 1 (phantom-push-live-move;
               // SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1 turns it off; the default since arm b7, 2 Nov 2026: alone it moved 242 right
@@ -1446,6 +1472,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}` : "melee, no state");
         }
       }
+      book();
       // A shot of `a`'s of this move, gone on the frame beside a fighter hurt whom the record credits to somebody else: the
       // first such in the frame before's items, with its spawn record, or null (read by the shot rule below, and by
       // hurtLanded).
@@ -1855,6 +1882,22 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       const game = gameFor(frames, playerIndices, characterByIndex);
       if (!ensure(game, frames, frameNumber)) return null;
       return game.sims.get(`${group}${playerIndex}`)?.byFrame.get(frameNumber)?.moveId ?? null;
+    },
+    /**
+     * The pushes the table made for the landings on a fighter on a frame, [{ attacker, moveId }] -- empty where it made
+     * none; a repeat of an instance already in the table, and a move id 1 that push() then passes over, both listed -- or null
+     * where the table is being built and has not reached the frame. The game writes its attacker's lastAttackLanded
+     * beside its own push, where it writes one (CLAUDE.md, "`lastAttackLanded` moves on a landing, but not on every
+     * one"), so a push this table makes as the game made it carries that move; where it reads the landing wrong it does
+     * not -- an attacker clanked into ReboundStop on the frame its hit lands is booked as move id 1, and a Sheik's
+     * needle lying still can be booked for a throw's release (src/doublesKnockouts.mjs, killMoveOf, which reads this).
+     * Building it as far as the frame asked walks every frame before it, so asked for a late frame of a game whose
+     * table the resolver never needed -- one the attack-instance record answers -- it builds the whole table then.
+     */
+    bookedOn(frames, frameNumber, playerIndices, characterByIndex, victim, group = "players") {
+      const game = gameFor(frames, playerIndices, characterByIndex);
+      if (!ensure(game, frames, frameNumber + 1)) return null;
+      return game.bookings.get(`${frameNumber}:${group}${victim}`) ?? [];
     },
   };
 }

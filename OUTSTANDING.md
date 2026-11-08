@@ -51,6 +51,11 @@
 > punish, the opening-type ratios count openings on opponents only, and a KO names its move off the stock's last hit
 > — the first and the last censused against the record, the second checked arm against arm; and the kill's lookback
 > stops at the stock's start. The web work changes no attribution: no rule calls the catcher's reader.*
+>
+> *And a KO's move off the stale table's push since (8 Nov 2026; 7a, "A KO's move off the stale table's push"): in
+> doubles a KO names the killer's `lastAttackLanded` where it turned on the hit's frame, else the stale table's push for
+> that landing — 65,282 of the 65,293 KOs the record scores right against its move, from 64,203. No rule reads the
+> bookings, and over 91 games compared leaf by leaf nothing but a KO's move moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -17050,6 +17055,51 @@ none of these fields): conversions with no opener 246 → 8 of 3,071, 224 opened
 openings, opening conversion rate, damage per opening and openings per kill moved in 106 player-games, neutral wins in
 148, counter hits in 143, beneficial trades in 24; kills, KOs and damage dealt in none.
 
+**A KO's move off the stale table's push** (`killMoveOf`, `src/doublesKnockouts.mjs`, reading the resolver's
+`bookedMove` and the stale table's `bookedOn`; 8 Nov 2026, at the repository owner's word). The open item below had the
+move named off the killer's `lastAttackLanded` on the hit's frame, which in doubles the game leaves unwritten while the
+attacker's last victim (`x2094`) is another fighter. The game writes that field beside its push of the hit's move into
+the attacker's stale table (`ftColl_800763C0`; CLAUDE.md, "`lastAttackLanded` moves on a landing, but not on every
+one"), and `src/staleMoves.mjs` rebuilds that table landing by landing, so its push for the killing hit carries the move
+the field would have shown — wherever it reads the landing right. Its victim loop now files every push it makes under
+the fighter it landed on (`bookings`), and in doubles the move is read in order: the field where it turned on the hit's
+frame, the game having written it then — an Ice Climbers killer's Popo's or Nana's, where one alone turned; else the
+table's push for this landing; else the field as it stands. Singles keeps upstream's field.
+
+- *Measured first as readings side by side* (`.cache/debug/kill-move/probe.mjs`, `probe-sum.txt`; every doubles game
+  with a record, 5,620 games, 65,161 KOs whose lander is the killer scored, the record read off Popo's posts only):
+  the field 64,139 right, 1,015 wrong and 7 named nothing; the table's push alone 65,093, 17 and 51; the field where it
+  turned, else the push, 65,137, 10 and 14. The push alone lost where the game's own write on the frame named another
+  hit (a Sheik's needle booked where the field turned to her down smash or forward aerial), so the field comes first.
+- *Built, and netted on and off on the same frames* (`.cache/debug/kill-move/net.mjs`, run 2, `net2-sum.txt`; run 1,
+  before the review, in `run1/`), against the record's move — the move of the state the killer carried the victim's
+  recorded attack instance in, read off Popo's posts or Nana's — over every doubles game with a record (native, or a
+  sidecar grafted before its first difference): 5,620 games, 68,720 KOs, 65,293 scored. **Before, 64,203 right, 1,082
+  wrong and 8 named nothing; after, 65,282 right and 11 wrong**, by 1,074 wrong to right, 8 nothing to right, 3 right to
+  wrong and 1 wrong to another wrong; no killer and no move frame moved. Of the 133 the record says Nana landed, 64
+  were right before and 131 after. No KO is named move id 0, which names no move, where the field named 4. Of the 11
+  wrong, 7 were wrong before alike; read on four in the probe's samples, three are reflections (below) and one a Sheik
+  whose field and push both name her chain where the record names her needles.
+- *Nothing else moves*: `computeDoublesStats` run on and off, every leaf of its output compared, over 91 doubles games
+  (every 30th of the second set, every 60th of the main collection, older replays without a record among them;
+  `.cache/debug/kill-move/same-otherwise.mjs`): 23 KOs' move ids differ and nothing else. The table is built further
+  than before, for the KOs, and the flinchless hits read the resolver after them, so this was a question; the bookings
+  change no push.
+- *The review* (a workflow, four lenses each finding put to a skeptic; `.cache/debug/kill-move/review-findings.txt`,
+  20 findings, 19 standing). The first build read Popo's field alone: on five KOs Popo was hit out of a throw on the
+  frame Nana's forward smash lands, his field standing, hers turning to the smash, and the table booking his throw off
+  the frame before (`climber-five.mjs`) — read off Nana's field since. Building the table as far as a KO's frame reached
+  a throw on a player absent from the frame: `slp/doubles.slp` f7756, a 1.00 the glass's count does not charge on a
+  Ganondorf whose `lastHitBy` names his opponent, absent from f7755 until he comes back on his partner's stock at f7783
+  — guarded, and the same shape in the phantom branch, synthetic only, guarded as well; no frame that ran before either
+  guard reads differently, every one that reached them having thrown. And comments claiming more than was measured,
+  corrected. The page's build check now compares each KO's move id (`Kill.moveId`, `web/scripts/check-build.mjs`); no
+  fixture's move changes.
+- *The cost.* On a replay the attack-instance record answers, the resolver may never have needed the table, and the KOs
+  now build it nearly to the game's end: `computeDoublesStats` took a median 1,080 ms against 811 ms over ten doubles
+  games of the second set parsed from their bytes, as the page reads them (`.cache/debug/kill-move/timing.mjs`, one run
+  each way).
+
 **Open, from the build and its review:**
 - *A kill's move off a stale `lastAttackLanded`.* A move is named by the killer's `lastAttackLanded` on the hit's frame,
   and in doubles that field is not rewritten when the attacker's last victim is another fighter (CLAUDE.md,
@@ -17058,7 +17108,27 @@ openings, opening conversion rate, damage per opening and openings per kill move
   game with a record (1.5%) and on 41 of the 1,738 the stock's last hit names (2.4%)
   (`.cache/debug/kill-stock/v3-*.txt`). Reading the move off the state the killer carried the stamped instance in, as
   the census does, would answer it on a recorded replay; on an older one it wants the killer's state at the hit. Not
-  built.
+  built. *Built since (8 Nov 2026), off the stale table's push rather than the record: "A KO's move off the stale
+  table's push", above — counted there over both paths, 1,082 wrong before and 11 after.*
+- *A Sheik's needle lying still, taken by the stale table for the hit.* The KO move's 3 losses and its 1 wrong to wrong
+  (`net2-sum.txt`): walk 2098 f3682, a back throw's release; walks 3334 f9070 and 4160 f7421, a smash trading; walk 601
+  f9395. Each a needle within reach whose hit the table's projectile pick (`projectileOf`, `src/staleMoves.mjs`) took,
+  the attacker not freezing afresh — a thrower letting go, an attacker hurt in a trade — where the field stood at the
+  right move. The pick passes over an arrow not flying but not a needle outside `NEEDLE_FLYING_STATE`, which the
+  resolver already reads as having no hitbox (the review's rule lens and its skeptic, read off the code). Fixing it changes the table's
+  pushes and so its factors, which the attribution reads, so it wants the full harness. Not built.
+- *A hit landing as its attacker clanks into ReboundStop.* The table reads the attacker's state on the landing's frame,
+  ReboundStop (237), move id 1, and pushes nothing where the game pushed the attack: on all 45 KOs the probe read whose
+  killing hit the table booked so — smashes and tilts — the field showed the record's move, and turned to it on 33
+  (`probe.mjs`'s samples, every one of the cases). Each is a push the table misses, so a later factor of that move a
+  step too fresh — inferred, not measured on the factors. The KO reads the field past it. Not built.
+- *Popo hit out of a throw as Nana's forward smash lands*: the table books Popo's throw, off the frame before, for a
+  hit the record gives Nana (5 KOs, `climber-five.mjs`) — a push it makes wrong, as above. The KO reads Nana's field
+  past it. Not built in the table.
+- *A reflected projectile's KO* is named by the projectile's own move, neutral B — as the game writes the field, which
+  turned to 18 on the frame for walk 715's Mario and walk 888's Fox — where the record's instance, stamped again by the
+  reflector, names the reflector's state: a cape, a reflector (`probe.mjs`'s samples, walks 715, 888, 1365). Counted
+  wrong above, before and after alike. Which the page should show is a question of meaning, left as the game writes it.
 - *Seven KOs whose stock's last hit is older than the lookback and is not named*: the record names the killer on the
   hit's frame and the resolver another (`v3-*.txt`, "unnamed -> unnamed, ... record=killer"). Not read.
 - *The page's figures beside Slippi Launcher's.* Inputs per minute divides by the whole game as upstream does, though a

@@ -71,6 +71,8 @@ export interface Kill {
   killer: number | null;
   /** The killer is on the victim's own team. Such KOs count in nobody's Kills. */
   teammate: boolean;
+  /** src/'s move id, as computeKnockouts names it; null where it names none. The page shows `move`; the build check compares this. */
+  moveId: number | null;
   move: string | null;
   /**
    * Why there is no move where there is a killer: "no-hit" -- no hit or grab that left the victim

@@ -36,7 +36,7 @@
 // before they died, and the KO goes to whoever really landed it.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations } from "@slippi/slippi-js";
-import { resolveAttacker } from "./resolveAttacker.mjs";
+import { resolveAttacker, bookedMove } from "./resolveAttacker.mjs";
 import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 
 const { getDeathDirection } = animations;
@@ -294,6 +294,45 @@ function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIn
     }
   }
 
-  const landed = killerIndex !== null && killerIndex === moveLander ? frames[moveFrame]?.players[killerIndex]?.post?.lastAttackLanded : null;
+  const landed = killerIndex !== null && killerIndex === moveLander ? killMoveOf(frames, moveFrame, victimIndex, killerIndex, playerIndices, characterByIndex) : null;
   return { killerIndex, hitFrame: moveFrame, moveId: landed == null || landed === NO_MOVE ? null : landed };
+}
+
+// The move of the killing hit, landed by the killer on the victim on frame k.
+//
+// It was the killer's lastAttackLanded on k until 8 Nov 2026, and in doubles that field is not rewritten on every
+// landing: the game writes it only where the attacker's last victim (x2094) is empty or is the fighter now hit, and
+// empties x2094 only once that victim has been out of hitstun for two of their own steps -- so a killer who landed on
+// the victim's partner shortly before can still show the move he landed there (CLAUDE.md, "`lastAttackLanded` moves
+// on a landing, but not on every one"). The game writes the field beside its push of the hit's move into the
+// attacker's stale table (ftColl_800763C0), a push the rebuilt table makes too wherever it reads the landing right
+// (src/staleMoves.mjs). So in doubles the move is read in order:
+//   - lastAttackLanded where it turned on k: the game wrote it on a landing that frame. An Ice Climbers killer's two
+//     fields are each read, Popo's and Nana's (followers), and the one that turned is taken where only one did --
+//     Popo hit out of a throw on the frame Nana's forward smash lands shows his throw nowhere, Nana's field the smash;
+//   - else the move the table pushed for this landing (bookedMove), which a field left standing cannot hide;
+//   - else lastAttackLanded as it stands (Popo's, for the climbers), where the table pushed nothing for the killer or
+//     pushed move id 1. The table reads the attacker's state on the landing's frame, so an attacker who clanked into
+//     ReboundStop (237) on the frame its hit landed -- a smash or a tilt -- is booked as move id 1, which the table
+//     does not push, though the game did: on all 45 such KOs the probe read the field showed the record's move, and
+//     turned to it on 33 (.cache/debug/kill-move/probe.mjs; a push the table misses, not built). A phantom's half whose tipper is in
+//     no attack as it lands falls here too.
+// Measured against the record's move -- the move of the state the killer carried the victim's recorded attack instance
+// in, Popo's or Nana's -- over every doubles game with a record, the change on and off on the same frames
+// (.cache/debug/kill-move/net.mjs; OUTSTANDING.md 7a, "A KO's move off the stale table's push", for the figures). Left
+// wrong: a Sheik's needle lying still beside the victim, which the table's projectile pick takes for the hit on a throw's
+// release or a trade, where the field stood at the right move. Singles keeps upstream's field, as the regression test
+// holds it to upstream; the same standing field can come up there against an Ice Climbers opponent, Nana a last
+// victim apart from Popo, which is not measured. SDS_NO_KILL_MOVE_BOOKED=1 reads lastAttackLanded on k again.
+function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
+  const field = frames[k]?.players[killerIndex]?.post?.lastAttackLanded;
+  if (playerIndices.length <= 2 || process.env.SDS_NO_KILL_MOVE_BOOKED === "1") return field;
+  const turned = [];
+  for (const group of ["players", "followers"]) {
+    const now = frames[k]?.[group]?.[killerIndex]?.post?.lastAttackLanded;
+    const was = frames[k - 1]?.[group]?.[killerIndex]?.post?.lastAttackLanded;
+    if (now != null && now !== NO_MOVE && was != null && now !== was) turned.push(now);
+  }
+  if (turned.length === 1) return turned[0];
+  return bookedMove(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) ?? field;
 }

@@ -241,6 +241,7 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
     victim: k.victimIndex,
     killer: k.killerIndex,
     teammate: sameTeam(k.killerIndex, k.victimIndex),
+    moveId: k.moveId ?? null,
     move: k.moveId != null ? moveName(k.moveId, false) : null,
     moveNote: k.killerIndex == null || k.moveId != null ? null : k.killMoveFrame == null ? "no-hit" : "unnamed",
     direction: k.direction ?? null,

@@ -8135,6 +8135,20 @@ function stoodPummelLanded(frames, frameNumber, victimIndex, holderIdx, w) {
 // none new; the six Wii games stayed at 100%. On replays 1-600, which carry no
 // record, 2 labelled hits went right over 401-600 and nothing else changed.
 const staleMoves = createStaleMoves(resolveAttacker);
+
+/**
+ * The move the stale table pushed for a landing of `attackerIndex`'s on `victimIndex` on this frame, or null where it
+ * pushed none for them, or pushed move id 1 (staleMoves.bookedOn). The table is the resolver's own, built as it
+ * resolves, so the hit is booked to whom the table credited it -- lastHitBy, or this resolver on a broken hit; two Fox
+ * Blaster shots on one frame are booked to each shot's owner whatever either says (blasterPairOn). An Ice Climbers
+ * attacker's pushes, Popo's and Nana's, are booked under their one index. Read by the KOs for the killing hit's move
+ * (src/doublesKnockouts.mjs, killMoveOf); no attribution rule reads it.
+ */
+export function bookedMove(frames, frameNumber, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const booked = staleMoves.bookedOn(frames, frameNumber, playerIndices, characterByIndex, victimIndex);
+  const move = booked?.find((b) => b.attacker === attackerIndex && b.moveId != null && b.moveId !== 1)?.moveId;
+  return move ?? null;
+}
 const EXACT_DAMAGE_TOLERANCE = 0.011;
 const SMASH_CHARGE_BOUND = 1.4;
 const SMASH_MOVE_IDS = [10, 11, 12];
