@@ -310,7 +310,8 @@ const KNOCKED_LOOSE = [];
 // bomb thrown on the frame it lands measured from where it shows then (SDS_NO_BOMB_HELD_POSITION=1), and the climbers'
 // throws read under their disc name, Popo (THROW_RELEASE_NAMES; SDS_NO_IC_RELEASE=1), and their item throws so too
 // (SDS_NO_IC_ITEM_THROW=1). And a held or thrown fighter hit by their own bomb going off, the hit theirs (ownBombOnHeld;
-// SDS_NO_OWN_BOMB_HELD=1). And a Link's or Young Link's bomb's explosion a hitbox only on its own frames
+// SDS_NO_OWN_BOMB_HELD=1), and a free one, where lastHitBy and the record say nothing (ownBombOnFree, 7 Nov 2026;
+// SDS_NO_OWN_BOMB_FREE=1). And a Link's or Young Link's bomb's explosion a hitbox only on its own frames
 // (bombExplosionSpent; SDS_NO_BOMB_EXPLOSION_OUT=1), and its hitboxes swept over the frame against the victim's body
 // by state (BOMB_HITBOX_RADII; SDS_NO_BOMB_HITBOX=1); and a thrown or dropped one whose owner's lastAttackLanded turns
 // to the thrown item's move a source for the two-source split (BOMB_SPLIT_BOXES; SDS_NO_SPLIT_BOMBS=1). And the phantom
@@ -9176,6 +9177,75 @@ function ownBombNow(frames, frameNumber, victimIndex, before, damage, playerIndi
     return damageFitsExactly(damage, [PROJECTILE_DAMAGES.Link[LINK_BOMB][0]], factors, HELD_DAMAGE_SCALE, false);
   });
 }
+// A free fighter hit by their own bomb going off (own-bomb-free, method own-bomb; built 7 Nov 2026), which the
+// rules read only for a held or thrown one (ownBombOnHeld, ownBombNow). Built for the instance harness's self kind
+// (scripts/lib/more-kinds.mjs; OUTSTANDING.md section 3, "Every hit scored"): 282 hits over the three sets whose
+// lastHitBy names their own victim, the record naming the victim on all 282, and on 281 of them the victim's own Link's or
+// Young Link's bomb carrying their instance (.cache/debug/every-hit/self-carrier.mjs). The rules alone answered none
+// right: 268 open, 14 wrong. Read off those hits' frames (.cache/debug/every-hit/self-probe.mjs):
+// - the bomb exploding (state 5), its explosion a hitbox still, the frame before -- a Young Link's landing as the frame
+//   before reads it at 0, 3 and 6, the frame itself at 1, 4 and 7, a Link's at 0 on both frames mostly -- or a Link's
+//   first listed exploding on the frame, as ownBombNow reads one;
+// - its explosion's hitbox, swept over the frame, reaching the victim's body (itemHitboxReached; the bomb from 1.3 to
+//   25.6 units from the victim's feet the frame before, 14 of them past ownBombOnHeld's 20), or the bomb within exact
+//   damage's reach of an item, EXACT_ITEM_RADIUS: nine went past the swept test's 13.83 for a Link's explosion, by 0.3
+//   to 9.4 (.cache/debug/every-hit/self-reach.mjs), eight of them the victim in an item throw's state the frame before
+//   (98, 108, 109, 112, 113), the bomb 14 to 18 units off at his side and up to 16 above -- read as a bomb going off as
+//   he throws it, his arm out past the body the swept test reads, inferred and not posed;
+// - the damage the explosion's figure, a Link's 4 and a Young Link's 2, at the bomb's own factor as ownBombNow reads it
+//   (3.96, 3.40 and 1.82 among them) -- unstaled for a bomb whose spawn was somebody else's, a bomb another fighter took
+//   (fifteen of them, a Dr. Mario's, a Mewtwo's, a Donkey Kong's, a Jigglypuff's and a Falco's), the queue that would
+//   stale it not read;
+// - the victim's freeze the hit's own, crouched or not: fresh, or overwriting a longer one -- 26 of them, the victim
+//   frozen by a landing of their own, 9 to 4 (a hit sets its victim's freeze to its own; CLAUDE.md, "Measuring").
+// Not a Peach's Bob-omb (the 282nd, 25), whose explosion's figure is not read off the disc here. Asked after the raw
+// lastHitBy and the record, so in what ships it answers only where both are silent; a held or thrown victim is
+// ownBombOnHeld's. Measured (arm obf, SDS_EXPERIMENTS=own-bomb-free, 7 Nov 2026, against arm e1 and, for the older
+// replays' harness, f3; scripts/diff-answers.mjs over every pair, the -offgate pair too): 277 answers changed, every one a
+// self hit turned right -- on the sidecars 123 open and 11 wrong (the contested signature 5, the trade 5, move timing 1)
+// and the one past a first difference; in the main collection 20 open; in the second set 120 open and 2 wrong (the
+// signature, the contested signature) -- and not one other of the 668,310, 208,513, 53,157, 652,708 and 19,639 answers;
+// the six files the three kinds write byte-identical, and the older replays' four summaries line for line. Left in the
+// self kind: the Bob-omb, wrong, and five open on which the stale table's factor for the bomb is not the hit's --
+// 20220602T175558 f2804 (4.00 where the table gives 0.91), 20220602T194958 f11330 (3.96 where it gives 1) and
+// 20261014T163635 f6181, f6184 and f6187 (a Young Link's three passes, 1.82 each, 2 at 0.91, where it gives 1). The
+// table books a Link's bomb as a pulled item, which pushes nothing on a landing (the spawn record's `thrown`), and a
+// fighter's own hit on themselves under nobody (src/staleMoves.mjs, `attacker` where lastHitBy names the victim); which
+// push or reset of the game's it misses on these is not read. Made the default; SDS_NO_OWN_BOMB_FREE=1 turns it off.
+function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
+  const now = frames[frameNumber]?.players[victimIndex]?.post;
+  const before = frames[frameNumber - 1]?.players[victimIndex]?.post;
+  if (!now || !before) return false;
+  const damage = hitDamage(now, before);
+  if (!(damage > 0)) return false;
+  const held = (s) => inRange(s, HELD_RANGE) || THROWN_STATES.includes(s);
+  if (held(before.actionStateId) || held(now.actionStateId)) return false;
+  const hl = now.hitlagRemaining;
+  if (!(hl > 0) || ![lowerWhole(damage), nearestWhole(damage)].some((D) => [false, true].some((crouching) => hitlagForWhole(D, false, crouching) === hl))) return false;
+  const earlier = new Map((frames[frameNumber - 1].items ?? []).map((it) => [it.spawnId, it]));
+  const nowItems = frames[frameNumber].items ?? [];
+  const candidates = [];
+  for (const it of earlier.values()) {
+    if (BOMB_CONTACT[it.typeId] == null || it.owner !== victimIndex || it.state !== BOMB_EXPLODING || BOMB_EXPLOSION_TIMER - it.expirationTimer > (it.typeId === LINK_BOMB ? 5 : 8)) continue;
+    candidates.push({ item: it, after: nowItems.find((x) => x.spawnId === it.spawnId) ?? null, body: before });
+  }
+  for (const it of nowItems) {
+    if (it.typeId !== LINK_BOMB || it.owner !== victimIndex || it.state !== BOMB_EXPLODING || it.expirationTimer !== BOMB_EXPLOSION_TIMER || earlier.get(it.spawnId)?.state === BOMB_EXPLODING) continue;
+    candidates.push({ item: it, after: null, body: now });
+  }
+  return candidates.some(({ item, after, body }) => {
+    if (itemHitboxReached(item, after, body) !== true && Math.hypot(item.positionX - body.positionX, item.positionY - body.positionY) > EXACT_ITEM_RADIUS) return false;
+    const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+    const factors = !spawn || spawn.owner !== item.owner
+      ? [1]
+      : bombDroppedFactors(frames, frameNumber, item, spawn, playerIndices, characterByIndex) ?? [
+          staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, item.owner, spawn.moveId),
+          staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, item.owner, spawn.moveId),
+        ].filter((f) => f !== null);
+    // the explosion's figure as exact damage reads it (bombDamages: a Link's 4, a Young Link's 2)
+    return damageFitsExactly(damage, bombDamages(item), factors, 1, false);
+  });
+}
 // A bomb knocked out of its holder's hand by a hit carries the holder's move and attack instance from then
 // (SDS_NO_BOMB_DROP_PUSH=1; src/staleMoves.mjs has the reading, and keeps them in the bomb's spawn record as `drop`),
 // and its explosion, made after the drop, is staled by that move as the queue stood when the explosion's hitbox was
@@ -15143,6 +15213,13 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
   // Where the replay records it, the game's own answer (attackerByInstance).
   const byInstance = frames ? attackerByInstance(frames, frameNumber, victimIndex, playerIndices) : null;
   if (byInstance !== null && allow({ index: byInstance, method: "instance" })) return { index: byInstance, method: "instance" };
+
+  // A free fighter hit by their own bomb going off, where neither lastHitBy nor the record says so (ownBombOnFree;
+  // SDS_NO_OWN_BOMB_FREE=1 turns it off).
+  if (process.env.SDS_NO_OWN_BOMB_FREE !== "1" && frames && ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characterByIndex)) {
+    const own = allow({ index: victimIndex, method: "own-bomb" });
+    if (own) return own;
+  }
 
   // A command grab's own damage, by the game's own word for who is holding whom
   // (resolveViaCommandGrabHolder). Ahead of everything else, because on the shape it answers

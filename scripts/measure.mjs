@@ -18,6 +18,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
+// the hits the three kinds do not score, each in a kind of its own (7 Nov 2026), and their seventh file, instance-more.json
+import * as more from "./lib/more-kinds.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "D:/Slippi/doubles";
@@ -60,7 +62,9 @@ fs.rmSync(tmp, { recursive: true, force: true });
 
 const merged = { recordsGrafted: 0, recordsRefused: 0, recordsUnusable: 0, gamesCut: 0, pastFirstDifference: 0, withheld: { labelled: 0, broken: 0, flinchless: 0 }, games: 0, selfRecorded: 0, selfDisagrees: 0, selfDamaged: 0, cargoBreakouts: 0, instanceDisagreesWithLastHitBy: 0, noPlayer: new Map(), kinds: {}, errors: [], open: [], openFlinchless: [], openLabelled: [], flinchlessDiag: [], exceptionsApplied: [], exceptionsStale: [], unrecorded: [] };
 const add = (map, key, n) => map.set(key, (map.get(key) ?? 0) + n);
+const M = more.moreTallies();
 for (const s of shards) {
+  more.merge(M, s.more);
   merged.games += s.games;
   for (const k of ["recordsGrafted", "recordsRefused", "recordsUnusable", "gamesCut", "pastFirstDifference"]) merged[k] += s[k] ?? 0;
   for (const k of Object.keys(merged.withheld)) merged.withheld[k] += s.withheld?.[k] ?? 0;
@@ -104,14 +108,14 @@ if (process.argv.includes("--records")) {
   console.log(`replays ${FROM + 1}-${end} of ${root}: ${merged.games} games recorded before Slippi 3.16, each with a regenerated record grafted on (--records)`);
   console.log(`records refused as not their game's: ${merged.recordsRefused}; unusable (unreadable, an unknown version, or a graft that failed): ${merged.recordsUnusable}`);
   const w = merged.withheld;
-  console.log(`games with a first difference from their regeneration: ${merged.gamesCut}; damage frames past it (not scored): ${merged.pastFirstDifference} (by lastHitBy and state: labelled ${w.labelled}, broken ${w.broken}, flinchless ${w.flinchless})`);
+  console.log(`games with a first difference from their regeneration: ${merged.gamesCut}; damage frames past it (not scored against the record; against lastHitBy below): ${merged.pastFirstDifference} (by lastHitBy and state: labelled ${w.labelled}, broken ${w.broken}, flinchless ${w.flinchless})`);
 } else console.log(`replays ${FROM + 1}-${end} of ${root}: ${merged.games} games recorded by Slippi 3.16.0 or later`);
 if (merged.noPlayer.size) console.log(`damage with a cause but no player (not scored): ${[...merged.noPlayer.values()].reduce((a, b) => a + b, 0)} (${[...merged.noPlayer].map(([k, n]) => `${k} ${n}`).join(", ")})`);
 console.log(`instance names someone other than a valid lastHitBy: ${merged.instanceDisagreesWithLastHitBy}`);
-console.log(`hits lastHitBy records as the victim's own (taken as is, not scored): ${merged.selfRecorded}; the instance names someone else on ${merged.selfDisagrees}`);
+console.log(`hits lastHitBy records as the victim's own (taken as is; scored apart, the self kind below): ${merged.selfRecorded}; the instance names someone else on ${merged.selfDisagrees}`);
 console.log(`frames a fighter's own move damaged them, no hit (isSelfDamage; not scored): ${merged.selfDamaged}`);
 if (merged.cargoBreakouts) console.log(`frames a Kong Karry breakout damaged its Donkey Kong, no hit (isCargoBreakout; not scored): ${merged.cargoBreakouts}`);
-console.log(`broken hits with no hit recorded (not scored): ${merged.unrecorded.length}`);
+console.log(`broken hits with no hit recorded (not scored here; the unmoved kind below where a carrier is live): ${merged.unrecorded.length}`);
 for (const [name, kind] of Object.entries(merged.kinds)) {
   const scored = kind.hits - kind.noTruth;
   let correct = 0, wrong = 0;
@@ -124,6 +128,7 @@ for (const [name, kind] of Object.entries(merged.kinds)) {
   }
   console.log(`  ${"ALL".padEnd(16)} ${String(correct).padStart(7)} ${String(wrong).padStart(7)}   ${correct + wrong ? ((100 * correct) / (correct + wrong)).toFixed(2) : "n/a"}%`);
 }
+more.print(M, { records: process.argv.includes("--records"), disagreements: merged.instanceDisagreesWithLastHitBy });
 fs.writeFileSync("instance-errors.json", JSON.stringify(merged.errors, null, 2), "utf8");
 fs.writeFileSync("instance-open.json", JSON.stringify(merged.open, null, 2), "utf8");
 fs.writeFileSync("instance-open-flinchless.json", JSON.stringify(merged.openFlinchless, null, 2), "utf8");
@@ -134,4 +139,5 @@ console.log(`\n${merged.errors.length} errors written to instance-errors.json`);
 console.log(`${merged.open.length} broken hits left open written to instance-open.json`);
 console.log(`${merged.openFlinchless.length} flinchless hits left open written to instance-open-flinchless.json (${merged.openFlinchless.filter((h) => h.labelledToo).length} carry a valid lastHitBy)`);
 console.log(`${merged.openLabelled.length} labelled hits left open written to instance-open-labelled.json`);
+more.write(M);
 console.log(`\ndone in ${((Date.now() - started) / 1000).toFixed(0)}s`);
