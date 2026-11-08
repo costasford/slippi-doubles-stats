@@ -50,6 +50,12 @@
 > table staled a bomb by the pull's 21, where the game stales it by the move its holder was in when it last left the
 > hand. Read so, all five are answered right. Nothing else in any set changed answer; one right answer moved method,
 > the same player. The self kind stands at 281 of 282 right, the Bob-omb wrong, none open.*
+>
+> *And the Bob-omb since (8 Nov 2026; 2e, "A fighter hit by their own Bob-omb — shipped"; arm bob1): its explosion
+> read off the disc, a 25, staled as a Link's bomb is. The Peach's own Bob-omb is answered right, and nothing else in
+> any set changed. The self kind stands at 282 of 282 right, so every scored hit of every kind in every set is right
+> (every ALL row of `.cache/*-bob1.txt`, 0 wrong and 0 open), walk 4019 f5639 by its entry in
+> `scripts/known-bad-truth.json`.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -588,6 +594,8 @@ f5639 proven the record's own error and entered as a ground-truth exception at t
    *And but for one since (8 Nov 2026; 2e, "A bomb staled by the move it last left the hand in — shipped"; arm brl3):
    the five were neither a missed push nor a reset. The table staled each bomb by the pull's 21, where the game stales
    it by the move its holder was in when it last left the hand. All five are answered right. Left: the Bob-omb.*
+   *And it holds since (8 Nov 2026; 2e, "A fighter hit by their own Bob-omb — shipped"; arm bob1): the Bob-omb's
+   explosion read off the disc, a 25, and answered right. Nothing else moved in any set.*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -5960,7 +5968,12 @@ fits — 15.93, 12.28, 12.18, 10.60 (its fall at its top, 2) and 4.84 — and no
 (`SDS_EXPERIMENTS=thrown-sword`, `.cache/full-tsw` against `.cache/full-spcd`), every answer compared: f4328 answered,
 and over replays 3000-5356 two open hits answered (20220621T212950 f9350, f9558), and the other two moved to it from the
 contested signature, the same player each — the collection's five; nothing anywhere turned wrong or open.
-`SDS_NO_THROWN_SWORD=1` turns it off. Mr. Saturn (7) and the Bob-omb (6) are not read: the Saturn's hitbox of 3 is in
+`SDS_NO_THROWN_SWORD=1` turns it off. Mr. Saturn (7) and the Bob-omb (6) are not read *(the Bob-omb read since, 8 Nov
+2026; 2e, "A fighter hit by their own Bob-omb — shipped": its explosion and its contact are each a 25 off ItCo.usd
+article 6, and its explosion on its own owner is read; its contact thrown is not built -- its two hits over both
+collections, 20260804T210251 f3218 (35.41) and 20220510T152748 f7552 (32.20), are right by the contested signature, and
+each is 25 + 3 × its speed − 0.4 to float precision, the speed the frame before's listed velocity with a frame's fall
+on it, 0.074 off its y as the listing steps it: 35.412704 and 32.200115, `.cache/debug/bobomb/thrown-speed.mjs`)*: the Saturn's hitbox of 3 is in
 its state 5 alone (`it/kinds/itdosei.c`), and the one hit beside a thrown Saturn checked against it
 (20221229T162301 f9044, 10.08) did not fit; not followed. *Read since (24 Oct 2026):* `it_8026B1D4` (`it/it_26B1.c` at
 79b13a3) adds 3 × the item's speed as the hit lands, while its `flags.x14` holds, so a Saturn thrown point-blank deals 3
@@ -15888,7 +15901,8 @@ record are silent.
 
 **Left.**
 - **The Bob-omb**, 20220408T235810 f1916, a 25: wrong, by the contested signature. A common item's explosion, whose
-  figure is not read off the disc here, so it is not in the rule.
+  figure is not read off the disc here, so it is not in the rule. *Read and answered since (8 Nov 2026; "A fighter hit
+  by their own Bob-omb — shipped", below): a 25 off `ItCo.usd` article 6.*
 - **Five open**, on which the stale table's factor for the bomb is not the hit's:
   - 20220602T175558 f2804: 4.00, where the table gives 0.91;
   - 20220602T194958 f11330: 3.96, where it gives 1;
@@ -16025,7 +16039,74 @@ Made the default.
   (`.cache/debug/stale5/pull-push-census.mjs`, over every Link and Young Link game). The pull's 21 stands in those
   queues where the game has the boomerang's 19, or nothing. Not built.
 
-**Left in the self kind:** the Bob-omb, wrong.
+**Left in the self kind:** the Bob-omb, wrong. *Answered since (8 Nov 2026; "A fighter hit by their own Bob-omb —
+shipped", below).*
+
+### A fighter hit by their own Bob-omb — shipped
+
+*8 Nov 2026.* The self kind's last wrong hit, 20220408T235810 (walk 3169, a sidecar) f1916: a Peach took 25.00 and
+froze 11, the record naming her own instance, and the rules gave it to her Pikachu by the contested signature.
+
+**What happened, off the frames** (`.cache/debug/bobomb/look.mjs`). The Peach held a Bob-omb (common item 6, a pull
+of hers) in its hand state, 7, through f1914, and smash-threw it upward (state 110, an item throw). On f1915 it is
+listed in its explosion, state 11, at (43.2, 20.2), 3.9 units from her Pikachu's feet, and on f1916 both fighters took
+25.00, freezing 11 (`floor(25/3 + 3)`), `lastHitBy` naming the Peach for both. What set it off on f1915 is not read.
+On that frame the Pikachu, in his Thunder, froze 8 with no damage taken.
+
+**Read off the disc** (`node scripts/read-item-scripts.mjs <iso> ItCo.usd 6:7`). The Bob-omb is `ItCo.usd` article 6,
+with seven descriptions by its `ItemStateTable` (`it_803F54D8`, `it/kinds/itbombhei.c` at doldecomp/melee master
+2f8eab8). Its explosion, state 11, plays description 3: one hitbox of **25**, fire, angle 361, growth 90, base 30, size
+7.81, made on its frame 0 and every hitbox cleared on frame 3. Its contact, in the states that walk and fly
+(descriptions 0, 2, 5 and 6), is the same 25 at size 3.13. Its hand is states 7 and 8, unarmed and armed
+(`itBombhei_Logic6_PickedUp`), both playing descriptions with no script.
+
+**Read off the decomp.** The explosion is entered through `it_80280B60`: from the bomb's damage-dealt and
+damage-received callbacks, and from its landing's speed test (`fn_80280974` → `it_80280DC0`). It is entered with
+`ITEM_ANIM_UPDATE | ITEM_HIT_PRESERVE` (0x12), so `Item_80268E5C` (`it/item.c`) runs the script on entry, and the 25 is
+made on the frame the state is entered. The item's Anim (priority 1) advances the script ahead of the collisions (14),
+so a hit lands on the frame after entry or the one after that. Where the bomb was held, `it_8027429C` lets it go
+first: the same release from the hand as a Link's bomb's (`it_80273F34` → `it_8027B070`). Its hitbox is staled the
+same way too: `it_80272460` (`it/itcoll.c`) stales every hitbox of a fighter-owned item by `ft_80089228`, at the item's
+`xD88`. So the explosion is 25, staled by the move its holder was in when it last left the hand.
+
+**The census** (`.cache/debug/bobomb/census.mjs`, over every Peach game of both collections, 856, and every damage
+frame within 45 units of a Bob-omb): four Bob-ombs.
+- **Every one left the hand by a throw:** three into state 9, and walk 3169's straight into its explosion. The stale
+  table's release record, read back for all four (`.cache/debug/bobomb/releases.mjs`), gives move 1 each.
+- **Two hits on an explosion**, both walk 3169 f1916, on the frame after it is first listed: the Peach's 25 on herself,
+  20.8 units below it, and the 25 on her Pikachu, right before by the contested signature.
+- **Two on the contact, thrown:** 20260804T210251 f3218 (35.41) and 20220510T152748 f7552 (32.20). Each was first
+  listed exploding on the frame it hit, and its explosion did not land on that victim again. Each is 25 + 3 × its speed
+  − 0.4, to float precision (`.cache/debug/bobomb/thrown-speed.mjs`). Both are right by the contested signature.
+  Not built.
+
+**Built** (own-bobomb, on by default; `SDS_NO_OWN_BOBOMB=1` turns it off).
+- **In `src/staleMoves.mjs`**, the release record takes the Bob-omb's hand, states 7 and 8, as it takes a Link's bomb's
+  state 0 (`releaseHand`). All four releases are move 1, so it pushes nothing.
+- **In `ownBombOnFree`** (`src/resolveAttacker.mjs`), a free fighter's own Bob-omb in its explosion on the frame
+  before, at most a frame into it (`bobombExplosionOut`). The tests are a Link's bomb's: within 25 units of the body,
+  the victim's freeze the hit's own, and the figure, 25, at the factor the release reading gives
+  (`releasedExplosionFactors`, now shared with `bombDroppedFactors`). Otherwise it uses the spawn's factor, unstaled for
+  a Bob-omb whose spawn was somebody else's.
+- **Re-asked** (`.cache/debug/every-hit/self-reask.mjs`), every self hit of the three sets: all right at the default, by
+  `own-bomb`. With the switch off, the Bob-omb is wrong by the contested signature again.
+
+**Measured** (arm bob1 against brl3; `scripts/diff-answers.mjs` over every pair, the -offgate pair too):
+- **The sidecars:** 1 answer changed of 668,310, the Bob-omb, wrong to right. Six of the seven files are
+  byte-identical, and `instance-more.json` is the same less that one error.
+- **Nothing else moved.** Not one other of the 208,513, 53,157, 652,708 and 19,639 answers of the main collection, the
+  second set and the older replays' two passes changed. Their seven files each (`.cache/full-bob1`,
+  `.cache/full-new-bob1`) and four `precision-flinchless-thrown` files (`.cache/precision-bob1`) are byte-identical,
+  and every summary is the same line for line (`.cache/*-bob1.txt`).
+- **The self kind** stands at 137 / 0 on the sidecars, 20 / 0 in the main collection and 125 / 0 in the second set,
+  none open, and the one past a first difference is right: all 282 right.
+
+Made the default.
+
+**Not read.**
+- **An explosion entered ahead of the collisions on the frame it lands** (a fuse running out in its Anim). No hit in
+  the census shows one.
+- **What set walk 3169's bomb off** on f1915.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
@@ -16713,7 +16794,8 @@ check's four and the six of the end-to-end test, every older doubles game but th
   the 2,454 frames past a first difference that `lastHitBy` labels, every one right; the 137, none right. 134 frames
   past a first difference have no truth. The glass's frames are counted since: 23,096 before a first difference and 83
   past one.* *And the 137 since (7 Nov 2026; 2e, "A free fighter hit by their own bomb — shipped"): 134 right, the
-  Bob-omb wrong, two open.*
+  Bob-omb wrong, two open.* *And since (8 Nov 2026; 2e, "A bomb staled by the move it last left the hand in" and "A
+  fighter hit by their own Bob-omb", both shipped; arm bob1): all 137 right.*
 - Beside b8's answers (`node .cache/debug/oracle/sample-compare.mjs .cache/answers-oracle-full
   .cache/answers-b8,.cache/answers-b8-offgate,.cache/answers-older-b8,.cache/answers-older-b8-offgate`, into
   `.cache/oracle-full-compare.txt`): 664,799 hits answered by both, every guess and method the same. On all 634,559 that
@@ -16893,7 +16975,8 @@ machine shared with another session).
   Left: the Bob-omb, wrong, and five open on which the stale table's factor for the bomb is not the hit's.*
   *And the five since (8 Nov 2026; 2e, "A bomb staled by the move it last left the hand in — shipped"; arm brl3), each
   bomb read by the move its holder was in when it last left the hand: 281 of the 282 right, the Bob-omb wrong, none
-  open.*
+  open.* *And the Bob-omb since (8 Nov 2026; 2e, "A fighter hit by their own Bob-omb — shipped"; arm bob1): 282 of the
+  282 right.*
 - **The frames counted as no hit, against the record and the freeze.** The glass: 23,096, 6,953 and 1,580 before a first
   difference. A fighter's own move: 2, 2 and 5. A Kong Karry breakout: 13, 3 and 0. On none of them did the victim's
   record move. A fresh freeze began on eleven, each the victim's own landing read off the frame and the frame before

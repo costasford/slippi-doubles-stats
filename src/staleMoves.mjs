@@ -355,6 +355,21 @@ export function releaseOn(spawn, frame) {
   for (const r of spawn?.releases ?? []) if (r.frame <= frame && (!latest || r.frame >= latest.frame)) latest = r;
   return latest;
 }
+// And a Bob-omb's (own-bobomb, on by default; SDS_NO_OWN_BOBOMB=1 turns it off): common item 6, a Peach's pull now and
+// then, released from the hand by the same it_80273F34 -> it_8027B070 copy and staled by the same it_80272460 -> ft_80089228,
+// which reads any fighter-owned item's xD88 (it/itcoll.c, doldecomp/melee master 2f8eab8). Its hand is two states, 7 and 8,
+// unarmed and armed (itBombhei_Logic6_PickedUp, it/kinds/itbombhei.c at 2f8eab8: ItemStateTable it_803F54D8, both
+// playing a description with no script, ItCo.usd article 6 descriptions 1 and 4; scripts/read-item-scripts.mjs). Read over
+// both collections (.cache/debug/bobomb/census.mjs, every Peach game, 856): four Bob-ombs, every one let go by a throw --
+// three into state 9, one straight into its explosion, 11 -- so move 1 each, and nothing this reading books pushes.
+const BOBOMB_ITEM = 6;
+const BOBOMB_HELD_STATES = [7, 8];
+const ownBobomb = () => process.env.SDS_NO_OWN_BOBOMB !== "1";
+/** The states an item's release reading takes for its hand, or null for an item it does not read. */
+function releaseHand(typeId) {
+  if (DROPPABLE_BOMB_TYPES.has(typeId)) return [BOMB_HELD_STATE];
+  return typeId === BOBOMB_ITEM && ownBobomb() ? BOBOMB_HELD_STATES : null;
+}
 // A projectile that hits on the frame it's fired never shows in the replay's
 // item list, and a laser freezes nobody. What shows is its shooter, mid-move,
 // facing the player it hit: the moves that fire one, by character.
@@ -1016,8 +1031,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     // listed in a hand, anybody's (`until`), as the drop record's does.
     if (bombRelease()) {
       for (const item of frame?.items ?? []) {
-        if (!DROPPABLE_BOMB_TYPES.has(item?.typeId)) continue;
-        if (item.state === BOMB_HELD_STATE) {
+        const hand = releaseHand(item?.typeId);
+        if (!hand) continue;
+        if (hand.includes(item.state)) {
           const standing = releaseOn(game.spawns.get(item.spawnId), j);
           if (standing && standing.until == null && standing.frame < j) standing.until = j;
           continue;
@@ -1025,7 +1041,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         const spawn = game.spawns.get(item.spawnId);
         if (!spawn || spawn.releases?.some((r) => r.frame === j)) continue;
         const was = (frames[j - 1]?.items ?? []).find((it) => it?.spawnId === item.spawnId);
-        if (!was || was.state !== BOMB_HELD_STATE || was.owner !== item.owner || game.sims.has(`followers${item.owner}`)) continue;
+        if (!was || !hand.includes(was.state) || was.owner !== item.owner || game.sims.has(`followers${item.owner}`)) continue;
         const holderNow = frame.players?.[item.owner]?.post;
         const holderWas = frames[j - 1]?.players?.[item.owner]?.post;
         const hurt = !!holderNow && !!holderWas && hitDamage(holderNow, holderWas) > 0;
