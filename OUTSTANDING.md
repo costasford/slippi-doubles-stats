@@ -46,6 +46,11 @@
 > difference, nothing else in any set moving. Left: one wrong, a Peach's Bob-omb; and five open on which the stale
 > table's factor for the bomb is not the hit's.*
 >
+> *And the five since (8 Nov 2026; 2e, "A bomb staled by the move it last left the hand in — shipped"; arm brl3): the
+> table staled a bomb by the pull's 21, where the game stales it by the move its holder was in when it last left the
+> hand. Read so, all five are answered right. Nothing else in any set changed answer; one right answer moved method,
+> the same player. The self kind stands at 281 of 282 right, the Bob-omb wrong, none open.*
+>
 > *And the web tool begun since (7 Nov 2026; section 7a, "The page, and the stats definitions it settled"): a
 > client-side page over `src/`, and three doubles stats definitions settled for it — a grab's catcher opens its
 > punish, the opening-type ratios count openings on opponents only, and a KO names its move off the stock's last hit
@@ -591,6 +596,9 @@ f5639 proven the record's own error and entered as a ground-truth exception at t
    default as f4): the rule built, 276 of the 282 right and the one past a first difference, nothing else of any set
    moving. Left: a Peach's Bob-omb, wrong, whose explosion's figure is not read; and five open, a Link's or Young Link's
    bomb on which the stale table's factor is not the hit's, the push or reset it misses not read.*
+   *And but for one since (8 Nov 2026; 2e, "A bomb staled by the move it last left the hand in — shipped"; arm brl3):
+   the five were neither a missed push nor a reset. The table staled each bomb by the pull's 21, where the game stales
+   it by the move its holder was in when it last left the hand. All five are answered right. Left: the Bob-omb.*
 3. *Every broken hit nothing can score has an answer, or a reading of why the game names nobody.* At b3 the older
    replays leave 13 of their 16,695 counted broken hits with no attacker (`.cache/precision-*-b3.txt`, "still
    unresolved": 0, 8 and 5 over 0-600, 600-1700 and 3000-5356). Of the hits the harnesses count, they are the only ones
@@ -15903,6 +15911,133 @@ record are silent.
   its factor above the hit's, as on four of them. On f2804 the table's factor is below the hit's, which a missed push
   cannot give; an extra push, or a missed reset, could.
 
+  > **Superseded** (8 Nov 2026; "A bomb staled by the move it last left the hand in — shipped", below). It is neither a
+  > missed push nor a reset. The table stales each of the five by the pull's 21, and the game stales a bomb by the move
+  > its holder was in when it last left the hand. f2804's 0.91 is the pull's 21 standing in the queue, pushed by a
+  > mis-booking at f2542, where his returning boomerang hit someone 30.3 units off, past the pick's 25. The bomb itself
+  > carries move 1, unstaled.
+
+### A bomb staled by the move it last left the hand in — shipped
+
+*8 Nov 2026.* The five self hits that "A free fighter hit by their own bomb", above, left open, read and answered.
+
+**Read, off the decomp** (doldecomp/melee master 2f8eab8; read through `gh api`, nothing of it kept here). A Link's or
+Young Link's bomb carries a move, `xD88`, and an attack instance, `xD8C`. They are copied from its holder's `x2068`
+and `x206C` by `it_8027B070` (`it/it_279C.c`). `it_80273F34` (`it/it_2725.c`) calls it on every release from the
+hand: a throw, a drop, a knock, a Z-drop, and the bomb's own explosion while held, which goes `it_8029F69C`
+(`it/kinds/itlinkbomb.c`) → `it_8027429C` → `it_80273F34`. The explosion's hitbox is staled by that move as it is
+made (`it_80272460` → `ft_80089228`). A landing on anybody but the owner pushes it, move 1 excepted
+(`plStale_UpdateStaleMovesFromItem`). An item throw is move 1 (states 94-119). So a thrown bomb carries 1, not the
+pull's 21 the bomb was made with.
+
+The table read the pull's 21 for every bomb but a knocked one (the drop record, `bombDropPush`). The five:
+
+| hit | how the bomb last left the hand | move then | the hit |
+|---|---|---|---|
+| 20220602T175558 f2804 | Z-dropped in a jump | 1 | 4.00, unstaled; the table's 0.91 is the pull's 21 in the queue, from the mis-booking above |
+| 20220602T194958 f11330 | gone off in the hand the frame after an up special began | 20, the oldest slot | 3.96 = 4 × 0.99 |
+| 20261014T163635 f6181, f6184, f6187 | gone off in the hand in an aerial up special | 20, the newest | 1.82 = 2 × 0.91, each pass |
+
+Read off the replays before the build (`.cache/debug/stale5/release-fits.mjs`): over the 281 self hits whose bomb is
+the victim's own, the release's move, at the queue before the explosion's first frame and the frame after, gives the
+damage on all 281. The spawn's reading misses six: these five, and 20220602T165205 f3547, which the drop record
+already read.
+
+**The frame the move is read on.** The copy reads `x2068` as it stands when the release runs. A frame's procs run by
+priority, set in `Fighter_Create` (`ft/fighter.c`) and the item's create (`it/item.c`). Inside one priority they run
+by p_link, the fighters' 8 ahead of the items' 9 (`HSD_GObjProc_QueueProc`, `baselib/gobjproc.c`). In order:
+- the fighters' Anim (1), where a state's end changes it — Link's aerial pull, 359, into a fall;
+- the items' Anim (1), where a held bomb's timer explodes it;
+- the fighters' Input (3), where a Z-drop lets it go (`ftCo_Fall_IASA` → `ftCo_80095328` → `Item_8026ABD8`);
+- physics (4) and landings (6);
+- an item throw's let-go (9; `ftCo_80095EFC`, the throw's `accessory4_cb`, run by `Fighter_procCollPos`), in a throw
+  state from frames before;
+- the collisions (12 to 14), where a knock drops it before the damage state is entered.
+
+The replay shows the state after all of them. So the move read is the release frame's own, and the frame before's
+where the holder took damage on it. Read off the replays (`.cache/debug/bomb-release/release-frame.mjs`, every release
+over every Link and Young Link doubles game of both collections): the two readings differ on 33 of 1,933 releases.
+- **31 knocks**, where the frame before's is the decomp's.
+- **Two aerial pulls** (359, move 21) ending into a fall (29, move 1) as the bomb drops, unhurt: a Z-drop on the
+  fall's first frame. On one the game itself says the frame's own. At 20230311T233520 (walk 1636) f6181 a Link's bomb
+  was dropped so and landed on another fighter at f6200 and f6201. A first build read the frame before throughout: it
+  pushed 21 into his queue, so his neutral aerial's late 7 at f9090 and f9092 read 0.98. Both hits took 6.79,
+  7 × 0.97, the queue with no 21 (`.cache/debug/bomb-release/moved.mjs`, `trace-1636.mjs`). That build moved those
+  two right answers from exact damage to move timing. Read at the frame's own move, they are exact damage's again.
+
+**Built** (`bomb-release`, the default; `SDS_NO_BOMB_RELEASE=1` turns it off, and the drop record reads alone again).
+- `src/staleMoves.mjs` keeps every release in the bomb's spawn record (`releases`). A release ends when the bomb is next
+  listed in a hand (`until`).
+- A landing pushes the latest release's move and instance, none for move 1, and none for a bomb back in a hand.
+- `bombDroppedFactors` stales the explosion by that move: a Link's one hitbox, made on its frame 0, at the table
+  before its first frame and the frame after; a Young Link's three passes, each a one-frame hitbox made in the bomb's
+  Anim on the frame it lands, at the table before the hit's frame.
+- Every reader of an exploding bomb's figure reads it: exact damage, `ownBombNow`, `ownBombOnFree`, and from this build
+  on the release projectile rule and the item tip rule, which had read the spawn's 21 even for a knocked bomb.
+- With it on, a knock is a release too, read first, so `SDS_NO_BOMB_DROP_PUSH=1` alone no longer turns the knock's
+  reading off.
+
+**Reviewed** (8 Nov 2026: three reviewers — the code, the decomp claims, consistency — each finding put to a skeptic;
+`.cache/debug/bomb-release/review.txt`). Nine of twelve findings stood, seven of them distinct. Built from them:
+- a Young Link's passes, each staled as made — the first build read all three at the explosion's first frame;
+- a release ending when the bomb is back in a hand — the pick can choose a held bomb.
+
+Corrected in the comments:
+- a `Fighter_SetupProcs` that does not exist;
+- item throws at 99-119, where they are 94-119;
+- a throw's let-go at Input, where it is CollPos;
+- a bomb gone off in the hand read as if the copy followed the holder's own update (the first item under "Not read");
+- the comments the change made stale.
+
+Three were refuted as no defect of this change:
+- that the order inside one priority could be read off the source. It was, and is used above.
+- that the item tip rule's spawn reading was made wrong by the change. It was already so; its reading was brought in
+  line all the same, with the release projectile rule's.
+- that a bomb listed thrown or dropped the frame before reads its explosion at the pull. The decomp puts a contact's
+  explosion a frame later, at the earliest.
+
+**Measured** (arm brl3, the default, against obf and, for the second set, f4; `scripts/diff-answers.mjs` over every
+pair, the `-offgate` pair too; `.cache/oracle-brl3-score`, `.cache/full-brl3`, `.cache/full-new-brl3`,
+`.cache/precision-*-brl3.txt`):
+- **Seven answers changed.**
+  - **The five self hits, open → right** (`own-bomb`): f2804 and f11330 on the sidecars, f6181, f6184 and f6187 in the
+    second set.
+  - **20220602T193621 f1518, by both the sidecars and the older replays' harness: right → right, the same player,**
+    the contested signature → exact damage. A Link's thrown bomb, released in move 1 at f1515, exploded for 4.00. The
+    spawn's reading had given 0.98 for the pull's 21 standing in his queue, from the table's melee booking of his pull
+    at f669 (bomb sp13's contact 25.5 units off; "Not read", below).
+- **Nothing else** in the 668,310, 208,513, 53,157, 652,708 and 19,639 answers.
+  - Six of each instance run's seven files are byte-identical. `instance-more.json` differs only in losing the five
+    open entries.
+  - The older replays' four summaries are the same but for f1518's move between methods in 3000-5356, and their four
+    files are byte-identical.
+- **The self kind** now stands at 136 / 1, none open, on the sidecars; 20 / 0 in the main collection; 125 / 0, none
+  open, in the second set; and the one past a first difference is right.
+- **Two arms before it.**
+  - brl, the first build, read the frame before throughout. It gave the same five, and moved walk 1636's two right
+    answers to move timing (above).
+  - brl2 fixed the release frame. Its sidecars gave brl3's three changes there. It was stopped after the sidecars, for
+    the review's fixes.
+- **Both harnesses' rows re-asked** (`.cache/debug/every-hit/self-reask.mjs`, `.cache/debug/bomb-release/moved.mjs`): at the
+  default, every self hit right but the Bob-omb and walk 1636's two by exact damage. Under the switch, the five open
+  again, as at obf.
+
+Made the default.
+
+**Not read.**
+- **An unhurt holder's own interrupt, physics or landing changing his move on the frame his bomb goes off in his
+  hand.** The copy runs before them, so the frame's own state is read where the one before was copied (the review's
+  finding). None in either collection: the release frame's move and the frame before's are the same on all 96 unhurt
+  releases into an explosion.
+- **A hurt holder's own update changing his state before the hit**, on the frame he is hit.
+- **An Ice Climbers holder**, where which climber held it is not read.
+- **The table's two melee pushes of the pull.** At 20220602T175558 f2542 a returning boomerang hit 30.3 units off,
+  and at 20220602T193621 f669 a dropped bomb 25.5 units off, past the projectile pick's 25
+  (`.cache/debug/stale5/pull-push-census.mjs`, over every Link and Young Link game). The pull's 21 stands in those
+  queues where the game has the boomerang's 19, or nothing. Not built.
+
+**Left in the self kind:** the Bob-omb, wrong.
+
 ## 3. Structural audit — 17 findings, triaged by measurement
 
 `node scripts/audit-framedata.mjs` walks all 26 characters against the traps the
@@ -16767,6 +16902,9 @@ machine shared with another session).
   *Built since (7 Nov 2026; 2e, "A free fighter hit by their own bomb — shipped"; arm obf, the default as f4):
   `ownBombOnFree` answers 276 of the 282 right and the one past a first difference. Nothing else moved in any set.
   Left: the Bob-omb, wrong, and five open on which the stale table's factor for the bomb is not the hit's.*
+  *And the five since (8 Nov 2026; 2e, "A bomb staled by the move it last left the hand in — shipped"; arm brl3), each
+  bomb read by the move its holder was in when it last left the hand: 281 of the 282 right, the Bob-omb wrong, none
+  open.*
 - **The frames counted as no hit, against the record and the freeze.** The glass: 23,096, 6,953 and 1,580 before a first
   difference. A fighter's own move: 2, 2 and 5. A Kong Karry breakout: 13, 3 and 0. On none of them did the victim's
   record move. A fresh freeze began on eleven, each the victim's own landing read off the frame and the frame before
