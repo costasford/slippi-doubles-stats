@@ -37,7 +37,7 @@
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations } from "@slippi/slippi-js";
 import { resolveAttacker } from "./resolveAttacker.mjs";
-import { hitDamage } from "./magnifyingGlass.mjs";
+import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 
 const { getDeathDirection } = animations;
 
@@ -130,7 +130,10 @@ const NO_MOVE = 1; // FtMoveId_Default -- "Miscellaneous" upstream, not an attac
  * killMoveFrame is the last damaging hit before the death whether or not a move
  * could be named from it, so the two nulls stay distinguishable: no frame means
  * no hit was in the lookback at all, and a frame with a null moveId means there
- * was a hit that could not be named — see creditFor.
+ * was a hit that could not be named — see creditFor. Where the game's own credit
+ * names the killer, the frame can be older than the lookback: the stock's last
+ * hit (lastHitThisStock); so no frame there means the stock's last damaging hit
+ * put the victim in no hitstun, or nothing hit them this stock.
  */
 export function computeKnockouts(frames, frameKeys, settings) {
   const playerIndices = settings.players.map((p) => p.playerIndex);
@@ -182,18 +185,63 @@ export function computeKnockouts(frames, frameKeys, settings) {
 // killer's lastAttackLanded, right only because it still showed the real hit;
 // the glass rule since names nobody for the tick, and the move was withheld
 // (OUTSTANDING.md 7). SDS_NO_KILL_HIT_OWN_DAMAGE=1 reads calcDamageTaken again.
+//
+// Two guards since 7 Nov 2026, the stock walk's own (lastHitThisStock), which the review of that walk found this
+// scan lacked (OUTSTANDING.md 7a, "The page, and the stats definitions it settled"): it stops at a frame the victim
+// is dying or absent, so a fighter who respawns and dies again unhit is not handed the previous stock's killing hit
+// -- the game's credit, 6 after the respawn, then fell to that hit's lander, a self-destruct credited to the last
+// stock's killer; and it passes over a point the glass's shape test calls the glass, which the glass's count can miss
+// and which, on a tumbling victim, read as the kill's last hit. SDS_NO_KILL_LOOKBACK_GUARDS=1 turns both off.
 function killingHitFrame(frames, deathFrame, victimIndex) {
-  const ownDamage = process.env.SDS_NO_KILL_HIT_OWN_DAMAGE !== "1";
+  const guarded = process.env.SDS_NO_KILL_LOOKBACK_GUARDS !== "1";
   for (let k = deathFrame; k >= deathFrame - KILL_LOOKBACK; k--) {
     const post = frames[k]?.players[victimIndex]?.post;
     const before = frames[k - 1]?.players[victimIndex]?.post;
+    if (guarded && k < deathFrame && (!post || !before || isDyingState(post.actionStateId) || isDyingState(before.actionStateId))) return null;
     if (!post || !before) continue;
-    if (ownDamage ? !(hitDamage(post, before) > 0.001) : !calcDamageTaken(post, before)) continue;
-    const state = post.actionStateId;
-    if (!(isDamaged(state) || isGrabbed(state) || isCommandGrabbed(state))) continue;
-    return k;
+    if (guarded && isMagnifyingGlassTick(post, before, { frames, frameNumber: k, playerIndex: victimIndex })) continue;
+    if (isHitFrame(post, before)) return k;
   }
   return null;
+}
+
+// Damage dealt on this frame by a hit -- the glass's point, a fighter's own move and a breakout's 10 taken off.
+function damagedOn(post, before) {
+  return process.env.SDS_NO_KILL_HIT_OWN_DAMAGE !== "1" ? hitDamage(post, before) > 0.001 : !!calcDamageTaken(post, before);
+}
+
+// A hit that left the victim damaged, grabbed or command-grabbed: what the kill's last hit is read as.
+function isHitFrame(post, before) {
+  if (!damagedOn(post, before)) return false;
+  const state = post.actionStateId;
+  return isDamaged(state) || isGrabbed(state) || isCommandGrabbed(state);
+}
+
+// The stock's last hit, where it is older than the lookback: walked back from the death to the frame the
+// victim was last absent (waiting on a stock) or dying, it is the last frame anything damaged them -- and
+// only if that hit left them in a damage, grabbed or command-grabbed state, as killingHitFrame asks; a hit
+// that put them in no hitstun (a laser, a cape) answers nothing. Read only to name the move of a KO the
+// game's own credit names a killer for (creditFor), never to choose the killer: a fighter knocked off the
+// stage can fall for longer than KILL_LOOKBACK, and three of slp/doubles.slp's fifteen KOs are that, the
+// last hit 308, 314 and 359 frames before the death (the web tool's check, 7 Nov 2026,
+// .cache/debug/web/kills/nohit.mjs). Measured against the record in .cache/debug/kill-stock/
+// (OUTSTANDING.md 7a, "The page, and the stats definitions it settled"). SDS_NO_KILL_HIT_WHOLE_STOCK=1
+// turns it off.
+//
+// A point of the magnifying glass is no hit, and the glass's count (attachGlassCharges, which hitDamage
+// reads) can miss one its shape test does not: the count charges after 60 frames beyond the stage's camera
+// bounds, and slp/doubles.slp's three falls tick 1.00 sooner -- the first 37 frames after the fighter
+// crossed Battlefield's left bound (the audit, .cache/debug/audit-defs/writing/glass.mjs) -- so none of the
+// six points is charged, while isMagnifyingGlassTick and the resolver call all six the glass
+// (.cache/debug/web/kills/tick.mjs). So the walk passes over a point the shape test calls the glass.
+function lastHitThisStock(frames, deathFrame, victimIndex) {
+  for (let k = deathFrame - 1; ; k--) {
+    const post = frames[k]?.players[victimIndex]?.post;
+    const before = frames[k - 1]?.players[victimIndex]?.post;
+    if (!post || !before || isDyingState(post.actionStateId) || isDyingState(before.actionStateId)) return null;
+    if (!damagedOn(post, before) || isMagnifyingGlassTick(post, before, { frames, frameNumber: k, playerIndex: victimIndex })) continue;
+    return isHitFrame(post, before) && k < deathFrame - KILL_LOOKBACK ? k : null;
+  }
 }
 
 // The slot the game reads at the death, and where it is empty, the hit that
@@ -233,6 +281,19 @@ function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIn
   const credited = deathCredit !== null && deathCredit !== undefined && deathCredit !== INVALID && playerIndices.includes(deathCredit);
   const killerIndex = deathCredit === victimIndex ? null : credited ? deathCredit : lander;
 
-  const landed = killerIndex !== null && killerIndex === lander ? frames[hitFrame]?.players[killerIndex]?.post?.lastAttackLanded : null;
-  return { killerIndex, hitFrame, moveId: landed == null || landed === NO_MOVE ? null : landed };
+  // Where nothing hit the victim inside the lookback but the game's credit names a killer, the move is
+  // named off the last hit of the stock, if that hit was the killer's (lastHitThisStock).
+  let moveFrame = hitFrame;
+  let moveLander = lander;
+  if (hitFrame === null && credited && killerIndex !== null && process.env.SDS_NO_KILL_HIT_WHOLE_STOCK !== "1") {
+    const older = lastHitThisStock(frames, deathFrame, victimIndex);
+    if (older !== null) {
+      const resolved = resolveAttacker(frames[older], victimIndex, playerIndices, characterByIndex, frames, older);
+      moveFrame = older;
+      moveLander = resolved && resolved.index != null && resolved.index !== victimIndex ? resolved.index : null;
+    }
+  }
+
+  const landed = killerIndex !== null && killerIndex === moveLander ? frames[moveFrame]?.players[killerIndex]?.post?.lastAttackLanded : null;
+  return { killerIndex, hitFrame: moveFrame, moveId: landed == null || landed === NO_MOVE ? null : landed };
 }

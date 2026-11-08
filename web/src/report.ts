@@ -73,9 +73,10 @@ export interface Kill {
   teammate: boolean;
   move: string | null;
   /**
-   * Why there is no move where there is a killer: "no-hit" -- the game's record names the killer,
-   * but no hit landed on the victim in the last five seconds; "unnamed" -- the last hit was somebody
-   * else's, or the killer's last attack names no move.
+   * Why there is no move where there is a killer: "no-hit" -- no hit or grab that left the victim
+   * damaged or held can be tied to the KO: none in the five seconds before it, and the stock's last
+   * hit was none, or caused no hitstun (a laser, say); "unnamed" -- the last hit was somebody else's,
+   * or the killer's last attack names no move.
    */
   moveNote: "no-hit" | "unnamed" | null;
   direction: Direction | null;

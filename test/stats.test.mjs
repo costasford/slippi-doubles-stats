@@ -6,6 +6,7 @@ import { computeKnockouts } from "../src/doublesKnockouts.mjs";
 import { generateDoublesOverallStats } from "../src/doublesOverall.mjs";
 import { isMagnifyingGlassTick } from "../src/magnifyingGlass.mjs";
 import { resolveAttacker } from "../src/resolveAttacker.mjs";
+import { openWithFirstHit } from "../src/punishOpener.mjs";
 import { getMoveDamageRange, getMoveHitboxDamages } from "../src/framedata.mjs";
 import disc from "../src/data/framedata-disc.json" with { type: "json" };
 import framedata from "../src/data/framedata.json" with { type: "json" };
@@ -118,6 +119,42 @@ test("an unresolved first hit never becomes a later player's opening", () => {
   const overall = generateDoublesOverallStats({ settings, inputs: [], conversions, playableFrameCount: 60, knockouts: [], flinchlessHits: [] });
   assert.equal(overall.find((player) => player.playerIndex === 1).conversionCount, 0);
   assert.equal(overall.find((player) => player.playerIndex === 1).neutralWinRatio.total, 0);
+});
+
+test("an opening on the opener's own teammate is left out of the opening ratios", () => {
+  const settings = {
+    isTeams: true,
+    players: [
+      { playerIndex: 0, teamId: 0 },
+      { playerIndex: 1, teamId: 0 },
+      { playerIndex: 2, teamId: 1 },
+      { playerIndex: 3, teamId: 1 },
+    ],
+  };
+  const punish = (victim, opener) => ({ playerIndex: victim, lastHitBy: opener, openerIndex: opener, openingType: "neutral-win", didKill: false, startFrame: victim, startPercent: 0, currentPercent: 10, moves: [{ playerIndex: opener, damage: 10 }] });
+  // P0 opens on an opponent and on his own partner; an opponent opens on P0.
+  const conversions = [punish(2, 0), punish(1, 0), punish(0, 2)];
+  const ratioFor = () => generateDoublesOverallStats({ settings, inputs: [], conversions, playableFrameCount: 60, knockouts: [], flinchlessHits: [] }).find((player) => player.playerIndex === 0).neutralWinRatio;
+  assert.deepEqual([ratioFor().count, ratioFor().total], [1, 2]);
+  process.env.SDS_NO_RATIO_OPPONENTS_ONLY = "1";
+  try {
+    assert.deepEqual([ratioFor().count, ratioFor().total], [2, 3]);
+  } finally {
+    delete process.env.SDS_NO_RATIO_OPPONENTS_ONLY;
+  }
+});
+
+test("a punish that opened with no hit takes its first named hit as opener, never over an unresolved first hit", () => {
+  const doubles = [0, 1, 2, 3];
+  const empty = { openerIndex: null, openerMethod: null, moves: [] };
+  openWithFirstHit(empty, { index: 2, method: "exact-damage" }, doubles);
+  assert.deepEqual([empty.openerIndex, empty.openerMethod], [2, "exact-damage"]);
+  const openedOnAnUnresolvedHit = { openerIndex: null, openerMethod: null, moves: [{ playerIndex: null }] };
+  openWithFirstHit(openedOnAnUnresolvedHit, { index: 2, method: "exact-damage" }, doubles);
+  assert.equal(openedOnAnUnresolvedHit.openerIndex, null);
+  const singles = { openerIndex: null, openerMethod: null, moves: [] };
+  openWithFirstHit(singles, { index: 1, method: "exact-damage" }, [0, 1]);
+  assert.equal(singles.openerIndex, null);
 });
 
 // The disc data is read by a script that needs the game's files, so nothing

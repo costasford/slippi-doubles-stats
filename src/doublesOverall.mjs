@@ -16,6 +16,10 @@
 // is inflated by team-mate conversions. This mirrors the team-aware
 // opponentIndices computation the sibling neutralWinRatio/counterHitRatio/
 // beneficialTradeRatio fields already use, and applies it consistently.
+// [Superseded, 7 Nov 2026: the opening-type ratios did not filter by team --
+// they took every conversion its opener opened, a teammate's included. They
+// leave out an opening on the opener's own teammate since (below), and
+// beneficialTradeRatio uses no opponentIndices at all.]
 
 export function generateDoublesOverallStats({ settings, inputs, conversions, playableFrameCount, knockouts, flinchlessHits }) {
   const inputsByPlayer = {};
@@ -34,13 +38,35 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
   // could, the first attributed move is the best evidence of whose punish it was.
   // A conversion with no moves at all still has nobody, and stays out, which is
   // what upstream does with it too (it groups under undefined).
+  // [In doubles a punish a grab opened and nothing else landed in has its catcher
+  // as opener since 7 Nov 2026 (src/punishOpener.mjs), and is bucketed under them.]
   //
   // Measured against upstream on the singles fixtures: over slp/throwGrab.slp
   // neutralWinRatio read 11 of 16 where upstream reads 11 of 17, and over
   // slp/pummel.slp neutralWinRatio read {0, 0, undefined} -- an empty field
   // rather than a wrong one -- where upstream reads {1, 2, 0.5}.
+  //
+  // An opening on the opener's own teammate is left out (7 Nov 2026, the repository owner's call for
+  // the web page): the ratios counted every conversion by its opener, with no team filter, so with
+  // friendly fire on a player's neutral wins took in the ones on their partner -- 237 of 2,260
+  // neutral-win openings over walk 0-59 of the second set, 10.5%, in 138 of 208 player-games, at
+  // ca1ddd8 (the web tool's readers, .cache/debug/web/stats-table/sample.mjs; 234 of 2,261 in 136
+  // with the grab opener as shipped, the audit's re-run, .cache/debug/audit-defs/writing/) -- and
+  // could outnumber their openings, which conversionCount counts on opponents only (below). A
+  // teammate-opened conversion no longer types the openings around it either
+  // (doublesConversionComputer.mjs, _friendly), so an opening that answered a friendly punish is a
+  // neutral win, not a counter hit. Measured end to end, computeDoublesStats with the switch on and
+  // off over walk 0-17 of the second set (the audit, .cache/debug/audit-defs/code/ratio-arms.mjs): 40
+  // conversions typed counter-attack became neutral wins, neutral wins' count rose in 11 of 72
+  // player-games and their total in 7, the other ratios' counts held or fell, and no other field
+  // moved. Singles has no teammate, so nothing there changes. SDS_NO_RATIO_OPPONENTS_ONLY=1 turns it
+  // off.
+  const teamOf = new Map(settings.players.map((p) => [p.playerIndex, p.teamId]));
+  const onOwnTeam = (opener, victim) => settings.isTeams && teamOf.get(opener) != null && teamOf.get(opener) === teamOf.get(victim);
+  const opponentsOnly = process.env.SDS_NO_RATIO_OPPONENTS_ONLY !== "1";
   conversions.forEach((c) => {
     const key = openerIndexOf(c) ?? c.moves[0]?.playerIndex ?? -1;
+    if (opponentsOnly && key !== -1 && onOwnTeam(key, c.playerIndex)) return;
     (conversionsByPlayer[key] ??= []).push(c);
   });
   Object.entries(conversionsByPlayer).forEach(([key, convs]) => {
@@ -88,7 +114,8 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
 
     conversions
       // Conversions done to an actual opponent, not a teammate — the same
-      // team-aware filter the opening-type ratios below use.
+      // team-aware filter the opening-type ratios below use. [They did not; they leave
+      // out a teammate's opening since 7 Nov 2026, by the opener's team (above).]
       .filter((conversion) => opponentIndices.includes(conversion.playerIndex))
       .forEach((conversion) => {
         // An opening is this player's when they opened it. Counting every

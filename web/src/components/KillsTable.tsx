@@ -10,8 +10,8 @@ function KillMove({ kill }: { kill: Kill }) {
   if (kill.move) return <>{kill.move}</>;
   if (kill.moveNote === "no-hit")
     return (
-      <span className="muted" title="The game credits this KO, but no hit landed on the victim in the five seconds before it.">
-        no recent hit
+      <span className="muted" title="The game credits this KO, but no hit or grab on the victim can be tied to it: none in the five seconds before, and the stock's last hit caused no hitstun, or there was none.">
+        no hit found
       </span>
     );
   return (

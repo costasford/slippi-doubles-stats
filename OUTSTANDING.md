@@ -31,6 +31,12 @@
 > sixth entry. With it the sidecars score 30,240 of the 30,240 broken hits right, every answer as f3's
 > (`.cache/oracle-f3kbt-score.txt`): every scored hit in every set is answered right by the rules alone. The rules name
 > P0 there by move timing, off the Rest's standing box and not the half, a rule for which is not built (2e, there).*
+>
+> *And the web tool begun since (7 Nov 2026; section 7a, "The page, and the stats definitions it settled"): a
+> client-side page over `src/`, and three doubles stats definitions settled for it — a grab's catcher opens its
+> punish, the opening-type ratios count openings on opponents only, and a KO names its move off the stock's last hit
+> — the first and the last censused against the record, the second checked arm against arm; and the kill's lookback
+> stops at the stock's start. Attribution itself is unchanged: no rule calls the catcher's reader.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -16731,6 +16737,139 @@ Decided: a **client-side** page. The default export of `@slippi/slippi-js` is
 the browser build, so a `.slp` parses entirely in the browser — the replay
 never leaves the machine, which matters because these files carry other
 players' names and connect codes. Deployable on GitHub Pages.
+
+### 7a. The page, and the stats definitions it settled
+
+*7 Nov 2026, at the repository owner's word: the web tool begun, and three of the doubles stats' definitions settled for
+it — two censused against the record before they were made the default, the third checked arm against arm.*
+
+**The page** (d77f7ed; the data layer's bytes readers 7fd7734, the note above). `web/` is a client-side React +
+TypeScript page built with Vite: a dropped `.slp` is parsed from its bytes in a module Web Worker by slippi-js's browser
+build, and this repository's `src/` runs on it unchanged, imported as `@sds`; nothing is uploaded.
+`web/src/buildReport.ts` turns `computeDoublesStats`'s output into a small display-ready report — names, the in-game
+clock, joins by player, every number `src/`'s — and the page shows three views a game: a stats table in Slippi's
+sections (its Kills row the game's own KO credit, a footnote where the punish-based count differs), a kills table, and
+the punishes grouped by attacking team, each move coloured by who landed it, friendly fire apart. The build was tried
+first in a scratch project (`.cache/debug/web/browser-build/`, the readers' `.cache/debug/web/understand.md`):
+`process.env` defined empty — Vite's build does it alone, its dev server does not, and without it the worker dies on
+`src/framedata.mjs`'s first read — `node:fs` stubbed, a relative base. `web/scripts/check-build.mjs` runs the built
+worker in Node on every fixture in `slp/` and compares its report with `computeDoublesStats` run directly, as the CLI
+runs it: every per-player figure, kill and punish agrees. Rendered in the desktop app's browser pane on the fixtures.
+The worker bundle is 4.1 MB, about 330 kB gzipped as built (326 KiB, the audit), most of it the frame data the resolver
+reads (3.25 MB of inlined JSON in the readers' scratch build, `.cache/debug/web/understand.md`). Not deployed: the
+repository has no remote, and where it is hosted is the owner's call.
+
+The page's readers found three places where the doubles stats said something other than what they meant
+(`.cache/debug/web/understand.md`), and the owner settled each: punishes opened by a grab counted for nobody; the
+opening-type ratios counted openings on a player's own teammate; and a KO whose last hit fell more than 300 frames
+before the death named no move. Each was built behind a switch. The grab opener and the KO move were censused against
+the record over the games that carry one — 1,171 of the main collection's 1,203 with the native record (the probes keep
+a game whose first player's record is ever set; 22 short games whose first player is never hit, and 10 with no record at
+all, are left out, the audit's `.cache/debug/audit-defs/writing/skip.mjs`), its 2,412 + 1,742 with a regenerated one
+(sidecars, before each trust boundary), and the second set's 295; the ratio change, which the record cannot score, was
+checked arm against arm. All three were put to three refuters, one a change (`.cache/debug/refute-defs/findings.md`;
+every agent's scratch beside it), corrected for what they found, measured again, and the write-up and the diff audited
+before they went in (`.cache/debug/audit-defs/findings.md`).
+
+- **A grab's catcher opens the punish** (`catcherOf`, `src/resolveAttacker.mjs`; `src/punishOpener.mjs`, read by both
+  computers). A grab deals no damage, so nothing was resolved on the frame a grab-opened punish began, and in doubles it
+  had no opener: 246 of 3,071 conversions over walk 0-44 of the second set (`.cache/debug/stats-defs/`). The catcher is
+  read three ways, the first that names anybody winning: the game's holder bit newly set; a Catch turning to CatchPull
+  (or CatchDash to CatchDashPull) on the frame; the holder bit standing. Several catchers on one frame are paired with
+  everybody caught by least total distance (nearest-first swapped walk 1629 f367's two dash grabs). It answers only for
+  a capture the resolver curates — slippi-js's `isCommandGrabbed` takes in Sing's sleep (297), which the standing-bit
+  tier gave to a fighter mid-throw on somebody else (walk 2971 f829) — and not where the victim froze afresh on the
+  catch frame, another fighter's attack connecting as the catch did: over the native-record games no catch the record
+  names right had that freeze; of those with no damage the one that did was wrong (walk 2037 f4692), and so were all 23
+  with damage and the freeze (`freeze-native-*.txt`). A teammate's catch opens nothing, and a punish that opened with no
+  hit and no catcher is opened by its first named hit, whoever lands it — not over an unresolved first hit, which keeps
+  the old rule. Censused per catch (`.cache/debug/grab-opener/probe.mjs`, `*.txt`), before the freeze guard and the
+  review's pairing fixes: of every frame a fighter is caught with no damage on it, 54,159 catchers named the record's; 3
+  not, each a third fighter's attack connecting on the catch frame, its write after the grab's (the grab step runs
+  before the attack step), which on the shipped code name nobody, the guard passing them to the first hit (the audit's
+  `.cache/debug/audit-defs/writing/three.mjs`); 2 named nobody; 1,351 curated command grabs, none wrong; with the flags
+  stripped, the catch-pull tier the same 14,849 grabs right over the native-record games, and command grabs, which have
+  no flag-free signal, named by nobody. On the shipped code, against the record on the conversions themselves, the
+  computer run with the switch off and on (`conv-check.mjs`): 30,923 punishes newly opened by a catch, every one the
+  record's catcher, 87 with no truth (the record unmoved at the start); 2,075 opened by their first hit, 2,066 the
+  record's attacker on that hit and 9 with no truth; none wrong. Of those 2,075, 1,158 are opened by the victim's own
+  teammate — after a teammate's catch, usually that teammate's own pummel or throw — and are friendly fire, left out of
+  every ratio, an opponent's later damage in them included (the audit's count off the same files). Two corrections the
+  review made (the grab-opener refuter): a punish with no move was typed a counter-attack whatever happened — upstream
+  reads the victim's own punish against itself — and is typed by its opener now; and a teammate's catch had opened the
+  punish. The combo computer opens its combos the same way. `SDS_NO_GRAB_OPENER=1` turns it all off.
+- **The opening-type ratios count openings on opponents only** (`src/doublesOverall.mjs`; `_friendly` in
+  `src/doublesConversionComputer.mjs`). With no team filter, a player's neutral wins took in their openings on their own
+  partner — 237 of 2,260 neutral-win openings over walk 0-59 of the second set, 10.5%, in 138 of 208 player-games, at
+  ca1ddd8 (the readers' `.cache/debug/web/stats-table/sample.mjs`; 234 of 2,261 in 136 with the grab opener as shipped,
+  the audit's re-run) — and could outnumber their openings. A teammate-opened punish is left out of the ratios, and,
+  since the review, no longer makes the opening that answers it a counter hit either: 35 of 491 counter-attacks over
+  walk 0-17 had been typed so by one alone (`.cache/debug/refute-defs/ratio-opponents/`). Measured end to end,
+  `computeDoublesStats` with the switch on and off over walk 0-17 of the second set (18 games, 72 player-games; the
+  audit's `.cache/debug/audit-defs/code/ratio-arms.mjs`): 40 conversions typed counter-attack became neutral wins,
+  neutral wins' count rose in 11 player-games and their total in 7, no other ratio's count or total rose, and no other
+  field moved. Singles has no teammate and is unchanged (the regression test's 225 comparisons). On the fixture every
+  player's neutral wins and counter hits now sum to their openings, which they did not (the audit's `fixture-sum.mjs`:
+  14, 10, 11, 10); over walk 0-17 one player-game in 72 still has more, a punish with no opener bucketed by its first
+  move (the ratios refuter's `combo-0-60.txt`). `SDS_NO_RATIO_OPPONENTS_ONLY=1` turns it off.
+- **A KO's move off the stock's last hit** (`lastHitThisStock`, `src/doublesKnockouts.mjs`). The kill's last hit is
+  looked for in the 300 frames before the death, and a fighter knocked off the stage can fall for longer: three of
+  `slp/doubles.slp`'s fifteen KOs, the last hit 308, 314 and 359 frames back (`.cache/debug/web/kills/nohit.mjs`). Where
+  none falls in the lookback and the game's own credit names the killer, the walk goes back from the death to the frame
+  the victim was last dying or absent, passes over the glass's points — which the glass's count, charging after 60
+  frames beyond the camera bounds, can miss where its shape test does not: the fixture's six, ticked 37 frames after the
+  fall crossed Battlefield's bound (`.cache/debug/web/kills/tick.mjs`; the audit's `glass.mjs`) — and takes the last
+  damaging hit, only if it left the victim in a damage, grabbed or command-grabbed state, as the lookback asks; the move
+  is named only if its lander is the credited killer. The killer never changes. Two corrections the review made (the
+  kill refuter): the first build skipped a hit that caused no hitstun — a laser, a cape — and so named a move up to
+  1,327 frames old over the killer's real last hit (5 of 466), and it began its walk 301 frames back, where it could
+  cross into the previous stock (a synthetic game). Censused (`.cache/debug/kill-stock/probe.mjs`, `v3-*.txt`), with the
+  record's move checked as well as its attacker — the move of the state the killer carried the stamped instance in
+  (`moveIdOf`): over every game with a record, 1,744 KOs newly name their move, the record naming the credited killer on
+  1,740 and nobody on 4, another on none; the named move is the record's on 1,697 and another on 41, 2.4% of the 1,738
+  whose record move can be read, where the lookback's moves differ on 978 of 63,419 (1.5%). On the 7 read one by one at
+  the first build the killer's `lastAttackLanded` had not turned while his own instance landed (the refuter's
+  `differs.mjs`); the other differences are not read (open, below). No killer changed. `SDS_NO_KILL_HIT_WHOLE_STOCK=1`
+  turns it off.
+- **The lookback's own two guards** (`killingHitFrame`, `src/doublesKnockouts.mjs`). The audit of the walk found the
+  300-frame lookback it stands beside lacked both of the walk's stops: it could cross into the victim's previous stock,
+  so that a fighter who respawned and died again unhit was handed the last stock's killing hit — the game's credit, 6
+  after the respawn, then fell to that hit's lander, a self-destruct credited to the last stock's killer (the kill
+  refuter's `cross.mjs`: 2 KOs over the native-record games; the audit's synthetic `ko-synth.mjs`) — and it took a point
+  the glass's shape test claims, uncharged by the count, for the kill's last hit on a tumbling victim (synthetic; none
+  of 2,346 sampled KOs). It stops at the stock's start and passes over such a point since. Measured over every game with
+  a record, the guards on and off with everything else at the defaults (`.cache/debug/kill-stock/guards.mjs`,
+  `guards-*.txt`; 5,642 games, 68,740 KOs; the stock walk's census above was taken before the guards, whose effects are
+  apart from it): 6 killers change, each to a self-destruct — the victim respawned and died again at 0% with no hit, a
+  death between the old hit and the KO on all six, the game's credit on the death frame nobody (`guard-killers.mjs`) —
+  and 7 KOs gain a move where the lookback had stopped at an uncharged glass point, the record naming the killer on the
+  real hit on all 7; nothing else moved. `SDS_NO_KILL_LOOKBACK_GUARDS=1` turns both off.
+
+What the first two did to the overall stats, both on, over walk 0-44 of the second set (41 games, 164 player-games;
+`.cache/debug/stats-defs/final-2026-10-0-45.txt`; the KO changes move a KO's move and, by the guards, a few killers,
+none of these fields): conversions with no opener 246 → 8 of 3,071, 224 opened by a catch and 14 by their first hit;
+openings, opening conversion rate, damage per opening and openings per kill moved in 106 player-games, neutral wins in
+148, counter hits in 143, beneficial trades in 24; kills, KOs and damage dealt in none.
+
+**Open, from the build and its review:**
+- *A kill's move off a stale `lastAttackLanded`.* A move is named by the killer's `lastAttackLanded` on the hit's frame,
+  and in doubles that field is not rewritten when the attacker's last victim is another fighter (CLAUDE.md,
+  "`lastAttackLanded` moves on a landing, but not on every one"), so it can show an earlier move — the likely cause,
+  read on 7 cases only. Against the record's move it differs on 978 of the 63,419 moves the lookback names over every
+  game with a record (1.5%) and on 41 of the 1,738 the stock's last hit names (2.4%)
+  (`.cache/debug/kill-stock/v3-*.txt`). Reading the move off the state the killer carried the stamped instance in, as
+  the census does, would answer it on a recorded replay; on an older one it wants the killer's state at the hit. Not
+  built.
+- *Seven KOs whose stock's last hit is older than the lookback and is not named*: the record names the killer on the
+  hit's frame and the resolver another (`v3-*.txt`, "unnamed -> unnamed, ... record=killer"). Not read.
+- *The page's figures beside Slippi Launcher's.* Inputs per minute divides by the whole game as upstream does, though a
+  doubles player's inputs are counted only on frames that carry their pre-frame — 3.5% of the game had none on average
+  over 52 games of the second set, up to 31%, read as time out of stocks on the fixture and not checked over the sample
+  (the stats-table reader, `.cache/debug/web/understand.md`). Times are the in-game clock, which runs from frame 0 where
+  Slippi Launcher counts from frame -123, 2.05 s apart (the kills reader, there). Both as the owner chose: upstream's
+  meaning, and the game's clock.
+- *Not deployed*: the repository has no remote, and where the page is hosted is the owner's call. A replay's names and
+  connect codes stay in the browser that opened the file.
 
 ## 8. What the sources say that this project does not yet use
 

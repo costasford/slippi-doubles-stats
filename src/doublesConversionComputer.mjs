@@ -26,6 +26,7 @@
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, Timers } from "@slippi/slippi-js";
 import { didDie, lostStock } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
+import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
 
 export class DoublesConversionComputer {
@@ -72,6 +73,16 @@ export class DoublesConversionComputer {
     return this.conversions;
   }
 
+  // Opened by its victim's own teammate, in a teams game: by the opener, else the first move's player, as
+  // src/doublesOverall.mjs buckets it.
+  _friendly(conversion) {
+    if (!this.settings?.isTeams || process.env.SDS_NO_RATIO_OPPONENTS_ONLY === "1") return false;
+    const opener = (Object.hasOwn(conversion, "openerIndex") ? conversion.openerIndex : conversion.lastHitBy) ?? conversion.moves[0]?.playerIndex;
+    if (opener == null) return false;
+    const team = (i) => this.settings.players.find((p) => p.playerIndex === i)?.teamId;
+    return team(opener) != null && team(opener) === team(conversion.playerIndex);
+  }
+
   _populateConversionTypes() {
     const conversionsToHandle = this.conversions.filter((c) => c.openingType === "unknown");
     const groupedByStartFrame = {};
@@ -110,7 +121,12 @@ export class DoublesConversionComputer {
         }
       }
       convs.forEach((conversion) => {
-        this.metadata.lastEndFrameByOppIdx[conversion.playerIndex] = conversion.endFrame;
+        // A punish its victim's own teammate opened is friendly fire, which the opening-type ratios
+        // leave out (src/doublesOverall.mjs); nor does it make an answer to it a counter hit. 35 of 491
+        // counter-attacks over walk 0-17 of the second set were typed so only by one (the review of 7 Nov
+        // 2026, .cache/debug/refute-defs/ratio-opponents/check-combo.mjs). SDS_NO_RATIO_OPPONENTS_ONLY=1
+        // turns it off with the ratios' filter.
+        if (!this._friendly(conversion)) this.metadata.lastEndFrameByOppIdx[conversion.playerIndex] = conversion.endFrame;
         if (traded.has(conversion)) {
           conversion.openingType = "trade";
           conversion.tradedWith = traded.get(conversion);
@@ -118,7 +134,11 @@ export class DoublesConversionComputer {
         }
         const moves = conversion.moves;
         const lastMove = moves[moves.length - 1];
-        const oppEndFrame = this.metadata.lastEndFrameByOppIdx[lastMove ? lastMove.playerIndex : conversion.playerIndex];
+        // A punish with no move is typed by its opener, where it has one (a grab that landed nothing,
+        // src/punishOpener.mjs). Read by the victim, as upstream reads it, it compared the punish's own
+        // end with its own start and was always a counter-attack (the same review).
+        const answerer = lastMove ? lastMove.playerIndex : this.playerIndices.length > 2 && conversion.openerIndex != null ? conversion.openerIndex : conversion.playerIndex;
+        const oppEndFrame = this.metadata.lastEndFrameByOppIdx[answerer];
         const isCounterAttack = oppEndFrame && oppEndFrame > conversion.startFrame;
         conversion.openingType = isCounterAttack ? "counter-attack" : "neutral-win";
       });
@@ -222,11 +242,16 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
 
   if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown) {
     if (!state.conversion) {
+      // A punish that opens with a grab opens on a frame with no damage, where no attacker is
+      // resolved, so in doubles it had no opener and counted in nobody's openings. Its catcher opens
+      // it, or else its first named hit (src/punishOpener.mjs). Only the opener: lastHitBy and
+      // killedBy, which the kill credit reads, still wait for a hit.
+      const opener = openerAtStart(frames, currentFrameNumber, victimIndex, playerIndices, computer.settings, attributed, victimIsGrabbed || victimIsCommandGrabbed);
       state.conversion = {
         playerIndex: victimIndex,
         lastHitBy: attributed ? attributed.index : null,
-        openerIndex: attributed ? attributed.index : null,
-        openerMethod: attributed ? attributed.method : null,
+        openerIndex: opener ? opener.index : null,
+        openerMethod: opener ? opener.method : null,
         startFrame: currentFrameNumber,
         endFrame: undefined,
         startPercent: prevVictimFrame ? (prevVictimFrame.percent ?? 0) : 0,
@@ -249,6 +274,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
       conversions.push(state.conversion);
     }
     if (damageTaken) {
+      openWithFirstHit(state.conversion, attributed, playerIndices);
       if (attributed && state.lastHitAnimation == null) {
         state.move = {
           playerIndex: attributed.index,
