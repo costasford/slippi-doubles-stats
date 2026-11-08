@@ -237,7 +237,8 @@ const propItemType = (typeId) => PROP_ITEM_TYPES.has(typeId) || (hookshotProp() 
 const stuckArrow = () => process.env.SDS_NO_STUCK_ARROW !== "1";
 const ARROW_ITEM_TYPES = new Set([64, 65]);
 const ARROW_FLYING_STATE = 1;
-// A Link's or Young Link's bomb knocked out of the hand (on by default; SDS_NO_BOMB_DROP_PUSH=1 turns it off). The
+// A Link's or Young Link's bomb knocked out of the hand (on by default; SDS_NO_BOMB_DROP_PUSH=1 turns it off -- *since
+// 8 Nov 2026 only with SDS_NO_BOMB_RELEASE=1 too: bomb-release, below, reads every release, a knock among them, first*). The
 // table books every pulled item as thrown (`thrown` below, PULLING_MOVES), whose hits carry the throw's move id, 1, and
 // push nothing. A bomb its holder is hit out of is not thrown: ftCo_8008DCE0 (ft/kinds/ftCommon/ftCo_Damage.c,
 // doldecomp/melee master 598987c), the launch, first calls Fighter_8006CDA4 (ft/fighter.c), which drops a held item by
@@ -289,6 +290,71 @@ const bombDropPush = () => process.env.SDS_NO_BOMB_DROP_PUSH !== "1";
 const DROPPABLE_BOMB_TYPES = new Set([58, 59]);
 const BOMB_HELD_STATE = 0;
 const BOMB_DROPPED_STATE = 3;
+// Every release of a Link's or Young Link's bomb from the hand, not only a knock's (bomb-release, on by default;
+// SDS_NO_BOMB_RELEASE=1 turns it off, and the drop record above reads alone again -- with it on, a knock is a release
+// too, read first, so SDS_NO_BOMB_DROP_PUSH=1 alone no longer turns the knock's reading off). The copy bombDropPush
+// reads is not a knock's own: it_80273F34 (it/it_2725.c, doldecomp/melee master 2f8eab8) clears the held flag and, for
+// a fighter owner, calls it_8027B070 (it/it_279C.c), which copies the holder's x2068 and x206C into the bomb's xD88 and
+// xD8C, on every release from the hand -- a throw, a drop, a Z-drop, and the bomb's own explosion while held:
+// it_8029F69C (it/kinds/itlinkbomb.c), the explosion, calls it_8027429C (it/it_2725.c), and so it_80273F34, first where
+// the bomb is held (xDC8_word.flags.x13), its held Anim exploding it where its life timer runs out. So the explosion is
+// staled by the move its holder was in when it last left the hand (it_80272460 -> ft_80089228, it/itcoll.c), and a
+// landing on anybody but its owner pushes that move (plStale_UpdateStaleMovesFromItem; move 1 pushes nothing): an item
+// throw is move 1 (states 94-119, ftCo_MS_LightThrowF to HeavyThrowLw4, src/data/move-ids.json), so a thrown bomb carries
+// 1, not the pull's 21 the spawn record gives it.
+// Read as each frame a bomb is listed out of the hand, held the frame before by the same owner: the holder's move and
+// attack instance as the simulator has them, kept in the spawn record's `releases`, the latest at or before a frame the
+// one that stands, until the bomb is next listed in a hand (`until`: a held bomb has no hitbox, so a landing the pick
+// books to one pushes nothing). The move is the one on the release frame itself, and the frame before's where the holder
+// took damage on it. The copy reads x2068 as it stands when the release runs. A frame's procs run by priority, set in
+// Fighter_Create (ft/fighter.c) and the item's create (it/item.c), and inside one priority by p_link, fighters' 8 ahead of
+// items' 9 (HSD_GObjProc_QueueProc, baselib/gobjproc.c; the fighter GObj_Create(HSD_GOBJ_CLASS_FIGHTER, 8, 0), the item
+// GObj_Create(HSD_GOBJ_CLASS_ITEM, 9, 0)): the fighters' Anim at 1 (Fighter_procAnim), where a state's end changes it --
+// Link's aerial pull, 359, into a fall; then the items' Anim at 1 (Item_80269528), where a held bomb's timer explodes it;
+// the fighters' Input at 3 (Fighter_procInput), where a Z-drop lets it go (ftCo_Fall_IASA -> ftCo_80095328 ->
+// Item_8026ABD8, ft/kinds/ftCommon/ftCo_Fall.c and ftCo_ItemThrow.c); their physics at 4 and landings at 6
+// (Fighter_procUpdate, Fighter_procMap); an item throw's let-go at 9 (ftCo_80095EFC, the throw's accessory4_cb, run by
+// Fighter_procCollPos), in a throw state, move 1, from frames before; and the collisions at 12 to 14, where a knock drops
+// it before the damage state is entered. The replay shows the state after all of them. So for a drop, a Z-drop or a
+// throw the release frame's state is the one the copy read unless a hit changed it, and then the frame before's stands
+// in for it (a fighter's own update changing his state before he is hit on that frame is not read). For a bomb gone off
+// in the hand the copy runs after the holder's own Anim and before his Input, physics and landing: a state change of his
+// own on that frame by an interrupt or a landing comes after the copy and is read wrongly here, the frame's own state
+// standing for the one before it (the review of 8 Nov 2026) -- none in either collection, where the release frame's move
+// and the frame before's are the same on every one of the 96 unhurt releases into an explosion and differ on only 33 of the
+// 1,933 releases over every Link and Young Link doubles game of both (.cache/debug/bomb-release/release-frame.mjs): 31
+// knocks, where the frame before's is the decomp's, and two aerial pulls (state 359, move 21) ending into a fall (29,
+// move 1) as the bomb drops, unhurt, a Z-drop on the fall's first frame. On one of those the game itself says the
+// frame's own: 20230311T233520 (walk 1636) f6181, a Link's bomb dropped so, landed on another fighter at f6200 and f6201
+// -- read at the frame before, it pushes 21 into his queue, [19, 10, 14, 6, 20, 17, 21, 13], and his neutral aerial's
+// late 7 (move 13, state 65, its frames 6-38 off the disc) at f9090 and f9092 then reads 0.98, where the 6.79 both hits
+// took is 7 x 0.97, the queue with no 21 (.cache/debug/bomb-release/moved.mjs, trace-1636.mjs; a first build read the
+// frame before throughout, and moved those two right answers from exact damage to move timing). Not read for an Ice
+// Climbers holder, where which climber held it is not read. Read off the replays first, before the build
+// (.cache/debug/stale5/release-fits.mjs, every self hit of the three sets whose bomb is the victim's own): the release's
+// move, at the queue before the explosion's first frame and the frame after, gives the hit's damage on 281 of 281, where
+// the spawn's reading misses six -- 20220602T165205 f3547 (the drop record's), 20220602T175558 f2804 (4.00, a bomb
+// Z-dropped in a jump, move 1, where the pull's 21 stood in the queue), 20220602T194958 f11330 (3.96 = 4 x 0.99, gone
+// off in the hand the frame after an up special began, its 20 the oldest slot, its holder hurt by it on the frame) and
+// 20261014T163635 f6181, f6184 and f6187 (1.82 = 2 x 0.91, gone off in the hand in an aerial up special); and every
+// release over those games (.cache/debug/stale5/release-census.mjs, by the holder's move on the last frame held, the
+// frame before throughout): 1,909 in move 1, 17 in the pull (15 of them knocks into state 3, the drop record's, and the
+// two falls above), 5 in the up special (2 knocks, 3 gone off in the hand) and 2 in the neutral special (both knocks).
+// Reviewed (8 Nov 2026, three reviewers and a skeptic a finding, .cache/debug/bomb-release/review.txt): a Young Link's
+// passes each staled as made, and `until`, built from it (resolveAttacker's bombDroppedFactors has the first). Measured
+// (arm brl3 against obf and, for the second set, f4; scripts/diff-answers.mjs over every pair, the -offgate pair too): 7
+// answers changed -- the five self hits open to right, and 20220602T193621 f1518 by both the sidecars and the older
+// replays' harness, right by the contested signature to right by exact damage, the same player (a thrown bomb's 4.00 at
+// move 1, where the pull's 21 the table booked at f669 stood in his queue) -- and not one other of the 668,310, 208,513,
+// 53,157, 652,708 and 19,639 answers; six of each instance run's seven files byte-identical, instance-more.json less the
+// five open. Made the default (OUTSTANDING.md 2e, "A bomb staled by the move it last left the hand in -- shipped").
+const bombRelease = () => process.env.SDS_NO_BOMB_RELEASE !== "1";
+/** The release of a bomb's that stands on a frame: the latest at or before it, or null (its spawn record, spawnOf's). */
+export function releaseOn(spawn, frame) {
+  let latest = null;
+  for (const r of spawn?.releases ?? []) if (r.frame <= frame && (!latest || r.frame >= latest.frame)) latest = r;
+  return latest;
+}
 // A projectile that hits on the frame it's fired never shows in the replay's
 // item list, and a laser freezes nobody. What shows is its shooter, mid-move,
 // facing the player it hit: the moves that fire one, by character.
@@ -944,6 +1010,29 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         if (at) spawn.drop = { frame: j, holder: item.owner, moveId: at.moveId, instance: at.instance };
       }
     }
+    // Every release from the hand (bombRelease, above): listed out of it on this frame, held by the same owner on the frame
+    // before, the holder's move and instance on this frame -- or on the frame before, where the holder took damage on this
+    // one, the knock dropping it before the damage state is entered. And a release ends on the frame the bomb is next
+    // listed in a hand, anybody's (`until`), as the drop record's does.
+    if (bombRelease()) {
+      for (const item of frame?.items ?? []) {
+        if (!DROPPABLE_BOMB_TYPES.has(item?.typeId)) continue;
+        if (item.state === BOMB_HELD_STATE) {
+          const standing = releaseOn(game.spawns.get(item.spawnId), j);
+          if (standing && standing.until == null && standing.frame < j) standing.until = j;
+          continue;
+        }
+        const spawn = game.spawns.get(item.spawnId);
+        if (!spawn || spawn.releases?.some((r) => r.frame === j)) continue;
+        const was = (frames[j - 1]?.items ?? []).find((it) => it?.spawnId === item.spawnId);
+        if (!was || was.state !== BOMB_HELD_STATE || was.owner !== item.owner || game.sims.has(`followers${item.owner}`)) continue;
+        const holderNow = frame.players?.[item.owner]?.post;
+        const holderWas = frames[j - 1]?.players?.[item.owner]?.post;
+        const hurt = !!holderNow && !!holderWas && hitDamage(holderNow, holderWas) > 0;
+        const at = game.sims.get(`players${item.owner}`)?.byFrame.get(hurt ? j - 1 : j);
+        if (at) (spawn.releases ??= []).push({ frame: j, holder: item.owner, moveId: at.moveId, instance: at.instance });
+      }
+    }
     game.simsThrough = j;
   }
 
@@ -1230,10 +1319,22 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             landed.get(`${group}${v}`).push(j);
             const spawn = game.spawns.get(item.spawnId);
             // A bomb knocked out of the hand lands under its holder's move then, not as thrown (bombDropPush, above).
-            const dropped = bombDropPush() && spawn?.drop && spawn.drop.frame < j && j < (spawn.drop.until ?? Infinity) && item.owner === spawn.drop.holder ? spawn.drop : null;
-            if (dropped) pushes.push({ player: attacker, moveId: dropped.moveId, key: dropped.instance });
+            // Or, with every release read, under the move its holder was in when it last left the hand, which pushes
+            // nothing where that is 1, a throw's (bombRelease, above); and nothing for a bomb back in a hand since, which
+            // has no hitbox (BOMB_HITBOX_RADII in resolveAttacker reads radii for its states 2, 3 and 5 alone) and which
+            // the pick above can still choose -- a landing of another of its holder's hits booked to it -- as the drop
+            // record's `until` had it pushing nothing (the review of 8 Nov 2026).
+            const latest = bombRelease() ? releaseOn(spawn, j) : null;
+            const inHand = !!latest && latest.until != null && latest.until <= j;
+            const released = latest && !inHand && latest.holder === item.owner ? latest : null;
+            const dropped = !released && !inHand && bombDropPush() && spawn?.drop && spawn.drop.frame < j && j < (spawn.drop.until ?? Infinity) && item.owner === spawn.drop.holder ? spawn.drop : null;
+            if (inHand) {
+              // in a hand since its release: no push
+            } else if (released) {
+              if (released.moveId !== 1) pushes.push({ player: attacker, moveId: released.moveId, key: released.instance });
+            } else if (dropped) pushes.push({ player: attacker, moveId: dropped.moveId, key: dropped.instance });
             else if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance });
-            note(dropped ? `projectile type ${item.typeId} spawned f${spawn.frame} dropped f${dropped.frame} in move ${dropped.moveId} instance ${dropped.instance}` : spawn ? `projectile type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${spawn.thrown ? " (thrown item, no push)" : ""}` : `projectile type ${item.typeId} with no spawn record`);
+            note(inHand ? `projectile type ${item.typeId} spawned f${spawn.frame}, back in a hand f${latest.until} since its release f${latest.frame} (no push)` : released ? `projectile type ${item.typeId} spawned f${spawn.frame} released f${released.frame} in move ${released.moveId} instance ${released.instance}${released.moveId === 1 ? " (no push)" : ""}` : dropped ?`projectile type ${item.typeId} spawned f${spawn.frame} dropped f${dropped.frame} in move ${dropped.moveId} instance ${dropped.instance}` : spawn ? `projectile type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${spawn.thrown ? " (thrown item, no push)" : ""}` : `projectile type ${item.typeId} with no spawn record`);
             continue;
           }
           // A projectile fired and landed on this frame, which the item list

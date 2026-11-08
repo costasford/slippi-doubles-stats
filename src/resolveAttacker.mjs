@@ -35,7 +35,7 @@ import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
 import turnipFaces from "./data/turnip-faces.json" with { type: "json" };
 import itemThrowData from "./data/item-throw.json" with { type: "json" };
 import throwReleaseData from "./data/throw-release.json" with { type: "json" };
-import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS, WEAPON_ITEM_TYPES, BLASTER_SHOT_FRAMES, blasterFiresOn, blasterShotListedOn } from "./staleMoves.mjs";
+import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS, WEAPON_ITEM_TYPES, BLASTER_SHOT_FRAMES, blasterFiresOn, blasterShotListedOn, releaseOn } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage, isSelfDamage, isCargoBreakout } from "./magnifyingGlass.mjs";
 import { lingeringSlotOn } from "./lingeringHitbox.mjs";
 
@@ -377,7 +377,9 @@ const KNOCKED_LOOSE = [];
 // counts the other way round (tickLifetime; SDS_NO_TICK_LIFETIME=1), a boomerang let go and landed on one frame
 // (boomerangMade; SDS_NO_BOOMERANG_MADE=1) and staled as its state made its hitbox (boomerangReturn;
 // SDS_NO_BOOMERANG_RETURN=1), a bomb knocked out of the hand carrying its holder's move (bombDropPush;
-// SDS_NO_BOMB_DROP_PUSH=1, here and in src/staleMoves.mjs), and a hidden puff's tip (puffTipOn; SDS_NO_PUFF_TIP=1); the
+// SDS_NO_BOMB_DROP_PUSH=1, here and in src/staleMoves.mjs) and, since 8 Nov 2026, every bomb carrying the move its
+// holder was in when it last left the hand (bombRelease; SDS_NO_BOMB_RELEASE=1, here and in src/staleMoves.mjs, which
+// reads ahead of the drop, so turning the drop off alone no longer turns a knock's reading off), and a hidden puff's tip (puffTipOn; SDS_NO_PUFF_TIP=1); the
 // figures of Kirby's Final Cutter wave and of Peach's Bomber's, PK Flash's and Din's Fire's explosions
 // (explosionFigure; SDS_NO_FINAL_CUTTER_WAVE=1, SDS_NO_PEACH_BOMBER_FIGURE=1, SDS_NO_PK_FLASH_FIGURE=1,
 // SDS_NO_DIN_EXPLOSION_COUNT=1), two of one Ness's PK Fire pillars on one frame (SDS_NO_PKFIRE_PAIR=1), a cargo pair
@@ -6167,6 +6169,9 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
       bases = pillar.figures;
       factors = pillar.factors;
     }
+    // An exploding bomb at the move it last left the hand in (bombDroppedFactors; bomb-release).
+    const released = !pillar && bombRelease() ? bombDroppedFactors(frames, frameNumber, items[0], spawn, playerIndices, characterByIndex) : null;
+    if (released) factors = released;
     if (!Array.isArray(bases) || !bases.length) continue;
     // And a needle of the owner's made on this frame beside the ones listed (needleMadeNow; SDS_NO_NEEDLE_MADE_NOW=1),
     // its 3 staled by the table as it stood before the frame. 20221227T195927 f2850, scored against lastHitBy: a Dr.
@@ -9058,7 +9063,9 @@ function ownBombOnHeld(frames, frameNumber, victimIndex, playerIndices = null, c
 // Nov 2026 narrowed it so; the build had taken a Young Link's at age 0 too, its 2 halved). Its figure is the
 // explosion's 4 at the bomb's own factor, halved: a bomb knocked out of its holder's hand by its drop's
 // (bombDroppedFactors), any other by its spawn's, the factor as the queue stood when it was made and as it stands on
-// the frame, as exact damage reads an item's -- not unstaled, as ownBombOnHeld reads it (OUTSTANDING.md 2e, "The full
+// the frame, as exact damage reads an item's *(superseded 8 Nov 2026, bomb-release: every bomb its owner let go of by
+// the move he was in when it last left his hand, bombDroppedFactors, the spawn's only for a bomb with no release read --
+// f3614's is a release in move 1, its factor 1 as before)* -- not unstaled, as ownBombOnHeld reads it (OUTSTANDING.md 2e, "The full
 // run's 25 wrong, read -- not built", and the synthesis, .cache/debug/oracle/full/workflow/11, its section 2). Built for
 // walk 1638 f3614: a Link let go of his bomb himself as he fell, so it carries no drop record (the synthesis's
 // correction), and held by a Mewtwo's grab took its explosion's 4 at factor 1, halved, 2.00, on the frame it first shows
@@ -9116,6 +9123,11 @@ function ownBombNow(frames, frameNumber, victimIndex, before, damage, playerIndi
 // table books a Link's bomb as a pulled item, which pushes nothing on a landing (the spawn record's `thrown`), and a
 // fighter's own hit on themselves under nobody (src/staleMoves.mjs, `attacker` where lastHitBy names the victim); which
 // push or reset of the game's it misses on these is not read. Made the default; SDS_NO_OWN_BOMB_FREE=1 turns it off.
+// *Read since (8 Nov 2026, bomb-release): it misses none. The table stales each of the five by the pull's 21, where the
+// game stales a bomb by the move its holder was in when it last left the hand (it_80273F34 -> it_8027B070, copying x2068
+// into xD88; src/staleMoves.mjs, bombRelease): f2804's bomb Z-dropped in a jump, move 1, its 4 unstaled; f11330's gone off
+// in the hand in an up special, 20 in the oldest slot, 0.99; the Young Link's gone off in the hand in an aerial up
+// special, 20 the newest, 0.91. Read so (bombDroppedFactors), all five are answered here.*
 function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames[frameNumber]?.players[victimIndex]?.post;
   const before = frames[frameNumber - 1]?.players[victimIndex]?.post;
@@ -9151,7 +9163,9 @@ function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characte
   });
 }
 // A bomb knocked out of its holder's hand by a hit carries the holder's move and attack instance from then
-// (SDS_NO_BOMB_DROP_PUSH=1; src/staleMoves.mjs has the reading, and keeps them in the bomb's spawn record as `drop`),
+// (SDS_NO_BOMB_DROP_PUSH=1; src/staleMoves.mjs has the reading, and keeps them in the bomb's spawn record as `drop`;
+// *since 8 Nov 2026 read only where bomb-release, below, reads no release, a knock being one, so SDS_NO_BOMB_DROP_PUSH=1
+// alone no longer turns it off*),
 // and its explosion, made after the drop, is staled by that move as the queue stood when the explosion's hitbox was
 // made (it_8029F69C -> state 5, it/kinds/itlinkbomb.c; it_80272460 -> ft_80089228, it/itcoll.c, doldecomp/melee master
 // 598987c): the table's factor before anything on the frame it first shows exploding -- its timer's explosion, in the
@@ -9168,8 +9182,39 @@ function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characte
 // the contested signature), 14, and, the table's later factors mended, seven of those Young Links' later hits in
 // 20261014T161232 and 20261014T162126 from move timing and two in 20261014T161232 from the freeze rule; nothing turned
 // wrong or open.
+// And every release from the hand, not only a knock's (bomb-release; SDS_NO_BOMB_RELEASE=1 turns it off, and the drop
+// alone is read again; with it on, SDS_NO_BOMB_DROP_PUSH=1 alone no longer turns a knock's reading off, a knock being a
+// release too): src/staleMoves.mjs has the reading, every release kept in the spawn record as `releases`. The explosion
+// is staled by the move its holder was in when it last left the hand -- a throw's 1, unstaled -- read at the release
+// standing on the explosion's first frame. The first frame is the first the bomb is listed exploding, walked back from
+// the frame itself where it is listed exploding then (a Link's bomb first listed exploding on the frame lands on it:
+// ownBombNow), or from the frame before. Each hitbox is staled as it is made (it_802790C0, it/itanimlist.c, ->
+// it_80272460): a Link's one, made on its frame 0, by the table as it stood before that first frame and before the frame
+// after, as the drop's is; a Young Link's three passes each a fresh hitbox out one frame (PlCl.dat article 0,
+// description 2: a loop of three, clear every hitbox, create one on its frame 2; scripts/read-item-scripts.mjs), made in
+// the bomb's Anim on the frame it lands, ahead of the collisions, so by the table as it stood before the hit's own frame
+// -- the first pass's that frame after the first, the later passes' after any push between (the review of 8 Nov 2026: a
+// pass landing on another fighter pushes the release's move, and the passes after it are a slot staler). Read off the
+// replays before the build (.cache/debug/stale5/release-fits.mjs): over the 281 self hits whose bomb is the victim's own,
+// the release's reading gives the damage on every one, the spawn's misses six. Read in place of the spawn's factors by
+// every reader of an exploding bomb's figure: exact damage, ownBombNow, ownBombOnFree, the release projectile rule
+// (resolveViaReleaseProjectile) and the item tip rule (resolveViaItemTipHit), the last two from this build on, which
+// had read the spawn's 21 for a dropped bomb too.
+const bombRelease = () => process.env.SDS_NO_BOMB_RELEASE !== "1";
+const BOMB_EXPLOSION_WALK = 100;
 const bombDropPush = () => process.env.SDS_NO_BOMB_DROP_PUSH !== "1";
 function bombDroppedFactors(frames, frameNumber, item, spawn, playerIndices, characterByIndex) {
+  if (bombRelease() && spawn?.releases?.length && item.state === BOMB_EXPLODING && BOMB_CONTACT[item.typeId] != null) {
+    const exploding = (f) => (frames[f]?.items ?? []).some((it) => it.spawnId === item.spawnId && it.state === BOMB_EXPLODING);
+    let entry = exploding(frameNumber) ? frameNumber : frameNumber - 1;
+    for (let back = 0; back < BOMB_EXPLOSION_WALK && exploding(entry - 1); back++) entry--;
+    const release = releaseOn(spawn, entry);
+    if (release && release.holder === item.owner && !(release.until != null && release.until <= entry)) {
+      const made = item.typeId === YOUNG_LINK_BOMB ? [frameNumber] : [entry, entry + 1];
+      const factors = made.map((f) => staleMoves.factorAt(frames, f, frameNumber, playerIndices, characterByIndex, item.owner, release.moveId)).filter((f) => f !== null);
+      return factors.length ? factors : null;
+    }
+  }
   if (!bombDropPush() || !spawn?.drop || item.state !== BOMB_EXPLODING || BOMB_CONTACT[item.typeId] == null || item.owner !== spawn.drop.holder || !(frameNumber < (spawn.drop.until ?? Infinity))) return null;
   let entry = frameNumber - 1;
   while (entry > spawn.drop.frame && (frames[entry - 1]?.items ?? []).some((it) => it.spawnId === item.spawnId && it.state === BOMB_EXPLODING)) entry--;
@@ -10390,7 +10435,8 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       // A PK Fire pillar's figure by its own clock (pillarFigure; SDS_NO_PKFIRE_PILLAR_CLOCK=1). Or an explosion's
       // (explosionFigure; SDS_NO_PEACH_BOMBER_FIGURE=1, SDS_NO_PK_FLASH_FIGURE=1, SDS_NO_DIN_EXPLOSION_COUNT=1).
       const pillar = pillarFigure(frames, frameNumber, item, spawn, factors, playerIndices, characterByIndex, owner) ?? explosionFigure(frames, frameNumber, item, spawn, factors, playerIndices, characterByIndex, owner);
-      // A bomb knocked out of its holder's hand explodes under the move its holder was in (bombDroppedFactors).
+      // A bomb knocked out of its holder's hand explodes under the move its holder was in (bombDroppedFactors), and since
+      // 8 Nov 2026 every bomb under the move its holder was in when it last left the hand (bomb-release).
       const dropped = bombDroppedFactors(frames, frameNumber, item, spawn, playerIndices, characterByIndex);
       if (damageFitsExactly(damage, pillar ? pillar.figures : projectileDamages(info.name, item.typeId, spawn.moveId, item, bombThrow), pillar ? pillar.factors : dropped ?? (bombUnstaled(item, bombThrow) ? [...factors, 1] : factors), held ? HELD_DAMAGE_SCALE : 1, false)) fits.add(owner);
     }
@@ -11642,6 +11688,10 @@ function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, c
       bases = pillar.figures;
       factors = pillar.factors;
     }
+    // An exploding bomb at the move it last left the hand in, its tip landing on the freeze's first frame
+    // (bombDroppedFactors; bomb-release).
+    const released = !pillar && bombRelease() ? bombDroppedFactors(frames, start, item, spawn, playerIndices, characterByIndex) : null;
+    if (released) factors = released;
     const scale = held ? HELD_DAMAGE_SCALE : 1;
     if (bases.some((base) => (bombUnstaled(item) ? [...factors, 1] : factors).some((factor) => Math.abs(itemTipDamage(base, factor, scale) - damage) <= EXACT_DAMAGE_TOLERANCE))) owners.add(owner);
   }
