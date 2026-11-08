@@ -61,6 +61,11 @@
 > doubles a KO names the killer's `lastAttackLanded` where it turned on the hit's frame, else the stale table's push for
 > that landing — 65,282 of the 65,293 KOs the record scores right against its move, from 64,203. No rule reads the
 > bookings, and over 91 games compared leaf by leaf nothing but a KO's move moved.*
+>
+> *And a Sheik's needle lying still since (8 Nov 2026; 2e, "A Sheik's needle lying still is no projectile to the stale
+> table — shipped"): the stale table's projectile pick took one lying stuck for her own hit and pushed her neutral
+> special for it. Passed over, the KO move is right on 65,286 of the 65,293, nothing it had right turning wrong; over
+> every scored set 708 answers moved between rules, the same player each, and nothing turned wrong or open.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -5150,6 +5155,10 @@ inferred, but the fix does not rest on it: nothing gives a needle in state 4 a h
 *Exact damage's item suspects read the state since (29 Oct 2026; "A needle its victim's launch rules out", below):
 a needle listed on the frame before in a state other than 0 is no suspect there, `SDS_NO_NEEDLE_SPENT_EXACT=1`; it
 fixed nothing alone and moved 45 answers between rules, the same player each.*
+*And the stale table's pick since (8 Nov 2026; 2e, "A Sheik's needle lying still is no projectile to the stale table —
+shipped"): a needle listed on the frame before in a state other than 0 is not the projectile a hit came from there,
+`SDS_NO_STILL_NEEDLE=1`. It mattered: on four KOs the pick had taken one for a Sheik's own hit and pushed her neutral
+special, and with it 708 answers moved between rules, the same player each.*
 
 ### A needle its victim's launch rules out — shipped
 
@@ -16038,6 +16047,83 @@ Made the default.
 
 **Left in the self kind:** the Bob-omb, wrong.
 
+### A Sheik's needle lying still is no projectile to the stale table — shipped
+
+*8 Nov 2026, from the KO move's three losses and its one wrong to another wrong (7a, "A KO's move off the stale table's
+push", and its open item "A Sheik's needle lying still, taken by the stale table for the hit").* The stale table's
+projectile pick (`projectileOf`, in `landHits`, `src/staleMoves.mjs`) passed over an arrow not flying ("An arrow lying
+stuck is no projectile", above) and a Samus missile gone off, but not a Sheik's needle out of its flying state — which
+carries no hitbox (2d, "A needle carries a hitbox only while it flies — shipped", off `it/kinds/itseakneedlethrown.c`
+at 79b13a3 and `PlSk.dat` article 0) and which the resolver's item rule, exact damage's suspects and the item tip's
+pass for the phantom rule's stand-aside (`tipHitboxCouldBeOut`) already pass over. Traced on the four KOs
+(createStaleMoves' trace hook, `.cache/debug/needle-pick/trace.mjs`, `trace.txt`): on each the pick took one of her
+needles in state 2, still listed on the hit's frame, and pushed her neutral special (18) for a hit of her own — walk
+2098 f3682, her back throw's release, the needle 9.2 units from the victim on the frame before; walks 3334 f9070 and
+4160 f7421, her down smash (state 64, move 12) traded with a back and a forward aerial, 11.5 and 9.8 off; walk 601
+f9395, her neutral aerial (state 65, move 13) traded with a back aerial, 24.6 off. The KO move read that push; with
+the needle passed over, each books the record's move.
+
+**Built** (`stillNeedle`, `SHEIK_NEEDLE_ITEM` 79 and `NEEDLE_FLYING_STATE` 0, beside the arrow's guard; on by default,
+`SDS_NO_STILL_NEEDLE=1` turning it off): a needle listed on the frame before in a state other than 0 — dropped (1),
+stuck (2) or bounced (4) — is passed over, by the pick and by the broken path's sign of a hit (`projectileOf(null)`)
+alike; one first listed on the hit's frame is kept, as exact damage's suspects and `tipHitboxCouldBeOut` keep it. The
+frame order says what that keeps (the decomp at 79b13a3, read by the review below): Sheik's needles are made by
+`shootNeedles` in state 0 at s_link 9 — `Fighter_procCollPos` running her `accessory4_cb` (`ftSk/ftseakspecialn.c`,
+`fighter.c`) — after the item map collision (5) and before the hit collisions (13 and 14), which a proc made that frame
+still runs (`gobj.c`). So one first listed in state 0 or 4 had its hitbox out at the collisions, 4 saying it hit,
+clanked or struck a shield there; state 2, entered only by the map collision, cannot be first listed; and one first
+listed in state 1 is a drop `ftSk_SpecialN_80111FBC` makes in that state from Sheik's damage callback inside
+`Fighter_procCollResolve`, after the hits, which never had a hitbox — kept because it has proved harmless (10 of 68
+needles over walks 1800, 2098 and 2594 first listed so, none within the pick's 25 units of a fighter hurt on its first
+frame; `.cache/debug/needle-pick/review/mech-transitions.mjs` and its three `.txt` files), not measured further.
+
+**Measured by the harness** (arm sn1, main at a4d533d with the guard, against brl3, 7bab060's arm, over every set brl3
+was measured over — the regenerated sidecars, the main collection, the second set and the older replays;
+`.cache/debug/needle-pick/run-arms.sh`, every answer compared by `scripts/diff-answers.mjs`, `diff-answers.txt` and
+`changed-tagged.txt`): 708 answers changed over the five answer sets, 390 hits — the older replays' 318 each scored
+against the regenerated record and against `lastHitBy` — every one the same player and only its method moving: 699
+right to right, 696 of them to exact damage (317 from move timing, 231 from the item rule, 126 from the needle rule
+and 22 from four others) and 3 from it; and 9 off the older harness's gate that `lastHitBy` cannot score, right by the
+record. Nothing turned wrong or open; every set scored as many hits as before; each instance run's seven files and
+each older range's flinchless and thrown file came out byte-identical, every ALL row unchanged. The arms differ by the
+merge as well as the guard: re-asked in separate processes, blinded as each harness blinds (`reask.mjs`,
+`reask-check.cjs`), 708 of 708 give brl3's rule with `SDS_NO_STILL_NEEDLE=1` and sn1's without — the guard alone moved
+them, the merge none.
+
+*The table itself* (`scripts/probe-stale-misses.mjs`, off and on, `stalemiss-*.txt`): its factor gives the damage on
+86,526 of the hits it reads over walks 1700-2999 against 86,503, and on 22,911 against 22,906 in the second set;
+Sheik's misses 61 → 38 of the 9,662 of her hits it reads there and 8 → 3 of 3,582, too fresh 118 → 98 and 22 → 18 over
+all, no other fighter's line moving. So the answers moved to exact damage because her factors came right. That a push
+of a neutral special the game never made left the rest of her queue reading a push fresher is inferred from the
+misses' direction, not traced hit by hit.
+
+*The KO move* (`.cache/debug/needle-pick/net3.mjs`, off and on on the same frames, over the 3,068 doubles games with a
+record and a Sheik or a Zelda — nothing else makes kind 79; `net3-*.txt`): 4 wrong to right, one in each range holding
+the four above, and nothing else changed. And `.cache/debug/kill-move/net.mjs` re-run over every game with a record at
+this tree (`.cache/debug/needle-pick/netnow-*.txt`): 65,286 of the 65,293 right and 7 wrong, against the field's
+64,203 — run 2's figures but for these four (7a).
+
+**The review** (a workflow: four lenses — the mechanism, other paths, the claims, the code — each finding put to a
+skeptic; `.cache/debug/needle-pick/review-summary.txt`, 25 findings, 23 standing): no defect in the code. The guard's
+comment had named three of the four moves wrong; given the wrong reason for keeping a needle new on the frame (that its
+state then said nothing of its hitbox — the frame order above says it does); credited the item tip rule with the state
+reading only its stand-aside pass makes; and counted answers as hits. 7a's open item had the field standing at the
+right move on walk 601, where it showed a forward aerial (14) and the record names her neutral aerial (13). All
+corrected where they stood.
+
+**Open, from the review, none built or measured:**
+- *The test is one-sided.* A needle flying on the frame before whose map collision stuck it (0 to 2), or whose timer
+  ran out ahead of the collisions, had no hitbox at them either, and is still taken — read off the decomp by the
+  review; in walk 2594, 10 of the 28 needles that left state 0 by vanishing had a timer of 1 or less the frame before,
+  none beside a hurt fighter in the three games read.
+- *Kirby's copied needle*, kind 152, plays the same state table and appears in the replays
+  (`.cache/debug/f8818-build/item-makers.txt`); its `PlKb.dat` article is not read off the disc, and the guard leaves it
+  out.
+- *`shotGoneBeside` and the phantom branch's `tipItemBeside`* read no item's state — a needle's, an arrow's or a
+  missile's — as the pick does. `shotGoneBeside` can take a still needle only on a frame its owner's
+  `lastAttackLanded` turned to 18; the one in-data case of `tipItemBeside` found (walk 3030 f993, a needle in state 2
+  23.8 units off) books the same move and instance either way. Both are older than this change.
+
 ## 3. Structural audit — 17 findings, triaged by measurement
 
 `node scripts/audit-framedata.mjs` walks all 26 characters against the traps the
@@ -17218,6 +17304,10 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   were right before and 131 after. No KO is named move id 0, which names no move, where the field named 4. Of the 11
   wrong, 7 were wrong before alike; read on four in the probe's samples, three are reflections (below) and one a Sheik
   whose field and push both name her chain where the record names her needles.
+  *And since (8 Nov 2026; 2e, "A Sheik's needle lying still is no projectile to the stale table — shipped"), `net.mjs`
+  re-run at the tree with the needle guard and the bomb release merged (`.cache/debug/needle-pick/netnow-*.txt`):
+  65,286 right and 7 wrong, by 1,075 wrong to right and 8 nothing to right, none right to wrong and none to another
+  wrong — run 2's figures but for the four needle KOs, right now; the bomb release moved no KO's move.*
 - *Nothing else moves*: `computeDoublesStats` run on and off, every leaf of its output compared, over 91 doubles games
   (every 30th of the second set, every 60th of the main collection, older replays without a record among them;
   `.cache/debug/kill-move/same-otherwise.mjs`): 23 KOs' move ids differ and nothing else. The table is built further
@@ -17247,14 +17337,22 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   (`.cache/debug/kill-stock/v3-*.txt`). Reading the move off the state the killer carried the stamped instance in, as
   the census does, would answer it on a recorded replay; on an older one it wants the killer's state at the hit. Not
   built. *Built since (8 Nov 2026), off the stale table's push rather than the record: "A KO's move off the stale
-  table's push", above — counted there over both paths, 1,082 wrong before and 11 after.*
+  table's push", above — counted there over both paths, 1,082 wrong before and 11 after, 7 since the needle guard
+  (the next item).*
 - *A Sheik's needle lying still, taken by the stale table for the hit.* The KO move's 3 losses and its 1 wrong to wrong
   (`net2-sum.txt`): walk 2098 f3682, a back throw's release; walks 3334 f9070 and 4160 f7421, a smash trading; walk 601
   f9395. Each a needle within reach whose hit the table's projectile pick (`projectileOf`, `src/staleMoves.mjs`) took,
   the attacker not freezing afresh — a thrower letting go, an attacker hurt in a trade — where the field stood at the
   right move. The pick passes over an arrow not flying but not a needle outside `NEEDLE_FLYING_STATE`, which the
   resolver already reads as having no hitbox (the review's rule lens and its skeptic, read off the code). Fixing it changes the table's
-  pushes and so its factors, which the attribution reads, so it wants the full harness. Not built.
+  pushes and so its factors, which the attribution reads, so it wants the full harness. Not built. *Built since (8 Nov
+  2026; 2e, "A Sheik's needle lying still is no projectile to the stale table — shipped"; `stillNeedle`,
+  `SDS_NO_STILL_NEEDLE=1`): the four right and nothing else in the KO move moving; over every scored set 708 answers
+  moved between rules, the same player each, nothing turned wrong or open. Two corrections off the trace
+  (`.cache/debug/needle-pick/trace.txt`): walks 3334 and 4160 are her down smash traded with a back and a forward
+  aerial, walk 601 her neutral aerial traded with a back aerial; and the field stood at the right move on three, not
+  walk 601's, which showed her forward aerial (14) where the record names her neutral aerial (13) — that KO the push
+  mends too.*
 - *A hit landing as its attacker clanks into ReboundStop.* The table reads the attacker's state on the landing's frame,
   ReboundStop (237), move id 1, and pushes nothing where the game pushed the attack: on all 45 KOs the probe read whose
   killing hit the table booked so — smashes and tilts — the field showed the record's move, and turned to it on 33

@@ -321,9 +321,13 @@ function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIn
 // in, Popo's or Nana's -- over every doubles game with a record, the change on and off on the same frames
 // (.cache/debug/kill-move/net.mjs; OUTSTANDING.md 7a, "A KO's move off the stale table's push", for the figures). Left
 // wrong: a Sheik's needle lying still beside the victim, which the table's projectile pick takes for the hit on a throw's
-// release or a trade, where the field stood at the right move. Singles keeps upstream's field, as the regression test
-// holds it to upstream; the same standing field can come up there against an Ice Climbers opponent, Nana a last
-// victim apart from Popo, which is not measured. SDS_NO_KILL_MOVE_BOOKED=1 reads lastAttackLanded on k again.
+// release or a trade, where the field stood at the right move. *Superseded (8 Nov 2026): the pick passes over a needle
+// not flying on the frame before since (src/staleMoves.mjs, stillNeedle), and the four KOs come out right
+// (.cache/debug/needle-pick/net3.mjs); and the field stood at the right move on three of them, not walk 601 f9395's,
+// where it showed a forward aerial (14) and the record names her neutral aerial (13).* Singles keeps upstream's field,
+// as the regression test holds it to upstream; the same standing field can come up there against an Ice Climbers
+// opponent, Nana a last victim apart from Popo, which is not measured. SDS_NO_KILL_MOVE_BOOKED=1 reads lastAttackLanded
+// on k again.
 function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
   const field = frames[k]?.players[killerIndex]?.post?.lastAttackLanded;
   if (playerIndices.length <= 2 || process.env.SDS_NO_KILL_MOVE_BOOKED === "1") return field;

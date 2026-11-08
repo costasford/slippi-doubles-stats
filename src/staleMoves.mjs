@@ -237,6 +237,53 @@ const propItemType = (typeId) => PROP_ITEM_TYPES.has(typeId) || (hookshotProp() 
 const stuckArrow = () => process.env.SDS_NO_STUCK_ARROW !== "1";
 const ARROW_ITEM_TYPES = new Set([64, 65]);
 const ARROW_FLYING_STATE = 1;
+// And a Sheik's needle not flying on the frame before (on by default; SDS_NO_STILL_NEEDLE=1 turns it off). A needle
+// carries a hitbox in state 0 alone: its state table plays description n in state n, PlSk.dat article 0's description
+// 0 makes its four hitboxes of 3 and descriptions 1-4 none, and every entry to another state turns the live hitboxes
+// off (OUTSTANDING.md 2d, "A needle carries a hitbox only while it flies", off it/kinds/itseakneedlethrown.c at 79b13a3
+// and scripts/read-item-scripts.mjs) -- the reading the resolver's item rule (resolveViaItem), exact damage's suspects
+// and the item tip's pass for the phantom rule's stand-aside (tipHitboxCouldBeOut) already make (NEEDLE_FLYING_STATE in
+// src/resolveAttacker.mjs); the item tip rule as the chain asks it reads a needle by its speed alone (isStuckNeedle).
+// So a needle dropped (1), stuck (2) or bounced (4) on the frame before is passed over, by the pick and by the broken
+// path's sign of a hit, projectileOf(null), alike. One first listed on the hit's frame is kept, as exact damage's
+// suspects and tipHitboxCouldBeOut keep it. Off the decomp's frame order (79b13a3; the review of 8 Nov 2026): Sheik's
+// neutral special makes its needles in shootNeedles, in state 0, at s_link 9, where Fighter_procCollPos runs her
+// accessory4_cb (ftSk/ftseakspecialn.c, fighter.c) -- after the frame's item map collision (5) and before its hit
+// collisions (13 and 14), which a proc made that frame still runs (gobj.c). So one first listed in state 0 or 4 had its
+// hitbox out at the collisions, 4 saying it hit, clanked or struck a shield there; state 2, which only the map collision
+// enters, cannot be first listed; and one first listed in state 1 is a drop ftSk_SpecialN_80111FBC makes in that state,
+// from Sheik's damage callback inside Fighter_procCollResolve after the hits, which never had a hitbox -- kept because
+// it has proved harmless, not measured further: over walks 1800, 2098 and 2594, 10 of 68 needles were first listed in
+// state 1, none within the pick's 25 units of a fighter hurt on its first frame
+// (.cache/debug/needle-pick/review/mech-transitions.mjs and its three .txt files). The test is one-sided: a needle
+// flying on the frame before whose map collision stuck it (0 to 2) or whose timer ran out ahead of this frame's
+// collisions had no hitbox at them either, and is still taken (read off the decomp by the review; not built, not
+// measured). Nor does it read Kirby's copied needle, kind 152, which plays the
+// same state table and does appear in the replays (.cache/debug/f8818-build/item-makers.txt), its PlKb.dat article not
+// read off the disc.
+// The pick had taken a needle lying stuck where its Sheik's own hit landed and pushed her neutral special for it: four
+// KOs whose move the stale table's push named 18 (src/doublesKnockouts.mjs, killMoveOf; OUTSTANDING.md 7a, "A KO's move
+// off the stale table's push"), traced on their frames (.cache/debug/needle-pick/trace.mjs, trace.txt; 8 Nov 2026) --
+// walk 2098 f3682, a back throw's release, its needle in state 2 9.2 units from the victim on the frame before; walks
+// 3334 f9070 and 4160 f7421, down smashes (state 64, move 12) traded with a back and a forward aerial, the needles in
+// state 2 11.5 and 9.8 off; walk 601 f9395, a neutral aerial (state 65, move 13) traded with a back aerial, in state 2
+// 24.6 off -- each still listed on the hit's frame. With the guard each books the record's move.
+// Measured by the harness (arm sn1, main at a4d533d with the guard, against arm brl3, 7bab060, over every scored set:
+// .cache/debug/needle-pick/run-arms.sh, diff-answers.txt, changed-tagged.txt): 708 answers changed over the five
+// answer sets, 390 hits (the older replays' 318 each scored against the regenerated record and against lastHitBy),
+// every one the same player, only its method moving -- 699 right to right, 696 of them to exact damage (from move
+// timing 317, the item rule 231, the needle rule 126 and four others 22) and 3 from it, and 9 off the older harness's
+// gate that lastHitBy cannot score, right by the record; nothing turned wrong or open, and each instance run's seven
+// files came out byte-identical.
+// Re-asked in separate processes (reask.mjs, reask-check.cjs), blinded as each harness blinds: 708 of 708 give brl3's
+// rule with SDS_NO_STILL_NEEDLE=1 and sn1's without -- the guard alone moved them, the merge between the arms none.
+// The table itself (scripts/probe-stale-misses.mjs, stalemiss-*.txt): Sheik's misses 61 -> 38 of the 9,662 of her
+// hits it reads over walks 1700-2999, and 8 -> 3 of 3,582 in the second set, no other fighter's moving. The KO move
+// (net3.mjs, net3-*.txt; every doubles game with a record and a Sheik or a Zelda, 3,068 -- nothing else makes kind 79):
+// 4 wrong to right, one in each range holding the four above, nothing else changed.
+const stillNeedle = () => process.env.SDS_NO_STILL_NEEDLE !== "1";
+const SHEIK_NEEDLE_ITEM = 79;
+const NEEDLE_FLYING_STATE = 0;
 // A Link's or Young Link's bomb knocked out of the hand (on by default; SDS_NO_BOMB_DROP_PUSH=1 turns it off -- *since
 // 8 Nov 2026 only with SDS_NO_BOMB_RELEASE=1 too: bomb-release, below, reads every release, a knock among them, first*). The
 // table books every pulled item as thrown (`thrown` below, PULLING_MOVES), whose hits carry the throw's move id, 1, and
@@ -1178,6 +1225,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) return;
               // Nor an arrow not flying, which has no hitbox (stuckArrow, above).
               if (stuckArrow() && ARROW_ITEM_TYPES.has(item.typeId) && item.state !== ARROW_FLYING_STATE) return;
+              // Nor a Sheik's needle not flying on the frame before (stillNeedle, above); one new on this frame is kept.
+              if (stillNeedle() && item.typeId === SHEIK_NEEDLE_ITEM && previous.has(item.spawnId) && item.state !== NEEDLE_FLYING_STATE) return;
               // Nor a Samus missile gone off on the frame before, which has none either (samusExplodeBooking, above).
               // An item first listed on this frame is read at its state now, which says nothing of its hitbox then.
               if (samusExplodeBooking() && item.typeId === SAMUS_MISSILE_ITEM && previous.has(item.spawnId) && SAMUS_MISSILE_EXPLODED_STATES.has(item.state)) return;
@@ -1991,7 +2040,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
      * beside its own push, where it writes one (CLAUDE.md, "`lastAttackLanded` moves on a landing, but not on every
      * one"), so a push this table makes as the game made it carries that move; where it reads the landing wrong it does
      * not -- an attacker clanked into ReboundStop on the frame its hit lands is booked as move id 1, and a Sheik's
-     * needle lying still can be booked for a throw's release (src/doublesKnockouts.mjs, killMoveOf, which reads this).
+     * needle lying still can be booked for a throw's release (src/doublesKnockouts.mjs, killMoveOf, which reads this)
+     * *-- passed over since 8 Nov 2026 where it was listed the frame before (stillNeedle, above; SDS_NO_STILL_NEEDLE=1
+     * restores it): the four KOs it cost, a release and three trades, book their own moves*.
      * Building it as far as the frame asked walks every frame before it, so asked for a late frame of a game whose
      * table the resolver never needed -- one the attack-instance record answers -- it builds the whole table then.
      */
