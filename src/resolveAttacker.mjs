@@ -3529,6 +3529,102 @@ function holdTransfer(frame, prevFrame, victimIndex, playerIndices, characterByI
  */
 const holdingSomebody = (post) => post?.stateFlags != null && (flagByte(post.stateFlags, 3) & 0x04) !== 0;
 
+// Who caught a fighter, on the frame they are caught. A grab deals no damage, so no rule in this file runs on its
+// frame, and a punish that opens with a grab had no opener in doubles (src/doublesConversionComputer.mjs): it counted
+// toward nobody's openings, conversion rate, damage per opening or openings per kill -- 8.1% of the punishes on an
+// opponent over walk 0-19 of the second set (the web tool's readers, 7 Nov 2026, .cache/debug/web/stats-table/
+// nullopener-count.mjs). The catcher is read three ways, the first that names anybody winning: the game's holder bit
+// (holdingSomebody) newly set on the frame; a catch's own states, Catch (212) to CatchPull (213) or CatchDash (214) to
+// CatchDashPull (215), the frame the victim is pulled in (both on the frame the catch connects, as at walk 4019 f5633);
+// and the holder bit standing -- several catchers on one frame paired with everybody caught by least total distance
+// (pairCatches, below). A Nana catches under her Popo's index. Read against the record, which a connecting grab writes
+// with the catcher's instance (Fighter_procGrabColl -> ftColl_80078754 -> ftColl_8007861C; scripts/known-bad-truth.json's
+// f5800 entry): measured in .cache/debug/grab-opener/ (OUTSTANDING.md 7a, "The page, and the stats definitions it
+// settled"). SDS_NO_GRAB_OPENER=1 turns it off.
+const CATCH_PULLS = new Map([
+  [212, 213],
+  [214, 215],
+]);
+export function catcherOf(frames, frameNumber, victimIndex, playerIndices) {
+  if (process.env.SDS_NO_GRAB_OPENER === "1") return null;
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  const victim = frame?.players?.[victimIndex]?.post;
+  if (!victim || !prev) return null;
+  // A capture this file knows for one (capturedState). slippi-js's isCommandGrabbed reaches 266-304 and 327-338, which
+  // takes in states that are no grab: walk 2971 f829, a fighter put to sleep by a Jigglypuff's Sing (297, her
+  // lastAttackLanded turning to her up special), read by the standing holder bit as caught by somebody mid-throw.
+  if (!capturedState(victim.actionStateId)) return null;
+  // A victim frozen afresh on the catch frame was hit on it too: another fighter's attack connected as the catch did, its
+  // credit written after the grab's (the grab step runs before the attack step), its damage on a later frame -- the next
+  // on two of the census's three, as the freeze ran out on the third (walk 4606 f7639; the audit's w4606.mjs). That
+  // attack opens the punish (src/punishOpener.mjs, its first hit). Over the native-record games no catch the record
+  // names right had the victim freeze afresh: of the catches with no damage, the one that did was wrong (walk 2037 f4692,
+  // the catcher knocked loose by the same attack a frame on), and so were all 23 with damage and the freeze
+  // (.cache/debug/grab-opener/freeze-native-*.txt).
+  if (freshHitlag(victim, prev.players?.[victimIndex]?.post)) return null;
+  const bodies = [];
+  for (const j of playerIndices) {
+    if (j === victimIndex) continue;
+    for (const group of ["players", "followers"]) {
+      const now = frame[group]?.[j]?.post;
+      if (now) bodies.push({ index: j, now, was: prev[group]?.[j]?.post });
+    }
+  }
+  const tiers = [
+    ["grab-holder-bit", (b) => holdingSomebody(b.now) && !holdingSomebody(b.was)],
+    // A catch pulls its fighter into a grab's capture (223-232), never a command grab's: on a replay without the flags,
+    // walk 2392 f1664's command capture (275) went to a fighter completing a grab on somebody else that frame.
+    ["grab-catch-pull", (b) => inRange(victim.actionStateId, HELD_RANGE) && b.was != null && CATCH_PULLS.get(b.was.actionStateId) === b.now.actionStateId],
+    ["grab-holding", (b) => holdingSomebody(b.now)],
+  ];
+  // Everybody caught on this frame, so that two catches on one frame are paired as a whole: each catcher with the
+  // fighter that leaves the least distance over all the pairs. Nearest-first swapped the two at walk 1629 f367, two
+  // dash grabs at once, each reaching the fighter farther from them (.cache/debug/grab-opener/).
+  const caught = playerIndices
+    .flatMap((k) => ["players", "followers"].map((group) => ({ index: k, follower: group === "followers", now: frame[group]?.[k]?.post, was: prev[group]?.[k]?.post })))
+    .filter((v) => v.now && v.was && capturedState(v.now.actionStateId) && !capturedState(v.was.actionStateId));
+  if (!caught.some((v) => v.index === victimIndex && !v.follower)) caught.push({ index: victimIndex, follower: false, now: victim });
+  for (const [method, test] of tiers) {
+    const found = bodies.filter(test);
+    if (!found.length) continue;
+    const catcher = pairCatches(found, caught, victimIndex);
+    return catcher ? { index: catcher.index, method } : null;
+  }
+  return null;
+}
+
+const capturedState = (state) => inRange(state, HELD_RANGE) || COMMAND_GRABBED.some((range) => inRange(state, range)) || inRange(state, KIRBY_YOSHI_CAPTURE);
+
+// The pairing of catchers to caught fighters with the least total distance, a catcher to one fighter at most; the
+// catcher paired with victimIndex, or nobody where every catcher is paired elsewhere. A handful of bodies at most --
+// four fighters and their Nanas -- so every pairing is tried.
+function pairCatches(catchers, caught, victimIndex) {
+  const distance = (a, b) => Math.hypot(a.positionX - b.positionX, a.positionY - b.positionY);
+  const target = caught.findIndex((v) => v.index === victimIndex && !v.follower);
+  const used = new Array(catchers.length).fill(false);
+  const pick = new Array(caught.length).fill(-1);
+  let best = null;
+  const walk = (i, cost, paired) => {
+    if (i === caught.length) {
+      if (!best || paired > best.paired || (paired === best.paired && cost < best.cost)) best = { cost, paired, pick: [...pick] };
+      return;
+    }
+    walk(i + 1, cost, paired);
+    for (let j = 0; j < catchers.length; j++) {
+      if (used[j] || catchers[j].index === caught[i].index) continue;
+      used[j] = true;
+      pick[i] = j;
+      walk(i + 1, cost + distance(catchers[j].now, caught[i].now), paired + 1);
+      pick[i] = -1;
+      used[j] = false;
+    }
+  };
+  walk(0, 0, 0);
+  const j = best?.pick[target] ?? -1;
+  return j >= 0 ? catchers[j] : null;
+}
+
 // Command grabs, by the game's own "holding" bit.
 //
 // A command grab's damage lands without a freeze, the way a throw's release does: a Falcon
@@ -8046,6 +8142,20 @@ function stoodPummelLanded(frames, frameNumber, victimIndex, holderIdx, w) {
 // none new; the six Wii games stayed at 100%. On replays 1-600, which carry no
 // record, 2 labelled hits went right over 401-600 and nothing else changed.
 const staleMoves = createStaleMoves(resolveAttacker);
+
+/**
+ * The move the stale table pushed for a landing of `attackerIndex`'s on `victimIndex` on this frame, or null where it
+ * pushed none for them, or pushed move id 1 (staleMoves.bookedOn). The table is the resolver's own, built as it
+ * resolves, so the hit is booked to whom the table credited it -- lastHitBy, or this resolver on a broken hit; two Fox
+ * Blaster shots on one frame are booked to each shot's owner whatever either says (blasterPairOn). An Ice Climbers
+ * attacker's pushes, Popo's and Nana's, are booked under their one index. Read by the KOs for the killing hit's move
+ * (src/doublesKnockouts.mjs, killMoveOf); no attribution rule reads it.
+ */
+export function bookedMove(frames, frameNumber, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const booked = staleMoves.bookedOn(frames, frameNumber, playerIndices, characterByIndex, victimIndex);
+  const move = booked?.find((b) => b.attacker === attackerIndex && b.moveId != null && b.moveId !== 1)?.moveId;
+  return move ?? null;
+}
 const EXACT_DAMAGE_TOLERANCE = 0.011;
 const SMASH_CHARGE_BOUND = 1.4;
 const SMASH_MOVE_IDS = [10, 11, 12];

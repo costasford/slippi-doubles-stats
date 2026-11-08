@@ -35,7 +35,25 @@
 // command, so the scan steps from one event to the next and only ever looks inside the
 // post-frame ones. Where a frame was recorded more than once -- a rollback -- the last
 // copy wins, as it does in slippi-js.
+//
+// Every reader takes the replay's path or its bytes (a Uint8Array, a Node Buffer among them, or an
+// ArrayBuffer), so that a web page, which has a dropped file's bytes and no file system, reads it the
+// same way; only a path is read through Node's fs, which a browser build stubs out and never calls.
+// Every multi-byte field is read through a DataView, big-endian as the format is, which a Buffer and a
+// browser's Uint8Array both take (7 Nov 2026; the old Buffer reads' answers kept exactly, checked by
+// .cache/debug/web/flags/equivalence.mjs).
 import fs from "node:fs";
+
+// The replay's bytes, from its path or from the bytes themselves.
+function bytesOf(source) {
+  if (typeof source === "string" || source instanceof URL) return fs.readFileSync(source);
+  if (source instanceof Uint8Array) return source;
+  if (source instanceof ArrayBuffer) return new Uint8Array(source);
+  if (ArrayBuffer.isView(source)) return new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+  throw new TypeError("replayFlags: expected a replay's path or its bytes");
+}
+
+const viewOf = (bytes) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
 const EVENT_PAYLOADS = 0x35;
 const POST_FRAME = 0x38;
@@ -50,8 +68,8 @@ const OLD_FORMAT_SIZES = new Map([
   [0x39, 0x1],
 ]);
 
-// Calls visit(buf, pos) at each event of one kind in a replay, pos at its command byte.
-// False, having visited nothing, when that event is too short to reach byte `needs`.
+// Calls visit(buf, pos, view) at each event of one kind in a replay, pos at its command byte, view a
+// DataView over buf. False, having visited nothing, when that event is too short to reach byte `needs`.
 function scanEvents(file, command, needs, visit) {
   return scanEventsOf(file, new Map([[command, needs]]), visit);
 }
@@ -59,9 +77,10 @@ function scanEvents(file, command, needs, visit) {
 // The same for several kinds at once, in the stream's order: `wanted` maps each command to the byte its
 // events must reach.
 function scanEventsOf(file, wanted, visit) {
-  const buf = fs.readFileSync(file);
+  const buf = bytesOf(file);
+  const view = viewOf(buf);
   let pos = buf[0] === 0x36 ? 0 : buf[0] === 0x7b ? 15 : 0;
-  let length = pos === 0 ? buf.length : buf.readInt32BE(pos - 4);
+  let length = pos === 0 ? buf.length : view.getInt32(pos - 4);
   if (!(length > 0)) length = buf.length - pos;
   const end = Math.min(buf.length, pos + length);
   let sizes = OLD_FORMAT_SIZES;
@@ -69,13 +88,13 @@ function scanEventsOf(file, wanted, visit) {
     if (buf[pos] !== EVENT_PAYLOADS) return false;
     const payload = buf[pos + 1];
     sizes = new Map([[EVENT_PAYLOADS, payload]]);
-    for (let i = 0; i + 2 < payload - 1; i += 3) sizes.set(buf[pos + 2 + i], buf.readUInt16BE(pos + 3 + i));
+    for (let i = 0; i + 2 < payload - 1; i += 3) sizes.set(buf[pos + 2 + i], view.getUint16(pos + 3 + i));
   }
   for (const [command, needs] of wanted) if ((sizes.get(command) ?? 0) < needs) return false;
   while (pos < end) {
     const size = sizes.get(buf[pos]);
     if (size == null || pos + size >= buf.length) break;
-    if (wanted.has(buf[pos])) visit(buf, pos);
+    if (wanted.has(buf[pos])) visit(buf, pos, view);
     pos += size + 1;
   }
   return true;
@@ -92,8 +111,8 @@ function scanPostFrames(file, needs, visit) {
  */
 export function readStateFlags(file) {
   const out = { players: {}, followers: {} };
-  const read = scanPostFrames(file, FLAGS_END, (buf, pos) => {
-    const frame = buf.readInt32BE(pos + 1);
+  const read = scanPostFrames(file, FLAGS_END, (buf, pos, view) => {
+    const frame = view.getInt32(pos + 1);
     const group = buf[pos + 6] ? out.followers : out.players;
     let packed = 0;
     for (let at = FLAGS_AT; at <= FLAGS_END; at++) packed = packed * 256 + buf[pos + at];
@@ -138,9 +157,9 @@ export function attachStateFlags(frames, flags) {
  */
 export function readCharacterBytes(file) {
   const out = {};
-  const read = scanPostFrames(file, CHARACTER_AT, (buf, pos) => {
+  const read = scanPostFrames(file, CHARACTER_AT, (buf, pos, view) => {
     if (buf[pos + 6]) return;
-    (out[buf.readInt32BE(pos + 1)] ??= [null, null, null, null])[buf[pos + 5]] = buf[pos + CHARACTER_AT];
+    (out[view.getInt32(pos + 1)] ??= [null, null, null, null])[buf[pos + 5]] = buf[pos + CHARACTER_AT];
   });
   return read ? out : null;
 }
@@ -199,11 +218,11 @@ export function readPreFrames(file) {
   const entries = [];
   let first = Infinity;
   let last = -Infinity;
-  const read = scanEvents(file, PRE_FRAME, PRE_BUTTONS_AT + 3, (buf, pos) => {
-    const frame = buf.readInt32BE(pos + 1);
+  const read = scanEvents(file, PRE_FRAME, PRE_BUTTONS_AT + 3, (buf, pos, view) => {
+    const frame = view.getInt32(pos + 1);
     if (frame < first) first = frame;
     if (frame > last) last = frame;
-    entries.push([buf[pos + 6], buf[pos + 5], frame, buf.readUInt16BE(pos + PRE_STATE_AT), buf.readFloatBE(pos + PRE_STICK_Y_AT), buf.readUInt32BE(pos + PRE_BUTTONS_AT)]);
+    entries.push([buf[pos + 6], buf[pos + 5], frame, view.getUint16(pos + PRE_STATE_AT), view.getFloat32(pos + PRE_STICK_Y_AT), view.getUint32(pos + PRE_BUTTONS_AT)]);
   });
   return read && last >= first ? packLanes(entries, first, last - first + 1) : null;
 }
@@ -257,9 +276,9 @@ const ITEM_MISC_KINDS = new Set([94, 95, 99, 112]); // Samus_Charge, Samus_Missi
  */
 export function readItemMisc(file) {
   const out = {};
-  const read = scanEvents(file, ITEM_UPDATE, ITEM_MISC_END, (buf, pos) => {
-    if (!ITEM_MISC_KINDS.has(buf.readUInt16BE(pos + 0x05))) return;
-    (out[buf.readInt32BE(pos + 0x01)] ??= {})[buf.readUInt32BE(pos + 0x22)] = [buf[pos + 0x26], buf[pos + 0x27], buf[pos + 0x28], buf[pos + 0x29]];
+  const read = scanEvents(file, ITEM_UPDATE, ITEM_MISC_END, (buf, pos, view) => {
+    if (!ITEM_MISC_KINDS.has(view.getUint16(pos + 0x05))) return;
+    (out[view.getInt32(pos + 0x01)] ??= {})[view.getUint32(pos + 0x22)] = [buf[pos + 0x26], buf[pos + 0x27], buf[pos + 0x28], buf[pos + 0x29]];
   });
   return read ? out : null;
 }
@@ -334,8 +353,8 @@ export function readItemCopies(file) {
       [FRAME_START, 0x04],
       [ITEM_UPDATE, ITEM_SPAWN_END],
     ]),
-    (buf, pos) => {
-      const frame = buf.readInt32BE(pos + 1);
+    (buf, pos, view) => {
+      const frame = view.getInt32(pos + 1);
       if (buf[pos] === FRAME_START) {
         copies.set(frame, (copies.get(frame) ?? 0) + 1);
         return;
@@ -373,20 +392,30 @@ export function attachFinalItems(frames, copies) {
 
 const STAGE_AT = 0x13; // the game info block's stage, a u16 (slippi-wiki SPEC.md at 71c6a39)
 
-/** The replay's stage id, read from its Game Start event, or null where the file has none. */
+/**
+ * The replay's stage id, read from its Game Start event, or null where the file has none. Only the
+ * file's first 1,024 bytes are read, off the disk for a path.
+ */
 export function readStageId(file) {
-  const buf = Buffer.alloc(1024);
-  const fd = fs.openSync(file, "r");
+  let buf;
   let got;
-  try {
-    got = fs.readSync(fd, buf, 0, buf.length, 0);
-  } finally {
-    fs.closeSync(fd);
+  if (typeof file === "string" || file instanceof URL) {
+    buf = new Uint8Array(1024);
+    const fd = fs.openSync(file, "r");
+    try {
+      got = fs.readSync(fd, buf, 0, buf.length, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+  } else {
+    const bytes = bytesOf(file);
+    buf = bytes.subarray(0, 1024);
+    got = buf.length;
   }
   let pos = buf[0] === GAME_START ? 0 : buf[0] === 0x7b ? 15 : -1;
   if (pos > 0) pos = buf[pos] === EVENT_PAYLOADS ? pos + buf[pos + 1] + 1 : -1;
   if (pos < 0 || pos + STAGE_AT + 2 > got || buf[pos] !== GAME_START) return null;
-  return buf.readUInt16BE(pos + STAGE_AT);
+  return viewOf(buf).getUint16(pos + STAGE_AT);
 }
 
 // The two who change: FighterKind 7 is Sheik and 19 Zelda (the decomp's ft/forward.h at

@@ -7,3 +7,5 @@ instance-*.json
 declines.json
 precision-errors.json
 precision-flinchless-thrown.json
+web/dist/
+*.tsbuildinfo

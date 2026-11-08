@@ -51,6 +51,22 @@
 > hand. Read so, all five are answered right. Nothing else in any set changed answer; one right answer moved method,
 > the same player. The self kind stands at 281 of 282 right, the Bob-omb wrong, none open.*
 >
+> *And the web tool begun since (7 Nov 2026; section 7a, "The page, and the stats definitions it settled"): a
+> client-side page over `src/`, and three doubles stats definitions settled for it — a grab's catcher opens its
+> punish, the opening-type ratios count openings on opponents only, and a KO names its move off the stock's last hit
+> — the first and the last censused against the record, the second checked arm against arm; and the kill's lookback
+> stops at the stock's start. The web work changes no attribution: no rule calls the catcher's reader.*
+>
+> *And a KO's move off the stale table's push since (8 Nov 2026; 7a, "A KO's move off the stale table's push"): in
+> doubles a KO names the killer's `lastAttackLanded` where it turned on the hit's frame, else the stale table's push for
+> that landing — 65,282 of the 65,293 KOs the record scores right against its move, from 64,203. No rule reads the
+> bookings, and over 91 games compared leaf by leaf nothing but a KO's move moved.*
+>
+> *And a Sheik's needle lying still since (8 Nov 2026; 2e, "A Sheik's needle lying still is no projectile to the stale
+> table — shipped"): the stale table's projectile pick took one lying stuck for her own hit and pushed her neutral
+> special for it. Passed over, the KO move is right on 65,286 of the 65,293, nothing it had right turning wrong; over
+> every scored set 708 answers moved between rules, the same player each, and nothing turned wrong or open.*
+>
 > *And the Bob-omb since (8 Nov 2026; 2e, "A fighter hit by their own Bob-omb — shipped"; arm bob1): its explosion
 > read off the disc, a 25, staled as a Link's bomb is. The Peach's own Bob-omb is answered right, and nothing else in
 > any set changed. The self kind stands at 282 of 282 right, so every scored hit of every kind in every set is right
@@ -5147,6 +5163,10 @@ inferred, but the fix does not rest on it: nothing gives a needle in state 4 a h
 *Exact damage's item suspects read the state since (29 Oct 2026; "A needle its victim's launch rules out", below):
 a needle listed on the frame before in a state other than 0 is no suspect there, `SDS_NO_NEEDLE_SPENT_EXACT=1`; it
 fixed nothing alone and moved 45 answers between rules, the same player each.*
+*And the stale table's pick since (8 Nov 2026; 2e, "A Sheik's needle lying still is no projectile to the stale table —
+shipped"): a needle listed on the frame before in a state other than 0 is not the projectile a hit came from there,
+`SDS_NO_STILL_NEEDLE=1`. It mattered: on four KOs the pick had taken one for a Sheik's own hit and pushed her neutral
+special, and with it 708 answers moved between rules, the same player each.*
 
 ### A needle its victim's launch rules out — shipped
 
@@ -16108,6 +16128,83 @@ Made the default.
   the census shows one.
 - **What set walk 3169's bomb off** on f1915.
 
+### A Sheik's needle lying still is no projectile to the stale table — shipped
+
+*8 Nov 2026, from the KO move's three losses and its one wrong to another wrong (7a, "A KO's move off the stale table's
+push", and its open item "A Sheik's needle lying still, taken by the stale table for the hit").* The stale table's
+projectile pick (`projectileOf`, in `landHits`, `src/staleMoves.mjs`) passed over an arrow not flying ("An arrow lying
+stuck is no projectile", above) and a Samus missile gone off, but not a Sheik's needle out of its flying state — which
+carries no hitbox (2d, "A needle carries a hitbox only while it flies — shipped", off `it/kinds/itseakneedlethrown.c`
+at 79b13a3 and `PlSk.dat` article 0) and which the resolver's item rule, exact damage's suspects and the item tip's
+pass for the phantom rule's stand-aside (`tipHitboxCouldBeOut`) already pass over. Traced on the four KOs
+(createStaleMoves' trace hook, `.cache/debug/needle-pick/trace.mjs`, `trace.txt`): on each the pick took one of her
+needles in state 2, still listed on the hit's frame, and pushed her neutral special (18) for a hit of her own — walk
+2098 f3682, her back throw's release, the needle 9.2 units from the victim on the frame before; walks 3334 f9070 and
+4160 f7421, her down smash (state 64, move 12) traded with a back and a forward aerial, 11.5 and 9.8 off; walk 601
+f9395, her neutral aerial (state 65, move 13) traded with a back aerial, 24.6 off. The KO move read that push; with
+the needle passed over, each books the record's move.
+
+**Built** (`stillNeedle`, `SHEIK_NEEDLE_ITEM` 79 and `NEEDLE_FLYING_STATE` 0, beside the arrow's guard; on by default,
+`SDS_NO_STILL_NEEDLE=1` turning it off): a needle listed on the frame before in a state other than 0 — dropped (1),
+stuck (2) or bounced (4) — is passed over, by the pick and by the broken path's sign of a hit (`projectileOf(null)`)
+alike; one first listed on the hit's frame is kept, as exact damage's suspects and `tipHitboxCouldBeOut` keep it. The
+frame order says what that keeps (the decomp at 79b13a3, read by the review below): Sheik's needles are made by
+`shootNeedles` in state 0 at s_link 9 — `Fighter_procCollPos` running her `accessory4_cb` (`ftSk/ftseakspecialn.c`,
+`fighter.c`) — after the item map collision (5) and before the hit collisions (13 and 14), which a proc made that frame
+still runs (`gobj.c`). So one first listed in state 0 or 4 had its hitbox out at the collisions, 4 saying it hit,
+clanked or struck a shield there; state 2, entered only by the map collision, cannot be first listed; and one first
+listed in state 1 is a drop `ftSk_SpecialN_80111FBC` makes in that state from Sheik's damage callback inside
+`Fighter_procCollResolve`, after the hits, which never had a hitbox — kept because it has proved harmless (10 of 68
+needles over walks 1800, 2098 and 2594 first listed so, none within the pick's 25 units of a fighter hurt on its first
+frame; `.cache/debug/needle-pick/review/mech-transitions.mjs` and its three `.txt` files), not measured further.
+
+**Measured by the harness** (arm sn1, main at a4d533d with the guard, against brl3, 7bab060's arm, over every set brl3
+was measured over — the regenerated sidecars, the main collection, the second set and the older replays;
+`.cache/debug/needle-pick/run-arms.sh`, every answer compared by `scripts/diff-answers.mjs`, `diff-answers.txt` and
+`changed-tagged.txt`): 708 answers changed over the five answer sets, 390 hits — the older replays' 318 each scored
+against the regenerated record and against `lastHitBy` — every one the same player and only its method moving: 699
+right to right, 696 of them to exact damage (317 from move timing, 231 from the item rule, 126 from the needle rule
+and 22 from four others) and 3 from it; and 9 off the older harness's gate that `lastHitBy` cannot score, right by the
+record. Nothing turned wrong or open; every set scored as many hits as before; each instance run's seven files and
+each older range's flinchless and thrown file came out byte-identical, every ALL row unchanged. The arms differ by the
+merge as well as the guard: re-asked in separate processes, blinded as each harness blinds (`reask.mjs`,
+`reask-check.cjs`), 708 of 708 give brl3's rule with `SDS_NO_STILL_NEEDLE=1` and sn1's without — the guard alone moved
+them, the merge none.
+
+*The table itself* (`scripts/probe-stale-misses.mjs`, off and on, `stalemiss-*.txt`): its factor gives the damage on
+86,526 of the hits it reads over walks 1700-2999 against 86,503, and on 22,911 against 22,906 in the second set;
+Sheik's misses 61 → 38 of the 9,662 of her hits it reads there and 8 → 3 of 3,582, too fresh 118 → 98 and 22 → 18 over
+all, no other fighter's line moving. So the answers moved to exact damage because her factors came right. That a push
+of a neutral special the game never made left the rest of her queue reading a push fresher is inferred from the
+misses' direction, not traced hit by hit.
+
+*The KO move* (`.cache/debug/needle-pick/net3.mjs`, off and on on the same frames, over the 3,068 doubles games with a
+record and a Sheik or a Zelda — nothing else makes kind 79; `net3-*.txt`): 4 wrong to right, one in each range holding
+the four above, and nothing else changed. And `.cache/debug/kill-move/net.mjs` re-run over every game with a record at
+this tree (`.cache/debug/needle-pick/netnow-*.txt`): 65,286 of the 65,293 right and 7 wrong, against the field's
+64,203 — run 2's figures but for these four (7a).
+
+**The review** (a workflow: four lenses — the mechanism, other paths, the claims, the code — each finding put to a
+skeptic; `.cache/debug/needle-pick/review-summary.txt`, 25 findings, 23 standing): no defect in the code. The guard's
+comment had named three of the four moves wrong; given the wrong reason for keeping a needle new on the frame (that its
+state then said nothing of its hitbox — the frame order above says it does); credited the item tip rule with the state
+reading only its stand-aside pass makes; and counted answers as hits. 7a's open item had the field standing at the
+right move on walk 601, where it showed a forward aerial (14) and the record names her neutral aerial (13). All
+corrected where they stood.
+
+**Open, from the review, none built or measured:**
+- *The test is one-sided.* A needle flying on the frame before whose map collision stuck it (0 to 2), or whose timer
+  ran out ahead of the collisions, had no hitbox at them either, and is still taken — read off the decomp by the
+  review; in walk 2594, 10 of the 28 needles that left state 0 by vanishing had a timer of 1 or less the frame before,
+  none beside a hurt fighter in the three games read.
+- *Kirby's copied needle*, kind 152, plays the same state table and appears in the replays
+  (`.cache/debug/f8818-build/item-makers.txt`); its `PlKb.dat` article is not read off the disc, and the guard leaves it
+  out.
+- *`shotGoneBeside` and the phantom branch's `tipItemBeside`* read no item's state — a needle's, an arrow's or a
+  missile's — as the pick does. `shotGoneBeside` can take a still needle only on a frame its owner's
+  `lastAttackLanded` turned to 18; the one in-data case of `tipItemBeside` found (walk 3030 f993, a needle in state 2
+  23.8 units off) books the same move and instance either way. Both are older than this change.
+
 ## 3. Structural audit — 17 findings, triaged by measurement
 
 `node scripts/audit-framedata.mjs` walks all 26 characters against the traps the
@@ -17112,6 +17209,14 @@ in `staleMoves.mjs`, 9 in `magnifyingGlass.mjs`, 7 in `framedata.mjs`, and 1 eac
 `replayFlags.mjs` and `doublesKnockouts.mjs` — which a browser build needs shimmed or replaced by a configuration
 object. The data files are
 imported as JSON modules (`with { type: "json" }`), which a bundler or a current browser takes.*
+*The first since (7 Nov 2026): every reader in `src/replayFlags.mjs` takes the replay's path or its bytes — a
+`Uint8Array`, a Node `Buffer` among them, or an `ArrayBuffer` — and reads every multi-byte field through a `DataView`;
+only a path is read through `node:fs`, which a browser build stubs out and never calls. Checked against HEAD's Buffer
+readers (ca1ddd8) over every replay of both collections, 5,691, each of the six readers called four ways — HEAD's on
+the path, the new on the path, on a plain `Uint8Array` copy and on an `ArrayBuffer` — and each output hashed bit for
+bit, typed arrays by their bytes: 34,146 calls, none different, none threw (`.cache/debug/web/flags/equivalence.mjs`,
+`eq-*.txt`); `npm test` 10 of 10 and the regression test's 225 comparisons unchanged. The `process.env` reads are
+left as they are: a browser bundle defines `process.env` as an empty object, so a page runs the defaults.*
 
 Stopped deliberately to finish accuracy first. The data layer already produces
 every row in the Slippi stats screens — openings, conversions, kills, damage,
@@ -17143,6 +17248,216 @@ Decided: a **client-side** page. The default export of `@slippi/slippi-js` is
 the browser build, so a `.slp` parses entirely in the browser — the replay
 never leaves the machine, which matters because these files carry other
 players' names and connect codes. Deployable on GitHub Pages.
+
+### 7a. The page, and the stats definitions it settled
+
+*7 Nov 2026, at the repository owner's word: the web tool begun, and three of the doubles stats' definitions settled for
+it — two censused against the record before they were made the default, the third checked arm against arm.*
+
+**The page** (d77f7ed; the data layer's bytes readers 7fd7734, the note above). `web/` is a client-side React +
+TypeScript page built with Vite: a dropped `.slp` is parsed from its bytes in a module Web Worker by slippi-js's browser
+build, and this repository's `src/` runs on it unchanged, imported as `@sds`; nothing is uploaded.
+`web/src/buildReport.ts` turns `computeDoublesStats`'s output into a small display-ready report — names, the in-game
+clock, joins by player, every number `src/`'s — and the page shows three views a game: a stats table in Slippi's
+sections (its Kills row the game's own KO credit, a footnote where the punish-based count differs), a kills table, and
+the punishes grouped by attacking team, each move coloured by who landed it, friendly fire apart. The build was tried
+first in a scratch project (`.cache/debug/web/browser-build/`, the readers' `.cache/debug/web/understand.md`):
+`process.env` defined empty — Vite's build does it alone, its dev server does not, and without it the worker dies on
+`src/framedata.mjs`'s first read — `node:fs` stubbed, a relative base. `web/scripts/check-build.mjs` runs the built
+worker in Node on every fixture in `slp/` and compares its report with `computeDoublesStats` run directly, as the CLI
+runs it: every per-player figure, kill and punish agrees. Rendered in the desktop app's browser pane on the fixtures.
+The worker bundle is 4.1 MB, about 330 kB gzipped as built (326 KiB, the audit), most of it the frame data the resolver
+reads (3.25 MB of inlined JSON in the readers' scratch build, `.cache/debug/web/understand.md`). Not deployed: the
+repository has no remote, and where it is hosted is the owner's call.
+
+The page's readers found three places where the doubles stats said something other than what they meant
+(`.cache/debug/web/understand.md`), and the owner settled each: punishes opened by a grab counted for nobody; the
+opening-type ratios counted openings on a player's own teammate; and a KO whose last hit fell more than 300 frames
+before the death named no move. Each was built behind a switch. The grab opener and the KO move were censused against
+the record over the games that carry one — 1,171 of the main collection's 1,203 with the native record (the probes keep
+a game whose first player's record is ever set; 22 short games whose first player is never hit, and 10 with no record at
+all, are left out, the audit's `.cache/debug/audit-defs/writing/skip.mjs`), its 2,412 + 1,742 with a regenerated one
+(sidecars, before each trust boundary), and the second set's 295; the ratio change, which the record cannot score, was
+checked arm against arm. All three were put to three refuters, one a change (`.cache/debug/refute-defs/findings.md`;
+every agent's scratch beside it), corrected for what they found, measured again, and the write-up and the diff audited
+before they went in (`.cache/debug/audit-defs/findings.md`).
+
+- **A grab's catcher opens the punish** (`catcherOf`, `src/resolveAttacker.mjs`; `src/punishOpener.mjs`, read by both
+  computers). A grab deals no damage, so nothing was resolved on the frame a grab-opened punish began, and in doubles it
+  had no opener: 246 of 3,071 conversions over walk 0-44 of the second set (`.cache/debug/stats-defs/`). The catcher is
+  read three ways, the first that names anybody winning: the game's holder bit newly set; a Catch turning to CatchPull
+  (or CatchDash to CatchDashPull) on the frame; the holder bit standing. Several catchers on one frame are paired with
+  everybody caught by least total distance (nearest-first swapped walk 1629 f367's two dash grabs). It answers only for
+  a capture the resolver curates — slippi-js's `isCommandGrabbed` takes in Sing's sleep (297), which the standing-bit
+  tier gave to a fighter mid-throw on somebody else (walk 2971 f829) — and not where the victim froze afresh on the
+  catch frame, another fighter's attack connecting as the catch did: over the native-record games no catch the record
+  names right had that freeze; of those with no damage the one that did was wrong (walk 2037 f4692), and so were all 23
+  with damage and the freeze (`freeze-native-*.txt`). A teammate's catch opens nothing, and a punish that opened with no
+  hit and no catcher is opened by its first named hit, whoever lands it — not over an unresolved first hit, which keeps
+  the old rule. Censused per catch (`.cache/debug/grab-opener/probe.mjs`, `*.txt`), before the freeze guard and the
+  review's pairing fixes: of every frame a fighter is caught with no damage on it, 54,159 catchers named the record's; 3
+  not, each a third fighter's attack connecting on the catch frame, its write after the grab's (the grab step runs
+  before the attack step), which on the shipped code name nobody, the guard passing them to the first hit (the audit's
+  `.cache/debug/audit-defs/writing/three.mjs`); 2 named nobody; 1,351 curated command grabs, none wrong; with the flags
+  stripped, the catch-pull tier the same 14,849 grabs right over the native-record games, and command grabs, which have
+  no flag-free signal, named by nobody. On the shipped code, against the record on the conversions themselves, the
+  computer run with the switch off and on (`conv-check.mjs`): 30,923 punishes newly opened by a catch, every one the
+  record's catcher, 87 with no truth (the record unmoved at the start); 2,075 opened by their first hit, 2,066 the
+  record's attacker on that hit and 9 with no truth; none wrong. Of those 2,075, 1,158 are opened by the victim's own
+  teammate — after a teammate's catch, usually that teammate's own pummel or throw — and are friendly fire, left out of
+  every ratio, an opponent's later damage in them included (the audit's count off the same files). Two corrections the
+  review made (the grab-opener refuter): a punish with no move was typed a counter-attack whatever happened — upstream
+  reads the victim's own punish against itself — and is typed by its opener now; and a teammate's catch had opened the
+  punish. The combo computer opens its combos the same way. `SDS_NO_GRAB_OPENER=1` turns it all off.
+- **The opening-type ratios count openings on opponents only** (`src/doublesOverall.mjs`; `_friendly` in
+  `src/doublesConversionComputer.mjs`). With no team filter, a player's neutral wins took in their openings on their own
+  partner — 237 of 2,260 neutral-win openings over walk 0-59 of the second set, 10.5%, in 138 of 208 player-games, at
+  ca1ddd8 (the readers' `.cache/debug/web/stats-table/sample.mjs`; 234 of 2,261 in 136 with the grab opener as shipped,
+  the audit's re-run) — and could outnumber their openings. A teammate-opened punish is left out of the ratios, and,
+  since the review, no longer makes the opening that answers it a counter hit either: 35 of 491 counter-attacks over
+  walk 0-17 had been typed so by one alone (`.cache/debug/refute-defs/ratio-opponents/`). Measured end to end,
+  `computeDoublesStats` with the switch on and off over walk 0-17 of the second set (18 games, 72 player-games; the
+  audit's `.cache/debug/audit-defs/code/ratio-arms.mjs`): 40 conversions typed counter-attack became neutral wins,
+  neutral wins' count rose in 11 player-games and their total in 7, no other ratio's count or total rose, and no other
+  field moved. Singles has no teammate and is unchanged (the regression test's 225 comparisons). On the fixture every
+  player's neutral wins and counter hits now sum to their openings, which they did not (the audit's `fixture-sum.mjs`:
+  14, 10, 11, 10); over walk 0-17 one player-game in 72 still has more, a punish with no opener bucketed by its first
+  move (the ratios refuter's `combo-0-60.txt`). `SDS_NO_RATIO_OPPONENTS_ONLY=1` turns it off.
+- **A KO's move off the stock's last hit** (`lastHitThisStock`, `src/doublesKnockouts.mjs`). The kill's last hit is
+  looked for in the 300 frames before the death, and a fighter knocked off the stage can fall for longer: three of
+  `slp/doubles.slp`'s fifteen KOs, the last hit 308, 314 and 359 frames back (`.cache/debug/web/kills/nohit.mjs`). Where
+  none falls in the lookback and the game's own credit names the killer, the walk goes back from the death to the frame
+  the victim was last dying or absent, passes over the glass's points — which the glass's count, charging after 60
+  frames beyond the camera bounds, can miss where its shape test does not: the fixture's six, ticked 37 frames after the
+  fall crossed Battlefield's bound (`.cache/debug/web/kills/tick.mjs`; the audit's `glass.mjs`) — and takes the last
+  damaging hit, only if it left the victim in a damage, grabbed or command-grabbed state, as the lookback asks; the move
+  is named only if its lander is the credited killer. The killer never changes. Two corrections the review made (the
+  kill refuter): the first build skipped a hit that caused no hitstun — a laser, a cape — and so named a move up to
+  1,327 frames old over the killer's real last hit (5 of 466), and it began its walk 301 frames back, where it could
+  cross into the previous stock (a synthetic game). Censused (`.cache/debug/kill-stock/probe.mjs`, `v3-*.txt`), with the
+  record's move checked as well as its attacker — the move of the state the killer carried the stamped instance in
+  (`moveIdOf`): over every game with a record, 1,744 KOs newly name their move, the record naming the credited killer on
+  1,740 and nobody on 4, another on none; the named move is the record's on 1,697 and another on 41, 2.4% of the 1,738
+  whose record move can be read, where the lookback's moves differ on 978 of 63,419 (1.5%). On the 7 read one by one at
+  the first build the killer's `lastAttackLanded` had not turned while his own instance landed (the refuter's
+  `differs.mjs`); the other differences are not read (open, below). No killer changed. `SDS_NO_KILL_HIT_WHOLE_STOCK=1`
+  turns it off.
+- **The lookback's own two guards** (`killingHitFrame`, `src/doublesKnockouts.mjs`). The audit of the walk found the
+  300-frame lookback it stands beside lacked both of the walk's stops: it could cross into the victim's previous stock,
+  so that a fighter who respawned and died again unhit was handed the last stock's killing hit — the game's credit, 6
+  after the respawn, then fell to that hit's lander, a self-destruct credited to the last stock's killer (the kill
+  refuter's `cross.mjs`: 2 KOs over the native-record games; the audit's synthetic `ko-synth.mjs`) — and it took a point
+  the glass's shape test claims, uncharged by the count, for the kill's last hit on a tumbling victim (synthetic; none
+  of 2,346 sampled KOs). It stops at the stock's start and passes over such a point since. Measured over every game with
+  a record, the guards on and off with everything else at the defaults (`.cache/debug/kill-stock/guards.mjs`,
+  `guards-*.txt`; 5,642 games, 68,740 KOs; the stock walk's census above was taken before the guards, whose effects are
+  apart from it): 6 killers change, each to a self-destruct — the victim respawned and died again at 0% with no hit, a
+  death between the old hit and the KO on all six, the game's credit on the death frame nobody (`guard-killers.mjs`) —
+  and 7 KOs gain a move where the lookback had stopped at an uncharged glass point, the record naming the killer on the
+  real hit on all 7; nothing else moved. `SDS_NO_KILL_LOOKBACK_GUARDS=1` turns both off.
+
+What the first two did to the overall stats, both on, over walk 0-44 of the second set (41 games, 164 player-games;
+`.cache/debug/stats-defs/final-2026-10-0-45.txt`; the KO changes move a KO's move and, by the guards, a few killers,
+none of these fields): conversions with no opener 246 → 8 of 3,071, 224 opened by a catch and 14 by their first hit;
+openings, opening conversion rate, damage per opening and openings per kill moved in 106 player-games, neutral wins in
+148, counter hits in 143, beneficial trades in 24; kills, KOs and damage dealt in none.
+
+**A KO's move off the stale table's push** (`killMoveOf`, `src/doublesKnockouts.mjs`, reading the resolver's
+`bookedMove` and the stale table's `bookedOn`; 8 Nov 2026, at the repository owner's word). The open item below had the
+move named off the killer's `lastAttackLanded` on the hit's frame, which in doubles the game leaves unwritten while the
+attacker's last victim (`x2094`) is another fighter. The game writes that field beside its push of the hit's move into
+the attacker's stale table (`ftColl_800763C0`; CLAUDE.md, "`lastAttackLanded` moves on a landing, but not on every
+one"), and `src/staleMoves.mjs` rebuilds that table landing by landing, so its push for the killing hit carries the move
+the field would have shown — wherever it reads the landing right. Its victim loop now files every push it makes under
+the fighter it landed on (`bookings`), and in doubles the move is read in order: the field where it turned on the hit's
+frame, the game having written it then — an Ice Climbers killer's Popo's or Nana's, where one alone turned; else the
+table's push for this landing; else the field as it stands. Singles keeps upstream's field.
+
+- *Measured first as readings side by side* (`.cache/debug/kill-move/probe.mjs`, `probe-sum.txt`; every doubles game
+  with a record, 5,620 games, 65,161 KOs whose lander is the killer scored, the record read off Popo's posts only):
+  the field 64,139 right, 1,015 wrong and 7 named nothing; the table's push alone 65,093, 17 and 51; the field where it
+  turned, else the push, 65,137, 10 and 14. The push alone lost where the game's own write on the frame named another
+  hit (a Sheik's needle booked where the field turned to her down smash or forward aerial), so the field comes first.
+- *Built, and netted on and off on the same frames* (`.cache/debug/kill-move/net.mjs`, run 2, `net2-sum.txt`; run 1,
+  before the review, in `run1/`), against the record's move — the move of the state the killer carried the victim's
+  recorded attack instance in, read off Popo's posts or Nana's — over every doubles game with a record (native, or a
+  sidecar grafted before its first difference): 5,620 games, 68,720 KOs, 65,293 scored. **Before, 64,203 right, 1,082
+  wrong and 8 named nothing; after, 65,282 right and 11 wrong**, by 1,074 wrong to right, 8 nothing to right, 3 right to
+  wrong and 1 wrong to another wrong; no killer and no move frame moved. Of the 133 the record says Nana landed, 64
+  were right before and 131 after. No KO is named move id 0, which names no move, where the field named 4. Of the 11
+  wrong, 7 were wrong before alike; read on four in the probe's samples, three are reflections (below) and one a Sheik
+  whose field and push both name her chain where the record names her needles.
+  *And since (8 Nov 2026; 2e, "A Sheik's needle lying still is no projectile to the stale table — shipped"), `net.mjs`
+  re-run at the tree with the needle guard and the bomb release merged (`.cache/debug/needle-pick/netnow-*.txt`):
+  65,286 right and 7 wrong, by 1,075 wrong to right and 8 nothing to right, none right to wrong and none to another
+  wrong — run 2's figures but for the four needle KOs, right now; the bomb release moved no KO's move.*
+- *Nothing else moves*: `computeDoublesStats` run on and off, every leaf of its output compared, over 91 doubles games
+  (every 30th of the second set, every 60th of the main collection, older replays without a record among them;
+  `.cache/debug/kill-move/same-otherwise.mjs`): 23 KOs' move ids differ and nothing else. The table is built further
+  than before, for the KOs, and the flinchless hits read the resolver after them, so this was a question; the bookings
+  change no push.
+- *The review* (a workflow, four lenses each finding put to a skeptic; `.cache/debug/kill-move/review-findings.txt`,
+  20 findings, 19 standing). The first build read Popo's field alone: on five KOs Popo was hit out of a throw on the
+  frame Nana's forward smash lands, his field standing, hers turning to the smash, and the table booking his throw off
+  the frame before (`climber-five.mjs`) — read off Nana's field since. Building the table as far as a KO's frame reached
+  a throw on a player absent from the frame: `slp/doubles.slp` f7756, a 1.00 the glass's count does not charge on a
+  Ganondorf whose `lastHitBy` names his opponent, absent from f7755 until he comes back on his partner's stock at f7783
+  — guarded, and the same shape in the phantom branch, synthetic only, guarded as well; no frame that ran before either
+  guard reads differently, every one that reached them having thrown. And comments claiming more than was measured,
+  corrected. The page's build check now compares each KO's move id (`Kill.moveId`, `web/scripts/check-build.mjs`); no
+  fixture's move changes.
+- *The cost.* On a replay the attack-instance record answers, the resolver may never have needed the table, and the KOs
+  now build it nearly to the game's end: `computeDoublesStats` took a median 1,080 ms against 811 ms over ten doubles
+  games of the second set parsed from their bytes, as the page reads them (`.cache/debug/kill-move/timing.mjs`, one run
+  each way).
+
+**Open, from the build and its review:**
+- *A kill's move off a stale `lastAttackLanded`.* A move is named by the killer's `lastAttackLanded` on the hit's frame,
+  and in doubles that field is not rewritten when the attacker's last victim is another fighter (CLAUDE.md,
+  "`lastAttackLanded` moves on a landing, but not on every one"), so it can show an earlier move — the likely cause,
+  read on 7 cases only. Against the record's move it differs on 978 of the 63,419 moves the lookback names over every
+  game with a record (1.5%) and on 41 of the 1,738 the stock's last hit names (2.4%)
+  (`.cache/debug/kill-stock/v3-*.txt`). Reading the move off the state the killer carried the stamped instance in, as
+  the census does, would answer it on a recorded replay; on an older one it wants the killer's state at the hit. Not
+  built. *Built since (8 Nov 2026), off the stale table's push rather than the record: "A KO's move off the stale
+  table's push", above — counted there over both paths, 1,082 wrong before and 11 after, 7 since the needle guard
+  (the next item).*
+- *A Sheik's needle lying still, taken by the stale table for the hit.* The KO move's 3 losses and its 1 wrong to wrong
+  (`net2-sum.txt`): walk 2098 f3682, a back throw's release; walks 3334 f9070 and 4160 f7421, a smash trading; walk 601
+  f9395. Each a needle within reach whose hit the table's projectile pick (`projectileOf`, `src/staleMoves.mjs`) took,
+  the attacker not freezing afresh — a thrower letting go, an attacker hurt in a trade — where the field stood at the
+  right move. The pick passes over an arrow not flying but not a needle outside `NEEDLE_FLYING_STATE`, which the
+  resolver already reads as having no hitbox (the review's rule lens and its skeptic, read off the code). Fixing it changes the table's
+  pushes and so its factors, which the attribution reads, so it wants the full harness. Not built. *Built since (8 Nov
+  2026; 2e, "A Sheik's needle lying still is no projectile to the stale table — shipped"; `stillNeedle`,
+  `SDS_NO_STILL_NEEDLE=1`): the four right and nothing else in the KO move moving; over every scored set 708 answers
+  moved between rules, the same player each, nothing turned wrong or open. Two corrections off the trace
+  (`.cache/debug/needle-pick/trace.txt`): walks 3334 and 4160 are her down smash traded with a back and a forward
+  aerial, walk 601 her neutral aerial traded with a back aerial; and the field stood at the right move on three, not
+  walk 601's, which showed her forward aerial (14) where the record names her neutral aerial (13) — that KO the push
+  mends too.*
+- *A hit landing as its attacker clanks into ReboundStop.* The table reads the attacker's state on the landing's frame,
+  ReboundStop (237), move id 1, and pushes nothing where the game pushed the attack: on all 45 KOs the probe read whose
+  killing hit the table booked so — smashes and tilts — the field showed the record's move, and turned to it on 33
+  (`probe.mjs`'s samples, every one of the cases). Each is a push the table misses, so a later factor of that move a
+  step too fresh — inferred, not measured on the factors. The KO reads the field past it. Not built.
+- *Popo hit out of a throw as Nana's forward smash lands*: the table books Popo's throw, off the frame before, for a
+  hit the record gives Nana (5 KOs, `climber-five.mjs`) — a push it makes wrong, as above. The KO reads Nana's field
+  past it. Not built in the table.
+- *A reflected projectile's KO* is named by the projectile's own move, neutral B — as the game writes the field, which
+  turned to 18 on the frame for walk 715's Mario and walk 888's Fox — where the record's instance, stamped again by the
+  reflector, names the reflector's state: a cape, a reflector (`probe.mjs`'s samples, walks 715, 888, 1365). Counted
+  wrong above, before and after alike. Which the page should show is a question of meaning, left as the game writes it.
+- *Seven KOs whose stock's last hit is older than the lookback and is not named*: the record names the killer on the
+  hit's frame and the resolver another (`v3-*.txt`, "unnamed -> unnamed, ... record=killer"). Not read.
+- *The page's figures beside Slippi Launcher's.* Inputs per minute divides by the whole game as upstream does, though a
+  doubles player's inputs are counted only on frames that carry their pre-frame — 3.5% of the game had none on average
+  over 52 games of the second set, up to 31%, read as time out of stocks on the fixture and not checked over the sample
+  (the stats-table reader, `.cache/debug/web/understand.md`). Times are the in-game clock, which runs from frame 0 where
+  Slippi Launcher counts from frame -123, 2.05 s apart (the kills reader, there). Both as the owner chose: upstream's
+  meaning, and the game's clock.
+- *Not deployed*: the repository has no remote, and where the page is hosted is the owner's call. A replay's names and
+  connect codes stay in the browser that opened the file.
 
 ## 8. What the sources say that this project does not yet use
 

@@ -87,7 +87,7 @@ for (const file of walk(root).slice(opt("--from", 0), opt("--limit", Infinity)))
         bump(t.moveNames, info.shortName);
         if (info.id === -1) bump(t.unknownMoveIds, String(ko.moveId));
         const lag = ko.frame - ko.killMoveFrame;
-        bump(t.killMoveLagFrames, lag === 0 ? "0" : lag <= 10 ? "1-10" : lag <= 60 ? "11-60" : lag <= 150 ? "61-150" : "151-300");
+        bump(t.killMoveLagFrames, lag === 0 ? "0" : lag <= 10 ? "1-10" : lag <= 60 ? "11-60" : lag <= 150 ? "61-150" : lag <= 300 ? "151-300" : "over 300 (the stock's last hit, src/doublesKnockouts.mjs lastHitThisStock)");
       } else if (ko.killerIndex !== null) {
         t.killerButNoMove++;
         if (ko.killMoveFrame === null) t.noHitAtAll++;

@@ -13,6 +13,7 @@
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, isDead, Timers } from "@slippi/slippi-js";
 import { didDie, lostStock } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
+import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
 
 export class DoublesComboComputer {
@@ -43,7 +44,7 @@ export class DoublesComboComputer {
     this.playerIndices.forEach((victimIndex) => {
       const state = this.state.get(victimIndex);
       if (state) {
-        handleDoublesComboCompute(allFrames, state, victimIndex, this.playerIndices, this.characterByIndex, frame, this.combos);
+        handleDoublesComboCompute(allFrames, state, victimIndex, this.playerIndices, this.characterByIndex, frame, this.combos, this.settings);
       }
     });
   }
@@ -53,7 +54,7 @@ export class DoublesComboComputer {
   }
 }
 
-function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, characterByIndex, frame, combos) {
+function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, characterByIndex, frame, combos, settings) {
   const currentFrameNumber = frame.frame;
   // Nothing to compute for a player who isn't on this frame: they are dead and
   // waiting to respawn (see computeDoublesStats).
@@ -124,6 +125,8 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
 
   if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown) {
     if (!state.combo) {
+      // Opened as a conversion is (src/punishOpener.mjs): a grab's catcher, else its first named hit.
+      const opener = openerAtStart(frames, currentFrameNumber, victimIndex, playerIndices, settings, attributed, victimIsGrabbed || victimIsCommandGrabbed);
       state.combo = {
         playerIndex: victimIndex,
         startFrame: currentFrameNumber,
@@ -134,8 +137,8 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
         moves: [],
         didKill: false,
         lastHitBy: attributed ? attributed.index : null,
-        openerIndex: attributed ? attributed.index : null,
-        openerMethod: attributed ? attributed.method : null,
+        openerIndex: opener ? opener.index : null,
+        openerMethod: opener ? opener.method : null,
         // Who the game would credit a KO to if this ends in one: the last
         // player to have hit them, which in doubles is often not the player
         // the combo belongs to. Same field, same reason, as in
@@ -145,6 +148,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
       combos.push(state.combo);
     }
     if (damageTaken) {
+      openWithFirstHit(state.combo, attributed, playerIndices);
       if (attributed && state.lastHitAnimation == null) {
         state.move = {
           playerIndex: attributed.index,

@@ -614,6 +614,14 @@ reports the two kinds of damage that sit outside every punish — what the
 magnifying glass took off each player, and how many flinchless hits landed
 and how many of those found an attacker.
 
+## Web page
+
+`web/` is a client-side page over the same code: drop one or more `.slp`
+files and read each game's stats table, kills and punishes. Everything runs in
+the browser, in a Web Worker that imports this repository's `src/` unchanged;
+replays are never uploaded, which matters because they carry players' names and
+connect codes. See [`web/README.md`](web/README.md) to run or build it.
+
 ## Two kill figures, and why
 
 `killCount` counts kills that end a punish, crediting the conversion the death
