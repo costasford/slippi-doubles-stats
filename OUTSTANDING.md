@@ -17525,6 +17525,9 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   turned to 18 on the frame for walk 715's Mario and walk 888's Fox — where the record's instance, stamped again by the
   reflector, names the reflector's state: a cape, a reflector (`probe.mjs`'s samples, walks 715, 888, 1365). Counted
   wrong above, before and after alike. Which the page should show is a question of meaning, left as the game writes it.
+  *Read since (8 Nov 2026; "The KO move's last cases, read", below): the field and the stale table name the maker's
+  move id, which a reflection never changes, and the page shows it under the reflector — "Neutral B", "Side B" — a
+  move he never used; a reading that names the reflector's move holds on all five.*
 - *Seven KOs whose stock's last hit is older than the lookback and is not named*: the record names the killer on the
   hit's frame and the resolver another (`v3-*.txt`, "unnamed -> unnamed, ... record=killer"). Not read.
 - *The page's figures beside Slippi Launcher's.* Inputs per minute divides by the whole game as upstream does, though a
@@ -17535,6 +17538,78 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   meaning, and the game's clock.
 - *Not deployed*: the repository has no remote, and where the page is hosted is the owner's call. A replay's names and
   connect codes stay in the browser that opened the file.
+
+**The KO move's last cases, read — not built** (8 Nov 2026). A census at 281b05c (`.cache/debug/ko-census/census.mjs`,
+`out-*.txt`) listed every KO whose move is wrong against the record or not named. It covers the native-record games:
+walks 1743-2939 and 5356-5361 of the main collection, and every game of the second set. Its truth is the record's move,
+as `net.mjs` reads it. Over those games, 14,114 and 3,482 scored KOs are right and 2 wrong. The cases were read class
+by class by four readers, each followed by a skeptic who re-read cases with a script of their own and checked every
+decomp claim through `gh api` (a workflow; doldecomp master 2f8eab8, slippi-ssbm-asm d0ce23a; the readers' and skeptics'
+scratch in `.cache/debug/ko-census/read/`). The page names a KO's move from the killer's `lastAttackLanded`, which the
+game writes on a landing, and from the stale table's push, which the game makes beside it; it names one only for a hit
+that left the victim damaged or grabbed. The classes:
+
+- *Reflected projectiles: the 2 wrong, and 3 in regenerated-record games read with them* (walks 1918 and 2619; 715, 888
+  and 1365). Melee keeps two identities on a projectile, and a reflection changes one of them.
+  - *The stale identity stays the maker's.* At spawn, `it_8027B070` copies the maker's move id and stale instance into
+    the item (`xD88`, `xD8C`). The reflection, `Item_80269F14`, moves the owner to the reflector and never touches them.
+    When the item lands, `ftColl_80078998` pushes `(xD88, xD8C)` into the new owner's queue
+    (`plStale_UpdateStaleMovesFromItem`), and `ftColl_8007646C` writes `xD88` into his `lastAttackLanded`.
+  - *The attack-stats identity is re-stamped.* At the reflect contact, `ftColl_80077464` writes the reflector's `x2070`
+    and `x2088` into the item, which `Item_80269F14` copies into `xD90` and `xDA8`; `pl_80038144` writes the victim's
+    `instanceHitBy` from `xDA8`. So the field and the stale table name the maker's move id, which the code reproduces
+    exactly, and the record names the reflector's reflect state.
+  - *What the page shows.* It names the id through slippi-js's generic move names, under the reflector's character:
+    "Side B" for a Fox's Reflector sending back a Samus missile, and "Neutral B" for the four charge shots — moves the
+    reflector never used.
+  - *A reading that names the reflector's move* holds on the frames two ways. One is the record's instance, where there
+    is one. The other works on any replay with item owners (Slippi 3.6.0; every doubles replay here is 3.9.0 or later):
+    take the reflector's state on the frame the item came into his hands. On all five the owner and the item's instance
+    turned on one frame, the reflector in a Shine reflect state (362, 367) or a cape (345). On the three the skeptic
+    re-read it gave 21, 19 and 21, the record's each time.
+  - *Which the page should show is the owner's call.*
+- *The game's own move id 1: 25 KOs.*
+  - *What they are.* 15 are items: 12 Peach turnips (10 thrown, 1 dropped, 1 thrown by a Jigglypuff who caught it), a
+    Bob-omb, a Beam Sword and a Young Link bomb. 10 are grab releases: the holder is hit while holding, and the release
+    is booked through `ftCo_800DCFD4` and `ftColl_8007891C` with the holder's attack id, which is 1 in the Catch states
+    212-216. An item's hit writes its `xD88`, the 1 its throw's state carries.
+  - *The evidence.* The record agrees by construction (the same state table). The independent evidence is the field
+    turning to 1 on the hit's frame, on 23 of the 25.
+  - *What the page shows.* Nothing is named, by design. The page is inconsistent about it, though: the kills table says
+    "not named", and the killing punish's last move chip says "misc" (slippi-js names id 1 "Miscellaneous").
+  - *What Slippi Launcher does* (read off its code at 45dd536, not run): it shows "Grab Release" for a killing punish
+    with no moves, and builds no punishes for four players (slippi-js 9.1.3).
+  - *A truthful label exists on every replay here*: the item's kind (Item Update dates from 3.0.0), and the release,
+    which `resolveViaGrabRelease` already reads.
+- *A credited killer whose last landing caused no hitstun: the 14 KOs with no move frame.*
+  - *What landed.* 8 Fox lasers, 5 Mario capes, and the first hit of a Mario's Tornado (2 damage, no knockback), each
+    60-249 frames before the death.
+  - *What the game recorded.* Each wrote `lastHitBy` (11 of 14; on 3 it already named the killer). The victim's
+    `instanceHitBy` turned on it and held to the death. The killer's field turned on it on 12 and stood at 18 on 2, and
+    the stale table's push names it on all 14.
+  - *Why nothing is named.* `killingHitFrame` and `lastHitThisStock` take only a hit that left the victim damaged or
+    grabbed. Naming the contact's move matches the record on all 14: 18, 19, 21.
+  - *Where the refusal came from.* The kill refuter's fix to the stock walk's first build, which had skipped such a hit
+    and named a move up to 1,327 frames older (above). Nobody measured that refusing the contact itself is right.
+- *The killer not the lander: 10 KOs.* The last hitstun hit's lander is not the credited killer. `creditFor`'s comment
+  puts that down to a hit on a held victim writing nobody, so that the game still credits an earlier attacker.
+  - *On all ten it was the other way round.* After that hit, the killer landed one that caused no hitstun, dealing 1.58
+    to 10.00 and rewriting `lastHitBy`: a laser on six, a cape or a sheet on four. The victim was in no damage state.
+    It is the class above's mechanism, with an older hitstun hit of somebody else's in the lookback.
+  - *What a reading would name.* The hit whose instance the victim carries at the death: 18 on six, 19 on four. On
+    walk 1941 it is the second of two lasers, so taking the frame `lastHitBy` last turned would point at the wrong one.
+  - *The comment is corrected in place* (`src/doublesKnockouts.mjs`).
+- *The record naming nobody: 4 KOs.* Grab releases on the frame the grabber catches or holds and is hit, by his own
+  teammate on three.
+  - *Why the census found no carrier.* The stamped instance is carried by no fighter or item on any frame: the holder's
+    instance moved on within the frame, inferred from the numbering and not traced.
+  - *Right as it is.* The game's move is id 1, the field turning 15 or 16 to 1.
+
+So on 24 KOs no move is named for a hit the game recorded as the killer's last landing on the victim, the 5
+reflections name the maker's move id under the reflector, and the 25 move-1 hits go unlabelled. These are three
+questions of meaning for the owner, each a reading the frames support. And the page's tooltip for an unnamed KO
+says no hit landed "in the five seconds before", dropping the limit `web/src/report.ts` puts on "hit" (one that left
+the victim damaged or held): misleading on the 14.
 
 ## 8. What the sources say that this project does not yet use
 

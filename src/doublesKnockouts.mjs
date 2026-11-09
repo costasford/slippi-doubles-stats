@@ -267,6 +267,11 @@ function lastHitThisStock(frames, deathFrame, victimIndex) {
 // victim writes nobody, so the game can still be crediting an earlier
 // attacker. Naming their lastAttackLanded there would report a move they threw
 // at some other moment, so those get a null move rather than a wrong one.
+// *Read since (8 Nov 2026; OUTSTANDING.md 7a, "The KO move's last cases, read"): on all ten KOs of this kind over the
+// native-record games it was the other way round -- after the last hitstun hit, somebody else's, the credited killer
+// landed a hit that caused no hitstun (a Fox laser on six, a Mario cape or a Dr. Mario sheet on four), rewriting
+// lastHitBy; killingHitFrame passes over it, since it left the victim in no damage state. The held-victim reading is not
+// what any of the ten shows. The move left null is the owner's call, not built.*
 function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIndex) {
   const INVALID = 6;
   const hitFrame = killingHitFrame(frames, deathFrame, victimIndex);
