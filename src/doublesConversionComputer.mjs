@@ -24,7 +24,7 @@
 // fixes in the writeup for why forcing an attribution there is unsafe.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, Timers } from "@slippi/slippi-js";
-import { didDie, lostStock } from "./doublesKnockouts.mjs";
+import { didDie, lostStock, entryMoveOf } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
@@ -280,7 +280,9 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
           playerIndex: attributed.index,
           attackerMethod: attributed.method,
           frame: currentFrameNumber,
-          moveId: frame.players[attributed.index]?.post?.lastAttackLanded,
+          // In doubles the landing's move as the KO reads it, not the raw field (src/doublesKnockouts.mjs, entryMoveOf;
+          // SDS_NO_PUNISH_MOVE_BOOKED=1 reads the field).
+          moveId: entryMoveOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex),
           hitCount: 0,
           damage: 0,
         };

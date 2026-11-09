@@ -11,7 +11,7 @@
 // @slippi/slippi-js's ComboComputer / handleComboCompute.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, isDead, Timers } from "@slippi/slippi-js";
-import { didDie, lostStock } from "./doublesKnockouts.mjs";
+import { didDie, lostStock, entryMoveOf } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
@@ -154,7 +154,8 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
           playerIndex: attributed.index,
           attackerMethod: attributed.method,
           frame: currentFrameNumber,
-          moveId: frame.players[attributed.index]?.post?.lastAttackLanded,
+          // The landing's move in doubles, as a punish's entry reads it (src/doublesKnockouts.mjs, entryMoveOf).
+          moveId: entryMoveOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex),
           hitCount: 0,
           damage: 0,
         };

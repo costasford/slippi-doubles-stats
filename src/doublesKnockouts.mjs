@@ -381,12 +381,14 @@ function characterNameOn(post, picked) {
 // How far back from the hit a reflected projectile is walked to the frame it came into its reflector's hands. A bound,
 // not a measurement: the five reflections read changed hands 27-47 frames before the hit, and a held item can be kept
 // indefinitely (a held turnip runs no life timer, itpeachturnip.c at doldecomp master 2f8eab8), so a hold longer than
-// the bound names nothing -- the KO falls to the field, the stale push and the label.
+// the bound names nothing -- a KO falls to the field, the stale push and the label; a punish's or a combo's entry
+// (landingMoveOf, through entryMoveOf, since 9 Nov 2026) to the field and the stale push.
 const REFLECT_LOOKBACK = 600;
 
-// The frame an item listed as the killer's on frame t came into his hands from another player -- walked back while it
-// is listed as his, to a frame it is listed under another player -- or null: his since it was first listed (his own, or
-// a common item he took up first), or still his at the bound.
+// The frame an item listed as the lander's on frame t -- the killer's, or since 9 Nov 2026 an entry's attacker's --
+// came into his hands from another player -- walked back while it is listed as his, to a frame it is listed under
+// another player -- or null: his since it was first listed (his own, or a common item he took up first), or still his
+// at the bound.
 function handOff(frames, spawnId, t, killer, playerIndices) {
   let handed = null;
   for (let u = t; u >= t - REFLECT_LOOKBACK - 1; u--) {
@@ -398,7 +400,9 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
   return null;
 }
 
-// The move of the reflector whose reflected projectile landed the killing hit, or null. A Shine's or a cape's
+// The move of the reflector whose reflected projectile landed a hit on the victim on k, or null: the killing hit, and
+// since 9 Nov 2026 a punish's or a combo's entry's first hit (landingMoveOf, read by entryMoveOf), `killerIndex` that
+// hit's lander. A Shine's or a cape's
 // reflection moves the item's owner to the reflector (Item_80269F14, where the item's xDCC_flag.b1 is clear; a Mewtwo's
 // Shadow Ball keeps its owner, and an item that keeps its owner names nothing here) and re-stamps its attack-stats instance -- the one the record carries -- but never its stale
 // identity, the maker's move id and instance it took at spawn (Item_80269F14 and it_8027B070, doldecomp master 2f8eab8),
@@ -407,12 +411,16 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 // last cases, read"). Named here instead is the reflector's own move: his state on the frame the item came into his
 // hands, read off an item of his the table booked as landing on the victim on k whose spawn record names another maker
 // (landedItems). A state of move id 1 there -- an item caught or picked up -- names nothing, and the item is labelled
-// (killLabelOf). SDS_NO_KILL_REFLECTOR=1 turns it off.
+// (killLabelOf) where a KO is read. SDS_NO_KILL_REFLECTOR=1 turns it off for the KOs alone (killMoveOf); the entries
+// always read it (landingMoveOf's `reflector`).
 function reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
   // Only an item of the killer's listed beside the hit that came into his hands from another player, read off its own
   // listings (handOff): landedItems builds the stale table as far as k, which a KO the field names would otherwise
   // never need (the page's cost, OUTSTANDING.md 7a, "The cost"). The review of 8 Nov 2026 found the first pre-check --
-  // any item of the killer's listed -- building the whole table on a Young Link's KO whose arrows lay about.
+  // any item of the killer's listed -- building the whole table on a Young Link's KO whose arrows lay about. Since
+  // 9 Nov 2026 the doubles entries build the table as far as their last entry whose field did not turn anyway
+  // (bookedMove, through landingMoveOf), so in doubles this saves little there; and the hand-off walk runs once per
+  // entry (OUTSTANDING.md 7a, "A punish's move entries against the record, built", its cost).
   const handedAt = new Map();
   for (const t of [k, k - 1]) {
     for (const it of frames[t]?.items ?? []) {
@@ -495,17 +503,47 @@ function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, charact
 function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
   const field = frames[k]?.players[killerIndex]?.post?.lastAttackLanded;
   if (playerIndices.length <= 2 || process.env.SDS_NO_KILL_MOVE_BOOKED === "1") return field;
-  // A reflected projectile's KO, ahead of the field, which turned to the maker's move on four of the five read.
-  if (process.env.SDS_NO_KILL_REFLECTOR !== "1") {
-    const reflected = reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex);
+  return landingMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex, { reflector: process.env.SDS_NO_KILL_REFLECTOR !== "1" });
+}
+
+/**
+ * The move a landing of `attackerIndex`'s on `victimIndex` on frame k was: the KO's reading (killMoveOf, above), shared
+ * since 9 Nov 2026 with the punish's and the combo's move entries (entryMoveOf, below). In doubles, in order: a reflected
+ * projectile's reflector's own move, where `reflector` (reflectorMoveOf); lastAttackLanded where it turned on k,
+ * Popo's or Nana's, the one that did where only one did; the move the stale table pushed for the landing (bookedMove);
+ * the field as it stands. In singles, the field. `reflector` is the KO's SDS_NO_KILL_REFLECTOR, which the entries do
+ * not read.
+ */
+export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, { reflector = true } = {}) {
+  const field = frames[k]?.players[attackerIndex]?.post?.lastAttackLanded;
+  if (playerIndices.length <= 2) return field;
+  // A reflected projectile's landing, ahead of the field, which turned to the maker's move on four of the five KOs read.
+  if (reflector) {
+    const reflected = reflectorMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
     if (reflected !== null) return reflected;
   }
   const turned = [];
   for (const group of ["players", "followers"]) {
-    const now = frames[k]?.[group]?.[killerIndex]?.post?.lastAttackLanded;
-    const was = frames[k - 1]?.[group]?.[killerIndex]?.post?.lastAttackLanded;
+    const now = frames[k]?.[group]?.[attackerIndex]?.post?.lastAttackLanded;
+    const was = frames[k - 1]?.[group]?.[attackerIndex]?.post?.lastAttackLanded;
     if (now != null && now !== NO_MOVE && was != null && now !== was) turned.push(now);
   }
   if (turned.length === 1) return turned[0];
-  return bookedMove(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) ?? field;
+  return bookedMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) ?? field;
+}
+
+// The move of a punish's or a combo's move entry, landed by `attackerIndex` on `victimIndex` on the entry's first frame k
+// (src/doublesConversionComputer.mjs, src/doublesComboComputer.mjs). It was the attacker's lastAttackLanded on k until
+// 9 Nov 2026, the field the KO's move stopped reading on 8 Nov; in doubles it is the landing's move as the KO reads it
+// since (landingMoveOf), at the owner's word, for punishes and combos both. Read off the record first, in scratch, over
+// every doubles game with a record (OUTSTANDING.md 7a, "A punish's move entries against the record"): the field named the
+// wrong move on 15,052 of 798,562 punish entries, 1.88%, the KO's reading on 474, 0.06%; on the built tree the same 15,052
+// and 474, of 798,498, and the combos' the same 474 (OUTSTANDING.md 7a, "A punish's move entries against the record,
+// built"). Singles keeps upstream's field (the two-player branch), which scripts/regression-test.mjs compares entry by
+// entry since this change: every conversion's and every combo's moveId on its singles fixtures, against getStats().
+// SDS_NO_PUNISH_MOVE_BOOKED=1 reads the field again, for punishes and combos.
+export function entryMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const field = frames[k]?.players[attackerIndex]?.post?.lastAttackLanded;
+  if (playerIndices.length <= 2 || process.env.SDS_NO_PUNISH_MOVE_BOOKED === "1") return field;
+  return landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
 }

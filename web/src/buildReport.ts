@@ -243,10 +243,11 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
     !label ? null : label.kind === "item" ? itemName(label.itemType) : "Grab release";
   // The killing hit's own entry in its punish -- the killer's, its first hit on the KO's move frame, found wherever it
   // sits (a glass tick after it is an entry of nobody's) -- shows the KO's move or label, so that the punish and the
-  // kills table say the same of one hit. The entry
-  // reads the killer's lastAttackLanded as it stands (src/doublesConversionComputer.mjs), which the KO's reading passes
-  // over where it names a move the field does not show: an item's or a release's move id 1, a reflected projectile's
-  // maker's id, a field the game left standing (src/doublesKnockouts.mjs, killMoveOf).
+  // kills table say the same of one hit. Since 9 Nov 2026 a doubles entry reads the landing's move as the KO does
+  // (src/doublesKnockouts.mjs, entryMoveOf over landingMoveOf, read on the entry's first frame, as killMoveOf is on the
+  // KO's move frame), so an entry the killing hit opened already shows the KO's move. The join still sets the KO's label
+  // where the KO names no move and the entry's id is 1 (an item's, a grab release's), and the KO's move where a switch
+  // sets the two readings apart (SDS_NO_PUNISH_MOVE_BOOKED=1 reads the killer's lastAttackLanded as it stands).
   for (const k of stats.knockouts) {
     if (k.killerIndex == null || k.killMoveFrame == null || (k.moveId == null && !k.moveLabel)) continue;
     const key = killingPunish.get(`${k.victimIndex}:${k.frame}`);
