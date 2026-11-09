@@ -5,7 +5,9 @@
 // state 5, the explosion, plays the article's description 2. Off the disc (article 0 of PlLk.dat and PlCl.dat, its
 // description 2's script command by command): Link's explosion makes one hitbox of 4 at its first frame and shrinks it;
 // Young Link's loops three times over clearing its hitboxes, waiting 2 frames, making a hitbox of 2 and waiting 1 -- a
-// fresh hitbox each pass, so it can hit a fighter three times, at the explosion's frames 2, 5 and 8.
+// fresh hitbox each pass, so it can hit a fighter three times, at the explosion's frames 2, 5 and 8 (the script walk's
+// frames; after the explosion's 1st, 4th and 7th Anims in fact, its lifetimer at 79, 76 and 73 -- read 8 Nov 2026,
+// OUTSTANDING.md 2e, "A Link's and Young Link's bomb's explosion window, read off its clock -- checked, not built").
 // 20230102T173136 f213, f216 and f219: a Peach took 2.00 three times, three frames apart, beside a Young Link's bomb in
 // state 5, lastHitBy naming the Young Link -- answered by the projectile rule for a Sheik whose needle was beside her.
 //

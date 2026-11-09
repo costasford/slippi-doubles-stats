@@ -600,6 +600,25 @@ function hiddenFreeze(now, was, damage) {
 }
 const HELD = [223, 232];
 const PULLING_MOVES = { Peach: [21], Link: [21], "Young Link": [21] };
+// A landing booked to an attacker unfrozen in a pull is an item's, not the pull's (pull-pick, on by default;
+// SDS_NO_PULL_PICK=1 turns it off). The pull makes no hitbox (its subaction scripts make none: the reason these moves are
+// in PULLING_MOVES), and a fighter's own hitbox landing freezes its owner (Fighter_procCollResolve sets the attacker's
+// hitlag), where an item's does not; so where the attacker is unfrozen and in the pull on the frame or the one before,
+// the projectile pick is asked out to VANISHED_PROJECTILE_RADIUS for a listed item too, and the pull is not booked as
+// melee. Found by the bomb-release work (OUTSTANDING.md 2e, "A bomb staled by the move it last left the hand in --
+// shipped", its "Not read"; .cache/debug/stale5/pull-push-census.mjs): over every Link and Young Link doubles game of
+// both scored sets the table booked a pull as melee twice, the attacker unfrozen both times -- 20220602T175558 f2542, a
+// Link's returning boomerang 30.3 units from the victim, his lastAttackLanded turning to 19, the boomerang's; and
+// 20220602T193621 f669, his dropped bomb 25.5 units off, his lastAttackLanded turning to 1, the release's. The game's own
+// write (x208C, ftColl_800763C0) names the item's move on both, where the table pushed the pull's 21. Over every Peach,
+// Link and Young Link doubles game of both scored sets (.cache/debug/pull-push/census.mjs, 970), the table booked a pull
+// as melee four times, the attacker unfrozen each time: those two, and 20220426T185444 f1542, a Peach's turnip 18.1 units
+// off (her lastAttackLanded 1), which this books to the item too; and 20221217T205920 f5027, a Peach's 6.00 with nothing
+// of hers within 60 units, still booked as the pull, not read. Measured (arm pp1 against mbob2, every set,
+// .cache/debug/pull-push/compare-pp1.txt): 3 answers of the sidecars' 668,310, 2 of the older replays' 652,708 and 1 of
+// their 19,639 off the gate moved method, every one in 20220426T185444 after f1542, right to right or answered to
+// answered, the same player, to exact damage; nothing else in any set, every file byte-identical. Made the default.
+const pullPick = () => process.env.SDS_NO_PULL_PICK !== "1";
 // How far back from a projectile's first frame to look for the move that made
 // it: a laser can first show up after its owner has left the Blaster.
 const SPAWN_LOOKBACK = 5;
@@ -1234,7 +1253,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // The projectile that hit: one its owner lost on this frame, nearest
           // the victim, or else one beside them — still there, or fired on this
           // very frame.
-          const projectileOf = (owner) => {
+          const projectileOf = (owner, listedRadius = PROJECTILE_RADIUS) => {
             let best = null;
             let bestScore = Infinity;
             const consider = (item, dist, vanished) => {
@@ -1262,7 +1281,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
                 const touchedOn = credited?.get(`${group}${v}:pre`);
                 freshBomb = item.state === SAMUS_BOMB_EXPLODING && (!previous.has(item.spawnId) || (touchedOn != null && game.bombBoom.get(item.spawnId) === touchedOn));
               }
-              if (dist > (vanished ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS)) return;
+              if (dist > (vanished ? VANISHED_PROJECTILE_RADIUS : listedRadius)) return;
               const score = (vanished || freshBomb ? 0 : 1000) + dist;
               if (score < bestScore) {
                 bestScore = score;
@@ -1380,7 +1399,15 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
                 return !!qp && !!qw && hitDamage(qp, qw) > 0 && qp.lastHitBy === attacker && (qp.hitlagRemaining ?? 0) > 0 && !((qw.hitlagRemaining ?? 0) > 0 && qp.hitlagRemaining < qw.hitlagRemaining) && Math.hypot(qp.positionX - ap.positionX, qp.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
               }),
             );
-          const item = attackerFroze && !shieldShot && !meleeShot ? null : projectileOf(attacker);
+          // An attacker unfrozen in a pull lands nothing of his own (pullPick, above): his item's out to the wider radius.
+          const pulling =
+            pullPick() &&
+            !attackerFroze &&
+            [j, j - 1].some((t) => {
+              const at = game.sims.get(`players${attacker}`)?.byFrame.get(t);
+              return !!at && !!PULLING_MOVES[at.name]?.includes(at.moveId);
+            });
+          const item = attackerFroze && !shieldShot && !meleeShot ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS);
           if (item) {
             // A Samus bomb's credit, booked under its state the frame before -- its touch, or its explosion -- or as its
             // explosion where its timer ran out then (bombBoomsNow), with the frame it was first booked on (bombPick).

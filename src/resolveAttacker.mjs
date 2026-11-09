@@ -8576,7 +8576,8 @@ const PROJECTILE_RANGES = { 94: [3, 25], 99: [6, 8.2], 58: [1, 7.2], 59: [1, 7.2
 // article's description 2. Off the disc (article 0 of PlCl.dat, its description 2 command by command,
 // scripts/read-item-scripts.mjs): the script loops three times over clearing its hitboxes, waiting 2 frames, making a
 // hitbox of 2 -- 6.64 across, angle 110 -- and waiting 1, a fresh hitbox each pass, so a fighter inside is hit at the
-// explosion's frames 2, 5 and 8 (Link's, the same description of PlLk.dat, makes one hitbox of 4 and shrinks it). The
+// explosion's frames 2, 5 and 8 (the script walk's frames; after its 1st, 4th and 7th Anims, read since, see
+// bombExplosionSpent) (Link's, the same description of PlLk.dat, makes one hitbox of 4 and shrinks it). The
 // project's figure for Link's explosion is that 4 (PROJECTILE_DAMAGES); Young Link's had none, so a 2.00 beside his bomb
 // went to whoever else was near: 20230102T173136 f213, f216 and f219, a Peach hit three times, three frames apart, beside a
 // Young Link's bomb, given to a Sheik whose needle was beside her (the projectile rule asks a shot's owner to face the
@@ -9153,7 +9154,8 @@ function ownBombOnHeld(frames, frameNumber, victimIndex, playerIndices = null, c
   return (frames[frameNumber - 1].items ?? []).some((item) => {
     if (BOMB_CONTACT[item.typeId] == null || item.owner !== victimIndex || item.state !== BOMB_EXPLODING) return false;
     // The explosion's hitbox is out on its own frames only: a Link's made on its frame 0 and cleared on 6, a Young Link's
-    // three passes on 2, 5 and 8 (PlLk.dat, PlCl.dat article 0, description 2; scripts/read-item-scripts.mjs), its timer
+    // three passes on 2, 5 and 8 (the script walk's frames, one earlier each in the explosion's own Anims: see
+    // bombExplosionSpent) (PlLk.dat, PlCl.dat article 0, description 2; scripts/read-item-scripts.mjs), its timer
     // starting at 80. 20220718T184513 f5531: a Link released from a Fox's up throw, 2.00 -- the release -- beside his own
     // bomb 21 frames into its explosion, its 4 halved being 2 as well, and unfrozen.
     if (80 - item.expirationTimer > (item.typeId === LINK_BOMB ? 5 : 8)) return false;
@@ -9170,7 +9172,8 @@ function ownBombOnHeld(frames, frameNumber, victimIndex, playerIndices = null, c
 // reads it, a reading of it/kinds/itlinkbomb.c at doldecomp/melee 598987c). Every other test as ownBombOnHeld's: the
 // victim held or thrown and frozen afresh (asked by ownBombOnHeld before this), the bomb theirs, within 20 units of them
 // the frame before, the explosion's hitbox out -- its age 0 here, so a Link's bomb alone: a Link's explosion makes its 4
-// on its frame 0, a Young Link's its first 2 on its frame 2 (PlLk.dat, PlCl.dat article 0, description 2, as
+// on its frame 0, a Young Link's its first 2 on its frame 2 (after its first Anim, read since: see bombExplosionSpent)
+// (PlLk.dat, PlCl.dat article 0, description 2, as
 // bombExplosionSpent reads them), so a Young Link's explosion cannot land on the frame it first shows (the review of 6
 // Nov 2026 narrowed it so; the build had taken a Young Link's at age 0 too, its 2 halved). Its figure is the
 // explosion's 4 at the bomb's own factor, halved: a bomb knocked out of its holder's hand by its drop's
@@ -9378,7 +9381,8 @@ function bobombExplosionOut(frames, frame, item) {
 // ownBombNow), or from the frame before. Each hitbox is staled as it is made (it_802790C0, it/itanimlist.c, ->
 // it_80272460): a Link's one, made on its frame 0, by the table as it stood before that first frame and before the frame
 // after, as the drop's is; a Young Link's three passes each a fresh hitbox out one frame (PlCl.dat article 0,
-// description 2: a loop of three, clear every hitbox, create one on its frame 2; scripts/read-item-scripts.mjs), made in
+// description 2: a loop of three, clear every hitbox, create one on its frame 2 -- after its first Anim, read since, see
+// bombExplosionSpent; scripts/read-item-scripts.mjs), made in
 // the bomb's Anim on the frame it lands, ahead of the collisions, so by the table as it stood before the hit's own frame
 // -- the first pass's that frame after the first, the later passes' after any push between (the review of 8 Nov 2026: a
 // pass landing on another fighter pushes the release's move, and the passes after it are a slot staler). Read off the
@@ -9418,7 +9422,13 @@ function bombUnstaled(item, throwSpeed = null) {
   return process.env.SDS_NO_BOMB_FIGURE !== "1" && !!item && BOMB_CONTACT[item.typeId] != null && (item.state === BOMB_THROWN || item.state === BOMB_DROPPED || (item.state === BOMB_HELD && throwSpeed != null));
 }
 // A bomb's explosion is a hitbox on its own frames only: a Link's made on its frame 0 and cleared on 6, a Young Link's
-// three passes on 2, 5 and 8 (PlLk.dat, PlCl.dat article 0, description 2; scripts/read-item-scripts.mjs), the
+// three passes on 2, 5 and 8 *(the script walk's frames; in the explosion's own Anims -- the lifetimer, which stands
+// still with the script while the bomb is frozen -- one earlier each: a Link's out through its fourth, timer 80 to 76,
+// a Young Link's passes after its 1st, 4th and 7th, timer 79, 76 and 73, never on its entry frame; it_802799E4
+// subtracts before it runs. Every one of 2,085 explosion hits by the record falls so, and inside this window, which is
+// wider -- a Link's frame-before listing at 75, a Young Link's between the passes -- and decides no scored answer
+// wrongly. Read 8 Nov 2026, OUTSTANDING.md 2e, "A Link's and Young Link's bomb's explosion window, read off its clock
+// -- checked, not built")* (PlLk.dat, PlCl.dat article 0, description 2; scripts/read-item-scripts.mjs), the
 // explosion's timer starting at 80 -- as Samus's bomb's is (samusBombExplosionOut) -- though it stays in the item list for
 // all 80. 20261014T153037 f5029: a Falco's back throw let a Sheik go, 2.00, the record naming the Falco, and projectile
 // proximity gave it to a Young Link's bomb 17 units off, 26 frames into its explosion. Measured
