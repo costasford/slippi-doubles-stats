@@ -17702,6 +17702,30 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   `semver` at `web/src/shims/semver-memo.js`, which keeps each answer by its two strings: 23.0 s on average against
   26.9 s without it, three runs each way (`time-memo.txt`), the worker bundle 16 kB smaller (semver's other functions
   dropped), and `web/scripts/check-build.mjs` passes on every fixture.*
+  *And the stale table's walk since (9 Nov 2026; `.cache/debug/stale-speed/`), a speed pass in `src/staleMoves.mjs`
+  that changes no answer. A frame on which no fighter took damage, most of a game, is passed over before anything is
+  built for it (`hurtOn`), since every push, booking, trace and resolver call there needs a fighter hurt. Each fighter's
+  entry a frame is kept in an array from the game's first frame, not a Map (`FrameRows`), and one entry object serves a
+  run of frames alike. Each player's two slots are made once (`slotsFor`).
+  - *The time.* The table's whole build over eight native-record doubles games of the main set, on their cached frames,
+    seven runs alternating (`time-table.mjs`, `time-table.txt`): a median 546 ms before, 218 ms after. The page's built
+    worker over the ten games `time-worker.mjs` takes, four runs each way alternating on a quiet machine
+    (`time-page.txt`): 5.86-6.00 s a run after, against 6.48-6.74 s before and one run of 8.54 s, about a tenth less;
+    its CPU time (`cpu-worker.mjs`, `cpu-page.txt`, three runs each way), 11.4-14.4 s against 14.2-15.6 s.
+  - *Every answer the same.* An oracle walks a fresh table in order and records on every frame what each public method
+    answers and every trace event (`oracle.mjs`). Its first copy read `moveAt`'s number as an object and so recorded no
+    factor; it was fixed before these runs. Against the tree before the pass (`base/`, the src of 1a6daa0), every frame's
+    hash is the same over 206 games and 1.87 million frames: every 40th game of the main set, every 10th of the second,
+    and the 33 Bowser games and 10 Ice Climbers games the review added. `computeDoublesStats` over 47 doubles games of
+    both sets, parsed from the replay, gives 205,023 leaves, none different (`same-stats.mjs`, `same-stats2-*.txt`).
+  - *The review* (a workflow: four lenses, each finding put to a skeptic; `review/`). It found nothing a replay reaches.
+    It found three inputs no caller makes on which the pass had answered differently: a frame number given as a string
+    or a fraction, a player index given twice or pushed after the first call, and items that are not an array. Each now
+    answers as before (the `review/*.mjs` repros, re-run against the tree as committed). Its fuzz, 600 synthetic games
+    walked in order and out of it, finds no game differing.
+  - *Tried and not kept.* slippi-js's byte reader, `SlpBufferInputRef.read`, rewritten in the page's bundle to copy the
+    command byte by index (`vite.readpatch.config.ts`). CPU time over the ten games, three runs each way on a loaded
+    machine, was 24.1-28.0 s with it against 24.1-26.1 s without: no gain shows through the noise.*
 
 **Open, from the build and its review:**
 - *A kill's move off a stale `lastAttackLanded`.* A move is named by the killer's `lastAttackLanded` on the hit's frame,

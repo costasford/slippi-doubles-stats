@@ -966,6 +966,32 @@ export function staleFactor(table, moveId) {
 
 const emptyTable = () => ({ moves: new Array(10).fill(0), keys: new Array(10).fill(null), index: 0 });
 
+// A sim's entry a frame (`byFrame`), read with get and set as the Map it replaced was, kept in an array from the game's
+// first frame: a game's frames run one by one from it, so the entries are dense, and a frame with no entry -- past the
+// walk, a fighter absent -- reads undefined, as the Map's did. Any other key -- a frame below the first, a fraction, a
+// string, none of which a caller passes -- is kept in a Map beside it, apart as the Map kept it (the review of the pass,
+// .cache/debug/stale-speed/review/). Nothing iterates it. (A speed pass, 9 Nov 2026: the stale table's walk was a tenth
+// of the web page's time; every answer the table gives the same, OUTSTANDING.md 7a, "The cost".)
+const GROUPS = ["players", "followers"];
+
+class FrameRows {
+  constructor(first) {
+    this.first = first;
+    this.rows = [];
+    this.other = null;
+  }
+  get(frame) {
+    const i = frame - this.first;
+    if (typeof frame === "number" && Number.isInteger(i) && i >= 0) return this.rows[i];
+    return this.other?.get(frame);
+  }
+  set(frame, row) {
+    const i = frame - this.first;
+    if (typeof frame === "number" && Number.isInteger(i) && i >= 0) this.rows[i] = row;
+    else (this.other ??= new Map()).set(frame, row);
+  }
+}
+
 /**
  * A stale-move simulator whose broken hits are attributed by resolveBroken(frame,
  * victimIndex, playerIndices, characterByIndex, frames, frameNumber), which
@@ -992,7 +1018,10 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       simsThrough: first - 1,
       tableThrough: first - 1,
       counter: 0,
-      sims: new Map(), // group+player -> { state, counter, moveId, instance, dead, byFrame: Map(frame -> { instance, moveId }) }
+      sims: new Map(), // group+player -> { state, counter, moveId, instance, dead, byFrame: FrameRows(frame -> { instance, moveId, state, name }) }
+      // Each player's two slots, Popo's and Nana's, their keys and their sims once made, by player as playerIndices is walked
+      // (slotsFor; the speed pass, at FrameRows).
+      slotsOf: new Map(),
       // `records` and `resets`: every push's record and every reset's frame, kept by frame (stale-records-by-frame, at
       // resetTable).
       tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [{ frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map(), records: new Map(), resets: [] }])),
@@ -1012,18 +1041,19 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
   function advanceSims(game, frames, j) {
     const frame = frames[j];
     for (const p of game.playerIndices) {
-      const settingsName = game.names.get(p);
-      for (const group of ["players", "followers"]) {
+      for (const slot of slotsFor(game, p)) {
+        const group = slot.group;
         const post = frame?.[group]?.[p]?.post;
         if (!post) continue;
-        const key = `${group}${p}`;
-        let sim = game.sims.get(key);
+        // By its key where the slot has none yet, as the Map was read: an index given twice shares one sim.
+        let sim = (slot.sim ??= game.sims.get(slot.key) ?? null);
         if (!sim) {
-          sim = { state: -1, counter: 0, moveId: 1, instance: 0, dead: false, byFrame: new Map() };
-          game.sims.set(key, sim);
+          sim = { state: -1, counter: 0, moveId: 1, instance: 0, dead: false, byFrame: new FrameRows(game.first) };
+          game.sims.set(slot.key, sim);
+          slot.sim = sim;
         }
         // The character this frame records (see the header); a follower is Nana, who never changes.
-        let name = settingsName;
+        let name = game.names.get(p);
         if (game.frameCharacter && group === "players") {
           const picked = game.characterByIndex?.get(p);
           const now = selectIdOnFrame(post, picked);
@@ -1039,10 +1069,13 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (restarted || moveId === 1 || moveId !== sim.moveId || swing) sim.instance = ++game.counter;
           sim.moveId = moveId;
         }
-        if (breathInstance() && changed && name === "Bowser" && BREATH_START_STATES.includes(state)) sim.flames = 0;
+        if (changed && name === "Bowser" && breathInstance() && BREATH_START_STATES.includes(state)) sim.flames = 0;
         sim.state = state;
         sim.counter = counter;
-        sim.byFrame.set(j, { instance: sim.instance, moveId: sim.moveId, state, name });
+        // One entry object for a run of frames alike (the speed pass, at FrameRows): an entry is only ever read.
+        const row = sim.row;
+        sim.row = row && row.instance === sim.instance && row.moveId === sim.moveId && row.state === state && row.name === name ? row : { instance: sim.instance, moveId: sim.moveId, state, name };
+        sim.byFrame.set(j, sim.row);
         const dead = inRange(state, DEAD);
         if (dead && !sim.dead) resetTable(game, p, j);
         sim.dead = dead;
@@ -1191,12 +1224,44 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     table.history.push({ frame: j, moves: [...table.moves], index: table.index });
   }
 
+  // Whether any fighter, Popo's or Nana's slot, took damage of a hit on this frame (hitDamage above 0), which every push
+  // landHits makes needs (its fast path).
+  function hurtOn(game, frame, prev) {
+    for (const p of game.playerIndices) {
+      for (const group of GROUPS) {
+        const now = frame[group]?.[p]?.post;
+        const was = prev[group]?.[p]?.post;
+        if (now && was && hitDamage(now, was) > 0) return true;
+      }
+    }
+    return false;
+  }
+
+  // A player's two slots (slotsOf, above), made the first time the player is walked.
+  function slotsFor(game, p) {
+    let pair = game.slotsOf.get(p);
+    if (!pair) {
+      pair = GROUPS.map((group) => ({ group, key: `${group}${p}`, sim: null }));
+      game.slotsOf.set(p, pair);
+    }
+    return pair;
+  }
+
   // Phase 2 of a frame: the hits that landed on it, pushed once all are known
   // (every hitbox on the frame was made before any of them landed).
   function landHits(game, frames, j) {
     const frame = frames[j];
     const prev = frames[j - 1];
     const pushes = [];
+    // A frame on which no fighter took damage -- most of a game -- pushes nothing, books nothing and traces nothing, so
+    // nothing below is built for it: the victim loop reads only a fighter hurt on the frame, the second hit pushes only
+    // beside one (freshWith(p, true)), and the second shot only where one is (shotGoneBeside), each by hitDamage above
+    // 0. Items that are not an array go the full way, which reads them as one (the review). (The speed pass, at FrameRows
+    // above.)
+    if (frame?.players && prev?.players && (frame.items == null || Array.isArray(frame.items)) && (prev.items == null || Array.isArray(prev.items)) && !hurtOn(game, frame, prev)) {
+      game.tableThrough = j;
+      return;
+    }
     if (frame?.players && prev?.players) {
       const present = new Set((frame.items ?? []).map((item) => item?.spawnId));
       const previous = new Set((prev.items ?? []).map((item) => item?.spawnId));
