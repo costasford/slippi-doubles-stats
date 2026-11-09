@@ -16438,7 +16438,14 @@ Both are now read. Nothing is built: the bound is right.
 
 **Superseded where it stands:** the code comment's "the pillar's reading of the interpreter … puts on the explosion's
 first two listed frames". That reading's `Command_02` counted an advancing frame. Whether the PK Fire pillar's
-descriptions carry an animation, which would make that reading right for the pillar, is not checked here.
+descriptions carry an animation, which would make that reading right for the pillar, is not checked here. *Checked
+since (9 Nov 2026): the pillar's description (`PlNs.dat` article 1, description 0) carries one, six `AObjDesc`s of 16
+frames, flagged to loop (`.cache/debug/pkflash-window/read-anim-end.mjs`). But its script has no `Command_02`: its
+waits are `Command_01`'s, relative (wait 9, then the loop's create-the-2s and wait 2). So the animation frame enters
+none of them. `pillarClock`'s reading, subtract-first and measured over 148 pillars (2e, "A PK Fire pillar's figure, by
+its own clock"), stands as written. The bolt's (article 0, description 0) has neither an animation nor a wait. Applied
+to the explosion, the pillar's reading went wrong only on its `Command_02` waits, which count from the animation frame,
+0 for an item with no animation.*
 
 ### PK Flash's explosion window, read off its clock — checked, not built
 
