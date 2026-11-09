@@ -16440,6 +16440,36 @@ Both are now read. Nothing is built: the bound is right.
 first two listed frames". That reading's `Command_02` counted an advancing frame. Whether the PK Fire pillar's
 descriptions carry an animation, which would make that reading right for the pillar, is not checked here.
 
+### PK Flash's explosion window, read off its clock — checked, not built
+
+*9 Nov 2026, the same check as Din's Fire's, above.* `PK_FLASH_HITBOX_LAST` reads a PK Flash explosion (item 78) on
+ages 0 to 16. Its comment called that "a guess … so as to refuse no age the mapping might allow", with ages 7 to 16
+untested.
+
+**Read off the disc and the decomp.**
+- **The script** (`PlNs.dat` article 8, description 0, raw opcodes, `.cache/debug/din-window/read-desc-words.mjs`):
+  create the hitbox (8.40 across, electric), op 16, `Command_02` "until 16", clear every hitbox. The create comes before
+  any wait, so the hitbox is made on entry. The wait is taken then, with the animation frame at 0, so its timer is 16
+  and it falls one per advance.
+- **Its description carries an animation,** unlike Din's, ten `AObjDesc`s each 32 frames long
+  (`.cache/debug/pkflash-window/read-anim-end.mjs`). Its state ends with that animation (`it_80272C6C`).
+- **Its creation** (`it_802AFA70`, `it/kinds/itnesspkflashexplode.c` at 2f8eab8) enters the state and advances the
+  script once by hand (`Item_802694CC`) as Din's does. Its lifetimer is set to 1024 and nothing lowers it: every
+  listing reads 1024, so it is no clock.
+
+**Off the replays** (`.cache/debug/pkflash-window/census.mjs` and `life.mjs`, the 96 Ness games of both collections,
+every one with a record):
+- **24 explosions.** 23 are listed exactly 30 frames, the 9 that hit as the 14 that did not. So hits do not freeze it,
+  and its age in frames counts its advances. The 24th ended at 5 frames, taken by something.
+- **30 listings against an animation of 32** put two advances on the frame it is made, the hand's and its own Anim's,
+  as Din's Fire's timer shows for its explosion. That is inferred: the end test's exact frame is not read.
+- **So the hitbox is out for ages 0 to 13**, and cleared in the Anim of age 14.
+- **The 10 hits the record names** (each the victim's attack instance being the explosion's own) land at ages 0 (5), 2,
+  4, 6 (2) and 9.
+
+**So:** every hit is inside both the reading and `PK_FLASH_HITBOX_LAST`. The bound is three frames wider than the
+game's, ages 14 to 16, and decides no answer wrongly. Nothing built.
+
 ## 3. Structural audit — 17 findings, triaged by measurement
 
 `node scripts/audit-framedata.mjs` walks all 26 characters against the traps the
