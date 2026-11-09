@@ -18,12 +18,16 @@ export default defineConfig({
   // the worker dies on its first read ("process is not defined", src/framedata.mjs).
   define: { "process.env": "{}" },
   resolve: {
-    alias: {
-      "@sds": path.join(repo, "src"),
+    alias: [
+      { find: "@sds", replacement: path.join(repo, "src") },
       // src/replayFlags.mjs reads a path through node:fs; the page passes bytes, so fs is never
       // called. The stub only stands in for the import.
-      "node:fs": path.join(here, "src/shims/empty-fs.js"),
-    },
+      { find: "node:fs", replacement: path.join(here, "src/shims/empty-fs.js") },
+      // slippi-js compares the replay's version string on every frame update; the shim keeps each
+      // answer (src/shims/semver-memo.js). Matched exactly, so the shim's own semver/functions/*
+      // imports reach the real package.
+      { find: /^semver$/, replacement: path.join(here, "src/shims/semver-memo.js") },
+    ],
     // One copy of slippi-js for the worker and src/ alike (a second costs about 560 kB).
     dedupe: ["@slippi/slippi-js"],
   },

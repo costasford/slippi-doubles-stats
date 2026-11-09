@@ -44,6 +44,9 @@ runs it: every per-player figure, every kill and every punish must agree.
   joins only — every number is `src/`'s.
 - `vite.config.ts` points `@sds` at the repository's `src/`, defines
   `process.env` as empty (the page always runs the shipped defaults), and stubs
-  `node:fs`, which `src/` calls only for a file path.
+  `node:fs`, which `src/` calls only for a file path. It also points slippi-js's
+  `semver` at `src/shims/semver-memo.js`, which keeps each version comparison's
+  answer: slippi-js compares the replay's version on every frame update, which
+  took 9-14% of the time.
 
 Times are the in-game clock, as the game's timer showed it.

@@ -17473,6 +17473,20 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   now build it nearly to the game's end: `computeDoublesStats` took a median 1,080 ms against 811 ms over ten doubles
   games of the second set parsed from their bytes, as the page reads them (`.cache/debug/kill-move/timing.mjs`, one run
   each way).
+  *Measured since on the page's own build (8 Nov 2026, `.cache/debug/ko-speed/`; each run was taken while another
+  session's harness held the machine, so the times are about twice a quiet machine's and are compared only run against
+  run, alternating). That figure ran `src/` in Node, where every `process.env` read is a call into the runtime; the
+  page's bundle defines `process.env` as `{}`, so its switches cost nothing there. Profiled in the built worker,
+  unminified, on five doubles games of the second set (`profile-worker.mjs`, `prof-worker.txt`), the table's build
+  (`ensure`) is 11.2% of the time and slippi-js's parse 38%. Timed in the built worker over the ten games
+  `timing.mjs` takes (`time-worker.mjs`), three runs each way, the booked move turned off by a scratch build defining
+  `SDS_NO_KILL_MOVE_BOOKED` (`vite.nobooked.config.ts`): 19.6 s on average against 23.3 s (`time-booked.txt`). And a
+  cost that was not this project's: slippi-js compares the replay's version string with `semver.lte` on every pre- and
+  post-frame update, building two SemVer objects a call (`SlpParser._handleFrameUpdate`, its
+  `dist/browser/index.esm.js`, 9.1.3), 9-14% of the time in the first profile (`prof-on.txt`). The page's build points
+  `semver` at `web/src/shims/semver-memo.js`, which keeps each answer by its two strings: 23.0 s on average against
+  26.9 s without it, three runs each way (`time-memo.txt`), the worker bundle 16 kB smaller (semver's other functions
+  dropped), and `web/scripts/check-build.mjs` passes on every fixture.*
 
 **Open, from the build and its review:**
 - *A kill's move off a stale `lastAttackLanded`.* A move is named by the killer's `lastAttackLanded` on the hit's frame,
