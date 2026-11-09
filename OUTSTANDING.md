@@ -17923,7 +17923,84 @@ It also found one older defect, in singles, built here too:
 - *Left.* Second-set walk 142 f4429's Young Link bomb, 25.71 units from the victim on k-1, past the pick's 25, is booked
   by the table as his jump's move 1, so it goes unlabelled; the page says "not named". The punish list's other entries
   still read the killer's `lastAttackLanded` as it stands (`src/doublesConversionComputer.mjs`), the field the KO's move
-  stopped reading on 8 Nov: only the killing hit's entry is joined to the KO's reading.
+  stopped reading on 8 Nov: only the killing hit's entry is joined to the KO's reading. *Measured since (9 Nov 2026; "A
+  punish's move entries against the record, read — not built", below): the field names the wrong move on 1.88% of
+  them, and the KO's reading would on 0.06%.*
+
+**A punish's move entries against the record, read — not built** (9 Nov 2026, a read for the owner's call). Each move
+entry of a punish (`conversions[].moves[]`) takes its `moveId` from the attacker's `lastAttackLanded` on the entry's
+first frame (`src/doublesConversionComputer.mjs`, the entry's push). That is the field the KO's move stopped reading on
+8 Nov, since in doubles the game rewrites it only where the attacker's last victim allows.
+
+**The census** (`.cache/debug/punish-move/census.mjs`, its five outputs `out-*.txt` and their sum `summary.txt`, by
+`summarize.mjs`; at b519877).
+- **Every doubles game with a record, 5,620:** 1,171 native-record games of the main collection, the second set's
+  295, and 4,154 regenerated.
+- **The KO census's regime** (`.cache/debug/ko-census/net-labels.mjs`). A native-record game is read with its
+  record, as the page reads a new replay. A regenerated one is read on its original frames, both readings taken before
+  its record is grafted on for the truth.
+- **The conversions** are `DoublesConversionComputer`'s on `computeDoublesStats`' frames.
+- **The truth** is the move of the state the entry's attacker carried the victim's recorded attack instance in,
+  Popo's or Nana's, the character the one on that frame (`selectIdOnFrame`). It is taken at the first frame of that
+  carrier's run. The KO census's latest frame differs on 4 entries, both kept.
+- **Beside the field, the KO's reading** taken at the entry's frame (`killMoveOf`, rebuilt in scratch as it stands at
+  b519877, since it is not exported): the reflector's own move; else the field where it turned on the frame; else the
+  stale table's push for the landing (`bookedMove`); else the field.
+- **Scored: 798,562 entries.** Unscored: past a sidecar's first difference, 2,194; the record naming somebody else or
+  nobody, 328; no carrier, 9. A punish's 5,270 entries of nobody's are not entries of a player's.
+
+**The field names the wrong move on 15,052 (1.88%). The KO's reading would on 474 (0.06%).** It fixes 14,598: 13,827
+by the table's push, 683 by the field turned on the frame, and 88 by the reflector. It breaks 20, and 454 are wrong
+either way. Per set, field then the KO's reading:
+
+| set | entries | field wrong | KO reading wrong |
+|---|---|---|---|
+| main collection, native record | 179,173 | 1.88% | 0.07% |
+| second set | 45,490 | 2.07% | 0.09% |
+| regenerated, walks 0-1743 | 243,364 | 1.90% | 0.06% |
+| regenerated, walks 2940-5356 | 330,535 | 1.85% | 0.05% |
+
+**The field's 15,052, by shape:**
+- **The field stood, 13,028 (86.6%):** it did not turn on the hit. The game left it as it was, the attacker's last
+  victim another fighter (CLAUDE.md, "`lastAttackLanded` moves on a landing, but not on every one"). The table's push
+  names these.
+- **Nana's hit, 1,010:** the field read is Popo's.
+- **An item or projectile, 611.** The victim's instance is an item's of the attacker's on the frame:
+  - a laser (54, 55), 310;
+  - a Falco's Blaster, the weapon carrying a shot's instance, 79;
+  - a needle, 56; a turnip, 29; a Samus missile, 20;
+  - and others.
+- **The record naming move 1, 198.**
+- **The field showing nothing, 104.**
+- **A reflected projectile, 88**, the maker's move in the field: the KO's reflector reading names these.
+- **The field turned to another move, 13.**
+
+**The KO's reading's 474:**
+- **The record naming move 1, 201.** The instance's only carrier on the hit frame is in a state that is no attack, a
+  Wait (57) or a jump or fall (56) among them. Both readings name a move there, and what the entry should say is not
+  read.
+- **A reflected shot, about 120:** a laser 104 times of 119, and needles, a pillar and missiles among the other items.
+  The reflector was in `GuardReflect` (182), a powershield, whose move is 1. The shot keeps its maker's stale identity,
+  so both readings name the maker's Blaster. The reflector step reads the powershield's move 1 and passes.
+- **Thrown turnips**, carried in item-throw states, which is move 1.
+- **Nana's hits, 43.**
+- **The field's own shapes, 29.**
+- **The 20 it breaks.** In 13 the field rightly names nothing (move 1) where the table's push names a move. In 7 the
+  field was right and the reading names another move: 6 by the push, the table's booking of a landing the game booked
+  otherwise, and 1 by a field that turned on the frame to another move (51 to 3).
+
+**What a change would move** (by grep, at b519877):
+- **The page's punish chips** (`web/src/buildReport.ts`, `moveName(m.moveId)`).
+- **The stats JSON's `conversions[].moves[].moveId`.**
+- **Not `doublesOverall`:** it reads an entry's player and damage, never its move (`src/doublesOverall.mjs`, the
+  conversion loop).
+- **Not the combos,** which keep entries of their own, read off the same field (`src/doublesComboComputer.mjs`, the
+  entry's push), and which the page does not show (the CLI prints their count). They would go on reading the field
+  unless changed too.
+- **The killing hit's chip**, which the page already sets to the KO's move (`buildReport.ts`, the KO join). The join
+  would agree with the entry wherever the KO's hit opened it.
+- **The cost.** The KOs already build the stale table nearly to the game's end (above, "The cost"), so reading every
+  entry so extends that build to the game's end at most. Not timed.
 
 ## 8. What the sources say that this project does not yet use
 
