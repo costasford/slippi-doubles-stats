@@ -9263,11 +9263,11 @@ function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characte
     if (it.typeId !== LINK_BOMB || it.owner !== victimIndex || it.state !== BOMB_EXPLODING || it.expirationTimer !== BOMB_EXPLOSION_TIMER || earlier.get(it.spawnId)?.state === BOMB_EXPLODING) continue;
     candidates.push({ item: it, after: null, body: now });
   }
-  // A Bob-omb's explosion, its hitbox out on the frames its listing shows (bobombExplosionOut, below), read off the frame
-  // before as a Link's is.
+  // A Bob-omb's explosion, listed on the frame before, its hitbox out for this frame's collisions by its own clock
+  // (bobombExplosionOut, below), read off the frame before as a Link's is.
   if (ownBobomb()) {
     for (const it of earlier.values()) {
-      if (it.typeId !== BOBOMB_ITEM || it.owner !== victimIndex || !bobombExplosionOut(frames, frameNumber - 1, it)) continue;
+      if (it.typeId !== BOBOMB_ITEM || it.owner !== victimIndex || !bobombExplosionOut(frames, frameNumber, it)) continue;
       candidates.push({ item: it, after: nowItems.find((x) => x.spawnId === it.spawnId) ?? null, body: before });
     }
   }
@@ -9298,8 +9298,10 @@ function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characte
 // and fly (descriptions 0, 2, 5 and 6), the same 25 at size 3.13. The explosion is entered through it_80280B60 -- from its
 // damage-dealt and damage-received callbacks, and its landing's speed test (fn_80280974 -> it_80280DC0) -- with
 // ITEM_ANIM_UPDATE | ITEM_HIT_PRESERVE (0x12), so Item_80268E5C (it/item.c) runs the script on entry and the 25 is made
-// on the frame the state is: out on that frame's own collisions only where it was entered ahead of them, and on the two
-// after; where the bomb was held (xDC8_word.flags.x13), it_8027429C lets it go first, the release src/staleMoves.mjs
+// on the frame the state is: out on that frame's own collisions only where it was entered ahead of them, and on the ~~two
+// after~~ *ones after it while its script stands short of its clear, read off its own clock (bobombExplosionOut, below;
+// corrected 8 Nov 2026 by the review of the merge, the entries from its clanked, shield-hit and shield-bounce
+// callbacks, it_8027D730, fn_8028007C and the fuse, it_8027D820, read since too)*; where the bomb was held (xDC8_word.flags.x13), it_8027429C lets it go first, the release src/staleMoves.mjs
 // reads. Its hitbox is staled as a Link's bomb's is, by its owner's queue at the move the item carries (it_80272460 ->
 // ft_80089228, it/itcoll.c), the move its holder was in when it last left the hand. The census (.cache/debug/bobomb/
 // census.mjs, every Peach game of both collections, 856, every damage frame within 45 units of a Bob-omb): four
@@ -9317,17 +9319,35 @@ function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characte
 const BOBOMB_ITEM = 6;
 const BOBOMB_EXPLODING = 11;
 const BOBOMB_EXPLOSION_DAMAGE = 25;
-// The last frame of the explosion's script its hitbox is out on: made on 0, cleared on 3. Entered on frame E, the script
+// ~~The last frame of the explosion's script its hitbox is out on: made on 0, cleared on 3. Entered on frame E, the script
 // stands at frame H - E for the collisions of frame H (the item's Anim, priority 1, advancing it ahead of them at 14), so
-// a hit lands on E + 1 or E + 2: the frame before's listing at most a frame into the explosion.
-const BOBOMB_EXPLOSION_LAST = 2;
+// a hit lands on E + 1 or E + 2: the frame before's listing at most a frame into the explosion.~~ *Superseded (8 Nov 2026,
+// the review of the Bob-omb's merge; each point read again off doldecomp/melee at 2f8eab8): the script is the clock, not
+// the frames. it_802799E4 (it/itanimlist.c) subtracts before it runs, so entry takes its timer from 0 to -1, the create
+// runs, and Command_01's wait of 3 (lb/lbcommand.c, timer += 3) leaves 2: the clear runs in the explosion's second Anim.
+// And the Anim (Item_80269528, priority 1) runs the script only while xDC8_word.flags.x9 is clear -- EnterHitlagThink
+// sets it after a hit the item deals or takes (Item_8026A294) -- while nothing tests it before an item's hitbox meets a
+// fighter (ftColl_8007925C): frozen, the hitbox stays out. So unfrozen the hitbox meets one frame's collisions past
+// entry, not two, and frozen, as many as its freeze lasts. The explosion's lifetimer, xD44, set to 80 on entry
+// (it_8027518C, it/it_2725.c) and lowered in the same Anim (state 11's it_802751D8), counts exactly the Anims the script
+// has run, and the replay lists it (expirationTimer): the hitbox is out for a frame's collisions where that frame's
+// listing shows more than 80 - 2. Off the replays (.cache/debug/bobomb/window.mjs, every frame-before listing of an
+// explosion in the four Bob-omb games, 358): three explosions are listed at 80 on their first 10, 16 and 15 frames, the
+// fourth falls at once; the two readings disagree on 36 frames -- 35 inside the freezes, out by the clock alone, and
+// walk 4073 f10201, at 78, out by the frame count alone -- and no fighter was hurt within 25 units on any of them.*
+const BOBOMB_EXPLOSION_TIMER = 80;
+const BOBOMB_CLEAR_ANIMS = 2;
 const ownBobomb = () => process.env.SDS_NO_OWN_BOBOMB !== "1";
-/** Whether a Bob-omb listed on `frame` has its explosion's hitbox out for the collisions of the frame after. */
+/**
+ * Whether a Bob-omb listed in its explosion on the frame before `frame` has its hitbox out for `frame`'s collisions: its
+ * listing on `frame` shows fewer than BOBOMB_CLEAR_ANIMS of the explosion's Anims run, or, unlisted there, the frame
+ * before's shows none (the frame's own Anim may run one).
+ */
 function bobombExplosionOut(frames, frame, item) {
   if (item?.typeId !== BOBOMB_ITEM || item.state !== BOBOMB_EXPLODING) return false;
-  let age = 0;
-  while (age < BOBOMB_EXPLOSION_LAST && (frames[frame - age - 1]?.items ?? []).some((it) => it.spawnId === item.spawnId && it.state === BOBOMB_EXPLODING)) age++;
-  return age + 1 <= BOBOMB_EXPLOSION_LAST;
+  const now = (frames[frame]?.items ?? []).find((it) => it.spawnId === item.spawnId);
+  const timer = now ? (now.state === BOBOMB_EXPLODING ? now.expirationTimer : -Infinity) : item.expirationTimer - 1;
+  return timer > BOBOMB_EXPLOSION_TIMER - BOBOMB_CLEAR_ANIMS;
 }
 // A bomb knocked out of its holder's hand by a hit carries the holder's move and attack instance from then
 // (SDS_NO_BOMB_DROP_PUSH=1; src/staleMoves.mjs has the reading, and keeps them in the bomb's spawn record as `drop`;

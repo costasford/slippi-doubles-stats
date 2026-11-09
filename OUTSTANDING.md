@@ -71,7 +71,8 @@
 > read off the disc, a 25, staled as a Link's bomb is. The Peach's own Bob-omb is answered right, and nothing else in
 > any set changed. The self kind stands at 282 of 282 right, so every scored hit of every kind in every set is right
 > (every ALL row of `.cache/*-bob1.txt`, 0 wrong and 0 open), walk 4019 f5639 by its entry in
-> `scripts/known-bad-truth.json`.*
+> `scripts/known-bad-truth.json`.* *Merged with main's still-needle since (arm mbob1 against sn1: the Bob-omb the one
+> answer changed), and its explosion's window read off its own clock after the merge's review (2e, there).*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -700,7 +701,9 @@ f5639 proven the record's own error and entered as a ground-truth exception at t
    none right (item 2's note); the 135 past a first difference, against `lastHitBy` where it is valid. One of them,
    naming its own victim, is left open, and 134 have no truth: 114 broken and 20 flinchless. The 13 breakouts stay
    counted as nobody's, the record unmoved on every one.* *And the 137 and that one since (7 Nov 2026; 2e, "A free
-   fighter hit by their own bomb — shipped"): 134 of the 137 right and the one past the difference too.*
+   fighter hit by their own bomb — shipped"): 134 of the 137 right and the one past the difference too.* *And since
+   (8 Nov 2026; 2e, "A bomb staled by the move it last left the hand in" and "A fighter hit by their own Bob-omb", both
+   shipped; arms brl3 and bob1): 136 and then all 137 right.*
 4. *Then the harness is a regression guard*: each new batch of replays is measured as it arrives, as the second set's 45
    games were (30 Oct 2026), and anything it turns up is read.
    *Since (5 Nov 2026): no doubles replay has come since the 45 of 30 Oct — the newest file under `D:/Slippi` is of 29
@@ -5993,7 +5996,10 @@ contested signature, the same player each — the collection's five; nothing any
 article 6, and its explosion on its own owner is read; its contact thrown is not built -- its two hits over both
 collections, 20260804T210251 f3218 (35.41) and 20220510T152748 f7552 (32.20), are right by the contested signature, and
 each is 25 + 3 × its speed − 0.4 to float precision, the speed the frame before's listed velocity with a frame's fall
-on it, 0.074 off its y as the listing steps it: 35.412704 and 32.200115, `.cache/debug/bobomb/thrown-speed.mjs`)*: the Saturn's hitbox of 3 is in
+on it, 0.074 off its y as the listing steps it: 35.412701 and 32.200115, each added to its victim's percent in float32
+giving the percent recorded after, exactly, `.cache/debug/bobomb/thrown-speed.mjs`, its "one frame on" lines -- the
+probe as revised 8 Nov 2026; its first version printed the listed speeds alone, which fit to two places at best, and
+this note had given the percent's own difference, 35.412704, for the first)*: the Saturn's hitbox of 3 is in
 its state 5 alone (`it/kinds/itdosei.c`), and the one hit beside a thrown Saturn checked against it
 (20221229T162301 f9044, 10.08) did not fit; not followed. *Read since (24 Oct 2026):* `it_8026B1D4` (`it/it_26B1.c` at
 79b13a3) adds 3 × the item's speed as the hit lands, while its `flags.x14` holds, so a Saturn thrown point-blank deals 3
@@ -16081,13 +16087,30 @@ with seven descriptions by its `ItemStateTable` (`it_803F54D8`, `it/kinds/itbomb
 (`itBombhei_Logic6_PickedUp`), both playing descriptions with no script.
 
 **Read off the decomp.** The explosion is entered through `it_80280B60`: from the bomb's damage-dealt and
-damage-received callbacks, and from its landing's speed test (`fn_80280974` → `it_80280DC0`). It is entered with
+damage-received callbacks, and from its landing's speed test (`fn_80280974` → `it_80280DC0`) *(and, read since, from
+its clanked, shield-hit and shield-bounce callbacks, from `it_8027D730`, from `fn_8028007C`'s speed test, and from the
+fuse, `it_8027D820` → `it_80280DC0` as its `xDF0` runs out)*. It is entered with
 `ITEM_ANIM_UPDATE | ITEM_HIT_PRESERVE` (0x12), so `Item_80268E5C` (`it/item.c`) runs the script on entry, and the 25 is
-made on the frame the state is entered. The item's Anim (priority 1) advances the script ahead of the collisions (14),
-so a hit lands on the frame after entry or the one after that. Where the bomb was held, `it_8027429C` lets it go
+made on the frame the state is entered. ~~The item's Anim (priority 1) advances the script ahead of the collisions (14),
+so a hit lands on the frame after entry or the one after that.~~ Where the bomb was held, `it_8027429C` lets it go
 first: the same release from the hand as a Link's bomb's (`it_80273F34` → `it_8027B070`). Its hitbox is staled the
 same way too: `it_80272460` (`it/itcoll.c`) stales every hitbox of a fighter-owned item by `ft_80089228`, at the item's
 `xD88`. So the explosion is 25, staled by the move its holder was in when it last left the hand.
+
+> **Superseded** (8 Nov 2026, by the review of the Bob-omb's merge, each point read again off the decomp at 2f8eab8
+> here). The window is the script's, and the script is the game's clock, not the frames'. `it_802799E4`
+> (`it/itanimlist.c`) subtracts before it runs: entry takes the timer from 0 to −1, the create runs, and `Command_01`'s
+> wait of 3 (`lb/lbcommand.c`, `timer += 3`) leaves 2. The script then advances only in the item's Anim,
+> `Item_80269528` at priority 1, and only while `xDC8_word.flags.x9` is clear: `EnterHitlagThink` sets it after a hit
+> the item deals or takes (`Item_8026A294`, `it/item.c`), and nothing tests it before an item's hitbox meets a fighter
+> (`ftColl_8007925C`), so a frozen explosion's hitbox stays out. The clear runs in its second unfrozen Anim. Unfrozen,
+> an explosion entered at the collisions (by a damage callback, at 14) is out for the next frame's collisions only;
+> one entered ahead of them (a landing, in the collided callback at 5, or the fuse, in an Anim at 1) for that frame's
+> and the next. Its lifetimer, `xD44`, set to 80 on entry (`it_8027518C`, `it/it_2725.c`) and lowered in the same Anim
+> (state 11's `it_802751D8`), counts exactly those Anims, and the replay lists it (`expirationTimer`): the hitbox is out
+> for a frame's collisions where that frame's listing shows 79 or more. The replays show the freeze: three of the four
+> explosions are listed at 80 on their first 10, 16 and 15 frames (walks 3169 from f1915, 2802 from f3218 and 3848
+> from f7552), the fourth falls at once (walk 4073, 80, 79, 78 from f10199; `.cache/debug/bobomb/window.mjs`).
 
 **The census** (`.cache/debug/bobomb/census.mjs`, over every Peach game of both collections, 856, and every damage
 frame within 45 units of a Bob-omb): four Bob-ombs.
@@ -16097,14 +16120,18 @@ frame within 45 units of a Bob-omb): four Bob-ombs.
   20.8 units below it, and the 25 on her Pikachu, right before by the contested signature.
 - **Two on the contact, thrown:** 20260804T210251 f3218 (35.41) and 20220510T152748 f7552 (32.20). Each was first
   listed exploding on the frame it hit, and its explosion did not land on that victim again. Each is 25 + 3 × its speed
-  − 0.4, to float precision (`.cache/debug/bobomb/thrown-speed.mjs`). Both are right by the contested signature.
+  − 0.4, to float precision, the speed taken one frame's fall past the last listing, 0.074 off its y
+  (`.cache/debug/bobomb/thrown-speed.mjs`, its "one frame on" lines: the fit added to the victim's percent in float32
+  gives the percent recorded after; the probe revised 8 Nov 2026, after the review found its first version printed the
+  listed speeds only). Both are right by the contested signature.
   Not built.
 
 **Built** (own-bobomb, on by default; `SDS_NO_OWN_BOBOMB=1` turns it off).
 - **In `src/staleMoves.mjs`**, the release record takes the Bob-omb's hand, states 7 and 8, as it takes a Link's bomb's
   state 0 (`releaseHand`). All four releases are move 1, so it pushes nothing.
 - **In `ownBombOnFree`** (`src/resolveAttacker.mjs`), a free fighter's own Bob-omb in its explosion on the frame
-  before, at most a frame into it (`bobombExplosionOut`). The tests are a Link's bomb's: within 25 units of the body,
+  before, ~~at most a frame into it~~ *its hitbox out by its own clock, the hit frame's listing showing a lifetimer of
+  79 or more (since 8 Nov 2026, the review of the merge, below)* (`bobombExplosionOut`). The tests are a Link's bomb's: within 25 units of the body,
   the victim's freeze the hit's own, and the figure, 25, at the factor the release reading gives
   (`releasedExplosionFactors`, now shared with `bombDroppedFactors`). Otherwise it uses the spawn's factor, unstaled for
   a Bob-omb whose spawn was somebody else's.
@@ -16124,9 +16151,42 @@ frame within 45 units of a Bob-omb): four Bob-ombs.
 Made the default.
 
 **Not read.**
-- **An explosion entered ahead of the collisions on the frame it lands** (a fuse running out in its Anim). No hit in
-  the census shows one.
-- **What set walk 3169's bomb off** on f1915.
+- **An explosion entered ahead of the collisions on the frame it lands** (a fuse running out in its Anim) *(or a
+  landing, in its collided callback at priority 5; the decomp's reading, the review of the merge, above)*. The rule
+  reads only an explosion listed on the frame before. No hit in the census shows one.
+- **What set walk 3169's bomb off** on f1915. *Read since in part:* its timer stands at 80 from f1915 through f1924,
+  so it was frozen from f1915's collisions, by a hit it dealt or took there (`EnterHitlagThink`, above). The Pikachu
+  froze 8 with no damage on that frame. Which hit it was is not read.
+- **A Link's bomb's explosion window, by the same arithmetic.** A hypothesis, not checked. If a Link's explosion
+  script waits as the Bob-omb's does, `it_802799E4`'s subtract-first would clear its hitbox in its fifth unfrozen Anim,
+  where `bombExplosionSpent` lets a frame-before listing 5 frames into the explosion through. Its lifetimer would also
+  stand still while the bomb is frozen. The Link bomb's script command (a wait or a wait-until) and its lifetimer's
+  decrement are not read.
+
+**Reviewed, and the window corrected** (8 Nov 2026). The merge with main was reviewed by a workflow
+(`review-bobomb-merge`: four lenses — the merged code, the merged documents, the claims, the code — each finding put
+to a skeptic; nine agents, five findings, all standing). Two independent lenses found the explosion's window wrong: the
+item's own freeze stops its script. Read again off the decomp here (the superseded note under "Read off the decomp",
+above), the window is the explosion's lifetimer, and `bobombExplosionOut` reads it.
+- **Before the change** (`.cache/debug/bobomb/window.mjs`, every frame-before listing of an explosion in the four
+  Bob-omb games, 358): the two readings disagree on 36 frames. On 35, inside the freezes, only the clock says out. On
+  one, walk 4073 f10201 at 78, only the frame count does. No fighter was hurt within 25 units on any of the 36.
+- **Re-asked** (`.cache/debug/bobomb/reask-games.mjs`, every damage frame of the four games, blinded as the harness
+  blinds it, before and after the change): 663 hits, 0 changed.
+- **Measured** (arm mbob2, the change on the merged tree, against mbob1 and against main's sn1;
+  `.cache/debug/bobomb/compare-arms.sh`, its output in `compare-mbob2.txt` and `compare-sn1-mbob2.txt`): against
+  mbob1, 0 changed of 668,310, 208,513, 53,157, 652,708 and 19,639, every file byte-identical and every summary the
+  same. Against sn1, the one change is the Bob-omb, as at mbob1. Made the default in place of the frame count.
+- The review's other findings were documentation: two notes that had gone stale (end goal 3's "134 of the 137", and
+  section 3's "`self-past` has 1, left open"), a count stated as all right when one was open (section 3's 2,454), and
+  this section's thrown-speed fit cited to a probe that did not print it. Each is corrected where it stands.
+
+**The merge, measured** (arm mbob1, 11237dc, against main's sn1; `scripts/diff-answers.mjs` over every pair, the
+-offgate pair too): 1 answer changed of 668,310, the Bob-omb, as bob1. Not one of the 208,513, 53,157, 652,708 and
+19,639 others changed. The main collection's and the second set's seven files are byte-identical, as are the four
+`precision-flinchless-thrown` files, and every summary is the same line for line. On the four Bob-omb games, every
+stat that `computeDoublesStats` gives is the same with own-bobomb on and off: 16,750 leaves, 0 differ
+(`.cache/debug/bobomb/stats-leaves.mjs`). In what ships, the record and the raw `lastHitBy` answer ahead of the rule.
 
 ### A Sheik's needle lying still is no projectile to the stale table — shipped
 
@@ -16888,7 +16948,9 @@ check's four and the six of the end-to-end test, every older doubles game but th
   print a count of — 3,882 that b8 answered before a first difference, and at least 13,110 more it leaves unanswered,
   counted only in the 2,492 games the account below read.
   *Scored since, all but the damage nobody dealt (7 Nov 2026; "Every hit scored", below; arm e1): the 243, the 677 and
-  the 2,454 frames past a first difference that `lastHitBy` labels, every one right; the 137, none right. 134 frames
+  the 2,454 frames past a first difference that `lastHitBy` labels, ~~every one right~~ *2,453 of them right and one
+  left open, the one naming its own victim (`self-past`, `.cache/oracle-e1-score.txt`; right since own-bomb; corrected
+  8 Nov 2026 by the review of the Bob-omb's merge)*; the 137, none right. 134 frames
   past a first difference have no truth. The glass's frames are counted since: 23,096 before a first difference and 83
   past one.* *And the 137 since (7 Nov 2026; 2e, "A free fighter hit by their own bomb — shipped"): 134 right, the
   Bob-omb wrong, two open.* *And since (8 Nov 2026; 2e, "A bomb staled by the move it last left the hand in" and "A
@@ -17047,7 +17109,8 @@ machine shared with another session).
 - **The damage frames past a sidecar's first difference**, 2,671 over 27 games. The record there is another game's and
   is grafted as 0; `lastHitBy` is the original's own field. Scored against it: `labelled-past` 2,443 / 0 (exact damage
   2,245, the throw rule 90, move timing 35 and fourteen methods more) and `flinchless-past` 10 / 0 (exact damage 9, the
-  item tip 1). `self-past` has 1, left open. Counted as the glass, as they are before the difference: 83. With **no
+  item tip 1). `self-past` has 1, left open *(right since, 7 Nov 2026; 2e, "A free fighter hit by their own bomb —
+  shipped": by own-bomb, arm obf, and so at every arm after)*. Counted as the glass, as they are before the difference: 83. With **no
   truth**: 134, broken 114 and flinchless 20, which have no valid `lastHitBy` while the record is another game's. A truth
   for them would need the 27 games regenerated again with the regenerated files kept, and a test of whether each
   fighter's record comes back into step after the difference. That is not run; it is the repository owner's call.
