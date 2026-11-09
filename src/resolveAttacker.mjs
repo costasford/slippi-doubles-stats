@@ -379,7 +379,9 @@ const KNOCKED_LOOSE = [];
 // SDS_NO_BOOMERANG_RETURN=1), a bomb knocked out of the hand carrying its holder's move (bombDropPush;
 // SDS_NO_BOMB_DROP_PUSH=1, here and in src/staleMoves.mjs) and, since 8 Nov 2026, every bomb carrying the move its
 // holder was in when it last left the hand (bombRelease; SDS_NO_BOMB_RELEASE=1, here and in src/staleMoves.mjs, which
-// reads ahead of the drop, so turning the drop off alone no longer turns a knock's reading off), and a hidden puff's tip (puffTipOn; SDS_NO_PUFF_TIP=1); the
+// reads ahead of the drop, so turning the drop off alone no longer turns a knock's reading off), and a fighter's own
+// Bob-omb's explosion on them, its release read so too (ownBobomb; SDS_NO_OWN_BOBOMB=1, here and in src/staleMoves.mjs),
+// and a hidden puff's tip (puffTipOn; SDS_NO_PUFF_TIP=1); the
 // figures of Kirby's Final Cutter wave and of Peach's Bomber's, PK Flash's and Din's Fire's explosions
 // (explosionFigure; SDS_NO_FINAL_CUTTER_WAVE=1, SDS_NO_PEACH_BOMBER_FIGURE=1, SDS_NO_PK_FLASH_FIGURE=1,
 // SDS_NO_DIN_EXPLOSION_COUNT=1), two of one Ness's PK Fire pillars on one frame (SDS_NO_PKFIRE_PAIR=1), a cargo pair
@@ -9219,7 +9221,8 @@ function ownBombNow(frames, frameNumber, victimIndex, before, damage, playerIndi
 //   stale it not read;
 // - the victim's freeze the hit's own, crouched or not: fresh, or overwriting a longer one -- 26 of them, the victim
 //   frozen by a landing of their own, 9 to 4 (a hit sets its victim's freeze to its own; CLAUDE.md, "Measuring").
-// Not a Peach's Bob-omb (the 282nd, 25), whose explosion's figure is not read off the disc here. Asked after the raw
+// ~~Not a Peach's Bob-omb (the 282nd, 25), whose explosion's figure is not read off the disc here.~~ *Read since (8 Nov
+// 2026, own-bobomb): the Bob-omb's explosion is 25 off ItCo.usd, and it is read here too (BOBOMB_ITEM, below).* Asked after the raw
 // lastHitBy and the record, so in what ships it answers only where both are silent; a held or thrown victim is
 // ownBombOnHeld's. Measured (arm obf, SDS_EXPERIMENTS=own-bomb-free, 7 Nov 2026, against arm e1 and, for the older
 // replays' harness, f3; scripts/diff-answers.mjs over every pair, the -offgate pair too): 277 answers changed, every one a
@@ -9237,7 +9240,8 @@ function ownBombNow(frames, frameNumber, victimIndex, before, damage, playerIndi
 // game stales a bomb by the move its holder was in when it last left the hand (it_80273F34 -> it_8027B070, copying x2068
 // into xD88; src/staleMoves.mjs, bombRelease): f2804's bomb Z-dropped in a jump, move 1, its 4 unstaled; f11330's gone off
 // in the hand in an up special, 20 in the oldest slot, 0.99; the Young Link's gone off in the hand in an aerial up
-// special, 20 the newest, 0.91. Read so (bombDroppedFactors), all five are answered here.*
+// special, 20 the newest, 0.91. Read so (bombDroppedFactors), all five are answered here.* *And the Bob-omb since (8 Nov
+// 2026, own-bobomb): its explosion's 25, at a throw's move 1 (BOBOMB_ITEM, below).*
 function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const now = frames[frameNumber]?.players[victimIndex]?.post;
   const before = frames[frameNumber - 1]?.players[victimIndex]?.post;
@@ -9259,18 +9263,91 @@ function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characte
     if (it.typeId !== LINK_BOMB || it.owner !== victimIndex || it.state !== BOMB_EXPLODING || it.expirationTimer !== BOMB_EXPLOSION_TIMER || earlier.get(it.spawnId)?.state === BOMB_EXPLODING) continue;
     candidates.push({ item: it, after: null, body: now });
   }
+  // A Bob-omb's explosion, listed on the frame before, its hitbox out for this frame's collisions by its own clock
+  // (bobombExplosionOut, below), read off the frame before as a Link's is.
+  if (ownBobomb()) {
+    for (const it of earlier.values()) {
+      if (it.typeId !== BOBOMB_ITEM || it.owner !== victimIndex || !bobombExplosionOut(frames, frameNumber, it)) continue;
+      candidates.push({ item: it, after: nowItems.find((x) => x.spawnId === it.spawnId) ?? null, body: before });
+    }
+  }
   return candidates.some(({ item, after, body }) => {
     if (itemHitboxReached(item, after, body) !== true && Math.hypot(item.positionX - body.positionX, item.positionY - body.positionY) > EXACT_ITEM_RADIUS) return false;
     const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+    const spawnFactors = () => [
+      staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, item.owner, spawn.moveId),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, item.owner, spawn.moveId),
+    ].filter((f) => f !== null);
+    if (item.typeId === BOBOMB_ITEM) {
+      const released = bombRelease() && spawn?.owner === item.owner && spawn.releases?.length ? releasedExplosionFactors(frames, frameNumber, item, spawn, BOBOMB_EXPLODING, playerIndices, characterByIndex) : undefined;
+      const factors = !spawn || spawn.owner !== item.owner ? [1] : released ?? spawnFactors();
+      return damageFitsExactly(damage, [BOBOMB_EXPLOSION_DAMAGE], factors, 1, false);
+    }
     const factors = !spawn || spawn.owner !== item.owner
       ? [1]
-      : bombDroppedFactors(frames, frameNumber, item, spawn, playerIndices, characterByIndex) ?? [
-          staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, item.owner, spawn.moveId),
-          staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, item.owner, spawn.moveId),
-        ].filter((f) => f !== null);
+      : bombDroppedFactors(frames, frameNumber, item, spawn, playerIndices, characterByIndex) ?? spawnFactors();
     // the explosion's figure as exact damage reads it (bombDamages: a Link's 4, a Young Link's 2)
     return damageFitsExactly(damage, bombDamages(item), factors, 1, false);
   });
+}
+// A fighter hit by their own Bob-omb's explosion (own-bobomb, on by default; SDS_NO_OWN_BOBOMB=1 turns it off, here and
+// in src/staleMoves.mjs). Common item 6, a Peach's pull now and then. Read off the disc (ItCo.usd article 6, seven
+// descriptions by its ItemStateTable, it_803F54D8 in it/kinds/itbombhei.c at doldecomp/melee master 2f8eab8;
+// scripts/read-item-scripts.mjs): its explosion, state 11, plays description 3 -- one hitbox of 25, fire, angle 361,
+// growth 90, base 30, size 7.81, made on its frame 0 and every hitbox cleared on 3; its contact, in the states that walk
+// and fly (descriptions 0, 2, 5 and 6), the same 25 at size 3.13. The explosion is entered through it_80280B60 -- from its
+// damage-dealt and damage-received callbacks, and its landing's speed test (fn_80280974 -> it_80280DC0) -- with
+// ITEM_ANIM_UPDATE | ITEM_HIT_PRESERVE (0x12), so Item_80268E5C (it/item.c) runs the script on entry and the 25 is made
+// on the frame the state is: out on that frame's own collisions only where it was entered ahead of them, and on the ~~two
+// after~~ *ones after it while its script stands short of its clear, read off its own clock (bobombExplosionOut, below;
+// corrected 8 Nov 2026 by the review of the merge, the entries from its clanked, shield-hit and shield-bounce
+// callbacks, it_8027D730, fn_8028007C and the fuse, it_8027D820, read since too)*; where the bomb was held (xDC8_word.flags.x13), it_8027429C lets it go first, the release src/staleMoves.mjs
+// reads. Its hitbox is staled as a Link's bomb's is, by its owner's queue at the move the item carries (it_80272460 ->
+// ft_80089228, it/itcoll.c), the move its holder was in when it last left the hand. The census (.cache/debug/bobomb/
+// census.mjs, every Peach game of both collections, 856, every damage frame within 45 units of a Bob-omb): four
+// Bob-ombs, and of the hits beside one, two on its explosion -- 20220408T235810 (walk 3169) f1916, a Peach's Bob-omb,
+// smash-thrown up (state 110, an item throw, move 1) and listed in its explosion from f1915, at its Pikachu's feet:
+// 25.00 on the Peach herself, 20.8 units below it, freezing 11, the record naming her own instance, and 25.00 on the
+// Pikachu, 3.9 units off, lastHitBy the Peach -- and two on its contact thrown, 20260804T210251 f3218 (35.41) and
+// 20220510T152748 f7552 (32.20), its throw's speed in it (it_8026B1D4, 2d "A held item's throw speed, read off the disc"),
+// each first listed exploding on the frame it hit and its explosion not landing on that victim again: read here, not
+// built. So the figure is 25, at the factor the release reading gives (releasedExplosionFactors, a Link's bomb's
+// reading) and otherwise the spawn's, unstaled for a Bob-omb whose spawn was somebody else's; the reach a Link's (25 units
+// of the body, itemHitboxReached having no box for it); the victim's freeze the hit's own. Not read: an explosion
+// entered ahead of the collisions on the frame it lands -- a fuse running out in its Anim -- which no hit of the census
+// shows.
+const BOBOMB_ITEM = 6;
+const BOBOMB_EXPLODING = 11;
+const BOBOMB_EXPLOSION_DAMAGE = 25;
+// ~~The last frame of the explosion's script its hitbox is out on: made on 0, cleared on 3. Entered on frame E, the script
+// stands at frame H - E for the collisions of frame H (the item's Anim, priority 1, advancing it ahead of them at 14), so
+// a hit lands on E + 1 or E + 2: the frame before's listing at most a frame into the explosion.~~ *Superseded (8 Nov 2026,
+// the review of the Bob-omb's merge; each point read again off doldecomp/melee at 2f8eab8): the script is the clock, not
+// the frames. it_802799E4 (it/itanimlist.c) subtracts before it runs, so entry takes its timer from 0 to -1, the create
+// runs, and Command_01's wait of 3 (lb/lbcommand.c, timer += 3) leaves 2: the clear runs in the explosion's second Anim.
+// And the Anim (Item_80269528, priority 1) runs the script only while xDC8_word.flags.x9 is clear -- EnterHitlagThink
+// sets it after a hit the item deals or takes (Item_8026A294) -- while nothing tests it before an item's hitbox meets a
+// fighter (ftColl_8007925C): frozen, the hitbox stays out. So unfrozen the hitbox meets one frame's collisions past
+// entry, not two, and frozen, as many as its freeze lasts. The explosion's lifetimer, xD44, set to 80 on entry
+// (it_8027518C, it/it_2725.c) and lowered in the same Anim (state 11's it_802751D8), counts exactly the Anims the script
+// has run, and the replay lists it (expirationTimer): the hitbox is out for a frame's collisions where that frame's
+// listing shows more than 80 - 2. Off the replays (.cache/debug/bobomb/window.mjs, every frame-before listing of an
+// explosion in the four Bob-omb games, 358): three explosions are listed at 80 on their first 10, 16 and 15 frames, the
+// fourth falls at once; the two readings disagree on 36 frames -- 35 inside the freezes, out by the clock alone, and
+// walk 4073 f10201, at 78, out by the frame count alone -- and no fighter was hurt within 25 units on any of them.*
+const BOBOMB_EXPLOSION_TIMER = 80;
+const BOBOMB_CLEAR_ANIMS = 2;
+const ownBobomb = () => process.env.SDS_NO_OWN_BOBOMB !== "1";
+/**
+ * Whether a Bob-omb listed in its explosion on the frame before `frame` has its hitbox out for `frame`'s collisions: its
+ * listing on `frame` shows fewer than BOBOMB_CLEAR_ANIMS of the explosion's Anims run, or, unlisted there, the frame
+ * before's shows none (the frame's own Anim may run one).
+ */
+function bobombExplosionOut(frames, frame, item) {
+  if (item?.typeId !== BOBOMB_ITEM || item.state !== BOBOMB_EXPLODING) return false;
+  const now = (frames[frame]?.items ?? []).find((it) => it.spawnId === item.spawnId);
+  const timer = now ? (now.state === BOBOMB_EXPLODING ? now.expirationTimer : -Infinity) : item.expirationTimer - 1;
+  return timer > BOBOMB_EXPLOSION_TIMER - BOBOMB_CLEAR_ANIMS;
 }
 // A bomb knocked out of its holder's hand by a hit carries the holder's move and attack instance from then
 // (SDS_NO_BOMB_DROP_PUSH=1; src/staleMoves.mjs has the reading, and keeps them in the bomb's spawn record as `drop`;
@@ -9313,17 +9390,23 @@ function ownBombOnFree(frames, frameNumber, victimIndex, playerIndices, characte
 const bombRelease = () => process.env.SDS_NO_BOMB_RELEASE !== "1";
 const BOMB_EXPLOSION_WALK = 100;
 const bombDropPush = () => process.env.SDS_NO_BOMB_DROP_PUSH !== "1";
+// The release reading's factors for an item exploding in `explodingState` (a Link's or Young Link's bomb's 5, a Bob-omb's
+// 11): the release standing on the explosion's first frame, its holder the item's owner and the item not in a hand since,
+// read at the queue as each hitbox was made. Undefined where no such release stands.
+function releasedExplosionFactors(frames, frameNumber, item, spawn, explodingState, playerIndices, characterByIndex) {
+  const exploding = (f) => (frames[f]?.items ?? []).some((it) => it.spawnId === item.spawnId && it.state === explodingState);
+  let entry = exploding(frameNumber) ? frameNumber : frameNumber - 1;
+  for (let back = 0; back < BOMB_EXPLOSION_WALK && exploding(entry - 1); back++) entry--;
+  const release = releaseOn(spawn, entry);
+  if (!release || release.holder !== item.owner || (release.until != null && release.until <= entry)) return undefined;
+  const made = item.typeId === YOUNG_LINK_BOMB ? [frameNumber] : [entry, entry + 1];
+  const factors = made.map((f) => staleMoves.factorAt(frames, f, frameNumber, playerIndices, characterByIndex, item.owner, release.moveId)).filter((f) => f !== null);
+  return factors.length ? factors : null;
+}
 function bombDroppedFactors(frames, frameNumber, item, spawn, playerIndices, characterByIndex) {
   if (bombRelease() && spawn?.releases?.length && item.state === BOMB_EXPLODING && BOMB_CONTACT[item.typeId] != null) {
-    const exploding = (f) => (frames[f]?.items ?? []).some((it) => it.spawnId === item.spawnId && it.state === BOMB_EXPLODING);
-    let entry = exploding(frameNumber) ? frameNumber : frameNumber - 1;
-    for (let back = 0; back < BOMB_EXPLOSION_WALK && exploding(entry - 1); back++) entry--;
-    const release = releaseOn(spawn, entry);
-    if (release && release.holder === item.owner && !(release.until != null && release.until <= entry)) {
-      const made = item.typeId === YOUNG_LINK_BOMB ? [frameNumber] : [entry, entry + 1];
-      const factors = made.map((f) => staleMoves.factorAt(frames, f, frameNumber, playerIndices, characterByIndex, item.owner, release.moveId)).filter((f) => f !== null);
-      return factors.length ? factors : null;
-    }
+    const factors = releasedExplosionFactors(frames, frameNumber, item, spawn, BOMB_EXPLODING, playerIndices, characterByIndex);
+    if (factors !== undefined) return factors;
   }
   if (!bombDropPush() || !spawn?.drop || item.state !== BOMB_EXPLODING || BOMB_CONTACT[item.typeId] == null || item.owner !== spawn.drop.holder || !(frameNumber < (spawn.drop.until ?? Infinity))) return null;
   let entry = frameNumber - 1;
