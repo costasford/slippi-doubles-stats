@@ -4886,7 +4886,10 @@ nothing anywhere turned wrong or open. Made the default (`.cache/full-bhicd`); `
 *24 Oct 2026, from the second set.* 20261014T153037 f5029: a Falco's back throw let a Sheik go, 2.00, the record naming
 the Falco, and projectile proximity gave it to a Young Link's bomb 17 units off — 26 frames into its explosion. A Link's
 or Young Link's bomb stays in the item list for all 80 frames of its explosion, but its hitbox is out on its own frames
-only: a Link's made on the explosion's frame 0 and cleared on 6, a Young Link's three passes on 2, 5 and 8 (`PlLk.dat`
+only: a Link's made on the explosion's frame 0 and cleared on 6, a Young Link's three passes on 2, 5 and 8 *(the script
+walk's frames: in the explosion's own Anims, read off its lifetimer, one earlier each — a Link's out through its fourth,
+a Young Link's passes after its 1st, 4th and 7th; measured over 2,085 hits by the record, 8 Nov 2026, 2e, "A Link's and
+Young Link's bomb's explosion window, read off its clock — checked, not built")* (`PlLk.dat`
 and `PlCl.dat` article 0, description 2, `scripts/read-item-scripts.mjs`) — as Samus's bomb's is out 18 frames of its 80
 (`samusBombExplosionOut`). **Built:** `bombExplosionSpent` — an explosion past those frames, by its timer, is no hitbox
 to exact damage (`bombDamages`) or to projectile proximity. Measured (`SDS_EXPERIMENTS=bomb-explosion-out`,
@@ -12271,7 +12274,8 @@ exploding since f3122, its timer at 45 on f3162: 35 frames into its explosion an
 timer standing at 80 on f3122 to f3125 while frozen, 15.109 units off the Marth's post: `.cache/debug/rev4S-apply/facts.txt`).
 An exploding bomb (state 5) plays the explosion's description alone (`it_803F6888`, `it/kinds/itlinkbomb.c` at
 598987c), whose hitbox is out on its own frames only — a Link's made on the explosion's frame 0 and cleared on 6, a
-Young Link's three passes on 2, 5 and 8 (2d, "A bomb's explosion a hitbox only on its own frames") — and makes no
+Young Link's three passes on 2, 5 and 8 (2d, "A bomb's explosion a hitbox only on its own frames"; *the script walk's
+frames, one earlier each in the explosion's own Anims, 2e, "A Link's and Young Link's bomb's explosion window"*) — and makes no
 contact, so a spent one deals nothing, as projectile proximity and `bombDamages` already read it.
 
 **Built:** the narrow form. The contact-range stand-aside is skipped for a Link's or Young Link's bomb whose explosion
@@ -15482,7 +15486,8 @@ where its shape shows — and each note in the code has those runs. The reviewer
 stood holder only where their pummel is seen to land in the same pass through the window (`stoodPummelLanded`) — walk
 1528 f5564, a Jigglypuff standing at 217@10 whose 3 landed three frames after she arrived, the census crediting her, is
 why; own-bomb-now takes a Link's bomb alone, a Young Link's first explosion hitbox coming out on its frame 2 (PlCl.dat
-article 0, description 2, as `bombExplosionSpent` reads it); held-hidden-puff keeps the unhalved fit beside the halved
+article 0, description 2, as `bombExplosionSpent` reads it; *after its first Anim, read since, and so never on its
+entry frame: none of 1,051 hits by the record does, 2e, "A Link's and Young Link's bomb's explosion window"*); held-hidden-puff keeps the unhalved fit beside the halved
 one wherever the victim is in no capture or Thrown state on the frame itself (`heldHiddenPuffHeldAtHit`), a victim let
 go before the hits taking the puff whole — inferred, not traced for each way out of a hold; swing-from-hold is not asked
 inside the thrown-body read (`bodyRead`), whose question is the DamageFly body's 6; and stale-melee-shot looks for the
@@ -16264,6 +16269,72 @@ corrected where they stood.
   missile's — as the pick does. `shotGoneBeside` can take a still needle only on a frame its owner's
   `lastAttackLanded` turned to 18; the one in-data case of `tipItemBeside` found (walk 3030 f993, a needle in state 2
   23.8 units off) books the same move and instance either way. Both are older than this change.
+
+### A Link's and Young Link's bomb's explosion window, read off its clock — checked, not built
+
+*8 Nov 2026, item (a) of the Bob-omb's follow-ups ("A fighter hit by their own Bob-omb — shipped", its "Not read").*
+A hypothesis checked against every explosion hit the record names: is `bombExplosionSpent`'s window right, given that
+the item's own freeze stops its script? It is wide enough for every hit, and the clock reading agrees with every hit.
+Nothing built.
+
+**Read off the disc** (raw opcodes, `.cache/debug/bobomb/review/read-item-scripts-ops.mjs`, a copy of
+`scripts/read-item-scripts.mjs` that prints them; `PlLk.dat` and `PlCl.dat` article 0, description 2):
+- **Link's explosion:** creates its 4 at size 5.00, then three times waits 2 and shrinks it (3.83, 2.50, 0), then clears
+  every hitbox.
+- **Young Link's:** a loop of three, each pass clearing every hitbox, waiting 2, creating a 2 at size 6.64 and waiting
+  1, then a last clear.
+
+**Read off the decomp** (doldecomp/melee master 2f8eab8). `it_8029F69C` (`it/kinds/itlinkbomb.c`) enters state 5. It
+sets the lifetimer to 80 (`it_8027518C`) and runs the script on entry (`it_8029D9A4` → `Item_80268E5C`). State 5's
+Anim lowers the lifetimer (`it_802751D8`). The script and that Anim run only while the item is unfrozen
+(`Item_80269528`), as for the Bob-omb. With `it_802799E4`'s subtract-first:
+- **Link's hitbox** is out for the collisions after 0 to 4 of the explosion's unfrozen Anims (lifetimer 80 down to 76),
+  and is cleared in its fifth.
+- **Young Link's three passes** are each out after its 1st, 4th and 7th Anim (lifetimer 79, 76, 73), never on the frame
+  it is entered.
+
+Two entries run ahead of the collisions: the fuse, which the held, thrown and dropped states' Anims run where the
+lifetimer runs out, and a landing, in the collided callback at priority 5.
+
+**The census** (`.cache/debug/link-window/census.mjs` into `census.json`). It covered the 125 Link and Young Link games
+of both collections that carry a record (38 native, 87 sidecars, each before its first difference). A hit was counted
+where the victim's attack instance is an exploding bomb's own: 2,085 hits.
+- **Young Link, the bomb exploding the frame before:** 1,051 hits, at lifetimer 79 (381), 76 (332) and 73 (338), each
+  from 80, 77 and 74 the frame before. None anywhere else. The subtract-first reading is confirmed: a create at the
+  walk's frame 2 would land at 78.
+- **Link, the bomb exploding the frame before:** 373 hits, every one at 76 or more.
+  - 362 are at 80 the frame before and on the hit frame, so the bomb stood frozen. 311 of them land on the frame after
+    entry, and the rest as late as 7 frames on with the timer still at 80.
+  - The other 11 are 80→79 (2), 79→78 (4), 78→77 (1) and 77→76 (4).
+- **On the frame the bomb is first listed exploding:** 661 hits (`.cache/debug/link-window/entry-contact.mjs`).
+  - **Link's explosion, entered by its fuse:** 12, the lifetimer 0 the frame before, each a 4 (3.96 once,
+    20220602T194958 f11330), out at 80.
+  - **Link's explosion, entered by a landing:** 24 from a thrown or dropped bomb falling at 1.1 to 2.4 a frame, each a
+    4 or a halved 2. The landing is inferred from the fall, not traced bomb by bomb.
+  - **The bomb's contact:** the rest, the hit that enters the explosion in the same collisions. 544 fit the contact
+    exactly (1 or 2, or 3 × its speed + the contact − 0.4, to 0.005). 72 are from a bomb held the frame before, thrown
+    and landing on one frame at its throw speed (`throwSpeedOf`'s case, not fitted here). 9 are contact-sized hits with
+    a speed not modelled here (Young Link's 6.73 to 8.44, a Link 4.72 and 7.58, and a 10 on two fighters at
+    20221228T183100 f55, not read).
+  - No Young Link explosion hit lands on its entry frame.
+
+**Against what ships.** Every frame-before hit falls inside `bombExplosionSpent`'s window, which takes the frame
+before's listing up to 5 into the explosion for Link and up to 8 for Young Link. The entry-frame explosion hits are all
+Link's, which `ownBombOnFree`'s same-frame candidate takes (a Link's bomb at 80, not exploding the frame before), as does
+`bombDamages`' 4 for a thrown or dropped Link's bomb. The window is wider than the clock:
+- Link's lets through a frame-before listing at 75, where the hit frame stands at 75 or 74 with its hitbox cleared.
+- Young Link's lets through every timer from 80 down to 72, between the passes too.
+
+No scored hit in any set is answered wrong (arm mbob2), so the width decides no answer wrongly. Whether it decides any
+right one by luck is not counted.
+
+**Corrected where it stands:** "a Link's made on the explosion's frame 0 and cleared on 6, a Young Link's three passes on
+2, 5 and 8". Those are the script walk's frames. In the explosion's own Anims each is one earlier, and in frames since it
+was first listed each comes later by however long the bomb stood frozen.
+
+**A lead, not checked:** 2d's "Din's Fire's explosion, as its own signature" says "its script makes the hitbox on its
+frame 2 and its timer reads 58 of its 60 there; why is not traced". The same subtract-first would run a command at the
+walk's frame 2 in the item's first Anim.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
