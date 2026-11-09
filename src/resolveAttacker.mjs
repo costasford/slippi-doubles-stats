@@ -8510,7 +8510,9 @@ function puffExactFits(frames, frameNumber, item, vanished, dist, damage, held, 
 // is this 8 at the table's 0.84 (.cache/debug/build-C-din.txt, a re-run of the verifier's opCv-din.mjs). How long the
 // hitbox is out is not settled. The script makes it on frame 2 and clears every hitbox on frame 4 (article 1,
 // description 0, 7.03 across, fire), ~~which the pillar's reading of the interpreter (pillarClock's note) puts on the
-// explosion's first two listed frames~~ *(superseded for the explosion, 9 Nov 2026: its waits count from 0, below)*; its first hits land on its first listed frame, as that reading says, but
+// explosion's first two listed frames~~ *(superseded for the explosion, 9 Nov 2026: its waits count from 0, below; the
+// pillar's own waits are Command_01's, relative, so its reading stands for the pillar, whose description's 16-frame
+// animation enters none of them)*; its first hits land on its first listed frame, as that reading says, but
 // 20220529T210922 f3430 lands on its fourth, the explosion's life timer falling all the while (58 to 55), and what
 // keeps the hitbox out is not read. *Read since (9 Nov 2026; OUTSTANDING.md 2e, "Din's Fire's explosion window, read
 // off its clock -- checked, not built"): the script's waits are Command_02's, timer = N - the item's animation frame
@@ -9529,7 +9531,9 @@ function bombHeldSince(frames, frameNumber, spawnId, hand) {
 // - Item_80268E5C runs the script's first step at once (it_802799E4, it/itanimlist.c), which takes the frame speed, 1.0
 //   (it/item.c), off the timer before frame 0's commands run, and Command_01 adds the wait: the timer stands at 8 after
 //   the pillar is made, so the 2s the disc reader prints at script frame 9 are made on its 8th step after that frame,
-//   at process 1, before that frame's collisions.
+//   at process 1, before that frame's collisions. (Its waits are all Command_01's, relative: the pillar's description
+//   carries a looping 16-frame animation, PlNs.dat article 1 description 0's AObjDescs, which a Command_02 would read
+//   and Command_01 does not -- checked 9 Nov 2026, OUTSTANDING.md 2e, "Din's Fire's explosion window".)
 // - Command 16 sub-op 0 is three words (it_8027978C), so the wait of 6 and the loop's close are taken as its arguments:
 //   the loop never closes, and the 2s are made once and kept, staled as the queue stood then.
 // - The script and the pillar's life timer (itNesspkfirepillar_UnkMotion0_Anim, 1 a step) run only while it is not
