@@ -2546,7 +2546,10 @@ const TURNIP_MORE_SIGNATURES = ["3->1", "4->1"];
 // a Zelda (.cache/debug/item-changes.mjs, 15 of them, 24 Oct 2026, against lastHitBy): an explosion appearing within 20
 // units of a victim frozen fresh is its owner's on 9 of 9 (one already standing, 4 of 7, is not a signature). The hit
 // lands on the frame the explosion first shows, though its script makes the hitbox on its frame 2 and its timer reads
-// 58 of its 60 there; why is not traced. 20220529T203542 f4901: a Zelda's Din's Fire went off 4 units from her teammate
+// 58 of its 60 there; why is not traced. *Traced since (9 Nov 2026; see DIN_HITBOX_LAST): the explosion's script is
+// advanced twice on the frame it is made -- by hand in its creation (it_802C46C4: Item_802694CC, then its Anim) and by
+// its own Anim that frame -- so its wait to "frame 2" is spent and its 25 made in time for that frame's collisions, its
+// timer lowered twice (60 to 58).* 20220529T203542 f4901: a Zelda's Din's Fire went off 4 units from her teammate
 // Fox, 6.72 -- 7 staled to 0.96 fits it [Superseded, 30 Oct 2026: the flame was listed 33 frames in state 0, so by its
 // count (explosionFigure's, din-explosion-count's) the explosion's figure is (u32)(34 x 0.17 + 3), an 8, and the stale
 // table reads 0.84 there, not 0.96: 8 at 0.84 is 6.72 (.cache/debug/build-C-din.txt, a re-run of the group C verifier's
@@ -8498,11 +8501,22 @@ function puffExactFits(frames, frameNumber, item, vanished, dist, damage, held, 
 // frame; and 20220529T203542 f4901, read on 24 Oct 2026 as "7 staled to 0.96" (the comment above MORE_ITEM_SIGNATURES),
 // is this 8 at the table's 0.84 (.cache/debug/build-C-din.txt, a re-run of the verifier's opCv-din.mjs). How long the
 // hitbox is out is not settled. The script makes it on frame 2 and clears every hitbox on frame 4 (article 1,
-// description 0, 7.03 across, fire), which the pillar's reading of the interpreter (pillarClock's note) puts on the
-// explosion's first two listed frames; its first hits land on its first listed frame, as that reading says, but
+// description 0, 7.03 across, fire), ~~which the pillar's reading of the interpreter (pillarClock's note) puts on the
+// explosion's first two listed frames~~ *(superseded for the explosion, 9 Nov 2026: its waits count from 0, below)*; its first hits land on its first listed frame, as that reading says, but
 // 20220529T210922 f3430 lands on its fourth, the explosion's life timer falling all the while (58 to 55), and what
-// keeps the hitbox out is not read. So it is read on the explosion's first four listed frames (DIN_HITBOX_LAST), the
-// last age any hit of the owner's shows at -- a bound read off the hits, not off the game: every other hurt victim near
+// keeps the hitbox out is not read. *Read since (9 Nov 2026; OUTSTANDING.md 2e, "Din's Fire's explosion window, read
+// off its clock -- checked, not built"): the script's waits are Command_02's, timer = N - the item's animation frame
+// (lb/lbcommand.c; it_802799E4, it/itanimlist.c, at doldecomp/melee 2f8eab8), and the explosion's state description has
+// no animation (its anim, matanim and shape-anim pointers all 0, PlZd.dat article 1 description 0), so that frame stays
+// 0 (lbGetJObjCurrFrame, lb/lb_00B0.c) and "until frame 2" and "until frame 4" are waits of 2 and 4. The script runs on
+// entry (-1, wait: 2), by hand in it_802C46C4 (1) and by the item's own Anim on that frame (0: its 25 made; wait: 4), then
+// one an Anim (3, 2, 1, and 0: cleared): out for the collisions of the frames its listing shows 58 to 55. It is never
+// frozen -- its timer falls one a frame through its own hits on all 27 explosions of the Zelda games, first listed at 58
+// the frame its flame, at 1 the frame before, is gone (.cache/debug/din-window/timers.mjs) -- so those are its first four
+// listed frames, ages 0 to 3, what this bound reads; and all 36 hits the record names (census.mjs, 3,083 Zelda and Sheik
+// games) land there: 31 at age 0, 3 at 1, 2 at 3. The bound is the game's.* So it is read on the explosion's first four
+// listed frames (DIN_HITBOX_LAST), the last age any hit of the owner's shows at -- a bound read off the hits, not off the
+// game: every other hurt victim near
 // a standing explosion in those games is at age 9 or more, and one, 20220529T204727 f2447 (13 at 1.00 at age 28,
 // lastHitBy naming another fighter whose move fits it too), is what reading the figure at every age would cost (the
 // verifier). f3430: the explosion had taken her teammate Fox for 11.00 on its first frame, pushing 19, and took a Sheik
