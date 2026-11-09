@@ -8472,7 +8472,15 @@ function puffExactFits(frames, frameNumber, item, vanished, dist, damage, held, 
 // explosion makes its hitbox on script frame 2 and lands at age 0 (below) -- so the bound is a guess: the hitbox is
 // read on ages 0 to 16 (PK_FLASH_HITBOX_LAST), the frame the script clears it on included, so as to refuse no age the
 // mapping might allow; the hits seen land at ages 0, 1, 4 and 6 only (the investigation's
-// .cache/debug/opC-walk-ness.txt (a)), and ages 7 to 16 are untested. Staled at the explosion's first frame, by the
+// .cache/debug/opC-walk-ness.txt (a)), and ages 7 to 16 are untested. *Read since (9 Nov 2026; OUTSTANDING.md 2e, "PK
+// Flash's explosion window, read off its clock -- checked, not built"): its create runs at entry, ahead of its one wait
+// (Command_02, "until 16", taken with the animation frame still 0 -- 16), and it_802AFA70 advances it once by hand, so
+// the hitbox is out from the frame the explosion is made. It is never frozen -- all 23 explosions of the Ness games that
+// ran out are listed 30 frames, the 9 that hit as the 14 that did not, against an animation 32 long (PlNs.dat article 8
+// description 0's AObjDescs) -- the 30 putting two advances on the frame it is made, as Din's Fire's timer shows for its
+// own (inferred: the end test's exact frame is not read): out for ages 0 to 13, cleared on 14. Every hit the record names
+// (10, over the 96 Ness games, all with a record) lands at 0, 2, 4, 6 or 9. So this bound is three frames wider than the
+// game's and decides no answer wrongly.* Staled at the explosion's first frame, by the
 // move that made the flash (its spawn record's), which the explosion's attack id is taken to be -- inferred:
 // it_802AF940 passes the owner and the flash as parents, and which it copies the id from is not read. 20220607T182911
 // f3738, scored against lastHitBy: a Ness's flash, 64 frames charged, went off, and its explosion took his teammate
