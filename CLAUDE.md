@@ -148,6 +148,12 @@ documented it in forty lines.
   replay's entry is 15-17 MB, read off the disk in about 50 ms and rebuilt by `v8.deserialize` in 210-280 ms — and about
   30% the resolver, about 107 ms a replay with the record masked. About six loads at once saturate this 12-core, 16 GB
   machine, so more workers, or the two harnesses side by side, buy nothing.
+- **Timing the page** (9 Nov 2026, `OUTSTANDING.md` 7a, "A punish's move entries against the record, built", its
+  cost): build the worker once per tree (`.cache/debug/stale-speed/vite.src.config.ts`, `@sds` pointed at that tree's
+  src), and time the builds in ABBA order on a machine checked quiet. This machine slows run by run as it heats (eight
+  runs of the same ten games went 3.49 s to 5.72 s), so strict alternation flatters whichever build goes first: base
+  first, a change whose cost ABBA order could not resolve (some 2% expected) read as 13-19% slower on the first round. Another session's census swings the wall
+  clock 2× on its own.
 - **A probe that wants some characters' games** asks `scripts/lib/replay-index.mjs` first: `replayIndex(root)` gives
   every replay in walk order with its players — built once in about a minute, kept in `.cache/replay-index.json` —
   and `replaysWith(rows, ...names)` the ones with those characters, so it opens 23 Mewtwo games rather than 5,362

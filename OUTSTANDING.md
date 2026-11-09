@@ -85,8 +85,12 @@
 > built"): in doubles each names the landing's move as the KO reads it (`entryMoveOf` over `landingMoveOf`,
 > `src/doublesKnockouts.mjs`), not the attacker's raw `lastAttackLanded` on the entry's first frame. Over every doubles
 > game with a record, 474 of 798,498 scored punish entries are wrong against the record, from 15,052 (14,598 fixed, 20
-> broken), and the combos' the same 474 of 798,508; the 68,720 KOs dumped before and after are identical, and no
-> attribution changed. `SDS_NO_PUNISH_MOVE_BOOKED=1` reads the field again.*
+> broken), and the combos' the same 474 of 798,508; the 68,720 KOs dumped before and after are identical, ~~and no
+> attribution changed~~ *(claimed wider than measured, the merge's review found: the on/off check covered the punishes'
+> entries alone)* no punish entry's attacker, rule, hits or damage changed over all 5,620 games, and over 52 games
+> parsed from the replay every leaf of `computeDoublesStats`' output, the combos' attackers and the flinchless hits
+> among them, is the same but the entries' `moveId` (7a, there, "Compared since, at the merge").
+> `SDS_NO_PUNISH_MOVE_BOOKED=1` reads the field again.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18014,7 +18018,11 @@ either way. Per set, field then the KO's reading:
 - **The killing hit's chip**, which the page already sets to the KO's move (`buildReport.ts`, the KO join). The join
   would agree with the entry wherever the KO's hit opened it.
 - **The cost.** The KOs already build the stale table nearly to the game's end (above, "The cost"), so reading every
-  entry so extends that build to the game's end at most. Not timed. *Timed since: below.*
+  entry so extends that build to the game's end at most. Not timed. *Timed since: below.* *Not on every game, the
+  merge's review found: a KO whose field turned on its frame asks no table, so in a game where every KO's did, the
+  entries build it from the game's start. Second-set walk 20, 3,517 frames, 40 entries of which 6 ask the table, its
+  3 KOs all turned: the conversions, combos and KOs in a median 26 ms with the entries' reading against 8 ms without,
+  seven alternating rounds (`.cache/debug/punish-review/time-shape.mjs`, `.cache/debug/punish-merge/time-shape-w20.txt`).*
 
 **A punish's move entries against the record, built** (9 Nov 2026, at the owner's word: "build it, for punishes and
 combos both"). In doubles, a punish's and a combo's move entry names the landing's move as the KO reads it.
@@ -18052,7 +18060,13 @@ above re-run, its regime, games and truth the same. The conversions and combos a
 - *No entry's attacker changed.* Over all 5,620 games, each game's punishes were computed with the reading on and off
   (`entries-diff.mjs`, its outputs `entries-diff-*.txt`). Every entry matched: its victim, its punish's start, its
   frame, player, hit count, damage and answering rule. The reading builds the resolver's stale table earlier in the walk
-  than the KOs did, and no answer moved. The combos' entries were not compared this way.
+  than the KOs did, and no answer moved. The combos' entries were not compared this way. *Compared since, at the merge
+  (9 Nov 2026; `.cache/debug/punish-merge/stats-kinds.mjs`, its outputs `off-*.txt` and `on-*.txt`):
+  `computeDoublesStats` from 450dad7's src and from 63b7610's, every leaf of its output, over 52 doubles games parsed
+  from the replay as the CLI and the page read one — every 200th four-player row of the main collection's index, 27,
+  and every 12th of the second set's, 25. With `SDS_NO_PUNISH_MOVE_BOOKED=1` none of 231,438 leaves differs. Without
+  it 252 differ, every one an entry's `moveId`: 126 of the conversions' and 126 of the combos'. No combo's attacker,
+  rule, hits or damage moved over those games, no flinchless hit, and no KO.*
 - *The census scored 64 entries more, 798,562: entries the shipped path never makes.*
   - It walked its frames by `Object.keys`, which lists every frame 0 and after first, ascending, and the frames before
     0 last. Play begins at frame −39 (slippi-js `Frames.FIRST_PLAYABLE`), so a punish's hits before frame 0 were walked
@@ -18062,7 +18076,10 @@ above re-run, its regime, games and truth the same. The conversions and combos a
   - Walked both ways on the built tree (`entries-order.mjs`, the conversions alone), `Object.keys` order gives the
     census's counts exactly in every set: 178,286, 45,511, 244,854 and 331,491 entries of a player's. Sorted order
     gives the built ones: 178,277, 45,510, 244,838 and 331,453.
-  - 1,113 games' punishes start on another frame in the one order than in the other, and in 63 an entry splits. In walk
+  - ~~1,113 games' punishes start on another frame in the one order than in the other~~ *(corrected at the merge's
+    review, 9 Nov 2026, counted off `entries-order-*.txt`: 1,113 games' entry lists differ between the orders; in 644
+    only the order the punishes are listed in, every entry and its punish's start the same, since `Object.keys` order
+    lists last a punish begun before frame 0; in 469 an entry's punish start, hit count or presence)*, and in 63 an entry splits. In walk
     312 of the second set, sorted order makes one entry of 4 hits from frame −11; `Object.keys` order makes one of 3
     there and one of 1 at frame 3.
   - The 64 are right by both readings: the wrong counts agree to the entry.
@@ -18071,11 +18088,24 @@ above re-run, its regime, games and truth the same. The conversions and combos a
 - *The cost.* `time-cost.mjs` computes the conversions, combos and KOs on cached frames, as `computeDoublesStats` runs
   them, with the entries' reading on and off.
   - The method: the two arms alternate, and each run is on a fresh frames object, so the stale table is built afresh.
-    Single process, below-normal priority, the machine not checked quiet.
+    Single process, below-normal priority, the machine ~~not checked quiet~~ *not quiet, by the script's own header
+    (another session's processes beside it), so the arms are compared only with each other (the merge's review)*.
   - Over the second set's first 20 doubles games, nine rounds: a median of 1.55 s on against 1.37 s off. That is 14%
     more, about 9 ms a game (`time-cost-20x9.txt`). A first run of three rounds over 10 games gave 1.155
     (`time-cost.txt`).
-  - The page was not timed.
+  - The page was not timed. *Timed since, at the merge (9 Nov 2026; `.cache/debug/punish-merge/`): the page's worker
+    built twice by `vite.src.config.ts`, `@sds` pointed at 450dad7's src and at 63b7610's (`dist-base`, `dist-cand`),
+    each run over the ten second-set games `.cache/debug/ko-speed/time-worker.mjs` takes, single process, no other
+    session's processes running (the load 14% before the first runs, 1% before the later two blocks).*
+    - *Every run is slower than the one before it on this machine, by 2-16% a run, most of it in the first few: eight
+      runs went 3.49 s to 5.72 s (`time-page3.txt`). It heats as it runs. So the first run of a block is its fastest, and timing in strict
+      alternation flatters whichever build goes first. Base first, the change looked 13-19% slower on the first
+      round (`time-page.txt`, `time-page2.txt`). Its own build first, it ran 3.49 s against the base's 4.00 s next.*
+    - *In ABBA order, which a steady drift cancels in (after, base, base, after, twice; `time-page3.txt`): a mean of
+      4.85 s a run with the change against 4.87 s without. No cost shows above that noise. The census's 14% of the
+      conversions, combos and KOs, about 9 ms a game, would be some 2% of the page's time, below what these runs
+      resolve.*
+    - *Timing the page again: in ABBA order, on a machine checked quiet, never base-then-candidate alternation.*
 
 ## 8. What the sources say that this project does not yet use
 

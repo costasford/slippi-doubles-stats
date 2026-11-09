@@ -497,7 +497,10 @@ function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, charact
 // not flying on the frame before since (src/staleMoves.mjs, stillNeedle), and the four KOs come out right
 // (.cache/debug/needle-pick/net3.mjs); and the field stood at the right move on three of them, not walk 601 f9395's,
 // where it showed a forward aerial (14) and the record names her neutral aerial (13).* Singles keeps upstream's field,
-// as the regression test holds it to upstream; the same standing field can come up there against an Ice Climbers
+// ~~as the regression test holds it to upstream~~ *(corrected 9 Nov 2026, the punish-move merge's review: through the
+// two-player branch alone; no test compares a singles KO's move -- upstream's getStats() gives none, the regression test
+// compares only stocks.length, and web/scripts/check-build.mjs compares a KO's moveId only between the built worker and
+// src/)*; the same standing field can come up there against an Ice Climbers
 // opponent, Nana a last victim apart from Popo, which is not measured. SDS_NO_KILL_MOVE_BOOKED=1 reads lastAttackLanded
 // on k again.
 function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
