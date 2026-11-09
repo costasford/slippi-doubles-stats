@@ -16068,7 +16068,8 @@ Made the default.
 - **The table's two melee pushes of the pull.** At 20220602T175558 f2542 a returning boomerang hit 30.3 units off,
   and at 20220602T193621 f669 a dropped bomb 25.5 units off, past the projectile pick's 25
   (`.cache/debug/stale5/pull-push-census.mjs`, over every Link and Young Link game). The pull's 21 stands in those
-  queues where the game has the boomerang's 19, or nothing. Not built.
+  queues where the game has the boomerang's 19, or nothing. Not built. *Built since (8 Nov 2026; "A landing booked to a
+  fighter in a pull is their item's — shipped", below): both booked to the item, with a Peach's turnip pull's likewise.*
 
 **Left in the self kind:** the Bob-omb, wrong. *Answered since (8 Nov 2026; "A fighter hit by their own Bob-omb —
 shipped", below).*
@@ -16335,6 +16336,53 @@ was first listed each comes later by however long the bomb stood frozen.
 **A lead, not checked:** 2d's "Din's Fire's explosion, as its own signature" says "its script makes the hitbox on its
 frame 2 and its timer reads 58 of its 60 there; why is not traced". The same subtract-first would run a command at the
 walk's frame 2 in the item's first Anim.
+
+### A landing booked to a fighter in a pull is their item's — shipped
+
+*8 Nov 2026, item (b) of the Bob-omb's follow-ups, from the bomb-release work's "Not read" (above).* The stale table
+booked a landing as the attacker's melee move where its projectile pick found nothing within 25 units. Twice that move
+was a Link's pull, which makes no hitbox.
+
+**Read.** The pulls (`PULLING_MOVES`: Peach's, Link's and Young Link's move 21) make no hitbox, since their subaction
+scripts make none. A fighter's own hitbox landing freezes its owner (`Fighter_procCollResolve` sets the attacker's
+hitlag), where an item's does not. So a landing on an attacker who is unfrozen and in a pull is an item's. The game's
+own write says which item. `lastAttackLanded` (`x208C`, `ftColl_800763C0`) turns to the item's move on each landing it
+writes.
+
+**The census** (`.cache/debug/pull-push/census.mjs`, the stale table's trace hook over every Peach, Link and Young Link
+doubles game of both scored sets, 970): every landing booked to an attacker in a pull. Without the change there are 4,
+every one with the attacker unfrozen:
+
+| hit | the attacker's nearest item | `lastAttackLanded` |
+|---|---|---|
+| 20220426T185444 (walk 3602) f1542, a Peach's 6.57 | her turnip, flying, 18.1 units | 1, a throw's |
+| 20220602T175558 f2542, a Link's 5.46 | his returning boomerang, 30.3 units | 19, the boomerang's |
+| 20220602T193621 f669, a Link's 1.00 | his dropped bomb, 25.5 units | 1, the release's |
+| 20221217T205920 f5027, a Peach's 6.00 | the turnip in her hand, 119.2 units | 53, standing |
+
+**Built** (pull-pick, on by default; `SDS_NO_PULL_PICK=1` turns it off; `src/staleMoves.mjs`, in `landHits`). Where
+the attacker is unfrozen and in a pull on the frame or the one before, the projectile pick is asked out to
+`VANISHED_PROJECTILE_RADIUS` (60) for a listed item too (`projectileOf`'s new `listedRadius`, `pullPick`). The first
+three are now booked to the item, as the game's own writes have them:
+- the turnip, a thrown item, which pushes nothing;
+- the boomerang, which pushes its 19;
+- the bomb, released in move 1, which pushes nothing.
+
+The fourth is still booked as the pull. Nothing of hers lies within 60 units, and what hit the victim there is not read.
+
+**Measured** (arm pp1 against mbob2, every set; `.cache/debug/pull-push/compare-pp1.txt`, `scripts/diff-answers.mjs`).
+Every change is in 20220426T185444, after f1542, the Peach's queue now without the pull's 21:
+- **On the sidecars**, 3 of 668,310 changed. Two labelled hits (f1903, f2341) move from move timing to exact damage, and
+  a broken hit (f3160) from the pairing to exact damage. All are right, the same player, the Peach.
+- **In the older replays' harness**, the same two of 652,708, and off the gate the same broken hit of 19,639 (answered
+  by the pairing, then exact damage, the same player).
+- **The main collection and the second set:** 0 of 208,513 and 53,157.
+
+Every file of every set is byte-identical. The summaries differ only in those method counts. Nothing turned wrong or
+open. Made the default.
+
+**Not read.** 20221217T205920 f5027: what landed the 6.00, with the Peach in her pull, unfrozen, and nothing of hers
+within 60 units.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
