@@ -80,6 +80,13 @@
 > (every ALL row of `.cache/*-bob1.txt`, 0 wrong and 0 open), walk 4019 f5639 by its entry in
 > `scripts/known-bad-truth.json`.* *Merged with main's still-needle since (arm mbob1 against sn1: the Bob-omb the one
 > answer changed), and its explosion's window read off its own clock after the merge's review (2e, there).*
+>
+> *And a punish's and a combo's move entries since (9 Nov 2026; 7a, "A punish's move entries against the record,
+> built"): in doubles each names the landing's move as the KO reads it (`entryMoveOf` over `landingMoveOf`,
+> `src/doublesKnockouts.mjs`), not the attacker's raw `lastAttackLanded` on the entry's first frame. Over every doubles
+> game with a record, 474 of 798,498 scored punish entries are wrong against the record, from 15,052 (14,598 fixed, 20
+> broken), and the combos' the same 474 of 798,508; the 68,720 KOs dumped before and after are identical, and no
+> attribution changed. `SDS_NO_PUNISH_MOVE_BOOKED=1` reads the field again.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -17925,12 +17932,16 @@ It also found one older defect, in singles, built here too:
   still read the killer's `lastAttackLanded` as it stands (`src/doublesConversionComputer.mjs`), the field the KO's move
   stopped reading on 8 Nov: only the killing hit's entry is joined to the KO's reading. *Measured since (9 Nov 2026; "A
   punish's move entries against the record, read — not built", below): the field names the wrong move on 1.88% of
-  them, and the KO's reading would on 0.06%.*
+  them, and the KO's reading would on 0.06%. Built since, at the owner's word, for the punishes' and the combos'
+  entries both: every entry reads the KO's reading, 0.06% wrong ("A punish's move entries against the record, built",
+  below).*
 
 **A punish's move entries against the record, read — not built** (9 Nov 2026, a read for the owner's call). Each move
 entry of a punish (`conversions[].moves[]`) takes its `moveId` from the attacker's `lastAttackLanded` on the entry's
 first frame (`src/doublesConversionComputer.mjs`, the entry's push). That is the field the KO's move stopped reading on
-8 Nov, since in doubles the game rewrites it only where the attacker's last victim allows.
+8 Nov, since in doubles the game rewrites it only where the attacker's last victim allows. *Built since (9 Nov 2026,
+at the owner's word, for punishes and combos both), and measured on the built tree as read here: "A punish's move
+entries against the record, built", below.*
 
 **The census** (`.cache/debug/punish-move/census.mjs`, its five outputs `out-*.txt` and their sum `summary.txt`, by
 `summarize.mjs`; at b519877).
@@ -17947,7 +17958,10 @@ first frame (`src/doublesConversionComputer.mjs`, the entry's push). That is the
   b519877, since it is not exported): the reflector's own move; else the field where it turned on the frame; else the
   stale table's push for the landing (`bookedMove`); else the field.
 - **Scored: 798,562 entries.** Unscored: past a sidecar's first difference, 2,194; the record naming somebody else or
-  nobody, 328; no carrier, 9. A punish's 5,270 entries of nobody's are not entries of a player's.
+  nobody, 328; no carrier, 9. A punish's 5,270 entries of nobody's are not entries of a player's. *64 of the 798,562
+  are entries the shipped path never makes, all right by both readings. They are an artefact of this census's frame
+  order, which walked the frames before 0 after the game's end ("A punish's move entries against the record, built",
+  below). The shipped path scores 798,498.*
 
 **The field names the wrong move on 15,052 (1.88%). The KO's reading would on 474 (0.06%).** It fixes 14,598: 13,827
 by the table's push, 683 by the field turned on the frame, and 88 by the reflector. It breaks 20, and 454 are wrong
@@ -17996,11 +18010,72 @@ either way. Per set, field then the KO's reading:
   conversion loop).
 - **Not the combos,** which keep entries of their own, read off the same field (`src/doublesComboComputer.mjs`, the
   entry's push), and which the page does not show (the CLI prints their count). They would go on reading the field
-  unless changed too.
+  unless changed too. *Changed too since, at the owner's word: below.*
 - **The killing hit's chip**, which the page already sets to the KO's move (`buildReport.ts`, the KO join). The join
   would agree with the entry wherever the KO's hit opened it.
 - **The cost.** The KOs already build the stale table nearly to the game's end (above, "The cost"), so reading every
-  entry so extends that build to the game's end at most. Not timed.
+  entry so extends that build to the game's end at most. Not timed. *Timed since: below.*
+
+**A punish's move entries against the record, built** (9 Nov 2026, at the owner's word: "build it, for punishes and
+combos both"). In doubles, a punish's and a combo's move entry names the landing's move as the KO reads it.
+- *One reader* (`landingMoveOf`, exported from `src/doublesKnockouts.mjs`): the reflector's own move; else the field
+  where it turned on the frame, Popo's or Nana's, one alone; else the stale table's push for the landing
+  (`bookedMove`); else the field. `killMoveOf` is that reader behind its own switches (`SDS_NO_KILL_MOVE_BOOKED=1`,
+  `SDS_NO_KILL_REFLECTOR=1`), so every KO reads as before.
+- *The entries* (`entryMoveOf`, at the entry's push in `src/doublesConversionComputer.mjs` and
+  `src/doublesComboComputer.mjs`): the reader at the entry's first frame. `SDS_NO_PUNISH_MOVE_BOOKED=1` reads the field
+  again, for both. Singles reads the field as upstream does, the two-player branch. The regression test compared no
+  entry's `moveId` until this change's review found it (a scratch check of the review's,
+  `.cache/debug/punish-build/review/singles-parity.mjs`: 230 entries on the three singles fixtures, none differing). It
+  compares every conversion's and every combo's entries since: 514 comparisons, none differing, where it made 225.
+- *The page* shows it in the punish chips with no change of its own. The killing hit's join (`web/src/buildReport.ts`)
+  now changes an entry only where the KO names no move but a label, or where a switch sets the two readings apart.
+
+**Measured on the built tree** (`.cache/debug/punish-build/census-built.mjs`, its outputs in `after/`): the census
+above re-run, its regime, games and truth the same. The conversions and combos are walked frame by frame together, as
+`computeDoublesStats` walks them, and each entry is graded beside the field it read before.
+- *Punishes: 798,498 scored. The field is wrong on 15,052 (1.885%) and the built entry on 474 (0.06%)*: the census's
+  figures. It fixes 14,598 and breaks 20, the census's 20 entry for entry. Every built entry equals the census's
+  scratch rebuild of the KO's reading.
+
+  | set | scored | field wrong | built wrong |
+  |---|---|---|---|
+  | main collection, native record | 179,164 | 3,373 (1.88%) | 121 (0.07%) |
+  | second set | 45,489 | 940 (2.07%) | 42 (0.09%) |
+  | regenerated, walks 0-1743 | 243,348 | 4,620 (1.90%) | 139 (0.06%) |
+  | regenerated, walks 2940-5356 | 330,497 | 6,119 (1.85%) | 172 (0.05%) |
+
+- *Combos: 798,508 scored, the field wrong on 15,052 and the built entry on 474*, the same 20 broken. The combos carry
+  10 more entries of a player's than the punishes, 801,039 against 801,029.
+- *Every KO the same.* 68,720 KOs, dumped before the change (`before/`, `ko-dump.mjs`, at 450dad7) and after: each
+  one's frame, victim, killer, move frame, move and label identical.
+- *No entry's attacker changed.* Over all 5,620 games, each game's punishes were computed with the reading on and off
+  (`entries-diff.mjs`, its outputs `entries-diff-*.txt`). Every entry matched: its victim, its punish's start, its
+  frame, player, hit count, damage and answering rule. The reading builds the resolver's stale table earlier in the walk
+  than the KOs did, and no answer moved. The combos' entries were not compared this way.
+- *The census scored 64 entries more, 798,562: entries the shipped path never makes.*
+  - It walked its frames by `Object.keys`, which lists every frame 0 and after first, ascending, and the frames before
+    0 last. Play begins at frame −39 (slippi-js `Frames.FIRST_PLAYABLE`), so a punish's hits before frame 0 were walked
+    after the game's end.
+  - A punish open across frame 0 was then opened afresh at frame 0 or later, and an entry spanning frame 0 was counted
+    as two. `computeDoublesStats` walks the sorted frame keys, as the built census does.
+  - Walked both ways on the built tree (`entries-order.mjs`, the conversions alone), `Object.keys` order gives the
+    census's counts exactly in every set: 178,286, 45,511, 244,854 and 331,491 entries of a player's. Sorted order
+    gives the built ones: 178,277, 45,510, 244,838 and 331,453.
+  - 1,113 games' punishes start on another frame in the one order than in the other, and in 63 an entry splits. In walk
+    312 of the second set, sorted order makes one entry of 4 hits from frame −11; `Object.keys` order makes one of 3
+    there and one of 1 at frame 3.
+  - The 64 are right by both readings: the wrong counts agree to the entry.
+  - Running the combos beside the conversions changes no entry: 178,277 and 45,510 alone and with the combos
+    (`entries-mode.mjs`).
+- *The cost.* `time-cost.mjs` computes the conversions, combos and KOs on cached frames, as `computeDoublesStats` runs
+  them, with the entries' reading on and off.
+  - The method: the two arms alternate, and each run is on a fresh frames object, so the stale table is built afresh.
+    Single process, below-normal priority, the machine not checked quiet.
+  - Over the second set's first 20 doubles games, nine rounds: a median of 1.55 s on against 1.37 s off. That is 14%
+    more, about 9 ms a game (`time-cost-20x9.txt`). A first run of three rounds over 10 games gave 1.155
+    (`time-cost.txt`).
+  - The page was not timed.
 
 ## 8. What the sources say that this project does not yet use
 

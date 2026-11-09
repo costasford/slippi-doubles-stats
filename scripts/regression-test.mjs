@@ -26,6 +26,12 @@
 // overall field, every conversion's move count and opening type, and the
 // lengths. Anything this file does not compare is somewhere the next
 // divergence can hide.
+//
+// And since 9 Nov 2026 every conversion's and every combo's move entries, each
+// one's moveId: the doubles entries began reading the landing's move then
+// (src/doublesKnockouts.mjs, entryMoveOf), and nothing here had compared a move
+// id, so singles' parity in them rested on the code's two-player branch alone
+// (found by that change's review).
 
 import { SlippiGame } from "@slippi/slippi-js/node";
 import assert from "node:assert/strict";
@@ -83,6 +89,21 @@ for (const file of files) {
     checks.push([`conversion ${locator} moves.length`, c.moves.length, m.moves.length]);
     checks.push([`conversion ${locator} openingType`, c.openingType, m.openingType]);
     checks.push([`conversion ${locator} didKill`, c.didKill, m.didKill]);
+    c.moves.forEach((mv, i) => checks.push([`conversion ${locator} moves[${i}].moveId`, mv.moveId, m.moves[i]?.moveId]));
+  }
+
+  // Every combo the same way, its move count and each entry's move: in doubles an entry's move is read off the landing
+  // since 9 Nov 2026 (src/doublesKnockouts.mjs, entryMoveOf), and singles is to keep upstream's lastAttackLanded.
+  const myCombos = new Map(ours.combos.map((c) => [`${c.playerIndex}:${c.startFrame}`, c]));
+  for (const c of official.combos) {
+    const locator = `${c.playerIndex}:${c.startFrame}`;
+    const m = myCombos.get(locator);
+    if (!m) {
+      checks.push([`combo ${locator} exists`, true, false]);
+      continue;
+    }
+    checks.push([`combo ${locator} moves.length`, c.moves.length, m.moves.length]);
+    c.moves.forEach((mv, i) => checks.push([`combo ${locator} moves[${i}].moveId`, mv.moveId, m.moves[i]?.moveId]));
   }
 
   // Every field of the overall block, not a chosen few.

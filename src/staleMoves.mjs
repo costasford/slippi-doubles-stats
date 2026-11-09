@@ -2148,7 +2148,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
      * beside its own push, where it writes one (CLAUDE.md, "`lastAttackLanded` moves on a landing, but not on every
      * one"), so a push this table makes as the game made it carries that move; where it reads the landing wrong it does
      * not -- an attacker clanked into ReboundStop on the frame its hit lands is booked as move id 1, and a Sheik's
-     * needle lying still can be booked for a throw's release (src/doublesKnockouts.mjs, killMoveOf, which reads this)
+     * needle lying still can be booked for a throw's release (src/doublesKnockouts.mjs, landingMoveOf, which reads this
+     * for a KO's move, killMoveOf, and since 9 Nov 2026 for a doubles punish's and combo's move entry, entryMoveOf)
      * *-- passed over since 8 Nov 2026 where it was listed the frame before (stillNeedle, above; SDS_NO_STILL_NEEDLE=1
      * restores it): the four KOs it cost, a release and three trades, book their own moves*.
      * Building it as far as the frame asked walks every frame before it, so asked for a late frame of a game whose

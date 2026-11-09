@@ -8152,7 +8152,8 @@ const staleMoves = createStaleMoves(resolveAttacker);
  * resolves, so the hit is booked to whom the table credited it -- lastHitBy, or this resolver on a broken hit; two Fox
  * Blaster shots on one frame are booked to each shot's owner whatever either says (blasterPairOn). An Ice Climbers
  * attacker's pushes, Popo's and Nana's, are booked under their one index. Read by the KOs for the killing hit's move
- * (src/doublesKnockouts.mjs, killMoveOf); no attribution rule reads it.
+ * (src/doublesKnockouts.mjs, killMoveOf) and, since 9 Nov 2026, by a doubles punish's and combo's move entries
+ * (entryMoveOf), both through landingMoveOf; no attribution rule reads it.
  */
 export function bookedMove(frames, frameNumber, victimIndex, attackerIndex, playerIndices, characterByIndex) {
   const booked = staleMoves.bookedOn(frames, frameNumber, playerIndices, characterByIndex, victimIndex);
@@ -8166,7 +8167,8 @@ export function bookedMove(frames, frameNumber, victimIndex, attackerIndex, play
  * (its first owner among the players: the fighter whose move made it, or for a common item the first to hold it; null
  * where the table made no record), or null where the table is being built. The table's projectile pick decides the landing (staleMoves.landingsOf), whether or not it pushed for it: a
  * thrown item pushes nothing and is booked all the same. Read by the KOs for a reflected projectile's move and an item's
- * label (src/doublesKnockouts.mjs); no attribution rule reads it.
+ * label (src/doublesKnockouts.mjs), and since 9 Nov 2026 for a doubles punish's and combo's move entry landed by a
+ * reflected projectile (entryMoveOf, through landingMoveOf's reflectorMoveOf); no attribution rule reads it.
  */
 export function landedItems(frames, frameNumber, victimIndex, attackerIndex, playerIndices, characterByIndex) {
   const out = [];
