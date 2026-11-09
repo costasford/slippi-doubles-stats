@@ -5074,7 +5074,10 @@ frame 2 and its timer reads 58 of its 60 there; why is not traced. *Not every hi
 2e, "The older replays' open hits, read — the other thirty-three shipped", `din-explosion-count`): two of an owner's
 later hits land on the explosion's second and fourth listed frames, 20220529T203807 f10203 at age 1 and 20220529T210922
 f3430 at age 3, each 11 at 0.91 (`.cache/debug/build-C-din.txt`); what keeps the hitbox out is not read, and the
-explosion is read on its first four listed frames, a bound read off the hits (`DIN_HITBOX_LAST`).*
+explosion is read on its first four listed frames, a bound read off the hits (`DIN_HITBOX_LAST`).* *Both read since
+(9 Nov 2026; 2e, "Din's Fire's explosion window, read off its clock — checked, not built"): the script runs twice on the
+frame the explosion is made, and its waits count from 0, so its hitbox is out on its first four listed frames exactly,
+the bound the game's.*
 
 **Built:** `new->0` as the explosion's signature, its cap 13. Measured (`SDS_EXPERIMENTS=din-explosion`,
 `.cache/full-bde` against `.cache/full-tjd`, each changed answer re-run under each change alone): f4901 fixed, three
@@ -16342,7 +16345,9 @@ was first listed each comes later by however long the bomb stood frozen.
 
 **A lead, not checked:** 2d's "Din's Fire's explosion, as its own signature" says "its script makes the hitbox on its
 frame 2 and its timer reads 58 of its 60 there; why is not traced". The same subtract-first would run a command at the
-walk's frame 2 in the item's first Anim.
+walk's frame 2 in the item's first Anim. *Checked since (9 Nov 2026; "Din's Fire's explosion window, read off its
+clock — checked, not built", below): the subtract-first, with the explosion's script advanced twice on the frame it is
+made and its waits counted from 0, it having no animation.*
 
 ### A landing booked to a fighter in a pull is their item's — shipped
 
@@ -16390,6 +16395,50 @@ open. Made the default.
 
 **Not read.** 20221217T205920 f5027: what landed the 6.00, with the Peach in her pull, unfrozen, and nothing of hers
 within 60 units.
+
+### Din's Fire's explosion window, read off its clock — checked, not built
+
+*9 Nov 2026, the lead written down under "A Link's and Young Link's bomb's explosion window", above.* Two things 2d's
+"Din's Fire's explosion, as its own signature" left open:
+- why the explosion's hit lands on its first listed frame, though its script makes the hitbox at the walk's frame 2 and
+  its timer reads 58 of 60 there;
+- what keeps the hitbox out to its fourth listed frame, where the rule reads it (`DIN_HITBOX_LAST`, a bound read off
+  the hits).
+
+Both are now read. Nothing is built: the bound is right.
+
+**Read off the decomp** (doldecomp/melee master 2f8eab8):
+- **The explosion's creation** (`it_802C46C4`, `it/kinds/itzeldadinfireexplode.c`):
+  1. It enters state 0, which runs the script once.
+  2. It sets the lifetimer to 60 (`it_80275158`).
+  3. It advances the script by hand (`Item_802694CC`) and runs the state's Anim, which lowers the lifetimer
+     (`it_80273130`).
+- **The flame makes the explosion in its own Anim, where its timer runs out.** The explosion's own Anim runs on that
+  frame too. The lifetimer says so: 58 on the first listing, two below 60.
+- **Its waits are `Command_02`'s**, timer = N − the item's animation frame (`lb/lbcommand.c`; `it_802799E4`). Its state
+  description has no animation: its anim, matanim and shape-anim pointers are all 0 (`PlZd.dat` article 1, description
+  0, `.cache/debug/din-window/read-desc-words.mjs`). `lbGetJObjCurrFrame` (`lb/lb_00B0.c`) returns 0 with no animation
+  object, so "until frame 2" and "until frame 4" are waits of 2 and 4.
+- **Stepped with the subtract-first:**
+  1. Entry leaves 2.
+  2. The hand-run advance leaves 1.
+  3. The explosion's own Anim that frame reaches 0, makes the 25 and waits 4.
+  4. Then one an Anim: 3, 2, 1, and at 0 it clears every hitbox.
+
+  So the hitbox is out for the collisions of the frames whose listing shows a lifetimer of 58 down to 55.
+
+**Off the replays:**
+- **Every Din's Fire explosion of the Zelda games** (`.cache/debug/din-window/timers.mjs`, 27 over both collections):
+  first listed at 58, the flame at 1 the frame before. Its timer falls one a frame (58 to 53), its own hits included,
+  so it is never frozen, and 58 to 55 are its first four listed frames, ages 0 to 3.
+- **Every hit the record names** (`.cache/debug/din-window/census.mjs`, 3,083 Zelda and Sheik games with a record, 105
+  explosions, 36 hits, each the victim's attack instance on the hit frame being the explosion's own): 31 at age 0
+  (timer 58), 3 at age 1 (57) and 2 at age 3 (55). All are inside the clock's window and inside `DIN_HITBOX_LAST`'s,
+  which are the same four frames.
+
+**Superseded where it stands:** the code comment's "the pillar's reading of the interpreter … puts on the explosion's
+first two listed frames". That reading's `Command_02` counted an advancing frame. Whether the PK Fire pillar's
+descriptions carry an animation, which would make that reading right for the pillar, is not checked here.
 
 ## 3. Structural audit — 17 findings, triaged by measurement
 
