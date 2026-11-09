@@ -35,9 +35,11 @@
 // attacker is reconstructed (resolveAttacker) for the last hit the victim took
 // before they died, and the KO goes to whoever really landed it.
 
-import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations } from "@slippi/slippi-js";
-import { resolveAttacker, bookedMove } from "./resolveAttacker.mjs";
+import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations, characters } from "@slippi/slippi-js";
+import { resolveAttacker, bookedMove, landedItems } from "./resolveAttacker.mjs";
 import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
+import { moveIdOf } from "./staleMoves.mjs";
+import { selectIdOnFrame } from "./replayFlags.mjs";
 
 const { getDeathDirection } = animations;
 
@@ -125,7 +127,8 @@ const NO_MOVE = 1; // FtMoveId_Default -- "Miscellaneous" upstream, not an attac
  *   selfDestruct: boolean, deathAnimation: number | undefined,
  *   direction: "up" | "down" | "left" | "right" | undefined,
  *   percent: number | undefined, moveId: number | null,
- *   killMoveFrame: number | null }[]}
+ *   killMoveFrame: number | null,
+ *   moveLabel: { kind: "item", itemType: number } | { kind: "grab-release" } | null }[]}
  *
  * killMoveFrame is the last damaging hit before the death whether or not a move
  * could be named from it, so the two nulls stay distinguishable: no frame means
@@ -133,7 +136,15 @@ const NO_MOVE = 1; // FtMoveId_Default -- "Miscellaneous" upstream, not an attac
  * was a hit that could not be named — see creditFor. Where the game's own credit
  * names the killer, the frame can be older than the lookback: the stock's last
  * hit (lastHitThisStock); so no frame there means the stock's last damaging hit
- * put the victim in no hitstun, or nothing hit them this stock.
+ * put the victim in no hitstun, or nothing hit them this stock. *In doubles since
+ * 8 Nov 2026, where the credit names the killer and no hit of his was found, the
+ * frame is the stock's last damaging hit where that caused no hitstun and the
+ * killer landed it (lastLandingThisStock); so no frame there means nothing damaged
+ * them this stock, or the last thing that did was not the killer's.*
+ *
+ * moveLabel, in doubles, says what the killing hit was where it names no move (a
+ * null moveId with a frame): an item of the killer's, by its kind (the decomp's
+ * It_Kind number, the replay's item type), or a grab release (killLabelOf).
  */
 export function computeKnockouts(frames, frameKeys, settings) {
   const playerIndices = settings.players.map((p) => p.playerIndex);
@@ -163,6 +174,7 @@ export function computeKnockouts(frames, frameKeys, settings) {
         percent: before?.percent,
         moveId: credit.moveId,
         killMoveFrame: credit.hitFrame,
+        moveLabel: credit.moveLabel ?? null,
       });
     }
   }
@@ -244,6 +256,27 @@ function lastHitThisStock(frames, deathFrame, victimIndex) {
   }
 }
 
+// The stock's last landing that caused no hitstun, where it is the last thing that damaged the victim this stock:
+// walked back as lastHitThisStock walks, the glass's point passed over, it is the last damaging frame -- returned only
+// where that hit left the victim in no damage, grabbed or command-grabbed state (isHitFrame false), else null. Read in
+// doubles, for a KO the game's own credit names a killer for, to name the move where the killer landed it (creditFor).
+// A Fox's laser, a Mario's cape or a Dr. Mario's sheet, a Tornado's first hit: each leaves a victim already free of
+// hitstun in the state they were in, so killingHitFrame and lastHitThisStock pass it over. On the 14 read it wrote the
+// victim's lastHitBy on 11 (on 3 it already named the killer), turned their instanceHitBy on all 14, and turned the
+// killer's lastAttackLanded on 12 (it stood at the same move on 2, where the stale table's push names it). Read over the native-record games (8 Nov 2026; OUTSTANDING.md
+// 7a, "The KO move's last cases, read"): 14 KOs with no move frame were such a hit, 60-249 frames before the death, and
+// 10 more had one after somebody else's hitstun hit; naming it matched the record's move on every one read.
+// SDS_NO_KILL_NO_HITSTUN=1 turns it off.
+function lastLandingThisStock(frames, deathFrame, victimIndex) {
+  for (let k = deathFrame - 1; ; k--) {
+    const post = frames[k]?.players[victimIndex]?.post;
+    const before = frames[k - 1]?.players[victimIndex]?.post;
+    if (!post || !before || isDyingState(post.actionStateId) || isDyingState(before.actionStateId)) return null;
+    if (!damagedOn(post, before) || isMagnifyingGlassTick(post, before, { frames, frameNumber: k, playerIndex: victimIndex })) continue;
+    return isHitFrame(post, before) ? null : k;
+  }
+}
+
 // The slot the game reads at the death, and where it is empty, the hit that
 // really killed them.
 //
@@ -271,10 +304,26 @@ function lastHitThisStock(frames, deathFrame, victimIndex) {
 // native-record games it was the other way round -- after the last hitstun hit, somebody else's, the credited killer
 // landed a hit that caused no hitstun (a Fox laser on six, a Mario cape or a Dr. Mario sheet on four), rewriting
 // lastHitBy; killingHitFrame passes over it, since it left the victim in no damage state. The held-victim reading is not
-// what any of the ten shows. The move left null is the owner's call, not built.*
+// what any of the ten shows. The move left null is the owner's call, not built.* *Built since, at the owner's word
+// (8 Nov 2026): in doubles that later landing names the move (lastLandingThisStock).*
+// The frame the victim's dying run began, the death frame or before it. A singles KO is counted where the stock falls
+// (lostStock), and a star or up KO falls 94 or 131 frames after the dying state began; killingHitFrame and the stock
+// walks stop at the first frame before the death the victim is dying (their guards since 7 Nov 2026), so walked from
+// the stock's fall they found nothing. Found by the review of 8 Nov 2026 on the second set's singles games (walks 245
+// and 248: the last hit the killer's own, 13.16 to 17.00 into a damage state, named with SDS_NO_KILL_LOOKBACK_GUARDS=1);
+// measured in OUTSTANDING.md 7a, "The KO move's last cases, built". A doubles KO is counted as the dying state begins
+// (didDie), so there it is the death frame. SDS_NO_KILL_DYING_START=1 walks from the death frame again.
+function dyingRunStart(frames, deathFrame, victimIndex) {
+  if (process.env.SDS_NO_KILL_DYING_START === "1") return deathFrame;
+  let start = deathFrame;
+  while (isDyingState(frames[start - 1]?.players[victimIndex]?.post?.actionStateId)) start--;
+  return start;
+}
+
 function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIndex) {
   const INVALID = 6;
-  const hitFrame = killingHitFrame(frames, deathFrame, victimIndex);
+  const walkFrom = dyingRunStart(frames, deathFrame, victimIndex);
+  const hitFrame = killingHitFrame(frames, walkFrom, victimIndex);
   const attributed = hitFrame === null ? null : resolveAttacker(frames[hitFrame], victimIndex, playerIndices, characterByIndex, frames, hitFrame);
   const lander = attributed && attributed.index != null && attributed.index !== victimIndex ? attributed.index : null;
 
@@ -291,7 +340,7 @@ function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIn
   let moveFrame = hitFrame;
   let moveLander = lander;
   if (hitFrame === null && credited && killerIndex !== null && process.env.SDS_NO_KILL_HIT_WHOLE_STOCK !== "1") {
-    const older = lastHitThisStock(frames, deathFrame, victimIndex);
+    const older = lastHitThisStock(frames, walkFrom, victimIndex);
     if (older !== null) {
       const resolved = resolveAttacker(frames[older], victimIndex, playerIndices, characterByIndex, frames, older);
       moveFrame = older;
@@ -299,8 +348,117 @@ function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIn
     }
   }
 
+  // In doubles, where the game's credit names the killer and no hit of his names the move -- none found, or the last
+  // hitstun hit somebody else's -- a later landing of his that caused no hitstun, the last thing that damaged the victim
+  // this stock, is the killing hit the move is named off (lastLandingThisStock). Not where his own hitstun hit is found:
+  // the first build took the later landing there too, and over the native-record games renamed 17 KOs the killer's
+  // smash, tilt or aerial had named -- a forward smash to the laser that tagged the falling victim -- which the owner's
+  // choice (8 Nov 2026, KOs naming no move) did not take in (.cache/debug/ko-census/net-native-main.txt, net-2026-10.txt).
+  const doubles = playerIndices.length > 2;
+  if (doubles && credited && killerIndex !== null && (moveFrame === null || moveLander !== killerIndex) && process.env.SDS_NO_KILL_NO_HITSTUN !== "1") {
+    const last = lastLandingThisStock(frames, walkFrom, victimIndex);
+    if (last !== null && (moveFrame === null || last > moveFrame)) {
+      const resolved = resolveAttacker(frames[last], victimIndex, playerIndices, characterByIndex, frames, last);
+      if (resolved?.index === killerIndex) {
+        moveFrame = last;
+        moveLander = killerIndex;
+      }
+    }
+  }
+
   const landed = killerIndex !== null && killerIndex === moveLander ? killMoveOf(frames, moveFrame, victimIndex, killerIndex, playerIndices, characterByIndex) : null;
-  return { killerIndex, hitFrame: moveFrame, moveId: landed == null || landed === NO_MOVE ? null : landed };
+  const moveId = landed == null || landed === NO_MOVE ? null : landed;
+  const labelled = doubles && moveId === null && moveFrame !== null && killerIndex !== null && killerIndex === moveLander && process.env.SDS_NO_KILL_LABELS !== "1";
+  const moveLabel = labelled ? killLabelOf(frames, moveFrame, victimIndex, killerIndex, playerIndices, characterByIndex) : null;
+  return { killerIndex, hitFrame: moveFrame, moveId, moveLabel };
+}
+
+// The character a fighter is on a frame (a Zelda or Sheik transforms), by name, for moveIdOf.
+function characterNameOn(post, picked) {
+  return characters.getCharacterInfo(selectIdOnFrame(post, picked))?.name ?? null;
+}
+
+// How far back from the hit a reflected projectile is walked to the frame it came into its reflector's hands. A bound,
+// not a measurement: the five reflections read changed hands 27-47 frames before the hit, and a held item can be kept
+// indefinitely (a held turnip runs no life timer, itpeachturnip.c at doldecomp master 2f8eab8), so a hold longer than
+// the bound names nothing -- the KO falls to the field, the stale push and the label.
+const REFLECT_LOOKBACK = 600;
+
+// The frame an item listed as the killer's on frame t came into his hands from another player -- walked back while it
+// is listed as his, to a frame it is listed under another player -- or null: his since it was first listed (his own, or
+// a common item he took up first), or still his at the bound.
+function handOff(frames, spawnId, t, killer, playerIndices) {
+  let handed = null;
+  for (let u = t; u >= t - REFLECT_LOOKBACK - 1; u--) {
+    const listed = (frames[u]?.items ?? []).find((it) => it?.spawnId === spawnId);
+    if (!listed) return null;
+    if (listed.owner !== killer) return playerIndices.includes(listed.owner) ? handed : null;
+    handed = u;
+  }
+  return null;
+}
+
+// The move of the reflector whose reflected projectile landed the killing hit, or null. A Shine's or a cape's
+// reflection moves the item's owner to the reflector (Item_80269F14, where the item's xDCC_flag.b1 is clear; a Mewtwo's
+// Shadow Ball keeps its owner, and an item that keeps its owner names nothing here) and re-stamps its attack-stats instance -- the one the record carries -- but never its stale
+// identity, the maker's move id and instance it took at spawn (Item_80269F14 and it_8027B070, doldecomp master 2f8eab8),
+// so the reflector's lastAttackLanded and the stale table's push both name the maker's move: a Samus's charge shot sent
+// back by a Fox's Reflector showed as his "Neutral B", a missile as his "Side B" (OUTSTANDING.md 7a, "The KO move's
+// last cases, read"). Named here instead is the reflector's own move: his state on the frame the item came into his
+// hands, read off an item of his the table booked as landing on the victim on k whose spawn record names another maker
+// (landedItems). A state of move id 1 there -- an item caught or picked up -- names nothing, and the item is labelled
+// (killLabelOf). SDS_NO_KILL_REFLECTOR=1 turns it off.
+function reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
+  // Only an item of the killer's listed beside the hit that came into his hands from another player, read off its own
+  // listings (handOff): landedItems builds the stale table as far as k, which a KO the field names would otherwise
+  // never need (the page's cost, OUTSTANDING.md 7a, "The cost"). The review of 8 Nov 2026 found the first pre-check --
+  // any item of the killer's listed -- building the whole table on a Young Link's KO whose arrows lay about.
+  const handedAt = new Map();
+  for (const t of [k, k - 1]) {
+    for (const it of frames[t]?.items ?? []) {
+      if (it?.spawnId == null || it.owner !== killerIndex || handedAt.has(it.spawnId)) continue;
+      handedAt.set(it.spawnId, handOff(frames, it.spawnId, t, killerIndex, playerIndices));
+    }
+  }
+  if (![...handedAt.values()].some((h) => h !== null)) return null;
+  const items = landedItems(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex);
+  for (const item of items ?? []) {
+    if (item.maker == null || item.maker === killerIndex) continue;
+    const handed = handedAt.get(item.spawnId) ?? null;
+    if (handed === null) continue;
+    const post = frames[handed]?.players?.[killerIndex]?.post;
+    const move = post ? moveIdOf(characterNameOn(post, characterByIndex.get(killerIndex)), post.actionStateId) : null;
+    if (move != null && move !== NO_MOVE) return move;
+  }
+  return null;
+}
+
+// The grab's states from the catch to the pummel, Catch to CatchAttack (212-217; 212 and 214 the catch itself, which
+// the release reading met on the frame a victim was caught): a holder hit in one lets go, the release booked under his
+// attack id (ftCo_800DCFD4, ftColl_8007891C; doldecomp master 2f8eab8), move id 1 in all but the pummel.
+const CATCH_HOLD_STATES = new Set([212, 213, 214, 215, 216, 217]);
+
+// What the killing hit was where it names no move (the game's own move id 1), in doubles: an item of the killer's the
+// table booked as landing on the victim on k -- a turnip, a Bob-omb, a Beam Sword thrown or dropped -- by its kind; or
+// a grab release, the killer holding on k-1 and hit on k, the release's own figure landing on the victim. Read over the
+// native-record games (8 Nov 2026; OUTSTANDING.md 7a, "The KO move's last cases, read"): of 25 such KOs, 15 items and
+// 10 releases; as built, 24 are labelled -- the second set's walk 142 f4429, a Young Link's bomb 25.71 from the victim
+// on k-1, past the pick's PROJECTILE_RADIUS of 25, is booked by the table as his jump's move 1 and goes unlabelled (the
+// review of 8 Nov 2026). The release is read first, and a pummel's hit (217) carries its own move id, so it names Pummel
+// before a label is asked. Slippi Launcher's own wording for a killing punish with no moves is "Grab Release". Null where neither
+// reads. SDS_NO_KILL_LABELS=1 turns it off.
+function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
+  // The release first: the stale table's pick books an item of the holder's beside the victim whatever its state, and a
+  // holder hit out of a hold is never frozen afresh, so the pick runs for him (the review of 8 Nov 2026, on frames with
+  // a turnip laid beside a real release; no real case read). Popo's posts and Nana's, who grabs on her own.
+  for (const group of ["players", "followers"]) {
+    const was = frames[k - 1]?.[group]?.[killerIndex]?.post;
+    const now = frames[k]?.[group]?.[killerIndex]?.post;
+    if (was && now && CATCH_HOLD_STATES.has(was.actionStateId) && hitDamage(now, was) > 0) return { kind: "grab-release" };
+  }
+  const items = landedItems(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex);
+  if (items?.length) return { kind: "item", itemType: items[0].typeId };
+  return null;
 }
 
 // The move of the killing hit, landed by the killer on the victim on frame k.
@@ -312,6 +470,7 @@ function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIn
 // on a landing, but not on every one"). The game writes the field beside its push of the hit's move into the
 // attacker's stale table (ftColl_800763C0), a push the rebuilt table makes too wherever it reads the landing right
 // (src/staleMoves.mjs). So in doubles the move is read in order:
+//   - since 8 Nov 2026, a reflected projectile's reflector's own move, where the killer landed one (reflectorMoveOf);
 //   - lastAttackLanded where it turned on k: the game wrote it on a landing that frame. An Ice Climbers killer's two
 //     fields are each read, Popo's and Nana's (followers), and the one that turned is taken where only one did --
 //     Popo hit out of a throw on the frame Nana's forward smash lands shows his throw nowhere, Nana's field the smash;
@@ -336,6 +495,11 @@ function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIn
 function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
   const field = frames[k]?.players[killerIndex]?.post?.lastAttackLanded;
   if (playerIndices.length <= 2 || process.env.SDS_NO_KILL_MOVE_BOOKED === "1") return field;
+  // A reflected projectile's KO, ahead of the field, which turned to the maker's move on four of the five read.
+  if (process.env.SDS_NO_KILL_REFLECTOR !== "1") {
+    const reflected = reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex);
+    if (reflected !== null) return reflected;
+  }
   const turned = [];
   for (const group of ["players", "followers"]) {
     const now = frames[k]?.[group]?.[killerIndex]?.post?.lastAttackLanded;

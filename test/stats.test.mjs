@@ -75,9 +75,10 @@ test("blank killing hit does not inherit an older raw attacker", () => {
   // percent is read off the last frame they were alive, which is 10 and not the
   // 10 on the death frame by luck -- Melee does not zero percent until the
   // respawn. There is a damaging hit to find at frame 1, so killMoveFrame names
-  // it, but nobody is on that frame to have landed it, so no move is named.
+  // it, but nobody is on that frame to have landed it, so no move is named, and
+  // with no killer no label either (moveLabel, since 8 Nov 2026).
   assert.deepEqual(computeKnockouts(frames, [0, 1, 2], settings), [
-    { frame: 2, victimIndex: 3, killerIndex: null, selfDestruct: true, deathAnimation: 0, direction: "down", percent: 10, moveId: null, killMoveFrame: 1 },
+    { frame: 2, victimIndex: 3, killerIndex: null, selfDestruct: true, deathAnimation: 0, direction: "down", percent: 10, moveId: null, killMoveFrame: 1, moveLabel: null },
   ]);
 });
 

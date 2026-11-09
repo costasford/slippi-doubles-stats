@@ -73,12 +73,17 @@ export interface Kill {
   teammate: boolean;
   /** src/'s move id, as computeKnockouts names it; null where it names none. The page shows `move`; the build check compares this. */
   moveId: number | null;
+  /** The move's name; where src/ names no move, its label's (an item's name, "Grab release"), or null. */
   move: string | null;
+  /** src/'s label for a killing hit that names no move, as computeKnockouts gives it; the build check compares this. */
+  moveLabel: { kind: "item"; itemType: number } | { kind: "grab-release" } | null;
   /**
-   * Why there is no move where there is a killer: "no-hit" -- no hit or grab that left the victim
-   * damaged or held can be tied to the KO: none in the five seconds before it, and the stock's last
-   * hit was none, or caused no hitstun (a laser, say); "unnamed" -- the last hit was somebody else's,
-   * or the killer's last attack names no move.
+   * Why there is no move where there is a killer. In doubles: "no-hit" -- nothing that damaged the victim this stock can
+   * be tied to the killer: nothing did, or the last thing that did was somebody else's; "unnamed" -- the last hit was
+   * somebody else's, or the killer's last attack names no move and no item of his nor a grab release could be read for
+   * it. In singles, where neither reading runs: "no-hit" -- no hit or grab that left the victim damaged or held in the
+   * five seconds before, and the stock's last hit was none or caused no hitstun; "unnamed" -- the last hit was somebody
+   * else's, or the killer's last attack names no move.
    */
   moveNote: "no-hit" | "unnamed" | null;
   direction: Direction | null;

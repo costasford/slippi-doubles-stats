@@ -64,7 +64,7 @@ for (const name of fs.readdirSync(fixtures).filter((f) => f.endsWith(".slp"))) {
       check(mine.count === theirs.count && mine.total === theirs.total && (mine.ratio ?? null) === (theirs.ratio ?? null), `${name} P${o.playerIndex}: a ratio`);
   }
   check(report.kills.length === stats.knockouts.length, `${name}: kill count`);
-  stats.knockouts.forEach((k, i) => check(report.kills[i]?.victim === k.victimIndex && report.kills[i]?.killer === k.killerIndex && report.kills[i]?.frame === k.frame && report.kills[i]?.moveId === (k.moveId ?? null), `${name}: kill ${i}`));
+  stats.knockouts.forEach((k, i) => check(report.kills[i]?.victim === k.victimIndex && report.kills[i]?.killer === k.killerIndex && report.kills[i]?.frame === k.frame && report.kills[i]?.moveId === (k.moveId ?? null) && JSON.stringify(report.kills[i]?.moveLabel ?? null) === JSON.stringify(k.moveLabel ?? null), `${name}: kill ${i}`));
   check(report.punishes.length === stats.conversions.length, `${name}: punish count`);
   const keys = new Set(report.punishes.map((p) => p.key));
   stats.conversions.forEach((c) => check(keys.has(`${c.playerIndex}:${c.startFrame}`), `${name}: punish ${c.playerIndex}:${c.startFrame}`));

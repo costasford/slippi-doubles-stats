@@ -4,6 +4,7 @@
 import { characters, moves, stages, frameToGameTimer, TimerType } from "@slippi/slippi-js";
 import moveIdData from "@sds/data/move-ids.json";
 import type { Direction, GameReport, Kill, Player, PlayerStats, Punish, PunishMove, Ratio } from "./report";
+import { itemName } from "./lib/itemNames";
 
 // The parts of slippi-js's and src/'s shapes read here. src/ is plain JS, so these are written out
 // rather than inferred; each is checked against a real game's output (.cache/debug/web/, 7 Nov 2026).
@@ -35,6 +36,8 @@ interface RawMetadata {
 }
 interface RawMove {
   playerIndex: number | null;
+  /** The frame the entry's first hit landed on. */
+  frame?: number;
   moveId: number | null;
   hitCount: number;
   damage: number;
@@ -61,6 +64,7 @@ interface RawKnockout {
   percent?: number;
   moveId: number | null;
   killMoveFrame: number | null;
+  moveLabel?: Kill["moveLabel"];
 }
 interface RawOverall {
   playerIndex: number;
@@ -234,6 +238,28 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
   const killingPunish = new Map<string, string>();
   for (const c of stats.conversions) if (c.didKill && c.endFrame != null) killingPunish.set(`${c.playerIndex}:${c.endFrame}`, punishKey(c.playerIndex, c.startFrame));
 
+  // src/'s label for a killing hit that names no move (computeKnockouts' moveLabel): an item by its kind, or a release.
+  const labelName = (label: Kill["moveLabel"] | undefined): string | null =>
+    !label ? null : label.kind === "item" ? itemName(label.itemType) : "Grab release";
+  // The killing hit's own entry in its punish -- the killer's, its first hit on the KO's move frame, found wherever it
+  // sits (a glass tick after it is an entry of nobody's) -- shows the KO's move or label, so that the punish and the
+  // kills table say the same of one hit. The entry
+  // reads the killer's lastAttackLanded as it stands (src/doublesConversionComputer.mjs), which the KO's reading passes
+  // over where it names a move the field does not show: an item's or a release's move id 1, a reflected projectile's
+  // maker's id, a field the game left standing (src/doublesKnockouts.mjs, killMoveOf).
+  for (const k of stats.knockouts) {
+    if (k.killerIndex == null || k.killMoveFrame == null || (k.moveId == null && !k.moveLabel)) continue;
+    const key = killingPunish.get(`${k.victimIndex}:${k.frame}`);
+    const punish = key ? punishes.find((p) => p.key === key) : undefined;
+    const rawMoves = key ? (stats.conversions.find((c) => punishKey(c.playerIndex, c.startFrame) === key)?.moves ?? []) : [];
+    const at = rawMoves.findIndex((m) => m.playerIndex === k.killerIndex && m.frame === k.killMoveFrame);
+    const raw = at >= 0 ? rawMoves[at] : undefined;
+    const last = at >= 0 ? punish?.moves[at] : undefined;
+    if (!last || !raw || raw.moveId === k.moveId) continue;
+    last.move = k.moveId != null ? moveName(k.moveId, true) : (labelName(k.moveLabel) ?? last.move);
+    last.moveFull = k.moveId != null ? moveName(k.moveId, false) : (labelName(k.moveLabel) ?? last.moveFull);
+  }
+
   const kills: Kill[] = stats.knockouts.map((k) => ({
     key: `${k.victimIndex}:${k.frame}`,
     frame: k.frame,
@@ -242,8 +268,9 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
     killer: k.killerIndex,
     teammate: sameTeam(k.killerIndex, k.victimIndex),
     moveId: k.moveId ?? null,
-    move: k.moveId != null ? moveName(k.moveId, false) : null,
-    moveNote: k.killerIndex == null || k.moveId != null ? null : k.killMoveFrame == null ? "no-hit" : "unnamed",
+    move: k.moveId != null ? moveName(k.moveId, false) : labelName(k.moveLabel),
+    moveLabel: k.moveLabel ?? null,
+    moveNote: k.killerIndex == null || k.moveId != null || k.moveLabel ? null : k.killMoveFrame == null ? "no-hit" : "unnamed",
     direction: k.direction ?? null,
     percent: k.percent ?? null,
     punishKey: killingPunish.get(`${k.victimIndex}:${k.frame}`) ?? null,

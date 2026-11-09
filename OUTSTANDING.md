@@ -67,6 +67,13 @@
 > special for it. Passed over, the KO move is right on 65,286 of the 65,293, nothing it had right turning wrong; over
 > every scored set 708 answers moved between rules, the same player each, and nothing turned wrong or open.*
 >
+> *And the KO move's last cases since (8 Nov 2026; 7a, "The KO move's last cases, read" and "... built"): every wrong or
+> unnamed KO traced to what the game does, and the three readings the owner chose built — a credited killer's last
+> landing that caused no hitstun names the move, a reflected projectile its reflector's, and an item or a grab release
+> is labelled. Over every doubles game with a record, in the page's own two regimes, the KO move is right on 65,388 with
+> 1 wrong (from 65,287 and 6), 125 KOs labelled, no killer changed; and a singles star or up KO, which had named no move
+> since the 7 Nov guards, names it again (72 of the second set's singles KOs).*
+>
 > *And the Bob-omb since (8 Nov 2026; 2e, "A fighter hit by their own Bob-omb — shipped"; arm bob1): its explosion
 > read off the disc, a 25, staled as a Link's bomb is. The Peach's own Bob-omb is answered right, and nothing else in
 > any set changed. The self kind stands at 282 of 282 right, so every scored hit of every kind in every set is right
@@ -17573,6 +17580,9 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   re-run at the tree with the needle guard and the bomb release merged (`.cache/debug/needle-pick/netnow-*.txt`):
   65,286 right and 7 wrong, by 1,075 wrong to right and 8 nothing to right, none right to wrong and none to another
   wrong — run 2's figures but for the four needle KOs, right now; the bomb release moved no KO's move.*
+  *And since (8 Nov 2026; "The KO move's last cases, built", below), in the page's own regimes — a regenerated-record
+  game read on its original frames — and with the truth's character the one on the frame: 65,287 right and 6 wrong
+  before the three readings, 65,388 and 1 after.*
 - *Nothing else moves*: `computeDoublesStats` run on and off, every leaf of its output compared, over 91 doubles games
   (every 30th of the second set, every 60th of the main collection, older replays without a record among them;
   `.cache/debug/kill-move/same-otherwise.mjs`): 23 KOs' move ids differ and nothing else. The table is built further
@@ -17639,16 +17649,22 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   step too fresh — inferred, not measured on the factors. The KO reads the field past it. Not built.
 - *Popo hit out of a throw as Nana's forward smash lands*: the table books Popo's throw, off the frame before, for a
   hit the record gives Nana (5 KOs, `climber-five.mjs`) — a push it makes wrong, as above. The KO reads Nana's field
-  past it. Not built in the table.
+  past it. Not built in the table. *And in a second shape (8 Nov 2026; "The KO move's last cases, built"): walk 2945
+  f5191, both climbers' fields turning on the hit's frame (Popo's to 56, Nana's to 10), so the KO falls to the table's
+  push, which books Popo's throw — the one KO the move is wrong on now.*
 - *A reflected projectile's KO* is named by the projectile's own move, neutral B — as the game writes the field, which
   turned to 18 on the frame for walk 715's Mario and walk 888's Fox — where the record's instance, stamped again by the
   reflector, names the reflector's state: a cape, a reflector (`probe.mjs`'s samples, walks 715, 888, 1365). Counted
   wrong above, before and after alike. Which the page should show is a question of meaning, left as the game writes it.
   *Read since (8 Nov 2026; "The KO move's last cases, read", below): the field and the stale table name the maker's
   move id, which a reflection never changes, and the page shows it under the reflector — "Neutral B", "Side B" — a
-  move he never used; a reading that names the reflector's move holds on all five.*
+  move he never used; a reading that names the reflector's move holds on all five.* *Built since, at the owner's word
+  ("The KO move's last cases, built", below): the reflector's move is named, the five right.*
 - *Seven KOs whose stock's last hit is older than the lookback and is not named*: the record names the killer on the
-  hit's frame and the resolver another (`v3-*.txt`, "unnamed -> unnamed, ... record=killer"). Not read.
+  hit's frame and the resolver another (`v3-*.txt`, "unnamed -> unnamed, ... record=killer"). Not read. *None is left
+  (8 Nov 2026): the census at 281b05c (`.cache/debug/ko-census/out-*.txt`) finds 132 unnamed KOs whose record names the
+  killer over every game with a record, and the resolver names the killer on all 132 — the v3 seven were not read one
+  by one, so what took them is not known.*
 - *The page's figures beside Slippi Launcher's.* Inputs per minute divides by the whole game as upstream does, though a
   doubles player's inputs are counted only on frames that carry their pre-frame — 3.5% of the game had none on average
   over 52 games of the second set, up to 31%, read as time out of stocks on the fixture and not checked over the sample
@@ -17728,7 +17744,76 @@ So on 24 KOs no move is named for a hit the game recorded as the killer's last l
 reflections name the maker's move id under the reflector, and the 25 move-1 hits go unlabelled. These are three
 questions of meaning for the owner, each a reading the frames support. And the page's tooltip for an unnamed KO
 says no hit landed "in the five seconds before", dropping the limit `web/src/report.ts` puts on "hit" (one that left
-the victim damaged or held): misleading on the 14.
+the victim damaged or held): misleading on the 14. *Settled since, at the owner's word, as recommended, and built,
+the tooltip corrected: "The KO move's last cases, built", below.*
+
+**The KO move's last cases, built** (8 Nov 2026, at the owner's word: all three readings above, as recommended). In
+`src/doublesKnockouts.mjs`, doubles only, each behind its own switch:
+
+- *A credited killer's last landing that caused no hitstun names the move* (`lastLandingThisStock`,
+  `SDS_NO_KILL_NO_HITSTUN=1`). The rule applies where the game's credit names the killer and no hit of his names the
+  move — none found, or the last hitstun hit somebody else's. The stock's last damaging hit is then the move's frame
+  where it caused no hitstun and the resolver says the killer landed it.
+  - The first build took the later landing where the killer's own hitstun hit had been found too. It renamed 17 KOs that
+    were already named — a forward smash to the laser that tagged the falling victim — which the owner's choice, of KOs
+    naming no move, did not take in (`net-native-main.txt`, `net-2026-10.txt`). It is restricted since.
+- *A reflected projectile names its reflector's move* (`reflectorMoveOf`, asked first in `killMoveOf`;
+  `SDS_NO_KILL_REFLECTOR=1`). The killer must have an item the stale table booked as landing on the victim on the hit's
+  frame (`landedItems` in `src/resolveAttacker.mjs`, over `staleMoves.landingsOf` and `spawnOf`), one that came into his
+  hands from another player (`handOff`, read off its own listings, so a KO whose killer's items were always his builds
+  no table). The move named is his state's on the frame it did. A state of move id 1 there — a catch or a pickup — names
+  nothing.
+- *A label where no move is named* (`killLabelOf`, `moveLabel` on each KO; `SDS_NO_KILL_LABELS=1`). It labels a grab
+  release, read first and for Popo or Nana: the killer in a grab state (212-217) on k-1 and hurt on k. Failing that, it
+  labels an item of the killer's the table booked as landing, by its kind. The page names the kind
+  (`web/src/lib/itemNames.ts`, the decomp's It_Kind numbers) and shows "Grab release". The killing hit's own entry in
+  its punish shows the KO's move or label (`web/src/buildReport.ts`). It is found wherever it sits, so a glass tick
+  after it does not hide it (walk 1306 f1744).
+
+*Measured* (`.cache/debug/ko-census/net-labels.mjs`, `net2-*.txt`). Every doubles game with a record was run with the
+three readings off and on, on the same frames, 5,620 games and 68,720 KOs; the code is the snapshot in `net2-tree.diff`.
+A native-record game is read with its record, as the page reads a new replay. A regenerated-record game is read on its
+original frames, as the page reads an older replay, with its truth off the record grafted afterwards. The truth is the
+record's move, the state's character the one on that frame: `census.mjs` read the settings' character, and so called
+walk 1200's Din's Fire — a Sheik who had become Zelda — wrong.
+- *What changed.* 5 wrong to right: the reflections, now Down B for a Fox's or Falco's Reflector, Side B for a cape or a
+  sheet. 49 KOs that had no move frame now name the record's move, and so do 47 whose last hitstun hit was somebody
+  else's. 125 KOs are labelled: 78 items (71 turnips, 4 Link bombs, 2 Beam Swords, a Bob-omb) and 47 grab releases.
+  Every label the record can score matches it; the 10 it cannot are releases on the frame of the catch, where the record
+  names nobody.
+- *What did not.* No killer changed. Nothing right turned wrong. One KO past a sidecar's trust boundary changed,
+  unscored: walk 1036 f3220, 18 to 19, a reflection under a cape.
+- *The KO move overall.* Right on 65,388 of the KOs this regime scores, with 1 wrong: walk 2945 f5191, an Ice Climbers
+  KO. Both climbers' fields turned on the hit's frame, Popo's to his down throw (56) and Nana's to her forward smash
+  (10); the stale table booked Popo's throw onto the victim, whose `instanceHitBy` is Nana's (the open item "Popo hit
+  out of a throw as Nana's forward smash lands", above, in a second shape). Before the readings, 65,287 right and 6
+  wrong.
+- *Nothing else moves.* `computeDoublesStats` was run off and on over every 15th doubles game of the second set, parsed
+  from the replay (`same-otherwise.mjs`): 85,229 leaves outside the KOs, none different.
+
+*The review* (a workflow: four lenses, each finding put to a skeptic; `.cache/debug/ko-census/review/`). 27 findings, 26
+standing, every one fixed before the net above. The ones that changed answers or cost:
+- `npm test` failed on the new field.
+- The reflection walk took its 600-frame bound for the hand-off frame. It names nothing past the bound now; the bound is
+  a guess, the five read handing off 27-47 frames before the hit.
+- A grab release could be labelled as an item lying beside the victim (no real case). The release is read first now.
+- A Nana's release went unlabelled.
+- The first pre-check built the whole table for any KO whose killer had an item listed. A Young Link's arrows lying
+  about did it on second-set walk 147, about 300 ms spent inside the build.
+- The killing-hit join was blocked by a glass tick.
+- The tooltips claimed the doubles readings in singles.
+
+It also found one older defect, in singles, built here too:
+- *A singles star or up KO named no move since the lookback's guards of 7 Nov* (`dyingRunStart`,
+  `SDS_NO_KILL_DYING_START=1`). A singles KO is counted where the stock falls, 94 or 131 frames after the dying state
+  began, and the guards stop the walks at the first dying frame. The walks start where the dying run began now.
+  - Netted off and on over the second set's 32 singles games, which carry the record, parsed from the replay
+    (`singles-net-now.txt`): 72 KOs went from no move to the record's move, none to another; 192 of the 201 are right.
+  - A doubles KO is counted as the dying state begins, so nothing changes there.
+- *Left.* Second-set walk 142 f4429's Young Link bomb, 25.71 units from the victim on k-1, past the pick's 25, is booked
+  by the table as his jump's move 1, so it goes unlabelled; the page says "not named". The punish list's other entries
+  still read the killer's `lastAttackLanded` as it stands (`src/doublesConversionComputer.mjs`), the field the KO's move
+  stopped reading on 8 Nov: only the killing hit's entry is joined to the KO's reading.
 
 ## 8. What the sources say that this project does not yet use
 

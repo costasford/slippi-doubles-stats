@@ -8156,6 +8156,31 @@ export function bookedMove(frames, frameNumber, victimIndex, attackerIndex, play
   const move = booked?.find((b) => b.attacker === attackerIndex && b.moveId != null && b.moveId !== 1)?.moveId;
   return move ?? null;
 }
+
+/**
+ * The items of `attackerIndex`'s the stale table booked as landing on `victimIndex` on this frame -- each listed with
+ * that owner on the frame or the one before -- as [{ spawnId, typeId, maker }], `maker` the owner its spawn record keeps
+ * (its first owner among the players: the fighter whose move made it, or for a common item the first to hold it; null
+ * where the table made no record), or null where the table is being built. The table's projectile pick decides the landing (staleMoves.landingsOf), whether or not it pushed for it: a
+ * thrown item pushes nothing and is booked all the same. Read by the KOs for a reflected projectile's move and an item's
+ * label (src/doublesKnockouts.mjs); no attribution rule reads it.
+ */
+export function landedItems(frames, frameNumber, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const out = [];
+  const seen = new Set();
+  for (const t of [frameNumber, frameNumber - 1]) {
+    for (const item of frames[t]?.items ?? []) {
+      if (item?.spawnId == null || item.owner !== attackerIndex || seen.has(item.spawnId)) continue;
+      seen.add(item.spawnId);
+      const at = staleMoves.landingsOf(frames, frameNumber + 1, playerIndices, characterByIndex, item.spawnId, victimIndex);
+      if (at == null) return null;
+      if (!at.includes(frameNumber)) continue;
+      const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+      out.push({ spawnId: item.spawnId, typeId: item.typeId, maker: spawn?.owner ?? null });
+    }
+  }
+  return out;
+}
 const EXACT_DAMAGE_TOLERANCE = 0.011;
 const SMASH_CHARGE_BOUND = 1.4;
 const SMASH_MOVE_IDS = [10, 11, 12];

@@ -5,17 +5,33 @@ import { PlayerTag } from "./PlayerTag";
 
 const ARROWS: Record<Direction, string> = { up: "↑", down: "↓", left: "←", right: "→" };
 
-function KillMove({ kill }: { kill: Kill }) {
+// What a KO with no move names, said as src/doublesKnockouts.mjs reads it: in doubles a credited killer's last landing
+// that caused no hitstun names the move, and an item or a grab release is labelled; in singles neither is read.
+function KillMove({ kill, doubles }: { kill: Kill; doubles: boolean }) {
   if (kill.killer == null) return <span className="muted">{DASH}</span>;
   if (kill.move) return <>{kill.move}</>;
   if (kill.moveNote === "no-hit")
     return (
-      <span className="muted" title="The game credits this KO, but no hit or grab on the victim can be tied to it: none in the five seconds before, and the stock's last hit caused no hitstun, or there was none.">
+      <span
+        className="muted"
+        title={
+          doubles
+            ? "The game credits this KO, but nothing that damaged the victim this stock can be tied to the killer: nothing did, or the last thing that did was somebody else's."
+            : "The game credits this KO, but no hit or grab on the victim can be tied to it: none in the five seconds before, and the stock's last hit caused no hitstun, or there was none."
+        }
+      >
         no hit found
       </span>
     );
   return (
-    <span className="muted" title="The last hit on the victim was somebody else's, or the killer's last attack names no move.">
+    <span
+      className="muted"
+      title={
+        doubles
+          ? "The last hit on the victim was somebody else's, or the killer's last attack names no move, and no item of his nor a grab release could be read for it."
+          : "The last hit on the victim was somebody else's, or the killer's last attack names no move."
+      }
+    >
       not named
     </span>
   );
@@ -66,7 +82,7 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
                     )}
                   </td>
                   <td>
-                    <KillMove kill={kill} />
+                    <KillMove kill={kill} doubles={report.players.length > 2} />
                   </td>
                   <td className="num">{truncPercent(kill.percent)}</td>
                   <td>{kill.direction ? <span title={kill.direction}>{ARROWS[kill.direction]}</span> : DASH}</td>
