@@ -634,7 +634,10 @@ const pullPick = () => process.env.SDS_NO_PULL_PICK !== "1";
 // hit frame, so one made at the first's contact landed and was spent inside the frame (Logic107_DmgDealt), inferred from
 // the record and the decomp, and the pick took the listed first, at its own Neutral B (OUTSTANDING.md 7a, "The KO
 // reading's residue in the entries, read", T5). The entries read the game's write since (landingMoveOf,
-// src/doublesKnockouts.mjs); the push is the table's, and moves factors, so it is the next item's.*
+// src/doublesKnockouts.mjs); the push is the table's, and moves factors, so it is the next item's.* *Built since (10 Nov
+// 2026) for a jolt's second article alone, T5 (joltSpawnIdentity, below): the lookback stands for every other item, one
+// its fighter's move made, which can first show after he has left the move. The two made and spent inside the frame
+// are not read.*
 const SPAWN_LOOKBACK = 5;
 const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
 // A candidate change run without being made the default, named in SDS_EXPERIMENTS (comma separated); off unless named.
@@ -894,6 +897,41 @@ const KOOPA_FLAME_ITEM = 100;
 // SDS_NO_STALE_FLAME_LIFE=1 turns it off.
 const FLAME_HITBOX_LIFETIME = 20;
 const staleFlameLife = () => process.env.SDS_NO_STALE_FLAME_LIFE !== "1";
+// The table's misreadings the punish entries met (read 9 Nov 2026, OUTSTANDING.md 7a, "The KO reading's residue in the
+// entries, read", T1-T6; built 10 Nov 2026, 7a, "The stale table's misreadings the entries met, built: T1-T6"), each at
+// its site below, each the default with its SDS_NO_* switch. Measured as experiments, arm t2 (the six on) against t0 (the
+// defaults at 2afc95c) over every scored set: nothing turned wrong or open anywhere; 1,474 answers moved between rules,
+// the same player each, all but three onto exact damage (those three read in 7a: a fixed push exposing a table error it
+// had cancelled, and a game whose table is wrong either way) -- T4 1,346, T2 40, T1 32, T5 30, T3 26, T6 none, no two
+// moving the same answer; the table's factor gave the game's damage on 110,011 of 110,450 native-record hits from 109,931
+// (scripts/probe-stale-misses.mjs; T4's 80, none lost); and the punish and combo entries' wrong went 436 to 409, none
+// broken, every KO the same (.cache/debug/table-fix/).
+const nanaRelease = () => process.env.SDS_NO_NANA_RELEASE !== "1";
+const holderSharedFreeze = () => process.env.SDS_NO_HOLDER_SHARED_FREEZE !== "1";
+const pickDeadItem = () => process.env.SDS_NO_PICK_DEAD_ITEM !== "1";
+const reboundSwingPush = () => process.env.SDS_NO_REBOUND_SWING_PUSH !== "1";
+const joltSpawnIdentity = () => process.env.SDS_NO_JOLT_SPAWN_IDENTITY !== "1";
+const pummelEndRelease = () => process.env.SDS_NO_PUMMEL_END_RELEASE !== "1";
+// T3 (pickDeadItem): the projectile pick passes over a Sheik's Vanish 14 or more frames into its timer (its one hitbox
+// made on frame 0 and cleared on 14, PlSk.dat article 2; its timer 80 as first listed -- resolveAttacker's
+// VANISH_HITBOX_FRAMES and VANISH_TIMER). Tried with it and dropped (arm t1, 10 Nov 2026): a Peach's turnip listed on
+// both frames and not in state 1 on the hit frame, as every turnip that hits goes to state 1 (itPeachTurnip_Logic56_
+// DmgDealt, as resolveAttacker's turnip signatures read it) -- but 20220615T220132 (walk 4512) f10010's turnip landed,
+// the record naming its own instance (3121), and stood in state 2 on the hit frame and after; the pick passed it over
+// for the pull Peach stood in, which makes no hitbox, and three of her later hits left exact damage for move timing
+// (.cache/debug/table-fix/list-switch.mjs, trace-diff.mjs). The signatures' own count allowed for it: 386 of 388 at 2 to 1.
+// Alone, as built, it moved 26 answers, all onto exact damage.
+const VANISH_ITEM = 85;
+const VANISH_TIMER_START = 80;
+const VANISH_HITBOX_FRAMES = 14;
+// T5 (joltSpawnIdentity): a Thunder Jolt's second article (It_Kind_Pikachu_TJolt_Air 90, Pichu's 92, Kirby's copies
+// 148 and 150; it/forward.h) is spawned on the first's contact with a stage line, its owner the parent
+// (itPikachutjoltground_UnkMotion0_Coll to it_802B4224), so it takes his identity on that frame: no lookback. Alone it
+// moved 30 answers, all onto exact damage.
+const JOLT_SECOND_ARTICLES = new Set([90, 92, 148, 150]);
+// T2 (holderSharedFreeze) and T6 (pummelEndRelease): the grab's states from the catch to the pummel, and the pummel.
+const CATCH_HOLD = [212, 217];
+const PUMMEL_STATE = 217;
 // A Samus bomb's hit, read by the hitbox that landed it. Its touch (4, PlSs.dat article 0, description 0) is one hitbox
 // with one hit list through its states 0-2 and its bounces: each of those states is entered keeping its hitboxes
 // (Item_80268E5C with 0x11, ITEM_HIT_PRESERVE; it/kinds/itsamusbomb.c and it/item.c at 79b13a3), and a bounce re-makes
@@ -1105,7 +1143,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       const nana = madeByNana(game, frame, item, j);
       const byFrame = game.sims.get(`${nana ? "followers" : "players"}${item.owner}`)?.byFrame;
       let owner = byFrame?.get(j);
-      for (let back = 1; owner && owner.moveId === 1 && back <= SPAWN_LOOKBACK; back++) {
+      // A jolt's second article takes its owner's identity on the frame it is made (T5, joltSpawnIdentity, above).
+      const madeOnContact = joltSpawnIdentity() && JOLT_SECOND_ARTICLES.has(item.typeId);
+      for (let back = 1; owner && owner.moveId === 1 && !madeOnContact && back <= SPAWN_LOOKBACK; back++) {
         const earlier = byFrame.get(j - back);
         if (earlier && earlier.moveId !== 1) owner = earlier;
       }
@@ -1344,6 +1384,13 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               // Nor a Samus missile gone off on the frame before, which has none either (samusExplodeBooking, above).
               // An item first listed on this frame is read at its state now, which says nothing of its hitbox then.
               if (samusExplodeBooking() && item.typeId === SAMUS_MISSILE_ITEM && previous.has(item.spawnId) && SAMUS_MISSILE_EXPLODED_STATES.has(item.state)) return;
+              // Nor a Vanish past its hitbox's 14 frames (T3, pickDeadItem, above; SDS_NO_PICK_DEAD_ITEM=1 turns it off).
+              // Its age is the hit frame's: a copy off the frame before is a listing younger, its timer falling 1 on every
+              // listed frame (the review of 10 Nov 2026, which found the first form reading the frame before's age, so a
+              // Vanish aged 14 on the hit frame stood; corrected, two picks over 3,091 Sheik and Zelda games change, each
+              // to a younger Vanish of the same up special, and no answer, entry or KO moves:
+              // .cache/debug/table-fix/variant-trace.mjs, final-net-fix.mjs, run-fix.mjs).
+              if (pickDeadItem() && item.typeId === VANISH_ITEM && item.expirationTimer != null && VANISH_TIMER_START - item.expirationTimer + (previous.has(item.spawnId) ? 1 : 0) >= VANISH_HITBOX_FRAMES) return;
               if (staleFlameLife() && item.typeId === KOOPA_FLAME_ITEM) {
                 const spawned = game.spawns.get(item.spawnId)?.frame;
                 if (spawned != null && j - spawned > FLAME_HITBOX_LIFETIME) return;
@@ -1379,8 +1426,31 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // below, so a Nana's throw letting go of the fighter she threw is no release, nor her throw's hitbox landing on
           // another fighter as she alone froze a fresh landing, and with no freeze on either side the frame pushes nothing
           // -- twelve punish entries (eleven releases, one bystander) named Popo's field where the record names her throw
-          // (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read", T1).*
-          const throwRelease = (THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING)) || cargoRelease;
+          // (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read", T1).* *Built since (10 Nov 2026) for her
+          // releases, T1 below: eleven of the twelve fixed, read off the moves they change (7a, "The stale table's
+          // misreadings the entries met, built: T1-T6").*
+          // T1, a Nana's release (nanaRelease; SDS_NO_NANA_RELEASE=1 turns it off): where Nana alone of the two was in a
+          // throw on the frame before, the thrown fighter's damage is her release, pushed under her throw's move and
+          // instance on the frame before. Alone it moved 32 answers, all onto exact damage but 20221206T153217 f7852's
+          // (walk 157), whose table fits neither way (7a, there); the record names her instance at each release read.
+          // Not where Popo shows a landing of his own on the frame, his field or his count moving: a hit of his on the
+          // fighter she throws is his, not her release (the review of 10 Nov 2026: 20220327T003635, walk 3067, f4026,
+          // Popo's jab on the fighter Nana threw, the record naming his instance, which the first form pushed as her
+          // forward throw six frames before her release). A landing of his on someone else beside her release passes it
+          // over too, and pushes nothing, as before T1. Guarded, one frame over the 115 Ice Climbers games changes, that
+          // one, and no answer, entry or KO moves (.cache/debug/table-fix/variant-trace.mjs, final-net-fix.mjs,
+          // run-fix.mjs).
+          const popoNow = attacker !== null ? frame.players[attacker]?.post : null;
+          const popoWas = attacker !== null ? prev.players[attacker]?.post : null;
+          const popoLanded = !!popoNow && !!popoWas && (popoNow.lastAttackLanded !== popoWas.lastAttackLanded || popoNow.currentComboCount !== popoWas.currentComboCount);
+          const nanaThrew =
+            nanaRelease() &&
+            THROWN.includes(before.actionStateId) &&
+            attacker !== null &&
+            inRange(prev.followers?.[attacker]?.post?.actionStateId ?? -1, THROWING) &&
+            !inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING) &&
+            !popoLanded;
+          const throwRelease = (THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING)) || cargoRelease || nanaThrew;
           const note = (what) => trace?.({ frame: j, victim: v, group, attacker, damage: hitDamage(post, before), what });
           // A shooter mid-move, facing the victim and close enough for what they
           // fired on this frame to have hit on it (see FIRING_MOVES).
@@ -1410,7 +1480,36 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               continue;
             }
           }
-          const attackerFroze = frozeFresh(attacker);
+          let attackerFroze = frozeFresh(attacker);
+          // T2, a holder's shared freeze (holderSharedFreeze; SDS_NO_HOLDER_SHARED_FREEZE=1 turns it off): an Ice Climbers'
+          // Popo frozen afresh in a hold (212-217) as the fighter he holds is hurt, with no pummel hitbox of his out -- not
+          // in CatchAttack (217), or in it outside its hit window (getPummelHitFrame's, the counter wrapped by its loop, as
+          // resolveAttacker's soleFreezePassesHolder reads it) -- and his lastAttackLanded and currentComboCount both
+          // standing, froze with the fighter he holds, the holder's shared freeze (ftCo_8008EC90), and landed nothing: the
+          // hit is read as Nana's, her item's or her own, not as the move he holds in. The window is the test: the field
+          // and the count standing do not show no landing alone, a pummel landing after his last victim was cleared
+          // rewriting the same 52 and setting the count to the 1 it stood at (20221206T160416 f6784, a pummel and a puff on
+          // one frame, which a field-only form, measured first, read as Nana's alone: thirteen hits after such frames left
+          // exact damage). Alone, as built, it moved 40 answers, all onto exact damage but 20210225T145012 f3756 and f3900
+          // (walk 2966), where the push it makes at f3544 is the one the record names and the two fitted only beside a
+          // spurious push it had cancelled (7a, "The stale table's misreadings the entries met, built: T1-T6").
+          const holderNow = frame.players[attacker]?.post;
+          const holderWas = prev.players[attacker]?.post;
+          const pummelWindow = holderNow?.actionStateId === PUMMEL_STATE ? getPummelHitFrame(game.sims.get(`players${attacker}`)?.byFrame.get(j)?.name) : null;
+          const pummelLoop = pummelWindow?.totalFrames ? (holderNow.actionStateCounter ?? 0) % pummelWindow.totalFrames : null;
+          const pummelOut = holderNow?.actionStateId === PUMMEL_STATE && (pummelLoop === null || (pummelLoop >= pummelWindow.start && pummelLoop <= pummelWindow.end));
+          const holderShared =
+            holderSharedFreeze() &&
+            attackerFroze &&
+            !!prev.followers?.[attacker]?.post &&
+            inRange(holderWas?.actionStateId ?? -1, CATCH_HOLD) &&
+            inRange(before.actionStateId, CAPTURED[0]) &&
+            !pummelOut &&
+            holderNow?.lastAttackLanded === holderWas?.lastAttackLanded &&
+            holderNow?.currentComboCount === holderWas?.currentComboCount;
+          // Where it holds and no item of Nana's is in reach and her own entry is move 1, nothing is pushed (`at` stays
+          // null below); not seen in the 115 Ice Climbers games of the two collections (the review of 10 Nov 2026).
+          if (holderShared) attackerFroze = false;
           // An attacker frozen by a hit on a shield, which pushes nothing (ftColl_80076CBC), as a projectile of theirs
           // lands on a victim out of their swing's reach: the push is the projectile's, not the move they froze in.
           // 20260805T204047 f9960: a Falco's Shine hit a Ganondorf's shield 6.8 units off, both freezing 5, as a laser
@@ -1714,11 +1813,28 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             // after 23), her field turning 52 to 1, the record's instance on none of her posts -- where this pushes the
             // pummel's 52 (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read", T6). The two Sheiks'
             // pummel releases the phantom branch's note above records turning to 1 may be the same shape; their counters
-            // are not read.*
+            // are not read.* *Built since (10 Nov 2026), T6 below, read off the holder's field turning to 1 on the
+            // release frame rather than off his counter.*
             if (stalePushes() && CAPTURED.some((range) => inRange(before.actionStateId, range))) {
               const then = game.sims.get(`players${attacker}`)?.byFrame.get(j - 1);
-              if (then) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
-              note(then ? `a captured fighter's release, captor state ${then.state} move ${then.moveId} instance ${then.instance}` : "a captured fighter's release, no state");
+              // T6, a pummel's last frame (pummelEndRelease; SDS_NO_PUMMEL_END_RELEASE=1 turns it off): where the holder,
+              // in a hold on the frame before, wrote move id 1 to his field on this frame -- the attack id the game wrote
+              // for the release, CatchWait's -- the release pushes nothing (plStale skips attack id 1), whatever state he
+              // stood in the frame before. It moves no answer, no factor and no entry, and is kept as what the game does:
+              // the push it takes away was the pummel's own 52 under the pummel's own instance, which its landing had
+              // pushed already, so the queue dropped it as a repeat (walk 858 f7945 and walk 1747 f7474 hold the same
+              // queue either way); what it changes is the booking, 52 to nothing, which the landing reader's turn to move
+              // 1 reads ahead of (7a, "The stale table's misreadings the entries met, built: T1-T6").
+              const holdNow = frame.players[attacker]?.post;
+              const holdWas = prev.players[attacker]?.post;
+              const releasedAsOne =
+                pummelEndRelease() &&
+                inRange(holdWas?.actionStateId ?? -1, CATCH_HOLD) &&
+                holdNow?.lastAttackLanded === 1 &&
+                holdWas?.lastAttackLanded != null &&
+                holdWas.lastAttackLanded !== 1;
+              if (then && !releasedAsOne) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
+              note(then ? `a captured fighter's release, captor state ${then.state} move ${then.moveId} instance ${then.instance}${releasedAsOne ? " (released as move 1: nothing pushed)" : ""}` : "a captured fighter's release, no state");
               continue;
             }
             note("no freeze on either side, no projectile");
@@ -1733,7 +1849,17 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // pushed (20260629T230026 f2874).
           const knockedNow = stalePushes() && !!attackerNow && !!attackerBefore && inRange(attackerNow.actionStateId, DAMAGE_STATES) && !inRange(attackerBefore.actionStateId, DAMAGE_STATES);
           const hitNow = !!attackerNow && !!attackerBefore && (hitDamage(attackerNow, attackerBefore) > 0 || knockedNow);
-          let at = game.sims.get(`players${attacker}`)?.byFrame.get(throwRelease || hitNow ? j - 1 : j);
+          // T4, the rebound's swing (reboundSwingPush; SDS_NO_REBOUND_SWING_PUSH=1 turns it off): an attacker entering
+          // ReboundStop or Rebound on this frame clanked as his hit landed; the landing is the swing's, his state on the
+          // frame before, not the rebound's move id 1, which pushes nothing -- inferred from his field and the record
+          // naming the swing (killMoveOf's 45 KOs; the entries' six), the push itself not observed. The game's damage
+          // bears it out: alone it moved 1,346 answers, all onto exact damage, and gave the table's factor the damage on
+          // 80 native-record hits more, losing none (7a, "The stale table's misreadings the entries met, built: T1-T6").
+          const reboundNow =
+            reboundSwingPush() && !!attackerNow && !!attackerBefore && REBOUND_STATES.includes(attackerNow.actionStateId) && !REBOUND_STATES.includes(attackerBefore.actionStateId);
+          let at = holderShared ? null : game.sims.get(`players${attacker}`)?.byFrame.get(throwRelease || hitNow || reboundNow ? j - 1 : j);
+          // A Nana's release (T1, above) is hers, off her own state on the frame before.
+          if (nanaThrew) at = game.sims.get(`followers${attacker}`)?.byFrame.get(j - 1) ?? at;
           // Or Nana's: her own hit, she frozen afresh and unhurt and Popo not, on this frame; or, Popo in no attack, the
           // move she is in (climberInstances, above).
           // Her freeze is her own hit's only outside a shield's, a hit's and a rebound's, as resolveAttacker's
@@ -2182,7 +2308,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
      * restores it): the four KOs it cost, a release and three trades, book their own moves*. *Since 9 Nov 2026 the reader
      * reads the clanked swing off the frame before where this books move id 1 for it (landingMoveOf's rebound reading),
      * and the table's other misreadings of a landing the entries met are recorded, not built (OUTSTANDING.md 7a, "The
-     * KO reading's residue in the entries, read", T1-T6).*
+     * KO reading's residue in the entries, read", T1-T6).* *Built since 10 Nov 2026 in the parts 7a's "The stale table's
+     * misreadings the entries met, built: T1-T6" names: with T4 (reboundSwingPush) the table books the clanked swing
+     * itself in the melee branch, so the reader's rebound reading should not fire -- inferred from the two tests' shapes,
+     * not measured; a move-1 booking from another branch beside a rebound would still reach it -- and the move id 1 above
+     * is what SDS_NO_REBOUND_SWING_PUSH=1 books.*
      * Building it as far as the frame asked walks every frame before it, so asked for a late frame of a game whose
      * table the resolver never needed -- one the attack-instance record answers -- it builds the whole table then.
      */
