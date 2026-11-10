@@ -2417,7 +2417,9 @@ function vanishLandedOnNobody(frames, frameNumber, item, victimIndex, playerIndi
 // A Vanish explosion landing at any age its hitbox is out (on by default; SDS_NO_VANISH_REACH=1 turns it off). Its one
 // hitbox -- 12, size 10.16, angle 90, growth 60, base 80, fire, weight-set 0 -- is made on its script's frame 0 and
 // cleared on 14 (read off the disc: scripts/read-item-scripts.mjs PlSk.dat 2:2, description 0), so a Vanish can land on
-// the 14 frames from the one it is first listed on -- that its first listing is its script's frame 0 is inferred, not
+// the ~~14~~ *13* frames from the one it is first listed on *(corrected 10 Nov 2026, the merge review of T1-T6: the
+// clear at the script's walk frame 14 runs in the item's 13th Anim; VANISH_HITBOX_FRAMES, below)* -- that its first
+// listing is its script's frame 0 is inferred, not
 // read off the item's code -- where the signature above reads it only as new, within ITEM_SIGNATURE_RADIUS of the feet.
 // What says it landed is its owner's record: lastAttackLanded turning to the up special's 20 on the frame
 // (ftColl_800763C0 beside the item's push, vanishLandedOnNobody above; Sheik's 355-360 carry no fighter hitbox in
@@ -2425,7 +2427,7 @@ function vanishLandedOnNobody(frames, frameNumber, item, victimIndex, playerIndi
 // VANISH_REACH of another fighter or Nana hurt on the frame, the owner and the victim aside, is refused: it can have
 // landed on them (the review of 30 Oct 2026; nobody else was hurt at f6824, f10046 or f10026, and 20220501T203015 f7182,
 // the investigation's one counterexample below, is refused so as well as by the exact fit). Read where the Vanish
-// listed on the frame is 0 to 13 frames past its first listing, within VANISH_REACH of the victim's feet on the frame,
+// listed on the frame is 0 to ~~13~~ *12* frames past its first listing, within VANISH_REACH of the victim's feet on the frame,
 // and the damage the Vanish's 12 at its owner's factor where it was made (staleMoves.factorAt at its spawn, an item's
 // hitbox staled as it is set, it_80272460), exactly. 20221203T002146 f6824, scored against lastHitBy: a Marth hanging on
 // the ledge took 11.04 (12 at 0.92), freezing 6, as the opposing Sheik's Vanish, first listed two frames before, stood
@@ -2449,15 +2451,23 @@ function vanishLandedOnNobody(frames, frameNumber, item, victimIndex, playerIndi
 // signature's reach -- the other 20220501T203015 f7182, 10.00 from another attacker beside a Vanish that had landed on
 // his teammate, which the exact fit refuses; the chain already right on all but the two above. Read by the item
 // signature and as a two-source split source (splitProjectileOptions). Not read: a Vanish on a held or thrown fighter,
-// halved; and an item frozen by its own landing, which holds its script's frame and so can keep its hitbox out past 13
-// listed frames (the review of 30 Oct 2026; how long an item freezes is not read here).
+// halved; and an item frozen by its own landing, which holds its script's frame and so can keep its hitbox out past ~~13~~
+// *12* listed frames (the review of 30 Oct 2026; how long an item freezes is not read here).
 // Measured by the harness, with build 2's thirty-two other readings on (.cache/full-b2 against .cache/full-b1d, the
 // second set's and the older replays' runs beside them, every changed answer re-run under each switch alone,
 // .cache/debug/attr-b2/join.txt): alone, 3 open hits answered (20220419T190810 f10046, 20221203T002146 f6824 and
 // 20230110T202014 f10026) and 63 right answers moved to another rule, the same player each (14 in the main collection,
 // 5 in the second set and 44 over the older replays); nothing turned wrong or open.
 const VANISH_REACH = 35;
-const VANISH_HITBOX_FRAMES = 14;
+const VANISH_HITBOX_FRAMES = 13;
+// ~~14~~ (superseded 10 Nov 2026, the merge review of T1-T6, its finding 9): the window above is one frame narrower
+// than written, 0 to 12 listings past the first, not 0 to 13 -- the clear at the script's walk frame 14 runs in the
+// item's 13th Anim, it_802799E4 subtracting before it runs; the 14 was the walk frame read as an age. The reading, its
+// census by the record and its net are at src/staleMoves.mjs's vanishHitboxFrames: as the experiment vanish-reach-13,
+// with the tip test's below and the table's, it moved no answer in any set. The default since 10 Nov 2026,
+// SDS_NO_VANISH_CLEAR_13=1 restoring the 14 here, in the tip test below and in the table. Read by vanishLanded and
+// tipHitboxCouldBeOut.
+const vanishHitboxFrames = () => (process.env.SDS_NO_VANISH_CLEAR_13 === "1" ? 14 : VANISH_HITBOX_FRAMES);
 const VANISH_DAMAGE = 12;
 const VANISH_SPLIT_BOX = { knockbackGrowth: 60, weightSetKnockback: 0, baseKnockback: 80, element: "fire" };
 /** A Vanish on this frame that landed, by its age and its owner's record (above): its damage as made, or null. */
@@ -2478,8 +2488,8 @@ function vanishLanded(frames, frameNumber, item, victimIndex, playerIndices, cha
   );
   if (hurtBeside) return null;
   let first = frameNumber;
-  while (first > frameNumber - VANISH_HITBOX_FRAMES && (frames[first - 1]?.items ?? []).some((it) => it.spawnId === item.spawnId)) first--;
-  if (frameNumber - first >= VANISH_HITBOX_FRAMES) return null;
+  while (first > frameNumber - vanishHitboxFrames() && (frames[first - 1]?.items ?? []).some((it) => it.spawnId === item.spawnId)) first--;
+  if (frameNumber - first >= vanishHitboxFrames()) return null;
   const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
   const f = staleMoves.factorAt(frames, spawn?.owner === item.owner ? spawn.frame : first, frameNumber, playerIndices, characterByIndex, item.owner, UP_B_MOVE_ID);
   return f == null ? null : Math.fround(VANISH_DAMAGE * f);
@@ -11970,7 +11980,8 @@ function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, c
 // rules after it answering -- the exact phantom rule where a fighter fits exactly, otherwise the item tip rule. It
 // credits nobody itself. 20230107T203602 f3410: a Fox in Firefox travel (356) froze 4 without damage on f3406, 24.4
 // units from the Sheik's Vanish (item 85, made on f3401 under her up special, standing in its state 0), his lastHitBy
-// turning to her, and 5.50 landed as the freeze ran out: the Vanish's 12 (its one hitbox, out on frames 0-13,
+// turning to her, and 5.50 landed as the freeze ran out: the Vanish's 12 (its one hitbox, out on frames ~~0-13~~ *0-12,
+// cleared in its 13th Anim (VANISH_HITBOX_FRAMES; corrected 10 Nov 2026)*,
 // PlSk.dat article 2, scripts/read-item-scripts.mjs) at her 0.96, its whole number 11 halved, an item's tip
 // (ftColl_80077C60); her lastAttackLanded turned 14 to 20 on that frame, her combo count at 1, as the half's booking
 // would write it (ftColl_8007BE3C, ftColl_80078998, ftColl_800763C0 at doldecomp/melee 598987c; the match inferred).
@@ -11993,7 +12004,8 @@ function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, c
 // review's two guards only narrow it, so they can change no answer but f3410's; with them, the same re-ask, and its
 // 40-game sample (.cache/debug/build4-S/item-pop.sh, item-rev-*.txt, 1 Nov 2026), changed f3410 alone again, its
 // Vanish at its timer's 76 and 75; and f3410 re-asked with that Vanish put 14 or 20 frames into its timer in scratch
-// (.cache/debug/rev4S-apply/dead-vanish.mjs) is the phantom rule's, at 13 the item tip rule's. It does not ask
+// (.cache/debug/rev4S-apply/dead-vanish.mjs) is the phantom rule's, at 13 the item tip rule's *(with the window at 13
+// since 10 Nov 2026, at 13 the phantom rule's as well -- inferred from the test, not re-run)*. It does not ask
 // whether the phantom's candidate could have made the half exactly -- here she could not -- so it lets an item's exact
 // figure overrule a fighter's range on that ground alone (the verifier's weakness). Measured with the other fifteen of
 // build 4 over every scored set (arm b4, 1 Nov 2026: .cache/full-b4, .cache/full-new-b4 and .cache/precision-*-b4.txt
@@ -12016,8 +12028,9 @@ const ZERO_KNOCKBACK_ITEMS = new Set([FOX_LASER_ITEM]);
 // over a needle not flying and the Vanish rules read its age; the stand-aside puts the loop's fits ahead of the phantom
 // rule, where before they were read only after it. So its pass also leaves out a Sheik's needle listed the frame before
 // out of its flying state, 0, the one with a hitbox (isStuckNeedle's correction) -- read on that copy, as exact damage's
-// suspects read it, one new on the frame kept -- and a Vanish 14 or more frames into its timer (VANISH_HITBOX_FRAMES:
-// its one hitbox made on frame 0 and cleared on 14, PlSk.dat article 2), read on its copy on the freeze's first frame
+// suspects read it, one new on the frame kept -- and a Vanish ~~14~~ *13* or more frames into its timer (VANISH_HITBOX_FRAMES:
+// its one hitbox made on frame 0 and cleared on ~~14~~ *walk frame 14, in its 13th Anim (corrected 10 Nov 2026, below)*,
+// PlSk.dat article 2), read on its copy on the freeze's first frame
 // where it is listed then: by its timer, as bombExplosionSpent reads a bomb, so a freeze that stops the item's clock
 // is counted. A Vanish is first listed with its timer at 80 -- 1,016 of 1,016 over the Sheik and Zelda games at walk
 // indices 1700-2000 of D:/Slippi/doubles, none standing still on a listed frame (.cache/debug/rev4S-apply/
@@ -12026,12 +12039,14 @@ const ZERO_KNOCKBACK_ITEMS = new Set([FOX_LASER_ITEM]);
 // 76 and 75 the frame before the freeze and on it, and the two other phantom answers beside a Vanish (20230104T204054
 // f9036, 20260629T190851 f10631) had no tip fit (the review's reading).
 const VANISH_TIMER = 80;
+// *Since 10 Nov 2026 (the merge review of T1-T6, its finding 9), a Vanish 13 or more into its timer, not 14: its hitbox
+// cleared in its 13th Anim (vanishHitboxFrames, above, which this test reads).*
 function tipHitboxCouldBeOut(frames, start, item) {
   if (ZERO_KNOCKBACK_ITEMS.has(item.typeId)) return false;
   if (item.typeId === SHEIK_NEEDLE_ITEM && item.state !== NEEDLE_FLYING_STATE && (frames[start - 1]?.items ?? []).some((it) => it.spawnId === item.spawnId)) return false;
   if (item.typeId === SHEIK_VANISH_ITEM) {
     const onStart = (frames[start]?.items ?? []).find((it) => it.spawnId === item.spawnId) ?? item;
-    if (onStart.expirationTimer != null && VANISH_TIMER - onStart.expirationTimer >= VANISH_HITBOX_FRAMES) return false;
+    if (onStart.expirationTimer != null && VANISH_TIMER - onStart.expirationTimer >= vanishHitboxFrames()) return false;
   }
   return true;
 }
