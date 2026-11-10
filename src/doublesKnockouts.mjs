@@ -495,7 +495,13 @@ function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, charact
 //     pushed move id 1. The table reads the attacker's state on the landing's frame, so an attacker who clanked into
 //     ReboundStop (237) on the frame its hit landed -- a smash or a tilt -- is booked as move id 1, which the table
 //     does not push, though the game did: on all 45 such KOs the probe read the field showed the record's move, and
-//     turned to it on 33 (.cache/debug/kill-move/probe.mjs; a push the table misses, not built). A phantom's half whose tipper is in
+//     turned to it on 33 (.cache/debug/kill-move/probe.mjs; a push the table misses, not built). *Built since 10 Nov
+//     2026 in the melee branch (T4, reboundSwingPush in src/staleMoves.mjs; SDS_NO_REBOUND_SWING_PUSH=1 restores the
+//     move-1 booking): the table pushes the swing under the attacker's state on the frame before. This is inferred from
+//     the field and the record naming the swing; the push itself is not observed. Whether every one of the 45 KOs now
+//     books the swing is not measured. T4 reads Popo alone, and a move-1 booking from the projectile pick or the phantom
+//     branch beside a rebound is not covered (OUTSTANDING.md 7a, "The stale table's misreadings the entries met, built:
+//     T1-T6").* A phantom's half whose tipper is in
 //     no attack as it lands falls here too.
 // *Since 9 Nov 2026 the KOs read landingMoveOf's five readings too (below): a phantom's tip, ahead of the field's last
 // step where no field turned and the table pushed nothing, for a half landing as the victim's freeze runs out (one inside
@@ -656,7 +662,14 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
     // field turned to 1, which the swing's own write would not give. *Since 10 Nov 2026 the table books the swing itself
     // (T4, reboundSwingPush in src/staleMoves.mjs), so this reading, which needs the table's booking of move 1, is left
     // for SDS_NO_REBOUND_SWING_PUSH=1 -- inferred from the two tests' shapes; with T4 on, the entries' net found no entry
-    // it changed (OUTSTANDING.md 7a, "The stale table's misreadings the entries met, built: T1-T6").*
+    // it changed (OUTSTANDING.md 7a, "The stale table's misreadings the entries met, built: T1-T6").* *Narrowed at the
+    // merge's review (10 Nov 2026): T4 books the swing in the table's melee branch only, so with T4 on this reading
+    // should fire only beside a move-1 booking from another branch -- the projectile pick's push of an item's spawn move
+    // 1 (`spawn.moveId`), or the phantom branch's `then`, the tipper's state where the victim's freeze began, pushed
+    // beside an item of his or under SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1 -- or under SDS_NO_REBOUND_SWING_PUSH=1. That is
+    // inferred from the tests' shapes and not measured: no net toggled SDS_NO_LANDING_REBOUND with T4 on. What the
+    // entries' net found is that T4 changed no scored entry, read off the moves the six changes make, not re-run switch
+    // by switch.*
     if (process.env.SDS_NO_LANDING_REBOUND !== "1" && !turnedToNoMove) {
       const swing = reboundSwingMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
       if (swing !== null) return swing;

@@ -901,7 +901,9 @@ const staleFlameLife = () => process.env.SDS_NO_STALE_FLAME_LIFE !== "1";
 // entries, read", T1-T6; built 10 Nov 2026, 7a, "The stale table's misreadings the entries met, built: T1-T6"), each at
 // its site below, each the default with its SDS_NO_* switch. Measured as experiments, arm t2 (the six on) against t0 (the
 // defaults at 2afc95c) over every scored set: nothing turned wrong or open anywhere; 1,474 answers moved between rules,
-// the same player each, all but three onto exact damage (those three read in 7a: a fixed push exposing a table error it
+// the same player each, ~~all but three onto exact damage~~ *1,468 onto exact damage and six off it, three hits each
+// counted in the sidecars and the older replays (corrected at the merge's review, 10 Nov 2026: 1,474 counts answers)*
+// (those three read in 7a: a fixed push exposing a table error it
 // had cancelled, and a game whose table is wrong either way) -- T4 1,346, T2 40, T1 32, T5 30, T3 26, T6 none, no two
 // moving the same answer; the table's factor gave the game's damage on 110,011 of 110,450 native-record hits from 109,931
 // (scripts/probe-stale-misses.mjs; T4's 80, none lost); and the punish and combo entries' wrong went 436 to 409, none
@@ -912,21 +914,50 @@ const pickDeadItem = () => process.env.SDS_NO_PICK_DEAD_ITEM !== "1";
 const reboundSwingPush = () => process.env.SDS_NO_REBOUND_SWING_PUSH !== "1";
 const joltSpawnIdentity = () => process.env.SDS_NO_JOLT_SPAWN_IDENTITY !== "1";
 const pummelEndRelease = () => process.env.SDS_NO_PUMMEL_END_RELEASE !== "1";
-// T3 (pickDeadItem): the projectile pick passes over a Sheik's Vanish 14 or more frames into its timer (its one hitbox
-// made on frame 0 and cleared on 14, PlSk.dat article 2; its timer 80 as first listed -- resolveAttacker's
-// VANISH_HITBOX_FRAMES and VANISH_TIMER). Tried with it and dropped (arm t1, 10 Nov 2026): a Peach's turnip listed on
+// T3 (pickDeadItem): the projectile pick passes over a Sheik's Vanish ~~14~~ *13 (vanishHitboxFrames, below; corrected
+// at the merge's review, 10 Nov 2026)* or more frames into its timer (its one hitbox made on frame 0 and ~~cleared on
+// 14~~ *cleared in its 13th Anim, below*, PlSk.dat article 2; its timer 80 as first listed -- resolveAttacker's
+// VANISH_HITBOX_FRAMES and VANISH_TIMER). Tried with it in arm t1 (9 Nov 2026) and dropped (10 Nov 2026; ~~"arm t1,
+// 10 Nov 2026"~~, corrected at the merge's review: arm t1 ran on 9 Nov): a Peach's turnip listed on
 // both frames and not in state 1 on the hit frame, as every turnip that hits goes to state 1 (itPeachTurnip_Logic56_
-// DmgDealt, as resolveAttacker's turnip signatures read it) -- but 20220615T220132 (walk 4512) f10010's turnip landed,
+// DmgDealt, as resolveAttacker's turnip signatures read it; doldecomp/melee master 2f8eab8) -- but 20220615T220132 (walk 4512) f10010's turnip landed,
 // the record naming its own instance (3121), and stood in state 2 on the hit frame and after; the pick passed it over
 // for the pull Peach stood in, which makes no hitbox, and three of her later hits left exact damage for move timing
 // (.cache/debug/table-fix/list-switch.mjs, trace-diff.mjs). The signatures' own count allowed for it: 386 of 388 at 2 to 1.
 // Alone, as built, it moved 26 answers, all onto exact damage.
 const VANISH_ITEM = 85;
 const VANISH_TIMER_START = 80;
-const VANISH_HITBOX_FRAMES = 14;
+const VANISH_HITBOX_FRAMES = 13;
+// ~~14~~ (superseded 10 Nov 2026): the hitbox is cleared in the Vanish's 13th Anim, not its 14th (the merge review of
+// T1-T6, its finding 9; the default since 10 Nov 2026, SDS_NO_VANISH_CLEAR_13=1 restoring the 14, here and in
+// resolveAttacker's two windows). it_802799E4 subtracts the frame's step from the script's timer before it runs
+// a command, so a command at walk frame N runs in the item's Anim N - 1 (the 8 Nov reading of the Bob-omb and the
+// Links' bombs), and the clear at walk 14 runs in Anim 13, the Anim that takes the lifetimer to 67, before that frame's
+// collisions (Item_80269528 at priority 1, Fighter_procAttackColl at 13; Command_01 the wait; doldecomp/melee master
+// 2f8eab8, as the review read it). So the hitbox is out at listings 80 to 68, ages 0 to 12. Measured by the record
+// (.cache/debug/vanish13/census.mjs, census-40.txt): over 3,089 games with a record, 2,040 Vanish landings the record
+// confirms -- the owner's field turning to 20 or his count rising on it, the record's instance his up special's, a
+// Vanish of his within 40 of the victim -- every one with a Vanish of his aged 12 or under within reach (22 at 12) and
+// none with only an older one. The 14 was the disc script's walk frame read as an age.
+// Measured as three experiments (vanish-hitbox-13 here, vanish-reach-13 and vanish-tip-13 in resolveAttacker), arm t3
+// (all three on) against arm t2 over every scored set -- t2 the six as first built, before the review's T1 guard and
+// T3 hit-frame age; t3 41d1f3d's defaults, both included, with the three on, so the answer net covers those two
+// corrections as well -- not one answer moved: 668,310 over the sidecars, 208,513 over the main set, 53,157 over the
+// second set, 652,708 over the older replays and 19,639 off their gate (scripts/diff-answers.mjs). The table's factor
+// gave the game's damage on the same 110,011 of 110,450 native-record hits, miss for miss
+// (scripts/probe-stale-misses.mjs, uncapped). The punish and combo entries stood at 409 wrong of 798,498 and 798,508,
+// every KO the same, with the table's experiment, vanish-hitbox-13, turned: the resolver's two experiments were read
+// once at load through its EXPERIMENTS set, so that net, off then on in one process, did not turn them, and they are
+// inferred unmoved there because no answer moved (.cache/debug/vanish13/final-net-v13.mjs). The experiments are gone:
+// vanishHitboxFrames, below and in resolveAttacker, reads SDS_NO_VANISH_CLEAR_13 on every call, so a net that turns the
+// switch in one process turns all three windows. Made the default at the merge session's ruling: it measures equal, and is kept as the game's
+// figure, read off the decomp and confirmed by the record -- an exception to the ablation rule on the same footing as
+// T6 (OUTSTANDING.md 7a, "The Vanish's window, a frame narrower").
+const vanishHitboxFrames = () => (process.env.SDS_NO_VANISH_CLEAR_13 === "1" ? 14 : VANISH_HITBOX_FRAMES);
 // T5 (joltSpawnIdentity): a Thunder Jolt's second article (It_Kind_Pikachu_TJolt_Air 90, Pichu's 92, Kirby's copies
 // 148 and 150; it/forward.h) is spawned on the first's contact with a stage line, its owner the parent
-// (itPikachutjoltground_UnkMotion0_Coll to it_802B4224), so it takes his identity on that frame: no lookback. Alone it
+// (itPikachutjoltground_UnkMotion0_Coll to it_802B4224; every decomp read in T1-T6, doldecomp/melee master 2f8eab8,
+// unchanged since 5 Nov 2026), so it takes his identity on that frame: no lookback. Alone it
 // moved 30 answers, all onto exact damage.
 const JOLT_SECOND_ARTICLES = new Set([90, 92, 148, 150]);
 // T2 (holderSharedFreeze) and T6 (pummelEndRelease): the grab's states from the catch to the pummel, and the pummel.
@@ -1384,13 +1415,14 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               // Nor a Samus missile gone off on the frame before, which has none either (samusExplodeBooking, above).
               // An item first listed on this frame is read at its state now, which says nothing of its hitbox then.
               if (samusExplodeBooking() && item.typeId === SAMUS_MISSILE_ITEM && previous.has(item.spawnId) && SAMUS_MISSILE_EXPLODED_STATES.has(item.state)) return;
-              // Nor a Vanish past its hitbox's 14 frames (T3, pickDeadItem, above; SDS_NO_PICK_DEAD_ITEM=1 turns it off).
+              // Nor a Vanish past its hitbox's ~~14~~ 13 frames (T3, pickDeadItem, above; SDS_NO_PICK_DEAD_ITEM=1 turns it
+              // off; vanishHitboxFrames, above, the 13).
               // Its age is the hit frame's: a copy off the frame before is a listing younger, its timer falling 1 on every
               // listed frame (the review of 10 Nov 2026, which found the first form reading the frame before's age, so a
               // Vanish aged 14 on the hit frame stood; corrected, two picks over 3,091 Sheik and Zelda games change, each
               // to a younger Vanish of the same up special, and no answer, entry or KO moves:
               // .cache/debug/table-fix/variant-trace.mjs, final-net-fix.mjs, run-fix.mjs).
-              if (pickDeadItem() && item.typeId === VANISH_ITEM && item.expirationTimer != null && VANISH_TIMER_START - item.expirationTimer + (previous.has(item.spawnId) ? 1 : 0) >= VANISH_HITBOX_FRAMES) return;
+              if (pickDeadItem() && item.typeId === VANISH_ITEM && item.expirationTimer != null && VANISH_TIMER_START - item.expirationTimer + (previous.has(item.spawnId) ? 1 : 0) >= vanishHitboxFrames()) return;
               if (staleFlameLife() && item.typeId === KOOPA_FLAME_ITEM) {
                 const spawned = game.spawns.get(item.spawnId)?.frame;
                 if (spawned != null && j - spawned > FLAME_HITBOX_LIFETIME) return;
@@ -1437,9 +1469,29 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // fighter she throws is his, not her release (the review of 10 Nov 2026: 20220327T003635, walk 3067, f4026,
           // Popo's jab on the fighter Nana threw, the record naming his instance, which the first form pushed as her
           // forward throw six frames before her release). A landing of his on someone else beside her release passes it
-          // over too, and pushes nothing, as before T1. Guarded, one frame over the 115 Ice Climbers games changes, that
-          // one, and no answer, entry or KO moves (.cache/debug/table-fix/variant-trace.mjs, final-net-fix.mjs,
+          // over too, and ~~pushes nothing, as before T1~~ *the frame reads as before T1 (corrected at the merge's review,
+          // 10 Nov 2026): where that landing froze him, the melee branch pushes his own move again -- a repeat the queue
+          // drops -- and books it as the landing on the fighter she threw, so her release's push and booking are lost;
+          // where it did not, nothing is pushed unless the projectile pick finds an item of theirs near her, or the
+          // phantom branch reads a freeze she was still in.* Guarded, one frame over the 115 Ice Climbers games changes,
+          // that one, and no answer, entry or KO moves (.cache/debug/table-fix/variant-trace.mjs, final-net-fix.mjs,
           // run-fix.mjs).
+          // *Not read (the merge's review, 10 Nov 2026): a landing of Popo's that writes neither his field nor his count.
+          // ftColl_800763C0 (ft/ft_0763.c, doldecomp/melee master 2f8eab8) writes nothing while his last victim (x2094)
+          // is another fighter, and with it empty sets the field to the move and the count to 1, which stand unchanged
+          // where they already read so; while it names this victim, a landing of move 1 sets the field to 1 and the
+          // count to 0, which stand unchanged where an earlier move-1 landing on the same victim left them so. His items
+          // are in this blind spot too: ftColl_8007646C passes an item's landing to ftColl_800763C0 under its owner.
+          // Such a landing on the fighter she throws still books as her throw where it is a melee hit, which freezes him
+          // and so skips the projectile pick, or an item's the pick does not find; an item of his that the pick finds is
+          // booked as that item, as before T1, the pick running ahead of the release reading. A guard by his
+          // own fresh, unhurt freeze -- within SECOND_HIT_RADIUS of the victim, outside a shield's, a hit's and a
+          // rebound's, no other fighter hurt by the player or frozen in a shield -- changed no frame over the 115 Ice
+          // Climbers games (variant-trace.mjs with a temporary switch, .cache/debug/residue12/variant-t1-freeze-guard.txt),
+          // and cannot be made exact: a landing on a fighter in a grounded hold, whose lastHitBy reads 6, or on an item,
+          // freezes him with no other fighter showing it. And a freeze can only ever mark a melee landing, an item's
+          // landing not freezing its owner (as the projectile pick reads it, attackerFroze false beside a shot; the
+          // merge's review). Not built.*
           const popoNow = attacker !== null ? frame.players[attacker]?.post : null;
           const popoWas = attacker !== null ? prev.players[attacker]?.post : null;
           const popoLanded = !!popoNow && !!popoWas && (popoNow.lastAttackLanded !== popoWas.lastAttackLanded || popoNow.currentComboCount !== popoWas.currentComboCount);
@@ -1485,12 +1537,15 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // Popo frozen afresh in a hold (212-217) as the fighter he holds is hurt, with no pummel hitbox of his out -- not
           // in CatchAttack (217), or in it outside its hit window (getPummelHitFrame's, the counter wrapped by its loop, as
           // resolveAttacker's soleFreezePassesHolder reads it) -- and his lastAttackLanded and currentComboCount both
-          // standing, froze with the fighter he holds, the holder's shared freeze (ftCo_8008EC90), and landed nothing: the
+          // standing, froze with the fighter he holds, the holder's shared freeze (ftCo_8008EC90, doldecomp/melee master
+          // 2f8eab8), and landed nothing: the
           // hit is read as Nana's, her item's or her own, not as the move he holds in. The window is the test: the field
           // and the count standing do not show no landing alone, a pummel landing after his last victim was cleared
           // rewriting the same 52 and setting the count to the 1 it stood at (20221206T160416 f6784, a pummel and a puff on
-          // one frame, which a field-only form, measured first, read as Nana's alone: thirteen hits after such frames left
-          // exact damage). Alone, as built, it moved 40 answers, all onto exact damage but 20210225T145012 f3756 and f3900
+          // one frame, which a field-only form, measured first, read as Nana's alone: ~~thirteen hits after such frames left
+          // exact damage~~ *thirteen hits left exact damage, eleven of them after frames where a pummel landed while the
+          // field and the count stood, which the window gives back, and two walk 2966's, below; corrected at the merge's
+          // review, 10 Nov 2026*). Alone, as built, it moved 40 answers, all onto exact damage but 20210225T145012 f3756 and f3900
           // (walk 2966), where the push it makes at f3544 is the one the record names and the two fitted only beside a
           // spurious push it had cancelled (7a, "The stale table's misreadings the entries met, built: T1-T6").
           const holderNow = frame.players[attacker]?.post;

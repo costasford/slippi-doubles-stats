@@ -107,7 +107,12 @@
 > *And the stale table's misreadings the entries met since (10 Nov 2026; 7a, "The stale table's misreadings the entries
 > met, built: T1-T6"). Six are read off the decomp and the record: a Nana's throw release, a holder's shared freeze, a
 > Vanish past its hitbox, a clanked swing (inferred, and borne out by the game's damage), a jolt's second article and a
-> pummel's last frame.*
+> pummel's last frame.* *(The Vanish's hitbox was read off the disc's script and the replay's timer, not the decomp,
+> and one frame too wide: it is out through age 12, not 13. The merge review of T1-T6 found this, its finding 9, and the
+> record confirms it; 7a, T3 there. The window through 12 is the default since, the table's and the resolver's alike.
+> Measured as three switches, it moved no answer or factor in any set. With the table's window turned it moved no
+> entry or KO; the resolver's two were not turned in that net, which reads its experiments once at load, and are
+> inferred unmoved there because no answer moved: 7a, "The Vanish's window, a frame narrower".)*
 > - *Attribution* (arm t2 against t0): nothing turned wrong or open in any scored set. 1,474 answers moved between
 >   rules over the five answer sets, the same player each; an older replay's hit is counted once against its regenerated
 >   record and once against `lastHitBy`.
@@ -10108,7 +10113,7 @@ there.* *Both read since (31 Oct 2026; "The older replays' last two open hits, r
   f2850 and 20221226T161309 f7595 (weakened: marked as needing geometry, which the needle's spawn point answers
   without), the owner the truth on 2 of 2 scored and 9 of 9 older hits of more than one needle's damage made on the
   frame, and on 155 of 155 and 256 of 258 of one needle's with its spawn within 10 of the body; Vanish read too
-  narrowly, its hitbox out on frames 0-13 (`PlSk.dat` article 2) where the signature takes a new Vanish within 20 of the
+  narrowly, its hitbox ~~out on frames 0-13~~ *(superseded, 10 Nov 2026, at the merge review of T1-T6, its finding 9: out on ages 0 to 12 of its listings, timer 80 to 68 -- cleared in its 13th Anim, `it_802799E4` subtracting before it runs, so a command at the script's walk frame N runs in the item's Anim N - 1; the 14 was the walk frame read as an age. Confirmed by the record: 2,040 Vanish landings, none with only a Vanish 13 or older within reach, `.cache/debug/vanish13/census.mjs`; 7a, "The stale table's misreadings the entries met, built: T1-T6", T3)* (`PlSk.dat` article 2) where the signature takes a new Vanish within 20 of the
   feet — 20221203T002146 f6824 (weakened: `lastHitBy` did not turn), 20220419T190810 f10046, 20230110T202014 f10026 —
   the owner's record turning to 20 within 35 of the feet holding on 266 of 266 and 555 of 556; reach from the feet on
   the frame before against big or fast victims — 20230105T153805 f269 and f272, a Bowser, and 20230114T233703 f9067, a
@@ -12414,7 +12419,7 @@ damage, and nothing else of the 217 under this switch alone (`join.txt`). Made t
 new `hitboxOutOnly` option; `SDS_NO_PHANTOM_ITEM_TIP=1`). 20230107T203602 f3410: a Fox in Firefox travel (356) froze 4
 without damage on f3406, 24.4 units from a Sheik's Vanish (item 85, made on f3401 under her up special, in its state 0;
 24.445 off the frame cache, `.cache/debug/rev4S-apply/facts.txt`), his `lastHitBy` turning to her, and 5.50 landed as
-the freeze ran out — the Vanish's 12 (its one hitbox, out on frames 0-13: `PlSk.dat` article 2,
+the freeze ran out — the Vanish's 12 (its one hitbox, ~~out on frames 0-13~~ *(superseded, 10 Nov 2026, at the merge review of T1-T6, its finding 9: out on ages 0 to 12 of its listings, timer 80 to 68 -- cleared in its 13th Anim, `it_802799E4` subtracting before it runs, so a command at the script's walk frame N runs in the item's Anim N - 1; the 14 was the walk frame read as an age. Confirmed by the record: 2,040 Vanish landings, none with only a Vanish 13 or older within reach, `.cache/debug/vanish13/census.mjs`; 7a, "The stale table's misreadings the entries met, built: T1-T6", T3)*: `PlSk.dat` article 2,
 `scripts/read-item-scripts.mjs`) at her 0.96, its whole number 11 halved, an item's tip (`ftColl_80077C60`); her
 `lastAttackLanded` turned 14 → 20 on that frame with her combo count at 1, as the half's booking would write it
 (`ftColl_8007BE3C`, `ftColl_80078998`, `ftColl_800763C0` at 598987c; the match inferred). The phantom rule, which reads
@@ -12451,7 +12456,7 @@ description of each fighter article — description 0 of articles 0-7 of every f
 `scripts/read-item-scripts.mjs` by the review and re-run from `.cache` (`.cache/debug/rev4S-apply/zero-kb.mjs`,
 `zero-kb.txt`: `PlFx.dat` article 0 alone, 4 of 4 boxes) — the later descriptions and the common items' archive,
 `ItCo.usd`, not surveyed. And the item tip loop reads a needle by its speed alone (`isStuckNeedle`) and a Vanish at any
-age, `projectileDamages` giving its 12 whatever its age (its one hitbox made on frame 0 and cleared on 14, `PlSk.dat`
+age, `projectileDamages` giving its 12 whatever its age (its one hitbox made on frame 0 and ~~cleared on 14~~ *(superseded, 10 Nov 2026, at the merge review of T1-T6, its finding 9: out on ages 0 to 12 of its listings, timer 80 to 68 -- cleared in its 13th Anim, `it_802799E4` subtracting before it runs, so a command at the script's walk frame N runs in the item's Anim N - 1; the 14 was the walk frame read as an age. Confirmed by the record: 2,040 Vanish landings, none with only a Vanish 13 or older within reach, `.cache/debug/vanish13/census.mjs`; 7a, "The stale table's misreadings the entries met, built: T1-T6", T3)*, `PlSk.dat`
 article 2, the review's read), where exact damage passes over a needle not flying and the Vanish rules read its age; the
 stand-aside puts the loop's fits ahead of the phantom rule, where before they were read only after it — the review's
 finding. A Vanish is first listed with its timer at 80: 1,016 of 1,016 over the Sheik and Zelda games at walk 1700-2000
@@ -17798,7 +17803,18 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   `SDS_NO_LANDING_REBOUND=1`): where no field turned, not even to 1, and the table booked the attacker's move 1 as he
   entered ReboundStop or Rebound (237, 238) on the frame, the KO and the entries name his move on the frame before, not
   the field. It moved no KO (`.cache/debug/punish-residue/final3/changes.txt`: the two KOs that changed are the second
-  and third readings'). The table's own push of the swing is still not built (T4 there).*
+  and third readings'). The table's own push of the swing is still not built (T4 there).* *Built since (10 Nov 2026;
+  "The stale table's misreadings the entries met, built: T1-T6", below, T4; `reboundNow`, `SDS_NO_REBOUND_SWING_PUSH=1`;
+  annotated at the merge's review of T1-T6). An attacker entering ReboundStop or Rebound (237, 238) on the frame his hit
+  lands is pushed under his state on the frame before. The push is inferred from his field and the record, not observed.
+  The game's damage bears it out: with the six on, the table's factor gives the damage on 80 native-record hits it had
+  missed and misses none it had given, and T4 alone gives all 80 over the 37 games they fall in
+  (`scripts/probe-stale-misses.mjs`; `.cache/debug/table-fix/psm-all/`, `psm-switch2/`). The inference above, "a step
+  too fresh", held for 15 of the 80 only: the table had been too stale on 65 (`psm-fixed-lines.txt`, counted by the
+  merge session and again here), a missed push leaving in the queue an entry the game's had shifted out. With T4 on, the
+  fifth reading should not fire where the melee branch books the swing. That is inferred and not netted, and a move-1
+  booking from another branch beside a rebound still reaches it. A rebound of both climbers is still read off Popo alone
+  (walk 1312 f6454), not built.*
 - *Popo hit out of a throw as Nana's forward smash lands*: the table books Popo's throw, off the frame before, for a
   hit the record gives Nana (5 KOs, `climber-five.mjs`) — a push it makes wrong, as above. The KO reads Nana's field
   past it. Not built in the table. *And in a second shape (8 Nov 2026; "The KO move's last cases, built"): walk 2945
@@ -18197,10 +18213,14 @@ census below, not this):
   already left both out; walk 1742 f8037 is a Link's bomb exploding beside his boomerang caught back in his hand, which
   the projectile pick took for the hit.
 - *7 where the field was right.* Six are the table's push misreading the landing, read, not built (the table's errors
-  below): three Sheiks' Vanishes lying past their hitbox's 14 frames, taken for the hit on a trade (walks 184, 4133,
-  4701); a Falco's laser landing beside his Shine on another fighter, booked as the Shine (2729); a Samus bomb's
+  below): three Sheiks' Vanishes lying past their hitbox's 14 frames *(13, the merge review of T1-T6 found: T3 there)*, taken for the hit on a trade (walks 184, 4133,
+  4701) *(built since, 10 Nov 2026: T3, `SDS_NO_PICK_DEAD_ITEM=1`, puts all three entries right, punish and combo alike.
+  This is read off the move each changes, not from a run with T3 alone; "The stale table's misreadings the entries met,
+  built: T1-T6", below; annotated at the merge's review)*; a Falco's laser landing beside his Shine on another fighter,
+  booked as the Shine (2729); a Samus bomb's
   explosion passed over for her up tilt as she stood unfrozen (1157); and Popo's thrown body landing on the fighter Nana
-  holds, booked as her throw (3066 f6059). The seventh, walk 160 f4886, read, not built: Nana's jab turned her field as
+  holds, booked as her throw (3066 f6059) *(still not built since T1-T6: 2729 and 1157 among T3's "the three where the
+  pick chose wrong otherwise", 3066 f6059 under T2's not built)*. The seventh, walk 160 f4886, read, not built: Nana's jab turned her field as
   Popo's getup attack, a repeat that cannot turn his, was the credited hit.
 
 *Nana's 43:*
@@ -18255,9 +18275,29 @@ and the entries — so every KO was netted with them, below — each a hypothesi
    `victimsBooked <= 1`, is what was built, so the figures below stand; the stricter test, refusing any booking of his
    on another fighter, is not netted.)* *Netted since (9 Nov 2026): it can only withdraw the two readings, and it
    withdraws none of their firings — 0 of the turn to move 1's 39 (its 10 scored fixes and the 29 unscored pummel
-   entries) and 0 of the hit beside a release's 9, with the table as built and with T1-T6's six experiments on
+   entries) and 0 of the hit beside a release's 9, ~~with the table as built and with T1-T6's six experiments on~~
    (`.cache/debug/punish-residue/stricter-r1.mjs`; `stricter-r1.txt`, `stricter-r1-experiments.txt`,
-   `stricter-r3.txt`). 0/0; not built.*
+   `stricter-r3.txt`). 0/0; not built.* *(Labelled at the merge's review of T1-T6, 10 Nov 2026, which found the struck
+   clause wider than its runs. They ran on 9 Nov, 21:49-21:51, in the worktree at 2afc95c:
+   - the table at 2afc95c with the six off (`stricter-r1.txt`);
+   - with T1-T6's experiments named in their first forms (`stricter-r1-experiments.txt`). Those forms had T1 without
+     its guard against Popo's own landing, T2 reading the field and count alone, and T3 passing over a turnip and reading
+     the Vanish's age off the frame before. The script does not set `SDS_EXPERIMENTS` itself, so neither file records
+     its setting;
+   - the hit beside a release's 9 once (`stricter-r3.txt`), its setting not recorded.
+
+   Re-run since on the merged tree, 41d1f3d, the defaults as shipped: 0 of 39 and 0 of 9 again
+   (`stricter-r1-merged.txt`, `stricter-r3-merged.txt`). That asked the same 48 frames as before, the firings of the
+   tree before T1-T6, which the script reads from fixed lists (`src1/summary.txt`, `final3/changes.txt`). Both outputs
+   are byte-identical to the 9 Nov ones. Whether the shipped tree's readings fire on other frames, and whether the
+   stricter test would refuse those, was not asked.
+
+   On the shipped tree the turn to move 1 changes the answer on only 7 of its 39 frames. On 29 of the others, the
+   unscored pummel releases, the defaults already give move 1 with the reading off: T6 takes the release's 52 off the
+   booking, and the field reads 1 (the review's reading of the cause). On the remaining 3, walk 35 f6001, walk 440 f2367
+   and walk 3727 f30, the defaults likewise read 1 with the reading off. The hit beside a release still changes all 9 of its frames, and with
+   the six off all 48 change (the merge's review, 10 Nov 2026: `.cache/debug/review-b/stricter-fires.mjs`,
+   `stricter-fires.txt`, `stricter-fires-six-off.txt`).)*
 3. *A turn to move 1* (`frozeByOwnHit`, `hurtBesideBy`, `freezeRecorded`; `SDS_NO_LANDING_TURN_TO_NO_MOVE=1`): no other
    turn, not a phantom's half, the freeze recorded and the attacker not frozen afresh outside a throw, nobody else hurt
    by him and his pushes ~~on this victim alone~~ *booked on no more than one fighter (as above)*: move 1.
@@ -18388,7 +18428,7 @@ exact damage's factors, and are netted by the attribution harness on their own):
   another — his own Nana in 13 of Nana's 43, and once Nana holding as Popo's thrown body lands on the fighter she holds
   (3066 f6059).
 - *T3, the projectile pick* (13): on a trade an attacker hurt on the frame is not frozen afresh, so the pick runs and
-  books an item of his that cannot have hit — a Vanish past its 14 frames, an item on the ground, a bomb spent — where
+  books an item of his that cannot have hit — a Vanish past its 14 frames *(13, the merge review of T1-T6 found: T3 below)*, an item on the ground, a bomb spent — where
   the frame before's move landed (the three Vanishes of the 20 and the seven of the field's); and three of the 20 where
   it chose wrong otherwise — a boomerang caught back over a bomb's explosion (1742), the Shine over a laser gone on the
   frame (2729), an up tilt over a Samus bomb's explosion (1157).
@@ -18414,8 +18454,12 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   It does not apply where Popo shows a landing of his own on the frame, his field or his count moving, since a hit of his
   on the fighter she throws is his. That guard was added at the review of 10 Nov 2026. It found walk 3067 f4026: Popo's
   jab on the fighter Nana threw, the record naming his instance, which the first form pushed as her forward throw six
-  frames before her release. A landing of his on someone else beside her release is passed over too, and pushes nothing,
-  as before T1. Over the 115 Ice Climbers games of the two collections, the guard changes that one frame's push and no
+  frames before her release. A landing of his on someone else beside her release is passed over too, and ~~pushes
+  nothing, as before T1~~ *the frame reads as before T1 (corrected at the merge's review of T1-T6, 10 Nov 2026). Where
+  that landing froze him, the melee branch pushes his own move again — a repeat, which the queue drops — and books it as
+  the landing on the fighter she threw, so her release's push and booking are lost. Where it did not freeze him, nothing
+  is pushed unless the projectile pick finds an item of theirs near her, or the phantom branch reads a freeze she was
+  still in.* Over the 115 Ice Climbers games of the two collections, the guard changes that one frame's push and no
   other (`.cache/debug/table-fix/variant-trace.mjs`, the old form behind a temporary switch). No answer, entry or KO
   moves. The three games either correction touches — walk 3067 here and T3's two below — scored all 1,085 of their
   answers as arm t2 did, against the record and `lastHitBy` (`run-fix.mjs`), and their entries and KOs matched
@@ -18424,7 +18468,27 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   *Not built*:
   - the phantom branch's tipper, still read off Popo (1323 f481);
   - her throw's hitbox landing on a fighter other than the one she throws as she alone froze (walk 1325 f7837, the
-    twelfth of T1's 12; the table still reads Popo's freeze alone for a landing; found by the review of 10 Nov 2026).
+    twelfth of T1's 12; the table still reads Popo's freeze alone for a landing; found by the review of 10 Nov 2026);
+  - *a landing of Popo's that writes neither his field nor his count* (the merge's review of T1-T6, 10 Nov 2026;
+    latent: no frame of it in the Ice Climbers games scanned). `ftColl_800763C0` (`ft/ft_0763.c`, doldecomp/melee master
+    2f8eab8) writes nothing while his last victim (`x2094`) is another fighter. With it empty, it sets the field to the
+    move and the count to 1, which stand unchanged where they already read so. While it names the fighter now hit, it
+    raises the count on a repeat of any move but 1, and otherwise sets the field to the move and the count to 0. So a
+    landing of move 1 over a field already at 1 and a count already at 0, as an earlier move-1 landing on the same
+    victim leaves them, shows nothing either. His items are in this blind spot too: `ftColl_8007646C` passes an item's
+    landing to `ftColl_800763C0` under its owner.
+
+    Such a landing on the fighter she throws still books as her throw where it is a melee hit, which freezes him and so
+    skips the projectile pick, or an item's the pick does not find. An item of his that the pick finds is booked as that
+    item, as before T1: the pick runs ahead of the release reading and does not read `nanaThrew`.
+
+    A guard by his own fresh, unhurt freeze was tried behind a temporary switch: within `SECOND_HIT_RADIUS` of the
+    victim, outside a shield's, a hit's and a rebound's, no other fighter hurt by the player or frozen in a shield. It
+    changed no frame over the 115 games (`variant-trace.mjs`; `.cache/debug/residue12/variant-t1-freeze-guard.txt`,
+    which records only the count, "games 115, frames differing 0"; the temporary switch's code was not kept). It
+    cannot be made exact either: a landing on a fighter in a grounded hold, whose `lastHitBy` reads 6, or on an item,
+    freezes him with no other fighter showing it. And a freeze could only ever mark a melee landing: an item's landing
+    does not freeze its owner, as the projectile pick reads it.
 - *T2, a holder's shared freeze* (`holderShared`; `SDS_NO_HOLDER_SHARED_FREEZE=1`). It applies to an Ice Climbers' Popo,
   in a hold (212-217) on the frame before, frozen afresh as the fighter he holds is hurt, where:
   - no pummel hitbox of his is out: he is not in CatchAttack (217), or he is in it outside its hit window — the window
@@ -18439,15 +18503,42 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   at. 20221206T160416 f6784 is such a frame, a pummel and a puff landing together, and the field-only form read it as
   Nana's alone, dropping the pummel's push (measured below).
 
-  The rule is limited to the Ice Climbers. For another holder the hit is somebody else's, whom `lastHitBy` names, and a
-  pummel whose write his last victim blocked would read the same way. *Not built*, since the test reads Popo's hold:
+  The rule is limited to the Ice Climbers. For another holder the hit is somebody else's, ~~whom `lastHitBy` names~~,
+  and a pummel whose write his last victim blocked would read the same way. *(Corrected at the merge's review of T1-T6,
+  10 Nov 2026.) On a grounded hold (226-228) the held fighter's `lastHitBy` stands at 6 after every hit:
+  `ftCommon_800804FC` sets it back. On a hit with knockback it is reached through `ftCo_8008EC90`'s kept-held path,
+  which `Fighter_procCollResolve` calls in its knockback branch, by way of `inlineB2`. On a hit with none,
+  `Fighter_procCollResolve` calls it directly (`fighter.c` about 2852-2869 and 2958-2961, `ftCo_Damage.c` 677-694 and
+  720-773, at doldecomp/melee master 2f8eab8, as the merge's review read them; this document's 3, the 1,823 grounded
+  frames at 6, and 2e, "A grounded hold's `lastHitBy` is set back to 6 after every hit"). It is written
+  only in an airborne hold (CaptureDamageHi, 225). So on a grounded hold the table's attacker is `resolveBroken`'s
+  answer, T2's own frames included (walk 166 f2798 and f6764 read 6). The limit to the Ice Climbers rests on an
+  inference about the resolver's answers, not the record. For another holder `resolveBroken` names a third party, a
+  different index from the holder, so the holder's freeze never enters; where it names the holder instead, the table
+  pushes his move, and T2 as limited does not see it.* *Not built*, since the test reads Popo's hold:
   - Nana holding as Popo's thrown body lands on the fighter she holds (3066 f6059);
   - Popo in a throw rather than a hold (ThrowLw, 222) as Nana's down smash lands on the fighter he throws, booked as
     his down throw, 56, where the record names her 12 (walk 3069 f5946, the thirteenth of T2's 13; found by the review
     of 10 Nov 2026).
-- *T3, the projectile pick passing over a dead item* (`SDS_NO_PICK_DEAD_ITEM=1`): a Sheik's Vanish 14 or more frames into
-  its timer. Its one hitbox is made on its frame 0 and cleared on 14, and the item is first listed at 80, as the
-  resolver's `VANISH_HITBOX_FRAMES` and `VANISH_TIMER` read it.
+- *T3, the projectile pick passing over a dead item* (`SDS_NO_PICK_DEAD_ITEM=1`): a Sheik's Vanish ~~14~~ *13 (since
+  10 Nov 2026, below)* or more frames into its timer. Its one hitbox is made on its frame 0 and ~~cleared on 14~~, and the item is first listed at 80, as the
+  resolver's `VANISH_HITBOX_FRAMES` and `VANISH_TIMER` read it. *(Superseded, 10 Nov 2026, at the merge review of
+  T1-T6, its finding 9. The hitbox is cleared in the Vanish's 13th Anim, not its 14th. `it_802799E4` subtracts the
+  frame's step from the script's timer before it runs a command, so a command at walk frame N runs in the item's Anim
+  N − 1 — the 8 Nov reading of the Bob-omb and the Links' bombs, never carried to the Vanish. The clear at walk 14 runs
+  in Anim 13, which takes the lifetimer to 67, before that frame's collisions: `Item_80269528` runs at priority 1,
+  `Fighter_procAttackColl` at 13, and `Command_01` is the wait (doldecomp/melee master 2f8eab8, as the review read it).
+  So the hitbox is out at listings 80 to 68, ages 0 to 12. The "14" was the disc script's walk frame read as an age; it
+  was read off the disc's script and the replay's timer, not off the decomp, as the head note had it.
+
+  Confirmed by the record (`.cache/debug/vanish13/census.mjs`, `census-40.txt`, `landings.txt`). Over the 3,089 Sheik
+  and Zelda games with a record, 2,040 Vanish landings are ones the record confirms: the owner's field turning to 20 or
+  his count rising on it, the record's instance his up special's, a Vanish of his within 40 of the victim. Every one
+  has a Vanish of his aged 12 or under within reach, 22 at exactly 12, and none has only an older one. The window a
+  frame narrower, the table's and the resolver's two alike, is the default since 10 Nov 2026
+  (`SDS_NO_VANISH_CLEAR_13=1` restoring the 14). Measured as three switches first, it moved no answer or factor in
+  any set, and no entry or KO with the table's switch turned; the resolver's two are inferred unmoved there, no answer
+  having moved: "The Vanish's window, a frame narrower", below.)*
 
   The age is the hit frame's: a copy off the frame before is one listing younger, its timer falling 1 on every listed
   frame. The review of 10 Nov 2026 found that the first form read the frame before's age, so a Vanish aged 14 on the hit
@@ -18470,8 +18561,11 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   itself is not observed. The reader's fifth reading (`reboundSwingMove`) reads the same where the table booked move 1.
   With this on, the melee branch books the swing, so that reading should not fire. That is inferred from the two tests'
   shapes and not measured, since no net toggled `SDS_NO_LANDING_REBOUND` with T4 on. A move-1 booking from another branch
-  beside a rebound would still reach it: the projectile pick's spawn move, or the phantom branch's frame before (the
-  review of 10 Nov 2026). *Not built*: T4 reads Popo alone, as the reader does. At walk 1312 f6454 both climbers
+  beside a rebound would still reach it: the projectile pick's spawn move, or ~~the phantom branch's frame before~~
+  *the phantom branch's `then` (corrected at the merge's review of T1-T6, 10 Nov 2026, its finding 4). `then` is the
+  tipper's state where the victim's freeze began, or the frame before that where he was hurt then. It is pushed beside
+  an item of his (`tipItemBeside`) or under `SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1`. The branch's read at the frame before
+  the landing (`live`) refuses move 1 (`src/staleMoves.mjs`, `live.moveId !== 1`)* (the review of 10 Nov 2026). *Not built*: T4 reads Popo alone, as the reader does. At walk 1312 f6454 both climbers
   rebounded and Nana's field turned (2 to 12), so the table pushes Popo's 12 under his own instance rather than hers. The
   move is right and the key is not (the review's scan of the Ice Climbers games: 4 Popo rebound frames carry a hit).
 - *T5, a jolt's second article* (`madeOnContact`, `JOLT_SECOND_ARTICLES`; `SDS_NO_JOLT_SPAWN_IDENTITY=1`): It_Kind 90
@@ -18497,6 +18591,13 @@ record names:
 - move 1 for two jolts' 18;
 - nothing for two pummels' 52.
 
+*Arm t1* (introduced at the merge's review of T1-T6, 10 Nov 2026, which found it used below and never named): the six as
+first built — T2 reading Popo's field and count alone, T3 with the turnip clause, before the review's T1 guard and T3
+hit-frame age — run on 9 Nov 2026 over every scored set by the same `run-arm.sh`. Its summaries are
+`.cache/oracle-t1-score.txt`, `full-t1.txt`, `full-new-t1.txt` and `precision-*-t1.txt`, its answers
+`.cache/answers-*-t1`. It moved answers in 523 game runs (`.cache/debug/table-fix/changed.json`), which the first
+per-switch re-runs below covered.
+
 *Measured* (10 Nov 2026), arm t2 — the six on, as built — against arm t0, the defaults at 2afc95c, whose answers are arm
 pp1's hit for hit on all five answer sets. Every scored set was run: the sidecars with `--records`, the main scored set,
 the second set, and the older replays against `lastHitBy` with their hits off the gate (`.cache/oracle-t2-score`,
@@ -18507,7 +18608,9 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
   749), and the older replays' four summaries differ in their method counts alone.
 - *Every answer compared* (`scripts/diff-answers.mjs`): 644 hits moved over the sidecars, 146 over the main set, 40 over
   the second set, 640 over the older replays and 4 off their gate. Every one went right to right, or, where nothing
-  labels the hit (seven broken hits), answered to answered by the same player. All but three moved onto exact damage —
+  labels the hit (seven broken hits), answered to answered by the same player. ~~All but three~~ *All but six — three
+  hits, each counted in the sidecars and the older replays (corrected at the merge's review of T1-T6, 10 Nov 2026: the
+  1,474 count answers, 1,468 onto exact damage and six off it) —* moved onto exact damage —
   from move timing (574 over the sidecars, 571 of them labelled, two labelled past the first difference and one
   flinchless; then 134, 37, 572 and two off the gate), the item rule (36, 6, 2, 36), the two-hit launch (14, 3, 1,
   14), the pairing (seven broken hits in the sidecars, the same seven in the older replays and off their gate), the item
@@ -18528,7 +18631,7 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
     so f7852's fit says nothing about T1.
   Read with `.cache/debug/table-fix/dump-frames.mjs` (the record grafted), `recent-at.mjs` (the queue), `factor-at.mjs`
   and `trace-diff.mjs`.
-- *Each alone* (`.cache/debug/table-fix/run-switches.mjs`, every game an arm moved re-run under each switch alone through
+- *Each alone* (`.cache/debug/table-fix/run-switches.mjs`, ~~every game an arm moved~~ *the 523 game runs arm t1 moved against t0, `changed.json` (corrected at the merge's review)*, re-run under each switch alone through
   the harness that scored it; `breakdown.mjs` into `breakdown.txt`), counted over every set, so a hit in both the sidecars
   and the older replays is counted twice. T4 moved 1,346 answers, all onto exact damage. T1 moved 32, all onto it but
   walk 157's one above, counted twice. T5 moved 30, all onto it. T6 moved none. T2 and T3 were first built in forms these
@@ -18540,7 +18643,7 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
   - T3 passed over a turnip too. It moved 51, and three hits went off exact damage, each counted twice, all walk 4512's
     after f10010 (its comment above).
 
-  Re-run as built (`run-switches2.mjs` over every game either arm moved, `changed2.json`, into `runs2/`; `breakdown2.mjs`
+  Re-run as built (`run-switches2.mjs` over ~~every game either arm moved~~ *every game arm t1 or arm t2 moved, 527 game runs: t1's 523 and four more*, `changed2.json`, into `runs2/`; `breakdown2.mjs`
   into `breakdown2.txt`):
   - T2 moves 40, all onto exact damage but walk 2966's two above, each counted twice. Five broken hits are among them,
     from the pairing, each counted twice.
@@ -18583,7 +18686,7 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
 - *Not timed.* The six add a few comparisons on frames somebody was hurt on, and a lookup of the pummel's window only for
   a holder frozen in CatchAttack — inferred from the code, not measured.
 - *Made the defaults.* Each experiment test became its `SDS_NO_*` switch. Re-run with no experiment named on every game
-  either arm moved (`run-defaults.mjs` over `changed2.json`, 527 game runs, into `runs3/`), the defaults gave all 97,856
+  ~~either arm moved~~ *arm t1 or arm t2 moved (corrected at the merge's review)* (`run-defaults.mjs` over `changed2.json`, 527 game runs, into `runs3/`), the defaults gave all 97,856
   of those games' answers as arm t2 did. Setting the six switches restores every smoke case's old booking
   (`smoke-defaults.mjs`). The two corrections the review made after that (T1's guard, T3's age) were netted on their own
   above.
@@ -18596,7 +18699,8 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
     inferences.
 
   The decomp review read doldecomp/melee through `gh api` at its default branch on 10 Nov 2026; the commit is not
-  recorded. It confirmed:
+  recorded. *Recovered since, at the merge's review: doldecomp/melee master has stood at 2f8eab8 since 5 Nov 2026
+  01:16 UTC, as the merge session checked, so every decomp read in this section was made at 2f8eab8.* It confirmed:
   - the jolt articles' kinds, 90, 92, 148 and 150, each a ground kind plus 1 in `ItemKind` (`it/forward.h`), which the
     ground article's collision spawns;
   - their spawn off the fighter (`it_802B4224` to `it_8027B0C4` to `it_8027B070`, copying his `x2068` and `x206C` at
@@ -18611,6 +18715,83 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
   on every fixture. Each was run on the defaults before the review's two corrections and again after them, passing both
   times.
+
+**The Vanish's window, a frame narrower** (10 Nov 2026; the merge review of T1-T6, its finding 9, and the merge
+session's item B). The review read the Vanish's hitbox as cleared in its 13th Anim, not its 14th. The merge session
+asked that it be held as a hypothesis until a census of the record, by the hit frame's lifetimer, confirmed it.
+- *The reading* (the review's, off doldecomp/melee master 2f8eab8). `it_802799E4` subtracts the frame's step from the
+  script's timer before it runs a command. So a command at the script's walk frame N runs in the item's Anim N − 1, the
+  8 Nov reading of the Bob-omb and the Links' bombs. The clear at walk frame 14 (`PlSk.dat` article 2, description 0)
+  runs in Anim 13, the one that takes the lifetimer to 67. It runs before that frame's collisions: `Item_80269528` runs
+  at priority 1, `Fighter_procAttackColl` at 13. So the hitbox is out at listings 80 to 68, ages 0 to 12. The 14 that
+  stood in the table and the resolver was the walk frame read as an age.
+- *The census* (`.cache/debug/vanish13/census.mjs`, `census-40.txt`, every landing in `landings.txt`). It ran over the
+  3,089 Sheik and Zelda games with a record, native or grafted before a sidecar's first difference. A landing counts
+  where the record confirms it, on three tests:
+  - the victim's recorded instance is the owner's up special (move 20), found by walking his posts back;
+  - his `lastAttackLanded` turns to 20 on the frame, or stands at 20 with his count rising;
+  - a Vanish of his is within 40 of the victim on the frame, or the frame before where it is gone.
+
+  Each Vanish is taken at the hit frame's age: 80 less its timer where listed, or its age the frame before plus 1 where
+  it is gone. That gives 2,040 landings. Every one has a Vanish of the owner's aged 12 or under within reach, and none
+  has only an older one. As the youngest, ages 7 to 12 hold 8 to 22 landings each, 22 at exactly 12; age 13 holds none.
+  Seven Vanishes aged 13 stand within reach of a landing, each beside a younger one of the same owner. The landings are
+  on fighters, the players' posts; a Nana's are not read.
+- *Built.* `VANISH_HITBOX_FRAMES` is 13 in both files, read through `vanishHitboxFrames`. The table reads it in the
+  projectile pick (T3). The resolver reads it in `vanishLanded`, which holds the item signature's Vanish reach and the
+  two-source split's Vanish source, and in `tipHitboxCouldBeOut`, the phantom rule's stand-aside beside an item's tip.
+  `SDS_NO_VANISH_CLEAR_13=1` restores the 14 in all three. The comments that said 14, or frames 0-13, are struck where
+  they stand.
+- *Measured* as three experiments first: `vanish-hitbox-13` in the table, `vanish-reach-13` and `vanish-tip-13` in the
+  resolver. Arm t3 (all three on) ran against arm t2 over every scored set (`.cache/oracle-t3-score`, `.cache/full-t3`,
+  `.cache/full-new-t3`, `.cache/precision-*-t3.txt`, `.cache/answers-*-t3`; the script
+  `.cache/debug/vanish13/run-v13.sh`). Arm t2 is the six as first built (10 Nov 2026, 00:31-01:05), before the
+  review's T1 guard and T3 hit-frame age. Arm t3 ran on 41d1f3d's defaults, both included, with the three on. So its
+  answer net covers those two corrections as well as the Vanish windows; the probe and the entries' net below turned
+  the Vanish switches alone. Nothing moved, so the two corrections moved no answer over every scored set either. Their
+  traces had bounded them to three games, which `run-fix.mjs` netted against t2 (T1's guard and T3's age, above). The
+  results:
+  - *Answers.* Not one moved (`scripts/diff-answers.mjs`): 668,310 over the sidecars, 208,513 over the main set, 53,157
+    over the second set, 652,708 over the older replays and 19,639 off their gate.
+  - *The table.* Its factor gave the game's damage on the same 110,011 of 110,450 native-record hits, miss for miss,
+    the uncapped probe's four slices identical off and on (`.cache/debug/table-fix/psm-all.mjs` into
+    `.cache/debug/vanish13/psm-all/`).
+  - *Entries and KOs.* The punish and combo entries stood at 409 wrong of 798,498 and 798,508, and all 68,720 KOs were
+    the same (`final-net-v13.mjs` into `.cache/debug/vanish13/entries/`). That net turned the table's switch alone: it
+    runs off then on in one process, and the resolver reads its experiments once at load. That the resolver's two
+    cannot move an entry is inferred from their moving no answer, not measured.
+  - *How often it could act* (`.cache/debug/vanish13/live.mjs`, every hurt fighter in `live.txt`): the bound. It counts
+    hurt fighters (the players' posts, not Nanas) beside a Vanish aged exactly 13 within 60 that is not their own. Over
+    all 3,091 Sheik and Zelda games of the two collections, record or not, there are 59, on 58 frames: main walk 352
+    f7662 holds two, P0 at 27.9 and P3 at 49.7, both beside P1's Vanish. (The script's own printed label, "hit frames",
+    counts the fighters.) Of the 59:
+    - 27 are within the resolver's `VANISH_REACH` of 35, and 16 within the table's `PROJECTILE_RADIUS` of 25;
+    - 44, on 43 frames, are in games with no native record;
+    - 6 are in the second set.
+
+    The table's victim loop reads Nanas too (`src/staleMoves.mjs`, its `["players", "followers"]` loop). The same test,
+    asked of the followers over the 56 Sheik and Zelda games with an Ice Climbers, finds two (the merge's review,
+    `.cache/debug/review-b/live-nana.mjs`, `look908.mjs`, `refute-nana.mjs`):
+    - main walk 908 f9804, 11.6 from P2's Vanish;
+    - main walk 1317 f10219, 48.9 from P1's.
+
+    On both, Nana's `lastHitBy` is 3 and P3's field turned, so the pick, asked only for the attacker's items beside a
+    follower, passes over the Vanish. `vanishLanded` reads players alone. So the table's window can differ only on those
+    58 frames and the two, and `vanishLanded`'s only on the 58. On none of them did any answer or factor move, nor any
+    entry with the table's window turned (`vanishLanded`'s was not turned in the entries' net). That each frame's other
+    tests — the owner's field turning to 20, a nearer item or the swing — decided it instead is inferred from the nets,
+    not read frame by frame. The tip test is not bounded by this count. It reads the Vanish on a freeze's first frame,
+    where nobody need be hurt; its net is the arm's alone.
+- *Made the default* (the merge session's ruling, 10 Nov 2026). It measures equal over every set: arm t3 (41d1f3d's
+  defaults with the three on) against t2 (the six before the review's two corrections) moved 0 of some 1.6 million
+  answers, 1,602,327 over the five answer sets, a regenerated older replay's hit counted once in each harness that
+  scores it. So the Vanish windows and the two corrections moved none, and the probe is identical. It is kept as the
+  game's figure, read off the decomp and confirmed by the record. That makes it an exception to the ablation rule — a default only where it
+  measures better — on the same footing as T6. The rule guards against a change tuned to the numbers; this is a
+  constant corrected to the game's own figure. Keeping a figure known to be wrong, because the measurement cannot tell
+  the two apart, would trade understanding for nothing.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
+  on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
