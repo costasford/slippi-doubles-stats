@@ -653,7 +653,10 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
       if (tip !== null) return tip;
     }
     // A swing that clanked into Rebound as it landed, which the table booked as the rebound's move 1 -- not where the
-    // field turned to 1, which the swing's own write would not give.
+    // field turned to 1, which the swing's own write would not give. *Since 10 Nov 2026 the table books the swing itself
+    // (T4, reboundSwingPush in src/staleMoves.mjs), so this reading, which needs the table's booking of move 1, is left
+    // for SDS_NO_REBOUND_SWING_PUSH=1 -- inferred from the two tests' shapes; with T4 on, the entries' net found no entry
+    // it changed (OUTSTANDING.md 7a, "The stale table's misreadings the entries met, built: T1-T6").*
     if (process.env.SDS_NO_LANDING_REBOUND !== "1" && !turnedToNoMove) {
       const swing = reboundSwingMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
       if (swing !== null) return swing;

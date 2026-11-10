@@ -103,6 +103,20 @@
 > table's misreadings, T1-T3 there, the next item; T4 and T5 are the table's side of entries the readings fix, and T6 of
 > the 29 unscored. 13 are read and not built under no T item, two of them the owner's call (Nana's catch, move 1) and
 > one out of scope (a powershield's reflection).)* Each reading has its `SDS_NO_LANDING_*=1` switch.*
+>
+> *And the stale table's misreadings the entries met since (10 Nov 2026; 7a, "The stale table's misreadings the entries
+> met, built: T1-T6"). Six are read off the decomp and the record: a Nana's throw release, a holder's shared freeze, a
+> Vanish past its hitbox, a clanked swing (inferred, and borne out by the game's damage), a jolt's second article and a
+> pummel's last frame.*
+> - *Attribution* (arm t2 against t0): nothing turned wrong or open in any scored set. 1,474 answers moved between
+>   rules over the five answer sets, the same player each; an older replay's hit is counted once against its regenerated
+>   record and once against `lastHitBy`.
+> - *The table against the game's damage*: its factor gives the damage on 110,011 of 110,450 native-record hits, from
+>   109,931 — 80 fixed, none lost.
+> - *The entries*: 409 of 798,498 punish entries and 409 of 798,508 combo entries are wrong, from 436, none broken. Every
+>   KO is the same.
+>
+> *T6 alone moves no answer, factor or entry, and is kept as what the game does. Each has its `SDS_NO_*=1` switch.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18239,7 +18253,11 @@ and the entries — so every KO was netted with them, below — each a hypothesi
    of his on another fighter whose `lastHitBy` does not name him — a Blaster pair's, `resolveBroken`'s — passes it, and
    `hurtBesideBy`, keyed on `lastHitBy`, does not see that fighter either. What was censused, `census-alt.mjs`'s
    `victimsBooked <= 1`, is what was built, so the figures below stand; the stricter test, refusing any booking of his
-   on another fighter, is not netted.)*
+   on another fighter, is not netted.)* *Netted since (9 Nov 2026): it can only withdraw the two readings, and it
+   withdraws none of their firings — 0 of the turn to move 1's 39 (its 10 scored fixes and the 29 unscored pummel
+   entries) and 0 of the hit beside a release's 9, with the table as built and with T1-T6's six experiments on
+   (`.cache/debug/punish-residue/stricter-r1.mjs`; `stricter-r1.txt`, `stricter-r1-experiments.txt`,
+   `stricter-r3.txt`). 0/0; not built.*
 3. *A turn to move 1* (`frozeByOwnHit`, `hurtBesideBy`, `freezeRecorded`; `SDS_NO_LANDING_TURN_TO_NO_MOVE=1`): no other
    turn, not a phantom's half, the freeze recorded and the attacker not frozen afresh outside a throw, nobody else hurt
    by him and his pushes ~~on this victim alone~~ *booked on no more than one fighter (as above)*: move 1.
@@ -18317,6 +18335,8 @@ record cannot score whose move changed counted apart, by why (the review's, afte
   By reading, each alone (`src1/`): the booking over the turn 7, the hit beside a release 9, a turn to move 1 10, the
   phantom's tip 6, the rebound's swing 6 — 38, the same 38 as all five together, so no two take the same entry. The
   review's narrowings cost none of them (`final1/` before them, `final3/` after, the same 38 entry for entry).
+  *409 since the table's T1-T6 (10 Nov 2026, "The stale table's misreadings the entries met, built: T1-T6", below): 114,
+  36, 104 and 155 by these four rows; the combos' the same.*
 - *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
 - *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
   post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
@@ -18357,7 +18377,9 @@ record cannot score whose move changed counted apart, by why (the review's, afte
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
   on every fixture.
 
-*Not built, the table's errors — the next item* (the merge session's call, 9 Nov 2026: they move the stale queue, so
+~~*Not built, the table's errors — the next item*~~ *(Built since, 10 Nov 2026, in the parts the next section names:
+"The stale table's misreadings the entries met, built: T1-T6", below. What each built reading covers, and what of each
+item below it leaves, is there.)* (the merge session's call, 9 Nov 2026: they move the stale queue, so
 exact damage's factors, and are netted by the attribution harness on their own):
 - *T1, a Nana's landings unread* (12 entries above): `throwRelease` reads Popo's state and `attackerFroze` Popo's freeze,
   so a Nana's throw letting go, or landing as she alone froze, pushes nothing; and the phantom branch reads its tipper
@@ -18380,6 +18402,215 @@ exact damage's factors, and are netted by the attribution harness on their own):
   hit frame is pushed as the pummel's 52, where the game's release went out under CatchWait's 1. The two Sheiks' pummel
   releases the phantom branch's note records turning to 1 (20221223T142815 f8014, 20260713T141413 f1309) may be the
   same shape; their counters are not read.
+
+**The stale table's misreadings the entries met, built: T1-T6** (10 Nov 2026, the merge session's call). These are the
+table's errors read under "The KO reading's residue in the entries, read", above, and netted by the attribution harness
+on their own. Each was built in `src/staleMoves.mjs` as an experiment, off unless named in `SDS_EXPERIMENTS`, measured
+there, and has been the default since, each with its `SDS_NO_*=1` switch:
+- *T1, a Nana's release* (`nanaThrew`; `SDS_NO_NANA_RELEASE=1`): where Nana alone of the two climbers was in a throw
+  (219-222) on the frame before, the thrown fighter's damage is her release, pushed under her throw's move and instance
+  on the frame before. The table read Popo's state alone, so with no freeze on either side it pushed nothing.
+
+  It does not apply where Popo shows a landing of his own on the frame, his field or his count moving, since a hit of his
+  on the fighter she throws is his. That guard was added at the review of 10 Nov 2026. It found walk 3067 f4026: Popo's
+  jab on the fighter Nana threw, the record naming his instance, which the first form pushed as her forward throw six
+  frames before her release. A landing of his on someone else beside her release is passed over too, and pushes nothing,
+  as before T1. Over the 115 Ice Climbers games of the two collections, the guard changes that one frame's push and no
+  other (`.cache/debug/table-fix/variant-trace.mjs`, the old form behind a temporary switch). No answer, entry or KO
+  moves. The three games either correction touches — walk 3067 here and T3's two below — scored all 1,085 of their
+  answers as arm t2 did, against the record and `lastHitBy` (`run-fix.mjs`), and their entries and KOs matched
+  (`final-net-fix.mjs`).
+
+  *Not built*:
+  - the phantom branch's tipper, still read off Popo (1323 f481);
+  - her throw's hitbox landing on a fighter other than the one she throws as she alone froze (walk 1325 f7837, the
+    twelfth of T1's 12; the table still reads Popo's freeze alone for a landing; found by the review of 10 Nov 2026).
+- *T2, a holder's shared freeze* (`holderShared`; `SDS_NO_HOLDER_SHARED_FREEZE=1`). It applies to an Ice Climbers' Popo,
+  in a hold (212-217) on the frame before, frozen afresh as the fighter he holds is hurt, where:
+  - no pummel hitbox of his is out: he is not in CatchAttack (217), or he is in it outside its hit window — the window
+    `getPummelHitFrame`'s, the counter wrapped by its loop, as the resolver's `soleFreezePassesHolder` reads it;
+  - his `lastAttackLanded` and `currentComboCount` both stand.
+
+  Then he froze with the fighter he holds — the holder's shared freeze (`ftCo_8008EC90`) — and landed nothing, so the hit
+  is read as Nana's: her item's (the projectile pick asked) or her own state's.
+
+  The window is the test. As first built it read the field and the count alone. Those standing do not show that nothing
+  landed: a pummel landing after his last victim was cleared rewrites the same 52 and sets the count to the 1 it stood
+  at. 20221206T160416 f6784 is such a frame, a pummel and a puff landing together, and the field-only form read it as
+  Nana's alone, dropping the pummel's push (measured below).
+
+  The rule is limited to the Ice Climbers. For another holder the hit is somebody else's, whom `lastHitBy` names, and a
+  pummel whose write his last victim blocked would read the same way. *Not built*, since the test reads Popo's hold:
+  - Nana holding as Popo's thrown body lands on the fighter she holds (3066 f6059);
+  - Popo in a throw rather than a hold (ThrowLw, 222) as Nana's down smash lands on the fighter he throws, booked as
+    his down throw, 56, where the record names her 12 (walk 3069 f5946, the thirteenth of T2's 13; found by the review
+    of 10 Nov 2026).
+- *T3, the projectile pick passing over a dead item* (`SDS_NO_PICK_DEAD_ITEM=1`): a Sheik's Vanish 14 or more frames into
+  its timer. Its one hitbox is made on its frame 0 and cleared on 14, and the item is first listed at 80, as the
+  resolver's `VANISH_HITBOX_FRAMES` and `VANISH_TIMER` read it.
+
+  The age is the hit frame's: a copy off the frame before is one listing younger, its timer falling 1 on every listed
+  frame. The review of 10 Nov 2026 found that the first form read the frame before's age, so a Vanish aged 14 on the hit
+  frame stood. Corrected, two picks over the 3,091 Sheik and Zelda games of the two collections change (walks 4009 f6775
+  and 4054 f7046), each to a younger Vanish of the same up special, and no answer, entry or KO moves (as for T1's guard
+  above).
+
+  *Tried and dropped*: a Peach's turnip listed on both frames and not in state 1 on the hit frame, on the reading that
+  every turnip that hits goes to state 1 (`itPeachTurnip_Logic56_DmgDealt`, as the resolver's turnip signatures read it).
+  20220615T220132 (walk 4512) f10010's turnip landed — the record names its own instance, 3121 — and stood in state 2 on
+  the hit frame and after. The signatures' own count allows for this: 386 of 388 at 2 to 1. The pick passed it over for
+  the pull Peach stood in, and three of her later hits left exact damage (measured below). The record is kept in the
+  comment where the clause would be.
+
+  *Not built*: the rest of T3's 13 — an item on the ground, a Link's or Young Link's bomb spent, a PK Fire, and the three
+  where the pick chose wrong otherwise. Whether their hitbox is live is not a test the table has.
+- *T4, the rebound's swing pushed* (`reboundNow`; `SDS_NO_REBOUND_SWING_PUSH=1`): an attacker entering ReboundStop or
+  Rebound (237, 238) on the frame his hit lands is pushed under his state on the frame before, not the rebound's move 1.
+  This is inferred from his field and from the record naming the swing (killMoveOf's 45 KOs, the entries' six); the push
+  itself is not observed. The reader's fifth reading (`reboundSwingMove`) reads the same where the table booked move 1.
+  With this on, the melee branch books the swing, so that reading should not fire. That is inferred from the two tests'
+  shapes and not measured, since no net toggled `SDS_NO_LANDING_REBOUND` with T4 on. A move-1 booking from another branch
+  beside a rebound would still reach it: the projectile pick's spawn move, or the phantom branch's frame before (the
+  review of 10 Nov 2026). *Not built*: T4 reads Popo alone, as the reader does. At walk 1312 f6454 both climbers
+  rebounded and Nana's field turned (2 to 12), so the table pushes Popo's 12 under his own instance rather than hers. The
+  move is right and the key is not (the review's scan of the Ice Climbers games: 4 Popo rebound frames carry a hit).
+- *T5, a jolt's second article* (`madeOnContact`, `JOLT_SECOND_ARTICLES`; `SDS_NO_JOLT_SPAWN_IDENTITY=1`): It_Kind 90
+  (Pikachu's), 92 (Pichu's), and 148 and 150 (Kirby's copies) take their owner's identity on the frame they are first
+  listed, without `SPAWN_LOOKBACK`. The article is made on the first's contact with a stage line, its owner the parent
+  (`it_802B4224` through `it_8027B0C4`), and so stamped with his attack id then. *Not built*: the two jolt entries the
+  pick misread (walks 2211, 3734), each, inferred from the record and the decomp, a second article made and spent inside
+  the frame, never listed. Nothing on the replay shows that article.
+- *T6, a pummel's last frame* (`releasedAsOne`; `SDS_NO_PUMMEL_END_RELEASE=1`): in the captured-release branch, where
+  the holder, in a hold on the frame before, wrote move 1 to his field on the release frame, the release pushes nothing.
+  Move 1 is the attack id the game wrote for the release, CatchWait's, and plStale skips attack id 1. The table had
+  pushed the pummel's 52 off the frame before. The two Sheiks' releases (20221223T142815 f8014, 20260713T141413 f1309)
+  are not read.
+
+*Smoke-checked* (`.cache/debug/table-fix/smoke-defaults.mjs` on the built tree, its "off" side setting the six
+`SDS_NO_*=1`, its "on" side none; `smoke.mjs`, which ran the same cases as experiments, toggles only `SDS_EXPERIMENTS`
+and on the built tree compares the defaults with themselves). On a fresh table each moves its own cases to the move the
+record names:
+- Nana's throw (53) for two releases that booked nothing;
+- her Blizzard (21) for two pummels;
+- the up aerial (16) for a Vanish's 20;
+- the swings (6, 10) for two rebounds' 1;
+- move 1 for two jolts' 18;
+- nothing for two pummels' 52.
+
+*Measured* (10 Nov 2026), arm t2 — the six on, as built — against arm t0, the defaults at 2afc95c, whose answers are arm
+pp1's hit for hit on all five answer sets. Every scored set was run: the sidecars with `--records`, the main scored set,
+the second set, and the older replays against `lastHitBy` with their hits off the gate (`.cache/oracle-t2-score`,
+`.cache/full-t2`, `.cache/full-new-t2`, `.cache/precision-*-t2.txt`, every answer under `.cache/answers-*-t2`; the
+script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-arms-t2.txt`):
+- *Nothing turned wrong or open anywhere*: 0 wrong and 0 open on both sides in every kind of every set (the sidecars
+  629,985 labelled, 25,527 broken, 9,287 flinchless; the main set 197,525, 7,171, 3,485; the second set 50,374, 1,802,
+  749), and the older replays' four summaries differ in their method counts alone.
+- *Every answer compared* (`scripts/diff-answers.mjs`): 644 hits moved over the sidecars, 146 over the main set, 40 over
+  the second set, 640 over the older replays and 4 off their gate. Every one went right to right, or, where nothing
+  labels the hit (seven broken hits), answered to answered by the same player. All but three moved onto exact damage —
+  from move timing (574 over the sidecars, 571 of them labelled, two labelled past the first difference and one
+  flinchless; then 134, 37, 572 and two off the gate), the item rule (36, 6, 2, 36), the two-hit launch (14, 3, 1,
+  14), the pairing (seven broken hits in the sidecars, the same seven in the older replays and off their gate), the item
+  signature, the needle, the contested signature and the freeze. The three moved off it, each in the sidecars and the
+  older replays alike:
+  - *walk 2966 f3756 and f3900, to move timing* (T2): the push T2 makes at f3544 is the one the record names — Nana's
+    jab 1, instance 1476, 2 × 1.00 halved on the fighter Popo holds, her field turning 21 to 2. Popo's jab at f4119 (his
+    instance 1693, his field turning 14 to 2; the table is the player slot's, shared by both climbers), 1.94 = 2 × 0.97,
+    needs that push in the queue, and one place newer than the table holds it: the table gives it 1.96 with T2 and 2.00
+    without (corrected at the review of 10 Nov 2026, which found this said "her jab"). The two down smashes,
+    11.16 = 12 × 0.93 and 10.32 = 12 × 0.86, fit the table without T2 (0.95 and 0.88 with it) only because one of the
+    table's pushes between f3544 and f3756 — the 53 and the 10 at f3576, or the 6 at f3663 — is not in the game's queue.
+    That is inferred from the three damages and not located: two errors that cancelled, one of them fixed.
+  - *walk 157 f7852, to the contested signature* (T1): the release at f7113 is Nana's — the record names her instance,
+    2442, and her field turns 52 to 54 — for 7.00. f7852's down throw, 5.22, fits the table without T1 (6 × 0.87; 0.88
+    with it), but the same thrower's down throws at f7333 and f7432, 5.40 and 5.16, fit neither table at that 6 (0.90 and
+    0.86 against 0.94 and 0.88 without T1, 0.95 and 0.89 with it). The table is wrong in that game whichever way T1 goes,
+    so f7852's fit says nothing about T1.
+  Read with `.cache/debug/table-fix/dump-frames.mjs` (the record grafted), `recent-at.mjs` (the queue), `factor-at.mjs`
+  and `trace-diff.mjs`.
+- *Each alone* (`.cache/debug/table-fix/run-switches.mjs`, every game an arm moved re-run under each switch alone through
+  the harness that scored it; `breakdown.mjs` into `breakdown.txt`), counted over every set, so a hit in both the sidecars
+  and the older replays is counted twice. T4 moved 1,346 answers, all onto exact damage. T1 moved 32, all onto it but
+  walk 157's one above, counted twice. T5 moved 30, all onto it. T6 moved none. T2 and T3 were first built in forms these
+  runs found wrong (`list-switch.mjs`, every hit one switch moved alone):
+  - T2 read Popo's field and count alone. It moved 52, and thirteen hits went off exact damage, each counted twice, in
+    eight games: walks 166, 1535, 2966, 3069, 3072, 3074, 3075 and 3076. In 20221206T160416 (walk 166) they
+    follow f6784, where a pummel and a puff landed together while the field and the count stood, and which that form
+    read as Nana's alone.
+  - T3 passed over a turnip too. It moved 51, and three hits went off exact damage, each counted twice, all walk 4512's
+    after f10010 (its comment above).
+
+  Re-run as built (`run-switches2.mjs` over every game either arm moved, `changed2.json`, into `runs2/`; `breakdown2.mjs`
+  into `breakdown2.txt`):
+  - T2 moves 40, all onto exact damage but walk 2966's two above, each counted twice. Five broken hits are among them,
+    from the pairing, each counted twice.
+  - T3 moves 26, all onto exact damage.
+
+  The six alone sum to 1,474 — 1,346 + 32 + 30 + 40 + 26 + 0 — the arm's own count. Hit by hit, no two move the same
+  answer, and together they move exactly the arm's 1,474 (`alone-keys.txt`, `alone-keys2.txt` against `changed2.json`).
+- *The table against the game's damage* (`scripts/probe-stale-misses.mjs` over every native-record game — the main
+  collection's walks 1743-2939 and 5356-5361, and the second set; `.cache/debug/table-fix/run-psm.sh`, its outputs in
+  `psm/`): of 110,450 hits read, the table's factor gives the damage on 109,931 with the six off and 110,011 with them on.
+  The table is too stale on 266 and 201, too fresh on 116 and 101, and no factor gives the damage on 137 either way.
+  Netted miss by miss (`psm-all.mjs`, a copy of the probe printing every miss rather than its first 120;
+  `run-psm-all.sh` into `psm-all/`), 80 hits the table missed with the six off it gives with them on (382 missed off,
+  302 on; the one miss in walks 5356-5361 is listed by its replay's hash, not a timestamp, and is the same on both
+  sides), and not one it gave with them off does it miss with them on. All 80 are T4's. Re-run under each switch alone
+  over the 37 games they fall in (`run-final2.sh`, into `psm-switch2/`), T4 gives all 80 and each of the other five
+  none, and no switch alone misses a hit there that the six off gave. The probe reads a hit only where its victim froze
+  fresh, not held or thrown, with the record's attacker the only other fighter freezing (its header). That leaves out
+  the climbers' holds and throws T1 and T2 read, but not every later hit of theirs. *(A trap, met here: the probe's
+  `--list` prints a run's first 120 misses and then "... and N more", so two runs' lists cannot be netted off it. Netted
+  off `psm/`, the off side's lists cut short at 120 showed 34 misses new with the six on that were not.)*
+- *The entries and the KOs* (`.cache/debug/table-fix/final-net-t.mjs`, off then on in one process, over every doubles game
+  with a record, graded against it; `entries/`): wrong punish entries 436 → 409 of 798,498, wrong combo entries 436 → 409
+  of 798,508. 27 are fixed and none broken. By set: the second set 38 → 36, the native-record games 114 → 114, and the
+  sidecars 63 → 56, 62 → 48, 87 → 84 and 72 → 71. Read off the moves they change, not re-run switch by switch:
+  - T2, 12: eleven Pummels to Nana's Blizzard, and one Pummel to her forward tilt, walk 3075 f2281.
+  - T1, 11: the move Popo's field or the table named, his own throw (seven) or a swing of his (four), to her throw.
+  - T3, 4: Vanish to the hit that landed.
+  T4, T5 and T6 change no scored entry. The reader's fifth reading already read T4's. Four games' entries
+  differ beyond a move, in each only the method label on a broken hit whose answer moved from the pairing to exact damage,
+  the same player. Two of the 27 are in those games, walk 1314 f5944 and walk 3075 f2281, matched with the label left out
+  (`final-net-k.mjs`). Every KO is the same, off and on, in every set: its killer, frame, move and label.
+- *T6 moves no answer, no factor and no entry; kept because* it is what the game did. The holder's field turns to 1 on
+  the release frame — the attack id the game wrote for the release — and plStale skips attack id 1. The push it takes away
+  was the pummel's own 52 under the pummel's own instance, which its landing had pushed already, so the queue dropped it
+  as a repeat: walk 858 f7945 and walk 1747 f7474 hold the same queue off and on (`recent-at.mjs`). What it changes is the
+  booking the readers read — 52 to nothing on those releases — and the turn to move 1 reads ahead of the booking, so no
+  reader shows it today. With `SDS_NO_LANDING_TURN_TO_NO_MOVE=1` it is what the 29 unscored pummel releases' entries would
+  read, which nothing can score.
+- *Not timed.* The six add a few comparisons on frames somebody was hurt on, and a lookup of the pummel's window only for
+  a holder frozen in CatchAttack — inferred from the code, not measured.
+- *Made the defaults.* Each experiment test became its `SDS_NO_*` switch. Re-run with no experiment named on every game
+  either arm moved (`run-defaults.mjs` over `changed2.json`, 527 game runs, into `runs3/`), the defaults gave all 97,856
+  of those games' answers as arm t2 did. Setting the six switches restores every smoke case's old booking
+  (`smoke-defaults.mjs`). The two corrections the review made after that (T1's guard, T3's age) were netted on their own
+  above.
+- *Reviewed* (10 Nov 2026; a workflow of three independent reviewers — the code, every figure against its file, the decomp
+  claims — each finding put to an adversarial verifier). It found:
+  - two code defects, T1's missing guard and T3's age a frame early, both corrected and netted above;
+  - five corrections to this record: the sidecars' move timing 574 not 571, the misses 382 and 302 not 381 and 301,
+    f4119's jab Popo's not Nana's, the smoke check's script, and the leftovers of T1's 12 and T2's 13 named;
+  - two inferences written as findings, T4's "not reached" and T5's "made and spent inside the frame", restored to
+    inferences.
+
+  The decomp review read doldecomp/melee through `gh api` at its default branch on 10 Nov 2026; the commit is not
+  recorded. It confirmed:
+  - the jolt articles' kinds, 90, 92, 148 and 150, each a ground kind plus 1 in `ItemKind` (`it/forward.h`), which the
+    ground article's collision spawns;
+  - their spawn off the fighter (`it_802B4224` to `it_8027B0C4` to `it_8027B070`, copying his `x2068` and `x206C` at
+    spawn);
+  - plStale's skip of attack id 1 and its dedup on move and instance, both pushers alike.
+
+  It also confirmed `ftCo_8008EC90`'s holder's shared freeze, with a caveat: the function is the knockback-response
+  handler, and the shared freeze is one branch of it. The Vanish's 80 is a disc value, `ItemCommonData` `xF8`
+  (`it_8027518C`), which the decomp cannot check. It contradicted nothing. One finding was
+  refuted: that T2's `at = null` has consequences its comment does not state. Its two paths, nothing pushed and the
+  second-hit rule left open, never run in the Ice Climbers games; a clause says so beside the code.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
+  on every fixture. Each was run on the defaults before the review's two corrections and again after them, passing both
+  times.
 
 ## 8. What the sources say that this project does not yet use
 
