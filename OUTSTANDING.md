@@ -10403,11 +10403,14 @@ the item rule, the same player each.
 20221226T161309 f7595 and 20221227T195927 f2850) and 8 right answers moved to another rule, the same player each (1 in
 the main collection, 1 in the second set and 6 over the older replays); nothing turned wrong or open.*
 
-**A Vanish over its fourteen frames** (`vanish-reach`: `vanishLanded`; `SDS_NO_VANISH_REACH=1`). Off the disc,
+**A Vanish over its ~~fourteen~~ *thirteen (superseded below)* frames** (`vanish-reach`: `vanishLanded`; `SDS_NO_VANISH_REACH=1`). Off the disc,
 `PlSk.dat` article 2's description 0 makes the Vanish explosion's one hitbox — 12, size 10.16, angle 90, growth 60,
 weight-set 0, base 80, fire — on its frame 0 and clears it on frame 14 (`scripts/read-item-scripts.mjs`), where the item
-signature took only a Vanish new on the frame within 20 of the feet. Read now: a Vanish listed on the frame 0 to 13
-frames past its first listing (that the first listing is script frame 0 is inferred, not read off the item code), within
+signature took only a Vanish new on the frame within 20 of the feet. Read now: a Vanish listed on the frame 0 to ~~13~~
+*12 (superseded, 10 Nov 2026, the T1-T6 merge review's finding 9: the clear at the script's walk frame 14 runs in the
+item's 13th Anim, `it_802799E4` subtracting before it runs, so the window is ages 0 to 12; confirmed by the record,
+2,040 Vanish landings, none with only a Vanish 13 or older within reach; `SDS_NO_VANISH_CLEAR_13=1` restores 0 to 13;
+7a, "The Vanish's window, a frame narrower")* frames past its first listing (that the first listing is script frame 0 is inferred, not read off the item code), within
 `VANISH_REACH` (35, the investigation's bound) of the victim's feet, its owner's `lastAttackLanded` turning to 20 on the
 frame — Sheik's 355-360 carry no fighter hitbox, so the 20 is the Vanish's — as the item signature where the damage is
 exactly 12 at the owner's factor at its spawn, and as a two-source split source, 12 at that factor, `d` its whole
@@ -12440,7 +12443,8 @@ asks the phantom rules, then the held half and the pairing, and never the item t
 hand the hit to rules that cannot take the item reading; the item tip rule's own single answer, since two owners fitting
 leave it open and then no later rule takes the item reading; and the items left out — the kinds whose hitboxes have no
 knockback (`ZERO_KNOCKBACK_ITEMS`), and, by the review, a Sheik's needle listed the frame before out of its flying state 0
-(read on that copy, as exact damage's suspects read it; one new on the frame kept) and a Vanish 14 or more frames into its
+(read on that copy, as exact damage's suspects read it; one new on the frame kept) and a Vanish ~~14~~ *13 (superseded, 10 Nov 2026: 7a, "The Vanish's window, a frame
+narrower"; `SDS_NO_VANISH_CLEAR_13=1` restores 14)* or more frames into its
 timer (`VANISH_TIMER`, 80, less its `expirationTimer` on the freeze's first frame, where it is listed then, at least
 `VANISH_HITBOX_FRAMES`; read by its timer as `bombExplosionSpent` reads a bomb's, so a freeze that stops the item's clock
 is counted).
@@ -18709,7 +18713,9 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
 
   It also confirmed `ftCo_8008EC90`'s holder's shared freeze, with a caveat: the function is the knockback-response
   handler, and the shared freeze is one branch of it. The Vanish's 80 is a disc value, `ItemCommonData` `xF8`
-  (`it_8027518C`), which the decomp cannot check. It contradicted nothing. One finding was
+  (`it_8027518C`), which the decomp cannot check. It contradicted nothing. *(The main session's merge review of T1-T6
+  did: the Vanish's hitbox clears in its 13th Anim, not its 14th, its finding 9; 7a, "The Vanish's window, a frame
+  narrower".)* One finding was
   refuted: that T2's `at = null` has consequences its comment does not state. Its two paths, nothing pushed and the
   second-hit rule left open, never run in the Ice Climbers games; a clause says so beside the code.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
@@ -18745,7 +18751,9 @@ asked that it be held as a hypothesis until a census of the record, by the hit f
 - *Measured* as three experiments first: `vanish-hitbox-13` in the table, `vanish-reach-13` and `vanish-tip-13` in the
   resolver. Arm t3 (all three on) ran against arm t2 over every scored set (`.cache/oracle-t3-score`, `.cache/full-t3`,
   `.cache/full-new-t3`, `.cache/precision-*-t3.txt`, `.cache/answers-*-t3`; the script
-  `.cache/debug/vanish13/run-v13.sh`). Arm t2 is the six as first built (10 Nov 2026, 00:31-01:05), before the
+  `.cache/debug/vanish13/run-v13.sh`). Arm t2 is ~~the six as first built~~ *the six as built — T2's window, T3
+  without the turnip clause, not arm t1's first forms (corrected at the merge's check of the review's answers)* (10 Nov
+  2026, 00:31-01:05), before the
   review's T1 guard and T3 hit-frame age. Arm t3 ran on 41d1f3d's defaults, both included, with the three on. So its
   answer net covers those two corrections as well as the Vanish windows; the probe and the entries' net below turned
   the Vanish switches alone. Nothing moved, so the two corrections moved no answer over every scored set either. Their

@@ -940,7 +940,8 @@ const VANISH_HITBOX_FRAMES = 13;
 // Vanish of his within 40 of the victim -- every one with a Vanish of his aged 12 or under within reach (22 at 12) and
 // none with only an older one. The 14 was the disc script's walk frame read as an age.
 // Measured as three experiments (vanish-hitbox-13 here, vanish-reach-13 and vanish-tip-13 in resolveAttacker), arm t3
-// (all three on) against arm t2 over every scored set -- t2 the six as first built, before the review's T1 guard and
+// (all three on) against arm t2 over every scored set -- t2 ~~the six as first built~~ *the six as built (T2's window,
+// T3 without the turnip clause; not arm t1's first forms)*, before the review's T1 guard and
 // T3 hit-frame age; t3 41d1f3d's defaults, both included, with the three on, so the answer net covers those two
 // corrections as well -- not one answer moved: 668,310 over the sidecars, 208,513 over the main set, 53,157 over the
 // second set, 652,708 over the older replays and 19,639 off their gate (scripts/diff-answers.mjs). The table's factor
