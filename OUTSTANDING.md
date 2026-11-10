@@ -135,7 +135,8 @@
 > off Popo, a holder's shared freeze in a throw, a throw read as let go before it had, and a captured fighter let go by a
 > hit on her holder. Each is the default with its `SDS_NO_*=1` switch. Four are read and not built; put to the geometry
 > reader since, it settles none of them, and each one's launch settles it exactly, the record agreeing (7a, "Put to the
-> geometry reader"). Its review moved
+> geometry reader"). *(Three of the four put right since by the landing launch; the second set's walk 154 f5660 not
+> reached: the note below.)* Its review moved
 > captured-cut's own case off the phantom branch onto the release it is, which reads the two Sheik pummel releases T6
 > had left unread as T6's shape; and it located the push T1-T6's record left "not located" at walk 2966.*
 > - *Attribution* (arm t4 against t3): nothing turned wrong or open in any scored set. 32 answers moved, the same player
@@ -143,6 +144,14 @@
 > - *The table against the game's damage*: the same 110,011 of 110,450 native-record hits, miss for miss.
 > - *The entries*: 400 of 798,498 punish entries and 400 of 798,508 combo entries are wrong, from 409, none broken. Every
 >   KO is the same.
+>
+> *And the landing launch since (10 Nov 2026; 7a, "The landing launch"): where the attacker's landing signals on the
+> frame name two or more moves — his slots' fresh freezes or clanks, his fields' turns, the stale table's bookings of
+> him: two landings, or one landing those signals read differently, as at walk 4793 f10318 — the reading names the one
+> whose hitbox wrote the victim's launch — the game credits the largest knockback and launches by it — read through
+> the resolver's launch test, `SDS_NO_LANDING_LAUNCH=1` turning it off. Censused
+> first, then netted over all 5,620 games: 396 of 798,498 punish entries and 396 of 798,508 combo entries are wrong, from
+> 400, none broken; every KO the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18295,7 +18304,7 @@ census below, not this):
   pick chose wrong otherwise", 3066 f6059 under T2's not built)* *(3066 f6059 built since, 10 Nov 2026:
   nana-holder-shared with holder-shared-throw, "The residue's one-offs read", below)*. The seventh, walk 160 f4886, read, not built: Nana's jab turned her field as
   Popo's getup attack, a repeat that cannot turn his, was the credited hit. *(Read again, 10 Nov 2026, and still not
-  built: "The residue's one-offs read", below.)*
+  built: "The residue's one-offs read", below.)* *(Its entries, punish and combo, read the record's move since, 10 Nov 2026, by the landing launch: "The landing launch", below.)*
 
 *Nana's 43:*
 - *10 Popo's throw letting go as Nana's hit lands on the same fighter* (walks 909, 1304, 1310, 2940, 2945, 2947, 2949,
@@ -18304,7 +18313,7 @@ census below, not this):
   knocked into a damage state unhurt was not credited") as her forward smash landed, as at 1310, but her field had stood
   at 10 since her forward smash on another fighter five frames before, so only his turned, and the table booked pushes
   on two fighters. *(Walk 2966 f5945 read again, 10 Nov 2026, and not built: which climber's landing was on which
-  fighter needs their hitboxes' reach; "The residue's one-offs read", below.)*
+  fighter needs their hitboxes' reach; "The residue's one-offs read", below.)* *(Its entries, punish and combo, read the record's move since, 10 Nov 2026, by the landing launch: "The landing launch", below.)*
 - *12 of Nana's throws the table never pushed* (T1): eleven releases on the fighter she threw, one her throw's hitbox on
   another as she alone froze. The table reads Popo's state alone for a release and Popo's freeze alone for a landing,
   so with no freeze on either side it pushed nothing, and the reading fell to Popo's field. *(Eleven built since by T1,
@@ -18336,9 +18345,11 @@ census below, not this):
   comment has had since 8 Nov for 45 KOs, on all of which the field showed the record's move.
 - *4 two landings on one frame*: three on two fighters, a melee hit and a shot of one attacker's (383, 1058, 4466),
   read by the first reading below; and one on one fighter, a Samus's forward smash and her bomb (1947), read, not
-  built. *(Read again, 10 Nov 2026, and still not built: "The residue's one-offs read", below.)*
+  built. *(Read again, 10 Nov 2026, and still not built: "The residue's one-offs read", below.)* *(Its entries, punish and combo, read the record's move since, 10 Nov 2026, by the landing launch: "The landing launch", below.)*
 - *7 a trade beside an item of the attacker's lying with no hitbox* (T3): a Young Link's and a Link's bomb, three
-  turnips, a Vanish and a PK Fire (the second set's 141 and 326; 841, 949, 4258, 4516, 4793).
+  turnips, a Vanish and a PK Fire (the second set's 141 and 326; 841, 949, 4258, 4516, 4793). *(Walk 4793 f10318's entry
+  reads the record's move since, 10 Nov 2026, by the landing launch; the table's push is still the pillar's: "The
+  landing launch", below.)*
 - *1 an Ice Climbers frame* (2956 f2669): Nana's pummel booked over Popo's back throw, which the record names. *(Built
   since, 10 Nov 2026: nana-holder-shared, "The residue's one-offs read", below.)*
 - *5 of the 20 above.*
@@ -19244,7 +19255,8 @@ record is in the comment where it would have lived.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
   on every fixture.
 
-*Not built* (four):
+*Not built* (four): *(Three built since, 10 Nov 2026, by the landing launch — 1947 f795, 160 f4886 and 2966 f5945,
+with walk 4793 f10318 beside them; the second set's 154 f5660 not reached: "The landing launch", below.)*
 - *Two landings on one fighter by one player on one frame* (walk 1947 f795, walk 160 f4886).
   - 1947: a Samus's forward smash and her bomb took the Fox. The record credits the smash (instance 353). Her field
     shows the bomb's 21, the later write, and the table booked the smash, 10.
@@ -19255,7 +19267,8 @@ record is in the comment where it would have lived.
   the turn reads only for an attacker with no Nana landing on two fighters. Telling which of two hits was credited needs
   each hitbox's knockback against the launch the frame wrote — the resolver's two-hit launch test, asked per hitbox
   rather than per player — which the reading does not have. *(Measured since, 10 Nov 2026: the launch settles both
-  exactly, the credited hit's to float precision and the other's far off; "Put to the geometry reader", below.)*
+  exactly, the credited hit's to float precision and the other's far off; "Put to the geometry reader", below.)* *(And
+  the reading has it since: "The landing launch", below.)*
 - *The second set's walk 154 f5660*: Young Link's arrow was lost on the frame as the Jigglypuff took 8.3, and the pick
   took the same arrow for Mario's 2.00, though it was 24.3 from him on the frame before and Young Link's bomb 14.4. The
   record names instance 1692, which the bomb (spawn 67) carries from f5652 through the hit frame, read off its own
@@ -19336,7 +19349,9 @@ the hitbox whose launch the frame wrote, asked of each landing on the victim, th
 its owner's. That is the resolver's launch test (`launchModelFits`, asked by `resolveViaTwoHitLaunch` between players)
 asked per hitbox among one player's landings. It would be a new rule; these four are the entries of its shape the
 residue's readings have found, and the rest of the 400 wrong entries have not been read for it. Not built, at the merge session's
-instruction not to build a rule for a single case: recorded for its call. Two facts beside it. A thrown fighter's
+instruction not to build a rule for a single case: recorded for its call. *(Built since, at its call — the game's own
+credit rule, not a rule for one entry — censused over every game first: "The landing launch", below. Three of the four
+are its fixes; 154 f5660, items alone, it does not reach.)* Two facts beside it. A thrown fighter's
 knockback is the unhalved hitbox's, as read off the decomp for an item's hit on a held fighter (2e, "Samus's missile
 among the split's sources — shipped") and built for a caught one (2e, "The older replays' open hits, read — the other
 thirty-three shipped"), now seen on a thrown one at 2966: d 14 at p 14.44 gives the launch to float precision, the
@@ -19344,6 +19359,86 @@ halved 7 gives 2.0945, where the damage dealt was halved. And the climbers' forw
 — growth 0, base 0, weight-set 90, read off `framedata-disc.json`, not measured — so beside a landing that carries any
 it is never the credit; not every forward throw's box is so (Captain Falcon's, Fox's, Falco's and Jigglypuff's carry
 some; both Links' and Sheik's do not; this reading's verifier, off `getMoveHitboxes`).
+
+**The landing launch: one player's landings told apart by the launch — built** (10 Nov 2026, the merge session's call
+on the paragraph above: "build it, census first. It isn't a rule for one entry. It's the game's own credit rule"). The
+game credits the largest knockback among a frame's hits on a fighter and launches it by that hit alone
+(`ftColl_8007A06C`), so where one player landed twice on the frame, the one landing whose hitbox fits the victim's launch
+is the credited one, the record's. The resolver reads that channel at float precision between players
+(`resolveViaTwoHitLaunch`, `launchModelFits`); here it is asked of one player's own landings, for the landing reading
+the entries and the KOs share (`landingMoveOf`).
+- *Built.* In `src/resolveAttacker.mjs`, `landingLaunchCandidates`: each of the attacker's slots, Popo's and a Nana's,
+  that froze afresh (`freshHitlag`: a fall of one alone a countdown) or clanked on k outside a guard, read at its attack
+  — its state on k, or on k-1 where it was hurt, clanked or knocked into a damage state on k (the last for a holder
+  knocked loose, whose landing was his throw's) — with `launchModelFits`' verdict on its hitboxes that can reach the
+  victim's side, under `launchModelContext` given the slot (a new parameter defaulting to the players' slot, so every
+  earlier call reads as before), which carries the smash charge, the crouch and the post-formula shapes, and the thrown
+  fighter's unhalved damage, as the launch model already does. It reads the frame's characters, as `resolveAttacker`'s
+  own entry does (`charactersOnFrame`; `SDS_NO_FRAME_CHARACTER=1`), and names a Nana's move under Ice Climbers, as the
+  stale table does (`move-ids.json` has no "Nana"). No rule of the resolver calls it. In `src/doublesKnockouts.mjs`,
+  `landingLaunchMove`, asked in `landingMoveOf` after the reflector and ahead of every other reading
+  (`SDS_NO_LANDING_LAUNCH=1` turns it off): where the attacker's landing signals on k name two or more distinct moves —
+  his slots' own landings as above, his fields' turns, and the stale table's bookings of him on every fighter: two
+  landings, or one landing those signals read differently (walk 4793 f10318, below, is one: a neutral aerial and the
+  table's pick of a PK Fire pillar lying near) — and exactly one candidate's hitboxes fit the launch, that one's move;
+  where the launch cannot speak (under `SILENT_BELOW_SPEED`), no candidate fits or more than one does, it stands aside.
+  Items are not candidates: the item figures the resolver holds are its split sources', not every kind's. *(As first
+  built, three things differed, found by the build's review (10 Nov 2026, a code and a record lens with a verifier
+  each, `.cache/debug/review-h/`) and fixed: the candidates read the settings' characters, so after a Zelda's or
+  Sheik's transform the attacker's hitboxes and the victim's friction were the picked character's (a copy of walk 4049
+  f5035 with the Zelda relabelled Sheik turned her dash attack's fit, `transform-synth.mjs`); a Nana's specials (341
+  on) named no move, `moveIdOf("Nana", ...)` being null; and the shape's own freshness read any fall of the freeze as a
+  countdown — the stale table's `frozeFresh` freeze test, not `freshHitlag` — so it could miss a landing that
+  overwrote its lander's freeze with a shorter one, which a candidate counted (walk 160 f4105, a Nana's forward smash,
+  her freeze 7 to 5 as her field turned to 10). Re-run below.)*
+- *Censused before it was built* (`.cache/debug/launch-census/census.mjs` over every doubles game with a record, on
+  b7626b9 with the helper, into `full/`; every row of the shape in `rows.jsonl`). Of 801,029 punish entries, 408 show
+  the shape: 320 right today, 42 wrong, 46 unscored. On 146 the launch cannot speak and on 202 no candidate fits; on 60
+  one fits, 56 the same move as today, right either way, and 4 wrong to right; none right to wrong, and never more than
+  one fitting. The combos the same. Of the 65,724 KOs with a credited killer and a killing hit (of 68,720), 14 show it,
+  8 with one fit, each the same move as today. *Re-run on the reviewed build* (d79b0d3 with it, into `full2/`, every
+  row in `rows2.jsonl`): 413 punish entries show the shape, the 408 and five more, each the attacker's slot frozen as
+  he was hurt and read now as a landing by its freeze's fall of two or more (walk 1644 f2907, 2331 f9014, 4239 f3547,
+  4261 f6690, the second set's 156 f8789), no candidate fitting on any and each right as the reading stood; no
+  candidate on the 408 changed. So 146 cannot speak, 207 none fits and 60 one fits, the same 60; the combos the same;
+  the KOs the same 14. Its "today" column there reads the built rule, so the right-and-wrong split above is the
+  first run's.
+- *Netted* (`final-net-launch.mjs`, `final-net-one.mjs` turning `SDS_NO_LANDING_LAUNCH`, off then on in one process,
+  over all 5,620 doubles games with a record, on d79b0d3 with the uncommitted build, loaded by absolute path; into
+  `net/`, and on the reviewed build into `net2/`, the same): wrong punish entries 400 → 396 of 798,498, wrong combo
+  entries 400 → 396 of 798,508, none broken; every one of the 68,720 KOs the same. The four, punish and combo alike:
+  - walk 1947 f795, 21 → 10: a Samus's forward smash and her bomb on the Fox, the smash's 4.4176627 the launch;
+  - walk 160 f4886, 3 → 51: Popo's getup attack and Nana's jab on the Jigglypuff, the getup attack's 3.2838300;
+  - walk 2966 f5945, 53 → 10: Popo's forward throw's box and Nana's forward smash on the Fox he threw, the smash's
+    14-box at the unhalved 14, 2.3492208;
+  - walk 4793 f10318, 19 → 13: a trade — a Ness's neutral aerial landed on the Falco as the Falco's hit him, so the
+    stale table's projectile pick, Ness hurt and not frozen by his own hit, booked a PK Fire pillar of his (67, move 19)
+    lying near, and his field stood at 19; the record names the aerial, whose launch fits. One landing read two ways:
+    the Falco's 10.78 is the aerial's 11 at 0.98 alone, and the pillar lay some 23 from him (the review's dump of
+    f10316-10319).
+- *What it does not reach.* The 38 wrong entries of the shape where no candidate fits are all item-only frames, and 35
+  of them are one landing, not two: one shot landed on one fighter, the table booked the attacker once, and he froze
+  for nothing of his own. The two moves the shape sees are his field's turn to the shot's maker's move and the table's
+  push of that same shot under another — 37 read 18 and one 56 (walk 2576 f4643, a Falco's down-throw laser a Fox's
+  Reflector sent back into him), where the record names the reflector's down special (21) on 15, move 1 on 22 and 19
+  on one. Each of the twelve the review read is a reflected shot: the reflector in a Reflector (362, 367; the record's
+  21), a powershield (182; move 1) or a cape (345; 19) on the frame, or holding a laser he had reflected (walk 5118) —
+  the shape of "A reflected shot, about 120", above (`.cache/debug/review-h/attstate.mjs`). The items: 30 a Falco's
+  laser (55), 7 a Sheik's needle (79), and 1 the arrow (65) the projectile pick took for Mario's hit at the second
+  set's walk 154 f5660, which his launch reads as Young Link's bomb's explosion ("Put to the geometry reader",
+  above). The table's booking names the record's move on 36 of the 38, all but 154 f5660 (booked 18) and walk 5300
+  f1143 (booked 14); shots on two fighters make three, walk 5118 f2076 twice and 154 f5660 (`rows2.jsonl`, fitClass
+  "none fits", grade "wrong"; the first census's `rows.jsonl` the same). *(As first written: "another shape, an
+  item's landing beside another of the player's", each "read 18", and "1 Young Link's arrow" — corrected at the
+  review, 10 Nov 2026.)*
+- *Not measured*: the attribution answers, inferred unchanged — the resolver's only change is the helper no rule calls
+  and the context's parameter, which defaults to the slot every earlier call reads; npm test and the regression
+  comparisons pass. Not timed: the shape test runs on every landing reading, a few comparisons and the table's bookings
+  on k, which the reading builds already; the launch test only where the shape holds, on 840 of 1,667,792 entries and
+  KOs on the reviewed build (413 punish entries, 413 combo entries and 14 KOs, of 801,029 punish and 801,039 combo
+  entries and 65,724 KOs with a killer and a killing hit, the census walked; 830 on the first).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
