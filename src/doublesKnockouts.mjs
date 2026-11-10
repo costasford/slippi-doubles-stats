@@ -36,7 +36,7 @@
 // before they died, and the KO goes to whoever really landed it.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations, characters } from "@slippi/slippi-js";
-import { resolveAttacker, bookedMove, bookingsOn, landedItems } from "./resolveAttacker.mjs";
+import { resolveAttacker, bookedMove, bookingsOn, landedItems, landingLaunchCandidates } from "./resolveAttacker.mjs";
 import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 import { moveIdOf } from "./staleMoves.mjs";
 import { selectIdOnFrame } from "./replayFlags.mjs";
@@ -534,7 +534,9 @@ function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characte
 /**
  * The move a landing of `attackerIndex`'s on `victimIndex` on frame k was: the KO's reading (killMoveOf, above), shared
  * since 9 Nov 2026 with the punish's and the combo's move entries (entryMoveOf, below). In doubles, in order: a reflected
- * projectile's reflector's own move, where `reflector` (reflectorMoveOf); lastAttackLanded where it turned on k,
+ * projectile's reflector's own move, where `reflector` (reflectorMoveOf); since 10 Nov 2026, where the attacker's
+ * landing signals on k name two or more moves, the move of the one landing whose hitbox wrote the victim's launch
+ * (landingLaunchMove; SDS_NO_LANDING_LAUNCH=1); lastAttackLanded where it turned on k,
  * Popo's or Nana's, the one that did where only one did; the move the stale table pushed for the landing (bookedMove);
  * the field as it stands. In singles, the field. `reflector` is the KO's SDS_NO_KILL_REFLECTOR, which the entries do
  * not read.
@@ -577,6 +579,10 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
     const reflected = reflectorMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
     if (reflected !== null) return reflected;
   }
+  // Two or more moves among one player's landing signals on the frame: the one whose hitbox wrote the victim's launch
+  // (landingLaunchMove).
+  const launched = landingLaunchMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+  if (launched !== null) return launched;
   const turned = [];
   let turnedToNoMove = false;
   for (const group of ["players", "followers"]) {
@@ -678,6 +684,67 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
   return booked ?? field;
 }
 
+// The landing launch (SDS_NO_LANDING_LAUNCH=1 turns it off; 10 Nov 2026, at the merge session's call, OUTSTANDING.md
+// 7a, "The landing launch"): where the attacker's landing signals on frame k name two or more distinct moves -- his
+// slots' own landings (Popo's and a Nana's, each frozen afresh by freshHitlag's test, a fall of one alone a countdown, or
+// clanked, outside a guard, read at its attack: the state on k, or on k-1 where it was hurt, clanked or knocked into a
+// damage state on k), his fields' turns and the stale table's bookings of him on every fighter on k: two landings, or
+// one landing those signals read differently, as at walk 4793 f10318, a neutral aerial and the table's pick of a PK Fire
+// pillar lying near -- the move of the one landing whose hitbox wrote the victim's launch.
+// The game credits the largest knockback among a frame's hits on a fighter and launches it by that hit alone
+// (ftColl_8007A06C), so where only one of his landings' hitboxes fits the launch at float precision, that landing is the
+// credited one, the record's (resolveAttacker's landingLaunchCandidates, the two-hit launch rule's launchModelFits asked
+// of one player's own landings). Where no candidate fits, or more than one, or the launch cannot speak, it stands aside.
+// Read off the four one-offs the geometry reader could not settle (walks 1947 f795, 160 f4886, 2966 f5945, the second
+// set's 154 f5660: OUTSTANDING.md 7a, "Put to the geometry reader"), each settled by its launch to float precision.
+// Censused before it was built, over every doubles game with a record (.cache/debug/launch-census/census.mjs, on
+// b7626b9 with the candidates' helper, into full/): of 801,029 punish entries, 408 have the shape -- 320 right today,
+// 42 wrong, 46 unscored. On 146 the launch cannot speak and on 202 no candidate fits, where it stands aside; on 60 one
+// fits: 56 the same move as today, right either way, and 4 wrong to right -- walks 1947 f795 (21 to 10), 160 f4886 (3
+// to 51), 2966 f5945 (53 to 10) and 4793 f10318 (19 to 13) -- none right to wrong; never more than one. The combos the
+// same. Of the 65,724 KOs with a credited killer and a killing hit (of 68,720), 14 have the shape, 8 one fit, every one
+// the same move as today. The 38 wrong where none fits are all item-only frames, which have no candidate here (the item
+// figures the resolver holds are its split sources', not every kind's), and 35 of them one reflected shot read two ways
+// -- the field's turn to its maker's move, the table's push of it under the reflector's -- not two landings (the
+// review). Re-censused on the reviewed build (the frame's characters, Nana's moves, freshHitlag's test in the shape;
+// into full2/): 413 have the shape, five more, none fitting; the 60 one-fits the same. Netted off then on over every
+// doubles game with a record (.cache/debug/launch-census/final-net-launch.mjs into net/, and on the reviewed build
+// net2/, the same): wrong punish entries 400 to 396 of 798,498, wrong combo entries 400 to 396 of 798,508, the same
+// four, none broken, every one of the 68,720 KOs the same.
+function landingLaunchMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  if (process.env.SDS_NO_LANDING_LAUNCH === "1" || playerIndices.length <= 2) return null;
+  const moves = new Set();
+  for (const group of ["players", "followers"]) {
+    const now = frames[k]?.[group]?.[attackerIndex]?.post;
+    const was = frames[k - 1]?.[group]?.[attackerIndex]?.post;
+    if (!now || !was) continue;
+    const clanked = REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId);
+    // Fresh as the candidates' freshHitlag reads it: only a fall of one is a countdown, a fall of two or more a landing
+    // that overwrote its lander's freeze with its own (Fighter_procCollResolve; CLAUDE.md, "Two hits on one frame show
+    // in the freeze"). *As first built this read any fall as a countdown, the stale table's frozeFresh freeze test without
+    // its not-hurt condition, so the shape could miss a landing a candidate counted: walk 160 f4105, a Nana's forward
+    // smash, her freeze 7 to 5 as her field turned to 10 (the landing launch's review, 10 Nov 2026).*
+    const fresh = now.hitlagRemaining != null && now.hitlagRemaining > 0 && !(was.hitlagRemaining != null && now.hitlagRemaining === was.hitlagRemaining - 1);
+    const guard = inStates(now.actionStateId, GUARD_STATES) || inStates(was.actionStateId, GUARD_STATES);
+    if ((fresh || clanked) && !guard) {
+      const knocked = inStates(now.actionStateId, DAMAGE_STATES) && !inStates(was.actionStateId, DAMAGE_STATES);
+      const state = hitDamage(now, was) > 0.001 || clanked || knocked ? was.actionStateId : now.actionStateId;
+      // Nana's move under the player's own character, as the stale table names it (move-ids.json has no "Nana").
+      const move = moveIdOf(group === "followers" ? "Ice Climbers" : characterNameOn(now, characterByIndex.get(attackerIndex)), state);
+      if (move != null) moves.add(move);
+    }
+    if (now.lastAttackLanded != null && was.lastAttackLanded != null && now.lastAttackLanded !== was.lastAttackLanded) moves.add(now.lastAttackLanded);
+  }
+  for (const v of playerIndices)
+    for (const group of ["players", "followers"])
+      for (const b of bookingsOn(frames, k, v, playerIndices, characterByIndex, group) ?? []) if (b.attacker === attackerIndex) moves.add(b.moveId);
+  if (moves.size < 2) return null;
+  const candidates = landingLaunchCandidates(frames, k, victimIndex, attackerIndex, characterByIndex);
+  if (!candidates) return null;
+  const fitting = [...new Set(candidates.filter((c) => c.fits === true).map((c) => c.move))];
+  return fitting.length === 1 && fitting[0] != null ? fitting[0] : null;
+}
+
 // The states the rules below read off a fighter's posts (src/staleMoves.mjs keeps copies of its own): ReboundStop and
 // Rebound (237, 238), the four throws (219-222) and the four thrown states (239-242).
 const REBOUND_STATES = [237, 238];
@@ -686,6 +753,10 @@ const THROWN_STATES = [239, 242];
 // Shouldered by a Donkey Kong (266-270), as src/staleMoves.mjs's CARGO_SHOULDERED.
 const CARGO_SHOULDERED_STATES = [266, 270];
 const inStates = (state, [lo, hi]) => state != null && state >= lo && state <= hi;
+// The guard states (0xb2-0xb6) and the damage states (0x4b-0x5b), as the resolver's GUARD_RANGE and DAMAGE_RANGE read
+// them, for the landing launch's slots (landingLaunchMove, above).
+const GUARD_STATES = [0xb2, 0xb6];
+const DAMAGE_STATES = [0x4b, 0x5b];
 // How near the victim an item of the tipper's has to lie for a phantom's half to be left to the item: the stale table's
 // VANISHED_PROJECTILE_RADIUS, the widest reach it grants a projectile, as its phantom branch reads it.
 const TIP_ITEM_RADIUS = 60;

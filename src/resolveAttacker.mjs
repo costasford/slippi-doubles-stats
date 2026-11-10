@@ -12697,11 +12697,12 @@ function hitboxStateOf(frames, frameNumber, idx, characterName, state) {
     t--;
   }
 }
-function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, candidateIdx, characterByIndex, attackerName, state) {
-  const now = frame.players[candidateIdx]?.post;
-  const was = prevFrame.players[candidateIdx]?.post;
+// `group`: the candidate's slot, "players" or a Nana's "followers" (the landing launch's candidates, below, read both).
+function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, candidateIdx, characterByIndex, attackerName, state, group = "players") {
+  const now = frame[group]?.[candidateIdx]?.post;
+  const was = prevFrame[group]?.[candidateIdx]?.post;
   const hurt = hitDamage(now, was) > 0.001;
-  const charge = frames && frameNumber != null ? smashChargeMultiplier(frames, hurt ? frameNumber - 1 : frameNumber, "players", candidateIdx, attackerName, state) : 1;
+  const charge = frames && frameNumber != null ? smashChargeMultiplier(frames, hurt ? frameNumber - 1 : frameNumber, group, candidateIdx, attackerName, state) : 1;
   // A victim charging a smash: in a smash state that charges, its animation counter held still.
   const victimName = infoFor(characterByIndex.get(victimIndex))?.name;
   const vWas = prevFrame.players[victimIndex]?.post;
@@ -13079,6 +13080,60 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
     }
   }
   return fits.length === 1 ? { index: fits[0], method: "two-hit-launch" } : null;
+}
+
+/**
+ * The melee landings one attacker's fighters made on frame k, each with whether its hitboxes could have written the
+ * victim's launch -- the two-hit launch rule's test (above), asked of one player's own landings rather than between
+ * players, for the landing reading's census and rule (src/doublesKnockouts.mjs, landingMoveOf; OUTSTANDING.md 7a). The
+ * game credits the largest knockback among a frame's hits on a fighter and launches it by that hit alone
+ * (ftColl_8007A06C), so where one player landed twice on the victim, the one landing whose hitbox fits the launch is the
+ * credited one. A candidate is each of the attacker's slots, Popo's (players) and a Nana's (followers), that froze afresh
+ * or clanked on k, not in a guard state, read at its attack: the state on k, or on k-1 where it was hurt, clanked or
+ * knocked into a damage state on k, as the two-hit rule reads its candidates (the last added here); `fits` launchModelFits' verdict on its hitboxes that can hit the victim's
+ * side (true, false, or null where none predicts a launch). Items are not candidates here: the item figures the resolver
+ * holds are its split sources', not every kind's. Null where the victim's launch cannot speak (under
+ * SILENT_BELOW_SPEED) or the victim's weight is not known.
+ */
+export function landingLaunchCandidates(frames, frameNumber, victimIndex, attackerIndex, characterByIndex) {
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  // The frame's characters, as resolveAttacker's own entry reads them before any rule runs (a Zelda or Sheik who has
+  // transformed; SDS_NO_FRAME_CHARACTER=1): its callers pass the settings' characters, and the two-hit rule this asks
+  // after never sees those. Added at the landing launch's review, 10 Nov 2026, which found the attacker's hitboxes and
+  // the victim's friction read off the picked character after a transform (.cache/debug/review-h/transform-synth.mjs).
+  if (frame && process.env.SDS_NO_FRAME_CHARACTER !== "1") characterByIndex = charactersOnFrame(frame, characterByIndex);
+  const vNow = frame?.players?.[victimIndex]?.post;
+  const vWas = prev?.players?.[victimIndex]?.post;
+  if (!vNow || !vWas) return null;
+  const sp = vNow.selfInducedSpeeds;
+  if (!sp || Math.hypot(sp.attackX ?? 0, sp.attackY ?? 0) < SILENT_BELOW_SPEED) return null;
+  const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
+  if (weight == null) return null;
+  const side = sideForBoxes(vNow, vWas);
+  const out = [];
+  for (const group of ["players", "followers"]) {
+    const now = frame[group]?.[attackerIndex]?.post;
+    const was = prev[group]?.[attackerIndex]?.post;
+    if (!now || !was || (group === "players" && attackerIndex === victimIndex)) continue;
+    const clanked = REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId);
+    if (!freshHitlag(now, was) && !clanked) continue;
+    if (inRange(now.actionStateId, GUARD_RANGE) || inRange(was.actionStateId, GUARD_RANGE)) continue;
+    const name = group === "followers" ? "Nana" : infoFor(characterByIndex?.get(attackerIndex))?.name;
+    if (!name) continue;
+    // Read at k-1 where it was hurt or clanked on k, as the two-hit rule reads its candidates, and too where it was put
+    // into a damage state unhurt on k -- a holder knocked loose by a hit on the fighter he held (knockedLooseHolder), whose
+    // landing that frame was his throw's, read off the state he left.
+    const knocked = inRange(now.actionStateId, DAMAGE_RANGE) && !inRange(was.actionStateId, DAMAGE_RANGE);
+    const state = hitDamage(now, was) > 0.001 || clanked || knocked ? was.actionStateId : now.actionStateId;
+    const hitboxState = group === "players" ? hitboxStateOf(frames, frameNumber, attackerIndex, name, state) : state;
+    const boxes = boxesReaching(getMoveHitboxes(name, hitboxState) ?? [], side);
+    const ctx = launchModelContext(frames, frameNumber, frame, prev, victimIndex, attackerIndex, characterByIndex, name, state, group);
+    // Nana's move named as the stale table names it, under the player's own character: move-ids.json has no "Nana", so
+    // her specials (341 on) would read null (the landing launch's review, 10 Nov 2026).
+    out.push({ group, state, move: moveIdOf(group === "followers" ? "Ice Climbers" : name, state), fits: boxes.length ? launchModelFits(boxes, vNow, vWas, weight, ctx) : null });
+  }
+  return out;
 }
 
 // Two sources on one frame, split the way the game builds the frame.
