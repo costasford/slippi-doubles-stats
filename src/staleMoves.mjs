@@ -621,6 +621,20 @@ const PULLING_MOVES = { Peach: [21], Link: [21], "Young Link": [21] };
 const pullPick = () => process.env.SDS_NO_PULL_PICK !== "1";
 // How far back from a projectile's first frame to look for the move that made
 // it: a laser can first show up after its owner has left the Blaster.
+// *Read since (9 Nov 2026), not built: an item takes its identity as it spawns where the spawn's first parent is a
+// fighter -- off the second parent, a fighter's x2068, x206C, x2070 and x2074-x2088 as they stand (it_8027B0C4 through
+// it_8027B070, it/it_279C.c at doldecomp master 2f8eab8), or an item's copy of them; with no fighter as the first parent it
+// takes attack id 1 and instance 0 -- so an item spawned while its owner is in a state of move id 1 carries move id 1, the
+// game writes 1 to his field as it lands and pushes nothing (plStale skips attack id 1), and this lookback books the move
+// before it, a push the game never made. Pikachu's Thunder Jolt spawns its second article (It_Kind 90) when the first
+// (89) meets a stage line (itPikachutjoltground_UnkMotion0_Coll to it_802B4224, it/kinds/), Pikachu himself the parent:
+// three punish entries where the second was listed first with Pikachu in a state of move id 1 and this booked Neutral B
+// (walks 35 and 440, read; 3727, its frame before not read). Two more (walks 2211 and 3734, Pikachu in a damage state
+// and a dash) are the projectile pick's: no second article is ever listed, the record naming Pikachu's instance on the
+// hit frame, so one made at the first's contact landed and was spent inside the frame (Logic107_DmgDealt), inferred from
+// the record and the decomp, and the pick took the listed first, at its own Neutral B (OUTSTANDING.md 7a, "The KO
+// reading's residue in the entries, read", T5). The entries read the game's write since (landingMoveOf,
+// src/doublesKnockouts.mjs); the push is the table's, and moves factors, so it is the next item's.*
 const SPAWN_LOOKBACK = 5;
 const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
 // A candidate change run without being made the default, named in SDS_EXPERIMENTS (comma separated); off unless named.
@@ -1361,6 +1375,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             return best;
           };
           const cargoRelease = stalePushes() && inRange(before.actionStateId, CARGO_THROWN) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, CARGO_THROWING) && game.sims.get(`players${attacker}`)?.byFrame.get(j - 1)?.name === "Donkey Kong";
+          // *Read since (9 Nov 2026), not built: Popo's state alone is read here, as his freeze alone is for attackerFroze
+          // below, so a Nana's throw letting go of the fighter she threw is no release, nor her throw's hitbox landing on
+          // another fighter as she alone froze a fresh landing, and with no freeze on either side the frame pushes nothing
+          // -- twelve punish entries (eleven releases, one bystander) named Popo's field where the record names her throw
+          // (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read", T1).*
           const throwRelease = (THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING)) || cargoRelease;
           const note = (what) => trace?.({ frame: j, victim: v, group, attacker, damage: hitDamage(post, before), what });
           // A shooter mid-move, facing the victim and close enough for what they
@@ -1689,6 +1708,13 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             // ThrownKirbyStar, 10.00), a Falcon's or Ganondorf's up special on the fighter it caught, a
             // holder's transfer -- which pushes as a throw does (ftCo_Thrown.c). The captor's move from
             // the frame before; a grab's, move id 1, never stales.
+            // *Read since (9 Nov 2026), not built: a pummel at its last counter on the frame before ends into CatchWait
+            // (move id 1) in this frame's Anim, before the hit, and the release goes out under that 1 -- walk 858 f7945,
+            // a Sheik's CatchAttack at counter 23 on f7944 (her other full runs in the game go to CatchWait the frame
+            // after 23), her field turning 52 to 1, the record's instance on none of her posts -- where this pushes the
+            // pummel's 52 (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read", T6). The two Sheiks'
+            // pummel releases the phantom branch's note below records turning to 1 may be the same shape; their counters
+            // are not read.*
             if (stalePushes() && CAPTURED.some((range) => inRange(before.actionStateId, range))) {
               const then = game.sims.get(`players${attacker}`)?.byFrame.get(j - 1);
               if (then) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
@@ -2143,7 +2169,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     },
     /**
      * The pushes the table made for the landings on a fighter on a frame, [{ attacker, moveId }] -- empty where it made
-     * none; a repeat of an instance already in the table, and a move id 1 that push() then passes over, both listed -- or null
+     * none; a repeat of an instance already in the table, and a move id 1 that push() then passes over, both listed; a
+     * landing the table reads as pushing nothing -- a thrown item, an item let go in a move of id 1, a phantom's half of a
+     * live move 1 -- not listed at all -- or null
      * where the table is being built and has not reached the frame. The game writes its attacker's lastAttackLanded
      * beside its own push, where it writes one (CLAUDE.md, "`lastAttackLanded` moves on a landing, but not on every
      * one"), so a push this table makes as the game made it carries that move; where it reads the landing wrong it does
@@ -2151,7 +2179,10 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
      * needle lying still can be booked for a throw's release (src/doublesKnockouts.mjs, landingMoveOf, which reads this
      * for a KO's move, killMoveOf, and since 9 Nov 2026 for a doubles punish's and combo's move entry, entryMoveOf)
      * *-- passed over since 8 Nov 2026 where it was listed the frame before (stillNeedle, above; SDS_NO_STILL_NEEDLE=1
-     * restores it): the four KOs it cost, a release and three trades, book their own moves*.
+     * restores it): the four KOs it cost, a release and three trades, book their own moves*. *Since 9 Nov 2026 the reader
+     * reads the clanked swing off the frame before where this books move id 1 for it (landingMoveOf's rebound reading),
+     * and the table's other misreadings of a landing the entries met are recorded, not built (OUTSTANDING.md 7a, "The
+     * KO reading's residue in the entries, read", T1-T5).*
      * Building it as far as the frame asked walks every frame before it, so asked for a late frame of a game whose
      * table the resolver never needed -- one the attack-instance record answers -- it builds the whole table then.
      */
