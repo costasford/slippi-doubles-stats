@@ -129,7 +129,9 @@
 > thirteen entries read — the ten read and not built under no T item, and three leftovers of T1 and T2. Nine are fixed
 > by six readings of the stale table: a Nana's landing the table's gates read only off Popo, her hold, which T2 read only
 > off Popo, a holder's shared freeze in a throw, a throw read as let go before it had, and a captured fighter let go by a
-> hit on her holder. Each is the default with its `SDS_NO_*=1` switch. Four are read and not built. Its review moved
+> hit on her holder. Each is the default with its `SDS_NO_*=1` switch. Four are read and not built; put to the geometry
+> reader since, it settles none of them, and each one's launch settles it exactly, the record agreeing (7a, "Put to the
+> geometry reader"). Its review moved
 > captured-cut's own case off the phantom branch onto the release it is, which reads the two Sheik pummel releases T6
 > had left unread as T6's shape; and it located the push T1-T6's record left "not located" at walk 2966.*
 > - *Attribution* (arm t4 against t3): nothing turned wrong or open in any scored set. 32 answers moved, the same player
@@ -19061,7 +19063,8 @@ record is in the comment where it would have lived.
   The record credits the larger knockback (`ftColl_8007A06C`). The entries' reading takes the turn, and its booking over
   the turn reads only for an attacker with no Nana landing on two fighters. Telling which of two hits was credited needs
   each hitbox's knockback against the launch the frame wrote — the resolver's two-hit launch test, asked per hitbox
-  rather than per player — which the reading does not have.
+  rather than per player — which the reading does not have. *(Measured since, 10 Nov 2026: the launch settles both
+  exactly, the credited hit's to float precision and the other's far off; "Put to the geometry reader", below.)*
 - *The second set's walk 154 f5660*: Young Link's arrow was lost on the frame as the Jigglypuff took 8.3, and the pick
   took the same arrow for Mario's 2.00, though it was 24.3 from him on the frame before and Young Link's bomb 14.4. The
   record names instance 1692, which the bomb (spawn 67) carries from f5652 through the hit frame, read off its own
@@ -19071,12 +19074,85 @@ record is in the comment where it would have lived.
   `.cache/debug/review-c/v/i154.mjs`; the check of its fixes, `.cache/debug/review-d/b154.mjs`). So the record names the
   bomb. It took that instance as a bomb knocked out of the hand does: `it_8027B070` copies its holder's attack id and
   instance into it before the damage state gives him a new one (2e, "A bomb knocked out of the hand carries its holder's
-  move"), here his Landing's 1692 of the frame before, a move-1 state's. How it dealt 2.00 lying in state 5 is not read. The pick puts an item lost on the frame ahead of one still listed (0
-  against 1,000, plus its distance; `projectileOf`), so the arrow won. Whether an item lost on the frame landed on this
-  fighter or another needs its swept reach against each, which the pick does not have.
+  move"), here his Landing's 1692 of the frame before, a move-1 state's. How it dealt 2.00 lying in state 5 is not read.
+  *(Read since, 10 Nov 2026: by its explosion's hitbox — the launch Mario took is that hitbox's to float precision, its
+  110 mirrored to 70 by Young Link's facing; "Put to the geometry reader", below.)* The pick puts an item lost on the frame ahead of one still
+  listed (0 against 1,000, plus its distance; `projectileOf`), so the arrow won. Whether an item lost on the frame landed
+  on this fighter or another needs its swept reach against each, which the pick does not have. *(Not needed for this
+  frame, as measured since: each victim's launch names its item — Mario's the bomb's explosion, the Jigglypuff's the
+  arrow, its 80 mirrored to 100; below.)*
 - *Walk 2966 f5945*: both climbers froze afresh on one frame. Popo's forward throw's own hitbox (6) took the Peach as
-  Nana's forward smash took the Fox he threw, knocking him loose, and only his field turned (52 to 53). Telling which
-  climber's landing was on which fighter needs their hitboxes' reach.
+  Nana's forward smash took the Fox he threw, knocking him loose, and only his field turned (52 to 53). ~~Telling which
+  climber's landing was on which fighter needs their hitboxes' reach.~~ *(Superseded, 10 Nov 2026, read off the frame's
+  damage and launches: the throw's box landed on both, and Nana's smash on the Fox, so it is the shape of the two above, two
+  landings on one fighter by one player. The Peach took exactly 6.00, the box's 6. The Fox took 12.44, which fits the
+  box's 6 and the smash halved on a thrown fighter, 6.44 (14 × 0.92: the rebuilt stale table's factor at her attack, and
+  the 12.88 the same smash dealt the Peach at f5940), and he froze 5, the freeze of a largest hit of 6. The box has no
+  knockback — growth 0, base 0, weight-set 90; the Peach's launch stood at the frame before's 5.62478, written by none —
+  so the smash is credited,
+  as the record says, and the Fox's launch is its 14-box's at the unhalved 14 to float precision. "Put to the geometry
+  reader", below.)*
+
+*Put to the geometry reader* (10 Nov 2026, the merge session's ask: each of the four needs hitbox geometry — knockback
+against the launch, swept reach — which is the reader's job, `scripts/lib/geometry.mjs`; settle any exactly that it can,
+and build no rule for a single case). Each case's attackers and victims were posed by the validation's method
+(`.cache/debug/geo-validate4.mjs`): the attacker on the hit frame unblended, swept from the frame before in the same
+state, or in the frame before's state a step on where the hit changed it; the victim in the state she held the frame
+before, one frame on unless still frozen, at the hit frame's position (`.cache/debug/geo4/probe.mjs`, `probe.txt`).
+Each candidate's launch was then computed at the percent the resolver's launch test reads, the truncated percent the
+frame before plus the frame's damage (`launchModelFits`), by `src/knockback.mjs`'s formula: a fighter's hitbox at its
+damage as set, an item's at the whole number of its staled damage (the arrow on Mario at its own 8, what it dealt the
+Jigglypuff). The hitboxes came off `framedata-disc.json` and, for items, the disc
+(`node scripts/read-item-scripts.mjs <iso> PlSs.dat 0:2` and `PlCl.dat 0:3 3:2`): Samus's bomb, `PlSs.dat` article 0,
+4 with growth 45 and base 10, touch and explosion alike; Young Link's bomb, `PlCl.dat` article 0, contact 2 at 120 with
+growth 30 and base 50, explosion 2 at 110 with growth 70 and base 40; his arrow, article 3, at 80 with growth 30 and
+base 45. The launch is `selfInducedSpeeds`' attackX and attackY on the hit frame, read unrounded off the frame cache
+(`.cache/debug/geo4/launches.mjs`, `launches.txt`; `items154.mjs`, at the untruncated percent, superseded by it).
+
+| victim | the credited hit (the record's) | its launch | recorded | the others |
+|---|---|---|---|---|
+| walk 1947 f795, the Fox | Samus's forward smash, 14 | 4.4176627 | 4.4176631 | her bomb 1.02265 |
+| walk 160 f4886, the Jigglypuff | Popo's getup attack, 6 | 3.2838300 | 3.2838302 | Nana's jab 1.38000 (weight-set) |
+| walk 2966 f5945, the Fox (thrown) | Nana's forward smash, 14-box | 2.3492208 | 2.3492208 | its 10-box 2.20367, the throw's box 0 |
+| second set walk 154 f5660, Mario | Young Link's bomb explosion, 110 mirrored to 70 | 1.9072800 | 1.9072800 | contact 1.80312, the arrow at its 8 1.86480 |
+| second set walk 154 f5660, the Jigglypuff | Young Link's arrow, 80 mirrored to 100 | 2.0582887 | 2.0582888 | — |
+
+Every credited hit's launch is the recorded one to within 4e-7, float precision, and every other candidate's is 0.04 or
+more away: nearest, the arrow on Mario at 0.0425, seven times the launch test's own tolerance there (`launchModelNear`,
+0.002 × the speed + 0.002, 0.0058), its angle 80 and its 8.37 ruling it out besides. Each recorded angle is the credited
+hitbox's, mirrored (180 less it) where its attacker faced left — Young Link's bomb's 110 to 70, a launch to the right,
+and his arrow's 80 to 100; an item's own facing is not in the replay, his is — or the Sakurai angle's 45 in the air and
+44 on the ground, mirrored for the Jigglypuff at walk 160 to 135. So the launch the frame wrote settles all four exactly,
+and agrees with the record on each.
+
+The geometry reader settles none of them:
+- *1947*: it corroborates. One of the smash's three boxes, which share their damage, angle and knockback, overlaps the
+  Fox by 0.583; the bomb is an item, which the reader does not pose.
+- *160*: it misreads. It puts Nana's jab 2.956 clear of the Jigglypuff, though the jab landed on her: she took 9.46, a
+  getup attack's 6 at 0.91 and the jab's 4.00, nobody else was hurt on the frame, and Nana froze 4 as her field turned to
+  3 (the stale factors 0.91 and 1.00 read off the rebuilt stale table; the sum alone allows other splits). Inside the
+  validation's own spread (certain connects as much as 3.45 short), and not needed here.
+- *2966*: it misreads the Fox and cannot speak for the Peach. It puts the smash's 14-box 0.100 clear of the Fox, outside
+  the ±0.034 band in which the validation could not tell a tip from a shallow full hit, though the box landed on him (his
+  6.44, his launch the 14-box's); a thrown fighter's pose is not modelled (he was posed in his own ThrownF). It is 0.007
+  inside the Peach, on whom the same smash had landed at f5940 (12.88, her `instanceHitBy` its instance since), so she
+  was on its hit list and the overlap says nothing. The throw's box overlaps both, 2.772 and 1.106.
+- *154*: it cannot pose the items. The arrow, 5.5 from the Jigglypuff and moving toward her on the frame before, 24.3
+  from Mario and moving away, is read by the launches instead.
+
+So none is settled by geometry, and each is settled by its launch: in the landing reading (`landingMoveOf`), the move of
+the hitbox whose launch the frame wrote, asked of each landing on the victim, the climbers' together, an item's beside
+its owner's. That is the resolver's launch test (`launchModelFits`, asked by `resolveViaTwoHitLaunch` between players)
+asked per hitbox among one player's landings. It would be a new rule; these four are the entries of its shape the
+residue's readings have found, and the rest of the 400 wrong entries have not been read for it. Not built, at the merge session's
+instruction not to build a rule for a single case: recorded for its call. Two facts beside it. A thrown fighter's
+knockback is the unhalved hitbox's, as read off the decomp for an item's hit on a held fighter (2e, "Samus's missile
+among the split's sources — shipped") and built for a caught one (2e, "The older replays' open hits, read — the other
+thirty-three shipped"), now seen on a thrown one at 2966: d 14 at p 14.44 gives the launch to float precision, the
+halved 7 gives 2.0945, where the damage dealt was halved. And the climbers' forward throw's own box carries no knockback
+— growth 0, base 0, weight-set 90, read off `framedata-disc.json`, not measured — so beside a landing that carries any
+it is never the credit; not every forward throw's box is so (Captain Falcon's, Fox's, Falco's and Jigglypuff's carry
+some; both Links' and Sheik's do not; this reading's verifier, off `getMoveHitboxes`).
 
 ## 8. What the sources say that this project does not yet use
 
