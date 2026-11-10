@@ -653,7 +653,10 @@ const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
 // the default the same day, each now an SDS_NO_* switch; each note there has its reading and what it measured.* *And
 // for a few hours of 6 Nov 2026 by stale-melee-shot in landHits, a reading of the 21 hits the rules got wrong against
 // the older replays' regenerated record, measured (arm f1, with the fourteen in src/resolveAttacker.mjs, whose
-// experiment() note has the run) and made the default the same day (SDS_NO_STALE_MELEE_SHOT=1).*
+// experiment() note has the run) and made the default the same day (SDS_NO_STALE_MELEE_SHOT=1).* *And on 10 Nov 2026 by
+// the six readings of the residue's one-offs -- nana-own-freeze, popo-no-landing, nana-holder-shared, holder-shared-throw,
+// throw-not-let-go and captured-cut -- measured (arm t4) and made the default the same day, each an SDS_NO_* switch
+// (their note, beside T1-T6's switches).*
 const experiment = (name) => (process.env.SDS_EXPERIMENTS ?? "").split(",").some((n) => n.trim() === name);
 const stalePushes = () => process.env.SDS_NO_STALE_PUSHES !== "1";
 const stalePhantom = stalePushes;
@@ -815,8 +818,10 @@ const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 // damage over the older replays, the same player each -- 20230111T143019 f4352, 20230111T144448 f5262, and
 // 20230111T154331 f10632, f10888 and f10961, by Nana's frame chosen by her own hit (re-run with that alone reverted,
 // .cache/debug/rv/, each goes back to move timing) -- and changed no outcome; her freeze's guard moved nothing. Not
-// read: both climbers landing on one frame push once here, where the game pushes twice; Nana's throw releases, phantoms
-// and second hits are still read off Popo; a puff made while both climbers are in their Blizzard is Popo's (which
+// read: both climbers landing on one frame push once here, where the game pushes twice; ~~Nana's throw releases,~~
+// *(her releases read off her own state since T1, 10 Nov 2026, and her own fresh freeze for a landing since
+// nana-own-freeze, the same day; noted at the merge's review of the one-offs)* phantoms and second hits are still read
+// off Popo; a puff made while both climbers are in their Blizzard is Popo's (which
 // climber's counter made it, 16 + 5n as a block's is 7, is not read); a Nana's own hit on someone's shield, beside a
 // hit of Popo's that does not freeze him, still swaps his push for hers, the limit resolveAttacker's connectedThisFrame
 // has (the review's note); and the fresh freeze is a proxy -- 20220327T005428 f6787's 1.84 = 2 x 0.92 and
@@ -914,6 +919,27 @@ const pickDeadItem = () => process.env.SDS_NO_PICK_DEAD_ITEM !== "1";
 const reboundSwingPush = () => process.env.SDS_NO_REBOUND_SWING_PUSH !== "1";
 const joltSpawnIdentity = () => process.env.SDS_NO_JOLT_SPAWN_IDENTITY !== "1";
 const pummelEndRelease = () => process.env.SDS_NO_PUMMEL_END_RELEASE !== "1";
+// The residue's one-offs (read and built 10 Nov 2026, OUTSTANDING.md 7a, "The residue's one-offs read: six readings
+// of the table built"), each at its site below, each the default with its SDS_NO_* switch. Measured as
+// experiments, arm t4 (the six on) against arm t3 (41d1f3d's defaults with the three Vanish experiments on, which
+// 8c8c107 made the defaults) over every scored set: nothing turned wrong or open
+// anywhere; 32 answers moved between rules, the same player each, every one onto exact damage -- 15 over the sidecars of
+// 668,310, 2 over the main set of 208,513, none over the second set of 53,157, 14 over the older replays of 652,708 and 1
+// off their gate of 19,639 (scripts/diff-answers.mjs) -- throw-not-let-go 26 of them alone, nana-own-freeze 4,
+// popo-no-landing 2, the other three none; the table's factor gave the game's damage on the same 110,011 of 110,450
+// native-record hits, miss for miss (scripts/probe-stale-misses.mjs, uncapped); and the punish and combo entries' wrong
+// went 409 to 400 each, of 798,498 and 798,508 over 5,620 games, none broken, every one of 68,720 KOs the same
+// (.cache/debug/oneoffs/). Two pairs lean on one another: throw-not-let-go alone took nine of the table's pushes over the
+// 115 Ice Climbers games off the record's move and pushed nothing, each a Nana's own forward or up throw's hitbox landing
+// on the fighter she threw before it let go, which T1's release reading had booked as her throw by chance and
+// nana-own-freeze books as her own landing (throw-not-let-go's note, below); and walk 3066 f6059 wants nana-holder-shared
+// and holder-shared-throw together.
+const nanaFreezeStands = () => process.env.SDS_NO_NANA_OWN_FREEZE !== "1";
+const popoLandedNothing = () => process.env.SDS_NO_POPO_NO_LANDING !== "1";
+const nanaHolderFreeze = () => process.env.SDS_NO_NANA_HOLDER_SHARED !== "1";
+const holderSharedThrow = () => process.env.SDS_NO_HOLDER_SHARED_THROW !== "1";
+const throwNotLetGo = () => process.env.SDS_NO_THROW_NOT_LET_GO !== "1";
+const capturedCutRelease = () => process.env.SDS_NO_CAPTURED_CUT !== "1";
 // T3 (pickDeadItem): the projectile pick passes over a Sheik's Vanish ~~14~~ *13 (vanishHitboxFrames, below; corrected
 // at the merge's review, 10 Nov 2026)* or more frames into its timer (its one hitbox made on frame 0 and ~~cleared on
 // 14~~ *cleared in its 13th Anim, below*, PlSk.dat article 2; its timer 80 as first listed -- resolveAttacker's
@@ -1461,11 +1487,14 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // -- twelve punish entries (eleven releases, one bystander) named Popo's field where the record names her throw
           // (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read", T1).* *Built since (10 Nov 2026) for her
           // releases, T1 below: eleven of the twelve fixed, read off the moves they change (7a, "The stale table's
-          // misreadings the entries met, built: T1-T6").*
+          // misreadings the entries met, built: T1-T6").* *And the twelfth the same day, by nana-own-freeze below, which
+          // reads her own fresh freeze for a landing (walk 1325 f7837; 7a, "The residue's one-offs read").*
           // T1, a Nana's release (nanaRelease; SDS_NO_NANA_RELEASE=1 turns it off): where Nana alone of the two was in a
           // throw on the frame before, the thrown fighter's damage is her release, pushed under her throw's move and
-          // instance on the frame before. Alone it moved 32 answers, all onto exact damage but 20221206T153217 f7852's
-          // (walk 157), whose table fits neither way (7a, there); the record names her instance at each release read.
+          // instance on the frame before. *Not where the throw has not let go (throw-not-let-go, below, 10 Nov 2026):
+          // nine frames this read as releases were her own throw's hitbox landing before the release.* Alone it moved 32
+          // answers, all onto exact damage but 20221206T153217 f7852's (walk 157), whose table fits neither way (7a,
+          // there); the record names her instance at each release read.
           // Not where Popo shows a landing of his own on the frame, his field or his count moving: a hit of his on the
           // fighter she throws is his, not her release (the review of 10 Nov 2026: 20220327T003635, walk 3067, f4026,
           // Popo's jab on the fighter Nana threw, the record naming his instance, which the first form pushed as her
@@ -1496,14 +1525,54 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const popoNow = attacker !== null ? frame.players[attacker]?.post : null;
           const popoWas = attacker !== null ? prev.players[attacker]?.post : null;
           const popoLanded = !!popoNow && !!popoWas && (popoNow.lastAttackLanded !== popoWas.lastAttackLanded || popoNow.currentComboCount !== popoWas.currentComboCount);
+          // throw-not-let-go (throwNotLetGo; SDS_NO_THROW_NOT_LET_GO=1 turns it off; the residue's one-offs, 10 Nov
+          // 2026): a throw lets its victim go in the thrower's animation callback, before the frame's hits
+          // (ftCo_800DD724, run from each throw's Anim in Fighter_procAnim, letting go through ftCo_800DE2A8 and
+          // ftCo_800DDDE4, which clear both fighters' victim_gobj; doldecomp/melee master 2f8eab8), and the victim leaves
+          // its Thrown state as it goes; so where the victim still stands in a Thrown state on this frame, or the thrower
+          // is knocked into a damage state unhurt on it -- knocked loose by a hit on the fighter he throws, ftCo_800DE2F0
+          // called on him only from ftCo_8008EC90 run on the held fighter while her victim_gobj stands (!x221B_b5, its
+          // last else: her hit failing inlineB1, the holder with no knockback), which a fighter already let go could not
+          // reach -- the throw had not let go, and the damage is a hit, not the release. 20210225T144712 (walk 2965)
+          // f8534: Popo knocked loose unhurt at counter 34.5 of his down throw (it lets go on 36,
+          // src/data/throw-release.json) as Nana's forward smash took the Marth he threw, the record naming hers; the
+          // table booked it as his down throw's release. (20220327T004201, walk 3069, f5946, a down throw at counter 13.3
+          // still ThrownLw, is not one: the Sheik's lastHitBy reads 6 there, a grounded hold's, so the release test,
+          // asked before resolveBroken names an attacker, never ran; its 56 was the melee branch reading Popo's freeze
+          // shared with the fighter he threw, which holder-shared-throw, below, reads -- the merge's review of the
+          // one-offs, 10 Nov 2026.) And 20210225T145012 (walk 2966) f3576, the same shape: Popo knocked loose at counter
+          // 20 of his forward throw as Nana's forward smash took the fighter he threw, the table's 53 there the spurious
+          // push T2's note below records walk 2966's two down smashes fitting beside. Alone it moved 26 answers, all onto
+          // exact damage, among them those two and f4119, set walk 2965's two entries right, and took nine of the
+          // table's pushes over the 115 Ice Climbers games off the record's move, pushing nothing: Nana alone in a
+          // throw, Popo in none, her forward throw's own hitbox (6) landing on the fighter she threw at counter 24 of
+          // the 28 it lets go on, or her up throw's at 25 of 31 -- she froze 4 or 5 and her field turned to 53 or 55,
+          // the fighter still ThrownF or ThrownHi and unfrozen (20221206T155853, walk 164, f7956, and eight more;
+          // .cache/debug/residue12/check-ic.txt, the frames dumped by .cache/debug/oneoffs/nine.mjs). T1 had booked each
+          // as her release by chance; with nana-own-freeze, below, her own freeze books it as the landing it is, and the
+          // nine stand at the record's move (check-ic2.txt). Over walks 1743-2939, every character, it changed 15 frames
+          // in 11 games: 14 a down throw's shots (ten 1.00s and four 0.91s) on the fighter thrown before the release,
+          // read now as the unseen shot under the same down throw (56); and one, 20260730T152034 (walk 2684) f2396, a
+          // 7.00, from the down throw to the record's forward smash (10) (.cache/debug/residue12/vt-native.txt,
+          // check-native.txt).
+          const knockedLooseUnhurt = (g) => {
+            const n = frame[g]?.[attacker]?.post;
+            const w = prev[g]?.[attacker]?.post;
+            return !!n && !!w && inRange(n.actionStateId, DAMAGE_STATES) && !inRange(w.actionStateId, DAMAGE_STATES) && !(hitDamage(n, w) > 0);
+          };
+          const notLetGo = (g) => throwNotLetGo() && attacker !== null && (THROWN.includes(post.actionStateId) || knockedLooseUnhurt(g));
           const nanaThrew =
             nanaRelease() &&
             THROWN.includes(before.actionStateId) &&
             attacker !== null &&
             inRange(prev.followers?.[attacker]?.post?.actionStateId ?? -1, THROWING) &&
             !inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING) &&
-            !popoLanded;
-          const throwRelease = (THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING)) || cargoRelease || nanaThrew;
+            !popoLanded &&
+            !notLetGo("followers");
+          const throwRelease =
+            (THROWN.includes(before.actionStateId) && attacker !== null && inRange(prev.players[attacker]?.post?.actionStateId ?? -1, THROWING) && !notLetGo("players")) ||
+            cargoRelease ||
+            nanaThrew;
           const note = (what) => trace?.({ frame: j, victim: v, group, attacker, damage: hitDamage(post, before), what });
           // A shooter mid-move, facing the victim and close enough for what they
           // fired on this frame to have hit on it (see FIRING_MOVES).
@@ -1548,24 +1617,85 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // field and the count stood, which the window gives back, and two walk 2966's, below; corrected at the merge's
           // review, 10 Nov 2026*). Alone, as built, it moved 40 answers, all onto exact damage but 20210225T145012 f3756 and f3900
           // (walk 2966), where the push it makes at f3544 is the one the record names and the two fitted only beside a
-          // spurious push it had cancelled (7a, "The stale table's misreadings the entries met, built: T1-T6").
-          const holderNow = frame.players[attacker]?.post;
-          const holderWas = prev.players[attacker]?.post;
-          const pummelWindow = holderNow?.actionStateId === PUMMEL_STATE ? getPummelHitFrame(game.sims.get(`players${attacker}`)?.byFrame.get(j)?.name) : null;
-          const pummelLoop = pummelWindow?.totalFrames ? (holderNow.actionStateCounter ?? 0) % pummelWindow.totalFrames : null;
-          const pummelOut = holderNow?.actionStateId === PUMMEL_STATE && (pummelLoop === null || (pummelLoop >= pummelWindow.start && pummelLoop <= pummelWindow.end));
-          const holderShared =
-            holderSharedFreeze() &&
-            attackerFroze &&
-            !!prev.followers?.[attacker]?.post &&
-            inRange(holderWas?.actionStateId ?? -1, CATCH_HOLD) &&
-            inRange(before.actionStateId, CAPTURED[0]) &&
-            !pummelOut &&
-            holderNow?.lastAttackLanded === holderWas?.lastAttackLanded &&
-            holderNow?.currentComboCount === holderWas?.currentComboCount;
+          // spurious push it had cancelled (7a, "The stale table's misreadings the entries met, built: T1-T6"). *Located
+          // since (10 Nov 2026): the 53 at f3576, Popo's forward throw read as let go as he was knocked loose before it
+          // had, which throw-not-let-go, above, removes, putting f3756 and f3900 back on exact damage and f4119 on it,
+          // whose 1.94 fitted neither table before (1.96 with T2, 2.00 without).*
+          // The test, for either climber's slot `g`: in a hold on the frame before with no pummel hitbox out, the fighter
+          // held hurt, the field and the count standing. holder-shared-throw (holderSharedThrow;
+          // SDS_NO_HOLDER_SHARED_THROW=1 turns it off; the residue's one-offs, 10 Nov 2026) widens it to a throw that has
+          // not let go -- the victim Thrown on both frames, the thrower's state the same on both -- whose state makes no
+          // hitbox within a frame of its counter (getMoveHitFrameWindows', each window widened a frame either side, as
+          // resolveAttacker's ownWindowNear reads them, a margin built in and not measured against its absence; a
+          // thrower whose name is not read taken to have one out): the fighter thrown is held until the release, and the shared
+          // freeze is the held fighter's (ftCo_8008EC90, its victim_gobj her holder). 20220327T004201 (walk 3069) f5946:
+          // Popo froze 4 with the Sheik his down throw held (ThrowLw, no hitbox on the disc) as Nana's down smash took
+          // her, the record naming Nana's instance. Alone it moved no answer and set that frame's two entries right.
+          const sharedFreezeIn = (g, throws) => {
+            const now = frame[g]?.[attacker]?.post;
+            const was = prev[g]?.[attacker]?.post;
+            if (!now || !was) return false;
+            const name = game.sims.get(`${g}${attacker}`)?.byFrame.get(j)?.name;
+            let out;
+            if (inRange(was.actionStateId, CATCH_HOLD) && inRange(before.actionStateId, CAPTURED[0])) {
+              const window = now.actionStateId === PUMMEL_STATE ? getPummelHitFrame(name) : null;
+              const loop = window?.totalFrames ? (now.actionStateCounter ?? 0) % window.totalFrames : null;
+              out = now.actionStateId === PUMMEL_STATE && (loop === null || (loop >= window.start && loop <= window.end));
+            } else if (throws && inRange(was.actionStateId, THROWING) && now.actionStateId === was.actionStateId && THROWN.includes(before.actionStateId) && THROWN.includes(post.actionStateId)) {
+              const windows = name ? getMoveHitFrameWindows(name, now.actionStateId) : null;
+              const counter = now.actionStateCounter ?? 0;
+              out = !windows || windows.some((w) => counter >= w.start - 1 && counter <= w.end + 1);
+            } else return false;
+            return !out && now.lastAttackLanded === was.lastAttackLanded && now.currentComboCount === was.currentComboCount;
+          };
+          const holderShared = holderSharedFreeze() && attackerFroze && !!prev.followers?.[attacker]?.post && sharedFreezeIn("players", holderSharedThrow());
+          // nana-holder-shared (nanaHolderFreeze; SDS_NO_NANA_HOLDER_SHARED=1 turns it off; the residue's one-offs, 10
+          // Nov 2026): T2 for Nana, the holder: frozen afresh with the fighter she holds or throws, as above, she landed
+          // nothing, so the hit is not hers.
+          // 20210223T020647 (walk 2956) f2669: Nana held a Falco at her pummel's counter 1 (its window 12-13) as Popo's
+          // back throw began and the Fox it threw swung into the Falco, an 8 halved to 4.00 (the thrown body's own hitbox,
+          // T<thrower>ThrowB), the record naming Popo's back throw and the Fox's own field turning to 1; the table booked
+          // her pummel. Alone it moved no answer and set that frame's two entries right; with holder-shared-throw, walk
+          // 3066 f6059's two as well, Nana in a throw (.cache/debug/oneoffs/final-net-one.mjs).
+          const nanaHolderShared =
+            nanaHolderFreeze() && climberInstances() && !!prev.followers?.[attacker]?.post && frozeFresh(attacker, "followers") && sharedFreezeIn("followers", holderSharedThrow());
           // Where it holds and no item of Nana's is in reach and her own entry is move 1, nothing is pushed (`at` stays
           // null below); not seen in the 115 Ice Climbers games of the two collections (the review of 10 Nov 2026).
           if (holderShared) attackerFroze = false;
+          // nana-own-freeze (nanaFreezeStands; SDS_NO_NANA_OWN_FREEZE=1 turns it off, and with it throw-not-let-go's nine
+          // Nana throws above go unpushed; the residue's one-offs, 10 Nov 2026): Nana frozen afresh, unhurt, outside a
+          // shield's, a hit's, a rebound's and a holder's shared freeze, within SECOND_HIT_RADIUS of the victim, with no
+          // other fighter hurt by the player or frozen in a shield on the frame -- her own melee landing, on this victim --
+          // stands for the attacker's side's freeze as Popo's does: the projectile pick and the shot are not asked, and
+          // the frame is not read as one with no freeze on either side. Inferred, not exact, as T1's note above says of
+          // the same guard for Popo: a landing of hers on a fighter in a grounded hold or a throw, whose lastHitBy reads 6,
+          // or on an item, freezes her with no other fighter showing it, and the bystander test reads the players' slots
+          // alone; no such frame was seen among the pushes it changed over the 115 Ice Climbers games, 4 of them unscored
+          // (.cache/debug/residue12/check-ic2.txt; the merge's review of the one-offs). 20230111T154653 (walk 1325)
+          // f4997: her jab froze her 3 as it took the Falcon, the record naming her instance, and the pick took Popo's Ice
+          // Shot block 22 units off; f7837: her forward throw's own hitbox (6 on the disc) took the Falcon, standing in a
+          // damage state (82) from an earlier hit, who did not freeze, as she froze 5, and the table booked nothing. Alone
+          // it moved 4 answers, all onto exact damage, and set the two frames' four entries right.
+          const nanaPost = frame.followers?.[attacker]?.post;
+          const nanaPrevPost = prev.followers?.[attacker]?.post;
+          const nanaFrozeOwn =
+            nanaFreezeStands() &&
+            climberInstances() &&
+            !attackerFroze &&
+            !nanaHolderShared &&
+            !!nanaPost &&
+            !!nanaPrevPost &&
+            frozeFresh(attacker, "followers") &&
+            !inRange(nanaPost.actionStateId, GUARD) &&
+            !inRange(nanaPost.actionStateId, DAMAGE_STATES) &&
+            !REBOUND_STATES.includes(nanaPost.actionStateId) &&
+            Math.hypot(nanaPrevPost.positionX - before.positionX, nanaPrevPost.positionY - before.positionY) <= SECOND_HIT_RADIUS &&
+            !game.playerIndices.some((q) => {
+              if (q === attacker || q === v) return false;
+              const qn = frame.players[q]?.post;
+              const qw = prev.players[q]?.post;
+              return !!qn && !!qw && ((hitDamage(qn, qw) > 0 && qn.lastHitBy === attacker) || (inRange(qn.actionStateId, GUARD) && frozeFresh(q)));
+            });
           // An attacker frozen by a hit on a shield, which pushes nothing (ftColl_80076CBC), as a projectile of theirs
           // lands on a victim out of their swing's reach: the push is the projectile's, not the move they froze in.
           // 20260805T204047 f9960: a Falco's Shine hit a Ganondorf's shield 6.8 units off, both freezing 5, as a laser
@@ -1646,7 +1776,56 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               const at = game.sims.get(`players${attacker}`)?.byFrame.get(t);
               return !!at && !!PULLING_MOVES[at.name]?.includes(at.moveId);
             });
-          const item = attackerFroze && !shieldShot && !meleeShot ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS);
+          // captured-cut (capturedCutRelease; SDS_NO_CAPTURED_CUT=1 turns it off; the residue's one-offs, 10 Nov 2026):
+          // a captured fighter not frozen afresh, the fighter her lastHitBy names hurt into a damage state on this frame,
+          // was let go by the hit on him. A holder launched (his knockback neither zero nor the SDI-small kind) while the
+          // fighter he holds is not hit on the frame lets her go, from ftCo_8008EC90's holder branch, through
+          // ftCo_800DCFD4 (ftCo_CaptureCut.c), into a damage state, not CaptureCut: it deals her his slot-1 throw hitbox's
+          // damage (xDF4[1], Fighter_UnkTakeDamage_8006CC30) with no hitlag, and books it through ftColl_8007891C under
+          // his own attack id -- writing it to his field, and pushing it unless it is 1 (plStale skips attack id 1)
+          // (doldecomp/melee master 2f8eab8, read by the T1-T6 review and checked by the one-offs' review, 10 Nov 2026;
+          // the same branch 2e reads at 79b13a3, "Transfer frames", "The branch, read in full"). So the damage is that
+          // release, not an item of his and not a phantom's half: the pick and the shot are not asked, and the phantom
+          // branch below is passed over for the captured fighter's release, which reads his state on the frame before and
+          // T6's move 1. The test reads the fighter her lastHitBy names -- the release writes her holder there -- in his
+          // players slot, read before resolveBroken may name one, with no test that he held her, and not a Nana holder;
+          // over every Ice Climbers game and one main game in ten, each of the 191 frames where it holds had that fighter
+          // her captor on the frame before, 9 of them a command grab or a carry (the one-offs' review,
+          // .cache/debug/review-c/code/cut-scan.txt). Over every CAPTURED range, as ftCo_800DCFD4 sits in the generic
+          // victim_gobj branch, not a Catch-only one. 20221218T135349 (walk 446) f54: a Jigglypuff's forward aerial took
+          // Popo as he held a Falcon in CatchWait (move 1); she went 1.45 to 7.45, his grab's slot-1 6 (getHoldTransfer,
+          // off the disc, unstaled at move id 1), her freeze counting down from Nana's puff the frame before, the record
+          // naming his CatchWait's instance, his field turning to 1; the pick took a puff of Nana's beside her. Tried first
+          // and dropped: the pick passing over an item whose landing on this victim was booked the frame before (its hit
+          // list) -- here it took another listed puff, which had not landed either. Alone, as first built (the pick and
+          // the shot passed over, the phantom branch not), it moved no answer and set that frame's two entries right;
+          // over walks 1743-2939 it changed two pushes, a move 1 off and none on, the record naming move 1
+          // (.cache/debug/residue12/check-native.txt). The phantom branch passed over since (the one-offs' review, which
+          // found walk 446 f54 itself booked there, "read as shipped" beside Nana's puff, the right move only because
+          // Popo stood in CatchWait at the freeze's start and the frame before): traced over every game of both
+          // collections off and on (.cache/debug/residue12/variant-trace2.mjs with a temporary experiment, into
+          // .cache/debug/review-c/ccr/), 292 frames in 285 games change, each a captured fighter still counting down an
+          // earlier freeze as her holder is hurt (her holder in CatchAttack as it began on 125, CatchWait on 91, Catch or
+          // CatchPull on 60, another state on 16); their pushes grade the same against the record either way (275 the
+          // record's move, 2 unscored, and 15 the record's instance on none of the holder's posts, no move to grade
+          // against, the two Sheiks among them; check.txt); their 595 victim readings name the same move and instance
+          // either way and 593 put the same push into the queue, the bookings differing on four more move-1 pushes the
+          // queue skips (walks 146 f5560 and 446 f54 off only, 4051 f8166 and 4091 f9027 on only; the check of the
+          // one-offs' fixes, .cache/debug/review-d/v/pushes.mjs), and the other two are the two Sheiks' pummel releases
+          // T6 had left unread (20221223T142815 f8014, 20260713T141413 f1309), the pummel's 52 to nothing, as their
+          // fields' turn to 1 says. Those two games
+          // re-scored moved no answer (ccr/h/), and the entries and KOs over all 5,620 games stood at 400 and 400 wrong,
+          // every KO the same, the two Sheiks' entries alone moving, 52 to 1, unscored (ccr/entries/). Kept as the game's
+          // reading, on T6's footing.
+          const capturedCut =
+            capturedCutRelease() &&
+            CAPTURED.some((range) => inRange(before.actionStateId, range)) &&
+            !freshFreeze &&
+            !!popoNow &&
+            !!popoWas &&
+            hitDamage(popoNow, popoWas) > 0 &&
+            inRange(popoNow.actionStateId, DAMAGE_STATES);
+          const item = (attackerFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS);
           if (item) {
             // A Samus bomb's credit, booked under its state the frame before -- its touch, or its explosion -- or as its
             // explosion where its timer ran out then (bombBoomsNow), with the frame it was first booked on (bombPick).
@@ -1700,7 +1879,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const shooterBefore = prev.players[attacker]?.post;
           const shooterHit = !!shooterPost && !!shooterBefore && hitDamage(shooterPost, shooterBefore) > 0;
           const frozenVictimShot = stalePushes() && freshFreeze && !shooterHit && !!shooterNow && (shooterNow.moveId === 1 || !!FIRING_MOVES[shooterNow.name]?.includes(shooterNow.moveId));
-          const shot = attackerFroze || throwRelease || (freshFreeze && !frozenVictimShot) ? null : firing(attacker);
+          const shot = attackerFroze || nanaFrozeOwn || capturedCut || throwRelease || (freshFreeze && !frozenVictimShot) ? null : firing(attacker);
           if (shot) {
             pushes.push({ player: attacker, moveId: shot.moveId, key: shot.instance });
             note(`unseen projectile, shooter in state ${shot.state} move ${shot.moveId} instance ${shot.instance}`);
@@ -1709,7 +1888,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // A hit shows as the victim freezing, or the attacker (a Shine landing
           // on a victim still frozen from the hit before resets their freeze to
           // what it was counting down to), or a throw letting go.
-          if (!(freshFreeze || attackerFroze || throwRelease)) {
+          if (!(freshFreeze || attackerFroze || throwRelease || nanaFrozeOwn)) {
             // Not a shouldered fighter mashing free (on by default; SDS_NO_CARGO_BREAKOUT_PUSH=1 turns it off). Their 10 is
             // let go by ftCo_8009C744, which, unlike the holder-hit release ftCo_800DCFD4, calls no ftColl_8007891C, so
             // the game pushes nothing for it; the Donkey Kong carrying them takes a 10 of his own on the frame (ft/kinds/
@@ -1753,7 +1932,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             // A phantom's half, landing on a fighter already frozen: ftColl_8007BE3C pushes it as it
             // lands, by the attacker it stored when the phantom connected -- which was when the
             // freeze it lands in began.
-            if (stalePhantom() && (before.hitlagRemaining ?? 0) > 0) {
+            // Not for a captured fighter let go by a hit on her holder (captured-cut, above): her countdown is an earlier
+            // freeze's, and the damage is the release, read below.
+            if (stalePhantom() && (before.hitlagRemaining ?? 0) > 0 && !capturedCut) {
               let start = j - 1;
               for (; start > game.first; start--) {
                 const cur = frames[start]?.[group]?.[v]?.post;
@@ -1783,6 +1964,15 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               // before, their lastAttackLanded turned to that move on 192, to 1 on 2 -- two Sheiks' pummel releases,
               // 20221223T142815 f8014 and 20260713T141413 f1309 -- and stood on 225, which says nothing (the review of the
               // build, .cache/debug/stale2-review: halves-hurt.mjs, countdown-hurt.mjs and their .txt, over its scan-all.json).
+              // *Read since (10 Nov 2026, the one-offs' review): both Sheiks stood in CatchAttack at its last counter, 23,
+              // as they were hit into a damage state -- T6's shape, a pummel ended into CatchWait inside the frame, its
+              // release under move 1 -- and a captured fighter whose holder is hurt into a damage state, her countdown an
+              // earlier freeze's, is captured-cut's release, not a phantom's half: the branch passes such frames over since,
+              // and the captured-release branch books these two, T6 pushing nothing, as the field's turn to 1 says. It
+              // passes over 141 of this census's 419 frames -- 28 of the 192 turns, both turns to 1 and 111 of the 225
+              // that stood -- and all 22 pummel releases behind the port count below; the release branch reads the
+              // holder at the frame before too. The figures stand as measured on 2 Nov (the check of the one-offs'
+              // fixes, .cache/debug/review-d/v/overlap.mjs).*
               // The procs of one priority run in the order of the object list (HSD_GObj_RunProcs, sysdolphin/baselib/gobj.c;
               // HSD_GObjProc_QueueProc, gobjproc.c, at 598987c, read 2 Nov 2026); which fighter comes first in it is not
               // read, and the port does not say: on the pummel releases among those, the victim's freeze run out on the
@@ -1870,7 +2060,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             // pummel's 52 (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read", T6). The two Sheiks'
             // pummel releases the phantom branch's note above records turning to 1 may be the same shape; their counters
             // are not read.* *Built since (10 Nov 2026), T6 below, read off the holder's field turning to 1 on the
-            // release frame rather than off his counter.*
+            // release frame rather than off his counter.* *The two Sheiks read since, the same day: the same shape,
+            // CatchAttack at counter 23 on both, booked here since captured-cut passes the phantom branch over (its note).*
             if (stalePushes() && CAPTURED.some((range) => inRange(before.actionStateId, range))) {
               const then = game.sims.get(`players${attacker}`)?.byFrame.get(j - 1);
               // T6, a pummel's last frame (pummelEndRelease; SDS_NO_PUMMEL_END_RELEASE=1 turns it off): where the holder,
@@ -1927,10 +2118,48 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const nanaOwnFreeze = !!nanaNow && !inRange(nanaNow.actionStateId, GUARD) && !inRange(nanaNow.actionStateId, DAMAGE_STATES) && !REBOUND_STATES.includes(nanaNow.actionStateId);
           const nanaHit =
             !!nanaNow && !!nanaBefore && (hitDamage(nanaNow, nanaBefore) > 0 || (stalePushes() && inRange(nanaNow.actionStateId, DAMAGE_STATES) && !inRange(nanaBefore.actionStateId, DAMAGE_STATES)));
-          if (nana && !attackerFroze && nanaOwnFreeze && frozeFresh(attacker, "followers")) {
+          // popo-no-landing (popoLandedNothing; SDS_NO_POPO_NO_LANDING=1 turns it off; the residue's one-offs, 10 Nov
+          // 2026): Popo in an attack that shows no landing --
+          // not frozen afresh nor hurt, his field and count standing, and either not frozen at all or, his freeze a
+          // countdown that a landing of his own coinciding with it would hide, farther than SECOND_HIT_RADIUS from the
+          // victim -- with Nana within it: a melee landing of his would have frozen him, and one of his items would have
+          // turned his field or count, so the hit is read as hers, her move on this frame or, where she was hurt on it,
+          // the frame before. An inference: a landing of his that writes neither -- an unlisted item of his while his
+          // last victim is another fighter -- is T1's blind spot, above, and would be read as hers too. 20221206T160416
+          // (walk 166) f7489: Nana's unlisted Blizzard puff took the Jigglypuff, her combo count rising 5 to 6, as Popo's
+          // down smash stood unfrozen, the record naming her
+          // Blizzard; 20220327T003411 (walk 3066) f2007: her nair traded with the Fox's, the record naming hers, as Popo's
+          // forward aerial counted down a freeze 68 units off. The table booked his move each time. Not in a throw (219-222),
+          // whose thrown body or back throw's swing lands without freezing him or, on a repeat, turning his field: first
+          // built without that, eight of its twenty changed pushes over the 115 Ice Climbers games went from the record's
+          // move to Nana's, every one such a landing of a throw of Popo's, none its own hitbox (20221206T153531 f7931,
+          // the body his forward throw let go on its release frame, 28, its field turning 14 to 1, on a bystander for 6;
+          // 20210223T020647 f2691, a thrown body; .cache/debug/residue12/check-ic.txt, read frame by frame by the merge's
+          // review of the one-offs, .cache/debug/review-c/popo8.txt). A throw's own hitbox does freeze its thrower: Nana's
+          // froze her 4 or 5 on the nine frames throw-not-let-go's note, above, reads. As built it changed ten, five from
+          // another move to the record's and five the same either way (check-ic2.txt); alone it moved 2 answers, both onto
+          // exact damage, and set the two frames' four entries right.
+          const popoNoLanding =
+            popoLandedNothing() &&
+            !!nana &&
+            !attackerFroze &&
+            !hitNow &&
+            !!attackerNow &&
+            !!attackerBefore &&
+            !inRange(attackerBefore.actionStateId, THROWING) &&
+            !inRange(attackerNow.actionStateId, THROWING) &&
+            attackerNow.lastAttackLanded === attackerBefore.lastAttackLanded &&
+            attackerNow.currentComboCount === attackerBefore.currentComboCount &&
+            (!((attackerNow.hitlagRemaining ?? 0) > 0) || Math.hypot(attackerBefore.positionX - before.positionX, attackerBefore.positionY - before.positionY) > SECOND_HIT_RADIUS) &&
+            !!nanaBefore &&
+            Math.hypot(nanaBefore.positionX - before.positionX, nanaBefore.positionY - before.positionY) <= SECOND_HIT_RADIUS;
+          if (nana && !attackerFroze && nanaOwnFreeze && frozeFresh(attacker, "followers") && !nanaHolderShared) {
             const hers = nana.get(j);
             if (hers && hers.moveId !== 1) at = hers;
-          } else if (nana && (!at || at.moveId === 1)) {
+          } else if (nana && (!at || at.moveId === 1) && !nanaHolderShared) {
+            const hers = nana.get(nanaHit ? j - 1 : j);
+            if (hers && hers.moveId !== 1) at = hers;
+          } else if (popoNoLanding && !nanaHolderShared) {
             const hers = nana.get(nanaHit ? j - 1 : j);
             if (hers && hers.moveId !== 1) at = hers;
           }
