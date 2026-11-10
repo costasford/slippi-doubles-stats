@@ -91,6 +91,14 @@
 > parsed from the replay every leaf of `computeDoublesStats`' output, the combos' attackers and the flinchless hits
 > among them, is the same but the entries' `moveId` (7a, there, "Compared since, at the merge").
 > `SDS_NO_PUNISH_MOVE_BOOKED=1` reads the field again.*
+>
+> *And five readings of the landing since (9 Nov 2026; 7a, "The KO reading's residue in the entries, read"), in
+> `landingMoveOf`, shared by the KOs and the entries, read off the residue's three classes the owner chose (Nana's 43, the
+> field's own 29, the 20 the build broke). Over every doubles game with a record they fix 38 of the 474 and break none:
+> 436 of 798,498 punish entries wrong, and the combos' 436 of 798,508. One KO goes wrong to right, the last the KO census
+> had wrong (walk 2945 f5191), and one unscored is relabelled a grab release (walk 858 f8106). 29 unscored entries name
+> no move where the table's push named Pummel. No attribution answer changed. The rest of the three classes is recorded
+> as the stale table's misreadings (T1-T6 there), the next item. Each reading has its `SDS_NO_LANDING_*=1` switch.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -17772,7 +17780,10 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   hit the record gives Nana (5 KOs, `climber-five.mjs`) — a push it makes wrong, as above. The KO reads Nana's field
   past it. Not built in the table. *And in a second shape (8 Nov 2026; "The KO move's last cases, built"): walk 2945
   f5191, both climbers' fields turning on the hit's frame (Popo's to 56, Nana's to 10), so the KO falls to the table's
-  push, which books Popo's throw — the one KO the move is wrong on now.*
+  push, which books Popo's throw — the one KO the move is wrong on now.* *Right since (9 Nov 2026; 7a, "The KO reading's
+  residue in the entries, read"): where both climbers turned and one of them is a thrower letting go, the reading takes
+  the other's hit, which lands after the release and is credited (`hitBesideRelease`); the table's push is still Popo's
+  throw, not built in the table.*
 - *A reflected projectile's KO* is named by the projectile's own move, neutral B — as the game writes the field, which
   turned to 18 on the frame for walk 715's Mario and walk 888's Fox — where the record's instance, stamped again by the
   reflector, names the reflector's state: a cape, a reflector (`probe.mjs`'s samples, walks 715, 888, 1365). Counted
@@ -17908,7 +17919,8 @@ walk 1200's Din's Fire — a Sheik who had become Zelda — wrong.
   KO. Both climbers' fields turned on the hit's frame, Popo's to his down throw (56) and Nana's to her forward smash
   (10); the stale table booked Popo's throw onto the victim, whose `instanceHitBy` is Nana's (the open item "Popo hit
   out of a throw as Nana's forward smash lands", above, in a second shape). Before the readings, 65,287 right and 6
-  wrong.
+  wrong. *That one is right since (9 Nov 2026; "The KO reading's residue in the entries, read", below), the reading
+  taking Nana's hit beside Popo's release; the same net moved one KO more, unscored (walk 858 f8106, there).*
 - *Nothing else moves.* `computeDoublesStats` was run off and on over every 15th doubles game of the second set, parsed
   from the replay (`same-otherwise.mjs`): 85,229 leaves outside the KOs, none different.
 
@@ -18006,6 +18018,9 @@ either way. Per set, field then the KO's reading:
 - **The 20 it breaks.** In 13 the field rightly names nothing (move 1) where the table's push names a move. In 7 the
   field was right and the reading names another move: 6 by the push, the table's booking of a landing the game booked
   otherwise, and 1 by a field that turned on the frame to another move (51 to 3).
+
+*These three read since, every entry (9 Nov 2026; "The KO reading's residue in the entries, read", below): five readings
+of the landing built, the rest recorded as the stale table's misreadings, not built.*
 
 **What a change would move** (by grep, at b519877):
 - **The page's punish chips** (`web/src/buildReport.ts`, `moveName(m.moveId)`).
@@ -18106,6 +18121,229 @@ above re-run, its regime, games and truth the same. The conversions and combos a
       conversions, combos and KOs, about 9 ms a game, would be some 2% of the page's time, below what these runs
       resolve.*
     - *Timing the page again: in ABBA order, on a machine checked quiet, never base-then-candidate alternation.*
+
+**The KO reading's residue in the entries, read: Nana's 43, the field's own 29 and the 20 it broke — five readings of
+the landing built** (9 Nov 2026, the owner's choice: the part of the 474 that needs no decision of theirs about what an
+entry should say where the game names no move).
+
+*What was read.* Every entry of the three classes, off the census's own lists (`.cache/debug/punish-move/out-*.txt`),
+dumped frame by frame (`.cache/debug/punish-residue/`: `classes.mjs` lists them; `dump-cases.mjs` prints the five frames
+before each and the one after — the attacker's climbers, the victim, every item of the attacker's or near the victim, the
+stale table's pushes booked on every fighter; `dump-*.txt`). `compact.mjs` cuts each to its last three frames and drops
+every position and the Ice Climbers' Ice Shots and Blizzard puffs (item types 106 and 107), which the full dumps keep
+(`*-compact.txt`). The classes overlap: five of the 20 broken entries are of the field's own shapes, so they are 87
+entries, not 92 — the 20, Nana's 43 and 24 more of the field's.
+
+*Read off the decomp* (doldecomp/melee master 2f8eab8, through `gh api`; what follows from it for the entries is the
+census below, not this):
+- An item is stamped with an identity as it spawns (`Item_80267130` calling `it_8027B0C4`, `it/it_279C.c`) only where
+  the spawn's first parent is a fighter: off the second parent, a fighter's `x2068`, `x206C`, `x2070` and `x2074`-`x2088`
+  as they stand (`it_8027B070`), or an item's copy of them. With no fighter as the first parent it takes attack id 1 and
+  instance 0. An item let go from the hand, thrown or dropped, is stamped again off its holder (`it_80273F34`,
+  `it/it_2725.c`).
+- The game writes a landing's attack id to its attacker's field, 1 included (`ftColl_800763C0`, `ft/ft_0763.c`), but only
+  where his stored last victim (`x2094`) is empty or is the fighter now hit, setting it on the first write; and pushes
+  nothing for attack id 1 (`plStale_UpdateStaleMovesFromFighter` and `...FromItem`, `pl/plstale.c`). So on one fighter
+  a frame's last landing writes the field; on two, the landing on the stored last victim does, or where none was stored
+  the first processed.
+- Pikachu's Thunder Jolt (It_Kind 89, `It_Kind_Pikachu_TJolt_Ground`, counted off `it/forward.h`'s enum) spawns its
+  second article (90, `_Air`) when it meets a stage line (`itPikachutjoltground_UnkMotion0_Coll`,
+  `it/kinds/itpikachutjoltground.c`), through `it_802B4224` with `ip->owner`, Pikachu himself, as the parent
+  (`it/kinds/itpikachutjoltair.c`); the second destroys itself on hitting (`Logic107_DmgDealt`).
+
+*The 20 broken* (the field right, the KO's reading wrong):
+- *13 where the field rightly names move 1.* In 10 the field turned to 1 on the frame and the record's carrier is in a
+  state of move 1, while the table's push names a move. Five are Pikachu jolts landing as he stood in a state of move 1
+  (a damage state, a fall, a dash). In three the second article was listed first as he did and the table's
+  `SPAWN_LOOKBACK`, five frames back for a move other than 1, booked Neutral B: walks 35 and 440, read; 3727, its
+  frame before not read. In two (2211, 3734) no second article is ever listed, the record naming Pikachu's instance on
+  the hit frame, so one made at the first's contact landed and was spent inside the frame — inferred from the record
+  and the decomp — and the projectile pick took the listed first, at its own Neutral B. The other five are three
+  thrown turnips (579, 2434, 3601), a Link's bomb let go in a jump (1644) and a Young Link's boomerang whose recorded
+  instance is his jump's (2793; how it took that instance is not read). Read by the third reading below. The other 3,
+  read off the dumps, not built: 12 of the 13 turned the field to 1 (walk 1742's stood at 1), and of those, walk 154
+  f5660 has the attacker's pushes on two fighters (an arrow of Neutral B and another item of move 1), and walk 446 f54
+  is phantom-shaped (a grab release landing inside the victim's running freeze), so the reading as first censused
+  already left both out; walk 1742 f8037 is a Link's bomb exploding beside his boomerang caught back in his hand, which
+  the projectile pick took for the hit.
+- *7 where the field was right.* Six are the table's push misreading the landing, read, not built (the table's errors
+  below): three Sheiks' Vanishes lying past their hitbox's 14 frames, taken for the hit on a trade (walks 184, 4133,
+  4701); a Falco's laser landing beside his Shine on another fighter, booked as the Shine (2729); a Samus bomb's
+  explosion passed over for her up tilt as she stood unfrozen (1157); and Popo's thrown body landing on the fighter Nana
+  holds, booked as her throw (3066 f6059). The seventh, walk 160 f4886, read, not built: Nana's jab turned her field as
+  Popo's getup attack, a repeat that cannot turn his, was the credited hit.
+
+*Nana's 43:*
+- *10 Popo's throw letting go as Nana's hit lands on the same fighter* (walks 909, 1304, 1310, 2940, 2945, 2947, 2949,
+  2950, 2966, 2967): the table booked the release; the record names her hit. Read by the second reading below, all but
+  walk 2966: there Popo was knocked loose unhurt (state 78, his percent unmoved; the knocked-loose path of 2e, "A holder
+  knocked into a damage state unhurt was not credited") as her forward smash landed, as at 1310, but her field had stood
+  at 10 since her forward smash on another fighter five frames before, so only his turned, and the table booked pushes
+  on two fighters.
+- *12 of Nana's throws the table never pushed* (T1): eleven releases on the fighter she threw, one her throw's hitbox on
+  another as she alone froze. The table reads Popo's state alone for a release and Popo's freeze alone for a landing,
+  so with no freeze on either side it pushed nothing, and the reading fell to Popo's field.
+- *1 a Blizzard puff tipping as the victim's freeze ran out* (1323 f481), never listed: the table's phantom branch reads
+  the tipper off Popo, in a Wait (move 1), and pushes nothing, where Nana was in her Blizzard, the record's move.
+- *13 Popo's freeze as holder booked as his pummel or throw* (T2): Nana's puff or hit lands on the fighter Popo holds,
+  he freezes with them (the holder's shared freeze), and the table pushes the move he holds in, a pummel at its
+  counter 0 or 1 among them.
+- *2 Nana's catch* (157 f7069, 1325 f7805): the record names her catch, move 1, as Popo's release lands. The owner's
+  call, with the other entries where the record names move 1; not touched.
+- *1 a powershield's reflection* (2947 f11387), out of scope with the others.
+- *4 others, read:* a trade (3066 f2007), her Ice Shot taken over her jab (1325 f4997), Popo's down throw booked though
+  he was knocked loose unhurt before it let go, his field standing at 52 (2965 f8534), and his unfrozen down smash booked
+  over her puff (166 f7489).
+
+*The field's own 29* (the 24 and five of the 20):
+- *6 phantom halves*, the tipper in a state of move 1 as the half lands (walks 200, 786, 1698, 1867, 2025, 5315): the
+  game writes the live move, 1, to the field and pushes nothing; the record names the tip. Read by the fourth reading
+  below.
+- *6 a swing that clanked into ReboundStop or Rebound as it landed* (190, 298, 909 f1496, 1956, 2626, 4491): the table
+  books the state's move 1 and the field had not turned; the record names the swing, and the game's push of it is
+  inferred from the field and the record, not observed. Read by the fifth reading below — the shape `killMoveOf`'s
+  comment has had since 8 Nov for 45 KOs, on all of which the field showed the record's move.
+- *4 two landings on one frame*: three on two fighters, a melee hit and a shot of one attacker's (383, 1058, 4466),
+  read by the first reading below; and one on one fighter, a Samus's forward smash and her bomb (1947), read, not
+  built.
+- *7 a trade beside an item of the attacker's lying with no hitbox* (T3): a Young Link's and a Link's bomb, three
+  turnips, a Vanish and a PK Fire (141, 326, 841, 949, 4258, 4516, 4793).
+- *1 an Ice Climbers frame* (2956 f2669): Nana's pummel booked over Popo's back throw, which the record names.
+- *5 of the 20 above.*
+
+*Built: five readings of the landing, in `landingMoveOf`* (`src/doublesKnockouts.mjs`), in its order, shared by the KOs
+and the entries — so every KO was netted with them, below — each a hypothesis the frames support, each with its switch:
+1. *The booking over the turn* (`landedOnSeveral`; `SDS_NO_LANDING_BOOKING_OVER_TURN=1`): one turn, the attacker with
+   no Nana, the table's pushes of his on two or more fighters on the frame and this victim's another move: the booking.
+2. *The hit beside a release* (`hitBesideRelease`; `SDS_NO_LANDING_RELEASE_AND_HIT=1`): both climbers turned, nobody
+   else hurt on the frame whose `lastHitBy` names the attacker (`hurtBesideBy`) and the pushes on this victim alone,
+   one climber a thrower whose field turned to his throw: the other's turn.
+3. *A turn to move 1* (`frozeByOwnHit`, `hurtBesideBy`, `freezeRecorded`; `SDS_NO_LANDING_TURN_TO_NO_MOVE=1`): no other
+   turn, not a phantom's half, the freeze recorded and the attacker not frozen afresh outside a throw, nobody else hurt
+   by him and his pushes on this victim alone: move 1.
+4. *A phantom's half* (`phantomHalf`, `phantomTipMove`; `SDS_NO_LANDING_PHANTOM_TIP=1`): no turn and nothing pushed for
+   the landing, the attacker with no Nana; the victim's damage taken with no fresh freeze as the freeze runs out to 0,
+   the tipper in a state of move 1 on the frame: his move on the freeze's first frame.
+5. *The rebound's swing* (`reboundSwingMove`; `SDS_NO_LANDING_REBOUND=1`): no turn, not even to 1, and nothing pushed,
+   the table's booking his move 1, the attacker entering ReboundStop or Rebound (237, 238) on the frame: his move on the
+   frame before.
+
+*How the narrowing was found, and what that is worth.* Each reading was first censused in a wider form, alone, over all
+5,620 games (`census-alt.mjs`, its outputs in `alt1/`, summed by `sum-alt.mjs`): the booking over the turn +7 −11 for two
+fighters and +25 −94 for any, the hit beside a release +9 −1, a turn to move 1 (its pushes on this victim alone) +10 −3,
+a phantom's half +6 −1, the rebound +6 −0. The breaks of the turn to move 1 and the phantom's half were read frame by
+frame (`dump-r1-breaks.txt`, `dump-more.txt`); those of the booking and the release off `alt1/`'s CHG facts alone (the
+follower's turn, the bookings on two fighters), what follows from those facts inferred:
+- the booking's 11 each turned a Nana's field, the table's pushes the two climbers' under one index — Popo's being
+  T2's, inferred;
+- of a turn to move 1's 3, two were a melee hit and a turnip of one attacker's on one fighter (649 f4249, 4632 f8228),
+  the turn the item's, written after the hit, and the record crediting the hit; in the third (4259 f2075) Link's bomb
+  exploded on a third fighter the table never booked (that fighter's `instanceHitBy` the bomb's, 609) as his forward
+  aerial landed on the victim, so the bookings' "this victim alone" could not see it. Each attacker froze afresh by his
+  own landing, which `frozeByOwnHit` reads; `hurtBesideBy`, added at the build's review, reads the third off the posts
+  too;
+- the release's 1 (1301 f2965), off the facts, Nana's pummel landing on another fighter;
+- the phantom's 1 (3380 f5390) was a Sheik's jab, in her jab on the frame before and hurt into a damage state (move 1)
+  on the frame by a Jigglypuff's neutral aerial, landing on a Jigglypuff frozen 7 by a shield hit, her new freeze 4
+  reading as a countdown from 5 (CLAUDE.md, "Two hits on one frame show in the freeze"); the freeze-runs-out test
+  excludes it. The tipper's move-1 test came from the six halves' shape, not from a break, and changed no entry in
+  either census.
+The narrowings were read off this census's breaks and are measured on the same games, so the net below confirms them on
+the data that suggested them; it is not a held-out test. Each stands on its mechanism, not on a threshold. The build's
+review (a workflow of four lenses, each finding put to a skeptic; `.cache/debug/punish-residue/review/`) narrowed three
+readings further where a shape the census had not shown would read wrong: the phantom's half asked only where no field
+turned and the table pushed nothing (a Fox laser freezes nobody, so one landing as a freeze runs out would have passed),
+and not for an attacker with a Nana (whose half may be hers); a turn to move 1 and the hit beside a release refused where
+another fighter hurt on the frame names the attacker (the table books nothing for a thrown item, and so cannot see its
+landing); a turn to move 1 not read on a replay that records no freeze (before Slippi 3.8.0), where its freeze test
+cannot speak (the skeptic's finding that the old reading degrades there the same way stands too; the guard costs no
+replay here, every doubles replay being 3.9.0 or later); the rebound's swing not read where the field turned to 1, which
+the swing's own write would not give (none of its six had); and the precheck passing over the attacker's own slot,
+which the table never books (no answer can move). Each is a narrowing, and all are in the net below. What the
+narrowings trade away, unmeasured: the freeze-runs-out test also refuses the genuine halves that land partway through a
+later freeze, on the first freeze's own count (2, "A phantom's half lands on its own count", 20 measured then), left to
+the reading as it was; "outside a throw" is what keeps two of a turn to move 1's ten (579 f7644, 3601 f8747: a Peach
+in a throw, unhurt, freezing 0 to 3, the freeze she shares as thrower when her turnip hits the fighter she throws), and
+the catch and pummel holds, where a holder shares the freeze too, are left out, so a turn to move 1 is refused there;
+and the phantom's item test counts every item of the tipper's, weapons and props among them, which the table's
+phantom branch passes over, so a half beside a held Blaster or a hookshot is left to the reading as it was.
+
+*The second reading's four other fixes.* Outside the 87 the booking over the turn fixed four more entries of the census's
+"item or projectile" class (the second set's walks 204 f10506 and 276 f229; walks 829 f9077 and 3722 f1738), each the
+attacker's melee hit on one fighter and his shot on another on one frame, the field turned to the melee move and the
+record naming the shot — the shape `stale-melee-shot` reads in the table (`src/staleMoves.mjs`, `meleeShot`).
+
+*Measured on the built tree* (`final-net.mjs`, its outputs in `final2/`, run over every set by `run-alt.sh`): every game
+computed twice, the five readings off and on, the conversions and combos walked together as `computeDoublesStats`
+walks them and the KOs after, each on a fresh frames object; the regime and truth `census-built.mjs`'s; an entry the
+record cannot score whose move changed counted apart, by why (the review's, after walk 858). The readings alone are
+`census-src.mjs`'s (`src1/`), run before the review's narrowings and the freeze-runs-out test.
+- *Punishes: 798,498 scored, 474 wrong before and 436 after — 38 fixed, none broken.*
+
+  | set | scored | wrong before | wrong after |
+  |---|---|---|---|
+  | main collection, native record | 179,164 | 121 | 114 |
+  | second set | 45,489 | 42 | 38 |
+  | regenerated, walks 0-1743 | 243,348 | 139 | 125 |
+  | regenerated, walks 2940-5356 | 330,497 | 172 | 159 |
+
+  By reading, each alone (`src1/`): the booking over the turn 7, the hit beside a release 9, a turn to move 1 10, the
+  phantom's tip 6, the rebound's swing 6 — 38, the same 38 as all five together, so no two take the same entry. The
+  review's narrowings cost none of them (`final1/` before them, `final3/` after, the same 38 entry for entry).
+- *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
+- *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
+  post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
+  24 for an Ice Climbers, 29 for a Jigglypuff), the holder hurt on the hit frame, his field turning 52 to 1, the record's
+  instance between his posts' (walk 1747 f7474: 2625, between 2621 and 2627), and the turn to move 1 naming 1 where the
+  table's push named Pummel — what the field said before 9 Nov (`probe-unscored.mjs`, `probe-unscored.txt`). Two more
+  the reading moved as first netted, both the phantom's half, are refused since by two guards added after `final3/`: walk
+  816 f10383, a Donkey Kong's cargo breaking out, its 10 dealt by nobody, which the table's own phantom branch stands
+  aside for; and walk 4530 f7702, the tipper catching on the frame before, the record naming an instance made on the hit
+  frame, the grab connecting — move 1, the owner's call. The two guards narrow the phantom's half alone, so their effect
+  was read off `final3/`'s eight changes of that reading and its games re-run on the final tree: its six fixes stand, and
+  the two are as before.
+- *KOs: 68,720, two changed.* Walk 2945 f5191, wrong to right: the one KO the KO census left wrong ("The KO move
+  overall", above), Popo's down throw letting go as Nana's forward smash lands, named now by her smash (the second
+  reading). Walk 858 f8106, unscored: a Sheik's pummel at its last counter, 23, on the frame before (that game's four full
+  pummels each go to CatchWait the frame after 23; `review/probe-pummel.mjs`), her field turning 52 to 1 on the release,
+  and the turn to move 1 naming no move, so the KO is labelled a grab release where it named Pummel off the table's push.
+- *Nothing else moved.* In every one of the 5,620 games each punish and combo entry's victim, start, frame, player, hit
+  count, damage and answering rule, and each KO's frame, victim, killer and move frame, are the same with the readings
+  off and on: no attribution answer changed.
+- *The precheck.* `landedOnSeveral` asks the table only where a fighter besides the victim and the attacker was hurt on
+  the frame (the table books a push to none other); the 38 `final1/` changed are `census-src.mjs`'s 39 but walk 3380,
+  entry for entry, so it changes no answer.
+- *The cost* (`time-cost.mjs`, `time-cost-20x4.txt`): the conversions, combos and KOs over the second set's first 20
+  doubles games, on cached frames, the readings on and off in ABBA order, four blocks, single process: a mean of 1.869 s
+  on against 1.779 s off, 5% more (3.5% by the medians; one run of 2.48 s among the eight on), some 4 ms a game. The
+  page was not timed: by the punish build's ratio (its 14% here some 2% of the page's time, "The cost" above) this
+  would be under 1% of it, inferred, not measured.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
+  on every fixture.
+
+*Not built, the table's errors — the next item* (the merge session's call, 9 Nov 2026: they move the stale queue, so
+exact damage's factors, and are netted by the attribution harness on their own):
+- *T1, a Nana's landings unread* (12 entries above): `throwRelease` reads Popo's state and `attackerFroze` Popo's freeze,
+  so a Nana's throw letting go, or landing as she alone froze, pushes nothing; and the phantom branch reads its tipper
+  off Popo (1323 f481, one entry more).
+- *T2, a holder's shared freeze* (14): the table pushes the move a holder holds in when the fighter he holds is hit by
+  another — his own Nana in 13 of Nana's 43, and once Nana holding as Popo's thrown body lands on the fighter she holds
+  (3066 f6059).
+- *T3, the projectile pick* (13): on a trade an attacker hurt on the frame is not frozen afresh, so the pick runs and
+  books an item of his that cannot have hit — a Vanish past its 14 frames, an item on the ground, a bomb spent — where
+  the frame before's move landed (the three Vanishes of the 20 and the seven of the field's); and three of the 20 where
+  it chose wrong otherwise — a boomerang caught back over a bomb's explosion (1742), the Shine over a laser gone on the
+  frame (2729), an up tilt over a Samus bomb's explosion (1157).
+- *T4, the rebound's push*: the table reads the ReboundStop or Rebound state's move 1 and pushes nothing, where the
+  game, by the field and the record, pushed the swing (the reader reads it since, the fifth reading).
+- *T5, an item's identity at spawn* (five jolt entries): three where `SPAWN_LOOKBACK` books the move before an item
+  stamped with its owner's move 1, a push the game never made; two where the pick takes the listed first article for a
+  second one made and spent inside the frame.
+- *T6, a pummel's last frame* (the 29 unscored entries above, walk 858's among them, and its KO): the captured-release
+  branch reads the holder's state on the frame before, so a release out of a pummel that ended into CatchWait inside the
+  hit frame is pushed as the pummel's 52, where the game's release went out under CatchWait's 1. The two Sheiks' pummel
+  releases the phantom branch's note records turning to 1 (20221223T142815 f8014, 20260713T141413 f1309) may be the
+  same shape; their counters are not read.
 
 ## 8. What the sources say that this project does not yet use
 

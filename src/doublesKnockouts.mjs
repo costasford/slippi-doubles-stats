@@ -36,7 +36,7 @@
 // before they died, and the KO goes to whoever really landed it.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations, characters } from "@slippi/slippi-js";
-import { resolveAttacker, bookedMove, landedItems } from "./resolveAttacker.mjs";
+import { resolveAttacker, bookedMove, bookingsOn, landedItems } from "./resolveAttacker.mjs";
 import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 import { moveIdOf } from "./staleMoves.mjs";
 import { selectIdOnFrame } from "./replayFlags.mjs";
@@ -453,8 +453,14 @@ const CATCH_HOLD_STATES = new Set([212, 213, 214, 215, 216, 217]);
 // 10 releases; as built, 24 are labelled -- the second set's walk 142 f4429, a Young Link's bomb 25.71 from the victim
 // on k-1, past the pick's PROJECTILE_RADIUS of 25, is booked by the table as his jump's move 1 and goes unlabelled (the
 // review of 8 Nov 2026). The release is read first, and a pummel's hit (217) carries its own move id, so it names Pummel
-// before a label is asked. Slippi Launcher's own wording for a killing punish with no moves is "Grab Release". Null where neither
-// reads. SDS_NO_KILL_LABELS=1 turns it off.
+// before a label is asked. *Not where the pummel ran its last frame on k-1, since 9 Nov 2026: the holder is in CatchWait
+// (move id 1) when the hit lands on k, his field turns to 1, landingMoveOf's turn to move id 1 names no move, and the
+// KO is labelled a grab release -- walk 858 f8106, whose Sheik's CatchAttack ran counters 0-23 over f7918-f7944 (slippi-js
+// gives it 23 frames, and her other full runs in that game go to CatchWait the frame after 23), the record naming an
+// instance (2533) between her posts' 2527 and 2535; inferred from the posts, unscored. A release in the middle of a pummel
+// keeps the pummel's instance and field (f3647 of the same game, hit at counter 14: the victim's instanceHitBy her
+// pummel's 1186, her field standing at 52; .cache/debug/punish-residue/review/probe-pummel.mjs).* Slippi Launcher's own wording for a killing punish
+// with no moves is "Grab Release". Null where neither reads. SDS_NO_KILL_LABELS=1 turns it off.
 function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
   // The release first: the stale table's pick books an item of the holder's beside the victim whatever its state, and a
   // holder hit out of a hold is never frozen afresh, so the pick runs for him (the review of 8 Nov 2026, on frames with
@@ -489,6 +495,14 @@ function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, charact
 //     does not push, though the game did: on all 45 such KOs the probe read the field showed the record's move, and
 //     turned to it on 33 (.cache/debug/kill-move/probe.mjs; a push the table misses, not built). A phantom's half whose tipper is in
 //     no attack as it lands falls here too.
+// *Since 9 Nov 2026 the KOs read landingMoveOf's five readings too (below): a phantom's tip, ahead of the field's last
+// step where no field turned and the table pushed nothing, for a half landing as the victim's freeze runs out (one inside
+// a running freeze still falls to the field); the table's booking over a single turn where the killer landed on two
+// fighters; Nana's hit over Popo's turn to his throw's release where both climbers turned; a turn to move id 1 read as
+// no move, where the old order fell to the booking; and the rebound's swing where the table booked move id 1 and the
+// field did not turn. Over every doubles game with a record they change two of 68,720 KOs: walk 2945 f5191, wrong to
+// right (Nana's forward smash beside Popo's throw letting go), and walk 858 f8106, unscored, Pummel to a grab release
+// (killLabelOf, above; OUTSTANDING.md 7a, "The KO reading's residue in the entries, read").*
 // Measured against the record's move -- the move of the state the killer carried the victim's recorded attack instance
 // in, Popo's or Nana's -- over every doubles game with a record, the change on and off on the same frames
 // (.cache/debug/kill-move/net.mjs; OUTSTANDING.md 7a, "A KO's move off the stale table's push", for the figures). Left
@@ -516,6 +530,31 @@ function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characte
  * Popo's or Nana's, the one that did where only one did; the move the stale table pushed for the landing (bookedMove);
  * the field as it stands. In singles, the field. `reflector` is the KO's SDS_NO_KILL_REFLECTOR, which the entries do
  * not read.
+ *
+ * Since 9 Nov 2026 five readings of the landing stand beside those, each read off the residue the KO's reading left in
+ * the punish entries and netted over every doubles game with a record, the KOs and the combos with them (OUTSTANDING.md
+ * 7a, "The KO reading's residue in the entries, read", for the frames and the figures). Each is a hypothesis about the
+ * game the frames support, and each has its switch:
+ *   - one turn, of an attacker with no Nana, whose pushes the table booked on two or more fighters on k
+ *     (landedOnSeveral), this victim's booking another move: the booking. Where one attacker lands on two fighters on a
+ *     frame the field is written for one landing alone -- on his stored last victim (x2094), or where none was stored the
+ *     first processed (ftColl_800763C0) -- so the turn can be the other's. SDS_NO_LANDING_BOOKING_OVER_TURN=1;
+ *   - both climbers turned, nobody else hurt on k by the attacker (hurtBesideBy) and the table's pushes on this victim
+ *     alone, one climber a thrower whose field turned to his throw (hitBesideRelease): the other's -- the release lands in
+ *     Fighter_procAnim, the hit after it, and the record credits the hit. SDS_NO_LANDING_RELEASE_AND_HIT=1;
+ *   - no turn but a turn to move id 1, not a phantom's half, the freeze recorded and the attacker not frozen afresh
+ *     outside a throw (frozeByOwnHit), nobody else hurt on k by him and his pushes on this victim alone: move id 1, the
+ *     attack id the game wrote to the field for the landing (ftColl_800763C0), which it pushes nothing for (plStale skips
+ *     attack id 1) -- an item stamped as its owner stood in a state of move id 1 (it_8027B0C4, where the spawn's first
+ *     parent is a fighter, through it_8027B070), an item let go from the hand stamped again (it_80273F34), a grab
+ *     release. SDS_NO_LANDING_TURN_TO_NO_MOVE=1;
+ *   - no turn and nothing pushed for the landing (bookedMove null), for an attacker with no Nana: a phantom's half
+ *     (phantomHalf) landing as the victim's freeze runs out, its tipper in a state of move id 1 on k -- the tipper's move on
+ *     the freeze's first frame (phantomTipMove), the tip the record names, where the game writes the live move, 1, to the
+ *     field and pushes nothing. SDS_NO_LANDING_PHANTOM_TIP=1;
+ *   - no turn, not even to 1, and nothing pushed, the table's booking the attacker's move id 1, the attacker entering
+ *     ReboundStop or Rebound on k (reboundSwingMove): his move on k-1, the swing that clanked as it landed -- the push
+ *     itself not observed, inferred from the field and the record naming the swing. SDS_NO_LANDING_REBOUND=1.
  */
 export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, { reflector = true } = {}) {
   const field = frames[k]?.players[attackerIndex]?.post?.lastAttackLanded;
@@ -526,13 +565,227 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
     if (reflected !== null) return reflected;
   }
   const turned = [];
+  let turnedToNoMove = false;
   for (const group of ["players", "followers"]) {
     const now = frames[k]?.[group]?.[attackerIndex]?.post?.lastAttackLanded;
     const was = frames[k - 1]?.[group]?.[attackerIndex]?.post?.lastAttackLanded;
-    if (now != null && now !== NO_MOVE && was != null && now !== was) turned.push(now);
+    if (now == null || was == null || now === was) continue;
+    if (now !== NO_MOVE) turned.push({ group, move: now });
+    else turnedToNoMove = true;
   }
-  if (turned.length === 1) return turned[0];
-  return bookedMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) ?? field;
+  const hasNana = !!frames[k]?.followers?.[attackerIndex]?.post;
+  if (turned.length === 1) {
+    // Where an attacker with no Nana landed on two fighters on the frame, the field was written for one landing alone --
+    // on his stored last victim (x2094), or where none was stored the first landing processed (ftColl_800763C0) -- so the
+    // turn may be the other fighter's landing.
+    if (process.env.SDS_NO_LANDING_BOOKING_OVER_TURN !== "1" && !hasNana) {
+      if (landedOnSeveral(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex)) {
+        const booked = bookedMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+        if (booked !== null && booked !== turned[0].move) return booked;
+      }
+    }
+    return turned[0].move;
+  }
+  // Both climbers turned, one of them a throw letting go of this victim alone: the other's hit, which lands after the
+  // release and is credited.
+  if (
+    turned.length === 2 &&
+    process.env.SDS_NO_LANDING_RELEASE_AND_HIT !== "1" &&
+    !hurtBesideBy(frames, k, victimIndex, attackerIndex, playerIndices) &&
+    !landedOnSeveral(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex)
+  ) {
+    const hit = hitBesideRelease(frames, k, attackerIndex, turned, characterByIndex);
+    if (hit !== null) return hit;
+  }
+  const phantom = phantomHalf(frames, k, victimIndex, attackerIndex);
+  // The game wrote move 1 for a landing of the attacker's on this frame: on this victim alone, not a phantom's half, and
+  // not beside a landing of his own hitbox, which froze him afresh outside a throw. "Alone" read off the posts as well as
+  // the bookings: the table books nothing for a thrown item's or a released bomb's landing, the very landings that write
+  // 1, so a fighter hurt beside the victim whose lastHitBy names the attacker rules it out too. Where the replay records
+  // no freeze (Slippi before 3.8.0) the freeze test cannot speak, and nothing is read.
+  if (
+    turned.length === 0 &&
+    turnedToNoMove &&
+    !phantom &&
+    process.env.SDS_NO_LANDING_TURN_TO_NO_MOVE !== "1" &&
+    freezeRecorded(frames, k, attackerIndex) &&
+    !frozeByOwnHit(frames, k, attackerIndex) &&
+    !hurtBesideBy(frames, k, victimIndex, attackerIndex, playerIndices) &&
+    !landedOnSeveral(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex)
+  )
+    return NO_MOVE;
+  const booked = bookedMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+  if (turned.length === 0 && booked === null) {
+    // A phantom's half landing as the victim's freeze runs out, its tipper in no attack: the tip's own move, which the
+    // record names, where the game writes the live move, 1, to the field and pushes nothing (plStale_UpdateStaleMovesFrom
+    // Fighter skips attack id 1). Asked only where no field turned to a move and the table pushed nothing, so that a hit
+    // the table read some other way -- a shot it picked, one unseen -- is left to it; and not for an attacker with a Nana,
+    // whose half may be hers. A freeze still running on k is not read as a half: a hit on a fighter already frozen can
+    // read as a countdown, its own freeze one below the frame before's (CLAUDE.md, "Two hits on one frame show in the
+    // freeze"). That refuses too the genuine halves that land partway through a later freeze, on the first freeze's own
+    // count (OUTSTANDING.md 2, "A phantom's half lands on its own count", 20 measured), left to the reading as it was.
+    // Nor where the victim was shouldered on k-1 (a cargo breaking out, its 10 dealt by nobody, which the table's own
+    // phantom branch stands aside for: src/staleMoves.mjs, cargoBreakoutCarrier), nor where the tipper was catching or
+    // holding on k-1 (a catch connecting writes the record's credit, naming the grab, move id 1, where what an entry
+    // should say is the owner's call): the two unscored entries the reading moved as first netted, walks 816 f10383 and
+    // 4530 f7702 (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read").
+    const victimBefore = frames[k - 1]?.players?.[victimIndex]?.post?.actionStateId;
+    const tipperBefore = frames[k - 1]?.players?.[attackerIndex]?.post?.actionStateId;
+    if (
+      phantom &&
+      !hasNana &&
+      !inStates(victimBefore, CARGO_SHOULDERED_STATES) &&
+      !CATCH_HOLD_STATES.has(tipperBefore) &&
+      process.env.SDS_NO_LANDING_PHANTOM_TIP !== "1" &&
+      (frames[k]?.players?.[victimIndex]?.post?.hitlagRemaining ?? 0) <= 0 &&
+      moveOnFrame(frames, k, attackerIndex, characterByIndex) === NO_MOVE
+    ) {
+      const tip = phantomTipMove(frames, k, victimIndex, attackerIndex, characterByIndex);
+      if (tip !== null) return tip;
+    }
+    // A swing that clanked into Rebound as it landed, which the table booked as the rebound's move 1 -- not where the
+    // field turned to 1, which the swing's own write would not give.
+    if (process.env.SDS_NO_LANDING_REBOUND !== "1" && !turnedToNoMove) {
+      const swing = reboundSwingMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+      if (swing !== null) return swing;
+    }
+  }
+  return booked ?? field;
+}
+
+// The states the rules below read off a fighter's posts (src/staleMoves.mjs keeps copies of its own): ReboundStop and
+// Rebound (237, 238), the four throws (219-222) and the four thrown states (239-242).
+const REBOUND_STATES = [237, 238];
+const THROWING_STATES = [219, 222];
+const THROWN_STATES = [239, 242];
+// Shouldered by a Donkey Kong (266-270), as src/staleMoves.mjs's CARGO_SHOULDERED.
+const CARGO_SHOULDERED_STATES = [266, 270];
+const inStates = (state, [lo, hi]) => state != null && state >= lo && state <= hi;
+// How near the victim an item of the tipper's has to lie for a phantom's half to be left to the item: the stale table's
+// VANISHED_PROJECTILE_RADIUS, the widest reach it grants a projectile, as its phantom branch reads it.
+const TIP_ITEM_RADIUS = 60;
+
+// Whether the attacker (Popo's slot, as the stale table reads him) froze afresh on k unhurt: a freeze his own landing
+// gives him (Fighter_procCollResolve), a shield's or a clank's too, as the table's frozeFresh reads it.
+function attackerFrozeFresh(frames, k, attackerIndex) {
+  const now = frames[k]?.players?.[attackerIndex]?.post;
+  const was = frames[k - 1]?.players?.[attackerIndex]?.post;
+  return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && !(hitDamage(now, was) > 0);
+}
+
+// Whether the attacker froze afresh on k outside a throw -- where his own hitbox landing froze him, not the freeze a
+// thrower shares when the fighter he holds is hit.
+function frozeByOwnHit(frames, k, attackerIndex) {
+  return attackerFrozeFresh(frames, k, attackerIndex) && !inStates(frames[k]?.players?.[attackerIndex]?.post?.actionStateId, THROWING_STATES);
+}
+
+// The move of the attacker's state on frame t (Popo's for the climbers), by the character the frame records.
+function moveOnFrame(frames, t, attackerIndex, characterByIndex) {
+  const post = frames[t]?.players?.[attackerIndex]?.post;
+  return post ? moveIdOf(characterNameOn(post, characterByIndex.get(attackerIndex)), post.actionStateId) : null;
+}
+
+// Whether the victim's damage on k is a phantom's half, as the stale table's phantom branch reads one (src/staleMoves.mjs,
+// landHits): damage taken with no fresh freeze while a freeze was running, the attacker not frozen afresh by a hit of his
+// own, and no throw of his letting go of the victim.
+function phantomHalf(frames, k, victimIndex, attackerIndex) {
+  const now = frames[k]?.players?.[victimIndex]?.post;
+  const was = frames[k - 1]?.players?.[victimIndex]?.post;
+  if (!now || !was || !(hitDamage(now, was) > 0) || !((was.hitlagRemaining ?? 0) > 0)) return false;
+  if ((now.hitlagRemaining ?? 0) > 0 && !(now.hitlagRemaining < was.hitlagRemaining)) return false;
+  if (attackerFrozeFresh(frames, k, attackerIndex)) return false;
+  const aWas = frames[k - 1]?.players?.[attackerIndex]?.post;
+  return !(inStates(was.actionStateId, THROWN_STATES) && inStates(aWas?.actionStateId, THROWING_STATES));
+}
+
+// The move of a phantom's tip: the attacker's state on the first frame of the freeze the half lands in -- the frame
+// before, where he was hurt on that frame -- or null where that names move 1, or an item of his lay within
+// TIP_ITEM_RADIUS of the victim then (an item's tip pushes the item's own identity). Every item of his counts here, a
+// weapon or a prop among them, which the table's phantom branch passes over: the wider test reads fewer halves, the side
+// this errs on, and is the one netted.
+function phantomTipMove(frames, k, victimIndex, attackerIndex, characterByIndex) {
+  let start = k - 1;
+  for (;; start--) {
+    const cur = frames[start]?.players?.[victimIndex]?.post;
+    const pre = frames[start - 1]?.players?.[victimIndex]?.post;
+    if (!cur || !pre) break;
+    if ((cur.hitlagRemaining ?? 0) > 0 && !((pre.hitlagRemaining ?? 0) > 0 && cur.hitlagRemaining < pre.hitlagRemaining)) break;
+  }
+  const itemBeside = [start - 1, start].some((t) => {
+    const vp = frames[t]?.players?.[victimIndex]?.post;
+    return !!vp && (frames[t]?.items ?? []).some((it) => it?.owner === attackerIndex && Math.hypot(it.positionX - vp.positionX, it.positionY - vp.positionY) <= TIP_ITEM_RADIUS);
+  });
+  if (itemBeside) return null;
+  const then = frames[start]?.players?.[attackerIndex]?.post;
+  const before = frames[start - 1]?.players?.[attackerIndex]?.post;
+  const post = then && before && hitDamage(then, before) > 0 ? before : then;
+  const move = post ? moveIdOf(characterNameOn(post, characterByIndex.get(attackerIndex)), post.actionStateId) : null;
+  return move != null && move !== NO_MOVE ? move : null;
+}
+
+// Whether a fighter other than the victim and the attacker's own climbers was hurt on k with lastHitBy naming the
+// attacker: a landing of his on another fighter, read off the posts, which sees the landings the table books nothing for
+// (a thrown item, a bomb let go in a state of move id 1, a phantom's half of a live move 1) as the bookings cannot.
+function hurtBesideBy(frames, k, victimIndex, attackerIndex, playerIndices) {
+  return playerIndices.some((v) =>
+    ["players", "followers"].some((group) => {
+      if (v === attackerIndex || (v === victimIndex && group === "players")) return false;
+      const now = frames[k]?.[group]?.[v]?.post;
+      const was = frames[k - 1]?.[group]?.[v]?.post;
+      return !!now && !!was && hitDamage(now, was) > 0.0001 && now.lastHitBy === attackerIndex;
+    }),
+  );
+}
+
+// Whether the attacker's freeze is recorded on k and k-1 (Slippi 3.8.0 on), which the freeze tests read.
+function freezeRecorded(frames, k, attackerIndex) {
+  return frames[k]?.players?.[attackerIndex]?.post?.hitlagRemaining != null && frames[k - 1]?.players?.[attackerIndex]?.post?.hitlagRemaining != null;
+}
+
+// Whether the stale table booked pushes of the attacker's on two or more fighters on k (each climber its own fighter).
+// The table books a push only to a fighter hurt on the frame (its victim loop passes over the rest, src/staleMoves.mjs,
+// landHits), and never one of a fighter's on his own Popo slot, so where no fighter but the victim and the attacker was
+// hurt on k the answer is no, and the table is not asked; a frame whose field turned beside another hurt fighter does ask
+// it, a table the walk and the KOs have most often built that far already (the page's cost, OUTSTANDING.md 7a, "The
+// cost").
+function landedOnSeveral(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const hurt = playerIndices.some((v) =>
+    ["players", "followers"].some((group) => {
+      if (group === "players" && (v === victimIndex || v === attackerIndex)) return false;
+      const now = frames[k]?.[group]?.[v]?.post;
+      const was = frames[k - 1]?.[group]?.[v]?.post;
+      return !!now && !!was && hitDamage(now, was) > 0.0001;
+    }),
+  );
+  if (!hurt) return false;
+  let victims = 0;
+  for (const v of playerIndices) {
+    for (const group of ["players", "followers"]) {
+      if ((bookingsOn(frames, k, v, playerIndices, characterByIndex, group) ?? []).some((b) => b.attacker === attackerIndex)) victims++;
+    }
+  }
+  return victims >= 2;
+}
+
+// Of an Ice Climbers attacker's two turns on k, the one that is not the thrower letting go -- the climber in a throw on
+// k-1 whose field turned to that throw's move -- or null where neither or both are.
+function hitBesideRelease(frames, k, attackerIndex, turned, characterByIndex) {
+  const releases = turned.filter((t) => {
+    const was = frames[k - 1]?.[t.group]?.[attackerIndex]?.post;
+    return !!was && inStates(was.actionStateId, THROWING_STATES) && moveIdOf(characterNameOn(was, characterByIndex.get(attackerIndex)), was.actionStateId) === t.move;
+  });
+  return releases.length === 1 ? turned.find((t) => t !== releases[0]).move : null;
+}
+
+// The swing of an attacker who entered a Rebound state on k, where the stale table booked his landing on the victim as
+// that state's move 1: his state's move on k-1, or null.
+function reboundSwingMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const now = frames[k]?.players?.[attackerIndex]?.post;
+  const was = frames[k - 1]?.players?.[attackerIndex]?.post;
+  if (!now || !was || !inStates(now.actionStateId, REBOUND_STATES) || inStates(was.actionStateId, REBOUND_STATES)) return null;
+  if (!(bookingsOn(frames, k, victimIndex, playerIndices, characterByIndex) ?? []).some((b) => b.attacker === attackerIndex && b.moveId === NO_MOVE)) return null;
+  const move = moveIdOf(characterNameOn(was, characterByIndex.get(attackerIndex)), was.actionStateId);
+  return move != null && move !== NO_MOVE ? move : null;
 }
 
 // The move of a punish's or a combo's move entry, landed by `attackerIndex` on `victimIndex` on the entry's first frame k

@@ -8162,6 +8162,17 @@ export function bookedMove(frames, frameNumber, victimIndex, attackerIndex, play
 }
 
 /**
+ * Every push the stale table made for the landings on `victimIndex` (a player's slot, or with group "followers" a Nana's)
+ * on this frame, [{ attacker, moveId }], a push of move id 1 among them, or null where the table is being built
+ * (staleMoves.bookedOn). A landing the table reads as pushing nothing -- a thrown item, an item let go in a move of id 1,
+ * a phantom's half of a live move 1 -- is not in it. Read by landingMoveOf's readings (src/doublesKnockouts.mjs) since
+ * 9 Nov 2026; no attribution rule reads it.
+ */
+export function bookingsOn(frames, frameNumber, victimIndex, playerIndices, characterByIndex, group = "players") {
+  return staleMoves.bookedOn(frames, frameNumber, playerIndices, characterByIndex, victimIndex, group);
+}
+
+/**
  * The items of `attackerIndex`'s the stale table booked as landing on `victimIndex` on this frame -- each listed with
  * that owner on the frame or the one before -- as [{ spawnId, typeId, maker }], `maker` the owner its spawn record keeps
  * (its first owner among the players: the fighter whose move made it, or for a common item the first to hold it; null
