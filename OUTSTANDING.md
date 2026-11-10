@@ -124,12 +124,18 @@
 >   KO is the same.
 >
 > *T6 alone moves no answer, factor or entry, and is kept as what the game does. Each has its `SDS_NO_*=1` switch.*
+> *(Since 10 Nov 2026 it moves four unscored entries: captured-cut routes the two Sheik pummel releases, walk 646 f8014
+> and walk 2407 f1309, to the captured-release branch, where T6's nothing is what the entries read, and
+> `SDS_NO_PUMMEL_END_RELEASE=1` alone takes their punish and combo entries from 1 to 52. It still moves no answer, no
+> factor and no scored entry. 7a, T6, and "The residue's one-offs read", captured-cut.)*
 >
 > *And the residue's one-offs since (10 Nov 2026; 7a, "The residue's one-offs read: six readings of the table built"):
 > thirteen entries read — the ten read and not built under no T item, and three leftovers of T1 and T2. Nine are fixed
 > by six readings of the stale table: a Nana's landing the table's gates read only off Popo, her hold, which T2 read only
 > off Popo, a holder's shared freeze in a throw, a throw read as let go before it had, and a captured fighter let go by a
-> hit on her holder. Each is the default with its `SDS_NO_*=1` switch. Four are read and not built. Its review moved
+> hit on her holder. Each is the default with its `SDS_NO_*=1` switch. Four are read and not built; put to the geometry
+> reader since, it settles none of them, and each one's launch settles it exactly, the record agreeing (7a, "Put to the
+> geometry reader"). Its review moved
 > captured-cut's own case off the phantom branch onto the release it is, which reads the two Sheik pummel releases T6
 > had left unread as T6's shape; and it located the push T1-T6's record left "not located" at walk 2966.*
 > - *Attribution* (arm t4 against t3): nothing turned wrong or open in any scored set. 32 answers moved, the same player
@@ -9004,7 +9010,11 @@ wrong or open. `SDS_NO_CLIMBER_INSTANCES=1`, `SDS_NO_HIDDEN_PUFF=1` and `SDS_NO_
 
 **Not read.** Both climbers landing on one frame push once here where the game pushes twice, and Nana's fresh freeze is
 a proxy for which of them landed: 20220327T005428 f6787's 1.84 = 2 × 0.92 and 20210225T145012 f5218's 8.46 = 9 × 0.94
-say one push where it makes two, and f6787 is one of the six that left exact damage. Nana's throw releases, phantoms and
+say one push where it makes two, and f6787 is one of the six that left exact damage. ~~Nana's throw releases,~~ *(her
+release is read off her own throw since T1 where she alone of the two climbers was in one, narrowed by
+throw-not-let-go, 10 Nov 2026, 7a "The stale table's misreadings the entries met, built: T1-T6"; and her own fresh,
+unhurt freeze stands for a landing since nana-own-freeze, the same day, 7a "The residue's one-offs read: six readings
+of the table built"; noted at the merge's review of the one-offs)* phantoms and
 second hits are still read off Popo; a puff made while both climbers are in their Blizzard is booked to Popo — which
 climber's counter made it, 16 + 5n, the puffs' analogue of a block's 7, is not read; a Nana's own hit on someone's
 shield, beside a hit of Popo's that does not freeze him, still swaps his push for hers, the limit `connectedThisFrame`
@@ -13766,7 +13776,10 @@ whose note in the code states its reading and what it measured; read off the dec
   this census's 419 frames — 28 of the 192 turns, both turns to 1 and 111 of the 225 that stood — and on all 22 pummel
   releases behind the 11 and 11 port count below. The captured-release branch books those frames, and reads the holder
   at the frame before too. The figures stand as measured on 2 Nov, a reading of the game's record (the check of the
-  one-offs' fixes, `.cache/debug/review-d/v/overlap.mjs`; 7a, "The residue's one-offs read")* — and stood on 225, which says nothing (the review: `stale2-review/halves-hurt.mjs`,
+  one-offs' fixes, `.cache/debug/review-d/v/overlap.mjs`; 7a, "The residue's one-offs read")* *(That such a frame is the
+  release and not a phantom's half holds where her countdown is an ordinary hit's freeze, as on all 22; where it is a
+  tip's, a half due on the frame lands beside the release — read off the decomp at 2f8eab8 by the merge's review of
+  4b55e77, not measured; 7a, captured-cut's qualification)* — and stood on 225, which says nothing (the review: `stale2-review/halves-hurt.mjs`,
   `countdown-hurt.mjs` and their `.txt`, over its `scan-all.json`). The procs of one priority run in the order of the
   object list (`HSD_GObj_RunProcs`; `HSD_GObjProc_QueueProc`, `gobjproc.c`); which fighter comes first in it is not
   read, and the port does not say: on the pummel releases among those, the victim's freeze run out on the landing frame,
@@ -13787,7 +13800,8 @@ tipper hurt on the landing frame (the 192 against 2, above); and the branch take
 238 bookings whose victim's freeze ran out on the landing frame and whose tipper was hurt or knocked into a damage state
 on it, 229 by the review's count with the tipper holding someone the frame before (its test not recorded;
 `halves-hurt.txt` has 230 in a grab state, 212-222, 21 of them Catch or CatchDash), mostly captured releases the
-phantom branch takes ahead of the captured-release branch (20261007T121333 f1118's shape). *Two
+phantom branch takes ahead of the captured-release branch (20261007T121333 f1118's shape) *(mostly booked by the
+captured-release branch since, 10 Nov 2026, captured-cut: "Still open", below)*. *Two
 guards*: an item's tip read as its owner's live move, and a turn an item caused pushing the state's instance
 (`shotOrState`). *Three of provenance*: in the notes of switches 1 and 2, the order across fighters cited to
 `ft/fighter.c` where `gobj.c` has it, the item path left out of what turns `lastAttackLanded`, and `ftColl_80076CBC`
@@ -13903,6 +13917,11 @@ differ).
 - The object order. Which fighter's procs run first within a priority is not read; `lastAttackLanded` says a half
   pushed for a tipper hurt on the landing frame read the frame before's move 192 times in 194 turns, while the port
   order splits 11 and 11 on the pummel releases among them — why, if the order is the object list's, is not read.
+  *(Since 10 Nov 2026, captured-cut passes the phantom branch over on 28 of the 192 turns, these 22 pummel releases all
+  among them, and on both turns to 1. The captured-release branch books them as the release the hit on the holder made,
+  reading him at the frame before. The figures stand as measured on 2 Nov, a reading of the game's record. Whether that
+  reading bears on the 11-and-11 split is not read. See the census's note above (the `phantom-push-live-move` switch),
+  and 7a, "The residue's one-offs read: six readings of the table built"; noted at the merge's review of 4b55e77.)*
   *Counted since, not read (2 Nov 2026; "A phantom tie narrowed by the record that had to speak — shipped", below,
   C2): a census's forward rebuild of `x2094` agrees with the record far better stepping the fighters in port-ascending
   order — of about 562,000 credited melee landings the model called permitted and visible (of about 688,000), 188 false
@@ -13919,7 +13938,15 @@ differ).
 - The review's 229 of 238 — the bookings whose victim's freeze ran out on the landing frame and whose tipper was hurt or
   knocked into a damage state on it, 229 with the tipper holding someone the frame before by a test the review did not
   record (`halves-hurt.txt`: 230 in a grab state, 21 of them Catch or CatchDash): the phantom branch takes captured
-  releases ahead of the captured-release branch (f1118's shape); not addressed.
+  releases ahead of the captured-release branch (f1118's shape); not addressed. *(Addressed in part since, 10 Nov 2026:
+  captured-cut passes over the pick, the shot and the phantom branch for a captured fighter not frozen afresh whose
+  holder, the fighter her `lastHitBy` names, is hurt into a damage state, and the captured-release branch books her,
+  reading his state on the frame before. Of `halves-hurt.txt`'s 238, 215 are among captured-cut's 292 re-booked frames,
+  matched on game and frame against `.cache/debug/review-d/cc/cc292.txt` and on victim and tipper by
+  `.cache/debug/review-d/v/overlap.mjs`. f1118 (second-set walk 59) is among them, pushing 52 either way
+  (`.cache/debug/review-c/ccr/check.txt`), and the 292's pushes grade the same off and on. A holder knocked into a
+  damage state unhurt is not captured-cut's case, and the other 23 are not read. 7a, "The residue's one-offs read: six
+  readings of the table built", captured-cut; noted at the merge's review of 4b55e77.)*
 - 20230107T212656 f1116 and 20220615T225336 f3249, two of the 32 missed pushes: the thrower hit afresh inside the freeze
   on the frame after, which the second-hit rule's look-ahead reads as a phantom's half; not addressed.
 - The holder's shared freeze behind 20220608T230715 f1225's move: the second-hit rule as shipped reads it as a landing,
@@ -18274,7 +18301,10 @@ census below, not this):
   the tipper off Popo, in a Wait (move 1), and pushes nothing, where Nana was in her Blizzard, the record's move.
 - *13 Popo's freeze as holder booked as his pummel or throw* (T2): Nana's puff or hit lands on the fighter Popo holds,
   he freezes with them (the holder's shared freeze), and the table pushes the move he holds in, a pummel at its
-  counter 0 or 1 among them.
+  counter 0 or 1 among them. *(Twelve built since by T2, the twelve pummels, read off the moves the entries changed; the
+  thirteenth, walk 3069 f5946, Popo in a throw rather than a hold, by holder-shared-throw, 10 Nov 2026: "The stale
+  table's misreadings the entries met, built: T1-T6" and "The residue's one-offs read: six readings of the table built",
+  below.)*
 - *2 Nana's catch* (157 f7069, 1325 f7805): the record names her catch, move 1, as Popo's release lands. The owner's
   call, with the other entries where the record names move 1; not touched.
 - *1 a powershield's reflection* (2947 f11387), out of scope with the others.
@@ -18740,7 +18770,14 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
   as a repeat: walk 858 f7945 and walk 1747 f7474 hold the same queue off and on (`recent-at.mjs`). What it changes is the
   booking the readers read — 52 to nothing on those releases — and the turn to move 1 reads ahead of the booking, so no
   reader shows it today. With `SDS_NO_LANDING_TURN_TO_NO_MOVE=1` it is what the 29 unscored pummel releases' entries would
-  read, which nothing can score.
+  read, which nothing can score. *(Since 10 Nov 2026 captured-cut routes the two Sheik pummel releases, walk 646 f8014 and
+  walk 2407 f1309, to the captured-release branch. On those frames the landing reader cannot read ahead of the booking:
+  its turn to move 1 is refused, the victim's damage reading as a phantom's half while she counts down the pummel's
+  freeze, and its phantom-tip reading is refused, the tipper having held her on the frame before. With nothing booked it
+  reads the field's 1; with `SDS_NO_PUMMEL_END_RELEASE=1` alone both games' punish and combo entries read 52, four
+  entries, all unscored, the record's instance on no post. T6 still moves no answer, no factor and no scored entry.
+  Measured over those two games on 4a40b04 by the merge's review of 4b55e77,
+  `.cache/debug/oneoffs-review/docs/t6-sheiks.txt`; "The residue's one-offs read", captured-cut, below.)*
 - *Not timed.* The six add a few comparisons on frames somebody was hurt on, and a lookup of the pummel's window only for
   a holder frozen in CatchAttack — inferred from the code, not measured.
 - *Made the defaults.* Each experiment test became its `SDS_NO_*` switch. Re-run with no experiment named on every game
@@ -18924,9 +18961,23 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   changed pushes over the 115 Ice Climbers games went from the record's move to Nana's, every one a landing of a throw of
   Popo's that is not its own hitbox — a body he had thrown, as at walk 158 f7931, where the fighter his forward throw let
   go on its release frame (28, past the hitbox's 24-27), its own field turning 14 to 1, hit a bystander for 6, or a back
-  throw's swing — which neither freezes him nor, on a repeat, turns his field (`.cache/debug/residue12/check-ic.txt`;
+  throw's swing — which neither freezes him nor~~, on a repeat,~~ turns his field *(repeat or not: `ftColl_80076ED8`
+  freezes the fighter whose hitbox landed, the thrown one, and calls `ftColl_8007891C` on him, so the push and the field
+  write are his own, his attack id 1 in a thrown or damage state, nothing pushed; the damage log alone, so the record and
+  `lastHitBy`, goes to the thrower, `x1064_thrownHitbox.x134.owner`; doldecomp/melee master 2f8eab8, read at the merge's
+  review of 4b55e77 and re-read for its answers; 2e, "A thrown body's own hitbox, read off the disc — shipped", its
+  "What the body is", reads the flyer's field turning to 1 the same way)* (`.cache/debug/residue12/check-ic.txt`;
   read frame by frame by the merge's review of this section, `.cache/debug/review-c/w158.mjs`, `popo8.txt`). A throw's
   own hitbox does freeze its thrower: Nana's froze her 4 or 5 on the nine frames under "Two lean on one another", below.
+  *(Added at the merge's review of 4b55e77: the first build's twenty were five the record's move either way, eight away
+  from it and seven onto it (`check-ic.txt`). As shipped it changes ten: five onto the record's move and five the
+  record's either way (`check-ic2.txt`). The narrowing gave up two of the seven. In both, Popo was in a throw and the
+  hit was Nana's. At walk 2941 f7042 Popo was in his forward throw (state 219, the same throw instance as the eight's
+  f7032 ten frames before) and Nana's down throw landed (the record names 56). At walk 3083 f3421 Popo was in his down
+  throw (222) and Nana's forward smash landed (the record names 12). The table again books Popo's throw on both, 53 and
+  56. The throw test cannot tell these from the eight: f7032 and f7042 show the same two throws, and the record names
+  Popo's on one and Nana's on the other. So the narrowing nets eight pushes kept right against two left wrong
+  (`check-ic.txt` against `check-ic2.txt`, by `variant-trace2.mjs` and `check-pushes.mjs`).)*
 - *nana-holder-shared* (`nanaHolderFreeze`; `SDS_NO_NANA_HOLDER_SHARED=1`). T2 for Nana as the holder.
 - *holder-shared-throw* (`holderSharedThrow`; `SDS_NO_HOLDER_SHARED_THROW=1`). T2's test, for either climber, widened to
   a throw that has not let go: the victim Thrown on both frames, the thrower's state the same on both, and that state
@@ -18945,12 +18996,40 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
 - *captured-cut* (`capturedCutRelease`; `SDS_NO_CAPTURED_CUT=1`). For a captured fighter not frozen afresh, the fighter
   her `lastHitBy` names hurt into a damage state on the frame, the damage is the release the hit on him made, not an item
   of his and not a phantom's half: neither the pick nor the shot is asked, and the phantom branch is passed over for the
-  captured fighter's release, which reads his state on the frame before and T6's move 1. The test reads the fighter
+  captured fighter's release, which reads his state on the frame before and T6's move 1. *(Qualified at the merge's
+  review of 4b55e77. The release, `ftCo_800DCFD4`, is the frame's whole damage where her countdown is an ordinary hit's
+  freeze, which sets no `x189C`: the measured cases, the 22 pummel releases and both Sheiks, whose freezes began with a
+  pummel's damage. Where her countdown is a tip's, the release does not cancel the half. `ftCo_800DCFD4`'s own
+  `ftCo_8008E908` → `ftCo_8008DCE0` → `Fighter_ChangeMotionState` zeroes her `kb_applied` (`fighter.c` 1045) before her
+  `Fighter_procCollResolve` reads it, whichever fighter's procs run first. So (a) a half due on the release frame lands
+  beside the release, pushing its tipper's live move: for a holder-tipper his same move and instance, which the queue
+  dedups, or nothing once his `x2068` is 1 in a damage state; the release writing `lastHitBy` to the holder, neither
+  routing could name a third-party tipper. And (b) a half not yet due is not zeroed, and lands later in her damage
+  state with `lastHitBy` naming the holder: a latent gap in the phantom branch's tipper reading, read and not built. Read
+  off doldecomp/melee master 2f8eab8 by that review's skeptic; inferred, not measured. No frame of (a) was seen among the
+  292 rerouted frames, whose damages are 2.00 ×152 and 6.00 ×134, the six others under captors in states 351, 355, 374
+  and 44, untraced (`.cache/debug/review-c/ccr/all.txt`).)* The test reads the fighter
   her `lastHitBy` names (the release writes her holder there) in his players slot, before `resolveBroken` may name one,
-  with no test that he held her, and not a Nana holder. Over every Ice Climbers game and one main game in ten, each of
+  ~~with no test that he held her,~~ and not a Nana holder. Over every Ice Climbers game and one main game in ten, each of
   the 191 frames where it holds had that fighter her captor on the frame before, 9 of them a command grab or a carry
   (this section's review, `.cache/debug/review-c/code/cut-scan.txt`). It reads every captured range, as `ftCo_800DCFD4`
-  sits in the generic `victim_gobj` branch, not a Catch-only one.
+  sits in the generic `victim_gobj` branch, not a Catch-only one. *(Narrowed since, at the merge's review of 4b55e77,
+  its finding 1: that fighter must have held somebody on the frame before — in a catch or hold, a throw, a Donkey Kong's
+  cargo throw, or with the game's holding bit, the decomp's holder flag `x221B_b5` (flags byte 3, 0x04, as the
+  resolver's `holdingSomebody` reads it), which any captor carries, a command grab's too (`heldSomebody`). As first
+  built the test also took a third fighter who hit her directly and traded on the frame, while she counted down an
+  earlier freeze: walk 2144 f2895 and walk 4526 f1850, a Sheik's Jab1 each (at 4526 her holder, a Jigglypuff in
+  CatchPull, was not hurt at all), the only two of the 292 below whose captor state lies outside a catch or a command
+  grab. `ftCo_800DCFD4` runs only in `ftCo_8008EC90`'s holder branch (doldecomp/melee master 2f8eab8), so there is no
+  release there, and a direct item or shot of such a fighter's would have lost its pick — inferred, not observed. The
+  scan of 191 holds neither game. Traced over every game of both collections, off and on, the holder test changes those
+  two frames alone, and on both every push is the same move and instance either way, the frames going back to the
+  phantom branch (`.cache/debug/review-f/cch/`); both games re-scored off and on moved no answer — 146 hits, and 161,
+  159 and 5 against the regenerated record, `lastHitBy` and off the gate (`.cache/debug/review-f/cch/h2/`, this tree's
+  harness by absolute path) — and no entry or KO (`final-net-one.mjs`). Part of captured-cut since, under its switch,
+  on T6's footing. And "every captured range" does not reach CAPTURED's 229-230 (CaptureCut, CaptureJump: let go
+  already) or 293-300 (BarrelWait, Bury, DamageSong, DamageBind), which have no holder; the holder test leaves them to
+  the other branches.)*
 
   As first built it passed the pick and the shot over and not the phantom branch, and its own case, walk 446 f54, was
   booked there: a phantom's half "read as shipped" beside Nana's puff, Popo's CatchWait at the freeze's start, the right
@@ -18959,7 +19038,9 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   temporary experiment, into `.cache/debug/review-c/ccr/`; each changed push graded by `check-pushes.mjs` into
   `check.txt`): 292 frames in 285 games change, each a captured fighter still counting down an earlier freeze as her
   holder is hurt; as that freeze began, her holder was in CatchAttack on 125, in CatchWait on 91, in Catch or CatchPull
-  on 60 and in another state on 16 (the phantom note's state at the freeze's start). Their pushes grade the same either
+  on 60 and in another state on 16 (the phantom note's state at the freeze's start). *(Two of the 292 are not her holder
+  hurt: walks 2144 f2895 and 4526 f1850, a Sheik's direct Jab1, its state counted among the 16 as if her holder's; the
+  holder test, above, takes them back off since. The merge's review of 4b55e77.)* Their pushes grade the same either
   way: 275 the record's move, 2 unscored (Nana victims), and 15 where the record's instance is on none of the holder's
   posts, so it names no move to grade against (`check-pushes.mjs` grades any push against that "none" as wrong; the two
   Sheiks among them). Their 595 victim readings, beside one second hit, all name the same move and instance either way,
@@ -18969,14 +19050,25 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   `.cache/debug/review-d/v/pushes.mjs`). The other two are T6's open pair: the two Sheiks' pummel releases at 20221223T142815 (walk 646) f8014 and
   20260713T141413 (walk 2407) f1309, each in CatchAttack at its last counter, 23, as she was hit into a damage state, her
   field turning 52 to 1. The phantom branch pushed the pummel's 52; the release branch's T6 pushes nothing, as the
-  field's turn says the game did, the record's instance on none of her posts, as at walk 858 f7945. Re-scored with it
+  field's turn says the game did, the record's instance on none of her posts, as at walk 858 f7945. ~~Re-scored with it
   off and on, neither game moved an answer (204, 198 and 6, and 215 hits; `.cache/debug/review-c/ccr/h/`), and every
-  other push being the same in move and instance, no factor elsewhere can move. The entries and KOs over all 5,620
+  other push being the same in move and instance, no factor elsewhere can move.~~ *(Superseded, 10 Nov 2026: that
+  re-scoring measured nothing. It ran from a working directory under `.cache`, a junction into the main checkout, and
+  its relative path to the harness resolved to the main checkout's scripts, then at d2013cb, without the one-offs, so
+  both sides ran the same code; found while netting captured-cut's holder test, whose first two-game run did the same,
+  `.cache/debug/review-f/cch/h/`, and was re-run by absolute path into `h2/`. What stands: every other push being the
+  same in move and instance, no factor elsewhere can move — inferred from queue identity — and the merge session's arm
+  t5m measured it over every set: on merged main, 4a40b04, the shipped defaults with this routing, every answer the
+  same as arm t4's, 0 of 1,602,327 over the five answer sets — 668,310 sidecars, 208,513 main, 53,157 second set,
+  652,708 older and 19,639 off the gate — and every ALL row of the sidecar, main and second-set summaries identical
+  (`.cache/oracle-t5m-score.txt`, `full-t5m.txt`, `full-new-t5m.txt`, `precision-*-t5m.txt`, `.cache/answers-*-t5m`; the
+  diff, `.cache/debug/t16-review/diff-t4-t5m.txt`).)* The entries and KOs over all 5,620
   games, off then on (`final-net-one.mjs` with the experiment, into `.cache/debug/review-c/ccr/entries/`): 400 wrong
   punish entries and 400 wrong combo entries either way, and every one of the 68,720 KOs the same; only the two Sheiks'
   entries move, 52 to 1, unscored, since the record's instance is on no post, as T6's 29 pummel releases are. It
   measures equal where anything can be scored, and is kept as the game's reading, on T6's footing; it is part of
-  captured-cut, under its switch.
+  captured-cut, under its switch. *(The two Sheiks' entries' 52 to 1 needs captured-cut and T6 both on: either
+  `SDS_NO_CAPTURED_CUT=1` or `SDS_NO_PUMMEL_END_RELEASE=1` alone gives 52 — the merge's review of 4b55e77.)*
 
 *Tried and dropped*: the pick passing over an item whose landing on this victim was booked the frame before (its hit
 list). At walk 446 it took another listed puff, which had not landed either; captured-cut was built in its place. The
@@ -18985,19 +19077,28 @@ record is in the comment where it would have lived.
 *Measured* (10 Nov 2026):
 - *Smoke* (`.cache/debug/residue12/smoke.mjs`, each case's raw pushes and the entries' reading, run with the six
   experiments named in its argument; its own default list is an earlier one, naming the dropped item-hit-list and not
-  captured-cut). With the six on, each built case goes to the record's move: 1325 f4997 18 → 2, 1325 f7837 nothing → 53, 166 f7489 12 → 21, 446 f54 21 → 1,
+  captured-cut). With the six on, each built case goes to the record's move: 1325 f4997 18 → 2, 1325 f7837 nothing → 53, 166 f7489 12 → 21, 446 f54 21 → ~~1~~ *nothing (its reading 1, the record's move, which the queue never takes; the 1 was captured-cut as first built, before it passed the phantom branch over, a move-1 booking: `.cache/debug/review-c/smoke-switches.txt` against `.cache/debug/oneoffs/smoke-defaults.txt`; corrected at the merge's review of 4b55e77)*,
   2956 f2669 52 → 54, 2965 f8534 56 → 10, 3066 f2007 14 → 13, 3069 f5946 56 → 12 and 3066 f6059 53 → 56. The four not
-  built are unchanged.
+  built are unchanged. *(At 2956 f2669 and 3066 f6059 the landing is a thrown fighter's own hitbox — the Fox's swing, the
+  Jigglypuff's body — which the game pushes under the thrown fighter's id 1, so nothing: the new booking is the record's
+  move, right for the entries, but neither it nor the old one is the game's push. "A thrown fighter's own hitbox pushes
+  nothing", below; the merge's review of 4b55e77.)*
 - *The table's pushes over the 115 Ice Climbers games of the two collections* (`variant-trace2.mjs` into `vt-ic2.txt`,
   each changed push graded against the record's move by `check-pushes.mjs` into `check-ic2.txt`): 77 pushes changed, 55
   to the record's move (52 from another move, 3 from none), 18 the record's either way, 4 unscored and none away from the
-  record's. Over walks
+  record's. *(Graded against the record's move, which is not the game's push at a thrown fighter's own hitbox's landing:
+  two of the 55, walk 2956 f2669 and walk 3066 f6059, are such landings, where the game pushed nothing, old and new
+  alike — so 53 are queue pushes set to the game's, and those two a booking set right for the entries alone; none of
+  the 77 else bears the thrown fighter's signature, its own `lastAttackLanded` turning to 1 (`.cache/debug/review-f/
+  flyer77.mjs`, `flyer77.txt`; walk 446 f54, which the signature also takes, is Popo's release, not a body). "A thrown
+  fighter's own hitbox pushes nothing", below; the merge's review of 4b55e77.)* Over walks
   1743-2939, every character (`vt-native.txt`, `check-native.txt`), throw-not-let-go changed 15 pushes in 11 games and
   captured-cut 2, every one the record's move either way but one, which it fixed (walk 2684 f2396). The two general
   readings, throw-not-let-go and captured-cut, are the only ones that can act outside the Ice Climbers. Both counts are
   captured-cut as first built, passing the pick and the shot over and not the phantom branch. As shipped, passing that
   over too re-books 57 frames in walks 1743-2939 and 11 in 9 Ice Climbers games onto the release branch, each the same
-  push except walk 2407 f1309's 52 to nothing (the captured-cut bullet, above).
+  ~~push~~ *queue push* except walk 2407 f1309's 52 to nothing (the captured-cut bullet, above) *; walk 446 f54's move-1
+  booking, which the queue skips, goes 1 to nothing (corrected at the merge's review of 4b55e77)*.
 - *Attribution*, arm t4 (the six on, run on 8c8c107's defaults) against arm t3 (41d1f3d's defaults with the three Vanish
   experiments on, which 8c8c107 made the defaults; that the two trees answer alike is read off t4's net, every one of its
   32 moved answers accounted for by a switch alone) over every scored set (`.cache/oracle-t4-score`,
@@ -19038,6 +19139,38 @@ record is in the comment where it would have lived.
   nine.mjs`). T1 had booked each as her release, the right move by chance. With nana-own-freeze on as well, her own
   freeze books each as the landing it is, and the nine stand at the record's move (`check-ic2.txt`). So
   `SDS_NO_NANA_OWN_FREEZE=1` alone costs those nine pushes.
+- *A thrown fighter's own hitbox pushes nothing* (the merge's review of 4b55e77, its finding 5; read 10 Nov 2026).
+  `ftColl_80076ED8` (`ft/ftcoll.c`, doldecomp/melee master 2f8eab8, re-read for this answer) takes the fighter whose
+  hitbox landed as `fp0`: it raises `fp0`'s freeze (`x1914`) and calls `ftColl_8007891C(fp0->gobj, ...)`, which pushes
+  through `plStale_UpdateStaleMovesFromFighter` and writes the field through `ftColl_80076444`, both reading `fp0`'s own
+  attack id and instance. Only the damage-log entry takes the thrower in `fp0`'s place, `x1064_thrownHitbox.x134.owner`,
+  and the log is what becomes the record and `lastHitBy`. So a thrown body's landing, or a back throw's swing, is
+  credited to the thrower and pushed under the thrown fighter's own id, 1 in a thrown or damage state: nothing pushed,
+  his own field turned to 1 (2e, "A thrown body's own hitbox, read off the disc — shipped", reads that turn), the thrower
+  neither frozen nor written. This is the stale push, kept apart from the thrown-body attribution rule, which credits
+  the thrower for the hit through `lastHitBy`, rightly.
+
+  What it means:
+  - *For the 77 above*: two are such landings, walk 2956 f2669 and walk 3066 f6059, the record's move but not the game's
+    push, which was nothing (`flyer77.txt`). At 2956 the new push of 54 lands 15 frames before Popo's own release pushes
+    it and reverses the queue's order of 52 and 54, which the old push of 52 had matched; no factor moves, no 52 or 54
+    of the climbers landing before both age out (the review's `.cache/debug/oneoffs-review/skeptic-decomp-swing/
+    queue-2956.txt` and `queue-2956-long.txt`). At 3066 the new 56 is a repeat of the release's at f6057 and drops (the
+    review's reading). The
+    bookings, which the entries read, are right on both.
+  - *For any reading that books a thrown body's landing to its thrower*: the table has no case for one. Such a landing
+    goes through the general branches under the victim's `lastHitBy`, the thrower (or `resolveBroken`'s answer where it
+    reads 6), so whatever a branch pushes there the game did not. Counted over every game of both collections
+    (`.cache/debug/review-f/thrownpush.mjs` into `tp/`; 5,654 games): of 4,247 landings that bear the thrown fighter's
+    signature — a fighter thrown or in a damage state whose own field turns to 1 as a fighter is hurt naming his thrower,
+    an upper bound, a hit of the thrower's own beside it not told apart — the table books the thrower's throw move on
+    3,529, another move of the thrower's on 568, move 1 on 124 and nothing on 26. The throw-move bookings are the
+    record's move for the entries and, where the push is the release's own instance, a repeat the queue drops — the
+    instance is not in the bookings, so not read. The 568 are pushes into the thrower's queue the game did not make, each
+    one entry too many until it ages out; how many touch a factor is not read.
+  - *A remedy, not built*: book without pushing for a thrown fighter's own hitbox's landing — the flyer's field turning
+    to 1 on the frame its thrower is credited — which would keep the entries' booking and drop the push. At walk 2956 it
+    would move no factor; over the rest it is not measured, and it is the merge session's call whether to build it.
 - *Made the defaults.* Each experiment became its `SDS_NO_*` switch. Re-run with no experiment named over the 17 game
   runs t4 moved (`.cache/debug/oneoffs/run-defaults.mjs` into `runs/defaults/`, compared with t4 by `defaults-vs-t4.mjs`),
   the defaults gave every answer as t4 did (`defaults-vs-t4.txt`, 0 differing); that run predates captured-cut's
@@ -19061,7 +19194,8 @@ record is in the comment where it would have lived.
   The record credits the larger knockback (`ftColl_8007A06C`). The entries' reading takes the turn, and its booking over
   the turn reads only for an attacker with no Nana landing on two fighters. Telling which of two hits was credited needs
   each hitbox's knockback against the launch the frame wrote — the resolver's two-hit launch test, asked per hitbox
-  rather than per player — which the reading does not have.
+  rather than per player — which the reading does not have. *(Measured since, 10 Nov 2026: the launch settles both
+  exactly, the credited hit's to float precision and the other's far off; "Put to the geometry reader", below.)*
 - *The second set's walk 154 f5660*: Young Link's arrow was lost on the frame as the Jigglypuff took 8.3, and the pick
   took the same arrow for Mario's 2.00, though it was 24.3 from him on the frame before and Young Link's bomb 14.4. The
   record names instance 1692, which the bomb (spawn 67) carries from f5652 through the hit frame, read off its own
@@ -19071,12 +19205,85 @@ record is in the comment where it would have lived.
   `.cache/debug/review-c/v/i154.mjs`; the check of its fixes, `.cache/debug/review-d/b154.mjs`). So the record names the
   bomb. It took that instance as a bomb knocked out of the hand does: `it_8027B070` copies its holder's attack id and
   instance into it before the damage state gives him a new one (2e, "A bomb knocked out of the hand carries its holder's
-  move"), here his Landing's 1692 of the frame before, a move-1 state's. How it dealt 2.00 lying in state 5 is not read. The pick puts an item lost on the frame ahead of one still listed (0
-  against 1,000, plus its distance; `projectileOf`), so the arrow won. Whether an item lost on the frame landed on this
-  fighter or another needs its swept reach against each, which the pick does not have.
+  move"), here his Landing's 1692 of the frame before, a move-1 state's. How it dealt 2.00 lying in state 5 is not read.
+  *(Read since, 10 Nov 2026: by its explosion's hitbox — the launch Mario took is that hitbox's to float precision, its
+  110 mirrored to 70 by Young Link's facing; "Put to the geometry reader", below.)* The pick puts an item lost on the frame ahead of one still
+  listed (0 against 1,000, plus its distance; `projectileOf`), so the arrow won. Whether an item lost on the frame landed
+  on this fighter or another needs its swept reach against each, which the pick does not have. *(Not needed for this
+  frame, as measured since: each victim's launch names its item — Mario's the bomb's explosion, the Jigglypuff's the
+  arrow, its 80 mirrored to 100; below.)*
 - *Walk 2966 f5945*: both climbers froze afresh on one frame. Popo's forward throw's own hitbox (6) took the Peach as
-  Nana's forward smash took the Fox he threw, knocking him loose, and only his field turned (52 to 53). Telling which
-  climber's landing was on which fighter needs their hitboxes' reach.
+  Nana's forward smash took the Fox he threw, knocking him loose, and only his field turned (52 to 53). ~~Telling which
+  climber's landing was on which fighter needs their hitboxes' reach.~~ *(Superseded, 10 Nov 2026, read off the frame's
+  damage and launches: the throw's box landed on both, and Nana's smash on the Fox, so it is the shape of the two above, two
+  landings on one fighter by one player. The Peach took exactly 6.00, the box's 6. The Fox took 12.44, which fits the
+  box's 6 and the smash halved on a thrown fighter, 6.44 (14 × 0.92: the rebuilt stale table's factor at her attack, and
+  the 12.88 the same smash dealt the Peach at f5940), and he froze 5, the freeze of a largest hit of 6. The box has no
+  knockback — growth 0, base 0, weight-set 90; the Peach's launch stood at the frame before's 5.62478, written by none —
+  so the smash is credited,
+  as the record says, and the Fox's launch is its 14-box's at the unhalved 14 to float precision. "Put to the geometry
+  reader", below.)*
+
+*Put to the geometry reader* (10 Nov 2026, the merge session's ask: each of the four needs hitbox geometry — knockback
+against the launch, swept reach — which is the reader's job, `scripts/lib/geometry.mjs`; settle any exactly that it can,
+and build no rule for a single case). Each case's attackers and victims were posed by the validation's method
+(`.cache/debug/geo-validate4.mjs`): the attacker on the hit frame unblended, swept from the frame before in the same
+state, or in the frame before's state a step on where the hit changed it; the victim in the state she held the frame
+before, one frame on unless still frozen, at the hit frame's position (`.cache/debug/geo4/probe.mjs`, `probe.txt`).
+Each candidate's launch was then computed at the percent the resolver's launch test reads, the truncated percent the
+frame before plus the frame's damage (`launchModelFits`), by `src/knockback.mjs`'s formula: a fighter's hitbox at its
+damage as set, an item's at the whole number of its staled damage (the arrow on Mario at its own 8, what it dealt the
+Jigglypuff). The hitboxes came off `framedata-disc.json` and, for items, the disc
+(`node scripts/read-item-scripts.mjs <iso> PlSs.dat 0:2` and `PlCl.dat 0:3 3:2`): Samus's bomb, `PlSs.dat` article 0,
+4 with growth 45 and base 10, touch and explosion alike; Young Link's bomb, `PlCl.dat` article 0, contact 2 at 120 with
+growth 30 and base 50, explosion 2 at 110 with growth 70 and base 40; his arrow, article 3, at 80 with growth 30 and
+base 45. The launch is `selfInducedSpeeds`' attackX and attackY on the hit frame, read unrounded off the frame cache
+(`.cache/debug/geo4/launches.mjs`, `launches.txt`; `items154.mjs`, at the untruncated percent, superseded by it).
+
+| victim | the credited hit (the record's) | its launch | recorded | the others |
+|---|---|---|---|---|
+| walk 1947 f795, the Fox | Samus's forward smash, 14 | 4.4176627 | 4.4176631 | her bomb 1.02265 |
+| walk 160 f4886, the Jigglypuff | Popo's getup attack, 6 | 3.2838300 | 3.2838302 | Nana's jab 1.38000 (weight-set) |
+| walk 2966 f5945, the Fox (thrown) | Nana's forward smash, 14-box | 2.3492208 | 2.3492208 | its 10-box 2.20367, the throw's box 0 |
+| second set walk 154 f5660, Mario | Young Link's bomb explosion, 110 mirrored to 70 | 1.9072800 | 1.9072800 | contact 1.80312, the arrow at its 8 1.86480 |
+| second set walk 154 f5660, the Jigglypuff | Young Link's arrow, 80 mirrored to 100 | 2.0582887 | 2.0582888 | — |
+
+Every credited hit's launch is the recorded one to within 4e-7, float precision, and every other candidate's is 0.04 or
+more away: nearest, the arrow on Mario at 0.0425, seven times the launch test's own tolerance there (`launchModelNear`,
+0.002 × the speed + 0.002, 0.0058), its angle 80 and its 8.37 ruling it out besides. Each recorded angle is the credited
+hitbox's, mirrored (180 less it) where its attacker faced left — Young Link's bomb's 110 to 70, a launch to the right,
+and his arrow's 80 to 100; an item's own facing is not in the replay, his is — or the Sakurai angle's 45 in the air and
+44 on the ground, mirrored for the Jigglypuff at walk 160 to 135. So the launch the frame wrote settles all four exactly,
+and agrees with the record on each.
+
+The geometry reader settles none of them:
+- *1947*: it corroborates. One of the smash's three boxes, which share their damage, angle and knockback, overlaps the
+  Fox by 0.583; the bomb is an item, which the reader does not pose.
+- *160*: it misreads. It puts Nana's jab 2.956 clear of the Jigglypuff, though the jab landed on her: she took 9.46, a
+  getup attack's 6 at 0.91 and the jab's 4.00, nobody else was hurt on the frame, and Nana froze 4 as her field turned to
+  3 (the stale factors 0.91 and 1.00 read off the rebuilt stale table; the sum alone allows other splits). Inside the
+  validation's own spread (certain connects as much as 3.45 short), and not needed here.
+- *2966*: it misreads the Fox and cannot speak for the Peach. It puts the smash's 14-box 0.100 clear of the Fox, outside
+  the ±0.034 band in which the validation could not tell a tip from a shallow full hit, though the box landed on him (his
+  6.44, his launch the 14-box's); a thrown fighter's pose is not modelled (he was posed in his own ThrownF). It is 0.007
+  inside the Peach, on whom the same smash had landed at f5940 (12.88, her `instanceHitBy` its instance since), so she
+  was on its hit list and the overlap says nothing. The throw's box overlaps both, 2.772 and 1.106.
+- *154*: it cannot pose the items. The arrow, 5.5 from the Jigglypuff and moving toward her on the frame before, 24.3
+  from Mario and moving away, is read by the launches instead.
+
+So none is settled by geometry, and each is settled by its launch: in the landing reading (`landingMoveOf`), the move of
+the hitbox whose launch the frame wrote, asked of each landing on the victim, the climbers' together, an item's beside
+its owner's. That is the resolver's launch test (`launchModelFits`, asked by `resolveViaTwoHitLaunch` between players)
+asked per hitbox among one player's landings. It would be a new rule; these four are the entries of its shape the
+residue's readings have found, and the rest of the 400 wrong entries have not been read for it. Not built, at the merge session's
+instruction not to build a rule for a single case: recorded for its call. Two facts beside it. A thrown fighter's
+knockback is the unhalved hitbox's, as read off the decomp for an item's hit on a held fighter (2e, "Samus's missile
+among the split's sources — shipped") and built for a caught one (2e, "The older replays' open hits, read — the other
+thirty-three shipped"), now seen on a thrown one at 2966: d 14 at p 14.44 gives the launch to float precision, the
+halved 7 gives 2.0945, where the damage dealt was halved. And the climbers' forward throw's own box carries no knockback
+— growth 0, base 0, weight-set 90, read off `framedata-disc.json`, not measured — so beside a landing that carries any
+it is never the credit; not every forward throw's box is so (Captain Falcon's, Fox's, Falco's and Jigglypuff's carry
+some; both Links' and Sheik's do not; this reading's verifier, off `getMoveHitboxes`).
 
 ## 8. What the sources say that this project does not yet use
 
