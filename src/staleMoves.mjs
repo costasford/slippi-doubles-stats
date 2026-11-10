@@ -1713,7 +1713,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             // a Sheik's CatchAttack at counter 23 on f7944 (her other full runs in the game go to CatchWait the frame
             // after 23), her field turning 52 to 1, the record's instance on none of her posts -- where this pushes the
             // pummel's 52 (OUTSTANDING.md 7a, "The KO reading's residue in the entries, read", T6). The two Sheiks'
-            // pummel releases the phantom branch's note below records turning to 1 may be the same shape; their counters
+            // pummel releases the phantom branch's note above records turning to 1 may be the same shape; their counters
             // are not read.*
             if (stalePushes() && CAPTURED.some((range) => inRange(before.actionStateId, range))) {
               const then = game.sims.get(`players${attacker}`)?.byFrame.get(j - 1);
@@ -2182,7 +2182,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
      * restores it): the four KOs it cost, a release and three trades, book their own moves*. *Since 9 Nov 2026 the reader
      * reads the clanked swing off the frame before where this books move id 1 for it (landingMoveOf's rebound reading),
      * and the table's other misreadings of a landing the entries met are recorded, not built (OUTSTANDING.md 7a, "The
-     * KO reading's residue in the entries, read", T1-T5).*
+     * KO reading's residue in the entries, read", T1-T6).*
      * Building it as far as the frame asked walks every frame before it, so asked for a late frame of a game whose
      * table the resolver never needed -- one the attack-instance record answers -- it builds the whole table then.
      */

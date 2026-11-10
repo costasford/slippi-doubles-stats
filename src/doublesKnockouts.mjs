@@ -416,7 +416,9 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 function reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
   // Only an item of the killer's listed beside the hit that came into his hands from another player, read off its own
   // listings (handOff): landedItems builds the stale table as far as k, which a KO the field names would otherwise
-  // never need (the page's cost, OUTSTANDING.md 7a, "The cost"). The review of 8 Nov 2026 found the first pre-check --
+  // never need (the page's cost, OUTSTANDING.md 7a, "The cost") -- *since 9 Nov 2026 not quite: where a fighter besides
+  // the victim and a killer with no Nana was hurt on k, landingMoveOf's precheck (landedOnSeveral) asks the table too,
+  // and where both climbers turned it always fell to bookedMove (the merge's review of 9 Nov 2026)*. The review of 8 Nov 2026 found the first pre-check --
   // any item of the killer's listed -- building the whole table on a Young Link's KO whose arrows lay about. Since
   // 9 Nov 2026 the doubles entries build the table as far as their last entry whose field did not turn anyway
   // (bookedMove, through landingMoveOf), so in doubles this saves little there; and the hand-off walk runs once per
@@ -539,11 +541,16 @@ function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characte
  *     (landedOnSeveral), this victim's booking another move: the booking. Where one attacker lands on two fighters on a
  *     frame the field is written for one landing alone -- on his stored last victim (x2094), or where none was stored the
  *     first processed (ftColl_800763C0) -- so the turn can be the other's. SDS_NO_LANDING_BOOKING_OVER_TURN=1;
- *   - both climbers turned, nobody else hurt on k by the attacker (hurtBesideBy) and the table's pushes on this victim
- *     alone, one climber a thrower whose field turned to his throw (hitBesideRelease): the other's -- the release lands in
+ *   - both climbers turned, nobody else hurt on k by the attacker (hurtBesideBy) and the table's pushes ~~on this victim
+ *     alone~~ *booked on no more than one fighter* (!landedOnSeveral, which counts the fighters booked and does not ask
+ *     which: corrected at the merge's review of 9 Nov 2026; a booking of his on another fighter whose lastHitBy does not
+ *     name him -- a Blaster pair's, resolveBroken's -- passes it. What was censused and built is this test; the stricter
+ *     one, refusing any booking of his on another fighter, is not netted), one climber a thrower whose field turned to
+ *     his throw (hitBesideRelease): the other's -- the release lands in
  *     Fighter_procAnim, the hit after it, and the record credits the hit. SDS_NO_LANDING_RELEASE_AND_HIT=1;
  *   - no turn but a turn to move id 1, not a phantom's half, the freeze recorded and the attacker not frozen afresh
- *     outside a throw (frozeByOwnHit), nobody else hurt on k by him and his pushes on this victim alone: move id 1, the
+ *     outside a throw (frozeByOwnHit), nobody else hurt on k by him and his pushes ~~on this victim alone~~ *booked on
+ *     no more than one fighter (as above)*: move id 1, the
  *     attack id the game wrote to the field for the landing (ftColl_800763C0), which it pushes nothing for (plStale skips
  *     attack id 1) -- an item stamped as its owner stood in a state of move id 1 (it_8027B0C4, where the spawn's first
  *     parent is a fighter, through it_8027B070), an item let go from the hand stamped again (it_80273F34), a grab
@@ -598,7 +605,9 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
     if (hit !== null) return hit;
   }
   const phantom = phantomHalf(frames, k, victimIndex, attackerIndex);
-  // The game wrote move 1 for a landing of the attacker's on this frame: on this victim alone, not a phantom's half, and
+  // The game wrote move 1 for a landing of the attacker's on this frame: on this victim alone (*as tested: nobody else
+  // hurt on k names him, and his pushes are booked on no more than one fighter, which need not be this victim -- the
+  // merge's review of 9 Nov 2026*), not a phantom's half, and
   // not beside a landing of his own hitbox, which froze him afresh outside a throw. "Alone" read off the posts as well as
   // the bookings: the table books nothing for a thrown item's or a released bomb's landing, the very landings that write
   // 1, so a fighter hurt beside the victim whose lastHitBy names the attacker rules it out too. Where the replay records

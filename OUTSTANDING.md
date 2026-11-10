@@ -97,8 +97,12 @@
 > field's own 29, the 20 the build broke). Over every doubles game with a record they fix 38 of the 474 and break none:
 > 436 of 798,498 punish entries wrong, and the combos' 436 of 798,508. One KO goes wrong to right, the last the KO census
 > had wrong (walk 2945 f5191), and one unscored is relabelled a grab release (walk 858 f8106). 29 unscored entries name
-> no move where the table's push named Pummel. No attribution answer changed. The rest of the three classes is recorded
-> as the stale table's misreadings (T1-T6 there), the next item. Each reading has its `SDS_NO_LANDING_*=1` switch.*
+> no move where the table's push named Pummel. No attribution answer changed. ~~The rest of the three classes is recorded
+> as the stale table's misreadings (T1-T6 there), the next item.~~ *(Claimed more than the section records, the merge's
+> review found. Of the 87 the readings fix 34, and 4 more outside them. Of the other 53, 40 are recorded as the stale
+> table's misreadings, T1-T3 there, the next item; T4 and T5 are the table's side of entries the readings fix, and T6 of
+> the 29 unscored. 13 are read and not built under no T item, two of them the owner's call (Nana's catch, move 1) and
+> one out of scope (a powershield's reflection).)* Each reading has its `SDS_NO_LANDING_*=1` switch.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -17775,7 +17779,12 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   ReboundStop (237), move id 1, and pushes nothing where the game pushed the attack: on all 45 KOs the probe read whose
   killing hit the table booked so — smashes and tilts — the field showed the record's move, and turned to it on 33
   (`probe.mjs`'s samples, every one of the cases). Each is a push the table misses, so a later factor of that move a
-  step too fresh — inferred, not measured on the factors. The KO reads the field past it. Not built.
+  step too fresh — inferred, not measured on the factors. The KO reads the field past it. Not built. *Read since (9 Nov
+  2026; "The KO reading's residue in the entries, read", below, the fifth reading, `reboundSwingMove`,
+  `SDS_NO_LANDING_REBOUND=1`): where no field turned, not even to 1, and the table booked the attacker's move 1 as he
+  entered ReboundStop or Rebound (237, 238) on the frame, the KO and the entries name his move on the frame before, not
+  the field. It moved no KO (`.cache/debug/punish-residue/final3/changes.txt`: the two KOs that changed are the second
+  and third readings'). The table's own push of the swing is still not built (T4 there).*
 - *Popo hit out of a throw as Nana's forward smash lands*: the table books Popo's throw, off the frame before, for a
   hit the record gives Nana (5 KOs, `climber-five.mjs`) — a push it makes wrong, as above. The KO reads Nana's field
   past it. Not built in the table. *And in a second shape (8 Nov 2026; "The KO move's last cases, built"): walk 2945
@@ -18020,7 +18029,9 @@ either way. Per set, field then the KO's reading:
   otherwise, and 1 by a field that turned on the frame to another move (51 to 3).
 
 *These three read since, every entry (9 Nov 2026; "The KO reading's residue in the entries, read", below): five readings
-of the landing built, the rest recorded as the stale table's misreadings, not built.*
+of the landing built, ~~the rest recorded as the stale table's misreadings, not built~~ *fixing 34 of the 87 (10 of the
+20 broken, 9 of Nana's 43, 15 of the field's 24 beyond the 20) and 4 more outside them; of the rest, 40 are recorded as
+the stale table's misreadings (T1-T3) and 13 are read and not built under no T item (narrowed at the merge's review)*.*
 
 **What a change would move** (by grep, at b519877):
 - **The page's punish chips** (`web/src/buildReport.ts`, `moveName(m.moveId)`).
@@ -18038,6 +18049,11 @@ of the landing built, the rest recorded as the stale table's misreadings, not bu
   entries build it from the game's start. Second-set walk 20, 3,517 frames, 40 entries of which 6 ask the table, its
   3 KOs all turned: the conversions, combos and KOs in a median 26 ms with the entries' reading against 8 ms without,
   seven alternating rounds (`.cache/debug/punish-review/time-shape.mjs`, `.cache/debug/punish-merge/time-shape-w20.txt`).*
+  *And since the five readings (9 Nov 2026; "The KO reading's residue in the entries, read", below), a KO whose single
+  field turned asks the table too, for a killer with no Nana, wherever a fighter besides the victim and the killer was
+  hurt on the frame (`landedOnSeveral`, its precheck). Where both climbers turned it asked the table already at f36ac89
+  (`bookedMove` after the one-turn return), so "a KO whose field turned on its frame asks no table" was imprecise for
+  the Ice Climbers from the start (the next merge's review).*
 
 **A punish's move entries against the record, built** (9 Nov 2026, at the owner's word: "build it, for punishes and
 combos both"). In doubles, a punish's and a combo's move entry names the landing's move as the KO reads it.
@@ -18161,7 +18177,7 @@ census below, not this):
   and the decomp — and the projectile pick took the listed first, at its own Neutral B. The other five are three
   thrown turnips (579, 2434, 3601), a Link's bomb let go in a jump (1644) and a Young Link's boomerang whose recorded
   instance is his jump's (2793; how it took that instance is not read). Read by the third reading below. The other 3,
-  read off the dumps, not built: 12 of the 13 turned the field to 1 (walk 1742's stood at 1), and of those, walk 154
+  read off the dumps, not built: 12 of the 13 turned the field to 1 (walk 1742's stood at 1), and of those, the second set's walk 154
   f5660 has the attacker's pushes on two fighters (an arrow of Neutral B and another item of move 1), and walk 446 f54
   is phantom-shaped (a grab release landing inside the victim's running freeze), so the reading as first censused
   already left both out; walk 1742 f8037 is a Link's bomb exploding beside his boomerang caught back in his hand, which
@@ -18199,7 +18215,7 @@ census below, not this):
 - *6 phantom halves*, the tipper in a state of move 1 as the half lands (walks 200, 786, 1698, 1867, 2025, 5315): the
   game writes the live move, 1, to the field and pushes nothing; the record names the tip. Read by the fourth reading
   below.
-- *6 a swing that clanked into ReboundStop or Rebound as it landed* (190, 298, 909 f1496, 1956, 2626, 4491): the table
+- *6 a swing that clanked into ReboundStop or Rebound as it landed* (the second set's 190 and 298; 909 f1496, 1956, 2626, 4491): the table
   books the state's move 1 and the field had not turned; the record names the swing, and the game's push of it is
   inferred from the field and the record, not observed. Read by the fifth reading below — the shape `killMoveOf`'s
   comment has had since 8 Nov for 45 KOs, on all of which the field showed the record's move.
@@ -18207,7 +18223,7 @@ census below, not this):
   read by the first reading below; and one on one fighter, a Samus's forward smash and her bomb (1947), read, not
   built.
 - *7 a trade beside an item of the attacker's lying with no hitbox* (T3): a Young Link's and a Link's bomb, three
-  turnips, a Vanish and a PK Fire (141, 326, 841, 949, 4258, 4516, 4793).
+  turnips, a Vanish and a PK Fire (the second set's 141 and 326; 841, 949, 4258, 4516, 4793).
 - *1 an Ice Climbers frame* (2956 f2669): Nana's pummel booked over Popo's back throw, which the record names.
 - *5 of the 20 above.*
 
@@ -18216,11 +18232,17 @@ and the entries — so every KO was netted with them, below — each a hypothesi
 1. *The booking over the turn* (`landedOnSeveral`; `SDS_NO_LANDING_BOOKING_OVER_TURN=1`): one turn, the attacker with
    no Nana, the table's pushes of his on two or more fighters on the frame and this victim's another move: the booking.
 2. *The hit beside a release* (`hitBesideRelease`; `SDS_NO_LANDING_RELEASE_AND_HIT=1`): both climbers turned, nobody
-   else hurt on the frame whose `lastHitBy` names the attacker (`hurtBesideBy`) and the pushes on this victim alone,
-   one climber a thrower whose field turned to his throw: the other's turn.
+   else hurt on the frame whose `lastHitBy` names the attacker (`hurtBesideBy`) and the pushes ~~on this victim alone~~
+   *booked on no more than one fighter, which need not be this victim*, one climber a thrower whose field turned to his
+   throw: the other's turn. *(Corrected at the merge's review, 9 Nov 2026, here and in the third reading:
+   `landedOnSeveral` counts the fighters the attacker's pushes are booked on and never asks which, so a single booking
+   of his on another fighter whose `lastHitBy` does not name him — a Blaster pair's, `resolveBroken`'s — passes it, and
+   `hurtBesideBy`, keyed on `lastHitBy`, does not see that fighter either. What was censused, `census-alt.mjs`'s
+   `victimsBooked <= 1`, is what was built, so the figures below stand; the stricter test, refusing any booking of his
+   on another fighter, is not netted.)*
 3. *A turn to move 1* (`frozeByOwnHit`, `hurtBesideBy`, `freezeRecorded`; `SDS_NO_LANDING_TURN_TO_NO_MOVE=1`): no other
    turn, not a phantom's half, the freeze recorded and the attacker not frozen afresh outside a throw, nobody else hurt
-   by him and his pushes on this victim alone: move 1.
+   by him and his pushes ~~on this victim alone~~ *booked on no more than one fighter (as above)*: move 1.
 4. *A phantom's half* (`phantomHalf`, `phantomTipMove`; `SDS_NO_LANDING_PHANTOM_TIP=1`): no turn and nothing pushed for
    the landing, the attacker with no Nana; the victim's damage taken with no fresh freeze as the freeze runs out to 0,
    the tipper in a state of move 1 on the frame: his move on the freeze's first frame.
@@ -18230,7 +18252,7 @@ and the entries — so every KO was netted with them, below — each a hypothesi
 
 *How the narrowing was found, and what that is worth.* Each reading was first censused in a wider form, alone, over all
 5,620 games (`census-alt.mjs`, its outputs in `alt1/`, summed by `sum-alt.mjs`): the booking over the turn +7 −11 for two
-fighters and +25 −94 for any, the hit beside a release +9 −1, a turn to move 1 (its pushes on this victim alone) +10 −3,
+fighters and +25 −94 for any, the hit beside a release +9 −1, a turn to move 1 (its pushes ~~on this victim alone~~ *booked on no more than one fighter, as above*) +10 −3,
 a phantom's half +6 −1, the rebound +6 −0. The breaks of the turn to move 1 and the phantom's half were read frame by
 frame (`dump-r1-breaks.txt`, `dump-more.txt`); those of the booking and the release off `alt1/`'s CHG facts alone (the
 follower's turn, the bookings on two fighters), what follows from those facts inferred:
@@ -18239,7 +18261,8 @@ follower's turn, the bookings on two fighters), what follows from those facts in
 - of a turn to move 1's 3, two were a melee hit and a turnip of one attacker's on one fighter (649 f4249, 4632 f8228),
   the turn the item's, written after the hit, and the record crediting the hit; in the third (4259 f2075) Link's bomb
   exploded on a third fighter the table never booked (that fighter's `instanceHitBy` the bomb's, 609) as his forward
-  aerial landed on the victim, so the bookings' "this victim alone" could not see it. Each attacker froze afresh by his
+  aerial landed on the victim, so the bookings' ~~"this victim alone"~~ *count (no more than one fighter booked)* could
+  not see it. Each attacker froze afresh by his
   own landing, which `frozeByOwnHit` reads; `hurtBesideBy`, added at the build's review, reads the third off the posts
   too;
 - the release's 1 (1301 f2965), off the facts, Nana's pummel landing on another fighter;
@@ -18250,7 +18273,9 @@ follower's turn, the bookings on two fighters), what follows from those facts in
   either census.
 The narrowings were read off this census's breaks and are measured on the same games, so the net below confirms them on
 the data that suggested them; it is not a held-out test. Each stands on its mechanism, not on a threshold. The build's
-review (a workflow of four lenses, each finding put to a skeptic; `.cache/debug/punish-residue/review/`) narrowed three
+review (a workflow of four lenses, each finding put to a skeptic; `.cache/debug/punish-residue/review/`) narrowed ~~three~~ four *(the list names four: the phantom's half,
+a turn to move 1, the hit beside a release and the rebound's swing; and it tightened the precheck the readings share,
+which moves no answer — corrected at the merge's review)*
 readings further where a shape the census had not shown would read wrong: the phantom's half asked only where no field
 turned and the table pushed nothing (a Fox laser freezes nobody, so one landing as a freeze runs out would have passed),
 and not for an attacker with a Nana (whose half may be hers); a turn to move 1 and the hit beside a release refused where
@@ -18268,12 +18293,14 @@ the catch and pummel holds, where a holder shares the freeze too, are left out, 
 and the phantom's item test counts every item of the tipper's, weapons and props among them, which the table's
 phantom branch passes over, so a half beside a held Blaster or a hookshot is left to the reading as it was.
 
-*The second reading's four other fixes.* Outside the 87 the booking over the turn fixed four more entries of the census's
+*The ~~second~~ first reading's four other fixes* *(the booking over the turn is the first reading; corrected at the
+merge's review)*. Outside the 87 the booking over the turn fixed four more entries of the census's
 "item or projectile" class (the second set's walks 204 f10506 and 276 f229; walks 829 f9077 and 3722 f1738), each the
 attacker's melee hit on one fighter and his shot on another on one frame, the field turned to the melee move and the
 record naming the shot — the shape `stale-melee-shot` reads in the table (`src/staleMoves.mjs`, `meleeShot`).
 
-*Measured on the built tree* (`final-net.mjs`, its outputs in `final2/`, run over every set by `run-alt.sh`): every game
+*Measured on the built tree* (`final-net.mjs`, its outputs in ~~`final2/`~~ *`final1/` before the review's narrowings and `final3/` after — there is no `final2/`,
+the merge's review found*, run over every set by `run-alt.sh`): every game
 computed twice, the five readings off and on, the conversions and combos walked together as `computeDoublesStats`
 walks them and the KOs after, each on a fresh frames object; the regime and truth `census-built.mjs`'s; an entry the
 record cannot score whose move changed counted apart, by why (the review's, after walk 858). The readings alone are
@@ -18293,7 +18320,7 @@ record cannot score whose move changed counted apart, by why (the review's, afte
 - *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
 - *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
   post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
-  24 for an Ice Climbers, 29 for a Jigglypuff), the holder hurt on the hit frame, his field turning 52 to 1, the record's
+  24 for an Ice Climbers *or a Peach, walk 3060 f5920, added at the merge's review*, 29 for a Jigglypuff), the holder hurt on the hit frame, his field turning 52 to 1, the record's
   instance between his posts' (walk 1747 f7474: 2625, between 2621 and 2627), and the turn to move 1 naming 1 where the
   table's push named Pummel — what the field said before 9 Nov (`probe-unscored.mjs`, `probe-unscored.txt`). Two more
   the reading moved as first netted, both the phantom's half, are refused since by two guards added after `final3/`: walk
@@ -18309,13 +18336,22 @@ record cannot score whose move changed counted apart, by why (the review's, afte
   and the turn to move 1 naming no move, so the KO is labelled a grab release where it named Pummel off the table's push.
 - *Nothing else moved.* In every one of the 5,620 games each punish and combo entry's victim, start, frame, player, hit
   count, damage and answering rule, and each KO's frame, victim, killer and move frame, are the same with the readings
-  off and on: no attribution answer changed.
+  off and on: no attribution answer changed. *Compared since, at the merge (9 Nov 2026): the whole of
+  `computeDoublesStats`' output, f36ac89's src against the merged tree's, every leaf, over doubles games parsed from the
+  replay (`.cache/debug/punish-merge/stats-kinds.mjs`, every 200th doubles game of the main set's index and every 12th
+  of the second set's; `.cache/debug/residue-review/stats-kinds.txt`). With all five `SDS_NO_LANDING_*=1`, 0 of 117,344
+  leaves differ over 27 games. With the readings on, 4 differ there, two entries' `moveId` each in the conversions and
+  the combos, and 0 of 114,094 over the second set's 25.*
 - *The precheck.* `landedOnSeveral` asks the table only where a fighter besides the victim and the attacker was hurt on
   the frame (the table books a push to none other); the 38 `final1/` changed are `census-src.mjs`'s 39 but walk 3380,
   entry for entry, so it changes no answer.
 - *The cost* (`time-cost.mjs`, `time-cost-20x4.txt`): the conversions, combos and KOs over the second set's first 20
   doubles games, on cached frames, the readings on and off in ABBA order, four blocks, single process: a mean of 1.869 s
-  on against 1.779 s off, 5% more (3.5% by the medians; one run of 2.48 s among the eight on), some 4 ms a game. The
+  on against 1.779 s off, ~~5% more (3.5% by the medians; one run of 2.48 s among the eight on), some 4 ms a game~~
+  *(not resolved by this run, the merge's review found: the mean's +5% rests on the one 2.48 s run, without which the
+  means are +0.1% apart; the medians give +3.5%; one block of four ran faster with the readings on, block 2 by 5.4%;
+  the process's first, cold run is an "on" run, `time-cost.mjs` having no warm-up; and whether the machine was quiet
+  was not recorded. Re-timed with a discarded warm-up round on a machine checked quiet, if a figure is wanted)*. The
   page was not timed: by the punish build's ratio (its 14% here some 2% of the page's time, "The cost" above) this
   would be under 1% of it, inferred, not measured.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
