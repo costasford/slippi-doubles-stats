@@ -199,6 +199,14 @@ documented it in forty lines.
   record depend on — not what ships on a 3.16+ replay, where the record answers ahead of the
   rules, behind only the glass, a fighter's own move or bomb, a Kong Karry breakout and the raw
   `lastHitBy` (`OUTSTANDING.md` "The path to 100%", (a), its 1 Nov 2026 note).
+- **A run from a worktree measures the worktree's code only if its path says so.** A worktree's `.cache` is a
+  junction into the main checkout's, so a script run from a working directory under `.cache` that reaches the
+  harness or `src/` by a relative path (`../../scripts/measure.mjs`) resolves into the main checkout and runs main's
+  code, whatever the worktree holds. Both arms of a comparison then run the same tree and agree by construction: the
+  one-offs' captured-cut routing was "re-scored with no answer moving" that way at 4b55e77 and measured nothing
+  (`OUTSTANDING.md` 7a, "The residue's one-offs read", its strike; found 10 Nov 2026). Run a worktree's harness by
+  absolute path from the worktree's own root, and print `git rev-parse --short HEAD` of the tree a run loads, as
+  `.cache/debug/table-fix/run-arm.sh` does.
 - **Keep each arm's output, because the next run destroys it.** `measure.mjs` writes six
   fixed-name files into the repository root (`instance-errors.json`, the three
   `instance-open*.json`, `instance-flinchless-diag.json`, `instance-unrecorded.json`) and
