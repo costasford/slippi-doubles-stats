@@ -12510,7 +12510,9 @@ function launchRebound() {
 }
 // clanked-charge (clankedCharge; SDS_NO_CLANKED_CHARGE=1 turns it off; 10 Nov 2026, the merge session's item 2, the gap
 // the review of the landing launch found, its #3): a clanked, unhurt candidate is read at its state on k-1, but
-// launchModelContext reads its smash charge on k for a hurt candidate alone, and on k a clanked one stands in
+// launchModelContext reads ~~its smash charge on k for a hurt candidate alone~~ *the smash charge at k-1 for a hurt
+// candidate alone and on k for every other (corrected at the clanked charge's merge review, 11 Nov 2026: the words had
+// the frames the wrong way round; launchModelContext's own read and OUTSTANDING.md 7a were right)*, and on k a clanked one stands in
 // ReboundStop or Rebound, whose charge reads 1 (smashChargeMultiplier). Here, in launchFits' clanked path and in
 // resolveViaTwoHitLaunch's fits and its angle tiebreak, the charge of a clanked candidate is read at k-1, the frame its
 // state was read on, as the split's launch test and landingLaunchCandidates read it. Censused before it was built over
