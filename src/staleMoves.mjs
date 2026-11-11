@@ -864,8 +864,13 @@ const RENEWING_MOVES = {
 };
 
 /** The move id Melee stales this action state's attack by, or null. */
+// yoshi-map (11 Nov 2026; SDS_NO_YOSHI_MAP=1 gives back the gaps): Yoshi's 352 (ftYs_MS_SpecialAirN1_1,
+// FtMoveId_SpecialN, 18) and 360 (ftYs_MS_SpecialAirSStart_1, FtMoveId_SpecialS, 19) were missing from the map until
+// scripts/extract-decomp-move-ids.mjs read an entry with a comment line before its fields (OUTSTANDING.md 7a, "The 380,
+// classified -- read, not built"); the switch reads them as the map did, null, the env asked only on those two states.
 export function moveIdOf(characterName, state) {
   if (state < 341) return moveData.common[state] ?? null;
+  if ((state === 352 || state === 360) && characterName === "Yoshi" && process.env.SDS_NO_YOSHI_MAP === "1") return null;
   return moveData.characters[characterName]?.[state] ?? null;
 }
 

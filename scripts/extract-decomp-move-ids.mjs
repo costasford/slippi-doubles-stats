@@ -16,7 +16,9 @@
 //
 // Writes src/data/move-ids.json.
 //
-// Usage: node scripts/extract-decomp-move-ids.mjs
+// Usage: node scripts/extract-decomp-move-ids.mjs [commit]
+// With a commit, reads the decomp at it (the map's own, src/data/move-ids.json's "commit", re-reads what it was built
+// from); without one, at the head of the default branch.
 
 import fs from "node:fs";
 
@@ -37,8 +39,9 @@ async function getJson(url) {
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
-const repo = await getJson(`https://api.github.com/repos/${REPO}`);
-const commit = (await getJson(`https://api.github.com/repos/${REPO}/commits/${repo.default_branch}`)).sha;
+const commit = process.argv[2]
+  ? (await getJson(`https://api.github.com/repos/${REPO}/commits/${process.argv[2]}`)).sha
+  : (await getJson(`https://api.github.com/repos/${REPO}/commits/${(await getJson(`https://api.github.com/repos/${REPO}`)).default_branch}`)).sha;
 async function source(path) {
   const res = await fetch(`https://raw.githubusercontent.com/${REPO}/${commit}/${path}`, { headers: { "User-Agent": USER_AGENT } });
   return res.ok ? res.text() : null;
@@ -76,12 +79,18 @@ for (const [name, want] of [["FtMoveId_Default", 1], ["FtMoveId_Attack11", 2], [
 const LOOPING_NAME = /Loop|Hold|Wait|Fall/;
 
 // Each table entry: "// <prefix>_MS_<Name> = <state>" then the submotion, the
-// flags and the move-id field, one per line.
+// flags and the move-id field, one per line -- with any comment lines between
+// the name and the fields passed over. Until 11 Nov 2026 the pattern read no
+// comment line there, so an entry carrying one was skipped and its state left
+// out of the map: Yoshi's 352 (ftYs_MS_SpecialAirN1_1, FtMoveId_SpecialN) and
+// 360 (ftYs_MS_SpecialAirSStart_1, FtMoveId_SpecialS), each with a
+// "/// @todo Fix names" line, at 04e283a and at 2f8eab8 -- the only gaps in any
+// character's map (OUTSTANDING.md 7a, "The 380, classified -- read, not built").
 function readTable(text) {
   const states = {};
   const loops = [];
   const unresolved = [];
-  for (const m of text.matchAll(/\/\/\s*\w+_MS_(\w+)\s*=\s*(\d+)\s*\n\s*[^,\n]+,\s*\n\s*[^,\n]+,\s*\n\s*([^,\n]+),/g)) {
+  for (const m of text.matchAll(/\/\/\s*\w+_MS_(\w+)\s*=\s*(\d+)\s*\n(?:\s*\/\/[^\n]*\n)*\s*[^,\n]+,\s*\n\s*[^,\n]+,\s*\n\s*([^,\n]+),/g)) {
     const [, msName, stateStr, field] = m;
     const state = Number(stateStr);
     if (LOOPING_NAME.test(msName)) loops.push(state);
