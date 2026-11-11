@@ -229,6 +229,14 @@
 > frames after its last landing on them (`SDS_NO_BOMB_REHIT=1`, `SDS_NO_BOMB_CLEAR_17=1`). Two bookings moved, both
 > right; 364 of 798,498 punish entries and 364 of 798,508 combo entries are wrong — 1157 f3116 right, none broken, every
 > KO the same.*
+>
+> *And the melee shot asked by the far victim's damage since (11 Nov 2026; 7a, "The melee shot asked by the far victim's
+> damage — built"): stale-melee-shot asked the projectile pick only past `SECOND_HIT_RADIUS`, a 40 with no provenance;
+> inside it the far victim's damage, where no hitbox of the shooter's out could deal it, now asks it
+> (`SDS_NO_MELEE_SHOT_FIGURE=1`). Three bookings moved, all right; 361 of 798,498 punish entries and 361 of 798,508
+> combo entries are wrong — 4775 f196, 2729 f5832 and 2843 f5157 right, none broken, every KO the same. 1642 f497 read,
+> not built; and the phantom branch's whole hits taken for halves recorded ("The phantom branch takes whole hits on a
+> frozen victim for halves — read, not built").*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -2542,7 +2550,10 @@ whole 3.00, the 11.46 freezing him 5 as a hit of 8 does (one of 11 would freeze 
 (`dmg.x189C`) and lands its half (`ftColl_8007BE3C`) as the count runs out only `if (!fp->dmg.kb_applied)` — no
 hit applied knockback to the fighter on that frame — and a hit that does sets the count to 0. So a hit with knockback
 on the phantom's victim before its half is due, or on the frame it is due, cancels the half, and with it the half's
-push (`ftColl_8007BE3C` is what pushes it).
+push (`ftColl_8007BE3C` is what pushes it). *(And the stale table's phantom branch, which books any damage on a victim
+frozen the frame before as a half, takes whole credited events there too — 111 of its 467 bookings over the
+native-record games: 7a, "The phantom branch takes whole hits on a frozen victim for halves — read, not built", 11 Nov
+2026.)*
 
 **Measured** (`.cache/debug/phantom-cancel.mjs`, replays 1700-2300 of the walk): of 263 fighters frozen afresh
 without damage, their record moving, not in a shield — a phantom's shape — and then hit with damage and a fresh freeze
@@ -18631,7 +18642,9 @@ record cannot score whose move changed counted apart, by why (the review's, afte
   since a phantom's half read off the climber who tipped (11 Nov 2026, "A phantom's half read off the climber who tipped
   — built", below; `.cache/debug/tipper-nana/build/``net/`): 107, 30, 91 and 137; the combos' the same.* *364 since a
   Samus bomb's explosion landing again (11 Nov 2026, "A Samus bomb's explosion lands again sixteen frames on — built",
-  below; `.cache/debug/c-five/bomb-build/``net/`): 107, 30, 90 and 137; the combos' the same.*
+  below; `.cache/debug/c-five/bomb-build/``net/`): 107, 30, 90 and 137; the combos' the same.* *361 since the melee shot
+  asked by the far victim's damage (11 Nov 2026, "The melee shot asked by the far victim's damage — built", below;
+  `.cache/debug/c-five/figure-build/``net/`): 105, 30, 90 and 136; the combos' the same.*
 - *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
 - *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
   post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
@@ -18690,12 +18703,15 @@ exact damage's factors, and are netted by the attribution harness on their own):
   the frame before's move landed (the three Vanishes of the 20 and the seven of the field's); and three of the 20 where
   it chose wrong otherwise — a boomerang caught back *(removed as it came back, not caught: 7a, "The projectile pick's
   dead items and its ranking — built")* over a bomb's explosion (1742), the Shine over a laser gone on the
-  frame (2729), an up tilt over a Samus bomb's explosion (1157). *(1157 built since, 11 Nov 2026: not the pick's choice
+  frame (2729) *(not the pick's choice at 2729: the pick was not asked, the laser's victim inside stale-melee-shot's 40
+  — 7a, "The melee shot asked by the far victim's damage — built")*, an up tilt over a Samus bomb's explosion (1157).
+  *(1157 built since, 11 Nov 2026: not the pick's choice
   but its credit test barring an explosion that could land again — 7a, "A Samus bomb's explosion lands again sixteen
   frames on — built".)* *(The turnips, the Link and Young Link bombs and 1742
   built since, 11 Nov 2026, by the pick's dead-item tests — the turnips not on the ground: 841's and 4516's falling in
   state 1 after their landing, 949's flying, showing no landing; 7a, "The projectile pick's dead items and its ranking —
-  built", below. The PK Fire, 2729 and 1157 stand. *(1157 built since: "A Samus bomb's explosion lands again sixteen
+  built", below. The PK Fire, 2729 and 1157 stand. *(2729 built since: "The melee shot asked by the far victim's damage
+  — built".)* *(1157 built since: "A Samus bomb's explosion lands again sixteen
   frames on — built".)*)*
 - *T4, the rebound's push*: the table reads the ReboundStop or Rebound state's move 1 and pushes nothing, where the
   game, by the field and the record, pushed the swing (the reader reads it since, the fifth reading).
@@ -18834,7 +18850,8 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   2026, for the turnips, the Link and Young Link bombs and 1742's boomerang, by the pick's dead-item tests
   (`deadItemOf`), a test of just that for turnips, the Links' bombs, boomerangs and arrows: 7a, "The projectile pick's
   dead items and its ranking — built", below — the turnips not on the ground, as it says there. The PK Fire, 2729 and
-  1157 stand. *(1157 built since: "A Samus bomb's explosion lands again sixteen frames on — built".)*)*
+  1157 stand. *(2729 built since: "The melee shot asked by the far victim's damage — built".)* *(1157 built since: "A
+  Samus bomb's explosion lands again sixteen frames on — built".)*)*
 - *T4, the rebound's swing pushed* (`reboundNow`; `SDS_NO_REBOUND_SWING_PUSH=1`): an attacker entering ReboundStop or
   Rebound (237, 238) on the frame his hit lands is pushed under his state on the frame before, not the rebound's move 1.
   This is inferred from his field and from the record naming the swing (killMoveOf's 45 KOs, the entries' six); the push
@@ -20204,23 +20221,30 @@ tree, a comment apart), one class each.
     4088 and 4265, a spent bomb of his taken over the boomerang, off a trade *(not on a trade: the Link unhurt and
     unfrozen in his side special, an item's landing not freezing its owner — 7a, "The projectile pick's dead items and
     its ranking — built", its "Read since"; the merge's review of 44b29f4, 11 Nov 2026)*: "The projectile pick's dead
-    items and its ranking — built", below. 1642 stands.)*
+    items and its ranking — built", below. 1642 stands.)* *(1642 read since, 11 Nov 2026, not built: only its launch
+    separates the boomerang from the jab, a reading right 3 times in 10 over its population — "The melee shot asked by
+    the far victim's damage — built", below.)*
   - *2, a Falco's laser landing on one fighter as his Shine lands on another* (2729 f5832, 2843 f5157), the table
     booking the Shine: 2729 named as a shape only (T3's "the three where the pick chose wrong otherwise"), 2843 not at
-    all; the Falco unhurt, so T3's reason does not fit.
+    all; the Falco unhurt, so T3's reason does not fit. *(Built since, 11 Nov 2026 ("The melee shot asked by the far
+    victim's damage — built", below): stale-melee-shot asked the pick only past a radius of 40 with no provenance;
+    inside it the far victim's damage, no figure of the Shine's, now asks it; both right.)*
   - *1, a Samus bomb's explosion passed over for her up tilt* (1157 f3116): a shape only (the 20 broken; T3's "chose
     wrong otherwise"), the explosion's hitbox live, 16 frames of its 18. *(Built since, 11 Nov 2026 ("A Samus bomb's
     explosion lands again sixteen frames on — built", below): the explosion re-landed sixteen frames after its last
     landing, its rehit timer read off the disc, and the window is 17, not 18; the entry right.)*
   - *1, a PK Fire pillar landing beside the Ness's melee hit on another* (4775 f196): the stale-melee-shot shape, why it
-    does not fire here not recorded.
+    does not fire here not recorded. *(Read and built since, 11 Nov 2026 ("The melee shot asked by the far victim's
+    damage — built", below): it failed on the 40 alone, the Sheik 25.1 from the Ness; her 1.82 is no figure of his up
+    smash's charging 4; right.)*
 - *How each was read.* The (b) and (c) verdicts twice, a reader and a skeptic each, off the record's own trail by walk,
   label and frame and the 87's frame dumps (`.cache/debug/punish-residue/`), agreeing on all 16
   (`.cache/debug/residue380/``b-or-c.json`; the workflow wf_aac3eacc-9f1, 11 Nov 2026). The (a) shapes, the Yoshi line
   and the known-bad line are this session's own reading of the rows.
 - *The builds, in the merge session's order* (11 Nov 2026): Yoshi's map first; then the T3 five with 1742 f8037 and 154
   f5660 (the pick's ranking); then 1323 f481; then reading the (c) eight — each committed on its own. *(The first two
-  built since: below.)* *(And 1323 f481: below.)*
+  built since: below.)* *(And 1323 f481: below.)* *(And the (c) eight read: three built with the pick, 1157 and the
+  stale-melee-shot three built since, 1642 read: below.)*
 
 **Yoshi's states 352 and 360 read off the decomp — built** (11 Nov 2026, the merge session's call: "The next build is
 the Yoshi move-ids gap. It's a real data bug, and decision-free"; found by "The 380, classified — read, not built",
@@ -20584,6 +20608,110 @@ single-case fit is recorded as read").
   107; 30 and 30; 91 and 90; 137 and 137.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
+
+**The melee shot asked by the far victim's damage — built** (11 Nov 2026, the (c) eight's 4775 f196, 2729 f5832 and 2843
+f5157, read by the workflow wf_0bc63024-5a1, `.cache/debug/c-five/``workflow-full.txt`; the merge session's word: "It
+replaces a radius with no provenance by a test of what the attacker had out, which is the kind of change worth making").
+- *The misreading.* stale-melee-shot (`meleeShot` in `landHits`) asks the projectile pick for a victim hurt as her
+  shooter freezes afresh, unhurt, on his own melee hit on another fighter — but only where she is past
+  `SECOND_HIT_RADIUS` of him, 40. Each of the three stood inside it, so the pick was not asked and the melee branch
+  booked the melee move: at main walk 4775 (20220629T233346) f196 a Ness's PK Fire pillar (item 67, instance 63) took
+  the Sheik for 1.82, 25.1 from him, as his up smash's charging 4 (state 343, slot 0) took a Falco for 4.00 — booked 11,
+  the record 19; at 2729 (20260803T164056) f5832 a Falco's laser (instance 2026) took the Fox for 2.07, 25.0 from him, a
+  plain freeze of 3, as his Shine took the Jigglypuff for 8.00 frozen 7 electric — booked 21, the record 18; at 2843
+  (20260805T213347) f5157 the same shape, the laser 32.1 off, 2.67, booked 21, the record 18. The game pushed both
+  landings on each frame, the melee move's and the item's own (`ftColl_80078998`): on 2843's later hits the factor is
+  whole only with the laser's push (the 2843 refuter, `.cache/debug/c-five/``refute-2843/factor-2843.txt`). *2729 is no
+  projectile-pick case*: T3's "the Shine over a laser gone on the frame (2729)" is annotated where it stands.
+- *The 40.* `SECOND_HIT_RADIUS` has no provenance: it came in bare with 640aa9a (11 Oct 2026, the stale table's
+  second-hit pushes), no word on where 40 came from, and is described since only as "their swing's reach" (the
+  shield-shot comment); it is read off nothing — not the disc's hitbox reach, not the replays (the 1642 refuter found
+  none in the code, here, or that commit).
+- *Where the 40 still binds*, with melee-shot-figure in (the merge session's question; the workflow wf_39380cd3-026,
+  three readers and three refuters, each use's bound lifted on the frames where it alone decides its rule, over every
+  four-player game of both collections, the Ice Climbers uses over their 115; `.cache/debug/radius/`, its
+  `verdicts.txt`). It decides nothing at four of its eight uses: nana-own-freeze's Nana, no frame of the rule past 27.9;
+  shield-shot's shielder; stale-melee-shot's melee victim; and popo-no-landing's Nana, its one decisive frame booking
+  the same either way. It decides something at four, each the record's way but one: shield-shot's far victim — 7,154
+  frames where it alone decides, the pick differing on 16, and 3 bookings moved when lifted, 2101 f2902 wrong to right
+  (a Falco's laser on one fighter as his Shine froze on a shield) and 2275 f101 and 4260 f8441 right to wrong; the
+  figure test in its place would book all three as the record does, a follow-up, not built here; stale-melee-shot's far
+  victim — 19 frames, every one where the figure clause stands aside (11 smashes, whose charge it does not read, 7
+  states with no windows read, and one where the figure fits), 3 bookings right to wrong when lifted (a Mario's fireball
+  and a Falco's laser beside a smash, a fireball beside a ledge attack, 64.9 to 115.1 off): a smash read as a range from
+  uncharged to fully charged would ask the pick on the two without the 40, and only the reach separates the third;
+  popo-no-landing's Popo — 373 frames, one push moved when lifted, right to wrong (main walk 1534 f6274), which the
+  climbers' back aerial windows on their counters decide with no distance; and the second-hit block's near fighters — 84
+  frames, no booking, 56 later hits right to wrong when lifted, where a hitbox's reach and a shield's freeze would
+  decide instead (read on those frames by the geometry reader, not built). So where the 40 binds it stands in for a
+  value the game has — a figure, a window, a reach, a freeze — and decides as the record does but at one frame of
+  shield-shot's; no use of it is read off the game, and none is lifted here.
+- *Built* (`meleeFigureFits`, `meleeShotFigure`; `SDS_NO_MELEE_SHOT_FIGURE=1` turns it off): inside the radius the far
+  victim's own damage speaks. Where it is no figure the shooter's hitboxes out on the frame could deal at his move's
+  factor — the disc windows at his counter (`getMoveDamageWindows`), and at the frame before's state one frame on
+  (standing still where he was frozen 2 or more then), and a Ness's live slots as `src/lingeringHitbox.mjs` runs them,
+  whose "read by no rule" notes change — his melee hit did not land on her, and the pick is asked. The gate stands for a
+  victim scaled or held, for a smash, charged or not (`getSmashCharge` reads its state, not the charge), and wherever no
+  figure is read. Measured before building by the 4775 reader over the 5,620 games with a record
+  (`.cache/debug/c-five/``pkfire-4775/census.mjs`, `sums.txt`): 3 bookings changed, each wrong to right; asking the pick
+  inside 40 with no figure test changed 103 notes in 50 games, 25 right to wrong. The other readings of the same shape
+  are subsumed: the Shine's victims' electric freeze against the laser's plain one (the 2729 reader) and the victim's
+  damage under the move's least whole hit (the 2843 reader) separate 2729 and 2843 alone, and the figure separates them
+  too.
+- *Traced* (`.cache/debug/c-five/figure-build/``trace.mjs`, the table off and on over every four-player game of both
+  collections, 5,654; into `tr/`): 3 bookings moved, each wrong to right by the record and by the clause alone — 4775
+  f196 (11 to 19), 2729 f5832 and 2843 f5157 (21 to 18); queues moved in 4 games: 2729's and 2843's Falcos gain the
+  laser's push, 4775's queue stands (the pillar's instance pushed at f171 already), and main walk 4201 (20220601T160053)
+  f5191, a Sheik's needle (instance 1760) taking the Jigglypuff as she froze afresh, gains the needle's push (18, 1760)
+  where the melee branch had pushed nothing — no booking moved there, both readings naming 18, and the record names
+  1760. *Re-scored*, the 4 games off and on by absolute path (`rescore.sh` into `rs/`): against their own record 5 of
+  438 hits moved, every one right on both sides, to exact damage (2729 f5909; 2843 f5201, f5225, f5491, f5551); against
+  the sidecars 5 of 418, and against `lastHitBy` 5 of 325, all 4201's (f5196 to f5216, five frames apart), right to
+  right, to exact damage; none of 94 off the gate. *The probe* over the native-record games among them, 2729 and 2843:
+  184 of 186 at the table's factor off, 186 of 186 on — 2843's two misses too stale before the laser's push (f5201,
+  f5225), mended. *The entries and the KOs* (`final-net-figure.mjs`, over the 5,620 games; into `net/`): 364 punish and
+  364 combo entries wrong off, 361 and 361 on — the three, punish and combo, fixed; none broken; every one of the 68,720
+  KOs the same. By row: 107 and 105; 30 and 30; 90 and 90; 137 and 136.
+- *Read, not built: 1642 f497* (main walk 1642, 20230311T235818, a sidecar game). The Link froze afresh on his jab on a
+  Mewtwo 26.0 in front as his homing boomerang (instance 168, his side special's) took the Marth 32.2 behind him, inside
+  40. The Marth's damage, 3.00, is a figure of the jab too, so the figure clause does not reach it; his launch does —
+  0.9225176 at 70.00000 degrees, the boomerang's description 2 to seven places off the disc, where the jab's 361 gives
+  0.698 at 0 (`.cache/debug/c-five/``1642/`). But a launch refusing every one of the shooter's own slots was right 3
+  times in 10 over its population — 32,741 shape frames over every game, 603 with an item of his near the victim, 10
+  refused, 7 of them the launch model missing a real melee hit — and changed only right bookings because the pick and a
+  guard chosen after seeing a cost stood behind it. A single-case fit, recorded as read. The game's push there is (19,
+  168), already in the queue from the boomerang's landing at f474, so no factor is wrong; only the booking and the
+  entries are.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The phantom branch takes whole hits on a frozen victim for halves — read, not built** (11 Nov 2026, the merge
+session's word: "record the two branch misreadings you found ... as their own read-not-built item. They're a defect in
+the branch, not in the entries"; read by the workflow wf_0bc63024-5a1's branch lens and its refuter,
+`.cache/debug/c-five/``phantom-whole/`, `phantom-whole-refute/`).
+- *The defect.* The table's phantom branch books any damage on a victim frozen on the frame before as a tip's half
+  landing. A half lands only through `Fighter_procCollResolve`, as `dmg.x189C` counts out with the victim's freeze and
+  no knockback applied, and `ftColl_8007BE3C` writes no credit — no `instanceHitBy`, `lastHitBy` or `x221F_b5` — and no
+  freeze; a whole hit's credit goes through `ftColl_8007861C`, and its knockback overwrites the victim's freeze, which
+  on a frozen victim reads as a countdown one below or a freeze cut short (doldecomp/melee 2f8eab8). So the branch takes
+  whole credited events on a victim already frozen too: main walk 1292 f3661, Nana's jab on a Luigi frozen by a Fox's
+  hit, his freeze 4 to 3, exactly a 1-damage hit's; and 1313 f4741, Popo's Squall Hammer on a Luigi frozen by his own
+  landing, 6 to 4, the hit's own freeze.
+- *Measured* over the native-record doubles games (main walks 1743-2939 and 5356-5361, the second set; 1,466 games, on
+  5d32079, two samples reproduced on d682db6): 467 phantom bookings, 111 of them whole events by the record, its
+  instance turning on the landing frame, which a half never writes — 71 trades, 25 catch releases (a catcher knocked
+  into a damage state, the release's instance on no post), 4 thrown bodies, 4 Fox throw lasers, 3 beside an item, 1 in a
+  throw, 3 others; graded 86 right, 0 wrong, 25 unscored. Of the 356 where the instance stood, 28 are Falcon and
+  Ganondorf up-special releases (measured) and probably 15 Fox up-throw lasers (inferred), so at most 313 are halves;
+  their 51 bookings graded wrong are each a push of nothing under the live-move reading, where the record names the
+  tip's move — the owner's no-move question. A record-free test (a freeze cut short, or a hidden freeze with `lastHitBy`
+  turned to a port) selects 92 bookings, every one whole, and misses 19.
+- *Why not built.* In a scratch copy over the 76 games holding those bookings, routing them away from the branch changed
+  no queue and no graded booking; 18 frames moved from no booking to a booked move 1, the entries' reading of them not
+  measured (`.cache/debug/c-five/``phantom-whole-refute/arm-base.txt`, `arm-whole.txt`, `diff.txt`). It would give these
+  frames the right label, not a change in accuracy — understanding, which is the goal, but at no measured gain and with
+  the catch releases wanting the release branch rather than the arithmetic. Recorded, not built, at the merge session's
+  word. Section 2's "A full hit cancels a phantom's half" is annotated where it stands.
 
 ## 8. What the sources say that this project does not yet use
 

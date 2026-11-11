@@ -494,14 +494,18 @@ export function lingeringEpisodes(frames, playerIndex, characterName) {
   return simulationOf(frames, playerIndex, characterName)?.episodes ?? null;
 }
 
-/** For probes, read by no rule: the four slots as the frame's hits saw them -- { slots, b3, unknown } -- or null. */
+/**
+ * The four slots as the frame's hits saw them -- { slots, b3, unknown } -- or null. For probes, and read by one rule
+ * since 11 Nov 2026: the stale table's melee-shot-figure, a Ness's live slots among the figures his hitboxes out could
+ * deal (src/staleMoves.mjs).
+ */
 export function hitboxSlotsOn(frames, frameNumber, playerIndex, characterName) {
   const sim = simulationOf(frames, playerIndex, characterName);
   if (!sim) return null;
   return atOrBefore(sim.changes, frameNumber, (c) => c.frame);
 }
 
-/** For probes: a slot's figure staled as it was made (staledFigure). */
+/** A slot's figure staled as it was made (staledFigure); for probes, and for melee-shot-figure (hitboxSlotsOn). */
 export function slotDamage(slot, factorAt) {
   return staledFigure(slot?.figure, slot?.made, factorAt);
 }
