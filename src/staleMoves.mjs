@@ -1395,6 +1395,26 @@ const bombPick = () => process.env.SDS_NO_BOMB_PICK !== "1";
 const SAMUS_BOMB_ITEM = 93;
 const SAMUS_BOMB_EXPLODING = 3;
 const SAMUS_BOMB_HITBOX_FRAMES = 18;
+// bomb-rehit and bomb-clear-17 (11 Nov 2026, the (c) five's 1157 f3116; OUTSTANDING.md 7a, "The (c) five, read: two
+// builds and a record"; SDS_NO_BOMB_REHIT=1 and SDS_NO_BOMB_CLEAR_17=1 turn them off). The explosion's hitbox
+// (PlSs.dat article 0, description 1, word5 0x10C45000) carries x40_b4 16 with x41_b5 set, the touch's (description 0,
+// 0x1015D000) x41_b5 clear; ftColl_80077C60 passes mode 5 to it_8026FAC4 where x41_b5 is set, else 0, lbColl_80008688
+// gives the victim's hit-list entry a timer of x40_b4 in mode 5 and 0 otherwise, and lbColl_80008A5C, run from
+// it_8027146C in Item_80269B60 at proc priority 11, counts it down and frees the entry at 0, a 0 never freed -- before
+// the fighters' attack collisions at 13 (doldecomp/melee 2f8eab8). So an explosion can land on the same fighter again
+// 16 frames after its last landing on them, and a touch never: a "boom" credit bars a re-pick for 16 frames from its
+// latest booking, which each booking renews. And its hitbox is out at ages 0-16 of state 3, not 0-17: the script runs
+// create, wait 12, size, wait 3, size, wait 3, clear, its first command at the state's entry, and it_802799E4 subtracts
+// the step before it runs, so the clear runs in age 17's Anim. Measured over the 246 Samus doubles games with a record
+// (.cache/debug/c-five/samus-bomb/census-age.txt): 356 landings the record names to a bomb in state 3 the frame before,
+// at ages 1-16, none at 17; three of them re-landings exactly 16 frames after an age-0 landing on the same fighter
+// (main walks 299 f9294, 1157 f3116, 1163 f523). Built together: the rehit alone picks an explosion aged 17 at 299
+// f9295 and 3117 f5556, the record naming another instance; the window alone changes nothing (reach-rehit-w17.txt,
+// reach-w17.txt). Not built: 299 f9294, where the pick takes a bomb still falling, sp129, over sp128's re-landing. The
+// resolver's own 18 (resolveAttacker.mjs's samusBombExplosionOut) stands until an arm is run on it.
+const SAMUS_BOMB_REHIT_FRAMES = 16;
+const bombRehit = () => process.env.SDS_NO_BOMB_REHIT !== "1";
+const samusBombWindow = () => (process.env.SDS_NO_BOMB_CLEAR_17 === "1" ? SAMUS_BOMB_HITBOX_FRAMES : 17);
 const BREATH_START_STATES = [341, 344];
 const FLAMES_A_INSTANCE = 12;
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
@@ -1481,7 +1501,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       // resetTable).
       tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [{ frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map(), records: new Map(), resets: [] }])),
       spawns: new Map(), // item spawn id -> { frame, owner, instance, moveId }
-      bombHits: new Map(), // Samus bomb spawn id -> Map of `${group}${victim}:pre` or `:boom` credited -> its frame (bombPick)
+      bombHits: new Map(), // Samus bomb spawn id -> Map of `${group}${victim}:pre` or `:boom` credited -> its frame (bombPick; a `:boom` its latest)
       bombBoom: new Map(), // Samus bomb spawn id -> the first frame it shows in state 3 (bombPick)
       itemLandings: new Map(), // item spawn id -> Map of `${group}${victim}` -> the frames a landing of it was booked on (landingsOf)
       bookings: new Map(), // `${frame}:${group}${victim}` -> [{ attacker, moveId }], each push made for a landing on that fighter (bookedOn)
@@ -1859,8 +1879,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               let freshBomb = false;
               if (bombPick() && item.typeId === SAMUS_BOMB_ITEM) {
                 const credited = game.bombHits.get(item.spawnId);
-                if (credited?.has(`${group}${v}:${bombBoomsNow(item) ? "boom" : "pre"}`)) return;
-                if (item.state === SAMUS_BOMB_EXPLODING && j - (game.bombBoom.get(item.spawnId) ?? j) >= SAMUS_BOMB_HITBOX_FRAMES) return;
+                // An explosion's credit bars a re-pick for its rehit timer (bomb-rehit, above); a touch's for good.
+                const creditKey = `${group}${v}:${bombBoomsNow(item) ? "boom" : "pre"}`;
+                const creditedOn = credited?.get(creditKey);
+                if (creditedOn != null && !(bombRehit() && creditKey.endsWith(":boom") && j - creditedOn >= SAMUS_BOMB_REHIT_FRAMES)) return;
+                if (item.state === SAMUS_BOMB_EXPLODING && j - (game.bombBoom.get(item.spawnId) ?? j) >= samusBombWindow()) return;
                 const touchedOn = credited?.get(`${group}${v}:pre`);
                 freshBomb = item.state === SAMUS_BOMB_EXPLODING && (!previous.has(item.spawnId) || (touchedOn != null && game.bombBoom.get(item.spawnId) === touchedOn));
               }
@@ -2259,11 +2282,13 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const item = (attackerFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull);
           if (item) {
             // A Samus bomb's credit, booked under its state the frame before -- its touch, or its explosion -- or as its
-            // explosion where its timer ran out then (bombBoomsNow), with the frame it was first booked on (bombPick).
+            // explosion where its timer ran out then (bombBoomsNow), with the frame it was first booked on (bombPick), an
+            // explosion's renewed on each landing (bomb-rehit).
             if (bombPick() && item.typeId === SAMUS_BOMB_ITEM) {
               if (!game.bombHits.has(item.spawnId)) game.bombHits.set(item.spawnId, new Map());
               const key = `${group}${v}:${previous.has(item.spawnId) && bombBoomsNow(item) ? "boom" : "pre"}`;
-              if (!game.bombHits.get(item.spawnId).has(key)) game.bombHits.get(item.spawnId).set(key, j);
+              // An explosion's credit renews on each landing, its rehit timer counted from the latest (bomb-rehit).
+              if (!game.bombHits.get(item.spawnId).has(key) || (bombRehit() && key.endsWith(":boom"))) game.bombHits.get(item.spawnId).set(key, j);
             }
             // Every item a landing is booked to, by victim and frame, for the readers that ask whether an item could
             // land on a fighter again (landingsOf); a record, which changes no booking and no factor.
