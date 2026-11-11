@@ -20365,6 +20365,12 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   the same 970 games; into `trv2/`): every one of the 169,218 notes the table's trace hook gives — each victim's
   outcome, each pick and push — the same, and every player's queue and every fighter's bookings after every hurt frame
   the same. So the trace, the full arm, the probe and the net above, run on the first build, stand for the reviewed one.
+- *Checked on the merged tree* (the merge session, 11 Nov 2026, at 59e85ed, the build merged): the second set's harness
+  there, against arm tb1, moves exactly this build's pk0-to-pk1 list, the same 10 hits, its ALL rows the same as pk1's,
+  and the web build and its check pass (`.cache/full-new-pkm.txt`, `.cache/answers-new-pkm`;
+  `.cache/debug/pick-merge/expected.txt` against `actual.txt`, byte for byte the same). Read again by this session off
+  those files: every one of its 53,157 answers is pk1's (`scripts/diff-answers.mjs`, 0 changed), and its ALL rows and
+  "rules answer" lines are pk1's line for line.
 - *Gates*, on the reviewed tree: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the
   web build and its check on every fixture.
 
