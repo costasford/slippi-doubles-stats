@@ -20802,6 +20802,45 @@ many of the 19 stand-aside frames it then reads, and whether any reads wrong").
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
+**The stale probe reads the specials whose damage is written as they run — built** (11 Nov 2026, the merge session's
+order: "Fix scripts/probe-stale-misses.mjs to read the charged specials (Shield Breaker, Giant Punch, Flare Blade) and
+the Green Missile's figure as the resolver does, so the probe stops reporting them. Record the before and after miss
+counts"). A script change; nothing in `src/`.
+- *The defect.* The probe asks a hit at the one damage its window shows on the attacker's counter, and stood aside only
+  for a smash, its charge unknown. A special whose hitbox's damage the game writes as it runs carries a figure the
+  window does not show, so its hits came out as "no factor gives the damage". The stale table's own residue census found
+  51 such misses (7a, "The stale table's own residue, classified", the next item): 45 Marth Shield Breakers short of a
+  full charge (343, 347), 4 Donkey Kong Giant Punches (372) and 2 Roy Flare Blades (343). It asks every such hit at
+  every figure the hitbox can carry (`runtimeFigures`).
+- *The figures.* Taken as the resolver's exact damage reads them (`computedSpecialDamages` in `src/resolveAttacker.mjs`
+  at 6498afa, read off the disc by `scripts/read-fighter-attributes.mjs`): the Giant Punch's base and 2 a swing up to 10
+  swings; Marth's part-charged 7 and 5 a step, four steps; Jigglypuff's Rollout; and the Green Missile in flight.
+- *And Roy's Flare Blade, which the resolver does not read*: 6 + 5k for k 0-6. It is Marth's function (Roy's motion
+  state table, `ftemblem.c`, is Marth's callbacks entry for entry; `CHARGE_RELEASE_STATES` in `src/framedata.mjs`). His
+  ext_attr +0x0, +0x4 and +0x8 read off `PlFe.dat` at Marth's offsets: 7 charge steps, base 6, 5 a step. Read by a
+  scratch copy of the attribute reader with one line added (`.cache/debug/stale-residue/read-roy.mjs`); the script
+  itself does not print them. `computedSpecialDamages` lacking Roy is a resolver gap; building it is the merge session's
+  order 5, after this.
+- *Not read by it, nor by the resolver*: Luigi's Cyclone landed or lifted into the other state. It keeps that state's
+  hitboxes: `ftLuigi_SpecialAirLw_AirToGround` and `ftLuigi_SpecialLw_GroundToAir` both enter with
+  `FTLUIGI_SPECIALLW_FLAG`, which includes `Ft_MF_SkipHit` and `Ft_MF_UpdateCmd` (`ft/kinds/ftLuigi/ftluigispeciallw.c`
+  at doldecomp/melee 2f8eab8). `ENTRY_CARRIED_HITBOX_STATES` holds only Jigglypuff's Rollout, so 48 of the probe's
+  misses stay misses: 47 at the ground Cyclone, 357, dealing the air one's 9 where the window has 8, and one at 358 the
+  other way. The census's first reading, sent to the merge session as "Luigi's Green Missile (357)", was wrong and was
+  corrected the same day: 357 is SpecialLw (PlLg.dat subaction 310); the Green Missile in flight is 351.
+- *Measured* (6498afa without and with it, `scripts/probe-stale-misses.mjs` itself over every native-record game of both
+  collections, 1,500 games; `.cache/debug/stale-residue/run-probe.sh` into `probe-before/` and `probe-after/`, summed by
+  `sum-probe.mjs`):
+  - 110,450 hits read either way; 183 of them are such a special;
+  - the hits no factor gives the damage of went 137 → 86;
+  - those at the table's factor went 110,028 → 110,078;
+  - the too-stale misses went 188 → 189. The new one is a miss of the table's that the window's 7 hid: the second set's
+    walk 104 f6087, a Marth's part-charged 12 landing at 0.92 where the table has 0.91;
+  - the too-fresh misses stayed at 97.
+  Of the 86, 48 are the Cyclone's.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
 ## 8. What the sources say that this project does not yet use
 
 A survey of the decompilation, the disc data already extracted, and the public frame

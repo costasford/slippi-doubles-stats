@@ -11,7 +11,8 @@
 // is -- 1 less a sum of slot values, to float precision -- and walks back over the attacker's earlier
 // freezes in a state of the same move id, since the last KO, to say what each one landed on: a fighter
 // who took damage on the frame, a fighter who froze with none in a shield state, one who froze with
-// none outside a shield, or nobody frozen beside them at all.
+// none outside a shield, or nobody frozen beside them at all. A special whose hitbox's damage the game
+// writes as it runs is asked at every figure its hitbox can carry (runtimeFigures, below).
 //
 // Measured over every scoreable replay (11 Oct 2026; .cache/probe-stale-misses.txt): the table gave
 // the damage on 85,972 of 86,953 hits, 98.87%, too stale on 623 and too fresh on 254. Shield hits do
@@ -60,6 +61,41 @@ const dir = fc.cacheDir(path.join(here, ".."));
 const staleMoves = createStaleMoves(resolveAttacker);
 
 const SMASH_MOVE_IDS = [10, 11, 12];
+// The specials whose hitbox's damage the game writes as they run, so that the window's figure is not what lands, read as
+// the resolver's exact damage reads them (computedSpecialDamages in src/resolveAttacker.mjs at 6498afa, its figures read
+// off the disc by scripts/read-fighter-attributes.mjs): the hit is asked at every figure the hitbox can carry. Donkey
+// Kong's Giant Punch, its base and 2 a swing up to 10 swings (ext_attr +0x2C, +0x30); Marth's Shield Breaker short of a
+// full charge, 7 and 5 a step, four steps (+0x0, +0x4, +0x8; ftmarsspecialn.c rewrites the release's hitboxes by
+// ftColl_8007ABD0); Jigglypuff's Rollout, trunc(3 x (2 + its speed)), its speed read on the hit's frame and the one
+// before (+0x80, +0x84); Luigi's Green Missile in flight, a whole 5 + 0.2333 a charge frame, 5 to 26. And one the
+// resolver does not read: Roy's Flare Blade short of a full charge, 6 and 5 a step, seven steps -- Marth's function
+// (Roy's motion state table, ftemblem.c, is Marth's callbacks entry for entry; CHARGE_RELEASE_STATES in
+// src/framedata.mjs), his ext_attr +0x0, +0x4 and +0x8 read off PlFe.dat at Marth's offsets by a scratch copy of
+// scripts/read-fighter-attributes.mjs (.cache/debug/stale-residue/read-roy.mjs, 11 Nov 2026), which does not print them.
+// Not read here, nor by the resolver: Luigi's Cyclone landed or lifted into the other state keeps that state's hitboxes
+// (ftluigispeciallw.c at doldecomp 2f8eab8: both transitions pass Ft_MF_SkipHit with Ft_MF_UpdateCmd), which
+// src/framedata.mjs's ENTRY_CARRIED_HITBOX_STATES does not hold, so its hits at the other state's figure stay misses
+// here (OUTSTANDING.md 7a, "The stale table's own residue, classified").
+// Measured (11 Nov 2026, at 6498afa without and with this, over every native-record game of both collections, 1,500
+// games: .cache/debug/stale-residue/run-probe.sh into probe-before/ and probe-after/): of the 110,450 hits read, 183 are
+// such a special; the hits no factor gives the damage of went 137 to 86 -- 45 Marth Shield Breakers, 4 Giant Punches and
+// 2 Flare Blades -- those at the table's factor 110,028 to 110,078, and the too-stale misses 188 to 189, the 51st a
+// miss of the table's the window's 7 hid (the second set's walk 104 f6087, a Marth's part-charged 12 landing at 0.92
+// where the table has 0.91); the too-fresh 97 as they were. 48 of the 86 are the Cyclone's.
+const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
+const GREEN_MISSILE_DAMAGES = [...new Set([...Array(92).keys()].map((n) => Math.trunc(Math.fround(5 + Math.fround(n * Math.fround(0.23333333432674408))))))];
+function runtimeFigures(who, state, moveId, D, posts) {
+  if (who === "Luigi" && (state === 351 || state === 352) && D === 10) return GREEN_MISSILE_DAMAGES;
+  if (moveId !== 18) return null;
+  if (who === "Donkey Kong") return [...Array(11).keys()].map((n) => D + 2 * n);
+  if (who === "Marth" && D === 7) return [7, 12, 17, 22];
+  if (who === "Roy" && D === 6) return [6, 11, 16, 21, 26, 31, 36];
+  if (who === "Jigglypuff" && ROLLOUT_STATES.includes(state)) {
+    const speed = (post) => Math.abs((post?.selfInducedSpeeds?.groundX || post?.selfInducedSpeeds?.airX) ?? 0);
+    return [...new Set(posts.filter(Boolean).map((post) => Math.max(1, Math.trunc(3 * (2 + speed(post))))))];
+  }
+  return null;
+}
 const SLOTS = [0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01];
 const HELD_OR_THROWN = (s) => (s >= 0xdf && s <= 0xe8) || (s >= 0xef && s <= 0xf2) || (s >= 266 && s <= 304);
 const GUARD = (s) => s >= 0xb2 && s <= 0xb6;
@@ -138,6 +174,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const out = [...new Set(windows.windows.filter((w) => frame >= w.start && frame <= w.end).map((w) => w.damage))];
       if (out.length !== 1) continue;
       const D = out[0];
+      const figures = runtimeFigures(who, state, moveId, D, [aNow, aWas]) ?? [D];
+      const fitsAt = (f) => figures.some((d) => Math.abs(Math.fround(d * f) - dealt) <= TIGHT);
       const factors = [
         staleMoves.factor(F, k, idxs, chars, truth, moveId),
         staleMoves.factor(F, k, idxs, chars, truth, moveId, { beforeOwnAttack: true, stateFrame: k }),
@@ -145,6 +183,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (!factors.length) continue;
       bump("hits read");
       bump(`by attacker | ${who} | read`);
+      if (figures.length > 1) bump("of them, a special whose damage is written as it runs, asked at every figure");
       let shieldBefore = false;
       for (let t = k - 1; t > k - 600 && !shieldBefore; t--) {
         const p = P(F[t], truth);
@@ -153,7 +192,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         if (!fresh(p, q) || hitDamage(p, q) > 0.001 || moveIdOf(name(F[t], truth), p.actionStateId) !== moveId) continue;
         shieldBefore = idxs.some((j) => j !== truth && fresh(P(F[t], j), P(F[t - 1], j)) && !(hitDamage(P(F[t], j), P(F[t - 1], j)) > 0.001) && GUARD(P(F[t], j).actionStateId));
       }
-      const agrees = factors.some((f) => Math.abs(Math.fround(D * f) - dealt) <= TIGHT);
+      const agrees = factors.some(fitsAt);
       bump(`split | ${shieldBefore ? "the move hit a shield in the 600 frames before" : "no shield hit of the move in the 600 frames before"} | ${agrees ? "agrees" : "off"}`);
       if (agrees) {
         bump("the table's factor gives the damage");
@@ -165,7 +204,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         }
         continue;
       }
-      const real = [...FACTORS].filter((f) => Math.abs(Math.fround(D * f) - dealt) <= TIGHT);
+      const real = [...FACTORS].filter(fitsAt);
       if (!real.length) {
         bump("no factor gives the damage (not one hit of the window)");
         continue;
@@ -208,7 +247,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const unpushed = kinds.filter((w) => w !== "hurt");
       const key = unpushed.length ? `earlier freezes not pushed: ${[...new Set(unpushed)].sort().join(", ")}` : "every earlier freeze of the move hurt somebody";
       bump(`  ${gap > 0 ? "too fresh" : "too stale"} by ${Math.abs(gap).toFixed(2)} | ${key}`);
-      if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${D} at ${best} where the table has ${factors.map((f) => f.toFixed(2)).join("/")}; earlier: ${seen.slice(0, 6).map((s) => `${k - s.t} back ${s.what}`).join("; ")}`);
+      if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${figures.find((d) => Math.abs(Math.fround(d * best) - dealt) <= TIGHT) ?? D} at ${best} where the table has ${factors.map((f) => f.toFixed(2)).join("/")}; earlier: ${seen.slice(0, 6).map((s) => `${k - s.t} back ${s.what}`).join("; ")}`);
     }
   }
 }
