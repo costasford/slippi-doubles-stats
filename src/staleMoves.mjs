@@ -131,7 +131,10 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
-import { getMoveHitFrameWindows, getPummelHitFrame } from "./framedata.mjs";
+import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge } from "./framedata.mjs";
+// A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
+// the cycle is safe, each side reading the other only when called.
+import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
 
 const SLOT_VALUES = [0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01].map(Math.fround);
 const DEAD = [0, 10];
@@ -785,6 +788,25 @@ const staleSecondHit = stalePushes;
 const GUARD = [0xb2, 0xb6]; // GuardOn to GuardReflect; 0xb7 on are the downed states
 const REBOUND_STATES = [0xed, 0xee];
 const SECOND_HIT_RADIUS = 40;
+// melee-shot-figure (11 Nov 2026, the (c) five's 4775 f196, 2729 f5832 and 2843 f5157; OUTSTANDING.md 7a, "The melee
+// shot asked by the far victim's damage -- built"; SDS_NO_MELEE_SHOT_FIGURE=1 turns it off): stale-melee-shot, below,
+// asks the projectile pick for a victim past SECOND_HIT_RADIUS of the shooter frozen by his melee hit on another, a
+// bound that came in bare with 640aa9a (11 Oct 2026, the second-hit pushes) and is described since only as "their
+// swing's reach" (shield-shot's comment), read off nothing. Inside it, the victim's own damage now speaks: where it is
+// no figure the shooter's hitboxes out on the frame could deal at his move's factor -- the disc windows at his counter,
+// and at the frame before's state one frame on, and a Ness's live slots as src/lingeringHitbox.mjs runs them -- his
+// melee hit did not land on her, and the pick is asked. The gate stands (the pick not asked) for a victim scaled or
+// held (scaledState), for a smash, charged or not (getSmashCharge reads its state, not the charge), and wherever no
+// figure is read. Where the 40 still binds with this in: OUTSTANDING.md 7a, there. At 4775 f196 a Ness's PK Fire pillar
+// took the Sheik for 1.82 as his up smash's charging 4 took a Falco, both inside 40; at 2729 and 2843 a Falco's laser
+// took a fighter for 3 at its factor as his Shine's 8 took another. Measured by the (c) five's reader over the 5,620
+// doubles games with a record, the table built shipped and with the clause, on the frames of the shape with an item of
+// the shooter's near the far victim (182 in 161 games): 3 bookings changed, each wrong to right by the record, 3 punish
+// and 3 combo entries with them, no KO (.cache/debug/c-five/pkfire-4775/census.mjs, sums.txt); asking the pick inside
+// 40 with no figure test changed 103 notes in 50 games, 25 right to wrong. Not built beside it: the victim's launch
+// refusing every one of the shooter's own slots, which alone separates 1642 f497 -- a Link's boomerang behind him
+// dealing the 3 his jab dealt in front -- and was right 3 times in 10 on its population (.cache/debug/c-five/1642/).
+const meleeShotFigure = () => process.env.SDS_NO_MELEE_SHOT_FIGURE !== "1";
 // A shot landing as its shooter freezes on a shield (where the table pushes, below). SDS_NO_STALE_SHIELD_SHOT=1 turns
 // it off.
 const staleShieldShot = () => process.env.SDS_NO_STALE_SHIELD_SHOT !== "1";
@@ -2191,11 +2213,48 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // A cost not guarded (the review's, 6 Nov 2026, .cache/debug/build/results/reviews.txt): a far victim hit by a
           // long-reaching melee hitbox of the shooter's, beside a listed shot of his, books a shot push that was not
           // made; the distance past SECOND_HIT_RADIUS only bounds it, and no figure test is asked.
+          // melee-shot-figure (above): true where the victim's damage is a figure the shooter's hitboxes out on this
+          // frame could deal at his move's factor, or where none can be read -- the gate standing.
+          const meleeFigureFits = (a) => {
+            if (scaledState(post.actionStateId) || scaledState(before.actionStateId)) return true;
+            const ap = frame.players[a]?.post;
+            const aw = prev.players[a]?.post;
+            const row = game.sims.get(`players${a}`)?.byFrame.get(j);
+            if (!ap || !row) return true;
+            const factor = staleFactor(tableBefore(game.tables.get(a), j), row.moveId);
+            const figures = [];
+            // His state on this frame at its counter, and the frame before's one frame on (standing still where he was
+            // frozen 2 or more then).
+            const reads = [
+              [ap.actionStateId, ap.actionStateCounter],
+              [aw?.actionStateId, aw ? (aw.actionStateCounter ?? 0) + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : 1) : null],
+            ];
+            for (const [state, counter] of reads) {
+              if (state == null || counter == null) continue;
+              if (getSmashCharge(row.name, state)) return true;
+              const windows = getMoveDamageWindows(row.name, state);
+              if (!windows) continue;
+              const at = counter % windows.totalFrames;
+              for (const w of windows.windows) if (at >= w.start && at <= w.end) figures.push(Math.fround(w.damage * factor));
+            }
+            if (row.name === "Ness") {
+              const slots = hitboxSlotsOn(frames, j, a, "Ness");
+              if (slots && !slots.unknown) {
+                for (const slot of slots.slots) {
+                  if (!slot.on || !slot.figure) continue;
+                  const d = slotDamage(slot, (made, moveId) => staleFactor(tableBefore(game.tables.get(a), made), moveId))?.damage;
+                  if (d != null) figures.push(d);
+                }
+              }
+            }
+            if (!figures.length) return true;
+            const damage = hitDamage(post, before);
+            return figures.some((d) => Math.abs(d - damage) <= 0.01);
+          };
           const meleeShot =
             process.env.SDS_NO_STALE_MELEE_SHOT !== "1" &&
             attackerFroze &&
             !shieldShot &&
-            Math.hypot(frame.players[attacker].post.positionX - post.positionX, frame.players[attacker].post.positionY - post.positionY) > SECOND_HIT_RADIUS &&
             game.playerIndices.some((q) =>
               ["players", "followers"].some((g) => {
                 if (q === attacker || (q === v && g === group)) return false;
@@ -2204,7 +2263,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
                 const ap = frame.players[attacker].post;
                 return !!qp && !!qw && hitDamage(qp, qw) > 0 && qp.lastHitBy === attacker && (qp.hitlagRemaining ?? 0) > 0 && !((qw.hitlagRemaining ?? 0) > 0 && qp.hitlagRemaining < qw.hitlagRemaining) && Math.hypot(qp.positionX - ap.positionX, qp.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
               }),
-            );
+            ) &&
+            // The far victim: past SECOND_HIT_RADIUS, or inside it with a damage no hitbox of his out could deal
+            // (melee-shot-figure, above), asked last so the figures are read only where the shape already holds.
+            (Math.hypot(frame.players[attacker].post.positionX - post.positionX, frame.players[attacker].post.positionY - post.positionY) > SECOND_HIT_RADIUS ||
+              (meleeShotFigure() && !meleeFigureFits(attacker)));
           // An attacker unfrozen in a pull lands nothing of his own (pullPick, above): his item's out to the wider radius.
           // The dead items' pull guard reads the pull itself, whatever pull-pick's switch (deadItemReads, above).
           const inPull =
