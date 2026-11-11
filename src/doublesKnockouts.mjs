@@ -418,7 +418,13 @@ function reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, cha
   // listings (handOff): landedItems builds the stale table as far as k, which a KO the field names would otherwise
   // never need (the page's cost, OUTSTANDING.md 7a, "The cost") -- *since 9 Nov 2026 not quite: where a fighter besides
   // the victim and a killer with no Nana was hurt on k, landingMoveOf's precheck (landedOnSeveral) asks the table too,
-  // and where both climbers turned it always fell to bookedMove (the merge's review of 9 Nov 2026)*. The review of 8 Nov 2026 found the first pre-check --
+  // and where both climbers turned it always fell to bookedMove (the merge's review of 9 Nov 2026)* *(since 10 Nov 2026
+  // not at all: the landing launch's shape test, landingLaunchMove, asks the table's bookings on every fighter on every
+  // doubles reading that gets past the reflector, so every doubles KO and entry builds the table to k+1, and this
+  // pre-check saves only landedItems' walk; the merge session's review of the landing launch, 10 Nov 2026, its #12)*
+  // *(narrowed the same day by the shape test's precheck: the table is asked only where a slot of the attacker's shows
+  // a landing and his slots and fields name fewer than two moves; timed, no cost resolved, OUTSTANDING.md 7a)*. The
+  // review of 8 Nov 2026 found the first pre-check --
   // any item of the killer's listed -- building the whole table on a Young Link's KO whose arrows lay about. Since
   // 9 Nov 2026 the doubles entries build the table as far as their last entry whose field did not turn anyway
   // (bookedMove, through landingMoveOf), so in doubles this saves little there; and the hand-off walk runs once per
@@ -511,6 +517,12 @@ function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, charact
 // field did not turn. Over every doubles game with a record they change two of 68,720 KOs: walk 2945 f5191, wrong to
 // right (Nana's forward smash beside Popo's throw letting go), and walk 858 f8106, unscored, Pummel to a grab release
 // (killLabelOf, above; OUTSTANDING.md 7a, "The KO reading's residue in the entries, read").*
+// *Since 10 Nov 2026 the KOs read the landing launch too, after the reflector and ahead of the turn: where the killer's
+// landing signals on k (his slots' fresh freezes or clanks, his fields' turns, the stale table's bookings of him) name
+// two or more moves, the move of the one landing whose hitbox wrote the victim's launch (landingLaunchMove, below;
+// SDS_NO_LANDING_LAUNCH=1). Of the 65,724 KOs with a credited killer and a killing hit (of 68,720), 14 have the shape
+// and 8 one fit, each the same move as before; netted off then on, every one of the 68,720 KOs the same
+// (.cache/debug/launch-census/; OUTSTANDING.md 7a, "The landing launch").*
 // Measured against the record's move -- the move of the state the killer carried the victim's recorded attack instance
 // in, Popo's or Nana's -- over every doubles game with a record, the change on and off on the same frames
 // (.cache/debug/kill-move/net.mjs; OUTSTANDING.md 7a, "A KO's move off the stale table's push", for the figures). Left
@@ -692,7 +704,12 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
 // one landing those signals read differently, as at walk 4793 f10318, a neutral aerial and the table's pick of a PK Fire
 // pillar lying near -- the move of the one landing whose hitbox wrote the victim's launch.
 // The game credits the largest knockback among a frame's hits on a fighter and launches it by that hit alone
-// (ftColl_8007A06C), so where only one of his landings' hitboxes fits the launch at float precision, that landing is the
+// (ftColl_8007A06C) -- *except on a holder-transfer frame, where a held fighter's launch is her holder's slot-1, her
+// credit unchanged (ftCo_800DE854; OUTSTANDING.md 2e, "The holder transfer"), which the candidates stand aside on
+// since, the merge session's review of the landing launch, 10 Nov 2026* -- so where only one of his landings' hitboxes
+// fits the launch at float precision *(the speed's fit; where a component of the old vector stood, the span
+// combinedLaunchRange leaves, the direction not read: OUTSTANDING.md 7a, "The landing launch", the merge session's
+// review of the landing launch)*, that landing is the
 // credited one, the record's (resolveAttacker's landingLaunchCandidates, the two-hit launch rule's launchModelFits asked
 // of one player's own landings). Where no candidate fits, or more than one, or the launch cannot speak, it stands aside.
 // Read off the four one-offs the geometry reader could not settle (walks 1947 f795, 160 f4886, 2966 f5945, the second
@@ -714,6 +731,7 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
 function landingLaunchMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
   if (process.env.SDS_NO_LANDING_LAUNCH === "1" || playerIndices.length <= 2) return null;
   const moves = new Set();
+  let slotLanded = false;
   for (const group of ["players", "followers"]) {
     const now = frames[k]?.[group]?.[attackerIndex]?.post;
     const was = frames[k - 1]?.[group]?.[attackerIndex]?.post;
@@ -723,7 +741,8 @@ function landingLaunchMove(frames, k, victimIndex, attackerIndex, playerIndices,
     // that overwrote its lander's freeze with its own (Fighter_procCollResolve; CLAUDE.md, "Two hits on one frame show
     // in the freeze"). *As first built this read any fall as a countdown, the stale table's frozeFresh freeze test without
     // its not-hurt condition, so the shape could miss a landing a candidate counted: walk 160 f4105, a Nana's forward
-    // smash, her freeze 7 to 5 as her field turned to 10 (the landing launch's review, 10 Nov 2026).*
+    // smash, her freeze 7 to 5 as her field turned to 10 (the landing launch's own review, .cache/debug/review-h/, 10
+    // Nov 2026).*
     const fresh = now.hitlagRemaining != null && now.hitlagRemaining > 0 && !(was.hitlagRemaining != null && now.hitlagRemaining === was.hitlagRemaining - 1);
     const guard = inStates(now.actionStateId, GUARD_STATES) || inStates(was.actionStateId, GUARD_STATES);
     if ((fresh || clanked) && !guard) {
@@ -731,13 +750,26 @@ function landingLaunchMove(frames, k, victimIndex, attackerIndex, playerIndices,
       const state = hitDamage(now, was) > 0.001 || clanked || knocked ? was.actionStateId : now.actionStateId;
       // Nana's move under the player's own character, as the stale table names it (move-ids.json has no "Nana").
       const move = moveIdOf(group === "followers" ? "Ice Climbers" : characterNameOn(now, characterByIndex.get(attackerIndex)), state);
-      if (move != null) moves.add(move);
+      if (move != null) {
+        moves.add(move);
+        slotLanded = true;
+      }
     }
     if (now.lastAttackLanded != null && was.lastAttackLanded != null && now.lastAttackLanded !== was.lastAttackLanded) moves.add(now.lastAttackLanded);
   }
-  for (const v of playerIndices)
-    for (const group of ["players", "followers"])
-      for (const b of bookingsOn(frames, k, v, playerIndices, characterByIndex, group) ?? []) if (b.attacker === attackerIndex) moves.add(b.moveId);
+  // The precheck (the merge session's review of the landing launch, its #2 and #12, 10 Nov 2026;
+  // SDS_NO_LANDING_LAUNCH_PRECHECK=1 asks the table always, as first built): the table's bookings are asked only where
+  // they can matter. A candidate passes the slot test above -- the same freshness, clank and guard, its move named the
+  // same way -- so where no slot shows a landing with a move no candidate can name one, and nothing is asked; where the
+  // slots and fields name two moves already the bookings can only add more, and are not asked either. Exact by
+  // construction: it changes no reading, only which readings build the stale table (OUTSTANDING.md 7a, "The landing
+  // launch", its review).
+  const precheck = process.env.SDS_NO_LANDING_LAUNCH_PRECHECK !== "1";
+  if (precheck && !slotLanded) return null;
+  if (!precheck || moves.size < 2)
+    for (const v of playerIndices)
+      for (const group of ["players", "followers"])
+        for (const b of bookingsOn(frames, k, v, playerIndices, characterByIndex, group) ?? []) if (b.attacker === attackerIndex) moves.add(b.moveId);
   if (moves.size < 2) return null;
   const candidates = landingLaunchCandidates(frames, k, victimIndex, attackerIndex, characterByIndex);
   if (!candidates) return null;
