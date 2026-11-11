@@ -818,6 +818,19 @@ const staleShieldShot = () => process.env.SDS_NO_STALE_SHIELD_SHOT !== "1";
 // Marth as his Shine froze on a shield) and 2 right to wrong -- and the figure test in its place books all three as
 // the record does (the radius workflow, .cache/debug/radius/shield-second/).
 const shieldShotFigure = () => process.env.SDS_NO_SHIELD_SHOT_FIGURE !== "1";
+// smash-range (11 Nov 2026; OUTSTANDING.md 7a, "A smash read as a range by the figure test -- built";
+// SDS_NO_SMASH_RANGE=1 turns it off): meleeFigureFits stood aside for any smash state, charged or not, since
+// getSmashCharge reads the state, not the charge, and so no figure of a smash was read. Now a smash's window reads as a
+// range, from its damage at the move's factor uncharged to its damage times the disc's full-charge multiplier
+// (getSmashCharge: 350/256 = x1.3671875 over 60 frames on every smash, ftCo_800DEEB8 scaling a released smash's damage
+// between) -- a continuous range, wider than the whole numbers a charge truncates to, so that it errs toward the gate
+// standing. Measured: on the radius census's 19 frames where the figure test stood aside past 40 it reads the 11
+// smashes, 10 right by the record and one wrong, main walk 596 f7763, by the table's own factor -- 0.81 for the Marth's
+// forward smash where the game's was 0.79, read off his other victim's 11.06, 14 at 0.79 -- which the figure test
+// inherits everywhere (.cache/debug/c-five/smash-19/). Over every four-player game it moved no booking, queue, entry or
+// KO (.cache/debug/c-five/smash-build/): each of the 19 lies past 40, where the pick is asked anyway. The game's
+// reading at no measured change, kept.
+const smashRange = () => process.env.SDS_NO_SMASH_RANGE !== "1";
 // A shot as the second of two hits on one fighter on one frame (where the table pushes, below). SDS_NO_STALE_SECOND_SHOT=1
 // turns it off.
 const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
@@ -2173,6 +2186,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             const row = game.sims.get(`players${a}`)?.byFrame.get(j);
             if (!ap || !row) return true;
             const factor = staleFactor(tableBefore(game.tables.get(a), j), row.moveId);
+            // Each figure a range: one value for a plain window, uncharged to fully charged for a smash (smash-range).
             const figures = [];
             // His state on this frame at its counter, and the frame before's one frame on (standing still where he was
             // frozen 2 or more then).
@@ -2182,11 +2196,16 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             ];
             for (const [state, counter] of reads) {
               if (state == null || counter == null) continue;
-              if (getSmashCharge(row.name, state)) return true;
+              const charge = getSmashCharge(row.name, state);
+              if (charge && !smashRange()) return true;
               const windows = getMoveDamageWindows(row.name, state);
               if (!windows) continue;
               const at = counter % windows.totalFrames;
-              for (const w of windows.windows) if (at >= w.start && at <= w.end) figures.push(Math.fround(w.damage * factor));
+              for (const w of windows.windows) {
+                if (at < w.start || at > w.end) continue;
+                const low = Math.fround(w.damage * factor);
+                figures.push([low, charge ? Math.fround(w.damage * charge.multiplier * factor) : low]);
+              }
             }
             if (row.name === "Ness") {
               const slots = hitboxSlotsOn(frames, j, a, "Ness");
@@ -2194,13 +2213,13 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
                 for (const slot of slots.slots) {
                   if (!slot.on || !slot.figure) continue;
                   const d = slotDamage(slot, (made, moveId) => staleFactor(tableBefore(game.tables.get(a), made), moveId))?.damage;
-                  if (d != null) figures.push(d);
+                  if (d != null) figures.push([d, d]);
                 }
               }
             }
             if (!figures.length) return true;
             const damage = hitDamage(post, before);
-            return figures.some((d) => Math.abs(d - damage) <= 0.01);
+            return figures.some(([low, high]) => damage >= low - 0.01 && damage <= high + 0.01);
           };
           // An attacker frozen by a hit on a shield, which pushes nothing (ftColl_80076CBC), as a projectile of theirs
           // lands on a victim out of their swing's reach: the push is the projectile's, not the move they froze in.

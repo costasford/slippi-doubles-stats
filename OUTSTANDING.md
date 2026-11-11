@@ -246,6 +246,11 @@
 > victim's damage — built"): inside the 40, shield-shot now asks the pick where the far victim's damage is no figure of
 > the shooter's hitboxes out (`SDS_NO_SHIELD_SHOT_FIGURE=1`); over every game one booking moved, wrong to right, and no
 > entry or KO.*
+>
+> *And a smash read as a range by the figure test since (11 Nov 2026; 7a, "A smash read as a range by the figure test —
+> built"): uncharged to fully charged, ×1.3671875 off the disc (`SDS_NO_SMASH_RANGE=1`); of the 19 stand-aside frames it
+> reads the 11 smashes, 10 right and one wrong by the table's own factor; over every game no booking, entry or KO
+> moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20650,7 +20655,8 @@ replaces a radius with no provenance by a test of what the attacker had out, whi
   victim — 19 frames, every one where the figure clause stands aside (11 smashes, whose charge it does not read, 7
   states with no windows read, and one where the figure fits), 3 bookings right to wrong when lifted (a Mario's fireball
   and a Falco's laser beside a smash, a fireball beside a ledge attack, 64.9 to 115.1 off): a smash read as a range from
-  uncharged to fully charged would ask the pick on the two without the 40, and only the reach separates the third;
+  uncharged to fully charged would ask the pick on the two without the 40 *(built since, 11 Nov 2026, and it does: "A
+  smash read as a range by the figure test — built", below)*, and only the reach separates the third;
   popo-no-landing's Popo — 373 frames, one push moved when lifted, right to wrong (main walk 1534 f6274), which the
   climbers' back aerial windows on their counters decide with no distance; and the second-hit block's near fighters — 84
   frames, no booking, 56 later hits right to wrong when lifted, where a hitbox's reach and a shield's freeze would
@@ -20766,6 +20772,33 @@ it's measured only on the radius frames so far").
   f4391) — the queue nearer the game's. *The probe* over it: 75 of 75 at the table's factor on both sides. *The entries
   and the KOs*: none changed, 361 and 361, every one of the 68,720 KOs the same — 2101 f2902's entry was not among the
   wrong, the booking alone being. The game's reading, the queue mended at one frame.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A smash read as a range by the figure test — built** (11 Nov 2026, the merge session's order: "A smash read as a range
+in meleeFigureFits: uncharged to fully charged, the charge multiplier's range as the disc gives it. Net it, and say how
+many of the 19 stand-aside frames it then reads, and whether any reads wrong").
+- *The change* (`smashRange`; `SDS_NO_SMASH_RANGE=1` restores the stand-aside): `meleeFigureFits` stood aside for any
+  smash state, charged or not, since `getSmashCharge` reads the state, not the charge. Now a smash's window reads as a
+  range, from its damage at the move's factor uncharged to its damage times the disc's full-charge multiplier — 350/256
+  = ×1.3671875 over 60 frames on every smash, `ftCo_800DEEB8` scaling a released smash's damage between — a continuous
+  range, wider than the whole numbers a charge truncates to, erring toward the gate standing. With the switch set the
+  test is exactly as before.
+- *The 19 stand-aside frames* (the radius census's, all of them past 40; `.cache/debug/c-five/smash-19/`, a logging copy
+  asking the test where the shipped term short-circuits, `out.txt`): the range reads the 11 smashes and leaves the 8
+  others as they were (7 states with no windows read, 1 that already fit). Of the 11, 10 read right by the record — 8
+  Marth forward smashes fit the record's melee hit, and 829 f9077 and 3722 f1738, a Mario's fireball and a Falco's laser
+  beside a smash, read "no fit", the record naming the shot — and one wrong: main walk 596 f7763, a Marth's forward
+  smash's 15.80 on a victim 40.2 off, read "no fit" where the record names the smash. Not the range: the table's factor
+  for his forward smash there is 0.81, where the game's was 0.79 — his other victim on the frame took 11.06, 14 at 0.79
+  — and at 0.79 the tipper's range starts at exactly 15.80. The figure test inherits the table's factor wherever it
+  reads (`w596.mjs`). Of the 8 left, 4466 f8708, a fireball beside a ledge attack, reads wrong as before, the reach
+  alone separating it.
+- *Netted over every game* (`.cache/debug/c-five/smash-build/`): the table off and on over the 5,654 four-player games
+  moved no booking and no queue, so there was no game to re-score or probe; and the entries and the KOs over the 5,620
+  games, none changed — 361 and 361, every one of the 68,720 KOs the same. Every one of the 19 lies past 40, where the
+  pick is asked anyway, and no frame inside 40 turns on a smash's verdict. The game's reading at no measured change,
+  kept — as the merge session's rule has it where two measure equal.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
