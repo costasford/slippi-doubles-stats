@@ -12508,6 +12508,21 @@ const LAUNCH_GUARDS = new Set(
 function launchRebound() {
   return process.env.SDS_NO_LAUNCH_REBOUND !== "1";
 }
+// clanked-charge (clankedCharge; SDS_NO_CLANKED_CHARGE=1 turns it off; 10 Nov 2026, the merge session's item 2, the gap
+// the review of the landing launch found, its #3): a clanked, unhurt candidate is read at its state on k-1, but
+// launchModelContext reads its smash charge on k for a hurt candidate alone, and on k a clanked one stands in
+// ReboundStop or Rebound, whose charge reads 1 (smashChargeMultiplier). Here, in launchFits' clanked path and in
+// resolveViaTwoHitLaunch's fits and its angle tiebreak, the charge of a clanked candidate is read at k-1, the frame its
+// state was read on, as the split's launch test and landingLaunchCandidates read it. Censused before it was built over
+// every doubles game of both collections, 5,362 and 297 (.cache/debug/clank-charge/census.mjs into out/; the second
+// set's 32 singles have no frame-cache entry and were not read): 819 clanks beside a fighter hurt on k, 28 of them
+// charged at k-1, in 26 games -- a Fox's up smash on 11, a Sheik's on 8, a Sheik's and a Marth's forward smash on 3
+// each, a Jigglypuff's up smash, a Peach's and a Marth's down smash on one each -- an upper bound on the doubles frames
+// these rules read so. On the page none of the six answers the re-score moved is the rules': the raw lastHitBy answers
+// them first (OUTSTANDING.md 7a, "A clanked smash's charge read where its state was -- built").
+function clankedCharge() {
+  return process.env.SDS_NO_CLANKED_CHARGE !== "1";
+}
 
 /**
  * Could this candidate's move have produced the launch this victim took?
@@ -12570,7 +12585,15 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
   // launch them.
   const boxes = boxesReaching(every, sideForBoxes(victim, victimWas));
   if (!boxes.length) return false;
-  if (launchModelOn()) return launchModelFits(boxes, victim, victimWas, weight, launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, candidateIdx, characterByIndex, info.name, state));
+  if (launchModelOn()) {
+    const ctx = launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, candidateIdx, characterByIndex, info.name, state);
+    // A clanked, unhurt swing's charge read where its state was, k-1 (clanked-charge, above); without the frames, as
+    // launchModelContext reads none, left as it gives it.
+    if (clanked && clankedCharge() && frames && frameNumber != null && !(hitDamage(now, was) > 0.001)) {
+      ctx.charge = smashChargeMultiplier(frames, frameNumber - 1, "players", candidateIdx, info.name, state);
+    }
+    return launchModelFits(boxes, victim, victimWas, weight, ctx);
+  }
   return launchFitsBoxes(boxes, victim, victimWas, weight, measured);
 }
 
@@ -12704,7 +12727,9 @@ function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, 
   const hurt = hitDamage(now, was) > 0.001;
   // The charge is read at k-1 for a hurt candidate alone. The split and landingLaunchCandidates override it for a
   // clanked one; the two-hit launch rule and launchFits' clanked path do not, and get charge 1 for a clanked smash --
-  // not built, OUTSTANDING.md 7a, "The landing launch", the merge session's review of the landing launch.
+  // not built, OUTSTANDING.md 7a, "The landing launch", the merge session's review of the landing launch. *(Built
+  // since, 10 Nov 2026: both read a clanked, unhurt candidate's charge at k-1, clanked-charge, above launchFits;
+  // SDS_NO_CLANKED_CHARGE=1 restores the read on k. This context is still left alone.)*
   const charge = frames && frameNumber != null ? smashChargeMultiplier(frames, hurt ? frameNumber - 1 : frameNumber, group, candidateIdx, attackerName, state) : 1;
   // A victim charging a smash: in a smash state that charges, its animation counter held still.
   const victimName = infoFor(characterByIndex.get(victimIndex))?.name;
@@ -12979,7 +13004,12 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
     const info = infoFor(characterByIndex?.get(j));
     if (!info) return false;
     const state = hurt(j) || clanked ? was.actionStateId : now.actionStateId;
-    if (launchModelOn()) return launchModelFits(boxesOf(info.name, state, j), vNow, vWas, weight, launchModelContext(frames, frameNumber, frame, prev, victimIndex, j, characterByIndex, info.name, state)) === true;
+    if (launchModelOn()) {
+      const ctx = launchModelContext(frames, frameNumber, frame, prev, victimIndex, j, characterByIndex, info.name, state);
+      // A clanked, unhurt candidate's charge read where its state was, k-1 (clanked-charge, above launchFits).
+      if (clanked && clankedCharge() && !hurt(j)) ctx.charge = smashChargeMultiplier(frames, frameNumber - 1, "players", j, info.name, state);
+      return launchModelFits(boxesOf(info.name, state, j), vNow, vWas, weight, ctx) === true;
+    }
     return boxesOf(info.name, state, j).some((box) => {
       if (box.damage != null && sum < box.damage * STALE_DAMAGE_FLOOR - 0.01) return false;
       const raw = launchSpeed(box, box.damage ?? 0, percent, weight);
@@ -13079,6 +13109,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
         const info = infoFor(characterByIndex?.get(j));
         const state = hurt(j) || clanked ? was.actionStateId : now.actionStateId;
         const ctx = launchModelContext(frames, frameNumber, frame, prev, victimIndex, j, characterByIndex, info.name, state);
+        if (clanked && clankedCharge() && !hurt(j)) ctx.charge = smashChargeMultiplier(frames, frameNumber - 1, "players", j, info.name, state);
         return boxesOf(info.name, state, j).some((box) => points(box) && launchModelFits([box], vNow, vWas, weight, ctx) === true);
       });
       if (byAngle.length === 1) return { index: byAngle[0], method: "two-hit-launch" };
@@ -13175,7 +13206,7 @@ export function landingLaunchCandidates(frames, frameNumber, victimIndex, attack
     // smash's state on k is ReboundStop or Rebound, whose charge reads 1). launchModelContext itself is left alone, so
     // no attribution rule moves. Added at the same review. The two-hit launch rule (its fits and its angle tiebreak)
     // and launchFits' clanked path keep the gap, a clanked candidate's charge read on k: not built, recorded in
-    // OUTSTANDING.md 7a, "The landing launch".
+    // OUTSTANDING.md 7a, "The landing launch". *(Built since: clanked-charge, above launchFits.)*
     ctx.charge = smashChargeMultiplier(frames, readBefore ? frameNumber - 1 : frameNumber, group, attackerIndex, name, state);
     // Nana's move named as the stale table names it, under the player's own character: move-ids.json has no "Nana", so
     // her specials (341 on) would read null (the landing launch's own review, .cache/debug/review-h/, 10 Nov 2026).
