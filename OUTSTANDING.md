@@ -222,6 +222,13 @@
 > tip and every hit over the 115 Ice Climbers games — not always off Popo; `SDS_NO_PHANTOM_NANA_TIPPER=1` turns it off.
 > One booking moved and no queue; 365 of 798,498 punish entries and 365 of 798,508 combo entries are wrong — 1323 f481
 > right, none broken, every KO the same.*
+>
+> *And a Samus bomb's explosion landing again sixteen frames on since (11 Nov 2026; 7a, "A Samus bomb's explosion lands
+> again sixteen frames on — built"): read off the disc and the decomp, an explosion's hitbox carries a rehit timer of 16
+> and its window is 17 frames, not 18; the stale table's pick lets an explosion land on the same fighter again sixteen
+> frames after its last landing on them (`SDS_NO_BOMB_REHIT=1`, `SDS_NO_BOMB_CLEAR_17=1`). Two bookings moved, both
+> right; 364 of 798,498 punish entries and 364 of 798,508 combo entries are wrong — 1157 f3116 right, none broken, every
+> KO the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18622,7 +18629,9 @@ record cannot score whose move changed counted apart, by why (the review's, afte
   since the projectile pick's dead items (11 Nov 2026, "The projectile pick's dead items and its ranking — built",
   below; `.cache/debug/pick-rank/build/``net/`): 107, 30, 92 and 137 by these four rows; the combos' the same.* *365
   since a phantom's half read off the climber who tipped (11 Nov 2026, "A phantom's half read off the climber who tipped
-  — built", below; `.cache/debug/tipper-nana/build/``net/`): 107, 30, 91 and 137; the combos' the same.*
+  — built", below; `.cache/debug/tipper-nana/build/``net/`): 107, 30, 91 and 137; the combos' the same.* *364 since a
+  Samus bomb's explosion landing again (11 Nov 2026, "A Samus bomb's explosion lands again sixteen frames on — built",
+  below; `.cache/debug/c-five/bomb-build/``net/`): 107, 30, 90 and 137; the combos' the same.*
 - *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
 - *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
   post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
@@ -18681,10 +18690,13 @@ exact damage's factors, and are netted by the attribution harness on their own):
   the frame before's move landed (the three Vanishes of the 20 and the seven of the field's); and three of the 20 where
   it chose wrong otherwise — a boomerang caught back *(removed as it came back, not caught: 7a, "The projectile pick's
   dead items and its ranking — built")* over a bomb's explosion (1742), the Shine over a laser gone on the
-  frame (2729), an up tilt over a Samus bomb's explosion (1157). *(The turnips, the Link and Young Link bombs and 1742
+  frame (2729), an up tilt over a Samus bomb's explosion (1157). *(1157 built since, 11 Nov 2026: not the pick's choice
+  but its credit test barring an explosion that could land again — 7a, "A Samus bomb's explosion lands again sixteen
+  frames on — built".)* *(The turnips, the Link and Young Link bombs and 1742
   built since, 11 Nov 2026, by the pick's dead-item tests — the turnips not on the ground: 841's and 4516's falling in
   state 1 after their landing, 949's flying, showing no landing; 7a, "The projectile pick's dead items and its ranking —
-  built", below. The PK Fire, 2729 and 1157 stand.)*
+  built", below. The PK Fire, 2729 and 1157 stand. *(1157 built since: "A Samus bomb's explosion lands again sixteen
+  frames on — built".)*)*
 - *T4, the rebound's push*: the table reads the ReboundStop or Rebound state's move 1 and pushes nothing, where the
   game, by the field and the record, pushed the swing (the reader reads it since, the fifth reading).
 - *T5, an item's identity at spawn* (five jolt entries): three where `SPAWN_LOOKBACK` books the move before an item
@@ -18822,7 +18834,7 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   2026, for the turnips, the Link and Young Link bombs and 1742's boomerang, by the pick's dead-item tests
   (`deadItemOf`), a test of just that for turnips, the Links' bombs, boomerangs and arrows: 7a, "The projectile pick's
   dead items and its ranking — built", below — the turnips not on the ground, as it says there. The PK Fire, 2729 and
-  1157 stand.)*
+  1157 stand. *(1157 built since: "A Samus bomb's explosion lands again sixteen frames on — built".)*)*
 - *T4, the rebound's swing pushed* (`reboundNow`; `SDS_NO_REBOUND_SWING_PUSH=1`): an attacker entering ReboundStop or
   Rebound (237, 238) on the frame his hit lands is pushed under his state on the frame before, not the rebound's move 1.
   This is inferred from his field and from the record naming the swing (killMoveOf's 45 KOs, the entries' six); the push
@@ -20197,7 +20209,9 @@ tree, a comment apart), one class each.
     booking the Shine: 2729 named as a shape only (T3's "the three where the pick chose wrong otherwise"), 2843 not at
     all; the Falco unhurt, so T3's reason does not fit.
   - *1, a Samus bomb's explosion passed over for her up tilt* (1157 f3116): a shape only (the 20 broken; T3's "chose
-    wrong otherwise"), the explosion's hitbox live, 16 frames of its 18.
+    wrong otherwise"), the explosion's hitbox live, 16 frames of its 18. *(Built since, 11 Nov 2026 ("A Samus bomb's
+    explosion lands again sixteen frames on — built", below): the explosion re-landed sixteen frames after its last
+    landing, its rehit timer read off the disc, and the window is 17, not 18; the entry right.)*
   - *1, a PK Fire pillar landing beside the Ness's melee hit on another* (4775 f196): the stale-melee-shot shape, why it
     does not fire here not recorded.
 - *How each was read.* The (b) and (c) verdicts twice, a reader and a skeptic each, off the record's own trail by walk,
@@ -20524,6 +20538,52 @@ who made the tip, the game's own reading. That's T1's 'a Nana's landings unread'
   game's; the start read is deleted, its numbers in the comment where it lived (`phantomNanaTipper`).
 - *Gates*, with the landing read: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing;
   the web build and its check on every fixture.
+
+**A Samus bomb's explosion lands again sixteen frames on — built** (11 Nov 2026, the (c) eight's 1157 f3116, read by the
+workflow wf_0bc63024-5a1 — a reader and a refuter on each of the (c) five, and one on the phantom branch,
+`.cache/debug/c-five/``workflow-full.txt` — at the merge session's bar: "a mechanism read off the game builds; a
+single-case fit is recorded as read").
+- *The misreading* (main walk 1157, 20230108T112613, f3116, a sidecar game; the reader's frames under
+  `.cache/debug/c-five/samus-bomb/`): the Samus's bomb sp15 (instance 994) went off on its timer at f3100 and its
+  explosion took the Marth (P3) there, at its age 0. At f3116, age 16, it took him again for 4.00, a fresh freeze of 4:
+  his instanceHitBy stood at 994, the Samus's combo count rose 1 to 2 with her field standing at 21 (`ftColl_800763C0`'s
+  repeat write), and nobody else was hurt. Her up tilt, entered at f3110, was on its frame 7 and its windows are 14-17;
+  it landed at f3124 on another fighter for 12.00, the record naming its own instance. The table: the Samus unfrozen,
+  the pick was asked, and `bombPick`'s credit test barred the bomb — `players3:boom` booked at f3100 — so the melee
+  branch booked "melee state 56 move 8 (attacker not frozen)", which `landingMoveOf` read, her field not turning.
+- *Read off the disc and the decomp* (2f8eab8; the reader and its refuter): the explosion's hitbox (`PlSs.dat` article
+  0, description 1, word5 0x10C45000) carries `x40_b4` 16 with `x41_b5` set, the touch's (description 0, 0x1015D000)
+  `x41_b5` clear; `ftColl_80077C60` passes mode 5 to `it_8026FAC4` where `x41_b5` is set, else 0; `lbColl_80008688`
+  gives the victim's hit-list entry a timer of `x40_b4` in mode 5 and 0 otherwise; and `lbColl_80008A5C`, run from
+  `it_8027146C` in `Item_80269B60` at proc priority 11, counts it down and frees the entry at 0, a 0 never freed —
+  before the fighters' attack collisions at 13. So an explosion can land on the same fighter again 16 frames after its
+  last landing on them, and a touch never. And its hitbox is out at ages 0-16 of state 3, not 0-17: its script (create,
+  wait 12, size, wait 3, size, wait 3, clear) runs its first command at the state's entry and `it_802799E4` subtracts
+  the step before it runs, so the clear runs in age 17's Anim; the 18 the table and the resolver read was a frame wide.
+- *Measured* (`.cache/debug/c-five/samus-bomb/``census-age.txt`): over the 246 Samus doubles games with a record (242 of
+  the main collection, 4 of the second set), 356 landings the record names to a bomb in state 3 the frame before fall at
+  ages 1-16, none at 17 (351 in the main collection: 303 at age 1, the rest 2-16; 5 in the second set); three are
+  re-landings exactly 16 frames after an age-0 landing on the same fighter — main walks 299 f9294, 1157 f3116 and 1163
+  f523.
+- *Built* (`bombRehit`, `samusBombWindow`, `SAMUS_BOMB_REHIT_FRAMES`; `SDS_NO_BOMB_REHIT=1` and `SDS_NO_BOMB_CLEAR_17=1`
+  turn them off): a "boom" credit bars a re-pick for 16 frames from its latest booking, which each booking renews; a
+  touch's credit bars it for good, as before; and the pick's window for an explosion is 17. Built together, as the
+  reader measured: the rehit alone picks an explosion aged 17 at main walks 299 f9295 and 3117 f5556, the record naming
+  another instance; the window alone changes nothing (`.cache/debug/c-five/samus-bomb/``reach-rehit-w17.txt`,
+  `reach-w17.txt`). *Not built*: 299 f9294, where the pick takes a bomb still falling, sp129, over sp128's re-landing;
+  and the resolver's own 18 (`samusBombExplosionOut`), which stands until an arm is run on it.
+- *Traced* (`.cache/debug/c-five/bomb-build/``trace.mjs`, the table off — both switches set — and on over every
+  four-player Samus game, the main collection's 243 and the second set's 4; into `tr/`): two bookings moved, both wrong
+  to right by the record and both by the rehit alone — 1157 f3116, 8 to 21, and 1163 (20230108T114556) f523, 1 to 21;
+  one queue moved, 1157's Samus losing the up tilt's 8 pushed at f3116, where her up tilt had not landed. *Re-scored*,
+  the two games off and on by absolute path (`rescore.sh` into `rs/`): against their sidecars 454 hits, `lastHitBy` 445
+  and off its gate 11; none changed. *The probe* (`run-psm.sh` into `psm/`) over the 118 native-record Samus games, off
+  and on: byte for byte the same, 10,751 of 10,778 at the table's factor. *The entries and the KOs*
+  (`final-net-bomb.mjs`, over the 5,620 games; into `net/`): 365 punish and 365 combo entries wrong off, 364 and 364 on
+  — 1157 f3116, 8 to 21, punish and combo, fixed; none broken; every one of the 68,720 KOs the same. By row: 107 and
+  107; 30 and 30; 91 and 90; 137 and 137.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
