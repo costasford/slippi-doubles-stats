@@ -173,6 +173,13 @@
 >   none new.
 > - *The entries*: 396 of 798,498 punish entries and 396 of 798,508 combo entries are wrong, unchanged; every KO the
 >   same.
+>
+> *And a shot reflected at birth since (10 Nov 2026; 7a, "A shot reflected at birth named by its reflector — built"): a
+> shot first listed already its reflector's — his character on that frame not its kind's maker — is named, for a
+> punish's and a combo's entry and a KO, by his state at that first listing, as a shot handed over later already was; a
+> powershield's move 1 names nothing, so that class stands as the owner's open question.
+> `SDS_NO_REFLECTED_AT_BIRTH_MOVE=1` turns it off. Netted over all 5,620 games: 380 of 798,498 punish entries and 380 of
+> 798,508 combo entries are wrong, from 396, none broken; every KO the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18034,7 +18041,11 @@ the tooltip corrected: "The KO move's last cases, built", below.*
   `SDS_NO_KILL_REFLECTOR=1`). The killer must have an item the stale table booked as landing on the victim on the hit's
   frame (`landedItems` in `src/resolveAttacker.mjs`, over `staleMoves.landingsOf` and `spawnOf`), one that came into his
   hands from another player (`handOff`, read off its own listings, so a KO whose killer's items were always his builds
-  no table). The move named is his state's on the frame it did. A state of move id 1 there — a catch or a pickup — names
+  no table) *(since 10 Nov 2026, and for the entries as well as the KOs, also a shot first listed already his and of a
+  kind his character on that frame does not make, its spawn record his own, read at that first listing (`bornListing`,
+  `SDS_NO_REFLECTED_AT_BIRTH_MOVE=1`); where such a shot is listed on k or k-1, a KO whose killer's items were always
+  his now builds the table through `landedItems`. 7a, "A shot reflected at birth named by its reflector — built")*. The
+  move named is his state's on the frame it did. A state of move id 1 there — a catch or a pickup — names
   nothing.
 - *A label where no move is named* (`killLabelOf`, `moveLabel` on each KO; `SDS_NO_KILL_LABELS=1`). It labels a grab
   release, read first and for Popo or Nana: the killer in a grab state (212-217) on k-1 and hurt on k. Failing that, it
@@ -18157,12 +18168,19 @@ either way. Per set, field then the KO's reading:
   38 such entries left at the landing launch's census (`.cache/debug/launch-census/rows2.jsonl`, "none fits", "wrong"),
   the record names a Reflector's 21 on 15 and a cape's 19 on one, the field turned to the maker's move (18; his down
   throw's 56 at walk 2576 f4643) and the table booking the record's move. Each shot the review read was reflected inside
-  the frame it was made — 5 of the 15, 4 of the 22 powershield entries and the cape's
+  the frame it was made — 5 of the 15, 4 of the ~~22 powershield entries~~ *22 naming move 1* and the cape's
   (`.cache/debug/launch-review/skeptic-reflect/firstlist.mjs`) — first listed one or two frames before the hit, its
   reflector's already, never another's, he in 362, 182 or 345 then; so `handOff` finds no hand-off and the reflector
   step names nothing whatever his state. The 474's 104 lasers of 119 match the truth-null lasers in its summary exactly,
   so the 10 Reflector lasers there were likely never counted as reflections — inferred from the counts. 7a, "The landing
-  launch".)*
+  launch".)* *(Measured since, every one of the 38 read by its first listing (7a, "A shot reflected at birth named by
+  its reflector — built", its census): the 15 and the cape's one are all shots reflected at birth, in a Reflector or a
+  cape; of the 22 the record names move 1 on, 21 were first listed under a reflector in GuardReflect (182), a
+  powershield each, and the second set's walk 154 f5660 is no reflection at all, a Young Link's own arrow, first listed
+  his in 347, the record's move 1 his Landing's instance (the last two read by the merge session's check of 35abe78, 10
+  Nov 2026). So "38 such entries" counted one that is not a reflected shot, and "the 22 powershield entries" overclaimed
+  by one (the merge session's check of 35abe78, 10 Nov 2026, which read 7 of the 22 as powershields and left 14
+  unread).)*
 - **Thrown turnips**, carried in item-throw states, which is move 1.
 - **Nana's hits, 43.**
 - **The field's own shapes, 29.**
@@ -18525,6 +18543,8 @@ record cannot score whose move changed counted apart, by why (the review's, afte
   residue's one-offs read: six readings of the table built", below): 114, 36, 100 and 150; the combos' the same.*
   *396 since the landing launch (10 Nov 2026, "The landing launch: one player's landings told apart by the launch —
   built", below; `.cache/debug/launch-census/net2/`): 113, 36, 99 and 148 by these four rows; the combos' the same.*
+  *380 since the shot reflected at birth (10 Nov 2026, "A shot reflected at birth named by its reflector — built",
+  below; `.cache/debug/born-reflect/net/`): 107, 32, 97 and 144 by these four rows; the combos' the same.*
 - *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
 - *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
   post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
@@ -19064,7 +19084,13 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   f8920, 2966 f5322 and 3075 f2319 — the queue moving on two: at 2961 f8920 a back throw's swing landed on the frame the
   throw began, its 54 now going in at the release, and at 3075 f2319 the throw was cut short and never let go, so the
   game never pushes the 54 at all; on the other four the dropped push repeated a release already pushed (no queue
-  difference in `.cache/debug/thrown-nopush/tr/` or `tr2/`). The reading does not reach 158 f7931 or 2941 f7032, the
+  difference in `.cache/debug/thrown-nopush/tr/` or `tr2/`) *(for 446, 1294 and 2966; at 2956 the queue already differs
+  from the swing at f2669 through f3603, f2691 among those frames, so `tr2/` cannot show f2691's own effect, and the
+  trace prints only each player's first differing frame — `tr2/` and `.cache/debug/tb-review/figures-refute/tr3.txt`;
+  that the dropped push at f2691 repeated the release's stands: Popo's field turns to 54 at the release, f2684, the
+  frame the table's 54 goes in, and stays 54 through f2691 (0 through f2683, Nana's pummel's 52 turning hers at f2683;
+  read off the frame cache over f2676-f2691, `.cache/debug/review-br/br7-popo-field.txt`). Corrected at the merge
+  session's check of 35abe78, 10 Nov 2026)*. The reading does not reach 158 f7931 or 2941 f7032, the
   flyer in a damage state below DamageFly on the frame (85, let go on it; 86, hurt on it), where the table still pushes
   Popo's forward throw, 53, under the release's throw state. Checked frame by frame by the merge session's review of
   8092e0c, 10 Nov 2026, its #5, `.cache/debug/tb-review/skeptic-popo8/`.)*
@@ -19562,8 +19588,12 @@ the entries and the KOs share (`landingMoveOf`).
   or two frames before the hit, already the reflector's and never another's, he in 362 or 345 then — 5 of the 15 and the
   cape's (`.cache/debug/launch-review/skeptic-reflect/firstlist.mjs`) — so `handOff` finds no hand-off and the reflector
   step names nothing. Reading the reflector's state at the shot's first listing where it was reflected at birth, as the
-  resolver's `reflectedAtBirth` does, might name the record's 21 or 19 on them; the 22 powershield entries (182, move 1)
-  would still pass. Inferred from the six read, not built, not netted; its cost on right answers unknown.)*
+  resolver's `reflectedAtBirth` does, might name the record's 21 or 19 on them; the ~~22 powershield entries (182, move
+  1)~~ *22 the record names move 1 on — 21 powershields (182, move 1) and one no reflection, the second set's walk 154
+  f5660, a Young Link's own arrow; the 21 measured since by the class census, 154 f5660 read by the merge session's
+  check of 35abe78* would still pass. Inferred from the six read, not built, not netted; its cost on right answers
+  unknown.)* *(Built since, 10 Nov 2026: 7a, "A shot reflected at birth named by its reflector — built". All 16 read the
+  record's move; the 22 stand.)*
 - *Not measured*: the attribution answers, inferred unchanged — the resolver's only change is the helper no rule calls
   and the context's parameter, which defaults to the slot every earlier call reads; npm test and the regression
   comparisons pass. Not timed: the shape test runs on every landing reading, a few comparisons and the table's bookings
@@ -19630,7 +19660,9 @@ the entries and the KOs share (`landingMoveOf`).
     (`process.cpuUsage`) with the wall clock beside it, over 20 doubles games of the second set
     (`.cache/debug/launch-cost/time-launch-cpu.mjs`, `time-precheck-cpu.mjs`). The machine was checked quiet before the
     first two runs (each file's header); the precheck run followed the second within a second, with no fresh check. Each
-    block's load was sampled before it, some 8.3% being the timing process alone; three sampled a busier machine — block
+    block's load was sampled before it, some 8.3% being the timing process alone; three sampled a busier machine *(over
+    15%; two at 14.4% — block 6 of `time-launch-cpu.txt` and block 3 of `time-launch-cpu2.txt` — are under the cut, an
+    unstated one until the merge session's check of 35abe78, 10 Nov 2026)* — block
     2 of `time-launch-cpu.txt` at 59.8% (on/off 1.000), and blocks 3 and 4 of `time-precheck-cpu.txt` at 15.3% and
     31.0%. As first built, the shape test asking the table on every doubles reading, `SDS_NO_LANDING_LAUNCH` on against
     off over 8 blocks: CPU means 0.987, medians 1.049, about 1.04 with each side's two highest runs dropped — at most
@@ -19820,6 +19852,89 @@ them.)*
   combo entries, every one right on both sides, none changed; 13, 14, 13 and 12 KOs, none changed)*):
   nothing moved — wrong punish entries 396 of 798,498 and wrong combo entries 396 of 798,508 on both sides, no entry
   changed, every one of the 68,720 KOs the same, as a change that keeps every booking should give.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A shot reflected at birth named by its reflector — built** (10 Nov 2026, the merge session's call: "Naming a reflected
+shot's entry by its reflector, where the record names his 21 or 19, is the same choice applied to entries. It needs no
+new decision"; the owner's choice of 8 Nov, the reflector's move for a KO, 7a, "The KO move's last cases, built"). The
+reflector step (`reflectorMoveOf`, `src/doublesKnockouts.mjs`) names a reflected shot's landing by the reflector's state
+on the frame the shot came into his hands, found by `handOff` walking back to a listing under another player. A shot
+reflected inside the frame it was made never shows one: `Item_80269F14` hands it over before it is ever listed, so it is
+first listed already his (as the resolver's `reflectedAtBirth` reads it; 2e, "Reflected projectiles"), and the walk ends
+at its first listing with nothing named. The landing launch's review found sixteen such entries (its #11; "The landing
+launch", "What it does not reach").
+- *Built* (`bornListing`, read in `reflectorMoveOf` where `handOff` names nothing; `SDS_NO_REFLECTED_AT_BIRTH_MOVE=1`
+  turns it off): a shot listed as the lander's on k or k-1, his from its first listing, whose kind his character on that
+  frame does not make, came into his hands at that first listing, and is named by his state then — move 1, a
+  powershield's or a catch's, naming nothing, as for a shot handed over later. The kinds' makers off the decomp's
+  It_Kind enum (doldecomp/melee `src/melee/it/forward.h` at 2f8eab8, counted from `It_Kind_Capsule` = 0; Kirby's copies,
+  130-157, Kirby's): this project's own map, `ITEM_KIND_MAKER`, of the items a fighter's own moves make, held articles
+  and props among them (a Blaster, a cape, a bat), which are first listed under their maker and so never read here, a
+  common item's or a Pokemon's naming none; 53, the star a Kirby spits an inhaled item as, his (it_802F295C,
+  it/kinds/it_2F28.c), and 52, the star he loses his copy as, left out (spawned with no parent). The premise — that a
+  shot first listed so came into his hands then — holds for an item a fighter's move makes, and fails for one made by
+  another item, which copies its parent's identity (it_8027B0C4) and is first listed under whoever holds the parent: a
+  PK Fire pillar (67), left out (`ITEM_KIND_MADE_BY_ITEM`; walk 1752's pillar carried the instance its bolt took at its
+  hand-off, 1884, three frames before, `.cache/debug/review-br/f1v/inst.mjs`). A Thunder Jolt's second article (90, 92,
+  148, 150) is kept: stamped from its owner fighter on its spawn frame (it_802B4224 through Item_InitSpawnCommonFields),
+  so his state then is the record's — inferred from the decomp, no such row censused. And a climber's reflection is a
+  powershield, whose move is 1, while Popo's post stands for Nana's here: where the lander has a Nana on the frame the
+  item came into his hands, the step stands aside for it, by the hand-off path and this one alike
+  (`SDS_NO_REFLECTOR_NANA_ASIDE=1` turns it off; inferred from the move list). The resolver's `reflectedAtBirth` reads
+  only the needle and the lasers, and only in a Reflector or GuardReflect (`reflectorMultiplier`'s 360-368 and 182).
+  These four the reading's review found (10 Nov 2026, a code and a record lens with skeptics,
+  `.cache/debug/review-br/`).
+- *Not read*: a shot whose spawn record names the lander that came back to him through a later hand-off — his own shot
+  sent back, or one he reflected at birth reflected again and back — which `handOff` finds but the maker split leaves to
+  `bornAt` alone, so it names nothing and falls to the field or the table and the maker's move. Inferred from the code
+  at the review, unmeasured; 0 such owner sequences over 18 native-record games with a Fox or Falco on each team
+  (`.cache/debug/review-br/aba.mjs`, `aba2.mjs`), and the record's instance at the last reflection inferred from
+  `Item_80269F14`, not measured.
+- *Censused before it was built* (`.cache/debug/born-reflect/census.mjs` over every doubles game with a record, on
+  575a818, into `full/`, every row in `rows.jsonl`; its test looser than `bornListing`'s — the first listing's owner
+  alone, Kirby's copies taken to 160, a 2,000-frame walk — and every one of its 42 hits meets `bornListing`'s own
+  conditions, by the review's probe, `.cache/debug/review-br/f6-probe.mjs`): the whole class — every punish entry, combo
+  entry and KO whose attacker had a shot land on the victim, by the table's booking (`landedItems`), first listed
+  already his and of a kind his character does not make. 42 punish entries, the same 42 combos and no KO:
+  - 18 in a reflector whose move names one — a Fox's or a Falco's Reflector (362, 367; 21) on 16, a Mario's cape (345,
+    346; 19) on 2 — 16 wrong today and the reflector's move the record's, and 2 right either way (walk 824 f12216, the
+    cape's 19; walk 1632 f59, the Reflector's 21, the reading naming them already); the shots 10 Falco lasers (55) and 8
+    Sheik needles (79);
+  - 24 in GuardReflect (182), a powershield, its move 1, each wrong today, the record naming move 1: the reading names
+    nothing on them, and they stand — the powershield class, whose chip is the owner's open question, kept out. The
+    shots 20 Falco lasers (55), 2 Sheik needles (79), and 2 landings of one PK Fire pillar (67), walk 1752 f5166 and
+    f5231 (spawn 42), never itself reflected: first listed under the Fox at f5153, made where his bolt (66, spawn 41)
+    landed, his powershield having sent the bolt back at f5150, he entering 182 on that frame — the bolt's DmgDealt
+    makes the pillar under the bolt's owner then (it_2725_Logic23_DmgDealt calling itNesspkfirepillar_802AA494 with
+    ip->owner, it/kinds/itnesspkfire.c at 2f8eab8; read by this reading's review, `.cache/debug/review-br/pillar.mjs`).
+    So 22 of the 24, and 40 of the 42, are shots reflected at birth; the pillar is left out of the reading since.
+
+  Against the landing launch's 38 (`rows3.jsonl`, "none fits", "wrong"): the 15 the record names 21 and the one it names
+  19 are 16 of the 18; of the 22 it names move 1, 21 are among the 24 powershields, and the second set's walk 154 f5660
+  is none of these — a Young Link's own arrow, first listed his in 347 and never another's, the record's move 1 his
+  Landing's instance (read by the merge session's check of 35abe78, 10 Nov 2026; here, not a born-reflected shot by the
+  census). The 24's other three are walk 1752 f5166 and f5231 and walk 4676 f5447, outside the launch's shape.
+- *Netted* (`final-net-born.mjs`, off then on in one process, over all 5,620 doubles games with a record, into `net/`):
+  wrong punish entries 396 → 380 of 798,498 and wrong combo entries 396 → 380 of 798,508 — the 16 the census named, none
+  broken — every one of the 68,720 KOs the same. The 16, punish and combo alike, each from the maker's 18 (walk 2576
+  f4643's down-throw 56) to the reflector's move: the second set's walks 129 f8716, 132 f2257, 290 f8965 (21) and 239
+  f104 (the cape's 19); the main collection's native-record walks 1931 f36, 2029 f310, 2425 f2111, 2576 f4643, 2733
+  f3824 and 2816 f421, and through their sidecars walks 392 f130, 747 f1707, 4050 f4798, 4345 f791, 4586 f10012 and 4875
+  f9094 (21 each). Re-netted on the final code, with the review's three changes — the pillar left out, the spit star
+  mapped, the Nana stand-aside (into `net2/`): the same, entry for entry. The Nana stand-aside netted alone,
+  `SDS_NO_REFLECTOR_NANA_ASIDE` off then on over all 115 Ice Climbers doubles games (`final-net-nana.mjs`, one game a
+  process, into `net-nana/`): nothing moved, 7 wrong punish and 7 wrong combo entries of 16,658 each side, every one of
+  the 1,416 KOs the same.
+- *The same-character case*, which the kind test cannot see — a Fox reflecting another Fox's laser at its birth, a
+  Falco a Falco's — censused beside it (`census-same.mjs` into `same/`, `rows-same.jsonl`): a shot of the lander's own
+  character's kind first listed while he stood, then or the frame before, in a reflecting state (a Fox's or Falco's down
+  special, 360-368; a Mario's or Dr. Mario's cape, 345-346; GuardReflect, 182). 4 punish entries, the same 4 combos and
+  2 KOs, none of them a reflection: a Mario's own cape (item 83, its hitbox his) on 2 entries and the 2 KOs, and a
+  climbers' Blizzard (107) listed as Popo powershielded on 2 — each right today and untouched by the reading. So no
+  same-character reflection at birth shows over the 5,620 games; not built.
+- *Not measured*: the attribution answers, unchanged by construction — the reading is the entries' and the KOs' alone,
+  in `src/doublesKnockouts.mjs`, which no attribution rule reads.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
