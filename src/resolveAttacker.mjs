@@ -2347,13 +2347,27 @@ const ITEM_SIGNATURE_RADIUS = 20;
 const SAMUS_BOMB_ITEM = 93;
 const SAMUS_BOMB_EXPLODING = 3;
 const SAMUS_BOMB_HITBOX_FRAMES = 18;
+// bomb-clear-17 (11 Nov 2026; OUTSTANDING.md 7a, "The resolver's Samus bomb window, 17 -- built";
+// SDS_NO_BOMB_CLEAR_17=1 restores 18 here and in src/staleMoves.mjs alike): the explosion's hitbox is out at ages 0-16
+// of state 3, not 0-17 -- its script runs create, wait 12, size, wait 3, size, wait 3, clear, its first command at the
+// state's entry, and it_802799E4 subtracts the step before it runs, so the clear runs in age 17's Anim (read off the
+// disc and doldecomp/melee 2f8eab8 by the (c) five's reader and its refuter; "cleared on frame 18" above read the
+// clear's wait count as its age). Measured over the 246 Samus doubles games with a record: 356 landings the record
+// names to a bomb in state 3 the frame before, at ages 1-16, none at 17
+// (.cache/debug/c-five/samus-bomb/census-age.txt). Read here only by the item signature's bombStill: over every
+// four-player Samus game, 43 hurt frames in 36 games had a bomb exactly 17 frames into its explosion (3 of them within
+// ITEM_SIGNATURE_RADIUS), and those 36 games re-scored at 18 and at 17 moved no answer -- 3,163 hits against their
+// record, 4,513 against the sidecars, 4,442 against lastHitBy, 99 off its gate (.cache/debug/bomb18/: census.mjs, rs/).
+// The game's reading at no measured change.
+const samusBombWindow = () => (process.env.SDS_NO_BOMB_CLEAR_17 === "1" ? SAMUS_BOMB_HITBOX_FRAMES : 17);
 function samusBombExplosionOut(frames, frameNumber, item) {
+  const window = samusBombWindow();
   let entry = frameNumber;
-  for (let f = frameNumber - 1; f >= frameNumber - SAMUS_BOMB_HITBOX_FRAMES; f--) {
+  for (let f = frameNumber - 1; f >= frameNumber - window; f--) {
     if (!(frames[f]?.items ?? []).some((it) => it.spawnId === item.spawnId && it.state === SAMUS_BOMB_EXPLODING)) break;
     entry = f;
   }
-  return frameNumber - entry < SAMUS_BOMB_HITBOX_FRAMES;
+  return frameNumber - entry < window;
 }
 // A Sheik's Vanish explosion that landed on nobody. Its one hitbox is 12, size 10.16, fire, on bone 0 at the item's
 // root, cleared on frame 14 (read off the disc: scripts/read-item-scripts.mjs PlSk.dat 2:1, article 2 being

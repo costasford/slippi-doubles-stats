@@ -237,6 +237,10 @@
 > combo entries are wrong — 4775 f196, 2729 f5832 and 2843 f5157 right, none broken, every KO the same. 1642 f497 read,
 > not built; and the phantom branch's whole hits taken for halves recorded ("The phantom branch takes whole hits on a
 > frozen victim for halves — read, not built").*
+>
+> *And the resolver's Samus bomb window since (11 Nov 2026; 7a, "The resolver's Samus bomb window, 17 — built"): the
+> resolver reads a bomb's explosion as out at ages 0-16, as the table does, under the same `SDS_NO_BOMB_CLEAR_17=1`;
+> over the 36 games where 17 against 18 can decide, no answer moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20595,7 +20599,8 @@ single-case fit is recorded as read").
   reader measured: the rehit alone picks an explosion aged 17 at main walks 299 f9295 and 3117 f5556, the record naming
   another instance; the window alone changes nothing (`.cache/debug/c-five/samus-bomb/``reach-rehit-w17.txt`,
   `reach-w17.txt`). *Not built*: 299 f9294, where the pick takes a bomb still falling, sp129, over sp128's re-landing;
-  and the resolver's own 18 (`samusBombExplosionOut`), which stands until an arm is run on it.
+  and the resolver's own 18 (`samusBombExplosionOut`), which stands until an arm is run on it. *(Built since, 11 Nov
+  2026: the resolver reads 17 too, no answer moving — "The resolver's Samus bomb window, 17 — built", below.)*
 - *Traced* (`.cache/debug/c-five/bomb-build/``trace.mjs`, the table off — both switches set — and on over every
   four-player Samus game, the main collection's 243 and the second set's 4; into `tr/`): two bookings moved, both wrong
   to right by the record and both by the rehit alone — 1157 f3116, 8 to 21, and 1163 (20230108T114556) f523, 1 to 21;
@@ -20712,6 +20717,29 @@ the branch, not in the entries"; read by the workflow wf_0bc63024-5a1's branch l
   frames the right label, not a change in accuracy — understanding, which is the goal, but at no measured gain and with
   the catch releases wanting the release branch rather than the arithmetic. Recorded, not built, at the merge session's
   word. Section 2's "A full hit cancels a phantom's half" is annotated where it stands.
+
+**The resolver's Samus bomb window, 17 — built** (11 Nov 2026, the merge session's order: "The resolver's own Samus bomb
+18, as queued. It touches attribution, so: census the frames where 17 against 18 decides, re-score those games, and do a
+full arm only if wide").
+- *The window.* `samusBombExplosionOut` in `src/resolveAttacker.mjs` took a Samus bomb's explosion as out at ages 0-17
+  of state 3, its comment reading the script's clear "on frame 18". The clear runs in age 17's Anim — the script's waits
+  12, 3 and 3 put it at 18, and `it_802799E4` subtracts the step before it runs — so the hitbox is out at ages 0-16, the
+  fact the stale table took in "A Samus bomb's explosion lands again sixteen frames on — built"'s window, read off the
+  disc and doldecomp/melee 2f8eab8 by the (c) five's reader and its refuter, and measured: 356 landings the record names
+  to a bomb in state 3 the frame before, at ages 1-16, none at 17. *Built*: the resolver reads the same 17
+  (`samusBombWindow`), `SDS_NO_BOMB_CLEAR_17=1` restoring 18 in the table and the resolver alike — one switch for one
+  fact.
+- *Where it decides* (`.cache/debug/bomb18/``census.mjs`): the window is read only by the item signature's `bombStill`,
+  so 17 against 18 can decide only where a fighter is hurt beside a bomb exactly 17 frames into its explosion. Over
+  every four-player Samus game of both collections, 247: 43 such frames in 36 games, all of the main collection, 3 of
+  them within `ITEM_SIGNATURE_RADIUS` (20) of the hurt fighter — main walks 912 f10130, 3117 f5556 and 4436 f8597.
+- *Re-scored*, the 36 games at 18 and at 17 by absolute path, the table at 17 on both sides (a temporary switch, since
+  deleted; `.cache/debug/bomb18/``rescore.sh` into `rs/`): no answer moved — 3,163 hits against their own record, 4,513
+  against the sidecars, 4,442 against `lastHitBy` and 99 off its gate. No entry or KO can move where no answer does (a
+  native game's answers come from the record on the page, and the window is read nowhere else), so no net was run, and
+  36 games is not wide: no full arm. The game's reading at no measured change.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 

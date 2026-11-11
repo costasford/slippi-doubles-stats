@@ -1418,8 +1418,8 @@ const SAMUS_BOMB_ITEM = 93;
 const SAMUS_BOMB_EXPLODING = 3;
 const SAMUS_BOMB_HITBOX_FRAMES = 18;
 // bomb-rehit and bomb-clear-17 (11 Nov 2026, the (c) five's 1157 f3116; OUTSTANDING.md 7a, "The (c) five, read: two
-// builds and a record"; SDS_NO_BOMB_REHIT=1 and SDS_NO_BOMB_CLEAR_17=1 turn them off). The explosion's hitbox
-// (PlSs.dat article 0, description 1, word5 0x10C45000) carries x40_b4 16 with x41_b5 set, the touch's (description 0,
+// builds and a record"; SDS_NO_BOMB_REHIT=1 and SDS_NO_BOMB_CLEAR_17=1 turn them off). The explosion's hitbox (PlSs.dat
+// article 0, description 1, word5 0x10C45000) carries x40_b4 16 with x41_b5 set, the touch's (description 0,
 // 0x1015D000) x41_b5 clear; ftColl_80077C60 passes mode 5 to it_8026FAC4 where x41_b5 is set, else 0, lbColl_80008688
 // gives the victim's hit-list entry a timer of x40_b4 in mode 5 and 0 otherwise, and lbColl_80008A5C, run from
 // it_8027146C in Item_80269B60 at proc priority 11, counts it down and frees the entry at 0, a 0 never freed -- before
@@ -1433,7 +1433,8 @@ const SAMUS_BOMB_HITBOX_FRAMES = 18;
 // (main walks 299 f9294, 1157 f3116, 1163 f523). Built together: the rehit alone picks an explosion aged 17 at 299
 // f9295 and 3117 f5556, the record naming another instance; the window alone changes nothing (reach-rehit-w17.txt,
 // reach-w17.txt). Not built: 299 f9294, where the pick takes a bomb still falling, sp129, over sp128's re-landing. The
-// resolver's own 18 (resolveAttacker.mjs's samusBombExplosionOut) stands until an arm is run on it.
+// resolver's own 18 (resolveAttacker.mjs's samusBombExplosionOut) stood until an arm was run on it; it reads 17 too
+// since.
 const SAMUS_BOMB_REHIT_FRAMES = 16;
 const bombRehit = () => process.env.SDS_NO_BOMB_REHIT !== "1";
 const samusBombWindow = () => (process.env.SDS_NO_BOMB_CLEAR_17 === "1" ? SAMUS_BOMB_HITBOX_FRAMES : 17);
