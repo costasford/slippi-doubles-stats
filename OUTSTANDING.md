@@ -152,6 +152,20 @@
 > the resolver's launch test, `SDS_NO_LANDING_LAUNCH=1` turning it off. Censused
 > first, then netted over all 5,620 games: 396 of 798,498 punish entries and 396 of 798,508 combo entries are wrong, from
 > 400, none broken; every KO the same.*
+>
+> *And a thrown fighter's own hitbox since (10 Nov 2026; 7a, "A thrown fighter's own hitbox books and pushes nothing — built"): a thrown body's 6 or a back throw's swing's 8
+> landing whole on a fighter is booked as before and pushes nothing into the thrower's queue — read off the decomp,
+> `ftColl_80076ED8` pushing for the thrown fighter, whose attack id is 1, and only the damage log taking the thrower —
+> `SDS_NO_THROWN_BODY_NO_PUSH=1` turning it off. Censused first; the census's own count of the frames it would move
+> was an inference the trace overturned (130 players' queues, not 6), and the build's review added a holder's shared
+> freeze to what is no landing of the thrower's own.*
+> - *Attribution* (off against on over the 130 games whose queues moved, and the four the review's pass reached):
+>   nothing turned wrong or open in any scored set; nine hits moved from move timing onto exact damage, the same player
+>   each.
+> - *The table against the game's damage*: 110,014 of 110,450 native-record hits, from 110,011; three misses gone,
+>   none new.
+> - *The entries*: 396 of 798,498 punish entries and 396 of 798,508 combo entries are wrong, unchanged; every KO the
+>   same.
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -19131,7 +19145,7 @@ record is in the comment where it would have lived.
   built are unchanged. *(At 2956 f2669 and 3066 f6059 the landing is a thrown fighter's own hitbox — the Fox's swing, the
   Jigglypuff's body — which the game pushes under the thrown fighter's id 1, so nothing: the new booking is the record's
   move, right for the entries, but neither it nor the old one is the game's push. "A thrown fighter's own hitbox pushes
-  nothing", below; the merge's review of 4b55e77.)*
+  nothing", below; the merge's review of 4b55e77.)* *(Not pushed since, the booking kept: 7a, "A thrown fighter's own hitbox books and pushes nothing — built".)*
 - *The table's pushes over the 115 Ice Climbers games of the two collections* (`variant-trace2.mjs` into `vt-ic2.txt`,
   each changed push graded against the record's move by `check-pushes.mjs` into `check-ic2.txt`): 77 pushes changed, 55
   to the record's move (52 from another move, 3 from none), 18 the record's either way, 4 unscored and none away from the
@@ -19208,7 +19222,9 @@ record is in the comment where it would have lived.
     of the climbers landing before both age out (the review's `.cache/debug/oneoffs-review/skeptic-decomp-swing/
     queue-2956.txt` and `queue-2956-long.txt`). At 3066 the new 56 is a repeat of the release's at f6057 and drops (the
     review's reading). The
-    bookings, which the entries read, are right on both.
+    bookings, which the entries read, are right on both. *(Neither is pushed since, 10 Nov 2026: 7a, "A thrown fighter's own hitbox books and pushes nothing — built", through its
+    shared-freeze pass. At 2956 the 54 goes in at the release, f2684, after Nana's pummel's 52 at f2683, the game's
+    order; at 3066 nothing moves, the 56 being the release's repeat.)*
   - *For any reading that books a thrown body's landing to its thrower*: the table has no case for one. Such a landing
     goes through the general branches under the victim's `lastHitBy`, the thrower (or `resolveBroken`'s answer where it
     reads 6), so whatever a branch pushes there the game did not. Counted over every game of both collections
@@ -19218,7 +19234,12 @@ record is in the comment where it would have lived.
     check of b7626b9, below)* — the table books the thrower's throw move on
     3,529, another move of the thrower's on 568, move 1 on 124 and nothing on 26. The throw-move bookings are the
     record's move for the entries and, where the push is the release's own instance, a repeat the queue drops — the
-    instance is not in the bookings, so not read. ~~The 568 are pushes into the thrower's queue the game did not make, each
+    instance is not in the bookings, so not read. *(Not so for a back throw's swing, the build's trace found, 10 Nov
+    2026: ThrownB's 8 lands from the frame the throw begins, before it lets go, so the table's push of the 54 came first
+    and the release's was the repeat, the queue differing from the game's between the two — in 124 games, counted one
+    per game as each player's first differing frame (`.cache/debug/thrown-nopush/tr/`), every one equal again by the
+    game's last hurt frame; in five the throw is cut short before it lets go, so there is no release to repeat it and
+    the game never pushes the 54 at all. 7a, "A thrown fighter's own hitbox books and pushes nothing — built", its trace. Since that build the push is not made.)* ~~The 568 are pushes into the thrower's queue the game did not make, each
     one entry too many until it ages out; how many touch a factor is not read.~~ *Not established, and not so in the
     three read (the check of b7626b9, 10 Nov 2026). The signature takes any fighter in states 75-91 whose own field turns
     to 1, and as "thrower" whoever that fighter's `lastHitBy` names, or a fighter throwing on k-1 or k. So it also takes
@@ -19241,7 +19262,12 @@ record is in the comment where it would have lived.
     Kong's 271-274 by a thrower whose release has run, through its DamageFly flight, as `resolveViaThrownBody` reads it,
     or the thrown-back swing — and must never drop a push whose lander's own field turns to that move on the frame. The
     check of b7626b9; the merge session has since decided to build it, after the launch reading, on an exact signature,
-    re-censused first.)*
+    re-censused first.)* *(Built since, 10 Nov 2026, on that exact signature, the booking kept as it is and the push dropped: 7a,
+    "A thrown fighter's own hitbox books and pushes nothing — built". Under the exact signature the table books another move
+    on six landings, each the thrower's next move, pushed where the game pushed nothing; the 568 were not read one by one. And in 124 games a throw-move
+    booking was a push made early, a back throw's swing landing before its release (five of them throws cut short,
+    never let go): that section's trace. Both of the landings this finding was raised for, walk 2956 f2669 and 3066
+    f6059, are reached through the build's shared-freeze pass, added at its review.)*
 - *Made the defaults.* Each experiment became its `SDS_NO_*` switch. Re-run with no experiment named over the 17 game
   runs t4 moved (`.cache/debug/oneoffs/run-defaults.mjs` into `runs/defaults/`, compared with t4 by `defaults-vs-t4.mjs`),
   the defaults gave every answer as t4 did (`defaults-vs-t4.txt`, 0 differing); that run predates captured-cut's
@@ -19437,6 +19463,125 @@ the entries and the KOs share (`landingMoveOf`).
   on k, which the reading builds already; the launch test only where the shape holds, on 840 of 1,667,792 entries and
   KOs on the reviewed build (413 punish entries, 413 combo entries and 14 KOs, of 801,029 punish and 801,039 combo
   entries and 65,724 KOs with a killer and a killing hit, the census walked; 830 on the first).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A thrown fighter's own hitbox books and pushes nothing — built** (10 Nov 2026, the merge session's call on the
+merge review of 4b55e77, its finding 5, "A thrown fighter's own hitbox pushes nothing", above: "build it ... Make the
+signature exact before building ... Re-census before building"). The decomp's reading, re-read for that review at
+doldecomp/melee master 2f8eab8: `ftColl_80076ED8` freezes the fighter whose hitbox landed, `fp0`, and calls
+`ftColl_8007891C(fp0->gobj, ...)`, so the push (`plStale_UpdateStaleMovesFromFighter`) and the field's write
+(`ftColl_80076444`) read `fp0`'s own attack id and instance — 1 in a thrown or damage state, which `plStale` skips —
+and only the damage log takes the thrower, `x1064_thrownHitbox.x134.owner`, which becomes the record and `lastHitBy`.
+So a thrown body's (DamageFly's hitbox 0, a 6) or a back throw's swing's (ThrownB's subaction 263, an 8, six
+throwers) whole landing pushes nothing into the thrower's queue. A tip of either goes the other way: it is tip-logged
+under the thrower, and its half is pushed into his queue under his move and instance as they stand when it lands
+(`ftColl_8007AB80` into `dmg.x1894`, then `ftColl_8007BE3C` into `ftColl_8007891C`) — the stale table's phantom
+branch's reading (phantom-push-live-move). That is read off the decomp at 2f8eab8 by the build's review, not measured;
+the signature cannot take a half, which is 3 or 4 unheld and does not turn the flyer's field. The table had no case
+for the whole landing.
+- *Built* (`src/staleMoves.mjs`, `thrownBodyLanding` and `thrownBy`, read in `landHits` once the attacker is settled
+  and the holder's shared freezes are read; `SDS_NO_THROWN_BODY_NO_PUSH=1` turns it off): every branch books the
+  landing as it did, and the iteration's pushes are marked to stay off the queue. The signature, every test asked:
+  the victim took the body's or the swing's figure alone, 6 or 8, halved where held or thrown on the frame before; a
+  flyer, not the victim and not the thrower's, in DamageFly (87-91), Thrown (239-242) or cargo-thrown (271-274) on the
+  frame, whose own field turned to 1 on it, or, at 1 already, who froze afresh unhurt — a write of 1 over 1 shows no
+  turn (`ftColl_800763C0`); *measured* over 192 of the census's 194 such landings (`.cache/debug/review-tb/
+  r8-flight.mjs`), 161 follow an earlier landing of the same flight and 31 are a flight's first, the field at 1 since
+  a landing 33 to 1,545 frames before (walk 12 f3757); holding nobody on the frame before (`heldSomebody`: never a
+  holder hit while he holds); within 30 of the victim (`THROWN_COLLISION_RADIUS`); thrown by the attacker the table
+  settled, by `throwerOf`'s walk back or a Thrown state on the frame paired with his throw (a throw begun inside the
+  frame: walk 2956 f2669 and walk 26 f2316); and the thrower showing no landing of his own — neither slot's field nor
+  count moving, neither frozen afresh unhurt outside a holder's shared freeze with the fighter it holds or throws
+  (`sharedFreezeIn`, T2's and nana-holder-shared's own reading, its throw case read whatever holder-shared-throw's
+  switch says). *(The shared-freeze pass was added at the build's review, 10 Nov 2026: without it the last test read a
+  climber's shared freeze as a landing of the thrower's own, and the build reached neither landing finding 5 was raised
+  for, walk 2956 f2669 and 3066 f6059, nor walk 1301 f2949 and 2964 f3622.)*
+- *Censused before it was built*, over all 5,654 games of both collections (`.cache/debug/thrown-nopush/census.mjs`
+  into `out/`), counted afresh from a first test of its own, wider than the review's census. That census
+  (`.cache/debug/review-f/thrownpush.mjs`, 4,247) counted per flyer and victim, a flyer in a thrown or damage state on
+  k-1 or k tied to its thrower by its `lastHitBy` or a throw on k-1 or k; this counts per victim, takes a flyer in any
+  state, the freeze sign as well as the turn, and any player the victim's `lastHitBy` names, or where it names nobody
+  the flyer's thrower, the flyer tied to that player only at the fourth test. So 4,247 bounded neither this population
+  nor the signature (crossed victim by victim over the second set, `.cache/debug/review-tb/cross.mjs`: 250 of the
+  274 at the first test are in the review's 252, 20 of the other 24 by the freeze sign alone). The census asked the
+  last test with no shared-freeze pass.
+
+  | test | victims |
+  |---|---|
+  | hurt as a flyer's field turned to 1, or it froze unhurt at 1; `lastHitBy` naming another player, or naming nobody where the flyer's thrower is found | 4,606 |
+  | the flyer in DamageFly, a Thrown or a cargo-thrown state | 4,006 |
+  | holding nobody on the frame before | 3,754 |
+  | thrown by that player | 3,703 |
+  | the figure alone | 3,645 |
+  | within reach | 3,645 |
+  | the thrower showing no landing of his own | 2,746 |
+
+  The last test leaves 899. Of the 240 the census printed, 232 are the throw's release frame, the thrower's field
+  turning to the throw as the release lands, whose push the release makes anyway; 6 the thrower's count moving alone;
+  and 2 a holder's shared freeze, walk 1301 f2949 and 3066 f6059, which the build's pass takes (`stopF.mjs`,
+  `.cache/debug/review-tb/stopF2.mjs`). Of the 2,746, the table books the throw move on 2,581, move 1 on 157, another
+  move on 6 and nothing on 2. Where a record speaks, the booking names its move on 2,730 of 2,734 (and two more book
+  nothing where it names none). The record names the throw on 2,568, and on 168 the thrower's own move on the frame:
+  move 1 on 162 — the table booking move 1 on 156, nothing on 2 and the throw on 4, those 4 the landings where the
+  booking and the record disagree (one each in shards m0 and m1, two in m4; not located, the census's classes counted
+  and not printed) — and on 6 the move he was in, each booked as the record names it: walk 352 f5027 (21), 1973 f4203
+  (10), 2955 f470 (16), 3149 f5877 (16), 4056 f1083 (16) and the second set's 53 f2090 (14). *Measured*: the record
+  names the thrower's attack instance as it stands when the body lands, not his throw's. So the booking stands as it
+  is, on 2,730 of 2,734, and only the push goes. (The merge session's first form booked the throw move, read off this
+  project's own wording in the review's answers, "the record's move"; the census does not bear that out past the
+  throw, and the session ruled for the booking as it is.)
+- *What the census's count got wrong, and the trace* (`trace.mjs`, every game's table built off and on, each player's
+  queue after every frame somebody was hurt and every fighter's bookings on it compared, into `tr/`). The census's
+  classes said the table would move on the 6 alone, on the reading that a booked throw move is a repeat of the
+  release's push, which the queue drops. *That was an inference, and the trace overturned it*: the reading fires on
+  2,746 frames, the bookings are the same on every hurt frame of every game, and 130 players' queues move, one each in
+  130 games — 124 a back throw's 54 and the 6. A back throw's swing lands from the frame the throw begins, before the
+  throw lets go. Of the 124 (`.cache/debug/review-tb/q54b.mjs`), 119 the release repeated — 107 let go from the throw,
+  12 on the frame the thrower was hit, his field turning to 54 there — so the old table pushed the 54 at the swing and
+  the release repeated it, where on the 54 goes in at the release, as the game does it; and 5 were cut short before
+  they let go, the thrower knocked loose with his field standing, where the game never pushes the 54 at all. Every one
+  converges, equal again by the game's last hurt frame (`tr/span-*.txt`, `trace2.mjs`): 96 differ on one hurt frame,
+  22 on two, 3 on three and 9 on 6 to 32. The five cut short, the first two read frame by frame here and the other
+  three by the build's review (`.cache/debug/review-c/dumpf.mjs`):
+  - walk 3075 f2319-2323: a Popo's back throw swings the Fox into the Jigglypuff for 8.00, the Fox's field 15 to 1;
+    four frames on Nana's down smash (state 64, her field 7 to 12, frozen 7) takes the Fox out of ThrownB for 6.00
+    held, Popo knocked loose unhurt into state 78, his field standing at 52;
+  - walk 4963 f7904: a Mario's back throw swings the Jigglypuff into the Captain Falcon for 8.00, her field 14 to 1, as
+    the Falcon's hit takes the Mario out of ThrowB at counter 30 (5.00 to 23.00) and the Jigglypuff into DamageFly,
+    the Mario's field standing at 52;
+  - walk 837 f6291: a Mario's ThrowB at counter 36.67 of its 44, knocked unhurt into state 78, field 52 standing, as
+    the Jigglypuff's forward smash takes the Peach for 8.50 and the Peach's swing takes the Jigglypuff for 8.00;
+  - walk 2138: the swing at f8035 takes the Samus for 8.00; at f8052 the Dr. Mario at 36.67 of 44 goes to 78 unhurt,
+    field 16 standing;
+  - walk 4465: the swing at f1107, on the frame the throw begins; at f1119 the Mario at 10 of 44 goes to 78 unhurt,
+    field 17 standing.
+
+  With the shared-freeze pass the trace was run again (`tr2/`): the reading fires on 2,750 frames, the four more
+  being walks 1301 f2949, 2956 f2669, 2964 f3622 and 3066 f6059; the bookings are again the same everywhere; two more
+  players' queues move, P2's in 1301 and in 2956 (2964's lies inside a span its thrower had already, and 3066's push
+  was a repeat of the release's at f6057). At 2956 the 54 now goes in at the release, f2684, after Nana's pummel's 52
+  at f2683, the game's order (the build's review). No native-record game is newly touched.
+- *Re-scored*, every one of the 130 games off and on by absolute path from the worktree, on 2ec7337 with the build
+  (`rescore.sh` into `rs/`): against the native record 2,750 hits, the `--records` run 20,983 (632 of them past a
+  sidecar's first difference and scored against `lastHitBy`, counted by the build's review off `rs/on-rec`),
+  `lastHitBy` 20,668 and off its gate 522, the second set's record 1,893. Nothing turned wrong or open. Nine hits
+  moved from move timing onto exact damage, the same player each: walk 1973 f4630, f4977 and f5346 (native record);
+  walks 352 f6035 and 4056 f1131 and f1477 (each against the sidecar and `lastHitBy` alike), and 4963 f7967 and f7972,
+  past that game's sidecar's first difference, scored against `lastHitBy` in both harnesses; the second set's 53
+  f3052 — all in games where the old table carried a push the game did not make. The four games the shared-freeze pass
+  reached, on the final build (`rescore2.sh` into `rs2/`): 690 hits against their sidecars, 685 against `lastHitBy`
+  and 8 off its gate, none changed.
+- *The table against the game's damage* (the uncapped `psm-all.mjs` off and on over the native-record games, into
+  `psm-all/`, on 2ec7337 with the build before the shared-freeze pass, which touches no native-record game): the
+  factor gives the game's damage on 110,014 of 110,450 native-record hits, from 110,011 — three misses gone, none new:
+  walk 1973 f4630 and f5346, a Ganondorf's forward aerial (state 66, move 14, a 17) at 0.94 and 0.93 where the old
+  table, the 10 it pushed at the body's landing in its queue, held 0.96 and 0.94; and the second set's 53 f3052, a
+  Mr. Game & Watch's 16 at 1 where it held 0.96.
+- *The entries and the KOs* (`final-net-tb.mjs`, off then on in one process, over all 5,620 doubles games with a
+  record, into `net/`, on the build before the pass; and over the four games the pass reached on the final build):
+  nothing moved — wrong punish entries 396 of 798,498 and wrong combo entries 396 of 798,508 on both sides, no entry
+  changed, every one of the 68,720 KOs the same, as a change that keeps every booking should give.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

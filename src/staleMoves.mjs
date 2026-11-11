@@ -966,6 +966,138 @@ const heldSomebody = (post) =>
     inRange(post.actionStateId, THROWING) ||
     inRange(post.actionStateId, CARGO_THROWING) ||
     (post.stateFlags != null && (flagByte(post.stateFlags, 3) & 0x04) !== 0));
+// thrown-body-no-push (thrownBodyNoPush; SDS_NO_THROWN_BODY_NO_PUSH=1 turns it off; the merge session's call on the
+// merge review of 4b55e77, its finding 5, 10 Nov 2026): a thrown fighter's own hitbox -- a thrown body, DamageFly's
+// hitbox 0 of 6, or a back throw's swing, ThrownB's 8 (subaction 263, six throwers; resolveAttacker's swungFromHold) --
+// landing whole on a fighter is booked as the table books it and pushes nothing. ftColl_80076ED8 freezes the fighter
+// whose hitbox landed and calls ftColl_8007891C(fp0->gobj, ...), fp0 that thrown fighter, so the push and the field's
+// write are his own, under his attack id, 1, which plStale skips; only the damage log goes to the thrower,
+// x1064_thrownHitbox.x134.owner (doldecomp/melee master 2f8eab8). The record and lastHitBy name the thrower, and the
+// thrower's queue takes nothing. That is the whole landing's branch. A tip of the same hitbox (coll_distance under
+// ftCommonData x7A8) takes the other, and is the thrower's: ftColl_80076ED8 tip-logs it under the owner and pushes
+// nothing then, ftColl_8007AB80 stores the owner as dmg.x1894, and as the victim's dmg.x189C counts out
+// ftColl_8007BE3C hands him to ftColl_8007891C, which pushes his attack id and instance as they stand at the half's
+// landing -- the phantom branch below books and pushes that half at his live move (phantom-push-live-move). Read off the
+// decomp at 2f8eab8 (the build's review, 10 Nov 2026), not measured. The signature cannot take a half: an unheld
+// victim's half is 3 or 4, and the flyer's field does not turn on it. The table had no case for the whole landing: it
+// went through the general branches under the victim's lastHitBy, the thrower, and the melee branch pushed his state.
+// The signature (thrownBodyLanding), every test of it asked: the victim took the body's or the swing's figure alone,
+// 6 or 8, halved where held or thrown on the frame before (resolveViaThrownBody's held); a flyer -- not the victim, not
+// the thrower's -- in DamageFly (87-91), Thrown (239-242) or cargo-thrown (271-274) on the frame, whose own
+// lastAttackLanded turned to 1 on it, or, standing at 1 already, who froze afresh unhurt (a write of 1 over 1 shows no
+// turn: ftColl_800763C0. Measured over 192 of the census's 194 such landings, .cache/debug/review-tb/r8-flight.mjs: 161
+// follow an earlier landing of the same flight, and 31 are a flight's first, the field at 1 since a landing 33 to
+// 1,545 frames before, walk 12 f3757 one); holding nobody on the frame before (never a holder hit while he holds:
+// heldSomebody); within 30 of the victim (resolveAttacker's THROWN_COLLISION_RADIUS); thrown by the attacker the table
+// settled -- throwerOf's walk back from the frame before through the damage states to the Thrown state paired with his
+// throw, or the flyer in a Thrown state on the frame paired with his throw on it or the frame before (a throw begun
+// inside the frame: walk 2956 f2669, the Fox's swing, and walk 26 f2316); and the thrower showing no landing of his
+// own on the frame -- neither slot's field nor count moving, neither frozen afresh unhurt outside a holder's shared
+// freeze with the fighter it holds or throws (sharedFreezeIn, in landHits) -- so a landing of his own beside the body
+// keeps its push.
+// Censused before it was built over every game of both collections, 5,654 (.cache/debug/thrown-nopush/census.mjs into
+// out/), counted afresh from a first test of its own, wider than the merge review's census (review-f's thrownpush.mjs,
+// 4,247, per flyer and victim; it bounded neither this population nor the signature): 4,606 victims hurt on a frame a
+// flyer's field turned to 1 or it froze unhurt at 1, lastHitBy naming another player or, naming nobody, the flyer's
+// thrower found; 4,006 with the flyer in DamageFly, a Thrown or a cargo-thrown state; 3,754 holding nobody; 3,703
+// thrown by that player; 3,645 at the figure alone, every one within reach; 2,746 with the thrower showing no landing
+// of his own (the census asked a fresh unhurt freeze with no shared-freeze pass; the build reaches four more, below).
+// Of the 899 the last test leaves, 232 of the 240 printed are the throw's release frame, his field turning to the throw
+// as the release lands, whose push the release makes anyway; 6 the thrower's count alone; 2 a holder's shared freeze,
+// walk 1301 f2949 and 3066 f6059 (.cache/debug/thrown-nopush/stopF.mjs; review-tb/stopF2.mjs). Of the 2,746, the table
+// books the throw move on 2,581, move 1 on 157, another move on 6 and nothing on 2; where a record speaks, the booking
+// names its move on 2,730 of 2,734 (and two more book nothing where it names none), the record naming the throw on
+// 2,568 and on 168 the thrower's own move on the frame: move 1 on 162 (booked move 1 on 156, nothing on 2, the throw on
+// 4 -- the 4 where the booking and the record disagree, walks not located), and on 6 the move he was in, each booked as
+// the record names it -- his attack instance as it stands when the body lands, not his throw's. So the booking stands
+// as it is (the merge session had asked for the throw move, read off this project's own wording, "the record's move",
+// which the census does not bear out past the throw), and only the push goes.
+// The census's classes said the table would then move on the 6 alone, a booked throw move being a repeat of the
+// release's push; that was an inference, and the trace overturned it (.cache/debug/thrown-nopush/trace.mjs, every
+// game's table off and on, each player's queue after every frame somebody was hurt and every booking compared, tr/):
+// the bookings are the same everywhere, and 130 players' queues move, one each in 130 games -- 124 a back throw's 54,
+// its swing landing before the throw lets go, and the 6, the thrower's next move pushed where the game pushed nothing
+// (walks 352 f5027, 1973 f4203, 2955 f470, 3149 f5877, 4056 f1083, the second set's 53 f2090). Of the 124, 119 the
+// release repeated -- 107 let go from the throw, 12 on the frame the thrower was hit, his field turning to 54 there --
+// and 5 were cut short before they let go, the thrower knocked loose with his field standing, where the game never
+// pushes the 54 at all: walks 837, 2138, 3075, 4465 and 4963 (review-tb/q54b.mjs). Every one is equal again by the
+// game's last hurt frame; 96 differ on one hurt frame alone. With the shared-freeze pass (the build's review) the
+// reading fires on 2,750 frames, four more -- walks 1301 f2949, 2956 f2669, 2964 f3622, 3066 f6059 -- and two more
+// players' queues move, in 1301 and 2956 (tr2/; 2964's lies inside a span its thrower had already, 3066's is a repeat).
+// Re-scored, the 130 games off and on (rescore.sh into rs/), and the four on the final build (rescore2.sh into rs2/):
+// nothing turned wrong or open; nine hits moved from move timing onto exact damage, the same player each. The table
+// against the game's damage (the uncapped psm-all.mjs off and on): 110,011 to 110,014 of 110,450 native-record hits,
+// three misses gone (walk 1973 f4630 and f5346, the second set's 53 f3052) and none new. The entries: none moved.
+// OUTSTANDING.md 7a, "A thrown fighter's own hitbox books and pushes nothing".
+const thrownBodyNoPush = () => process.env.SDS_NO_THROWN_BODY_NO_PUSH !== "1";
+// The body's 6 and the swing's 8, unstaled (attack id 1): resolveAttacker's THROWN_BODY_DAMAGE and swungFromHold's.
+const THROWN_BODY_FIGURES = [6, 8];
+// Copies of resolveAttacker's THROWN_COLLISION_RADIUS, THROWN_HITBOX_SPEED, THROWN_COLLISION_LOOKBACK and
+// THROWN_SPEED_LOOKBACK, kept in step by hand.
+const THROWN_BODY_REACH = 30;
+const THROWN_BODY_SPEED = 2.3;
+const THROWN_BODY_LOOKBACK = 30;
+const THROWN_BODY_FAST_LOOKBACK = 240;
+const DAMAGE_FLY = [87, 91];
+// CapturePulledHi to CaptureFoot, a held fighter (resolveAttacker's HELD_LINKED).
+const HELD_FOR_BODY = [223, 228];
+// Each thrown state's throws (resolveAttacker's PAIRS), a cargo-thrown state's a Donkey Kong's alone (pairHolds there).
+const THROW_PAIRS = { 239: [219], 240: [220], 241: [221], 242: [222], 271: [361, 365], 272: [362, 366], 273: [363, 367], 274: [364, 368] };
+const DONKEY_KONG_INTERNAL = 3;
+function throwPairHolds(thrown, post, follower) {
+  const states = THROW_PAIRS[thrown];
+  if (!states || !post || !states.includes(post.actionStateId)) return false;
+  if (thrown < 271) return true;
+  return !follower && (post.internalCharacterId == null || post.internalCharacterId === DONKEY_KONG_INTERNAL);
+}
+// Whether `attacker` threw the flyer `f` (its slot `fg`) whose hitbox landed on frame j (thrownBodyNoPush's note).
+function thrownBy(frames, j, f, fg, attacker, playerIndices) {
+  const speed = frames[j - 1]?.[fg]?.[f]?.post?.selfInducedSpeeds;
+  const back = Math.hypot(speed?.attackX ?? 0, speed?.attackY ?? 0) >= THROWN_BODY_SPEED ? THROWN_BODY_FAST_LOOKBACK : THROWN_BODY_LOOKBACK;
+  for (let t = j - 1; t >= j - back; t--) {
+    const state = frames[t]?.[fg]?.[f]?.post?.actionStateId;
+    if (state == null) break;
+    if (THROW_PAIRS[state]) {
+      const by = playerIndices.filter((i) => i !== f && GROUPS.some((tg) => throwPairHolds(state, frames[t][tg]?.[i]?.post, tg === "followers")));
+      if (by.length === 1 && by[0] === attacker) return true;
+      break;
+    }
+    if (!inRange(state, DAMAGE_STATES)) break;
+  }
+  const now = frames[j]?.[fg]?.[f]?.post?.actionStateId;
+  return !!THROW_PAIRS[now] && GROUPS.some((tg) => [j - 1, j].some((u) => throwPairHolds(now, frames[u]?.[tg]?.[attacker]?.post, tg === "followers")));
+}
+// A thrown fighter's own hitbox landing on fighter `v` (its slot `group`) on frame j, thrown by `attacker`, who shows no
+// landing of his own (thrownBodyNoPush's note). `sharedSlot(g)`: whether the attacker's slot `g` stands in a holder's
+// shared freeze with the fighter it holds or throws, which is no landing of his.
+function thrownBodyLanding(frames, j, v, group, attacker, playerIndices, sharedSlot = null) {
+  const frame = frames[j];
+  const prev = frames[j - 1];
+  const now = frame?.[group]?.[v]?.post;
+  const before = prev?.[group]?.[v]?.post;
+  if (!now || !before || attacker == null) return false;
+  const held = inRange(before.actionStateId, HELD_FOR_BODY) || THROWN.includes(before.actionStateId);
+  const damage = hitDamage(now, before);
+  if (!THROWN_BODY_FIGURES.some((d) => Math.abs(damage - d * (held ? 0.5 : 1)) <= 0.011)) return false;
+  const freshUnhurt = (n, w) => (n.hitlagRemaining ?? 0) > 0 && !((w.hitlagRemaining ?? 0) > 0 && n.hitlagRemaining < w.hitlagRemaining) && !(hitDamage(n, w) > 0);
+  for (const tg of GROUPS) {
+    const n = frame[tg]?.[attacker]?.post;
+    const w = prev[tg]?.[attacker]?.post;
+    if (n && w && (n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount || (freshUnhurt(n, w) && !sharedSlot?.(tg)))) return false;
+  }
+  for (const fg of GROUPS)
+    for (const f of playerIndices) {
+      if ((fg === group && f === v) || f === attacker) continue;
+      const n = frame[fg]?.[f]?.post;
+      const w = prev[fg]?.[f]?.post;
+      if (!n || !w || n.lastAttackLanded !== 1 || (w.lastAttackLanded === 1 && !freshUnhurt(n, w))) continue;
+      if (!(inRange(n.actionStateId, DAMAGE_FLY) || THROWN.includes(n.actionStateId) || inRange(n.actionStateId, CARGO_THROWN))) continue;
+      if (heldSomebody(w)) continue;
+      if (Math.hypot(n.positionX - now.positionX, n.positionY - now.positionY) > THROWN_BODY_REACH) continue;
+      if (thrownBy(frames, j, f, fg, attacker, playerIndices)) return true;
+    }
+  return false;
+}
 // T3 (pickDeadItem): the projectile pick passes over a Sheik's Vanish ~~14~~ *13 (vanishHitboxFrames, below; corrected
 // at the merge's review, 10 Nov 2026)* or more frames into its timer (its one hitbox made on frame 0 and ~~cleared on
 // 14~~ *cleared in its 13th Anim, below*, PlSk.dat article 2; its timer 80 as first listed -- resolveAttacker's
@@ -1420,10 +1552,17 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       // pushed after the loop land on nobody named and are booked to none.
       let bookedFrom = 0;
       let bookedFor = null;
+      // A thrown fighter's own hitbox's landing (thrownBodyNoPush, above): the iteration's pushes are booked, and marked
+      // to be left out of the queue.
+      let bodyOnly = false;
       const book = () => {
-        if (bookedFor !== null && pushes.length > bookedFrom) game.bookings.set(`${j}:${bookedFor}`, pushes.slice(bookedFrom).map(({ player, moveId }) => ({ attacker: player, moveId })));
+        if (bookedFor !== null && pushes.length > bookedFrom) {
+          if (bodyOnly) for (let i = bookedFrom; i < pushes.length; i++) pushes[i].bookOnly = true;
+          game.bookings.set(`${j}:${bookedFor}`, pushes.slice(bookedFrom).map(({ player, moveId }) => ({ attacker: player, moveId })));
+        }
         bookedFrom = pushes.length;
         bookedFor = null;
+        bodyOnly = false;
       };
       for (const v of game.playerIndices) {
         for (const group of ["players", "followers"]) {
@@ -1688,11 +1827,21 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // 2f8eab8): the booking this gives, Popo's 54 and 56, is right for the entries, but the push is not the game's,
           // nor was the pummel's before it. At 2956 it reverses the queue's order of 52 and 54 and moves no factor
           // (the merge's review of 4b55e77, its finding 5; OUTSTANDING.md 7a, "A thrown fighter's own hitbox pushes
-          // nothing").*
+          // nothing").* *(Neither is pushed since, 10 Nov 2026: thrown-body-no-push, below, reads Nana's shared freeze on
+          // both frames as no landing of the thrower's own and keeps the landing off the queue, the booking as it was --
+          // at 2956 the 54 goes in at the release, f2684, as the game puts it, after her pummel's 52 at f2683.)*
           const nanaHolderShared =
             nanaHolderFreeze() && climberInstances() && !!prev.followers?.[attacker]?.post && frozeFresh(attacker, "followers") && sharedFreezeIn("followers", holderSharedThrow());
           // Where it holds and no item of Nana's is in reach and her own entry is move 1, nothing is pushed (`at` stays
           // null below); not seen in the 115 Ice Climbers games of the two collections (the review of 10 Nov 2026).
+          // thrown-body-no-push (thrownBodyLanding, above): the branches below book the landing as they always have, and
+          // book() keeps it off the queue. A climber's holder's shared freeze, here, with the fighter she holds or throws
+          // as the body strikes that fighter, is no landing of the thrower's own (sharedFreezeIn, its throw case read
+          // whatever holder-shared-throw's switch says: the build's review, 10 Nov 2026, walk 2956 f2669 and 3066 f6059).
+          if (thrownBodyNoPush() && thrownBodyLanding(frames, j, v, group, attacker, game.playerIndices, (g) => sharedFreezeIn(g, true))) {
+            bodyOnly = true;
+            note("a thrown fighter's own hitbox: booked, not pushed");
+          }
           if (holderShared) attackerFroze = false;
           // nana-own-freeze (nanaFreezeStands; SDS_NO_NANA_OWN_FREEZE=1 turns it off, and with it throw-not-let-go's nine
           // Nana throws above go unpushed; the residue's one-offs, 10 Nov 2026): Nana frozen afresh, unhurt, outside a
@@ -2469,7 +2618,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         }
       }
     }
-    for (const { player, moveId, key } of pushes) push(game, player, moveId, key, j);
+    for (const { player, moveId, key, bookOnly } of pushes) if (!bookOnly) push(game, player, moveId, key, j);
     game.tableThrough = j;
   }
 
