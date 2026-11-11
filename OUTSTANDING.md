@@ -203,6 +203,14 @@
 > `SDS_NO_YOSHI_MAP=1` gives the gaps back. Traced over every Yoshi game, the stale table moved in 2, one push each, and
 > no answer, entry or KO moved; graded against the fixed truth, 376 of 798,498 punish entries and 376 of 798,508 combo
 > entries are wrong — the four Yoshi entries right, a truth fix.*
+>
+> *And the projectile pick's dead items since (11 Nov 2026; 7a, "The projectile pick's dead items and its ranking —
+> built"): the stale table's pick passes over five kinds of item that cannot have landed on the frame — a turnip fallen
+> after its landing, or flying with no landing shown; a Link's or Young Link's bomb spent or idle; a boomerang gone
+> before the frame's hits; an arrow on a victim who took less than any arrow deals — each read off the decomp and the
+> disc, each with its switch. Every hit of every kind right on both arms of a full run; 366 of 798,498 punish entries
+> and 366 of 798,508 combo entries wrong — the seven targets right, and three of the (c) eight's boomerang landings, the
+> same misreading off a trade; none broken, every KO the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18404,8 +18412,9 @@ census below, not this):
   f5660 has the attacker's pushes on two fighters (an arrow of Neutral B and another item of move 1), and walk 446 f54
   is phantom-shaped (a grab release landing inside the victim's running freeze), so the reading as first censused
   already left both out; walk 1742 f8037 is a Link's bomb exploding beside his boomerang caught back in his hand, which
-  the projectile pick took for the hit. *(Since, 10 Nov 2026: walk 446 f54 built, captured-cut; walk 154 f5660 read
-  again and not built — "The residue's one-offs read: six readings of the table built", below.)*
+  the projectile pick took for the hit. *(Not caught: removed as it came back to him in Guard — 7a, "The projectile
+  pick's dead items and its ranking — built", its correction.)* *(Since, 10 Nov 2026: walk 446 f54 built, captured-cut;
+  walk 154 f5660 read again and not built — "The residue's one-offs read: six readings of the table built", below.)*
 - *7 where the field was right.* Six are the table's push misreading the landing, read, not built (the table's errors
   below): three Sheiks' Vanishes lying past their hitbox's 14 frames *(13, the merge review of T1-T6 found: T3 there)*, taken for the hit on a trade (walks 184, 4133,
   4701) *(built since, 10 Nov 2026: T3, `SDS_NO_PICK_DEAD_ITEM=1`, puts all three entries right, punish and combo alike.
@@ -18589,7 +18598,9 @@ record cannot score whose move changed counted apart, by why (the review's, afte
   *380 since the shot reflected at birth (10 Nov 2026, "A shot reflected at birth named by its reflector — built",
   below; `.cache/debug/born-reflect/net/`): 107, 32, 97 and 144 by these four rows; the combos' the same.* *376 since
   Yoshi's map (11 Nov 2026, "Yoshi's states 352 and 360 read off the decomp — built", below;
-  `.cache/debug/yoshi-map/``net/`), a truth fix, no reading changed: 107, 32, 96 and 141; the combos' the same.*
+  `.cache/debug/yoshi-map/``net/`), a truth fix, no reading changed: 107, 32, 96 and 141; the combos' the same.* *366
+  since the projectile pick's dead items (11 Nov 2026, "The projectile pick's dead items and its ranking — built",
+  below; `.cache/debug/pick-rank/build/``net/`): 107, 30, 92 and 137 by these four rows; the combos' the same.*
 - *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
 - *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
   post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
@@ -18644,7 +18655,8 @@ exact damage's factors, and are netted by the attribution harness on their own):
 - *T3, the projectile pick* (13): on a trade an attacker hurt on the frame is not frozen afresh, so the pick runs and
   books an item of his that cannot have hit — a Vanish past its 14 frames *(13, the merge review of T1-T6 found: T3 below)*, an item on the ground, a bomb spent — where
   the frame before's move landed (the three Vanishes of the 20 and the seven of the field's); and three of the 20 where
-  it chose wrong otherwise — a boomerang caught back over a bomb's explosion (1742), the Shine over a laser gone on the
+  it chose wrong otherwise — a boomerang caught back *(removed as it came back, not caught: 7a, "The projectile pick's
+  dead items and its ranking — built")* over a bomb's explosion (1742), the Shine over a laser gone on the
   frame (2729), an up tilt over a Samus bomb's explosion (1157).
 - *T4, the rebound's push*: the table reads the ReboundStop or Rebound state's move 1 and pushes nothing, where the
   game, by the field and the record, pushed the swing (the reader reads it since, the fifth reading).
@@ -20110,13 +20122,16 @@ tree, a comment apart), one class each.
   - *5, T3 on a trade* (the second set's walk 141 f7352; 841 f10209, 949 f7707, 4258 f2096, 4516 f7672): the attacker,
     hurt and not frozen afresh, has the projectile pick run, which books a lying item of his that cannot have hit — a
     bomb, a turnip — and pushes nothing, so the reading falls to his field, which stood ("The field's own 29", its "7 a
-    trade beside an item of the attacker's lying with no hitbox"; T3's "Not built: the rest of T3's 13").
+    trade beside an item of the attacker's lying with no hitbox"; T3's "Not built: the rest of T3's 13"). *(Built since,
+    11 Nov 2026 ("The projectile pick's dead items and its ranking — built", below): the five right.)*
   - *1, a Blizzard puff's tip* (1323 f481): the phantom branch reads the tipper off Popo, in a Wait, where Nana was in
     her Blizzard (T1's "Not built").
   - *2, the decision-free move-1 rows*, the field rightly naming 1 and the reading a move: the second set's walk 154
     f5660, the pick ranking the arrow lost on the frame ahead of the bomb still listed that hit (the one-offs, "read
     again and not built"), and 1742 f8037, a bomb exploding beside a boomerang caught back in the Link's hand, the pick
-    taking the boomerang (the 20 broken, "read off the dumps, not built").
+    taking the boomerang (the 20 broken, "read off the dumps, not built"). *(Built since, 11 Nov 2026 ("The projectile
+    pick's dead items and its ranking — built", below): both right — and the boomerang was not caught back but removed
+    as it reached him.)*
   - *4, Yoshi's aerial egg roll start* (989 f1513, 4333 f10517, 4439 f598, 4451 f3293): `src/data/move-ids.json` has no
     352 or 360 for Yoshi, the only gaps in any character's map, because `scripts/extract-decomp-move-ids.mjs`'s entry
     regex (line 84) skips an entry with a comment line before its fields, and the decomp has `/// @todo Fix names` on
@@ -20135,7 +20150,9 @@ tree, a comment apart), one class each.
 - *(c), decision-free and not read: 8.*
   - *4, a boomerang's landing* (Young Link's at 926 f8385; Link's at 1642 f497, 4088 f355, 4265 f4219): the reading
     names 1, or at 1642 the jab his field turned to as his melee hit landed on another inside `SECOND_HIT_RADIUS`; the
-    attribution is right (boomerang-made), the entries not recorded.
+    attribution is right (boomerang-made), the entries not recorded. *(Three built since, 11 Nov 2026, unaimed — 926,
+    4088 and 4265, a spent bomb of his taken over the boomerang, off a trade: "The projectile pick's dead items and its
+    ranking — built", below. 1642 stands.)*
   - *2, a Falco's laser landing on one fighter as his Shine lands on another* (2729 f5832, 2843 f5157), the table
     booking the Shine: 2729 named as a shape only (T3's "the three where the pick chose wrong otherwise"), 2843 not at
     all; the Falco unhurt, so T3's reason does not fit.
@@ -20148,7 +20165,8 @@ tree, a comment apart), one class each.
   (`.cache/debug/residue380/``b-or-c.json`; the workflow wf_aac3eacc-9f1, 11 Nov 2026). The (a) shapes, the Yoshi line
   and the known-bad line are this session's own reading of the rows.
 - *The builds, in the merge session's order* (11 Nov 2026): Yoshi's map first; then the T3 five with 1742 f8037 and 154
-  f5660 (the pick's ranking); then 1323 f481; then reading the (c) eight — each committed on its own.
+  f5660 (the pick's ranking); then 1323 f481; then reading the (c) eight — each committed on its own. *(The first two
+  built since: below.)*
 
 **Yoshi's states 352 and 360 read off the decomp — built** (11 Nov 2026, the merge session's call: "The next build is
 the Yoshi move-ids gap. It's a real data bug, and decision-free"; found by "The 380, classified — read, not built",
@@ -20184,6 +20202,171 @@ above).
   move 1 off 360.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
+
+**The projectile pick's dead items and its ranking — built** (11 Nov 2026, the merge session's order: "the (b) T3 five
+with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classified — read, not built", above).
+- *The misreading.* On a trade the attacker, hurt on the frame and so not frozen afresh by his own hit, has the stale
+  table's projectile pick run (`projectileOf` in `landHits`, `src/staleMoves.mjs`), and it took an item of his that
+  cannot have landed: a Peach's turnip in state 1, bounced off its one landing and falling with no hitbox (841 f10209,
+  4516 f7672), or flying with no landing shown (949 f7707); a Link's or Young Link's bomb whose explosion was long spent
+  (4258 f2096, the second set's walk 141 f7352). A turnip pushes nothing (`spawn.thrown`), and these two bombs, let go
+  in an item throw (108 and 112, of states 94-119, move 1; measured off the release frames,
+  `.cache/debug/pick-rank/build/``release-two.mjs`), push the throw's 1, which is nothing (`releaseOn`), so the entry's
+  reading fell to the field, which stood. And twice the pick ranked a dead item first, a vanished item scoring 0 and its
+  distance against a listed one's 1000 and its distance: at 1742 f8037 Link's boomerang, gone as it came back to him in
+  Guard, over his bomb's explosion, which the record names; at the second set's walk 154 f5660 Young Link's arrow, which
+  landed on the Jigglypuff, over his bomb on Mario, who took 2.00, under the least any arrow deals.
+- *Read* by a reader and a skeptic for each misreading, off the decomp (doldecomp/melee 2f8eab8) and the disc, at the
+  25c13c1 tree (a workflow, 11 Nov 2026; `.cache/debug/pick-rank/``workflow-summary.txt`, the agents' scratch under
+  `agents/`). Five tests the pick asks of every candidate, the item as the pick has it (its listing on the frame before,
+  or on the hit frame where first listed there), each with its switch, the skeptic's corrected form built where it gave
+  one (`deadItemOf`, `deadItemReads`):
+  - *dead-turnip* (`SDS_NO_DEAD_TURNIP=1`): a turnip (99) in state 1 on the frame before. `itpeachturnip.c`'s
+    `ItemStateTable` plays no description in state 1. It is entered only on landing a hit (`Logic56_DmgDealt`) or, in
+    flight, on touching a wall or the ceiling (`UnkMotion3_Coll`: `it_8026DAA8`'s bits 0xE; a floor touch alone, bit 1,
+    makes the callback return true and `Item_80269978` destroys the turnip), both through `Item_80268E5C` without
+    `ITEM_HIT_PRESERVE`, which clears its hitboxes; in it the turnip has no Coll and falls at its fall speed until it is
+    picked up, its lifetimer runs out or it passes a blast zone. The skeptic: stands. *("Entered only on landing or
+    touching the ground", as first written here and in the code, was the reader's label unchecked: the code review,
+    below, read the Coll.)*
+  - *spent-link-bomb* (`SDS_NO_SPENT_LINK_BOMB=1`): a Link's or Young Link's bomb (58, 59) on the frame before in its
+    explosion, state 5, past its window — 80 less its timer above 5 for Link's, 8 for Young Link's, the resolver's
+    `bombExplosionSpent` read one listing earlier — or idle on both listings (states 0, 1, 4 and 6 play `itlinkbomb.c`'s
+    description 0, which makes no hitbox). The skeptic: stands.
+  - *unturned-turnip* (`SDS_NO_UNTURNED_TURNIP=1`): a turnip flying (state 2 or 3) on both listings, its state kept, its
+    velocity neither changing sign in either component nor rising in y, and no fighter within `PROJECTILE_RADIUS` of it
+    taking a shield hit on the frame. A turnip's `dmg_dealt` bounces it (`itColl_BounceOffVictim`) and enters state 1,
+    so a landing shows a state change or a bounce — save where an earlier branch of `Item_8026A294`'s else-if chain ran
+    in `dmg_dealt`'s place: damage taken (its `dmg_received` is NULL; whether a turnip can take damage is unread); a
+    shield hit (`Item_80269DC8`: `shield_bounced`'s mirror for an airborne turnip at a glancing angle, else
+    `hit_shield`'s bounce), which the guard covers — a fighter entering GuardSetOff (181), or re-entering it frozen
+    afresh and unhurt (`ftCo_80092F2C` re-enters it and re-arms the shield on every shield hit), or a Yoshi entering or
+    re-entering his GuardDamage (344); or a clank (`Logic56_Clanked`, a bounce with the state kept), which no guard
+    covers and whose bounce the sign test misses only where vx is exactly 0 and vy stays positive (the code review's
+    reading, not measured). The skeptic: partly, for that chain; the guard is its correction, widened by the code
+    review. A turnip at velocity (0, 0) on the frame before is kept: a departure from the skeptic's form
+    (`turnipBounced` and a rise in vy), under which it would be passed over unless its vy rose; it keeps more, and was
+    not measured on its own. Not asked in a pull, nor are the first two, the pull read on its own whatever pull-pick's
+    switch (`inPull`): the workflow's sentinel, 4512 f10010, is a turnip flying in a pull and credited.
+  - *boomerang-gone* (`SDS_NO_BOOMERANG_GONE=1`): a Link's or Young Link's boomerang (60, 61) gone on this frame. Its
+    own landing never removes it — its `dmg_dealt`, `clanked`, `hit_shield`, `shield_bounced`, `absorbed` and
+    `reflected` callbacks all return false (their bodies in `it/kinds/itlinkboomerang.c`, named by `it/it_3F2F.c`'s
+    logic table) — and every other removal runs before the frame's hits: its lifetimer; a return its owner cannot catch,
+    in its state-3 Phys (a caught one is handed to him, `Item_8026AB54`, and removed later by his SpecialS2's own
+    procs); the blast zones; its owner's death. Save its owner's `take_dmg_cb` (`ftLk_800EAF58`), run after the hits and
+    cleared on every state change: set in his neutral and side specials (344-355), and by Young Link's side taunt (342,
+    343) alone — Link's 342 and 343 set nothing, so the range only keeps candidates. So the test keeps it where its
+    owner was in one of those on this frame or the one before, or took a hit or newly entered a damage or scaled state
+    on this one: the skeptic's correction (partly), the hurt clause alone missing the paths that deal 0.
+  - *arrow-floor* (`SDS_NO_ARROW_FLOOR=1`): a Link's or Young Link's arrow (64, 65) gone on this frame, flying the frame
+    before and in the hands it was first listed in — every arrow is first listed in its maker's bow, in state 0 with no
+    hitbox (`it_802A83E0`; fired only by `itLinkArrow_802A850C`, its owner its maker), so that owner is a Link of its
+    kind: 209 of 209 over the 126 Link and Young Link doubles games, one changing hands and none coming back
+    (`.cache/debug/pick-rank/``review/arrow-owners.txt`); a round trip, reflected and sent back to its maker, would
+    pass. On a victim whose frame's damage is below the least a whole hit of it can deal: its article's least figure
+    (+0xC: 5 on `PlLk.dat` article 3, 8 on `PlCl.dat`'s; `itlinkarrow.c` lerps the damage up from it with the charge) at
+    the stale floor, 1 less the nine slot values. Not asked of a victim frozen on the frame before, where a tip's half
+    may be landing — a tip deals 0.5 × (int) its damage, at least 1, under the floor, and leaves the arrow flying, its
+    half landing as the freeze runs out under the arrow's own instance (`ftColl_80077C60`, `ftColl_8007BE3C`; read off
+    the decomp by the code review, not measured). Nor of a victim whose hits the game scales or absorbs
+    (`ftColl_80077C60`): held, thrown, cargo-thrown or command-grabbed (`x128`, Kirby's Yoshi capture, 331, among them);
+    in DamageIce (325, `ftCommonData` `x714`); in an egg (`x182c_behavior`: Yoshi's 277, inside the captures, and
+    Kirby's 332, 0.5 at `PlKb.dat` ext_attr +0x3B4, read off the disc by `review/egg-multiplier.mjs`, its weight check
+    passing); or in a Kirby's Stone, whose HP takes a hit's damage in the percent's place. DamageIceJump (326) is scaled
+    by nothing and left out as a margin. The skeptic: partly — a reflected arrow is remade at the reflector's multiplier
+    and can fall under the floor, so the owner test; Kirby's copied arrows are kinds of their own
+    (`It_Kind_Kirby_LinkArrow`, `Kirby_CLinkArrow`); the test asked only with `stuckArrow` on, the fire frame's 1
+    breaking it otherwise. *(First written "never reflected (its owner its spawn's)", and "in DamageIce (325, 326) or a
+    Kirby's Stone, whose hits the game scales", with no tip guard and no 331 or 332: the code review, below.)*
+- *Measured before building* (the refute agents, `.cache/debug/pick-rank/``agents/refute-r/`, `refute-rank/`; the frames
+  alone, the record native, or grafted where said): of 486 hits the record credits to a Peach turnip over the 199
+  native-record Peach games, four are in state 1 on both listings, each a 1.00 with no freeze on a victim off stage —
+  inferred to be the glass's ticks, the instance standing from the turnip's earlier hit (`check-fp.mjs`), which
+  `hitDamage` takes off before the pick — and none of the other 482 had a state-1 listing the frame before; of the 430
+  listed in state 2 or 3 the frame before, none kept its state unturned (one alone kept its state, main walk 2438 f1755,
+  its velocity turning in y; two more of the 482 kept state 4, held, which the test does not ask; `landings-turnip.txt`;
+  *first written "none of the other 482 ... kept its state unturned", the code review found*); of 936 hits credited to a
+  Link's or Young Link's bomb over the 39 such games, none would be passed over (`landings-bomb.txt`); and over the 126
+  Link and Young Link doubles games, the record native or grafted (`refute-rank/scan.txt`), of 8 boomerangs listed the
+  frame before and gone on the frame within 60 of a fighter hurt on it the record credits none, and of 80 arrows gone in
+  flight (state 1) beside a fighter hurt and credited to that arrow every one is at or above the floor — the one in
+  flight under it, uncredited, 154 f5660's Mario; four arrows the record credits under it are in state 0 on the frame
+  before, the fire frame's 1.00, which the test does not ask.
+- *Rejected beside it*, measured in a scratch copy and never built: arrow-reach, passing over a vanished arrow whose
+  1.00 hitbox, swept one frame of its velocity, misses the resolver's laser body. It mended 154 f5660 and refused the
+  record's own arrow at the second set's walk 168 f6652, where a Sheik's forward smash puts a hurtbox inside the arrow
+  10.9 ahead of her feet: a body model is not the hurtboxes (`.cache/debug/pick-rank/``agents/rank/reach168.txt`). *Not
+  built*: the ranking itself. `VANISHED_PROJECTILE_RADIUS`, 60, has no measured provenance, and a vanished item's 0
+  against a listed one's 1000 stands; both ranking entries are mended by passing over a dead candidate, not by
+  re-ranking the live ones.
+- *A correction.* Three places above said walk 1742's boomerang was "caught back" in the Link's hand. It was not. It was
+  listed last on f8036, coming back in state 3 about 3.6 from his catch point (his position raised by ext_attr +0x28,
+  9.67), inside the 6.0 (its article's +0x2C) at which its Phys catches it or removes it; gone on f8037 and never listed
+  again in the 3,000 frames after, while he went on from GuardOn (178) to Guard (179), not into the catch that
+  `ftLk_SpecialS2_Enter` would have put him in (the frames measured by
+  `.cache/debug/pick-rank/build/``boomerang-1742.mjs`; the two paths read off the decomp by the workflow). It was
+  removed as it reached him; the three are annotated.
+- *Traced* (`.cache/debug/pick-rank/build/``trace.mjs`, the stale table built off — the five switches set — and on, each
+  on a fresh frames object, over every four-player game with a Peach, a Link or a Young Link, `replaysWith`: the main
+  collection's 929 and the second set's 41; every player's queue after every hurt frame and every booking, off and on,
+  each changed booking asked of each switch alone; into `tr/`): the table moved in 43 games of the main collection and
+  10 of the second set, 53. Bookings changed on 45 frames of the main collection — spent-link-bomb 21, dead-turnip 16,
+  unturned-turnip 7, boomerang-gone 1 — and 11 of the second set — spent-link-bomb 10, arrow-floor 1 — each moved by one
+  test alone. Graded against the record (the census's truth, a sidecar grafted only after the table ran): 41 and 9
+  changed bookings wrong to right, 4 and 2 right to right, none right to wrong.
+- *The full arm*, 53 games being over the merge session's 50: arms pk0 (this tree with the five switches set: the pick
+  as at 25c13c1) and pk1 (the build), by absolute path from the worktree, over every set
+  (`.cache/debug/table-fix/run-arm.sh`; summaries `.cache/oracle-pk0-score.txt` and so on, the seven files under
+  `.cache/<set>-pk0/` and `-pk1/`). Every hit of every kind right on both arms in every set — the sidecars' 629,985
+  labelled, 25,527 broken and 9,287 flinchless; the main collection's 197,525, 7,171 and 3,485; the second set's 50,374,
+  1,802 and 749; the older replays' four ranges — and nothing wrong or open on either (`net-arms.mjs`). Answers moved,
+  every one right on both: 41 on the sidecars, 10 in the main collection, 10 in the second set and 41 against
+  `lastHitBy` on the older replays (0 off its gate); every one from another rule to exact damage — move timing 33, 8, 9
+  and 33 of them — in 21 games, all among the trace's 53. The queue put right lets exact damage fit hits it could not:
+  at the second set's walk 146 the build books the record's move 55 at f2669 where the old pick took a spent bomb and
+  pushed nothing, and exact damage answers eight of the Young Link's later hits that move timing had (`diff-*.txt` in
+  `.cache/debug/pick-rank/build/`).
+- *The probe* (`.cache/debug/table-fix/psm-all.mjs`, uncapped, off and on game by game over the 241 native-record games
+  with a Peach, a Link or a Young Link — the main collection's 200, walks 1743-2939 and 5356-5361, and the second set's
+  41; `run-psm.sh` into `psm/`): 18,071 hits read on both sides; the table's factor gives the damage on 17,983 off and
+  17,995 on, too stale 45 and 35, too fresh 25 and 23. The 12 put right are in 4 games — walk 2229 a Peach's 1, 2823 a
+  Link's 4, and the second set's 141 a Young Link's 1 and 146 a Young Link's 6 — and every other game's output is byte
+  for byte the same; none the build gave wrong.
+- *The entries and the KOs* (`.cache/debug/pick-rank/build/``final-net-pick.mjs`, off — the five switches set — then on
+  in one process over all 5,620 doubles games with a record, graded under the census's truth; `run-net.sh` into `net/`):
+  376 punish and 376 combo entries wrong off, 366 and 366 on — 10 of each fixed, none broken, no entry on one side only,
+  and every one of the 68,720 KOs the same. The ten: the seven targets — the T3 five (the second set's walk 141 f7352, 1
+  to 13; 841 f10209, 1 to 13; 949 f7707, 13 to 12; 4258 f2096, 19 to 20; 4516 f7672, 13 to 6) and the two ranking
+  entries (1742 f8037, 19 to 1; the second set's walk 154 f5660, 18 to 1) — and three of the (c) eight's four boomerang
+  landings, at which the build was not aimed: 926 f8385, 4088 f355 and 4265 f4219, each 1 to 19. *Read since*
+  (`three-c.mjs`, off the frames, the sidecars grafted): in each the Link or Young Link stood in his side special (350),
+  unhurt and unfrozen — an item's landing does not freeze its owner — so the pick ran on no trade at all, and took his
+  bomb, its explosion long spent (80 less its timer 28 for the Young Link's, 24 and 20 for the Links'), listed nearer
+  the victim than the boomerang by 2.1, 6.3 and 0.3; the record's instance is the boomerang's on all three, and passing
+  over the bomb books its 19. The fourth, 1642 f497, stands: the Link froze afresh on his own jab landing on another
+  fighter, so the pick was not asked. By row, punishes off and on (the combos' the same): main collection, native record
+  107 and 107; second set 32 and 30; regenerated, walks 0-1743 96 and 92; regenerated, walks 2940-5356 141 and 137.
+- *Reviewed after building* (a workflow, 11 Nov 2026, wf_5b2bd8d8-efe: three lenses on the built code — the skeptics'
+  corrected forms clause by clause, every name in scope at run time, the comment's citations against the decomp at
+  2f8eab8 — and two refuters on each finding; the agents' scratch under `.cache/debug/pick-rank/``review/`). Of 21
+  findings, several the same one found twice, 19 stood a refuter and 2 fell to both (an arrow reflected at birth; the
+  boomerang read at its current owner). One stood only in part: the arrow test's missing character clause adds nothing,
+  since every arrow is first listed in its maker's bow, and the round trip it also named, an arrow reflected and sent
+  back to its maker, is written down, not built. *Four changes to the code*, each one keeping more candidates or
+  changing nothing by default: the pull guard read off the pull itself (`inPull`), where it had been pull-pick's flag
+  and so went off under `SDS_NO_PULL_PICK=1`; Kirby's Yoshi capture and egg (331, 332) among the scaled victims, read
+  off the decomp and the disc; the arrow test not asked of a victim frozen on the frame before, where a tip's half may
+  land; and the turnip's shield guard reading a GuardSetOff re-entered frozen afresh and a Yoshi's GuardDamage. *The
+  rest corrected the comment and this record*: how a turnip enters state 1 (`TURNIP_LYING_STATE` renamed
+  `TURNIP_BOUNCED_STATE`), the 430, the scaled states, where the boomerang's callbacks are and what sets its
+  `take_dmg_cb`, the chain's clank, the held-bomb comment's stale "can still choose", the (0, 0) turnip kept, and where
+  the tests are asked. *Traced, the first build against the reviewed one*
+  (`.cache/debug/pick-rank/build/``trace-v2.mjs`, both tables built in one process, every switch at its default, over
+  the same 970 games; into `trv2/`): every one of the 169,218 notes the table's trace hook gives — each victim's
+  outcome, each pick and push — the same, and every player's queue and every fighter's bookings after every hurt frame
+  the same. So the trace, the full arm, the probe and the net above, run on the first build, stand for the reviewed one.
+- *Gates*, on the reviewed tree: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the
+  web build and its check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 

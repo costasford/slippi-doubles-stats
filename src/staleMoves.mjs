@@ -237,6 +237,106 @@ const propItemType = (typeId) => PROP_ITEM_TYPES.has(typeId) || (hookshotProp() 
 const stuckArrow = () => process.env.SDS_NO_STUCK_ARROW !== "1";
 const ARROW_ITEM_TYPES = new Set([64, 65]);
 const ARROW_FLYING_STATE = 1;
+// deadItemReads (11 Nov 2026; OUTSTANDING.md 7a, "The projectile pick's dead items and its ranking -- built"): the
+// pick, asked wherever the attacker is not frozen afresh by his own hit -- a trade, the attacker hurt on the frame, or
+// an item's landing, which does not freeze its owner -- took an item that cannot have landed and pushed it, a thrown
+// one pushing nothing, so the entries' reading fell to the field, over the melee hit or the item that did. Five
+// readings, read off the decomp (doldecomp/melee 2f8eab8) and the disc by a reader and a skeptic each
+// (.cache/debug/pick-rank/), each with its switch, and reviewed again (the code review,
+// .cache/debug/pick-rank/review/); the item read as the pick has it, its listing on the frame before:
+// - dead-turnip (SDS_NO_DEAD_TURNIP=1): a Peach's turnip (99) in state 1 on the frame before. itpeachturnip.c's
+//   ItemStateTable plays no description in state 1. It is entered only on landing a hit (Logic56_DmgDealt) or, in
+//   flight, on touching a wall or the ceiling (UnkMotion3_Coll: it_8026DAA8's bits 0xE, 8 and 4 the walls and 2 the
+//   ceiling; a floor touch alone, bit 1, makes the callback return true and Item_80269978 destroys the turnip), both
+//   through Item_80268E5C without ITEM_HIT_PRESERVE, clearing its hitboxes. In it the turnip has no Coll and falls at
+//   its fall speed (it_80272860) until it is picked up, its lifetimer runs out or it passes a blast zone. Over the 199
+//   native-record Peach games, 486 hits the record credits to a turnip: four of them in state 1 on both listings, each
+//   a 1.00 with no freeze on a victim off stage, inferred to be the glass's ticks (the instance standing from the
+//   turnip's earlier hit), which hitDamage takes off before the pick; none of the other 482 had a state-1 listing the
+//   frame before (.cache/debug/pick-rank/agents/refute-r/landings-turnip.txt, check-fp.mjs).
+// - spent-link-bomb (SDS_NO_SPENT_LINK_BOMB=1): a Link's or Young Link's bomb (58, 59) on the frame before in its
+//   explosion (state 5) past its window -- 80 less its timer above 5 for Link's, 8 for Young Link's (resolveAttacker's
+//   bombExplosionSpent, read here on the frame before's listing, one listing safer) -- or idle (states 0, 1, 4, 6,
+//   itlinkbomb.c's description 0, which makes no hitbox; 0 the hand) on both listings. None of 936 record-confirmed
+//   bomb landings over the 39 native-record Link and Young Link games would be passed over (landings-bomb.txt).
+// - unturned-turnip (SDS_NO_UNTURNED_TURNIP=1): a turnip flying (state 2 or 3) on both listings, its state kept, its
+//   velocity neither changing sign in either component (a -0 no change) nor rising in y, and no fighter within
+//   PROJECTILE_RADIUS of it taking a shield hit on the frame. A turnip's dmg_dealt bounces it (itColl_BounceOffVictim)
+//   and enters state 1 (Logic56_DmgDealt), so a turnip that lands shows a state change or a bounce -- except where an
+//   earlier branch of Item_8026A294's else-if chain ran in dmg_dealt's place: damage taken (its dmg_received is NULL;
+//   whether a turnip can take damage is unread); a shield hit (Item_80269DC8: shield_bounced's mirror for an airborne
+//   turnip at a glancing angle, else hit_shield's bounce), which the guard covers -- a fighter entering GuardSetOff
+//   (181), or re-entering it frozen afresh and unhurt (ftCo_80092F2C re-enters it and re-arms the shield on every
+//   shield hit), or a Yoshi entering or re-entering his GuardDamage (344, ftYs_Shield_8012C600); or a clank
+//   (Logic56_Clanked, a bounce with the state kept), which no guard covers and whose bounce the sign test misses only
+//   where vx is exactly 0 and vy stays positive (the review's reading, not measured). The guard's reach,
+//   PROJECTILE_RADIUS from the shielder's feet, is an unmeasured choice. A turnip at velocity (0, 0) on the frame
+//   before is kept (`still`): a departure from the skeptic's form, resolveAttacker's turnipBounced plus a rise in vy,
+//   under which it would be passed over unless its vy rose -- it keeps more, and was not measured on its own. Of the
+//   430 record-confirmed landings listed in state 2 or 3 on the frame before, none shows neither: one alone kept its
+//   state, main walk 2438 f1755, in state 3, and its velocity turned in y; two more of the 482 kept state 4, held,
+//   which the test does not ask.
+// - boomerang-gone (SDS_NO_BOOMERANG_GONE=1): a Link's or Young Link's boomerang (60, 61) gone on this frame. Its own
+//   landing never removes it -- its dmg_dealt, clanked, hit_shield, shield_bounced, absorbed and reflected callbacks
+//   all return false (their bodies in it/kinds/itlinkboomerang.c, named by it/it_3F2F.c's logic table) -- and every
+//   other removal runs before the frame's hits: its lifetimer; a return its owner cannot catch (its state-3 Phys; a
+//   caught one is handed to him, Item_8026AB54, and removed later by his SpecialS2's own procs, a held one by its
+//   state-0 Anim); the blast zones; its owner's death. Save its owner's take_dmg_cb (ftLk_800EAF58), run after the hits
+//   and cleared on every state change: set in his neutral and side specials (344-355), and by Young Link's side taunt
+//   (342, 343) alone -- Link's 342 and 343 set nothing, so the range only keeps candidates. So the test keeps it where
+//   its owner was in one of those on this frame or the one before, or took a hit or newly entered a damage or scaled
+//   state on this one.
+// - arrow-floor (SDS_NO_ARROW_FLOOR=1): a Link's or Young Link's arrow (64, 65) gone on this frame, flying the frame
+//   before and in the hands it was first listed in (its owner its spawn's): every arrow is first listed in its maker's
+//   bow, state 0, with no hitbox (it_802A83E0; fired only by itLinkArrow_802A850C, its owner its maker), so that owner
+//   is a Link of its kind -- 209 of 209 over the 126 Link and Young Link doubles games, one changing hands and none
+//   coming back (.cache/debug/pick-rank/review/arrow-owners.txt); a round trip, reflected and sent back to its maker,
+//   would pass. On a victim whose frame's damage is below the least a whole hit of it can deal: its article's least
+//   figure (+0xC, 5 on PlLk.dat article 3, 8 on PlCl.dat's; itlinkarrow.c's damage a lerp from it up) at the stale
+//   floor (1 less the nine slot values). Not asked of a victim frozen on the frame before, where a tip's half may be
+//   landing: a tip (ftColl_80077C60's phantom branch) deals 0.5 x (int) its damage, at least 1, under the floor, and
+//   leaves the arrow flying, its half landing as the victim's freeze runs out under the arrow's own instance
+//   (ftColl_8007BE3C, ftColl_80078998) -- read off the decomp by the review, not measured. Nor of a victim whose hits
+//   the game scales or absorbs (ftColl_80077C60): one held, thrown, cargo-thrown or command-grabbed (x128, the
+//   halving), Kirby's Yoshi capture among them; one in DamageIce (325, ftCommonData x714); one in an egg
+//   (x182c_behavior: Yoshi's 277, inside the captures, and Kirby's 332, 0.5 at PlKb.dat ext_attr +0x3B4,
+//   ftKb_SpecialNYs_8010AC78; read off the disc by .cache/debug/pick-rank/review/egg-multiplier.mjs, its weight check
+//   passing); or one in a Kirby's Stone, whose HP takes a hit's damage in the percent's place (x221C_b4). DamageIceJump
+//   (326) is scaled by nothing and is left out as a margin. Measured and rejected beside it, in a scratch copy and
+//   never built: arrow-reach, passing over a vanished arrow whose 1.00 hitbox, swept one frame of its velocity, misses
+//   the resolver's laser body. It mended the second set's walk 154 f5660 and refused the record's own arrow at the
+//   second set's walk 168 f6652, where a Sheik's forward smash puts a hurtbox inside the arrow 10.9 ahead of her feet
+//   -- a body model is not the hurtboxes (.cache/debug/pick-rank/agents/rank/reach168.txt).
+// Where they are asked: by the pick and by the broken path's sign of a hit, projectileOf(null), alike -- a dead item
+// that was a broken hit's only sign leaves it "broken, no sign of a hit", nothing pushed or booked (the skeptic's
+// question, decided). The first three are not asked where the attacker is unfrozen in a pull (`inPull`, PULLING_MOVES
+// on this frame or the one before, whatever pull-pick's switch): a pull makes no hitbox, so a dead item passed over
+// there would leave the melee branch to book the pull's 21; the workflow's sentinel, main walk 4512 f10010, is a turnip
+// flying in a pull and credited. boomerang-gone and arrow-floor are asked in a pull too.
+const TURNIP_ITEM = 99;
+const TURNIP_BOUNCED_STATE = 1;
+const LINK_BOMB_ITEMS = new Set([58, 59]);
+const LINK_BOMB_EXPLODING = 5;
+const LINK_BOMB_TIMER_START = 80;
+const LINK_BOMB_WINDOW = { 58: 5, 59: 8 };
+const LINK_BOMB_IDLE_STATES = new Set([0, 1, 4, 6]);
+const GUARD_SET_OFF = 181;
+// A Yoshi's shield hit: ftYs_MS_GuardDamage, ftCo_MS_Count (341) + 3 (ftYoshi/forward.h at 2f8eab8).
+const YOSHI_GUARD_DAMAGE = 344;
+// Kirby's copy of Yoshi's egg: CaptureKirbyYoshi and KirbyYoshiEgg (ftCommon/forward.h at 2f8eab8), as resolveAttacker's
+// KIRBY_YOSHI_CAPTURE has them, kept in step by hand.
+const KIRBY_YOSHI_EGG = [331, 332];
+const BOOMERANG_ITEMS = new Set([60, 61]);
+const LINK_TAKE_DMG_STATES = [342, 355];
+const ARROW_LEAST_DAMAGE = { 64: 5, 65: 8 };
+const STALE_FLOOR = 1 - SLOT_VALUES.reduce((a, b) => a + b, 0);
+// A Kirby's Stone states, as src/resolveAttacker.mjs's KIRBY_STONE_STATES has them.
+const KIRBY_STONE_STATES = [393, 394, 395, 396, 397, 398];
+const deadTurnip = () => process.env.SDS_NO_DEAD_TURNIP !== "1";
+const spentLinkBomb = () => process.env.SDS_NO_SPENT_LINK_BOMB !== "1";
+const unturnedTurnip = () => process.env.SDS_NO_UNTURNED_TURNIP !== "1";
+const boomerangGone = () => process.env.SDS_NO_BOOMERANG_GONE !== "1";
+const arrowFloor = () => process.env.SDS_NO_ARROW_FLOOR !== "1";
 // And a Sheik's needle not flying on the frame before (on by default; SDS_NO_STILL_NEEDLE=1 turns it off). A needle
 // carries a hitbox in state 0 alone: its state table plays description n in state n, PlSk.dat article 0's description
 // 0 makes its four hitboxes of 3 and descriptions 1-4 none, and every entry to another state turns the live hitboxes
@@ -1601,6 +1701,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     if (frame?.players && prev?.players) {
       const present = new Set((frame.items ?? []).map((item) => item?.spawnId));
       const previous = new Set((prev.items ?? []).map((item) => item?.spawnId));
+      // Each item's listing on this frame, by spawn id (the pick's dead items, deadItemOf below).
+      const nowItems = new Map((frame.items ?? []).map((item) => [item?.spawnId, item]));
       // A Samus bomb whose timer read 0 or under the frame before explodes in this frame's Anim, before any hit lands
       // (itSamusBomb_UnkMotion_PreProcess -> it_802B53CC, it/kinds/itsamusbomb.c; Anim is the item's proc link 1, its
       // hits links 13 and 14, it/item.c, all at 79b13a3): whatever it lands now is its explosion's (bombPick, above).
@@ -1658,13 +1760,57 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             trace?.({ frame: j, victim: v, group, attacker, damage: hitDamage(post, before), what: `two Blaster shots: ${pair.shots.map((s) => `P${s.owner} ${s.kind} made f${s.made}`).join(" + ")}` });
             continue;
           }
+          // The pick's dead items (deadItemReads, above): true where the item, as the pick has it (its listing on the frame
+          // before, or on this one where it is first listed here), cannot have landed on this victim on this frame.
+          const fighterPosts = (p) => [prev.players?.[p]?.post, frame.players?.[p]?.post];
+          const newlyIn = (was, now, test) => !!now && test(now.actionStateId) && !(was && test(was.actionStateId));
+          const scaledState = (s) => s != null && (CAPTURED.some((r) => inRange(s, r)) || THROWN.includes(s) || inRange(s, CARGO_THROWN) || s === 325 || s === 326 || inRange(s, KIRBY_YOSHI_EGG));
+          const deadItemOf = (item, vanished, inPull) => {
+            const listedBefore = previous.has(item.spawnId);
+            const nowCopy = nowItems.get(item.spawnId) ?? null;
+            if (deadTurnip() && !inPull && item.typeId === TURNIP_ITEM && listedBefore && item.state === TURNIP_BOUNCED_STATE) return true;
+            if (spentLinkBomb() && !inPull && LINK_BOMB_ITEMS.has(item.typeId) && listedBefore) {
+              if (item.state === LINK_BOMB_EXPLODING && item.expirationTimer != null && LINK_BOMB_TIMER_START - item.expirationTimer > LINK_BOMB_WINDOW[item.typeId]) return true;
+              if (LINK_BOMB_IDLE_STATES.has(item.state) && nowCopy && LINK_BOMB_IDLE_STATES.has(nowCopy.state)) return true;
+            }
+            if (unturnedTurnip() && !inPull && item.typeId === TURNIP_ITEM && listedBefore && nowCopy && (item.state === 2 || item.state === 3) && nowCopy.state === item.state) {
+              const still = item.velocityX === 0 && item.velocityY === 0;
+              const turned = Math.sign(nowCopy.velocityX) !== Math.sign(item.velocityX) || Math.sign(nowCopy.velocityY) !== Math.sign(item.velocityY) || nowCopy.velocityY > item.velocityY;
+              const shieldNear = game.playerIndices.some((p) =>
+                ["players", "followers"].some((g) => {
+                  const n = frame[g]?.[p]?.post, w = prev[g]?.[p]?.post;
+                  if (!n || Math.hypot(n.positionX - nowCopy.positionX, n.positionY - nowCopy.positionY) > PROJECTILE_RADIUS) return false;
+                  const hitState = n.actionStateId === GUARD_SET_OFF || (n.actionStateId === YOSHI_GUARD_DAMAGE && game.sims.get(`${g}${p}`)?.byFrame.get(j)?.name === "Yoshi");
+                  return hitState && (w?.actionStateId !== n.actionStateId || frozeFresh(p, g));
+                }),
+              );
+              if (!still && !turned && !shieldNear) return true;
+            }
+            if (boomerangGone() && BOOMERANG_ITEMS.has(item.typeId) && vanished) {
+              const [ow, on] = fighterPosts(item.owner);
+              const inSpecial = [ow, on].some((q) => q && q.actionStateId >= LINK_TAKE_DMG_STATES[0] && q.actionStateId <= LINK_TAKE_DMG_STATES[1]);
+              const hitTaken = (!!on && !!ow && hitDamage(on, ow) > 0) || newlyIn(ow, on, (s) => inRange(s, DAMAGE_STATES) || scaledState(s));
+              if (!inSpecial && !hitTaken) return true;
+            }
+            if (arrowFloor() && stuckArrow() && ARROW_ITEM_TYPES.has(item.typeId) && vanished && item.state === ARROW_FLYING_STATE && game.spawns.get(item.spawnId)?.owner === item.owner) {
+              const stone = (q, t) => !!q && KIRBY_STONE_STATES.includes(q.actionStateId) && game.sims.get(`${group}${v}`)?.byFrame.get(t)?.name === "Kirby";
+              const scaled = scaledState(post.actionStateId) || scaledState(before.actionStateId) || stone(post, j) || stone(before, j - 1);
+              const tipLanding = (before.hitlagRemaining ?? 0) > 0;
+              if (!scaled && !tipLanding && hitDamage(post, before) + 0.001 < ARROW_LEAST_DAMAGE[item.typeId] * STALE_FLOOR) return true;
+            }
+            return false;
+          };
           // The projectile that hit: one its owner lost on this frame, nearest
           // the victim, or else one beside them — still there, or fired on this
           // very frame.
-          const projectileOf = (owner, listedRadius = PROJECTILE_RADIUS) => {
+          const projectileOf = (owner, listedRadius = PROJECTILE_RADIUS, inPull = false) => {
             let best = null;
             let bestScore = Infinity;
             const consider = (item, dist, vanished) => {
+              // The pick's dead items (11 Nov 2026, the 380's classification: OUTSTANDING.md 7a, "The projectile pick's
+              // dead items and its ranking -- built"): five kinds of item that cannot have landed on this frame, each read
+              // off the decomp (doldecomp/melee 2f8eab8) and the disc, each with its switch (deadItemReads, above).
+              if (deadItemOf(item, vanished, inPull)) return;
               if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) return;
               // Nor an arrow not flying, which has no hitbox (stuckArrow, above).
               if (stuckArrow() && ARROW_ITEM_TYPES.has(item.typeId) && item.state !== ARROW_FLYING_STATE) return;
@@ -2016,13 +2162,14 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               }),
             );
           // An attacker unfrozen in a pull lands nothing of his own (pullPick, above): his item's out to the wider radius.
-          const pulling =
-            pullPick() &&
+          // The dead items' pull guard reads the pull itself, whatever pull-pick's switch (deadItemReads, above).
+          const inPull =
             !attackerFroze &&
             [j, j - 1].some((t) => {
               const at = game.sims.get(`players${attacker}`)?.byFrame.get(t);
               return !!at && !!PULLING_MOVES[at.name]?.includes(at.moveId);
             });
+          const pulling = pullPick() && inPull;
           // captured-cut (capturedCutRelease; SDS_NO_CAPTURED_CUT=1 turns it off; the residue's one-offs, 10 Nov 2026):
           // a captured fighter not frozen afresh, the fighter her lastHitBy names hurt into a damage state on this frame,
           // was let go by the hit on him. A holder launched (his knockback neither zero nor the SDI-small kind) while the
@@ -2088,7 +2235,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             hitDamage(popoNow, popoWas) > 0 &&
             inRange(popoNow.actionStateId, DAMAGE_STATES) &&
             heldSomebody(popoWas);
-          const item = (attackerFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS);
+          const item = (attackerFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull);
           if (item) {
             // A Samus bomb's credit, booked under its state the frame before -- its touch, or its explosion -- or as its
             // explosion where its timer ran out then (bombBoomsNow), with the frame it was first booked on (bombPick).
@@ -2108,8 +2255,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             // Or, with every release read, under the move its holder was in when it last left the hand, which pushes
             // nothing where that is 1, a throw's (bombRelease, above); and nothing for a bomb back in a hand since, which
             // has no hitbox (BOMB_HITBOX_RADII in resolveAttacker reads radii for its states 2, 3 and 5 alone) and which
-            // the pick above can still choose -- a landing of another of its holder's hits booked to it -- as the drop
-            // record's `until` had it pushing nothing (the review of 8 Nov 2026).
+            // the pick above could choose -- a landing of another of its holder's hits booked to it -- as the drop
+            // record's `until` had it pushing nothing (the review of 8 Nov 2026). Since 11 Nov 2026 spent-link-bomb
+            // passes over a bomb idle on both listings, the hand (0) among them (deadItemReads, above), so this is left for a
+            // bomb taken into the hand on this frame out of flight, one held the frame before and gone on this one, and
+            // every case under SDS_NO_SPENT_LINK_BOMB=1.
             const latest = bombRelease() ? releaseOn(spawn, j) : null;
             const inHand = !!latest && latest.until != null && latest.until <= j;
             const released = latest && !inHand && latest.holder === item.owner ? latest : null;
