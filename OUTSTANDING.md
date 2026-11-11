@@ -190,6 +190,12 @@
 > player each, all six answered on the page by the raw `lastHitBy` ahead of the rules. The entries netted over all 5,620
 > games: nothing moved, 380 and 380 wrong, every KO the same, the net testing the change where `lastHitBy` names nobody
 > valid.*
+>
+> *And the 380 classified since (11 Nov 2026; 7a, "The 380, classified — read, not built"): 358 wait on the owner's
+> no-move question — 171 of them a thrown body's 6 on a bystander after its thrower has left the throw, the record
+> naming his live instance, a sub-question of its own; 123 powershields; the rest thrown turnips, a Donkey Kong's cargo,
+> bombs let go and catches. Of the 22 decision-free, 12 are read and not built, 2 known-bad-truth frames are ruled not to
+> be built and 8 are not read. Four of the 12 are right entries graded wrong: Yoshi's states 352 and 360 are missing from `move-ids.json`.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18175,7 +18181,10 @@ either way. Per set, field then the KO's reading:
 **The KO's reading's 474:**
 - **The record naming move 1, 201.** The instance's only carrier on the hit frame is in a state that is no attack, a
   Wait (57) or a jump or fall (56) among them. Both readings name a move there, and what the entry should say is not
-  read.
+  read. *(Read since, 11 Nov 2026 ("The 380, classified — read, not built", below): of the 380 at f19d3d7, 171 are a
+  thrown body's 6 landing on a bystander after its thrower has left the throw, the record naming his live instance; the
+  record's other move-1 carriers there a Donkey Kong's cargo hit as he is hurt, bombs let go, a catcher's held fighter
+  hit and Nana's catch; and four Yoshi entries graded wrong only because `move-ids.json` lacks his 352 and 360.)*
 - **A reflected shot, about 120:** a laser 104 times of 119, and needles, a pillar and missiles among the other items.
   The reflector was in `GuardReflect` (182), a powershield, whose move is 1. The shot keeps its maker's stale identity,
   so both readings name the maker's Blaster. The reflector step reads the powershield's move 1 and passes. *(Not all
@@ -20041,8 +20050,95 @@ already read it where the state was.
   only. The landing launch's candidates, which the KOs and the entries read, set their own charge
   (`landingLaunchCandidates`) and never reach the changed code, read off the code (the clanked charge's review, 10 Nov
   2026, `.cache/debug/review-cc/`).
+- *Checked on the merged tree*, independently of the two nets (the merge session, 10 Nov 2026): the main collection's
+  harness on 25c93d0 (`.cache/full-cc1.txt`, every answer in `.cache/answers-cc1`) against its arm t5m
+  (`.cache/answers-t5m`, `scripts/diff-answers.mjs`): 208,513 answers on each side and 4 changed, exactly the four the
+  nets predicted, the same player each — walk 1973 (20250420T221846) f4630, f4977 and f5346, move timing onto exact
+  damage, the thrown body's no-push (7a, "A thrown fighter's own hitbox books and pushes nothing — built"), and walk
+  2225 f6138, move timing onto the two-hit launch, this change. Every ALL row the same (197,525 labelled hits, 0 wrong).
+  The diff re-run by this session the same day.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
+
+**The 380, classified — read, not built** (10-11 Nov 2026, the merge session's call: "classify the 380 as they stand at
+25c93d0. Every wrong punish entry goes into one class with its count, from the 474's census categories carried forward",
+each marked (a) waiting on the owner's no-move question, (b) decision-free with a mechanism already read but not built,
+or (c) decision-free and not read; its rulings the next day, below). Every wrong punish entry at f19d3d7 (25c93d0's
+tree, a comment apart), one class each.
+- *The census* (`.cache/debug/residue380/`: `census.mjs` over every doubles game with a record, 5,620, the clank net's
+  seven shards, `run.sh`, into `full/`; on f19d3d7, run 10 Nov 2026, 23:14-23:35): graded as the nets grade — 380 of
+  798,498 punish entries wrong and 380 of 798,508 combo entries, each wrong punish row with a combo row alike. Joined to
+  the 474 census's rows, the landing launch's `rows2.jsonl` and the reflected-at-birth census's `rows.jsonl` (`join.mjs`
+  into `rows.json`, `join-out.txt`), shaped by `shapes.mjs` and `families.mjs` (`shapes.txt`, `families.txt`), the table
+  in `table.md`. All 380 were wrong in the 474 census; none is new since. A wrong entry is in (a) where the record's
+  carrier is in a state of move 1 — the record names no move — and the field does not name 1; where the field rightly
+  names 1 and the reading a move, it is decision-free, as the 9 Nov residue section took its 13 (the merge session, 10
+  Nov: "where the game itself wrote 1, reading 1 is matching the game").
+- *(a), waiting on the owner: 358.*
+  - *171, a thrown body's 6 landing on a bystander after its thrower has left the throw.* The record names the thrower's
+    attack instance as it stands when the body lands, a non-attack state (measured: "A thrown fighter's own hitbox books
+    and pushes nothing — built", above); the thrower's field stood at his throw, which the reading names — 55 on 100, 53
+    on 38, 54 on 25, 56 on 4, and a Donkey Kong's cargo throw, 57 or 59, on 4; every hit exactly 6 (`families.mjs`, the
+    moves and damages of the rows). Most of the 474's "record naming move 1, 201", which the record had not tied to
+    thrown bodies. *A sub-question of the owner's, by the merge session's ruling (11 Nov 2026): TURN_TO_NO_MOVE's
+    precedent was the attacker's own field turning to 1, the game writing 1 for his landing; here his field stood at his
+    throw, the 1 is the thrown fighter's own field's (CLAUDE.md, measured on five flyers) and the record's live
+    instance, and the body that landed really is the throw. So "name the throw" against "name what the record names" is
+    a product choice, the no-move question in its sharpest form.*
+  - *123, a powershield's reflection*, the record's carrier first in GuardReflect (182): Falco lasers 105 (one shielded
+    by a Nana, which the 474 census shaped as Nana's hit, so its count was 104), Sheik needles 8, a PK Fire pillar 3,
+    Samus's 3 (95), and Pikachu's jolt, Mewtwo's 112, an Ice Shot and a Mario fireball one each — the class "A shot
+    reflected at birth named by its reflector — built" measured (its note on the 24).
+  - *28, a thrown turnip* (Peach 26, Sheik 2), the instance on the turnip, the carrier in an item-throw state.
+  - *16, a Donkey Kong hurt as he carries, his cargo (266-268) hit for 10*, the record naming his live instance in a
+    damage state: 7 read 52 off a field that stood since a pummel — no pummel in them, though the merge session first
+    named them pummel releases — and 9 another move.
+  - *13, a Link's (5) or Young Link's (8) bomb thrown or let go*, its instance the holder's state at the release.
+  - *5, a catcher in a catch state (212-216), the fighter he holds hit* for 2 to 6.
+  - *2, Nana's catch as Popo's throw lets go* (walk 157 f7069, 1325 f7805), "the owner's call" since 9 Nov ("Nana's 43",
+    above).
+- *(b), decision-free, a mechanism read and not built: 12.*
+  - *5, T3 on a trade* (the second set's walk 141 f7352; 841 f10209, 949 f7707, 4258 f2096, 4516 f7672): the attacker,
+    hurt and not frozen afresh, has the projectile pick run, which books a lying item of his that cannot have hit — a
+    bomb, a turnip — and pushes nothing, so the reading falls to his field, which stood ("The field's own 29", its "7 a
+    trade beside an item of the attacker's lying with no hitbox"; T3's "Not built: the rest of T3's 13").
+  - *1, a Blizzard puff's tip* (1323 f481): the phantom branch reads the tipper off Popo, in a Wait, where Nana was in
+    her Blizzard (T1's "Not built").
+  - *2, the decision-free move-1 rows*, the field rightly naming 1 and the reading a move: the second set's walk 154
+    f5660, the pick ranking the arrow lost on the frame ahead of the bomb still listed that hit (the one-offs, "read
+    again and not built"), and 1742 f8037, a bomb exploding beside a boomerang caught back in the Link's hand, the pick
+    taking the boomerang (the 20 broken, "read off the dumps, not built").
+  - *4, Yoshi's aerial egg roll start* (989 f1513, 4333 f10517, 4439 f598, 4451 f3293): `src/data/move-ids.json` has no
+    352 or 360 for Yoshi, the only gaps in any character's map, because `scripts/extract-decomp-move-ids.mjs`'s entry
+    regex (line 84) skips an entry with a comment line before its fields, and the decomp has `/// @todo Fix names` on
+    both, at 2f8eab8 and at the map's 04e283a: `ftYs_MS_SpecialAirN1_1 = 352`, `FtMoveId_SpecialN` (18), and
+    `ftYs_MS_SpecialAirSStart_1 = 360`, `FtMoveId_SpecialS` (19). So `moveIdOf` gives null and the truth reads move 1
+    off 360; with the decomp's 19 all four grade right — the entries right, the truth wrong. Read in this classification
+    off the decomp and the extractor; what the stale table, which reads the two states through `moveIdOf` too, does with
+    them not measured. The merge session's next build (below).
+- *Read and ruled not to be built: 2*, the known-bad-truth frames (the second set's walk 86 f5800, 2768 f6193;
+  `scripts/known-bad-truth.json`): a grab connecting as another fighter's throw lets go of the victim, the record naming
+  the grabber, the owner's word the thrower. Not a move question: the page credits both by the record (method instance),
+  so the entry's player is the grabber. *No build, by the merge session's ruling (11 Nov 2026): on a 3.16+ replay the
+  record answers ahead of the rules, the owner ruled the record wrong on these frames alone, and `known-bad-truth.json`
+  is the harness's truth, never shipped behaviour. The page follows the record there.*
+- *(c), decision-free and not read: 8.*
+  - *4, a boomerang's landing* (Young Link's at 926 f8385; Link's at 1642 f497, 4088 f355, 4265 f4219): the reading
+    names 1, or at 1642 the jab his field turned to as his melee hit landed on another inside `SECOND_HIT_RADIUS`; the
+    attribution is right (boomerang-made), the entries not recorded.
+  - *2, a Falco's laser landing on one fighter as his Shine lands on another* (2729 f5832, 2843 f5157), the table
+    booking the Shine: 2729 named as a shape only (T3's "the three where the pick chose wrong otherwise"), 2843 not at
+    all; the Falco unhurt, so T3's reason does not fit.
+  - *1, a Samus bomb's explosion passed over for her up tilt* (1157 f3116): a shape only (the 20 broken; T3's "chose
+    wrong otherwise"), the explosion's hitbox live, 16 frames of its 18.
+  - *1, a PK Fire pillar landing beside the Ness's melee hit on another* (4775 f196): the stale-melee-shot shape, why it
+    does not fire here not recorded.
+- *How each was read.* The (b) and (c) verdicts twice, a reader and a skeptic each, off the record's own trail by walk,
+  label and frame and the 87's frame dumps (`.cache/debug/punish-residue/`), agreeing on all 16
+  (`.cache/debug/residue380/``b-or-c.json`; the workflow wf_aac3eacc-9f1, 11 Nov 2026). The (a) shapes, the Yoshi line
+  and the known-bad line are this session's own reading of the rows.
+- *The builds, in the merge session's order* (11 Nov 2026): Yoshi's map first; then the T3 five with 1742 f8037 and 154
+  f5660 (the pick's ranking); then 1323 f481; then reading the (c) eight — each committed on its own.
 
 ## 8. What the sources say that this project does not yet use
 
