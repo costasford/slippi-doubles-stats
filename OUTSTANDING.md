@@ -106,7 +106,8 @@
 > ten, six are fixed since by readings of the stale table, and three leftovers of T1 and T2 with them; four are read and
 > not built: 7a, "The residue's one-offs read: six readings of the table built", 10 Nov 2026.)* *(Three of the four put
 > right since, 10 Nov 2026, by the landing launch: walks 1947 f795, 160 f4886 and 2966 f5945; the second set's walk 154
-> f5660, items alone, not reached: 7a, "The landing launch".)*
+> f5660, items alone, not reached: 7a, "The landing launch".)* *(Built since, 11 Nov 2026, by arrow-floor: 7a, "The
+> projectile pick's dead items and its ranking — built".)*
 >
 > *And the stale table's misreadings the entries met since (10 Nov 2026; 7a, "The stale table's misreadings the entries
 > met, built: T1-T6"). Six are read off the decomp and the record: a Nana's throw release, a holder's shared freeze, a
@@ -138,7 +139,8 @@
 > hit on her holder. Each is the default with its `SDS_NO_*=1` switch. Four are read and not built; put to the geometry
 > reader since, it settles none of them, and each one's launch settles it exactly, the record agreeing (7a, "Put to the
 > geometry reader"). *(Three of the four put right since by the landing launch; the second set's walk 154 f5660 not
-> reached: the note below.)* Its review moved
+> reached: the note below.)* *(Built since, 11 Nov 2026, by arrow-floor: 7a, "The projectile pick's dead items and its
+> ranking — built".)* Its review moved
 > captured-cut's own case off the phantom branch onto the release it is, which reads the two Sheik pummel releases T6
 > had left unread as T6's shape; and it located the push T1-T6's record left "not located" at walk 2966.*
 > - *Attribution* (arm t4 against t3): nothing turned wrong or open in any scored set. 32 answers moved, the same player
@@ -210,7 +212,16 @@
 > before the frame's hits; an arrow on a victim who took less than any arrow deals — each read off the decomp and the
 > disc, each with its switch. Every hit of every kind right on both arms of a full run; 366 of 798,498 punish entries
 > and 366 of 798,508 combo entries wrong — the seven targets right, and three of the (c) eight's boomerang landings, the
-> same misreading off a trade; none broken, every KO the same.*
+> same misreading off a trade *(not on a trade: the Link unhurt and unfrozen in his side special, an item's landing not
+> freezing its owner — 7a, "The projectile pick's dead items and its ranking — built", its "Read since"; the merge's
+> review of 44b29f4, 11 Nov 2026)*; none broken, every KO the same.*
+>
+> *And a phantom's half read off the climber who tipped since (11 Nov 2026; 7a, "A phantom's half read off the climber
+> who tipped — built"): for an Ice Climbers player the stale table's phantom branch reads its tipper off the climber the
+> victim's own `x221F_b5` names — the bit the game writes from the tipper's `is_sub_fighter`, measured right on every
+> tip and every hit over the 115 Ice Climbers games — not always off Popo; `SDS_NO_PHANTOM_NANA_TIPPER=1` turns it off.
+> One booking moved and no queue; 365 of 798,498 punish entries and 365 of 798,508 combo entries are wrong — 1323 f481
+> right, none broken, every KO the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18246,7 +18257,8 @@ the stale table's misreadings (T1-T3) and 13 are read and not built under no T i
 *(Six of the 13's ten fixed since, with three of T1's and T2's leftovers; four read and not built: "The residue's
 one-offs read: six readings of the table built", below, 10 Nov 2026.)* *(Three of the four put right since, 10 Nov 2026,
 by the landing launch: walks 1947 f795, 160 f4886 and 2966 f5945; the second set's walk 154 f5660, items alone, not
-reached: "The landing launch", below.)*
+reached: "The landing launch", below.)* *(Built since, 11 Nov 2026, by arrow-floor: "The projectile pick's dead items
+and its ranking — built", below.)*
 
 **What a change would move** (by grep, at b519877):
 - **The page's punish chips** (`web/src/buildReport.ts`, `moveName(m.moveId)`).
@@ -18415,6 +18427,8 @@ census below, not this):
   the projectile pick took for the hit. *(Not caught: removed as it came back to him in Guard — 7a, "The projectile
   pick's dead items and its ranking — built", its correction.)* *(Since, 10 Nov 2026: walk 446 f54 built, captured-cut;
   walk 154 f5660 read again and not built — "The residue's one-offs read: six readings of the table built", below.)*
+  *(Both 154 f5660 and 1742 f8037 built since, 11 Nov 2026, by arrow-floor and boomerang-gone: 7a, "The projectile
+  pick's dead items and its ranking — built".)*
 - *7 where the field was right.* Six are the table's push misreading the landing, read, not built (the table's errors
   below): three Sheiks' Vanishes lying past their hitbox's 14 frames *(13, the merge review of T1-T6 found: T3 there)*, taken for the hit on a trade (walks 184, 4133,
   4701) *(built since, 10 Nov 2026: T3, `SDS_NO_PICK_DEAD_ITEM=1`, puts all three entries right, punish and combo alike.
@@ -18443,6 +18457,8 @@ census below, not this):
   stale table's misreadings the entries met, built: T1-T6" and "The residue's one-offs read", below.)*
 - *1 a Blizzard puff tipping as the victim's freeze ran out* (1323 f481), never listed: the table's phantom branch reads
   the tipper off Popo, in a Wait (move 1), and pushes nothing, where Nana was in her Blizzard, the record's move.
+  *(Built since, 11 Nov 2026: the branch reads its tipper off the climber the victim's `x221F_b5` names — 7a, "A
+  phantom's half read off the climber who tipped — built".)*
 - *13 Popo's freeze as holder booked as his pummel or throw* (T2): Nana's puff or hit lands on the fighter Popo holds,
   he freezes with them (the holder's shared freeze), and the table pushes the move he holds in, a pummel at its
   counter 0 or 1 among them. *(Twelve built since by T2, the twelve pummels, read off the moves the entries changed; the
@@ -18471,7 +18487,11 @@ census below, not this):
 - *7 a trade beside an item of the attacker's lying with no hitbox* (T3): a Young Link's and a Link's bomb, three
   turnips, a Vanish and a PK Fire (the second set's 141 and 326; 841, 949, 4258, 4516, 4793). *(Walk 4793 f10318's entry
   reads the record's move since, 10 Nov 2026, by the landing launch; the table's push is still the pillar's: "The
-  landing launch", below.)*
+  landing launch", below.)* *(Five built since, 11 Nov 2026, by the pick's dead-item tests: the second set's 141, and
+  841, 949, 4258 and 4516. The turnips were not lying with no hitbox: 841's and 4516's fell in state 1 after their
+  landing, and 949's flew, in state 2 or 3 with its hitbox, showing no landing (7a, "The projectile pick's dead items
+  and its ranking — built", below). The other two, the second set's 326 and 4793, are not among "The 380, classified" —
+  4793's entry right by the landing launch, as above; which build set 326's right is not traced here.)*
 - *1 an Ice Climbers frame* (2956 f2669): Nana's pummel booked over Popo's back throw, which the record names. *(Built
   since, 10 Nov 2026: nana-holder-shared, "The residue's one-offs read", below.)*
 - *5 of the 20 above.*
@@ -18600,7 +18620,9 @@ record cannot score whose move changed counted apart, by why (the review's, afte
   Yoshi's map (11 Nov 2026, "Yoshi's states 352 and 360 read off the decomp — built", below;
   `.cache/debug/yoshi-map/``net/`), a truth fix, no reading changed: 107, 32, 96 and 141; the combos' the same.* *366
   since the projectile pick's dead items (11 Nov 2026, "The projectile pick's dead items and its ranking — built",
-  below; `.cache/debug/pick-rank/build/``net/`): 107, 30, 92 and 137 by these four rows; the combos' the same.*
+  below; `.cache/debug/pick-rank/build/``net/`): 107, 30, 92 and 137 by these four rows; the combos' the same.* *365
+  since a phantom's half read off the climber who tipped (11 Nov 2026, "A phantom's half read off the climber who tipped
+  — built", below; `.cache/debug/tipper-nana/build/``net/`): 107, 30, 91 and 137; the combos' the same.*
 - *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
 - *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
   post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
@@ -18647,7 +18669,9 @@ item below it leaves, is there.)* (the merge session's call, 9 Nov 2026: they mo
 exact damage's factors, and are netted by the attribution harness on their own):
 - *T1, a Nana's landings unread* (12 entries above): `throwRelease` reads Popo's state and `attackerFroze` Popo's freeze,
   so a Nana's throw letting go, or landing as she alone froze, pushes nothing; and the phantom branch reads its tipper
-  off Popo (1323 f481, one entry more). *(Her landing as she alone froze built since, 10 Nov 2026: nana-own-freeze, "The
+  off Popo (1323 f481, one entry more). *(Built since, 11 Nov 2026: the branch reads its tipper off the climber the
+  victim's `x221F_b5` names — 7a, "A phantom's half read off the climber who tipped — built".)* *(Her landing as she
+  alone froze built since, 10 Nov 2026: nana-own-freeze, "The
   residue's one-offs read", below.)*
 - *T2, a holder's shared freeze* (14): the table pushes the move a holder holds in when the fighter he holds is hit by
   another — his own Nana in 13 of Nana's 43, and once Nana holding as Popo's thrown body lands on the fighter she holds
@@ -18657,7 +18681,10 @@ exact damage's factors, and are netted by the attribution harness on their own):
   the frame before's move landed (the three Vanishes of the 20 and the seven of the field's); and three of the 20 where
   it chose wrong otherwise — a boomerang caught back *(removed as it came back, not caught: 7a, "The projectile pick's
   dead items and its ranking — built")* over a bomb's explosion (1742), the Shine over a laser gone on the
-  frame (2729), an up tilt over a Samus bomb's explosion (1157).
+  frame (2729), an up tilt over a Samus bomb's explosion (1157). *(The turnips, the Link and Young Link bombs and 1742
+  built since, 11 Nov 2026, by the pick's dead-item tests — the turnips not on the ground: 841's and 4516's falling in
+  state 1 after their landing, 949's flying, showing no landing; 7a, "The projectile pick's dead items and its ranking —
+  built", below. The PK Fire, 2729 and 1157 stand.)*
 - *T4, the rebound's push*: the table reads the ReboundStop or Rebound state's move 1 and pushes nothing, where the
   game, by the field and the record, pushed the swing (the reader reads it since, the fifth reading).
 - *T5, an item's identity at spawn* (five jolt entries): three where `SPAWN_LOOKBACK` books the move before an item
@@ -18697,7 +18724,8 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   (`final-net-fix.mjs`).
 
   *Not built*:
-  - the phantom branch's tipper, still read off Popo (1323 f481);
+  - the phantom branch's tipper, still read off Popo (1323 f481); *(built since, 11 Nov 2026: 7a, "A phantom's half read
+  off the climber who tipped — built", below)*
   - her throw's hitbox landing on a fighter other than the one she throws as she alone froze (walk 1325 f7837, the
     twelfth of T1's 12; the table still reads Popo's freeze alone for a landing; found by the review of 10 Nov 2026)
     *(built since, 10 Nov 2026: nana-own-freeze reads her own freeze for a landing too; "The residue's one-offs read",
@@ -18790,7 +18818,11 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   comment where the clause would be.
 
   *Not built*: the rest of T3's 13 — an item on the ground, a Link's or Young Link's bomb spent, a PK Fire, and the three
-  where the pick chose wrong otherwise. Whether their hitbox is live is not a test the table has.
+  where the pick chose wrong otherwise. Whether their hitbox is live is not a test the table has. *(Built since, 11 Nov
+  2026, for the turnips, the Link and Young Link bombs and 1742's boomerang, by the pick's dead-item tests
+  (`deadItemOf`), a test of just that for turnips, the Links' bombs, boomerangs and arrows: 7a, "The projectile pick's
+  dead items and its ranking — built", below — the turnips not on the ground, as it says there. The PK Fire, 2729 and
+  1157 stand.)*
 - *T4, the rebound's swing pushed* (`reboundNow`; `SDS_NO_REBOUND_SWING_PUSH=1`): an attacker entering ReboundStop or
   Rebound (237, 238) on the frame his hit lands is pushed under his state on the frame before, not the rebound's move 1.
   This is inferred from his field and from the record naming the swing (killMoveOf's 45 KOs, the entries' six); the push
@@ -19452,7 +19484,8 @@ record is in the comment where it would have lived.
   on every fixture.
 
 *Not built* (four): *(Three built since, 10 Nov 2026, by the landing launch — 1947 f795, 160 f4886 and 2966 f5945,
-with walk 4793 f10318 beside them; the second set's 154 f5660 not reached: "The landing launch", below.)*
+with walk 4793 f10318 beside them; the second set's 154 f5660 not reached: "The landing launch", below.)* *(154 f5660
+built since, 11 Nov 2026, by arrow-floor: "The projectile pick's dead items and its ranking — built", below.)*
 - *Two landings on one fighter by one player on one frame* (walk 1947 f795, walk 160 f4886).
   - 1947: a Samus's forward smash and her bomb took the Fox. The record credits the smash (instance 353). Her field
     shows the bomb's 21, the later write, and the table booked the smash, 10.
@@ -19480,7 +19513,9 @@ with walk 4793 f10318 beside them; the second set's 154 f5660 not reached: "The 
   listed (0 against 1,000, plus its distance; `projectileOf`), so the arrow won. Whether an item lost on the frame landed
   on this fighter or another needs its swept reach against each, which the pick does not have. *(Not needed for this
   frame, as measured since: each victim's launch names its item — Mario's the bomb's explosion, the Jigglypuff's the
-  arrow, its 80 mirrored to 100; below.)*
+  arrow, its 80 mirrored to 100; below.)* *(Built since, 11 Nov 2026, by arrow-floor: Mario's 2.00 is under the least
+  whole hit of any Young Link arrow at the stale floor, so the pick passes the arrow over for him and takes the bomb,
+  the record's: "The projectile pick's dead items and its ranking — built", below.)*
 - *Walk 2966 f5945*: both climbers froze afresh on one frame. Popo's forward throw's own hitbox (6) took the Peach as
   Nana's forward smash took the Fox he threw, knocking him loose, and only his field turned (52 to 53). ~~Telling which
   climber's landing was on which fighter needs their hitboxes' reach.~~ *(Superseded, 10 Nov 2026, read off the frame's
@@ -20123,9 +20158,12 @@ tree, a comment apart), one class each.
     hurt and not frozen afresh, has the projectile pick run, which books a lying item of his that cannot have hit — a
     bomb, a turnip — and pushes nothing, so the reading falls to his field, which stood ("The field's own 29", its "7 a
     trade beside an item of the attacker's lying with no hitbox"; T3's "Not built: the rest of T3's 13"). *(Built since,
-    11 Nov 2026 ("The projectile pick's dead items and its ranking — built", below): the five right.)*
+    11 Nov 2026 ("The projectile pick's dead items and its ranking — built", below): the five right.)* *(And the turnips
+    were not lying: 841's and 4516's fell in state 1 after their landing, 949's flew in state 2 or 3 with its hitbox,
+    showing no landing — the same section; the merge's review of 44b29f4, 11 Nov 2026.)*
   - *1, a Blizzard puff's tip* (1323 f481): the phantom branch reads the tipper off Popo, in a Wait, where Nana was in
-    her Blizzard (T1's "Not built").
+    her Blizzard (T1's "Not built"). *(Built since, 11 Nov 2026 ("A phantom's half read off the climber who tipped —
+    built", below): the entry right, the 376 now 365 with the pick's ten.)*
   - *2, the decision-free move-1 rows*, the field rightly naming 1 and the reading a move: the second set's walk 154
     f5660, the pick ranking the arrow lost on the frame ahead of the bomb still listed that hit (the one-offs, "read
     again and not built"), and 1742 f8037, a bomb exploding beside a boomerang caught back in the Link's hand, the pick
@@ -20151,8 +20189,10 @@ tree, a comment apart), one class each.
   - *4, a boomerang's landing* (Young Link's at 926 f8385; Link's at 1642 f497, 4088 f355, 4265 f4219): the reading
     names 1, or at 1642 the jab his field turned to as his melee hit landed on another inside `SECOND_HIT_RADIUS`; the
     attribution is right (boomerang-made), the entries not recorded. *(Three built since, 11 Nov 2026, unaimed — 926,
-    4088 and 4265, a spent bomb of his taken over the boomerang, off a trade: "The projectile pick's dead items and its
-    ranking — built", below. 1642 stands.)*
+    4088 and 4265, a spent bomb of his taken over the boomerang, off a trade *(not on a trade: the Link unhurt and
+    unfrozen in his side special, an item's landing not freezing its owner — 7a, "The projectile pick's dead items and
+    its ranking — built", its "Read since"; the merge's review of 44b29f4, 11 Nov 2026)*: "The projectile pick's dead
+    items and its ranking — built", below. 1642 stands.)*
   - *2, a Falco's laser landing on one fighter as his Shine lands on another* (2729 f5832, 2843 f5157), the table
     booking the Shine: 2729 named as a shape only (T3's "the three where the pick chose wrong otherwise"), 2843 not at
     all; the Falco unhurt, so T3's reason does not fit.
@@ -20166,7 +20206,7 @@ tree, a comment apart), one class each.
   and the known-bad line are this session's own reading of the rows.
 - *The builds, in the merge session's order* (11 Nov 2026): Yoshi's map first; then the T3 five with 1742 f8037 and 154
   f5660 (the pick's ranking); then 1323 f481; then reading the (c) eight — each committed on its own. *(The first two
-  built since: below.)*
+  built since: below.)* *(And 1323 f481: below.)*
 
 **Yoshi's states 352 and 360 read off the decomp — built** (11 Nov 2026, the merge session's call: "The next build is
 the Yoshi move-ids gap. It's a real data bug, and decision-free"; found by "The 380, classified — read, not built",
@@ -20280,7 +20320,10 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
     Kirby's Stone, whose hits the game scales", with no tip guard and no 331 or 332: the code review, below.)*
 - *Measured before building* (the refute agents, `.cache/debug/pick-rank/``agents/refute-r/`, `refute-rank/`; the frames
   alone, the record native, or grafted where said): of 486 hits the record credits to a Peach turnip over the 199
-  native-record Peach games, four are in state 1 on both listings, each a 1.00 with no freeze on a victim off stage —
+  native-record Peach games *(at walks 1743-2939 and in the second set; the tail's three, walks 5356-5358, unread by it
+  — read since by the merge's review of 44b29f4, 11 Nov 2026: one turnip, no credited landing,
+  `.cache/debug/pick-review/figures/landings-tail-turnip.txt`; no Link plays in the tail, so the bombs' 39 is whole)*,
+  four are in state 1 on both listings, each a 1.00 with no freeze on a victim off stage —
   inferred to be the glass's ticks, the instance standing from the turnip's earlier hit (`check-fp.mjs`), which
   `hitDamage` takes off before the pick — and none of the other 482 had a state-1 listing the frame before; of the 430
   listed in state 2 or 3 the frame before, none kept its state unturned (one alone kept its state, main walk 2438 f1755,
@@ -20295,14 +20338,20 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
 - *Rejected beside it*, measured in a scratch copy and never built: arrow-reach, passing over a vanished arrow whose
   1.00 hitbox, swept one frame of its velocity, misses the resolver's laser body. It mended 154 f5660 and refused the
   record's own arrow at the second set's walk 168 f6652, where a Sheik's forward smash puts a hurtbox inside the arrow
-  10.9 ahead of her feet: a body model is not the hurtboxes (`.cache/debug/pick-rank/``agents/rank/reach168.txt`). *Not
+  10.9 ahead of her feet: a body model is not the hurtboxes (`.cache/debug/pick-rank/``agents/rank/reach168.txt`).
+  *(Behind her, not ahead: the arrow's swept end, its f6651 position and a frame of its velocity, lies 10.9 short of her
+  position along its path and 3.3 high, on her back side; and `reach168.txt` holds the hurtbox's clearance, -0.921, not
+  the 10.9, which the merge's review of 44b29f4 (11 Nov 2026) measured:
+  `.cache/debug/pick-review/figures-skeptic/arrow168.txt`.)* *Not
   built*: the ranking itself. `VANISHED_PROJECTILE_RADIUS`, 60, has no measured provenance, and a vanished item's 0
   against a listed one's 1000 stands; both ranking entries are mended by passing over a dead candidate, not by
   re-ranking the live ones.
 - *A correction.* Three places above said walk 1742's boomerang was "caught back" in the Link's hand. It was not. It was
   listed last on f8036, coming back in state 3 about 3.6 from his catch point (his position raised by ext_attr +0x28,
   9.67), inside the 6.0 (its article's +0x2C) at which its Phys catches it or removes it; gone on f8037 and never listed
-  again in the 3,000 frames after, while he went on from GuardOn (178) to Guard (179), not into the catch that
+  again in the 3,000 frames after *(to the game's end at f10105, 2,069 frames: the script's 3,000 never reached; the
+  merge's review of 44b29f4, 11 Nov 2026, `.cache/debug/pick-review/figures-skeptic/len-1742.txt`)*, while he went on
+  from GuardOn (178) to Guard (179), not into the catch that
   `ftLk_SpecialS2_Enter` would have put him in (the frames measured by
   `.cache/debug/pick-rank/build/``boomerang-1742.mjs`; the two paths read off the decomp by the workflow). It was
   removed as it reached him; the three are annotated.
@@ -20373,6 +20422,78 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   "rules answer" lines are pk1's line for line.
 - *Gates*, on the reviewed tree: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the
   web build and its check on every fixture.
+
+**A phantom's half read off the climber who tipped — built** (11 Nov 2026, the merge session's order, after the pick's
+dead items: "then 1323 f481"; and its word on the rule: "It isn't a fit to one case: it reads the tipper off the climber
+who made the tip, the game's own reading. That's T1's 'a Nana's landings unread' closed for the phantom branch").
+- *The misreading* (main walk 1323, 20230111T154019, f481; `.cache/debug/tipper-nana/``dump-1323.mjs`): Nana stood in
+  her Blizzard (357, move 21) through the stretch, making puffs (item 107, the player's, her instance 245) every five
+  frames. A puff hit the Sheik whole at f470. At f478 the Sheik froze 3 frames with no damage and no puff listed, a tip,
+  and at f481 took 1.00 as the freeze ran out, the record naming 245. The table's phantom branch reads its tipper at
+  `players${attacker}` alone, Popo for a climber: Popo stood in a Wait (14, move 1), so it pushed nothing, and the
+  entry's reading fell to Popo's field, 18.
+- *Read* (a workflow, wf_1ee9e5b7-917, 11 Nov 2026: a decomp lens, a data lens and a lens set to break the rule, each
+  with a refuter; `.cache/debug/tipper-nana/``agents/`), off doldecomp/melee 2f8eab8: the tip stores the tipping object
+  itself, a fighter (a thrown body's thrower) or an item, and the half, landing as the victim's `dmg.x189C` counts out,
+  pushes that fighter's own `x2068` and `x206C` as they stand then (`ftColl_8007891C`), or a tipping item's own attack
+  id and instance (`ftColl_80078998`), into the one table both climbers share (`plStale` by the player's slot). Item 107
+  is the Blizzard's puff (`It_Kind_IceClimber_Blizzard`), made by whichever climber is in the Blizzard and carrying her
+  move 21 and her instance; Nana's Blizzard states make no hitbox of their own (subactions 311 and 312 have no hitbox
+  windows in either of the project's data files, `src/data/framedata-disc.json` off the disc and slippi-js's
+  `framedata.json`), so she can tip only through a puff. A tip does not destroy a puff; its first frame's whole hit or
+  shield hit does: at 1323 the puff that tipped was most likely made and destroyed on f478 by the Marth's shield (his
+  fresh, unhurt shield freezes at f473, f478 and f483 keep the puffs' five-frame cadence; no item listed f470-f483), so
+  the game's half at f481 most likely pushed nothing, its `x1894` left dangling — inferred, not measured. The queue
+  comes out the same either way: (21, her instance) was pushed by the whole hit at f470, and the table drops a repeat.
+- *The game's own record of who tipped.* `ftColl_8007861C` writes the victim's `x221F_b5`
+  (`ftLib_IsLastAttackerSubFighter`, 0x04 of the post-frame's fifth flag byte) from the tipper's `is_sub_fighter` — a
+  tipping item's owner's — on the frame a hit or a tip lands, and nowhere else (the decomp lens, its refuter re-reading
+  it). Measured over the 115 four-player Ice Climbers games of both collections, on every frame a victim's recorded
+  instance turned: set on 1,633 of 1,633 where Nana carried the instance, clear on 3,440 of 3,440 where Popo did and on
+  13,416 of 13,416 for every other character; on the tips among them, 6 of 6, 8 of 8 and 64 of 64
+  (`agents/decomp/sub-attacker-bit.txt`, `agents/refute-decomp/bit-grade.txt`).
+- *Built* (`phantomNanaTipper`, the reader `isLastAttackerSubFighter` in `src/replayFlags.mjs`;
+  `SDS_NO_PHANTOM_NANA_TIPPER=1` turns it off): the branch reads its tipper off the climber the victim's `x221F_b5`
+  names on the freeze's first frame — Nana where it is set and she has a post, Popo otherwise and wherever the replay
+  carries no flags — on both of its paths: her live move as the half lands, and her state at the freeze's start where an
+  item of the player's lies beside. Read there, not at the landing frame: at main walk 1292 f3661, a whole hit of Nana's
+  landing on a victim already frozen, which the branch reads as a half, the bit turns to Nana only at the landing, where
+  the live-move reading would push nothing over the right move the shipped reading names
+  (`.cache/debug/tipper-nana/``census-bit.txt`: the bit at the landing matches the record's climber on all 8 bookings
+  below, at the freeze's start on 7).
+- *Proposed first, and passed over for the bit*: Nana as the tipper where Popo's move at the freeze's start is 1 and
+  hers is not. Over the whole hits of the 115 games it named the record's climber on 544 of 545 (the rule lens,
+  reproduced by its refuter in `agents/refute-rule/popo-one.txt`), its miss walk 909 f353, Popo's dash attack clanking
+  into ReboundStop (move 1) on the frame it landed; it could not see a Nana tip while Popo stood in an attack, the
+  larger case among the whole hits. The bit reads the game instead of inferring from states.
+- *The census* (`.cache/debug/tipper-nana/``census.mjs`, `census-bit.mjs`; re-derived by the data lens,
+  `agents/data/census-data.txt`): the table books 8 phantom halves on a victim of an Ice Climbers player over the 115
+  games, all in sidecar games of the main collection (walks 43, 907, 1292 three times, 1313, 1323, 2943), none beside an
+  item of the player's. The rule changes one, 1323 f481. *Read, not built*: two of the 8 are not halves but whole hits
+  on a victim already frozen, his freeze reading as a countdown (1292 f3661, Nana's jab, booked at its right move under
+  Popo's instance; 1313 f4741) — the branch built for halves takes them, a misreading of its own (the data lens). And
+  2943 f5723 (20210223T012027) is the game pushing nothing: both climbers stood in their forward smash, Nana's tipped
+  the Fox at f5718, the Fox's back air hit both climbers, and as the half landed Nana's `lastAttackLanded` turned 0 to
+  1, her damage state's; the census's "truth" of 10 there is the tip's move, the instance's first state, not a push (the
+  decomp and data lenses), and the rule reads Nana and pushes nothing, as shipped.
+- *Traced* (`.cache/debug/tipper-nana/build/``trace.mjs`, the table off and on over the 115 games, each changed booking
+  asked of the switch; into `tr/`): one booking moved, 1323 f481, wrong to right by the record (Nana's 21); no player's
+  queue moved in any game. *Re-scored*, walk 1323 off and on by absolute path (`rescore.sh` into `rs/`): against its
+  sidecar 219 hits, `lastHitBy` 211 and off its gate 11; none changed. *The probe*
+  (`.cache/debug/table-fix/psm-all.mjs`, uncapped; `run-psm.sh` into `psm/`) over the 11 native-record Ice Climbers
+  games (main walks 2684 and 2750; the second set's 33, 65-68 and 273-276), off and on: byte for byte the same, 601 hits
+  read, 599 at the table's factor.
+- *The entries and the KOs* (`.cache/debug/tipper-nana/build/``final-net-nana.mjs`, off then on over all 5,620 doubles
+  games with a record; into `net/`): 366 punish and 366 combo entries wrong off, 365 and 365 on — 1323 f481, 18 to 21,
+  punish and combo, fixed; none broken; every one of the 68,720 KOs the same. By row: 107 and 107; 30 and 30; 92 and 91;
+  137 and 137.
+- *Also in this commit*, the merge session's review of 44b29f4 (59e85ed), its 7 standing items, each annotated where it
+  stands: the 1742 boomerang's 2,069 frames; the 199 Peach games labelled and their tail read; the arrow-reach's 10.9,
+  behind the Sheik, cited to the file that holds it; the three boomerang landings "not on a trade"; T3's "Not built" and
+  the pick's description built since; the turnips not lying; and 154 f5660 and 1742 f8037 built since where they were
+  first read (`w045j0dom.output`, the merge session's).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 

@@ -118,7 +118,7 @@
 // where it gave 1.00), OUTSTANDING.md 8h. SDS_NO_FRAME_CHARACTER=1 turns it off.
 
 import { characters } from "@slippi/slippi-js";
-import { selectIdOnFrame, settingsCharacters, flagByte } from "./replayFlags.mjs";
+import { selectIdOnFrame, settingsCharacters, flagByte, isLastAttackerSubFighter } from "./replayFlags.mjs";
 import { hitDamage } from "./magnifyingGlass.mjs";
 
 // characters.getCharacterInfo throws on a null or undefined id -- "Cannot read
@@ -250,10 +250,12 @@ const ARROW_FLYING_STATE = 1;
 //   ceiling; a floor touch alone, bit 1, makes the callback return true and Item_80269978 destroys the turnip), both
 //   through Item_80268E5C without ITEM_HIT_PRESERVE, clearing its hitboxes. In it the turnip has no Coll and falls at
 //   its fall speed (it_80272860) until it is picked up, its lifetimer runs out or it passes a blast zone. Over the 199
-//   native-record Peach games, 486 hits the record credits to a turnip: four of them in state 1 on both listings, each
-//   a 1.00 with no freeze on a victim off stage, inferred to be the glass's ticks (the instance standing from the
-//   turnip's earlier hit), which hitDamage takes off before the pick; none of the other 482 had a state-1 listing the
-//   frame before (.cache/debug/pick-rank/agents/refute-r/landings-turnip.txt, check-fp.mjs).
+//   native-record Peach games at walks 1743-2939 and in the second set (the tail's three, walks 5356-5358, read since
+//   by the merge's review of 44b29f4: one turnip, no credited landing), 486 hits the record credits to a turnip: four
+//   of them in state 1 on both listings, each a 1.00 with no freeze on a victim off stage, inferred to be the glass's
+//   ticks (the instance standing from the turnip's earlier hit), which hitDamage takes off before the pick; none of the
+//   other 482 had a state-1 listing the frame before (.cache/debug/pick-rank/agents/refute-r/landings-turnip.txt,
+//   check-fp.mjs).
 // - spent-link-bomb (SDS_NO_SPENT_LINK_BOMB=1): a Link's or Young Link's bomb (58, 59) on the frame before in its
 //   explosion (state 5) past its window -- 80 less its timer above 5 for Link's, 8 for Young Link's (resolveAttacker's
 //   bombExplosionSpent, read here on the frame before's listing, one listing safer) -- or idle (states 0, 1, 4, 6,
@@ -305,8 +307,10 @@ const ARROW_FLYING_STATE = 1;
 //   (326) is scaled by nothing and is left out as a margin. Measured and rejected beside it, in a scratch copy and
 //   never built: arrow-reach, passing over a vanished arrow whose 1.00 hitbox, swept one frame of its velocity, misses
 //   the resolver's laser body. It mended the second set's walk 154 f5660 and refused the record's own arrow at the
-//   second set's walk 168 f6652, where a Sheik's forward smash puts a hurtbox inside the arrow 10.9 ahead of her feet
-//   -- a body model is not the hurtboxes (.cache/debug/pick-rank/agents/rank/reach168.txt).
+//   second set's walk 168 f6652, where a Sheik's forward smash puts a hurtbox inside the arrow, whose swept end lies
+//   10.9 short of her on her back side, 3.3 high -- a body model is not the hurtboxes (the clearance in
+//   .cache/debug/pick-rank/agents/rank/reach168.txt; the 10.9, first written "ahead of her feet", measured by the
+//   merge's review of 44b29f4, .cache/debug/pick-review/figures-skeptic/arrow168.txt).
 // Where they are asked: by the pick and by the broken path's sign of a hit, projectileOf(null), alike -- a dead item
 // that was a broken hit's only sign leaves it "broken, no sign of a hit", nothing pushed or booked (the skeptic's
 // question, decided). The first three are not asked where the attacker is unfrozen in a pull (`inPull`, PULLING_MOVES
@@ -760,6 +764,16 @@ const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
 const experiment = (name) => (process.env.SDS_EXPERIMENTS ?? "").split(",").some((n) => n.trim() === name);
 const stalePushes = () => process.env.SDS_NO_STALE_PUSHES !== "1";
 const stalePhantom = stalePushes;
+// phantom-nana-tipper (11 Nov 2026; OUTSTANDING.md 7a, "A phantom's half read off the climber who tipped -- built";
+// SDS_NO_PHANTOM_NANA_TIPPER=1 turns it off): the phantom branch reads its tipper off the climber the victim's own
+// x221F_b5 names on the freeze's first frame (isLastAttackerSubFighter), Nana where it is set, not always off Popo.
+// The tip's ftColl_8007861C writes the bit from the tipper's is_sub_fighter (a tipping item's owner's), and the half
+// pushes that tipper's own x2068 and x206C as it lands (ftColl_8007891C), or a tipping item's own (ftColl_80078998), into
+// the one table both climbers share (plStale by the player's slot) -- read off doldecomp/melee 2f8eab8 by a reader and a
+// skeptic (.cache/debug/tipper-nana/agents/). Read at the freeze's first frame, where the tip wrote it; at the landing
+// frame a whole hit landing there would name its own climber, which the branch, built for halves, reads at the wrong
+// state (main walk 1292 f3661: .cache/debug/tipper-nana/census-bit.txt).
+const phantomNanaTipper = () => process.env.SDS_NO_PHANTOM_NANA_TIPPER !== "1";
 const staleSecondHit = stalePushes;
 const GUARD = [0xb2, 0xb6]; // GuardOn to GuardReflect; 0xb7 on are the downed states
 const REBOUND_STATES = [0xed, 0xee];
@@ -2358,10 +2372,19 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               }
               // A tipper with no post on either frame, read unhurt, as shooterHit reads one above (the KO move's review, 8 Nov
               // 2026, which found this line threw on the shape that guard lets through; no replay was seen to reach it).
-              const tipperThen = frames[start]?.players[attacker]?.post;
-              const tipperBefore = frames[start - 1]?.players[attacker]?.post;
+              // The climber who tipped: Nana where the victim's x221F_b5 is set on the freeze's first frame and she has a post
+              // (phantom-nana-tipper, above); Popo, and every other tipper, otherwise.
+              const tipGroup =
+                phantomNanaTipper() &&
+                (!!frames[start]?.followers?.[attacker]?.post || !!frame.followers?.[attacker]?.post) &&
+                isLastAttackerSubFighter(frames[start]?.[group]?.[v]?.post?.stateFlags) === true
+                  ? "followers"
+                  : "players";
+              const tipperThen = frames[start]?.[tipGroup]?.[attacker]?.post;
+              const tipperBefore = frames[start - 1]?.[tipGroup]?.[attacker]?.post;
               const hitThen = !!tipperThen && !!tipperBefore && hitDamage(tipperThen, tipperBefore) > 0;
-              const then = game.sims.get(`players${attacker}`)?.byFrame.get(hitThen ? start - 1 : start);
+              const then = game.sims.get(`${tipGroup}${attacker}`)?.byFrame.get(hitThen ? start - 1 : start);
+              const byNana = tipGroup === "followers" ? " (Nana's, by the victim's x221F_b5)" : "";
               // The tipper's move as the half lands, and nothing where that is 1 (phantom-push-live-move;
               // SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1 turns it off; the default since arm b7, 2 Nov 2026: alone it moved 242 right
               // answers to another method, the same player each, and nothing else, .cache/debug/attr-b7/join.txt). ftColl_8007BE3C, run from the victim's Fighter_procCollResolve as
@@ -2445,15 +2468,15 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
                   );
                 });
                 if (!tipItemBeside) {
-                  const tipNow = frame.players[attacker]?.post;
-                  const tipWas = prev.players[attacker]?.post;
+                  const tipNow = frame[tipGroup]?.[attacker]?.post;
+                  const tipWas = prev[tipGroup]?.[attacker]?.post;
                   const tipKnocked =
                     !!tipNow && !!tipWas && (hitDamage(tipNow, tipWas) > 0 || (inRange(tipNow.actionStateId, DAMAGE_STATES) && !inRange(tipWas.actionStateId, DAMAGE_STATES)));
-                  const live = game.sims.get(`players${attacker}`)?.byFrame.get(tipKnocked ? j - 1 : j);
+                  const live = game.sims.get(`${tipGroup}${attacker}`)?.byFrame.get(tipKnocked ? j - 1 : j);
                   if (live && live.moveId !== 1) pushes.push({ player: attacker, moveId: live.moveId, key: live.instance });
                   note(
                     live
-                      ? `a phantom's half, the tipper's move as it landed${tipKnocked ? " (the frame before's, the tipper hurt or knocked into a damage state on the frame)" : ""}: state ${live.state} move ${live.moveId} instance ${live.instance}${live.moveId === 1 ? " (no push)" : ""}; its freeze from f${start}: ${then ? `state ${then.state} move ${then.moveId} instance ${then.instance}` : "no state"}`
+                      ? `a phantom's half, the tipper's move as it landed${byNana}${tipKnocked ? " (the frame before's, the tipper hurt or knocked into a damage state on the frame)" : ""}: state ${live.state} move ${live.moveId} instance ${live.instance}${live.moveId === 1 ? " (no push)" : ""}; its freeze from f${start}: ${then ? `state ${then.state} move ${then.moveId} instance ${then.instance}` : "no state"}`
                       : "a phantom's half, no state",
                   );
                   continue;
@@ -2462,7 +2485,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               if (then) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
               note(
                 then
-                  ? `a phantom's half, its freeze from f${start}: state ${then.state} move ${then.moveId} instance ${then.instance}${tipItemBeside ? " (an item of the tipper's beside the victim at the freeze's start, read as shipped)" : ""}`
+                  ? `a phantom's half${byNana}, its freeze from f${start}: state ${then.state} move ${then.moveId} instance ${then.instance}${tipItemBeside ? " (an item of the tipper's beside the victim at the freeze's start, read as shipped)" : ""}`
                   : "a phantom's half, no state",
               );
               continue;
