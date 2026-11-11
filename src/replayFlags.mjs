@@ -133,9 +133,14 @@ export function isOffscreen(packed) {
 
 /**
  * x221F_b5, ftLib_IsLastAttackerSubFighter: the fighter's last attacker was a sub fighter, an Ice Climbers' Nana.
- * ftColl_8007861C writes it on the frame a hit or a tip lands, from the attacker's is_sub_fighter -- the hitting
- * fighter's, a thrown body's thrower's, or a hitting item's owner's (doldecomp/melee 2f8eab8, ft/ftcoll.c; read 11 Nov
- * 2026). Measured over the 115 four-player Ice Climbers games of both collections, on every frame a victim's recorded
+ * ftColl_8007861C writes it from the attacker's is_sub_fighter -- the hitting fighter's, a thrown body's thrower's, or a
+ * hitting item's owner's -- on the frame a hit or a tip lands, and only where there is a fighter attacker: a hit by an
+ * ownerless item or the stage leaves it standing. So do a catch (Fighter_procGrabColl, ftColl_80078754), a throw's, a
+ * capture cut's and a shouldered fighter's release (ftColl_80078710) and a barrel (ftColl_800787B4); it is cleared at a
+ * spawn and a Rebirth (Fighter_UnkInitReset_80067C98) and copied on a transform (ftCommon_8007EFC8). It is the last
+ * fighter that hit, tipped, caught or released this one since its last reset (doldecomp/melee 2f8eab8, ft/ftcoll.c and
+ * ft/fighter.c; read 11 Nov 2026, the other writers by the merge's review of 683857b, measured at main walk 2943 f940, a
+ * catch, 1 to 0, and at Rebirth, 1323 f7280 and 907 f2074 and f6592: .cache/debug/nana-tip-review/code/bit-writers.txt). Measured over the 115 four-player Ice Climbers games of both collections, on every frame a victim's recorded
  * instance turned: set on 1,633 of 1,633 where Nana carried the instance, clear on 3,440 of 3,440 where Popo did and on
  * 13,416 of 13,416 for every other character; on the tips among them, 6 of 6, 8 of 8 and 64 of 64
  * (.cache/debug/tipper-nana/agents/decomp/sub-attacker-bit.txt, agents/refute-decomp/bit-grade.txt). Null where the

@@ -251,11 +251,11 @@ const ARROW_FLYING_STATE = 1;
 //   through Item_80268E5C without ITEM_HIT_PRESERVE, clearing its hitboxes. In it the turnip has no Coll and falls at
 //   its fall speed (it_80272860) until it is picked up, its lifetimer runs out or it passes a blast zone. Over the 199
 //   native-record Peach games at walks 1743-2939 and in the second set (the tail's three, walks 5356-5358, read since
-//   by the merge's review of 44b29f4: one turnip, no credited landing), 486 hits the record credits to a turnip: four
-//   of them in state 1 on both listings, each a 1.00 with no freeze on a victim off stage, inferred to be the glass's
-//   ticks (the instance standing from the turnip's earlier hit), which hitDamage takes off before the pick; none of the
-//   other 482 had a state-1 listing the frame before (.cache/debug/pick-rank/agents/refute-r/landings-turnip.txt,
-//   check-fp.mjs).
+//   by the merge's review of 44b29f4: one turnip, .cache/debug/pick-review/figures/tail-items.txt, and no credited
+//   landing, landings-tail-turnip.txt), 486 hits the record credits to a turnip: four of them in state 1 on both
+//   listings, each a 1.00 with no freeze on a victim off stage, inferred to be the glass's ticks (the instance standing
+//   from the turnip's earlier hit), which hitDamage takes off before the pick; none of the other 482 had a state-1
+//   listing the frame before (.cache/debug/pick-rank/agents/refute-r/landings-turnip.txt, check-fp.mjs).
 // - spent-link-bomb (SDS_NO_SPENT_LINK_BOMB=1): a Link's or Young Link's bomb (58, 59) on the frame before in its
 //   explosion (state 5) past its window -- 80 less its timer above 5 for Link's, 8 for Young Link's (resolveAttacker's
 //   bombExplosionSpent, read here on the frame before's listing, one listing safer) -- or idle (states 0, 1, 4, 6,
@@ -766,13 +766,20 @@ const stalePushes = () => process.env.SDS_NO_STALE_PUSHES !== "1";
 const stalePhantom = stalePushes;
 // phantom-nana-tipper (11 Nov 2026; OUTSTANDING.md 7a, "A phantom's half read off the climber who tipped -- built";
 // SDS_NO_PHANTOM_NANA_TIPPER=1 turns it off): the phantom branch reads its tipper off the climber the victim's own
-// x221F_b5 names on the freeze's first frame (isLastAttackerSubFighter), Nana where it is set, not always off Popo.
-// The tip's ftColl_8007861C writes the bit from the tipper's is_sub_fighter (a tipping item's owner's), and the half
-// pushes that tipper's own x2068 and x206C as it lands (ftColl_8007891C), or a tipping item's own (ftColl_80078998), into
-// the one table both climbers share (plStale by the player's slot) -- read off doldecomp/melee 2f8eab8 by a reader and a
-// skeptic (.cache/debug/tipper-nana/agents/). Read at the freeze's first frame, where the tip wrote it; at the landing
-// frame a whole hit landing there would name its own climber, which the branch, built for halves, reads at the wrong
-// state (main walk 1292 f3661: .cache/debug/tipper-nana/census-bit.txt).
+// x221F_b5 names on the landing frame (isLastAttackerSubFighter), Nana where it is set, not always off Popo. The tip's
+// ftColl_8007861C writes the bit from the tipper's is_sub_fighter (a tipping item's owner's), and the half pushes that
+// tipper's own x2068 and x206C as it lands (ftColl_8007891C), or a tipping item's own (ftColl_80078998), into the one
+// table both climbers share (plStale by the player's slot) -- read off doldecomp/melee 2f8eab8 by a reader and a
+// skeptic (.cache/debug/tipper-nana/agents/). The half itself writes no bit (ftColl_8007BE3C), so on the landing frame
+// it is the tip's, unless a catch, a release or a barrel wrote it since (isLastAttackerSubFighter, its writers); and a
+// whole hit landing on a victim already frozen, which the branch takes for a half, names its own climber there. Read at
+// the freeze's first frame as first built (683857b), measured against the landing frame by the merge's review of it
+// (.cache/debug/tipper-nana/at/: SDS_TIPPER_BIT_AT_START=1, since deleted): over the 115 Ice Climbers games the landing
+// read moved one game's queue, main walk 1292, whose f3661 is such a whole hit -- Nana's jab, the start read pushing it
+// under Popo's instance, which the queue dropped as a repeat of his own jab, the landing read under hers, the record's
+// -- no booking; that game's re-score moved 4 right answers to exact damage against its sidecar (178 hits) and 4
+// against lastHitBy (176), none off its gate; the probe over the 11 native-record Ice Climbers games the same; and no
+// entry or KO over the 5,620 games. So the landing read.
 const phantomNanaTipper = () => process.env.SDS_NO_PHANTOM_NANA_TIPPER !== "1";
 const staleSecondHit = stalePushes;
 const GUARD = [0xb2, 0xb6]; // GuardOn to GuardReflect; 0xb7 on are the downed states
@@ -2372,12 +2379,12 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               }
               // A tipper with no post on either frame, read unhurt, as shooterHit reads one above (the KO move's review, 8 Nov
               // 2026, which found this line threw on the shape that guard lets through; no replay was seen to reach it).
-              // The climber who tipped: Nana where the victim's x221F_b5 is set on the freeze's first frame and she has a post
+              // The climber who tipped: Nana where the victim's x221F_b5 is set on the landing frame and she has a post
               // (phantom-nana-tipper, above); Popo, and every other tipper, otherwise.
               const tipGroup =
                 phantomNanaTipper() &&
                 (!!frames[start]?.followers?.[attacker]?.post || !!frame.followers?.[attacker]?.post) &&
-                isLastAttackerSubFighter(frames[start]?.[group]?.[v]?.post?.stateFlags) === true
+                isLastAttackerSubFighter(post?.stateFlags) === true
                   ? "followers"
                   : "players";
               const tipperThen = frames[start]?.[tipGroup]?.[attacker]?.post;
