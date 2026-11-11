@@ -400,6 +400,87 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
   return null;
 }
 
+// reflected-at-birth (bornListing; SDS_NO_REFLECTED_AT_BIRTH_MOVE=1 turns it off; 10 Nov 2026, the merge session's
+// call: "Naming a reflected shot's entry by its reflector, where the record names his 21 or 19, is the same choice
+// applied to entries", the owner's of 8 Nov for the KOs): a shot reflected inside the frame it was made is first listed
+// already its reflector's (Item_80269F14 hands it over before it is ever listed; resolveAttacker's reflectedAtBirth
+// reads it the same way, for the needle and the lasers, by reflectorMultiplier's 360-368 and 182), so handOff, walking
+// back to its first listing, finds no hand-off. Such a shot is read off its kind: one first listed under a fighter
+// whose character on that frame does not make it is taken to have come into his hands at that first listing, and is
+// named by his state then. That premise holds for an item a fighter's move makes; it fails for an item made by another
+// item, which copies its parent's attack identity (it_8027B0C4, doldecomp/melee 2f8eab8) and is first listed under
+// whoever holds the parent: a PK Fire pillar (67), made where its bolt lands under the bolt's owner then
+// (it_2725_Logic23_DmgDealt calling itNesspkfirepillar_802AA494 with ip->owner, it/kinds/itnesspkfire.c). Walk 1752
+// (20250412T210003): bolt 41 handed to a Fox's powershield at f5150, the pillar, 42, first listed his at f5153,
+// carrying the instance the bolt took at the hand-off (1884; read by the review of this reading, 10 Nov 2026,
+// .cache/debug/review-br/f1v/inst.mjs). So the pillar is left out (ITEM_KIND_MADE_BY_ITEM); it names nothing either way
+// there, the Fox in 182 at both frames. A Thunder Jolt's second article (90, 92, 148, 150) is kept: it is stamped from
+// its owner fighter on its spawn frame (it_802B4224 through Item_InitSpawnCommonFields; the stale table's
+// joltSpawnIdentity reads it so), so his state at its first listing is the record's -- inferred from the decomp, no
+// such row censused. The kinds' makers off the decomp's It_Kind enum (src/melee/it/forward.h at 2f8eab8, counted from
+// It_Kind_Capsule = 0; Kirby's copies, 130-157, Kirby's), this project's own map of the items a fighter's own moves
+// make, held articles and props among them (a Blaster, a cape, a bat), which are first listed under their maker and so
+// never read here: a common item, a Pokemon's, names no maker. 53, It_Kind_Unk2, the star a Kirby spits an inhaled item
+// as, is his (it_802F295C, it/kinds/it_2F28.c, called from ftKb_SpecialNSpit0_Anim and Spit1_Anim, both parents the
+// Kirby; none listed in the scored sets, so it moves nothing; the review of this reading); 52, the star a Kirby loses
+// his copy as, is left out (it_802ADA1C spawns it with no parent, listed with owner -1). A Nana's items are listed
+// under her player's port, so the step reads Popo's state for her too; and every reflection a climber makes is a
+// powershield (GuardReflect, 182, move 1), which names nothing. Where the lander has a Nana on the frame the item came
+// into his hands, the step stands aside for the item, by the handOff path and this one alike
+// (SDS_NO_REFLECTOR_NANA_ASIDE=1 turns it off; the review of this reading; inferred from the move list, no case seen in
+// the class census). Not read: a shot whose spawn record names the lander that came back to him through a later
+// hand-off -- his own shot sent back, or one he reflected at birth reflected again and back -- goes to bornAt alone and
+// names nothing, falling to the field or the table; inferred from the code at the review, unmeasured; 0 such owner
+// sequences over 18 native-record games with a Fox or Falco on each team (.cache/debug/review-br/aba.mjs, aba2.mjs).
+// Censused before it was built, over every doubles game with a record (.cache/debug/born-reflect/census.mjs into full/,
+// rows.jsonl; its test looser than bornListing's -- the first listing's owner alone, Kirby taken to 160, a 2,000-frame
+// walk -- and every one of its 42 hits meets bornListing's own conditions, by the review's probe,
+// .cache/debug/review-br/f6-probe.mjs): 42 punish entries, the same 42 combos and no KO had such a shot land -- 18 in a
+// reflector whose move names one, 16 a Fox's or Falco's Reflector (21) and 2 a Mario's cape (19), named so by the
+// reflector's state at the first listing: 16 wrong to right (15 Reflector, 1 cape, the second set's walk 239 f104) and
+// 2 right either way (walk 824 f12216, the cape's 19; walk 1632 f59, the Reflector's 21); and 24 a powershield
+// (GuardReflect, 182, move 1), which names nothing, so they stand as they were, out of the powershield class, whose
+// chip is the owner's open question -- 22 of them shots reflected at birth and 2 landings of one PK Fire pillar, walk
+// 1752 f5166 and f5231, made by a bolt the powershield sent back 3 frames before. Of the landing launch's 38 wrong
+// entries where no candidate fits (OUTSTANDING.md 7a, "The landing launch", "What it does not reach"), the 15 the
+// record names 21 and the one it names 19 are 16 of these, and of the 22 it names move 1, 21 are powershields and one,
+// the second set's walk 154 f5660, a Young Link's own arrow, no reflection.
+const reflectedAtBirth = () => process.env.SDS_NO_REFLECTED_AT_BIRTH_MOVE !== "1";
+const reflectorNanaAside = () => process.env.SDS_NO_REFLECTOR_NANA_ASIDE !== "1";
+const ITEM_KIND_MAKER = (() => {
+  const m = {
+    48: "Mario", 49: "Dr. Mario", 50: "Kirby", 51: "Kirby", 53: "Kirby", 54: "Fox", 55: "Falco", 56: "Fox", 57: "Falco", 58: "Link",
+    59: "Young Link", 60: "Link", 61: "Young Link", 62: "Link", 63: "Young Link", 64: "Link", 65: "Young Link", 74: "Fox", 75: "Falco",
+    76: "Link", 77: "Young Link", 78: "Ness", 79: "Sheik", 80: "Sheik", 81: "Pikachu", 82: "Pichu", 83: "Mario", 84: "Dr. Mario", 85: "Sheik",
+    86: "Yoshi", 87: "Yoshi", 88: "Yoshi", 89: "Pikachu", 90: "Pikachu", 91: "Pichu", 92: "Pichu", 97: "Sheik", 98: "Peach", 99: "Peach",
+    100: "Bowser", 101: "Ness", 102: "Ness", 103: "Peach", 104: "Peach", 105: "Luigi", 106: "Ice Climbers", 107: "Ice Climbers", 108: "Zelda",
+    109: "Zelda", 110: "Mewtwo", 111: "Peach", 112: "Mewtwo", 113: "Ice Climbers", 123: "Young Link", 124: "Mr. Game & Watch",
+  };
+  for (let k = 66; k <= 73; k++) m[k] = "Ness";
+  for (let k = 93; k <= 96; k++) m[k] = "Samus";
+  for (let k = 114; k <= 122; k++) m[k] = "Mr. Game & Watch";
+  for (let k = 130; k <= 157; k++) m[k] = "Kirby";
+  return m;
+})();
+// Items made by another item, first listed under whoever holds the parent (above): not read as reflected at birth.
+const ITEM_KIND_MADE_BY_ITEM = new Set([67]);
+// The frame a shot listed as `killer`'s on frame t came into his hands at its birth -- its first listing, his
+// throughout, his character then not its kind's maker -- or null.
+function bornListing(frames, spawnId, typeId, t, killer, characterByIndex) {
+  const maker = ITEM_KIND_MAKER[typeId];
+  if (!maker || ITEM_KIND_MADE_BY_ITEM.has(typeId)) return null;
+  let first = null;
+  for (let u = t; u >= t - REFLECT_LOOKBACK - 1; u--) {
+    const listed = (frames[u]?.items ?? []).find((it) => it?.spawnId === spawnId);
+    if (!listed) break;
+    if (listed.owner !== killer) return null;
+    first = u;
+  }
+  if (first === null || (frames[first - 1]?.items ?? []).some((it) => it?.spawnId === spawnId)) return null;
+  const post = frames[first]?.players?.[killer]?.post;
+  return post && characterNameOn(post, characterByIndex.get(killer)) !== maker ? first : null;
+}
+
 // The move of the reflector whose reflected projectile landed a hit on the victim on k, or null: the killing hit, and
 // since 9 Nov 2026 a punish's or a combo's entry's first hit (landingMoveOf, read by entryMoveOf), `killerIndex` that
 // hit's lander. A Shine's or a cape's
@@ -410,7 +491,11 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 // back by a Fox's Reflector showed as his "Neutral B", a missile as his "Side B" (OUTSTANDING.md 7a, "The KO move's
 // last cases, read"). Named here instead is the reflector's own move: his state on the frame the item came into his
 // hands, read off an item of his the table booked as landing on the victim on k whose spawn record names another maker
-// (landedItems). A state of move id 1 there -- an item caught or picked up -- names nothing, and the item is labelled
+// (landedItems) *(since 10 Nov 2026 also one whose spawn record names him, where bornListing finds it reflected at
+// birth: first listed already his, his from that listing, of a kind his character on that frame does not make, read at
+// that first listing -- reflected-at-birth, above, SDS_NO_REFLECTED_AT_BIRTH_MOVE=1; and not where he has a Nana then,
+// SDS_NO_REFLECTOR_NANA_ASIDE=1)*. A state of move id 1 there -- an item caught or picked up -- names nothing, and the
+// item is labelled
 // (killLabelOf) where a KO is read. SDS_NO_KILL_REFLECTOR=1 turns it off for the KOs alone (killMoveOf); the entries
 // always read it (landingMoveOf's `reflector`).
 function reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
@@ -427,21 +512,36 @@ function reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, cha
   // review of 8 Nov 2026 found the first pre-check --
   // any item of the killer's listed -- building the whole table on a Young Link's KO whose arrows lay about. Since
   // 9 Nov 2026 the doubles entries build the table as far as their last entry whose field did not turn anyway
-  // (bookedMove, through landingMoveOf), so in doubles this saves little there; and the hand-off walk runs once per
+  // (bookedMove, through landingMoveOf) *(superseded 10 Nov 2026: landingMoveOf asks the landing launch's shape test
+  // ahead of the turn, and landingLaunchMove reads the table's bookings wherever a slot of the attacker's shows a
+  // landing and his slots and fields name fewer than two moves -- a turned melee landing whose freeze is fresh among
+  // them -- so the entries build the table as far as their last such reading too, and an unturned entry whose slots
+  // name two moves and whose launch fits one returns without it; the merge session's review of the landing launch,
+  // its #2, marked here at the merge session's check of 35abe78, 10 Nov 2026)*, so in doubles this saves little there;
+  // and the hand-off walk runs once per
   // entry (OUTSTANDING.md 7a, "A punish's move entries against the record, built", its cost).
   const handedAt = new Map();
+  // And a shot reflected at birth, which shows no hand-off (reflected-at-birth, above): its first listing.
+  const bornAt = new Map();
   for (const t of [k, k - 1]) {
     for (const it of frames[t]?.items ?? []) {
       if (it?.spawnId == null || it.owner !== killerIndex || handedAt.has(it.spawnId)) continue;
-      handedAt.set(it.spawnId, handOff(frames, it.spawnId, t, killerIndex, playerIndices));
+      const handed = handOff(frames, it.spawnId, t, killerIndex, playerIndices);
+      handedAt.set(it.spawnId, handed);
+      if (handed === null && reflectedAtBirth()) bornAt.set(it.spawnId, bornListing(frames, it.spawnId, it.typeId, t, killerIndex, characterByIndex));
     }
   }
-  if (![...handedAt.values()].some((h) => h !== null)) return null;
+  if (![...handedAt.values(), ...bornAt.values()].some((h) => h !== null)) return null;
   const items = landedItems(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex);
   for (const item of items ?? []) {
-    if (item.maker == null || item.maker === killerIndex) continue;
-    const handed = handedAt.get(item.spawnId) ?? null;
+    if (item.maker == null) continue;
+    // A shot made by another player and handed to the killer later, or one first listed his at its birth, its spawn
+    // record's maker the killer himself (the table books the first owner among the players). A shot of his own made,
+    // sent away and handed back is not read (reflected-at-birth's note, above).
+    const handed = item.maker !== killerIndex ? (handedAt.get(item.spawnId) ?? null) : (bornAt.get(item.spawnId) ?? null);
     if (handed === null) continue;
+    // A climber's reflection is a powershield, and Popo's post stands for Nana's here (the note above): stand aside.
+    if (reflectorNanaAside() && frames[handed]?.followers?.[killerIndex]?.post) continue;
     const post = frames[handed]?.players?.[killerIndex]?.post;
     const move = post ? moveIdOf(characterNameOn(post, characterByIndex.get(killerIndex)), post.actionStateId) : null;
     if (move != null && move !== NO_MOVE) return move;
