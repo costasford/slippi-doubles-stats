@@ -12702,6 +12702,9 @@ function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, 
   const now = frame[group]?.[candidateIdx]?.post;
   const was = prevFrame[group]?.[candidateIdx]?.post;
   const hurt = hitDamage(now, was) > 0.001;
+  // The charge is read at k-1 for a hurt candidate alone. The split and landingLaunchCandidates override it for a
+  // clanked one; the two-hit launch rule and launchFits' clanked path do not, and get charge 1 for a clanked smash --
+  // not built, OUTSTANDING.md 7a, "The landing launch", the merge session's review of the landing launch.
   const charge = frames && frameNumber != null ? smashChargeMultiplier(frames, hurt ? frameNumber - 1 : frameNumber, group, candidateIdx, attackerName, state) : 1;
   // A victim charging a smash: in a smash state that charges, its animation counter held still.
   const victimName = infoFor(characterByIndex.get(victimIndex))?.name;
@@ -12880,7 +12883,9 @@ function sakuraiGroundDegrees(kb) {
 // When more than one hit lands on a fighter on one frame, ftColl_8007A06C computes the
 // knockback of every one of them against one percent -- the whole-number percent before the
 // frame plus all of the frame's damage (ftColl_80079AB0) -- and keeps the largest; the
-// credit, the angle and the launch all come from that hit. The percent moves by the sum, so
+// credit, the angle and the launch all come from that hit *(the launch not on a holder-transfer frame, where a held
+// fighter's is her holder's slot-1, her credit unchanged: ftCo_800DE854, which this rule passes over, below; annotated
+// at the merge session's review of the landing launch, 10 Nov 2026)*. The percent moves by the sum, so
 // no damage check on one move can say which hit it was, which is what MOVE_DAMAGE_CEILING
 // decides by accident (OUTSTANDING.md 2e). The launch can: the victim was launched by the
 // winning hit alone, so the one candidate whose hitbox predicts the launch they took is the
@@ -13087,20 +13092,25 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
  * victim's launch -- the two-hit launch rule's test (above), asked of one player's own landings rather than between
  * players, for the landing reading's census and rule (src/doublesKnockouts.mjs, landingMoveOf; OUTSTANDING.md 7a). The
  * game credits the largest knockback among a frame's hits on a fighter and launches it by that hit alone
- * (ftColl_8007A06C), so where one player landed twice on the victim, the one landing whose hitbox fits the launch is the
+ * (ftColl_8007A06C) -- except on a holder-transfer frame, where a held fighter's launch is her holder's slot-1
+ * (ftCo_800DE854; OUTSTANDING.md 2e, "The holder transfer"), where this stands aside -- so where one player landed
+ * twice on the victim, the one landing whose hitbox fits the launch is the
  * credited one. A candidate is each of the attacker's slots, Popo's (players) and a Nana's (followers), that froze afresh
  * or clanked on k, not in a guard state, read at its attack: the state on k, or on k-1 where it was hurt, clanked or
  * knocked into a damage state on k, as the two-hit rule reads its candidates (the last added here); `fits` launchModelFits' verdict on its hitboxes that can hit the victim's
  * side (true, false, or null where none predicts a launch). Items are not candidates here: the item figures the resolver
  * holds are its split sources', not every kind's. Null where the victim's launch cannot speak (under
- * SILENT_BELOW_SPEED) or the victim's weight is not known.
+ * SILENT_BELOW_SPEED, or written by no hit on the frame: launchWritten), on a holder-transfer frame, or where the
+ * victim's weight is not known (the second and third since the merge session's review of the landing launch, 10 Nov
+ * 2026).
  */
 export function landingLaunchCandidates(frames, frameNumber, victimIndex, attackerIndex, characterByIndex) {
   const frame = frames?.[frameNumber];
   const prev = frames?.[frameNumber - 1];
   // The frame's characters, as resolveAttacker's own entry reads them before any rule runs (a Zelda or Sheik who has
   // transformed; SDS_NO_FRAME_CHARACTER=1): its callers pass the settings' characters, and the two-hit rule this asks
-  // after never sees those. Added at the landing launch's review, 10 Nov 2026, which found the attacker's hitboxes and
+  // after never sees those. Added at the landing launch's own review (.cache/debug/review-h/), 10 Nov 2026, which found
+  // the attacker's hitboxes and
   // the victim's friction read off the picked character after a transform (.cache/debug/review-h/transform-synth.mjs).
   if (frame && process.env.SDS_NO_FRAME_CHARACTER !== "1") characterByIndex = charactersOnFrame(frame, characterByIndex);
   const vNow = frame?.players?.[victimIndex]?.post;
@@ -13108,8 +13118,38 @@ export function landingLaunchCandidates(frames, frameNumber, victimIndex, attack
   if (!vNow || !vWas) return null;
   const sp = vNow.selfInducedSpeeds;
   if (!sp || Math.hypot(sp.attackX ?? 0, sp.attackY ?? 0) < SILENT_BELOW_SPEED) return null;
+  // Nor where the frame wrote no launch: the victim's vector k-1's standing or decayed -- a hit with no knockback, a
+  // flinchless one, a smaller launch combined into the old -- where combinedLaunchRange gives [0, |old|] and any weaker
+  // candidate "fits" (launchWritten, as exactLaunchOverrule reads it). Added at the merge session's review of the
+  // build, 10 Nov 2026: walk 1058 f1584, a KO's frame where a Fox's laser decayed the victim's 2.7576 to 2.7066 and his
+  // Shine's 2.508 on her partner fell inside it, the damage floor alone refusing it (.cache/debug/launch-review/).
+  if (!launchWritten(vNow, vWas)) return null;
   const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
   if (weight == null) return null;
+  // Nor on a holder-transfer frame: the victim held or thrown on k-1, her holder -- Popo or a Nana, in the matching
+  // hold or throw -- hurt into a damage state on k. ftCo_8008EC90 then puts the holder's slot-1 on her, its knockback,
+  // angle and element hers: through ftCo_800DE854 where she was hit with knockback for under ftCommonData x3C0's 6, or
+  // by the holder's own hitbox (x221C_b0), her credit the hit's, unchanged; through ftCo_800DCFD4 where she was hit
+  // with none, the grab release, which credits the holder (ftColl_80078710 -> ftColl_8007861C; OUTSTANDING.md 2e,
+  // "Transfer frames: the credit is the hit's, not the transfer's"). Either way no landing's hitbox wrote her launch
+  // (2e, "The holder transfer"; walk 5 f2026, the review's, an ftCo_800DE854 frame). The two-hit launch rule's own
+  // test, a superset of the holder-hurt path's condition -- it stands aside too where she took 6 or more from a third
+  // party and kept her own launch (inlineB1 false) -- added at the same review. Of that path alone: it reads the link
+  // by state and asks nobody whom he holds (Catch and CatchDash hold nobody), where the game keys the transfer on
+  // victim_gobj and x221B_b5; a dive's capture, the command captures, a cargo carry, the grab's own frame and
+  // ftCo_800DD168's release are not read (inferred from the decomp, not observed; OUTSTANDING.md 7a, "The landing
+  // launch", the merge session's review of the landing launch).
+  const heldWas = inRange(vWas.actionStateId, HELD_LINKED);
+  const thrownBy = THROW_STATES[THROWN_STATES.indexOf(vWas.actionStateId)];
+  if (heldWas || thrownBy !== undefined) {
+    for (const g of ["players", "followers"])
+      for (const j of Object.keys(frame[g] ?? {}).map(Number)) {
+        if (g === "players" && j === victimIndex) continue;
+        const hw = prev[g]?.[j]?.post;
+        const hn = frame[g]?.[j]?.post;
+        if (hw && hn && hitDamage(hn, hw) > 0 && inRange(hn.actionStateId, DAMAGE_RANGE) && (heldWas ? inRange(hw.actionStateId, HOLDING_LINKED) : hw.actionStateId === thrownBy)) return null;
+      }
+  }
   const side = sideForBoxes(vNow, vWas);
   const out = [];
   for (const group of ["players", "followers"]) {
@@ -13125,12 +13165,20 @@ export function landingLaunchCandidates(frames, frameNumber, victimIndex, attack
     // into a damage state unhurt on k -- a holder knocked loose by a hit on the fighter he held (knockedLooseHolder), whose
     // landing that frame was his throw's, read off the state he left.
     const knocked = inRange(now.actionStateId, DAMAGE_RANGE) && !inRange(was.actionStateId, DAMAGE_RANGE);
-    const state = hitDamage(now, was) > 0.001 || clanked || knocked ? was.actionStateId : now.actionStateId;
+    const readBefore = hitDamage(now, was) > 0.001 || clanked || knocked;
+    const state = readBefore ? was.actionStateId : now.actionStateId;
     const hitboxState = group === "players" ? hitboxStateOf(frames, frameNumber, attackerIndex, name, state) : state;
     const boxes = boxesReaching(getMoveHitboxes(name, hitboxState) ?? [], side);
     const ctx = launchModelContext(frames, frameNumber, frame, prev, victimIndex, attackerIndex, characterByIndex, name, state, group);
+    // The smash charge read on the frame the state was read on -- k-1 for a slot hurt, clanked or knocked on k -- where
+    // launchModelContext reads it there for a hurt one alone, as the split's launch test overrides it (a clanked
+    // smash's state on k is ReboundStop or Rebound, whose charge reads 1). launchModelContext itself is left alone, so
+    // no attribution rule moves. Added at the same review. The two-hit launch rule (its fits and its angle tiebreak)
+    // and launchFits' clanked path keep the gap, a clanked candidate's charge read on k: not built, recorded in
+    // OUTSTANDING.md 7a, "The landing launch".
+    ctx.charge = smashChargeMultiplier(frames, readBefore ? frameNumber - 1 : frameNumber, group, attackerIndex, name, state);
     // Nana's move named as the stale table names it, under the player's own character: move-ids.json has no "Nana", so
-    // her specials (341 on) would read null (the landing launch's review, 10 Nov 2026).
+    // her specials (341 on) would read null (the landing launch's own review, .cache/debug/review-h/, 10 Nov 2026).
     out.push({ group, state, move: moveIdOf(group === "followers" ? "Ice Climbers" : name, state), fits: boxes.length ? launchModelFits(boxes, vNow, vWas, weight, ctx) : null });
   }
   return out;

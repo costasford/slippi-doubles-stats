@@ -948,7 +948,13 @@ const capturedCutRelease = () => process.env.SDS_NO_CAPTURED_CUT !== "1";
 // (doldecomp/melee master 2f8eab8) *(and there only where the held fighter was not hit herself, her kb_applied zero: at
 // 4526 the branch never ran, her holder unhurt; at 2144 it ran, but she was hit too, so it called ftCo_800DE854, the
 // transfer, instead -- her holder's slot-1 2 on her, booked under his attack id; inferred from the figures, the check of
-// b7626b9)*, so a third fighter who hit her directly and traded is no release: walk 2144 f2895 and
+// b7626b9)* *(superseded in part, the merge session's review of the landing launch, 10 Nov 2026, its #5: it runs too
+// through ftCo_800DD168 (ftCo_Throw.c) for any holder, hit or not -- ftCo_ReleaseItemAndVictim, DamageIce, a Disable or
+// Screw Attack hit, DamageSong, Bury, a Barrel, a capture -- which neither holder at 2144 or 4526 entered; and
+// ftCo_800DE854 runs only where inlineB1 holds for her, her frame's damage (x1838) under ftCommonData x3C0's 6 or her
+// x221C_b0 set (her credited hit her holder's own); at 2144 it holds by the damage, her 2.00, the jab's 4 halved, under
+// 6 -- her x221C_b0 unset and her lastHitBy the Sheik's: OUTSTANDING.md 7a)*, so a third fighter who hit her directly
+// and traded is no release: walk 2144 f2895 and
 // walk 4526 f1850, a Sheik's Jab1 each, both among the 292 frames captured-cut re-booked. Measured as an experiment
 // (captured-cut-holder): traced over every game of both collections, off and on (.cache/debug/residue12/
 // variant-trace2.mjs into .cache/debug/review-f/cch/), it changes those two frames alone, and on both every push is the
@@ -956,7 +962,10 @@ const capturedCutRelease = () => process.env.SDS_NO_CAPTURED_CUT !== "1";
 // phantom branch; the two games re-scored off and on moved no answer (146 hits, and 161, 159 and 5 against the
 // regenerated record, lastHitBy and off the gate; .cache/debug/review-f/cch/h2/, run on this tree's scripts by absolute
 // path) and no entry or KO (final-net-one.mjs *with ONE_EXP=captured-cut-holder over walk 2144 and walk 4526 --records,
-// printed only, not kept: 134 and 148 punish and combo entries scored each side, 12 and 13 KOs, none differing*). Kept as
+// printed only, not kept: 134 and 148 punish and combo entries scored each side, 12 and 13 KOs, none differing*) *(per
+// game, and walk 2144 against its native record without --records, it having no sidecar: 134 and 134 entries and 12 KOs
+// there, 148 and 148 and 13 at walk 4526 under --records; the merge session's review of the landing launch, 10 Nov
+// 2026, its #4)*. Kept as
 // the game's reading, on T6's footing. CAPTURED's 229-230
 // (CaptureCut, CaptureJump: let go already) and 293-300 (BarrelWait, Bury, DamageSong, DamageBind) have no holder, and
 // this test leaves them to the other branches.
@@ -985,7 +994,8 @@ const heldSomebody = (post) =>
 // 6 or 8, halved where held or thrown on the frame before (resolveViaThrownBody's held); a flyer -- not the victim, not
 // the thrower's -- in DamageFly (87-91), Thrown (239-242) or cargo-thrown (271-274) on the frame, whose own
 // lastAttackLanded turned to 1 on it, or, standing at 1 already, who froze afresh unhurt (a write of 1 over 1 shows no
-// turn: ftColl_800763C0. Measured over 192 of the census's 194 such landings, .cache/debug/review-tb/r8-flight.mjs: 161
+// turn: ftColl_800763C0 -- see the note below, the merge session's review of 8092e0c, its #7. Measured over 192 of the
+// census's 194 such landings, .cache/debug/review-tb/r8-flight.mjs: 161
 // follow an earlier landing of the same flight, and 31 are a flight's first, the field at 1 since a landing 33 to
 // 1,545 frames before, walk 12 f3757 one); holding nobody on the frame before (never a holder hit while he holds:
 // heldSomebody); within 30 of the victim (resolveAttacker's THROWN_COLLISION_RADIUS); thrown by the attacker the table
@@ -995,6 +1005,32 @@ const heldSomebody = (post) =>
 // own on the frame -- neither slot's field nor count moving, neither frozen afresh unhurt outside a holder's shared
 // freeze with the fighter it holds or throws (sharedFreezeIn, in landHits) -- so a landing of his own beside the body
 // keeps its push.
+// *(Only for the landings the test can see, the merge session's review of 8092e0c, 10 Nov 2026, its #1. While the body
+// flies, the release has made the flyer his last victim (x2094: ftCo_Thrown.c 204, through ftColl_80076444), and
+// ftColl_800764DC clears it only once the flyer has been out of hitstun for x4CC of its steps (ftCo_Damage.c 852) — the
+// body's hitbox is usually gone by then, cleared below x1C8's speed in ftCo_DamageFly_Phys; read off doldecomp/melee
+// 2f8eab8. So his field and count turn only on a landing on the flyer, and an item or projectile of his
+// (ftColl_8007646C), a tip's half pushed to him (ftColl_8007BE3C into ftColl_8007891C), a release he deals another
+// fighter, or a melee hit he lands hurt on the frame or frozen in a countdown shows nothing: only the fresh unhurt
+// freeze is left to show one, and the rest lose their push here — each only at the figure, on a frame a flyer of his
+// within 30 shows a landing elsewhere. T1's blind spot again. Not measured; bounded by the census's record classes
+// (truthAt, the record's instance to its first move): over every firing frame with a record none names a move other
+// than the throw or his live move on the frame, and the six non-1 live moves read as body landings (walk 352 f5027 a
+// Peach plucking, 21; 1973's frames backed by psm-all), so what could still hide is an item spawned under his live
+// move, a half, or a release. A narrowing would start by matching the figure to the flyer's kind on k-1 — 6 for a
+// DamageFly body, 8 for a ThrownB swing — netted over every game before it is believed.)* *(Corrected at the merge
+// session's review of 8092e0c, 10 Nov 2026, its #7: ftColl_800763C0 (ft/ft_0763.c, 2f8eab8) writes the field and count
+// only where the flyer's last victim (x2094) is empty or this victim — empty, the field 1 and the count 1; this victim,
+// the field 1 and the count 0 — and writes nothing where it names any other fighter. So a flyer already at 1 shows no
+// turn either way, and for most of the freeze-sign landings because nothing is written: 151 of the 161 that follow an
+// earlier landing of the flight follow one on another victim only, 1 to 50 frames before, so its victim very likely
+// still in hitstun and x2094 still naming them — inferred, not measured, x2094 not being in the replay. And a gap:
+// x2094 clears only in ftColl_800764DC, once the last victim is out of hitstun and their x2098 has run out, and nothing
+// on a grab or throw clears it, so a flyer whose field is not 1 — still holding its pre-grab landing's move — writes
+// nothing, and shows neither sign, where its x2094 still names another fighter as its body or swing lands on someone
+// else; this test (n.lastAttackLanded !== 1 skips it) cannot see that landing, so the table still pushes the thrower's
+// state for it. Not counted. A fresh unhurt freeze of a DamageFly or Thrown flyer at any field value would reach it;
+// untested, and building it is the merge session's call.)*
 // Censused before it was built over every game of both collections, 5,654 (.cache/debug/thrown-nopush/census.mjs into
 // out/), counted afresh from a first test of its own, wider than the merge review's census (review-f's thrownpush.mjs,
 // 4,247, per flyer and victim; it bounded neither this population nor the signature): 4,606 victims hurt on a frame a
@@ -1020,10 +1056,23 @@ const heldSomebody = (post) =>
 // (walks 352 f5027, 1973 f4203, 2955 f470, 3149 f5877, 4056 f1083, the second set's 53 f2090). Of the 124, 119 the
 // release repeated -- 107 let go from the throw, 12 on the frame the thrower was hit, his field turning to 54 there --
 // and 5 were cut short before they let go, the thrower knocked loose with his field standing, where the game never
-// pushes the 54 at all: walks 837, 2138, 3075, 4465 and 4963 (review-tb/q54b.mjs). Every one is equal again by the
-// game's last hurt frame; 96 differ on one hurt frame alone. With the shared-freeze pass (the build's review) the
+// pushes the 54 at all: walks 837, 2138, 3075, 4465 and 4963 (review-tb/q54b.mjs). *(Split, with each one's basis, at
+// the merge session's review of 8092e0c, 10 Nov 2026, its #6: the thrower's field standing in all five, measured
+// (q54b.mjs) — the field alone, which on its own says nothing. Four throwers were knocked loose unhurt into state 78
+// (walks 837, 2138, 3075, 4465); at walk 4963 the Mario was hit out of the throw into state 80 by the Falcon's knee
+// (5.00 to 23.00). The game pushes no 54 in any of them, read off the decomp (ftCo_8008EC90, 2f8eab8): the thrown
+// fighter's frame damage was 6 or more (ftCommonData x3C0) and not her holder's own (x221C_b0 unset), so inlineB1
+// fails; with the holder unhurt the held fighter's arm then calls ftCo_800DE2F0, which calls no ftColl_8007891C; with
+// the holder hurt neither arm calls ftCo_800DE854, and ftCo_800DCFD4 is reached only for an unhurt held fighter.
+// Measured beside it at 4963 f7904: the Jigglypuff's percent rose by exactly 9.00, the knee halved, no throw slot-1 on
+// top, her freeze of 9 that electric hit's own; the Mario's field stood at 52, his pummel on her, so his x2094 was
+// empty or her and a write would have shown. The 12 "on the frame the thrower was hit" are the ftCo_800DE854 and
+// ftCo_800DCFD4 paths, which push under the holder, which is why their fields turn to 54.)* Every one is equal again by
+// the game's last hurt frame; 96 differ on one hurt frame alone. With the shared-freeze pass (the build's review) the
 // reading fires on 2,750 frames, four more -- walks 1301 f2949, 2956 f2669, 2964 f3622, 3066 f6059 -- and two more
-// players' queues move, in 1301 and 2956 (tr2/; 2964's lies inside a span its thrower had already, 3066's is a repeat).
+// players' queues move, in 1301 and 2956 (tr2/; 2964's lies inside a span its thrower had already, 3066's is a repeat)
+// *(not inside: 2964's P2 moves again at f3622 alone, its first span closed at f1980; the pass adds 51 differing
+// player-frames, 1301 P2 27, 2956 P2 23, 2964 P2 one; the merge session's review of 8092e0c, its #2)*.
 // Re-scored, the 130 games off and on (rescore.sh into rs/), and the four on the final build (rescore2.sh into rs2/):
 // nothing turned wrong or open; nine hits moved from move timing onto exact damage, the same player each. The table
 // against the game's damage (the uncapped psm-all.mjs off and on): 110,011 to 110,014 of 110,450 native-record hits,
@@ -1033,7 +1082,19 @@ const thrownBodyNoPush = () => process.env.SDS_NO_THROWN_BODY_NO_PUSH !== "1";
 // The body's 6 and the swing's 8, unstaled (attack id 1): resolveAttacker's THROWN_BODY_DAMAGE and swungFromHold's.
 const THROWN_BODY_FIGURES = [6, 8];
 // Copies of resolveAttacker's THROWN_COLLISION_RADIUS, THROWN_HITBOX_SPEED, THROWN_COLLISION_LOOKBACK and
-// THROWN_SPEED_LOOKBACK, kept in step by hand.
+// THROWN_SPEED_LOOKBACK, kept in step by hand. Their provenance, each (read off 7d7b8a2 and c9e4654, which made them,
+// at the merge session's question, 10 Nov 2026):
+// - the reach, 30 units: *chosen*, not read or measured as a bound -- 7d7b8a2 took a flyer "in reach" at 30 and
+//   measured the rule built on it, not the value; here it never binds: all 3,645 of the census's victims at the figure
+//   were within it (census.mjs, out/);
+// - the speed, 2.3 a frame: *read off the disc*, ftCommonData x1C8, under which the damage flight clears the thrown
+//   hitbox (|x8c_kb_vel| < x1C8 calls ftColl_8007AFF8, ftCo_Damage.c; c9e4654);
+// - the lookback, 30 frames: *chosen*, 7d7b8a2's "thrown within the last 30 frames", which the speed's walk (c9e4654)
+//   carries past while the flyer is at 2.3 or more;
+// - the speed walk's cap, 240 frames: *chosen*, a bound c9e4654 set and did not derive. The one flight OUTSTANDING.md
+//   2d reads ("What is left in the throw class", a thrown body past the 30-frame edge, 20250420T221846 f4203), a
+//   launch of 4.13 a frame, stayed over 2.3 for about 36 frames at 0.051 a frame; at that decay only a launch of about
+//   14.5 a frame would stay over 2.3 for 240 (inferred from the arithmetic, not measured).
 const THROWN_BODY_REACH = 30;
 const THROWN_BODY_SPEED = 2.3;
 const THROWN_BODY_LOOKBACK = 30;
@@ -2357,7 +2418,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // at the check of b7626b9) -- which the table again books as
           // his throw, 53 and 56. The throw test cannot tell them from the eight (f7032 and f7042 show the same two throws,
           // the record naming Popo's on one and Nana's on the other): eight kept right against two left wrong (the merge's
-          // review of 4b55e77).*
+          // review of 4b55e77).* *(Graded against the record's move, which at a thrown fighter's own hitbox is not the
+          // game's push: what is kept right there is the booking; since 10 Nov 2026 thrown-body-no-push keeps the
+          // booking and drops the push on six of the eight -- walks 446 f1921, 1294 f2267, 2956 f2691, 2961 f8920, 2966
+          // f5322, 3075 f2319 -- and does not reach 158 f7931 or 2941 f7032, the flyer below DamageFly; the merge's
+          // review of 8092e0c, its #5, OUTSTANDING.md 7a.)*
           const popoNoLanding =
             popoLandedNothing() &&
             !!nana &&
