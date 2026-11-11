@@ -179,7 +179,17 @@
 > punish's and a combo's entry and a KO, by his state at that first listing, as a shot handed over later already was; a
 > powershield's move 1 names nothing, so that class stands as the owner's open question.
 > `SDS_NO_REFLECTED_AT_BIRTH_MOVE=1` turns it off. Netted over all 5,620 games: 380 of 798,498 punish entries and 380 of
-> 798,508 combo entries are wrong, from 396, none broken; every KO the same.*
+> 798,508 combo entries are wrong, from 396, none broken; every KO the same.* *(The powershield class is 123 of the 380,
+> punish and combo alike, measured since: 7a, "A shot reflected at birth named by its reflector — built", its note on
+> the 24.)*
+>
+> *And a clanked smash's charge since (10 Nov 2026; 7a, "A clanked smash's charge read where its state was — built"):
+> the two-hit launch rule and `launchFits`' clanked path read a clanked, unhurt candidate's smash charge where they read
+> its state, the frame before, not the frame it stands in Rebound; `SDS_NO_CLANKED_CHARGE=1` turns it off. 26 doubles
+> games show the shape; re-scored, nothing turned wrong or open, six answers moved onto the two-hit launch, the same
+> player each, all six answered on the page by the raw `lastHitBy` ahead of the rules. The entries netted over all 5,620
+> games: nothing moved, 380 and 380 wrong, every KO the same, the net testing the change where `lastHitBy` names nobody
+> valid.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18044,7 +18054,12 @@ the tooltip corrected: "The KO move's last cases, built", below.*
   no table) *(since 10 Nov 2026, and for the entries as well as the KOs, also a shot first listed already his and of a
   kind his character on that frame does not make, its spawn record his own, read at that first listing (`bornListing`,
   `SDS_NO_REFLECTED_AT_BIRTH_MOVE=1`); where such a shot is listed on k or k-1, a KO whose killer's items were always
-  his now builds the table through `landedItems`. 7a, "A shot reflected at birth named by its reflector — built")*. The
+  his now builds the table through `landedItems`. 7a, "A shot reflected at birth named by its reflector — built")* *(and
+  since the same day the hand-off reading itself stands aside where the killer has a Nana on the frame the item came
+  into his hands — a climber's reflection is a powershield, move 1, and Popo's post stood for Nana's
+  (`SDS_NO_REFLECTOR_NANA_ASIDE=1`; inferred from the move list, no case seen in the class census; netted alone over the
+  115 Ice Climbers games, nothing moved) — and a PK Fire pillar, made by another item, is never read as reflected at
+  birth (`ITEM_KIND_MADE_BY_ITEM`); the merge session's review of 15b2a74, 10 Nov 2026, its #4)*. The
   move named is his state's on the frame it did. A state of move id 1 there — a catch or a pickup — names
   nothing.
 - *A label where no move is named* (`killLabelOf`, `moveLabel` on each KO; `SDS_NO_KILL_LABELS=1`). It labels a grab
@@ -18180,7 +18195,19 @@ either way. Per set, field then the KO's reading:
   his in 347, the record's move 1 his Landing's instance (the last two read by the merge session's check of 35abe78, 10
   Nov 2026). So "38 such entries" counted one that is not a reflected shot, and "the 22 powershield entries" overclaimed
   by one (the merge session's check of 35abe78, 10 Nov 2026, which read 7 of the 22 as powershields and left 14
-  unread).)*
+  unread).)* *(Superseded in part since 15b2a74, 10 Nov 2026 (7a, "A shot reflected at birth named by its reflector —
+  built"; the merge session's review of 15b2a74, its #3, and the clanked charge's review, 10 Nov 2026,
+  `.cache/debug/review-cc/`): for a shot reflected at birth the reflector step reads the reflector's state at its first
+  listing since, so "names nothing whatever his state" holds no longer — the 16 the record names 21 or 19 are named so,
+  and the 22 in GuardReflect are read at 182, move 1, and pass: a move-1 pass now, as the bullet's own "reads the
+  powershield's move 1 and passes" always was for a shot handed to the shield after it was made. Counted by the
+  reflector's state, as the bullet defines the class: 123 of the 474 had the record's carrier first shown in
+  GuardReflect (182), 104 of them lasers (the CASE rows of `.cache/debug/punish-move/out-*.txt`, counted by
+  `.cache/debug/rab-review/skeptic-doc/count182.mjs`); 24 are the class census's, those 22 and the pillar's two, and 99
+  lie outside it (`cross.mjs`, beside it; both re-run into `.cache/debug/review-cc/mine/`), five of the 99 traced as
+  Falco lasers handed to the shield after they were made (the second set's walks 96 f2005, 102 f1834, 103 f5648, 104
+  f5885 and 106 f770, `.cache/debug/rab-review/doc/handoff-ps*.txt`), the other 94 hand-offs by inference alone. All 123
+  are still wrong: 7a, there, its note on the 24.)*
 - **Thrown turnips**, carried in item-throw states, which is move 1.
 - **Nana's hits, 43.**
 - **The field's own shapes, 29.**
@@ -19629,7 +19656,8 @@ the entries and the KOs share (`landingMoveOf`).
     review); over the second set's 297 doubles games, 13 frames show a fighter clanking out of a chargeable smash beside
     a fighter hurt on k, one charged at k-1, walk 232 f1081, a Marth's down smash at 1.0184, whose 11 and 16 truncate to
     themselves (`.cache/debug/review-lf/clank-charge-scan.mjs`); the main collection not scanned. A fix goes behind a
-    switch and is netted first, as it can move attribution answers.
+    switch and is netted first, as it can move attribution answers. *(Built since, 10 Nov 2026, censused over every
+    doubles game of both collections and re-scored: 7a, "A clanked smash's charge read where its state was — built".)*
   - *The holder transfer* (its #7): the candidates stand aside on a holder-transfer frame — the victim held or thrown on
     k-1, her holder, Popo or a Nana, in the matching hold or throw and hurt into a damage state on k — where her launch
     is his slot-1. The two-hit launch rule's own test, extended to a Nana holder; a superset of `ftCo_8008EC90`'s
@@ -19872,7 +19900,17 @@ launch", "What it does not reach").
   130-157, Kirby's): this project's own map, `ITEM_KIND_MAKER`, of the items a fighter's own moves make, held articles
   and props among them (a Blaster, a cape, a bat), which are first listed under their maker and so never read here, a
   common item's or a Pokemon's naming none; 53, the star a Kirby spits an inhaled item as, his (it_802F295C,
-  it/kinds/it_2F28.c), and 52, the star he loses his copy as, left out (spawned with no parent). The premise — that a
+  it/kinds/it_2F28.c), and 52, the star he loses his copy as, left out (spawned with no parent). *(53's mapping read off
+  the decomp by this reading's review, not observed in a replay: none is listed over the 15 Kirby doubles games of both
+  scored sets, all in the main collection, the second set having none (walks 2261-2264, 2270, 2271, 2700-2703, 2898,
+  2899, 3042, 4507 and 4825; counted by that review's `.cache/debug/review-br/spit-star.mjs` over both indexes, its
+  output not kept then, re-run by the clanked charge's review, 10 Nov 2026, `.cache/debug/review-cc/`, into
+  `spit-star-out.txt` there), and 52 once, walk 2700, owner -1. The map checked by the merge session's review of
+  15b2a74, 10 Nov 2026, against doldecomp/melee 2f8eab8's It_Kind enum, entry by entry from 48 to 157, the Kirby range
+  ending at Kirby_YoshiEggLay, 157, with 52 and the boss kinds 125-129 unmapped, anchored on Fox_Laser = 54 as this
+  project reads it: it matches; 53, Unk2, is the one mapped entry the enum does not name, and 52, Unk1, the other, is
+  unmapped (the two side by side in `.cache/debug/review-cc/r7-map-vs-enum.txt`; not
+  `.cache/debug/rab-review/itkind-enum.txt`, whose numbers run 8 high and stop at kind 152).)* The premise — that a
   shot first listed so came into his hands then — holds for an item a fighter's move makes, and fails for one made by
   another item, which copies its parent's identity (it_8027B0C4) and is first listed under whoever holds the parent: a
   PK Fire pillar (67), left out (`ITEM_KIND_MADE_BY_ITEM`; walk 1752's pillar carried the instance its bolt took at its
@@ -19889,12 +19927,23 @@ launch", "What it does not reach").
   sent back, or one he reflected at birth reflected again and back — which `handOff` finds but the maker split leaves to
   `bornAt` alone, so it names nothing and falls to the field or the table and the maker's move. Inferred from the code
   at the review, unmeasured; 0 such owner sequences over 18 native-record games with a Fox or Falco on each team
-  (`.cache/debug/review-br/aba.mjs`, `aba2.mjs`), and the record's instance at the last reflection inferred from
+  (`.cache/debug/review-br/aba.mjs`, `aba2.mjs`) *(no walks and no output were kept for that figure, the merge session's
+  review of 15b2a74, 10 Nov 2026, its #2; measured since over every doubles game with a Fox or Falco on each team,
+  1,399: the main collection's 410 with the record (walks 1746-2927, in `.cache/debug/born-reflect/aba-walks.txt`, the
+  review's `aba2.mjs` re-run on 15b2a74, its output in `aba2-out.txt`), and, by the clanked charge's review, 10 Nov
+  2026, the second set's 81 and the main collection's other 908, older (a copy reading either index,
+  `.cache/debug/review-cc/mine/aba2-index.mjs`, its walks and output beside it, `aba-walks-2026-10.txt`,
+  `aba2-2026-10-out.txt`, `aba-walks-older-*.txt`, `aba2-older-out.txt`): 163 hand-offs between players and one owner
+  sequence of the shape, a Peach's turnip (99, walk 2481, spawn 29) taken by P1 and back by P0, landing on nobody after
+  — so none that landed)*, and the record's instance at the last reflection inferred from
   `Item_80269F14`, not measured.
 - *Censused before it was built* (`.cache/debug/born-reflect/census.mjs` over every doubles game with a record, on
   575a818, into `full/`, every row in `rows.jsonl`; its test looser than `bornListing`'s — the first listing's owner
   alone, Kirby's copies taken to 160, a 2,000-frame walk — and every one of its 42 hits meets `bornListing`'s own
-  conditions, by the review's probe, `.cache/debug/review-br/f6-probe.mjs`): the whole class — every punish entry, combo
+  conditions, by the review's probe, `.cache/debug/review-br/f6-probe.mjs` *(as built, 40 of the 42: walk 1752 f5166 and
+  f5231, the pillar (67), are left out by `ITEM_KIND_MADE_BY_ITEM`; the probe tested `ITEM_KIND_MAKER` alone and its
+  `f6-rest.jsonl` covers 34 rows, the other six re-run in `.cache/debug/rab-review/figures/`; the merge session's review
+  of 15b2a74, 10 Nov 2026, its #1)*): the whole class — every punish entry, combo
   entry and KO whose attacker had a shot land on the victim, by the table's booking (`landedItems`), first listed
   already his and of a kind his character does not make. 42 punish entries, the same 42 combos and no KO:
   - 18 in a reflector whose move names one — a Fox's or a Falco's Reflector (362, 367; 21) on 16, a Mario's cape (345,
@@ -19902,7 +19951,18 @@ launch", "What it does not reach").
     cape's 19; walk 1632 f59, the Reflector's 21, the reading naming them already); the shots 10 Falco lasers (55) and 8
     Sheik needles (79);
   - 24 in GuardReflect (182), a powershield, its move 1, each wrong today, the record naming move 1: the reading names
-    nothing on them, and they stand — the powershield class, whose chip is the owner's open question, kept out. The
+    nothing on them, and they stand — the powershield class, whose chip is the owner's open question, kept out *(these
+    24 are the part of that class first listed already the shielder's, not the whole of it: of the 474's 123 wrong
+    entries whose record carrier was first shown in GuardReflect (182), 104 of them lasers, all 24 are among them and 99
+    lie outside this census (`.cache/debug/rab-review/skeptic-doc/count182.mjs` and `cross.mjs`, re-run into
+    `.cache/debug/review-cc/mine/`); five of the 99 were traced as Falco lasers handed to the shield after they were
+    made, which `handOff` reads at 182, move 1, and passes (the second set's walks 96 f2005, 102 f1834, 103 f5648, 104
+    f5885 and 106 f770, `.cache/debug/rab-review/doc/handoff-ps*.txt`), the other 94 hand-offs by inference alone, 15 of
+    the 99 no laser — one shaped as a Nana's hit, and walk 1752 f5153, its shape that pillar's (67), on the frame the
+    pillar was first listed. All 123 are wrong today, punish and combo entries alike, graded as the net grades them on
+    15b2a74 with the clanked charge (`.cache/debug/review-cc/mine/stand123.mjs` into `stand123.txt`): the class is 123
+    of the 380. The merge session's review of 15b2a74, 10 Nov 2026, its #3, and the clanked charge's review, 10 Nov
+    2026, `.cache/debug/review-cc/`)*. The
     shots 20 Falco lasers (55), 2 Sheik needles (79), and 2 landings of one PK Fire pillar (67), walk 1752 f5166 and
     f5231 (spawn 42), never itself reflected: first listed under the Fox at f5153, made where his bolt (66, spawn 41)
     landed, his powershield having sent the bolt back at f5150, he entering 182 on that frame — the bolt's DmgDealt
@@ -19935,6 +19995,52 @@ launch", "What it does not reach").
   same-character reflection at birth shows over the 5,620 games; not built.
 - *Not measured*: the attribution answers, unchanged by construction — the reading is the entries' and the KOs' alone,
   in `src/doublesKnockouts.mjs`, which no attribution rule reads.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A clanked smash's charge read where its state was — built** (10 Nov 2026, the merge session's item 2, the gap its
+review of the landing launch found, its #3: "treat it as an attribution change, but net it in proportion"). Two
+attribution rules read a clanked, unhurt candidate — one entering ReboundStop or Rebound (237, 238) on k — at its state
+on k-1, the swing that clanked, but its smash charge on k: `resolveViaTwoHitLaunch`, in its fits and its angle tiebreak,
+and `launchFits`' clanked path (launch-rebound). `launchModelContext` reads the charge at k-1 for a hurt candidate
+alone, and on k a clanked one stands in a Rebound state, whose charge `smashChargeMultiplier` reads as 1, so a charged
+smash that clanked was tested at its uncharged damage. The split's launch test and the landing launch's candidates
+already read it where the state was.
+- *Built* (`clankedCharge`, `SDS_NO_CLANKED_CHARGE=1` turning it off): in those three places a clanked, unhurt
+  candidate's charge is read at k-1; `launchModelContext` is left alone. Its review (10 Nov 2026, a code and a record
+  lens with skeptics, `.cache/debug/review-cc/`; nine findings stood, none refuted) guarded `launchFits`' override on
+  the frames, as `launchModelContext`'s own read is — latent, every caller passing them, no output changed — and
+  corrected the record, here and in "A shot reflected at birth named by its reflector — built", where it stands.
+- *Censused before it was built*, over every doubles game of both collections, record or not, 5,362 and 297
+  (`.cache/debug/clank-charge/census.mjs` into `out/`; the second set's 32 singles have no frame-cache entry and were
+  passed over, `out/n.txt` counting 297 games): 819 clanks beside a fighter hurt on k, 28 of them out of a smash charged
+  at k-1 — a Fox's up smash on 11, a Sheik's on 8, a Sheik's and a Marth's forward smash on 3 each, a Jigglypuff's up
+  smash, a Peach's and a Marth's down smash on one each — in 26 games: 25 in the main collection, 1 in the second set
+  (walk 232 f1081, the Marth's down smash at 1.0184 the landing launch's review had read). An upper bound on the frames
+  the rules read so: a two-player game never reaches them, the resolver answering it by elimination ahead of every rule
+  (`trivial-singles`, `resolveAttackerUncachedBody`; read off the code — the clanked charge's review, 10 Nov 2026,
+  `.cache/debug/review-cc/`, had taken the singles to reach them).
+- *Re-scored*, the 26 games off and on by absolute path from the worktree, on 15b2a74 with the build
+  (`.cache/debug/clank-charge/rescore.sh` into `rs/`): against the native record 280 hits, the sidecars 3,951,
+  `lastHitBy` 3,864 and off its gate 108, the second set's record 173. Nothing turned wrong or open. Six answers moved,
+  each from move timing onto the two-hit launch, the same player each, each a census frame whose clanked, charged smash
+  was the record's attacker and now fits the launch: walk 2225 f6138, a Peach's down smash at 1.367 (native record); and
+  walks 3914 f4353, a Fox's up smash at 1.073, 4022 f8736, a Fox's at 1.367 beside a Sheik's clanked too, 4045 f6637 and
+  4139 f3769, a Sheik's at 1.159 and 1.282, and 524 f4442, a Sheik's at 1.263 (each against the sidecar and `lastHitBy`
+  alike). Move timing had them right by its own route; read so, the launch names them for its reason. Fewer than the
+  merge session's 50, so no full arm was run.
+- *The entries and the KOs* (`final-net-clank.mjs`, off then on in one process, over all 5,620 doubles games with a
+  record, into `net/`): nothing moved — wrong punish entries 380 of 798,498 and wrong combo entries 380 of 798,508 on
+  both sides, no entry changed, every one of the 68,720 KOs the same. For the six this holds by construction: on the
+  page each is answered by the victim's raw `lastHitBy`, which the resolver takes ahead of the instance record and every
+  rule (`resolveAttackerUncachedBody`), and on each it names the credited player — asked as the page asks, the raw
+  answer off and on, and blinded as the harnesses blind it, move timing off and the two-hit launch on, the same player
+  (`.cache/debug/review-cc/r3-six.mjs`, the guard in, into `.cache/debug/review-cc/mine/r3-six.txt`). They moved in the
+  re-score only because the harnesses mask `lastHitBy`. What the net tests is the change wherever `lastHitBy` names no
+  valid player, and there it moved nothing: an entry's key carries the resolver's method, and none fell on one side
+  only. The landing launch's candidates, which the KOs and the entries read, set their own charge
+  (`landingLaunchCandidates`) and never reach the changed code, read off the code (the clanked charge's review, 10 Nov
+  2026, `.cache/debug/review-cc/`).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

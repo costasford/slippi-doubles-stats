@@ -422,7 +422,10 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 // make, held articles and props among them (a Blaster, a cape, a bat), which are first listed under their maker and so
 // never read here: a common item, a Pokemon's, names no maker. 53, It_Kind_Unk2, the star a Kirby spits an inhaled item
 // as, is his (it_802F295C, it/kinds/it_2F28.c, called from ftKb_SpecialNSpit0_Anim and Spit1_Anim, both parents the
-// Kirby; none listed in the scored sets, so it moves nothing; the review of this reading); 52, the star a Kirby loses
+// Kirby; none listed in the scored sets, so it moves nothing; the review of this reading -- read off the decomp, not
+// observed: none listed over the 15 Kirby doubles games of both sets, all in the main collection,
+// .cache/debug/review-br/spit-star.mjs, its output kept since in .cache/debug/review-cc/spit-star-out.txt); 52, the
+// star a Kirby loses
 // his copy as, is left out (it_802ADA1C spawns it with no parent, listed with owner -1). A Nana's items are listed
 // under her player's port, so the step reads Popo's state for her too; and every reflection a climber makes is a
 // powershield (GuardReflect, 182, move 1), which names nothing. Where the lander has a Nana on the frame the item came
@@ -431,16 +434,28 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 // the class census). Not read: a shot whose spawn record names the lander that came back to him through a later
 // hand-off -- his own shot sent back, or one he reflected at birth reflected again and back -- goes to bornAt alone and
 // names nothing, falling to the field or the table; inferred from the code at the review, unmeasured; 0 such owner
-// sequences over 18 native-record games with a Fox or Falco on each team (.cache/debug/review-br/aba.mjs, aba2.mjs).
+// sequences over 18 native-record games with a Fox or Falco on each team (.cache/debug/review-br/aba.mjs, aba2.mjs)
+// *(no output kept; measured since over every such doubles game, 1,399 -- the main collection's 410 with the record,
+// .cache/debug/born-reflect/aba2-out.txt, and the second set's 81 and the main collection's older 908,
+// .cache/debug/review-cc/mine/aba2-2026-10-out.txt and aba2-older-out.txt: one sequence, a Peach's turnip retaken,
+// landing on nobody after; the merge session's review of 15b2a74, 10 Nov 2026, its #2, and the clanked charge's review,
+// 10 Nov 2026)*.
 // Censused before it was built, over every doubles game with a record (.cache/debug/born-reflect/census.mjs into full/,
 // rows.jsonl; its test looser than bornListing's -- the first listing's owner alone, Kirby taken to 160, a 2,000-frame
 // walk -- and every one of its 42 hits meets bornListing's own conditions, by the review's probe,
-// .cache/debug/review-br/f6-probe.mjs): 42 punish entries, the same 42 combos and no KO had such a shot land -- 18 in a
+// .cache/debug/review-br/f6-probe.mjs *(as built, 40 of the 42: the pillar's two, walk 1752 f5166 and f5231, are left
+// out by ITEM_KIND_MADE_BY_ITEM; the merge session's review of 15b2a74, 10 Nov 2026, its #1)*): 42 punish entries, the
+// same 42 combos and no KO had such a shot land -- 18 in a
 // reflector whose move names one, 16 a Fox's or Falco's Reflector (21) and 2 a Mario's cape (19), named so by the
 // reflector's state at the first listing: 16 wrong to right (15 Reflector, 1 cape, the second set's walk 239 f104) and
 // 2 right either way (walk 824 f12216, the cape's 19; walk 1632 f59, the Reflector's 21); and 24 a powershield
 // (GuardReflect, 182, move 1), which names nothing, so they stand as they were, out of the powershield class, whose
-// chip is the owner's open question -- 22 of them shots reflected at birth and 2 landings of one PK Fire pillar, walk
+// chip is the owner's open question *(in that class, rather, and kept out of the reading: its part first listed already
+// the shielder's; of the 474's 123 wrong entries whose record carrier was first in 182, 99 lie outside this census,
+// five traced as shots handed to the shield after they were made, which handOff reads at 182, move 1, and passes, the
+// rest inferred; all 123 wrong today, 123 of the 380, .cache/debug/review-cc/mine/stand123.txt; OUTSTANDING.md 7a, "A
+// shot reflected at birth named by its reflector -- built", its note on the 24; the merge session's review of 15b2a74,
+// its #3)* -- 22 of them shots reflected at birth and 2 landings of one PK Fire pillar, walk
 // 1752 f5166 and f5231, made by a bolt the powershield sent back 3 frames before. Of the landing launch's 38 wrong
 // entries where no candidate fits (OUTSTANDING.md 7a, "The landing launch", "What it does not reach"), the 15 the
 // record names 21 and the one it names 19 are 16 of these, and of the 22 it names move 1, 21 are powershields and one,
