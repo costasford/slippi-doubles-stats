@@ -241,6 +241,11 @@
 > *And the resolver's Samus bomb window since (11 Nov 2026; 7a, "The resolver's Samus bomb window, 17 — built"): the
 > resolver reads a bomb's explosion as out at ages 0-16, as the table does, under the same `SDS_NO_BOMB_CLEAR_17=1`;
 > over the 36 games where 17 against 18 can decide, no answer moved.*
+>
+> *And the shield shot asked by the far victim's damage since (11 Nov 2026; 7a, "The shield shot asked by the far
+> victim's damage — built"): inside the 40, shield-shot now asks the pick where the far victim's damage is no figure of
+> the shooter's hitboxes out (`SDS_NO_SHIELD_SHOT_FIGURE=1`); over every game one booking moved, wrong to right, and no
+> entry or KO.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20640,7 +20645,8 @@ replaces a radius with no provenance by a test of what the attacker had out, whi
   the same either way. It decides something at four, each the record's way but one: shield-shot's far victim — 7,154
   frames where it alone decides, the pick differing on 16, and 3 bookings moved when lifted, 2101 f2902 wrong to right
   (a Falco's laser on one fighter as his Shine froze on a shield) and 2275 f101 and 4260 f8441 right to wrong; the
-  figure test in its place would book all three as the record does, a follow-up, not built here; stale-melee-shot's far
+  figure test in its place would book all three as the record does, a follow-up, not built here *(built since, 11 Nov
+  2026: "The shield shot asked by the far victim's damage — built", below)*; stale-melee-shot's far
   victim — 19 frames, every one where the figure clause stands aside (11 smashes, whose charge it does not read, 7
   states with no windows read, and one where the figure fits), 3 bookings right to wrong when lifted (a Mario's fireball
   and a Falco's laser beside a smash, a fireball beside a ledge attack, 64.9 to 115.1 off): a smash read as a range from
@@ -20738,6 +20744,28 @@ full arm only if wide").
   against the sidecars, 4,442 against `lastHitBy` and 99 off its gate. No entry or KO can move where no answer does (a
   native game's answers come from the record on the page, and the window is read nowhere else), so no net was run, and
   36 games is not wide: no full arm. The game's reading at no measured change.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The shield shot asked by the far victim's damage — built** (11 Nov 2026, the merge session's order:
+"shield-shot-figure, the figure test in shield-shot's place. Net it over every game as you did the melee shot, since
+it's measured only on the radius frames so far").
+- *The rule and the change.* shield-shot (`shieldShot` in `landHits`) asks the projectile pick for a victim hurt as her
+  shooter freezes afresh on a shield — which pushes nothing (`ftColl_80076CBC`) — but only past `SECOND_HIT_RADIUS`, the
+  40 with no provenance ("The melee shot asked by the far victim's damage — built", above). Where the 40 alone decides
+  it, the radius workflow's lifted run moved 3 bookings, 1 wrong to right and 2 right to wrong, and the figure test in
+  its place booked all three as the record does. *Built* (`shieldShotFigure`; `SDS_NO_SHIELD_SHOT_FIGURE=1` turns it
+  off): inside the radius, where her damage is no figure the shooter's hitboxes out could deal at his move's factor,
+  read as melee-shot-figure reads it (`meleeFigureFits`, moved above shield-shot so both read it), the pick is asked.
+- *Netted over every game* (`.cache/debug/c-five/shield-build/`, copies of the melee shot's scripts with the switch
+  swapped). *Traced* over every four-player game of both collections, 5,654: one booking moved, wrong to right by the
+  record and by the switch alone — main walk 2101 (20260624T181907) f2902, a Falco's laser on the Marth 33.96 off as his
+  Shine froze on a Jigglypuff's shield 6.9 off: 21 to 18 — and one queue, that Falco's, [21, 17] to [18, 17], the
+  Shine's push, which a shield hit does not make, replaced by the laser's, which the record names. *Re-scored*, 2101 off
+  and on: 4 of 182 hits moved, every one right on both sides, from the item rule to exact damage (f3929, f4057, f4300,
+  f4391) — the queue nearer the game's. *The probe* over it: 75 of 75 at the table's factor on both sides. *The entries
+  and the KOs*: none changed, 361 and 361, every one of the 68,720 KOs the same — 2101 f2902's entry was not among the
+  wrong, the booking alone being. The game's reading, the queue mended at one frame.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

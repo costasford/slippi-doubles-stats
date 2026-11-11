@@ -810,6 +810,14 @@ const meleeShotFigure = () => process.env.SDS_NO_MELEE_SHOT_FIGURE !== "1";
 // A shot landing as its shooter freezes on a shield (where the table pushes, below). SDS_NO_STALE_SHIELD_SHOT=1 turns
 // it off.
 const staleShieldShot = () => process.env.SDS_NO_STALE_SHIELD_SHOT !== "1";
+// shield-shot-figure (11 Nov 2026; OUTSTANDING.md 7a, "The shield shot asked by the far victim's damage -- built";
+// SDS_NO_SHIELD_SHOT_FIGURE=1 turns it off): shield-shot asks the pick for a victim past SECOND_HIT_RADIUS, the 40
+// with no provenance (melee-shot-figure, above); inside it, where her damage is no figure the shooter's hitboxes out
+// could deal (meleeFigureFits, read as melee-shot-figure reads it). Where the 40 alone decides shield-shot, over every
+// four-player game, lifting it moved 3 bookings -- 1 wrong to right (main walk 2101 f2902: a Falco's laser on a
+// Marth as his Shine froze on a shield) and 2 right to wrong -- and the figure test in its place books all three as
+// the record does (the radius workflow, .cache/debug/radius/shield-second/).
+const shieldShotFigure = () => process.env.SDS_NO_SHIELD_SHOT_FIGURE !== "1";
 // A shot as the second of two hits on one fighter on one frame (where the table pushes, below). SDS_NO_STALE_SECOND_SHOT=1
 // turns it off.
 const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
@@ -2156,64 +2164,6 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               const qw = prev.players[q]?.post;
               return !!qn && !!qw && ((hitDamage(qn, qw) > 0 && qn.lastHitBy === attacker) || (inRange(qn.actionStateId, GUARD) && frozeFresh(q)));
             });
-          // An attacker frozen by a hit on a shield, which pushes nothing (ftColl_80076CBC), as a projectile of theirs
-          // lands on a victim out of their swing's reach: the push is the projectile's, not the move they froze in.
-          // 20260805T204047 f9960: a Falco's Shine hit a Ganondorf's shield 6.8 units off, both freezing 5, as a laser
-          // he had fired took his teammate Marth 57.6 units off for 2.49 -- 3 at 0.83, freezing 3, where a Falco Shine
-          // of 8 freezes 5 or more -- and the table pushed the Shine, so every Blaster factor after it in the game was a
-          // push too fresh (0.79 at f10699 where the laser landed at 0.75). Measured over the whole collection
-          // (SDS_EXPERIMENTS=stale-shield-shot, .cache/full-ssh against .cache/full-sbfd, 20 Oct 2026), every answer
-          // compared: f10699 answered, and four right answers in that game and one older moved to exact damage, the same
-          // player each; nothing anywhere turned wrong or open.
-          const shieldShot =
-            staleShieldShot() &&
-            attackerFroze &&
-            Math.hypot(frame.players[attacker].post.positionX - post.positionX, frame.players[attacker].post.positionY - post.positionY) > SECOND_HIT_RADIUS &&
-            game.playerIndices.some((q) => {
-              if (q === attacker || q === v) return false;
-              const qp = frame.players[q]?.post;
-              const qw = prev.players[q]?.post;
-              const ap = frame.players[attacker].post;
-              return !!qp && !!qw && inRange(qp.actionStateId, GUARD) && (qp.hitlagRemaining ?? 0) > 0 && !((qw.hitlagRemaining ?? 0) > 0 && qp.hitlagRemaining < qw.hitlagRemaining) && !(hitDamage(qp, qw) > 0) && Math.hypot(qp.positionX - ap.positionX, qp.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
-            });
-          // The same shape with a hurt fighter in the shield's place (stale-melee-shot; SDS_NO_STALE_MELEE_SHOT=1 turns it off):
-          // an attacker frozen afresh, unhurt, by his own melee hit on another fighter within SECOND_HIT_RADIUS of him --
-          // hurt and frozen afresh on the frame, lastHitBy naming him -- as this victim, past SECOND_HIT_RADIUS from him,
-          // was hurt too: the projectile pick is asked, so a shot of his beside them is pushed under its own instance,
-          // and not the melee move he froze in. Read by the full run's readers (OUTSTANDING.md 2e, "The full run's 25
-          // wrong, read -- not built", its S; the reading and its adversary's verdict in
-          // .cache/debug/oracle/full/workflow/05 and 08, the scratch GT_MELEE_SHOT in
-          // .cache/debug/oracle/full/gthrown/staleMoves.mjs): 20221217T221342 (walk 383) f3704, a Falco's back aerial
-          // took P2 for 14.10 as his listed laser, gone on the frame, took P0 for 2.91 (3 x 0.97), his lastAttackLanded
-          // turning 17 to 18 with his last victim empty; the table booked both landings as the aerial and so missed the
-          // laser's push (the second-shot block below skips him too: he has a push and froze afresh), and at f3920 his
-          // never-listed shot on the thrown Marth, 3 x 0.91 halved = 1.365, was offered at 0.98 and the pairing named the
-          // thrower. Only the laser pushed before the aerial gives 0.91 (the aerial first gives 0.90), and only it lets
-          // x208C turn to 18 (ftColl_800763C0). The order of an item's push and a fighter's within one frame is not read
-          // in the decomp's frame loop; this frame supports "item before fighter" and "the victims' own order" alike (P0
-          // before P2), and the table pushes a frame's landings in victim order already, which is what this builds on.
-          // The three other frames this switch was seen to fire on, the record naming the laser's instance on the far
-          // victim each time, part the two, the melee victim the lower index, and each shooter's lastAttackLanded turned
-          // to the melee move, as victim order has it and item-first does not where x2094 was empty: 20261022T193936
-          // (D:/Slippi/2026-10 walk 276) f229, 0 -> 21, no landing of his in the game before it, so x2094 empty -- item
-          // first would have left 18; 20261019T194708 (the same set, walk 204) f10506, 18 -> 7, his last landing 131
-          // frames before; 20220503T011237 (walk 3722) f1738, 18 -> 11, his last landing 36 frames before, on the melee
-          // victim, so x2094 not inferred (the build's scratch, .cache/debug/build/stale-release/x2094.mjs and
-          // rec-check.mjs). Inferred from those four frames, not read. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026,
-          // with the other readings of the 21; this one alone over the 263 game runs f1 moved, .cache/debug/attr/
-          // breakdown.txt): 28 answers moved -- f3920 by both of the older replays' harnesses, the sidecars' wrong to
-          // right, the pairing's P2 to P1 by exact damage; 11 other hits by each of those two harnesses and four labelled
-          // hits of the second set, exact damage answering, the factor now the game's, where move timing, the item rule or
-          // the freeze rule had, the same player -- and none turned wrong or open. Made the default.
-          // The melee victim is looked for among the Nanas too, and a far Nana's own Popo may be it (or a far Popo's
-          // Nana): each climber is a fighter of its own, hit and frozen apart. As first built the test read the players
-          // alone and passed over the victim's index in both groups, so a Popo beside the shooter never counted for his
-          // Nana far off, nor a Nana for anybody (the build's review, 6 Nov 2026). Neither shape was found in any of the 79
-          // games with Ice Climbers beside a Fox or a Falco, both collections (a scan of the posts alone, without the
-          // projectile pick, .cache/debug/build/stale-release/review/ic-scan.mjs), so this widening is untested.
-          // A cost not guarded (the review's, 6 Nov 2026, .cache/debug/build/results/reviews.txt): a far victim hit by a
-          // long-reaching melee hitbox of the shooter's, beside a listed shot of his, books a shot push that was not
-          // made; the distance past SECOND_HIT_RADIUS only bounds it, and no figure test is asked.
           // melee-shot-figure (above): true where the victim's damage is a figure the shooter's hitboxes out on this
           // frame could deal at his move's factor, or where none can be read -- the gate standing.
           const meleeFigureFits = (a) => {
@@ -2252,6 +2202,67 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             const damage = hitDamage(post, before);
             return figures.some((d) => Math.abs(d - damage) <= 0.01);
           };
+          // An attacker frozen by a hit on a shield, which pushes nothing (ftColl_80076CBC), as a projectile of theirs
+          // lands on a victim out of their swing's reach: the push is the projectile's, not the move they froze in.
+          // 20260805T204047 f9960: a Falco's Shine hit a Ganondorf's shield 6.8 units off, both freezing 5, as a laser
+          // he had fired took his teammate Marth 57.6 units off for 2.49 -- 3 at 0.83, freezing 3, where a Falco Shine
+          // of 8 freezes 5 or more -- and the table pushed the Shine, so every Blaster factor after it in the game was a
+          // push too fresh (0.79 at f10699 where the laser landed at 0.75). Measured over the whole collection
+          // (SDS_EXPERIMENTS=stale-shield-shot, .cache/full-ssh against .cache/full-sbfd, 20 Oct 2026), every answer
+          // compared: f10699 answered, and four right answers in that game and one older moved to exact damage, the same
+          // player each; nothing anywhere turned wrong or open.
+          const shieldShot =
+            staleShieldShot() &&
+            attackerFroze &&
+            game.playerIndices.some((q) => {
+              if (q === attacker || q === v) return false;
+              const qp = frame.players[q]?.post;
+              const qw = prev.players[q]?.post;
+              const ap = frame.players[attacker].post;
+              return !!qp && !!qw && inRange(qp.actionStateId, GUARD) && (qp.hitlagRemaining ?? 0) > 0 && !((qw.hitlagRemaining ?? 0) > 0 && qp.hitlagRemaining < qw.hitlagRemaining) && !(hitDamage(qp, qw) > 0) && Math.hypot(qp.positionX - ap.positionX, qp.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
+            }) &&
+            // The far victim: past SECOND_HIT_RADIUS, or inside it with a damage no hitbox of his out could deal
+            // (shield-shot-figure, above), asked last so the figures are read only where the shape already holds.
+            (Math.hypot(frame.players[attacker].post.positionX - post.positionX, frame.players[attacker].post.positionY - post.positionY) > SECOND_HIT_RADIUS ||
+              (shieldShotFigure() && !meleeFigureFits(attacker)));
+          // The same shape with a hurt fighter in the shield's place (stale-melee-shot; SDS_NO_STALE_MELEE_SHOT=1 turns it off):
+          // an attacker frozen afresh, unhurt, by his own melee hit on another fighter within SECOND_HIT_RADIUS of him --
+          // hurt and frozen afresh on the frame, lastHitBy naming him -- as this victim, past SECOND_HIT_RADIUS from him,
+          // was hurt too: the projectile pick is asked, so a shot of his beside them is pushed under its own instance,
+          // and not the melee move he froze in. Read by the full run's readers (OUTSTANDING.md 2e, "The full run's 25
+          // wrong, read -- not built", its S; the reading and its adversary's verdict in
+          // .cache/debug/oracle/full/workflow/05 and 08, the scratch GT_MELEE_SHOT in
+          // .cache/debug/oracle/full/gthrown/staleMoves.mjs): 20221217T221342 (walk 383) f3704, a Falco's back aerial
+          // took P2 for 14.10 as his listed laser, gone on the frame, took P0 for 2.91 (3 x 0.97), his lastAttackLanded
+          // turning 17 to 18 with his last victim empty; the table booked both landings as the aerial and so missed the
+          // laser's push (the second-shot block below skips him too: he has a push and froze afresh), and at f3920 his
+          // never-listed shot on the thrown Marth, 3 x 0.91 halved = 1.365, was offered at 0.98 and the pairing named the
+          // thrower. Only the laser pushed before the aerial gives 0.91 (the aerial first gives 0.90), and only it lets
+          // x208C turn to 18 (ftColl_800763C0). The order of an item's push and a fighter's within one frame is not read
+          // in the decomp's frame loop; this frame supports "item before fighter" and "the victims' own order" alike (P0
+          // before P2), and the table pushes a frame's landings in victim order already, which is what this builds on.
+          // The three other frames this switch was seen to fire on, the record naming the laser's instance on the far
+          // victim each time, part the two, the melee victim the lower index, and each shooter's lastAttackLanded turned
+          // to the melee move, as victim order has it and item-first does not where x2094 was empty: 20261022T193936
+          // (D:/Slippi/2026-10 walk 276) f229, 0 -> 21, no landing of his in the game before it, so x2094 empty -- item
+          // first would have left 18; 20261019T194708 (the same set, walk 204) f10506, 18 -> 7, his last landing 131
+          // frames before; 20220503T011237 (walk 3722) f1738, 18 -> 11, his last landing 36 frames before, on the melee
+          // victim, so x2094 not inferred (the build's scratch, .cache/debug/build/stale-release/x2094.mjs and
+          // rec-check.mjs). Inferred from those four frames, not read. Built 6 Nov 2026. Measured (arm f1, 6 Nov 2026,
+          // with the other readings of the 21; this one alone over the 263 game runs f1 moved, .cache/debug/attr/
+          // breakdown.txt): 28 answers moved -- f3920 by both of the older replays' harnesses, the sidecars' wrong to
+          // right, the pairing's P2 to P1 by exact damage; 11 other hits by each of those two harnesses and four labelled
+          // hits of the second set, exact damage answering, the factor now the game's, where move timing, the item rule or
+          // the freeze rule had, the same player -- and none turned wrong or open. Made the default.
+          // The melee victim is looked for among the Nanas too, and a far Nana's own Popo may be it (or a far Popo's
+          // Nana): each climber is a fighter of its own, hit and frozen apart. As first built the test read the players
+          // alone and passed over the victim's index in both groups, so a Popo beside the shooter never counted for his
+          // Nana far off, nor a Nana for anybody (the build's review, 6 Nov 2026). Neither shape was found in any of the 79
+          // games with Ice Climbers beside a Fox or a Falco, both collections (a scan of the posts alone, without the
+          // projectile pick, .cache/debug/build/stale-release/review/ic-scan.mjs), so this widening is untested.
+          // A cost not guarded (the review's, 6 Nov 2026, .cache/debug/build/results/reviews.txt): a far victim hit by a
+          // long-reaching melee hitbox of the shooter's, beside a listed shot of his, books a shot push that was not
+          // made; the distance past SECOND_HIT_RADIUS only bounds it, and no figure test is asked.
           const meleeShot =
             process.env.SDS_NO_STALE_MELEE_SHOT !== "1" &&
             attackerFroze &&
