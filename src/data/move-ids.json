@@ -1,7 +1,7 @@
 {
   "source": "Melee decomp (https://github.com/doldecomp/melee) at commit 04e283aeac7b4d76894ff6f13b1b03b94a563faa: enum FtMoveId (src/melee/ft/forward.h), the common motion-state table (src/melee/ft/ftmotionstates.c) and each character's (src/melee/ft/kinds/<character>/<character>.c). Maps each action state to the move id Melee stales it by; loopStates lists the states named as loops, holds, waits or falls.",
   "commit": "04e283aeac7b4d76894ff6f13b1b03b94a563faa",
-  "extracted": "2026-09-17T15:17:40.852Z",
+  "extracted": "2026-11-11T08:06:13.801Z",
   "moveIds": {
     "FtMoveId_None": 0,
     "FtMoveId_Default": 1,
@@ -1002,6 +1002,7 @@
       "349": 18,
       "350": 18,
       "351": 18,
+      "352": 18,
       "353": 18,
       "354": 18,
       "355": 18,
@@ -1009,6 +1010,7 @@
       "357": 19,
       "358": 19,
       "359": 19,
+      "360": 19,
       "361": 19,
       "362": 19,
       "363": 19,

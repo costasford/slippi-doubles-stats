@@ -195,7 +195,14 @@
 > no-move question — 171 of them a thrown body's 6 on a bystander after its thrower has left the throw, the record
 > naming his live instance, a sub-question of its own; 123 powershields; the rest thrown turnips, a Donkey Kong's cargo,
 > bombs let go and catches. Of the 22 decision-free, 12 are read and not built, 2 known-bad-truth frames are ruled not to
-> be built and 8 are not read. Four of the 12 are right entries graded wrong: Yoshi's states 352 and 360 are missing from `move-ids.json`.*
+> be built and 8 are not read. Four of the 12 are right entries graded wrong: Yoshi's states 352 and 360 are missing
+> from `move-ids.json`.* *(Fixed since: below.)*
+>
+> *And Yoshi's map since (11 Nov 2026; 7a, "Yoshi's states 352 and 360 read off the decomp — built"): `move-ids.json`
+> has his 352 (18) and 360 (19), the extractor reading an entry with a comment line before its fields;
+> `SDS_NO_YOSHI_MAP=1` gives the gaps back. Traced over every Yoshi game, the stale table moved in 2, one push each, and
+> no answer, entry or KO moved; graded against the fixed truth, 376 of 798,498 punish entries and 376 of 798,508 combo
+> entries are wrong — the four Yoshi entries right, a truth fix.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18580,7 +18587,9 @@ record cannot score whose move changed counted apart, by why (the review's, afte
   *396 since the landing launch (10 Nov 2026, "The landing launch: one player's landings told apart by the launch —
   built", below; `.cache/debug/launch-census/net2/`): 113, 36, 99 and 148 by these four rows; the combos' the same.*
   *380 since the shot reflected at birth (10 Nov 2026, "A shot reflected at birth named by its reflector — built",
-  below; `.cache/debug/born-reflect/net/`): 107, 32, 97 and 144 by these four rows; the combos' the same.*
+  below; `.cache/debug/born-reflect/net/`): 107, 32, 97 and 144 by these four rows; the combos' the same.* *376 since
+  Yoshi's map (11 Nov 2026, "Yoshi's states 352 and 360 read off the decomp — built", below;
+  `.cache/debug/yoshi-map/``net/`), a truth fix, no reading changed: 107, 32, 96 and 141; the combos' the same.*
 - *Combos: 798,508 scored, 474 wrong before and 436 after*, the same 38 entries fixed, none broken.
 - *Changed but unscored: 29 punish entries, and the same 29 combo entries*, every one the record naming an instance no
   post carries. All are a pummel's last frame (T6): the holder's CatchAttack at its last counter on the frame before (23;
@@ -20115,7 +20124,8 @@ tree, a comment apart), one class each.
     `ftYs_MS_SpecialAirSStart_1 = 360`, `FtMoveId_SpecialS` (19). So `moveIdOf` gives null and the truth reads move 1
     off 360; with the decomp's 19 all four grade right — the entries right, the truth wrong. Read in this classification
     off the decomp and the extractor; what the stale table, which reads the two states through `moveIdOf` too, does with
-    them not measured. The merge session's next build (below).
+    them not measured. The merge session's next build (below). *(Built since, 11 Nov 2026 ("Yoshi's states 352 and 360
+    read off the decomp — built", below): the census grades all four right, the 380 now 376, a truth fix.)*
 - *Read and ruled not to be built: 2*, the known-bad-truth frames (the second set's walk 86 f5800, 2768 f6193;
   `scripts/known-bad-truth.json`): a grab connecting as another fighter's throw lets go of the victim, the record naming
   the grabber, the owner's word the thrower. Not a move question: the page credits both by the record (method instance),
@@ -20139,6 +20149,41 @@ tree, a comment apart), one class each.
   and the known-bad line are this session's own reading of the rows.
 - *The builds, in the merge session's order* (11 Nov 2026): Yoshi's map first; then the T3 five with 1742 f8037 and 154
   f5660 (the pick's ranking); then 1323 f481; then reading the (c) eight — each committed on its own.
+
+**Yoshi's states 352 and 360 read off the decomp — built** (11 Nov 2026, the merge session's call: "The next build is
+the Yoshi move-ids gap. It's a real data bug, and decision-free"; found by "The 380, classified — read, not built",
+above).
+- *The gap.* `src/data/move-ids.json` had no Yoshi 352 or 360, the only gaps in any character's map.
+  `scripts/extract-decomp-move-ids.mjs`'s entry regex read a state's name comment and then three field lines, and the
+  decomp has a comment line between on both entries — `/// @todo Fix names, this is SpecialN` on
+  `ftYs_MS_SpecialAirN1_1`, state 352, and `... SpecialS` on `ftYs_MS_SpecialAirSStart_1`, state 360 (doldecomp/melee at
+  04e283a, the map's commit, and at 2f8eab8) — so both entries were skipped and `moveIdOf` gave null for them, which
+  every reader takes as no move: the stale table, the truth of every census here, and the KO and entry readings' move
+  names.
+- *Built.* The regex passes over comment lines between an entry's name and its fields, and the extractor takes a commit
+  (`node scripts/extract-decomp-move-ids.mjs [commit]`). Re-run at the map's own, 04e283a, its output differs from the
+  committed map in exactly Yoshi's 352 → 18 (`FtMoveId_SpecialN`) and 360 → 19 (`FtMoveId_SpecialS`), and the
+  `extracted` stamp; the commit it records is unchanged, Yoshi's states 26 → 28, the loop states unchanged.
+  `SDS_NO_YOSHI_MAP=1` gives the gaps back (in `moveIdOf`, the env asked on those two states alone).
+- *Traced* (`.cache/debug/yoshi-map/``trace.mjs` over every Yoshi game, `replaysWith(rows, "Yoshi")`, the main
+  collection's 79 and the second set's 2: every player's queue after every hurt frame, and every booking, off and on): a
+  Yoshi in 352 on 34 frames and in 360 on 447; 6 hurt frames with a Yoshi in one of them on k or k-1. The table moved in
+  2 games, each by one push of 18 the off side did not make — walk 4321 (20220606T182656) P2's after f3825 and walk 4329
+  (20220606T185006) P1's after f1756, a hit landing as the Yoshi stood in 352 — and no booking changed. 360, the aerial
+  egg roll's start, pushes nothing either way: the roll's hits land in its later states, which read 19 already.
+- *Re-scored*, the 2 games off and on by absolute path from the worktree, on 6478780 with the build (`rescore.sh` into
+  `rs/`): against their sidecars 339 hits, `lastHitBy` 327 and off its gate 13; none changed. *The probe*
+  (`.cache/debug/table-fix/psm-all.mjs`, uncapped; `run-psm.sh` into `psm/`) over the 7 native-record Yoshi games (main
+  walks 2680-2683 and 2775, the second set's 236 and 237), off and on: byte for byte the same, 572 hits read. Fewer than
+  50 games moved, so no full arm.
+- *The entries and the KOs* (`final-net-yoshi.mjs`, off then on in one process over all 5,620 doubles games with a
+  record, each side graded under the fixed truth and, apart, the old; into `net/`): no entry's move changed, and every
+  one of the 68,720 KOs is the same. Under the old truth 380 punish and 380 combo entries are wrong on both sides; under
+  the fixed truth 376 and 376 — the four Yoshi entries (walks 989 f1513, 4333 f10517, 4439 f598, 4451 f3293), punish and
+  combo, right since. *A truth fix, not a reading fix*: the reading named 19 on them before and after; the truth read
+  move 1 off 360.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
