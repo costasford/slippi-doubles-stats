@@ -131,6 +131,20 @@ export function isOffscreen(packed) {
   return packed != null && (flagByte(packed, 5) & 0x80) !== 0;
 }
 
+/**
+ * x221F_b5, ftLib_IsLastAttackerSubFighter: the fighter's last attacker was a sub fighter, an Ice Climbers' Nana.
+ * ftColl_8007861C writes it on the frame a hit or a tip lands, from the attacker's is_sub_fighter -- the hitting
+ * fighter's, a thrown body's thrower's, or a hitting item's owner's (doldecomp/melee 2f8eab8, ft/ftcoll.c; read 11 Nov
+ * 2026). Measured over the 115 four-player Ice Climbers games of both collections, on every frame a victim's recorded
+ * instance turned: set on 1,633 of 1,633 where Nana carried the instance, clear on 3,440 of 3,440 where Popo did and on
+ * 13,416 of 13,416 for every other character; on the tips among them, 6 of 6, 8 of 8 and 64 of 64
+ * (.cache/debug/tipper-nana/agents/decomp/sub-attacker-bit.txt, agents/refute-decomp/bit-grade.txt). Null where the
+ * replay carries no flags.
+ */
+export function isLastAttackerSubFighter(packed) {
+  return packed == null ? null : (flagByte(packed, 5) & 0x04) !== 0;
+}
+
 /** Puts each post-frame's flags on it as post.stateFlags, where the replay carries them. */
 export function attachStateFlags(frames, flags) {
   if (!flags || !frames) return frames;
