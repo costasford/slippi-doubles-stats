@@ -20322,7 +20322,9 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   alone, the record native, or grafted where said): of 486 hits the record credits to a Peach turnip over the 199
   native-record Peach games *(at walks 1743-2939 and in the second set; the tail's three, walks 5356-5358, unread by it
   — read since by the merge's review of 44b29f4, 11 Nov 2026: one turnip, no credited landing,
-  `.cache/debug/pick-review/figures/landings-tail-turnip.txt`; no Link plays in the tail, so the bombs' 39 is whole)*,
+  `.cache/debug/pick-review/figures/landings-tail-turnip.txt` *(which holds the no credited landing; the one turnip, at
+  walk 5356 over 62 listings, is `tail-items.txt` beside it, saved since: the merge's review of 683857b, 11 Nov 2026)*;
+  no Link plays in the tail, so the bombs' 39 is whole)*,
   four are in state 1 on both listings, each a 1.00 with no freeze on a victim off stage —
   inferred to be the glass's ticks, the instance standing from the turnip's earlier hit (`check-fp.mjs`), which
   `hitDamage` takes off before the pick — and none of the other 482 had a state-1 listing the frame before; of the 430
@@ -20340,7 +20342,9 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   record's own arrow at the second set's walk 168 f6652, where a Sheik's forward smash puts a hurtbox inside the arrow
   10.9 ahead of her feet: a body model is not the hurtboxes (`.cache/debug/pick-rank/``agents/rank/reach168.txt`).
   *(Behind her, not ahead: the arrow's swept end, its f6651 position and a frame of its velocity, lies 10.9 short of her
-  position along its path and 3.3 high, on her back side; and `reach168.txt` holds the hurtbox's clearance, -0.921, not
+  position along its path and 3.3 high, on her back side; *(10.9 in x, dx -10.894, not along its path: along it the gap
+  is 9.45 and in a straight line 11.38; the merge's review of 683857b, 11 Nov 2026)* and `reach168.txt` holds the
+  hurtbox's clearance, -0.921, not
   the 10.9, which the merge's review of 44b29f4 (11 Nov 2026) measured:
   `.cache/debug/pick-review/figures-skeptic/arrow168.txt`.)* *Not
   built*: the ranking itself. `VANISHED_PROJECTILE_RADIUS`, 60, has no measured provenance, and a vanished item's 0
@@ -20448,7 +20452,15 @@ who made the tip, the game's own reading. That's T1's 'a Nana's landings unread'
 - *The game's own record of who tipped.* `ftColl_8007861C` writes the victim's `x221F_b5`
   (`ftLib_IsLastAttackerSubFighter`, 0x04 of the post-frame's fifth flag byte) from the tipper's `is_sub_fighter` — a
   tipping item's owner's — on the frame a hit or a tip lands, and nowhere else (the decomp lens, its refuter re-reading
-  it). Measured over the 115 four-player Ice Climbers games of both collections, on every frame a victim's recorded
+  it). *(Not only a hit or a tip — the merge's review of 683857b, 11 Nov 2026: a catch writes it too
+  (`Fighter_procGrabColl`, `ftColl_80078754`), so do a throw's, a capture cut's and a shouldered fighter's release
+  (`ftColl_80078710`) and a barrel (`ftColl_800787B4`); `Fighter_UnkInitReset_80067C98` clears it at a spawn and a
+  Rebirth, `ftCommon_8007EFC8` copies it on a transform, and a hit with no fighter attacker leaves it standing. It is
+  the last fighter that hit, tipped, caught or released this one since its last reset: measured at walk 2943 f940, a
+  catch, 1 to 0, and at Rebirth, 1323 f7280 and 907 f2074 and f6592
+  (`.cache/debug/nana-tip-review/code/bit-writers.txt`). The branch reads it where a tip's or a hit's write is the
+  latest; a catch, a release or a barrel between a tip and its half would shadow it, none of which the measures below
+  met.)* Measured over the 115 four-player Ice Climbers games of both collections, on every frame a victim's recorded
   instance turned: set on 1,633 of 1,633 where Nana carried the instance, clear on 3,440 of 3,440 where Popo did and on
   13,416 of 13,416 for every other character; on the tips among them, 6 of 6, 8 of 8 and 64 of 64
   (`agents/decomp/sub-attacker-bit.txt`, `agents/refute-decomp/bit-grade.txt`).
@@ -20458,7 +20470,11 @@ who made the tip, the game's own reading. That's T1's 'a Nana's landings unread'
   carries no flags — on both of its paths: her live move as the half lands, and her state at the freeze's start where an
   item of the player's lies beside. Read there, not at the landing frame: at main walk 1292 f3661, a whole hit of Nana's
   landing on a victim already frozen, which the branch reads as a half, the bit turns to Nana only at the landing, where
-  the live-move reading would push nothing over the right move the shipped reading names
+  the live-move reading would push nothing over the right move the shipped reading names *(Wrong, the merge's review of
+  683857b, 11 Nov 2026 found: Nana was hurt on the landing frame, 44 to 76, so the branch reads her at f3660, and a
+  landing read pushes her jab, 2, under her own instance, the record's climber, where the start read pushes it under
+  Popo's — which the queue drops as a repeat of his own jab at f3655. `census-bit.txt` printed her raw state at the
+  landing, not the branch's reading of her. Measured since and built: the landing read, below.)*
   (`.cache/debug/tipper-nana/``census-bit.txt`: the bit at the landing matches the record's climber on all 8 bookings
   below, at the freeze's start on 7).
 - *Proposed first, and passed over for the bit*: Nana as the tipper where Popo's move at the freeze's start is 1 and
@@ -20471,7 +20487,8 @@ who made the tip, the game's own reading. That's T1's 'a Nana's landings unread'
   games, all in sidecar games of the main collection (walks 43, 907, 1292 three times, 1313, 1323, 2943), none beside an
   item of the player's. The rule changes one, 1323 f481. *Read, not built*: two of the 8 are not halves but whole hits
   on a victim already frozen, his freeze reading as a countdown (1292 f3661, Nana's jab, booked at its right move under
-  Popo's instance; 1313 f4741) — the branch built for halves takes them, a misreading of its own (the data lens). And
+  Popo's instance; *pushed under hers since, by the landing read, below;* 1313 f4741) — the branch built for halves
+  takes them, a misreading of its own (the data lens). And
   2943 f5723 (20210223T012027) is the game pushing nothing: both climbers stood in their forward smash, Nana's tipped
   the Fox at f5718, the Fox's back air hit both climbers, and as the half landed Nana's `lastAttackLanded` turned 0 to
   1, her damage state's; the census's "truth" of 10 there is the tip's move, the instance's first state, not a push (the
@@ -20492,8 +20509,21 @@ who made the tip, the game's own reading. That's T1's 'a Nana's landings unread'
   behind the Sheik, cited to the file that holds it; the three boomerang landings "not on a trade"; T3's "Not built" and
   the pick's description built since; the turnips not lying; and 154 f5660 and 1742 f8037 built since where they were
   first read (`w045j0dom.output`, the merge session's).
-- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
-  check on every fixture.
+- *The read moved to the landing frame* (the merge's review of 683857b, 11 Nov 2026, its second finding:
+  "So the landing frame looks like the better read ... Keep whichever measures better, or the game's reading if they
+  measure equal"). The half writes no bit (`ftColl_8007BE3C`), so on the landing frame the bit is the tip's unless a
+  catch, a release or a barrel wrote it since, and a whole hit on a victim already frozen, which the branch takes for a
+  half, names its own climber there. Netted with a temporary switch, `SDS_TIPPER_BIT_AT_START=1` the start read as first
+  built, unset the landing read (`.cache/debug/tipper-nana/at/`, every script a copy of `../build/`'s with the switch
+  swapped): *the trace* over the 115 Ice Climbers games moved one game, main walk 1292 — after f3661 its P2's queue
+  gains Nana's jab, (2, her instance), 39 player-frames of queue differing, no booking; *re-scored*, walk 1292 off and
+  on: 4 of 178 hits against its sidecar and 4 of 176 against `lastHitBy` moved, every one right on both sides, to exact
+  damage (f4020 twice, f4135, f4448; `rs/diff-rec.txt`, `diff-prec.txt`), none of 5 off its gate — the queue nearer the
+  game's; *the probe* over the 11 native-record Ice Climbers games, byte for byte the same; *the entries and the KOs*,
+  none changed, 365 and 365, every one of the 68,720 KOs the same (`net/`). The landing read measured better and is the
+  game's; the start read is deleted, its numbers in the comment where it lived (`phantomNanaTipper`).
+- *Gates*, with the landing read: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing;
+  the web build and its check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
