@@ -276,6 +276,11 @@
 > figure in `computedSpecialDamages` and the stale probe, (s32)(3 × (1.5 + |speed|)) off PlYs.dat, where a rolling
 > loop's own Anim ran (`SDS_NO_EGG_ROLL=1`); over the 81 Yoshi games no answer, entry or KO moved, the probe's P6 row
 > mended.*
+>
+> *And the Giant Punch since (11 Nov 2026; 7a, "The Giant Punch's cached figure — built"): the plain releases at the
+> cached (s32)(12 × f) + 2 a swing, f off the resolver's own stale table passed in by the callers, the full releases at
+> their script's figure (`SDS_NO_PUNCH_CACHE=1`); over the 157 Donkey Kong games no answer, entry, KO or probe count
+> moved, the four measured hits fitting at their counted swings.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -3495,8 +3500,10 @@ verifier standing it): `x2219_b5` is the freeze flag — `Fighter_UnkRecursiveFu
 (`ft/fighter.c` L2756, L2799, L2985-2996 and L1416-1425 at 598987c), on a grab partner too. The count's one short is
 still not traced.*
 
-**What is left** (291, by the move the record's attacker was in): Luigi's Cyclone (`SpecialLw`,
-357), 34, a few percent over every hitbox of its own — not read; Fox's Firefox (354), 27, the
+**What is left** (291, by the move the record's attacker was in): Luigi's Cyclone (`SpecialLw`, 357), 34, a few percent
+over every hitbox of its own — not read; *(A lead since, not checked, the merge session's review of db2bdd7: 7a,
+"Luigi's Cyclone carried, read per window — built" -- a 357 run entered from 358 at counter 6 or later carries 358's 9s;
+`scripts/probe-launch-residue.mjs` reads the state's own hitboxes.)* Fox's Firefox (354), 27, the
 frame-data gap "The errors the two rules make" records; Pikachu's Thunder Jolt, 18, a projectile the
 probe takes for its owner's body. Across the moves, 26 are ×1.2 exactly — victims charging a smash
 the probe's test (the animation counter still for two frames) missed — and 18 the slide's speed
@@ -10424,7 +10431,10 @@ the same answers row for row (`.cache/debug/rev3-E-scan-caught.txt`).
 over the older replays); nothing turned wrong or open.*
 
 **Rollout's hitbox, carried between the ground and the air** (`rollout-carry`, in `src/framedata.mjs`:
-`ENTRY_CARRIED_HITBOX_STATES`, `carriesHitboxesFrom`, read by the resolver's `hitboxStateOf`; `SDS_NO_ROLLOUT_CARRY=1`).
+`ENTRY_CARRIED_HITBOX_STATES`, `carriesHitboxesFrom`, read by the resolver's `hitboxStateOf`; *(since 11 Nov 2026 read
+by `windowRunOf`, each window by its maker -- the Rollout's answers the same, its windows all made on frame 0 -- and by
+exact damage and the phantom candidates too; `SDS_NO_ROLLOUT_CARRY=1` turns the Cyclone's reading off as well: 7a,
+"Luigi's Cyclone carried, read per window — built"; the merge session's review of db2bdd7)* `SDS_NO_ROLLOUT_CARRY=1`).
 Rolling off a ledge, `ftPr_SpecialNRelease_Coll` takes Jigglypuff's SpecialNRelease (350) into SpecialAirNChargeRelease
 (358), and landing, `ftPr_SpecialAirNChargeRelease_Coll` takes 358 into 350, each with `Ft_MF_SkipHit`, which keeps
 `Fighter_ChangeMotionState` from clearing the hitboxes (`fighter.c`), and `Ft_MF_UpdateCmd`, which runs the new state's
@@ -20846,7 +20856,8 @@ counts"). A script change; nothing in `src/`.
   every figure the hitbox can carry (`runtimeFigures`).
 - *The figures.* Taken as the resolver's exact damage reads them (`computedSpecialDamages` in `src/resolveAttacker.mjs`
   at 6498afa, read off the disc by `scripts/read-fighter-attributes.mjs`): the Giant Punch's base and 2 a swing up to 10
-  swings; Marth's part-charged 7 and 5 a step, four steps; Jigglypuff's Rollout; and the Green Missile in flight.
+  swings; *(read since as the game caches it: 7a, "The Giant Punch's cached figure — built")* Marth's part-charged 7 and
+  5 a step, four steps; Jigglypuff's Rollout; and the Green Missile in flight.
 - *And Roy's Flare Blade, which the resolver does not read*: 6 + 5k for k 0-6. It is Marth's function (Roy's motion
   state table, `ftemblem.c`, is Marth's callbacks entry for entry; `CHARGE_RELEASE_STATES` in `src/framedata.mjs`). His
   ext_attr +0x0, +0x4 and +0x8 read off `PlFe.dat` at Marth's offsets: 7 charge steps, base 6, 5 a step. Read by a
@@ -21004,7 +21015,8 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
   swing (ftdonkeyspecialn.c at 2f8eab8). Measured on the 4 hits: swings 3, 4, 3 and 7 give every one. The resolver's set
   and the probe's reach that figure at the wrong n, and miss it where the cached figure is odd, at a factor of
   0.92-0.99. That makes 2e "Six hits on a fighter held on the ground ... — read, not built", its lead on one hit,
-  measured over four.
+  measured over four. *(Built since, 11 Nov 2026, for the two plain releases, the full ones found to rewrite nothing:
+  7a, "The Giant Punch's cached figure — built".)*
 - *Joined to the earlier reads.*
   - T1-T6: R1 (T1's review note), F3 (T2), S2 (T1's not-built write rule, a repeat leaving the field).
   - The one-offs: S3 (walk 1947 f795, the one-offs' own frame); G2 (nearest, walk 3069 f5946).
@@ -21016,8 +21028,9 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
     where it stands.
 - *Sizing the grounded half's build*, the merge session's order 3 (`.cache/debug/stale-residue/size-halves.mjs`,
   `run-size.sh`, `size/summary.txt`; the shipped tree's own trace, every set). The shape is a fighter slot taking damage
-  with no fresh freeze, its freeze running out, its `lastHitBy` naming another player on the frame before and none on
-  the frame.
+  with no fresh freeze, its freeze running out, *(read as the victim frozen on the frame before and not frozen afresh;
+  41 of the 748 land mid-freeze: 7a, "The grounded phantom half pushed — built", The change; the merge session's review
+  of db2bdd7)* its `lastHitBy` naming another player on the frame before and none on the frame.
   - It occurs on 800 frames in 730 of the 5,620 games with a record: the native-record main walks 185 frames, 5356-5361
     2, the second set 41, the 4,154 sidecar games 572.
   - The gate drops 748 of them, in 689 games: 166 + 2 + 39 + 541. The record stands at the tipper's instance on 745 of
@@ -21111,8 +21124,10 @@ reader").
   Cyclone state with `Ft_MF_SkipHit` and `Ft_MF_UpdateCmd` (ftluigispeciallw.c at 2f8eab8), as the Rollout's entries do.
   But the Cyclone's hitboxes are made after the state is entered: its 8s or 9s on frame 6, its 12s on frame 43 (PlLg.dat
   310 and 311). The census (`.cache/debug/luigi-cyclone/census.mjs`, `census.txt`) read every four-player Luigi game of
-  both collections, 332. 211 have a run that changed state, 523 runs, and 244 hits landed in a state entered from the
-  other. The figure follows the counter at the run's last change before the hit:
+  both collections, 332. *(332 in the index; main walk 3153, which ends before frame 0, has no frame, so 331 with
+  frames, as the trace below has it: the merge session's review of db2bdd7.)* 211 have a run that changed state, 523
+  runs, and 244 hits landed in a state entered from the other. The figure follows the counter at the run's last change
+  before the hit:
   - changed before counter 6: the own state's figure, 24 of 24;
   - changed at 6 or later: the carried one, 114 of 114, nine of them on counter 6 itself (sent to the merge session as
     112 of 112: two of the 114 lie at negative frames, f-5 and f-9, which the first tally's pattern passed over);
@@ -21133,19 +21148,26 @@ reader").
     `made` argument, in exact damage's hitbox loop and the phantom candidates' figures.
   - `scripts/probe-stale-misses.mjs` reads its window through `damageWindowsMadeFor` too, as exact damage reads it.
   - Not read through it: move timing's damage range and the release guard, which take a state's own windows (the
-    Cyclone's 8 and 9 both lie in 357's range); and the stale table's figure tests.
+    Cyclone's 8 and 9 both lie in 357's range); and the stale table's figure tests. *(Nor every other reader of a
+    state's hitboxes but the launch rules, exact damage, the phantom candidates and the stale probe, the merge session's
+    review of db2bdd7: the two-source split, the transfer frame's striker hits, the caught-and-struck rule,
+    `hitboxCouldBeOut`, `ownWindowNear`, `electricCandidate`, `ownHitOnLaunch` and `releaseAndHit` among them, read at
+    the state's own figure; not measured. Routing them through the reader is the merge session's queued follow-up, a
+    census first.)*
 - *Netted* (`.cache/debug/luigi-cyclone/run-all.sh`; arm cy1 against gh1, the same src as e58934f):
   - *The Rollout's regression.* Every answer that moved, in every set, is a Luigi's (`by-char.mjs`, over every changed
     row, not `diff-answers`' sample). No Jigglypuff answer moved, as by construction: the Rollout's windows all start at
     0, so every one is the run's first state's, `hitboxStateOf`'s answer.
   - *The arms.* Every answer right on both sides, none wrong or open. Every one that moved went from move timing to
     exact damage, the same Luigi each: 43 main, 9 second set, 65 sidecars, 65 the older replays by `lastHitBy`, none off
-    the gate.
+    the gate. *(And the merge session's own check on merged main, 6708a78: the second set's harness against cy1, 0 of
+    53,157 answers changed and every ALL row the same; the web build and its check pass, `.cache/full-new-cym.txt`,
+    `.cache/answers-new-cym`.)*
   - *The probe*, whole, over every native-record game: e58934f 110,246 at the table's factor, 86 too stale, 32 too
     fresh, 86 no factor. With this: 110,294, 86, 32 and 38. The 48 Cyclone rows all come out at the table's factor. The
     e58934f run is order 3's measured total, its computed one confirmed.
-  - *The stale table*, traced over every four-player Luigi game (331) with the switch off and on: no booking and no
-    queue moved.
+  - *The stale table*, traced over every four-player Luigi game (331) *(the census's 332 less main walk 3153, which has
+    no frame)* with the switch off and on: no booking and no queue moved.
   - *The entries and the KOs* over every doubles game with a record: 361 wrong either way, the 68,720 KOs the same.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
@@ -21189,6 +21211,39 @@ computedSpecialDamages, the computed (int)(3 × (1.5 + |speed|)), with its sourc
   The entries and KOs are the same both sides (4 wrong, 976 KOs). The probe over the 7 native-record games went from 571
   at the table's factor and 1 with no factor to 572 and none: the P6 row mended, nothing made.
 - *Kept*: the game's reading, mending the probe's one row at no other change.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The Giant Punch's cached figure — built** (11 Nov 2026, the merge session's queue: "the Giant Punch's figure as the
+cached s32 plus 2 a swing, ftDk_SpecialN_Anim"; and "check whether computedSpecialDamages' context carries the staled
+factor. If it doesn't, pass it in from the caller, don't re-derive it. Its four measured hits are the regression").
+- *The reading* (ft/kinds/ftDonkey/ftdonkeyspecialn.c and ft/ftcoll.c at doldecomp 2f8eab8). The two releases short of a
+  stored charge, SpecialN (372) and SpecialAirN (377), make a 12 on frame 17 and a 10 on 18 (PlDk.dat 322 and 327).
+  Their Anim (`ftDk_SpecialN_Anim`, `ftDk_SpecialAirN_Anim`) caches hitbox 0's and 1's `damage` on the first frame they
+  are out. That is the figure `ftColl_8007ABD0` stored, staled by `ft_80089228`, which keeps the unstaled whole number
+  apart in `unk_count`; it is cut to an s32. From then on the Anim rewrites both hitboxes as that cache plus 2 a swing.
+  So the figure as set, the launch's d, is (s32)(12 × f) + 2 × swings, f the move's stale factor as the hitboxes were
+  made; it is dealt at f again. The releases off a stored charge, SpecialNFull (373) and SpecialAirNFull (378), rewrite
+  nothing (`ftDk_SpecialNFull_Anim`): their scripts' own 30 and 27 land.
+- *The change* (`SDS_NO_PUNCH_CACHE=1` restores the box and 2 a swing). `computedSpecialDamages`' context did not carry
+  the factor, so its callers pass it in: `launchModelContext` and the phantom candidates ask the resolver's own stale
+  table for the Donkey Kong's move 18, as the frame stands and before the attack's own first push (`punchFactorsFor`),
+  and `punchFigures` makes (s32)(12 × f) + 2n of each. The full releases are offered their box alone. The stale probe
+  reads the same, at the factor it tests (`punchAt`).
+- *As first built* the cache was read for the full releases too, a misreading of which functions rewrite. The probe over
+  the 36 native-record Donkey Kong games then lost seven hits: 2,861 at the table's factor and 8 too fresh went to
+  2,854, 9 and 6 with no factor. Among them were full releases landing at their script's 30 or 27 (main walks 1900
+  f3481, 2042 f7322 and 2057 f10625; 2055 f1036, a 27 in 373, lands at neither reading). Read off the decomp, mended
+  before the commit (`.cache/debug/giant-punch/hits.mjs`, `hits.txt`).
+- *The regression*, the four measured hits (main walks 2061 f8166, 2378 f6505, 2707 f6672; second set 313 f7001). They
+  fit the cached reading at exactly the swings counted off their loops, 3, 4, 3 and 7. The box and 2 a swing fit 2061,
+  2378 and 313 at one swing more, 4, 5 and 8, and fit 2707 only because (s32)(12 × 0.91) is the box's own 10.
+- *Netted* (`.cache/debug/giant-punch/run-all.sh`), over every four-player Donkey Kong game, 152 of the main collection
+  (31 native-record) and 5 of the second set, the switch off and on. No answer changed: 5,438 by the native record,
+  19,934 by the sidecar record, 19,456 and 626 off the gate by `lastHitBy`, 899 in the second set. The entries are the
+  same both sides (26 wrong), as are the 1,840 KOs. The probe is the same both sides (2,861 at the table's factor, 8 too
+  fresh); the 12 punches asked at every figure are the plain releases.
+- *Kept*: the game's reading at no measured change.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
