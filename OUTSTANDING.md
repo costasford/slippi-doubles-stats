@@ -267,6 +267,10 @@
 > every window read by the state that ran its first frame (`windowRunOf`), the Cyclone's pair in
 > `ENTRY_CARRIED_HITBOX_STATES` (`SDS_NO_CYCLONE_CARRY=1`); 182 right answers moved to exact damage, every one a
 > Luigi's, no Jigglypuff answer moved; 48 probe misses mended; the stale table, the entries and the KOs the same.*
+>
+> *And Roy's Flare Blade since (11 Nov 2026; 7a, "Roy's Flare Blade in the computed specials — built"): its part-charged
+> figures in `computedSpecialDamages`, 6 + 5k off PlFe.dat (`SDS_NO_ROY_FLARE_BLADE=1`); over the 18 Roy games no
+> answer, entry or KO moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20843,7 +20847,7 @@ counts"). A script change; nothing in `src/`.
   ext_attr +0x0, +0x4 and +0x8 read off `PlFe.dat` at Marth's offsets: 7 charge steps, base 6, 5 a step. Read by a
   scratch copy of the attribute reader with one line added (`.cache/debug/stale-residue/read-roy.mjs`); the script
   itself does not print them. `computedSpecialDamages` lacking Roy is a resolver gap; building it is the merge session's
-  order 5, after this.
+  order 5, after this. *(Built since, 11 Nov 2026: 7a, "Roy's Flare Blade in the computed specials — built".)*
 - *Not read by it, nor by the resolver*: Luigi's Cyclone landed or lifted into the other state. It keeps that state's
   hitboxes: `ftLuigi_SpecialAirLw_AirToGround` and `ftLuigi_SpecialLw_GroundToAir` both enter with
   `FTLUIGI_SPECIALLW_FLAG`, which includes `Ft_MF_SkipHit` and `Ft_MF_UpdateCmd` (`ft/kinds/ftLuigi/ftluigispeciallw.c`
@@ -21138,6 +21142,25 @@ reader").
   - *The stale table*, traced over every four-player Luigi game (331) with the switch off and on: no booking and no
     queue moved.
   - *The entries and the KOs* over every doubles game with a record: 361 wrong either way, the 68,720 KOs the same.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**Roy's Flare Blade in the computed specials — built** (11 Nov 2026, the merge session's order 5: "Roy's Flare Blade in
+computedSpecialDamages: 6 + 5k for k 0-6, off PlFe.dat ext_attr +0x0/+0x4/+0x8, the same function as Marth's. Behind a
+switch, netted the same way, with the disc read recorded with its offsets").
+- *The change.* `computedSpecialDamages` (`src/resolveAttacker.mjs`) reads a part-charged Flare Blade's 6 box as 6, 11,
+  16, 21, 26, 31 or 36 (`SDS_NO_ROY_FLARE_BLADE=1` leaves it out). It is Marth's function: `ftmarsspecialn.c`'s
+  `inlineA0` rewrites every live hitbox as x4 + cur_frame / 30 × x8, and Roy's motion state table, `ftemblem.c`, is
+  Marth's callbacks entry for entry (`CHARGE_RELEASE_STATES` in `src/framedata.mjs`).
+  `scripts/read-fighter-attributes.mjs` prints his three attributes now, at Marth's offsets: +0x0 7 charge steps, +0x4
+  base 6, +0x8 5 a step.
+- *Netted* (`.cache/debug/roy-flare/run-all.sh`), over every four-player Roy game: 16 of the main collection, all
+  sidecar games, and 2 of the second set. Every answer was re-scored with the switch off and on, and none changed: 2,512
+  by the sidecar record, 2,470 and 54 off the gate by `lastHitBy`, 290 in the second set. The entries are 2,436 right
+  and none wrong on both sides, every KO the same. The probe on the second set's two games is the same both sides; it
+  reads Roy's figures itself since the item "The stale probe reads the specials whose damage is written as they run".
+  `computedSpecialDamages` feeds the launch rules and the phantom fits only, and no Roy hit here turns on it.
+- *Kept at no measured change*, as the merge session's rule has it where two measure equal: the game's reading.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

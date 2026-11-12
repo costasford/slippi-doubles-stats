@@ -12693,6 +12693,14 @@ const GROUND_FRICTION = groundFrictionData.friction;
 // hitbox's damage, 5 + 0.2333 a charge frame (PlLg.dat's +10 and +14), the charge from 0 or 20 up to 91
 // (ftLg_SpecialS_SetVars, ftLg_SpecialSHold_Anim), through ftColl_8007ABD0, which takes it as a u32 -- so a whole
 // number, 5 to 26 (ftcoll.c and ftluigispecials.c at 79b13a3). A misfire keeps its script's 25.
+// And Roy's Flare Blade short of a full charge since (11 Nov 2026, the merge session's order 5;
+// SDS_NO_ROY_FLARE_BLADE=1 leaves it out), 6 and 5 a step, seven steps, 6 to 36: Marth's function, ftmarsspecialn.c's
+// inlineA0 rewriting every live hitbox as x4 + cur_frame / 30 * x8 (Roy's motion state table, ftemblem.c, is Marth's
+// callbacks entry for entry; CHARGE_RELEASE_STATES in src/framedata.mjs), his ext_attr +0x0 (7 charge steps), +0x4
+// (base 6) and +0x8 (5 a step) off PlFe.dat by scripts/read-fighter-attributes.mjs. Read on the stale probe's two Flare
+// Blade misses (second set walk 233 f66 and f1851, 11 at the table's factor where the window has 6). Over the 18 Roy
+// games no answer, entry or KO moved; kept, the game's reading (OUTSTANDING.md 7a, "Roy's Flare Blade in the computed
+// specials -- built").
 const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
 const GREEN_MISSILE_FLIGHT = 351;
 const GREEN_MISSILE_END = 352; // the state its own hit puts Luigi in (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1)
@@ -12702,6 +12710,7 @@ function computedSpecialDamages(box, ctx) {
   if (moveIdOf(ctx.attackerName, ctx.state) !== 18) return [];
   if (ctx.attackerName === "Donkey Kong") return [...Array(11).keys()].map((n) => (box.damage ?? 0) + 2 * n);
   if (ctx.attackerName === "Marth" && box.damage === 7) return [7, 12, 17, 22];
+  if (ctx.attackerName === "Roy" && box.damage === 6 && process.env.SDS_NO_ROY_FLARE_BLADE !== "1") return [6, 11, 16, 21, 26, 31, 36];
   if (ctx.attackerName === "Jigglypuff" && ROLLOUT_STATES.includes(ctx.state)) {
     const speed = (post) => Math.abs((post?.selfInducedSpeeds?.groundX || post?.selfInducedSpeeds?.airX) ?? 0);
     return [...new Set(ctx.attackerPosts.map((post) => Math.max(1, Math.trunc(3 * (2 + speed(post))))))];
