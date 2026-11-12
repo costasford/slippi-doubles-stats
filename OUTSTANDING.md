@@ -299,6 +299,12 @@
 > `ftColl_800763C0` (`SDS_NO_REPEAT_LANDED=1`); 8 tables moved, 19 older answers right to right, every graded later hit
 > fitting it. It reaches none of S2, whose roots are calls of (M, 1) over (M, 1); the victim's two-hit freeze separates
 > those, to be built.*
+>
+> *And S2's roots since (12 Nov 2026; 7a, "S2's roots read by the victim's two-hit freeze — built"): a repeat neither
+> field shows read by the victim beside it frozen as two hits, his hitbox out and nothing else to explain the second
+> (`SDS_NO_REPEAT_TWO_HIT=1`); graded on 45 held-out older games, every push it adds an exact sum after narrowing by two
+> mechanisms; 14 of S2's 19 probe rows and 2771's five mended, none broken; every answer that moved stayed right, the
+> same player.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20983,7 +20989,8 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
     count's reading reaches none; the eight roots are calls of (M, 1) over (M, 1) with x2094 empty or not inferable, a
     victim beside each frozen as by two hits; 14 rows are theirs, 2194 f1611 and 2214 f6190 need two shot readings, and
     2194 f1380, 2381 f371 and 2817 f10100 are the probe's own sums, P3's shape. 7a, "A repeat's call read off the combo
-    count — built".)*
+    count — built".)* *(Built since for the eight roots, 12 Nov 2026: their 14 rows mended, and 2771's five; 7a, "S2's
+    roots read by the victim's two-hit freeze — built".)*
   - **R1, 6**, a push missed, (c): a throw's release on the frame another fighter's hit lands on the thrown fighter. The
     release pushes under the thrower, whose field turns to the throw; the record names the other hit, and `throwRelease`
     reads a release only for `lastHitBy`'s attacker. Among them is the second set's walk 104 f6087, the probe fix's new
@@ -21456,12 +21463,67 @@ freeze's own figure, the combo count's step").
   victim, 5 of the 11 and 12 of the 33, is an exact sum of the credited hit and the attacker's, none the credited hit
   alone. A clause for a holder whose held fighter is frozen is left out: of its 36 admissions, 4 are the striker's
   figure alone. Chosen after the labels were seen; the damage split, not the labels, decides the clause. To be built
-  next, off by default until its own net says otherwise.
+  next, off by default until its own net says otherwise. *(Built since, 12 Nov 2026, graded on held-out data and
+  narrowed by two mechanisms, the default: 7a, "S2's roots read by the victim's two-hit freeze — built".)*
 - *Not reached by either, read and not built*: 2194 f1611, a laser's push where the Fox's field could not write (x2094
   held P0, in hitstun) and the shot block keys its search by the field's move, 15, not the laser's 18; 2214 f6190, a
   needle that landed and stays listed, state 0 to 4, which `shotGoneBeside`'s present test passes over; 2194 f1380, 2381
   f371 and 2817 f10100, the probe's own sums of two hits (P3's shape), which no push can mend.
 - *Kept*: the game's reading, every moved answer right and every graded later hit fitting it.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**S2's roots read by the victim's two-hit freeze — built** (12 Nov 2026, the merge session's word: "B'' as its own
+build, off by default until its net, is right. Because it was shaped after the labels were seen, grade it on data that
+played no part in choosing it"; 7a, "A repeat's call read off the combo count — built", its S2 roots).
+- *The reading* (the S2 verification's negative lens and judge, workflow wf_d7179eef-7f3). `ftColl_80076640` sets a
+  victim's freeze from the frame's largest whole damage (x183C_applied), so a fresh freeze no single hit of her damage
+  gives, but a smaller whole damage does, is two hits or more. Where the attacker's field stands at his move and his
+  count did not change -- the call of (M, 1) over (M, 1) with x2094 empty, or a landing with x2094 another fighter,
+  which `ftColl_800763C0` does not write -- a victim beside him frozen as two, with his hitbox out at the collisions and
+  nothing else to explain the second hit, is his landing.
+- *Built* (`twoHitBeside` in `landHits`, asked by `callShows` on the repeat path at all five sites; `repeat-two-hit`,
+  `SDS_NO_REPEAT_TWO_HIT=1` turns it off; `frozenAsTwo` and `hitlagOfWhole`, kept by hand beside the resolver's
+  `hitlagForWhole`): his hitbox out at the collisions (the state they saw, the frame before's a step on for an attacker
+  hurt or knocked loose, `getMoveHitFrameWindows`), or the second shot's site; a fighter near him (`SECOND_HIT_RADIUS`,
+  or within 60 of a shot of his gone on the frame) hurt and frozen afresh as two -- her damage read both ways, plain or
+  electric, the crouch as `post.crouchedAtHit` has it -- who landed nothing herself on the frame; no record write by
+  anyone but him, the two-hit victims and the fighters credited with them, and no other owner's item gone beside her. A
+  gone item counts only where it could carry a hitbox: not past its timer (`LASER_EXPIRY_THRESHOLD`), not a needle out
+  of its flying state.
+- *Graded on data that played no part in choosing it* (the merge session's two tests). Every native-record and
+  second-set game it moved held one of the 1,544 experiment pushes it was chosen on, so the held-out set is the 45 older
+  replays it moved (`.cache/debug/s2-repeat/b2/``heldout-main.txt`). The factor check (`verify.mjs`, the S1
+  verification's, its switch swapped; `verify-heldout.txt`): 56 later hits fit its factor alone, 4 both, none the old
+  one's alone (57 and 4 before the narrowing; 2 neither, a Link's 1.00 and 4.00 no window gives; 5 smashes and 3 hits
+  with no window not graded). The decomposition of every push it adds (`admits.mjs`, `decomp2.mjs`; the nine the scripts
+  could not split read one by one, workflow wf_36deacf0-18a, `read/`): as first built, 30 distinct victims, 28 exact
+  sums of the credited hit and the attacker's -- 21 by the scripts and 7 by hand, a laser at its spawn factor, a smash
+  at its charge, a throw's slot-1 transfer, an Ice Shot block -- and two false admissions: main walk 218 f219, a needle
+  stuck since f99 leaving the list on its timer beside two of another Sheik's flying needles, which pushed a needle the
+  game did not (that Sheik's queue [18] to [18, 18]); and 5222 f88, a throw's release of 11 with the thrown victim's own
+  landing (his body's 6 on a Captain Falcon) freezing him 5, read as two hits, a pair the queue already held.
+- *Narrowed by mechanism, not by case*: a gone item must be able to carry a hitbox (the timer and the needle's state,
+  above), and a two-hit victim whose own record wrote on the frame is no evidence, `Fighter_procCollResolve` having set
+  her freeze to her own landing's. Both false admissions are gone; every admission left is a sum (`pre-narrow/` holds
+  the first build's net).
+- *Netted*, narrowed (`run-narrowed.sh`: `run-all.sh`, `tr/`, `rs/`, `psm/`, `net/`). The trace over every four-player
+  game moved 59 tables, 56 of the main collection and 3 of the second set. Re-scored on them, 167 answer rows moved,
+  every one right before and after (the off-gate ones answered both sides), the same player, onto exact damage: 27 by
+  the native record, 69 against the sidecars, 67 by `lastHitBy`, 2 off its gate, 2 in the second set. The probe over the
+  17 native games among them: 1,354 of 1,375 hits at the table's factor to 1,373, 19 mended and none broken -- 14 of
+  S2's 19 rows (2020's three, 2425's three, 2433, 2526, 2700's four, 2709 and second-set 287) and S1's leftover, 2771
+  f9095's five. The entries and KOs the same (9,180 of 9,182 right, 780 KOs), walk 4752's two entries at f2622 changing
+  only their method.
+- *The arm*: `b2a`, the build on 2edc0c4, every set against `la1` (`.cache/debug/s2-repeat/b2/arm/`, `net-*.txt`,
+  `diff-*.txt`). Every answer as before but 205 rows, each right to right (the off-gate one answered to answered), the
+  same player, onto exact damage: 27 in the main collection, 2 in the second set, 88 against the sidecars, 86 of the
+  older replays by `lastHitBy` and 2 off its gate -- this build's 167 and the combo count's 19 and 19 (7a, "A repeat's
+  call read off the combo count — built"), set for set. None wrong or open anywhere: the main collection 197,525
+  labelled, 7,171 broken and 3,485 flinchless, all right; the second set 50,374, 1,802 and 749; the sidecars 629,985 and
+  25,527.
+- *Kept* as the default: every graded hit fits it, and the two false admissions it showed are excluded by mechanism.
+  S2's other five rows stand as 7a, "A repeat's call read off the combo count — built", records them.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
