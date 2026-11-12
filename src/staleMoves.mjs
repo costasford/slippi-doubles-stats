@@ -135,6 +135,7 @@ import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSma
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
+import { segmentDistance } from "./segmentDistance.mjs";
 
 const SLOT_VALUES = [0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01].map(Math.fround);
 const DEAD = [0, 10];
@@ -166,6 +167,73 @@ const DANCING_BLADE_SWINGS = new Set([350, 351, 352, 353, 354, 355, 356, 357, 35
 // hit (a laser, a needle) can have been a frame's flight further off.
 const PROJECTILE_RADIUS = 25;
 const VANISHED_PROJECTILE_RADIUS = 60;
+// An item's own hitbox reaching the victim (pick-item-reach; SDS_NO_PICK_ITEM_REACH=1 turns it off; the merge session's
+// I2 of 12 Nov 2026, OUTSTANDING.md 7a, "The pick reads an item's own hitbox — built"). The game never measures an
+// item's hit from the fighter's feet or from the item's root. On the frame, each of the item's hitboxes -- on a bone at
+// its script's offset, swept from its place on the frame before to its place now (it_8027137C, item s_link 11) -- is
+// tested against each of the victim's hurt capsules, posed on their bones, with no cull by the fighter's position
+// (ftColl_8007925C, lbColl_8000805C, lbColl_80006E58; doldecomp/melee 2f8eab8, read in code). The pick measured 25 from
+// the victim's feet to the item's root, and turned away five landings the record names, I2's 12 rows: three Thunder
+// bolts, whose hitbox hangs 20 below the root (44.1, 42.8 and 25.7 off), a needle that met a rising Falco's head
+// through its box 3.9 ahead of its root (25.5), and a thrown turnip that met a Ganondorf leaving the ground on the
+// frame (26.2) -- each overlapping the victim's hurtboxes posed off the disc on the hit frame and on no frame before
+// (scripts/lib/geometry.mjs; .cache/debug/i2-reach/). So an item whose own hitbox, swept over the frame, came within
+// reach of the victim's body is admitted to the pick though its root lies past the radius -- the resolver's item
+// signature's test (itemHitboxReached, whose body and reach are copied here: the feet to 14 up, LASER_REACH less a
+// laser's hitbox and plus the item's own) -- and its root's distance still ranks it. The resolver ranks such an item at
+// 0; here that was measured and refused. Netted over every four-player game of both collections, three rankings against
+// the pick without the reach (.cache/debug/i2-reach/build, rank-root, rank-clearance: the table traced off and on, the
+// moved games' answers re-scored, the probe over the native-record ones, the entries and KOs): ranked at 0, 20 games
+// moved, bookings 12 wrong to right and 1 right to wrong -- main walk 4286 f10416, a Link's bomb whose box's sweep came
+// 8.83 from a Fox's body, inside its reach of 12.49, ranked ahead of the boomerang that landed, its root 2.6 from his
+// feet; ranked by the root, 16 games, 11 wrong to right and none wrong, the 12 rows mended; ranked by each item's own
+// box's clearance to the body, 26 games, 13 wrong to right and 2 right to wrong, and a punish and a combo entry wrong.
+// Every answer that moved under any of the three was right before and after.
+// The boxes: the resolver's, for the kinds it reads -- a Fox's Illusion, a Falco's Phantasm, a Thunder bolt (swept from
+// its root where it shrinks), a Bowser's flame, the Links' bombs by state -- and two it does not, read off the disc
+// (scripts/read-item-scripts.mjs): a Sheik's needle flying, PlSk.dat article 0, description 0, four boxes of 1.953, two
+// on its root's child 1.5 behind the root and two 3.906 either side of it, level whatever its flight angle, read as the
+// span across them (the needle's facing is not on the replay, and its boxes' ground and air bits are not asked); and a
+// Peach's turnip, PlPe.dat article 1, description 2, one box at its root, 2.3436 dropped (state 3), and thrown (state
+// 2) that times its 1.3 scale, it_80274484 rescaling it after it is made (itpeachturnip.c), the owner's model scale
+// taken as 1. The body model is a reach, not a contact test: against a bolt it reached a frame before the game's hit
+// (2214 f12315). The pick is asked only for a fighter whose hitter is unfrozen.
+const pickItemReach = () => process.env.SDS_NO_PICK_ITEM_REACH !== "1";
+const PICK_BODY_HEIGHT = 14; // resolveAttacker's LASER_BODY_HEIGHT
+const PICK_BODY_REACH = 10 - 1.17; // resolveAttacker's LASER_REACH less LASER_HITBOX_RADIUS
+const PICK_THUNDER_BOLT = 81;
+const PICK_BOLT_SHRINKING = 2;
+const PICK_ITEM_BOXES = { 56: { y: 3.91, radius: 4.16 }, 57: { y: 6, radius: 4.16 }, [PICK_THUNDER_BOLT]: { y: -20, radius: 7.03 }, 100: { y: 0, radius: 2.73 } };
+const PICK_BOMB_RADII = { 58: { 2: 3.66, 3: 3.66, 5: 5 }, 59: { 2: 3.66, 3: 3.66, 5: 6.64 } };
+const PICK_NEEDLE_SPAN = 3.906;
+const PICK_NEEDLE_RADIUS = 1.953;
+const PICK_TURNIP_RADII = { 2: Math.fround(2.3436 * 1.3), 3: 2.3436 };
+/** Did an item's own hitbox, swept over the frame, come within reach of the victim's body. */
+function itemBoxReached(item, after, victim) {
+  if (!item || !victim) return false;
+  let box = PICK_ITEM_BOXES[item.typeId] ?? null;
+  let span = 0;
+  if (PICK_BOMB_RADII[item.typeId]) box = PICK_BOMB_RADII[item.typeId][item.state] ? { y: 0, radius: PICK_BOMB_RADII[item.typeId][item.state] } : null;
+  if (item.typeId === SHEIK_NEEDLE_ITEM) {
+    box = item.state === NEEDLE_FLYING_STATE ? { y: 0, radius: PICK_NEEDLE_RADIUS } : null;
+    span = PICK_NEEDLE_SPAN;
+  }
+  if (item.typeId === TURNIP_ITEM) box = PICK_TURNIP_RADII[item.state] ? { y: 0, radius: PICK_TURNIP_RADII[item.state] } : null;
+  if (!box) return false;
+  const last = after ?? item;
+  const shrinking = item.typeId === PICK_THUNDER_BOLT && (item.state === PICK_BOLT_SHRINKING || last.state === PICK_BOLT_SHRINKING);
+  const from = [item.positionX, item.positionY + (shrinking ? 0 : box.y)];
+  const to = [last.positionX, last.positionY + box.y];
+  const feet = [victim.positionX, victim.positionY];
+  const head = [victim.positionX, victim.positionY + PICK_BODY_HEIGHT];
+  const reach = PICK_BODY_REACH + box.radius;
+  // A needle's boxes lie along a level span across its root, so its sweep is a band: its two edges and its two ends.
+  const at = (p, dx) => [p[0] + dx, p[1]];
+  const sides = span
+    ? [[at(from, -span), at(to, -span)], [at(from, span), at(to, span)], [at(from, -span), at(from, span)], [at(to, -span), at(to, span)]]
+    : [[from, to]];
+  return sides.some(([p, q]) => segmentDistance(p, q, feet, head) <= reach);
+}
 // Items pulled out and thrown, whose hit carries the throw's move id — 1 —
 // rather than the move that made them: whatever Peach pulls from the ground
 // (a turnip, or a Bob-omb) and the bombs Link and Young Link pull out.
@@ -2041,7 +2109,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const projectileOf = (owner, listedRadius = PROJECTILE_RADIUS, inPull = false) => {
             let best = null;
             let bestScore = Infinity;
-            const consider = (item, dist, vanished) => {
+            const consider = (item, dist, vanished, reached = false) => {
               // The pick's dead items (11 Nov 2026, the 380's classification: OUTSTANDING.md 7a, "The projectile pick's
               // dead items and its ranking -- built"): five kinds of item that cannot have landed on this frame, each read
               // off the decomp (doldecomp/melee 2f8eab8) and the disc, each with its switch (deadItemReads, above).
@@ -2081,17 +2149,23 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
                 const touchedOn = credited?.get(`${group}${v}:pre`);
                 freshBomb = item.state === SAMUS_BOMB_EXPLODING && (!previous.has(item.spawnId) || (touchedOn != null && game.bombBoom.get(item.spawnId) === touchedOn));
               }
-              if (dist > (vanished ? VANISHED_PROJECTILE_RADIUS : listedRadius)) return;
+              if (!reached && dist > (vanished ? VANISHED_PROJECTILE_RADIUS : listedRadius)) return;
               const score = (vanished || freshBomb ? 0 : 1000) + dist;
               if (score < bestScore) {
                 bestScore = score;
                 best = item;
               }
             };
-            for (const item of prev.items ?? []) consider(item, Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY), !present.has(item.spawnId));
+            // An item whose own hitbox, swept over the frame, reached the victim's body is admitted past the radius,
+            // its root's distance still ranking it (pick-item-reach, itemBoxReached, above).
+            for (const item of prev.items ?? []) {
+              const reached = pickItemReach() && itemBoxReached(item, nowItems.get(item.spawnId), before);
+              consider(item, Math.hypot(item.positionX - before.positionX, item.positionY - before.positionY), !present.has(item.spawnId), reached);
+            }
             for (const item of frame.items ?? []) {
               if (previous.has(item.spawnId)) continue;
-              consider(item, Math.hypot(item.positionX - post.positionX, item.positionY - post.positionY), false);
+              const reached = pickItemReach() && itemBoxReached(item, null, post);
+              consider(item, Math.hypot(item.positionX - post.positionX, item.positionY - post.positionY), false, reached);
             }
             return best;
           };

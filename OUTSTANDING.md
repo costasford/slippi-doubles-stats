@@ -324,6 +324,11 @@
 > *And the stale table's residue refreshed since (12 Nov 2026; 7a, "The stale table's residue, refreshed on fc3f94c —
 > read"): of 6498afa's 423 rows 90 stand and 333 are mended, by eight builds; nothing newly visible. The largest
 > families now: I2 12, P3 10, F3 8, I5 7, I1 6, R1 6.*
+>
+> *And the projectile pick since (12 Nov 2026; 7a, "The pick reads an item's own hitbox — built"): an item whose own
+> hitbox, swept over the frame, reached the victim's body is admitted past the 25 from the feet, its root still ranking
+> it (`SDS_NO_PICK_ITEM_REACH=1`); I2's 12 rows mended, 11 bookings wrong to right and none wrong, every moved answer
+> right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -6272,6 +6277,10 @@ thrown item's speed is set is not read (2d, "A Link's dropped bomb going off", i
 0's one hitbox of 2 (2.73 across, angle 60), here at 0.83, 3.32 together, each whole 1 freezing 3. Exact damage reads
 one item at a time and holds no figure for a flame; a count of flames, as the needles have, is the rule it would
 want. *Built since, the same day — "Bowser's Fire Breath", below; f7432 is still open.*
+
+*Read by the stale table's projectile pick since (12 Nov 2026; 7a, "The pick reads an item's own hitbox — built"), to
+admit an item past its 25 from the feet, its root still ranking it -- and two boxes this resolver does not read, a
+Sheik's needle's and a Peach's turnip's, off the disc. The resolver's reading of those two is not built.*
 
 ### Bowser's Fire Breath: an instance every twelve flames, and several flames on one frame — shipped
 
@@ -21048,7 +21057,9 @@ eight builds, none newly visible; 7a, "The stale table's residue, refreshed on f
       read", Not built, walk 1947 f795 itself; 2e "Both shots pushed", built for Fox shots alone).
     - **S4, 1**: an item made and landing as a second hit, still listed (2d's PK Fire pillar, traced, not built).
     - **I2, 12**: the pick's 25 from the feet to the item's root, where the game collides the item's hitbox with the
-      body (2d "An item's own hitbox, swept over the frame", resolver only).
+      body (2d "An item's own hitbox, swept over the frame", resolver only). *(Built since, 12 Nov 2026: the pick admits
+      an item whose own hitbox reached the victim's body, its root still ranking it; all 12 rows mended. 7a, "The pick
+      reads an item's own hitbox — built".)*
     - **I3, 2**: a trade's pick taking a hitboxless item of the hurt attacker's over his own aerial (7a "The projectile
       pick's dead items", its held state 4 not asked).
     - **I4, 3**: a shooter frozen in his own GuardSetOff taken for a landing (2e "A hit on a shield freezes the
@@ -21736,6 +21747,7 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
 - *What is left, row by row* (as the probe reads each now):
   - **I2, 12**: 2214 f12591 stale, 2434 f5357 fresh, 2434 f5365 fresh, 2434 f5675 stale, 2434 f5681 stale, 2434 f5877
     stale, 2434 f6214 fresh, 2584 f3640 stale, 2613 f1406 stale, 2613 f1468 stale, 2613 f1760 stale, s208 f8459 stale.
+    *(Mended since, 12 Nov 2026, all twelve: 7a, "The pick reads an item's own hitbox — built".)*
   - **P3, 10**: 1792 f6597 no factor, 2017 f8840 no factor, 2200 f8215 no factor, 2468 f7193 no factor, 2570 f1780 no
     factor, s95 f11344 two hits unread, s124 f5505 no factor, s145 f5034 no factor, s147 f1774 two hits unread, s165
     f962 no factor.
@@ -21775,6 +21787,75 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     reflected at birth staled by its maker — built").
 - *Record only*: nothing in `src/` or `scripts/` changed. Gates: `npm test` 12 of 12; `scripts/regression-test.mjs` 514
   comparisons, none differing; the web build and its check on every fixture.
+
+**The pick reads an item's own hitbox — built** (12 Nov 2026, the merge session's ranking, its first: "I2, 12: the
+pick's radius measured from the feet. Read where the game measures an item's reach from, the hurtbox or collision bubble
+against the item's hitbox. Then decide whether the pick should read a hurtbox position, through the geometry reader if
+needed, rather than the feet"). Read by the workflow wf_328e8105-133, a decomp reader, a disc reader and one reader for
+each of the five landings, each reading checked by a skeptic; its scripts and outputs in `.cache/debug/i2-reach/`.
+- *Where the game measures an item's hit from* (doldecomp/melee 2f8eab8, read in code; both skeptics held the core and
+  corrected side details). Neither from the fighter's feet nor from the item's root. Each of the item's hitboxes sits on
+  a bone at its script's offset, the bone the item's root joint where the script says 0, so the offset turns and scales
+  with the item (`it_802790C0`, `lb_8000B1CC`). At item proc link 11 it is placed as a sphere on the frame it is made,
+  and on every frame after as a capsule swept from its place on the frame before to its place now (`it_8027137C`). At
+  link 13 each victim's `Fighter_procAttackColl` tests every item's hitboxes against that fighter's hurt capsules, each
+  on a bone, two ends and a radius, posed for the frame (`ftColl_8007925C`, `lbColl_8000805C`), a hit where the segments
+  come within the two radii (`lbColl_80006E58`). No cull by the fighter's position runs first: the only coarse step is a
+  box test against each capsule's own ends. The fighter's root enters only as the root of its bone tree. Posed off the
+  disc (`scripts/lib/geometry.mjs`), a standing fighter's hurtboxes reach 9.9 (Kirby) to 21.4 (Ganondorf) above the
+  feet, 22.8 in a jump: so even a hitbox at its item's root can land from past 25.
+- *The five landings behind I2's 12 rows*, each read off the frames, the record and the disc, and posed against the
+  victim's hurtboxes:
+  - main walk 2214 f12316, main 2613 f1067 and second-set 208 f7408: a Pikachu's Thunder bolt, its hitbox of 10, 7.03
+    across, 20 below its root (`PlPk.dat` article 0), roots 44.1, 42.8 and 25.7 from the victim's feet on the frame
+    before. Each overlapped the victim's posed hurtboxes on the hit frame and on no frame before; the record's instance
+    is the bolts', the owner's `lastAttackLanded` turned to 21. The pick turned each away on its radius alone; the melee
+    branch then read the owner's own state, move 1, and pushed nothing.
+  - main walk 2584 f3448: a Sheik's needle, 25.5 from a rising Falco's feet; its box 3.9 ahead of its root met his head
+    (clearance −0.97). The same.
+  - main walk 2434 f5099: a thrown turnip, 26.2 from a Ganondorf's feet as he left the ground on the frame; the table
+    pushed the Peach's neutral aerial, 13, where the game pushed the turnip's 1 (nothing).
+- *The hitboxes the pick reads*: the resolver's (`ITEM_HITBOXES`, `BOMB_HITBOX_RADII`: a Fox's Illusion, a Falco's
+  Phantasm, a Thunder bolt, a Bowser's flame, the Links' bombs by state), and two the resolver does not read, off the
+  disc (`scripts/read-item-scripts.mjs` and the reader's scratch `item-geometry.mjs`): a Sheik's needle flying,
+  `PlSk.dat` article 0, description 0, four boxes of 1.953 -- two on its root's child 1.5 behind the root, two 3.906
+  either side of it, level whatever its flight angle -- read as the span across them, the needle's facing not on the
+  replay and its boxes' ground and air bits not asked; and a Peach's turnip, `PlPe.dat` article 1, description 2, one
+  box at its root, 2.3436 dropped (state 3) and 2.3436 × its 1.3 scale thrown (state 2), `it_80274484` rescaling it
+  after it is made (`itpeachturnip.c`), the owner's model scale taken as 1. Found beside and not read into the pick:
+  Pikachu's jolt companion's boxes on a bone up to 20 ahead of its root, animated; the lasers' boxes up to 14 behind
+  theirs (the resolver's beam reads those); a PK Fire pillar's to 12.5 above; the Phantasm's scale, 1.1, which by an
+  inferred call would make its box (0, 6.6) and 4.58 across where the resolver has (0, 6) and 4.16.
+- *Built* (`itemBoxReached`; pick-item-reach, `SDS_NO_PICK_ITEM_REACH=1` turns it off): an item whose own hitbox, swept
+  over the frame, came within the resolver's body reach of the victim -- the feet to 14 up, `LASER_REACH` less a laser's
+  hitbox and plus the item's own, `itemHitboxReached`'s figures -- is admitted to the pick though its root lies past the
+  radius, and its root's distance still ranks it. `segmentDistance` moved unchanged from the resolver into
+  `src/segmentDistance.mjs`, which both read.
+- *Three rankings netted* (`.cache/debug/i2-reach/build/`, `rank-root/`, `rank-clearance/`: the table traced off and on
+  over every four-player game of both collections, the moved games' answers re-scored, the probe over the native-record
+  ones, the entries and KOs). A reached item ranked at 0, as the resolver ranks it: 20 games moved, bookings 12 wrong to
+  right, 5 right both ways and 1 right to wrong -- main walk 4286 f10416, a Link's bomb whose box's sweep came 8.83 from
+  a Fox's body, inside its reach of 12.49, ranked ahead of the boomerang that landed, its root 0.21 from his body
+  (f10420, four frames on, went the other way, the bomb's explosion). Ranked by each listed item's own box's clearance
+  to the body: 26 games, 13 wrong to right and 2 right to wrong, and a punish and a combo entry wrong. Ranked by the
+  root, the reach only admitting: 16 games, 11 wrong to right, 5 right both ways, none wrong. Kept: the root -- the body
+  model is a reach bound, not a contact test (against a bolt it reached a frame before the game's hit, 2214 f12315), so
+  it admits and does not rank. The kept code traced over every game either of the first two moved reproduces rank-root
+  line for line.
+- *As kept, netted*: 16 games' tables moved, 13 of the main collection and 3 of the second set. Bookings: 11 wrong to
+  right -- the five landings above and six more, a Thunder bolt's 21 at main walks 397, 2207, 2208, 2503 and 3748 and a
+  needle's 18 at 1348 -- and 5 right both ways, move 1 to nothing where an item that pushes nothing landed (2438 f4172,
+  4258 f2042, 1637 f257, second-set 142 f4351 and 240 f12914). Answers re-scored on the 16: every one that moved was
+  right before and after, the same player, onto exact damage -- 21 by the native record (15 from move timing, 6 from the
+  item rule), 1 in the second set, and the older games 4 against the sidecar record and 4 against `lastHitBy` (move
+  timing, the needle and the item rules), none off its gate. The probe over the 11 native-record games: 957 to 969 of
+  971 hits at the table's factor, I2's 12 rows mended and none broken. The entries: 2,883 of 2,886 right both sides,
+  punish and combo alike. The KOs: 218, one changed, second-set 142 f4429's, now labelled a Young Link's bomb (item 59),
+  the bomb that landed it; the record names no move.
+- *Not built*: the resolver's reading of the needle's and the turnip's boxes (its `ITEM_HITBOXES`), which would move its
+  exact damage's item suspects and wants its own arm.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 

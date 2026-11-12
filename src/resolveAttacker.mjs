@@ -38,6 +38,7 @@ import throwReleaseData from "./data/throw-release.json" with { type: "json" };
 import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS, WEAPON_ITEM_TYPES, BLASTER_SHOT_FRAMES, blasterFiresOn, blasterShotListedOn, releaseOn } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage, isSelfDamage, isCargoBreakout } from "./magnifyingGlass.mjs";
 import { lingeringSlotOn } from "./lingeringHitbox.mjs";
+import { segmentDistance } from "./segmentDistance.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -702,37 +703,6 @@ const LASER_GROWTH = 11.25;
 const LASER_LIFETIME = 100; // Falco's laser's, the longer (FoxLaserAttr, on the disc)
 const LASER_BODY_HEIGHT = 14;
 const LASER_REACH = 10;
-// The closest two segments come, (p1, q1) and (p2, q2), each [x, y].
-function segmentDistance(p1, q1, p2, q2) {
-  const d1 = [q1[0] - p1[0], q1[1] - p1[1]];
-  const d2 = [q2[0] - p2[0], q2[1] - p2[1]];
-  const r = [p1[0] - p2[0], p1[1] - p2[1]];
-  const a = d1[0] * d1[0] + d1[1] * d1[1];
-  const e = d2[0] * d2[0] + d2[1] * d2[1];
-  const f = d2[0] * r[0] + d2[1] * r[1];
-  if (a <= 1e-9 && e <= 1e-9) return Math.hypot(r[0], r[1]);
-  let s0 = 0;
-  let t0 = 0;
-  if (a <= 1e-9) t0 = Math.min(1, Math.max(0, f / e));
-  else {
-    const c = d1[0] * r[0] + d1[1] * r[1];
-    if (e <= 1e-9) s0 = Math.min(1, Math.max(0, -c / a));
-    else {
-      const b = d1[0] * d2[0] + d1[1] * d2[1];
-      const denom = a * e - b * b;
-      s0 = denom > 1e-9 ? Math.min(1, Math.max(0, (b * f - c * e) / denom)) : 0;
-      t0 = (b * s0 + f) / e;
-      if (t0 < 0) {
-        t0 = 0;
-        s0 = Math.min(1, Math.max(0, -c / a));
-      } else if (t0 > 1) {
-        t0 = 1;
-        s0 = Math.min(1, Math.max(0, (b - c) / a));
-      }
-    }
-  }
-  return Math.hypot(p1[0] + d1[0] * s0 - (p2[0] + d2[0] * t0), p1[1] + d1[1] * s0 - (p2[1] + d2[1] * t0));
-}
 // A laser fired during a back, up or down throw is the laser's state 1, and its two hitboxes are 2, electric, and far
 // wider than a Blaster shot's: Falco's size 7.81 at -3.91 and -7.81 down the beam, Fox's 6.64 at -0.78 and -2.54, where a
 // Blaster shot's are 1.17 (read off the disc, scripts/read-reflection-data.mjs). So its beam ends at its own last hitbox
