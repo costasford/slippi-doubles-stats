@@ -281,6 +281,12 @@
 > cached (s32)(12 × f) + 2 a swing, f off the resolver's own stale table passed in by the callers, the full releases at
 > their script's figure (`SDS_NO_PUNCH_CACHE=1`); over the 157 Donkey Kong games no answer, entry, KO or probe count
 > moved, the four measured hits fitting at their counted swings.*
+>
+> *And the stale table's second-hit rule since (12 Nov 2026; 7a, "A second hit's landing read past the phantom
+> look-ahead — built"): its phantom look-ahead stands aside where the attacker's own `lastAttackLanded` turned on the
+> frame to the move it pushes, the turn a push call's own write (`SDS_NO_LOOKAHEAD_LANDED=1`); the classification's S1,
+> 13 of its 18 probe misses mended and none broken, 2e's 1117 f1116 and 4528 f3249 pushed; every answer that moved
+> stayed right, the same player.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -13903,7 +13909,8 @@ whose note in the code states its reading and what it measured; read off the dec
   20220608T224513 f7157 past a shield; of the 32 with `lastAttackLanded` turning it leaves 20221211T212540 f5495, a
   repeat of a (move, instance) the table already held, and 20230107T212656 f1116 and 20220615T225336 f3249, a thrower
   hit afresh inside the freeze on the frame after, which the rule's look-ahead takes for a phantom's half landing on
-  them.
+  them. *(Pushed since, 12 Nov 2026: the look-ahead stands aside where the turn shows; later hits fit the build's factor
+  alone, f1573's 6.51 = 7 × 0.93 and f4364 -- 7a, "A second hit's landing read past the phantom look-ahead — built".)*
 - **`second-hit-shield-landed`** (`landedPastShield`). A shield beside an attacker whose `lastAttackLanded` turned on
   the frame to the move the rule pushes no longer vetoes the push; where no turn shows, the veto stands — so the Shine
   refreezing on a shield in its stun that the veto was written for (20250415T212257 f4763), which turns nothing, is
@@ -14114,7 +14121,8 @@ differ).
   damage state unhurt is not captured-cut's case, and the other 23 are not read. 7a, "The residue's one-offs read: six
   readings of the table built", captured-cut; noted at the merge's review of 4b55e77.)*
 - 20230107T212656 f1116 and 20220615T225336 f3249, two of the 32 missed pushes: the thrower hit afresh inside the freeze
-  on the frame after, which the second-hit rule's look-ahead reads as a phantom's half; not addressed.
+  on the frame after, which the second-hit rule's look-ahead reads as a phantom's half; ~~not addressed~~ *pushed since,
+  12 Nov 2026 (7a, "A second hit's landing read past the phantom look-ahead — built")*.
 - The holder's shared freeze behind 20220608T230715 f1225's move: the second-hit rule as shipped reads it as a landing,
   pushing a pummel short of its hitbox's frame (f789); not built.
 - Whether the 32 missed pushes change answers beyond the 48 games checked: arm b7 measured them over every scored set:
@@ -20949,7 +20957,11 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
   - **S1, 18**, a push missed, (b): the second-hit rule's phantom look-ahead (j+1 to j+hitlag+1) takes a later whole hit
     on the attacker for a half and pushes nothing. Read in 2e "A tip hidden inside its victim's own freeze, and the
     stale table's missed throw push — shipped", its open list (f1116, f3249), the same defect as 7a "The phantom branch
-    takes whole hits on a frozen victim for halves — read, not built" in the other branch.
+    takes whole hits on a frozen victim for halves — read, not built" in the other branch. *(Built since, 12 Nov 2026,
+    for the 16 skips whose `lastAttackLanded` turned on the frame: 13 of the 18 rows mended, none broken. 2771 f9095's
+    five, a Shine repeated with its field standing at 21, have S2's shape and stand. The later hit's look does not
+    decide it -- two skips that must stand have a later hit whole by the record. 7a, "A second hit's landing read past
+    the phantom look-ahead — built".)*
   - **S2, 19**, a push missed, (b): a landing whose move repeats, `lastAttackLanded` standing, refused by a rule that
     admits it only on a turn. The four rules: the shield veto's `second-hit-shield-landed`, `hurtLanded`,
     `staleSecondShot` and `knockedLanding`. Read in 2e "The older replays' open hits, read — the other thirty-three
@@ -21254,6 +21266,72 @@ factor. If it doesn't, pass it in from the caller, don't re-derive it. Its four 
   same both sides (26 wrong), as are the 1,840 KOs. The probe is the same both sides (2,861 at the table's factor, 8 too
   fresh); the 12 punches asked at every figure are the plain releases.
 - *Kept*: the game's reading at no measured change.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A second hit's landing read past the phantom look-ahead — built** (12 Nov 2026, the merge session's queue: "the
+classification's (b) families by size: S1, S2 and I1. Each with its own net"; the classification's S1, above).
+- *The defect.* The table's second-hit rule pushes an attacker who froze afresh, unhurt, beside a fighter hurt by
+  somebody else. Before it pushes, its look-ahead scans his posts from j+1 to j+hitlag+1, and any damage on him there is
+  taken for the half of somebody else's tip on him, his freeze at j its, so nothing is pushed. Traced over the 1,500
+  native-record four-player games (main walks 1743-2939 and 5356-5361, the second set; on efa02ec through a logging
+  copy, `.cache/debug/s1-lookahead/``trace.mjs`, `rows.jsonl`, `summary.txt`): 261 skips, 90 of them refusing a push of
+  a move. The other 171 were an attacker in a state of move id 1, which pushes nothing either way -- a damage state on
+  112, a hold (212-218) on 38, other states on 21; on 66 of them the later damage was a Fox's (59) or a Falco's (7),
+  1.66 to 3.64, on a fighter frozen already, read as their lasers by the hitter and the figure, not checked further.
+- *What decides it is not the later hit's look.* By the record, 129 of the 261 later hits were whole (the attacker's own
+  `instanceHitBy` turning, which a half never writes). But graded by the game's own factors on the attacker's later hits
+  -- the probe with the look-ahead turned off over the 84 games holding the 90 (`psm-tree.mjs`, `net.mjs`, `net.txt`) --
+  pushing mended 18 hits and broke 4, and the 4 come from three skips that must stand: main walk 2539 f4677 and
+  second-set walk 209 f7274, each with a later hit whole by the record, and 1832 f200, the Sheik the look-ahead was
+  written for, whose 12.00 lands with a fresh freeze of 7 and whose aerial the factors say never pushed. What separates
+  them is the attacker's own `lastAttackLanded` on frame j: of the 16 skips where it turned to the move refused, pushing
+  mended 13 hits and broke none (six of the eight skips that mended anything), and none of the three shows the turn. The
+  classification's "takes a later whole hit for a half" names the effect on S1's rows, not what tells them apart.
+- *The reading* (doldecomp/melee 2f8eab8, read 12 Nov 2026 by the build's verification, workflow wf_aaec2f09-e56,
+  `.cache/debug/s1-lookahead/verify/`; its decomp lens grepped the whole tree for x208C, `decomp-hits-208C.txt`). x208C
+  is written to a move only in `ftColl_800763C0` (ft/ft_0763.c), and to 0 at a spawn or a transform
+  (`Fighter_UnkInitReset_80067C98`). `ftColl_800763C0` is reached only from `ftColl_8007891C` and `ftColl_80078998`,
+  each straight after `plStale_UpdateStaleMovesFromFighter` or `FromItem` for the same attacker and attack id, and
+  Slippi records the field after every fighter's collisions (Recording/SendGamePostFrame.asm at slippi-ssbm-asm
+  d0ce23a). So a turn to a move says a push call of it on the frame, whatever froze him besides -- his own hitbox's
+  landing, his earlier tip's half or a release, each pushing his live pair as the rule does. A call pushes nothing where
+  its (move, instance) pair already stands in the queue, and the table's `push()` refuses the same pair, so a repeat
+  pushes nothing either way, so long as the table's instance is the game's.
+- *Built* (`landedShows` in the second-hit rule, `lookahead-landed`; `SDS_NO_LOOKAHEAD_LANDED=1` turns it off): the
+  look-ahead stands aside where the attacker's `lastAttackLanded` turned on the frame to the move the rule pushes, and
+  that push is read through `shotOrState`, a turn to the move being possibly a shot's write under the shot's own spawn
+  instance (the verification's judge: on the plain path `at` was the state's entry; no item was gone beside any of the
+  build's pushes, so it moves none of them, re-traced). On `hurtLanded`'s, `knockedLanding`'s and `landedPastShield`'s
+  routes, which ask the turn already, the look-ahead now always stands aside, so it stands on the plain path alone.
+- *Left, read and not built*: main walk 2771 f9095's five misses, a Fox's Shine repeated with his field at 21 already --
+  which `ftColl_800763C0` does not rewrite on a repeat on the same victim, S2's shape -- whose push mends them; nothing
+  on the posts tells it from the skips that stand. Where no turn shows, the look-ahead still reads any later damage on
+  him as a half.
+- *Netted* (`.cache/debug/s1-lookahead/build/``run-all.sh`). The table's trace over every four-player game of both
+  collections, off and on: 71 games' tables moved, 72 pushes -- 13 native-record main games, 3 of the second set, 55
+  older -- every one a fighter's own move, none a shot's (`verify/lookahead-shots-*.txt`). Among them are 2e's two open
+  frames, 20230107T212656 f1116 and 20220615T225336 f3249 (main walks 1117 and 4528), each a thrower's down throw (56)
+  pushed where it was not, through `knockedLanding`. Re-scored on those games (`rs/diff-*.txt`), every answer that moved
+  was right before and after, the same player, onto exact damage: 17 by the native record and 6 in the second set; the
+  older games 90 against the sidecar record and 89 against `lastHitBy` -- the same games twice, so these are rows of
+  five harness views, not 203 hits -- and 1 off-gate hit with no truth, answered both sides (4528 f4364, P2 by paired to
+  P2 by exact damage). The probe's listing copy over the 16 native games: 1,319 hits, 13 mended, none broken, every one
+  an S1 row (2076 f4131, 2215 f6876, 2286 f2790, 2415's four, 2571's four, second set 301's two); the probe's whole-run
+  figure was not re-run, the +13 standing on the only 16 native tables the trace moved. The entries and KOs on all 71
+  (`net/`): punishes and combos 11,188 of 11,197 right both sides, 944 KOs the same, and walk 4528's two entries at
+  f4364 changing only their method. The older tables, which the probe cannot read, by the verification's data lens
+  (`verify/verify.mjs`, `older.txt`): 77 later hits fit the build's factor alone and none the old one's.
+- *The arm*: `la1`, the build on efa02ec, every set against `cy1` (db2bdd7; no commit between moved an answer on its own
+  games, and the difference here is the build's alone; `.cache/debug/s1-lookahead/build/arm/`, `net-*.txt`,
+  `diff-*.txt`). Every answer as before but 203 rows, each right to right (the off-gate one answered to answered), the
+  same player, onto exact damage: 17 in the main collection, 6 in the second set, 90 against the sidecars, 89 of the
+  older replays by `lastHitBy` and 1 off its gate -- the counts the re-score found, set for set. None wrong or open
+  anywhere: the main collection 197,525 labelled, 7,171 broken and 3,485 flinchless, all right; the second set 50,374,
+  1,802 and 749; the sidecars 629,985, 25,527 and 9,287. The arm ran before the verification's `shotOrState` read was
+  folded in; re-traced after it over the 71 games, every queue the same (1,399 and 55 player-frames differing from the
+  switch off, as before; `build/tr2/`).
+- *Kept*: the game's reading, mending 13 measured hits at none broken.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
