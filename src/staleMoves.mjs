@@ -1462,6 +1462,12 @@ const JOLT_SECOND_ARTICLES = new Set([90, 92, 148, 150]);
 // T2 (holderSharedFreeze) and T6 (pummelEndRelease): the grab's states from the catch to the pummel, and the pummel.
 const CATCH_HOLD = [212, 217];
 const PUMMEL_STATE = 217;
+// second-hit-holder-shared (SDS_NO_SECOND_HIT_HOLDER_SHARED=1 turns it off): the second-hit rule's holder test,
+// heldShares, in landHits. A held fighter hit for less than ftCommonData x3C0's 6 in a frame (read off the disc,
+// scripts/read-ftcommondata.mjs, "the holder transfer") stays held (inlineB1, ftCo_Damage.c), and only then does her
+// unhurt holder take the shared freeze.
+const secondHitHolderShared = () => process.env.SDS_NO_SECOND_HIT_HOLDER_SHARED !== "1";
+const HELD_KEPT_UNDER = 6;
 // A Samus bomb's hit, read by the hitbox that landed it. Its touch (4, PlSs.dat article 0, description 0) is one hitbox
 // with one hit list through its states 0-2 and its bounces: each of those states is entered keeping its hitboxes
 // (Item_80268E5C with 0x11, ITEM_HIT_PRESERVE; it/kinds/itsamusbomb.c and it/item.c at 79b13a3), and a bounce re-makes
@@ -3188,6 +3194,70 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const was = prev.players[p]?.post;
           return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && hitDamage(now, was) > 0 === hurt;
         };
+        // A holder's shared freeze is no landing of his (second-hit-holder-shared, above; the merge session's F3 of 12
+        // Nov 2026, OUTSTANDING.md 7a, "A holder's shared freeze is no second hit — built"). Where a held fighter is
+        // hit with knockback and stays held, ftCo_8008EC90 (ftCo_Damage.c, run from her Fighter_procCollResolve;
+        // doldecomp/melee 2f8eab8, read in code) sets her unhurt captor's freeze to ftCommon_CalcHitlag of her largest
+        // whole damage, by his own motion and multiplier -- any captor, whatever his character: the function tests
+        // none, nor the Ice Climbers -- and writes nothing else of his that a push would: not his lastAttackLanded, his
+        // combo count or his last victim, and no stale push (none of ftColl_8007891C, ftColl_80078998 or
+        // ftColl_800763C0 is reached). So he is frozen afresh, unhurt, beside a fighter hurt and frozen afresh, which
+        // is this rule's shape, and it pushed the move of his state: the stale table's residue's F3 (7a, "The stale
+        // table's own residue, classified"), three pushes the game did not make, eight rows too fresh -- main walk 2055
+        // f10322 and second-set 311 f9276, a Donkey Kong's forward throw (its state makes no hitbox) with the fighter
+        // it carries hit by a teammate's or an opponent's attack for 5.13 and 5.58; main walk 2214 f8389, a Sheik's
+        // pummel at counter 4 against its window 9, the Pikachu she held hit for 5.00. Each froze 4, floor(d/3) + 3 of
+        // her damage, his field and count standing. T2 and holder-shared-throw (sharedFreezeIn, above) read the same
+        // freeze in the victim loop, for the climbers alone; this rule never asked them.
+        // The test, heldShares: he was in a hold on the frame before and is in a hold or a throw now, or in the same
+        // throw on both frames; no hitbox of his is out -- a pummel's by getPummelHitFrame's window, its counter
+        // wrapped by the loop, a throw's by getMoveHitFrameWindows widened a frame either side, a holder whose state's
+        // name is not read taken to have one out, as sharedFreezeIn reads them; his lastAttackLanded and
+        // currentComboCount both stand; and a fighter he holds -- captured on the frame before for a hold, captured or
+        // thrown now, or thrown on both frames for a throw -- within SECOND_HIT_RADIUS of him was hurt on the frame for
+        // under HELD_KEPT_UNDER. The window is the test that keeps his own landings: the field and the count stand
+        // under a repeat of the same move (a pummel landing after his last victim was cleared rewrites (52, 1) over
+        // (52, 1), T2's note above), and a pummel's window equals its disc script's for every fighter (the reading's
+        // skeptic, against framedata-disc.json's subaction 245). A Donkey Kong's carry and cargo throws (351-368), and
+        // the command grabs, which share the freeze too, are not read here: their windows are not read by
+        // getMoveHitFrameWindows, and a cargo throw's release is booked by the victim loop's cargoRelease.
+        const heldShares = (a) => {
+          const now = frame.players[a]?.post;
+          const was = prev.players[a]?.post;
+          if (!now || !was) return false;
+          const hold = inRange(was.actionStateId, CATCH_HOLD) && (inRange(now.actionStateId, CATCH_HOLD) || inRange(now.actionStateId, THROWING));
+          const throwing = inRange(was.actionStateId, THROWING) && now.actionStateId === was.actionStateId;
+          if (!hold && !throwing) return false;
+          if (now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount) return false;
+          const name = game.sims.get(`players${a}`)?.byFrame.get(j)?.name;
+          if (!name) return false;
+          let out = false;
+          if (now.actionStateId === PUMMEL_STATE) {
+            const window = getPummelHitFrame(name);
+            const loop = window?.totalFrames ? (now.actionStateCounter ?? 0) % window.totalFrames : null;
+            out = loop === null || (loop >= window.start && loop <= window.end);
+          } else if (inRange(now.actionStateId, THROWING)) {
+            const windows = getMoveHitFrameWindows(name, now.actionStateId);
+            const counter = now.actionStateCounter ?? 0;
+            out = !windows || windows.some((w) => counter >= w.start - 1 && counter <= w.end + 1);
+          }
+          if (out) return false;
+          for (const g of ["players", "followers"]) {
+            for (const p of game.playerIndices) {
+              if (g === "players" && p === a) continue;
+              const hn = frame[g]?.[p]?.post;
+              const hw = prev[g]?.[p]?.post;
+              if (!hn || !hw) continue;
+              const held = hold
+                ? inRange(hw.actionStateId, CAPTURED[0]) && (inRange(hn.actionStateId, CAPTURED[0]) || THROWN.includes(hn.actionStateId))
+                : THROWN.includes(hw.actionStateId) && THROWN.includes(hn.actionStateId);
+              if (!held || Math.hypot(hn.positionX - now.positionX, hn.positionY - now.positionY) > SECOND_HIT_RADIUS) continue;
+              const d = hitDamage(hn, hw);
+              if (d > 0 && d < HELD_KEPT_UNDER) return true;
+            }
+          }
+          return false;
+        };
         for (const a of game.playerIndices) {
           const hurtLanding = uncreditedPush() ? hurtLanded(a) : null;
           if ((!frozeFresh(a) && !hurtLanding) || pushes.some((p) => p.player === a)) continue;
@@ -3196,6 +3266,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // it (knockedLanding), otherwise this frame's.
           const knocked = hurtLanding ? null : knockedLanding(a);
           let at = hurtLanding ?? knocked ?? game.sims.get(`players${a}`)?.byFrame.get(j);
+          // Frozen by the fighter he holds being hit, not by a landing of his (heldShares, above).
+          if (!hurtLanding && !knocked && secondHitHolderShared() && heldShares(a)) {
+            trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: a holder's shared freeze, state ${at?.state} move ${at?.moveId}` });
+            continue;
+          }
           const near = game.playerIndices.filter((p) => {
             const q = frame.players[p]?.post;
             return p !== a && !!q && Math.hypot(q.positionX - ap.positionX, q.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
