@@ -4253,7 +4253,7 @@ function ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, charact
   const firing = (w) => w.start > animation.from + 0.01 && w.start <= animation.to + 0.01;
   // The victim's side, for its own and the striker's hitboxes (hitbox-ground-air; strikerHits says why).
   const side = sideForBoxes(vNow, vWas);
-  const ownBoxes = boxesReaching((getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing)), side);
+  const ownBoxes = boxesReaching((readerHitboxes(frames, frameNumber - 1, holder, info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing)), side);
   if (!ownBoxes.length) return undefined;
   const throwMove = moveIdOf(info.name, state);
   const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
@@ -4347,7 +4347,7 @@ function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characte
   // where the thrower let go the frame before.
   const side = sideForBoxes(vNow, vWas);
   const owns = boxesReaching(
-    (getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing)),
+    (readerHitboxes(frames, frameNumber - 1, holder, info.name, state, group) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing)),
     side,
   ).flatMap((box) => factors.map((f) => ({ box, landed: Math.fround(box.damage * f) })));
   const damage = hitDamage(vNow, vWas);
@@ -4410,7 +4410,7 @@ function strikerHits(frames, frameNumber, playerIndices, characterByIndex, strik
     const state = hurt || clanked ? was.actionStateId : now.actionStateId;
     const stateFrame = hurt || clanked ? frameNumber - 1 : frameNumber;
     const moveId = moveIdOf(info.name, state);
-    let boxes = moveId == null || moveId === 1 ? [] : (getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
+    let boxes = moveId == null || moveId === 1 ? [] : (readerHitboxes(frames, stateFrame, striker, info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
     const windows = getMoveDamageWindows(info.name, state);
     if (windows?.totalFrames) {
       const at = (hurt || clanked ? counterOneFrameOn(was) : now.actionStateCounter) % windows.totalFrames;
@@ -6465,9 +6465,10 @@ const GRAB_ONLY_STATES = [0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xda]; // Catch, CatchPu
 // main collection's scoreable replays and 5 over the second set, the same 50 hits the scratch count found, and 142 over
 // the older replays (23 over replays 1-600, 30 over 600-1700 and 89 over 3000-5356), the scratch count's 32 among them;
 // nothing anywhere turned wrong or open. SDS_NO_RELEASE_GUARD_HITBOX=1 turns it off.
-function hitboxCouldBeOut(characterName, post) {
+function hitboxCouldBeOut(characterName, post, frames = null, frameNumber = null, idx = null) {
   if (!windowDamage() || !characterName || !getMoveDamageWindows(characterName, post.actionStateId)) return true;
-  return damagesOutOn(characterName, post.actionStateId, counterOneFrameOn(post)) != null || damagesOutOn(characterName, post.actionStateId, post.actionStateCounter) != null;
+  const made = frames ? readerWindows(frames, frameNumber, idx, characterName, post.actionStateId) : null;
+  return damagesOutOn(characterName, post.actionStateId, counterOneFrameOn(post), null, made) != null || damagesOutOn(characterName, post.actionStateId, post.actionStateCounter, null, made) != null;
 }
 function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, throwerIdx, characterByIndex, group = "players") {
   const now = frames[frameNumber].players[victimIndex].post;
@@ -6488,7 +6489,7 @@ function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, thro
     // Hit on this frame mid-attack: they may have caught the thrown player as
     // they were caught themselves, a trade the freeze can't show.
     const attacking = isAttackState(otherBefore.actionStateId) && !GRAB_ONLY_STATES.includes(otherBefore.actionStateId);
-    if (dist <= RELEASE_ATTACKER_RADIUS && hitDamage(other, otherBefore) > 0 && attacking && (process.env.SDS_NO_RELEASE_GUARD_HITBOX === "1" || hitboxCouldBeOut(infoFor(characterByIndex.get(otherIdx))?.name, otherBefore))) return false;
+    if (dist <= RELEASE_ATTACKER_RADIUS && hitDamage(other, otherBefore) > 0 && attacking && (process.env.SDS_NO_RELEASE_GUARD_HITBOX === "1" || hitboxCouldBeOut(infoFor(characterByIndex.get(otherIdx))?.name, otherBefore, frames, frameNumber - 1, otherIdx))) return false;
     if (dist <= THROWN_COLLISION_RADIUS && freshHitlag(other, otherBefore) && (inRange(other.actionStateId, GUARD_RANGE) || hitDamage(other, otherBefore) > 0)) struck = true;
   }
   return struck;
@@ -7680,7 +7681,7 @@ function resolveViaCaughtAndStruck(frames, frameNumber, victimIndex, playerIndic
     const admits = (whole) =>
       a.hitlagRemaining >= Math.min(hitlagForWhole(whole, false, false), HITLAG_CAP) &&
       [false, ...(electric ? [true] : [])].some((e) => now.hitlagRemaining === Math.min(hitlagForWhole(whole, e, false), HITLAG_CAP));
-    const fitted = boxesReaching(getMoveHitboxes(info.name, state) ?? [], side).filter((box) => {
+    const fitted = boxesReaching(readerHitboxes(frames, frameNumber, i, info.name, state) ?? [], side).filter((box) => {
       const out = outOn(box);
       return out.length > 0 && damageFitsExactly(damage, out, factors, HELD_DAMAGE_SCALE, false, admits);
     });
@@ -12782,7 +12783,8 @@ function computedSpecialDamages(box, ctx) {
 // the disc), so the run is walked back -- from the hit's frame, or the frame before where `state` is read there, a hurt
 // candidate's -- through every entry that carried, to the state that made it. Only the launch is read this way, as the
 // investigation's copy read it (.cache/debug/opE-ra-roll.mjs): exact damage cannot fit a Rollout run's computed damage
-// either way, and the two-source split and the transfer frame's striker hits still read the state's own. Counted in
+// either way, and the two-source split and the transfer frame's striker hits still read the state's own *(read
+// through the run since, 12 Nov 2026: readerHitboxes, below)*. Counted in
 // scratch, not by the harness: over 206 Jigglypuff games of the older replays (1-in-16; opE-compare.mjs,
 // opE-cmp-roll.txt), the copy answered 20220413T211825 f6856 by the launch rule and changed none of the 63 labelled
 // hits with a Jigglypuff in 350 on the frame or the one before. Asked as built (.cache/debug/build-E-cands.mjs and
@@ -12808,7 +12810,9 @@ function computedSpecialDamages(box, ctx) {
 // other state (fighter.c, HSD_GObj_SetupProc's priorities, at doldecomp 2f8eab8): a run that changed on the window's
 // start frame itself is the state before's (nine of the Cyclone census's 114). Null for a state no entry carries into,
 // or with SDS_NO_ROLLOUT_CARRY=1. Read by the launch rules' hitboxes (hitboxesMadeFor) and exact damage's windows
-// (damageWindowsMadeFor); OUTSTANDING.md 7a, "Luigi's Cyclone carried, read per window -- built".
+// (damageWindowsMadeFor); OUTSTANDING.md 7a, "Luigi's Cyclone carried, read per window -- built". *(And since 12 Nov
+// 2026 by every other reader of a state's hitboxes or windows, through readerHitboxes and readerWindows, below:
+// OUTSTANDING.md 7a, "The readers of a carried run -- built".)*
 function windowRunOf(frames, frameNumber, idx, characterName, state, group = "players") {
   if (process.env.SDS_NO_ROLLOUT_CARRY === "1" || !frames || frameNumber == null || !hasEntryCarriedHitboxes(characterName, state)) return null;
   const post = (t) => frames[t]?.[group]?.[idx]?.post;
@@ -12830,8 +12834,8 @@ function windowRunOf(frames, frameNumber, idx, characterName, state, group = "pl
 }
 // The hitboxes a fighter in `state` has as the launch rules read them, every window its maker's (windowRunOf): each
 // state of the run gives the hitboxes whose windows it made, with those windows; `state`'s own hitboxes otherwise.
-function hitboxesMadeFor(frames, frameNumber, idx, characterName, state) {
-  const run = windowRunOf(frames, frameNumber, idx, characterName, state);
+function hitboxesMadeFor(frames, frameNumber, idx, characterName, state, group = "players") {
+  const run = windowRunOf(frames, frameNumber, idx, characterName, state, group);
   if (!run) return getMoveHitboxes(characterName, state);
   const out = [];
   for (const made of run.states) {
@@ -12855,6 +12859,25 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
   if (!run || !own) return null;
   const windows = run.states.flatMap((made) => (getMoveDamageWindows(characterName, made)?.windows ?? []).filter((w) => run.maker(w.start) === made));
   return { ...own, windows };
+}
+// The other readers of a fighter's hitboxes or windows in a state read them through the same run since (reader-run, 12
+// Nov 2026, the merge session's follow-up to its review of db2bdd7, its #2; SDS_NO_READER_RUN=1 restores each state's
+// own): the two-source split, the transfer frame's striker hits (strikerHits), the caught-and-struck rule,
+// electricCandidate, the release guard's hitboxCouldBeOut, the lingering slot's ownWindowNear, ownHitOnLaunch and
+// releaseAndHit. The last three read a state no entry carries into -- a Ness's (the lingering slot is his alone) and a
+// throw's, the frame before -- so their reading is unchanged by construction, routed so that every reader reads one
+// way. Counted first (.cache/debug/carried-readers: census.mjs over a logging copy, make-tree.cjs; summary.txt,
+// rows.jsonl): over every four-player game of both collections with a Luigi or a Jigglypuff, 4,669, each victim hurt
+// beside a Luigi in 357 or 358 or a Jigglypuff in 350 or 358 on the frame or the two before asked as the harnesses ask
+// it, every read of such a state under one of the eight was the split's, 677; 41 of them inside a run, every one a
+// Jigglypuff's Rollout on the first frame of the state it had just entered, the run's hitboxes made by the state
+// before, in 23 games. OUTSTANDING.md 7a, "The readers of a carried run -- built".
+const readerRun = () => process.env.SDS_NO_READER_RUN !== "1";
+function readerHitboxes(frames, frameNumber, idx, characterName, state, group = "players") {
+  return readerRun() ? hitboxesMadeFor(frames, frameNumber, idx, characterName, state, group) : getMoveHitboxes(characterName, state);
+}
+function readerWindows(frames, frameNumber, idx, characterName, state, group = "players") {
+  return (readerRun() ? damageWindowsMadeFor(frames, frameNumber, idx, characterName, state, group) : null) ?? getMoveDamageWindows(characterName, state);
 }
 // `group`: the candidate's slot, "players" or a Nana's "followers" (the landing launch's candidates, below, read both).
 function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, candidateIdx, characterByIndex, attackerName, state, group = "players") {
@@ -13021,8 +13044,9 @@ function electricCandidate(frames, frameNumber, victimIndex, playerIndices, char
     const clanked = REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId);
     if (!freshHitlag(now, was) && !clanked) return false;
     if (inRange(now.actionStateId, GUARD_RANGE) || inRange(was.actionStateId, GUARD_RANGE)) return false;
-    const state = hitDamage(now, was) > 0.001 || clanked ? was.actionStateId : now.actionStateId;
-    return boxesReaching(getMoveHitboxes(infoFor(characterByIndex?.get(j))?.name, state) ?? [], side).some((box) => box.element === "electric");
+    const hurtOrClanked = hitDamage(now, was) > 0.001 || clanked;
+    const state = hurtOrClanked ? was.actionStateId : now.actionStateId;
+    return boxesReaching(readerHitboxes(frames, hurtOrClanked ? frameNumber - 1 : frameNumber, j, infoFor(characterByIndex?.get(j))?.name, state) ?? [], side).some((box) => box.element === "electric");
   });
 }
 
@@ -14320,7 +14344,7 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
       const loopFrame = hitFrame ? now.actionStateCounter % hitFrame.totalFrames : -1;
       if (now.actionStateId !== PUMMEL_STATE || !hitFrame || loopFrame < hitFrame.start || loopFrame > hitFrame.end) continue;
     }
-    let boxes = (getMoveHitboxes(info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
+    let boxes = (readerHitboxes(frames, stateFrame, j, info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
     // Only the hitboxes out on the frame the move is on, by their windows (2e's damage on the frame the move is on,
     // which every damage test reads; the counter as they read it), where any is: the split had taken every hitbox of
     // the move. 20260809T191128 f1583: two Foxes' up smashes on frame 7 landed 18 each on a third Fox, 36.00, all
@@ -15205,8 +15229,8 @@ function resolveViaUnlistedShotTip(frames, frameNumber, victimIndex, playerIndic
 // the older replays' runs beside them, every changed answer re-run under each switch alone, .cache/debug/attr-b3/join.txt):
 // alone, 1 open hit answered (20220607T182427 f5657); nothing else changed anywhere, and nothing turned wrong or open.
 const lingeringSlot = () => process.env.SDS_NO_LINGERING_SLOT !== "1";
-function ownWindowNear(characterName, state, counter) {
-  const windows = getMoveDamageWindows(characterName, state);
+function ownWindowNear(characterName, state, counter, made = null) {
+  const windows = made ?? getMoveDamageWindows(characterName, state);
   if (!windows?.totalFrames) return false;
   const at = (counter ?? 0) % windows.totalFrames;
   return windows.windows.some((w) => at >= w.start - 1 && at <= w.end + 1);
@@ -15251,7 +15275,7 @@ function resolveViaLingeringSlot(frames, frameNumber, victimIndex, playerIndices
     if (!cNow || !cWas || !freshHitlag(cNow, cWas)) return false;
     const hurt = hitDamage(cNow, cWas) > 0.001;
     const stateAtHit = hurt ? cWas.actionStateId : cNow.actionStateId;
-    if (ownWindowNear(name, stateAtHit, hurt ? counterOneFrameOn(cWas) : cNow.actionStateCounter)) return false;
+    if (ownWindowNear(name, stateAtHit, hurt ? counterOneFrameOn(cWas) : cNow.actionStateCounter, readerWindows(frames, hurt ? frameNumber - 1 : frameNumber, c, name, stateAtHit))) return false;
     if (slot.made?.state === stateAtHit && slot.made.frame >= Math.max(slot.start, stateBeganOn(frames, hurt ? frameNumber - 1 : frameNumber, c))) return false;
     if (Math.abs(slot.damage - dealt) > EXACT_DAMAGE_TOLERANCE) return false;
     const electric = slot.figure.element === "electric";

@@ -287,6 +287,12 @@
 > frame to the move it pushes, the turn a push call's own write (`SDS_NO_LOOKAHEAD_LANDED=1`); the classification's S1,
 > 13 of its 18 probe misses mended and none broken, 2e's 1117 f1116 and 4528 f3249 pushed; every answer that moved
 > stayed right, the same player.*
+>
+> *And every reader of a fighter's hitboxes or windows in a state since (12 Nov 2026; 7a, "The readers of a carried run
+> — built"): the two-source split, the striker hits, the caught-and-struck rule and the other five read through the run
+> a carried state belongs to, as the launch rules and exact damage do (`SDS_NO_READER_RUN=1`); the census over 4,669
+> Luigi or Jigglypuff games found the split alone reading a carried state, 41 reads in 23 games, all a Jigglypuff's
+> Rollout. No answer, table, entry or KO moved over the 23 games.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21165,7 +21171,10 @@ reader").
     review of db2bdd7: the two-source split, the transfer frame's striker hits, the caught-and-struck rule,
     `hitboxCouldBeOut`, `ownWindowNear`, `electricCandidate`, `ownHitOnLaunch` and `releaseAndHit` among them, read at
     the state's own figure; not measured. Routing them through the reader is the merge session's queued follow-up, a
-    census first.)*
+    census first.)* *(Built since, 12 Nov 2026: every one of the eight reads through the run, the release guard's
+    `hitboxCouldBeOut` among them, `SDS_NO_READER_RUN=1` turning it off; the census found the split alone reading a
+    carried state, 41 times, all a Jigglypuff's Rollout. Move timing's damage range and the stale table's figure tests
+    still read a state's own: 7a, "The readers of a carried run — built".)*
 - *Netted* (`.cache/debug/luigi-cyclone/run-all.sh`; arm cy1 against gh1, the same src as e58934f):
   - *The Rollout's regression.* Every answer that moved, in every set, is a Luigi's (`by-char.mjs`, over every changed
     row, not `diff-answers`' sample). No Jigglypuff answer moved, as by construction: the Rollout's windows all start at
@@ -21330,8 +21339,49 @@ classification's (b) families by size: S1, S2 and I1. Each with its own net"; th
   anywhere: the main collection 197,525 labelled, 7,171 broken and 3,485 flinchless, all right; the second set 50,374,
   1,802 and 749; the sidecars 629,985, 25,527 and 9,287. The arm ran before the verification's `shotOrState` read was
   folded in; re-traced after it over the 71 games, every queue the same (1,399 and 55 player-frames differing from the
-  switch off, as before; `build/tr2/`).
+  switch off, as before; `build/tr2/`). *(And the merge session's own check on merged main, 57475b6: the second set's
+  harness against `la1`, 0 of 53,157 answers changed and every ALL row the same; the web build and its check pass,
+  `.cache/full-new-lam.txt`, `.cache/answers-new-lam`.)*
 - *Kept*: the game's reading, mending 13 measured hits at none broken.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The readers of a carried run — built** (12 Nov 2026, the merge session's follow-up to its review of db2bdd7, its #2:
+"route the readers #2 lists through damageWindowsMadeFor or hitboxesMadeFor where they read a figure or a window ...
+Census first ... If the census finds none, record it and don't build").
+- *The census* (`.cache/debug/carried-readers/`: `make-tree.cjs`'s logging copy of src at 982b749, efa02ec's src, and
+  `census.mjs`; `summary.txt`, `rows.jsonl`). Every four-player game of both collections with a Luigi or a Jigglypuff,
+  4,669 -- 4,459 of the main collection, Jigglypuff in 4,299 of them, and 210 of the second set. A frame was asked where
+  some fighter's percent rose and a Luigi stood in 357 or 358, or a Jigglypuff in 350 or 358, on the frame or either of
+  the two before: 4,976 frames, 5,189 victims, each asked of the resolver blinded as the harnesses blind it -- a
+  native-record game once, an older one on its own frames and again with its sidecar grafted (3,495). Each of the eight
+  readers pushed its name on a stack while it ran, and framedata's lookups logged every read of those states made under
+  one (checked first: the hook logs a carried read under a reader and nothing else).
+- *What it found.* Every read of a carried state under the eight was the two-source split's: 677 (Jigglypuff's 350 and
+  358, 354 and 321; Luigi's 357 twice, in no carried run). 41 of them -- 24 frames, the older games' asked twice -- were
+  inside a run that carried, every one a Jigglypuff's Rollout on the first frame (counter 0) of the state she had just
+  rolled into, 350 from 358 or 358 from 350, where the split took the new state's own hitboxes and the game's are the
+  ones the state before made on frame 0; in 23 games (main walks 133, 491, 780, 1394, 1437, 1526, 1936, 1946, 2249,
+  2403, 2869, 3014, 3121, 3180, 3829, 3886, 4647, 4779, 4787, 4791 and 5064; second-set walks 16 and 132). The split
+  answered none of the 24: move timing 22, a trade 1 and the launch rule 1 (main walk 3180, 20220413T211825 f6856, the
+  Rollout carry's own first case). The other readers, on the same frames: the caught-and-struck rule entered 489 times,
+  strikerHits 2, `ownHitOnLaunch` 4 and `releaseAndHit` 2, none reading a carried state; `electricCandidate`,
+  `hitboxCouldBeOut` and `ownWindowNear` never entered. By reading, three cannot meet one: `ownWindowNear` reads a
+  Ness's lingering slot alone, and `ownHitOnLaunch` and `releaseAndHit` a throw's state the frame before.
+- *Built* (`readerHitboxes`, `readerWindows` over `hitboxesMadeFor` and `damageWindowsMadeFor`, `hitboxesMadeFor` taking
+  a group; `reader-run`, `SDS_NO_READER_RUN=1` restoring each state's own): all eight read through the run, each at the
+  frame its state is read on -- the split, strikerHits, `electricCandidate` and the release guard's `hitboxCouldBeOut`
+  at the frame before for a candidate hurt or clanked, the caught-and-struck rule at the frame, `ownWindowNear` as its
+  caller reads the state, `ownHitOnLaunch` and `releaseAndHit` at the frame before. The three that cannot meet a run are
+  routed so that every reader reads one way; their reading is unchanged by construction (`windowRunOf` answers null for
+  a state no entry carries into). Move timing's damage range and the stale table's figure tests still read a state's
+  own.
+- *Netted*: No answer, table, entry or KO moved over the 23 games. Netted there (`.cache/debug/carried-readers/net/`,
+  `run-all.sh`, one process at a time), `SDS_NO_READER_RUN=1` against the routing: the answers re-scored, none changed
+  -- 1,017 by the native record, 2,823 by the sidecar record, 2,781 and 62 off the gate by `lastHitBy`, 465 in the
+  second set; the stale table's trace, which asks the resolver on broken hits, moved no table; the entries the same,
+  punishes and combos 3,740 of 3,746 right both sides, and the 311 KOs. The 24 frames keep their answers and their
+  methods. Kept, the game's reading at no measured change.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
