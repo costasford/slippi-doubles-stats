@@ -316,6 +316,10 @@
 > staled by its maker's move and instance in its reflector's queue, as `plStale_UpdateStaleMovesFromItem` pushes it, the
 > maker read by his firing (`SDS_NO_REFLECTED_BIRTH_SPAWN=1`); the page still names it by its reflector, its bookings
 > kept apart; I1's 13 rows mended, none broken, every moved answer right.*
+>
+> *And the stale probe since (12 Nov 2026; 7a, "The probe grades two hits by the victim's freeze — built"): a hit no
+> single factor gives, its victim frozen as two hits, graded against both, the credited share at the table's factor
+> (`SDS_NO_PROBE_TWO_HIT=1`); over every native game 21 no-factor hits now fit, 19 of P3's 29, and no miss moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21058,7 +21062,9 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
   - **P2, 48**: Luigi's Cyclone carried between 357 and 358, which nothing in src reads *(read since, 11 Nov 2026: 7a,
     "Luigi's Cyclone carried, read per window — built")* (the item above; the merge session's order 4).
   - **P3, 29**: two hits summed, a shot or item beside the attacker's hit; the probe has no freeze test (CLAUDE.md, "Two
-    hits on one frame show in the freeze").
+    hits on one frame show in the freeze"). *(Read since by the probe, 12 Nov 2026: 19 of the 29 graded as the table's
+    share, the other hit summed; eight the freeze cannot decide; s95 f11344 three hits, unread; s147 f1774 two hits with
+    no share at the table's factor. 7a, "The probe grades two hits by the victim's freeze — built".)*
   - **P4, 2**: Link's down aerial re-made at 8, which exact damage reads (`dairRearm`).
   - **P5, 2**: caught and struck on one frame, which the probe's held filter cannot see.
   - **P6, 1**: Yoshi's Egg Roll, computed as it runs, (int)(xC4 × (xC0 + |speed|)), 3 and 1.5 off PlYs.dat
@@ -21629,6 +21635,33 @@ approval: "the maker's (move, instance) into the reflector's queue, the owner st
   Sheiks in their needle move (states 341 and 344) on that frame: the move id does not tell the maker, and telling them
   apart wants the needle states read off the game, not a fit to the one game.
 - *Kept*: the game's reading, every moved answer right, I1's 13 rows mended and none broken, the page unchanged.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The probe grades two hits by the victim's freeze — built** (12 Nov 2026, the merge session's order: "Teach
+scripts/probe-stale-misses.mjs the victim's two-hit freeze, the same reading B'' uses (ftColl_80076640, the largest
+whole damage). A hit whose damage is the sum of the credited hit and another should be graded against both. Script only,
+with before and after counts").
+- *The reading.* The game freezes a victim by the frame's largest whole damage (`ftColl_80076640`'s x183C_applied), so a
+  fresh freeze no single hit of her damage gives, but a smaller whole damage does, is two hits -- B'''s `frozenAsTwo`
+  (7a, "S2's roots read by the victim's two-hit freeze — built"), here in the probe, read both ways, plain or electric,
+  the crouch as `post.crouchedAtHit` has it.
+- *Built* (`probeTwoHit`, `shareFitsAt`; `SDS_NO_PROBE_TWO_HIT=1` restores the probe as it was): where no single factor
+  gives a hit's damage and the victim froze as two, the hit is graded against both -- the credited window's figure A at
+  the table's factor, and the rest B a whole hit (1 to 30) at a stale factor, the larger whole part of A and B giving
+  her freeze. A fitting at the table's factor counts the hit as one the table gives, on a line of its own; otherwise the
+  hit is two hits unread, never a miss: with the second hit unnamed, some share fits at most factors where A at the
+  table's does not (as first built it called two hits misses, main walk 2127 f3312 by 28 factors and second-set 147
+  f1774 by 6). The agreeing path is loose in the same way -- B is a whole hit at any stale factor -- and is kept because
+  over every native game the 21 hits it admits are each a sum the classification read by hand.
+- *Counted* (`.cache/debug/probe-two-hit/`: `run-full.sh`, the listing copy off and on over every native-record game of
+  both collections, on fc3f94c; `off/`, `on/`). Of 110,450 hits read: at the table's factor 110,340 to 110,361, the 21
+  two hits summed whose credited share the table's factor gives; too stale 53 and too fresh 20 both ways; no factor 37
+  to 13, and 3 two hits unread (second-set 95 f11344, three hits -- a down aerial and two up-throw shots -- that a
+  two-part split does not hold; 2127 f3312; second-set 147 f1774). Hit by hit, those 21 moved from no factor to agreeing
+  and nothing else moved. They are 19 of P3's 29 and two of S2's "probe's own sums", 2194 f1380 and 2817 f10100. P3's
+  other eight stay no factor: in each the larger part and the sum give the same freeze, so the freeze cannot say the hit
+  was two.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

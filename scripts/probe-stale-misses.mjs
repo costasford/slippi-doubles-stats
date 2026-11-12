@@ -128,6 +128,31 @@ for (let mask = 0; mask < 512; mask++) {
   FACTORS.add(Math.round(f * 100) / 100);
 }
 const TIGHT = 0.006;
+// Two hits summed, read off the victim's freeze (SDS_NO_PROBE_TWO_HIT=1 turns it off; the merge session's order of 12
+// Nov 2026, the stale table's residue's P3 -- 29 rows the probe called "no factor" because it had no freeze test). The
+// game freezes a victim by the frame's largest whole damage (ftColl_80076640's x183C_applied, ftCommon_CalcHitlag:
+// floor(d/3 + 3), x1.5 for an electric credit, two thirds crouched, capped at 20), so a fresh freeze no single hit of
+// her damage gives, but a smaller whole damage does, is two hits -- the reading of the stale table's twoHitBeside
+// (B''), read both ways (a staled hit lands a hair under its whole number). Such a hit is graded against both: the
+// credited window's figure A at a factor, and the rest, B, a whole hit (1 to 30) at a stale factor, the larger whole
+// part of A and B giving her freeze. A at the table's factor is a hit the table gives; otherwise unread -- a share at
+// another factor is no miss, the second hit being unnamed (some share fits at most factors where A at the table's does
+// not: main walk 2127 f3312, 28 of them). The other hit is not named: a shot, a needle, an item or another fighter's --
+// the 29 rows' were lasers, needles, throw shots and a bomb (OUTSTANDING.md 7a, "The stale table's own residue,
+// classified", P3).
+const probeTwoHit = process.env.SDS_NO_PROBE_TWO_HIT !== "1";
+const hitlagOfWhole = (d, electric, crouched) => {
+  const scaled = Math.trunc(Math.trunc(d * Math.fround(1 / 3) + 3) * (electric ? 1.5 : 1));
+  return Math.min(20, crouched ? Math.trunc(scaled * (2 / 3)) : scaled);
+};
+const freezeGives = (d, h, crouched) => hitlagOfWhole(d, false, crouched) === h || hitlagOfWhole(d, true, crouched) === h;
+const wholes = (x) => [...new Set([Math.trunc(x - 0.001), Math.trunc(x), Math.trunc(x + 0.001)])];
+const frozenAsTwo = (D, h, crouched) => {
+  const ds = wholes(D);
+  if (ds.some((d) => freezeGives(d, h, crouched))) return false;
+  for (let d = 0; d < Math.max(...ds); d++) if (freezeGives(d, h, crouched)) return true;
+  return false;
+};
 
 // Landings of this attacker's the table cannot see, over the frames before a hit back to their last
 // KO: a phantom's half (a fighter's damage the record credits to them, landing with no fresh freeze),
@@ -214,7 +239,31 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         shieldBefore = idxs.some((j) => j !== truth && fresh(P(F[t], j), P(F[t - 1], j)) && !(hitDamage(P(F[t], j), P(F[t - 1], j)) > 0.001) && GUARD(P(F[t], j).actionStateId));
       }
       const agrees = factors.some(fitsAt);
-      bump(`split | ${shieldBefore ? "the move hit a shield in the 600 frames before" : "no shield hit of the move in the 600 frames before"} | ${agrees ? "agrees" : "off"}`);
+      // Two hits summed (probeTwoHit, above): the credited share A at factor f, the rest a whole hit at a stale factor.
+      const crouched = !!now.crouchedAtHit;
+      const twoHit = probeTwoHit && !agrees && frozenAsTwo(dealt, now.hitlagRemaining, crouched);
+      const shareFitsAt = (f) =>
+        twoHit &&
+        figuresAt(f).some((d) => {
+          const A = Math.fround(d * f);
+          const B = dealt - A;
+          if (!(B > 0.05)) return false;
+          for (const g of FACTORS) {
+            for (let w = 1; w <= 30; w++) {
+              const b = Math.fround(w * g);
+              if (Math.abs(b - B) > TIGHT) continue;
+              if (wholes(A).some((x) => wholes(b).some((y) => freezeGives(Math.max(x, y), now.hitlagRemaining, crouched)))) return true;
+            }
+          }
+          return false;
+        });
+      const agreesTwo = twoHit && factors.some(shareFitsAt);
+      bump(`split | ${shieldBefore ? "the move hit a shield in the 600 frames before" : "no shield hit of the move in the 600 frames before"} | ${agrees || agreesTwo ? "agrees" : "off"}`);
+      if (agreesTwo) {
+        bump("the table's factor gives the damage");
+        bump("of them, two hits summed (the victim's freeze): the table's factor gives the credited share");
+        continue;
+      }
       if (agrees) {
         bump("the table's factor gives the damage");
         if (k % 20 === 0) {
@@ -226,6 +275,12 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         continue;
       }
       const real = [...FACTORS].filter(fitsAt);
+      // A share at another factor is no miss: with the second hit unnamed, some share fits at most factors (main walk
+      // 2127 f3312: 28 of them), so it says nothing of the table's.
+      if (!real.length && twoHit) {
+        bump("no factor gives the damage (two hits by the victim's freeze, no share at the table's factor; unread)");
+        continue;
+      }
       if (!real.length) {
         bump("no factor gives the damage (not one hit of the window)");
         continue;
