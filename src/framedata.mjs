@@ -1601,19 +1601,32 @@ const sheikChainCarry = () => process.env.SDS_NO_SHEIK_CHAIN !== "1";
 // Rollout hits whose 350 run was entered from 358, every one fitting 358's hitbox and not 350's; 35 whose run came from
 // 348, 349 or 351, 34 fitting 350's only and 1 neither. The turn (351) and the hit state (362) are not read here; three
 // hits in 351 fit neither hitbox.
+// *And Luigi's Cyclone since (11 Nov 2026, the merge session's order 4): ftLuigi_SpecialAirLw_AirToGround takes the air
+// Cyclone (358) into the ground one (357) as it lands, and ftLuigi_SpecialLw_GroundToAir takes 357 into 358 as it
+// lifts, each with FTLUIGI_SPECIALLW_FLAG, which holds Ft_MF_SkipHit and Ft_MF_UpdateCmd
+// (ft/kinds/ftLuigi/ftluigispeciallw.c at doldecomp 2f8eab8), and the current animation frame. Off the disc (PlLg.dat,
+// scripts/dump-subaction.mjs): 357's script (subaction 310) makes two 8s on frame 6, 358's (311) three 9s, both clear
+// on 30 and make 12s on 43. Unlike the Rollout's, these are made after the state is entered, so a window is the state's
+// that ran its first frame -- the resolver's windowRunOf, which reads every carry per window. Measured over every
+// four-player Luigi game of both collections (.cache/debug/luigi-cyclone/census.mjs, census.txt): 244 hits landed in a
+// state entered from the other; where the run changed before counter 6, the own state's figure, 24 of 24; at 6 or
+// later, the carried one, 114 of 114; and one, main walk 4782 f2720, whose run went 358, 357 before 6, 358 at 11,
+// dealing 357's 8. SDS_NO_CYCLONE_CARRY=1 leaves Luigi out.*
 const ENTRY_CARRIED_HITBOX_STATES = {
   Jigglypuff: { 350: [358], 358: [350] },
+  Luigi: { 357: [358], 358: [357] },
 };
+const entryCarried = (characterName) => (characterName === "Luigi" && process.env.SDS_NO_CYCLONE_CARRY === "1" ? null : ENTRY_CARRIED_HITBOX_STATES[characterName]);
 /**
  * Whether an action state entered straight from `fromState` keeps that state's hitboxes and makes none of its own
  * (ENTRY_CARRIED_HITBOX_STATES): then getMoveHitboxes(fromState) is what is out, carried back through each such entry.
  */
 export function carriesHitboxesFrom(characterName, actionStateId, fromState) {
-  return !!ENTRY_CARRIED_HITBOX_STATES[characterName]?.[actionStateId]?.includes(fromState);
+  return !!entryCarried(characterName)?.[actionStateId]?.includes(fromState);
 }
 /** Whether any entry to this action state carries the hitboxes of the state before it (ENTRY_CARRIED_HITBOX_STATES). */
 export function hasEntryCarriedHitboxes(characterName, actionStateId) {
-  return !!ENTRY_CARRIED_HITBOX_STATES[characterName]?.[actionStateId];
+  return !!entryCarried(characterName)?.[actionStateId];
 }
 function carriedHitboxState(characterName, actionStateId) {
   const hitState = process.env.SDS_NO_HIT_STATE !== "1" ? HIT_STATES[characterName]?.[actionStateId] : null;

@@ -39,7 +39,7 @@ import { createRequire } from "node:module";
 import { getMoveDamageWindows } from "../src/framedata.mjs";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { charactersOnFrame } from "../src/replayFlags.mjs";
-import { attackerByInstance, resolveAttacker } from "../src/resolveAttacker.mjs";
+import { attackerByInstance, damageWindowsMadeFor, resolveAttacker } from "../src/resolveAttacker.mjs";
 import { createStaleMoves, moveIdOf } from "../src/staleMoves.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
@@ -72,10 +72,12 @@ const SMASH_MOVE_IDS = [10, 11, 12];
 // (Roy's motion state table, ftemblem.c, is Marth's callbacks entry for entry; CHARGE_RELEASE_STATES in
 // src/framedata.mjs), his ext_attr +0x0, +0x4 and +0x8 read off PlFe.dat at Marth's offsets by a scratch copy of
 // scripts/read-fighter-attributes.mjs (.cache/debug/stale-residue/read-roy.mjs, 11 Nov 2026), which does not print them.
-// Not read here, nor by the resolver: Luigi's Cyclone landed or lifted into the other state keeps that state's hitboxes
-// (ftluigispeciallw.c at doldecomp 2f8eab8: both transitions pass Ft_MF_SkipHit with Ft_MF_UpdateCmd), which
+// ~~Not read here, nor by the resolver: Luigi's Cyclone landed or lifted into the other state keeps that state's
+// hitboxes (ftluigispeciallw.c at doldecomp 2f8eab8: both transitions pass Ft_MF_SkipHit with Ft_MF_UpdateCmd), which
 // src/framedata.mjs's ENTRY_CARRIED_HITBOX_STATES does not hold, so its hits at the other state's figure stay misses
-// here (OUTSTANDING.md 7a, "The stale table's own residue, classified").
+// here (OUTSTANDING.md 7a, "The stale table's own residue, classified").~~ *Read since (11 Nov 2026): the Cyclone in
+// ENTRY_CARRIED_HITBOX_STATES, and a carried run's windows read here, each its maker's, as exact damage reads them
+// (damageWindowsMadeFor; OUTSTANDING.md 7a, "Luigi's Cyclone carried, read per window -- built").*
 // Measured (11 Nov 2026, at 6498afa without and with this, over every native-record game of both collections, 1,500
 // games: .cache/debug/stale-residue/run-probe.sh into probe-before/ and probe-after/): of the 110,450 hits read, 183 are
 // such a special; the hits no factor gives the damage of went 137 to 86 -- 45 Marth Shield Breakers, 4 Giant Punches and
@@ -168,7 +170,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const state = aNow.actionStateId;
       const moveId = moveIdOf(who, state);
       if (moveId == null || moveId === 1 || SMASH_MOVE_IDS.includes(moveId)) continue;
-      const windows = getMoveDamageWindows(who, state);
+      // A carried run's windows, each its maker's, as exact damage reads them (damageWindowsMadeFor; Luigi's Cyclone).
+      const windows = damageWindowsMadeFor(F, k, truth, who, state) ?? getMoveDamageWindows(who, state);
       if (!windows) continue;
       const frame = (aNow.actionStateCounter ?? 0) % windows.totalFrames;
       const out = [...new Set(windows.windows.filter((w) => frame >= w.start && frame <= w.end).map((w) => w.damage))];

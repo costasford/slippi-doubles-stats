@@ -261,7 +261,12 @@
 > *And the grounded phantom half since (11 Nov 2026; 7a, "The grounded phantom half pushed — built"): the broken-hit
 > gate reads a grounded victim's half off the frame before's `lastHitBy` (`SDS_NO_GROUNDED_HALF=1`). 704 bookings moved,
 > 694 wrong to right and none right to wrong; 168 probe misses mended and none made; every arm's answers right either
-> way; the entries and the KOs the same.*
+> way *(every scored answer, the merge session's review of e58934f)*; the entries and the KOs the same.*
+>
+> *And Luigi's Cyclone since (11 Nov 2026; 7a, "Luigi's Cyclone carried, read per window — built"): a carried state's
+> every window read by the state that ran its first frame (`windowRunOf`), the Cyclone's pair in
+> `ENTRY_CARRIED_HITBOX_STATES` (`SDS_NO_CYCLONE_CARRY=1`); 182 right answers moved to exact damage, every one a
+> Luigi's, no Jigglypuff answer moved; 48 probe misses mended; the stale table, the entries and the KOs the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -13399,7 +13404,9 @@ f8816, went on top, no item is listed on f8816-f8818, and the prop's spawn id, 8
 (`f8818-verify/ids-probe.txt`). So the game most likely booked nothing at f8818: no push, no damage given, no
 `lastAttackLanded` — the Falco's read 18 throughout (`raw-probe.txt`), which a write of 18 would have left as it was too.
 The stale table books nothing there either ("broken, no sign of a hit": `src/staleMoves.mjs`'s broken-hit gate asks no
-resolver, R8, traced by the review), so it most likely agrees with the game; the rules reader's two stale-table changes
+resolver, R8, traced by the review), *(Since 11 Nov 2026 the gate passes f8818 to the phantom branch as a grounded half,
+the Falco its tipper; his live move is 1, so it still books nothing: 7a, "The grounded phantom half pushed — built"; the
+merge session's review of e58934f.)* so it most likely agrees with the game; the rules reader's two stale-table changes
 (R9), the second pushing move 18 under the shot's instance, would add a push the game most likely did not make (the
 verifier's R9, weakened), and are not built.
 
@@ -20842,8 +20849,10 @@ counts"). A script change; nothing in `src/`.
   `FTLUIGI_SPECIALLW_FLAG`, which includes `Ft_MF_SkipHit` and `Ft_MF_UpdateCmd` (`ft/kinds/ftLuigi/ftluigispeciallw.c`
   at doldecomp/melee 2f8eab8). `ENTRY_CARRIED_HITBOX_STATES` holds only Jigglypuff's Rollout, so 48 of the probe's
   misses stay misses: 47 at the ground Cyclone, 357, dealing the air one's 9 where the window has 8, and one at 358 the
-  other way. The census's first reading, sent to the merge session as "Luigi's Green Missile (357)", was wrong and was
-  corrected the same day: 357 is SpecialLw (PlLg.dat subaction 310); the Green Missile in flight is 351.
+  other way. *(Read since, 11 Nov 2026, per window by the state that ran its first frame, by the resolver and by this
+  probe: 7a, "Luigi's Cyclone carried, read per window — built", the 48 at the table's factor since.)* The census's
+  first reading, sent to the merge session as "Luigi's Green Missile (357)", was wrong and was corrected the same day:
+  357 is SpecialLw (PlLg.dat subaction 310); the Green Missile in flight is 351.
 - *Measured* (6498afa without and with it, `scripts/probe-stale-misses.mjs` itself over every native-record game of both
   collections, 1,500 games; `.cache/debug/stale-residue/run-probe.sh` into `probe-before/` and `probe-after/`, summed by
   `sum-probe.mjs`):
@@ -20894,7 +20903,8 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
   | other | 0 | 0 | 132 | 132 |
   | all | 188 | 98 | 137 | 423 |
 
-- *The table's, 291 rows in 21 families*, (b) read and not built on 272, (c) not read on 19:
+- *The table's, 291 rows in 21 families*, (b) read and not built on 272, *(103 since G1's 169 were built, 11 Nov 2026:
+  7a, "The grounded phantom half pushed — built")* (c) not read on 19:
   - **G1, 169** (103 too stale, 65 too fresh, 1 no factor), a push missed, (b): a phantom's half on a grounded victim.
     The tip writes the record and `lastHitBy` and freezes the victim, dealing 0. The half lands as the freeze runs out,
     through `ftColl_8007BE3C`, which writes no record and pushes. The no-knockback damage branch then runs
@@ -20971,8 +20981,8 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
   or its before-own-attack cut, gives the damage once the right figure is used):
   - **P1, 50**: the specials whose damage is written as they run (44 Shield Breakers, 4 Giant Punches, 2 Flare Blades),
     read by the probe since the item above.
-  - **P2, 48**: Luigi's Cyclone carried between 357 and 358, which nothing in src reads (the item above; the merge
-    session's order 4).
+  - **P2, 48**: Luigi's Cyclone carried between 357 and 358, which nothing in src reads *(read since, 11 Nov 2026: 7a,
+    "Luigi's Cyclone carried, read per window — built")* (the item above; the merge session's order 4).
   - **P3, 29**: two hits summed, a shot or item beside the attacker's hit; the probe has no freeze test (CLAUDE.md, "Two
     hits on one frame show in the freeze").
   - **P4, 2**: Link's down aerial re-made at 8, which exact damage reads (`dairRearm`).
@@ -21011,12 +21021,16 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
     - 192 push a move where the field stands.
     - 44 push nothing, the move being 1. Among them is the f8818 read's frame (sidecar walk 254, 20221212T160831), where
       the Falco's live move is 1, matching that read's conclusion that the game booked nothing there.
-    - 16 have an item of the tipper's beside, which pushes its own move.
+    - 16 have an item of the tipper's beside, which pushes its own move. *(14 of them as built; 2 book move 1 and push
+  nothing, wrong by the record's 18: the merge session's review of e58934f, 7a "The grounded phantom half pushed —
+  built".)*
   - What the broken-hit rules do there now: on the 52 frames of the shape that `resolveBroken` already reaches (another
     fighter's fresh freeze, a firing shooter or a projectile beside), the table's notes name the tipper on 39, booked to
     him on 38, and another fighter on 13. A build that fires only where the gate drops the frame leaves those 52 as they
     are, so it cannot double-push; and `push` drops a repeat of a move and instance already in the table.
-  - It moves the queue on 689 games: an arm, on a fresh baseline at the tree before it.
+  - It moves the queue on 689 games: *(As built, its bookings moved in 651 games and the queue in 527, for 557 players:
+    the frames that push move 1 and the repeats move no queue. the merge session's review of e58934f; 7a "The grounded
+    phantom half pushed — built", its trace.)* an arm, on a fresh baseline at the tree before it.
 - *The census's own limits, found by its readers.* It keys a record instance by the move of the state that first carried
   it, so a powershield-reflected shot carries GuardReflect's 1 there (second 104 f5885). It counts a catch's record
   write as a game push (2700's inhale). Its `hitboxMade` reads the state's own window.
@@ -21029,23 +21043,35 @@ stands, and the 16 item pushes ... Read each class's effect on the probe separat
 stale table's own residue, classified — read, not built", above), built.
 - *The change* (`src/staleMoves.mjs`, the broken-hit gate in landHits; `groundedHalf`, `SDS_NO_GROUNDED_HALF=1`
   restoring the gate as it was). Where the gate would note "broken, no sign of a hit", the half's shape is read: the
-  victim's freeze running out with no fresh one, the frame's `lastHitBy` naming no player, and the frame before's naming
-  one other than the victim. There the tipper is the frame before's `lastHitBy`, as an airborne half's stands at him.
-  The loop then runs as it does for an airborne half, and the phantom branch reads the tipper's move, Nana by the
-  victim's `x221F_b5`, and an item of his beside, as it always has. The 52 frames of the shape that `resolveBroken`
-  already reaches are left as they were, so no frame is read twice.
+  victim's freeze running out with no fresh one, *(Narrower than the code, the merge session's review of e58934f: the
+  test is the victim frozen on the frame before and not frozen afresh, as the code reads it -- the half's own count,
+  `x189C`, runs apart from the freeze (`x195c`; fighter.c 2844-2849 and 2982-2983 at 2f8eab8), so the half need not land
+  as the freeze runs out, as 2's "A phantom's half lands on its own count" has it. Of the 748 frames, 41 land
+  mid-freeze, the frame before's hitlag 2-5, every one at the tipper's instance; walk 1814 f1664, the review's read one,
+  a shield hit having re-set the freeze. On such a frame the phantom branch's walk back finds the re-set freeze's first
+  frame, not the tip's: code that was there, newly reached, not measured.)* the frame's `lastHitBy` naming no player,
+  and the frame before's naming one other than the victim. There the tipper is the frame before's `lastHitBy`, as an
+  airborne half's stands at him. The loop then runs as it does for an airborne half, and the phantom branch reads the
+  tipper's move, Nana by the victim's `x221F_b5`, and an item of his beside, as it always has. The 52 frames of the
+  shape that `resolveBroken` already reaches are left as they were, so no frame is read twice.
 - *Netted* (`.cache/debug/grounded-half/run-all.sh`; the baseline arm gh0 on 66fbbd2, src as at 6498afa, then the
   build):
   - *The trace* (`trace.mjs`, every four-player game of both collections, the switch off and on). 704 bookings moved in
     651 of the 5,654 games, every one the switch's alone. By the record, 694 went wrong to right, 5 stayed wrong, 5 are
     unscored, and none went right to wrong. 704 is the sizing's 748 dropped frames less its 44 that push move 1,
-    nothing.
+    nothing. *(And of the 704, the merge session's review of e58934f: 2 book move 1 and push nothing, walks 3721 f7258
+    and second 82 f4847, an item of the tipper's beside, wrong by the record's 18 -- the tipper's field turns to 18 on
+    both; the other 3 that stayed wrong, walks 1695 f3109, 2770 f8942 and 3017 f5152, book the tipper's live jab 2, move
+    3, where the record's tip instance is jab 1, move 2, and the tipper's field turns to 3 on all three, so the game
+    most likely pushed what the build pushes. The queue moved in 527 games, for 557 players. e58934f's subject line says
+    "704 bookings wrong to right": 694 of the 704 that moved went wrong to right, as here.)*
   - *The probe* (`scripts/probe-stale-misses.mjs` itself over the 184 native-record games the trace moved,
     `run-psm-parts.sh`, `sum-psm.mjs`): 168 misses mended and none made. Too stale went 121 → 18, too fresh 65 → 0, at
     the table's factor 14,109 → 14,277. Every one of the classification's G1 stale and fresh rows is mended. Over every
     native-record game that would be 110,246 at the table's factor, 86 too stale, 32 too fresh and 86 no factor. That
     figure is not run whole: it is the full count after the probe fix plus these games' changes, the others' tables not
-    moving.
+    moving. *(Run whole since, on e58934f, as order 4's first step: exactly these, 110,246, 86, 32 and 86 of 110,450,
+    `.cache/debug/stale-residue/probe-e58934f/`.)*
   - *Graded apart*, at the merge session's word, by a measurement hook since removed (`SDS_GROUNDED_HALF_PART`: the
     tipper's field turning on the frame, standing, or an item of his beside as the phantom branch's `tipItemBeside`
     reads one). The turned halves mend 143 of the probe's misses and make none; the standing ones mend 25 and make none;
@@ -21054,11 +21080,64 @@ stale table's own residue, classified — read, not built", above), built.
   - *The arms* (gh0 against gh1 over every set: the sidecars, the main collection, the second set and the older replays'
     four ranges). Every answer is right on both sides, none wrong and none open. The answers that moved all moved to
     exact damage, the same player each, mostly from move timing: 266 main, 64 second set, 768 sidecars, and 759 plus 9
-    off the gate in the older replays by `lastHitBy`. The sidecars and the older replays are the same games under two
-    truths.
+    off the gate in the older replays by `lastHitBy`. *(Not all by `lastHitBy`, the merge session's review of e58934f:
+    the 759 are, and of the 9 off the gate, 2 labelled flinchless, right by `lastHitBy`, and 7 broken thrown hits with
+    no `lastHitBy` truth, answered by the same player each side and right by the sidecar record: "every answer right" is
+    every scored answer right.)* *(And the merge session's own check on merged main, fb384f0: the second set's harness
+    against gh1, 0 of 53,157 answers changed and every ALL row the same; the web build and its check pass,
+    `.cache/full-new-ghm.txt`, `.cache/answers-new-ghm`.)* The sidecars and the older replays are the same games under
+    two truths.
   - *The entries and the KOs* (`final-net-gh.mjs`, every doubles game with a record): 361 of the punish and combo
     entries wrong either way, every KO the same. The 7 entries keyed apart in 6 sidecar games are each the same entry,
     its method key turned to exact damage.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**Luigi's Cyclone carried, read per window — built** (11 Nov 2026, the merge session's order 4: "Luigi's Cyclone carry:
+ENTRY_CARRIED_HITBOX_STATES gets Luigi { 357: [358], 358: [357] } ... Check hitboxStateOf's walk-back handles Luigi as
+it does Jigglypuff"; and on the census below, "build it counter-aware, the maker read per window at its start frame ...
+one general reading, not a Luigi special case ... a check that the Rollout's answers are unchanged under the general
+reader").
+- *Why one reading per window.* `ftLuigi_SpecialAirLw_AirToGround` and `ftLuigi_SpecialLw_GroundToAir` enter the other
+  Cyclone state with `Ft_MF_SkipHit` and `Ft_MF_UpdateCmd` (ftluigispeciallw.c at 2f8eab8), as the Rollout's entries do.
+  But the Cyclone's hitboxes are made after the state is entered: its 8s or 9s on frame 6, its 12s on frame 43 (PlLg.dat
+  310 and 311). The census (`.cache/debug/luigi-cyclone/census.mjs`, `census.txt`) read every four-player Luigi game of
+  both collections, 332. 211 have a run that changed state, 523 runs, and 244 hits landed in a state entered from the
+  other. The figure follows the counter at the run's last change before the hit:
+  - changed before counter 6: the own state's figure, 24 of 24;
+  - changed at 6 or later: the carried one, 114 of 114, nine of them on counter 6 itself (sent to the merge session as
+    112 of 112: two of the 114 lie at negative frames, f-5 and f-9, which the first tally's pattern passed over);
+  - the 105 others fit both, the figures alike there (the 12s from frame 43, or a run back in its first state);
+  - the one that fits neither, main walk 4782 f2720, is a run of 358, then 357 before 6, then 358 at 11, dealing 357's
+    8.
+  So the window's maker is the state that ran its first frame. `hitboxStateOf`'s walk back to the run's first state,
+  right for the Rollout (its hitboxes all made on frame 0), would have misread those 25.
+- *The change* (`SDS_NO_CYCLONE_CARRY=1` leaves Luigi out; `SDS_NO_ROLLOUT_CARRY=1`, as before, turns the reading off):
+  - `src/framedata.mjs`: Luigi's pair in `ENTRY_CARRIED_HITBOX_STATES`.
+  - `src/resolveAttacker.mjs`: `windowRunOf` walks the run back as `hitboxStateOf` did. For each window it gives the
+    state in effect when the run's counter first reached the window's start, the state on the frame before the first
+    frame of the run at that counter or later. The script of a frame runs in `Fighter_procAnim`, before the collisions
+    that land a fighter (fighter.c at 2f8eab8), so a run that changed on the window's start frame is the state before's.
+    A window not yet reached is the current state's.
+  - `hitboxesMadeFor` gives the launch rules' hitboxes, each window its maker's, in `hitboxStateOf`'s three places.
+  - `damageWindowsMadeFor` gives exact damage's windows the same way, through `hitboxDamagesOn`' and `damagesOutOn`' new
+    `made` argument, in exact damage's hitbox loop and the phantom candidates' figures.
+  - `scripts/probe-stale-misses.mjs` reads its window through `damageWindowsMadeFor` too, as exact damage reads it.
+  - Not read through it: move timing's damage range and the release guard, which take a state's own windows (the
+    Cyclone's 8 and 9 both lie in 357's range); and the stale table's figure tests.
+- *Netted* (`.cache/debug/luigi-cyclone/run-all.sh`; arm cy1 against gh1, the same src as e58934f):
+  - *The Rollout's regression.* Every answer that moved, in every set, is a Luigi's (`by-char.mjs`, over every changed
+    row, not `diff-answers`' sample). No Jigglypuff answer moved, as by construction: the Rollout's windows all start at
+    0, so every one is the run's first state's, `hitboxStateOf`'s answer.
+  - *The arms.* Every answer right on both sides, none wrong or open. Every one that moved went from move timing to
+    exact damage, the same Luigi each: 43 main, 9 second set, 65 sidecars, 65 the older replays by `lastHitBy`, none off
+    the gate.
+  - *The probe*, whole, over every native-record game: e58934f 110,246 at the table's factor, 86 too stale, 32 too
+    fresh, 86 no factor. With this: 110,294, 86, 32 and 38. The 48 Cyclone rows all come out at the table's factor. The
+    e58934f run is order 3's measured total, its computed one confirmed.
+  - *The stale table*, traced over every four-player Luigi game (331) with the switch off and on: no booking and no
+    queue moved.
+  - *The entries and the KOs* over every doubles game with a record: 361 wrong either way, the 68,720 KOs the same.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
