@@ -12,10 +12,11 @@
 //     (ftCo_ThrownKirby.c; OUTSTANDING.md 2e, "Damage the hitbox tables do not carry").
 //   - co_attrs +0xE4, normal_landing_lag: the frame a normal Landing's interrupt opens on, and the one frame it can
 //     crouch on (ftCo_Landing_IASA, ftCo_Landing.c at doldecomp master; src/knockback.mjs, landing-crouch).
-//   - the three specials whose damage is computed as they run (the same subsection): Donkey Kong's
-//     punch (ext_attr +2C max swings, +30 damage a swing: ftDk_SpecialN_Anim), Marth's Shield Breaker
-//     (+0 charge steps, +4 base, +8 a step: ftmarsspecialn.c's inlineA0) and Jigglypuff's Rollout
-//     (+80 and +84, damage = x84 x (x80 + |speed|), and +CC, the speed below which it has no hitbox).
+//   - the specials whose damage is computed as they run (the same subsection): Donkey Kong's punch (ext_attr +2C max
+//     swings, +30 damage a swing: ftDk_SpecialN_Anim), Marth's Shield Breaker (+0 charge steps, +4 base, +8 a step:
+//     ftmarsspecialn.c's inlineA0), Roy's Flare Blade at the same three offsets (Marth's function: Roy's motion state
+//     table, ftemblem.c, is Marth's callbacks entry for entry) and Jigglypuff's Rollout (+80 and +84, damage = x84 x
+//     (x80 + |speed|), and +CC, the speed below which it has no hitbox).
 //   - Peach's turnip: article 1 of her ftData's x48_items (ftpeach.c at 79b13a3 loads it as
 //     It_Kind_Peach_Turnip), whose special attributes (Article+0x4) are itPeachTurnipAttributes
 //     (it/itCharItems.h at 79b13a3): a lifetime, a count of faces (8), and for each face its odds of
@@ -166,6 +167,10 @@ const pr = by("Jigglypuff");
 console.log("\nthe specials whose damage is computed as they run (ext_attr)");
 console.log(`  Donkey Kong's Giant Punch   +2C max swings ${dk.a.i32(dk.ext + 0x2c)}, +30 damage a swing ${dk.a.i32(dk.ext + 0x30)}`);
 console.log(`  Marth's Shield Breaker      +0 charge steps ${ms.a.i32(ms.ext + 0x0)}, +4 base ${ms.a.i32(ms.ext + 0x4)}, +8 a step ${ms.a.i32(ms.ext + 0x8)} (a step is 30 frames)`);
+{
+  const fe = by("Roy");
+  console.log(`  Roy's Flare Blade          +0 charge steps ${fe.a.i32(fe.ext + 0x0)}, +4 base ${fe.a.i32(fe.ext + 0x4)}, +8 a step ${fe.a.i32(fe.ext + 0x8)} (Marth's offsets)`);
+}
 console.log(`  Jigglypuff's Rollout        +80 ${pr.a.f32(pr.ext + 0x80)}, +84 ${pr.a.f32(pr.ext + 0x84)}: damage = trunc(x84 x (x80 + |speed|)); +CC ${pr.a.f32(pr.ext + 0xcc)}, no hitbox below it`);
 // The Blaster's shot speed, x14_FOX_BLASTER_VEL (ftFox/types.h at 79b13a3), which a shot fired from a throw is made
 // with (it_8029C6CC, ftfoxspecialn.c): how far it goes on its first frame.
