@@ -172,8 +172,10 @@ for (const [code, character] of Object.entries(CHARACTERS)) {
       throwHitboxes += thrown.length;
     }
     // A smash attack's charge, from command 56 (see SMASH_CHARGE in extract-hitboxes.mjs):
-    // the damage multiplier a full charge reaches is chargeRate / 256, over chargeFrames
-    // frames, held at animation frame `frame`. Only on subactions already listed here.
+    // the damage multiplier a full charge reaches is ~~chargeRate / 256~~ *0.003906f x
+    // chargeRate in float32 (getSmashCharge, src/framedata.mjs, since 12 Nov 2026)*, over
+    // chargeFrames frames, held at animation frame `frame`. Only on subactions already
+    // listed here.
     const charge = parsed.charges?.get(index);
     if (charge) {
       bySubaction[index].smashCharge = { frame: charge.frame, chargeFrames: charge.chargeFrames, chargeRate: charge.chargeRate };

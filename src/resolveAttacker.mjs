@@ -27,7 +27,7 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
 import { flagByte, charactersOnFrame, selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED, KNOCKBACK_TO_SPEED, TUMBLE_THRESHOLD } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
@@ -3414,12 +3414,14 @@ const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
 // A smash's damage rises with its charge, and a range read from the disc's hitboxes is the
 // uncharged figure. ftCo_800DEEB8 (ft_0DF0.c) multiplies a released smash's damage by
 // (multiplier - 1) * (frames charged / chargeFrames) + 1, with the multiplier and frames
-// read off the disc (getSmashCharge: x1.3671875 over 60 frames on every smash). Charging
-// sets the animation rate to 0, so the frames charged are the longest run of frames on
-// which the attacker's animation counter held still outside hitlag -- hitlag stops it too
-// -- less one. Measured over every scoreable replay: of 1,285 smash hits whose counter
-// held, 3 exceed the charge this allows, and of 17,469 whose counter never did, 0.3% exceed
-// the uncharged figure (scripts/probe-ceiling-population.mjs, OUTSTANDING.md 2e).
+// read off the disc (getSmashCharge: x1.3671875 over 60 frames on every smash *-- x1.3671
+// since, the game's 0.003906f x 350, each step in float32: smashChargeScale, game-charge,
+// OUTSTANDING.md 7a, "The smash charge's own arithmetic -- built"*). Charging sets the
+// animation rate to 0, so the frames charged are the longest run of frames on which the
+// attacker's animation counter held still outside hitlag -- hitlag stops it too -- less
+// one. Measured over every scoreable replay: of 1,285 smash hits whose counter held, 3
+// exceed the charge this allows, and of 17,469 whose counter never did, 0.3% exceed the
+// uncharged figure (scripts/probe-ceiling-population.mjs, OUTSTANDING.md 2e).
 const SMASH_CHARGE_LOOKBACK = 240;
 function smashChargeMultiplier(frames, t, group, playerIdx, characterName, state) {
   const charge = getSmashCharge(characterName, state);
@@ -3438,7 +3440,7 @@ function smashChargeMultiplier(frames, t, group, playerIdx, characterName, state
     prev = p;
   }
   const charged = Math.min(longest - 1, charge.chargeFrames);
-  return 1 + (charge.multiplier - 1) * (charged / charge.chargeFrames);
+  return smashChargeScale(charge, charged);
 }
 // Measured before it became the default, over the whole collection against the same code
 // without it:

@@ -160,6 +160,9 @@ if (isChild) {
   };
   // Copied from noFreshHitlag / freshHitlag in src/resolveAttacker.mjs.
   const fresh = (now, before) => !!now && now.hitlagRemaining != null && now.hitlagRemaining > 0 && !(before?.hitlagRemaining != null && now.hitlagRemaining === before.hitlagRemaining - 1);
+  // *(CHARGE_RATE / 256 is 1.3671875 at 350; the game's multiplier is 0.003906f x 350 = 1.3671 in float32 --
+  // src/framedata.mjs's game-charge, OUTSTANDING.md 7a, "The smash charge's own arithmetic -- built". Kept as this
+  // probe ran.)*
   const charge = (frames) => 1 + (CHARGE_RATE / 256 - 1) * (Math.min(frames, CHARGE_FRAMES) / CHARGE_FRAMES);
   // Frames charged: the longest run of an unchanged animation counter, outside hitlag (which
   // also stops the animation), in the run of frames the attacker spent in this state.
