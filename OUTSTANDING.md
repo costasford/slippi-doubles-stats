@@ -293,6 +293,12 @@
 > a carried state belongs to, as the launch rules and exact damage do (`SDS_NO_READER_RUN=1`); the census over 4,669
 > Luigi or Jigglypuff games found the split alone reading a carried state, 41 reads in 23 games, all a Jigglypuff's
 > Rollout. No answer, table, entry or KO moved over the 23 games.*
+>
+> *And the stale table's tests of a push call's own write since (12 Nov 2026; 7a, "A repeat's call read off the combo
+> count — built"): a field standing at the move with `currentComboCount` changed read as a call too, x2090's write in
+> `ftColl_800763C0` (`SDS_NO_REPEAT_LANDED=1`); 8 tables moved, 19 older answers right to right, every graded later hit
+> fitting it. It reaches none of S2, whose roots are calls of (M, 1) over (M, 1); the victim's two-hit freeze separates
+> those, to be built.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20973,7 +20979,11 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
     `staleSecondShot` and `knockedLanding`. Read in 2e "The older replays' open hits, read — the other thirty-three
     shipped", "Not built, or not read", "The hurt attacker's push", and beside it in 2e "A shot as the second of two
     hits on one frame" and "A pummel landing as its pummeler is knocked loose". New here, and read nowhere: the shield
-    veto firing on the hurt victim's own GuardOff of the frame before (2020 f8066).
+    veto firing on the hurt victim's own GuardOff of the frame before (2020 f8066). *(Read since, 12 Nov 2026: the combo
+    count's reading reaches none; the eight roots are calls of (M, 1) over (M, 1) with x2094 empty or not inferable, a
+    victim beside each frozen as by two hits; 14 rows are theirs, 2194 f1611 and 2214 f6190 need two shot readings, and
+    2194 f1380, 2381 f371 and 2817 f10100 are the probe's own sums, P3's shape. 7a, "A repeat's call read off the combo
+    count — built".)*
   - **R1, 6**, a push missed, (c): a throw's release on the frame another fighter's hit lands on the thrown fighter. The
     release pushes under the thrower, whose field turns to the throw; the record names the other hit, and `throwRelease`
     reads a release only for `lastHitBy`'s attacker. Among them is the second set's walk 104 f6087, the probe fix's new
@@ -21293,10 +21303,16 @@ classification's (b) families by size: S1, S2 and I1. Each with its own net"; th
   -- the probe with the look-ahead turned off over the 84 games holding the 90 (`psm-tree.mjs`, `net.mjs`, `net.txt`) --
   pushing mended 18 hits and broke 4, and the 4 come from three skips that must stand: main walk 2539 f4677 and
   second-set walk 209 f7274, each with a later hit whole by the record, and 1832 f200, the Sheik the look-ahead was
-  written for, whose 12.00 lands with a fresh freeze of 7 and whose aerial the factors say never pushed. What separates
-  them is the attacker's own `lastAttackLanded` on frame j: of the 16 skips where it turned to the move refused, pushing
-  mended 13 hits and broke none (six of the eight skips that mended anything), and none of the three shows the turn. The
-  classification's "takes a later whole hit for a half" names the effect on S1's rows, not what tells them apart.
+  written for, whose 12.00 lands with a fresh freeze of 7 and whose aerial the factors say never pushed. *(Her 12.00 is
+  no half: it froze her 7 afresh into DamageFlyLw (89), a whole hit with knockback, which cancels a half (section 2, "A
+  full hit cancels a phantom's half"). The skip stands because her aerial never pushed by the factors and her
+  `lastAttackLanded` did not turn, not because of the later hit: the merge session's review of d6eabb5,
+  `.cache/debug/s1-lookahead/rows.jsonl`.)* What separates them is the attacker's own `lastAttackLanded` on frame j: of
+  the 16 skips where it turned to the move refused, pushing mended 13 hits and broke none (six of the ~~eight~~ seven
+  skips that mended anything *-- corrected at the merge session's review of d6eabb5, net.txt's PUSH rows being seven;
+  the seventh, main walk 2771 f9095, shows its field at 21 already, the case left unbuilt below*), and none of the three
+  shows the turn. The classification's "takes a later whole hit for a half" names the effect on S1's rows, not what
+  tells them apart.
 - *The reading* (doldecomp/melee 2f8eab8, read 12 Nov 2026 by the build's verification, workflow wf_aaec2f09-e56,
   `.cache/debug/s1-lookahead/verify/`; its decomp lens grepped the whole tree for x208C, `decomp-hits-208C.txt`). x208C
   is written to a move only in `ftColl_800763C0` (ft/ft_0763.c), and to 0 at a spawn or a transform
@@ -21316,7 +21332,10 @@ classification's (b) families by size: S1, S2 and I1. Each with its own net"; th
 - *Left, read and not built*: main walk 2771 f9095's five misses, a Fox's Shine repeated with his field at 21 already --
   which `ftColl_800763C0` does not rewrite on a repeat on the same victim, S2's shape -- whose push mends them; nothing
   on the posts tells it from the skips that stand. Where no turn shows, the look-ahead still reads any later damage on
-  him as a half.
+  him as a half. *(Superseded, 12 Nov 2026: a repeat on x2094's own victim raises the count; 2771's count stood at 1
+  with its last victim cleared, the write of (21, 1) over (21, 1) changing nothing, and the victim beside's freeze --
+  17.05 frozen 7, where one hit of 17 freezes 8, read as 13 + 5 × 0.81 -- tells it from the pushes that break. 7a, "A
+  repeat's call read off the combo count — built", its S2 roots.)*
 - *Netted* (`.cache/debug/s1-lookahead/build/``run-all.sh`). The table's trace over every four-player game of both
   collections, off and on: 71 games' tables moved, 72 pushes -- 13 native-record main games, 3 of the second set, 55
   older -- every one a fighter's own move, none a shot's (`verify/lookahead-shots-*.txt`). Among them are 2e's two open
@@ -21382,6 +21401,67 @@ Census first ... If the census finds none, record it and don't build").
   second set; the stale table's trace, which asks the resolver on broken hits, moved no table; the entries the same,
   punishes and combos 3,740 of 3,746 right both sides, and the 311 KOs. The 24 frames keep their answers and their
   methods. Kept, the game's reading at no measured change.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A repeat's call read off the combo count — built** (12 Nov 2026, the merge session's queue, S2: "what separates the
+landings to push from the skips that must stand is the same question S1 answered with the turn. A repeat writes no turn,
+so look for another signal off the game: the victim's instanceHitBy turning to the attacker's live instance, the
+freeze's own figure, the combo count's step").
+- *The reading* (doldecomp/melee 2f8eab8; the build's verification, workflow wf_d7179eef-7f3, its decomp lens grepping
+  the whole tree for x2090, `.cache/debug/s2-repeat/verify/decomp-lens-hits.txt`). `ftColl_800763C0` writes the
+  attacker's x208C and x2090: where his last victim x2094 is empty, x208C the id and x2090 1; where x2094 is the fighter
+  now hit, a repeat of the id (not 1) raises x2090, another id zeroes it and writes x208C; where x2094 is another
+  fighter, nothing. x2090's only other writer is the reset that zeroes x208C with it (`Fighter_UnkInitReset_80067C98`,
+  at a spawn or a Zelda or Sheik transform). Slippi records its low byte as `currentComboCount` after every collision of
+  the frame (Recording/SendGamePostFrame.asm, 0x1F, slippi-ssbm-asm d0ce23a). So with `lastAttackLanded` standing at a
+  move above 1, the count changing is at least one call of that move on the frame -- from his hitbox, an item of his
+  with that id, his earlier tip's half, a throw, a release or a transfer -- and like the turn it says a call, not a new
+  entry. The low byte can hide a call (256 reads 0) but never invents one. It cannot see a call where x2094 names
+  another fighter, nor one with x2094 empty over a field already at the move and a count already 1.
+- *Built* (`callShows`, `repeat-landed`; `SDS_NO_REPEAT_LANDED=1` restores the turn alone): the five tests of the stale
+  table that ask a push call's own write -- `hurtLanded`, `knockedLanding`, `landedPastShield`, the look-ahead's
+  `landedShows` and the second-shot block -- read through one test: the turn, or, the field standing, the count changed.
+  On the turn it is each test as it was.
+- *Netted* (`.cache/debug/s2-repeat/`: `run-all.sh`, `tr/`, `rs/`, `psm/`, `net/`; the verification's data lens,
+  `verify/`). The trace over every four-player game moved 8 tables, all of the main collection (walks 1687, 2277, 2849,
+  3386, 3743, 4287, 4788 and 4849), none an S2 game. Re-scored on them: 19 answers moved, every one right before and
+  after, the same player, onto exact damage, all older-replay rows -- 19 against the sidecars and the same 19 against
+  `lastHitBy`, 15 from move timing, 2 the two-hit launch, 1 the needle rule and 1 the freeze; none of the 371 by the
+  native record or the 39 off the gate. The probe over the 2 native games, 171 hits, none changed. The entries and KOs
+  the same (1,367 of 1,367 right, 110 KOs). The later hits the two tables grade differently (`verify/main.txt`): 17 fit
+  the build's factor alone, 1 both, none the old one's alone, and 2 smashes besides; all 8 pushes look like real calls
+  on the posts. Eight games, under the threshold for a full arm.
+- *What it does not reach: S2.* No S2 game moved. S2's roots are calls of (M, 1) written over (M, 1): the count stands
+  at 1 on both posts at all eight (2020 f8066, 2425 f1298, 2433 f4637, 2526 f467, 2700 f3670, 2709 f6077, 2771 f9095,
+  second set 287 f988), x2094 inferred empty on six -- each earlier victim out of hitstun 2 or more of their own
+  unfrozen steps before -- and not inferable on the two pummels (2433, 2700). That is the call the reading above cannot
+  see.
+- *S2's roots, read by the victim's freeze — to build, under its own net.* An experiment accepted every repeat at the
+  five sites (`exp/`: `make-tree.cjs`, `trace2.mjs`, `run-arms.sh`, `net.mjs`, `net.txt`): 1,544 extra pushes over the
+  1,500 native-record games, the probe off and on over the 928 holding them, 72,363 hits: 23 mended and 161 broken, 11
+  extra pushes mending alone and 83 breaking alone. The 11 are the eight roots, R2's own 2790 f508, and two stand-ins
+  for pushes the table missed on other frames, 2252 f2874 (V1's f2872) and 2276 f4276 (S3's f4240): a push that mends
+  means one more push somewhere mends the hit. Main's signals, with why each failed: the victims' `instanceHitBy`
+  turning to the attacker's instance, 0 of 1,544, by construction -- the record names the credited hit, which is not
+  his; the attacker's own fresh freeze at his window's figure, 3 of the 11 and 5 of the 83, because at the hurt site his
+  freeze is the hit he took (hurt on 76 of the 83 and 5 of the 11); the count's value, 1 on 10 of the 11 and 75 of the
+  83. What separates them is the victim's freeze (the verification's negative lens and its judge, `verify/neg/`,
+  `verify/judge/``check.mjs`, `decomp.mjs`, `decomp.txt`): `ftColl_80076640` sets a victim's freeze from the frame's
+  largest whole damage (x183C), so a fresh freeze no single hit of her damage gives, but a smaller whole damage does, is
+  two hits (read both ways and electric, the crouch as `post.crouchedAtHit` has it). With the attacker's hitbox out at
+  the collisions, or at the shot site, and no other fighter's write or item gone beside her to explain the second hit --
+  a shielder's unhurt freeze no landing (2425 f1298) -- it admits the eight roots, none of the 83 and 33 that move
+  nothing. The damage split agrees: 68 of the 83 are the credited hit alone, and every readable admitted push on a free
+  victim, 5 of the 11 and 12 of the 33, is an exact sum of the credited hit and the attacker's, none the credited hit
+  alone. A clause for a holder whose held fighter is frozen is left out: of its 36 admissions, 4 are the striker's
+  figure alone. Chosen after the labels were seen; the damage split, not the labels, decides the clause. To be built
+  next, off by default until its own net says otherwise.
+- *Not reached by either, read and not built*: 2194 f1611, a laser's push where the Fox's field could not write (x2094
+  held P0, in hitstun) and the shot block keys its search by the field's move, 15, not the laser's 18; 2214 f6190, a
+  needle that landed and stays listed, state 0 to 4, which `shotGoneBeside`'s present test passes over; 2194 f1380, 2381
+  f371 and 2817 f10100, the probe's own sums of two hits (P3's shape), which no push can mend.
+- *Kept*: the game's reading, every moved answer right and every graded later hit fitting it.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
