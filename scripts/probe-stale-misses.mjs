@@ -61,17 +61,21 @@ const dir = fc.cacheDir(path.join(here, ".."));
 const staleMoves = createStaleMoves(resolveAttacker);
 
 const SMASH_MOVE_IDS = [10, 11, 12];
-// The specials whose hitbox's damage the game writes as they run, so that the window's figure is not what lands, read as
-// the resolver's exact damage reads them (computedSpecialDamages in src/resolveAttacker.mjs at 6498afa, its figures read
-// off the disc by scripts/read-fighter-attributes.mjs): the hit is asked at every figure the hitbox can carry. Donkey
-// Kong's Giant Punch, its base and 2 a swing up to 10 swings (ext_attr +0x2C, +0x30); Marth's Shield Breaker short of a
-// full charge, 7 and 5 a step, four steps (+0x0, +0x4, +0x8; ftmarsspecialn.c rewrites the release's hitboxes by
-// ftColl_8007ABD0); Jigglypuff's Rollout, trunc(3 x (2 + its speed)), its speed read on the hit's frame and the one
-// before (+0x80, +0x84); Luigi's Green Missile in flight, a whole 5 + 0.2333 a charge frame, 5 to 26. And one the
-// resolver does not read: Roy's Flare Blade short of a full charge, 6 and 5 a step, seven steps -- Marth's function
-// (Roy's motion state table, ftemblem.c, is Marth's callbacks entry for entry; CHARGE_RELEASE_STATES in
-// src/framedata.mjs), his ext_attr +0x0, +0x4 and +0x8 read off PlFe.dat at Marth's offsets by a scratch copy of
-// scripts/read-fighter-attributes.mjs (.cache/debug/stale-residue/read-roy.mjs, 11 Nov 2026), which does not print them.
+// The specials whose hitbox's damage the game writes as they run, so that the window's figure is not what lands, read
+// as the resolver's exact damage reads them (computedSpecialDamages in src/resolveAttacker.mjs at 6498afa, its figures
+// read off the disc by scripts/read-fighter-attributes.mjs): the hit is asked at every figure the hitbox can carry.
+// Donkey Kong's Giant Punch, its base and 2 a swing up to 10 swings (ext_attr +0x2C, +0x30); Marth's Shield Breaker
+// short of a full charge, 7 and 5 a step, four steps (+0x0, +0x4, +0x8; ftmarsspecialn.c rewrites the release's
+// hitboxes by ftColl_8007ABD0); Jigglypuff's Rollout, trunc(3 x (2 + its speed)), its speed read on the hit's frame and
+// the one before (+0x80, +0x84); Luigi's Green Missile in flight, a whole 5 + 0.2333 a charge frame, 5 to 26; and since
+// 11 Nov 2026 Yoshi's Egg Roll, (s32)(3 x (1.5 + |speed|)), at least 1, in its two rolling loops, where the frame
+// before was one of them -- its own Anim writes it, before the frame's collisions (computedSpecialDamages'
+// EGG_ROLL_STATES; OUTSTANDING.md 7a, "Yoshi's Egg Roll in the computed specials -- built"). And one the resolver does
+// not read: Roy's Flare Blade short of a full charge, 6 and 5 a step, seven steps -- Marth's function (Roy's motion
+// state table, ftemblem.c, is Marth's callbacks entry for entry; CHARGE_RELEASE_STATES in src/framedata.mjs), his
+// ext_attr +0x0, +0x4 and +0x8 read off PlFe.dat at Marth's offsets by a scratch copy of
+// scripts/read-fighter-attributes.mjs (.cache/debug/stale-residue/read-roy.mjs, 11 Nov 2026), which does not print
+// them.
 // ~~Not read here, nor by the resolver: Luigi's Cyclone landed or lifted into the other state keeps that state's
 // hitboxes (ftluigispeciallw.c at doldecomp 2f8eab8: both transitions pass Ft_MF_SkipHit with Ft_MF_UpdateCmd), which
 // src/framedata.mjs's ENTRY_CARRIED_HITBOX_STATES does not hold, so its hits at the other state's figure stay misses
@@ -88,6 +92,11 @@ const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 3
 const GREEN_MISSILE_DAMAGES = [...new Set([...Array(92).keys()].map((n) => Math.trunc(Math.fround(5 + Math.fround(n * Math.fround(0.23333333432674408))))))];
 function runtimeFigures(who, state, moveId, D, posts) {
   if (who === "Luigi" && (state === 351 || state === 352) && D === 10) return GREEN_MISSILE_DAMAGES;
+  // Yoshi's Egg Roll, as the resolver reads it since 11 Nov 2026 (computedSpecialDamages' EGG_ROLL_STATES).
+  if (who === "Yoshi" && (state === 357 || state === 362) && process.env.SDS_NO_EGG_ROLL !== "1" && (posts[1]?.actionStateId === 357 || posts[1]?.actionStateId === 362)) {
+    const speed = (post) => Math.abs((post?.selfInducedSpeeds?.groundX || post?.selfInducedSpeeds?.airX) ?? 0);
+    return [...new Set(posts.filter(Boolean).map((post) => Math.max(1, Math.trunc(Math.fround(3 * Math.fround(1.5 + speed(post)))))))];
+  }
   if (moveId !== 18) return null;
   if (who === "Donkey Kong") return [...Array(11).keys()].map((n) => D + 2 * n);
   if (who === "Marth" && D === 7) return [7, 12, 17, 22];

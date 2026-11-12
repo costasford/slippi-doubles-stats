@@ -16,7 +16,8 @@
 //     swings, +30 damage a swing: ftDk_SpecialN_Anim), Marth's Shield Breaker (+0 charge steps, +4 base, +8 a step:
 //     ftmarsspecialn.c's inlineA0), Roy's Flare Blade at the same three offsets (Marth's function: Roy's motion state
 //     table, ftemblem.c, is Marth's callbacks entry for entry) and Jigglypuff's Rollout (+80 and +84, damage = x84 x
-//     (x80 + |speed|), and +CC, the speed below which it has no hitbox).
+//     (x80 + |speed|), and +CC, the speed below which it has no hitbox); and Yoshi's Egg Roll (+C0 and +C4, damage =
+//     (s32)(xC4 x (xC0 + |speed|)): ftYs_SpecialAirSLoop_0_Anim and _3_Anim, ftyoshispecials.c at doldecomp 2f8eab8).
 //   - Peach's turnip: article 1 of her ftData's x48_items (ftpeach.c at 79b13a3 loads it as
 //     It_Kind_Peach_Turnip), whose special attributes (Article+0x4) are itPeachTurnipAttributes
 //     (it/itCharItems.h at 79b13a3): a lifetime, a count of faces (8), and for each face its odds of
@@ -170,6 +171,10 @@ console.log(`  Marth's Shield Breaker      +0 charge steps ${ms.a.i32(ms.ext + 0
 {
   const fe = by("Roy");
   console.log(`  Roy's Flare Blade          +0 charge steps ${fe.a.i32(fe.ext + 0x0)}, +4 base ${fe.a.i32(fe.ext + 0x4)}, +8 a step ${fe.a.i32(fe.ext + 0x8)} (Marth's offsets)`);
+}
+{
+  const ys = by("Yoshi");
+  console.log(`  Yoshi's Egg Roll           +C0 ${ys.a.f32(ys.ext + 0xc0)}, +C4 ${ys.a.f32(ys.ext + 0xc4)}: damage = (s32)(xC4 x (xC0 + |speed|)), at least 1`);
 }
 console.log(`  Jigglypuff's Rollout        +80 ${pr.a.f32(pr.ext + 0x80)}, +84 ${pr.a.f32(pr.ext + 0x84)}: damage = trunc(x84 x (x80 + |speed|)); +CC ${pr.a.f32(pr.ext + 0xcc)}, no hitbox below it`);
 // The Blaster's shot speed, x14_FOX_BLASTER_VEL (ftFox/types.h at 79b13a3), which a shot fired from a throw is made

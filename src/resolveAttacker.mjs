@@ -12701,12 +12701,31 @@ const GROUND_FRICTION = groundFrictionData.friction;
 // Blade misses (second set walk 233 f66 and f1851, 11 at the table's factor where the window has 6). Over the 18 Roy
 // games no answer, entry or KO moved; kept, the game's reading (OUTSTANDING.md 7a, "Roy's Flare Blade in the computed
 // specials -- built").
+// And Yoshi's Egg Roll since (11 Nov 2026, the merge session's queue; SDS_NO_EGG_ROLL=1 leaves it out): its two rolling
+// loops, SpecialAirSLoop_0 (357) and SpecialAirSLoop_3 (362), rewrite hitbox 0 every frame through ftColl_8007ABD0 as
+// (s32)(xC4 x (xC0 + |speed|)), at least 1, the speed self_vel.x in the air and gr_vel on the ground
+// (ftYs_SpecialAirSLoop_0_Anim and ftYs_SpecialAirSLoop_3_Anim, ft/kinds/ftYoshi/ftyoshispecials.c at doldecomp
+// 2f8eab8; the states off ftyoshi.c's motion state table). xC0 1.5 and xC4 3 off PlYs.dat's ext_attr by
+// scripts/read-fighter-attributes.mjs. Read as the Rollout is read: the speed on the frame and the one before, the
+// ground's where it is set and the air's otherwise. Read on the stale probe's one Egg Roll miss (second set walk 236
+// f1234, an 11 where the window has 4, |speed| 2.29: OUTSTANDING.md 7a, "The stale table's own residue, classified",
+// P6).
+const EGG_ROLL_STATES = [357, 362];
 const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
 const GREEN_MISSILE_FLIGHT = 351;
 const GREEN_MISSILE_END = 352; // the state its own hit puts Luigi in (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1)
 const GREEN_MISSILE_DAMAGES = [...new Set([...Array(92).keys()].map((n) => Math.trunc(Math.fround(5 + Math.fround(n * Math.fround(0.23333333432674408))))))];
 function computedSpecialDamages(box, ctx) {
   if (process.env.SDS_NO_MISSILE_FLIGHT !== "1" && ctx.attackerName === "Luigi" && (ctx.state === GREEN_MISSILE_FLIGHT || (process.env.SDS_NO_HIT_STATE !== "1" && ctx.state === GREEN_MISSILE_END)) && box.damage === 10) return GREEN_MISSILE_DAMAGES;
+  if (process.env.SDS_NO_EGG_ROLL !== "1" && ctx.attackerName === "Yoshi" && EGG_ROLL_STATES.includes(ctx.state)) {
+    // Only where a writer ran this frame: the rewrite is the loop state's own Anim, which runs before the frame's
+    // collisions in the state of the frame before (Fighter_procAnim); entered from another state on the hit's frame,
+    // the hitbox keeps what it had (main walk 2775 f3362 and f3500, the script's 4 at the table's factor).
+    const earlier = ctx.attackerPosts.filter(Boolean).sort((a, b) => (a.frame ?? 0) - (b.frame ?? 0))[0];
+    if (!EGG_ROLL_STATES.includes(earlier?.actionStateId)) return [];
+    const speed = (post) => Math.abs((post?.selfInducedSpeeds?.groundX || post?.selfInducedSpeeds?.airX) ?? 0);
+    return [...new Set(ctx.attackerPosts.map((post) => Math.max(1, Math.trunc(Math.fround(3 * Math.fround(1.5 + speed(post)))))))];
+  }
   if (moveIdOf(ctx.attackerName, ctx.state) !== 18) return [];
   if (ctx.attackerName === "Donkey Kong") return [...Array(11).keys()].map((n) => (box.damage ?? 0) + 2 * n);
   if (ctx.attackerName === "Marth" && box.damage === 7) return [7, 12, 17, 22];

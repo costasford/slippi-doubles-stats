@@ -271,6 +271,11 @@
 > *And Roy's Flare Blade since (11 Nov 2026; 7a, "Roy's Flare Blade in the computed specials — built"): its part-charged
 > figures in `computedSpecialDamages`, 6 + 5k off PlFe.dat (`SDS_NO_ROY_FLARE_BLADE=1`); over the 18 Roy games no
 > answer, entry or KO moved.*
+>
+> *And Yoshi's Egg Roll since (11 Nov 2026; 7a, "Yoshi's Egg Roll in the computed specials — built"): its computed
+> figure in `computedSpecialDamages` and the stale probe, (s32)(3 × (1.5 + |speed|)) off PlYs.dat, where a rolling
+> loop's own Anim ran (`SDS_NO_EGG_ROLL=1`); over the 81 Yoshi games no answer, entry or KO moved, the probe's P6 row
+> mended.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20993,7 +20998,7 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
   - **P5, 2**: caught and struck on one frame, which the probe's held filter cannot see.
   - **P6, 1**: Yoshi's Egg Roll, computed as it runs, (int)(xC4 × (xC0 + |speed|)), 3 and 1.5 off PlYs.dat
     (ftyoshispecials.c at 2f8eab8, read by a scratch copy of the attribute reader). `computedSpecialDamages` lacks it:
-    (c), a resolver gap.
+    (c), a resolver gap. *(Built since, 11 Nov 2026: 7a, "Yoshi's Egg Roll in the computed specials — built".)*
 - *Found beside, read and not built.* The Giant Punch's figure is not `computedSpecialDamages`' box + 2n.
   `ftDk_SpecialN_Anim` caches the 12 the script makes on frame 17, an s32 of its staled float, and writes that plus 2 a
   swing (ftdonkeyspecialn.c at 2f8eab8). Measured on the 4 hits: swings 3, 4, 3 and 7 give every one. The resolver's set
@@ -21161,6 +21166,29 @@ switch, netted the same way, with the disc read recorded with its offsets").
   reads Roy's figures itself since the item "The stale probe reads the specials whose damage is written as they run".
   `computedSpecialDamages` feeds the launch rules and the phantom fits only, and no Roy hit here turns on it.
 - *Kept at no measured change*, as the merge session's rule has it where two measure equal: the game's reading.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**Yoshi's Egg Roll in the computed specials — built** (11 Nov 2026, the merge session's queue: "Yoshi's Egg Roll in
+computedSpecialDamages, the computed (int)(3 × (1.5 + |speed|)), with its source"). The classification's P6.
+- *The reading.* The Egg Roll's two rolling loops, `SpecialAirSLoop_0` (357) and `SpecialAirSLoop_3` (362), rewrite
+  hitbox 0 every frame through `ftColl_8007ABD0` as (s32)(xC4 × (xC0 + |speed|)), at least 1. The speed is `self_vel.x`
+  in the air and `gr_vel` on the ground (`ftYs_SpecialAirSLoop_0_Anim` and `_3_Anim`, ft/kinds/ftYoshi/ftyoshispecials.c
+  at doldecomp 2f8eab8; the states off ftyoshi.c's motion state table). xC0 is 1.5 and xC4 is 3 off PlYs.dat's ext_attr;
+  `scripts/read-fighter-attributes.mjs` prints them now. The disc's window, 4 over the loop, is the script's.
+- *The change* (`computedSpecialDamages`, `SDS_NO_EGG_ROLL=1` leaving it out; and the stale probe's figures, as the
+  resolver reads them). The figure is offered in those two states only where the frame before was one of them, the speed
+  read on the frame and the one before, as the Rollout's is. As first built it was offered in the two states whatever
+  came before. Over the 81 Yoshi games it mended the probe's P6 row (second set walk 236 f1234, an 11) and made two
+  misses: main walk 2775 f3362 and f3500, each on the frame the Yoshi entered 357 from 358. They dealt the script's 4 at
+  the table's factor. The rewrite is the loop's own `Anim`, which runs in the frame before's state, ahead of the frame's
+  collisions (`Fighter_procAnim`), and 358's writes nothing, so the hitbox kept what it had.
+- *Netted* (`.cache/debug/egg-roll/run-all.sh`), over every four-player Yoshi game: 79 of the main collection, 5 of them
+  native-record, and 2 of the second set. Every answer was re-scored with the switch off and on, and none changed: 787
+  by the native record, 11,982 by the sidecar record, 11,593 and 467 off the gate by `lastHitBy`, 347 in the second set.
+  The entries and KOs are the same both sides (4 wrong, 976 KOs). The probe over the 7 native-record games went from 571
+  at the table's factor and 1 with no factor to 572 and none: the P6 row mended, nothing made.
+- *Kept*: the game's reading, mending the probe's one row at no other change.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
