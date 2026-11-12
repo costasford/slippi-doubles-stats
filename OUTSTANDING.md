@@ -21211,6 +21211,16 @@ computedSpecialDamages, the computed (int)(3 × (1.5 + |speed|)), with its sourc
   The entries and KOs are the same both sides (4 wrong, 976 KOs). The probe over the 7 native-record games went from 571
   at the table's factor and 1 with no factor to 572 and none: the P6 row mended, nothing made.
 - *Kept*: the game's reading, mending the probe's one row at no other change.
+- *Its speed read by the state since* (11 Nov 2026, the merge session's note: "The decomp picks by grounded or airborne
+  ... not by whichever is nonzero"). As built the speed was the ground's where not 0, else the air's. Over the 81 Yoshi
+  games, by the replay's own `isAirborne` (slippi-js, `.cache/debug/egg-roll/speed-census.mjs` and `signal-census.mjs`):
+  362 is airborne and 357 grounded on every one of 1,732 reads, each rolling frame read as the frame and as the frame
+  before. The ground speed stands stale in the air on 78 of them, and the first reading gave 8 on 62 where the game's
+  `self_vel.x` gives 9. So the speed is now `airX` in 362 and `groundX` in 357, in `computedSpecialDamages` and the
+  stale probe. Netted on the same 81 games as the first build was, `SDS_NO_EGG_ROLL=1` against the new reading
+  (`.cache/debug/egg-roll/run-all.sh`, its answers in `rs/`): no answer changed (787, 11,982, 11,593, 467 and 347), as
+  none had against the first, so none moved between the two readings; the entries and KOs the same, the probe 572 at the
+  table's factor with none missed, as before. Kept, as the game's reading.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
