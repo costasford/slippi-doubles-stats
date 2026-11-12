@@ -1722,6 +1722,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
   // order nothing moves, none of the 217 changed answers being its alone, as batch W measured; its measure is the walked
   // container above (.cache/debug/build4-W/); made the default.
   const recordsByFrame = () => process.env.SDS_NO_STALE_RECORDS_BY_FRAME !== "1";
+  // A phantom's half on a grounded fighter read off the frame before's lastHitBy (the broken-hit gate in landHits).
+  const groundedHalf = () => process.env.SDS_NO_GROUNDED_HALF !== "1";
 
   function resetTable(game, p, j) {
     const table = game.tables.get(p);
@@ -2058,13 +2060,51 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             const someoneFroze = game.playerIndices.some((p) => p !== v && frozeFresh(p));
             const someoneFiring = game.playerIndices.some((p) => p !== v && firing(p));
             if (group !== "players" || !(freshFreeze || someoneFroze || someoneFiring || projectileOf(null))) {
-              note("broken, no sign of a hit");
-              continue;
-            }
-            attacker = resolveBroken?.(frame, v, game.playerIndices, game.characterByIndex, frames, j)?.index ?? null;
-            if (attacker === null || attacker === v) {
-              note("broken, unresolved");
-              continue;
+              // A phantom's half on a grounded fighter (grounded-half; on by default, SDS_NO_GROUNDED_HALF=1 turns it
+              // off): the half lands as the tip's freeze runs out through ftColl_8007BE3C, which pushes and writes no
+              // record, and Fighter_procCollResolve's no-knockback branch then runs ftCommon_800804FC, which sets a
+              // grounded fighter's lastHitBy to 6 (ft/fighter.c, ft/ftcoll.c, ft/ftcommon.c at doldecomp 2f8eab8) -- so
+              // where an airborne victim's lastHitBy stands at the tipper and the phantom branch below reads it, a
+              // grounded one's reads nobody and this gate dropped the push. Read here as the airborne half reads: the
+              // tipper is the frame before's lastHitBy, where the victim's freeze runs out with no fresh one and the
+              // frame's names no player; the phantom branch then takes him, and Nana by the victim's x221F_b5, which
+              // ftCommon_800804FC leaves alone. Only frames this gate drops are read so: the 52 of the shape that
+              // resolveBroken reaches stay as they were, so nothing pushes twice. OUTSTANDING.md 7a, "The stale table's
+              // own residue, classified -- read, not built", G1 (169 of the probe's 423 misses at 6498afa; on its 78
+              // pushes the tip names the tipper, the half lands its freeze on, lastHitBy 6 on its frame, the victim
+              // grounded, 78 of 78), and its sizing (748 frames this gate dropped in 689 of the 5,620 games with a
+              // record; on the 496 where the tipper's lastAttackLanded turns, it turns to the move this pushes on every
+              // one). Measured as built (OUTSTANDING.md 7a, "The grounded phantom half pushed -- built"): 704 bookings
+              // in 651 of the 5,654 four-player games, 694 wrong to right by the record and none right to wrong; the
+              // probe over the native-record games it moves, 168 misses mended and none made; arms gh0 and gh1 over
+              // every set, every answer right either way, those that moved moving to exact damage, the same player each
+              // (266 main, 64 second set, 768 sidecars, 759 and 9 off the gate the older replays by lastHitBy -- the
+              // sidecars and the older replays the same games under two truths); the entries and the KOs as they were.
+              // Graded apart by a measurement hook since removed (the merge session's order: SDS_GROUNDED_HALF_PART,
+              // the tipper's field turning on the frame, standing, or an item of his beside as the phantom branch's
+              // tipItemBeside reads one): over the 184 native-record games the trace moved, the turned halves mend 143
+              // of the probe's misses and make none, the standing ones 25 and none, the item ones neither -- no class
+              // worth splitting off.
+              const tipper =
+                groundedHalf() &&
+                !freshFreeze &&
+                (before.hitlagRemaining ?? 0) > 0 &&
+                !game.playerIndices.includes(raw) &&
+                game.playerIndices.includes(before.lastHitBy) &&
+                !(before.lastHitBy === v && group === "players")
+                  ? before.lastHitBy
+                  : null;
+              if (tipper === null) {
+                note("broken, no sign of a hit");
+                continue;
+              }
+              attacker = tipper;
+            } else {
+              attacker = resolveBroken?.(frame, v, game.playerIndices, game.characterByIndex, frames, j)?.index ?? null;
+              if (attacker === null || attacker === v) {
+                note("broken, unresolved");
+                continue;
+              }
             }
           }
           let attackerFroze = frozeFresh(attacker);
