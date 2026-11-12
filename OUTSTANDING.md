@@ -316,6 +316,14 @@
 > staled by its maker's move and instance in its reflector's queue, as `plStale_UpdateStaleMovesFromItem` pushes it, the
 > maker read by his firing (`SDS_NO_REFLECTED_BIRTH_SPAWN=1`); the page still names it by its reflector, its bookings
 > kept apart; I1's 13 rows mended, none broken, every moved answer right.*
+>
+> *And the stale probe since (12 Nov 2026; 7a, "The probe grades two hits by the victim's freeze — built"): a hit no
+> single factor gives, its victim frozen as two hits, graded against both, the credited share at the table's factor
+> (`SDS_NO_PROBE_TWO_HIT=1`); over every native game 21 no-factor hits now fit, 19 of P3's 29, and no miss moved.*
+>
+> *And the stale table's residue refreshed since (12 Nov 2026; 7a, "The stale table's residue, refreshed on fc3f94c —
+> read"): of 6498afa's 423 rows 90 stand and 333 are mended, by eight builds; nothing newly visible. The largest
+> families now: I2 12, P3 10, F3 8, I5 7, I1 6, R1 6.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20934,7 +20942,8 @@ collections, on 6498afa. Keep the full miss list. 2. Classify every miss the way
 or no factor. Then by mechanism: a push missed, a push the game didn't make, a wrong instance, a wrong move, an item,
 Ice Climbers, or other ... Join it to every earlier read ... 3. Commit the classification record-only, with table.md and
 the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows and its readings:
-`.cache/debug/stale-residue/table.md`.
+`.cache/debug/stale-residue/table.md`. *(Refreshed on fc3f94c, 12 Nov 2026: 90 of the 423 rows stand, 333 mended by
+eight builds, none newly visible; 7a, "The stale table's residue, refreshed on fc3f94c — read".)*
 - *The miss list.* `.cache/debug/stale-residue/psm-list.mjs`, a copy of the probe listing every miss, no-factor hits
   too, as JSONL. It ran over every native-record game of both collections at 6498afa (1,500 games; `run-list.sh` into
   `list/`). It read 110,450 hits; 110,028 are at the table's factor, 188 too stale, 97 too fresh, and 137 have no factor
@@ -21058,7 +21067,9 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
   - **P2, 48**: Luigi's Cyclone carried between 357 and 358, which nothing in src reads *(read since, 11 Nov 2026: 7a,
     "Luigi's Cyclone carried, read per window — built")* (the item above; the merge session's order 4).
   - **P3, 29**: two hits summed, a shot or item beside the attacker's hit; the probe has no freeze test (CLAUDE.md, "Two
-    hits on one frame show in the freeze").
+    hits on one frame show in the freeze"). *(Read since by the probe, 12 Nov 2026: 19 of the 29 graded as the table's
+    share, the other hit summed; eight the freeze cannot decide; s95 f11344 three hits, unread; s147 f1774 two hits with
+    no share at the table's factor. 7a, "The probe grades two hits by the victim's freeze — built".)*
   - **P4, 2**: Link's down aerial re-made at 8, which exact damage reads (`dairRearm`).
   - **P5, 2**: caught and struck on one frame, which the probe's held filter cannot see.
   - **P6, 1**: Yoshi's Egg Roll, computed as it runs, (int)(xC4 × (xC0 + |speed|)), 3 and 1.5 off PlYs.dat
@@ -21631,6 +21642,139 @@ approval: "the maker's (move, instance) into the reflector's queue, the owner st
 - *Kept*: the game's reading, every moved answer right, I1's 13 rows mended and none broken, the page unchanged.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
+
+**The probe grades two hits by the victim's freeze — built** (12 Nov 2026, the merge session's order: "Teach
+scripts/probe-stale-misses.mjs the victim's two-hit freeze, the same reading B'' uses (ftColl_80076640, the largest
+whole damage). A hit whose damage is the sum of the credited hit and another should be graded against both. Script only,
+with before and after counts").
+- *The reading.* The game freezes a victim by the frame's largest whole damage (`ftColl_80076640`'s x183C_applied), so a
+  fresh freeze no single hit of her damage gives, but a smaller whole damage does, is two hits -- B'''s `frozenAsTwo`
+  (7a, "S2's roots read by the victim's two-hit freeze — built"), here in the probe, read both ways, plain or electric,
+  the crouch as `post.crouchedAtHit` has it.
+- *Built* (`probeTwoHit`, `shareFitsAt`; `SDS_NO_PROBE_TWO_HIT=1` restores the probe as it was): where no single factor
+  gives a hit's damage and the victim froze as two, the hit is graded against both -- the credited window's figure A at
+  the table's factor, and the rest B a whole hit (1 to 30) at a stale factor, the larger whole part of A and B giving
+  her freeze. A fitting at the table's factor counts the hit as one the table gives, on a line of its own; otherwise the
+  hit is two hits unread, never a miss: with the second hit unnamed, some share fits at most factors where A at the
+  table's does not (as first built it called two hits misses, main walk 2127 f3312 by 28 factors and second-set 147
+  f1774 by 6). The agreeing path is loose in the same way -- B is a whole hit at any stale factor -- and is kept because
+  over every native game the 21 hits it admits are each a sum the classification read by hand.
+- *Counted* (`.cache/debug/probe-two-hit/`: `run-full.sh`, the listing copy off and on over every native-record game of
+  both collections, on fc3f94c; `off/`, `on/`). Of 110,450 hits read: at the table's factor 110,340 to 110,361, the 21
+  two hits summed whose credited share the table's factor gives; too stale 53 and too fresh 20 both ways; no factor 37
+  to 13, and 3 two hits unread (second-set 95 f11344, three hits -- a down aerial and two up-throw shots -- that a
+  two-part split does not hold; 2127 f3312; second-set 147 f1774). Hit by hit, those 21 moved from no factor to agreeing
+  and nothing else moved. They are 19 of P3's 29 and two of S2's "probe's own sums", 2194 f1380 and 2817 f10100. P3's
+  other eight stay no factor: in each the larger part and the sum give the same freeze, so the freeze cannot say the hit
+  was two.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The stale table's residue, refreshed on fc3f94c — read** (12 Nov 2026, the merge session's order: "Refresh the residue
+ledger on fc3f94c: the uncapped probe over every native-record game, both collections, every miss re-classified against
+the 27 families. Report the new table, family by family, with what's left and what's newly visible, as a record-only
+commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `now.json`, `gone.json`,
+`gone-status.json`, `make-table.mjs`, `table.md`).
+- *The miss list.* The probe's listing copy at a1889f9 (`.cache/debug/s1-lookahead/psm.mjs`, made by `make-psm.cjs`)
+  over every native-record game of both collections on fc3f94c's src, the "on" arm of the item above
+  (`.cache/debug/probe-two-hit/on/`). Of 110,450 hits read, 110,361 are at the table's factor, 53 too stale, 20 too
+  fresh, 13 no factor and 3 two hits unread: 89 misses. With main walk 596 f7763, F2's row, an older game added by hand
+  that the probe does not read, they make 90 rows, against 6498afa's 423.
+- *Matched* to 6498afa's classified rows (7a, "The stale table's own residue, classified — read, not built") by set,
+  walk, frame and victim (`match.mjs`). Every one of the 89 is among the 423: **nothing is newly visible**. 333 of the
+  423 are gone, each at the table's factor in the listing now (`gone-status.json`); the probe's own count at the table's
+  factor went 110,028 to 110,361, the same 333, so no hit outside the residue moved into or out of agreement. One
+  persisting row changed direction: second-set 104 f6087 (R1), no factor at 6498afa and too stale since the probe read
+  the computed specials (the item "The stale probe reads the specials whose damage is written as they run — built").
+  Each row keeps the family it was classified in; none was re-read here, so a row's family is 6498afa's reading of it,
+  not a fresh one.
+- *By family, largest now first* (main walks unless s, the second set; "by" the builds that mended the gone rows, each
+  as its own 7a section records them):
+
+  | id | mechanism | at 6498afa | now | mended | by |
+  |---|---|---|---|---|---|
+  | I2 | an item | 12 | 12 (9 stale, 3 fresh) | 0 |  |
+  | P3 | the probe's own | 29 | 10 (8 no factor, 2 two hits unread) | 19 | a1889f9, the probe's two hits |
+  | F3 | a push not made | 8 | 8 fresh | 0 |  |
+  | I5 | an item | 7 | 7 stale | 0 |  |
+  | I1 | an item | 19 | 6 stale | 13 | df9886b, reflected at birth |
+  | R1 | a push missed | 6 | 6 stale | 0 |  |
+  | F1 | a push not made | 5 | 5 (2 stale, 3 fresh) | 0 |  |
+  | G2 | a push missed | 5 | 5 stale | 0 |  |
+  | S3 | an item | 4 | 4 stale | 0 |  |
+  | V1 | a push missed | 4 | 4 stale | 0 |  |
+  | S2 | a push missed | 19 | 3 (2 stale, 1 no factor) | 16 | e61dda4, B'', 14; a1889f9, the probe's two hits, 2 |
+  | I4 | an item | 3 | 3 stale | 0 |  |
+  | I3 | an item | 2 | 2 fresh | 0 |  |
+  | I6 | an item | 2 | 2 fresh | 0 |  |
+  | P4 | the probe's own | 2 | 2 no factor | 0 |  |
+  | P5 | the probe's own | 2 | 2 no factor | 0 |  |
+  | R2 | a push missed | 2 | 2 stale | 0 |  |
+  | W1 | a wrong instance | 2 | 2 stale | 0 |  |
+  | G1 | a push missed | 169 | 1 two hits unread | 168 | e58934f, the grounded half |
+  | C1 | Ice Climbers | 1 | 1 fresh | 0 |  |
+  | F2 | a push not made | 1 | 1 fresh | 0 |  |
+  | S4 | an item | 1 | 1 stale | 0 |  |
+  | V2 | a push missed | 1 | 1 fresh | 0 |  |
+  | P1 | the probe's own | 50 | 0 | 50 | 5e4325d, the probe's computed specials |
+  | P2 | the probe's own | 48 | 0 | 48 | db2bdd7, the Cyclone carried |
+  | S1 | a push missed | 18 | 0 | 18 | d6eabb5, the look-ahead, 13; e61dda4, B'', walk 2771's 5 |
+  | P6 | the probe's own | 1 | 0 | 1 | f8703fe, the Egg Roll |
+
+- *By mechanism and direction*, the probe's direction now, F2's row its own of 6498afa:
+
+  | mechanism | too stale | too fresh | no factor | two hits unread | now | at 6498afa |
+  |---|---|---|---|---|---|---|
+  | a push missed | 19 | 1 | 1 | 1 | 22 | 224 |
+  | a push not made | 2 | 12 | 0 | 0 | 14 | 14 |
+  | a wrong instance | 2 | 0 | 0 | 0 | 2 | 2 |
+  | an item | 30 | 7 | 0 | 0 | 37 | 50 |
+  | Ice Climbers | 0 | 1 | 0 | 0 | 1 | 1 |
+  | the probe's own | 0 | 0 | 12 | 2 | 14 | 132 |
+  | all | 53 | 21 | 13 | 3 | 90 | 423 |
+
+- *What is left, row by row* (as the probe reads each now):
+  - **I2, 12**: 2214 f12591 stale, 2434 f5357 fresh, 2434 f5365 fresh, 2434 f5675 stale, 2434 f5681 stale, 2434 f5877
+    stale, 2434 f6214 fresh, 2584 f3640 stale, 2613 f1406 stale, 2613 f1468 stale, 2613 f1760 stale, s208 f8459 stale.
+  - **P3, 10**: 1792 f6597 no factor, 2017 f8840 no factor, 2200 f8215 no factor, 2468 f7193 no factor, 2570 f1780 no
+    factor, s95 f11344 two hits unread, s124 f5505 no factor, s145 f5034 no factor, s147 f1774 two hits unread, s165
+    f962 no factor.
+  - **F3, 8**: 2055 f10411 fresh, 2055 f10539 fresh, 2055 f11172 fresh, 2055 f11600 fresh, 2214 f8639 fresh, s311 f9574
+    fresh, s311 f9661 fresh, s311 f9732 fresh.
+  - **I5, 7**: 2008 f4880 stale, 2322 f8643 stale, 2322 f8823 stale, 2322 f8833 stale, 2381 f4408 stale, 2839 f9441
+    stale, 2839 f9642 stale.
+  - **I1, 6**: 2599 f434 stale, 2599 f511 stale, 2599 f604 stale, 2599 f893 stale, 2599 f903 stale, 2599 f1081 stale.
+  - **R1, 6**: 2370 f9356 stale, 2370 f9370 stale, 2528 f1059 stale, s74 f6971 stale, s74 f7337 stale, s104 f6087 stale.
+  - **F1, 5**: 1827 f724 fresh, 1827 f901 stale, 1827 f1113 stale, 1827 f1206 fresh, 1913 f8296 fresh.
+  - **G2, 5**: s51 f346 stale, s51 f636 stale, s51 f1315 stale, s52 f11696 stale, s52 f12238 stale.
+  - **S3, 4**: 1947 f1694 stale, 2276 f4763 stale, 2276 f5481 stale, 2686 f5219 stale.
+  - **V1, 4**: 2252 f4478 stale, 2351 f4076 stale, 2351 f4255 stale, 2351 f4438 stale.
+  - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor.
+  - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale.
+  - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
+  - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
+  - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
+  - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
+  - **R2, 2**: 2790 f1750 stale, 2790 f1756 stale.
+  - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale.
+  - **G1, 1**: 2127 f3312 two hits unread.
+  - **C1, 1**: s276 f4070 fresh.
+  - **F2, 1**: 596 f7763 (by hand, an older game) fresh.
+  - **S4, 1**: 2687 f3690 stale.
+  - **V2, 1**: 2009 f9670 fresh.
+- *Read beside, not built.*
+  - G1's last row, 2127 f3312, a Jigglypuff's move 15 for 18.06, is the one no-factor row of its 169 the grounded half
+    did not mend. The probe now reads its victim's freeze as two hits with no share at the table's factor: two hits
+    unread, the second hit not named. Whether it is a grounded half at all is not read.
+  - S2's three: 2194 f1611 and 2214 f6190, too stale, are the two that S2's note says need two shot readings; 2381 f371,
+    a Jigglypuff's 8.47 with no factor, is one of S2's "probe's own sums", which the probe's two-hit grading does not
+    reach, the listing reading its victim's freeze as one hit's (`twoHit` false).
+  - P3's ten: the eight whose freeze cannot say the hit was two, and second-set 95 f11344 and 147 f1774, two hits unread
+    (the item above).
+  - I1's six are main walk 2599's, two Sheiks firing on the frame of the reflection, read and not built (7a, "A shot
+    reflected at birth staled by its maker — built").
+- *Record only*: nothing in `src/` or `scripts/` changed. Gates: `npm test` 12 of 12; `scripts/regression-test.mjs` 514
+  comparisons, none differing; the web build and its check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
