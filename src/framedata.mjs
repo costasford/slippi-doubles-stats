@@ -1620,6 +1620,8 @@ const entryCarried = (characterName) => (characterName === "Luigi" && process.en
 /**
  * Whether an action state entered straight from `fromState` keeps that state's hitboxes and makes none of its own
  * (ENTRY_CARRIED_HITBOX_STATES): then getMoveHitboxes(fromState) is what is out, carried back through each such entry.
+ * *(The Rollout's; since 11 Nov 2026 the Cyclone's entries carry only the windows already begun, the new state making
+ * its own after, each window's maker read by the resolver's windowRunOf: the merge session's review of db2bdd7.)*
  */
 export function carriesHitboxesFrom(characterName, actionStateId, fromState) {
   return !!entryCarried(characterName)?.[actionStateId]?.includes(fromState);

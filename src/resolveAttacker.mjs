@@ -11484,7 +11484,7 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       // timer's P0; a labelled hit from move timing to exact damage and a flinchless one from the contested signature to
       // exact damage, the same player each -- and none turned wrong or open. Made the default.
       if (process.env.SDS_NO_ROLLOUT_TIP_FIGURE !== "1" && info.name === "Jigglypuff" && ROLLOUT_STATES.includes(past.actionStateId)) {
-        const computed = computedSpecialDamages({ damage: damages[0] }, { attackerName: info.name, state: past.actionStateId, attackerPosts: [frames[start - k]?.players[otherIdx]?.post, frames[start - k - 1]?.players[otherIdx]?.post].filter(Boolean) });
+        const computed = computedSpecialDamages({ damage: damages[0] }, { attackerName: info.name, state: past.actionStateId, attackerPosts: [frames[start - k]?.players[otherIdx]?.post, frames[start - k - 1]?.players[otherIdx]?.post].filter(Boolean), punchFactors: punchFactorsFor(frames, start - k, characterByIndex, otherIdx, info.name, past.actionStateId) });
         if (computed.length) damages = computed;
       }
       const holding = inRange(past.actionStateId, GRABBING_RANGE);
@@ -12711,6 +12711,38 @@ const GROUND_FRICTION = groundFrictionData.friction;
 // f1234, an 11 where the window has 4, |speed| 2.29: OUTSTANDING.md 7a, "The stale table's own residue, classified",
 // P6).
 const EGG_ROLL_STATES = [357, 362];
+// And Donkey Kong's Giant Punch read as the game writes it since (11 Nov 2026, the merge session's queue;
+// SDS_NO_PUNCH_CACHE=1 restores its base and 2 a swing): the two releases short of a stored charge, SpecialN (372) and
+// SpecialAirN (377), whose Anim (ftDk_SpecialN_Anim and ftDk_SpecialAirN_Anim, ft/kinds/ftDonkey/ftdonkeyspecialn.c at
+// doldecomp 2f8eab8) caches hitbox 0's and 1's damage on the first
+// frame they are out -- the damage ftColl_8007ABD0 stored, staled by ft_80089228, into an s32 -- and from then on
+// rewrites both through ftColl_8007ABD0 as that cache plus xC x 2 (ext_attr +0x30, 2 a swing; xC the swings the loop
+// counted). Each script makes its hitboxes on frame 17 and again on 18 (PlDk.dat 322 and 327: a 12 on frame 17, a 10 on
+// 18), so the figure as set, the launch's d, is (s32)(that x f) + 2 x swings, f the move's stale factor as the
+// hitboxes were made, and dealt that x f again: never the frame-18 box's own plus 2 a swing, and odd where the cached
+// figure is (12 x 0.92-0.99 is 11). Measured on the stale probe's four Giant Punch misses (OUTSTANDING.md 7a, "The
+// stale table's own residue, classified", P1; swings 3, 4, 3 and 7). Offered only where the stale factor is known
+// (ctx.punchFactors); the base and 2 a swing otherwise. The two releases off a stored charge, SpecialNFull (373) and
+// SpecialAirNFull (378), entered with xC the stored 10, rewrite nothing (ftDk_SpecialNFull_Anim and
+// ftDk_SpecialAirNFull_Anim): their scripts' own figures land, 30 and 27 on frames 18-21, and are offered alone. As
+// first built the cache was read for them too, a misreading of which functions rewrite, and the stale probe over the 36
+// native-record Donkey Kong games lost four Full hits that land at the script's figure (main walks 1900 f3481, 2042
+// f7322, 2057 f10625; 2055 f1036, a 27 in 373, landing at neither).
+const PUNCH_FIRST_FIGURE = { 372: 12, 377: 12 };
+const PUNCH_FULL_STATES = new Set([373, 378]);
+function punchFigures(state, factors) {
+  const first = PUNCH_FIRST_FIGURE[state];
+  if (process.env.SDS_NO_PUNCH_CACHE === "1" || first == null || !factors?.length) return null;
+  const swings = [...Array(11).keys()];
+  return [...new Set(factors.flatMap((f) => swings.map((n) => Math.trunc(Math.fround(first * f)) + 2 * n)))];
+}
+// The stale factors a Giant Punch's cache was staled by: the move's as the frame stands and before the attack's own
+// first push (the hitboxes made before it landed), off the resolver's own table.
+function punchFactorsFor(frames, frameNumber, characterByIndex, idx, characterName, state) {
+  if (characterName !== "Donkey Kong" || PUNCH_FIRST_FIGURE[state] == null || !frames || frameNumber == null || !characterByIndex) return null;
+  const players = [...characterByIndex.keys()];
+  return [staleMoves.factor(frames, frameNumber, players, characterByIndex, idx, 18), staleMoves.factor(frames, frameNumber, players, characterByIndex, idx, 18, { beforeOwnAttack: true, stateFrame: frameNumber })].filter((f) => f != null);
+}
 const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
 const GREEN_MISSILE_FLIGHT = 351;
 const GREEN_MISSILE_END = 352; // the state its own hit puts Luigi in (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1)
@@ -12727,7 +12759,10 @@ function computedSpecialDamages(box, ctx) {
     return [...new Set(ctx.attackerPosts.map((post) => Math.max(1, Math.trunc(Math.fround(3 * Math.fround(1.5 + speed(post)))))))];
   }
   if (moveIdOf(ctx.attackerName, ctx.state) !== 18) return [];
-  if (ctx.attackerName === "Donkey Kong") return [...Array(11).keys()].map((n) => (box.damage ?? 0) + 2 * n);
+  if (ctx.attackerName === "Donkey Kong") {
+    if (process.env.SDS_NO_PUNCH_CACHE !== "1" && PUNCH_FULL_STATES.has(ctx.state)) return [];
+    return punchFigures(ctx.state, ctx.punchFactors) ?? [...Array(11).keys()].map((n) => (box.damage ?? 0) + 2 * n);
+  }
   if (ctx.attackerName === "Marth" && box.damage === 7) return [7, 12, 17, 22];
   if (ctx.attackerName === "Roy" && box.damage === 6 && process.env.SDS_NO_ROY_FLARE_BLADE !== "1") return [6, 11, 16, 21, 26, 31, 36];
   if (ctx.attackerName === "Jigglypuff" && ROLLOUT_STATES.includes(ctx.state)) {
@@ -12833,7 +12868,8 @@ function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, 
   const vBefore = frames && frameNumber != null ? frames[frameNumber - 2]?.players?.[victimIndex]?.post : null;
   const victimCharging = !!vWas && !!vBefore && vBefore.actionStateId === vWas.actionStateId && vBefore.actionStateCounter === vWas.actionStateCounter && !!getSmashCharge(victimName, vWas.actionStateId);
   const friction = GROUND_FRICTION[victimName] ?? GROUND_FRICTION[groundFrictionData.aliases?.[victimName]] ?? null;
-  return { attackerName, state, charge, victimCharging, friction, attackerPosts: [was, now] };
+  const punchFactors = group === "players" ? punchFactorsFor(frames, frameNumber, characterByIndex, candidateIdx, attackerName, state) : null;
+  return { attackerName, state, charge, victimCharging, friction, attackerPosts: [was, now], punchFactors };
 }
 // ctx.caught: a victim caught on the frame by a grab and struck held (resolveViaCaughtAndStruck) -- the hit resolved in
 // CapturePulled, not a crouch, and the damage dealt was halved, which the stale floor below reads unhalved.
