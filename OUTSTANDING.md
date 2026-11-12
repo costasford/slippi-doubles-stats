@@ -251,6 +251,12 @@
 > built"): uncharged to fully charged, ×1.3671875 off the disc (`SDS_NO_SMASH_RANGE=1`); of the 19 stand-aside frames it
 > reads the 11 smashes, 10 right and one wrong by the table's own factor; over every game no booking, entry or KO
 > moved.*
+>
+> *And the stale probe since (11 Nov 2026; 7a, "The stale probe reads the specials whose damage is written as they run —
+> built"): a special whose damage is written as it runs is asked at every figure, 137 → 86 no-factor hits; and its
+> residue classified (7a, "The stale table's own residue, classified — read, not built"): of the 423 misses at 6498afa,
+> 291 are the table's in 21 families (169 a grounded phantom's half the broken-hit gate drops, the game's own
+> `lastHitBy` 6) and 132 the probe's own reading; nothing built.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -18048,6 +18054,9 @@ that left the victim damaged or grabbed. The classes:
     and `x2088` into the item, which `Item_80269F14` copies into `xD90` and `xDA8`; `pl_80038144` writes the victim's
     `instanceHitBy` from `xDA8`. So the field and the stale table name the maker's move id, which the code reproduces
     exactly, and the record names the reflector's reflect state.
+    *(Not for a shot reflected at birth, first listed already the reflector's: there the stale table's spawn record
+    takes the reflector's state, a Shine's 21 or GuardReflect's 1, where the game pushes the maker's id — 19 of the
+    stale probe's misses, 7a, "The stale table's own residue, classified — read, not built", I1, 11 Nov 2026.)*
   - *What the page shows.* It names the id through slippi-js's generic move names, under the reflector's character:
     "Side B" for a Fox's Reflector sending back a Samus missile, and "Neutral B" for the four charge shots — moves the
     reflector never used.
@@ -20840,6 +20849,171 @@ counts"). A script change; nothing in `src/`.
   Of the 86, 48 are the Cyclone's.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
+
+**The stale table's own residue, classified — read, not built** (11 Nov 2026, the merge session's order: "The next item
+is the stale table's own residue, the probe's misses ... 1. Run the uncapped psm-all over every native-record game, both
+collections, on 6498afa. Keep the full miss list. 2. Classify every miss the way you did the 380: too stale, too fresh,
+or no factor. Then by mechanism: a push missed, a push the game didn't make, a wrong instance, a wrong move, an item,
+Ice Climbers, or other ... Join it to every earlier read ... 3. Commit the classification record-only, with table.md and
+the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows and its readings:
+`.cache/debug/stale-residue/table.md`.
+- *The miss list.* `.cache/debug/stale-residue/psm-list.mjs`, a copy of the probe listing every miss, no-factor hits
+  too, as JSONL. It ran over every native-record game of both collections at 6498afa (1,500 games; `run-list.sh` into
+  `list/`). It read 110,450 hits; 110,028 are at the table's factor, 188 too stale, 97 too fresh, and 137 have no factor
+  that gives the damage. With main walk 596 f7763 added by hand (`extra.json`), that makes 423 rows.
+  `scripts/probe-stale-misses.mjs` itself gives the same counts on the same tree (the probe fix's before arm, the item
+  above).
+- *How it was read.*
+  - `census.mjs` lays the table's pushes for each miss's attacker, each tagged with the landHits branch that made it (a
+    logging copy of src, `make-src.cjs`), against the record's own landings: a victim's `instanceHitBy` turning to an
+    instance the attacker carries is one game push an instance. It tries every single change, and every pair, that gives
+    the miss's damage (`census.jsonl`, `breakdown.mjs`).
+  - Each divergent push was read on its own frames, with the table's trace notes (`edits.mjs`, `check-grounded.mjs`).
+  - Every group was then read and refuted by the workflow wf_5a857051-bf6, seven readers and seven skeptics
+    (`agents/result.json`, `agents/families.md`). The statuses here are as the skeptics left them: nine of the
+    readers' (c) verdicts became (b), and one (b) became (c) (R1). Two more (c) families were folded into S2, whose
+    mechanism the skeptics found read, and the Counter's (b) is (c) here (F2), read in this residue alone.
+  - `consolidate.mjs` put the rows into 27 families, every one of the 423 in exactly one (`rows.json`, `families.json`).
+- *By direction and mechanism* (the census's rows; "other" is the probe's own reading, every row of it):
+
+  | mechanism | too stale | too fresh | no factor | all |
+  |---|---|---|---|---|
+  | a push missed | 141 | 78 | 5 | 224 |
+  | a push the game did not make | 2 | 12 | 0 | 14 |
+  | a wrong instance | 2 | 0 | 0 | 2 |
+  | a wrong move | 0 | 0 | 0 | 0 |
+  | an item | 43 | 7 | 0 | 50 |
+  | Ice Climbers | 0 | 1 | 0 | 1 |
+  | other | 0 | 0 | 132 | 132 |
+  | all | 188 | 98 | 137 | 423 |
+
+- *The table's, 291 rows in 21 families*, (b) read and not built on 272, (c) not read on 19:
+  - **G1, 169** (103 too stale, 65 too fresh, 1 no factor), a push missed, (b): a phantom's half on a grounded victim.
+    The tip writes the record and `lastHitBy` and freezes the victim, dealing 0. The half lands as the freeze runs out,
+    through `ftColl_8007BE3C`, which writes no record and pushes. The no-knockback damage branch then runs
+    `ftCommon_800804FC`, which sets a grounded fighter's `lastHitBy` to 6 (`Fighter_procCollResolve`'s
+    `!forceAppliedOnHit && x1838_percentTemp`; ft/fighter.c, ft/ftcommon.c, ft/ftcoll.c at doldecomp 2f8eab8).
+    The victim loop takes `lastHitBy` raw, finds no attacker, and the broken-hit gate finds no sign of a hit ("broken,
+    no sign of a hit"). The phantom branch sits after the gate, so it never sees these.
+    Checked on all 78 pushes behind the 162 rows the verifier confirmed, by the verifier off the census's posts and by
+    its skeptic off the frames: the tip deals 0 and names the tipper; the half lands exactly the tip's freeze on,
+    `lastHitBy` reading 6 on its frame and the tipper on the frame before; the victim is grounded by the replay's own
+    `isAirborne`. All 78 of 78. The tipper's field turns on 68 and stands on 10, a repeat.
+    Read in parts before: 2e "The older replays' new residue, read — shipped", "Why the last two are broken"
+    (`ftCommon_800804FC`; 2,778 of 2,778 grounded no-launch damage frames read 6); 2e "A Falco laser made, tipped and
+    spent on a shield inside one frame — shipped", its R8 and its "Not built either: a general reading of a phantom's
+    half as a broken hit's sign of a hit". What is new is the reach: the gate drops every grounded half of a fighter's
+    tip, and the game pushes it. Sized for its build below.
+  - **G2, 5**, a push missed, (c): a Mario's down-throw release on a Game & Watch landing straight in DownBoundU.
+    `lastHitBy` reads 6 on the release frame, and `throwRelease` needs an attacker off it. Over 15 Mario down-throw
+    releases in the 113 native-record Mario games, 13 read the thrower (the victim airborne) and these 2 read 6
+    (grounded). A later grounded write of 6 is a hypothesis; its call site was not found.
+  - **S1, 18**, a push missed, (b): the second-hit rule's phantom look-ahead (j+1 to j+hitlag+1) takes a later whole hit
+    on the attacker for a half and pushes nothing. Read in 2e "A tip hidden inside its victim's own freeze, and the
+    stale table's missed throw push — shipped", its open list (f1116, f3249), the same defect as 7a "The phantom branch
+    takes whole hits on a frozen victim for halves — read, not built" in the other branch.
+  - **S2, 19**, a push missed, (b): a landing whose move repeats, `lastAttackLanded` standing, refused by a rule that
+    admits it only on a turn. The four rules: the shield veto's `second-hit-shield-landed`, `hurtLanded`,
+    `staleSecondShot` and `knockedLanding`. Read in 2e "The older replays' open hits, read — the other thirty-three
+    shipped", "Not built, or not read", "The hurt attacker's push", and beside it in 2e "A shot as the second of two
+    hits on one frame" and "A pummel landing as its pummeler is knocked loose". New here, and read nowhere: the shield
+    veto firing on the hurt victim's own GuardOff of the frame before (2020 f8066).
+  - **R1, 6**, a push missed, (c): a throw's release on the frame another fighter's hit lands on the thrown fighter. The
+    release pushes under the thrower, whose field turns to the throw; the record names the other hit, and `throwRelease`
+    reads a release only for `lastHitBy`'s attacker. Among them is the second set's walk 104 f6087, the probe fix's new
+    stale miss: the release at f5913 beside a Fox's laser. Nearest read: T1's review note, the Ice Climbers' "her
+    release's push and booking are lost".
+  - **R2, 2**, (b): a holder's transfer beside a striker's hit, the transfer's push the holder's (2e "Transfer frames:
+    the credit is the hit's, not the transfer's").
+  - **V1, 4**, (c): a 0-damage hitbox landing (a Jigglypuff's Sing, Peach's down throw's 0) pushes, and the victim loop
+    asks only fighters with damage.
+  - **V2, 1**, (c): an attacker hurt on the frame by a half, which leaves his entered state, his Shine, as the one that
+    landed; the melee branch read the frame before's move 1.
+  - **F1, 5**, a push the game did not make, (b): a clank read as a second hit; a clank calls no push. Named in advance
+    in 2e "Pushes the stale table did not see", its "Left:".
+  - **F2, 1**, (c): main walk 596 f7763, the merge session's row. At f6990 the second-hit rule read a Marth's Counter
+    catching a Sheik's hit, which froze him 11 afresh, unhurt, into 370, as his landing. The game pushes nothing for the
+    catch, and with that push gone his queue gives the forward smash 0.79, the game's.
+  - **F3, 8**, (b): a non-climber holder's shared freeze (`ftCo_8008EC90`) read as a second hit: 2e "A tip hidden
+    inside...", its not-built item, and T2, built for the Ice Climbers alone.
+  - **W1, 2**, a wrong instance, (c): `renewsOnRestart` reads a state's length off its hit windows, empty for Luigi's
+    fireball state, so a restart from its last frame reads as a loop and two fireballs share one instance.
+  - **Items, 50**, all (b):
+    - **I1, 19**: a projectile reflected at birth, pushed by the table under the reflector's state (a Shine's 21,
+      GuardReflect's 1) where the game pushes the item's own id (2e "The older replays' open hits, read — the other
+      thirty-three shipped", "Not built, or not read"). Its naming was built for the KOs and entries in 7a "A shot
+      reflected at birth named by its reflector — built"; the table's push was not.
+    - **S3, 4**: two landings of one attacker on one victim on one frame, under two keys (7a "The residue's one-offs
+      read", Not built, walk 1947 f795 itself; 2e "Both shots pushed", built for Fox shots alone).
+    - **S4, 1**: an item made and landing as a second hit, still listed (2d's PK Fire pillar, traced, not built).
+    - **I2, 12**: the pick's 25 from the feet to the item's root, where the game collides the item's hitbox with the
+      body (2d "An item's own hitbox, swept over the frame", resolver only).
+    - **I3, 2**: a trade's pick taking a hitboxless item of the hurt attacker's over his own aerial (7a "The projectile
+      pick's dead items", its held state 4 not asked).
+    - **I4, 3**: a shooter frozen in his own GuardSetOff taken for a landing (2e "A hit on a shield freezes the
+      shielder, who landed nothing", resolver only).
+    - **I5, 7**: a point-blank Blaster shot behind its shooter refused by the gate's `firing` (2d "A shot fired
+      point-blank, its shooter's back to the victim", `FIRING_OVERLAP`, resolver only).
+    - **I6, 2**: a turnip knocked from the hand, read as thrown (2e "A bomb staled by the move it last left the hand
+      in", built for the bombs).
+  - **C1, 1**, Ice Climbers, (b): Popo's pummel and Nana's jab on one frame, both pushed, the second-hit rule skipping a
+    player already pushed (2e "Nana's own attack instance...", "Not read").
+  - **A wrong move: none.** The census's three move changes read as other mechanisms.
+- *The probe's own reading, not the table's, 132 rows in 6 families* (every one no factor; in each the table's factor,
+  or its before-own-attack cut, gives the damage once the right figure is used):
+  - **P1, 50**: the specials whose damage is written as they run (44 Shield Breakers, 4 Giant Punches, 2 Flare Blades),
+    read by the probe since the item above.
+  - **P2, 48**: Luigi's Cyclone carried between 357 and 358, which nothing in src reads (the item above; the merge
+    session's order 4).
+  - **P3, 29**: two hits summed, a shot or item beside the attacker's hit; the probe has no freeze test (CLAUDE.md, "Two
+    hits on one frame show in the freeze").
+  - **P4, 2**: Link's down aerial re-made at 8, which exact damage reads (`dairRearm`).
+  - **P5, 2**: caught and struck on one frame, which the probe's held filter cannot see.
+  - **P6, 1**: Yoshi's Egg Roll, computed as it runs, (int)(xC4 × (xC0 + |speed|)), 3 and 1.5 off PlYs.dat
+    (ftyoshispecials.c at 2f8eab8, read by a scratch copy of the attribute reader). `computedSpecialDamages` lacks it:
+    (c), a resolver gap.
+- *Found beside, read and not built.* The Giant Punch's figure is not `computedSpecialDamages`' box + 2n.
+  `ftDk_SpecialN_Anim` caches the 12 the script makes on frame 17, an s32 of its staled float, and writes that plus 2 a
+  swing (ftdonkeyspecialn.c at 2f8eab8). Measured on the 4 hits: swings 3, 4, 3 and 7 give every one. The resolver's set
+  and the probe's reach that figure at the wrong n, and miss it where the cached figure is odd, at a factor of
+  0.92-0.99. That makes 2e "Six hits on a fighter held on the ground ... — read, not built", its lead on one hit,
+  measured over four.
+- *Joined to the earlier reads.*
+  - T1-T6: R1 (T1's review note), F3 (T2), S2 (T1's not-built write rule, a repeat leaving the field).
+  - The one-offs: S3 (walk 1947 f795, the one-offs' own frame); G2 (nearest, walk 3069 f5946).
+  - The 87: S3 ("4 two landings on one frame") and R1 (`hitBesideRelease`, the climbers').
+  - The 380: I1, whose powershield reflections are the 380's (a) 123, there as entries.
+  - 7a's not-built items: S1 beside "The phantom branch takes whole hits..."; I3 at "The projectile pick's dead items"
+    (held state 4); I1 beside "A shot reflected at birth named by its reflector — built" (names, not the table's push);
+    and "The KO move's last cases, read — not built", whose "the stale table name[s] the maker's move id" is annotated
+    where it stands.
+- *Sizing the grounded half's build*, the merge session's order 3 (`.cache/debug/stale-residue/size-halves.mjs`,
+  `run-size.sh`, `size/summary.txt`; the shipped tree's own trace, every set). The shape is a fighter slot taking damage
+  with no fresh freeze, its freeze running out, its `lastHitBy` naming another player on the frame before and none on
+  the frame.
+  - It occurs on 800 frames in 730 of the 5,620 games with a record: the native-record main walks 185 frames, 5356-5361
+    2, the second set 41, the 4,154 sidecar games 572.
+  - The gate drops 748 of them, in 689 games: 166 + 2 + 39 + 541. The record stands at the tipper's instance on 745 of
+    the 748.
+  - What a build would push, read as the phantom branch reads its tipper. The tipper is the frame before's `lastHitBy`,
+    or Nana where the victim's `x221F_b5` is set on the frame (`ftCommon_800804FC` writes only `x18c4` and `x18C8`; one
+    such frame of the 748). The move is that slot's move as the half lands, the frame before's for a tipper hurt or
+    knocked (phantom-push-live-move); an item of the tipper's beside pushes its own move (tipItemBeside):
+    - 496 frames push the move the tipper's own field turns to on the frame. Not one turns to another move.
+    - 192 push a move where the field stands.
+    - 44 push nothing, the move being 1. Among them is the f8818 read's frame (sidecar walk 254, 20221212T160831), where
+      the Falco's live move is 1, matching that read's conclusion that the game booked nothing there.
+    - 16 have an item of the tipper's beside, which pushes its own move.
+  - What the broken-hit rules do there now: on the 52 frames of the shape that `resolveBroken` already reaches (another
+    fighter's fresh freeze, a firing shooter or a projectile beside), the table's notes name the tipper on 39, booked to
+    him on 38, and another fighter on 13. A build that fires only where the gate drops the frame leaves those 52 as they
+    are, so it cannot double-push; and `push` drops a repeat of a move and instance already in the table.
+  - It moves the queue on 689 games: an arm, on a fresh baseline at the tree before it.
+- *The census's own limits, found by its readers.* It keys a record instance by the move of the state that first carried
+  it, so a powershield-reflected shot carries GuardReflect's 1 there (second 104 f5885). It counts a catch's record
+  write as a game push (2700's inhale). Its `hitboxMade` reads the state's own window.
+- *Record only*: nothing in `src/` or `scripts/` changed. Gates: `npm test` 12 of 12; `scripts/regression-test.mjs` 514
+  comparisons, none differing; the web build and its check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
