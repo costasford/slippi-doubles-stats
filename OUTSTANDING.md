@@ -248,7 +248,8 @@
 > entry or KO.*
 >
 > *And a smash read as a range by the figure test since (11 Nov 2026; 7a, "A smash read as a range by the figure test —
-> built"): uncharged to fully charged, ×1.3671875 off the disc (`SDS_NO_SMASH_RANGE=1`); of the 19 stand-aside frames it
+> built"): uncharged to fully charged, ~~×1.3671875 off the disc~~ *×1.3671, the game's 0.003906f × 350, since 12 Nov
+> 2026 (7a, "The smash charge's own arithmetic — built")* (`SDS_NO_SMASH_RANGE=1`); of the 19 stand-aside frames it
 > reads the 11 smashes, 10 right and one wrong by the table's own factor; over every game no booking, entry or KO
 > moved.*
 >
@@ -305,6 +306,11 @@
 > (`SDS_NO_REPEAT_TWO_HIT=1`); graded on 45 held-out older games, every push it adds an exact sum after narrowing by two
 > mechanisms; 14 of S2's 19 probe rows and 2771's five mended, none broken; every answer that moved stayed right, the
 > same player.*
+>
+> *And a charged smash's figure since (12 Nov 2026; 7a, "The smash charge's own arithmetic — built"): the game's
+> multiplier, 0.003906f × charge_rate, 1.3671, and its scale in float32, where 350 / 256 had given 1.3671875
+> (`SDS_NO_GAME_CHARGE=1`); of 10,079 charged-smash hits one launch's d moves, 29 to 28, and the recorded launch fits
+> 28.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -6835,13 +6841,16 @@ needs headroom above nominal on these hits. It also corrects section 8b, which r
 
 **Smash charge, traced in the decomp.** A released smash's damage is multiplied by
 `(damageMul − 1) × (frames / holdFrame) + 1` (`ftCo_800DEEB8`, `ft_0DF0.c`). `damageMul` and
-`holdFrame` come from the move's own subaction command, as `charge_rate / 256` and
-`charge_frames` (`ftaction.c`), and `frames` counts up while A is held, capped at
-`holdFrame`. Charging sets the animation rate to 0, so **the charge is visible in the
-replay**: the attacker's `actionStateCounter` holds still, for one frame more than the
-frames charged. The three fits take a `charge_rate` of 350 (so 1.3671875) and
-`charge_frames` of 60 — the values that make them exact, not yet read off the disc — and
-the Falco's 0.91 is inferred, not checked against the stale queue.
+`holdFrame` come from the move's own subaction command, as ~~`charge_rate / 256`~~
+*`0.003906f × charge_rate` in float32 (`ftAction_80073008`, doldecomp 2f8eab8; 7a, "The
+smash charge's own arithmetic — built")* and `charge_frames` (`ftaction.c`), and `frames`
+counts up while A is held, capped at `holdFrame`. Charging sets the animation rate to 0, so
+**the charge is visible in the replay**: the attacker's `actionStateCounter` holds still,
+for one frame more than the frames charged. The three fits take a `charge_rate` of 350 (so
+~~1.3671875~~ *1.3671 by the game's float32, read since; the fits were exact to their
+tolerance, not to the bit: 7a, "The smash charge's own arithmetic — built"*) and
+`charge_frames` of 60 — the values that make them exact, not yet read off the disc — and the
+Falco's 0.91 is inferred, not checked against the stale queue.
 
 **Two-source frames** are the shape item 4 of "The path to 100%" traced: the percent moves
 by the sum, and Melee credits the larger knockback (`ftColl_8007A06C`).
@@ -6903,12 +6912,13 @@ sources on one frame and the holder transfer. Smash charge is modelled next.
 forty-seventh entry of `ftaction.c`'s command table, which runs from id 10, and
 `lb/types.h`'s `smash_charge_0` lays it out as `opcode:6 charge_frames:10 charge_rate:16`.
 `scripts/extract-hitboxes.mjs` now decodes it. 247 subactions on the disc carry it — the
-smash attacks and every character's item-swing smash — and **every one carries
-`charge_rate` 350 and `charge_frames` 60**: a full charge is ×1.3671875 over 60 frames,
-the values the fits above had assumed. `framedata-disc.json` carries it as `smashCharge`
-on the 229 of those subactions it lists, and each throw hitbox's `slot` as well; with those
-two keys removed, the rebuilt file is identical to the one before. `getSmashCharge` reads it
-through the same entries as `getMoveDamageRange`.
+smash attacks and every character's item-swing smash — and **every one carries `charge_rate`
+350 and `charge_frames` 60**: a full charge is ~~×1.3671875~~ *×1.3671 (0.003906f × 350, in
+float32; 7a, "The smash charge's own arithmetic — built")* over 60 frames, the values the
+fits above had assumed. `framedata-disc.json` carries it as `smashCharge` on the 229 of
+those subactions it lists, and each throw hitbox's `slot` as well; with those two keys
+removed, the rebuilt file is identical to the one before. `getSmashCharge` reads it through
+the same entries as `getMoveDamageRange`.
 
 **Modelled** in move timing's three damage checks (`chargedMax` in
 `src/resolveAttacker.mjs`): a smash's largest hitbox, times the charge its stall shows.
@@ -20848,10 +20858,11 @@ in meleeFigureFits: uncharged to fully charged, the charge multiplier's range as
 many of the 19 stand-aside frames it then reads, and whether any reads wrong").
 - *The change* (`smashRange`; `SDS_NO_SMASH_RANGE=1` restores the stand-aside): `meleeFigureFits` stood aside for any
   smash state, charged or not, since `getSmashCharge` reads the state, not the charge. Now a smash's window reads as a
-  range, from its damage at the move's factor uncharged to its damage times the disc's full-charge multiplier — 350/256
-  = ×1.3671875 over 60 frames on every smash, `ftCo_800DEEB8` scaling a released smash's damage between — a continuous
-  range, wider than the whole numbers a charge truncates to, erring toward the gate standing. With the switch set the
-  test is exactly as before.
+  range, from its damage at the move's factor uncharged to its damage times the disc's full-charge multiplier —
+  ~~350/256 = ×1.3671875~~ *0.003906f × 350 = ×1.3671 since (7a, "The smash charge's own arithmetic — built")* over 60
+  frames on every smash, `ftCo_800DEEB8` scaling a released smash's damage between — a continuous range, wider than the
+  whole numbers a charge truncates to, erring toward the gate standing. With the switch set the test is exactly as
+  before.
 - *The 19 stand-aside frames* (the radius census's, all of them past 40; `.cache/debug/c-five/smash-19/`, a logging copy
   asking the test where the shipped term short-circuits, `out.txt`): the range reads the 11 smashes and leaves the 8
   others as they were (7 states with no windows read, 1 that already fit). Of the 11, 10 read right by the record — 8
@@ -21521,9 +21532,51 @@ played no part in choosing it"; 7a, "A repeat's call read off the combo count �
   older replays by `lastHitBy` and 2 off its gate -- this build's 167 and the combo count's 19 and 19 (7a, "A repeat's
   call read off the combo count — built"), set for set. None wrong or open anywhere: the main collection 197,525
   labelled, 7,171 broken and 3,485 flinchless, all right; the second set 50,374, 1,802 and 749; the sidecars 629,985 and
-  25,527.
+  25,527. *(And the merge session's own check on merged main, f24a4fe: the second set's harness against `b2a`, 0 of
+  53,157 answers changed and every ALL row the same; the web build and its check pass, `.cache/full-new-b2m.txt`,
+  `.cache/answers-new-b2m`.)*
 - *Kept* as the default: every graded hit fits it, and the two false admissions it showed are excluded by mechanism.
   S2's other five rows stand as 7a, "A repeat's call read off the combo count — built", records them.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The smash charge's own arithmetic — built** (12 Nov 2026, the merge session's queue: "queue it as a build, after B''.
+It isn't just a record item ... Build it in framedata's getSmashCharge, and anywhere else that computes the multiplier
+... Use the float32 product, with a switch. Census first ... Correct every committed place that says 1.3671875 or /256,
+struck and annotated").
+- *The reading* (doldecomp/melee 2f8eab8). `ftAction_80073008` (ft/ftaction.c) makes a charging smash's multiplier as
+  `0.003906f * charge_rate` in float32 -- 1.3671 for the 350 every smash on the disc carries, where 350 / 256 is
+  1.3671875 -- and `ftCo_800DEEB8` (ft/ft_0DF0.c) scales a released smash's damage by (multiplier − 1) × (frames /
+  holdFrame) + 1, each step in float32; `ftColl_8007ABD0` (ft/ftcoll.c) takes the scaled damage's whole number as the
+  launch's d and stales the scaled figure. Found by the S2 B'' verification's readers (workflow wf_36deacf0-18a,
+  `.cache/debug/s2-repeat/b2/read/`): three charged smashes fit their victims' percents bit for bit only at the game's
+  figure -- main walks 4061 f2834 (a Fox's up smash charged 4 frames, 18.4405193), 455 f988 (charged 9, halved on a held
+  fighter) and 3215 f9573 (a Sheik's up smash fully charged, halved).
+- *Built* (`game-charge`; `SDS_NO_GAME_CHARGE=1` restores chargeRate / 256 and the scale in double): `getSmashCharge`
+  gives the game's multiplier, and `smashChargeScale` (src/framedata.mjs, exported) the scale in float32; the resolver's
+  `smashChargeMultiplier` returns it -- the launch rules already take the whole number of the float32 product -- and the
+  stale table's smash range (smash-range) reads its top as the damage scaled then staled in float32. The stale probe
+  passes smashes over (their charge unknown to it), so it has no figure to change; the two-source split's full-charge
+  range already fell back to 1.3671.
+- *Counted first* (`.cache/debug/smash-charge/census.mjs`): every hit over every four-player game of both collections
+  where a smash charged a frame or more, within 60 of the victim, could have been the hitter -- 10,079 -- each read both
+  ways at every window out and table factor, whole or halved. One changes: second-set walk 307 f1478, a Ness's 22
+  charged 52 frames, 29.001 by the old figure and 28.9998 by the game's, the launch's d 29 against 28. No exact-damage
+  fit changes anywhere (the figures move about 0.002, inside exact damage's 0.011).
+- *The direct test*, that hit's recorded launch (`launch307.mjs`): 6.77290, a Jigglypuff at 108.46%, the hitbox's growth
+  62 and base 50 -- by the launch model's own shapes (`recordedLaunchSpeeds`' air cut, `AIR_MOTION_KEEP`), d 28 gives
+  6.774, inside the launch rules' tolerance, and d 29 gives 6.942, outside it. The recorded launch is the game's
+  figure's. That game's 184 answers, entries and 15 KOs are the same both ways (`one-game/`).
+- *Netted*: the stale table's trace over every four-player game of both collections, the switch off and on
+  (`.cache/debug/smash-charge/`: `run-all.sh`, `tr/`): no table moved anywhere. Walk 307 of the second set, the census's
+  one game, re-scored off and on (`rs/`, `net/`): its 184 answers the same, its entries (168 of 168 right) and its 15
+  KOs the same. One game, not wide: no full arm.
+- *Corrected where it stands*: OUTSTANDING.md's head note on the smash range, "Smash charge, traced in the decomp" (its
+  `charge_rate / 256` and its "so 1.3671875"), "Read off the disc" and 7a's smash-range section; the comments in
+  src/framedata.mjs, src/staleMoves.mjs and src/resolveAttacker.mjs; scripts/build-framedata-disc.mjs's and
+  scripts/extract-hitboxes.mjs's (the latter took `charge_rate * 0.003906` for `charge_rate / 256`); and a note beside
+  scripts/probe-ceiling-population.mjs's old figure, kept as it ran.
+- *Kept*: the game's arithmetic, its one changed launch fitting the record and nothing else moving.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

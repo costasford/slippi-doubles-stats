@@ -140,13 +140,15 @@ const SET_THROW_HITBOX = 34;
 //   word 0   opcode:6   charge_frames:10   charge_rate:16      (smash_charge_0)
 //   word 1   color_anim:8   24 unused                          (smash_charge_1)
 //
-// The handler passes charge_rate * 0.003906 -- charge_rate / 256 -- to ftCo_800DEE84 as
-// the damage multiplier a full charge reaches, and charge_frames as the frames that takes.
-// ftCo_800DEEB8 (ft_0DF0.c) then scales a released smash's damage by
-// (multiplier - 1) * (frames charged / charge_frames) + 1, and charging sets the animation
-// rate to 0 -- which is why a charge shows in a replay as the animation counter holding
-// still. Read from the disc so the constants are first-hand; `frame` is the animation frame
-// the command runs on, the frame the charge holds at.
+// The handler passes charge_rate * 0.003906 -- ~~charge_rate / 256~~ *not quite: 0.003906
+// in float32 is short of 1 / 256, so 350 gives 1.3671, not 1.3671875 (OUTSTANDING.md 7a,
+// "The smash charge's own arithmetic -- built")* -- to ftCo_800DEE84 as the damage
+// multiplier a full charge reaches, and charge_frames as the frames that takes.
+// ftCo_800DEEB8 (ft_0DF0.c) then scales a released smash's damage by (multiplier - 1) *
+// (frames charged / charge_frames) + 1, and charging sets the animation rate to 0 -- which
+// is why a charge shows in a replay as the animation counter holding still. Read from the
+// disc so the constants are first-hand; `frame` is the animation frame the command runs on,
+// the frame the charge holds at.
 const SMASH_CHARGE = 56;
 
 // Subroutine and Goto carry a pointer in a second word.

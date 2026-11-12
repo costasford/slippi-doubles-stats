@@ -131,7 +131,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
-import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge } from "./framedata.mjs";
+import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -824,14 +824,14 @@ const shieldShotFigure = () => process.env.SDS_NO_SHIELD_SHOT_FIGURE !== "1";
 // SDS_NO_SMASH_RANGE=1 turns it off): meleeFigureFits stood aside for any smash state, charged or not, since
 // getSmashCharge reads the state, not the charge, and so no figure of a smash was read. Now a smash's window reads as a
 // range, from its damage at the move's factor uncharged to its damage times the disc's full-charge multiplier
-// (getSmashCharge: 350/256 = x1.3671875 over 60 frames on every smash, ftCo_800DEEB8 scaling a released smash's damage
-// between) -- a continuous range, wider than the whole numbers a charge truncates to, so that it errs toward the gate
-// standing. Measured: on the radius census's 19 frames where the figure test stood aside past 40 it reads the 11
-// smashes, 10 right by the record and one wrong, main walk 596 f7763, by the table's own factor -- 0.81 for the Marth's
-// forward smash where the game's was 0.79, read off his other victim's 11.06, 14 at 0.79 -- which the figure test
-// inherits everywhere (.cache/debug/c-five/smash-19/). Over every four-player game it moved no booking, queue, entry or
-// KO (.cache/debug/c-five/smash-build/): each of the 19 lies past 40, where the pick is asked anyway. The game's
-// reading at no measured change, kept.
+// (getSmashCharge: ~~350/256 = x1.3671875~~ *0.003906f x 350 = x1.3671 since, game-charge in src/framedata.mjs* over 60
+// frames on every smash, ftCo_800DEEB8 scaling a released smash's damage between) -- a continuous range, wider than the
+// whole numbers a charge truncates to, so that it errs toward the gate standing. Measured: on the radius census's 19
+// frames where the figure test stood aside past 40 it reads the 11 smashes, 10 right by the record and one wrong, main
+// walk 596 f7763, by the table's own factor -- 0.81 for the Marth's forward smash where the game's was 0.79, read off
+// his other victim's 11.06, 14 at 0.79 -- which the figure test inherits everywhere (.cache/debug/c-five/smash-19/).
+// Over every four-player game it moved no booking, queue, entry or KO (.cache/debug/c-five/smash-build/): each of the
+// 19 lies past 40, where the pick is asked anyway. The game's reading at no measured change, kept.
 const smashRange = () => process.env.SDS_NO_SMASH_RANGE !== "1";
 // A shot as the second of two hits on one fighter on one frame (where the table pushes, below). SDS_NO_STALE_SECOND_SHOT=1
 // turns it off.
@@ -2369,7 +2369,10 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               for (const w of windows.windows) {
                 if (at < w.start || at > w.end) continue;
                 const low = Math.fround(w.damage * factor);
-                figures.push([low, charge ? Math.fround(w.damage * charge.multiplier * factor) : low]);
+                // Fully charged, scaled then staled as ftColl_8007ABD0 does it, in float32 (game-charge,
+                // src/framedata.mjs).
+                const high = !charge ? low : process.env.SDS_NO_GAME_CHARGE === "1" ? Math.fround(w.damage * charge.multiplier * factor) : Math.fround(Math.fround(w.damage * smashChargeScale(charge, charge.chargeFrames)) * factor);
+                figures.push([low, high]);
               }
             }
             if (row.name === "Ness") {

@@ -741,9 +741,12 @@ export function getMoveDamageRange(characterName, actionStateId) {
  * reaches and the frames that takes, from command 56 in the move's own subaction
  * (SMASH_CHARGE in scripts/extract-hitboxes.mjs; the layout is lb/types.h's
  * smash_charge_0). ftAction_80073008 passes charge_rate / 256 as the multiplier, and
- * ftCo_800DEEB8 (ft_0DF0.c) scales a released smash's damage by
- * (multiplier - 1) * (frames charged / chargeFrames) + 1. Every smash on the disc carries
- * the same 350 and 60, so a full charge is x1.3671875 over 60 frames.
+ * ftCo_800DEEB8 (ft_0DF0.c) scales a released smash's damage by (multiplier - 1) *
+ * (frames charged / chargeFrames) + 1. Every smash on the disc carries the same 350 and
+ * 60, so a full charge is x1.3671875 over 60 frames. *(Superseded, 12 Nov 2026: the
+ * multiplier is 0.003906f x charge_rate in float32, 1.3671 -- game-charge and
+ * smashChargeScale, below; OUTSTANDING.md 7a, "The smash charge's own arithmetic --
+ * built".)*
  *
  * Found through the same entries getMoveDamageRange uses, so a character's own smash
  * states -- Peach's three forward-smash weapons, Ness's and Mr. Game & Watch's smashes --
@@ -751,6 +754,24 @@ export function getMoveDamageRange(characterName, actionStateId) {
  *
  * @returns {{ multiplier: number, chargeFrames: number } | null}
  */
+// The game's figure for a charged smash (game-charge; SDS_NO_GAME_CHARGE=1 restores chargeRate / 256 and the scale in
+// double): ftAction_80073008 (ft/ftaction.c, doldecomp/melee 2f8eab8) makes the multiplier as 0.003906f x charge_rate
+// in float32 -- 1.3671 for the 350 every smash has, where 350 / 256 is 1.3671875 -- and ftCo_800DEEB8 (ft/ft_0DF0.c)
+// scales a released smash's damage by (multiplier - 1) x (frames / holdFrame) + 1, each step in float32;
+// ftColl_8007ABD0 takes the scaled damage's whole number as the launch's d and stales the scaled figure (ft/ftcoll.c).
+// Read by the S2 verification's readers (workflow wf_36deacf0-18a): three charged smashes fit their victims' percents
+// bit for bit only at the game's figure. Counted first (.cache/debug/smash-charge/census.mjs): of 10,079 hits a charged
+// smash could have dealt, over every four-player game of both collections, one changes -- second-set walk 307 f1478, a
+// Ness's 22 charged 52 frames, 29.001 by the old figure and 28.9998 by the game's, the launch's d 29 against 28; no
+// exact-damage fit changes. OUTSTANDING.md 7a, "The smash charge's own arithmetic -- built".
+const gameCharge = () => process.env.SDS_NO_GAME_CHARGE !== "1";
+const CHARGE_STEP = Math.fround(0.003906);
+/** A smash charged `charged` frames: the factor its damage is scaled by (ftCo_800DEEB8), in float32 as the game computes it. */
+export function smashChargeScale(charge, charged) {
+  if (!gameCharge()) return 1 + (charge.multiplier - 1) * (charged / charge.chargeFrames);
+  const f32 = Math.fround;
+  return f32(f32(f32(charge.multiplier - 1) * f32(charged / charge.chargeFrames)) + 1);
+}
 export function getSmashCharge(characterName, actionStateId) {
   if (DISC_DISABLED) return null;
   const moves = movesFor(characterName);
@@ -760,7 +781,7 @@ export function getSmashCharge(characterName, actionStateId) {
   const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
   for (const move of entries) {
     const charge = move?.subactionIndex == null ? null : character?.[move.subactionIndex]?.smashCharge;
-    if (charge?.chargeFrames > 0) return { multiplier: charge.chargeRate / 256, chargeFrames: charge.chargeFrames };
+    if (charge?.chargeFrames > 0) return { multiplier: gameCharge() ? Math.fround(CHARGE_STEP * charge.chargeRate) : charge.chargeRate / 256, chargeFrames: charge.chargeFrames };
   }
   return null;
 }
