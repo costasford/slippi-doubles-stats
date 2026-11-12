@@ -98,7 +98,7 @@ function runtimeFigures(who, state, moveId, D, posts) {
   if (who === "Luigi" && (state === 351 || state === 352) && D === 10) return GREEN_MISSILE_DAMAGES;
   // Yoshi's Egg Roll, as the resolver reads it since 11 Nov 2026 (computedSpecialDamages' EGG_ROLL_STATES).
   if (who === "Yoshi" && (state === 357 || state === 362) && process.env.SDS_NO_EGG_ROLL !== "1" && (posts[1]?.actionStateId === 357 || posts[1]?.actionStateId === 362)) {
-    const speed = (post) => Math.abs((post?.selfInducedSpeeds?.groundX || post?.selfInducedSpeeds?.airX) ?? 0);
+    const speed = (post) => Math.abs((post?.actionStateId === 362 ? post?.selfInducedSpeeds?.airX : post?.selfInducedSpeeds?.groundX) ?? 0);
     return [...new Set(posts.filter(Boolean).map((post) => Math.max(1, Math.trunc(Math.fround(3 * Math.fround(1.5 + speed(post)))))))];
   }
   if (moveId !== 18) return null;

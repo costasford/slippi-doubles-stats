@@ -12703,13 +12703,13 @@ const GROUND_FRICTION = groundFrictionData.friction;
 // specials -- built").
 // And Yoshi's Egg Roll since (11 Nov 2026, the merge session's queue; SDS_NO_EGG_ROLL=1 leaves it out): its two rolling
 // loops, SpecialAirSLoop_0 (357) and SpecialAirSLoop_3 (362), rewrite hitbox 0 every frame through ftColl_8007ABD0 as
-// (s32)(xC4 x (xC0 + |speed|)), at least 1, the speed self_vel.x in the air and gr_vel on the ground
-// (ftYs_SpecialAirSLoop_0_Anim and ftYs_SpecialAirSLoop_3_Anim, ft/kinds/ftYoshi/ftyoshispecials.c at doldecomp
-// 2f8eab8; the states off ftyoshi.c's motion state table). xC0 1.5 and xC4 3 off PlYs.dat's ext_attr by
-// scripts/read-fighter-attributes.mjs. Read as the Rollout is read: the speed on the frame and the one before, the
-// ground's where it is set and the air's otherwise. Read on the stale probe's one Egg Roll miss (second set walk 236
-// f1234, an 11 where the window has 4, |speed| 2.29: OUTSTANDING.md 7a, "The stale table's own residue, classified",
-// P6).
+// (s32)(xC4 x (xC0 + |speed|)), at least 1, the speed self_vel.x in the air and gr_vel on the ground (357's the ground
+// and 362's the air, by the state, below) (ftYs_SpecialAirSLoop_0_Anim and ftYs_SpecialAirSLoop_3_Anim,
+// ft/kinds/ftYoshi/ftyoshispecials.c at doldecomp 2f8eab8; the states off ftyoshi.c's motion state table). xC0 1.5 and
+// xC4 3 off PlYs.dat's ext_attr by scripts/read-fighter-attributes.mjs. Read as the Rollout is read: the speed on the
+// frame and the one before, ~~the ground's where it is set and the air's otherwise~~ *(by the state since, below: the
+// merge session's note of 11 Nov 2026)*. Read on the stale probe's one Egg Roll miss (second set walk 236 f1234, an 11
+// where the window has 4, |speed| 2.29: OUTSTANDING.md 7a, "The stale table's own residue, classified", P6).
 const EGG_ROLL_STATES = [357, 362];
 // And Donkey Kong's Giant Punch read as the game writes it since (11 Nov 2026, the merge session's queue;
 // SDS_NO_PUNCH_CACHE=1 restores its base and 2 a swing): the two releases short of a stored charge, SpecialN (372) and
@@ -12755,7 +12755,12 @@ function computedSpecialDamages(box, ctx) {
     // the hitbox keeps what it had (main walk 2775 f3362 and f3500, the script's 4 at the table's factor).
     const earlier = ctx.attackerPosts.filter(Boolean).sort((a, b) => (a.frame ?? 0) - (b.frame ?? 0))[0];
     if (!EGG_ROLL_STATES.includes(earlier?.actionStateId)) return [];
-    const speed = (post) => Math.abs((post?.selfInducedSpeeds?.groundX || post?.selfInducedSpeeds?.airX) ?? 0);
+    // The air loop's self_vel.x, the ground loop's gr_vel: the state is the side, 362 airborne and 357 grounded on
+    // every one of 1,732 reads over the 81 Yoshi games (each rolling frame read as the frame and as the frame before)
+    // by the replay's isAirborne, the gr_vel standing stale in the air on 78 (.cache/debug/egg-roll/signal-census.mjs)
+    // -- the ground speed where it is not 0, as first built, read 8 on 62 of them where the game's is 9
+    // (speed-census.mjs; the merge session's note of 11 Nov 2026).
+    const speed = (post) => Math.abs((post?.actionStateId === 362 ? post?.selfInducedSpeeds?.airX : post?.selfInducedSpeeds?.groundX) ?? 0);
     return [...new Set(ctx.attackerPosts.map((post) => Math.max(1, Math.trunc(Math.fround(3 * Math.fround(1.5 + speed(post)))))))];
   }
   if (moveIdOf(ctx.attackerName, ctx.state) !== 18) return [];
