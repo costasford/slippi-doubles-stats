@@ -257,6 +257,11 @@
 > residue classified (7a, "The stale table's own residue, classified — read, not built"): of the 423 misses at 6498afa,
 > 291 are the table's in 21 families (169 a grounded phantom's half the broken-hit gate drops, the game's own
 > `lastHitBy` 6) and 132 the probe's own reading; nothing built.*
+>
+> *And the grounded phantom half since (11 Nov 2026; 7a, "The grounded phantom half pushed — built"): the broken-hit
+> gate reads a grounded victim's half off the frame before's `lastHitBy` (`SDS_NO_GROUNDED_HALF=1`). 704 bookings moved,
+> 694 wrong to right and none right to wrong; 168 probe misses mended and none made; every arm's answers right either
+> way; the entries and the KOs the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -13539,7 +13544,9 @@ id no list shows, but the test wants a later id listed, and none is after f8815 
 itself (R15); any read of the victim's records on the freeze's first frame, where the tip writes `lastHitBy`, on a
 labelled half the truth's neighbour; the shield, which the frame cache does not keep; and any stale push, the game most
 likely having booked none (D12, R9). Not built either: the rules reader's companion stale-side switch (R15), and a
-general reading of a phantom's half as a broken hit's sign of a hit, whose reach is unmeasured (R8).
+general reading of a phantom's half as a broken hit's sign of a hit, whose reach is unmeasured (R8). *(Built since, 11
+Nov 2026, for a grounded victim's half: the gate reads the frame before's `lastHitBy`, 7a, "The grounded phantom half
+pushed — built". At f8818 itself the Falco's live move is 1, so it pushes nothing, as R9 has the game.)*
 
 *The review* (1 Nov 2026; `.cache/debug/f8818-result/review.txt`, scratch `f8818-review/`): "sound with fixes", five
 findings of guards and four of provenance and style. *The fix* (`fixed.txt`; scratch `f8818-fix/`): every one applied,
@@ -20903,7 +20910,8 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
     (`ftCommon_800804FC`; 2,778 of 2,778 grounded no-launch damage frames read 6); 2e "A Falco laser made, tipped and
     spent on a shield inside one frame — shipped", its R8 and its "Not built either: a general reading of a phantom's
     half as a broken hit's sign of a hit". What is new is the reach: the gate drops every grounded half of a fighter's
-    tip, and the game pushes it. Sized for its build below.
+    tip, and the game pushes it. Sized for its build below. *(Built since, 11 Nov 2026: 7a, "The grounded phantom half
+    pushed — built", below.)*
   - **G2, 5**, a push missed, (c): a Mario's down-throw release on a Game & Watch landing straight in DownBoundU.
     `lastHitBy` reads 6 on the release frame, and `throwRelease` needs an attacker off it. Over 15 Mario down-throw
     releases in the 113 native-record Mario games, 13 read the thrower (the victim airborne) and these 2 read 6
@@ -21014,6 +21022,45 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
   write as a game push (2700's inhale). Its `hitboxMade` reads the state's own window.
 - *Record only*: nothing in `src/` or `scripts/` changed. Gates: `npm test` 12 of 12; `scripts/regression-test.mjs` 514
   comparisons, none differing; the web build and its check on every fixture.
+
+**The grounded phantom half pushed — built** (11 Nov 2026, the merge session's order 3: "The grounded phantom half's
+push, the 168. The first table build, sized as I asked"; and, of its net, "the 192 pushes where the tipper's field
+stands, and the 16 item pushes ... Read each class's effect on the probe separately"). The classification's G1 (7a, "The
+stale table's own residue, classified — read, not built", above), built.
+- *The change* (`src/staleMoves.mjs`, the broken-hit gate in landHits; `groundedHalf`, `SDS_NO_GROUNDED_HALF=1`
+  restoring the gate as it was). Where the gate would note "broken, no sign of a hit", the half's shape is read: the
+  victim's freeze running out with no fresh one, the frame's `lastHitBy` naming no player, and the frame before's naming
+  one other than the victim. There the tipper is the frame before's `lastHitBy`, as an airborne half's stands at him.
+  The loop then runs as it does for an airborne half, and the phantom branch reads the tipper's move, Nana by the
+  victim's `x221F_b5`, and an item of his beside, as it always has. The 52 frames of the shape that `resolveBroken`
+  already reaches are left as they were, so no frame is read twice.
+- *Netted* (`.cache/debug/grounded-half/run-all.sh`; the baseline arm gh0 on 66fbbd2, src as at 6498afa, then the
+  build):
+  - *The trace* (`trace.mjs`, every four-player game of both collections, the switch off and on). 704 bookings moved in
+    651 of the 5,654 games, every one the switch's alone. By the record, 694 went wrong to right, 5 stayed wrong, 5 are
+    unscored, and none went right to wrong. 704 is the sizing's 748 dropped frames less its 44 that push move 1,
+    nothing.
+  - *The probe* (`scripts/probe-stale-misses.mjs` itself over the 184 native-record games the trace moved,
+    `run-psm-parts.sh`, `sum-psm.mjs`): 168 misses mended and none made. Too stale went 121 → 18, too fresh 65 → 0, at
+    the table's factor 14,109 → 14,277. Every one of the classification's G1 stale and fresh rows is mended. Over every
+    native-record game that would be 110,246 at the table's factor, 86 too stale, 32 too fresh and 86 no factor. That
+    figure is not run whole: it is the full count after the probe fix plus these games' changes, the others' tables not
+    moving.
+  - *Graded apart*, at the merge session's word, by a measurement hook since removed (`SDS_GROUNDED_HALF_PART`: the
+    tipper's field turning on the frame, standing, or an item of his beside as the phantom branch's `tipItemBeside`
+    reads one). The turned halves mend 143 of the probe's misses and make none; the standing ones mend 25 and make none;
+    the item ones mend none and make none. No class is worth splitting off. The 25 are pushes no field confirms, which
+    the probe's damage confirms.
+  - *The arms* (gh0 against gh1 over every set: the sidecars, the main collection, the second set and the older replays'
+    four ranges). Every answer is right on both sides, none wrong and none open. The answers that moved all moved to
+    exact damage, the same player each, mostly from move timing: 266 main, 64 second set, 768 sidecars, and 759 plus 9
+    off the gate in the older replays by `lastHitBy`. The sidecars and the older replays are the same games under two
+    truths.
+  - *The entries and the KOs* (`final-net-gh.mjs`, every doubles game with a record): 361 of the punish and combo
+    entries wrong either way, every KO the same. The 7 entries keyed apart in 6 sidecar games are each the same entry,
+    its method key turned to exact damage.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
