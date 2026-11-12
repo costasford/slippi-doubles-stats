@@ -1726,6 +1726,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
   const recordsByFrame = () => process.env.SDS_NO_STALE_RECORDS_BY_FRAME !== "1";
   // A phantom's half on a grounded fighter read off the frame before's lastHitBy (the broken-hit gate in landHits).
   const groundedHalf = () => process.env.SDS_NO_GROUNDED_HALF !== "1";
+  const lookaheadLanded = () => process.env.SDS_NO_LOOKAHEAD_LANDED !== "1";
 
   function resetTable(game, p, j) {
     const table = game.tables.get(p);
@@ -2888,7 +2889,10 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         // loose-S1.txt, loose-S1+S2.txt) it pushes 27 of the 35 alone, and with second-hit-shield-landed 29, f10859 and
         // 20220608T224513 f7157 past a shield; of the 32 with lastAttackLanded turning it leaves 20221211T212540 f5495, a
         // repeat of a (move, instance) the table held, and 20230107T212656 f1116 and 20220615T225336 f3249, a thrower hit
-        // afresh inside the freeze on the frame after, which the phantom look-ahead below takes for a phantom's half. It
+        // afresh inside the freeze on the frame after, which the phantom look-ahead below takes for a phantom's half
+        // *(pushed since, 12 Nov 2026: the look-ahead stands aside where the turn shows, lookahead-landed, below; later
+        // hits fit the build's factor alone, f1573's 6.51 = 7 x 0.93 and f4364, .cache/debug/s1-lookahead/verify/
+        // older.txt)*. It
         // reads a hitbox landing and clanking on one frame too, the attacker in Rebound (237): 20250420T223734 f7868, a
         // Falco's jab landing (lastAttackLanded 17 to 2) as he rebounds, which mends three of his later hits' misses below
         // (s1-notes.mjs). With second-hit-shield-landed, 20230104T213129's table reads [53,52,52,18,18,6,15,18,13] from
@@ -2987,6 +2991,42 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // Frozen with no damage by a phantom of somebody else's, whose half lands on them as the
           // freeze runs out: a Sheik mid forward aerial froze 5 that way and took 12.00 at its end, and
           // her aerial never pushed.
+          // Not where the attacker's own lastAttackLanded turned on the frame to the move pushed (lookahead-landed;
+          // SDS_NO_LOOKAHEAD_LANDED=1 turns it off). x208C is written to a move only in ftColl_800763C0 (ft/ft_0763.c),
+          // and to 0 at a spawn or a transform (Fighter_UnkInitReset_80067C98, ft/fighter.c); ftColl_800763C0 is
+          // reached only from ftColl_8007891C and ftColl_80078998, each straight after
+          // plStale_UpdateStaleMovesFromFighter or FromItem for the same attacker and attack id (ft/ftcoll.c,
+          // pl/plstale.c; doldecomp/melee 2f8eab8, read 12 Nov 2026 by the build's verification,
+          // .cache/debug/s1-lookahead/verify/decomp-hits-208C.txt), and Slippi records the field after every fighter's
+          // collisions (Recording/SendGamePostFrame.asm, slippi-ssbm-asm d0ce23a). So a turn says a push call of that
+          // move id on the frame, whatever froze him besides -- his own hitbox's landing, his earlier tip's half or a
+          // release, each pushing his live pair as this rule does. A call pushes nothing where its (move, instance)
+          // pair already stands in the queue, and push() refuses the same pair, so a repeat pushes nothing either way,
+          // so long as the table's instance is the game's. A turn to the move can be a shot's write, keyed by the
+          // shot's own spawn instance, so the push past the look-ahead is read through shotOrState, as the three routes
+          // above read theirs (the verification's judge; it moves none of the build's pushes, no item gone beside any
+          // of them). On hurtLanded's, knockedLanding's and landedPastShield's routes, which ask the turn already, the
+          // look-ahead now stands aside always: it stands on the plain path alone. Without it, any damage on him in the
+          // look-ahead's frames was taken for a phantom's half, a later whole hit among them -- the stale table's
+          // residue's S1 (OUTSTANDING.md 7a, "The stale table's own residue, classified", and "A second hit's landing
+          // read past the phantom look-ahead -- built"). Measured over the 1,500 native-record games
+          // (.cache/debug/s1-lookahead: trace.mjs, rows.jsonl; arms by psm-tree.mjs, net.mjs, net.txt): of the
+          // look-ahead's 261 skips, 90 refused a push of a move; turning the look-ahead off mended 18 probe hits and
+          // broke 4 over the 84 games holding them, the 4 from three skips. The 16 skips that showed the turn mended 13
+          // of the 18 and broke none; the three, and 2771 f9095's five (a Shine repeated, its field at 21 already,
+          // which ftColl_800763C0 does not rewrite on a repeat on the same victim: S2's shape), stand. Built
+          // (.cache/debug/s1-lookahead/build: trace.mjs over every four-player game of both collections, rescore.sh,
+          // psm/, net/): 71 games' tables moved, 72 pushes -- 13 native-record main games, 3 of the second set, 55
+          // older -- every one a fighter's own move, none a shot's (verify/lookahead-shots-*.txt). Answers on those
+          // games (rs/diff-*.txt), every one right before and after and the same player, onto exact damage: 17 by the
+          // native record and 6 in the second set; the older games 90 against the sidecar record and 89 against
+          // lastHitBy, the same games twice; and 1 off-gate hit, answered both sides. The probe over the 16 native
+          // games: 1,319 hits, 13 mended, none broken. Entries and KOs the same on all 71 (net/), but 20220615T225336
+          // f4364's entry method, paired to exact damage, the same attacker. The older tables, which the probe cannot
+          // read, by the verification's factor check (verify/verify.mjs, older.txt): 77 later hits fit the build's
+          // factor alone and none the old one's.
+          const aw = prev.players[a]?.post;
+          const landedShows = lookaheadLanded() && !!at && at.moveId > 1 && !!aw && ap.lastAttackLanded === at.moveId && aw.lastAttackLanded !== at.moveId;
           let phantomed = false;
           for (let t = j + 1; t <= j + (ap.hitlagRemaining ?? 0) + 1 && !phantomed; t++) {
             // The game can end inside the look ahead, and hitDamage reads both posts.
@@ -2995,10 +3035,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             if (!later || !earlier) break;
             phantomed = hitDamage(later, earlier) > 0;
           }
-          if (phantomed) continue;
+          if (phantomed && !landedShows) continue;
           if (!at || at.moveId === 1) continue;
+          if (phantomed) at = shotOrState(a, at);
           pushes.push({ player: a, moveId: at.moveId, key: at.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit${hurtLanding ? " by an attacker hurt on the frame" : ""}${knocked ? " by an attacker knocked loose on the frame (move id 1 on it, the frame before's move)" : ""}${pastShield ? " past a shield" : ""}${at.shot ? `, a shot, type ${at.shot.item.typeId} spawned f${at.shot.spawn.frame}` : ""}, state ${at.state} move ${at.moveId} instance ${at.instance}` });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit${hurtLanding ? " by an attacker hurt on the frame" : ""}${knocked ? " by an attacker knocked loose on the frame (move id 1 on it, the frame before's move)" : ""}${pastShield ? " past a shield" : ""}${phantomed ? " past the look-ahead" : ""}${at.shot ? `, a shot, type ${at.shot.item.typeId} spawned f${at.shot.spawn.frame}` : ""}, state ${at.state} move ${at.moveId} instance ${at.instance}` });
         }
       }
       // A shot as the second of two hits on one fighter on one frame. The record names the hit with the most knockback
