@@ -364,7 +364,8 @@ const KNOCKED_LOOSE = [];
 // And the other thirty-three readings of the older replays' open hits (OUTSTANDING.md 2e, "The older replays' open
 // hits, read — the other thirty-three shipped"): a grab and a hit landing on one fighter on one frame
 // (resolveViaCaughtAndStruck; SDS_NO_CAUGHT_AND_STRUCK=1), a Rollout's hitbox carried from the state it was entered
-// from (hitboxStateOf; SDS_NO_ROLLOUT_CARRY=1), Falco's Firefox charge given its animation's length
+// from (hitboxStateOf, read per window since by windowRunOf; SDS_NO_ROLLOUT_CARRY=1), Falco's Firefox charge given its
+// animation's length
 // (firefoxTravelAfter; SDS_NO_FIREFOX_CHARGE_END=1), and exact damage's reach for a fighter hurt by the victim's own
 // move (tradeReach; SDS_NO_TRADE_REACH=1); a Sheik's needle made on the hit frame (needleMadeNow;
 // SDS_NO_NEEDLE_MADE_NOW=1), its reach swept over the frame (needleOnBody; SDS_NO_NEEDLE_SWEPT_REACH=1), and one gone
@@ -4495,9 +4496,9 @@ function counterOneFrameOn(post) {
 
 // Given a victim's side (victimSideAtHit, below), only the windows whose hitbox can hit it (hitboxReaches): `out` is
 // then empty where windows are out on the frame and none of them can, which only hitboxDamagesOn asks.
-function damagesOutOn(characterName, state, counter, side = null) {
+function damagesOutOn(characterName, state, counter, side = null, made = null) {
   if (!windowDamage()) return null;
-  const windows = getMoveDamageWindows(characterName, state);
+  const windows = made ?? getMoveDamageWindows(characterName, state);
   if (!windows) return null;
   const frame = (counter ?? 0) % windows.totalFrames;
   const open = windows.windows.filter((w) => frame >= w.start && frame <= w.end);
@@ -9870,12 +9871,14 @@ function hitboxDamages(characterName, state, withRelease = true) {
  * (sideForBoxes), to those whose hitbox can hit it; where no window is out on the frame, the damages a hitbox that can
  * hit it deals somewhere in the move, and every damage no window carries (a release, a vendored figure).
  */
-function hitboxDamagesOn(characterName, state, counter, side = null, withRelease = true) {
-  const damages = hitboxDamages(characterName, state, withRelease);
-  const on = damages.length ? damagesOutOn(characterName, state, counter, side) : null;
+// `made`: the windows a run of carried states made (damageWindowsMadeFor), where the fighter is in one.
+function hitboxDamagesOn(characterName, state, counter, side = null, withRelease = true, made = null) {
+  const own = hitboxDamages(characterName, state, withRelease);
+  const damages = made ? [...new Set([...own, ...made.windows.map((w) => w.damage)])] : own;
+  const on = damages.length ? damagesOutOn(characterName, state, counter, side, made) : null;
   if (!on) {
     if (!side) return damages;
-    const windows = getMoveDamageWindows(characterName, state)?.windows ?? [];
+    const windows = (made ?? getMoveDamageWindows(characterName, state))?.windows ?? [];
     return damages.filter((d) => !windows.some((w) => w.damage === d) || windows.some((w) => w.damage === d && hitboxReaches(w, side)));
   }
   const release = getThrowReleaseDamage(characterName, state);
@@ -10277,7 +10280,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reach) continue;
     // A throw's release figure left out before the throw lets go, under release-let-go (releaseLetGo, above).
     const releaseNotYet = releaseLetGo() && throwLetGo(frames, frameNumber, otherIdx, info.name, group) === false;
-    let damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at), side, !releaseNotYet);
+    let damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at), side, !releaseNotYet, damageWindowsMadeFor(frames, stateFrame, otherIdx, info.name, state, group));
     if (rearm) damages = rearm;
     const travel = stateFrame === frameNumber - 1 ? firefoxTravelAfter(info.name, at) : null;
     if (travel) damages = [...damages, ...travel];
@@ -11458,7 +11461,7 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       if (far && (!soleHitboxTipOn() || k !== 0)) continue;
       const moveId = moveIdOf(info.name, past.actionStateId);
       if (moveId === null || moveId === 1) continue;
-      let damages = hitboxDamagesOn(info.name, past.actionStateId, past.actionStateCounter, side);
+      let damages = hitboxDamagesOn(info.name, past.actionStateId, past.actionStateCounter, side, true, damageWindowsMadeFor(frames, start - k, otherIdx, info.name, past.actionStateId));
       if (!damages.length) continue;
       // A Jigglypuff's Rollout tipping at its computed figure (rollout-tip-figure; SDS_NO_ROLLOUT_TIP_FIGURE=1 turns it off).
       // The Rollout's hitbox damage is written as it rolls, (s32)(3 x (2 + |ground speed|)), at least 1, through
@@ -12584,7 +12587,7 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
   // and angle from it).
   const thrownBoxes = LAUNCH_GUARDS.has("throwbox") || LAUNCH_GUARDS.has("throwbox-release") ? (getThrowHitboxes(info.name, state) ?? []) : [];
   const offered = LAUNCH_GUARDS.has("throwbox-release") ? thrownBoxes.slice(0, 1) : thrownBoxes;
-  let every = [...(getMoveHitboxes(info.name, hitboxStateOf(frames, frameNumber, candidateIdx, info.name, state)) ?? []), ...offered];
+  let every = [...(hitboxesMadeFor(frames, frameNumber, candidateIdx, info.name, state) ?? []), ...offered];
   // A clanked swing's hitboxes out on its frame, by their windows (launch-rebound, above) -- and where the move has
   // windows and none is out, silent, as the rule was for a clanked swing before it: not every hitbox, as strikerHits
   // falls back to, which let a box not out come within the model's tolerance.
@@ -12722,19 +12725,68 @@ function computedSpecialDamages(box, ctx) {
 // Measured by the harness, with build 2's thirty-two other readings on (.cache/full-b2 against .cache/full-b1d, the
 // second set's and the older replays' runs beside them, every changed answer re-run under each switch alone,
 // .cache/debug/attr-b2/join.txt): alone, 1 open hit answered (20220413T211825 f6856); nothing turned wrong or open.
-function hitboxStateOf(frames, frameNumber, idx, characterName, state) {
-  if (process.env.SDS_NO_ROLLOUT_CARRY === "1" || !frames || frameNumber == null || !hasEntryCarriedHitboxes(characterName, state)) return state;
-  const post = (t) => frames[t]?.players[idx]?.post;
-  let t = post(frameNumber)?.actionStateId === state ? frameNumber : frameNumber - 1;
-  if (post(t)?.actionStateId !== state) return state;
-  let source = state;
-  for (;;) {
-    while (post(t - 1)?.actionStateId === source) t--;
-    const from = post(t - 1)?.actionStateId;
-    if (from == null || !carriesHitboxesFrom(characterName, source, from)) return source;
-    source = from;
-    t--;
+// *Replaced since (11 Nov 2026, the merge session's order 4) by one reading per window, windowRunOf below, which
+// gives the Rollout's answers as this did -- its hitboxes are all made on frame 0, so every window is the run's first
+// state's -- and reads a state whose hitboxes are made later, Luigi's Cyclone (ENTRY_CARRIED_HITBOX_STATES), by the
+// state that ran each window's first frame. Exact damage reads it too since, through the same run.*
+// A fighter's run of states that carry each other's hitboxes (ENTRY_CARRIED_HITBOX_STATES), walked back from the frame
+// `state` is read on -- the hit's frame, or the frame before where it is read there, a hurt candidate's -- through
+// every entry that carried, and the state that made each window: the state in effect when the run's counter first
+// reached the window's start, that is the state on the frame before the first frame of the run whose counter is the
+// start or later (the run's first state where that is its first frame), and `state` itself for a window not yet
+// reached. A window is made by its state's script on its start frame, and Ft_MF_UpdateCmd runs a carried entry's new
+// script up to its frame with no hitbox command (ftAction_8007349C), so a window already started stays its maker's.
+// The script of a frame runs in Fighter_procAnim, before the collisions that land a fighter and so carry him into the
+// other state (fighter.c, HSD_GObj_SetupProc's priorities, at doldecomp 2f8eab8): a run that changed on the window's
+// start frame itself is the state before's (nine of the Cyclone census's 114). Null for a state no entry carries into,
+// or with SDS_NO_ROLLOUT_CARRY=1. Read by the launch rules' hitboxes (hitboxesMadeFor) and exact damage's windows
+// (damageWindowsMadeFor); OUTSTANDING.md 7a, "Luigi's Cyclone carried, read per window -- built".
+function windowRunOf(frames, frameNumber, idx, characterName, state, group = "players") {
+  if (process.env.SDS_NO_ROLLOUT_CARRY === "1" || !frames || frameNumber == null || !hasEntryCarriedHitboxes(characterName, state)) return null;
+  const post = (t) => frames[t]?.[group]?.[idx]?.post;
+  const t = post(frameNumber)?.actionStateId === state ? frameNumber : frameNumber - 1;
+  if (post(t)?.actionStateId !== state) return null;
+  const run = [];
+  let cur = state;
+  for (let u = t; post(u); u--) {
+    const st = post(u).actionStateId;
+    if (st !== cur && !carriesHitboxesFrom(characterName, cur, st)) break;
+    run.unshift({ state: st, counter: post(u).actionStateCounter ?? 0 });
+    cur = st;
   }
+  const maker = (start) => {
+    const i = run.findIndex((r) => r.counter >= start);
+    return i < 0 ? state : run[Math.max(0, i - 1)].state;
+  };
+  return { states: [...new Set(run.map((r) => r.state))], maker };
+}
+// The hitboxes a fighter in `state` has as the launch rules read them, every window its maker's (windowRunOf): each
+// state of the run gives the hitboxes whose windows it made, with those windows; `state`'s own hitboxes otherwise.
+function hitboxesMadeFor(frames, frameNumber, idx, characterName, state) {
+  const run = windowRunOf(frames, frameNumber, idx, characterName, state);
+  if (!run) return getMoveHitboxes(characterName, state);
+  const out = [];
+  for (const made of run.states) {
+    for (const box of getMoveHitboxes(characterName, made) ?? []) {
+      if (!box.windows?.length) {
+        if (made === state) out.push(box);
+        continue;
+      }
+      const windows = box.windows.filter((w) => run.maker(w.start) === made);
+      if (windows.length) out.push({ ...box, windows });
+    }
+  }
+  return out;
+}
+// The damage windows a fighter in `state` has out, as exact damage reads them, every window its maker's (windowRunOf),
+// in getMoveDamageWindows' shape and on `state`'s own length; null where no entry carries into `state`. Exported for
+// scripts/probe-stale-misses.mjs, which asks a hit at its window's figure.
+export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, state, group = "players") {
+  const run = windowRunOf(frames, frameNumber, idx, characterName, state, group);
+  const own = getMoveDamageWindows(characterName, state);
+  if (!run || !own) return null;
+  const windows = run.states.flatMap((made) => (getMoveDamageWindows(characterName, made)?.windows ?? []).filter((w) => run.maker(w.start) === made));
+  return { ...own, windows };
 }
 // `group`: the candidate's slot, "players" or a Nana's "followers" (the landing launch's candidates, below, read both).
 function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, candidateIdx, characterByIndex, attackerName, state, group = "players") {
@@ -13010,7 +13062,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   const near = (speed) => speed > 0 && Math.abs(speed - measured) <= LAUNCH_SPEED_TOLERANCE * Math.max(speed, measured) + 0.01;
   // Each candidate's hitboxes that can hit the victim's side (hitbox-ground-air).
   const side = sideForBoxes(vNow, vWas);
-  const boxesOf = (name, state, j) => boxesReaching(getMoveHitboxes(name, hitboxStateOf(frames, frameNumber, j, name, state)) ?? [], side);
+  const boxesOf = (name, state, j) => boxesReaching(hitboxesMadeFor(frames, frameNumber, j, name, state) ?? [], side);
   const fits = others.filter((j) => {
     const now = P(frame, j);
     const was = P(prev, j);
@@ -13214,8 +13266,7 @@ export function landingLaunchCandidates(frames, frameNumber, victimIndex, attack
     const knocked = inRange(now.actionStateId, DAMAGE_RANGE) && !inRange(was.actionStateId, DAMAGE_RANGE);
     const readBefore = hitDamage(now, was) > 0.001 || clanked || knocked;
     const state = readBefore ? was.actionStateId : now.actionStateId;
-    const hitboxState = group === "players" ? hitboxStateOf(frames, frameNumber, attackerIndex, name, state) : state;
-    const boxes = boxesReaching(getMoveHitboxes(name, hitboxState) ?? [], side);
+    const boxes = boxesReaching((group === "players" ? hitboxesMadeFor(frames, frameNumber, attackerIndex, name, state) : getMoveHitboxes(name, state)) ?? [], side);
     const ctx = launchModelContext(frames, frameNumber, frame, prev, victimIndex, attackerIndex, characterByIndex, name, state, group);
     // The smash charge read on the frame the state was read on -- k-1 for a slot hurt, clanked or knocked on k -- where
     // launchModelContext reads it there for a hurt one alone, as the split's launch test overrides it (a clanked
@@ -14813,7 +14864,9 @@ function resolveViaHiddenPuffTip(frames, frameNumber, victimIndex, playerIndices
 // classifier overwritten by HSD_ObjFree's free-list link, so the game most likely booked nothing at f8818 -- no push,
 // no damage-given stat (pl_8003EB30), no lastAttackLanded (ftColl_8007646C -> ftColl_800763C0, ft/ft_0763.c) --
 // inferred, not measured (decomp.json's D12, verdict.txt's R9); the stale table books nothing there ("broken, no sign
-// of a hit"), and agrees.
+// of a hit"), and agrees. *(Since 11 Nov 2026 the stale table's gate passes f8818 to the phantom branch as a grounded
+// half, the Falco its tipper; his live move is 1, so it still books nothing: groundedHalf in src/staleMoves.mjs,
+// OUTSTANDING.md 7a, "The grounded phantom half pushed -- built"; the merge session's review of e58934f.)*
 // In scratch, not by the harness (1 Nov 2026, .cache/debug/f8818-build): re-asked in order, blinded as each harness
 // blinds, over every answer row of 20221212T160831 and of the other 36 games of the census's 33 loosened-shape frames
 // and of the B frames .cache/debug/f8818-census/relax.txt names (check-run.sh, with .cache/debug/rch-check3.mjs,

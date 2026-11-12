@@ -316,7 +316,9 @@ const ARROW_FLYING_STATE = 1;
 //   merge's review of 44b29f4, .cache/debug/pick-review/figures-skeptic/arrow168.txt).
 // Where they are asked: by the pick and by the broken path's sign of a hit, projectileOf(null), alike -- a dead item
 // that was a broken hit's only sign leaves it "broken, no sign of a hit", nothing pushed or booked (the skeptic's
-// question, decided). The first three are not asked where the attacker is unfrozen in a pull (`inPull`, PULLING_MOVES
+// question, decided) *-- unless it is a grounded phantom's half, which the gate reads off the frame before's lastHitBy
+// since 11 Nov 2026 (groundedHalf, in landHits; the merge session's review of e58934f)*. The first three are not asked
+// where the attacker is unfrozen in a pull (`inPull`, PULLING_MOVES
 // on this frame or the one before, whatever pull-pick's switch): a pull makes no hitbox, so a dead item passed over
 // there would leave the melee branch to book the pull's 21; the workflow's sentinel, main walk 4512 f10010, is a turnip
 // flying in a pull and credited. boomerang-gone and arrow-floor are asked in a pull too.
@@ -2067,24 +2069,31 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               // where an airborne victim's lastHitBy stands at the tipper and the phantom branch below reads it, a
               // grounded one's reads nobody and this gate dropped the push. Read here as the airborne half reads: the
               // tipper is the frame before's lastHitBy, where the victim's freeze runs out with no fresh one and the
-              // frame's names no player; the phantom branch then takes him, and Nana by the victim's x221F_b5, which
-              // ftCommon_800804FC leaves alone. Only frames this gate drops are read so: the 52 of the shape that
-              // resolveBroken reaches stay as they were, so nothing pushes twice. OUTSTANDING.md 7a, "The stale table's
-              // own residue, classified -- read, not built", G1 (169 of the probe's 423 misses at 6498afa; on its 78
-              // pushes the tip names the tipper, the half lands its freeze on, lastHitBy 6 on its frame, the victim
-              // grounded, 78 of 78), and its sizing (748 frames this gate dropped in 689 of the 5,620 games with a
-              // record; on the 496 where the tipper's lastAttackLanded turns, it turns to the move this pushes on every
-              // one). Measured as built (OUTSTANDING.md 7a, "The grounded phantom half pushed -- built"): 704 bookings
-              // in 651 of the 5,654 four-player games, 694 wrong to right by the record and none right to wrong; the
-              // probe over the native-record games it moves, 168 misses mended and none made; arms gh0 and gh1 over
-              // every set, every answer right either way, those that moved moving to exact damage, the same player each
-              // (266 main, 64 second set, 768 sidecars, 759 and 9 off the gate the older replays by lastHitBy -- the
-              // sidecars and the older replays the same games under two truths); the entries and the KOs as they were.
-              // Graded apart by a measurement hook since removed (the merge session's order: SDS_GROUNDED_HALF_PART,
-              // the tipper's field turning on the frame, standing, or an item of his beside as the phantom branch's
-              // tipItemBeside reads one): over the 184 native-record games the trace moved, the turned halves mend 143
-              // of the probe's misses and make none, the standing ones 25 and none, the item ones neither -- no class
-              // worth splitting off.
+              // frame's names no player *(narrower than the code, the merge session's review of e58934f: the test is
+              // the victim frozen on the frame before and not frozen afresh -- the half's own count, x189C, runs apart
+              // from the freeze, x195c (fighter.c 2844-2849 and 2982-2983 at 2f8eab8), and of the 748 frames 41 land
+              // mid-freeze, the frame before's hitlag 2-5, all at the tipper's instance, walk 1814 f1664 a shield hit
+              // re-setting the freeze; on such a frame the phantom branch's walk back finds the re-set freeze's first
+              // frame, not the tip's -- code that was there, newly reached, not measured)*; the phantom branch then
+              // takes him, and Nana by the victim's x221F_b5, which ftCommon_800804FC leaves alone. Only frames this
+              // gate drops are read so: the 52 of the shape that resolveBroken reaches stay as they were, so nothing
+              // pushes twice. OUTSTANDING.md 7a, "The stale table's own residue, classified -- read, not built", G1
+              // (169 of the probe's 423 misses at 6498afa; on its 78 pushes the tip names the tipper, the half lands
+              // its freeze on, lastHitBy 6 on its frame, the victim grounded, 78 of 78), and its sizing (748 frames
+              // this gate dropped in 689 of the 5,620 games with a record; on the 496 where the tipper's
+              // lastAttackLanded turns, it turns to the move this pushes on every one). Measured as built
+              // (OUTSTANDING.md 7a, "The grounded phantom half pushed -- built"): 704 bookings in 651 of the 5,654
+              // four-player games, 694 wrong to right by the record and none right to wrong; the probe over the
+              // native-record games it moves, 168 misses mended and none made; arms gh0 and gh1 over every set, every
+              // answer right either way *(every scored answer: of the 9 off the gate, 7 broken thrown hits have no
+              // lastHitBy truth, the same player each side and right by the sidecar record; the review of e58934f)*,
+              // those that moved moving to exact damage, the same player each (266 main, 64 second set, 768 sidecars,
+              // 759 by lastHitBy and 9 off the gate the older replays -- the sidecars and the older replays the same
+              // games under two truths); the entries and the KOs as they were. Graded apart by a measurement hook since
+              // removed (the merge session's order: SDS_GROUNDED_HALF_PART, the tipper's field turning on the frame,
+              // standing, or an item of his beside as the phantom branch's tipItemBeside reads one): over the 184
+              // native-record games the trace moved, the turned halves mend 143 of the probe's misses and make none,
+              // the standing ones 25 and none, the item ones neither -- no class worth splitting off.
               const tipper =
                 groundedHalf() &&
                 !freshFreeze &&
