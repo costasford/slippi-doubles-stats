@@ -311,6 +311,11 @@
 > multiplier, 0.003906f × charge_rate, 1.3671, and its scale in float32, where 350 / 256 had given 1.3671875
 > (`SDS_NO_GAME_CHARGE=1`); of 10,079 charged-smash hits one launch's d moves, 29 to 28, and the recorded launch fits
 > 28.*
+>
+> *And a shot reflected at birth since (12 Nov 2026; 7a, "A shot reflected at birth staled by its maker — built"):
+> staled by its maker's move and instance in its reflector's queue, as `plStale_UpdateStaleMovesFromItem` pushes it, the
+> maker read by his firing (`SDS_NO_REFLECTED_BIRTH_SPAWN=1`); the page still names it by its reflector, its bookings
+> kept apart; I1's 13 rows mended, none broken, every moved answer right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21026,7 +21031,10 @@ the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows an
     - **I1, 19**: a projectile reflected at birth, pushed by the table under the reflector's state (a Shine's 21,
       GuardReflect's 1) where the game pushes the item's own id (2e "The older replays' open hits, read — the other
       thirty-three shipped", "Not built, or not read"). Its naming was built for the KOs and entries in 7a "A shot
-      reflected at birth named by its reflector — built"; the table's push was not.
+      reflected at birth named by its reflector — built"; the table's push was not. *(Built since, 12 Nov 2026: the
+      spawn record takes the maker's move and instance, the page's reading left as it was; 13 of the 19 rows mended,
+      walk 2599's six, two Sheiks firing, read and not built. 7a, "A shot reflected at birth staled by its maker —
+      built".)*
     - **S3, 4**: two landings of one attacker on one victim on one frame, under two keys (7a "The residue's one-offs
       read", Not built, walk 1947 f795 itself; 2e "Both shots pushed", built for Fox shots alone).
     - **S4, 1**: an item made and landing as a second hit, still listed (2d's PK Fire pillar, traced, not built).
@@ -21577,6 +21585,50 @@ struck and annotated").
   scripts/extract-hitboxes.mjs's (the latter took `charge_rate * 0.003906` for `charge_rate / 256`); and a note beside
   scripts/probe-ceiling-population.mjs's old figure, kept as it ran.
 - *Kept*: the game's arithmetic, its one changed launch fitting the record and nothing else moving.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A shot reflected at birth staled by its maker — built** (12 Nov 2026, the classification's I1; the merge session's
+approval: "the maker's (move, instance) into the reflector's queue, the owner staying the reflector").
+- *The reading* (doldecomp/melee 2f8eab8). `plStale_UpdateStaleMovesFromItem` (pl/plstale.c) pushes into the queue of
+  the item's owner -- its reflector, once reflected -- under the item's own `xD88` and `xD8C`. `it_8027B070`
+  (it/it_279C.c) stamped those from its maker's `x2068` and `x206C` when it was made, and the reflection,
+  `Item_80269F14` (it/item.c), hands it to the reflector and copies `xC74` onward into `xD90` onward, never `xD88` or
+  `xD8C`. So a shot reflected inside the frame it was made -- first listed already its reflector's -- pushes its maker's
+  move and instance into the reflector's queue; the table's spawn record took the reflector's state on that frame
+  instead, a Shine's 21 (a push the game did not make) or GuardReflect's 1 (none, where the game pushed the maker's). *A
+  correction*: the S2 B'' verification's decomp lens read `it_80273F34` as re-stamping an item "on a throw, reflect or
+  catch"; its callers are the throw and drop paths (`it_80274198`, `it_802741F4`, `it_80274250`, `it_8027429C`), not the
+  reflection.
+- *Built* (`reflected-at-birth-spawn`; `SDS_NO_REFLECTED_BIRTH_SPAWN=1` turns it off): where a Fox's laser (54), a
+  Falco's (55) or a Sheik's needle (79) is first listed under a fighter in no move of that character's that fires it
+  (`FIRING_MOVES`, by the frame's own character) on the frame or the one before -- he cannot have made it -- and exactly
+  one other fighter was, the spawn record takes that maker's move and instance, its owner staying the reflector. First
+  cut by the owner's character, it missed a reflection between two of one character (main walks 2733 and 2816, a Fox's
+  Shine on another's laser); read by firing, it reaches them.
+- *The page left as it was* (the merge session's coupling check: "the entries and KOs name a reflected-at-birth shot by
+  the reflector's move ... Confirm the 16 entries 15b2a74 put right still read the reflector's 21 or 19, and that no
+  entry or KO falls through to the new booking"). The page names such a shot by its reflector (`reflectorMoveOf` through
+  `bornListing`, the owner's 8 Nov choice, applied to entries in 15b2a74), ahead of the table's bookings; where that
+  reading names nothing, a powershield's move 1, it reads the bookings. As first built, one entry fell through to the
+  maker's booking: main walk 4676 f5447, a Sheik's needle a Falco powershielded at birth, its punish and combo 10 to 18,
+  wrong both ways (the record names no move). The spawn record now keeps the reflector's own move as the table read it
+  before (`bookAs`), the queue taking the maker's and the bookings the page reads taking `bookAs`: the game's queue and
+  what the page shows are deliberately apart here. Re-netted (`.cache/debug/i1-born/net2/`, `tr2/`): the queues the same
+  as before, no entry's move and no KO changed; the 16 landings 15b2a74 put right (32 entries, punish and combo) all in
+  games I1 moves, each still reading its reflector's 21 or 19.
+- *Netted* (`.cache/debug/i1-born/`: `run-all.sh`, `tr/`, `rs/`, `psm/`, `net/`, `net2/`). The trace over every
+  four-player game moved 43 tables, 38 of the main collection and 5 of the second set. Re-scored on them, 116 answer
+  rows moved, every one right before and after (the off-gate ones answered both sides), the same player -- 15 by the
+  native record, 48 against the sidecars, 37 by `lastHitBy`, 11 off its gate, 5 in the second set -- most onto exact
+  damage, a few between exact damage and the item or throw-laser rules. The probe over the 17 native games among them:
+  1,411 of 1,424 hits at the table's factor to 1,424, 13 mended and none broken, I1's 13 rows (2029's five, 2576, 2733,
+  2816, 2840's two, second-set 132's two and 290). The entries (7,084 of 7,108 right both sides) and the 563 KOs the
+  same, walk 3798's two entries at f2850 changing only their method. 43 games, under the threshold for a full arm.
+- *Left, read and not built*: main walk 2599 f324's six rows, a Sheik's needle a Falco powershielded at birth with two
+  Sheiks in their needle move (states 341 and 344) on that frame: the move id does not tell the maker, and telling them
+  apart wants the needle states read off the game, not a fit to the one game.
+- *Kept*: the game's reading, every moved answer right, I1's 13 rows mended and none broken, the page unchanged.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
