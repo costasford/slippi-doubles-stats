@@ -1745,11 +1745,29 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
   // read off the decomp by the build's verification, workflow wf_d7179eef-7f3, .cache/debug/s2-repeat/verify/).
   // Measured (.cache/debug/s2-repeat): 8 tables moved, none an S2 game; of the later hits the two tables grade
   // differently, 17 fit this build's factor and none the old one's alone.
-  const callShows = (now, was, moveId, site) => {
+  const callShows = (now, was, moveId, site, twoHit = null) => {
     if (!now || !was || !(moveId > 1) || now.lastAttackLanded !== moveId) return false;
     if (was.lastAttackLanded !== moveId) return true;
     if (process.env.SDS_NO_REPEAT_LANDED === "1") return false;
-    return (now.currentComboCount ?? 0) !== (was.currentComboCount ?? 0);
+    if ((now.currentComboCount ?? 0) !== (was.currentComboCount ?? 0)) return true;
+    return !!twoHit && process.env.SDS_NO_REPEAT_TWO_HIT !== "1" && twoHit();
+  };
+  // The freeze a single hit of whole damage d gives (ftCommon_CalcHitlag: floor(d/3 + 3), x1.5 for an electric credit,
+  // two thirds crouched, capped at ftCommonData x194, 20), kept here by hand beside resolveAttacker's hitlagForWhole
+  // and HITLAG_CAP; and whether a victim's fresh freeze h of damage D can only be the frame's largest whole damage
+  // under D -- two hits or more (ftColl_80076640 keeps the largest truncated damage of the frame's hits,
+  // x183C_applied): no single hit of D, read both ways (a staled hit lands a hair under its whole number), gives h, and
+  // a smaller whole one does.
+  const hitlagOfWhole = (d, electric, crouched) => {
+    const scaled = Math.trunc(Math.trunc(d * Math.fround(1 / 3) + 3) * (electric ? 1.5 : 1));
+    return Math.min(20, crouched ? Math.trunc(scaled * (2 / 3)) : scaled);
+  };
+  const frozenAsTwo = (D, h, crouched) => {
+    const ds = [...new Set([Math.trunc(D - 0.001), Math.trunc(D), Math.trunc(D + 0.001)])];
+    const gives = (d) => hitlagOfWhole(d, false, crouched) === h || hitlagOfWhole(d, true, crouched) === h;
+    if (ds.some(gives)) return false;
+    for (let d = 0; d < Math.max(...ds); d++) if (gives(d)) return true;
+    return false;
   };
 
   function resetTable(game, p, j) {
@@ -1828,6 +1846,79 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         const now = frame[group]?.[p]?.post;
         const was = prev[group]?.[p]?.post;
         return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && !(hitDamage(now, was) > 0);
+      };
+      // A repeat's call that changes neither field, read off the victim beside it (repeat-two-hit;
+      // SDS_NO_REPEAT_TWO_HIT=1 turns it off), asked by callShows where the attacker's field stands at the move and his
+      // count did not change -- the call of (M, 1) written over (M, 1) with his last victim x2094 empty, or a landing
+      // with x2094 another fighter, which ftColl_800763C0 does not write: the stale table's residue's S2
+      // (OUTSTANDING.md 7a, "A repeat's call read off the combo count -- built", its S2 roots). His hitbox is out at
+      // the collisions (the state they saw: the frame before's one frame on, at its own rate, for an attacker hurt or
+      // knocked loose on the frame, the frame's otherwise; getMoveHitFrameWindows), or this is the second shot's site;
+      // a fighter near him (SECOND_HIT_RADIUS, or within 60 of a shot of his gone on the frame) is hurt and frozen
+      // afresh as by two hits (frozenAsTwo, the crouch as post.crouchedAtHit has it); and nothing else explains the
+      // second hit -- no other fighter's record write on the frame (his field turned or his count changed; a shielder's
+      // unhurt freeze is no landing), no other owner's item gone within 60 of her. The S2 verification's judge's B''
+      // (workflow wf_d7179eef-7f3, .cache/debug/s2-repeat/verify/), narrowed by mechanism after its held-out reading
+      // (below) and kept as the default: graded on 45 older replays that played no part in choosing it, 56 later hits
+      // fit its factor alone and none the old one's; every push it adds an exact sum of the credited hit and his; 19
+      // probe misses mended and none broken; arm b2a, every moved answer right to right, none wrong or open
+      // (OUTSTANDING.md 7a, "S2's roots read by the victim's two-hit freeze -- built").
+      const twoHitBeside = (a, site) => {
+        const an = frame.players[a]?.post;
+        const aw = prev.players[a]?.post;
+        if (!an || !aw) return false;
+        if (site !== "shot") {
+          const before = hitDamage(an, aw) > 0.001 || site === "knocked";
+          const aww = frames[j - 2]?.players[a]?.post;
+          const state = before ? aw.actionStateId : an.actionStateId;
+          const step = aww?.actionStateId === aw.actionStateId && aw.actionStateCounter > aww.actionStateCounter ? aw.actionStateCounter - aww.actionStateCounter : 1;
+          const counter = before ? aw.actionStateCounter + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : step) : an.actionStateCounter;
+          const name = game.sims.get(`players${a}`)?.byFrame.get(before ? j - 1 : j)?.name;
+          const windows = name ? getMoveHitFrameWindows(name, state) : [];
+          const out = windows.some(({ totalFrames, start, end }) => {
+            const f = totalFrames ? counter % totalFrames : counter;
+            return f >= start - 0.01 && f < end + 0.99;
+          });
+          if (!out) return false;
+        }
+        // A gone item that could have landed: not one whose timer ran out, which left the list on its own
+        // (LASER_EXPIRY_THRESHOLD), nor a needle out of its flying state the frame before, which carries no hitbox
+        // (NEEDLE_FLYING_STATE) -- main walk 218 f219, a needle stuck since f99 leaving on its timer beside two of
+        // another Sheik's flying needles, admitted as a landed shot before this.
+        const goneLive = (item) => !!item && !present.has(item.spawnId) && !(item.expirationTimer != null && item.expirationTimer <= LASER_EXPIRY_THRESHOLD) && !(item.typeId === SHEIK_NEEDLE_ITEM && item.state !== NEEDLE_FLYING_STATE);
+        const gone = site === "shot" ? (prev.items ?? []).filter((item) => item?.owner === a && goneLive(item)) : [];
+        const twoHit = [];
+        for (const group of ["players", "followers"]) {
+          for (const v of game.playerIndices) {
+            if (group === "players" && v === a) continue;
+            const n = frame[group]?.[v]?.post;
+            const w = prev[group]?.[v]?.post;
+            if (!n || !w) continue;
+            const D = hitDamage(n, w);
+            if (!(D > 0.001)) continue;
+            const near = site === "shot" ? gone.some((item) => Math.hypot(item.positionX - w.positionX, item.positionY - w.positionY) <= 60) : Math.hypot(n.positionX - an.positionX, n.positionY - an.positionY) <= SECOND_HIT_RADIUS;
+            const fresh = (n.hitlagRemaining ?? 0) > 0 && !((w.hitlagRemaining ?? 0) > 0 && n.hitlagRemaining < w.hitlagRemaining);
+            // Her own landing on the frame sets her freeze to its own (Fighter_procCollResolve), so a victim whose
+            // record wrote is no evidence of two hits -- main walk 5222 f88, a thrown Ganondorf let go, his body's 6
+            // landing on Captain Falcon, frozen 5 by it beside the release's 11.
+            const landedToo = n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount;
+            if (near && fresh && !landedToo && frozenAsTwo(D, n.hitlagRemaining, !!n.crouchedAtHit)) twoHit.push({ group, v, w, credited: n.lastHitBy });
+          }
+        }
+        if (!twoHit.length) return false;
+        // A third fighter's landing: anybody but him, the two-hit victims and the fighters credited with them (each
+        // victim's lastHitBy, the frame's other hit), whose record wrote on the frame.
+        const party = (group, v) => (group === "players" && v === a) || twoHit.some((h) => (h.group === group && h.v === v) || (group === "players" && h.credited === v));
+        for (const group of ["players", "followers"]) {
+          for (const v of game.playerIndices) {
+            if (party(group, v)) continue;
+            const n = frame[group]?.[v]?.post;
+            const w = prev[group]?.[v]?.post;
+            if (n && w && (n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount)) return false;
+          }
+        }
+        const othersGone = (prev.items ?? []).filter((item) => item && item.owner !== a && goneLive(item));
+        return twoHit.some((h) => !othersGone.some((item) => item.owner !== h.credited && Math.hypot(item.positionX - h.w.positionX, item.positionY - h.w.positionY) <= 60));
       };
       // Each push this loop makes is booked to the fighter it landed on (bookings, read by bookedOn): the pushes made since
       // an iteration began are that iteration's, so the next iteration, and the loop's end, file them. The second hits
@@ -2868,7 +2959,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const was = prev.players[a]?.post;
           if (!now || !was || !(hitDamage(now, was) > 0)) return null;
           const at = game.sims.get(`players${a}`)?.byFrame.get(j - 1);
-          if (!at || !callShows(now, was, at.moveId, "hurt")) return null;
+          if (!at || !callShows(now, was, at.moveId, "hurt", () => twoHitBeside(a, "hurt"))) return null;
           const shot = shotGoneBeside(a, at.moveId);
           return shot ? { state: at.state, moveId: shot.spawn.moveId, instance: shot.spawn.instance, shot } : at;
         };
@@ -2952,7 +3043,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (!cur || cur.moveId !== 1 || !at || !(at.moveId > 1)) return null;
           const now = frame.players[a]?.post;
           const was = prev.players[a]?.post;
-          return callShows(now, was, at.moveId, "knocked") ? shotOrState(a, at) : null;
+          return callShows(now, was, at.moveId, "knocked", () => twoHitBeside(a, "knocked")) ? shotOrState(a, at) : null;
         };
         // A shield beside an attacker whose lastAttackLanded turned on the frame to the move the rule pushes
         // (second-hit-shield-landed;
@@ -2983,7 +3074,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (!at || !(at.moveId > 1) || process.env.SDS_NO_SECOND_HIT_SHIELD_LANDED === "1") return null;
           const now = frame.players[a]?.post;
           const was = prev.players[a]?.post;
-          return callShows(now, was, at.moveId, "shield") ? shotOrState(a, at) : null;
+          return callShows(now, was, at.moveId, "shield", () => twoHitBeside(a, "shield")) ? shotOrState(a, at) : null;
         };
         const freshWith = (p, hurt) => {
           const now = frame.players[p]?.post;
@@ -3057,7 +3148,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // damage, the same attacker. The older tables, which the probe cannot read, by the verification's factor
           // check (verify/verify.mjs, older.txt): 77 later hits fit the build's factor alone and none the old one's.
           const aw = prev.players[a]?.post;
-          const landedShows = lookaheadLanded() && !!at && callShows(ap, aw, at.moveId, "lookahead");
+          const landedShows = lookaheadLanded() && !!at && callShows(ap, aw, at.moveId, "lookahead", () => twoHitBeside(a, "lookahead"));
           let phantomed = false;
           for (let t = j + 1; t <= j + (ap.hitlagRemaining ?? 0) + 1 && !phantomed; t++) {
             // The game can end inside the look ahead, and hitDamage reads both posts.
@@ -3097,7 +3188,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (pushes.some((p) => p.player === a)) continue;
           const ap = frame.players[a]?.post;
           const aw = prev.players[a]?.post;
-          if (!callShows(ap, aw, ap?.lastAttackLanded, "shot")) continue;
+          if (!callShows(ap, aw, ap?.lastAttackLanded, "shot", () => twoHitBeside(a, "shot"))) continue;
           // A shooter frozen afresh may have landed the move themselves.
           if ((ap.hitlagRemaining ?? 0) > 0 && !((aw.hitlagRemaining ?? 0) > 0 && ap.hitlagRemaining < aw.hitlagRemaining)) continue;
           const shot = shotGoneBeside(a, ap.lastAttackLanded);
