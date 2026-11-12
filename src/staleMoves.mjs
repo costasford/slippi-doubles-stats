@@ -748,6 +748,20 @@ const pullPick = () => process.env.SDS_NO_PULL_PICK !== "1";
 // its fighter's move made, which can first show after he has left the move. The two made and spent inside the frame
 // are not read.*
 const SPAWN_LOOKBACK = 5;
+// A shot reflected at birth (reflected-at-birth-spawn; SDS_NO_REFLECTED_BIRTH_SPAWN=1 turns it off): reflected inside
+// the frame it was made, it is first listed already its reflector's. Its landing pushes into its owner's queue -- the
+// reflector's -- under its own xD88 and xD8C (plStale_UpdateStaleMovesFromItem, pl/plstale.c), which it_8027B070
+// stamped from its maker's x2068 and x206C when it was made (it/it_279C.c) and the reflection does not rewrite:
+// Item_80269F14 (it/item.c) hands it to the reflector and copies xC74 onward into xD90 onward, never xD88 or xD8C
+// (doldecomp/melee 2f8eab8). So its spawn record takes its maker's move and instance, where the table had taken the
+// reflector's state on the frame -- a Shine's 21, a GuardReflect's 1, which pushes nothing: the stale table's residue's
+// I1 (OUTSTANDING.md 7a, "The stale table's own residue, classified", and "A shot reflected at birth staled by its
+// maker -- built"). Read where the kind's maker is known (a Fox's laser, a Falco's, a Sheik's needle), its owner on its
+// first listing was in no move of that character's that fires it on the frame or the one before (FIRING_MOVES, by the
+// frame's own character: he cannot have made it -- a Fox reflecting another Fox's laser among them), and exactly one
+// other fighter was.
+const reflectedBirthSpawn = () => process.env.SDS_NO_REFLECTED_BIRTH_SPAWN !== "1";
+const BORN_MAKER = { [54]: "Fox", [55]: "Falco", [79]: "Sheik" };
 const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
 // A candidate change run without being made the default, named in SDS_EXPERIMENTS (comma separated); off unless named.
 // Read at each call, as this file's other switches are, where resolveAttacker's experiment() reads a set built once as
@@ -1610,6 +1624,14 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     for (const item of frame?.items ?? []) {
       if (item?.spawnId == null || game.spawns.has(item.spawnId) || !game.playerIndices.includes(item.owner)) continue;
       const nana = madeByNana(game, frame, item, j);
+      // Its maker where it was reflected at birth (reflectedBirthSpawn, above).
+      let born = null;
+      const kind = reflectedBirthSpawn() ? BORN_MAKER[item.typeId] : null;
+      const firingRow = (p) => [j, j - 1].map((t) => game.sims.get(`players${p}`)?.byFrame.get(t)).find((row) => row && row.name === kind && FIRING_MOVES[kind]?.includes(row.moveId));
+      if (kind && !nana && !firingRow(item.owner)) {
+        const makers = game.playerIndices.filter((p) => p !== item.owner && firingRow(p));
+        if (makers.length === 1) born = firingRow(makers[0]);
+      }
       const byFrame = game.sims.get(`${nana ? "followers" : "players"}${item.owner}`)?.byFrame;
       let owner = byFrame?.get(j);
       // A jolt's second article takes its owner's identity on the frame it is made (T5, joltSpawnIdentity, above).
@@ -1618,11 +1640,19 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         const earlier = byFrame.get(j - back);
         if (earlier && earlier.moveId !== 1) owner = earlier;
       }
+      // The page names a shot reflected at birth by its reflector (doublesKnockouts' reflectorMoveOf, through
+      // bornListing -- the owner's 8 Nov 2026 choice, applied to entries in 15b2a74), and where that reading names
+      // nothing, a powershield's move 1, it reads the bookings: they keep the reflector's own move as the table read it
+      // before (bookAs), the queue taking the maker's. The game's queue and what the page shows are deliberately apart
+      // here (the merge session's coupling check; main walk 4676 f5447, a Sheik's needle a Falco powershielded at
+      // birth, whose entry the maker's booking had moved from 10 to 18).
+      const bookAs = born ? (owner?.moveId ?? 1) : undefined;
+      if (born) owner = born;
       if (!owner) continue;
       const pulled = !!PULLING_MOVES[owner.name]?.includes(owner.moveId);
       // `nana`: made by the slot's Nana (madeByNana), which resolveAttacker's projectile proximity reads
       // (itemOwnFacing; SDS_NO_ITEM_OWN_FACING=1); nothing here reads it.
-      game.spawns.set(item.spawnId, { frame: j, owner: item.owner, instance: owner.instance, moveId: owner.moveId, thrown: pulled || THROWN_ITEM_TYPES.has(item.typeId), nana });
+      game.spawns.set(item.spawnId, { frame: j, owner: item.owner, instance: owner.instance, moveId: owner.moveId, thrown: pulled || THROWN_ITEM_TYPES.has(item.typeId), nana, ...(born ? { bookAs } : {}) });
       // The first flame of every twelve, made with the breath's instance, then a new one (breathInstance, above).
       if (breathInstance() && item.typeId === KOOPA_FLAME_ITEM && owner.name === "Bowser") {
         const sim = game.sims.get(`players${item.owner}`);
@@ -1931,7 +1961,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       const book = () => {
         if (bookedFor !== null && pushes.length > bookedFrom) {
           if (bodyOnly) for (let i = bookedFrom; i < pushes.length; i++) pushes[i].bookOnly = true;
-          game.bookings.set(`${j}:${bookedFor}`, pushes.slice(bookedFrom).map(({ player, moveId }) => ({ attacker: player, moveId })));
+          game.bookings.set(`${j}:${bookedFor}`, pushes.slice(bookedFrom).map(({ player, moveId, bookAs }) => ({ attacker: player, moveId: bookAs ?? moveId })));
         }
         bookedFrom = pushes.length;
         bookedFor = null;
@@ -1954,7 +1984,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (pair) {
             for (const s of pair.shots) {
               const made = s.kind === "listed" ? game.spawns.get(s.spawnId) : game.sims.get(`players${s.owner}`)?.byFrame.get(j);
-              if (made) pushes.push({ player: s.owner, moveId: made.moveId, key: made.instance });
+              if (made) pushes.push({ player: s.owner, moveId: made.moveId, key: made.instance, bookAs: made.bookAs });
               // The listed laser's landing booked as the projectile pick's are, below (landingsOf).
               if (s.kind !== "listed") continue;
               if (!game.itemLandings.has(s.spawnId)) game.itemLandings.set(s.spawnId, new Map());
@@ -2577,7 +2607,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             } else if (released) {
               if (released.moveId !== 1) pushes.push({ player: attacker, moveId: released.moveId, key: released.instance });
             } else if (dropped) pushes.push({ player: attacker, moveId: dropped.moveId, key: dropped.instance });
-            else if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance });
+            else if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance, bookAs: spawn.bookAs });
             note(inHand ? `projectile type ${item.typeId} spawned f${spawn.frame}, back in a hand f${latest.until} since its release f${latest.frame} (no push)` : released ? `projectile type ${item.typeId} spawned f${spawn.frame} released f${released.frame} in move ${released.moveId} instance ${released.instance}${released.moveId === 1 ? " (no push)" : ""}` : dropped ?`projectile type ${item.typeId} spawned f${spawn.frame} dropped f${dropped.frame} in move ${dropped.moveId} instance ${dropped.instance}` : spawn ? `projectile type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${spawn.thrown ? " (thrown item, no push)" : ""}` : `projectile type ${item.typeId} with no spawn record`);
             continue;
           }
