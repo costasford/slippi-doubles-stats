@@ -394,6 +394,12 @@
 > a pair its queue holds -- is printed on a line of its own, by design, never counted right. Over 110,450 native hits 18
 > had a named push: 17 sums fit, and one, short of her damage by a hit the game refuses to push, is by design; P3's ten
 > read, four graded right and six by design. No answer changes.*
+>
+> *And a second landing's gate since (13 Nov 2026; 7a, "A second landing of one attacker on one victim, under another
+> key, is pushed — built", its follow-up): his record must show a second call, not a key -- no other item of the first's
+> instance landed on her, another move's call ending at a count of 0, and no fighter but her hurt on the frame, as
+> `ftColl_800763C0` and `plStale` have it. Over every four-player game the same 12 fires and the same calls; no table
+> moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -19717,12 +19723,13 @@ record is in the comment where it would have lived.
 *Not built* (four): *(Three built since, 10 Nov 2026, by the landing launch — 1947 f795, 160 f4886 and 2966 f5945,
 with walk 4793 f10318 beside them; the second set's 154 f5660 not reached: "The landing launch", below.)* *(154 f5660
 built since, 11 Nov 2026, by arrow-floor: "The projectile pick's dead items and its ranking — built", below.)*
-- *Two landings on one fighter by one player on one frame* (walk 1947 f795, walk 160 f4886). - 1947: a Samus's forward
-  smash and her bomb took the Fox. The record credits the smash (instance 353). Her field shows the bomb's 21, the later
-  write, and the table booked the smash, 10. - 160: Popo's getup attack and Nana's jab took the Jigglypuff. The record
-  credits his getup attack. It was a repeat, so his field stood at 51 while hers turned to 3, and the table booked his
-  51. *(And the stale table's second push since, 13 Nov 2026, for an attacker with no Nana: 7a, "A second landing of one
-  attacker on one victim, under another key, is pushed — built".)*
+- *Two landings on one fighter by one player on one frame* (walk 1947 f795, walk 160 f4886). *(And the stale table's
+  second push since, 13 Nov 2026, for an attacker with no Nana: 7a, "A second landing of one attacker on one victim,
+  under another key, is pushed — built".)*
+  - 1947: a Samus's forward smash and her bomb took the Fox. The record credits the smash (instance 353). Her field
+    shows the bomb's 21, the later write, and the table booked the smash, 10.
+  - 160: Popo's getup attack and Nana's jab took the Jigglypuff. The record credits his getup attack. It was a repeat,
+    so his field stood at 51 while hers turned to 3, and the table booked his 51.
 
   The record credits the larger knockback (`ftColl_8007A06C`). The entries' reading takes the turn, and its booking over
   the turn reads only for an attacker with no Nana landing on two fighters. Telling which of two hits was credited needs
@@ -22807,7 +22814,9 @@ skeptic's in its `refute/`, its variant V2 in `refute/src-v2`); the build's net 
   (`it_8027B070`). A fighter's hitbox and his item, or two of his items of different hit lists, are separate landings. A
   Bowser dozen's flames share one hit list: `it_8026FAC4` marks every item of the landing item's `xAC4_ignoreItemID`,
   which each flame takes from `mv.kp.specialn.x4`, renewed with the attack instance every twelve (ftkoopaspecialn.c) --
-  that `lbColl_80008688` adds the victim to a hit list is inferred from its use, its body not read; a Samus's bombs
+  that `lbColl_80008688` adds the victim to a hit list is ~~inferred from its use, its body not read~~ *read in code
+  since: it adds the victim to `victims_1`, which `lbColl_8000ACFC` reads before every item collision (the merge
+  session's review of S3, 13 Nov 2026)*; a Samus's bombs
   spawn with `x40` 0, each its own. The credit is the strictly largest knockback (`ftColl_8007A06C`). So the game pushes
   both landings and the record names one.
 - *The roots*: main walk 1947 f795 (label 20250420T151529), a Samus's forward smash (14 at 0.93) and her bomb's
@@ -22830,32 +22839,46 @@ skeptic's in its `refute/`, its variant V2 in `refute/src-v2`); the build's net 
 - *Built* (in `landHits`' victim loop: beside an item, after the pick's push, the runner-up among his items of another
   instance than the first's -- the skeptic's V2, a dozen's flames sharing one hit list -- and beside his melee hit, an
   item of his the pick reads; `secondPushOf`, `secondGate`, `secondCalls`; own-second-landing,
-  `SDS_NO_OWN_SECOND_LANDING=1` turns it off): the victim frozen afresh as only two hits give, her own call standing;
-  lastHitBy the attacker, no Nana of his; nobody else to explain the second hit (no other slot's call written, no other
-  slot frozen afresh within `SECOND_HIT_RADIUS` of her, no other owner's live item gone within 60); the second's key not
-  the first's; pushed under its own record (release, drop or spawn, as the item branch reads it), booked to the same
-  victim. *The call test*, as `ftColl_800763C0` writes it (ft/ft_0763.c at 2f8eab8, read in code): with his last victim
-  (`x2094`) empty it writes the field as the move and the count as 1; with `x2094` her, a repeat of the move raises the
-  count and another move zeroes it; with another victim, nothing. `x2094` can be empty while his field and count stand
-  -- his own step clears it once she is out of hitstun (`ftColl_800764DC`), as does a freed victim's
+  `SDS_NO_OWN_SECOND_LANDING=1` turns it off): the victim frozen afresh as only two hits give, her own call standing *(a
+  condition with no basis in the game for a knockback hit: her own landing's `x1914` sets her freeze only where
+  `kb_applied` is 0, `Fighter_procCollResolve`, and a launched victim freezes by `ftCommon_CalcHitlag(x183C_applied)`
+  whatever she landed -- kept from the prototype, costing coverage only, unmeasured; the merge session's review of S3,
+  13 Nov 2026, R5)*; lastHitBy the attacker, no Nana of his; nobody else to explain the second hit (no other slot's call
+  written, no other slot frozen afresh within `SECOND_HIT_RADIUS` of her, no other owner's live item gone within 60;
+  *and since the review, its C3, no fighter but her hurt on the frame, in either slot, him included*); the second's key
+  not the first's *and, since the review's C1, no other item of the first's instance landed on her on the frame -- gone
+  within 60 of her, or a needle of it turned from flying to 4, a bounce (`NEEDLE_BOUNCED_STATE`, read off main walk
+  2200's needles: 7 of 12 such turns beside a fighter hurt afresh, none of 3 to 2, a stage hit)*; *beside his melee hit,
+  the site's own conditions too, carried over from the prototype and not measured apart (the review's R4): his move not
+  1, he frozen afresh, neither hit nor clanked on the frame (`hitNow`, `reboundNow`), no holder's shared freeze, no
+  throw's release*; pushed under its own record (release, drop or spawn, as the item branch reads it), booked to the
+  same victim. *The call test*, as `ftColl_800763C0` writes it (ft/ft_0763.c at 2f8eab8, read in code): with his last
+  victim (`x2094`) empty it writes the field as the move and the count as 1; with `x2094` her, a repeat of the move
+  raises the count and another move zeroes it; with another victim, nothing. `x2094` can be empty while his field and
+  count stand -- his own step clears it once she is out of hitstun (`ftColl_800764DC`), as does a freed victim's
   (`ftColl_800765AC`), neither touching `x208C` or `x2090` -- so two calls of one move from empty write (M, 1) then (M,
   2) whatever the count was. The test: for another move, his field ending at the second's (the items' landings running
-  after the fighters') and turned or counted; for one move after a turn, a count of 2 (two calls from a last victim
-  already her give 1, as one call from empty does); for one move on a stand, c + 2, or 2 where c is not 1 (one call
-  gives c + 1 or 1, so c = 1 is the only overlap). The reader's prose had "c + 2 on a stand" alone; the prototype's test
-  is the game's, and is what was built.
+  after the fighters') ~~and turned or counted~~ *and his count at 0, the other id zeroing it, the field turned or the
+  count fallen to 0 -- two calls of different ids on her always end at (m2, 0) (the review's C2; the four another-move
+  fires all end at 0)*; for one move after a turn, a count of 2 (two calls from a last victim already her give 1, as one
+  call from empty does); for one move on a stand, c + 2, or 2 where c is not 1 (one call gives c + 1 or 1, so c = 1 is
+  the only overlap). The reader's prose had "c + 2 on a stand" alone; the prototype's test is the game's *-- but for its
+  another-move branch, looser than the game (C2, above)* -- and is what was built.
 - *Netted* (`.cache/debug/s3-second/`: on a51af5b, the table traced off and on over every four-player game of both
   collections, each fire logged with the call that showed it; the moved games' answers re-scored -- and every game it
   fires in, besides, a pair it pushes early being one the switched-off table may push later (V1's lesson, "A limit of
   the trace method" above) -- the probe over the native-record ones, the entries and KOs). It fires 12 times in 11
   games, all of the main collection: native main 1923 f10086, 1947 f795, 2276 f4240, 2278 f7468 and f10410, 2686 f4858;
   older 1323 f741 (two of a Ness's PK Fire pillars, item 67, of two instances, on a Nana), 3161 f2499, 4411 f3142, 4484
-  f4359, 4791 f7175, 4793 f8039. 7 tables moved, each by one push; on the other 4 the second pair was already queued, a
-  booking added alone. Every booking graded was right before and after (the grade reads the record's attacker's first
-  booking), one unscored, a Nana's slot. By the call that showed each: another move 4 (1923, 1947, 4484, 4791), a turn 3
-  (2276, 2686, 4411), a stand at c + 2 3 (1323, 2278 f10410, 4793), and a stand from an empty last victim 2 -- 2278
-  f7468 and 3161 f2499, the two the prose's test would have dropped; both moved a later answer (below), and 2278 f7483's
-  damage, 1.40 = 2 × 0.70, needs the second push (0.76 without it, 1.52).
+  f4359, 4791 f7175, 4793 f8039. ~~7 tables moved, each by one push~~ *7 tables moved by 8 pushes: 2278 took two, f7468
+  and f10410, the switched-off table pushing the same 18 at f7483 and f10422 -- the trace logs only each player's first
+  queue difference, so its m4.txt shows f7468 alone (the merge session's review of S3, 13 Nov 2026, R1)*; on the other 4
+  the second pair was already queued, a booking added alone. Every booking graded was right before and after (the grade
+  reads the record's attacker's first booking), one unscored, a Nana's slot *-- 11 of the 12 graded, the twelfth 1323
+  f741 (R2 of the review, for the code comment's "every booking right")*. By the call that showed each: another move 4
+  (1923, 1947, 4484, 4791), a turn 3 (2276, 2686, 4411), a stand at c + 2 3 (1323, 2278 f10410, 4793), and a stand from
+  an empty last victim 2 -- 2278 f7468 and 3161 f2499, the two the prose's test would have dropped; both moved a later
+  answer (below), and 2278 f7483's damage, 1.40 = 2 × 0.70, needs the second push (0.76 without it, 1.52).
 - *Answers*, re-scored on the 11: every one that moved right before and after, the same player. By the native record 9:
   move timing to exact damage 7 (main 1947 f1348, f1363 and f1694; 2276 f4763, f5481 and f6482; 2686 f5219), 2278 f7483
   projectile to exact damage, and 2686 f4859 item signature to exact damage. Against the older games' sidecar records 3,
@@ -22867,22 +22890,46 @@ skeptic's in its `refute/`, its variant V2 in `refute/src-v2`); the build's net 
   changed; the 158 KOs, none changed (net/).
 - *Not reached*: a melee hit beside a never-listed shot; two items of different moves whose field ends at the first's; a
   call hidden by `x2094` naming another fighter (main 2278 f7432, where whether the new flame landed is unknowable); the
-  second set's walk 275 f3246 (a Nana present). The runner-up is chosen by the pick's own ranking, root distance: where
-  two items of other keys crowd the victim it could push the right move under the wrong key, which changes a later
-  factor only where that key is not already standing.
+  second set's walk 275 f3246 (a Nana present); *and the melee site's own conditions (R4, above), a hit they pass over
+  not asked*. The runner-up is chosen by the pick's own ranking, root distance: where two items of other keys crowd the
+  victim it could push the right move under the wrong key, which changes a later factor only where that key is not
+  already standing.
 - *Not excluded, not seen* (the merge session, 13 Nov 2026): for another move the second's certainty is the call -- the
   field ending at m2 is written only beside a push of m2 -- and the first is the table's existing push, the pick's or
   the melee hit's, which this neither adds nor leans on. Two cases the gate does not shut: his m2 call written by a
   landing of his on another victim, beyond `SECOND_HIT_RADIUS`, with `x2094` empty, while his runner-up near her did not
   land on her -- checked: over the 12 fires no other fighter, either slot and at any distance, was hurt on the frame
   with lastHitBy naming him, 0 of 12 (`.cache/debug/s3-second/other-victim.mjs`), a landing of his credited to somebody
-  else not seen by the count; and at the melee site, a victim-loop melee push that is really a clank, F1's guard sitting
-  on the second-hit path and not on that one.
+  else not seen by the count *(shut since: the review's C3, above, refuses beside any other fighter hurt on the frame;
+  its count found 0 of the 12 with one, `.cache/debug/s3-second-review/other-hurt-any.txt`)*; and at the melee site, a
+  victim-loop melee push that is really a clank, F1's guard sitting on the second-hit path and not on that one. *And a
+  third, the review's C1 (the merge session's review of S3, 13 Nov 2026): the call test counts calls, not keys. Two
+  items of one key, each with a hit list of its own (spawned through `Item_InitSpawnCommonFields` with `x40` 0: a
+  Sheik's needles, Blizzard puffs, Pikachu's jolts, Fox's lasers), landing on her make two calls and one push, `plStale`
+  refusing the repeated pair; with a runner-up of another key near her that did not land, it would be pushed as a second
+  landing. Shown by injection: an older storm's needle put beside main walk 1857 f1727 (13/1 to 18/2) fired it as "a
+  turn, 2" (`.cache/debug/s3-second-review/same-key-probe.mjs`); none of the 12 fires is the case, and the census's 29
+  such frames had no other key's item near. Shut since by C1, above.*
 - *Corrections the skeptic made, kept here*: the reader's "two of his items are separate landings and separate pushes"
   holds for a Samus's bombs, not a Bowser's flames of one dozen (above); the census's one-key frames hold no flames; the
   reader's prose and its prototype disagreed on the call test (above); and 1947's 21/0 does not need `x2094` empty --
   one bomb call with it already the Fox gives 21/0 too; two calls follow from her fresh freeze 7 and the field ending at
   21.
+- *The review's follow-up* (13 Nov 2026; the merge session's review of S3, the workflow wf_d289c40c-f69, its probes in
+  `.cache/debug/s3-second-review/`, its message kept in `.cache/debug/s3-followup/REVIEW.md`; built in
+  `.cache/debug/s3-followup/`, `patch-gate.cjs`). No answer was wrong and no fire was wrong; three corrections to the
+  gate, each a refusal, built as marked above -- C1, no other item of the first's instance landed on her
+  (`sameKeyLanded`); C2, another move's call ending at a count of 0 (`secondCalls`); C3, no fighter but her hurt on the
+  frame (`secondGate`) -- and the record's, R1 to R6, marked where they stand. The annotate helper that flattened the
+  one-offs' two sub-bullets ("The residue's one-offs read: six readings of the table built", its *Not built*, "Two
+  landings on one fighter") stops at a nested list line now, and the bullets are restored as at a51af5b. *Netted*
+  (`run-trace.sh`, `run-trace.log`, `tr/`): the table traced with own-second-landing off and on over every four-player
+  game of both collections, 5,357 of the main collection's 5,362 read and the second set's 297, on 3f0347e with the
+  corrections: the same 12 fires, each with the same call (`second-now.txt` against `second-s3.txt`, identical), and the
+  same 11 games' tables moved as in the net above. Each correction only refuses, so the fires are a subset of S3's, and
+  none of the 12 is refused: no table, booking or answer moves, and nothing was re-scored. C1's refusal shown on the
+  review's own injection, an older storm's needle put beside main walk 1857 f1727: on 3f0347e's table S3 fires as "a
+  turn, 2" and books two pushes, with the follow-up one (`same-key-probe-committed.txt`, `same-key-probe.txt`).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

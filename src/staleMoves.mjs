@@ -461,6 +461,12 @@ const arrowFloor = () => process.env.SDS_NO_ARROW_FLOOR !== "1";
 const stillNeedle = () => process.env.SDS_NO_STILL_NEEDLE !== "1";
 const SHEIK_NEEDLE_ITEM = 79;
 const NEEDLE_FLYING_STATE = 0;
+// A needle's bounce off its landing (it_2725_Logic109_DmgDealt, it/kinds/itseakneedlethrown.c at 79b13a3, one landing
+// in three): its state from flying to 4, its lifetimer set back to 120. Read off main walk 2200's needles
+// (.cache/debug/p3-precision/build/needle-states.mjs, 13 Nov 2026): 7 of their 12 turns from 0 to 4 had a fighter hurt
+// afresh within 30, none of their 3 from 0 to 2, a needle stuck in the stage. Read by own-second-landing's
+// sameKeyLanded.
+const NEEDLE_BOUNCED_STATE = 4;
 // A Link's or Young Link's bomb knocked out of the hand (on by default; SDS_NO_BOMB_DROP_PUSH=1 turns it off -- *since
 // 8 Nov 2026 only with SDS_NO_BOMB_RELEASE=1 too: bomb-release, below, reads every release, a knock among them, first*). The
 // table books every pulled item as thrown (`thrown` below, PULLING_MOVES), whose hits carry the throw's move id, 1, and
@@ -2207,7 +2213,11 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const fresh = (n.hitlagRemaining ?? 0) > 0 && !((w.hitlagRemaining ?? 0) > 0 && n.hitlagRemaining < w.hitlagRemaining);
             // Her own landing on the frame sets her freeze to its own (Fighter_procCollResolve), so a victim whose
             // record wrote is no evidence of two hits -- main walk 5222 f88, a thrown Ganondorf let go, his body's 6
-            // landing on Captain Falcon, frozen 5 by it beside the release's 11.
+            // landing on Captain Falcon, frozen 5 by it beside the release's 11. *Only where her hit gave no
+            // knockback: her own landing's x1914 sets her freeze only where kb_applied is 0, a launched victim freezing
+            // by ftCommon_CalcHitlag(x183C_applied) whatever she landed (Fighter_procCollResolve, doldecomp 2f8eab8);
+            // for a knockback hit the condition has no basis in the game and costs coverage only, unmeasured (the
+            // merge session's review of S3, 13 Nov 2026, R5).*
             const landedToo = n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount;
             if (near && fresh && !landedToo && frozenAsTwo(D, n.hitlagRemaining, !!n.crouchedAtHit)) twoHit.push({ group, v, w, credited: n.lastHitBy });
           }
@@ -3001,29 +3011,56 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // call (ftColl_800763C0); a fighter's hitbox and his item, or two of his items of different hit lists, are
           // separate landings -- a Bowser dozen's flames share one (it_8026FAC4 marks every item of the landing item's
           // xAC4_ignoreItemID, which each flame takes from mv.kp.specialn.x4, renewed with the attack instance every
-          // twelve; that lbColl_80008688 adds the victim to a hit list is inferred from its use, its body not read), a
+          // twelve; lbColl_80008688 adds the victim to victims_1, which lbColl_8000ACFC reads before every item
+          // collision -- read in code by the merge session's review of S3, 13 Nov 2026, where this had "inferred"), a
           // Samus's bombs none (spawned with x40 0). So the game makes two pushes and two calls, the record naming one,
           // and the table's victim loop booked one: the stale table's residue's S3, four probe rows too stale -- main
           // walk 1947 f795, a Samus's forward smash and her bomb's explosion; 2276 f4240, two of a Bowser's flames of
           // two dozens; 2686 f4858, two of a Samus's bombs.
           // The test, secondOwnLanding: the victim frozen afresh as only two hits give (frozenAsTwo, her crouch off
-          // post.crouchedAtHit), her own field and count standing; lastHitBy the attacker, no Nana of his; nobody else
-          // to explain the second hit -- no other slot's field or count written, no other slot frozen afresh within
-          // SECOND_HIT_RADIUS of her, no other owner's live item gone within 60; the second pick passing over the
-          // first's item and every item of its instance; the second's key not the first's; and his record showing the
-          // second call, as ftColl_800763C0 writes it (ft/ft_0763.c at 2f8eab8): for another move, his field ending at
-          // the second's (the items' landings run after the fighters') and turned or counted; for the same move after a
-          // turn, a count of 2 (one call from an empty last victim gives 1, two give 2; from a last victim already her,
-          // two give 1); for the same move on a stand, c + 2, or 2 where c is not 1 -- his last victim (x2094) can be
-          // empty while his field and count stand, cleared by his own step once she is out of hitstun (ftColl_800764DC)
-          // or freed (ftColl_800765AC), neither touching x208C or x2090, and two calls from empty write (M, 1) then (M,
-          // 2). One call gives c + 1 or 1, so c = 1 is the only overlap. Pushed under the second's own record (its
-          // release, drop or spawn, as the item branch reads it), booked to the same victim, its item's landings and a
-          // Samus bomb's credits kept as the first's are. Measured (.cache/debug/s3-second/, on a51af5b, every game it
-          // fires in re-scored): 12 fires in 11 games, 7 tables moved, every booking right; every moved answer right to
-          // right, the same player (9 by the native record, 3 by the older games' sidecars and the same 3 by
-          // lastHitBy); the probe 429 to 433 of 433, S3's four rows mended; the entries and KOs the same. Two fires
-          // (2278 f7468, 3161 f2499) need the stand from an empty last victim, each moving a later answer.
+          // post.crouchedAtHit), her own field and count standing -- a condition with no basis in the game for a
+          // knockback hit: her own landing's x1914 sets her freeze only where kb_applied is 0
+          // (Fighter_procCollResolve), a launched victim freezing by ftCommon_CalcHitlag(x183C_applied) whatever she
+          // landed; kept from the prototype, it costs coverage only, unmeasured (the merge session's review of S3, 13
+          // Nov 2026, R5); lastHitBy the attacker, no Nana of his; nobody else to explain the second hit -- no other
+          // slot's field or count written, no other slot frozen afresh within SECOND_HIT_RADIUS of her, no other
+          // owner's live item gone within 60, and since the review (its C3) no fighter but her hurt on the frame, in
+          // either group, him included: his calls on a fighter hurt beside her could show the same patterns, the test
+          // below assuming his last victim (x2094) empty or her (0 of the 12 fires had one, the review's count,
+          // .cache/debug/s3-second-review/other-hurt-any.txt); the second pick passing over the first's item and every
+          // item of its instance, and since the review (its C1) no other item of the first's instance landed on her --
+          // gone within VANISHED_PROJECTILE_RADIUS of her on the frame, or a needle of it turned from flying to 4
+          // (NEEDLE_BOUNCED_STATE) -- two items of one key, each with a hit list of its own (spawned through
+          // Item_InitSpawnCommonFields with x40 0: a Sheik's needles, Blizzard puffs, Pikachu's jolts, Fox's lasers),
+          // making two calls on her and one push, plStale refusing the repeated pair (the review injected an older
+          // storm's needle at main walk 1857 f1727, .cache/debug/s3-second-review/same-key-probe.mjs, and this fired as
+          // "a turn, 2", booking two pushes, and with this refusal books one,
+          // .cache/debug/s3-followup/same-key-probe.txt; none of the 12 fires is the case); the second's key not the
+          // first's; and his record showing a second call -- a call, not a key -- as ftColl_800763C0 writes it
+          // (ft/ft_0763.c at 2f8eab8): for another move, his field ending at the second's (the items' landings run
+          // after the fighters') and his count at 0, the other id zeroing it, the field turned or the count fallen to 0
+          // (since the review, its C2: as first built "turned or counted", looser than the game; the four another-move
+          // fires all end at 0); for the same move after a turn, a count of 2 (one call from an empty last victim gives
+          // 1, two give 2; from a last victim already her, two give 1); for the same move on a stand, c + 2, or 2 where
+          // c is not 1 -- his last victim (x2094) can be empty while his field and count stand, cleared by his own step
+          // once she is out of hitstun (ftColl_800764DC) or freed (ftColl_800765AC), neither touching x208C or x2090,
+          // and two calls from empty write (M, 1) then (M, 2). One call gives c + 1 or 1, so c = 1 is the only overlap.
+          // Beside his melee hit, the site's own conditions too, carried over from the prototype and not measured apart
+          // (the review's R4): his move not 1, he frozen afresh, neither hit nor clanked on the frame (hitNow,
+          // reboundNow), no holder's shared freeze (holderShared), no throw's release (throwRelease), no Nana of his.
+          // Pushed under the second's own record (its release, drop or spawn, as the item branch reads it), booked to
+          // the same victim, its item's landings and a Samus bomb's credits kept as the first's are. Measured
+          // (.cache/debug/s3-second/, on a51af5b, every game it fires in re-scored): 12 fires in 11 games, 7 tables
+          // moved by 8 pushes -- 2278 taking two, f7468 and f10410, where this said each by one (the review's R1) --
+          // and 11 of the 12 bookings graded right before and after, the twelfth unscored (1323 f741, a Nana's slot;
+          // this said "every booking right", the review's R2); every moved answer right to right, the same player (9 by
+          // the native record, 3 by the older games' sidecars and the same 3 by lastHitBy); the probe 429 to 433 of
+          // 433, S3's four rows mended; the entries and KOs the same. Two fires (2278 f7468, 3161 f2499) need the stand
+          // from an empty last victim, each moving a later answer. The review's C1-C3 netted since
+          // (.cache/debug/s3-followup/): the table traced with own-second-landing off and on over every four-player
+          // game of both collections (5,357 of the main collection's 5,362 read, and the second set's 297), on 3f0347e
+          // with them: the same 12 fires, each with the same call, and the same 11 games' tables moved as in S3's own
+          // net -- none of the 12 refused, so no table, booking or answer moves (run-trace.log).
           const secondPushOf = (it) => {
             const sp = game.spawns.get(it.spawnId);
             const latest = bombRelease() ? releaseOn(sp, j) : null;
@@ -3062,9 +3099,29 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                 if (frozeFresh(p, g) && Math.hypot(n.positionX - post.positionX, n.positionY - post.positionY) <= SECOND_HIT_RADIUS) return false;
               }
             }
+            // No fighter but her hurt on the frame, him included (the review's C3, above).
+            for (const g of GROUPS) {
+              for (const p of game.playerIndices) {
+                if (g === group && p === v) continue;
+                const n = frame[g]?.[p]?.post;
+                const w = prev[g]?.[p]?.post;
+                if (n && w && hitDamage(n, w) > 0) return false;
+              }
+            }
             const goneLive = (it) => !!it && !present.has(it.spawnId) && !(it.expirationTimer != null && it.expirationTimer <= LASER_EXPIRY_THRESHOLD) && !(it.typeId === SHEIK_NEEDLE_ITEM && it.state !== NEEDLE_FLYING_STATE);
             return !(prev.items ?? []).some((it) => it && it.owner !== attacker && goneLive(it) && Math.hypot(it.positionX - before.positionX, it.positionY - before.positionY) <= 60);
           };
+          // Another item of the first's instance (key) landed on her on the frame, besides those named (the review's
+          // C1, above): gone within VANISHED_PROJECTILE_RADIUS of her, by no timer and, a needle, flying; or a needle
+          // turned from flying to NEEDLE_BOUNCED_STATE.
+          const sameKeyLanded = (key, except) =>
+            key != null &&
+            (prev.items ?? []).some((it) => {
+              if (!it || except.includes(it.spawnId) || game.spawns.get(it.spawnId)?.instance !== key) return false;
+              if (Math.hypot(it.positionX - before.positionX, it.positionY - before.positionY) > VANISHED_PROJECTILE_RADIUS) return false;
+              if (!present.has(it.spawnId)) return !(it.expirationTimer != null && it.expirationTimer <= LASER_EXPIRY_THRESHOLD) && !(it.typeId === SHEIK_NEEDLE_ITEM && it.state !== NEEDLE_FLYING_STATE);
+              return it.typeId === SHEIK_NEEDLE_ITEM && it.state === NEEDLE_FLYING_STATE && (frame.items ?? []).find((x) => x?.spawnId === it.spawnId)?.state === NEEDLE_BOUNCED_STATE;
+            });
           const secondCalls = (m1, m2) => {
             const an = frame.players[attacker]?.post;
             const aw = prev.players[attacker]?.post;
@@ -3072,7 +3129,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const c = aw.currentComboCount ?? 0;
             const c2 = an.currentComboCount ?? 0;
             // Which write shows the second call, named for the trace.
-            if (m1 !== m2) return aw.lastAttackLanded !== m2 || c2 !== c ? "another move" : false;
+            if (m1 !== m2) return c2 === 0 && (aw.lastAttackLanded !== m2 || c !== 0) ? "another move" : false;
             if (aw.lastAttackLanded !== m2) return c2 === 2 ? "a turn, 2" : false;
             if (c2 === c + 2) return "a stand, c + 2";
             return c2 === 2 && c !== 1 ? "a stand from an empty last victim, 2" : false;
@@ -3088,7 +3145,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               const firstKey = game.spawns.get(item.spawnId)?.instance;
               const second = projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull, (it) => it?.spawnId === item.spawnId || (firstKey != null && game.spawns.get(it?.spawnId)?.instance === firstKey));
               const made = second ? secondPushOf(second) : null;
-              const call = made && made.key !== first.key ? secondCalls(first.moveId, made.moveId) : false;
+              const call = made && made.key !== first.key && !sameKeyLanded(firstKey, [item.spawnId, second.spawnId]) ? secondCalls(first.moveId, made.moveId) : false;
               if (call) secondOwnLanding = { second, made, first, call };
             }
           }
@@ -3486,7 +3543,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (ownSecondLanding() && at && at.moveId !== 1 && attackerFroze && !hitNow && !reboundNow && !holderShared && !throwRelease && !frame.followers?.[attacker]?.post && secondGate()) {
             const second = projectileOf(attacker, PROJECTILE_RADIUS, inPull);
             const made = second ? secondPushOf(second) : null;
-            const call = made && made.key !== at.instance ? secondCalls(at.moveId, made.moveId) : false;
+            const call = made && made.key !== at.instance && !sameKeyLanded(at.instance, [second.spawnId]) ? secondCalls(at.moveId, made.moveId) : false;
             if (call) {
               bookSecond(second);
               pushes.push(made);
