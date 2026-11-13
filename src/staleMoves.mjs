@@ -1364,6 +1364,9 @@ function throwPairHolds(thrown, post, follower) {
   if (thrown < 271) return true;
   return !follower && (post.internalCharacterId == null || post.internalCharacterId === DONKEY_KONG_INTERNAL);
 }
+// release-beside-hit (SDS_NO_RELEASE_BESIDE_HIT=1 turns it off): a throw's release pushed under its thrower where
+// another fighter's hit took the record on the frame (releaseBesideHit, in landHits).
+const releaseBesideHit = () => process.env.SDS_NO_RELEASE_BESIDE_HIT !== "1";
 // Whether `attacker` threw the flyer `f` (its slot `fg`) whose hitbox landed on frame j (thrownBodyNoPush's note).
 function thrownBy(frames, j, f, fg, attacker, playerIndices) {
   const speed = frames[j - 1]?.[fg]?.[f]?.post?.selfInducedSpeeds;
@@ -2034,7 +2037,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       let bodyOnly = false;
       const book = () => {
         if (bookedFor !== null && pushes.length > bookedFrom) {
-          if (bodyOnly) for (let i = bookedFrom; i < pushes.length; i++) pushes[i].bookOnly = true;
+          if (bodyOnly) for (let i = bookedFrom; i < pushes.length; i++) if (!pushes[i].release) pushes[i].bookOnly = true;
           game.bookings.set(`${j}:${bookedFor}`, pushes.slice(bookedFrom).map(({ player, moveId, bookAs }) => ({ attacker: player, moveId: bookAs ?? moveId })));
         }
         bookedFrom = pushes.length;
@@ -2051,6 +2054,49 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const freshFreeze = (post.hitlagRemaining ?? 0) > 0 && !((before.hitlagRemaining ?? 0) > 0 && post.hitlagRemaining < before.hitlagRemaining);
           const raw = post.lastHitBy;
           let attacker = game.playerIndices.includes(raw) && !(raw === v && group === "players") ? raw : null;
+          // A throw's release beside another fighter's hit on the thrown fighter (release-beside-hit, above; the merge
+          // session's R1 of 12 Nov 2026, OUTSTANDING.md 7a, "A throw's release beside another's hit is pushed —
+          // built"). Read off doldecomp/melee 2f8eab8, in code: every throw's Anim callback lets go through
+          // ftCo_800DD724, ftCo_800DE2A8 and ftCo_800DDDE4, in the thrower's Fighter_procAnim, before any of the
+          // frame's collisions; ftCo_800DDDE4 calls ftColl_8007891C(thrower, victim) unconditionally -- his stale push
+          // under his throw's (x2068, x206C) and, through ftColl_800763C0, his lastAttackLanded and count -- lands the
+          // release's damage (ftColl_80076640) and credits him (ftColl_80078710). A hit on the thrown fighter later in
+          // the frame is credited over it by ftColl_8007A06C, which takes the largest knockback among the logged hits,
+          // the release never among them: so on such a frame lastHitBy and the record name the other hit, and this
+          // loop, keyed on lastHitBy's attacker, never asked the thrower (throwRelease asks only him). The stale
+          // table's residue's R1 (7a, "The stale table's own residue, classified"): main walk 2370 f8226, a Marth's
+          // forward throw's 4 beside his teammate Sheik's forward aerial's 13, 17.00 at factor 1; main 2528 f399;
+          // second-set 74 f6155; second-set 104 f5913, a Fox's laser beside the release, which freezes nobody; and
+          // older walk 4853 f12013, a Sheik's needle beside a Fox's back throw.
+          // The test, in the game's order: the victim was Thrown on the frame before and is not now (the release's own
+          // ftCo_8008DCE0 puts her in a damage state inside procAnim); one players slot alone was in the paired throw
+          // on the frame before (throwPairHolds), no followers slot paired and he with no Nana; lastHitBy names another
+          // player; his lastAttackLanded turned on the frame to the move the sim reads for him on the frame before --
+          // the push's own write, which ftColl_800763C0 makes only beside it; and he is unfrozen, unhurt and in the
+          // same throw state -- a release freezes nobody, a fresh freeze is his throw's own hitbox landing, and a
+          // changed state a knock-loose (ftCo_800DE2F0, which pushes nothing) or a transfer, which hurtLanded and
+          // knockedLanding read. Pushed under the sim's instance on the frame before, as throwRelease pushes it, booked
+          // to the thrown fighter, and kept off the book-only mark a thrown body's landing puts on the iteration. Not
+          // read: a release whose write is hidden -- his field already the throw at count 1, his last victim another
+          // fighter, or a same-frame landing of his writing over it -- of which the reading's skeptic counted 22, 21 a
+          // repeat push() refuses; a lastHitBy of 6; the cargo throws (271-274, 361-368), which release by the same
+          // call; and a command grab's release.
+          if (releaseBesideHit() && THROWN.includes(before.actionStateId) && !THROWN.includes(post.actionStateId)) {
+            const throwers = game.playerIndices.filter((q) => !(group === "players" && q === v) && throwPairHolds(before.actionStateId, prev.players?.[q]?.post, false));
+            const nanas = game.playerIndices.filter((q) => !(group === "followers" && q === v) && throwPairHolds(before.actionStateId, prev.followers?.[q]?.post, true));
+            const q = throwers.length === 1 && nanas.length === 0 ? throwers[0] : null;
+            const qn = q === null ? null : frame.players[q]?.post;
+            const qw = q === null ? null : prev.players[q]?.post;
+            const rel = q === null ? null : game.sims.get(`players${q}`)?.byFrame.get(j - 1);
+            if (
+              qn && qw && rel && rel.moveId !== 1 && !frame.followers?.[q]?.post && game.playerIndices.includes(raw) && raw !== q &&
+              qn.lastAttackLanded !== qw.lastAttackLanded && qn.lastAttackLanded === rel.moveId &&
+              !frozeFresh(q) && !(hitDamage(qn, qw) > 0) && qn.actionStateId === qw.actionStateId
+            ) {
+              pushes.push({ player: q, moveId: rel.moveId, key: rel.instance, release: true });
+              trace?.({ frame: j, victim: v, group, attacker: q, damage: hitDamage(post, before), what: `a release beside another's hit, thrower in state ${rel.state} move ${rel.moveId} instance ${rel.instance}` });
+            }
+          }
           // Two Fox Blaster shots on the victim on the frame, both pushed, whatever lastHitBy names (blasterPairOn;
           // on by default, SDS_NO_TWO_SHOTS_PUSH=1 turns it off): the record names one shot at most, and the grounded
           // victims this was read on name none.
