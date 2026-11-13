@@ -847,23 +847,39 @@ const BORN_MAKER = { [54]: "Fox", [55]: "Falco", [79]: "Sheik" };
 // own steps 2, 5, ..., 17 -- the post's counter moving into 3, 6, ..., 18 (the resolver's needleShotOn,
 // NEEDLE_SHOOT_COUNTERS) -- one needle a frame; her Start, Loop and Cancel make none that can be reflected (the damage
 // callback's dump, ftSk_SpecialN_80111FBC, puts its needles in state 1, which makes no hitbox, description 1 off the
-// disc). procCollPos runs at priority 9, before the frame's hits, so a Sheik hurt on her shot frame shows a damage
-// state on it: the frame before is read too, one short of a shoot step, as blasterFiresOn reads a Blaster. A Fox's or
-// Falco's laser: blasterFiresOn on the frame or one short on the frame before, a throw (53-56) kept, its shot frames
-// not read here. A fighter with a shot of the kind of her own first listed on the frame made no other (one a frame).
-// Her stored count is not read (the resolver's needlesStored): a Sheik at a shoot step with none stored is kept, which
-// leaves a tie. Where one is left, she is the maker; none or two, as before. Asked by the census over every
-// native-record and older doubles game with two of a kind (1,416; the reading's code reader and a skeptic,
-// .cache/debug/i1-2599/maker-census.jsonl and refute-census.jsonl): two makers on one item only, main walk 2599 f324, a
-// Sheik's End at its first shoot step and the other Sheik's Start, the Falco's powershield taking the needle. Measured
-// (.cache/debug/i1-2599/build/, on bfea79d): the table moved in walk 2599 alone, the Falco's queue from f325 and no
-// booking; six answers right to right, the same player, move timing to exact damage; the probe 89 to 95 of 95 there,
-// I1's six rows mended; the entries and KOs the same.
+// disc) *(that such a needle cannot be reflected is inferred, from a reflection being an item hitbox meeting the
+// reflector's bubble, ftColl_80077464, not read further; the four needles reflected at birth in the skeptic's census,
+// refute-census.jsonl, were all in state 0 -- the merge session's review of a70f65b, R5)*. procCollPos runs at priority
+// 9, before the frame's hits, so a Sheik hurt on her shot frame shows a damage state on it: the frame before is read
+// too, one short of a shoot step, ~~as blasterFiresOn reads a Blaster~~ *(not as a Blaster's: its shot is made in
+// procAnim, at priority 1, ahead of the Coll, where the needle is made after it, so the frame before is read only where
+// a hit or a capture moved her on the frame -- hurt, in a damage state or captured, and not in the same state at the
+// same counter. Her End's own Coll (procMap, priority 6) clears the needle state and her count and enters Landing or
+// Fall where she lands or falls off, and ChangeMotionState nulls accessory4_cb, so that exit makes no needle: of 26
+// Sheiks the frame before alone admitted over 40 native Sheik games, 23 were such landings, unhurt, with no needle
+// (.cache/debug/i1-2599-review/fallback-probe.txt). The merge session's review of a70f65b, C1)*. A Fox's or Falco's
+// laser: blasterFiresOn on the frame or one short on the frame before, ~~a throw (53-56) kept~~ *(a back, up or down
+// throw, 54-56, kept, its shot frames not read here -- the resolver's throwFiresNow reads them, and an import of it
+// here would close a cycle, the resolver importing this file; a thrower kept only leaves a tie. A forward throw, 53,
+// fires no shot: src/data/throw-release.json's shotFrames has none for its subaction, 247, and the resolver's own
+// comment names only the back, up and down throws. The merge session's review of a70f65b, C2)*. A fighter with a shot
+// of the kind of her own first listed on the frame made no other (one a frame). Her stored count is not read (the
+// resolver's needlesStored): a Sheik at a shoot step with none stored is kept, which leaves a tie. Where one is left,
+// she is the maker; none or two, as before. Asked by the census over every native-record and older doubles game with
+// two of a kind (1,416; ~~the reading's code reader and a skeptic, .cache/debug/i1-2599/maker-census.jsonl and
+// refute-census.jsonl~~ *(the skeptic's census alone, refute-census.jsonl, the table's own loop, covered the 1,416; the
+// code reader's, maker-census.jsonl, re-reading firingRow off the posts, covered the 426 native-record games and agreed
+// there -- the merge session's review of a70f65b, R1)*): two makers on one item only, main walk 2599 f324, a Sheik's
+// End at its first shoot step and the other Sheik's Start, the Falco's powershield taking the needle. Measured
+// (.cache/debug/i1-2599/build/, on bfea79d, the table traced over 1,415 of the 1,416, main walk 3124 having no frames):
+// the table moved in walk 2599 alone, the Falco's queue from f325 and no booking; six answers right to right, the same
+// player, move timing to exact damage; the probe 89 to 95 of 95 there, I1's six rows mended; the entries and KOs the
+// same.
 const bornMakerShot = () => process.env.SDS_NO_BORN_MAKER_SHOT !== "1";
 const BORN_MAKER_ITEM = { Fox: 54, Falco: 55, Sheik: 79 };
 const NEEDLE_END_STATES = [344, 348]; // SpecialNEnd, SpecialAirNEnd
 const NEEDLE_SHOT_STEPS = [3, 6, 9, 12, 15, 18];
-const BLASTER_THROW_MOVES = [53, 54, 55, 56];
+const BLASTER_THROW_MOVES = [54, 55, 56]; // ThrowB, ThrowHi, ThrowLw: a ThrowF (53) fires no shot (C2, above)
 /** Whether fighter p's posts show a shot of name's kind made on frame j (born-maker-shot, above). */
 function shotMadeOn(frames, j, p, name, moveId) {
   const now = frames[j]?.players[p]?.post;
@@ -874,7 +890,9 @@ function shotMadeOn(frames, j, p, name, moveId) {
   if (name === "Sheik") {
     const at = (post, steps) => !!post && NEEDLE_END_STATES.includes(post.actionStateId) && steps.some((t) => Math.abs((post.actionStateCounter ?? -1) - t) <= 0.01);
     const shot = at(now, NEEDLE_SHOT_STEPS) && was?.actionStateId === now.actionStateId && now.actionStateCounter > was.actionStateCounter;
-    return shot || at(was, NEEDLE_SHOT_STEPS.map((t) => t - 1));
+    // The frame before only where a hit or a capture moved her on the frame (C1, above).
+    const moved = !!now && !!was && (hitDamage(now, was) > 0 || inRange(now.actionStateId, DAMAGE_STATES) || CAPTURED.some((r) => inRange(now.actionStateId, r))) && !(now.actionStateId === was.actionStateId && Math.abs((now.actionStateCounter ?? 0) - (was.actionStateCounter ?? 0)) <= 0.01);
+    return shot || (moved && at(was, NEEDLE_SHOT_STEPS.map((t) => t - 1)));
   }
   if (BLASTER_THROW_MOVES.includes(moveId)) return true;
   return blasterFiresOn(name, now, true) || blasterFiresOn(name, was, false);
@@ -1762,7 +1780,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         // Two or more: those whose posts show the shot made on the frame (born-maker-shot, above).
         const shooters = makers.length > 1 && bornMakerShot() ? makers.filter((p) => shotMadeOn(frames, j, p, kind, firingRow(p).moveId)) : makers;
         if (shooters.length === 1) born = firingRow(shooters[0]);
-        if (makers.length > 1) trace?.({ frame: j, attacker: shooters.length === 1 ? shooters[0] : null, what: `a shot reflected at birth, spawn ${item.spawnId} kind ${item.typeId} under ${item.owner}: makers ${makers.join(",")}, shot on the frame ${shooters.join(",")}` });
+        if (makers.length > 1) trace?.({ frame: j, victim: null, group: "players", attacker: shooters.length === 1 ? shooters[0] : null, damage: 0, what: `a shot reflected at birth, spawn ${item.spawnId} kind ${item.typeId} under ${item.owner}: makers ${makers.join(",")}, shot on the frame ${shooters.join(",")}` });
       }
       const byFrame = game.sims.get(`${nana ? "followers" : "players"}${item.owner}`)?.byFrame;
       let owner = byFrame?.get(j);

@@ -21707,7 +21707,8 @@ approval: "the maker's (move, instance) into the reflector's queue, the owner st
 - *Left, read and not built*: main walk 2599 f324's six rows, a Sheik's needle a Falco powershielded at birth with two
   Sheiks in their needle move (states 341 and 344) on that frame: the move id does not tell the maker, and telling them
   apart wants the needle states read off the game, not a fit to the one game. *(Read and built since, 12 Nov 2026: only
-  her End at a shoot step makes a needle, and only P3 was at one; all six mended, none broken. 7a, "A shot reflected at
+  her End at a shoot step makes a ~~needle~~ *flying needle (79 in item state 0; the dump makes 79s in state 1 -- the
+  merge session's review of a70f65b, R3)*, and only P3 was at one; all six mended, none broken. 7a, "A shot reflected at
   birth: its maker by the shot's own frame — built".)*
 - *Kept*: the game's reading, every moved answer right, I1's 13 rows mended and none broken, the page unchanged.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
@@ -22261,7 +22262,10 @@ first listed under an owner who was not firing, each reading checked by a skepti
   reflector's bubble (`ftColl_80077464`), not read further; none of the needles reflected at birth in the census was in
   state 1. `procCollPos` runs at priority 9, before the frame's hits, so a Sheik hurt on her shot frame shows a damage
   state on it: 16 of 7,389 shot needles over 335 Sheik games (the code reader's skeptic's scan,
-  `refute-needle-frames.mjs`).
+  `refute-needle-frames.mjs`) *(the 335 are the census's games with two Sheiks or Zeldas, 317 main and 18 second-set, 23
+  of them with no needle, not every Sheik game; the 7,389 are the 7,707 needles first listed under their own Sheik less
+  the 318 dumped in state 1; of the 16, 11 were first listed in state 0 and 5 in state 4, a shot bounced inside its
+  frame -- the merge session's review of a70f65b, R6)*.
 - *Walk 2599 f324* (main, label 20260722T120451, a native-record game). The Sheik P3, in her End (344) moving to counter
   3, her first shoot step, made needle spawn 30, and her teammate the Falco P2, in GuardReflect (182), powershielded it
   inside that frame, so it is first listed already his: on P3's ground spawn point to the digit (her position plus
@@ -22277,24 +22281,38 @@ first listed under an owner who was not firing, each reading checked by a skepti
   `SendItemInfo.s`), which the reflection re-stamps from the reflector's `x2088` (138, P2's own), and the victim's
   instanceHitBy reads the same; the maker's `x206C` is on no field, and either Sheik's instance pushes the same 18 into
   a queue that held none. So the maker has to come from the game's rule, and only P3 was at a shoot step.
-- *The census* (the code reader's and its skeptic's, run apart, the table's own spawn loop over every doubles game with
-  two of a kind -- two Sheiks or Zeldas by the frame's character, two Foxes, two Falcos -- 426 with a native record and
-  990 older): 41,805 lasers and needles first listed, 20 under an owner in no move that fires them, 19 with one maker
-  each, as shipped, and walk 2599 f324 the only one with two.
+- *The census* (~~the code reader's and its skeptic's, run apart,~~ *the skeptic's alone, `refute-census.jsonl` -- the
+  code reader's, `maker-census.jsonl`, re-reading `firingRow` off the posts, covered the 426 native-record games only,
+  15,216 first listed, 4 under an owner not firing, 3 with one maker and 1 with two, and agreed with the skeptic's
+  there; the merge session's review of a70f65b, R1 --* the table's own spawn loop over every doubles game with two of a
+  kind -- two Sheiks or Zeldas by the frame's character, two Foxes, two Falcos -- 426 with a native record and 990
+  older): 41,805 lasers and needles first listed, 20 under an owner in no move that fires them, 19 with one maker each,
+  as shipped, and walk 2599 f324 the only one with two.
 - *Built* (`shotMadeOn`, in the spawn loop; born-maker-shot, `SDS_NO_BORN_MAKER_SHOT=1` turns it off): where two or more
   fighters are in a move that fires the kind, those whose posts show the shot made on the frame -- a Sheik in her End
   with the counter advanced into a shoot step in the same state, or one short of a shoot step on the frame before (for a
-  Sheik hurt on her shot frame, as `blasterFiresOn` reads a Blaster); a Fox or Falco by `blasterFiresOn` on the frame or
-  one short of it on the frame before, a thrower (53-56) kept, a throw's shot frames not read in the table; and nobody
-  with a shot of the kind of their own first listed on the frame (one a frame). The stored count is not read here (the
-  resolver's `needlesStored`): a Sheik at a shoot step with none stored is kept, which leaves a tie. One left is the
-  maker; none or two, as before. As the code reader proposed it, with its skeptic's risk 3 taken in, the frame before
-  read.
-- *Netted* (`.cache/debug/i1-2599/build/`: on bfea79d, the table traced off and on over the 1,416 games with two of a
-  kind, where alone two makers can be found, the moved games' answers re-scored, the probe, the entries and KOs). The
-  table moved in one game of the 1,416, main walk 2599: one player's queue, the Falco P2's, from f325 on, [17, 17] to
-  [18, 17, 17], over 28 player-frames, and no booking, the page's bookings keeping the reflector's own move (`bookAs`);
-  nothing moved in the second set or the older games (tr/).
+  Sheik hurt on her shot frame, ~~as `blasterFiresOn` reads a Blaster~~ *not as a Blaster's, whose shot is made in
+  procAnim, at priority 1, ahead of the Coll: read since only where a hit or a capture moved her on the frame -- hurt,
+  in a damage state or captured, and not in the same state at the same counter -- her End's own Coll (procMap, priority
+  6) clearing her needle state and count as she lands or falls off out of it, and `Fighter_ChangeMotionState` nulling
+  the shot's callback, so that exit makes no needle. Over the review's 40 native Sheik games the frame before alone had
+  admitted 26 Sheiks, 23 of them such landings, unhurt, with no needle; with the hit or capture asked, those 23 are out
+  and all 16 of the skeptic's hurt shots still in (`.cache/debug/i1-2599/fix/check-c1.mjs`, `check-forty.txt`,
+  `check-sixteen.txt`); the merge session's review of a70f65b, C1*); a Fox or Falco by `blasterFiresOn` on the frame or
+  one short of it on the frame before, ~~a thrower (53-56) kept~~ *a back, up or down thrower (54-56) kept -- a forward
+  throw (53) fires no shot, no shot frame for its subaction, 247, in `src/data/throw-release.json`'s shotFrames; the
+  merge session's review of a70f65b, C2 --*, a throw's shot frames not read in the table *(the resolver's
+  `throwFiresNow` reads them; imported here it would close a cycle, the resolver importing the table, and a thrower kept
+  only leaves a tie)*; and nobody with a shot of the kind of their own first listed on the frame (one a frame). The
+  stored count is not read here (the resolver's `needlesStored`): a Sheik at a shoot step with none stored is kept,
+  which leaves a tie. One left is the maker; none or two, as before. As the code reader proposed it, with its skeptic's
+  risk 3 taken in, the frame before read.
+- *Netted* (`.cache/debug/i1-2599/build/`: on bfea79d, the table traced off and on over the ~~1,416~~ *1,415 (main walk
+  3124 is listed with no frames, and the trace passes over it; the merge session's review of a70f65b, R2)* games with
+  two of a kind, where alone two makers can be found, the moved games' answers re-scored, the probe, the entries and
+  KOs). The table moved in one game of the ~~1,416~~ *1,415*, main walk 2599: one player's queue, the Falco P2's, from
+  f325 on, [17, 17] to [18, 17, 17], over 28 player-frames, and no booking, the page's bookings keeping the reflector's
+  own move (`bookAs`); nothing moved in the second set or the older games (tr/).
 - *Answers*, re-scored on the moved games: six moved, every one right before and after, the same player, P2, from move
   timing to exact damage (main 2599 f434, f511, f604, f893, f903 and f1081), by the native record; nothing turned wrong
   or open (rs/, scripts/diff-answers.mjs).
@@ -22307,8 +22325,20 @@ first listed under an owner who was not firing, each reading checked by a skepti
   0.99), the staled figure, not the base 3, 2 either way; the dump zeroes her stored count on any damage callback in the
   needle states, outside its held-needle test; P0's state 341 is a Jigglypuff's state of move 1, not a special; the
   needle's -3.497e-7 needs `atan2f` to return fround(π), inferred of the library, and the sign of its x is enough alone;
-  and the reflector takes the item only where its `xDCC_flag.b1` is 0 (set from the reflector's `x2218_b4`), as measured
-  here.
+  and the reflector takes the item only where its `xDCC_flag.b1` is 0 (set from the reflector's `x2218_b4`), ~~as
+  measured here~~ *read off the decomp (`ftColl_80077464`, `Item_80269F14`, at 2f8eab8), not measured: what is measured
+  is the owner's change itself, P2 the needle's owner on its first listing (the merge session's review of a70f65b, R4)*.
+- *The review* (the merge session's, on e252a5b, wf_79efe6bc-32b: four lenses, decomp, code, record and net, and a
+  skeptic on each finding). Nothing it found changes an answer: the second set came out identical with the switch on and
+  off and the same as fr1m, 53,157 hits and none changed. The decomp lens held the core reading (the shoot steps into
+  counters 3, 6, ..., 18, the air End alike, `accessory4_cb` cleared by `Fighter_ChangeMotionState`, `procCollPos` at
+  priority 9 before the hits, the Blaster's shot made in the Loop's Anim at priority 1). Its skeptics confirmed three
+  code points -- C1, the Sheik's frame before read too widely; C2, a forward throw kept as a maker; C3, the trace entry
+  without the fields another script reads -- and six in this record, R1-R6, marked where they stand above and in the
+  build's comment in `src/staleMoves.mjs`, all made in one commit after a70f65b. One finding was refuted: the census's
+  pick of games by the settings' characters is a superset of the frame-character test, so it missed no game. Re-traced
+  with the fixes (`.cache/debug/i1-2599/fix/`, on e252a5b): over the same 1,415 games the same one queue moved, walk
+  2599's Falco from f325, every shard's output the same as the first trace's.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
