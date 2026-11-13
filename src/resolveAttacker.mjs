@@ -10035,7 +10035,9 @@ const DAIR_REARM_DAMAGE = { Link: [6, 8, 8], "Young Link": [8, 9, 9] };
 const DAIR_BOUNCE_Y = Math.fround(1.33);
 const DAIR_REARM_DELAY = 30;
 const DAIR_SCRIPT_CLEAR = 65;
-function dairRearm(frames, frameNumber, stateFrame, idx, characterName, counter) {
+// Exported for scripts/probe-stale-misses.mjs (probe-dair-rearm), which reads a re-made hitbox's figure as exact damage
+// does; nothing in src reads it but exact damage.
+export function dairRearm(frames, frameNumber, stateFrame, idx, characterName, counter) {
   if (!DAIR_REARM_DAMAGE[characterName] || frames[stateFrame]?.players[idx]?.post?.actionStateId !== DAIR_STATE) return null;
   const bounced = (post, was) => post.selfInducedSpeeds?.y === DAIR_BOUNCE_Y && was?.selfInducedSpeeds?.y !== DAIR_BOUNCE_Y;
   let bounce = null;

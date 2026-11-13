@@ -12,7 +12,9 @@
 // freezes in a state of the same move id, since the last KO, to say what each one landed on: a fighter
 // who took damage on the frame, a fighter who froze with none in a shield state, one who froze with
 // none outside a shield, or nobody frozen beside them at all. A special whose hitbox's damage the game
-// writes as it runs is asked at every figure its hitbox can carry (runtimeFigures, below).
+// writes as it runs is asked at every figure its hitbox can carry (runtimeFigures, below); a Link's or Young Link's
+// down aerial re-made after its bounce at its re-made figures (probe-dair-rearm), and a hit on a fighter caught on its
+// frame halved (probe-caught-half), since 13 Nov 2026.
 //
 // Measured over every scoreable replay (11 Oct 2026; .cache/probe-stale-misses.txt): the table gave
 // the damage on 85,972 of 86,953 hits, 98.87%, too stale on 623 and too fresh on 254. Shield hits do
@@ -39,7 +41,7 @@ import { createRequire } from "node:module";
 import { getMoveDamageWindows } from "../src/framedata.mjs";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { charactersOnFrame } from "../src/replayFlags.mjs";
-import { attackerByInstance, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow } from "../src/resolveAttacker.mjs";
+import { attackerByInstance, dairRearm, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow } from "../src/resolveAttacker.mjs";
 import { createStaleMoves, moveIdOf, releaseOn, WEAPON_ITEM_TYPES } from "../src/staleMoves.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
@@ -106,6 +108,20 @@ const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 3
 const GREEN_MISSILE_DAMAGES = [...new Set([...Array(92).keys()].map((n) => Math.trunc(Math.fround(5 + Math.fround(n * Math.fround(0.23333333432674408))))))];
 const PUNCH_FIRST_FIGURE = { 372: 12, 377: 12 };
 const punchAt = (state, f) => [...Array(11).keys()].map((n) => Math.trunc(Math.fround(PUNCH_FIRST_FIGURE[state] * f)) + 2 * n);
+// Whether the victim was caught on the hit's frame by a fighter the hit knocked loose (probeCaughtHalf, below): exactly
+// one fighter, neither her nor the attacker, in Catch or CatchDash on the frame before (or a Captain Falcon's or
+// Ganondorf's up special), and in a damage state unhurt on the frame.
+function caughtOnFrame(F, k, idxs, v, truth, name) {
+  const catchers = idxs.filter((j) => {
+    if (j === v || j === truth) return false;
+    const now = F[k]?.players?.[j]?.post;
+    const was = F[k - 1]?.players?.[j]?.post;
+    if (!now || !was || hitDamage(now, was) > 0.001) return false;
+    const caught = CATCH_STATES.includes(was.actionStateId) || !!DIVE_CATCHERS[name(F[k - 1], j)]?.includes(was.actionStateId);
+    return caught && now.actionStateId >= DAMAGE_STATES[0] && now.actionStateId <= DAMAGE_STATES[1];
+  });
+  return catchers.length === 1;
+}
 function runtimeFigures(who, state, moveId, D, posts) {
   if (who === "Luigi" && (state === 351 || state === 352) && D === 10) return GREEN_MISSILE_DAMAGES;
   // Yoshi's Egg Roll, as the resolver reads it since 11 Nov 2026 (computedSpecialDamages' EGG_ROLL_STATES).
@@ -184,6 +200,38 @@ const probeTwoHit = process.env.SDS_NO_PROBE_TWO_HIT !== "1";
 // of the 17 fit by the electric reading alone, each a Fox's Shine, its 5 electric off the disc and the hit the record
 // credits.
 const probeNamedTwo = process.env.SDS_NO_PROBE_NAMED_TWO !== "1";
+// A Link's or Young Link's down aerial after it bounces (probe-dair-rearm; SDS_NO_PROBE_DAIR_REARM=1 turns it off, and
+// the resolver's SDS_NO_DAIR_REARM=1 with it; the merge session's P4, 13 Nov 2026, OUTSTANDING.md 7a, "The probe reads
+// a re-made down aerial and a hit on a fighter caught on its frame -- built"): lwOnHit clears its hitboxes as it lands,
+// and lwOnAnim re-makes them thirty animation frames on at ext_attr figures off the disc -- a Link's 6, 8, 8, a Young
+// Link's 8, 9, 9 -- staled as the queue stands when they are made (ftColl_8007ABD0, ft_80089228), the bounce's own push
+// in it (doldecomp 2f8eab8; 2e, "A Link's down aerial, cleared as it lands and re-made thirty frames on"). The script's
+// window the probe read, 19, is not what landed: main walk 1759 f330, a Link's re-made 8 at 0.91, 7.28, and f1475, 8 at
+// 0.86, 6.88, "no factor" (P4). Read as exact damage reads it (the resolver's dairRearm, exported for this): its
+// figures, all of them, at the table's factor on the hit's frame -- the re-make's frame's factor, his slots unchanged
+// between, on all 14 re-made hits the probe reads over the native-record games (the pairs' build review,
+// .cache/debug/pairs-build/verify/review-probe/remake-factor.mjs, remake-main.txt, remake-second.txt) -- never the
+// factor before the attack's own push; a bounced dair whose re-made hitboxes are not out is skipped, as a window with
+// no single damage is.
+const probeDairRearm = process.env.SDS_NO_PROBE_DAIR_REARM !== "1" && process.env.SDS_NO_DAIR_REARM !== "1";
+// A fighter caught and struck on one frame (probe-caught-half; SDS_NO_PROBE_CAUGHT_HALF=1 turns it off; the merge
+// session's P5): Fighter_procGrabColl (proc priority 12) runs before Fighter_procAttackColl (13), so a fighter caught
+// on the frame is held when the frame's hits land, and a third fighter's hit on her is halved (inlineB3, ftCommonData
+// x128, 0.5 off the disc); a frame's damage on her of 6 or more after the halving, none of it the holder's (x1838 at or
+// above ftCommonData x3C0, inlineB1), knocks him loose unhurt into a damage state (ftCo_8008EC90 -> ftCo_800DE2F0) --
+// doldecomp 2f8eab8, read by the P4/P5 reader and skeptic and the pairs' build review. Neither of her posts shows a
+// capture state, so the held filter let the hit through, graded whole: main walk 1846 f5842, a Sheik's 13 at 0.96
+// halved, 6.24, a Marth's Catch knocked loose; 2135 f4860, a Samus's 14 at 0.96 halved, 6.72, a Captain Falcon's dive
+// knocked loose (P5). Read: exactly one fighter, neither her nor the record's attacker, in Catch or CatchDash on the
+// frame before, or a Captain Falcon's or Ganondorf's up special (353, 354), and in a damage state (75-91) unhurt on the
+// frame -- the credited hit's figures then graded halved. Not halved, though the game halves them too: the other hits'
+// parts in a named sum, the refused hits' figures, and the two-hit share's other part, whose freeze tests also read the
+// crouch a caught victim does not resolve in -- latent, the two caught hits the probe reads agreeing at the single fit
+// (the review). The command grabs halve the same way and are not read (none in the residue).
+const probeCaughtHalf = process.env.SDS_NO_PROBE_CAUGHT_HALF !== "1";
+const CATCH_STATES = [212, 214];
+const DIVE_CATCHERS = { "Captain Falcon": [353, 354], Ganondorf: [353, 354] };
+const DAMAGE_STATES = [75, 91];
 const VANISHED_PROJECTILE_RADIUS = 60; // the stale table's own (src/staleMoves.mjs), kept here by hand
 // The props, never the projectile that hit, as the resolver's isProp has them (src/resolveAttacker.mjs PROP_ITEMS and
 // HOOKSHOT_ITEMS: Mario's cape, Dr. Mario's sheet, Peach's Toad, Ness's bat and yo-yo, the Links' hookshots), and the
@@ -260,26 +308,35 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const state = aNow.actionStateId;
       const moveId = moveIdOf(who, state);
       if (moveId == null || moveId === 1 || SMASH_MOVE_IDS.includes(moveId)) continue;
+      // A down aerial re-made after its bounce (probeDairRearm, above): its figures, or null where it is no such dair.
+      const rearm = probeDairRearm ? dairRearm(F, k, k, truth, who, aNow.actionStateCounter) : null;
+      if (rearm && !rearm.length) continue;
       // A carried run's windows, each its maker's, as exact damage reads them (damageWindowsMadeFor; Luigi's Cyclone).
-      const windows = damageWindowsMadeFor(F, k, truth, who, state) ?? getMoveDamageWindows(who, state);
-      if (!windows) continue;
-      const frame = (aNow.actionStateCounter ?? 0) % windows.totalFrames;
-      const out = [...new Set(windows.windows.filter((w) => frame >= w.start && frame <= w.end).map((w) => w.damage))];
-      if (out.length !== 1) continue;
-      const D = out[0];
-      const runtime = runtimeFigures(who, state, moveId, D, [aNow, aWas]);
+      const windows = rearm ? null : damageWindowsMadeFor(F, k, truth, who, state) ?? getMoveDamageWindows(who, state);
+      if (!rearm && !windows) continue;
+      const out = rearm ? [] : [...new Set(windows.windows.filter((w) => (aNow.actionStateCounter ?? 0) % windows.totalFrames >= w.start && (aNow.actionStateCounter ?? 0) % windows.totalFrames <= w.end).map((w) => w.damage))];
+      if (!rearm && out.length !== 1) continue;
+      const D = rearm ? rearm[0] : out[0];
+      const runtime = rearm ? null : runtimeFigures(who, state, moveId, D, [aNow, aWas]);
       // A Giant Punch's figures depend on the factor itself (punchAt); the rest are fixed.
-      const figuresAt = (f) => (runtime?.punch != null ? punchAt(runtime.punch, f) : runtime ?? [D]);
-      const figures = runtime?.punch != null ? punchAt(runtime.punch, 1) : runtime ?? [D];
-      const fitsAt = (f) => figuresAt(f).some((d) => Math.abs(Math.fround(d * f) - dealt) <= TIGHT);
-      const factors = [
-        staleMoves.factor(F, k, idxs, chars, truth, moveId),
-        staleMoves.factor(F, k, idxs, chars, truth, moveId, { beforeOwnAttack: true, stateFrame: k }),
-      ].filter((f) => f != null);
+      const figuresAt = (f) => rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, f) : runtime ?? [D]);
+      const figures = rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, 1) : runtime ?? [D]);
+      // A figure at a factor as it landed: halved on a fighter caught on the hit's frame (probeCaughtHalf, above).
+      const caught = probeCaughtHalf && caughtOnFrame(F, k, idxs, v, truth, name);
+      const staled = (d, f) => (caught ? Math.fround(Math.fround(d * f) * 0.5) : Math.fround(d * f));
+      const fitsAt = (f) => figuresAt(f).some((d) => Math.abs(staled(d, f) - dealt) <= TIGHT);
+      const factors = rearm
+        ? [staleMoves.factor(F, k, idxs, chars, truth, moveId)].filter((f) => f != null)
+        : [
+            staleMoves.factor(F, k, idxs, chars, truth, moveId),
+            staleMoves.factor(F, k, idxs, chars, truth, moveId, { beforeOwnAttack: true, stateFrame: k }),
+          ].filter((f) => f != null);
       if (!factors.length) continue;
       bump("hits read");
       bump(`by attacker | ${who} | read`);
-      if (figures.length > 1) bump("of them, a special whose damage is written as it runs, asked at every figure");
+      if (rearm) bump("of them, a down aerial re-made after its bounce, asked at its re-made figures");
+      else if (figures.length > 1) bump("of them, a special whose damage is written as it runs, asked at every figure");
+      if (caught) bump("of them, a fighter caught on the hit's frame, every figure halved");
       let shieldBefore = false;
       for (let t = k - 1; t > k - 600 && !shieldBefore; t--) {
         const p = P(F[t], truth);
@@ -302,7 +359,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // (ftColl_80076640 for a fighter's hit, ftColl_80077C60 for an item's; doldecomp 2f8eab8).
       const gradeSum = (others) => {
         let sums = [];
-        for (const f of factors) for (const d of figuresAt(f)) sums.push([Math.fround(d * f)]);
+        for (const f of factors) for (const d of figuresAt(f)) sums.push([staled(d, f)]);
         for (const o of others) {
           const parts = [];
           for (const f of o.factors) for (const d of o.figures) parts.push(Math.fround(d * f));
@@ -456,7 +513,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const shareFitsAt = (f) =>
         twoHit &&
         figuresAt(f).some((d) => {
-          const A = Math.fround(d * f);
+          const A = staled(d, f);
           const B = dealt - A;
           if (!(B > 0.05)) return false;
           for (const g of FACTORS) {
@@ -539,7 +596,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const unpushed = kinds.filter((w) => w !== "hurt");
       const key = unpushed.length ? `earlier freezes not pushed: ${[...new Set(unpushed)].sort().join(", ")}` : "every earlier freeze of the move hurt somebody";
       bump(`  ${gap > 0 ? "too fresh" : "too stale"} by ${Math.abs(gap).toFixed(2)} | ${key}`);
-      if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${figuresAt(best).find((d) => Math.abs(Math.fround(d * best) - dealt) <= TIGHT) ?? D} at ${best} where the table has ${factors.map((f) => f.toFixed(2)).join("/")}; earlier: ${seen.slice(0, 6).map((s) => `${k - s.t} back ${s.what}`).join("; ")}`);
+      if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${figuresAt(best).find((d) => Math.abs(staled(d, best) - dealt) <= TIGHT) ?? D}${caught ? " halved" : ""} at ${best} where the table has ${factors.map((f) => f.toFixed(2)).join("/")}; earlier: ${seen.slice(0, 6).map((s) => `${k - s.t} back ${s.what}`).join("; ")}`);
     }
   }
 }

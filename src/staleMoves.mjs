@@ -131,7 +131,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
-import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes } from "./framedata.mjs";
+import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -237,6 +237,8 @@ function itemBoxReached(item, after, victim) {
 // Items pulled out and thrown, whose hit carries the throw's move id — 1 —
 // rather than the move that made them: whatever Peach pulls from the ground
 // (a turnip, or a Bob-omb) and the bombs Link and Young Link pull out.
+// *Only a throw carries 1: a drop or a knock out of the hand carries the move the holder left it in, the same copy
+// (it_80273F34 -> it_8027B070), which turnip-release reads for a turnip since 13 Nov 2026 (below; the I6 reader).*
 const THROWN_ITEM_TYPES = new Set([99]);
 // Items that are a character's weapon rather than anything it fires, never
 // the projectile that hit: Fox's and Falco's Blasters and Link's and Young
@@ -441,9 +443,10 @@ const arrowFloor = () => process.env.SDS_NO_ARROW_FLOOR !== "1";
 // (.cache/debug/needle-pick/review/mech-transitions.mjs and its three .txt files). The test is one-sided: a needle
 // flying on the frame before whose map collision stuck it (0 to 2) or whose timer ran out ahead of this frame's
 // collisions had no hitbox at them either, and is still taken (read off the decomp by the review; not built, not
-// measured). Nor does it read Kirby's copied needle, kind 152, which plays the
+// measured). ~~Nor does it read Kirby's copied needle, kind 152, which plays the
 // same state table and does appear in the replays (.cache/debug/f8818-build/item-makers.txt), its PlKb.dat article not
-// read off the disc.
+// read off the disc.~~ *Superseded since 13 Nov 2026: it reads it (kirby-still-needle, below), whose article is in
+// PlKbCpSk.dat, not PlKb.dat (ftKb_Init_803CA9D0, ft/kinds/ftKirby/ftkirbydata.c; the pairs' build review).*
 // The pick had taken a needle lying stuck where its Sheik's own hit landed and pushed her neutral special for it: four
 // KOs whose move the stale table's push named 18 (src/doublesKnockouts.mjs, killMoveOf; OUTSTANDING.md 7a, "A KO's move
 // off the stale table's push"), traced on their frames (.cache/debug/needle-pick/trace.mjs, trace.txt; 8 Nov 2026) --
@@ -467,6 +470,17 @@ const arrowFloor = () => process.env.SDS_NO_ARROW_FLOOR !== "1";
 const stillNeedle = () => process.env.SDS_NO_STILL_NEEDLE !== "1";
 const SHEIK_NEEDLE_ITEM = 79;
 const NEEDLE_FLYING_STATE = 0;
+// kirby-still-needle (13 Nov 2026; OUTSTANDING.md 7a, "The pick's held items and a Kirby's still needle -- built";
+// SDS_NO_KIRBY_STILL_NEEDLE=1 turns it off): a Kirby's copied needle, It_Kind_Kirby_SeakNeedleThrow (152), plays the
+// Sheik's needle's own state table, it_803F6F50 with the Logic109 callbacks (it/it_3F2F.c entry 109, doldecomp
+// 2f8eab8), so the pick's stillNeedle reads it as it reads the Sheik's. Its article, read off the disc by the pairs'
+// build review (PlKbCpSk.dat, ftDataKirbyCopySeak +0xC, a scratch copy of scripts/read-item-scripts.mjs,
+// .cache/debug/pairs-build/verify/review-table/kb-copy-seak.txt): description 0 four 3s, descriptions 1-4 none --
+// byte for byte the Sheik's PlSk.dat article 0. Main walk 2700 f1783: a Kirby's back aerial traded with a Sheik's down
+// smash, and the pick took his copied needle stuck in the stage, its pair already queued, so his 15 went unpushed and
+// his back aerial at f2166 read 0.82 where the game's was 0.78 (I3).
+const KIRBY_NEEDLE_ITEM = 152;
+const kirbyStillNeedle = () => process.env.SDS_NO_KIRBY_STILL_NEEDLE !== "1";
 // A needle's bounce off its landing (it_2725_Logic109_DmgDealt, it/kinds/itseakneedlethrown.c at 79b13a3, one landing
 // in three): its state from flying to 4, its lifetimer set back to 120. Read off main walk 2200's needles
 // (.cache/debug/p3-precision/build/needle-states.mjs, 13 Nov 2026): 7 of their 12 turns from 0 to 4 had a fighter hurt
@@ -553,7 +567,10 @@ const BOMB_DROPPED_STATE = 3;
 // Fighter_procCollPos), in a throw state, move 1, from frames before; and the collisions at 12 to 14, where a knock drops
 // it before the damage state is entered. The replay shows the state after all of them. So for a drop, a Z-drop or a
 // throw the release frame's state is the one the copy read unless a hit changed it, and then the frame before's stands
-// in for it (a fighter's own update changing his state before he is hit on that frame is not read). For a bomb gone off
+// in for it (a fighter's own update changing his state before he is hit on that frame is not read *-- but for a
+// turnip knocked loose as a Peach's pull runs out, read since 13 Nov 2026 (pullEnded, the release block); an aerial
+// ending at its last counter, or a landing, on the knock's frame is not, and the I6 census met none*). For a bomb gone
+// off
 // in the hand the copy runs after the holder's own Anim and before his Input, physics and landing: a state change of his
 // own on that frame by an interrupt or a landing comes after the copy and is read wrongly here, the frame's own state
 // standing for the one before it (the review of 8 Nov 2026) -- none in either collection, where the release frame's move
@@ -601,9 +618,46 @@ export function releaseOn(spawn, frame) {
 const BOBOMB_ITEM = 6;
 const BOBOMB_HELD_STATES = [7, 8];
 const ownBobomb = () => process.env.SDS_NO_OWN_BOBOMB !== "1";
+// held-item (13 Nov 2026; OUTSTANDING.md 7a, "The pick's held items and a Kirby's still needle -- built";
+// SDS_NO_HELD_ITEM=1 turns it off): the pick passes over an item listed in its kind's hand state on the frame before
+// and on the frame -- a turnip's 0 and 4 (itPeachTurnip_Logic56_PickedUp, it/kinds/itpeachturnip.c), a Mr. Saturn's 4
+// (itDosei_Logic7_PickedUp, it/kinds/itdosei.c), a Bob-omb's 7 and 8 (above), the states only picking it up enters --
+// which makes no hitbox: Item_80268E5C clears an item's hitboxes on a state change without ITEM_HIT_PRESERVE, which
+// PickedUp does not pass (it/item.c), and the hand states play descriptions with no script (a turnip's state 0
+// PlPe.dat article 1's description 1, its state 4 none at all (-1), a Mr. Saturn's ItCo.usd article 7's description 3,
+// a Bob-omb's 6's 1 and 4; scripts/read-item-scripts.mjs) -- doldecomp 2f8eab8, read by the I3 reader and skeptic and
+// the pairs' build review. Both listings, because a turnip in the hand on the frame before can land on the frame: 47
+// turnips held on the frame before were out of the hand on a frame their owner was credited with a hit, 46 of them
+// already bounced (state 1), the landing inferred (the I3 census, .cache/debug/residue-pairs/I3/census-*.txt). A held
+// item stays listed where it was picked up (measured on main walks 2054 and 2207, and older 5030), so its distance
+// says nothing. Main walk 2054 f10343: a Peach's float neutral aerial traded with a Sheik's back aerial, and the pick
+// took the Mr. Saturn in her hand, a thrown item, pushing nothing, so her 13 went unpushed and her neutral aerial at
+// f10762 read 0.99 where the game's was 0.92 (I3). Not asked in a pull, as the dead turnip and the spent bomb are not;
+// asked, like every dead item, by the broken path's sign of a hit too (projectileOf(null)). The record never names a
+// held item's own instance over the I3 census's Peach and Kirby games. A held Beam Sword or other common item is not
+// read; a Sheik's needles in the hand (80, a Kirby's copy 153) make no hitbox either, and are not a gap here: where one
+// vanishes beside a hit the record names its instance, which the thrown needles share (the review's census,
+// .cache/debug/pairs-build/verify/review-table/needle-held-census.txt).
+const MR_SATURN_ITEM = 7;
+const HELD_ITEM_STATES = { [TURNIP_ITEM]: [0, 4], [MR_SATURN_ITEM]: [4], [BOBOMB_ITEM]: BOBOMB_HELD_STATES };
+const heldItem = () => process.env.SDS_NO_HELD_ITEM !== "1";
+// turnip-release (13 Nov 2026; OUTSTANDING.md 7a, "A turnip knocked from the hand carries the holder's move -- built";
+// SDS_NO_TURNIP_RELEASE=1 turns it off): a turnip released from the hand takes its holder's attack id and instance as
+// the bombs do (it_80273F34 -> it_8027B070 on a throw, a drop and a knock alike; a knock through Fighter_8006CDA4 ->
+// Item_8026ABD8 -> it_80274198 before the damage state is entered; doldecomp 2f8eab8, the I6 reader and skeptic), so
+// its hand states, 0 and 4, are read as a release's: a throw carries 1, which pushes nothing, and a drop or a knock the
+// move it left the hand in. Main walk 2244 f144: a Peach knocked out of her float forward aerial dropped her turnip,
+// its replay instance turning to the aerial's, and it landed at f145 -- the game pushed her 14, the table booked a
+// thrown turnip, and her forward aerials at f601 and f796 read 0.92 and 0.86 where the game's were 0.85 and 0.81 (I6).
+const turnipRelease = () => process.env.SDS_NO_TURNIP_RELEASE !== "1";
+// Peach's pull (her SpecialLw and SpecialAirLw, ftPeach/forward.h at 2f8eab8), whose Anim ends it into Wait or Fall
+// (ftPe_SpecialLw_Anim, ftPe_SpecialAirLw_Anim): a turnip knocked loose on the frame her pull ran out takes the state
+// it ended into, move 1 (pullEnded in the release block, below).
+const PEACH_PULL_STATES = [352, 353];
 /** The states an item's release reading takes for its hand, or null for an item it does not read. */
 function releaseHand(typeId) {
   if (DROPPABLE_BOMB_TYPES.has(typeId)) return [BOMB_HELD_STATE];
+  if (typeId === TURNIP_ITEM && turnipRelease()) return HELD_ITEM_STATES[TURNIP_ITEM];
   return typeId === BOBOMB_ITEM && ownBobomb() ? BOBOMB_HELD_STATES : null;
 }
 // A projectile that hits on the frame it's fired never shows in the replay's
@@ -1680,12 +1734,31 @@ const bombRehit = () => process.env.SDS_NO_BOMB_REHIT !== "1";
 const samusBombWindow = () => (process.env.SDS_NO_BOMB_CLEAR_17 === "1" ? SAMUS_BOMB_HITBOX_FRAMES : 17);
 const BREATH_START_STATES = [341, 344];
 const FLAMES_A_INSTANCE = 12;
+// restart-anim-length (13 Nov 2026; OUTSTANDING.md 7a, "A fireball restarted from its last frame is a new instance --
+// built"; SDS_NO_RESTART_ANIM_LENGTH=1 turns it off): a state with no hitbox whose Anim callback, its animation ended,
+// enters Wait (ft_8008A2BC) or Fall (ftCo_Fall_Enter) -- read off doldecomp 2f8eab8 for these, by the W1 reader and
+// skeptic: Luigi's and Mario's Fireballs, Samus's 352, 355 and 356, Marth's 369 and Pikachu's 341. Restarted from its
+// last counter, it went through that unseen move-1 state (procAnim before procInput), so ft_800890D0 gave it a new
+// instance; the hit windows give it no length, so its animation's is read (getMoveAnimationLength, slippi-js's
+// totalFrames). Each length checked against the highest last counter of the state's runs: over the first 120
+// native-record four-player games with a listed character, and over every native-record game with a Luigi or a Mario,
+// 160 (.cache/debug/pairs-build/len-check.txt, len-check-lm.txt). Seen restarting from their length with the record
+// turning (the W1 census, .cache/debug/residue-pairs/W1/census-*.txt): Luigi's 341 twice, Mario's 343 and 344 twice
+// each, Pikachu's 341 once, Samus's 352 once and 356 23 times, Marth's 369 once; Luigi's 342 and Samus's 355 are listed
+// off the decomp and the length check alone (the pairs' build review). Main walk 2263 f9525: a Luigi's grounded
+// Fireball restarted from 46, the record's instance turning, and the table kept one instance for two fireballs,
+// refusing the second's landing at f9578 -- his neutral aerial at f9865 read 0.98 where the game's was 0.99 (W1). Not
+// every windowless state: a Kirby's 391 and a Ness's 350 loop in place, the record standing on all 26 of their
+// restarts, and a Kirby's 356 restarted once from 17, the record standing.
+const RESTART_ANIM_ENDS = { Luigi: [341, 342], Mario: [343, 344], Samus: [352, 355, 356], Marth: [369], Pikachu: [341] };
+const restartAnimLength = () => process.env.SDS_NO_RESTART_ANIM_LENGTH !== "1";
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
   if (breathInstance() && characterName === "Bowser" && moveId === 18) return false;
   if (RENEWING_COMMON_MOVES.has(moveId) || RENEWING_MOVES[characterName]?.includes(moveId)) return true;
   const loops = state < 341 ? moveData.loopStates?.common : moveData.loopStates?.characters?.[characterName];
   if (loops?.includes(state)) return false;
-  const total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveHitFrameWindows(characterName, state)[0]?.totalFrames;
+  let total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveHitFrameWindows(characterName, state)[0]?.totalFrames;
+  if (total == null && restartAnimLength() && RESTART_ANIM_ENDS[characterName]?.includes(state)) total = getMoveAnimationLength(characterName, state) ?? undefined;
   return total != null && Math.round(prevCounter) >= total;
 }
 
@@ -1908,7 +1981,15 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         const holderWas = frames[j - 1]?.players?.[item.owner]?.post;
         const hurt = !!holderNow && !!holderWas && hitDamage(holderNow, holderWas) > 0;
         const at = game.sims.get(`players${item.owner}`)?.byFrame.get(hurt ? j - 1 : j);
-        if (at) (spawn.releases ??= []).push({ frame: j, holder: item.owner, moveId: at.moveId, instance: at.instance });
+        // A turnip knocked loose on the frame a Peach's pull ran out: her own Anim, which runs before the hits, ended
+        // the pull into Wait or Fall, so the knock copied that state's move, 1. Older main walk 3101: knocked at f7502
+        // with her pull at its last counter, 29 of 29, the turnip's instance naming a state the replay never shows; it
+        // landed at f7524, her field turning 13 to 1. Main walk 179 f1586 is the other knock at a pull's last counter
+        // in the I6 reader's census with the record native or grafted (.cache/debug/residue-pairs/I6/last-frame.txt).
+        // Only for a Peach whose Anim ran, unfrozen on the frame before; a turnip alone, the bombs' releases not
+        // measured against it.
+        const pullEnded = hurt && item.typeId === TURNIP_ITEM && at?.name === "Peach" && PEACH_PULL_STATES.includes(holderWas.actionStateId) && !((holderWas.hitlagRemaining ?? 0) > 0) && holderWas.actionStateCounter >= (getMoveAnimationLength("Peach", holderWas.actionStateId) ?? Infinity);
+        if (at) (spawn.releases ??= []).push({ frame: j, holder: item.owner, moveId: pullEnded ? 1 : at.moveId, instance: at.instance });
       }
     }
     game.simsThrough = j;
@@ -2434,6 +2515,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               const tipLanding = (before.hitlagRemaining ?? 0) > 0;
               if (!scaled && !tipLanding && hitDamage(post, before) + 0.001 < ARROW_LEAST_DAMAGE[item.typeId] * STALE_FLOOR) return true;
             }
+            // An item held in the hand on both listings (held-item, above).
+            if (heldItem() && !inPull && listedBefore && nowCopy && HELD_ITEM_STATES[item.typeId]?.includes(item.state) && HELD_ITEM_STATES[item.typeId].includes(nowCopy.state)) return true;
             return false;
           };
           // The projectile that hit: one its owner lost on this frame, nearest
@@ -2445,14 +2528,15 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const consider = (item, dist, vanished, reached = false) => {
               if (passOver?.(item)) return; // the second pick passes over the first's (secondOwnLanding, below)
               // The pick's dead items (11 Nov 2026, the 380's classification: OUTSTANDING.md 7a, "The projectile pick's
-              // dead items and its ranking -- built"): five kinds of item that cannot have landed on this frame, each read
+              // dead items and its ranking -- built"): five kinds of item *(six since 13 Nov 2026, held-item,
+              // above)* that cannot have landed on this frame, each read
               // off the decomp (doldecomp/melee 2f8eab8) and the disc, each with its switch (deadItemReads, above).
               if (deadItemOf(item, vanished, inPull)) return;
               if (item?.owner == null || item.owner === v || (owner !== null && item.owner !== owner) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) return;
               // Nor an arrow not flying, which has no hitbox (stuckArrow, above).
               if (stuckArrow() && ARROW_ITEM_TYPES.has(item.typeId) && item.state !== ARROW_FLYING_STATE) return;
               // Nor a Sheik's needle not flying on the frame before (stillNeedle, above); one new on this frame is kept.
-              if (stillNeedle() && item.typeId === SHEIK_NEEDLE_ITEM && previous.has(item.spawnId) && item.state !== NEEDLE_FLYING_STATE) return;
+              if (stillNeedle() && (item.typeId === SHEIK_NEEDLE_ITEM || (kirbyStillNeedle() && item.typeId === KIRBY_NEEDLE_ITEM)) && previous.has(item.spawnId) && item.state !== NEEDLE_FLYING_STATE) return;
               // Nor a Samus missile gone off on the frame before, which has none either (samusExplodeBooking, above).
               // An item first listed on this frame is read at its state now, which says nothing of its hitbox then.
               if (samusExplodeBooking() && item.typeId === SAMUS_MISSILE_ITEM && previous.has(item.spawnId) && SAMUS_MISSILE_EXPLODED_STATES.has(item.state)) return;
@@ -2724,11 +2808,17 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // 15 to 18 -- his back aerial at f1025 read 0.94 where the game's was 0.95 (I4; 2137 f10362, a Samus missile,
           // and 2468 f2500, a laser, the same). Read by the pick, the shot and nanaFrozeOwn: the branch for a victim
           // with no fresh freeze still takes his freeze as one, since a guard-frozen tipper's half pushes his live
-          // x2068, the guard state's 1, which is nothing (ftColl_8007BE3C; the I4 skeptics). Not caught: the pick and
-          // the shot run ahead of that branch, so a guard-frozen tipper's half landing beside an item of his within the
-          // pick's reach books the item and pushes its pair, as it already does for an unfrozen tipper; none of the 23
-          // bookings this moved has the half's shape (the I4 build's review, wf_e5287292-040). Closing the pick to a
-          // victim not frozen afresh would lose a Fox's lasers, which freeze nobody (main 3486 f7584, 5175 f8987).
+          // x2068, the guard state's 1, which is nothing (ftColl_8007BE3C; the I4 skeptics) -- where his own hitbox
+          // tipped: ftColl_8007BE3C pushes by x1894's classifier, a fighter's tip through ftColl_8007891C, his live
+          // x2068, an item's through ftColl_80078998, the item's own xD88/xD8C whatever its owner's state (ft/ftcoll.c
+          // at 2f8eab8; the merge session's review of f861ffc, wf_6083d942-8d1). Not caught: the pick and the shot run
+          // ahead of that branch, so (a) where his own hitbox tipped, an item of his within the pick's reach is booked
+          // and its pair pushed, which the game does not; (b) where his item tipped within the reach, booking it is the
+          // game's push; (c) where it tipped past the reach or is gone, nothing is pushed where the game pushes the
+          // item's pair (whether a gone item still pushes through x1894 is not read). None seen: 34 hurt fighters
+          // credited to a guard-frozen fighter over 5,653 games, none in the half's shape (that review). Closing the
+          // pick to a victim not frozen afresh would lose a Fox's lasers, which freeze nobody (main 3486 f7584, 5175
+          // f8987; the I4 build's review, wf_e5287292-040).
           const guardFroze = staleGuardNotLanding() && attackerFroze && (() => {
             const s = frame.players[attacker]?.post?.actionStateId;
             return inRange(s, GUARD) || s === SHIELD_BREAK_FLY || (inRange(s, YOSHI_GUARD) && game.sims.get(`players${attacker}`)?.byFrame.get(j)?.name === "Yoshi");
