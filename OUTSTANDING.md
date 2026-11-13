@@ -329,6 +329,16 @@
 > hitbox, swept over the frame, reached the victim's body is admitted past the 25 from the feet, its root still ranking
 > it (`SDS_NO_PICK_ITEM_REACH=1`); I2's 12 rows mended, 11 bookings wrong to right and none wrong, every moved answer
 > right.*
+>
+> *And the second-hit rule since (12 Nov 2026; 7a, "A holder's shared freeze is no second hit — built"): a holder frozen
+> by the shared freeze `ftCo_8008EC90` gives him as the fighter he holds is hit and kept held is no landing of his, any
+> holder, no hitbox of his out (`SDS_NO_SECOND_HIT_HOLDER_SHARED=1`); F3's 8 rows mended; its two costs, an older hit
+> turned open and one probe miss, are R1's and R2's missed pushes that the wrong push had hidden.*
+>
+> *And a throw's release since (12 Nov 2026; 7a, "A throw's release beside another's hit is pushed — built"): pushed
+> under its thrower where another fighter's hit took the record on the frame, his field turning to the throw, read off
+> the game's order (`SDS_NO_RELEASE_BESIDE_HIT=1`); R1's 6 rows mended, nothing newly wrong, open or missed, and older
+> walk 4853 f12018 -- F3's one answer cost -- open to right with F3 on.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -14065,7 +14075,8 @@ on the Falcon she held gives its holder (`ftCo_8008EC90`; the resolver's note at
 5.00 at f789, a Marth's forward tilt's 10 halved alone, and 7.55 at f825, that tilt at 0.91 halved and her pummel's 3 at
 1.00, where the shipped table has her pummel at 0.91, 7.28 (`stale2-build/f825.mjs`, `f825.txt`, `series-f825.txt`).
 Shipped, the two errors cancel; the switch mends one, so the other shows — a defect of the second-hit rule as shipped, a
-holder's shared freeze read as a landing, not built.
+holder's shared freeze read as a landing, not built. *(Built since, 12 Nov 2026: f789's push is passed over; 7a, "A
+holder's shared freeze is no second hit — built".)*
 
 `scripts/probe-stale-misses.mjs` over every recorded game, 1,500 — walk 1743-2939 and 5356-5361 of `D:/Slippi/doubles`,
 and the second set — through the builder's copy listing every miss (`stale2-build/probe-stale-misses-all.mjs`, run by
@@ -18275,13 +18286,14 @@ It also found one older defect, in singles, built here too:
     (`singles-net-now.txt`): 72 KOs went from no move to the record's move, none to another; 192 of the 201 are right.
   - A doubles KO is counted as the dying state begins, so nothing changes there.
 - *Left.* Second-set walk 142 f4429's Young Link bomb, 25.71 units from the victim on k-1, past the pick's 25, is booked
-  by the table as his jump's move 1, so it goes unlabelled; the page says "not named". The punish list's other entries
-  still read the killer's `lastAttackLanded` as it stands (`src/doublesConversionComputer.mjs`), the field the KO's move
-  stopped reading on 8 Nov: only the killing hit's entry is joined to the KO's reading. *Measured since (9 Nov 2026; "A
-  punish's move entries against the record, read — not built", below): the field names the wrong move on 1.88% of
-  them, and the KO's reading would on 0.06%. Built since, at the owner's word, for the punishes' and the combos'
-  entries both: every entry reads the KO's reading, 0.06% wrong ("A punish's move entries against the record, built",
-  below).*
+  by the table as his jump's move 1, so it goes unlabelled; the page says "not named". *(Closed since, 12 Nov 2026: the
+  pick admits the bomb by its own hitbox's reach, and the KO is labelled a Young Link's bomb, item 59, the bomb that
+  landed it; 7a, "The pick reads an item's own hitbox — built".)* The punish list's other entries still read the
+  killer's `lastAttackLanded` as it stands (`src/doublesConversionComputer.mjs`), the field the KO's move stopped
+  reading on 8 Nov: only the killing hit's entry is joined to the KO's reading. *Measured since (9 Nov 2026; "A punish's
+  move entries against the record, read — not built", below): the field names the wrong move on 1.88% of them, and the
+  KO's reading would on 0.06%. Built since, at the owner's word, for the punishes' and the combos' entries both: every
+  entry reads the KO's reading, 0.06% wrong ("A punish's move entries against the record, built", below).*
 
 **A punish's move entries against the record, read — not built** (9 Nov 2026, a read for the owner's call). Each move
 entry of a punish (`conversions[].moves[]`) takes its `moveId` from the attacker's `lastAttackLanded` on the entry's
@@ -18918,7 +18930,9 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   answer, T2's own frames included (walk 166 f2798 and f6764 read 6). The limit to the Ice Climbers rests on an
   inference about the resolver's answers, not the record. For another holder `resolveBroken` names a third party, a
   different index from the holder, so the holder's freeze never enters; where it names the holder instead, the table
-  pushes his move, and T2 as limited does not see it.* *Not built*, since the test reads Popo's hold:
+  pushes his move, and T2 as limited does not see it.* *(Read since, for any holder, by the second-hit rule, where the
+  freeze does enter (12 Nov 2026; 7a, "A holder's shared freeze is no second hit — built").)* *Not built*, since the
+  test reads Popo's hold:
   - Nana holding as Popo's thrown body lands on the fighter she holds (3066 f6059);
   - Popo in a throw rather than a hold (ThrowLw, 222) as Nana's down smash lands on the fighter he throws, booked as
     his down throw, 56, where the record names her 12 (walk 3069 f5946, the thirteenth of T2's 13; found by the review
@@ -21029,7 +21043,9 @@ eight builds, none newly visible; 7a, "The stale table's residue, refreshed on f
     release pushes under the thrower, whose field turns to the throw; the record names the other hit, and `throwRelease`
     reads a release only for `lastHitBy`'s attacker. Among them is the second set's walk 104 f6087, the probe fix's new
     stale miss: the release at f5913 beside a Fox's laser. Nearest read: T1's review note, the Ice Climbers' "her
-    release's push and booking are lost".
+    release's push and booking are lost". *(Built since, 12 Nov 2026: the release pushed under its thrower whatever
+    lastHitBy names, read off the game; all 6 rows mended, and older walk 4853 f12018, F3's one answer cost, open to
+    right. 7a, "A throw's release beside another's hit is pushed — built".)*
   - **R2, 2**, (b): a holder's transfer beside a striker's hit, the transfer's push the holder's (2e "Transfer frames:
     the credit is the hit's, not the transfer's").
   - **V1, 4**, (c): a 0-damage hitbox landing (a Jigglypuff's Sing, Peach's down throw's 0) pushes, and the victim loop
@@ -21042,7 +21058,10 @@ eight builds, none newly visible; 7a, "The stale table's residue, refreshed on f
     catching a Sheik's hit, which froze him 11 afresh, unhurt, into 370, as his landing. The game pushes nothing for the
     catch, and with that push gone his queue gives the forward smash 0.79, the game's.
   - **F3, 8**, (b): a non-climber holder's shared freeze (`ftCo_8008EC90`) read as a second hit: 2e "A tip hidden
-    inside...", its not-built item, and T2, built for the Ice Climbers alone.
+    inside...", its not-built item, and T2, built for the Ice Climbers alone. *(Built since, 12 Nov 2026: the second-hit
+    rule passes over any holder frozen by the shared freeze, his window the guard; all 8 rows mended, one hit at main
+    walk 2149 newly missed where R2's missed transfer push shows. 7a, "A holder's shared freeze is no second hit —
+    built".)*
   - **W1, 2**, a wrong instance, (c): `renewsOnRestart` reads a state's length off its hit windows, empty for Luigi's
     fireball state, so a restart from its last frame reads as a loop and two fireballs share one instance.
   - **Items, 50**, all (b):
@@ -21752,11 +21771,13 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     factor, s95 f11344 two hits unread, s124 f5505 no factor, s145 f5034 no factor, s147 f1774 two hits unread, s165
     f962 no factor.
   - **F3, 8**: 2055 f10411 fresh, 2055 f10539 fresh, 2055 f11172 fresh, 2055 f11600 fresh, 2214 f8639 fresh, s311 f9574
-    fresh, s311 f9661 fresh, s311 f9732 fresh.
+    fresh, s311 f9661 fresh, s311 f9732 fresh. *(Mended since, 12 Nov 2026, all eight; the rule exposed one more, main
+    2149 f1674, R2's missed transfer. 7a, "A holder's shared freeze is no second hit — built".)*
   - **I5, 7**: 2008 f4880 stale, 2322 f8643 stale, 2322 f8823 stale, 2322 f8833 stale, 2381 f4408 stale, 2839 f9441
     stale, 2839 f9642 stale.
   - **I1, 6**: 2599 f434 stale, 2599 f511 stale, 2599 f604 stale, 2599 f893 stale, 2599 f903 stale, 2599 f1081 stale.
   - **R1, 6**: 2370 f9356 stale, 2370 f9370 stale, 2528 f1059 stale, s74 f6971 stale, s74 f7337 stale, s104 f6087 stale.
+    *(Mended since, 12 Nov 2026, all six. 7a, "A throw's release beside another's hit is pushed — built".)*
   - **F1, 5**: 1827 f724 fresh, 1827 f901 stale, 1827 f1113 stale, 1827 f1206 fresh, 1913 f8296 fresh.
   - **G2, 5**: s51 f346 stale, s51 f636 stale, s51 f1315 stale, s52 f11696 stale, s52 f12238 stale.
   - **S3, 4**: 1947 f1694 stale, 2276 f4763 stale, 2276 f5481 stale, 2686 f5219 stale.
@@ -21854,6 +21875,156 @@ each of the five landings, each reading checked by a skeptic; its scripts and ou
   the bomb that landed it; the record names no move.
 - *Not built*: the resolver's reading of the needle's and the turnip's boxes (its `ITEM_HITBOXES`), which would move its
   exact damage's item suspects and wants its own arm.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A holder's shared freeze is no second hit — built** (12 Nov 2026, the merge session's ranking, its second: "F3, 8: the
+holder's shared freeze, too fresh. Check it against T2's and holder-shared-throw's readings"; approved as proposed,
+"with the window as the real guard"). Read by a decomp reader, a code reader and readers of the rows' games, each
+reading checked by a skeptic; the scripts and outputs in `.cache/debug/f3-holder/`.
+- *What the game does* (doldecomp/melee 2f8eab8, read in code). `Fighter_procCollResolve` calls `ftCo_8008EC90` for a
+  fighter hit with knockback (`ftCo_Damage.c`, `fighter.c`). Where she is held -- her `victim_gobj` her captor, his
+  holding bit `x221B_b5` the replay's flag byte 3's 0x04 -- and stays held, by `inlineB1`: her frame's damage `x1838`
+  under `ftCommonData` x3C0, 6 off the disc, or her credited hit her captor's own (`x221C_b0`); and her captor is
+  unhurt: he takes the shared freeze, `x195c` set to `ftCommon_CalcHitlag` of her largest whole damage by his own motion
+  and multiplier, written over what he had, neither clamped to 20 nor raised to `x1964`. The function tests no
+  character, team or Ice Climbers flag, so any captor takes it. It writes nothing a push writes: not his
+  `lastAttackLanded`, his combo count or his last victim, and no stale push (none of `ftColl_8007891C`,
+  `ftColl_80078998` or `ftColl_800763C0` is reached). The link it reads is set by the catch (`ftColl_80078A2C`) and
+  cleared at a throw's release (`ftCo_800DDDE4`) and at CaptureCut, so the freeze can run through the catch's pulls,
+  CatchWait, the pummel and a throw before its release -- and through a Donkey Kong's carry and cargo throws, whose
+  `ftCo_ThrowF_Anim` never releases, and the command grabs, not read here. A third party's hits keep the hold only under
+  6 in all, so the freeze is 3 or 4. Measured (`decomp-holder-check.mjs`, main walks 2055, 2214 and 3069 and second-set
+  311, one game a process): on all 71 frames where a captive stayed captive, hurt, beside her one unhurt holder, his
+  freeze was floor(d/3) + 3 of her damage.
+- *What the table did.* The second-hit rule reads a player frozen afresh, unhurt, beside a fighter hurt and frozen
+  afresh as landing his own state's move; it pushed the holder's pummel or throw. F3's eight probe rows, too fresh, are
+  three such pushes: main walk 2055 f10322 and second-set 311 f9276, a Donkey Kong's forward throw (its state makes no
+  hitbox) with the fighter he holds hit for 5.13 and 5.58 by another's attack; main walk 2214 f8389, a Sheik's pummel at
+  counter 4 against its window's 9, the Pikachu she held hit for 5.00. The same shape is 2e's older walk 4381 f789
+  (20220608T230715), "a defect of the second-hit rule as shipped, a holder's shared freeze read as a landing, not
+  built". T2 and holder-shared-throw read the same freeze (`sharedFreezeIn`), in the victim loop, where the holder
+  enters only as the hurt fighter's credited index -- so for the Ice Climbers alone, two fighters sharing one -- and the
+  second-hit rule, which reads every player's own slot, never asked them. The reading is theirs, widened: any holder,
+  and the held fighter found by state and distance, the replay carrying no `victim_gobj`.
+- *Built* (`heldShares` in `landHits`; second-hit-holder-shared, `SDS_NO_SECOND_HIT_HOLDER_SHARED=1` turns it off): the
+  second-hit rule passes over a holder -- in a hold (212-217) on the frame before and in a hold or a throw (219-222)
+  now, or in the same throw on both frames -- whose `lastAttackLanded` and `currentComboCount` both stand, no hitbox of
+  his out (a pummel's by `getPummelHitFrame`'s window, its counter wrapped by its loop; a throw's by
+  `getMoveHitFrameWindows` widened a frame either side; a name the sim did not read taken to have one out, as
+  `sharedFreezeIn` reads it), beside a fighter he holds -- captured on the frame before for a hold, thrown on both
+  frames for a throw -- within `SECOND_HIT_RADIUS` and hurt on the frame for under 6 (`HELD_KEPT_UNDER`). The window
+  keeps his own landings: the field and the count stand under a repeat of the same move. Not read: a Donkey Kong's carry
+  and cargo throws (351-368), whose windows `getMoveHitFrameWindows` does not hold, and the command grabs.
+- *Netted* (`.cache/debug/f3-holder/build/`: the table traced off and on over every four-player game of both
+  collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs). 784
+  games' tables moved, 736 of the main collection and 48 of the second set: 840 players' queues, 1,754 player-frames,
+  and no booking, the second-hit rule's pushes being booked to nobody. Every one of the 840 is a pummel's or a throw's
+  entry (52-56) the rule had pushed on the frame of the shared freeze, missing from the front of the queue (604 alone,
+  236 with the queue's oldest entry shifting); where the same instance lands later -- the throw's release, a pummel's
+  hitbox -- the push only moves to that frame, and where it never lands -- a Donkey Kong's forward throw going into the
+  carry, a pummel swung short -- the entry is gone.
+- *Answers*, re-scored on the moved games: every answer that moved was right before and after, the same player, but one.
+  16 by the native record (move timing, the throw-laser and item-owner rules onto exact damage, 3 back), 5 in the second
+  set, 29 against the older games' sidecar record and 24 against their lastHitBy, 5 off the gate (item-owner and
+  throw-laser onto exact damage, broken-thrown and flinchless) (rs/, scripts/diff-answers.mjs). The one: older walk 4853
+  (20220702T202037) f12018, right to open, the two-source split of a Sheik's needle and a Fox's back-throw laser on a
+  Fox. The rule is right there: at f12010 the thrower froze 3 with the fighter he threw, hit by the needle for 1.46, his
+  lastAttackLanded standing at 2/0, and the off arm pushed his back throw. The release at f12013 is what the table
+  misses, a needle taking the credit on the same frame (his field turning 2 to 54/1, the table booking the needle
+  alone): R1's shape. With the wrong push gone, the laser's factor reads 1.00 where the game's is 0.91 (his laser at
+  f12020, 2 x 0.91 = 1.82, w4853/look.mjs) -- two errors that had cancelled, F3 mending one. *(Closed since, the same
+  day, by R1: the release pushed, f12018 open to right with F3 on. 7a, "A throw's release beside another's hit is pushed
+  — built".)*
+- *The probe*: over the 232 moved games with a native record, 18,344 to 18,351 of 18,367 hits at the table's factor
+  (psm/, psm-sum.mjs). All eight F3 rows mended (main 2055 f10411, f10539, f11172, f11600; 2214 f8639; second-set 311
+  f9574, f9661, f9732), and one hit newly missed: main walk 2149 f1674, a Captain Falcon's neutral aerial, 6.09 = 7 x
+  0.87, read at 0.86. The rule is right there too: at f840 the Falcon, in his up throw (221) with his teammate Marth,
+  froze 3 as a Fox's down aerial hit the Marth for 1.00, his field standing, and the off arm pushed 55. At f851 the
+  Fox's down aerial hit the Falcon and the Marth together: the Marth took 4.36, the aerial's 3 at the Fox's 0.91 halved
+  (1.365) and the Falcon's transfer, his up throw's slot-1 3 off the disc (getReachTransfer), at 1.00 -- so no 55 stood
+  before f851, as F3 reads, and the transfer (ftCo_800DE854) pushed it there. The table misses that push in both arms:
+  R2, a holder's transfer beside a striker's hit (w2149/look.mjs, compare-on.txt).
+- *The entries and KOs*: 125,817 of 125,892 punish entries and 125,818 of 125,893 combo entries right on both sides;
+  three games' entries differ in their resolution method alone, item-owner to exact damage, the same player, move and
+  damage. The KOs: 10,342, none changed (net/, net-sum.mjs).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A throw's release beside another's hit is pushed — built** (12 Nov 2026, the merge session's ranking, its fourth: "R1,
+6: a throw's release beside another's credited hit, booked to the other hit alone"; made the next build at its word once
+F3's net showed older walk 4853 f12018 turned open by it: "Build R1 next, on top of it ... net it with F3 on, so its net
+shows whether 4853 f12018 comes back right"). Read by the workflow wf_9a196d1b-59b, one reader for each of five
+releases, a decomp reader and a code reader, each reading checked by a skeptic; the scripts and outputs in
+`.cache/debug/r1-release/`.
+- *What the game does* (doldecomp/melee 2f8eab8, read in code; the decomp's skeptic re-read every function and held the
+  core). A throw lets go in its thrower's `Fighter_procAnim`: the script's command 20 at index 0 sets `throw_flags_b3`
+  (`ftAction_800718A4`), and every throw's Anim callback, the cargo throws' among them, reaches `ftCo_800DD724`,
+  `ftCo_800DE2A8` and `ftCo_800DDDE4`. That clears the hold, calls `ftColl_8007891C`(thrower, victim) unconditionally --
+  his stale push under his throw's `x2068` and `x206C`, refused only for move 1 or a pair already queued, and through
+  `ftColl_800763C0` his `lastAttackLanded` and count -- lands the release's damage into the frame's sum
+  (`ftColl_80076640`), credits him (`ftColl_80078710`: the victim's lastHitBy and attack-instance record), and launches
+  her into a damage state (`ftCo_800DE7C0`, `ftCo_8008DCE0`), which zeroes her knockback, so a release alone freezes
+  nobody. All of it runs before any of the frame's collisions. A hit on the thrown fighter later in the frame
+  (`Fighter_procAttackColl`) lands whole, the hold gone, and `ftColl_8007A06C` credits the largest knockback among the
+  logged hits, the release never among them: the record and lastHitBy name the other hit, and nothing undoes the
+  release's push or write.
+- *The five releases* (each read off the frames and the disc, and checked by a skeptic): main walk 2370 f8226, a Marth's
+  forward throw letting go of a Falco as his teammate Sheik's forward aerial lands, 17.00 = the release's 4 + the
+  aerial's 13, both at 1.00, his field 52 to 53 -- with the push his two later neutral aerials read the game's 0.96 and
+  0.88; main 2528 f399, a Marth's back throw's 4 beside a Falco's down aerial's 11.04 (12 at 0.92), 15.04, his field 52
+  to 54; second-set 74 f6155, a Jigglypuff's up throw's 11 at 0.92 beside a Fox's back aerial's 13.80, 23.92 to float,
+  her field 14 to 55 (her release of the same throw at f6060, lastHitBy hers, the table had pushed); second-set 104
+  f5913, a Marth's up throw's 4 beside a Fox's laser's 2.88, 6.88, the victim unfrozen, the laser freezing nobody; and
+  older walk 4853 f12013, a Fox's back throw's 2 beside a Sheik's needle's 2.91, his field 2 to 54/1. The damage on
+  every one is the release plus the other hit whole, and the freeze the larger hit's.
+- *What the table did.* Its victim loop is keyed on lastHitBy's attacker, and every release it pushes asks that attacker
+  to be the thrower (`throwRelease`, `cargoRelease`, `nanaThrew`); the second-hit rule needs its fighter frozen afresh
+  or hurt, and a releasing thrower is neither. So on each of the five it booked the other hit alone and pushed nothing
+  for the thrower, whose later hits read one entry too stale: R1's six probe rows.
+- *Built* (`releaseBesideHit` in `landHits`, at the head of each hurt fighter's iteration; release-beside-hit,
+  `SDS_NO_RELEASE_BESIDE_HIT=1` turns it off): the victim Thrown (239-242) on the frame before and out of it now; one
+  players slot alone in the paired throw on the frame before (`throwPairHolds`), no followers slot paired, and he with
+  no Nana; lastHitBy naming another player; his `lastAttackLanded` turned on the frame to the move the sim reads for him
+  on the frame before; and he unfrozen, unhurt and in the same throw state. Pushed under the sim's instance on the frame
+  before, as `throwRelease` pushes it, booked to the thrown fighter, and kept off the book-only mark a thrown body's
+  landing puts on the iteration. As the code reader proposed it and its skeptic built and measured it in scratch
+  (`refute/r1x-switch.diff`).
+- *Netted* (`.cache/debug/r1-release/build/`: on 9f64b9f, F3 on, the table traced off and on over every four-player game
+  of both collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs).
+  107 games' tables moved, 98 of the main collection and 9 of the second set: the rule fired on 108 frames, every one
+  booking the thrower's throw beside the credited hit, and every changed booking graded right on both sides against the
+  record, the credited hit's own move unchanged (109 booking changes, right to right). 56 players' queues changed, 1,125
+  player-frames, each by one push of the thrower's throw at the sim's pair; on the other fires push() refused the pair
+  as already pushed on the frame (on every one the code skeptic dumped, 24 of its 45 fires, for the thrown body's
+  landing on a bystander, below).
+- *Answers*, re-scored on the moved games: every answer that moved was right before and after, the same player, onto
+  exact damage from move timing, the throw-laser, item and signature rules -- 12 by the native record, 5 in the second
+  set, 58 against the older games' sidecar record and 55 against their lastHitBy, 3 off the gate -- but one, which went
+  open to right: older walk 4853 (20220702T202037) f12018, the two-source split of the Sheik's needle and the Fox's
+  back-throw laser, P0, against the sidecar record and lastHitBy both, the laser now read at the game's 0.91 -- F3's one
+  answer cost, closed. Nothing turned wrong or open (rs/, scripts/diff-answers.mjs).
+- *The probe*: over the moved games with a native record, 2,809 to 2,815 of 2,815 hits at the table's factor: R1's six
+  rows mended (main 2370 f9356 and f9370, 2528 f1059, second-set 74 f6971 and f7337, 104 f6087), none newly missed
+  (psm/, psm-sum.mjs). Main walk 2149, F3's one probe cost, is not among the moved games: there the Falcon was hurt and
+  his field did not turn, the transfer pushing (ftCo_800DE854) where no release ran -- R2's, untouched.
+- *The entries and KOs*: 17,062 of 17,073 punish entries and 17,062 of 17,073 combo entries right on both sides, none
+  changed; the KOs, 1,434, none changed (net/, net-sum.mjs).
+- *Corrections the skeptics made, kept here*: the cargo throws release by the same call (`ftCo_CargoThrow.c`'s Anim
+  callbacks reach `ftCo_800DD724`), and over the 36 native-record Donkey Kong games only one cargo release landed beside
+  another's hit (main 1883 f722), its Donkey Kong hurt; a release's write can be hidden by a landing of the same thrower
+  on the same victim later in the frame with another move (count 0) -- no case known; an ownerless item's hit of a kind
+  `pl_8003D60C` passes leaves lastHitBy the thrower; and a Kirby's throw's counter can stand still and jump
+  (`fn_800DD5EC`, run from `procMap`), so the counter is no release signal for him -- the build reads the thrown
+  fighter's state, not the counter.
+- *Found beside, not built*: on the rule's fires whose queue did not move, the melee branch had already pushed the
+  thrower's throw on the frame (on every one the code skeptic dumped, 24 of its 45), for the thrown body's 6.00 landing
+  on a bystander on the release frame -- right only because it carries the release's own pair, since a thrown body
+  pushes nothing: `thrownBodyLanding`'s "the attacker shows no landing of his own" fails on the very turn the release
+  writes (the code skeptic's point 1). A release whose write is hidden (his field already the throw at count 1, or his
+  last victim another fighter): 22 frames counted, 21 a repeat `push()` refuses, main 1859 f9715 the one real push,
+  which moves no probe row. A release where lastHitBy reads 6 (at least three native frames: second-set 52 f11677, main
+  2708 f6310, main 2768 f6193). Cargo and command-grab releases beside another's hit.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
