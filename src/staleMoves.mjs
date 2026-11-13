@@ -1543,6 +1543,9 @@ const secondHitHolderShared = () => process.env.SDS_NO_SECOND_HIT_HOLDER_SHARED 
 // transfer-beside-hit (SDS_NO_TRANSFER_BESIDE_HIT=1 turns it off): a holder's transfer pushed where a striker's hit on
 // the fighter he holds took the record (transferLanded, in landHits).
 const transferBesideHit = () => process.env.SDS_NO_TRANSFER_BESIDE_HIT !== "1";
+// own-second-landing (SDS_NO_OWN_SECOND_LANDING=1 turns it off): a second landing of the credited attacker on the same
+// victim on the frame, under another key, pushed beside the first (secondOwnLanding, in landHits' victim loop).
+const ownSecondLanding = () => process.env.SDS_NO_OWN_SECOND_LANDING !== "1";
 // zero-damage-landing (SDS_NO_ZERO_DAMAGE_LANDING=1 turns it off): a landing of a hitbox of damage 0 pushed, on a frame
 // nobody need be hurt on (zeroLandings, asked ahead of landHits' fast path).
 const zeroDamageLanding = () => process.env.SDS_NO_ZERO_DAMAGE_LANDING !== "1";
@@ -2382,10 +2385,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // The projectile that hit: one its owner lost on this frame, nearest
           // the victim, or else one beside them — still there, or fired on this
           // very frame.
-          const projectileOf = (owner, listedRadius = PROJECTILE_RADIUS, inPull = false) => {
+          const projectileOf = (owner, listedRadius = PROJECTILE_RADIUS, inPull = false, passOver = null) => {
             let best = null;
             let bestScore = Infinity;
             const consider = (item, dist, vanished, reached = false) => {
+              if (passOver?.(item)) return; // the second pick passes over the first's (secondOwnLanding, below)
               // The pick's dead items (11 Nov 2026, the 380's classification: OUTSTANDING.md 7a, "The projectile pick's
               // dead items and its ranking -- built"): five kinds of item that cannot have landed on this frame, each read
               // off the decomp (doldecomp/melee 2f8eab8) and the disc, each with its switch (deadItemReads, above).
@@ -2962,7 +2966,105 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             hitDamage(popoNow, popoWas) > 0 &&
             inRange(popoNow.actionStateId, DAMAGE_STATES) &&
             heldSomebody(popoWas);
+          // A second landing of his own (own-second-landing, above; the merge session's S3 of 12 Nov 2026,
+          // OUTSTANDING.md 7a, "A second landing of one attacker on one victim, under another key, is pushed --
+          // built"). Read off doldecomp/melee 2f8eab8, in code: on one victim the fighters' landings run before the
+          // items' (Fighter_procAttackColl: ftColl_80078C70, then ftColl_8007925C); each whole landing pushes, a
+          // fighter's through ftColl_8007891C and an item's through ftColl_80078998, credited or not, each with its
+          // call (ftColl_800763C0); a fighter's hitbox and his item, or two of his items of different hit lists, are
+          // separate landings -- a Bowser dozen's flames share one (it_8026FAC4 marks every item of the landing item's
+          // xAC4_ignoreItemID, which each flame takes from mv.kp.specialn.x4, renewed with the attack instance every
+          // twelve; that lbColl_80008688 adds the victim to a hit list is inferred from its use, its body not read), a
+          // Samus's bombs none (spawned with x40 0). So the game makes two pushes and two calls, the record naming one,
+          // and the table's victim loop booked one: the stale table's residue's S3, four probe rows too stale -- main
+          // walk 1947 f795, a Samus's forward smash and her bomb's explosion; 2276 f4240, two of a Bowser's flames of
+          // two dozens; 2686 f4858, two of a Samus's bombs.
+          // The test, secondOwnLanding: the victim frozen afresh as only two hits give (frozenAsTwo, her crouch off
+          // post.crouchedAtHit), her own field and count standing; lastHitBy the attacker, no Nana of his; nobody else
+          // to explain the second hit -- no other slot's field or count written, no other slot frozen afresh within
+          // SECOND_HIT_RADIUS of her, no other owner's live item gone within 60; the second pick passing over the
+          // first's item and every item of its instance; the second's key not the first's; and his record showing the
+          // second call, as ftColl_800763C0 writes it (ft/ft_0763.c at 2f8eab8): for another move, his field ending at
+          // the second's (the items' landings run after the fighters') and turned or counted; for the same move after a
+          // turn, a count of 2 (one call from an empty last victim gives 1, two give 2; from a last victim already her,
+          // two give 1); for the same move on a stand, c + 2, or 2 where c is not 1 -- his last victim (x2094) can be
+          // empty while his field and count stand, cleared by his own step once she is out of hitstun (ftColl_800764DC)
+          // or freed (ftColl_800765AC), neither touching x208C or x2090, and two calls from empty write (M, 1) then (M,
+          // 2). One call gives c + 1 or 1, so c = 1 is the only overlap. Pushed under the second's own record (its
+          // release, drop or spawn, as the item branch reads it), booked to the same victim, its item's landings and a
+          // Samus bomb's credits kept as the first's are. Measured (.cache/debug/s3-second/, on a51af5b, every game it
+          // fires in re-scored): 12 fires in 11 games, 7 tables moved, every booking right; every moved answer right to
+          // right, the same player (9 by the native record, 3 by the older games' sidecars and the same 3 by
+          // lastHitBy); the probe 429 to 433 of 433, S3's four rows mended; the entries and KOs the same. Two fires
+          // (2278 f7468, 3161 f2499) need the stand from an empty last victim, each moving a later answer.
+          const secondPushOf = (it) => {
+            const sp = game.spawns.get(it.spawnId);
+            const latest = bombRelease() ? releaseOn(sp, j) : null;
+            const inHand = !!latest && latest.until != null && latest.until <= j;
+            const released = latest && !inHand && latest.holder === it.owner ? latest : null;
+            const dropped = !released && !inHand && bombDropPush() && sp?.drop && sp.drop.frame < j && j < (sp.drop.until ?? Infinity) && it.owner === sp.drop.holder ? sp.drop : null;
+            if (inHand) return null;
+            if (released) return released.moveId !== 1 ? { player: attacker, moveId: released.moveId, key: released.instance } : null;
+            if (dropped) return { player: attacker, moveId: dropped.moveId, key: dropped.instance };
+            if (sp && !sp.thrown) return { player: attacker, moveId: sp.moveId, key: sp.instance, bookAs: sp.bookAs };
+            return null;
+          };
+          const bookSecond = (it) => {
+            if (bombPick() && it.typeId === SAMUS_BOMB_ITEM) {
+              if (!game.bombHits.has(it.spawnId)) game.bombHits.set(it.spawnId, new Map());
+              const key = `${group}${v}:${previous.has(it.spawnId) && bombBoomsNow(it) ? "boom" : "pre"}`;
+              if (!game.bombHits.get(it.spawnId).has(key) || (bombRehit() && key.endsWith(":boom"))) game.bombHits.get(it.spawnId).set(key, j);
+            }
+            if (!game.itemLandings.has(it.spawnId)) game.itemLandings.set(it.spawnId, new Map());
+            const landed = game.itemLandings.get(it.spawnId);
+            if (!landed.has(`${group}${v}`)) landed.set(`${group}${v}`, []);
+            landed.get(`${group}${v}`).push(j);
+          };
+          const secondGate = () => {
+            if (!ownSecondLanding() || !freshFreeze || raw !== attacker || attacker === null) return false;
+            if (post.lastAttackLanded !== before.lastAttackLanded || post.currentComboCount !== before.currentComboCount) return false;
+            if (!frozenAsTwo(hitDamage(post, before), post.hitlagRemaining, !!post.crouchedAtHit)) return false;
+            if (frame.followers?.[attacker]?.post || prev.followers?.[attacker]?.post) return false;
+            for (const g of GROUPS) {
+              for (const p of game.playerIndices) {
+                if ((g === group && p === v) || (g === "players" && p === attacker)) continue;
+                const n = frame[g]?.[p]?.post;
+                const w = prev[g]?.[p]?.post;
+                if (!n || !w) continue;
+                if (n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount) return false;
+                if (frozeFresh(p, g) && Math.hypot(n.positionX - post.positionX, n.positionY - post.positionY) <= SECOND_HIT_RADIUS) return false;
+              }
+            }
+            const goneLive = (it) => !!it && !present.has(it.spawnId) && !(it.expirationTimer != null && it.expirationTimer <= LASER_EXPIRY_THRESHOLD) && !(it.typeId === SHEIK_NEEDLE_ITEM && it.state !== NEEDLE_FLYING_STATE);
+            return !(prev.items ?? []).some((it) => it && it.owner !== attacker && goneLive(it) && Math.hypot(it.positionX - before.positionX, it.positionY - before.positionY) <= 60);
+          };
+          const secondCalls = (m1, m2) => {
+            const an = frame.players[attacker]?.post;
+            const aw = prev.players[attacker]?.post;
+            if (!an || !aw || !(m2 > 1) || an.lastAttackLanded !== m2) return false;
+            const c = aw.currentComboCount ?? 0;
+            const c2 = an.currentComboCount ?? 0;
+            // Which write shows the second call, named for the trace.
+            if (m1 !== m2) return aw.lastAttackLanded !== m2 || c2 !== c ? "another move" : false;
+            if (aw.lastAttackLanded !== m2) return c2 === 2 ? "a turn, 2" : false;
+            if (c2 === c + 2) return "a stand, c + 2";
+            return c2 === 2 && c !== 1 ? "a stand from an empty last victim, 2" : false;
+          };
+          const secondNote = (where, first, it, made, call) => note(`a second landing of his own, ${where}: first move ${first.moveId} key ${first.key}; second type ${it.typeId} spawn ${it.spawnId} move ${made.moveId} key ${made.key}; call ${call}`);
           const item = (attackerFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull);
+          // Beside an item: the runner-up among his items of another instance (secondOwnLanding, above), pushed after
+          // the first's own bookkeeping below.
+          let secondOwnLanding = null;
+          if (item && ownSecondLanding()) {
+            const first = secondPushOf(item);
+            if (first && secondGate()) {
+              const firstKey = game.spawns.get(item.spawnId)?.instance;
+              const second = projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull, (it) => it?.spawnId === item.spawnId || (firstKey != null && game.spawns.get(it?.spawnId)?.instance === firstKey));
+              const made = second ? secondPushOf(second) : null;
+              const call = made && made.key !== first.key ? secondCalls(first.moveId, made.moveId) : false;
+              if (call) secondOwnLanding = { second, made, first, call };
+            }
+          }
           if (item) {
             // A Samus bomb's credit, booked under its state the frame before -- its touch, or its explosion -- or as its
             // explosion where its timer ran out then (bombBoomsNow), with the frame it was first booked on (bombPick), an
@@ -2999,6 +3101,12 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
               if (released.moveId !== 1) pushes.push({ player: attacker, moveId: released.moveId, key: released.instance });
             } else if (dropped) pushes.push({ player: attacker, moveId: dropped.moveId, key: dropped.instance });
             else if (spawn && !spawn.thrown) pushes.push({ player: attacker, moveId: spawn.moveId, key: spawn.instance, bookAs: spawn.bookAs });
+            if (secondOwnLanding) {
+              const { second, made, first, call } = secondOwnLanding;
+              bookSecond(second);
+              pushes.push(made);
+              secondNote("beside an item", first, second, made, call);
+            }
             note(inHand ? `projectile type ${item.typeId} spawned f${spawn.frame}, back in a hand f${latest.until} since its release f${latest.frame} (no push)` : released ? `projectile type ${item.typeId} spawned f${spawn.frame} released f${released.frame} in move ${released.moveId} instance ${released.instance}${released.moveId === 1 ? " (no push)" : ""}` : dropped ?`projectile type ${item.typeId} spawned f${spawn.frame} dropped f${dropped.frame} in move ${dropped.moveId} instance ${dropped.instance}` : spawn ? `projectile type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${spawn.thrown ? " (thrown item, no push)" : ""}` : `projectile type ${item.typeId} with no spawn record`);
             continue;
           }
@@ -3347,6 +3455,17 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             if (hers && hers.moveId !== 1) at = hers;
           }
           if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance });
+          // Beside his melee hit: an item of his the pick reads (secondOwnLanding, above).
+          if (ownSecondLanding() && at && at.moveId !== 1 && attackerFroze && !hitNow && !reboundNow && !holderShared && !throwRelease && !frame.followers?.[attacker]?.post && secondGate()) {
+            const second = projectileOf(attacker, PROJECTILE_RADIUS, inPull);
+            const made = second ? secondPushOf(second) : null;
+            const call = made && made.key !== at.instance ? secondCalls(at.moveId, made.moveId) : false;
+            if (call) {
+              bookSecond(second);
+              pushes.push(made);
+              secondNote("beside his melee hit", { moveId: at.moveId, key: at.instance }, second, made, call);
+            }
+          }
           note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}` : "melee, no state");
         }
       }
