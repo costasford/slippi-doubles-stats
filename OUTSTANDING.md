@@ -23182,7 +23182,10 @@ follow-up and early exit (64e0adf, 5e7490f), P3 (19190b1) and S3's follow-up (a8
   Kirby games its review asked for (R3), whose games never went into V1's moved list. Re-scored on e1dde7e with one
   switch set at a time (`whose.sh`, `whose/`), each returns to fr1m's `paired` with `SDS_NO_ZERO_DAMAGE_LANDING=1` alone
   and stays at exact damage under every other build's switch. 0 answers could not be mapped to a walk. So the builds'
-  own nets account for the whole change.
+  own nets account for the whole change. *(Since, at the merge session's word, 13 Nov 2026: V1's moved list holds its 13
+  re-scored Kirby games -- `.cache/debug/v1-zero/changed-main.txt`, the trace's own 88 kept as `changed-main-trace.txt`,
+  `CHANGED-README.txt` -- so the next arm's union holds them; with it the check gives 0 outside, 209 main games in the
+  union.)*
 
 ## 8. What the sources say that this project does not yet use
 
