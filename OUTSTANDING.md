@@ -403,7 +403,10 @@
 >
 > *And the stale table's residue refreshed since (13 Nov 2026; 7a, "The stale table's residue, refreshed on e1dde7e —
 > read"): of be6dc64's 90 rows 21 stand, 63 mended by eleven builds and P3's six read by design; nothing newly visible,
-> no row changed direction. The largest families now: I4 3, S2 3, and I3, I6, P4, P5 and W1 2 each.*
+> no row changed direction. The largest families now: I4 3, S2 3, and I3, I6, P4, P5 and W1 2 each.* *(Since, 13 Nov
+> 2026: S2's 2194 f1611 and 2214 f6190, I4's three and the pairs' ten mended, G1's row moved to the probe's by-design
+> line, and S2's 2381 f371 read and not built; left, by each build's own net and not a refreshed census, 2381 f371, C1,
+> S4 and V2, and F2 by hand. 7a, "S2's last roots ... — built" to "The probe reads a re-made down aerial ... — built".)*
 >
 > *And every build since fr1m checked together since (13 Nov 2026; 7a, "Every build since fr1m, checked together: arm
 > e1d — measured"): arm e1d on e1dde7e, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
@@ -439,6 +442,12 @@
 > starts a new attack instance, its length read off its animation (`SDS_NO_RESTART_ANIM_LENGTH=1`); W1's two rows
 > mended, 4 tables moved over every four-player game, 6 answers by the native record and 3 by the sidecars right to
 > right, every later hit read differently fitting the build alone.*
+>
+> *And the probe's re-made down aerial and caught victim since (13 Nov 2026; 7a, "The probe reads a re-made down aerial
+> and a hit on a fighter caught on its frame — built"): the probe reads a Link's or Young Link's down aerial re-made
+> after its bounce at its re-made figures (`SDS_NO_PROBE_DAIR_REARM=1`) and a hit on a fighter caught on its own frame
+> halved (`SDS_NO_PROBE_CAUGHT_HALF=1`); P4's and P5's four rows, the table right on each, mended, 12 hits read that
+> were not, every one at the table's factor, nothing else moving over every native-record game.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21254,8 +21263,12 @@ table's residue, refreshed on e1dde7e — read".)*
     no share at the table's factor. 7a, "The probe grades two hits by the victim's freeze — built".)* *(And the last ten
     read since, 13 Nov 2026: four graded by the table's own push, six by design, the other hit pushed by neither the game
     nor the table. 7a, "The probe names a second hit by the table's own push — built".)*
-  - **P4, 2**: Link's down aerial re-made at 8, which exact damage reads (`dairRearm`).
-  - **P5, 2**: caught and struck on one frame, which the probe's held filter cannot see.
+  - **P4, 2**: Link's down aerial re-made at 8, which exact damage reads (`dairRearm`). *(Built in the probe since, 13
+    Nov 2026: both rows mended. 7a, "The probe reads a re-made down aerial and a hit on a fighter caught on its frame —
+    built".)*
+  - **P5, 2**: caught and struck on one frame, which the probe's held filter cannot see. *(Built in the probe since, 13
+    Nov 2026: both rows mended. 7a, "The probe reads a re-made down aerial and a hit on a fighter caught on its frame —
+    built".)*
   - **P6, 1**: Yoshi's Egg Roll, computed as it runs, (int)(xC4 × (xC0 + |speed|)), 3 and 1.5 off PlYs.dat
     (ftyoshispecials.c at 2f8eab8, read by a scratch copy of the attribute reader). `computedSpecialDamages` lacks it:
     (c), a resolver gap. *(Built since, 11 Nov 2026: 7a, "Yoshi's Egg Roll in the computed specials — built".)*
@@ -21960,8 +21973,10 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     Kirby's still needle — built".)*
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh. *(Mended since, 13 Nov 2026, both. 7a, "A turnip knocked from the hand
     carries the holder's move — built".)*
-  - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
-  - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
+  - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor. *(Mended since, 13 Nov 2026, both, in the probe. 7a, "The
+    probe reads a re-made down aerial and a hit on a fighter caught on its frame — built".)*
+  - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor. *(Mended since, 13 Nov 2026, both, in the probe. 7a, "The
+    probe reads a re-made down aerial and a hit on a fighter caught on its frame — built".)*
   - **R2, 2**: 2790 f1750 stale, 2790 f1756 stale. *(Mended since, 12 Nov 2026, both. 7a, "A holder's transfer beside a
     striker's hit is pushed — built".)*
   - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale. *(Mended since, 13 Nov 2026, both. 7a, "A fireball restarted from its
@@ -23209,8 +23224,10 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
     Kirby's still needle — built".)*
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh. *(Mended since, 13 Nov 2026, both. 7a, "A turnip knocked from the hand
     carries the holder's move — built".)*
-  - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
-  - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
+  - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor. *(Mended since, 13 Nov 2026, both, in the probe. 7a, "The
+    probe reads a re-made down aerial and a hit on a fighter caught on its frame — built".)*
+  - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor. *(Mended since, 13 Nov 2026, both, in the probe. 7a, "The
+    probe reads a re-made down aerial and a hit on a fighter caught on its frame — built".)*
   - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale. *(Mended since, 13 Nov 2026, both. 7a, "A fireball restarted from its
     last frame is a new instance — built".)*
   - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
@@ -23683,6 +23700,74 @@ built, traced and netted in `.cache/debug/pairs-build/` (`net-W1/`); verified by
   record turns on, say 29 -- its own change; and a Mr. Game & Watch's 345 and a Bowser's 342, which the reader's census
   flags off the record's `x2088` alone, a field that cannot witness a renewal made inside a state (`ft_800892A0` writes
   `x206C` alone; the skeptic), so not shown to be the table's errors.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The probe reads a re-made down aerial and a hit on a fighter caught on its frame — built** (13 Nov 2026, the merge
+session's queue: "3. The pairs"; and its word: "Where a row turns out to be the probe's own fault ... fix the probe and
+say so"). Read by the workflow wf_77e97286-de7, the P4/P5 reader and skeptic in `.cache/debug/residue-pairs/P4P5/`
+(`skeptic/`); its net in `.cache/debug/pairs-probe/`; verified by wf_7a9e1112-537. The table's factor is right on all
+four rows: the probe read the hit's figure wrong.
+- *P4*: main walk 1759 (label 20250413T173950), a Link's down aerial, 7.28 at f330 and 6.88 at f1475, "no factor". It
+  bounced -- on P3 at f291, counter 20, for 19 at 1.00, and on P1 at f1435, counter 23, for 19 at 0.93 -- each bounce
+  pushing (17, its instance); thirty animation frames on, `lwOnAnim`'s countdown re-made hitboxes 0-2 at its ext_attr
+  figures, 6, 8, 8 (off the disc), on f329 and f1472, staled as the queue then stood (`ftColl_8007ABD0` through
+  `ft_80089228`, `ft_80089118` matching by move id alone, so the bounce's own push is in the figure): the re-made 8
+  landed for 8 x 0.91 and 8 x 0.86, each victim freezing 5 (doldecomp 2f8eab8; 2e, "A Link's down aerial, cleared as it
+  lands and re-made thirty frames on"). The probe read the script's window, 19.
+- *P5*: main walks 1846 (label 20250416T210555) f5842, a Sheik's forward aerial, 6.24, and 2135 (label 20260625T200646)
+  f4860, a Samus's neutral aerial, 6.72, both "no factor". Each victim was caught on the hit's own frame -- by a Marth's
+  Catch, his grab box out on its frame 6, and by a Captain Falcon's aerial up special, its catch box out 13-33 -- and
+  struck: `Fighter_procGrabColl` (priority 12) runs before `Fighter_procAttackColl` (13) over every fighter, the caught
+  fighter's `victim_gobj` set with `x221B_b5` clear (CapturePulled; `ftCo_8009CA0C` for the dive), so `inlineB3` halved
+  the third fighter's hit by `ftCommonData` x128, 0.5 -- 13 x 0.96 / 2 and 14 x 0.96 / 2 -- and the sum, 6 or more and
+  not the holder's, knocked the unhurt catcher loose into a damage state (`ftCo_8008EC90` -> `ftCo_800DE2F0`, `x3C0` 6
+  off the disc). Neither victim post shows a capture state, so the probe's held filter let the hit through, graded
+  whole.
+- *Built*, in `scripts/probe-stale-misses.mjs`:
+  - probe-dair-rearm (`SDS_NO_PROBE_DAIR_REARM=1` turns it off, and the resolver's `SDS_NO_DAIR_REARM=1` with it): a
+    Link's or Young Link's down aerial after its bounce is read at the resolver's `dairRearm` figures (exported for it,
+    a one-word change that moves no answer), every figure, with no one-damage gate, at the table's factor on the hit's
+    frame -- equal on every hit measured to the factor at the re-make's frame, no push of his between -- and never the
+    factor before the attack's own push; a bounced dair with nothing re-made out is skipped, as a window with no single
+    damage is. Its reading of the re-make's frame takes the animation rate as 1, as every measured hit had it (the
+    skeptic).
+  - probe-caught-half (`SDS_NO_PROBE_CAUGHT_HALF=1`): where exactly one fighter, neither the victim nor the record's
+    attacker, was in Catch or CatchDash on the frame before, or in a Captain Falcon's or Ganondorf's up special (353,
+    354), and is in a damage state (75-91) unhurt on the frame, every figure is graded halved -- one figure-at-a-factor
+    reader (`staled`) for the single fit, the factor search, the named sums, the two-hit share and the listing line.
+- *Netted* over every native-record game of both collections, the listing copy off and on, on 0dcd5d8's table
+  (`.cache/debug/pairs-probe/`, `net.txt`): 110,450 hits read off and 110,462 on. The four rows mended, no factor to one
+  hit at the table's factor; 12 hits read that were not before, every one at the table's factor -- the re-made down
+  aerials the window had kept out (main 2793 f3394 and f5217; the second set's 140, 141, 146, 147, 148, 150, 157, 163,
+  165 and 166 -- nine Young Link 8s and three 9s by the reader's count, s146 f2098, s147 f3572 and s165 f1354 the 9s,
+  the skeptic); nothing else moved. The second set's walk 141 f2611, a re-make at counter 71 landing with the move put
+  back to 60, is of the shape 2e already counted eight of from 65 on, not a new one (the skeptic, correcting its
+  reader).
+- *Verified*: (wf_7a9e1112-537, `verify/review-probe/`). The reviewer's own listing copy of the shipped probe, off and
+  on, over every native-record game with a Link or Young Link (main 1759, 1981, 2267, 2793 and 2823, and the second
+  set's 34) and the five main games where a catcher is knocked loose (1846, 1875, 2135, 2456 and 2655): main 887 hits
+  off and 889 on, the four rows to agreeing and 2793 f3394 and f5217 read on alone, both agreeing; the second set 2,817
+  and 2,827, ten Young Link hits read on alone, all agreeing; no hit read off alone, none moving away from agreeing --
+  no hit the probe graded right before is graded wrong now. Its corrections are in the comments: `lwOnHit` clears the
+  hitboxes and `lwOnAnim` re-makes them; the knock loose is the frame's damage after the halving, 6 or more (x1838 at or
+  above x3C0, `inlineB1`); the 14 re-made hits the factor's claim rests on, cited; the halving narrowed to the credited
+  hit's figures, the rest latent (below); the probe's header, and the caught helper's pointer.
+- *Not built, read beside*: the command grabs (every grab through `ftCommon_8007E2D0`, Bowser's Klaw and the swallows
+  among them) halve the same way and are not read, none in the residue; the condition does not ask which fighter the
+  catcher caught, so a catcher knocked loose by a hit on another fighter he held, beside a bystander struck, would halve
+  the bystander's hit (the probe's single-freezer filter removes most such frames; none seen in 1,500 games); two Sheik
+  landers, at 1846 f5842 and 2456 f2412, froze for the unhalved figure where their victims took and froze for the half
+  -- possibly a second hit on the catcher, still invincible from his respawn, not read; and whether the resolver's
+  caught-and-struck rule (`CATCH_STATES`, 212 and 214) should take the dive -- 2135 f4860 is answered right by the
+  freeze rule anyway. The halving reaches the credited hit's figures alone: a named sum's other parts, the refused hits'
+  figures and the two-hit share's other part are graded whole, though the game halves them too (`ftColl_80077C60` any
+  item's hit on a caught fighter, `inlineB3` any fighter's but the holder's), and their freeze tests read a crouch a
+  caught victim does not resolve in -- latent, the two caught hits the probe reads agreeing at the single fit (the
+  review). And exact damage still offers a re-made down aerial's figures at the factor before the attack's own push as
+  well, which by this reading the game cannot give a hitbox re-made after its bounce's push: the two readings differ on
+  11 of the 14 hits' factors, no answer turning on it (the review) -- a candidate for the resolver, for the harness to
+  measure before anything changes.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
