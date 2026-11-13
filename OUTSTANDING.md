@@ -400,6 +400,15 @@
 > instance landed on her, another move's call ending at a count of 0, and no fighter but her hurt on the frame, as
 > `ftColl_800763C0` and `plStale` have it. Over every four-player game the same 12 fires and the same calls; no table
 > moved.*
+>
+> *And the stale table's residue refreshed since (13 Nov 2026; 7a, "The stale table's residue, refreshed on e1dde7e —
+> read"): of be6dc64's 90 rows 21 stand, 63 mended by eleven builds and P3's six read by design; nothing newly visible,
+> no row changed direction. The largest families now: I4 3, S2 3, and I3, I6, P4, P5 and W1 2 each.*
+>
+> *And every build since fr1m checked together since (13 Nov 2026; 7a, "Every build since fr1m, checked together: arm
+> e1d — measured"): arm e1d on e1dde7e, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
+> right to right with the same player, every one a build's own -- 416 in the builds' traced moved games and 4 V1's
+> Kirby re-score, confirmed by its switch alone.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21048,7 +21057,9 @@ or no factor. Then by mechanism: a push missed, a push the game didn't make, a w
 Ice Climbers, or other ... Join it to every earlier read ... 3. Commit the classification record-only, with table.md and
 the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows and its readings:
 `.cache/debug/stale-residue/table.md`. *(Refreshed on fc3f94c, 12 Nov 2026: 90 of the 423 rows stand, 333 mended by
-eight builds, none newly visible; 7a, "The stale table's residue, refreshed on fc3f94c — read".)*
+eight builds, none newly visible; 7a, "The stale table's residue, refreshed on fc3f94c — read".)* *(And on e1dde7e, 13
+Nov 2026: 21 stand, 63 more mended by eleven builds and P3's six read by design, none newly visible; 7a, "The stale
+table's residue, refreshed on e1dde7e — read".)*
 - *The miss list.* `.cache/debug/stale-residue/psm-list.mjs`, a copy of the probe listing every miss, no-factor hits
   too, as JSONL. It ran over every native-record game of both collections at 6498afa (1,500 games; `run-list.sh` into
   `list/`). It read 110,450 hits; 110,028 are at the table's factor, 188 too stale, 97 too fresh, and 137 have no factor
@@ -23065,6 +23076,113 @@ skeptics' in `check-*`); the build's net in `net/`, its rows in `build/rows4/`, 
   copy's name.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
+
+**The stale table's residue, refreshed on e1dde7e — read** (13 Nov 2026, the merge session's queue: "Refresh the residue
+ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debug/residue-refresh-2/` (`match.mjs`,
+`match.txt`, `now.json`, `gone.json`, `by-design.json`).
+- *The miss list.* The probe as committed at 19190b1, its listing copy (`.cache/debug/p3-precision/net/psm-netted.mjs`),
+  over every native-record game of both collections -- P3's net's "on" arm (`.cache/debug/p3-precision/net/on/`), on
+  5e7490f's src with P3's src half, whose tables are e1dde7e's: P3 changed no answer, and S3's follow-up no fire (7a, "A
+  second landing of one attacker on one victim, under another key, is pushed — built", its follow-up). Of 110,450 hits
+  read, 110,424 are at the table's factor (110,399 one hit, 17 two hits named, 8 two hits by the freeze unnamed), 8 too
+  stale, 6 too fresh, 5 no factor and 1 two hits unread: 20 misses. Beside them, 6 by design (7a, "The probe names a
+  second hit by the table's own push — built"). With main walk 596 f7763, F2's row, an older game added by hand that the
+  probe does not read, 21 rows, against be6dc64's 90.
+- *Matched* to be6dc64's 89 rows by set, walk, frame and victim (`match.mjs`). Every one of the 20 is among them, each
+  of the same kind as then: **nothing is newly visible, and no row changed direction**. 69 of the 89 are gone: 63 at the
+  table's factor now, and P3's other six read by design. The probe's count at the table's factor went 110,361 to
+  110,424, the same 63, so no hit outside the residue moved into or out of agreement. And main 2149 f1674, the miss F3's
+  rule exposed after be6dc64 (7a, "A holder's shared freeze is no second hit — built"), is at the table's factor too,
+  R2's transfer (f66dca6). Each row keeps the family 6498afa classified it in; none was re-read here.
+- *By family* (main walks unless s, the second set; "by" the builds that mended the gone rows, each as its own 7a
+  section records them):
+
+  | id | mechanism | at 6498afa | at be6dc64 | now | mended since | by |
+  |---|---|---|---|---|---|---|
+  | I2 | an item | 12 | 12 | 0 | 12 | b8e422c, the pick reads an item's own hitbox |
+  | P3 | the probe's own | 29 | 10 | 0, and 6 by design | 4 | 19190b1, a second hit named by the table's push |
+  | F3 | a push not made | 8 | 8 | 0 | 8 | 9f64b9f, a holder's shared freeze |
+  | I5 | an item | 7 | 7 | 0 | 7 | ffa131a, a Fox's shot reaches back |
+  | I1 | an item | 19 | 6 | 0 | 6 | a70f65b, a shot's maker by its own frame |
+  | R1 | a push missed | 6 | 6 | 0 | 6 | 0dc5c15, a release beside another's hit |
+  | F1 | a push not made | 5 | 5 | 0 | 5 | f4427f0, a clank is no second hit |
+  | G2 | a push missed | 5 | 5 | 0 | 5 | fb25416, a release on a grounded victim |
+  | S3 | an item | 4 | 4 | 0 | 4 | f5a29d7, a second landing under another key |
+  | V1 | a push missed | 4 | 4 | 0 | 4 | 43d6901, a 0-damage landing |
+  | R2 | a push missed | 2 | 2 | 0 | 2 | f66dca6, a holder's transfer |
+  | S2 | a push missed | 19 | 3 | 3 (2 stale, 1 no factor) | 0 |  |
+  | I4 | an item | 3 | 3 | 3 stale | 0 |  |
+  | I3 | an item | 2 | 2 | 2 fresh | 0 |  |
+  | I6 | an item | 2 | 2 | 2 fresh | 0 |  |
+  | P4 | the probe's own | 2 | 2 | 2 no factor | 0 |  |
+  | P5 | the probe's own | 2 | 2 | 2 no factor | 0 |  |
+  | W1 | a wrong instance | 2 | 2 | 2 stale | 0 |  |
+  | G1 | a push missed | 169 | 1 | 1 two hits unread | 0 |  |
+  | C1 | Ice Climbers | 1 | 1 | 1 fresh | 0 |  |
+  | F2 | a push not made | 1 | 1 | 1 fresh (by hand) | 0 |  |
+  | S4 | an item | 1 | 1 | 1 stale | 0 |  |
+  | V2 | a push missed | 1 | 1 | 1 fresh | 0 |  |
+
+  P1, P2, S1 and P6, mended before be6dc64, stand at 0.
+- *By mechanism and direction*, F2's row its own of 6498afa:
+
+  | mechanism | too stale | too fresh | no factor | two hits unread | now | at be6dc64 | at 6498afa |
+  |---|---|---|---|---|---|---|---|
+  | a push missed | 2 | 1 | 1 | 1 | 5 | 22 | 224 |
+  | a push not made | 0 | 1 | 0 | 0 | 1 | 14 | 14 |
+  | a wrong instance | 2 | 0 | 0 | 0 | 2 | 2 | 2 |
+  | an item | 4 | 4 | 0 | 0 | 8 | 37 | 50 |
+  | Ice Climbers | 0 | 1 | 0 | 0 | 1 | 1 | 1 |
+  | the probe's own | 0 | 0 | 4 | 0 | 4 | 14 | 132 |
+  | all | 8 | 7 | 5 | 1 | 21 | 90 | 423 |
+
+  And the 6 by design, the probe's own at 6498afa (P3), on a line of their own: the other hit pushed by neither the game
+  nor the table, four a pair the queue holds (2017 f8840, 2200 f8215, s95 f11344, s145 f5034) and two attack id 1 (s147
+  f1774, s165 f962).
+- *What is left, row by row* (as the probe reads each now; each family's reading at 6498afa, 7a, "The stale table's own
+  residue, classified — read, not built", and be6dc64's notes, "The stale table's residue, refreshed on fc3f94c — read",
+  hold):
+  - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor.
+  - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale.
+  - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
+  - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
+  - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
+  - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
+  - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale.
+  - **G1, 1**: 2127 f3312 two hits unread.
+  - **C1, 1**: s276 f4070 fresh.
+  - **F2, 1**: 596 f7763 (by hand, an older game) fresh.
+  - **S4, 1**: 2687 f3690 stale.
+  - **V2, 1**: 2009 f9670 fresh.
+- *Record only*: nothing in `src/` or `scripts/` changed.
+
+**Every build since fr1m, checked together: arm e1d — measured** (13 Nov 2026, the merge session's order: "Run the full
+arm on e1dde7e alongside the refresh ... against fr1m, and net every answer that changed, as the fr1m check did ... The
+answers that moved should be the union of the builds' own moved lists, each right to right with the same player. Report
+any answer outside that union, and any that changed outcome"). Run in this worktree on e1dde7e with
+`.cache/debug/table-fix/run-arm.sh`, every set (`.cache/debug/residue-refresh-2/arm-e1d.log`, 06:09 to 07:04); every
+answer diffed against fr1m (4479b29). The builds it covers: I5 (ffa131a), R2 (f66dca6), I1's walk 2599 (a70f65b) and its
+review (e57b1a6), F1 (f4427f0), G2 (fb25416), V1 (43d6901), the F1 and G2 reviews' fixes (9891fdf), S3 (f5a29d7), V1's
+follow-up and early exit (64e0adf, 5e7490f), P3 (19190b1) and S3's follow-up (a822ccd).
+- *The scores.* Every ALL row is fr1m's own, line for line, in all seven summaries -- the sidecars, the main collection,
+  the second set and the older replays' four ranges, every kind at 100.00%, nothing wrong and nothing open: labelled
+  hits 629,985 against the sidecars, 197,525 by the main collection's record, 50,374 in the second set, and against
+  lastHitBy 92,310, 171,221, 15,884 and 352,304 over the older ranges 0-600, 600-1700, 1700-3000 and 3000-5356
+  (`.cache/oracle-e1d-score.txt`, `full-e1d.txt`, `full-new-e1d.txt`, `precision-*-e1d.txt`).
+- *The answers.* 420 changed: 178 against the sidecars in 60 games, 59 by the main collection's record in 24, 5 in the
+  second set in 2, 159 older against lastHitBy in 54 and 19 off the gate in 11 (`.cache/debug/since-fr1m/check.txt`; the
+  answers in `.cache/answers-*-e1d`). Every one right to right with the same player -- answered to answered for the 13
+  off the gate with no truth -- none to wrong or open.
+- *Accounted for.* The union of the attribution builds' traced moved-game lists (`.cache/debug/since-fr1m/`: I5's, R2's,
+  I1 2599's, F1's, G2's, V1's and S3's `changed-*.txt`, 196 main and 8 second-set games; the others moved nothing on
+  their own nets, `README.txt`) holds the games of 416 of the 420 (`check.mjs`, a copy of fr1m's). The other 4 -- main
+  2263 f10479 and 2264 f5062, and older 4825 f7683 against its sidecar and off the gate -- are V1's own: each is in V1's
+  record ("A 0-damage hitbox's landing pushes — built", its *Answers*: Kirby's down throw's 1, paired to exact damage,
+  the two native ones "found only by the Kirby re-score", 4825 f7683 by its sidecar), from the re-score of the other
+  Kirby games its review asked for (R3), whose games never went into V1's moved list. Re-scored on e1dde7e with one
+  switch set at a time (`whose.sh`, `whose/`), each returns to fr1m's `paired` with `SDS_NO_ZERO_DAMAGE_LANDING=1` alone
+  and stays at exact damage under every other build's switch. 0 answers could not be mapped to a walk. So the builds'
+  own nets account for the whole change.
 
 ## 8. What the sources say that this project does not yet use
 
