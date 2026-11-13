@@ -1560,11 +1560,13 @@ const DAMAGE_SONG = 297;
 // them on the frame before (.cache/debug/batch-fgsv/V1/census-rows.txt); a 0 box's launch of such a victim with no call
 // showing goes unpushed, none seen.)*
 const HELD_BEFORE_ZERO = (st) => inRange(st, [223, 232]) || inRange(st, [239, 243]) || (inRange(st, [266, 304]) && !inRange(st, [297, 299]));
-const zeroBoxes = new Map(); // "name:state" -> the state's hitboxes of damage 0, not catch, not inert
+const zeroBoxes = new Map(); // name -> Map(state -> the state's hitboxes of damage 0, not catch, not inert)
 function zeroBoxesOf(name, state) {
-  const key = `${name}:${state}`;
-  if (!zeroBoxes.has(key)) zeroBoxes.set(key, (getMoveHitboxes(name, state) ?? []).filter((h) => h.damage === 0 && h.element !== "catch" && h.element !== "inert"));
-  return zeroBoxes.get(key);
+  let byState = zeroBoxes.get(name);
+  if (!byState) zeroBoxes.set(name, (byState = new Map()));
+  let boxes = byState.get(state);
+  if (boxes === undefined) byState.set(state, (boxes = (getMoveHitboxes(name, state) ?? []).filter((h) => h.damage === 0 && h.element !== "catch" && h.element !== "inert")));
+  return boxes;
 }
 // second-hit-no-room (SDS_NO_SECOND_HIT_NO_ROOM=1 turns it off): no second hit where the attacker's record wrote
 // nothing and no hurt fighter beside him has room in her damage for his hit (noRoomFor, in landHits).
@@ -2068,9 +2070,19 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       const an = frame.players[a]?.post;
       const aw = prev.players[a]?.post;
       if (!an || !aw || frame.followers?.[a]?.post || prev.followers?.[a]?.post) continue;
+      // The early exit (the merge session's review of 43d6901, C2: zeroLandings was 17-18% of the walk): the state read
+      // below is the frame's or the frame before's, by its row's name, so where neither holds a 0 box the test cannot
+      // pass -- passed over before anything else is read. Each sim off the player's slot, as advanceSims keeps it.
+      // Measured (.cache/debug/v1-speed/): every queue and booking on every frame the same as 64e0adf's over 17 games,
+      // 180,195 frames; V1's own cost over twelve games 203 ms to 126 of CPU, on a quiet machine (OUTSTANDING.md 7a, "A
+      // 0-damage hitbox's landing pushes — built", its early exit).
+      const sim = slotsFor(game, a)[0].sim;
+      const rowNow = sim?.byFrame.get(j);
+      const rowWas = sim?.byFrame.get(j - 1);
+      if (!(rowNow?.name && zeroBoxesOf(rowNow.name, an.actionStateId).length) && !(rowWas?.name && zeroBoxesOf(rowWas.name, aw.actionStateId).length)) continue;
       const hurt = hitDamage(an, aw) > 0 || (inDamage(an.actionStateId) && !inDamage(aw.actionStateId));
       const state = hurt ? aw.actionStateId : an.actionStateId;
-      const row = game.sims.get(`players${a}`)?.byFrame.get(hurt ? j - 1 : j);
+      const row = hurt ? rowWas : rowNow;
       if (!row?.name || row.state !== state || !(row.moveId > 1)) continue;
       const boxes = zeroBoxesOf(row.name, state);
       if (!boxes.length) continue;
@@ -2106,7 +2118,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     const pushes = [];
     // A 0 box's landing, pushed before the victim loop and booked to nobody (zeroLandings, above); a frame that has one
     // does not take the fast path below.
-    const zero = zeroDamageLanding() && frame?.players && prev?.players ? zeroLandings(game, frames, j) : [];
+    game.zeroOn ??= zeroDamageLanding(); // read once per walk (the review's C2)
+    const zero = game.zeroOn && frame?.players && prev?.players ? zeroLandings(game, frames, j) : [];
     for (const z of zero) {
       pushes.push({ player: z.player, moveId: z.moveId, key: z.key, zero: true });
       trace?.({ frame: j, victim: null, group: "players", attacker: z.player, damage: 0, what: `a zero-damage landing, state ${z.state} move ${z.moveId} instance ${z.key}` });
