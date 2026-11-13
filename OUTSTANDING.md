@@ -22764,6 +22764,19 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   sets, 135 zero landings and 17 second-shot pushes, no frame with both for one player -- so it moves nothing. R1-R7
   marked where they stand above, in the build's comments and in `CLAUDE.md`. Refuted, so left: the window test with no
   end (it cannot occur), and "a throw's later release changes nothing" (true as written).
+- *The early exit* (13 Nov 2026, the review's C2 and the merge session's timing, its own commit): `zeroLandings` passes
+  over a player before anything else is read where neither his frame's state nor his frame before's holds a 0 box for
+  the name on that frame's row -- the state the full test reads being one of the two, the skip is the full test's own --
+  each sim off the player's slot (no template string), the 0 boxes memoised as name to state (no string key), the switch
+  read once per walk; every answer the same, byte for byte -- every player's queue and every fighter's bookings on every
+  frame, against 64e0adf's table, over 17 games and 180,195 frames (the 0 boxes' roots, Kirby's, Peach's, Samus's and
+  the Sing's, and the merge session's twelve timing games; `.cache/debug/v1-speed/exit-check.mjs`, `exit-check.txt`).
+  Its cost, the stale table's whole build over the merge session's twelve games, both trees in one process, ABBA after a
+  warm-up, twelve rounds on a quiet machine (5-8%; `time-exit.mjs`, `time-exit2.txt`): CPU medians, 64e0adf's 1,094 ms
+  with V1 on against 891 off, 1.228, and the exit's 938 against 812, 1.155 -- V1's own cost 203 ms to 126 over the
+  twelve, about 38% less; the two trees' off arms, the same code, differ by 9% (891 against 812), the bias of two module
+  copies in one process, so the exit against the base directly, 0.857, carries it. An earlier run at 45% load
+  (`time-exit.txt`) read 1.176 and 1.190, unresolved.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
