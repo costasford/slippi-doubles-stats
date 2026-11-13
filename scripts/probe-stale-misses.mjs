@@ -39,8 +39,8 @@ import { createRequire } from "node:module";
 import { getMoveDamageWindows } from "../src/framedata.mjs";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { charactersOnFrame } from "../src/replayFlags.mjs";
-import { attackerByInstance, damageWindowsMadeFor, resolveAttacker } from "../src/resolveAttacker.mjs";
-import { createStaleMoves, moveIdOf } from "../src/staleMoves.mjs";
+import { attackerByInstance, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow } from "../src/resolveAttacker.mjs";
+import { createStaleMoves, moveIdOf, releaseOn, WEAPON_ITEM_TYPES } from "../src/staleMoves.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
 
@@ -58,7 +58,19 @@ const ONLY = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
 const ROOT = args.filter((a, i) => !a.startsWith("--") && !["--from", "--limit", "--only"].includes(args[i - 1]))[0] ?? "D:/Slippi/doubles";
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(d, e.name)] : []));
 const dir = fc.cacheDir(path.join(here, ".."));
-const staleMoves = createStaleMoves(resolveAttacker);
+// The table's own second hits, by frame (probe-named-two, below), from its trace: the pushes its second-hit rule and
+// its second-shot block make after the victim loop, booked to nobody, each carrying what it pushed (`second`). Made
+// with keepKeys, so that slotsBefore gives each slot's key (the by-design reading, below).
+const secondsOn = new Map();
+const staleMoves = createStaleMoves(resolveAttacker, {
+  keepKeys: true,
+  trace: (e) => {
+    if (e.victim !== null || !/^a second hit/.test(e.what ?? "")) return;
+    if (!e.second) throw new Error(`a second hit with no push named: ${e.what}`);
+    if (!secondsOn.has(e.frame)) secondsOn.set(e.frame, []);
+    secondsOn.get(e.frame).push(e);
+  },
+});
 
 const SMASH_MOVE_IDS = [10, 11, 12];
 // The specials whose hitbox's damage the game writes as they run, so that the window's figure is not what lands, read
@@ -141,6 +153,43 @@ const TIGHT = 0.006;
 // the 29 rows' were lasers, needles, throw shots and a bomb (OUTSTANDING.md 7a, "The stale table's own residue,
 // classified", P3).
 const probeTwoHit = process.env.SDS_NO_PROBE_TWO_HIT !== "1";
+// A hit two hits dealt, the other named by the table's own push (SDS_NO_PROBE_NAMED_TWO=1 turns it off; the merge
+// session's P3 of 12 Nov 2026, OUTSTANDING.md 7a, "The probe names a second hit by the table's own push -- built").
+// Where one hit of the window at the table's factors does not give the damage, the probe asks the pushes the table made
+// on the frame after its victim loop (its second-hit rule's and its second-shot block's, booked to nobody, read off its
+// trace's `second` field): a shot gone from the list on the frame, its item on the frame before within
+// VANISHED_PROJECTILE_RADIUS (60) of this victim and of no other fighter hurt on the frame credited to somebody other
+// than its owner -- the second-shot block's own test held to one victim -- at its figures and factors as exact damage
+// reads an item on its plain path (the resolver's plainItemFigures; a kind exact damage reads another way, a bomb, a
+// boomerang, a PK Fire pillar, an explosion, is left unnamed). A fighter's second hit is not asked: the probe takes
+// only a hit whose record's attacker is the one fighter frozen afresh beside the victim, and the second-hit rule pushes
+// only for a fighter frozen afresh. The named sum is graded, never searched: the credited figure at the table's two
+// factors plus each named figure at its own, to TIGHT, and the victim's freeze the largest whole part's (freezeGives,
+// read both ways, as the two-hit grading reads it) -- "the table's factors give the damage" only where both hold; a
+// named sum that fits by the damage but not the freeze, or does not fit, stays a miss on a line of its own, and is not
+// handed to the two-hit grading's unnamed share (which fits at most factors) -- unless every named sum falls short of
+// her damage, no single factor gives it, and a hit the game refuses to push stands beside her (below). The reading's
+// census over every native-record game (.cache/debug/p3-precision/code/code-sum.txt, on e252a5b, 12 Nov 2026, before
+// F1, G2, V1 and S3) found the victim's bookings on a graded hit's frame one on every one of 110,450, so they name
+// nothing -- inferred, not measured, to hold on the trees since. And those hits, ungraded by design (the merge
+// session's rule of 13 Nov 2026: on a line of their own with their reason, never counted as the table's being right
+// nor dropped from the hits read): plStale_UpdateStaleMovesFromItem (pl/plstale.c at 2f8eab8) pushes no attack id 1
+// and no (move, instance) pair already among its owner's ten slots, so no push names them. A hit no single factor
+// gives, beside one, is counted under "by design" with its path and its reason, and its sum at the refused hit's own
+// figure, where it has a plain one, printed beside and never graded into it. Netted over every native-record game of
+// both collections (.cache/debug/p3-precision/net/, the listing copy psm-netted.mjs off and on, on 5e7490f with this
+// change): of 110,450 hits 18 had a named push, 17 fitting, the sum and the freeze -- 13 the unnamed share had passed
+// and 4 no factor -- and the 18th, second-set 95 f11344, short by a second up-throw shot the game refuses to push, by
+// design; none fits by the sum and not the freeze; 6 by design, P3's six (4 a pair the queue holds, 2 attack id 1); 4
+// of the 17 fit by the electric reading alone, each a Fox's Shine, its 5 electric off the disc and the hit the record
+// credits.
+const probeNamedTwo = process.env.SDS_NO_PROBE_NAMED_TWO !== "1";
+const VANISHED_PROJECTILE_RADIUS = 60; // the stale table's own (src/staleMoves.mjs), kept here by hand
+// The props, never the projectile that hit, as the resolver's isProp has them (src/resolveAttacker.mjs PROP_ITEMS and
+// HOOKSHOT_ITEMS: Mario's cape, Dr. Mario's sheet, Peach's Toad, Ness's bat and yo-yo, the Links' hookshots), and the
+// Sheik's needle (SHEIK_NEEDLE_ITEM there), kept here by hand.
+const PROP_TYPES = new Set([83, 84, 104, 101, 102, 62, 63]);
+const SHEIK_NEEDLE_ITEM = 79;
 const hitlagOfWhole = (d, electric, crouched) => {
   const scaled = Math.trunc(Math.trunc(d * Math.fround(1 / 3) + 3) * (electric ? 1.5 : 1));
   return Math.min(20, crouched ? Math.trunc(scaled * (2 / 3)) : scaled);
@@ -186,6 +235,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
   const g = fc.read(dir, file);
   if (!g?.settings?.players || g.settings.players.length < 3) continue;
   games++;
+  secondsOn.clear();
   const F = g.frames;
   const idxs = g.settings.players.map((p) => p.playerIndex);
   const chars = new Map(g.settings.players.map((p) => [p.playerIndex, p.characterId]));
@@ -239,6 +289,167 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         shieldBefore = idxs.some((j) => j !== truth && fresh(P(F[t], j), P(F[t - 1], j)) && !(hitDamage(P(F[t], j), P(F[t - 1], j)) > 0.001) && GUARD(P(F[t], j).actionStateId));
       }
       const agrees = factors.some(fitsAt);
+      // The other hit named by the table's own push (probeNamedTwo, above), asked where one hit does not give the
+      // damage; and the hits beside her that neither the game nor the table pushes (refused, below), ungraded by
+      // design.
+      const real = [...FACTORS].filter(fitsAt);
+      const named = [];
+      const refused = [];
+      const crouchedNow = !!now.crouchedAtHit;
+      // Every sum of the credited hit's figure at the table's factors and each other hit's at its own, graded as the
+      // named sums are: { fitBySum, fit: { plain } | null, short } -- short where every sum falls below the damage,
+      // room left for another hit. Summed in float32 as the game sums a frame's hits into x1838_percentTemp
+      // (ftColl_80076640 for a fighter's hit, ftColl_80077C60 for an item's; doldecomp 2f8eab8).
+      const gradeSum = (others) => {
+        let sums = [];
+        for (const f of factors) for (const d of figuresAt(f)) sums.push([Math.fround(d * f)]);
+        for (const o of others) {
+          const parts = [];
+          for (const f of o.factors) for (const d of o.figures) parts.push(Math.fround(d * f));
+          sums = sums.flatMap((ps) => parts.map((x) => [...ps, x]));
+        }
+        let fitBySum = false;
+        const short = sums.every((ps) => ps.reduce((acc, x) => Math.fround(acc + x), 0) < dealt - TIGHT);
+        for (const ps of sums) {
+          const total = ps.reduce((acc, x) => Math.fround(acc + x), 0);
+          if (Math.abs(total - dealt) > TIGHT) continue;
+          fitBySum = true;
+          const maxes = ps.map((x) => wholes(x)).reduce((acc, w) => acc.flatMap((a) => w.map((b) => Math.max(a, b))), [0]);
+          if (maxes.some((m) => freezeGives(m, now.hitlagRemaining, crouchedNow))) return { fitBySum, fit: { plain: maxes.some((m) => hitlagOfWhole(m, false, crouchedNow) === now.hitlagRemaining) }, short };
+        }
+        return { fitBySum, fit: null, short };
+      };
+      const splitKey = `split | ${shieldBefore ? "the move hit a shield in the 600 frames before" : "no shield hit of the move in the 600 frames before"}`;
+      // The by-design line: a hit no single factor gives, beside a hit whose push the game refuses (refused). Never
+      // counted as the table's being right: the sum at the unpushed hit's own figure is printed beside, not graded into
+      // it.
+      const byDesign = (path_) => {
+        bump(`${splitKey} | by design`);
+        bump("by design | two hits, the other pushed by neither the game nor the table (plStale refuses attack id 1 and a pair its queue holds): ungraded");
+        bump(`by design | of them, ${path_}`);
+        // One reason a hit: both where the hits beside her were refused for both.
+        bump(`by design | of them, the other's push refused as ${[...new Set(refused.map((u) => u.reason))].sort().join(" and ")}`);
+        const plain = refused.every((u) => u.read);
+        const g = plain ? gradeSum([...named.map((n) => n.read), ...refused.map((u) => u.read)]) : null;
+        const summed = !plain ? "" : g.fit ? "the sum and the freeze fit" : g.fitBySum ? "the sum fits, the freeze does not" : "the sum does not fit";
+        bump(!plain ? "by design | of them, an unpushed hit with no plain figure (exact damage reads it another way), not summed" : `by design | of them, summed at the unpushed hit's own figure: ${summed}`);
+        if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} beside ${[...named.map((n) => `P${n.it.owner}'s item ${n.it.typeId} (spawn ${n.it.spawnId}), named`), ...refused.map((u) => `P${u.it.owner}'s ${u.shot ? `throw shot, unlisted (his Blaster, spawn ${u.it.spawnId})` : `item ${u.it.typeId} (spawn ${u.it.spawnId})`}, unpushed: ${u.reason}`)].join("; ")}; by design${!plain ? "" : `, summed at its own figure ${summed}`}`);
+      };
+      if (probeNamedTwo && !agrees) {
+        staleMoves.bookedOn(F, k, idxs, chars, v); // the table built through frame k, its after-loop pushes traced
+        const hurtElse = (owner) =>
+          idxs.filter((j) => {
+            if (j === v) return false;
+            const n = P(F[k], j);
+            const w = P(F[k - 1], j);
+            return !!n && !!w && hitDamage(n, w) > 0.001 && n.lastHitBy !== owner;
+          });
+        for (const e of secondsOn.get(k) ?? []) {
+          if (e.attacker === v || e.second.kind !== "shot") continue;
+          const it = (F[k - 1]?.items ?? []).find((x) => x?.spawnId === e.second.spawnId);
+          if (!it || (F[k]?.items ?? []).some((x) => x?.spawnId === it.spawnId)) continue;
+          const near = (j) => {
+            const p = P(F[k - 1], j);
+            return !!p && Math.hypot(it.positionX - p.positionX, it.positionY - p.positionY) <= VANISHED_PROJECTILE_RADIUS;
+          };
+          if (!near(v) || hurtElse(it.owner).some(near)) continue;
+          const read = plainItemFigures(F, k, it, name(F[k], it.owner), idxs, chars);
+          if (read) named.push({ e, it, read });
+        }
+        // The hits beside her that neither the game nor the table pushes (the merge session's P3 rules of 13 Nov 2026:
+        // ungraded by design, on a line of their own with their reason). plStale_UpdateStaleMovesFromItem (pl/plstale.c
+        // at 2f8eab8) pushes no attack id 1 and no (move, instance) pair already among its owner's ten slots, and
+        // push() in src/staleMoves.mjs refuses the same two. An item listed on the frame before within
+        // VANISHED_PROJECTILE_RADIUS of her, not hers, not a named push and no prop (PROP_TYPES), with no other fighter
+        // hurt on the frame within that radius of it (where it may have landed instead), that landed on the frame:
+        // gone from the list, not by its own lifetimer and, for a needle, flying -- the stale table's own test of a
+        // live item gone (goneLive in its own-second-landing gate); or its lifetimer falling to the frame and standing
+        // still after it, frozen in its own hitlag (a Young Link's bomb at second-set 147 f1774); or a Sheik's needle
+        // gone from flying (0) to 4 with its lifetimer set back to 120, a bounce off its landing, which it makes one
+        // landing in three (it_2725_Logic109_DmgDealt, it/kinds/itseakneedlethrown.c at 79b13a3; main walk 2200
+        // f8215). Read off main walk 2200's needles (.cache/debug/p3-precision/build/needle-states.mjs): 7 of their 12
+        // turns from 0 to 4 had a fighter hurt afresh within 30, and none of their 3 from 0 to 2, a needle stuck in the
+        // stage, with its lifetimer set back too. The item's landing's pair is read as the table's item branch reads it
+        // (a release's or a drop's where one stands, releaseOn, else the spawn's; a thrown item with no release is not
+        // read), and refused as attack id 1, as a pair its owner's slots hold before the frame (slotsBefore; the table
+        // made with keepKeys, above), or as a named push's on it. And a Fox's or Falco's throw's shot made and spent
+        // inside the frame, never listed (main walk 2017 f8840, second-set 145 f5034): read where his Blaster
+        // (WEAPON_ITEM_TYPES) is listed beside her, made in the throw he is still in, the throw firing on the frame by
+        // its script's own timer (throwFiresNow), nothing new of his listed on it, and no other fighter hurt near the
+        // Blaster but one the record credits to him -- the fighter he throws, whose release lands on the frame; the
+        // shot's pair the throw's, the Blaster's spawn pair, its figure not read (not summed). Not told apart: a Fox's
+        // shot, which freezes nobody, spent on that thrown fighter rather than on her (the merge session's review of
+        // P3, 13 Nov 2026; not seen, both such rows' sums bit-exact with the shot on her).
+        const namedIds = new Set(named.map((n) => n.it.spawnId));
+        const herBefore = P(F[k - 1], v);
+        const hurtNear = (it, spare) =>
+          idxs.some((j) => {
+            if (j === v) return false;
+            const n = P(F[k], j);
+            const w = P(F[k - 1], j);
+            if (!n || !w || !(hitDamage(n, w) > 0.001) || spare?.(n)) return false;
+            return Math.hypot(it.positionX - w.positionX, it.positionY - w.positionY) <= VANISHED_PROJECTILE_RADIUS;
+          });
+        for (const it of F[k - 1]?.items ?? []) {
+          if (!it || !herBefore || it.owner === v || !idxs.includes(it.owner) || namedIds.has(it.spawnId) || PROP_TYPES.has(it.typeId)) continue;
+          if (Math.hypot(it.positionX - herBefore.positionX, it.positionY - herBefore.positionY) > VANISHED_PROJECTILE_RADIUS) continue;
+          const spawn = staleMoves.spawnOf(F, k, idxs, chars, it.spawnId);
+          if (!spawn) continue;
+          if (WEAPON_ITEM_TYPES.has(it.typeId)) {
+            const holder = P(F[k - 1], it.owner);
+            const holderName = name(F[k - 1], it.owner);
+            if (!holder || moveIdOf(holderName, holder.actionStateId) !== spawn.moveId || !throwFiresNow(F, k, it.owner, holderName)) continue;
+            const before = new Set((F[k - 1]?.items ?? []).map((x) => x?.spawnId));
+            if ((F[k]?.items ?? []).some((x) => x?.owner === it.owner && !before.has(x.spawnId))) continue;
+            if (hurtNear(it, (n) => n.lastHitBy === it.owner)) continue;
+            const slots = staleMoves.slotsBefore(F, k, idxs, chars, it.owner);
+            if (slots?.moves.some((m, i) => m === spawn.moveId && slots.keys?.[i] === spawn.instance)) refused.push({ it, shot: true, reason: "a pair the queue holds", read: null });
+            continue;
+          }
+          if (hurtNear(it)) continue;
+          const after = (F[k]?.items ?? []).find((x) => x?.spawnId === it.spawnId);
+          const later = (F[k + 1]?.items ?? []).find((x) => x?.spawnId === it.spawnId);
+          const needle = it.typeId === SHEIK_NEEDLE_ITEM;
+          const gone = !after && !(it.expirationTimer != null && it.expirationTimer <= 1) && !(needle && it.state !== 0);
+          const frozen = !!after && !!later && after.expirationTimer < it.expirationTimer && later.expirationTimer === after.expirationTimer;
+          const bounced = needle && !!after && it.state === 0 && after.state === 4 && after.expirationTimer > it.expirationTimer;
+          if (!gone && !frozen && !bounced) continue;
+          const latest = releaseOn(spawn, k);
+          if (latest && latest.until != null && latest.until <= k) continue; // back in a hand: no hitbox
+          const released = latest && latest.holder === it.owner ? latest : null;
+          const dropped = !released && spawn.drop && spawn.drop.frame < k && k < (spawn.drop.until ?? Infinity) && it.owner === spawn.drop.holder ? spawn.drop : null;
+          const pair = released ?? dropped ?? (spawn.thrown ? null : { moveId: spawn.moveId, instance: spawn.instance });
+          if (!pair) continue;
+          const slots = staleMoves.slotsBefore(F, k, idxs, chars, it.owner);
+          const held = !!slots && slots.moves.some((m, i) => m === pair.moveId && slots.keys?.[i] === pair.instance);
+          const pushedNow = named.some((n) => n.it.owner === it.owner && n.e.second.moveId === pair.moveId && n.e.second.key === pair.instance);
+          const reason = pair.moveId === 1 ? "attack id 1" : held || pushedNow ? "a pair the queue holds" : null;
+          if (reason) refused.push({ it, reason, read: plainItemFigures(F, k, it, name(F[k], it.owner), idxs, chars) });
+        }
+        if (named.length) {
+          // Every assignment of figures and factors: the credited hit's, then each named hit's (gradeSum, above).
+          const { fitBySum, fit, short } = gradeSum(named.map((n) => n.read));
+          if (fit) {
+            bump(`${splitKey} | agrees`);
+            bump("the table's factor gives the damage");
+            bump("of them, two hits, the other named by the table's own push: the table's factors give the sum");
+            if (!fit.plain) bump("of them, two hits named, the victim's freeze given by the electric reading alone");
+            continue;
+          }
+          // A named sum short of a hit the game refuses to push (two shots of one up throw on one frame: second-set 95
+          // f11344) is by design where no single factor gives the damage -- only where every named sum falls short of
+          // her damage, room left for the refused hit; one that fits by the sum, or overshoots, stays a miss (the merge
+          // session's review of P3, 13 Nov 2026).
+          if (refused.length && !real.length && short) {
+            byDesign("a named sum short, beside a hit the game refuses to push");
+            continue;
+          }
+          bump(`${splitKey} | off`);
+          bump(fitBySum ? "two hits named by the table's own push: the sum fits but the victim's freeze does not (a miss)" : "two hits named by the table's own push: the table's factors do not give the sum (a miss)");
+          if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} beside ${named.map((n) => `P${n.it.owner}'s item ${n.it.typeId} (spawn ${n.it.spawnId})`).join(", ")}, named; ${fitBySum ? "the freeze does not fit" : "no sum fits"}`);
+          continue;
+        }
+      }
       // Two hits summed (probeTwoHit, above): the credited share A at factor f, the rest a whole hit at a stale factor.
       const crouched = !!now.crouchedAtHit;
       const twoHit = probeTwoHit && !agrees && frozenAsTwo(dealt, now.hitlagRemaining, crouched);
@@ -258,7 +469,13 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
           return false;
         });
       const agreesTwo = twoHit && factors.some(shareFitsAt);
-      bump(`split | ${shieldBefore ? "the move hit a shield in the 600 frames before" : "no shield hit of the move in the 600 frames before"} | ${agrees || agreesTwo ? "agrees" : "off"}`);
+      // No push names the other hit, and the game refuses one beside her (refused, above): by design, where no single
+      // factor gives the damage and the two-hit grading does not take it.
+      if (!agrees && !agreesTwo && !real.length && refused.length) {
+        byDesign("no push names the other hit");
+        continue;
+      }
+      bump(`${splitKey} | ${agrees || agreesTwo ? "agrees" : "off"}`);
       if (agreesTwo) {
         bump("the table's factor gives the damage");
         bump("of them, two hits summed (the victim's freeze): the table's factor gives the credited share");
@@ -274,7 +491,6 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         }
         continue;
       }
-      const real = [...FACTORS].filter(fitsAt);
       // A share at another factor is no miss: with the second hit unnamed, some share fits at most factors (main walk
       // 2127 f3312: 28 of them), so it says nothing of the table's.
       if (!real.length && twoHit) {

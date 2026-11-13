@@ -1712,7 +1712,10 @@ class FrameRows {
  * victimIndex, playerIndices, characterByIndex, frames, frameNumber), which
  * returns { index } or null. Each simulator keeps its own per-game state.
  */
-export function createStaleMoves(resolveBroken, { trace = null } = {}) {
+export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false } = {}) {
+  // keepKeys: the history keeps each slot's key beside its move, for slotsBefore's callers (13 Nov 2026, the merge
+  // session's P3: scripts/probe-stale-misses.mjs alone); off, the history is as it was, 186 B an entry against 322 B
+  // kept (.cache/debug/p3-precision/time/marginal.txt), and nothing here reads the keys either way.
   const games = new WeakMap();
 
   function gameFor(frames, playerIndices, characterByIndex) {
@@ -1739,7 +1742,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       slotsOf: new Map(),
       // `records` and `resets`: every push's record and every reset's frame, kept by frame (stale-records-by-frame, at
       // resetTable).
-      tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [{ frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map(), records: new Map(), resets: [] }])),
+      tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [keepKeys ? { frame: -Infinity, moves: new Array(10).fill(0), keys: new Array(10).fill(null), index: 0 } : { frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map(), records: new Map(), resets: [] }])),
       spawns: new Map(), // item spawn id -> { frame, owner, instance, moveId }
       bombHits: new Map(), // Samus bomb spawn id -> Map of `${group}${victim}:pre` or `:boom` credited -> its frame (bombPick; a `:boom` its latest)
       bombBoom: new Map(), // Samus bomb spawn id -> the first frame it shows in state 3 (bombPick)
@@ -1988,7 +1991,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     Object.assign(table, emptyTable());
     table.beforePush = new Map();
     table.resets.push(j);
-    table.history.push({ frame: j, moves: [...table.moves], index: table.index });
+    table.history.push(keepKeys ? { frame: j, moves: [...table.moves], keys: [...table.keys], index: table.index } : { frame: j, moves: [...table.moves], index: table.index });
   }
 
   function push(game, p, moveId, key, j) {
@@ -2002,7 +2005,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     table.moves[table.index] = moveId;
     table.keys[table.index] = key;
     table.index = table.index === 9 ? 0 : table.index + 1;
-    table.history.push({ frame: j, moves: [...table.moves], index: table.index });
+    table.history.push(keepKeys ? { frame: j, moves: [...table.moves], keys: [...table.keys], index: table.index } : { frame: j, moves: [...table.moves], index: table.index });
   }
 
   // Whether any fighter, Popo's or Nana's slot, took damage of a hit on this frame (hitDamage above 0), which every
@@ -3973,7 +3976,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (!at || at.moveId === 1) continue;
           if (phantomed) at = shotOrState(a, at);
           pushes.push({ player: a, moveId: at.moveId, key: at.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit${hurtLanding ? " by an attacker hurt on the frame" : ""}${knocked ? " by an attacker knocked loose on the frame (move id 1 on it, the frame before's move)" : ""}${pastShield ? " past a shield" : ""}${phantomed ? " past the look-ahead" : ""}${at.shot ? `, a shot, type ${at.shot.item.typeId} spawned f${at.shot.spawn.frame}` : ""}, state ${at.state} move ${at.moveId} instance ${at.instance}` });
+          // The trace carries what was pushed (`second`), read by scripts/probe-stale-misses.mjs (probe-named-two);
+          // nothing here reads it.
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: at.shot ? { kind: "shot", spawnId: at.shot.item.spawnId, typeId: at.shot.item.typeId, spawnFrame: at.shot.spawn.frame, moveId: at.moveId, key: at.instance } : { kind: "fighter", state: at.state, moveId: at.moveId, key: at.instance }, what: `a second hit${hurtLanding ? " by an attacker hurt on the frame" : ""}${knocked ? " by an attacker knocked loose on the frame (move id 1 on it, the frame before's move)" : ""}${pastShield ? " past a shield" : ""}${phantomed ? " past the look-ahead" : ""}${at.shot ? `, a shot, type ${at.shot.item.typeId} spawned f${at.shot.spawn.frame}` : ""}, state ${at.state} move ${at.moveId} instance ${at.instance}` });
         }
       }
       // A shot as the second of two hits on one fighter on one frame. The record names the hit with the most knockback
@@ -4011,7 +4016,7 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           if (!shot) continue;
           const { item, spawn } = shot;
           pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}` });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}` });
         }
       }
     }
@@ -4165,6 +4170,20 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       let j = table.index !== 0 ? table.index - 1 : 9;
       for (let i = 0; i < 9 && table.moves[j] !== 0; i++, j = j !== 0 ? j - 1 : 9) out.push(table.moves[j]);
       return out;
+    },
+    /**
+     * A player's ten slots before this frame, { moves, keys }, or null (for probes: scripts/probe-stale-misses.mjs
+     * reads whether a hit's (move, key) pair stood in the queue, which push() above refuses as
+     * plStale_UpdateStaleMovesFromItem refuses it, pl/plstale.c at 2f8eab8). The keys are null unless the simulator was
+     * made with keepKeys (above), which the history keeps for it since 13 Nov 2026: 136 B an entry, 0.013 to 0.033
+     * entries a frame (OUTSTANDING.md 7a, "The probe names a second hit by the table's own push — built"). Nothing here
+     * reads them.
+     */
+    slotsBefore(frames, frameNumber, playerIndices, characterByIndex, playerIndex) {
+      const game = gameFor(frames, playerIndices, characterByIndex);
+      if (!ensure(game, frames, frameNumber) || !game.tables.has(playerIndex)) return null;
+      const before = tableBefore(game.tables.get(playerIndex), frameNumber);
+      return { moves: [...before.moves], keys: before.keys ? [...before.keys] : null };
     },
     /** The projectile's spawn record: { frame, owner, instance, moveId, thrown, nana, drop? }, or null. */
     spawnOf(frames, frameNumber, playerIndices, characterByIndex, spawnId) {
