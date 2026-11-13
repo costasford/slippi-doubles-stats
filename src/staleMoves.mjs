@@ -1734,12 +1734,31 @@ const bombRehit = () => process.env.SDS_NO_BOMB_REHIT !== "1";
 const samusBombWindow = () => (process.env.SDS_NO_BOMB_CLEAR_17 === "1" ? SAMUS_BOMB_HITBOX_FRAMES : 17);
 const BREATH_START_STATES = [341, 344];
 const FLAMES_A_INSTANCE = 12;
+// restart-anim-length (13 Nov 2026; OUTSTANDING.md 7a, "A fireball restarted from its last frame is a new instance --
+// built"; SDS_NO_RESTART_ANIM_LENGTH=1 turns it off): a state with no hitbox whose Anim callback, its animation ended,
+// enters Wait (ft_8008A2BC) or Fall (ftCo_Fall_Enter) -- read off doldecomp 2f8eab8 for these, by the W1 reader and
+// skeptic: Luigi's and Mario's Fireballs, Samus's 352, 355 and 356, Marth's 369 and Pikachu's 341. Restarted from its
+// last counter, it went through that unseen move-1 state (procAnim before procInput), so ft_800890D0 gave it a new
+// instance; the hit windows give it no length, so its animation's is read (getMoveAnimationLength, slippi-js's
+// totalFrames). Each length checked against the highest last counter of the state's runs: over the first 120
+// native-record four-player games with a listed character, and over every native-record game with a Luigi or a Mario,
+// 160 (.cache/debug/pairs-build/len-check.txt, len-check-lm.txt). Seen restarting from their length with the record
+// turning (the W1 census, .cache/debug/residue-pairs/W1/census-*.txt): Luigi's 341 twice, Mario's 343 and 344 twice
+// each, Pikachu's 341 once, Samus's 352 once and 356 23 times, Marth's 369 once; Luigi's 342 and Samus's 355 are listed
+// off the decomp and the length check alone (the pairs' build review). Main walk 2263 f9525: a Luigi's grounded
+// Fireball restarted from 46, the record's instance turning, and the table kept one instance for two fireballs,
+// refusing the second's landing at f9578 -- his neutral aerial at f9865 read 0.98 where the game's was 0.99 (W1). Not
+// every windowless state: a Kirby's 391 and a Ness's 350 loop in place, the record standing on all 26 of their
+// restarts, and a Kirby's 356 restarted once from 17, the record standing.
+const RESTART_ANIM_ENDS = { Luigi: [341, 342], Mario: [343, 344], Samus: [352, 355, 356], Marth: [369], Pikachu: [341] };
+const restartAnimLength = () => process.env.SDS_NO_RESTART_ANIM_LENGTH !== "1";
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
   if (breathInstance() && characterName === "Bowser" && moveId === 18) return false;
   if (RENEWING_COMMON_MOVES.has(moveId) || RENEWING_MOVES[characterName]?.includes(moveId)) return true;
   const loops = state < 341 ? moveData.loopStates?.common : moveData.loopStates?.characters?.[characterName];
   if (loops?.includes(state)) return false;
-  const total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveHitFrameWindows(characterName, state)[0]?.totalFrames;
+  let total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveHitFrameWindows(characterName, state)[0]?.totalFrames;
+  if (total == null && restartAnimLength() && RESTART_ANIM_ENDS[characterName]?.includes(state)) total = getMoveAnimationLength(characterName, state) ?? undefined;
   return total != null && Math.round(prevCounter) >= total;
 }
 

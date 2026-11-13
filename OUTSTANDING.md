@@ -433,6 +433,12 @@
 > pushes nothing, and one knocked loose as a Peach's pull runs out the 1 of the state the pull ended into
 > (`SDS_NO_TURNIP_RELEASE=1`); I6's two rows mended, one push and one booking wrong to right, 2 answers right to right;
 > and G1's last row moved to the probe's by-design line, the hit beside it a thrown turnip's, attack id 1.*
+>
+> *And a fireball restarted from its last frame since (13 Nov 2026; 7a, "A fireball restarted from its last frame is a
+> new instance — built"): a listed windowless state whose Anim ends into Wait or Fall, restarted from its last counter,
+> starts a new attack instance, its length read off its animation (`SDS_NO_RESTART_ANIM_LENGTH=1`); W1's two rows
+> mended, 4 tables moved over every four-player game, 6 answers by the native record and 3 by the sidecars right to
+> right, every later hit read differently fitting the build alone.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21195,7 +21201,9 @@ table's residue, refreshed on e1dde7e — read".)*
     walk 2149 newly missed where R2's missed transfer push shows. 7a, "A holder's shared freeze is no second hit —
     built".)*
   - **W1, 2**, a wrong instance, (c): `renewsOnRestart` reads a state's length off its hit windows, empty for Luigi's
-    fireball state, so a restart from its last frame reads as a loop and two fireballs share one instance.
+    fireball state, so a restart from its last frame reads as a loop and two fireballs share one instance. *(Built
+    since, 13 Nov 2026, for the states whose Anim is read off the decomp to end into Wait or Fall; both rows mended. 7a,
+    "A fireball restarted from its last frame is a new instance — built".)*
   - **Items, 50**, all (b):
     - **I1, 19**: a projectile reflected at birth, pushed by the table under the reflector's state (a Shine's 21,
       GuardReflect's 1) where the game pushes the item's own id (2e "The older replays' open hits, read — the other
@@ -21956,7 +21964,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
   - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
   - **R2, 2**: 2790 f1750 stale, 2790 f1756 stale. *(Mended since, 12 Nov 2026, both. 7a, "A holder's transfer beside a
     striker's hit is pushed — built".)*
-  - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale.
+  - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale. *(Mended since, 13 Nov 2026, both. 7a, "A fireball restarted from its
+    last frame is a new instance — built".)*
   - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
     id 1, which the game refuses to push. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - **C1, 1**: s276 f4070 fresh.
@@ -23202,7 +23211,8 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
     carries the holder's move — built".)*
   - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
   - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
-  - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale.
+  - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale. *(Mended since, 13 Nov 2026, both. 7a, "A fireball restarted from its
+    last frame is a new instance — built".)*
   - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
     id 1, which the game refuses to push. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - **C1, 1**: s276 f4070 fresh.
@@ -23620,6 +23630,59 @@ built, traced and netted in `.cache/debug/pairs-build/` (`net-I6/`); verified by
   out of an attack, picked up and thrown again would, by the call order, have its face staled by the knock's move (its
   thrown callback's `it_80272460` ahead of the throw's copy; inferred, not found); and the census's `census-all.json`
   columns for games with no native record compare instance ids those games do not carry, and are not data (the skeptic).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A fireball restarted from its last frame is a new instance — built** (13 Nov 2026, the merge session's queue: "3. The
+pairs"). Read by the workflow wf_77e97286-de7, W1's reader and skeptic in `.cache/debug/residue-pairs/W1/` (`skeptic/`);
+built, traced and netted in `.cache/debug/pairs-build/` (`net-W1/`); verified by wf_7a9e1112-537.
+- *The rows*: main walk 2263 (label 20260708T170403), a Luigi's neutral aerial, 15 at 0.99 at f9865 on one victim and at
+  f9873 on another, where the table had 0.98 (and 0.90 at f9873 with the aerial's own f9865 push in, the 0.98 its
+  reading before that push). Their root, f9525: his grounded Fireball (341) went straight from counter 46 to 1, the
+  record's own instance turning there; `renewsOnRestart` read the state's length off its hit windows, which it has none
+  of, so it answered no, the table kept one instance for the two fireballs (spawns 73 and 74, made f9495 and f9541), and
+  spawn 74's landing at f9578 (4.98) was refused as a pair already queued. The game pushed it: his fireballs made at
+  f9641, f9689 and f9786 landed for 4.56, 4.20 and 3.90, 6 at 0.76, 0.70 and 0.65, which three, four and five queued
+  fireballs give and the table's 0.83, 0.76 and 0.70 do not; with f9578 pushed, the aerial of f7862 sits nine pushes
+  back, 0.99.
+- *What the game does* (doldecomp/melee 2f8eab8, read by the reader, held by the skeptic). In a frame `Fighter_procAnim`
+  (priority 1) runs before `Fighter_procInput` (3): `ftLg_SpecialN_Anim`, its animation ended, enters Wait
+  (`ft_8008A2BC`; Fall in the air), a move-1 state, so `ft_800890D0` gives a new instance, and Wait's own interrupt
+  enters the Fireball again (18, not 1: another) -- the Wait frame never reaching the replay. Read off the decomp for
+  the same exit: Luigi's 341 and 342, Mario's 343 and 344, Samus's 352 and 356, and 355 (`ftSs_SpecialLwBomb_Anim`, the
+  skeptic), Marth's 369 and Pikachu's 341. A Kirby's 391 (an empty Anim) and a Ness's 350 (an Anim that re-enters
+  itself) loop in place, the record standing on all 26 of their restarts.
+- *Built* (restart-anim-length, `SDS_NO_RESTART_ANIM_LENGTH=1`): where a listed state has no hit windows,
+  `renewsOnRestart` reads its animation's length (`getMoveAnimationLength`, slippi-js's `totalFrames`), so a restart
+  from its last counter starts a new instance (`RESTART_ANIM_ENDS`). Each listed state's length checked against the
+  replays: over the native-record games, its highest last counter is its length on every run that reaches the end --
+  Luigi's 341 and 342 46 (154 and 87 runs), Mario's 343 and 344 43 (105 each), Samus's 352 49, 355 and 356 53, Marth's
+  369 59, Pikachu's 341 57 (`.cache/debug/pairs-build/len-check.txt`, `len-check-lm.txt`; Luigi's 342 the skeptic had
+  left unverified).
+- *Netted*: over every four-player game restart-anim-length moved main 2263, older 1002 (f10160) and 4777 (f8981), and
+  the second set's walk 15 (f3142, which no later damage witnesses), by queue alone, no booking (`tr/`,
+  `one-SDS_NO_RESTART_ANIM_LENGTH.txt`). Re-scored off against on (`net-W1/rs/`): by the native record 6 moved -- f9684,
+  f9719 and f9828 from the item rule, f9865, f9873 and f9932 from move timing -- against the sidecars 3 (4777 f9060 and
+  f9367, 1002 f10449) and against `lastHitBy` the same 3, every one right to right with the same player, to exact
+  damage; the second set's 204 hits and 15 off the gate, none. The probe, 183 hits: the two rows mended, nothing else.
+  744 scored punish and 744 combo entries, 743 of each right on both sides, and 55 KOs, unchanged. The older pushes'
+  later damage fits them (the skeptic, 4777 and 1002).
+- *Verified*: (wf_7a9e1112-537, `verify/grade-i6w1/`, the switch off against on with the others on, a sidecar grafted
+  after both tables were built). Every later hit whose factor differs fits the build's alone, none the old one's: in
+  2263 six -- the fireballs of f9684, f9719 and f9828 (6 at 0.76, 0.70, 0.65), and the neutral aerials of f9865, f9873
+  and f9932; in older 1002 one, f10449, 4.98 at 0.83 where the old table gave 0.91; in older 4777 three, f9060, f9240 (a
+  held fighter's hit, fitting only as the sum) and f9367. In the second set's walk 15 nothing visible changes, his later
+  hits before his stock ends reading the same factor both ways. The review (`verify/review-table/`) found no misfire;
+  its corrections are in the comment: the populations the length check covered, the listed states seen restarting with
+  the record turning (Luigi's 341 twice, Mario's 343 and 344 twice each, Pikachu's 341, Samus's 352 and Marth's 369
+  once, Samus's 356 23 times), Luigi's 342 and Samus's 355 listed off the decomp and the length check alone, and a
+  Kirby's 356 restarted once from 17, the record standing.
+- *Not built, read beside*: a Pikachu's 342, which leaves into Fall or `ftCo_80096900` by a disc attribute not read; Dr.
+  Mario's, Roy's and Pichu's matching states and Samus's 349-351, read only for their partners; the same length question
+  in the windows branch -- a Mr. Game & Watch's 56 reads 30 off its windows where its animation, and 3 restarts the
+  record turns on, say 29 -- its own change; and a Mr. Game & Watch's 345 and a Bowser's 342, which the reader's census
+  flags off the record's `x2088` alone, a field that cannot witness a renewal made inside a state (`ft_800892A0` writes
+  `x206C` alone; the skeptic), so not shown to be the table's errors.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
