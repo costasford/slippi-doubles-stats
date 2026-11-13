@@ -422,6 +422,11 @@
 > the shot are asked for him (`SDS_NO_STALE_GUARD_NOT_LANDING=1`); I4's three rows mended, 9 bookings wrong to right by
 > the record and 14 right to right, 18 answers right to right and 14 later hits fitting the build's factor alone,
 > nothing wrong.*
+>
+> *And the pick's held items since (13 Nov 2026; 7a, "The pick's held items and a Kirby's still needle — built"): an
+> item held in the hand on both listings, and a Kirby's copied needle not flying, are passed over by the projectile pick
+> (`SDS_NO_HELD_ITEM=1`, `SDS_NO_KIRBY_STILL_NEEDLE=1`); I3's two rows mended, 3 pushes the game made and their bookings
+> wrong to right, 2 answers right to right, every later hit read differently fitting the build alone.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20594,19 +20599,22 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   — read since by the merge's review of 44b29f4, 11 Nov 2026: one turnip, no credited landing,
   `.cache/debug/pick-review/figures/landings-tail-turnip.txt` *(which holds the no credited landing; the one turnip, at
   walk 5356 over 62 listings, is `tail-items.txt` beside it, saved since: the merge's review of 683857b, 11 Nov 2026)*;
-  no Link plays in the tail, so the bombs' 39 is whole)*,
-  four are in state 1 on both listings, each a 1.00 with no freeze on a victim off stage —
-  inferred to be the glass's ticks, the instance standing from the turnip's earlier hit (`check-fp.mjs`), which
-  `hitDamage` takes off before the pick — and none of the other 482 had a state-1 listing the frame before; of the 430
-  listed in state 2 or 3 the frame before, none kept its state unturned (one alone kept its state, main walk 2438 f1755,
-  its velocity turning in y; two more of the 482 kept state 4, held, which the test does not ask; `landings-turnip.txt`;
-  *first written "none of the other 482 ... kept its state unturned", the code review found*); of 936 hits credited to a
-  Link's or Young Link's bomb over the 39 such games, none would be passed over (`landings-bomb.txt`); and over the 126
-  Link and Young Link doubles games, the record native or grafted (`refute-rank/scan.txt`), of 8 boomerangs listed the
-  frame before and gone on the frame within 60 of a fighter hurt on it the record credits none, and of 80 arrows gone in
-  flight (state 1) beside a fighter hurt and credited to that arrow every one is at or above the floor — the one in
-  flight under it, uncredited, 154 f5660's Mario; four arrows the record credits under it are in state 0 on the frame
-  before, the fire frame's 1.00, which the test does not ask.
+  no Link plays in the tail, so the bombs' 39 is whole)*, four are in state 1 on both listings, each a 1.00 with no
+  freeze on a victim off stage — inferred to be the glass's ticks, the instance standing from the turnip's earlier hit
+  (`check-fp.mjs`), which `hitDamage` takes off before the pick — and none of the other 482 had a state-1 listing the
+  frame before; of the 430 listed in state 2 or 3 the frame before, none kept its state unturned (one alone kept its
+  state, main walk 2438 f1755, its velocity turning in y; two more of the 482 kept state 4, held, which the test does
+  not ask *(passed over since, held-item; the two held turnips the record credits over the Peach games, main walks 2060
+  f7236 and 2235 f10725, are raw 1.00s `hitDamage` takes off as the glass's tick, the instance not turned -- inferred to
+  be these two by count and shape, no landing: the I3 reader, `.cache/debug/residue-pairs/I3/held-credited.txt`; 7a,
+  "The pick's held items and a Kirby's still needle — built")*; `landings-turnip.txt`; *first written "none of the other
+  482 ... kept its state unturned", the code review found*); of 936 hits credited to a Link's or Young Link's bomb over
+  the 39 such games, none would be passed over (`landings-bomb.txt`); and over the 126 Link and Young Link doubles
+  games, the record native or grafted (`refute-rank/scan.txt`), of 8 boomerangs listed the frame before and gone on the
+  frame within 60 of a fighter hurt on it the record credits none, and of 80 arrows gone in flight (state 1) beside a
+  fighter hurt and credited to that arrow every one is at or above the floor — the one in flight under it, uncredited,
+  154 f5660's Mario; four arrows the record credits under it are in state 0 on the frame before, the fire frame's 1.00,
+  which the test does not ask.
 - *Rejected beside it*, measured in a scratch copy and never built: arrow-reach, passing over a vanished arrow whose
   1.00 hitbox, swept one frame of its velocity, misses the resolver's laser body. It mended 154 f5660 and refused the
   record's own arrow at the second set's walk 168 f6652, where a Sheik's forward smash puts a hurtbox inside the arrow
@@ -21202,7 +21210,9 @@ table's residue, refreshed on e1dde7e — read".)*
       an item whose own hitbox reached the victim's body, its root still ranking it; all 12 rows mended. 7a, "The pick
       reads an item's own hitbox — built".)*
     - **I3, 2**: a trade's pick taking a hitboxless item of the hurt attacker's over his own aerial (7a "The projectile
-      pick's dead items", its held state 4 not asked).
+      pick's dead items", its held state 4 not asked). *(Built since, 13 Nov 2026: two gaps, an item held in the hand
+      and a Kirby's copied needle stuck in the stage -- a copied needle's state 4 is its bounce; both rows mended. 7a,
+      "The pick's held items and a Kirby's still needle — built".)*
     - **I4, 3**: a shooter frozen in his own GuardSetOff taken for a landing (2e "A hit on a shield freezes the
       shielder, who landed nothing", resolver only). *(Built since, 13 Nov 2026: the shield freeze read as no landing
       for the projectile pick and the shot; all three rows mended, 9 bookings wrong to right and none wrong. 7a, "A
@@ -21931,7 +21941,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     bounced off its landing — built".)*
   - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale. *(Mended since, 13 Nov 2026, all three. 7a, "A
     shooter frozen on his own shield landed nothing, his shot did — built".)*
-  - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
+  - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh. *(Mended since, 13 Nov 2026, both. 7a, "The pick's held items and a
+    Kirby's still needle — built".)*
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
   - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
   - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
@@ -23173,7 +23184,8 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
     bounced off its landing — built".)*
   - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale. *(Mended since, 13 Nov 2026, all three. 7a, "A
     shooter frozen on his own shield landed nothing, his shot did — built".)*
-  - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
+  - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh. *(Mended since, 13 Nov 2026, both. 7a, "The pick's held items and a
+    Kirby's still needle — built".)*
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
   - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
   - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
@@ -23304,8 +23316,14 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
     found that item need not be the one the freeze saw, nor one that could have landed, and the narrowing above is its
     fix -- the one fire, 2194 f1380, stands under it.* *It keeps a Sheik's needles in her hand (item 80) among the
     shots, measured: the held needle leaves the list on the frame her first needle is made, carrying that needle's pair,
-    and 4 of 221 such leavings in 40 games were needles that landed and vanished inside their own frame, which a filter
-    on 80 would lose (the merge session's review of a49a380, wf_5ac1a068-646, its skeptic, `refute-80/held-leave.mjs`).*
+    and ~~4 of 221~~ *4 of 222* such leavings in 40 games were needles that landed and vanished inside their own frame
+    *(the first 40 native Sheik games of walks 1743-2939: 222 leavings in End at counter 2-3, 215 with a needle first
+    listed in state 0, 3 already bounced, and 4 with none, each of the 4 a fighter hurt credited to the owner -- 1792
+    f5601, 1798 f10392, 1799 f2529, 1806 f4987; the 221 counted the bounced 3 as unlisted.
+    `.cache/debug/s2-residue-review/refute-80/held-leave.mjs` for the 222, `held-end-none.mjs` for the 4, their outputs
+    `.cache/debug/i4-guard-review/held-leave-40.txt` and `held-end-none-40.txt`; the merge session's review of f861ffc,
+    wf_6083d942-8d1)*, which a filter on 80 would lose (the merge session's review of a49a380, wf_5ac1a068-646, its
+    skeptic, `refute-80/held-leave.mjs`).*
   - bounced-needle-shot (`SDS_NO_BOUNCED_NEEDLE_SHOT=1`): where no gone shot is beside and the call was written (his
     field turned or his count changed), a Sheik's needle of his of the move, flying on the frame before and in
     `NEEDLE_BOUNCED_STATE` on the frame, whose own box swept over the frame (`itemBoxReached`, the pick's needle band)
@@ -23333,12 +23351,14 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
   two hits named by the table's push where the freeze had graded it before; nothing else (`psm-net.txt`). The entries
   and KOs (`final-net-tree.mjs`, `net/`): ~~1,786 punish and 1,786 combo entries~~ *1,786 scored punish and 1,786 scored
   combo entries, 1,785 of each right on both sides (the games hold more than are scored: main 2194, 4530 and 865 alone
-  172, 180 and 151 against 170, 178 and 150; the merge session's review of a49a380, wf_5ac1a068-646)* and 137 KOs, each
-  the same both sides. *(Every figure here and under Verified -- the trace, the re-score, the probe, the entries and
-  KOs, and the graders -- was measured on the build as first built, and `tree/` holds the narrowed build since. They
-  carry over: the two routes are exclusive by the written test, the narrowing touches unwritten-shot alone and keeps the
-  field's key first, and its one fire and the queue it leaves are the same under both -- main walks 2194 and 2214
-  re-traced on the narrowed build, `retrace-narrowed.txt`; the merge session's review of a49a380, wf_5ac1a068-646.)*
+  172, 180 and 151 against 170, 178 and 150; the merge session's review of a49a380, wf_5ac1a068-646)* *(counted by
+  `.cache/debug/s2-residue-review/count-entries.mjs`; the merge session's review of f861ffc, wf_6083d942-8d1)* and 137
+  KOs, each the same both sides. *(Every figure here and under Verified -- the trace, the re-score, the probe, the
+  entries and KOs, and the graders -- was measured on the build as first built, and `tree/` holds the narrowed build
+  since. They carry over: the two routes are exclusive by the written test, the narrowing touches unwritten-shot alone
+  and keeps the field's key first, and its one fire and the queue it leaves are the same under both -- main walks 2194
+  and 2214 re-traced on the narrowed build, `retrace-narrowed.txt`; the merge session's review of a49a380,
+  wf_5ac1a068-646.)*
 - *Verified* (wf_669c6699-0ee, `verify/g1`-`g4`: each fire's landing read off its frame, and every later hit whose
   factor differs between the two tables graded against its damage; the truth the native record, or the sidecar grafted
   after both tables were built). Every one of the 23 fires is a landing that happened: the victim's damage the credited
@@ -23403,10 +23423,13 @@ its verification (the workflow wf_e5287292-040, a grader and a reviewer) in `.ca
   f8365, Nana unfrozen there; traced off against on over all 115 on the build as committed, nothing moved
   (`ic-main.txt`, `ic-new.txt`). Nothing else reads it: the branch for a victim with no fresh freeze still takes his
   freeze as one, since a guard-frozen tipper's half pushes his live `x2068`, the guard state's 1, which is nothing
-  (`ftColl_8007BE3C`) -- the scope the 2468 and 2380 skeptics advised, the readers' copies having set the freeze aside
-  everywhere. Where the pick finds nothing, the melee branch books the guard state's move 1 as before. The state set is
-  the resolver's `shieldHitState`, wider than the states a shield hit puts him in (GuardSetOff, ShieldBreakFly, a
-  Yoshi's GuardDamage), none of them with a hitbox out (the reviewer); every one of the 23 moved frames froze in 181.
+  (`ftColl_8007BE3C`) *-- where his own hitbox tipped: `ftColl_8007BE3C` pushes by `x1894`'s classifier, a fighter's tip
+  through `ftColl_8007891C`, his live `x2068`, an item's through `ftColl_80078998`, the item's own `xD88`/`xD8C`
+  whatever its owner's state (ft/ftcoll.c at 2f8eab8; the merge session's review of f861ffc, wf_6083d942-8d1)* -- the
+  scope the 2468 and 2380 skeptics advised, the readers' copies having set the freeze aside everywhere. Where the pick
+  finds nothing, the melee branch books the guard state's move 1 as before. The state set is the resolver's
+  `shieldHitState`, wider than the states a shield hit puts him in (GuardSetOff, ShieldBreakFly, a Yoshi's GuardDamage),
+  none of them with a hitbox out (the reviewer); every one of the 23 moved frames froze in 181.
 - *Netted* (`.cache/debug/i4-build/`, a scratch tree of the S2 build as first built with this on top -- its tables the
   committed S2's on every game, the narrowing keeping the field's key first and its one any-move fire, main 2194 f1380,
   the same; the build in `src` checked line for line against it, and the 23 booking changes and 9 queue pushes
@@ -23417,7 +23440,9 @@ its verification (the workflow wf_e5287292-040, a grader and a reviewer) in `.ca
   f2765, 2380 f354, 2389 f142, 2468 f2500; older 983 f219, 3005 f9119, 3486 f7584, 5175 f8987), and 14 right to right, a
   move 1 become no booking where the record names no move (the second set's 13 frames of a Young Link frozen on his
   shield beside his own bomb, walks 141, 148, 158, 163 and 165; older 1501 f3687, a thrown turnip); 10 main and 5
-  second-set games moved, nothing else. At 2371 f2765 the push evicts an 18 from a queue full of them, which a
+  second-set games moved, nothing else. At 2371 f2765 the push ~~evicts an 18 from a queue full of them~~ *writes its 18
+  over the 18 in the oldest of ten full slots, three 18s among them ([15,21,15,18,21,17,21,13,18,18], its write index 9;
+  `.cache/debug/i4-guard-review/q2371/q.txt`, the merge session's review of f861ffc, wf_6083d942-8d1)*, which a
   comparison of the slots' moves alone would hide, and the shooter's call does not show there -- the push rests on the
   victim's instanceHitBy (the 2380 skeptic). The answers re-scored off and on (`rs/`): by the native record 8 moved --
   2137 f10804, f11034 and f11533; 2380 f1025 and f2072; 2389 f318 and f371; 2468 f2964 -- against the sidecars 5 (983
@@ -23449,13 +23474,81 @@ its verification (the workflow wf_e5287292-040, a grader and a reviewer) in `.ca
     its pair, where the game pushes nothing -- the pick and the shot run ahead of the branch for a victim with no fresh
     freeze, as they already do for an unfrozen tipper; none of the 23 moved bookings has the half's shape, and closing
     the pick to a victim not frozen afresh would lose a Fox's lasers, which freeze nobody (3486 f7584, 5175 f8987; the
-    reviewer);
+    reviewer); *(Read three ways since, by `x1894`'s classifier, the merge session's review of f861ffc, wf_6083d942-8d1:
+    (a) his own hitbox tipped and the pick books an item of his in reach -- a wrong push; (b) his tipping item lies
+    within the pick's reach -- booking it is what the game does; (c) his tipping item lies past the reach or is gone --
+    the unchanged gate pushes nothing where the game pushes the item's pair, the phantom branch's move matching only
+    where he still stands in the state that made it; whether a gone item still pushes through `x1894` is not read. None
+    seen: 34 hurt fighters credited to a guard-frozen fighter over 5,653 games, none in the half's shape,
+    `.cache/debug/i4-guard-review/shape.mjs`.)*
   - `src/doublesKnockouts.mjs`'s `attackerFrozeFresh`, read by `frozeByOwnHit` and `phantomHalf`, reads a shield freeze
     as his own landing too; it changes no reading on the 14 frames moved right to right, where the field is 1 and no
     move comes out either way (the reviewer), read, not built;
   - a fighter frozen in GuardReflect itself as a shot he reflected lands (not met; a shot reflected on the frame is the
     shooter's in the frame before's list, so the pick cannot take it, the reviewer); and the readers' "4 new pushes" on
     the native games, which is 5 (2371 f2765, above).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The pick's held items and a Kirby's still needle — built** (13 Nov 2026, the merge session's queue: "3. The pairs: I3,
+I6, P4, P5, W1"). Read by the workflow wf_77e97286-de7, a reader and a skeptic per family, I3's in
+`.cache/debug/residue-pairs/I3/` (`skeptic/`); built with I6's and W1's in one scratch tree, traced together and each
+switch alone, and netted apart, in `.cache/debug/pairs-build/` (`net-I3/`); verified by the workflow wf_7a9e1112-537
+(`verify/`).
+- *The rows*, one shape: the attacker trades -- his aerial lands on the frame he is hurt -- so he is not frozen afresh
+  unhurt (`frozeFresh`), the projectile pick runs ahead of the melee branch, and it takes an item of his that cannot
+  have hit; his aerial goes unpushed. Two gaps, not one: the family's "held state 4" fits the first row alone, a Kirby's
+  copied needle's state 4 being its bounce (the reader).
+  - *2054 f10762* (label 20250425T155857), a Peach's neutral aerial, 14 at 0.92 where the table had 0.99. Its root,
+    f10343: her float neutral aerial (344, move 13) traded with a Sheik's back aerial, 13.72 and 14.00, both freezing 7,
+    the Sheik's instanceHitBy her aerial's and her field turning 1 to 13 -- the game pushed (13, her instance). The pick
+    took the Mr. Saturn in her hand (kind 7, state 4 on both listings, listed at its pickup point, 17.0 from the Sheik
+    and 35.1 from her), a pulled item, booked as thrown, pushing nothing.
+  - *2700 f2166* (label 20260730T161402), a Kirby's back aerial, 14 at 0.78 where the table had 0.82. Its root, f1783:
+    his back aerial (67, move 15) traded with a Sheik's down smash, the record naming his instance and his field turning
+    28 to 15. The pick took his copied needle (kind 152) stuck in the stage, state 2 on the frame before and gone on the
+    frame, its pair (28) already queued and refused.
+- *What the game does* (doldecomp/melee 2f8eab8, read by the reader, held by the skeptic). Picking up a Mr. Saturn
+  enters its state 4 (`itDosei_Logic7_PickedUp`), a turnip its 0 and after that its 4
+  (`itPeachTurnip_Logic56_PickedUp`); `Item_80268E5C` clears an item's hitboxes on a state change without
+  `ITEM_HIT_PRESERVE`; and the hand states play descriptions with no script (ItCo.usd article 7's description 3,
+  PlPe.dat article 1's description 1, `scripts/read-item-scripts.mjs`). Kind 152 plays the Sheik's needle's state table,
+  `it_803F6F50`, with the same Logic109 callbacks (it/it_3F2F.c entry 109), its states 2 and 4 entered with hitbox 0
+  cleared. A held item stays listed where it was picked up (measured on two items, walks 2054 and 2207; the recorder
+  writing a position the hand does not update is inferred).
+- *Built*:
+  - held-item (`SDS_NO_HELD_ITEM=1` turns it off): the pick's dead-item tests (`deadItemOf`) pass over an item listed in
+    its kind's hand state on the frame before and on the frame -- a turnip's 0 and 4, a Mr. Saturn's 4, a Bob-omb's 7
+    and 8 (`HELD_ITEM_STATES`) -- not asked in a pull. Both listings, because a turnip held on the frame before and
+    thrown on the frame can land: 47 such in the reader's census (`census-*.txt`). Over its Peach and Kirby games the
+    record never names a held item's own instance (the skeptic narrowing the reader's "names the owner's fighter
+    instance every time": a thrown item carries its throw's instance).
+  - kirby-still-needle (`SDS_NO_KIRBY_STILL_NEEDLE=1`): the pick's `stillNeedle` asks a Kirby's copied needle (152) as
+    it asks the Sheik's (79). The copy's own article (`copies[Ft_Kind_Seak]->hat_dynamics[0]`, `ftKb_SpecialN_800F16D0`)
+    is not read off the disc: that its states 1-4 make no hitbox is inferred from the shared state table.
+- *Netted*: the trace over every four-player game of both collections, the four pairs switches off against on and each
+  alone, the others on (`tr/`, `one-*.txt`): held-item moved main 2054 and older 5030 (f7688), kirby-still-needle main
+  2700, each by the push the game made, its booking wrong to right by the record -- 2054 f10343, 5030 f7688 and 2700
+  f1783 -- and nothing else. Re-scored, both I3 switches off against on (`net-I3/rs/`): by the native record 2 moved,
+  2054 f10762 and 2700 f2166, right to right with the same player, to exact damage; older 5030, 143 hits against its
+  sidecar, 143 against `lastHitBy` and 3 off the gate, none. The probe off and on over 2054 and 2700, 191 hits: the two
+  rows mended, nothing else. The entries and KOs: 465 scored punish and 465 scored combo entries, all right on both
+  sides, and 40 KOs, unchanged.
+- *Verified*: (wf_7a9e1112-537, `verify/grade-i3/`, each switch off against on with the others on, the sidecar grafted
+  after both tables were built). Every push is a landing the game made: 2054 f10343, the Sheik's 13.72 = 14 x 0.98, the
+  record naming Peach's instance and her field turning 1 to 13; older 5030 f7688, 14 x 1.0, the sidecar naming hers and
+  her field turning 53 to 15, a trade, a turnip in her hand; 2700 f1783, 10.92 = 14 x 0.78, the record naming his
+  fighter instance and not his needles', his field 28 to 15. Every later hit whose factor differs fits the build's
+  alone: 2054 f10562, a forward smash charged 9 frames, 14.5599 = 15 x 1.055065 x 0.92, no charge fitting the old 0.91,
+  and f10762; 2700 f1981, a copied needle, 3 x 0.92 (the 3 read since off the disc, below), and f2166; in 5030 none
+  differs before her stock ends. The review (`verify/review-table/`) found no misfire on any measured frame; its
+  corrections are in: the hand states' scripts (a turnip's state 4 plays none), the 47 turnips' landing inferred, the
+  copied needle's article read off the disc (PlKbCpSk.dat, ftDataKirbyCopySeak +0xC: description 0 four 3s, 1-4 none,
+  byte for byte the Sheik's PlSk.dat article 0), and the old comment that the pick does not read it struck.
+- *Not built, read beside*: the needle's other readers (`goneLive` at the second-hit sites, the second-shot block, the
+  repeat-two-hit reading) still ask kind 79 alone; a held Beam Sword or other common item is not read; and `deadItemOf`
+  runs before the pick's owner filter, so a held item of any player beside a broken hit no longer counts as a sign there
+  -- no trace moved by it over the skeptic's 214 native and 657 older Peach and Kirby games.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
