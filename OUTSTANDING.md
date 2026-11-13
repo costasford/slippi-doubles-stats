@@ -387,6 +387,13 @@
 > another key, is pushed — built"): where the victim's freeze says two hits and the attacker's call shows the second, as
 > `ftColl_800763C0` writes it, his second landing under another key is pushed beside the first
 > (`SDS_NO_OWN_SECOND_LANDING=1`); S3's 4 rows mended, 12 fires in 11 games, every moved answer right.*
+>
+> *And the stale probe since (13 Nov 2026; 7a, "The probe names a second hit by the table's own push — built"): a hit
+> one hit does not give is graded by the table's own second-hit push on its frame, the named sum and the victim's freeze
+> both (`SDS_NO_PROBE_NAMED_TWO=1`); a hit no single factor gives beside a hit the game refuses to push -- attack id 1, or
+> a pair its queue holds -- is printed on a line of its own, by design, never counted right. Over 110,450 native hits 18
+> had a named push: 17 sums fit, and one, short of her damage by a hit the game refuses to push, is by design; P3's ten
+> read, four graded right and six by design. No answer changes.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21184,7 +21191,9 @@ eight builds, none newly visible; 7a, "The stale table's residue, refreshed on f
   - **P3, 29**: two hits summed, a shot or item beside the attacker's hit; the probe has no freeze test (CLAUDE.md, "Two
     hits on one frame show in the freeze"). *(Read since by the probe, 12 Nov 2026: 19 of the 29 graded as the table's
     share, the other hit summed; eight the freeze cannot decide; s95 f11344 three hits, unread; s147 f1774 two hits with
-    no share at the table's factor. 7a, "The probe grades two hits by the victim's freeze — built".)*
+    no share at the table's factor. 7a, "The probe grades two hits by the victim's freeze — built".)* *(And the last ten
+    read since, 13 Nov 2026: four graded by the table's own push, six by design, the other hit pushed by neither the game
+    nor the table. 7a, "The probe names a second hit by the table's own push — built".)*
   - **P4, 2**: Link's down aerial re-made at 8, which exact damage reads (`dairRearm`).
   - **P5, 2**: caught and struck on one frame, which the probe's held filter cannot see.
   - **P6, 1**: Yoshi's Egg Roll, computed as it runs, (int)(xC4 × (xC0 + |speed|)), 3 and 1.5 off PlYs.dat
@@ -21857,7 +21866,10 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     *(Mended since, 12 Nov 2026, all twelve: 7a, "The pick reads an item's own hitbox — built".)*
   - **P3, 10**: 1792 f6597 no factor, 2017 f8840 no factor, 2200 f8215 no factor, 2468 f7193 no factor, 2570 f1780 no
     factor, s95 f11344 two hits unread, s124 f5505 no factor, s145 f5034 no factor, s147 f1774 two hits unread, s165
-    f962 no factor.
+    f962 no factor. *(Read since, 13 Nov 2026, all ten: 1792, 2468, 2570 and s124 graded at the table's factors by its
+    own push, the sum and the freeze; the other six by design, the other hit pushed by neither the game nor the table --
+    2017, 2200, s95 and s145 a pair the queue holds, s147 and s165 attack id 1. 7a, "The probe names a second hit by the
+    table's own push — built".)*
   - **F3, 8**: 2055 f10411 fresh, 2055 f10539 fresh, 2055 f11172 fresh, 2055 f11600 fresh, 2214 f8639 fresh, s311 f9574
     fresh, s311 f9661 fresh, s311 f9732 fresh. *(Mended since, 12 Nov 2026, all eight; the rule exposed one more, main
     2149 f1674, R2's missed transfer. 7a, "A holder's shared freeze is no second hit — built".)*
@@ -21898,7 +21910,9 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     a Jigglypuff's 8.47 with no factor, is one of S2's "probe's own sums", which the probe's two-hit grading does not
     reach, the listing reading its victim's freeze as one hit's (`twoHit` false).
   - P3's ten: the eight whose freeze cannot say the hit was two, and second-set 95 f11344 and 147 f1774, two hits unread
-    (the item above).
+    (the item above). *(Read since, 13 Nov 2026: the table right on all ten -- four by the probe's named sums, two by
+    its information-only sums, and 2017 f8840, s145 f5034, s147 f1774 and s165 f962 by the P3 readers' arithmetic, each
+    sum bit-exact at the table's factor. 7a, "The probe names a second hit by the table's own push — built".)*
   - I1's six are main walk 2599's, two Sheiks firing on the frame of the reflection, read and not built (7a, "A shot
     reflected at birth staled by its maker — built"). *(Built since, the same day: 7a, "A shot reflected at birth: its
     maker by the shot's own frame — built".)*
@@ -22869,6 +22883,139 @@ skeptic's in its `refute/`, its variant V2 in `refute/src-v2`); the build's net 
   reader's prose and its prototype disagreed on the call test (above); and 1947's 21/0 does not need `x2094` empty --
   one bomb call with it already the Fox gives 21/0 too; two calls follow from her fresh freeze 7 and the field ending at
   21.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The probe names a second hit by the table's own push — built** (13 Nov 2026, the merge session's P3, its rules kept in
+`.cache/debug/p3-precision/BUILD-RULES.md`: "a booked sum that fits the damage should count only where the victim's
+freeze agrees with two or more hits ... Report how many fit by sum but fail the freeze, kept apart as misses"; and of
+the rows neither the game nor the table pushes, that they "stay visible: the probe prints them on a line of their own
+with their reason, never folded into 'right' or dropped from the denominator"). Read by the P3 readers
+(`.cache/debug/p3-precision/`: the code reader's census in `code/`, the rows' arithmetic in `ga/` to `gd/`, their
+skeptics' in `check-*`); the build's net in `net/`, its rows in `build/rows4/`, its timing in `time/`.
+- *The question.* P3's ten rows (7a, "The stale table's residue, refreshed on fc3f94c — read") were hits the probe could
+  not grade: two hits on one frame, the credited one the record's attacker's, the other a shot, a needle or a bomb that
+  nothing named. The table's own pushes after its victim loop -- its second-hit rule's and its second-shot block's,
+  booked to nobody -- name the other hit on four. On the other six no push names it, because the game makes none.
+- *What the game does* (doldecomp/melee 2f8eab8, pl/plstale.c, read in code): `plStale_UpdateStaleMovesFromItem` pushes
+  an item's landing under its `xD88_attackID` and `xD8C_attack_instance`, but not where the attack id is 1, nor where
+  that (move, instance) pair already stands among its owner's ten slots; `plStale_UpdateStaleMovesFromFighter` the same
+  for a fighter's. `push()` in `src/staleMoves.mjs` refuses the same two. So a second hit of a pair already queued, or
+  of attack id 1, changes no queue, and no push of the game's or the table's can name it.
+- *The six, row by row* (the readers' arithmetic, each sum bit-exact at the table's factor; the reason off the spawn
+  record and the table's slots, as the build reads them):
+  - main 2017 f8840 (20250422T205403): a Fox's neutral aerial, 9 at the before-own-attack 1.00, and another Fox's
+    back-throw shot, 2 × 0.91, made and spent inside the frame and never listed; the throw's pair (54, instance 2990)
+    already in his slots.
+  - main 2200 f8215 (20260629T190851): a Falco's neutral aerial, 12 at 1.00, and a Sheik's needle, 3 × 1.00, bouncing
+    off its landing -- it stays listed, its lifetimer set back to 120 -- its storm's pair (18, 2651) queued by an
+    earlier needle of it.
+  - second-set 95 f11344 (20261008T114756): a Jigglypuff's down aerial and two of a Fox's up-throw shots, #90 and #91,
+    on a Falco; an after-loop push of the table's names #90, and #91's pair is the same.
+  - second-set 145 f5034 (20261014T153037): a Mario's neutral aerial, 12 at 1.00, and a Falco's back-throw shot, 2 ×
+    0.91, unlisted (his Blaster item 75, Falco's); the throw's pair (54, 1517) queued.
+  - second-set 147 f1774 (20261014T153721): a Mario's up aerial, 11 at the before-own-attack 1.00, and a Young Link's
+    bomb knocked out of his hand on f1773, its drop record's move 1, its contact at its speed term, 1.747; attack id 1.
+  - second-set 165 f962 (20261014T163635): a Young Link's up special (state 356, move 20), 1 × 0.83, and his own bomb's
+    bare contact, 2, the bomb (spawn 16) let go in a move of id 1 at f916; attack id 1.
+- *The four named*: main 1792 f6597, a Jigglypuff's late neutral aerial, 9 at 1.00, and a Sheik's needle, 3 × 0.91; 2468
+  f7193, a Jigglypuff's neutral aerial, 12, and a Falco's laser, 3 × 0.89; 2570 f1780, a Jigglypuff's down aerial, 2 ×
+  0.76, and a laser, 3 × 1.00; second-set 124 f5505, a Jigglypuff's back aerial, 12, and a shot, 3 × 0.92.
+- *Built* (`scripts/probe-stale-misses.mjs`, `probeNamedTwo`; `SDS_NO_PROBE_NAMED_TWO=1` restores the probe as it was).
+  Where one hit of the window at the table's factors does not give the damage, the probe reads the table's after-loop
+  pushes on the frame off its trace (`second`): a shot gone from the list on the frame, within 60 of her on the frame
+  before and of no other fighter hurt on it credited to somebody other than its owner -- the second-shot block's own
+  test, held to one victim -- at its figures and factors as exact damage reads an item on its plain path
+  (`plainItemFigures`). The named sum is graded, never searched: the credited figure at the table's two factors and each
+  named figure at its own, summed in float32 as the game sums a frame's hits into x1838_percentTemp (`ftColl_80076640`
+  for a fighter's, `ftColl_80077C60` for an item's), to the probe's 0.006, and the victim's freeze the largest whole
+  part's, read both ways (`freezeGives`) -- right only where both hold. A named sum that fails either is a miss on a
+  line of its own -- unless every named sum falls short of her damage, no single factor gives it, and a hit the game
+  refuses to push stands beside her (below), when the hit is by design: the named sum short by that hit.
+- *The hits neither pushes, read.* An item of another fighter's listed within 60 of her the frame before, not named, no
+  prop (the resolver's `isProp` kinds), with no other fighter hurt on the frame within 60 of it (where it may have
+  landed instead), that landed on the frame: gone from the list, not by its own lifetimer and, a needle, flying -- the
+  table's own test of a live item gone (`goneLive`, in its own-second-landing gate); or its lifetimer falling to the
+  frame and standing still after it, frozen in its own hitlag (147 f1774); or a Sheik's needle gone from flying (0) to 4
+  with its lifetimer set back to 120, a bounce off its landing, which it makes one landing in three
+  (`it_2725_Logic109_DmgDealt`, it/kinds/itseakneedlethrown.c at 79b13a3; 2200 f8215). The bounce's state is read off
+  main walk 2200's needles (`build/needle-states.mjs`): 7 of their 12 turns from 0 to 4 had a fighter hurt afresh within
+  30, and none of their 3 from 0 to 2 -- a needle stuck in the stage, its lifetimer set back too, which the first build
+  took for a bounce (the merge session's review of P3, below). Its landing's pair is read as the table's item branch
+  reads it (a release's or a drop's where one stands, else its spawn's; a thrown item with no release is not read) and
+  refused as attack id 1, as a pair its owner's slots hold before the frame (`slotsBefore`), or as a named push's on the
+  frame. And a Fox's or Falco's throw shot made and spent inside the frame, never listed (2017 f8840, s145 f5034): his
+  Blaster listed beside her, made in the throw he is still in, the throw firing on the frame by its script's own timer
+  (`throwFiresNow`), nothing new of his listed on it, no other fighter hurt near the Blaster but one the record credits
+  to him (the fighter he throws, whose release lands on the frame), the shot's pair the Blaster's spawn pair. A hit no
+  single factor gives -- and, with no push naming the other hit, that the two-hit grading does not take -- beside such a
+  hit is counted under "by design" with its path and its reason, one reason a hit; its sum at the unpushed hit's own
+  figure, where it has a plain one, is printed beside and never counted right. Taking only a hit no single factor gives,
+  the line cannot hide a miss at another factor.
+- *The src half, which changes no answer*: the two after-loop trace events carry what they pushed (`second`); the
+  resolver exports `plainItemFigures`, exact damage's plain reading of an item's figures and factors, which nothing in
+  `src/` calls, and `throwFiresNow`; and the table's history keeps each slot's key beside its move only where its maker
+  asks (`createStaleMoves`' `keepKeys`, which the probe alone sets), read by `slotsBefore` alone -- without it the
+  history is as e913f4f's. Shown output-identical on the second set, re-scored under `SDS_ANSWERS` against its run on
+  5e7490f three times -- after the trace fields and `plainItemFigures` (`build/diff-src-half.txt`), after the keys kept
+  unconditionally (`build/diff-src2.txt`), and on the tree as committed (`build/diff-src3.txt`): 53,157 answers each, 0
+  changed (`scripts/diff-answers.mjs`), and all seven of the harness's files byte-identical each time.
+- *What the keys cost* (the merge session's check, 13 Nov 2026: "time the table's build on e913f4f's src against P3's
+  ... and say how the history's size grows. If either is more than noise, keep the keys only where the probe asks for
+  them, behind an option createStaleMoves takes"). The history holds 79 to 390 entries a game over the 12 four-player
+  main games V1's timing used (walks 7, 543, 1079, 1615, 2151, 2688, 3224, 3760, 4296, 4832, 2262, 2300), 0.013 to 0.033
+  a frame, 2,826 in all (`time/time-keys.mjs`, off a copy whose push and reset count them). An entry's keys copy, made
+  as push() makes it, holds 136 B: an entry 322 B against 186 B without (`time/marginal.mjs`, `marginal.txt`, the
+  review's own measurement; Node 24.19 here runs without pointer compression), some 384 KB over the 12 games and 53 KB
+  at most a game (walk 543) -- the history's entries 73% larger, for a field nothing in `src/` reads. So the keys are
+  kept behind `keepKeys`, the merge session's fallback. ~~"A keys copy holds 36 B ... Neither is above noise, so the
+  keys stay in the history unconditionally"~~: the first build's figure, measured on a spread array literal, whose copy
+  V8 shares copy-on-write (`time/entry-bytes.mjs`, 40 B), found by the review. The table's whole build, timed in one
+  process on two copies of `src/` under `.cache` (e913f4f's and P3's, so that neither has the worktree's own module
+  path), ABBA after a discarded warm-up, 12 rounds, CPU medians: with the keys unconditional, e913f4f 1,001 ms and P3
+  922 ms, 0.92 (`time/run1.txt`, the machine at 4% load before, `run1-load-before.txt`); as committed, keys off, e913f4f
+  922 ms and P3 875 ms, 0.95 (`run2.txt`, 9% before and 1% after). Both runs have long rounds in both trees, and P3's
+  copy is no slower in either -- a gap in its favour that is noise or order, the keys adding work, not taking it away.
+  The heap after a forced gc with every game's table kept, reported beside, swings more than the keys: e913f4f 8.3 and
+  7.8 MB, P3 8.0 and 7.8 MB (run1), 7.8 and 7.5 MB (run2).
+- *Netted* (`net/`: the listing copy as it ran, `psm-netted.mjs`, made by `make-psm.cjs` from the probe as committed,
+  writing every hit's tally keys, off and on over every native-record game of both collections, on 5e7490f with this
+  change; `run-net.sh`, `net.mjs`, `net.txt`; the first build's net, before the review's fixes below, in `off-r1/`,
+  `on-r1/` and `net-r1.txt`, the same 23 moves). Of 110,450 hits read, both arms:
+  - at one hit's factor, 110,399 both ways;
+  - two hits named, the sum and the freeze fitting, 0 to 17: P3's four, and 13 the unnamed share (7a, "The probe grades
+    two hits by the victim's freeze — built") had passed -- main 1839 f2485, 1981 f916, 2025 f7498, 2207 f3688, 2599
+    f4183, 2612 f7503, 2710 f4374, 2715 f591 and 2817 f10100 (one of S2's "probe's own sums"), second-set 35 f7670, 93
+    f2148, 107 f3087 and 286 f7332, each now graded by its named shot;
+  - two hits unnamed, by the freeze, 21 to 8;
+  - 18 hits had a named push: 17 fit, the sum and the freeze; the 18th, s95 f11344, falls short of her damage (the down
+    aerial's 2 and #90's 1.82, 3.82 against 5.64) beside #91, a hit the game refuses to push, and is by design. None
+    fits by the sum and not the freeze (the merge session's count, kept apart: 0), and none overshoots;
+  - by design, 0 to 6: P3's six, four a pair the queue holds and two attack id 1; five where no push names the other hit
+    and one a named sum short (s95). Summed at the unpushed hit's own figure, 2 fit, the sum and the freeze (2200 f8215,
+    s95 f11344); 4 have no plain figure and are not summed, the two unlisted shots and the two bombs;
+  - no factor, not one hit, 13 to 5; two hits unread, 3 to 1 (main 2127 f3312, G1's); too stale 8 and too fresh 6 both
+    ways.
+  - Hit by hit, the 23 moves above and nothing else.
+  - 4 of the 17 fit by the electric reading alone (main 2025 f7498 and 2817 f10100, second-set 35 f7670 and 93 f2148),
+    each a Fox's Shine (states 360 and 365, move 21) beside a shot: its 5 is electric off the disc
+    (`src/data/framedata-disc.json`) and the record credits it, so its ×1.5 is the game's own reading of the freeze
+    (`ftColl_8007A06C`), not the probe's slack.
+- *Not read*: a fighter's second hit, which the probe never meets (it reads a hit only where the record's attacker is
+  the one fighter frozen afresh beside the victim, and the second-hit rule pushes only for such a fighter); a thrown
+  item with no release; an unpushed hit's figure where exact damage reads it another way (a bomb's, an unlisted shot's);
+  and a Fox's unlisted throw shot spent on the fighter he throws rather than on her, which the reading does not tell
+  apart -- a Fox's shot freezes nobody -- not seen: both such rows' sums are bit-exact with the shot on her.
+- *The merge session's review of P3* (13 Nov 2026; the workflow wf_7c0fe1cd-da4, three reviewers and a skeptic a
+  finding, `review/`, `review/result.json`): ten findings held, four refuted, none moving a graded hit. Built from it:
+  the by-design precedence held to a named sum short of her damage, where the first build took any failing one; the
+  landing tests tightened -- `goneLive`'s test for a gone item, the props passed over, no other fighter hurt near the
+  item, a needle's bounce read as its turn from 0 to 4 where the first build took any lifetimer set back, a stage hit
+  and a bomb's own explosion among them -- the six reading as before, each for the same reason; the keys behind
+  `keepKeys` (above); one reason a hit on the by-design line, and the sub-line the two no-factor lines shared dropped,
+  its text true of every hit under either; and the record's own corrections -- the keys' cost, x1838_percentTemp's
+  summing functions, the census's tree (named in the probe's comment: e252a5b, before F1, G2, V1 and S3), the netted
+  copy's name.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

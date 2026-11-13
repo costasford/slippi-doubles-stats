@@ -2938,7 +2938,9 @@ function throwShotFrames() {
 const THROW_SHOT_SPEED = { 74: 7, 75: 5 }; // by the Blaster's item kind: Fox's, Falco's
 const THROW_SHOOTER = { 74: "Fox", 75: "Falco" };
 const THROW_TIMER_LOOKBACK = 120; // longer than any shooting throw and its freezes
-function throwFiresNow(frames, frameNumber, ownerIdx, characterName) {
+// Exported since 13 Nov 2026 for scripts/probe-stale-misses.mjs alone (a throw's shot made and spent inside one frame,
+// pushed by neither the game nor the table: the merge session's P3); nothing else outside reads it.
+export function throwFiresNow(frames, frameNumber, ownerIdx, characterName) {
   const was = frames[frameNumber - 1]?.players[ownerIdx]?.post;
   if (!was || !THROW_STATES.includes(was.actionStateId)) return false;
   const subaction = getSubactionIndex(characterName, was.actionStateId);
@@ -9686,6 +9688,35 @@ function pillarFigure(frames, frameNumber, item, spawn, factors, playerIndices, 
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
     ].filter((f) => f !== null),
   };
+}
+// An item's figures and factors as exact damage reads one of its owner's own on its plain path (resolveViaExactDamage,
+// below): its projectile figures (projectileDamages) at the table's factor when it was made and on the frame, a Fox
+// Blaster laser 16 or more frames old at its 2 staled as its owner's queue stood then; and null for every kind exact
+// damage reads another way -- a reflected one, a bomb (a Link's or Young Link's, a Samus's), a Blizzard puff, a
+// boomerang, a PK Fire bolt or pillar, an explosion, a dropped or released bomb, a Yoshi's star -- or that has no
+// figure here. Read by scripts/probe-stale-misses.mjs alone (probe-named-two, the merge session's P3 of 13 Nov 2026);
+// nothing here calls it.
+export function plainItemFigures(frames, frameNumber, item, ownerName, playerIndices, characterByIndex) {
+  if (!item || !ownerName) return null;
+  const owner = item.owner;
+  const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
+  if (!spawn || spawn.owner !== owner) return null;
+  if (reflections(frames, frameNumber, item.spawnId, owner) > 0) return null;
+  if (BOMB_CONTACT[item.typeId] != null || item.typeId === SAMUS_BOMB_ITEM || item.typeId === BLIZZARD_PUFF_ITEM || BOOMERANG_DAMAGE[item.typeId] || item.typeId === PK_FIRE_BOLT_ITEM || item.typeId === YOSHI_STAR_ITEM) return null;
+  if (!PROJECTILE_DAMAGES[ownerName]?.[item.typeId] && !(ownerName === "Samus" && samusProjectileDamage(item))) return null;
+  if (projectileDamage() && item.typeId === FOX_LASER_ITEM && spawn.moveId === BLASTER_MOVE && frameNumber - spawn.frame >= FOX_LASER_LATE_AGE) {
+    const late = staleMoves.factorAt(frames, spawn.frame + FOX_LASER_LATE_AGE, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId);
+    return late === null ? null : { figures: [FOX_LASER_LATE_DAMAGE], factors: [late] };
+  }
+  const factors = [
+    staleMoves.factorAt(frames, spawn.frame, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, spawn.moveId),
+  ].filter((f) => f !== null);
+  if (!factors.length) return null;
+  if (pillarFigure(frames, frameNumber, item, spawn, factors, playerIndices, characterByIndex, owner) ?? explosionFigure(frames, frameNumber, item, spawn, factors, playerIndices, characterByIndex, owner)) return null;
+  if (bombDroppedFactors(frames, frameNumber, item, spawn, playerIndices, characterByIndex)) return null;
+  const figures = projectileDamages(ownerName, item.typeId, spawn.moveId, item);
+  return figures?.length ? { figures, factors } : null;
 }
 function projectileDamages(characterName, typeId, spawnMoveId, item = null, throwSpeed = null) {
   if (item && bombFigure(characterName, typeId)) return bombDamages(item, throwSpeed);
