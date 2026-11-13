@@ -131,7 +131,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
-import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes } from "./framedata.mjs";
+import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -237,6 +237,8 @@ function itemBoxReached(item, after, victim) {
 // Items pulled out and thrown, whose hit carries the throw's move id — 1 —
 // rather than the move that made them: whatever Peach pulls from the ground
 // (a turnip, or a Bob-omb) and the bombs Link and Young Link pull out.
+// *Only a throw carries 1: a drop or a knock out of the hand carries the move the holder left it in, the same copy
+// (it_80273F34 -> it_8027B070), which turnip-release reads for a turnip since 13 Nov 2026 (below; the I6 reader).*
 const THROWN_ITEM_TYPES = new Set([99]);
 // Items that are a character's weapon rather than anything it fires, never
 // the projectile that hit: Fox's and Falco's Blasters and Link's and Young
@@ -565,7 +567,10 @@ const BOMB_DROPPED_STATE = 3;
 // Fighter_procCollPos), in a throw state, move 1, from frames before; and the collisions at 12 to 14, where a knock drops
 // it before the damage state is entered. The replay shows the state after all of them. So for a drop, a Z-drop or a
 // throw the release frame's state is the one the copy read unless a hit changed it, and then the frame before's stands
-// in for it (a fighter's own update changing his state before he is hit on that frame is not read). For a bomb gone off
+// in for it (a fighter's own update changing his state before he is hit on that frame is not read *-- but for a
+// turnip knocked loose as a Peach's pull runs out, read since 13 Nov 2026 (pullEnded, the release block); an aerial
+// ending at its last counter, or a landing, on the knock's frame is not, and the I6 census met none*). For a bomb gone
+// off
 // in the hand the copy runs after the holder's own Anim and before his Input, physics and landing: a state change of his
 // own on that frame by an interrupt or a landing comes after the copy and is read wrongly here, the frame's own state
 // standing for the one before it (the review of 8 Nov 2026) -- none in either collection, where the release frame's move
@@ -636,9 +641,23 @@ const ownBobomb = () => process.env.SDS_NO_OWN_BOBOMB !== "1";
 const MR_SATURN_ITEM = 7;
 const HELD_ITEM_STATES = { [TURNIP_ITEM]: [0, 4], [MR_SATURN_ITEM]: [4], [BOBOMB_ITEM]: BOBOMB_HELD_STATES };
 const heldItem = () => process.env.SDS_NO_HELD_ITEM !== "1";
+// turnip-release (13 Nov 2026; OUTSTANDING.md 7a, "A turnip knocked from the hand carries the holder's move -- built";
+// SDS_NO_TURNIP_RELEASE=1 turns it off): a turnip released from the hand takes its holder's attack id and instance as
+// the bombs do (it_80273F34 -> it_8027B070 on a throw, a drop and a knock alike; a knock through Fighter_8006CDA4 ->
+// Item_8026ABD8 -> it_80274198 before the damage state is entered; doldecomp 2f8eab8, the I6 reader and skeptic), so
+// its hand states, 0 and 4, are read as a release's: a throw carries 1, which pushes nothing, and a drop or a knock the
+// move it left the hand in. Main walk 2244 f144: a Peach knocked out of her float forward aerial dropped her turnip,
+// its replay instance turning to the aerial's, and it landed at f145 -- the game pushed her 14, the table booked a
+// thrown turnip, and her forward aerials at f601 and f796 read 0.92 and 0.86 where the game's were 0.85 and 0.81 (I6).
+const turnipRelease = () => process.env.SDS_NO_TURNIP_RELEASE !== "1";
+// Peach's pull (her SpecialLw and SpecialAirLw, ftPeach/forward.h at 2f8eab8), whose Anim ends it into Wait or Fall
+// (ftPe_SpecialLw_Anim, ftPe_SpecialAirLw_Anim): a turnip knocked loose on the frame her pull ran out takes the state
+// it ended into, move 1 (pullEnded in the release block, below).
+const PEACH_PULL_STATES = [352, 353];
 /** The states an item's release reading takes for its hand, or null for an item it does not read. */
 function releaseHand(typeId) {
   if (DROPPABLE_BOMB_TYPES.has(typeId)) return [BOMB_HELD_STATE];
+  if (typeId === TURNIP_ITEM && turnipRelease()) return HELD_ITEM_STATES[TURNIP_ITEM];
   return typeId === BOBOMB_ITEM && ownBobomb() ? BOBOMB_HELD_STATES : null;
 }
 // A projectile that hits on the frame it's fired never shows in the replay's
@@ -1943,7 +1962,15 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         const holderWas = frames[j - 1]?.players?.[item.owner]?.post;
         const hurt = !!holderNow && !!holderWas && hitDamage(holderNow, holderWas) > 0;
         const at = game.sims.get(`players${item.owner}`)?.byFrame.get(hurt ? j - 1 : j);
-        if (at) (spawn.releases ??= []).push({ frame: j, holder: item.owner, moveId: at.moveId, instance: at.instance });
+        // A turnip knocked loose on the frame a Peach's pull ran out: her own Anim, which runs before the hits, ended
+        // the pull into Wait or Fall, so the knock copied that state's move, 1. Older main walk 3101: knocked at f7502
+        // with her pull at its last counter, 29 of 29, the turnip's instance naming a state the replay never shows; it
+        // landed at f7524, her field turning 13 to 1. Main walk 179 f1586 is the other knock at a pull's last counter
+        // in the I6 reader's census with the record native or grafted (.cache/debug/residue-pairs/I6/last-frame.txt).
+        // Only for a Peach whose Anim ran, unfrozen on the frame before; a turnip alone, the bombs' releases not
+        // measured against it.
+        const pullEnded = hurt && item.typeId === TURNIP_ITEM && at?.name === "Peach" && PEACH_PULL_STATES.includes(holderWas.actionStateId) && !((holderWas.hitlagRemaining ?? 0) > 0) && holderWas.actionStateCounter >= (getMoveAnimationLength("Peach", holderWas.actionStateId) ?? Infinity);
+        if (at) (spawn.releases ??= []).push({ frame: j, holder: item.owner, moveId: pullEnded ? 1 : at.moveId, instance: at.instance });
       }
     }
     game.simsThrough = j;

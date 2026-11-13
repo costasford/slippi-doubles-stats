@@ -427,6 +427,12 @@
 > item held in the hand on both listings, and a Kirby's copied needle not flying, are passed over by the projectile pick
 > (`SDS_NO_HELD_ITEM=1`, `SDS_NO_KIRBY_STILL_NEEDLE=1`); I3's two rows mended, 3 pushes the game made and their bookings
 > wrong to right, 2 answers right to right, every later hit read differently fitting the build alone.*
+>
+> *And a turnip knocked from the hand since (13 Nov 2026; 7a, "A turnip knocked from the hand carries the holder's move
+> — built"): a turnip dropped or knocked out of the hand carries the move its holder left it in, a throw the 1 that
+> pushes nothing, and one knocked loose as a Peach's pull runs out the 1 of the state the pull ended into
+> (`SDS_NO_TURNIP_RELEASE=1`); I6's two rows mended, one push and one booking wrong to right, 2 answers right to right;
+> and G1's last row moved to the probe's by-design line, the hit beside it a thrown turnip's, attack id 1.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21223,7 +21229,8 @@ table's residue, refreshed on e1dde7e — read".)*
       `firing()` lets a Fox's shot through behind him; all 7 rows mended, 26 bookings wrong to right and none wrong. 7a,
       "A Fox's Blaster shot reaches back on the frame it is made — built".)*
     - **I6, 2**: a turnip knocked from the hand, read as thrown (2e "A bomb staled by the move it last left the hand
-      in", built for the bombs).
+      in", built for the bombs). *(Built since, 13 Nov 2026, for a turnip, with a guard for one knocked loose as a
+      Peach's pull runs out; both rows mended. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - **C1, 1**, Ice Climbers, (b): Popo's pummel and Nana's jab on one frame, both pushed, the second-hit rule skipping a
     player already pushed (2e "Nana's own attack instance...", "Not read").
   - **A wrong move: none.** The census's three move changes read as other mechanisms.
@@ -21943,13 +21950,15 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     shooter frozen on his own shield landed nothing, his shot did — built".)*
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh. *(Mended since, 13 Nov 2026, both. 7a, "The pick's held items and a
     Kirby's still needle — built".)*
-  - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
+  - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh. *(Mended since, 13 Nov 2026, both. 7a, "A turnip knocked from the hand
+    carries the holder's move — built".)*
   - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
   - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
   - **R2, 2**: 2790 f1750 stale, 2790 f1756 stale. *(Mended since, 12 Nov 2026, both. 7a, "A holder's transfer beside a
     striker's hit is pushed — built".)*
   - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale.
-  - **G1, 1**: 2127 f3312 two hits unread.
+  - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
+    id 1, which the game refuses to push. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - **C1, 1**: s276 f4070 fresh.
   - **F2, 1**: 596 f7763 (by hand, an older game) fresh.
   - **S4, 1**: 2687 f3690 stale.
@@ -21957,7 +21966,10 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
 - *Read beside, not built.*
   - G1's last row, 2127 f3312, a Jigglypuff's move 15 for 18.06, is the one no-factor row of its 169 the grounded half
     did not mend. The probe now reads its victim's freeze as two hits with no share at the table's factor: two hits
-    unread, the second hit not named. Whether it is a grounded half at all is not read.
+    unread, the second hit not named. Whether it is a grounded half at all is not read. *(Read since, 13 Nov 2026: the
+    hit beside it is a thrown turnip's, attack id 1, which the game refuses to push; with turnip releases read the probe
+    prints the row on its by-design line, its sum exact by hand at the table's 0.97 plus the turnip's 6.4157 -- the I6
+    skeptic. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - S2's three: 2194 f1611 and 2214 f6190, too stale, are the two that S2's note says need two shot readings; 2381 f371,
     a Jigglypuff's 8.47 with no factor, is one of S2's "probe's own sums", which the probe's two-hit grading does not
     reach, the listing reading its victim's freeze as one hit's (`twoHit` false). *(Read since, 13 Nov 2026: 2381 f371
@@ -23186,11 +23198,13 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
     shooter frozen on his own shield landed nothing, his shot did — built".)*
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh. *(Mended since, 13 Nov 2026, both. 7a, "The pick's held items and a
     Kirby's still needle — built".)*
-  - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
+  - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh. *(Mended since, 13 Nov 2026, both. 7a, "A turnip knocked from the hand
+    carries the holder's move — built".)*
   - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
   - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
   - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale.
-  - **G1, 1**: 2127 f3312 two hits unread.
+  - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
+    id 1, which the game refuses to push. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - **C1, 1**: s276 f4070 fresh.
   - **F2, 1**: 596 f7763 (by hand, an older game) fresh.
   - **S4, 1**: 2687 f3690 stale.
@@ -23549,6 +23563,63 @@ switch alone, and netted apart, in `.cache/debug/pairs-build/` (`net-I3/`); veri
   repeat-two-hit reading) still ask kind 79 alone; a held Beam Sword or other common item is not read; and `deadItemOf`
   runs before the pick's owner filter, so a held item of any player beside a broken hit no longer counts as a sign there
   -- no trace moved by it over the skeptic's 214 native and 657 older Peach and Kirby games.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A turnip knocked from the hand carries the holder's move — built** (13 Nov 2026, the merge session's queue: "3. The
+pairs"). Read by the workflow wf_77e97286-de7, I6's reader and skeptic in `.cache/debug/residue-pairs/I6/` (`skeptic/`);
+built, traced and netted in `.cache/debug/pairs-build/` (`net-I6/`); verified by wf_7a9e1112-537.
+- *The rows*: main walk 2244 (label 20260629T223558), a Peach's float forward aerial (345, move 14), 15 at 0.85 at f601
+  where the table had 0.92, and 15 at 0.81 at f796 where it had 0.86. Their root, f144-145: knocked out of her float
+  forward aerial by a Marth's 9.00 at f144, she dropped the turnip she had pulled at f-27 (state 0 through f143, state 3
+  at f144); its replay instance (the item's `xDA8`, which `it_8027B070` copies from the holder's `x2088`) turned from
+  the pull's 29 to the aerial's 89 while her own read 101, the damage state's -- so the release's copy ran while she was
+  still in the aerial. At f145 the turnip landed on P0 for 1.7530, his instanceHitBy 89; her last victim `x2094` empty,
+  her field standing at 14 with her count at 1. The game pushed (14, the aerial's instance); the table booked a thrown
+  turnip, which pushes nothing. Newest first, the game's queue was [6, 14, 14] before f601 (0.85) and [2, 14, 6, 14, 14]
+  before f796 (0.81), the table's one 14 short (0.92, 0.86) -- the reader's f796 list paired newest-first moves with
+  oldest-first frames (the skeptic: f42 pushed 14, f621 pushed 2).
+- *What the game does* (doldecomp/melee 2f8eab8, read by the reader, held by the skeptic). Every release of an item from
+  the hand -- a throw, a drop, a knock -- runs `it_80273F34` -> `it_8027B070`, copying the holder's attack id and
+  instance into the item's `xD88` and `xD8C`; a knock reaches it through `Fighter_8006CDA4` -> `Item_8026ABD8` ->
+  `it_80274198` before the damage state is entered (the skeptic). `plStale_UpdateStaleMovesFromItem` pushes that pair,
+  never an attack id of 1. So `THROWN_ITEM_TYPES`' "carries the throw's move id, 1" holds of a throw alone.
+- *Built* (turnip-release, `SDS_NO_TURNIP_RELEASE=1`): `releaseHand` reads a turnip's hand states, 0 and 4, as the
+  bombs' are read, so the release block records each release with the holder's move -- on the frame before where he was
+  hurt on it -- and the pick's existing release reading pushes a drop's or a knock's pair, a throw's 1 pushing nothing.
+  And `pullEnded`: a turnip knocked loose on the frame a Peach's pull (352, 353) ran out -- the holder a Peach, her Anim
+  run, unfrozen on the frame before, her counter at its animation's length -- carries 1: her Anim ended the pull into
+  Wait or Fall (`ftPe_SpecialLw_Anim`, `ftPe_SpecialAirLw_Anim`) before the hits. Older main walk 3101 -- knocked at
+  f7502, her pull at 29 of 29 on f7501, the turnip's instance naming a state the replay never shows, landing at f7524,
+  her field turning 13 to 1 -- is the one release the reading would otherwise push wrongly over every Peach game (the
+  reader had the landing's frame for the knock's: the build's review, `verify/review-table/pull3101.txt`); main walk 179
+  f1586 is the reader's census's other knock at a pull's last frame (`last-frame.txt`). For a turnip alone: the reader's
+  wording, move 1 at any animation's end, would misread a Peach's 363, which ends into ItemParasolOpen (move 87), and a
+  holder frozen on the frame before (the skeptic), and the bombs' releases, which share the block, are not measured
+  against it.
+- *Netted*: over every four-player game turnip-release moved main 2244 alone, its f145 booking wrong to right by the
+  record and its push the game's, and nothing else -- 3101 did not move (`tr/`, `one-SDS_NO_TURNIP_RELEASE.txt`).
+  Re-scored off against on: 2 answers by the native record, f601 and f796, right to right with the same player, to exact
+  damage; the probe, 103 hits, the two rows mended; 183 scored punish and combo entries, all right both sides, and 14
+  KOs, unchanged (`net-I6/`). And G1's row, main walk 2127 f3312: with turnip releases read, the probe reads the hit
+  beside it as a thrown turnip's, attack id 1, which the game refuses to push, and prints the row on its by-design line
+  -- moved from "two hits unread"; its sum is exact by hand at the table's 0.97 plus the turnip's 6.4157 (the skeptic),
+  and the probe, with no plain figure for a turnip, does not sum it (`g1-2127-off.txt`, `g1-2127-on.txt`).
+- *Verified*: (wf_7a9e1112-537, `verify/grade-i6w1/`, the switch off against on with the others on). The push is a
+  landing the game made -- f145, the turnip's 1.7530 on P0, his instanceHitBy the aerial's -- and both later hits whose
+  factor differs fit the build's alone, f601 at 0.85 and f796 at 0.81; the other 66 credited hits read the same factor
+  both ways, the queues the same from f1517, and her two later thrown turnips (f5786, f5887) carry the throw's 1 and
+  push nothing either way. The review (`verify/review-table/`) found no misfire; its fixes are in: `pullEnded` asks that
+  the holder is a Peach (states 352 and 353 are every character's own specials, and any fighter can hold a turnip; the
+  trace could not catch the misfire, a thrown turnip and a move-1 release pushing nothing alike), the knock's frame and
+  the landing's told apart (3101 knocked at f7502 and landing at f7524, her pull at 29 of 29 on f7501;
+  `verify/review-table/pull3101.txt`), and the release block's "not read" note marked for a Peach's pull.
+- *Not built, read beside*: the bombs' release block has the blind spot `pullEnded` closes for a turnip -- a hurt holder
+  whose own Anim ended his state before the hits (2e, "Not read") -- unmeasured; 16 hurt turnip releases copy a state
+  the replay never shows, their move unknown and none of them a landing the build pushes differently; a turnip knocked
+  out of an attack, picked up and thrown again would, by the call order, have its face staled by the knock's move (its
+  thrown callback's `it_80272460` ahead of the throw's copy; inferred, not found); and the census's `census-all.json`
+  columns for games with no native record compare instance ids those games do not carry, and are not data (the skeptic).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
