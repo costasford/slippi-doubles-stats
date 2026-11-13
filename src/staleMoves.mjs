@@ -991,6 +991,12 @@ const smashRange = () => process.env.SDS_NO_SMASH_RANGE !== "1";
 // A shot as the second of two hits on one fighter on one frame (where the table pushes, below). SDS_NO_STALE_SECOND_SHOT=1
 // turns it off.
 const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
+// unwritten-shot and bounced-needle-shot (13 Nov 2026; OUTSTANDING.md 7a, "S2's last roots: a shot the field could not
+// name, and a needle that bounced off its landing -- built"; SDS_NO_UNWRITTEN_SHOT=1 and SDS_NO_BOUNCED_NEEDLE_SHOT=1
+// turn them off): the second-shot block below, keyed by any move of the shooter's where his field could not name the
+// shot, and admitting a needle that bounced off its landing and stays listed. Read there.
+const unwrittenShot = () => process.env.SDS_NO_UNWRITTEN_SHOT !== "1";
+const bouncedNeedleShot = () => process.env.SDS_NO_BOUNCED_NEEDLE_SHOT !== "1";
 // The second of two hits landed by an attacker hurt on the same frame (on by default; SDS_NO_STALE_UNCREDITED_PUSH=1
 // turns it off). The second-hit push below asks for an attacker frozen fresh and unhurt, the only freeze a landing of
 // theirs shows; an attacker hurt on the frame freezes for the hit on them whether or not they landed, so a landing of
@@ -3556,18 +3562,59 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       book();
       // A shot of `a`'s of this move, gone on the frame beside a fighter hurt whom the record credits to somebody else: the
       // first such in the frame before's items, with its spawn record, or null (read by the shot rule below, and by
-      // hurtLanded).
-      const shotGoneBeside = (a, moveId) => {
+      // hurtLanded). Asked by the shot rule alone: `anyMove`, the one gone shot of any move of his that could have been
+      // the second hit on a victim frozen as by two hits (unwritten-shot); and `bounced`, where none is gone, a needle
+      // of his that bounced off its landing (bounced-needle-shot) -- both read at the shot rule.
+      const shotGoneBeside = (a, moveId, { anyMove = false, bounced = false } = {}) => {
+        const hurtBy = (v) => {
+          const now = frame.players[v]?.post;
+          const was = prev.players[v]?.post;
+          return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a ? was : null;
+        };
+        if (anyMove) {
+          // As twoHitBeside reads its victims at the shot site: hurt, credited to somebody else, frozen afresh as by
+          // two hits, her own record unwritten; and his shots as its goneLive reads them -- not leaving on its timer,
+          // a needle flying -- made by him (a Nana's shot writes her own call, ftColl_8007646C's itGetOwner), of a
+          // move above 1. Only where one (move, instance) pair is left: the review of the build (workflow
+          // wf_669c6699-0ee) found the first gone item beside anybody hurt need not be the one the freeze saw.
+          const twoHit = game.playerIndices
+            .map((v) => {
+              const was = hurtBy(v);
+              const now = frame.players[v]?.post;
+              if (!was) return null;
+              const fresh = (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining);
+              const landedToo = now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount;
+              return fresh && !landedToo && frozenAsTwo(hitDamage(now, was), now.hitlagRemaining, !!now.crouchedAtHit) ? was : null;
+            })
+            .filter(Boolean);
+          const found = new Map();
+          for (const item of prev.items ?? []) {
+            if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) continue;
+            if ((item.expirationTimer != null && item.expirationTimer <= LASER_EXPIRY_THRESHOLD) || (item.typeId === SHEIK_NEEDLE_ITEM && item.state !== NEEDLE_FLYING_STATE)) continue;
+            const spawn = game.spawns.get(item.spawnId);
+            if (!spawn || spawn.thrown || spawn.nana || !(spawn.moveId > 1)) continue;
+            if (twoHit.some((was) => Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= VANISHED_PROJECTILE_RADIUS)) found.set(`${spawn.moveId}/${spawn.instance}`, { item, spawn });
+          }
+          return found.size === 1 ? [...found.values()][0] : null;
+        }
         for (const item of prev.items ?? []) {
           if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) continue;
           const spawn = game.spawns.get(item.spawnId);
           if (!spawn || spawn.thrown || spawn.moveId !== moveId) continue;
           const beside = game.playerIndices.some((v) => {
-            const now = frame.players[v]?.post;
-            const was = prev.players[v]?.post;
-            return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a && Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= VANISHED_PROJECTILE_RADIUS;
+            const was = hurtBy(v);
+            return !!was && Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= VANISHED_PROJECTILE_RADIUS;
           });
           if (beside) return { item, spawn };
+        }
+        if (!bounced) return null;
+        for (const item of prev.items ?? []) {
+          if (item?.owner !== a || item.typeId !== SHEIK_NEEDLE_ITEM || item.state !== NEEDLE_FLYING_STATE) continue;
+          const after = nowItems.get(item.spawnId);
+          if (after?.state !== NEEDLE_BOUNCED_STATE) continue;
+          const spawn = game.spawns.get(item.spawnId);
+          if (!spawn || spawn.thrown || spawn.moveId !== moveId) continue;
+          if (game.playerIndices.some((v) => itemBoxReached(item, after, hurtBy(v)))) return { item, spawn, bounced: true };
         }
         return null;
       };
@@ -4069,11 +4116,44 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (!callShows(ap, aw, ap?.lastAttackLanded, "shot", () => twoHitBeside(a, "shot"))) continue;
           // A shooter frozen afresh may have landed the move themselves.
           if ((ap.hitlagRemaining ?? 0) > 0 && !((aw.hitlagRemaining ?? 0) > 0 && ap.hitlagRemaining < aw.hitlagRemaining)) continue;
-          const shot = shotGoneBeside(a, ap.lastAttackLanded);
+          // The call written (his field turned, or his count changed) or read off the victim's two-hit freeze alone,
+          // both standing (callShows' last route). A shot landing with its shooter's last victim x2094 another fighter
+          // writes nothing (ftColl_800763C0), so there his field's move says nothing of the shot's, and the item's own
+          // pair is pushed whatever it says (plStale_UpdateStaleMovesFromItem, reached through ftColl_80078998 on
+          // every item landing, reads neither x2094 nor the field; pl/plstale.c and ft/ftcoll.c, doldecomp 2f8eab8).
+          // unwritten-shot: where both stand and his count is not 1, and no gone shot of the field's move is beside,
+          // the one gone shot of any move of his that could have been the second hit (shotGoneBeside's `anyMove`).
+          // With x2094 empty the landing writes (id, 1), so a count other than 1 standing says x2094 named another
+          // fighter; a count of 1 may be (M, 1) over (M, 1), and keeps the field's key alone. Main walk 2194 f1380: a
+          // Fox's laser, 3 at 1.00, and a Jigglypuff's late forward aerial, 7 at 0.92, took a Marth together, 9.44,
+          // freezing 5 as two hits do; his field stood at 15, count 0, his x2094 his back aerial's victim of f1321, in
+          // hitstun through f1381 -- and the block, keyed by 15, found no shot of 15, so his next dash attack was
+          // staled a push too stale at f1611 (0.94 where the game's was 0.95; OUTSTANDING.md 7a, "S2's last roots ...
+          // -- built"). A shot reflected after it was listed keeps its maker's attack id and instance (Item_80269F14,
+          // it/item.c), which the game pushes into the reflector's queue, so no guard is kept for one. Not extended to
+          // a field of 1, which callShows does not read, nor of 0, which says he landed nothing since his reset
+          // (Fighter_UnkInitReset_80067C98 nulls x2094 with it). Through callShows, so SDS_NO_REPEAT_LANDED=1 and
+          // SDS_NO_REPEAT_TWO_HIT=1 turn it off with its route.
+          const written = aw.lastAttackLanded !== ap.lastAttackLanded || (ap.currentComboCount ?? 0) !== (aw.currentComboCount ?? 0);
+          const anyMove = unwrittenShot() && !written && (ap.currentComboCount ?? 0) !== 1;
+          // bounced-needle-shot: a Sheik's needle bounces off one landing in three and stays listed, its state flying
+          // to NEEDLE_BOUNCED_STATE, its timer reset (it_2725_Logic109_DmgDealt, it/kinds/itseakneedlethrown.c,
+          // doldecomp 2f8eab8) -- and the landing pushed through ftColl_80078998 whatever the needle did after. Asked
+          // where no gone shot is beside, only on a written call, and only where the needle's own box, swept over the
+          // frame, reached the hurt fighter (itemBoxReached): a stage hit bounces it to state 4 two times in five
+          // (itSeakneedlethrown_UnkMotion0_Coll), and so do a clank, a shield, and a hit on a fighter who is
+          // invincible, which pushes nothing (its damage-dealt mark is set before ftColl_80077C60's invincibility
+          // test). The written call stands for SDS_NO_REPEAT_LANDED: with it set, a call shown by the count alone is
+          // no call, and 14 of the 22 fires over every four-player game go with it, main walk 2214 f5489 among them
+          // (the review, wf_669c6699-0ee). Main walk 2214 f5489: a Sheik's needle, 3 at 0.83, halved on a Pikachu
+          // held by its teammate Ganondorf's Dark Dive, beside the dive's 1 at 0.91, 2.155, credited to the dive; the
+          // Sheik's count went 2 to 1 at 18 and the needle bounced, so nothing was pushed for her and her up aerial at
+          // f6190 read 0.98 where the game's was 0.99.
+          const shot = shotGoneBeside(a, ap.lastAttackLanded, { bounced: bouncedNeedleShot() && written }) ?? (anyMove ? shotGoneBeside(a, ap.lastAttackLanded, { anyMove }) : null);
           if (!shot) continue;
           const { item, spawn } = shot;
           pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}` });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${anyMove && spawn.moveId !== ap.lastAttackLanded ? `, unwritten (his field ${ap.lastAttackLanded}, count ${ap.currentComboCount ?? 0})` : ""}${shot.bounced ? ", a needle bounced off its landing" : ""}` });
         }
       }
     }

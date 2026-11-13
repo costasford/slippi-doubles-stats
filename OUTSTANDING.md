@@ -409,6 +409,13 @@
 > e1d — measured"): arm e1d on e1dde7e, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
 > right to right with the same player, every one a build's own -- 416 in the builds' traced moved games and 4 V1's
 > Kirby re-score, confirmed by its switch alone.*
+>
+> *And S2's last roots since (13 Nov 2026; 7a, "S2's last roots: a shot the field could not name, and a needle that
+> bounced off its landing — built"): the second-shot block takes, where the shooter's field could not name his shot, the
+> one shot of any move of his that could have been the second hit (`SDS_NO_UNWRITTEN_SHOT=1`), and a Sheik's needle that
+> bounced off its landing and stays listed (`SDS_NO_BOUNCED_NEEDLE_SHOT=1`); S2's 2194 f1611 and 2214 f6190 mended, 23
+> fires over every four-player game, each a landing that happened, 16 answers right to right and 16 later hits fitting
+> the build's factor alone; 2381 f371 read as two hits whose second push no hit reads, not built.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21135,7 +21142,9 @@ table's residue, refreshed on e1dde7e — read".)*
     victim beside each frozen as by two hits; 14 rows are theirs, 2194 f1611 and 2214 f6190 need two shot readings, and
     2194 f1380, 2381 f371 and 2817 f10100 are the probe's own sums, P3's shape. 7a, "A repeat's call read off the combo
     count — built".)* *(Built since for the eight roots, 12 Nov 2026: their 14 rows mended, and 2771's five; 7a, "S2's
-    roots read by the victim's two-hit freeze — built".)*
+    roots read by the victim's two-hit freeze — built".)* *(2381 f371 is S2 proper since, 13 Nov 2026, not the probe's
+    sum: a laser's push the table misses, which no hit reads; and 2194 f1611 and 2214 f6190 built. 7a, "S2's last roots:
+    a shot the field could not name, and a needle that bounced off its landing — built".)*
   - **R1, 6**, a push missed, (c): a throw's release on the frame another fighter's hit lands on the thrown fighter. The
     release pushes under the thrower, whose field turns to the throw; the record names the other hit, and `throwRelease`
     reads a release only for `lastHitBy`'s attacker. Among them is the second set's walk 104 f6087, the probe fix's new
@@ -21639,8 +21648,11 @@ freeze's own figure, the combo count's step").
   narrowed by two mechanisms, the default: 7a, "S2's roots read by the victim's two-hit freeze — built".)*
 - *Not reached by either, read and not built*: 2194 f1611, a laser's push where the Fox's field could not write (x2094
   held P0, in hitstun) and the shot block keys its search by the field's move, 15, not the laser's 18; 2214 f6190, a
-  needle that landed and stays listed, state 0 to 4, which `shotGoneBeside`'s present test passes over; 2194 f1380, 2381
-  f371 and 2817 f10100, the probe's own sums of two hits (P3's shape), which no push can mend.
+  needle that landed and stays listed, state 0 to 4, which `shotGoneBeside`'s present test passes over; 2194 f1380,
+  ~~2381 f371~~ and 2817 f10100, the probe's own sums of two hits (P3's shape), which no push can mend. *(2381 f371 is
+  not one: two hits, a Fox's laser's push the table misses, which a push mends -- forced in scratch -- so "no push can
+  mend" held for it only until the probe read the table's own pushes; and 2194 f1611 and 2214 f6190 built since, 13 Nov
+  2026. 7a, "S2's last roots: a shot the field could not name, and a needle that bounced off its landing — built".)*
 - *Kept*: the game's reading, every moved answer right and every graded later hit fitting it.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
@@ -21906,7 +21918,9 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     four. 7a, "A second landing of one attacker on one victim, under another key, is pushed — built".)*
   - **V1, 4**: 2252 f4478 stale, 2351 f4076 stale, 2351 f4255 stale, 2351 f4438 stale. *(Mended since, 13 Nov 2026, all
     four. 7a, "A 0-damage hitbox's landing pushes — built".)*
-  - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor.
+  - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor. *(Since, 13 Nov 2026: 2194 f1611 and 2214 f6190
+    mended, 2381 f371 read and not built. 7a, "S2's last roots: a shot the field could not name, and a needle that
+    bounced off its landing — built".)*
   - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale.
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
@@ -21926,7 +21940,10 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     unread, the second hit not named. Whether it is a grounded half at all is not read.
   - S2's three: 2194 f1611 and 2214 f6190, too stale, are the two that S2's note says need two shot readings; 2381 f371,
     a Jigglypuff's 8.47 with no factor, is one of S2's "probe's own sums", which the probe's two-hit grading does not
-    reach, the listing reading its victim's freeze as one hit's (`twoHit` false).
+    reach, the listing reading its victim's freeze as one hit's (`twoHit` false). *(Read since, 13 Nov 2026: 2381 f371
+    is not the probe's -- two hits, a Jigglypuff's 7 at 0.91 and a Fox's laser's 3 at 0.70, the laser's push missed by
+    the table and read by no hit, not built; the other two built. 7a, "S2's last roots: a shot the field could not name,
+    and a needle that bounced off its landing — built".)*
   - P3's ten: the eight whose freeze cannot say the hit was two, and second-set 95 f11344 and 147 f1774, two hits unread
     (the item above). *(Read since, 13 Nov 2026: the table right on all ten -- four by the probe's named sums, two by
     its information-only sums, and 2017 f8840, s145 f5034, s147 f1774 and s165 f962 by the P3 readers' arithmetic, each
@@ -23142,7 +23159,9 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
 - *What is left, row by row* (as the probe reads each now; each family's reading at 6498afa, 7a, "The stale table's own
   residue, classified — read, not built", and be6dc64's notes, "The stale table's residue, refreshed on fc3f94c — read",
   hold):
-  - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor.
+  - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor. *(Since, 13 Nov 2026: 2194 f1611 and 2214 f6190
+    mended, 2381 f371 read and not built. 7a, "S2's last roots: a shot the field could not name, and a needle that
+    bounced off its landing — built".)*
   - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale.
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
@@ -23186,6 +23205,138 @@ follow-up and early exit (64e0adf, 5e7490f), P3 (19190b1) and S3's follow-up (a8
   re-scored Kirby games -- `.cache/debug/v1-zero/changed-main.txt`, the trace's own 88 kept as `changed-main-trace.txt`,
   `CHANGED-README.txt` -- so the next arm's union holds them; with it the check gives 0 outside, 209 main games in the
   union.)*
+
+**S2's last roots: a shot the field could not name, and a needle that bounced off its landing — built** (13 Nov 2026,
+the merge session's queue: "Next, the residue: 21 rows in 12 families. Work it family by family, largest first: 1. S2
+(2194 f1611, 2214 f6190, 2381 f371)"; and its word on the third: "'one hit, two hits, or a limit' is the right question;
+settle it by the freeze before reaching for a factor"). Read by the workflow wf_b758ed04-a07, a reader and a skeptic on
+each row, their scripts and outputs in `.cache/debug/residue-s2/<row>/` (each skeptic's in its `skeptic/`); the build,
+its net and its verification (the workflow wf_669c6699-0ee, four graders and a reviewer) in `.cache/debug/s2-build/`
+(`verify/`).
+- *What the game does* (doldecomp/melee 2f8eab8, read in code by the readers and held by the skeptics and the reviewer).
+  An item's landing on a fighter, credited or not, reaches `ftColl_80078998` in `ftColl_80077C60`'s non-tip branch, past
+  its invincibility test; it pushes the item's own pair -- the attack id `xD88` and instance `xD8C` it took from its
+  maker as it was made (`it_8027B070`) -- into its owner's queue (`plStale_UpdateStaleMovesFromItem`, which refuses only
+  attack id 1, a pair the queue holds and its owner as its victim, and reads neither `x2094` nor the field), and then
+  writes the owner's call (`ftColl_800763C0`), which writes nothing where his last victim `x2094` is another fighter. A
+  shot reflected after it was listed keeps its maker's pair (`Item_80269F14`, it/item.c), which the game pushes into the
+  reflector's queue; `it_8027236C`'s attack id 1 is a struck item changing hands (a metal box, a barrel, the shells),
+  not a reflection (the 2194 skeptic, correcting its reader). A Sheik's needle bounces off one landing in three, its
+  state 0 to 4 and its timer back to 120, and stays listed (`it_2725_Logic109_DmgDealt`, the same body in its Clanked,
+  DmgReceived and HitShield callbacks); a stage hit bounces it to 4 two times in five, and sticks it in state 2 on the
+  other three (`itSeakneedlethrown_UnkMotion0_Coll`), its x velocity set to the line's own speed by `mpGetSpeed`
+  (`itSeakNeedleThrown_CheckGroundHit`), 0 on a still line -- so the replay's velocity cannot tell the two bounces apart
+  (the 2214 skeptic; the reviewer placed the split); and a hit on a fighter who is invincible bounces it too, its
+  damage-dealt mark set before the invincibility test, with no push and no call (the reviewer, read in code, not seen).
+- *2194 f1611* (label 20260627T141809), a Fox's dash attack on a Marth, 5 at 0.95 where the table had 0.94. Its root is
+  f1380: his laser (made f1375, move 18), 3 at 1.00, and a Jigglypuff's late forward aerial, 7 at 0.92, took the Marth
+  together, 9.44 in float32, freezing 5 -- one hit of 9 freezes 6 -- credited to the aerial. His field stood at 15 and
+  his count at 0: f1281's up throw set his `x2094` to P0 (55, count 1), f1321's back aerial on P0 zeroed the count (15,
+  0, the branch where `x2094` is the fighter hit), and P0's hitstun bit stood on every frame f1281-f1381, so
+  `ftColl_800764DC` never cleared it -- the laser's call wrote nothing. The second-shot block admitted the call off the
+  victim's two-hit freeze (`twoHitBeside`) and then searched for a gone shot by the field's move, 15; the laser is 18.
+  One push short, his dash attack's 6 sat fourth newest (0.94) where the game had it fifth (0.95). Three splits of the
+  9.44 are float-exact (7 at 0.92 and 3 at 1.00, 7 at 0.95 and 3 at 0.93, 7 at 0.98 and 3 at 0.86); the table's own
+  factors give the first, and f1611 pins it, either of the others needing pushes that would make f1611 fresher (the
+  skeptic).
+- *2214 f6190* (label 20260629T195251), a Sheik's up aerial on a Pikachu, 12 at 0.99 where the table had 0.98. Its root
+  is f5489: her needle (made f5470, move 18), 3 at 0.83, halved on the Pikachu, held (CaptureCaptain) by its teammate
+  Ganondorf's Dark Dive, beside the dive's electric 1 at 0.91, 2.155, credited to the dive; her count went 2 to 1 at 18
+  (a call with `x2094` empty), and the needle turned 0 to 4, its timer 12 to 120 -- it bounced and stayed listed, so the
+  block, which reads only a shot gone from the list, found nothing. The dive's 0.91 is fixed by its own later hits on
+  the Pikachu, f5496 and f5502, 0.910004 each; the sum alone fits a dive at 1.00 beside a needle at 0.77 too (the
+  skeptic). Three later readings place the missing 18 between f5278 and f5633 -- f6190's 12 at 0.99, f6630's back aerial
+  10 at 0.99, and the three needles of f6462-f6464, 3 at 0.82 each where the table gave 0.87 -- and f5489 is her only
+  unexplained call in that span. Unexplained beside it: the needle did not stand still after its bounce, where 1,200 of
+  1,213 record-credited needle landings that turned 0 to 4 over the native-record Sheik games stood still 3 frames or
+  more (the 2214 grader, `verify/g4/needle-freeze*.txt`; its guess, unchecked, the dive's box striking the needle too).
+- *2381 f371* (label 20260712T171825), a Ganondorf hurt 8.47, credited to a Jigglypuff's forward aerial at counter 17,
+  no single factor. One hit, two hits or a limit, settled as the merge session asked, the freeze first: he froze 5,
+  uncrouched (`crouchedAtHit` false), the credited hit not electric, and 5 is what one hit of whole damage 6, 7 or 8
+  gives -- so the freeze is silent between one hit of 8.47 and two whose largest is 6. The damage is not: her late
+  window's figure is 7, and no figure of the state's (7, 10, 12) gives 8.47 at any factor a queue can make; a Fox's
+  laser of P1's (made f363, move 18), listed 12.8 from the Ganondorf's feet at f370, is gone at f371 with 27 left on its
+  timer, and nobody else is hurt. 7 at her 0.91 and 3 at his 0.70 sum in float32 to 8.4699993, and his percent plus that
+  sum is 34.75999450683594, the post bit for bit (added one at a time it matches with the aerial first and not with the
+  laser first, so the frame does not show the game's order; `ftColl_80077C60` sums the frame's hits into `x1838` first
+  -- the skeptic and the reviewer, `verify/adv/f371.txt`). Two hits, both at the table's factors: not a limit. The game
+  pushed the laser's pair, fresh -- his Blaster use took a new instance at f354, entered from JumpF
+  (`Fighter_ChangeMotionState` to `ft_800890D0`; the skeptic, correcting the reader's `ft_800892A0`, which runs only on
+  a Loop re-entry); his call wrote (18, 1) over (18, 1), `x2094` empty after the f348 laser on a fighter it left out of
+  hitstun, so nothing shows; and the victim's freeze is one hit's, so no route of `callShows` admits it. The table
+  misses the push. It moves his move 18's factor over f372-f1024 alone, when he fired nothing: every later hit of his
+  reads the same factor both ways (`main-2381-f371/with-push.txt`). *Read, not built*: the only sign of the landing the
+  table could read is the damage split -- the credited hit's figure at the table's factor beside the shot's at its own
+  -- and a shot's figure lives in the resolver (`PROJECTILE_DAMAGES`, read by `plainItemFigures`), not the table. The
+  reader's census of every site the block refuses for its call test alone, over every native-record four-player game
+  (164 sites in 144 games, `main-2381-f371/census/`), found the sum at this one alone; pushing every live shot of the
+  field's move gone beside, unnarrowed, mends this row and breaks two (main 2410 f8935, 2801 f8006); and two of its
+  seven sites with a live shot of a fresh pair are a Sheik's needles in her hand (item 80), which leave the list
+  unthrown or thrown, not landed (the skeptic). It stays on the probe's miss list for what it is, a push the table
+  misses that no hit reads.
+- *Built*, both in the second-shot block (`staleSecondShot`) and nowhere else -- `hurtLanded` and `shotOrState` call
+  `shotGoneBeside` as they did (the reviewer):
+  - unwritten-shot (`SDS_NO_UNWRITTEN_SHOT=1` turns it off): where `callShows` admitted the call by its last route --
+    his field and count both standing, a victim beside frozen as by two hits -- his count is not 1, and no gone shot of
+    the field's move is beside, the one gone shot of any move of his that could have been the second hit
+    (`shotGoneBeside`'s `anyMove`): not leaving on its timer, a needle flying, made by him and not a Nana (her shot
+    writes her own call, `ftColl_8007646C`'s `itGetOwner`), its move above 1, within 60 of a fighter hurt, credited to
+    somebody else, frozen afresh as by two hits with her own record unwritten -- and only where one (move, instance)
+    pair is left. With `x2094` empty a landing writes (id, 1), so a count other than 1 standing says `x2094` named
+    another fighter, where the field says nothing of the shot; a count of 1 can be (M, 1) over (M, 1), and keeps the
+    field's key alone. Through `callShows`, so `SDS_NO_REPEAT_LANDED=1` and `SDS_NO_REPEAT_TWO_HIT=1` turn it off with
+    the route (the 2194 skeptic's ablation leak in the reader's tree, closed; the reviewer measured both). No guard for
+    a shot that changed hands (a reflected shot keeps its maker's pair). Not on a field of 0, which says he landed
+    nothing since his reset (`Fighter_UnkInitReset_80067C98` nulls `x2094` with it; the skeptic), nor of 1, which
+    `callShows` does not read. *As first built it took the first gone item of any move beside anybody hurt; the reviewer
+    found that item need not be the one the freeze saw, nor one that could have landed, and the narrowing above is its
+    fix -- the one fire, 2194 f1380, stands under it.*
+  - bounced-needle-shot (`SDS_NO_BOUNCED_NEEDLE_SHOT=1`): where no gone shot is beside and the call was written (his
+    field turned or his count changed), a Sheik's needle of his of the move, flying on the frame before and in
+    `NEEDLE_BOUNCED_STATE` on the frame, whose own box swept over the frame (`itemBoxReached`, the pick's needle band)
+    reached a fighter hurt whom the record credits to somebody else (`shotGoneBeside`'s `bounced`). Gone shots first, so
+    a stage-bounced needle never stands in for one that vanished; the box, not the 60 of the gone path, because a stage,
+    a clank, a shield or an invincible fighter bounces a needle too (the skeptic); a written call alone, because the
+    two-hit route asks no item of his to have landed. The box reaches inside the victim's reach at every one of the 22
+    fires, by 1.75 (main 1801 f5331) to 10.78 (`verify/adv/fires.txt`). A call shown by the count alone is no call under
+    `SDS_NO_REPEAT_LANDED=1`, so 14 of the 22 fires, main 2214 f5489 among them, go with that switch too (the reviewer,
+    `verify/adv/ablate.txt`).
+  - Both trace as before, the `second` field the probe reads unchanged, the note naming the route.
+- *Netted* (`.cache/debug/s2-build/`, on 0b7d5e1, the build kept in a scratch tree, `tree/`, while the I4 read loaded
+  the worktree's `src`; both switches off against on). The trace over every four-player game of both collections
+  (`trace.mjs`, `tr/`, `second.txt`; on the build as first built, whose unwritten-shot fires the narrowed one's are a
+  part of, re-traced at 2194): 23 fires -- unwritten-shot once, main 2194 f1380; bounced-needle-shot 22 times, 13 of
+  them a pair the queue held, which `push()` refuses as `plStale` does (second-set 325 f6063 among them) -- 10 tables
+  moved, all of the main collection (2194, 2214, 2578, 2702 native; 865, 1106, 3229, 3788, 4530, 4847 older), no booking
+  (the block books to nobody). The moved games' answers re-scored off and on (`rescore-tree.sh`, `rs/`): 16 moved, every
+  one right to right with the same player, each to exact damage -- by the native record 10 (2194 f1611, f1648, f1901,
+  f2611 and f2747; 2214 f6190, f6462, f6463, f6464 and f6630), against the sidecars 3 (4530 f4472; 4847 f6184 and f6742)
+  and against `lastHitBy` the same 3; off the gate, 48 hits, none. The probe (the committed probe's listing copy,
+  `psm-tree.mjs`) off and on over the four native ones, 376 hits: 2194 f1611 and 2214 f6190 mended, 2194 f1380 graded
+  two hits named by the table's push where the freeze had graded it before; nothing else (`psm-net.txt`). The entries
+  and KOs (`final-net-tree.mjs`, `net/`): 1,786 punish and 1,786 combo entries and 137 KOs, each the same both sides.
+- *Verified* (wf_669c6699-0ee, `verify/g1`-`g4`: each fire's landing read off its frame, and every later hit whose
+  factor differs between the two tables graded against its damage; the truth the native record, or the sidecar grafted
+  after both tables were built). Every one of the 23 fires is a landing that happened: the victim's damage the credited
+  hit's figure at the table's factor plus the shot's at its spawn factor, bit for bit in float32, no single figure
+  giving it, the shooter's call or the victim's freeze agreeing. The 13 refused leave both tables identical on every
+  frame of their games; 865, 2578, 2702, 3229 and 3788 are re-timings -- the switched-off table pushes the same pair 3
+  to 9 frames later off another needle of the same throw, and the game, as the build, refuses that one -- with no hit of
+  the shooter's read in between; 1106 is a new push no later hit reads before the Sheik's stock ends; and in 2194, 2214,
+  4530 and 4847, 16 later hits read differently and every one fits the build's factor alone, none the old one's: 2194
+  f1611, f1648, f1901, f2611, f2718 and f2747; 2214 f6190, f6462-f6464 and f6630; 4530 f4441 and f4472 (a pummel on two
+  victims); 4847 f6184 and f6742.
+- *Not built, read beside*:
+  - `twoHitBeside`'s gone set at the shot site passing over a bounced needle -- a landing whose call writes (18, 1) over
+    (18, 1) beside a victim credited to another, its needle bounced, stays missed (main 2214 f5427 has that shape,
+    credited to her, so pushed);
+  - the gone path admitting a needle stuck, or a laser leaving on its timer, which `goneLive` refuses (the two readers
+    disagree; a stuck needle leaving beside the victim is taken ahead of a bounced one that landed; not changed here,
+    nothing measured);
+  - a needle landing on a Nana, which `shotGoneBeside` does not look for (it reads the players slots alone);
+  - two needles of different throws turning 0 to 4 on one frame, taken in list order (not met).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
