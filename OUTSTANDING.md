@@ -379,7 +379,9 @@
 > a Sing, Peach's and Kirby's down throws' 0, Samus's up throw's -- pushes as a damaging one does, read ahead of the
 > fast path by its call or its launch's credit (`SDS_NO_ZERO_DAMAGE_LANDING=1`), and an attacker sung to sleep as his
 > own hit lands pushed at his swing (`SDS_NO_STALE_SUNG_ATTACKER=1`); V1's 4 rows mended, 89 tables moved and 7 bookings
-> wrong to right, every moved answer right -- 10 of them Kirby's down throw's 1 on the fighter he held.*
+> wrong to right, every moved answer right -- ~~10~~ *11* of them Kirby's down throw's 1 on the fighter he held *(the 10
+> by the native record and older walk 4825 f7683 by its sidecar: the merge session's review of 43d6901, R3)*; and the 92
+> Peach and Samus games the trace could not see re-scored since, no answer, entry or KO moving.*
 >
 > *And a second landing of one attacker since (13 Nov 2026; 7a, "A second landing of one attacker on one victim, under
 > another key, is pushed — built"): where the victim's freeze says two hits and the attacker's call shows the second, as
@@ -18099,11 +18101,12 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   `semver` at `web/src/shims/semver-memo.js`, which keeps each answer by its two strings: 23.0 s on average against
   26.9 s without it, three runs each way (`time-memo.txt`), the worker bundle 16 kB smaller (semver's other functions
   dropped), and `web/scripts/check-build.mjs` passes on every fixture.*
-  *And the stale table's walk since (9 Nov 2026; `.cache/debug/stale-speed/`), a speed pass in `src/staleMoves.mjs`
-  that changes no answer. A frame on which no fighter took damage, most of a game, is passed over before anything is
-  built for it (`hurtOn`), since every push, booking, trace and resolver call there needs a fighter hurt. Each fighter's
-  entry a frame is kept in an array from the game's first frame, not a Map (`FrameRows`), and one entry object serves a
-  run of frames alike. Each player's two slots are made once (`slotsFor`).
+  *And the stale table's walk since (9 Nov 2026; `.cache/debug/stale-speed/`), a speed pass in `src/staleMoves.mjs` that
+  changes no answer. A frame on which no fighter took damage, most of a game, is passed over before anything is built
+  for it (`hurtOn`), since every push, booking, trace and resolver call there needs a fighter hurt *(but a 0 box's
+  landing, 13 Nov 2026: 7a, "A 0-damage hitbox's landing pushes — built", read ahead of the fast path; R2)*. Each
+  fighter's entry a frame is kept in an array from the game's first frame, not a Map (`FrameRows`), and one entry object
+  serves a run of frames alike. Each player's two slots are made once (`slotsFor`).
   - *The time.* The table's whole build over eight native-record doubles games of the main set, on their cached frames,
     seven runs alternating (`time-table.mjs`, `time-table.txt`): a median 546 ms before, 218 ms after. The page's built
     worker over the ten games `time-worker.mjs` takes, four runs each way alternating on a quiet machine
@@ -22636,7 +22639,11 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   victim's record. Nobody freezes: a launched fighter's hitlag is the frame's largest whole damage (`x183C_applied`), 0,
   and the lander's own branch (`x1914`) sits in the same else-if chain and is not reached for a fighter launched that
   frame, an unhurt lander's `x1914` being 0 anyway (`Fighter_procCollResolve`). So a 0 box lands as a damaging one does,
-  on a frame nobody is hurt on. A tip of one pushes nothing and its half is 0 (read in code, not seen).
+  on a frame nobody is hurt on. A tip of one pushes nothing and its half is 0 (read in code, not seen) *-- alone: beside
+  another tip of half 1 or more on the same victim and frame, the 0 tip can win the tip log's credit by its larger
+  knockback (`ftColl_8007AB80` to `ftColl_8007A06C`), and as that tip's freeze runs out `ftColl_8007BE3C` to
+  `ftColl_8007891C` pushes the 0 box's owner; read in code, not seen, not caught (the merge session's review of 43d6901,
+  R6)*.
 - *Off the disc*, the fighter hitboxes of damage 0 that are neither catch nor inert: Peach's down throw (222, PlPe.dat
   subaction 250, made at f34 and cleared at f43 with the release), Kirby's down throw (222, PlKb.dat subaction 250),
   Samus's up throw (221, PlSs.dat 249, made at f13, the release at f31) and the four Sing states (365-368, PlPr.dat
@@ -22665,17 +22672,18 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   walk 2262 f144, the held fighter taking 0.91 where an empty queue gives 1.00.
 - *Built* (`zeroLandings`, asked ahead of `landHits`' fast path; zero-damage-landing, `SDS_NO_ZERO_DAMAGE_LANDING=1`
   turns it off): a players slot with no Nana whose collision state -- the frame's for an unhurt attacker, the frame
-  before's one step on at its rate for one hurt on the frame or newly in a damage state or DamageSong -- holds a 0 box
-  off the disc (`getMoveHitboxes`: damage 0, not catch or inert, memoised by state) whose window is out at the collision
-  counter; and a landing shows: his call (`callShows` on the state's move), or a fighter free on the frame before (not
-  held, thrown or command-grabbed, the sleep states aside) newly in a damage state or DamageSong, unhurt, her lastHitBy
-  naming him -- the 0 box's launch, credited to him, which catches the four Sings whose call wrote (20, 1) over (20, 1).
-  Pushed under the sim's pair of the collision state, booked to nobody, before the victim loop; a frame with such a
-  landing does not take the fast path. And its sibling (stale-sung-attacker, `SDS_NO_STALE_SUNG_ATTACKER=1`): an
-  attacker newly in DamageSong, entered from outside the sleep states, is read as a knocked attacker is, at the frame
-  before's swing -- his `x2068` is the swing's at the collisions, his state changing in his `Fighter_procCollResolve`
-  after them; main walk 2351 f3529's Fox, whose field turned 11 to 9, had been booked as DamageSong's move 1. The
-  resolver has read the same swing for exact damage since 24 Oct 2026 (`SDS_NO_SUNG_ATTACKER`, 2e above).
+  before's one step on at its rate *(held where he stood frozen 2 or more, as the code reads it: R4)* for one hurt on
+  the frame or newly in a damage state or DamageSong -- holds a 0 box off the disc (`getMoveHitboxes`: damage 0, not
+  catch or inert, memoised by state) whose window is out at the collision counter; and a landing shows: his call
+  (`callShows` on the state's move), or a fighter free on the frame before (not held, thrown or command-grabbed, the
+  sleep states aside) newly in a damage state or DamageSong, unhurt, her lastHitBy naming him -- the 0 box's launch,
+  credited to him, which catches the four Sings whose call wrote (20, 1) over (20, 1). Pushed under the sim's pair of
+  the collision state, booked to nobody, before the victim loop; a frame with such a landing does not take the fast
+  path. And its sibling (stale-sung-attacker, `SDS_NO_STALE_SUNG_ATTACKER=1`): an attacker newly in DamageSong, entered
+  from outside the sleep states, is read as a knocked attacker is, at the frame before's swing -- his `x2068` is the
+  swing's at the collisions, his state changing in his `Fighter_procCollResolve` after them; main walk 2351 f3529's Fox,
+  whose field turned 11 to 9, had been booked as DamageSong's move 1. The resolver has read the same swing for exact
+  damage since 24 Oct 2026 (`SDS_NO_SUNG_ATTACKER`, 2e above).
 - *Netted* (`.cache/debug/v1-zero/`: on fb25416, the table traced off and on, both switches together, over every
   four-player game of both collections, each booking change asked of each switch alone, the moved games' answers
   re-scored, the probe over the native-record ones, the entries and KOs). 89 tables moved, 88 of the main collection and
@@ -22683,18 +22691,24 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   7 bookings, every one wrong to right against the record and every one the sibling's alone: the sung attacker's swing
   booked where DamageSong's move 1 had been (main 2351 f3529, 141 f10896 on two victims, 4221 f7916, 4309 f5548, 4485
   f6648, 5144 f6221) (tr/). The trace compares each player's queue after every frame somebody was hurt, so it cannot see
-  a completed Kirby down throw, whose release re-pushes the 0's pair after the 1 it lands at f56 -- the queues agree
-  again by then, the 1's factor alone having moved; the 13 other four-player Kirby games were re-scored besides
-  (rs-kirby/, net-kirby/, psm-kirby/), main 2261 a 154-frame game with nothing to net.
-- *Answers*, re-scored on the moved games: every one that moved right before and after, the same player. By the native
-  record 15: Kirby's down throw's 1 on the fighter he held, paired to exact damage, 10 -- main 2262 f144, f4315, f4859,
-  f11300 and f11968; 2263 f10479 and 2264 f5062 (these two found only by the Kirby re-score); 2270 f5517, f7401 and
-  f10754 -- and V1's own, move timing to exact damage, 5 -- main 2252 f3339 (a Peach's down smash the probe does not
-  grade) and f4478; 2351 f4076, f4255 and f4438. None in the second set (216 hits). Against the older games' sidecar
-  records 86: 83 labelled move timing to exact damage, 3645 f3123 two-hit-launch to exact damage, 3655 f6964 a broken
-  hit move timing to exact damage, and 4825 f7683 a Kirby's broken hit paired to exact damage; against their lastHitBy
-  the same 84 labelled, and 3655 f6964 and 4825 f7683 off the gate, answered to answered. Nothing turned wrong or open
-  (rs/, rs-kirby/, scripts/diff-answers.mjs).
+  ~~a completed Kirby down throw, whose release re-pushes the 0's pair after the 1 it lands at f56 -- the queues agree
+  again by then, the 1's factor alone having moved~~ *a down throw with nobody hurt between its 0 and the 1: the
+  switched-off table pushes the 0's pair at the 1's own landing at f56, after that hit's factor is read, and the release
+  at f57 is a refused repeat in both arms (R1; probed at main 2263 f10479 and f10482, 2262 f144 and f147 and f12253 and
+  f12256, the review's kirby-push-main-all.mjs) -- the trace did flag 2262 after f110 and 2270 after f7377, where
+  somebody was hurt between; and not Kirby's alone, Peach's and Samus's down and up throws the same (N1, below)*; the 13
+  other four-player Kirby games were re-scored besides (rs-kirby/, net-kirby/, psm-kirby/), main 2261 a 154-frame game
+  with nothing to net.
+- *Answers*, re-scored on the moved games *and the 13 other Kirby games (R3)*: every one that moved right before and
+  after, the same player. By the native record 15: Kirby's down throw's 1 on the fighter he held, paired to exact
+  damage, 10 -- main 2262 f144, f4315, f4859, f11300 and f11968; 2263 f10479 and 2264 f5062 (these two found only by the
+  Kirby re-score); 2270 f5517, f7401 and f10754 -- and V1's own, move timing to exact damage, 5 -- main 2252 f3339 (a
+  Peach's down smash the probe does not grade) and f4478; 2351 f4076, f4255 and f4438. None in the second set (216
+  hits). Against the older games' sidecar records 86: 83 labelled move timing to exact damage, 3645 f3123 two-hit-launch
+  to exact damage, 3655 f6964 a broken hit move timing to exact damage, and 4825 f7683 a Kirby's broken hit paired to
+  exact damage *(his down throw's 1, at counter 56, his 0 landed at f7637: R3)*; against their lastHitBy the same 84
+  labelled, and 3655 f6964 and 4825 f7683 off the gate, answered to answered. Nothing turned wrong or open (rs/,
+  rs-kirby/, scripts/diff-answers.mjs).
 - *The probe*: over the native-record games among them, 781 to 785 of 785 hits at the table's factor: V1's four rows
   mended (main 2252 f4478; 2351 f4076, f4255, f4438), none newly missed (psm/); over the Kirby games re-scored besides,
   873 of 876 on both sides, nothing moved (psm-kirby/) -- the probe does not grade a held fighter's hits, where the
@@ -22706,15 +22720,50 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
 - *Not caught*: a 0 box's landing on a held fighter with the holder's call hidden (main walk 2262 f12207, a Kirby's 0 on
   the fighter he held, his field and count standing; his release pushes that pair later, but the 1 he lands at f12253
   deals 0.78, which needs the f12207 push -- the skeptic: [56,56,2,15,56] gives 0.78, the table's [56,2,15,56] 0.85 --
-  its answer right by paired either way). The fast path's added cost, a test per player on every frame, is not timed.
+  its answer right by paired either way). The fast path's added cost, a test per player on every frame, ~~is not timed~~
+  *timed since (R7), by the merge session (`.cache/debug/v1-zero-time/`): the stale table's whole build over 12
+  four-player main games (walks 7, 543, 1079, 1615, 2151, 2688, 3224, 3760, 4296, 4832, 2262, 2300), one process, ABBA
+  after a warm-up, CPU medians 453 ms off and 672 ms on, 1.48 (its outlier dropped 407 and 657, about 1.6), every on
+  round slower, the machine at 18-39% (`time-zero.mjs`, `run1.txt`); the page, workers built from 1359c2d's src and
+  a51af5b's, ten second-set games, a warm-up discarded, ABBA four rounds, sums 12,156, 23,000, 14,108 and 15,812 ms
+  against 12,953, 15,158, 12,407 and 13,047 -- not resolvable, about 1.5% estimated, some 20 ms a game against 1,300
+  (`page-run1.txt`); and a CPU profile putting `zeroLandings` at 17-18% of the stale walk, the per-frame switch read
+  1-2% of node's samples (the review, `.cache/debug/v1-zero-review/prof/`). An early exit follows, its own commit*.
 - *A limit of the trace method, kept for later nets* (the merge session's word, 13 Nov 2026). The trace each build's net
   runs (`trace.mjs`, copied net to net) compares each player's queue, and each fighter's bookings, after every frame
   somebody was hurt. A push the switched-off table makes later under the same (move, instance) brings the two queues
   together again, so a factor read in between -- a hitbox made between the two pushes, staled as it is made -- can move
-  with no compared queue differing: here every completed Kirby down throw, the 0 pushed at its f10, the release's same
-  pair at f57, and the 1 at f56 between them staled at 0.91 where it had been 1.00, which the trace did not flag at main
-  walks 2263 and 2264. So where a build pushes a pair earlier than the table did, the games where the same pair can be
-  pushed again later are re-scored besides the trace's moved list -- here the 13 other four-player Kirby games.
+  with no compared queue differing: here ~~every completed Kirby down throw, the 0 pushed at its f10, the release's same
+  pair at f57, and the 1 at f56 between them staled at 0.91 where it had been 1.00~~ *a Kirby down throw with nobody
+  hurt between its 0 (f10) and its 1 (f56): the switched-off table pushes the same pair at the 1's own landing, after
+  the 1's factor is read, so the 1 is staled at 0.91 where it had been 1.00 (R1)*, which the trace did not flag at main
+  walks 2263 and 2264 *-- and a Peach's down throw (its 0 at 34-42, the release at 43) and a Samus's up throw (its 0s at
+  13, 15 to 23, the release at 31) the same way, the thrower's factor read on the release frame moving (main 2052
+  f12025, 1.00 to 0.91; 1989 f6492, 0.98 to 0.90): N1*. So where a build pushes a pair earlier than the table did, the
+  games where the same pair can be pushed again later are re-scored besides the trace's moved list -- here the 13 other
+  four-player Kirby games *, and since the review (N1) every four-player main game with a Peach or a Samus scanned for
+  such a 0 and the games with one re-scored (below)*.
+- *The review and its follow-up* (the merge session's review of 43d6901, wf_41ca924e-a23: sixteen agents, a skeptic on
+  each finding). The decomp lens held the core -- a 0 box reaches `ftColl_80076ED8`, which calls `ftColl_8007891C` with
+  no damage test; a 0 box on a shield or in a clank pushes nothing (`getEnvDmg`(0) is 0, and a 0 always loses the
+  clank); the Sing's ordering and 2e's reading hold; the disc's live 0 boxes are Kirby's 222, Peach's 222, Samus's 221
+  (ground only) and Jigglypuff's 365-368 (nap), the element filter missing none -- and no answer was found wrong. N1,
+  the net completed: the review's scan (`.cache/debug/v1-zero-review/scan.mjs`, the main checkout's src) over every
+  four-player main game with a Peach or a Samus, 1,073 of them (309 native, 764 older; the second set's 10 such games
+  have no 0 landing, the review): 119 zero landings, 101 of them blind -- the 0 pushed and nobody hurt until the hit
+  that reads the factor -- 78 a Peach's down throw's and 23 a Samus's up throw's, in 92 games, 27 native and 65 older
+  (`.cache/debug/v1-followup/scan/`). Those 92 re-scored with both switches off and on: no answer changed -- 5,176 hits
+  by the native record, 12,632 by the older games' sidecars, 12,363 by lastHitBy and 376 off its gate; the probe 2,305
+  of 2,305 on both sides; the entries, 14,965 of 14,977 right on both sides, and the 1,242 KOs unchanged. So the factors
+  the trace could not see there move no answer, entry or KO. C1, latent: the zero pushes sat in the shared `pushes`
+  before the victim loop, and the stale-second-shot block passed over any player with a push already, so a 0 box's
+  landing could stop the same player's shot from pushing its own pair -- a Samus's missile or charge shot, a Peach's
+  turnip in the 0's frames -- and on a repeat of the 0's pair, which push() refuses, nothing was pushed for him; the
+  zero entries are marked and the shot block passes over them now. Its count with the fix in
+  (`.cache/debug/v1-followup/c1-count.mjs`): over the 1,099 four-player games with a Peach, a Samus or a Kirby of both
+  sets, 135 zero landings and 17 second-shot pushes, no frame with both for one player -- so it moves nothing. R1-R7
+  marked where they stand above, in the build's comments and in `CLAUDE.md`. Refuted, so left: the window test with no
+  end (it cannot occur), and "a throw's later release changes nothing" (true as written).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -22794,6 +22843,14 @@ skeptic's in its `refute/`, its variant V2 in `refute/src-v2`); the build's net 
   second set's walk 275 f3246 (a Nana present). The runner-up is chosen by the pick's own ranking, root distance: where
   two items of other keys crowd the victim it could push the right move under the wrong key, which changes a later
   factor only where that key is not already standing.
+- *Not excluded, not seen* (the merge session, 13 Nov 2026): for another move the second's certainty is the call -- the
+  field ending at m2 is written only beside a push of m2 -- and the first is the table's existing push, the pick's or
+  the melee hit's, which this neither adds nor leans on. Two cases the gate does not shut: his m2 call written by a
+  landing of his on another victim, beyond `SECOND_HIT_RADIUS`, with `x2094` empty, while his runner-up near her did not
+  land on her -- checked: over the 12 fires no other fighter, either slot and at any distance, was hurt on the frame
+  with lastHitBy naming him, 0 of 12 (`.cache/debug/s3-second/other-victim.mjs`), a landing of his credited to somebody
+  else not seen by the count; and at the melee site, a victim-loop melee push that is really a clank, F1's guard sitting
+  on the second-hit path and not on that one.
 - *Corrections the skeptic made, kept here*: the reader's "two of his items are separate landings and separate pushes"
   holds for a Samus's bombs, not a Bowser's flames of one dozen (above); the census's one-key frames hold no flames; the
   reader's prose and its prototype disagreed on the call test (above); and 1947's 21/0 does not need `x2094` empty --
