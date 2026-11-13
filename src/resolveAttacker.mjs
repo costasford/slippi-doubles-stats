@@ -35,7 +35,7 @@ import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
 import turnipFaces from "./data/turnip-faces.json" with { type: "json" };
 import itemThrowData from "./data/item-throw.json" with { type: "json" };
 import throwReleaseData from "./data/throw-release.json" with { type: "json" };
-import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS, WEAPON_ITEM_TYPES, BLASTER_SHOT_FRAMES, blasterFiresOn, blasterShotListedOn, releaseOn } from "./staleMoves.mjs";
+import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS, FIRING_OVERLAP, WEAPON_ITEM_TYPES, BLASTER_SHOT_FRAMES, blasterFiresOn, blasterShotListedOn, releaseOn } from "./staleMoves.mjs";
 import { isMagnifyingGlassTick, hitDamage, isSelfDamage, isCargoBreakout } from "./magnifyingGlass.mjs";
 import { lingeringSlotOn } from "./lingeringHitbox.mjs";
 import { segmentDistance } from "./segmentDistance.mjs";
@@ -665,7 +665,9 @@ const ITEM_HIT_RADIUS = Number(process.env.SDS_ITEM_HIT_RADIUS ?? 23);
 
 // A laser's beam (SDS_NO_LASER_BEAM=1 turns it off). A laser is not a point: its
 // item script creates four hitboxes in a line along its model's z axis, behind its root -- Fox's
-// at z -0.78, -3.64 and -6.51 (a fourth, -14.06, for its first frame only), Falco's at -0.78,
+// at z -0.78, -3.64 and -6.51 (a fourth, -14.06, ~~for its first frame only~~ made and cleared in the one script
+// run that makes it, never placed: read off doldecomp 2f8eab8, 12 Nov 2026, src/staleMoves.mjs foxShotBehind),
+// Falco's at -0.78,
 // -3.64, -6.51 and -9.38 (scripts/read-reflection-data.mjs; it_802790C0, it/itanimlist.c at
 // 79b13a3) -- and the model's z axis stretches as it flies, Item_UpdateRayAnimation growing its
 // scale by |speed| / 11.25 a frame from 0 to FoxLaserAttr's scale, 3.0 on the disc for both
@@ -8897,7 +8899,11 @@ function itemHitboxReached(item, after, victim) {
 // Blaster shot from 3 to 6 units with his back to the victim, 3 x 0.91 (20250422T202653 f4482,
 // 20260803T165722 f24, 20260810T202004 f46); none broken; 51 the same player, by this rule where the
 // throw-laser and signature rules had answered.
-const FIRING_OVERLAP = 8;
+//
+// FIRING_OVERLAP itself, 8, stands in src/staleMoves.mjs beside FIRING_RADIUS since 12 Nov 2026, where the stale
+// table's firing() reads it too (foxShotBehind). "Their bodies overlap" above is an inference; for a Fox's Blaster
+// shot the game's own reason was read since -- its hitboxes swept back from the gun on the frame it is made (that
+// comment; OUTSTANDING.md 7a, "A Fox's Blaster shot reaches back on the frame it is made — built").
 function firingOverlapOn() {
   return process.env.SDS_NO_FIRING_OVERLAP !== "1";
 }

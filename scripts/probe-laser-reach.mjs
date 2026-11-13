@@ -4,7 +4,9 @@
 // ITEM_HIT_RADIUS (23 units) of where the victim stood the frame before -- a radius raised from 15
 // for Fox's lasers, whose hits land up to 22.5 units off (src/resolveAttacker.mjs). A laser is not a
 // point. Its item script creates four hitboxes in a line along its model's z axis, behind its root:
-// Fox's at z -0.78, -3.64 and -6.51 (and -14.06 for its first frame only), Falco's at -0.78, -3.64,
+// Fox's at z -0.78, -3.64 and -6.51 (and -14.06, ~~for its first frame only~~ made and cleared in the one script run
+// that makes it, never placed: read off doldecomp 2f8eab8, 12 Nov 2026, src/staleMoves.mjs foxShotBehind), Falco's at
+// -0.78, -3.64,
 // -6.51 and -9.38 (scripts/read-reflection-data.mjs; it_802790C0 places them, itanimlist.c at
 // 79b13a3). And the model's z axis is stretched as the laser flies: Item_UpdateRayAnimation
 // (it/kinds/inlines.h) grows its scale by |speed| / 11.25 a frame from 0 up to FoxLaserAttr's
