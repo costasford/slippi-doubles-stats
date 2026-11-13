@@ -1554,7 +1554,11 @@ const zeroDamageLanding = () => process.env.SDS_NO_ZERO_DAMAGE_LANDING !== "1";
 const staleSungAttacker = () => process.env.SDS_NO_STALE_SUNG_ATTACKER !== "1";
 const DAMAGE_SONG = 297;
 // Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
-// free victim of a 0 box's launch (zeroLandings' second signal).
+// free victim of a 0 box's launch (zeroLandings' second signal). *(Wider than that gloss (the merge session's review of
+// 43d6901, R5): its 266-304 takes BarrelWait, Bury, BuryWait and BuryJump (293-296) and DamageBind (300) too, and its
+// 223-232 CaptureCut and CaptureJump (229-230), already let go. Measured: none of the census's 57 victims was in any of
+// them on the frame before (.cache/debug/batch-fgsv/V1/census-rows.txt); a 0 box's launch of such a victim with no call
+// showing goes unpushed, none seen.)*
 const HELD_BEFORE_ZERO = (st) => inRange(st, [223, 232]) || inRange(st, [239, 243]) || (inRange(st, [266, 304]) && !inRange(st, [297, 299]));
 const zeroBoxes = new Map(); // "name:state" -> the state's hitboxes of damage 0, not catch, not inert
 function zeroBoxesOf(name, state) {
@@ -1999,8 +2003,9 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     table.history.push({ frame: j, moves: [...table.moves], index: table.index });
   }
 
-  // Whether any fighter, Popo's or Nana's slot, took damage of a hit on this frame (hitDamage above 0), which every push
-  // landHits makes needs (its fast path).
+  // Whether any fighter, Popo's or Nana's slot, took damage of a hit on this frame (hitDamage above 0), which every
+  // push landHits makes needs (its fast path) *(but a 0 box's landing, which hurts nobody: read ahead of the fast path
+  // since 13 Nov 2026, zeroLandings below -- the merge session's review of 43d6901, R2)*.
   function hurtOn(game, frame, prev) {
     for (const p of game.playerIndices) {
       for (const group of GROUPS) {
@@ -2043,12 +2048,17 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
   // queued, so a throw's later release, which pushes the same pair, changes nothing. Measured by the reading over every
   // native-record game (.cache/debug/batch-fgsv/V1/): 57 victims of a 0 box in 55 instances, 56 caught, the one missed
   // a Kirby's 0 on the fighter he held with his call hidden (main walk 2262 f12207). Not caught: a tip of a 0 box,
-  // which pushes nothing (its half is 0; read in code, not seen). Measured (.cache/debug/v1-zero/, on fb25416): 89
-  // tables moved over both collections, 7 bookings wrong to right (the sibling's), and the 13 other four-player Kirby
-  // games re-scored, the trace blind to a completed down throw; every moved answer right to right, the same player (15
-  // by the native record, 10 of them Kirby's 1 on the fighter he held; 86 by the older games' sidecars; 84 and two off
-  // the gate by lastHitBy); the probe 781 to 785 of 785, V1's four rows mended; the entries' moves and the KOs the
-  // same.
+  // which pushes nothing (its half is 0; read in code, not seen) *(alone: beside another tip of half 1 or more on the
+  // same victim and frame, the 0 tip can win the tip log's credit by its larger knockback (ftColl_8007AB80 to
+  // ftColl_8007A06C), and as that tip's freeze runs out ftColl_8007BE3C to ftColl_8007891C pushes the 0 box's owner --
+  // read in code, not seen, not caught: the merge session's review of 43d6901, R6)*. Measured (.cache/debug/v1-zero/,
+  // on fb25416): 89 tables moved over both collections, 7 bookings wrong to right (the sibling's), and the 13 other
+  // four-player Kirby games re-scored, ~~the trace blind to a completed down throw~~ *the trace blind to a down throw
+  // with nobody hurt between its 0 and the hit that reads the factor -- a Kirby's, a Peach's or a Samus's; the 92 Peach
+  // and Samus games with such a 0 re-scored since (R1; no answer, entry or KO moving)*; every moved answer right to
+  // right, the same player (15 by the native record, 10 of them Kirby's 1 on the fighter he held; 86 by the older
+  // games' sidecars; 84 and two off the gate by lastHitBy); the probe 781 to 785 of 785, V1's four rows mended; the
+  // entries' moves and the KOs the same.
   function zeroLandings(game, frames, j) {
     const frame = frames[j];
     const prev = frames[j - 1];
@@ -2098,13 +2108,14 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     // does not take the fast path below.
     const zero = zeroDamageLanding() && frame?.players && prev?.players ? zeroLandings(game, frames, j) : [];
     for (const z of zero) {
-      pushes.push({ player: z.player, moveId: z.moveId, key: z.key });
+      pushes.push({ player: z.player, moveId: z.moveId, key: z.key, zero: true });
       trace?.({ frame: j, victim: null, group: "players", attacker: z.player, damage: 0, what: `a zero-damage landing, state ${z.state} move ${z.moveId} instance ${z.key}` });
     }
-    // A frame on which no fighter took damage -- most of a game -- pushes nothing, books nothing and traces nothing, so
-    // nothing below is built for it: the victim loop reads only a fighter hurt on the frame, the second hit pushes only
-    // beside one (freshWith(p, true)), and the second shot only where one is (shotGoneBeside), each by hitDamage above
-    // 0. Items that are not an array go the full way, which reads them as one (the review). (The speed pass, at FrameRows
+    // A frame on which no fighter took damage -- most of a game -- pushes nothing *(but for a 0 box's landing, read
+    // just above, which keeps such a frame off this path: R2)*, books nothing and traces nothing, so nothing below is
+    // built for it: the victim loop reads only a fighter hurt on the frame, the second hit pushes only beside one
+    // (freshWith(p, true)), and the second shot only where one is (shotGoneBeside), each by hitDamage above 0. Items
+    // that are not an array go the full way, which reads them as one (the review). (The speed pass, at FrameRows
     // above.)
     if (!zero.length && frame?.players && prev?.players && (frame.items == null || Array.isArray(frame.items)) && (prev.items == null || Array.isArray(prev.items)) && !hurtOn(game, frame, prev)) {
       game.tableThrough = j;
@@ -3973,7 +3984,11 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       // from move timing and the item rules, the same player each; nothing anywhere turned wrong or open.
       if (staleSecondShot()) {
         for (const a of game.playerIndices) {
-          if (pushes.some((p) => p.player === a)) continue;
+          // A 0 box's landing (zeroLandings, marked zero) is no landing of a shot's, and does not stand in the way of
+          // one: the merge session's review of 43d6901, C1 -- with it counted, a Samus's missile or a Peach's turnip
+          // landing in the 0's frames went unpushed, and on a repeat of the 0's pair, which push() refuses, nothing at
+          // all was pushed for him. Read in code, not seen.
+          if (pushes.some((p) => p.player === a && !p.zero)) continue;
           const ap = frame.players[a]?.post;
           const aw = prev.players[a]?.post;
           if (!callShows(ap, aw, ap?.lastAttackLanded, "shot", () => twoHitBeside(a, "shot"))) continue;
