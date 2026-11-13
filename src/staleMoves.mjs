@@ -1434,6 +1434,9 @@ function throwPairHolds(thrown, post, follower) {
 // release-beside-hit (SDS_NO_RELEASE_BESIDE_HIT=1 turns it off): a throw's release pushed under its thrower where
 // another fighter's hit took the record on the frame (releaseBesideHit, in landHits).
 const releaseBesideHit = () => process.env.SDS_NO_RELEASE_BESIDE_HIT !== "1";
+// release-six (SDS_NO_RELEASE_SIX=1 turns it off): a throw's release on a victim the game credits to nobody, lastHitBy
+// 6, read as the thrower's where his call shows (in landHits' victim loop, beside releaseBesideHit).
+const releaseSix = () => process.env.SDS_NO_RELEASE_SIX !== "1";
 // Whether `attacker` threw the flyer `f` (its slot `fg`) whose hitbox landed on frame j (thrownBodyNoPush's note).
 function thrownBy(frames, j, f, fg, attacker, playerIndices) {
   const speed = frames[j - 1]?.[fg]?.[f]?.post?.selfInducedSpeeds;
@@ -2131,6 +2134,50 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           const freshFreeze = (post.hitlagRemaining ?? 0) > 0 && !((before.hitlagRemaining ?? 0) > 0 && post.hitlagRemaining < before.hitlagRemaining);
           const raw = post.lastHitBy;
           let attacker = game.playerIndices.includes(raw) && !(raw === v && group === "players") ? raw : null;
+          // A throw's release credited to nobody (release-six, above; the merge session's G2 of 12 Nov 2026,
+          // OUTSTANDING.md 7a, "A release on a grounded victim, lastHitBy 6, is pushed -- built"). Read off
+          // doldecomp/melee 2f8eab8, in code: the release runs in the thrower's Anim (ftCo_800DD724 -> ftCo_800DE2A8 ->
+          // ftCo_800DDDE4), which pushes his move unconditionally (ftColl_8007891C, his call written beside it by
+          // ftColl_800763C0), adds its damage to the victim's sum and credits him (ftColl_80078710 -> ftColl_8007861C);
+          // a down throw forces her into DamageFlyTop (ftCo_800DE7C0, ftCo_8008DCE0), and every state change zeroes
+          // kb_applied (Fighter_ChangeMotionState), so where her Coll lands her at once (ftCo_DamageFly_Coll ->
+          // ftCo_8009794C, grounded) her procCollResolve takes the no-knockback branch, whose ftCommon_800804FC writes
+          // lastHitBy 6 over the thrower's credit for a grounded fighter, the record (x18ec) keeping his instance.
+          // Measured over every native-record game (the reading's census, .cache/debug/batch-fgsv/G2/census-raw.jsonl,
+          // read off the replay's own airborne byte): of 12,041 plain releases, every grounded one read 6 and none the
+          // thrower. This loop is keyed on lastHitBy, so it never asked the thrower, and the push was lost: the stale
+          // table's residue's G2, five probe rows too stale -- second-set walk 51 f327 and walk 52 f11677, a Mario's
+          // down throw landing a Game & Watch at once.
+          // The test: lastHitBy 6; the victim in a Thrown state on the frame before and out of it now; exactly one
+          // players or followers slot in the paired throw on the frame before (throwPairHolds), a players slot -- a
+          // Nana's left to nanaThrew, below (the reading's skeptic: three Nana releases read 6, her call standing on
+          // each); his sim's move on the frame before above 1 and his call showing it (callShows: his field turned to
+          // it, or standing at it with his count changed -- the write made only beside a push); he unhurt, not frozen
+          // afresh and in the same throw state. Then he is the attacker, and the release branch reads the frame as it
+          // reads a release lastHitBy credits to him. A release whose call stands -- a Fox's or Falco's down throw,
+          // whose lasers pushed the same pair first, 154 of the 161 with damage -- is left as it was, the game refusing
+          // that pair. It catches a release on which another fighter's grab connects too (main walk 2768 f6193, the
+          // known-bad-truth frame), the 6 the catch's (ftColl_80078754), the release having run first. Measured
+          // (.cache/debug/g2-releasesix/, on f4427f0): 11 tables one push heavier over both collections, each booking
+          // the release; every moved answer right to right, the same player (2 by the native record, 5 in the second
+          // set, 6 by the older games' sidecars and the same 6 by lastHitBy); the probe 441 to 446 of 446, G2's five
+          // rows mended; the entries and KOs the same. Two older bookings grade wrong against a record naming the
+          // thrower's own Nana's grab (main 157 f7069, 1325 f7805), main 2768 f6193's known-bad-truth shape; by damage
+          // they are the release's.
+          if (attacker === null && releaseSix() && raw === 6 && THROWN.includes(before.actionStateId) && !THROWN.includes(post.actionStateId)) {
+            const slots = [];
+            for (const g of GROUPS) for (const q of game.playerIndices) if (!(g === group && q === v) && throwPairHolds(before.actionStateId, prev[g]?.[q]?.post, g === "followers")) slots.push([g, q]);
+            if (slots.length === 1 && slots[0][0] === "players") {
+              const q = slots[0][1];
+              const qn = frame.players[q]?.post;
+              const qw = prev.players[q]?.post;
+              const rel = game.sims.get(`players${q}`)?.byFrame.get(j - 1);
+              if (qn && qw && rel && rel.moveId > 1 && callShows(qn, qw, rel.moveId, "release-six") && !(hitDamage(qn, qw) > 0) && !frozeFresh(q) && qn.actionStateId === qw.actionStateId) {
+                attacker = q;
+                trace?.({ frame: j, victim: v, group, attacker: q, damage: hitDamage(post, before), what: `release-six: state ${rel.state} move ${rel.moveId} instance ${rel.instance}, field ${qw.lastAttackLanded}->${qn.lastAttackLanded} count ${qw.currentComboCount}->${qn.currentComboCount}` });
+              }
+            }
+          }
           // A throw's release beside another fighter's hit on the thrown fighter (release-beside-hit, above; the merge
           // session's R1 of 12 Nov 2026, OUTSTANDING.md 7a, "A throw's release beside another's hit is pushed —
           // built"). Read off doldecomp/melee 2f8eab8, in code: every throw's Anim callback lets go through
