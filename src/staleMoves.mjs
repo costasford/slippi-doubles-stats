@@ -131,7 +131,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
-import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale } from "./framedata.mjs";
+import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -1478,6 +1478,9 @@ const PUMMEL_STATE = 217;
 // scripts/read-ftcommondata.mjs, "the holder transfer") stays held (inlineB1, ftCo_Damage.c), and only then does her
 // unhurt holder take the shared freeze.
 const secondHitHolderShared = () => process.env.SDS_NO_SECOND_HIT_HOLDER_SHARED !== "1";
+// transfer-beside-hit (SDS_NO_TRANSFER_BESIDE_HIT=1 turns it off): a holder's transfer pushed where a striker's hit on
+// the fighter he holds took the record (transferLanded, in landHits).
+const transferBesideHit = () => process.env.SDS_NO_TRANSFER_BESIDE_HIT !== "1";
 const HELD_KEPT_UNDER = 6;
 // A Samus bomb's hit, read by the hitbox that landed it. Its touch (4, PlSs.dat article 0, description 0) is one hitbox
 // with one hit list through its states 0-2 and its bounces: each of those states is entered keeping its hitboxes
@@ -3353,7 +3356,93 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           }
           return false;
         };
+        // A holder's transfer beside a striker's hit (transfer-beside-hit, above; the merge session's R2 of 12 Nov
+        // 2026, OUTSTANDING.md 7a, "A holder's transfer beside a striker's hit is pushed — built"). Read off
+        // doldecomp/melee 2f8eab8, in code: where a holder is launched by a hit with knockback while the fighter he
+        // holds is hit too and stays held -- her frame's damage under ftCommonData x3C0's 6, or her credited hit his
+        // own (inlineB1) -- ftCo_8008EC90, run by whichever of the two resolves first (their procCollResolve in port
+        // order), makes the transfer, ftCo_800DE854: his throw-hitbox slot 1's damage as written onto her
+        // (Fighter_UnkTakeDamage_8006CC30, outside the frame's hit list, so her freeze and her record stay the
+        // striker's) and ftColl_8007891C(holder, held) -- his stale push under his live x2068 and x206C, before either
+        // launch changes his state (Fighter_ChangeMotionState's ft_800890D0 would make it 1), refused only for move 1
+        // or a pair already queued, and his field written only where his last victim (x2094) is empty or her. So the
+        // push is certain where the field may stand, and the second-hit rule's hurtLanded, which asks the field, misses
+        // it: R2's two rows, main walk 2790 f508 (a Sheik's pummel, a new CatchAttack, holding a Jigglypuff as a
+        // Pikachu's electric down smash hit both: she took 7.00, its 2 halved and the grab's 6), and F3's one probe
+        // cost, main 2149 f851 (a Falcon's up throw holding his teammate Marth, a Fox's down aerial on both: 4.365, its
+        // 3 at 0.91 halved and the throw's 3).
+        // The test, the transfer's own conditions: his players slot, no Nana for him or her; his holding bit (flag byte
+        // 3, 0x04) on the frame before, in CatchAttack (217) or a throw (219-222), the only hold states whose move is
+        // not 1; he hurt and in a damage state on the frame; one fighter he holds within SECOND_HIT_RADIUS -- in
+        // 223-228 under the pummel, the paired Thrown state under a throw -- hurt and frozen afresh, her lastHitBy not
+        // his (no release, which credits him; no hit of his own credited); inlineB1 read off her damage D, the
+        // striker's share s = D less his slot-1 figure (getHoldTransfer: a grab's exact, a throw's staled 0.55-1),
+        // above 0 and under 6, one of its whole damages giving her freeze, plain or electric, and where D is 6 or more
+        // one hit of it not giving her freeze; not T6's shape (a pummel at its last counter, a field turning to 1).
+        // Pushed under the sim's pair on the frame before, booked to nobody, as the second-hit rule's pushes are, and
+        // asked ahead of hurtLanded, which pushes the same pair where the field shows. The share above 0 is the
+        // reading's skeptic's: second-set walk 244 f2337, a share of 0, was no transfer -- the held fighter took a
+        // Falcon's jab whole, let go in the frame's Anim. Main 2341 f46 fires as a transfer and is a throw's release in
+        // the frame's Anim beside a Shine, its thrower hurt, which pushes the same pair. Not read: a cape hit on the
+        // held fighter, which skips the transfer where she resolves first; the Ice Climbers; command grabs and the
+        // cargo states.
+        const transferLanded = (a) => {
+          if (!transferBesideHit()) return null;
+          const now = frame.players[a]?.post;
+          const was = prev.players[a]?.post;
+          if (!now || !was || frame.followers?.[a]?.post || prev.followers?.[a]?.post) return null;
+          if (was.stateFlags == null || !(flagByte(was.stateFlags, 3) & 0x04)) return null;
+          const hs = was.actionStateId;
+          if (!(hs === PUMMEL_STATE || inRange(hs, THROWING))) return null;
+          if (!(hitDamage(now, was) > 0) || !inRange(now.actionStateId, DAMAGE_STATES)) return null;
+          const held = game.playerIndices.filter((p) => {
+            const vw = prev.players[p]?.post;
+            if (p === a || !vw || !frame.players[p]?.post) return false;
+            const paired = hs === PUMMEL_STATE ? vw.actionStateId >= 223 && vw.actionStateId <= 228 : (THROW_PAIRS[vw.actionStateId] ?? []).includes(hs);
+            return paired && Math.hypot(vw.positionX - was.positionX, vw.positionY - was.positionY) <= SECOND_HIT_RADIUS;
+          });
+          if (held.length !== 1) return null;
+          const v = held[0];
+          if (frame.followers?.[v]?.post || prev.followers?.[v]?.post) return null;
+          const vn = frame.players[v].post;
+          const vw = prev.players[v].post;
+          const d = hitDamage(vn, vw);
+          if (!(d > 0) || vn.lastHitBy === a) return null;
+          if (!((vn.hitlagRemaining ?? 0) > 0 && !((vw.hitlagRemaining ?? 0) > 0 && vn.hitlagRemaining < vw.hitlagRemaining))) return null;
+          const name = game.sims.get(`players${a}`)?.byFrame.get(j - 1)?.name;
+          const transfer = name ? getHoldTransfer(name, hs) : null;
+          if (!transfer) return null;
+          const freeze = vn.hitlagRemaining;
+          const gives = (w) => hitlagOfWhole(w, false, false) === freeze || hitlagOfWhole(w, true, false) === freeze;
+          const factors = transfer.stales ? [...Array(46).keys()].map((i) => (55 + i) / 100) : [1];
+          const kept = transfer.damages.some((t) =>
+            factors.some((f) => {
+              const share = d - Math.fround(t * f);
+              if (!(share > 0.005 && share < 6)) return false;
+              for (let w = 0; w <= Math.trunc(share + 0.001); w++) if (gives(w)) return true;
+              return false;
+            }),
+          );
+          if (!kept) return null;
+          if (d >= 6 - 0.0005 && [Math.trunc(d - 0.001), Math.trunc(d), Math.trunc(d + 0.001)].some(gives)) return null;
+          if (hs === PUMMEL_STATE) {
+            const window = getPummelHitFrame(name);
+            if (window?.totalFrames && (was.actionStateCounter ?? 0) >= window.totalFrames - 1) return null;
+          }
+          if (now.lastAttackLanded === 1 && was.lastAttackLanded !== 1) return null;
+          const at = game.sims.get(`players${a}`)?.byFrame.get(j - 1);
+          return at && at.moveId > 1 ? { at, v, d } : null;
+        };
         for (const a of game.playerIndices) {
+          // A holder's transfer beside a striker's hit (transferLanded, above).
+          if (!pushes.some((p) => p.player === a)) {
+            const transfer = transferLanded(a);
+            if (transfer) {
+              pushes.push({ player: a, moveId: transfer.at.moveId, key: transfer.at.instance });
+              trace?.({ frame: j, victim: transfer.v, group: "players", attacker: a, damage: transfer.d, what: `a transfer beside a striker's hit, holder in state ${transfer.at.state} move ${transfer.at.moveId} instance ${transfer.at.instance}` });
+              continue;
+            }
+          }
           const hurtLanding = uncreditedPush() ? hurtLanded(a) : null;
           if ((!frozeFresh(a) && !hurtLanding) || pushes.some((p) => p.player === a)) continue;
           const ap = frame.players[a].post;

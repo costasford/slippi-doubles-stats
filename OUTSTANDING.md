@@ -349,6 +349,11 @@
 > built"): a Fox's Blaster shot behind him is let through, its hitboxes read off the game swept back from the gun on the
 > frame it is made (`SDS_NO_FOX_SHOT_SWEEP=1`); I5's 7 rows mended, 26 bookings wrong to right over every Fox game,
 > every moved answer right.*
+>
+> *And a holder's transfer since (12 Nov 2026; 7a, "A holder's transfer beside a striker's hit is pushed — built"):
+> pushed under the holder where a striker's hit froze the fighter he held, read off the game's `ftCo_800DE854`, whose
+> push is certain where his field may stand (`SDS_NO_TRANSFER_BESIDE_HIT=1`); R2's 2 rows mended and F3's one probe
+> cost, every moved answer right, nothing newly missed.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -8859,7 +8864,9 @@ The replay agrees on each point:
   a frame at 45°; the throw's slot-1 hitbox (3, the Sakurai angle, 45° on an airborne victim
   — 8a) predicts 2.40, its release 3.29, and the Shine that hit her 2.69 at 0°.
 - **The holder's `lastAttackLanded` moves to their grab (1) or throw (53-56)** on the frame,
-  with nothing of theirs landing — on 444 of the 766 frames below.
+  with nothing of theirs landing — on 444 of the 766 frames below. *(And the stale table pushes the transfer under the
+  holder since (12 Nov 2026; 7a, "A holder's transfer beside a striker's hit is pushed — built") where a striker's hit
+  froze the held fighter and the field stood -- the push is the call's whatever the field shows.)*
 
 **The branch, read in full** (`ftCo_8008EC90`). When the holder is launched, the held fighter
 not hit is let go by `ftCo_800DCFD4`, with the slot-1 damage and the credit both the
@@ -21066,7 +21073,9 @@ eight builds, none newly visible; 7a, "The stale table's residue, refreshed on f
     lastHitBy names, read off the game; all 6 rows mended, and older walk 4853 f12018, F3's one answer cost, open to
     right. 7a, "A throw's release beside another's hit is pushed — built".)*
   - **R2, 2**, (b): a holder's transfer beside a striker's hit, the transfer's push the holder's (2e "Transfer frames:
-    the credit is the hit's, not the transfer's").
+    the credit is the hit's, not the transfer's"). *(Built since, 12 Nov 2026: the transfer pushed under its holder
+    where the striker's hit froze the fighter he held, read off the game; both rows mended, and F3's one probe cost,
+    main 2149 f1674. 7a, "A holder's transfer beside a striker's hit is pushed — built".)*
   - **V1, 4**, (c): a 0-damage hitbox landing (a Jigglypuff's Sing, Peach's down throw's 0) pushes, and the victim loop
     asks only fighters with damage.
   - **V2, 1**, (c): an attacker hurt on the frame by a half, which leaves his entered state, his Shine, as the one that
@@ -21811,7 +21820,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
   - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
   - **P5, 2**: 1846 f5842 no factor, 2135 f4860 no factor.
-  - **R2, 2**: 2790 f1750 stale, 2790 f1756 stale.
+  - **R2, 2**: 2790 f1750 stale, 2790 f1756 stale. *(Mended since, 12 Nov 2026, both. 7a, "A holder's transfer beside a
+    striker's hit is pushed — built".)*
   - **W1, 2**: 2263 f9865 stale, 2263 f9873 stale.
   - **G1, 1**: 2127 f3312 two hits unread.
   - **C1, 1**: s276 f4070 fresh.
@@ -21967,7 +21977,9 @@ reading checked by a skeptic; the scripts and outputs in `.cache/debug/f3-holder
   Fox's down aerial hit the Falcon and the Marth together: the Marth took 4.36, the aerial's 3 at the Fox's 0.91 halved
   (1.365) and the Falcon's transfer, his up throw's slot-1 3 off the disc (getReachTransfer), at 1.00 -- so no 55 stood
   before f851, as F3 reads, and the transfer (ftCo_800DE854) pushed it there. The table misses that push in both arms:
-  R2, a holder's transfer beside a striker's hit (w2149/look.mjs, compare-on.txt).
+  R2, a holder's transfer beside a striker's hit (w2149/look.mjs, compare-on.txt). *(Mended since by R2, the same day:
+  the transfer's push read off the game, f1674 at the game's 0.87. 7a, "A holder's transfer beside a striker's hit is
+  pushed — built".)*
 - *The entries and KOs*: 125,817 of 125,892 punish entries and 125,818 of 125,893 combo entries right on both sides;
   three games' entries differ in their resolution method alone, item-owner to exact damage, the same player, move and
   damage. The KOs: 10,342, none changed (net/, net-sum.mjs).
@@ -22030,7 +22042,8 @@ releases, a decomp reader and a code reader, each reading checked by a skeptic; 
 - *The probe*: over the moved games with a native record, 2,809 to 2,815 of 2,815 hits at the table's factor: R1's six
   rows mended (main 2370 f9356 and f9370, 2528 f1059, second-set 74 f6971 and f7337, 104 f6087), none newly missed
   (psm/, psm-sum.mjs). Main walk 2149, F3's one probe cost, is not among the moved games: there the Falcon was hurt and
-  his field did not turn, the transfer pushing (ftCo_800DE854) where no release ran -- R2's, untouched.
+  his field did not turn, the transfer pushing (ftCo_800DE854) where no release ran -- R2's, untouched. *(Mended since
+  by R2, the same day: 7a, "A holder's transfer beside a striker's hit is pushed — built".)*
 - *The entries and KOs*: 17,062 of 17,073 punish entries and 17,062 of 17,073 combo entries right on both sides, none
   changed; the KOs, 1,434, none changed (net/, net-sum.mjs).
 - *Corrections the skeptics made, kept here*: the cargo throws release by the same call (`ftCo_CargoThrow.c`'s Anim
@@ -22136,6 +22149,84 @@ and outputs in `.cache/debug/i5-shot/`.
   on it unread (the resolver's `turnedByHit`); a Falco's Blaster shot and the throw lasers keep the refusal;
   `resolveViaHiddenPuffTip`'s "as the stale table's firing() reads" now holds in front of the shooter only. The laser's
   start against a wall (`it_80275E98`'s ECB sweep from the shooter's centre to the gun) is read, not met.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A holder's transfer beside a striker's hit is pushed — built** (12 Nov 2026, the merge session's ranking, after R1 and
+I5: "R2 is ranked after R1 and I5"; met again as F3's one probe cost, main walk 2149 f1674). Read by the workflow
+wf_e20fe247-290, one reader for each of two transfers, a decomp reader and a code reader with a census of every
+native-record game, each reading checked by a skeptic; the scripts and outputs in `.cache/debug/r2-transfer/`.
+- *What the game does* (doldecomp/melee 2f8eab8, read in code; held by the decomp's skeptic in its core). Every
+  fighter's collisions run before any fighter's `Fighter_procCollResolve`, and those run in port order
+  (`HSD_GObj_RunProcs` by priority; `HSD_GObjProc_QueueProc` keeping creation order; VS mode creating fighters slot by
+  slot, `fn_8016E2BC`). Where a holder is launched by a hit with knockback while the fighter he holds is hit and stays
+  held -- her frame's damage under `ftCommonData` x3C0's 6, or her credited hit his own (`inlineB1`) -- `ftCo_8008EC90`,
+  from whichever of the two resolves first, makes the transfer (`ftCo_800DE854`) and hands the other a plain launch
+  (`x1828` 1): his throw-hitbox slot 1's damage as written, a grab's exact and a throw's staled when its command ran,
+  onto her through `Fighter_UnkTakeDamage_8006CC30`, outside the frame's hit list, so her freeze and her record stay the
+  striker's; and `ftColl_8007891C`(holder, held) -- his stale push under his live `x2068` and `x206C`, before either
+  launch puts him in a damage state (whose move is 1), refused only for move 1 or a pair already queued, and his field
+  written only where his last victim (`x2094`) is empty or her. So the push is certain wherever the transfer runs, and
+  the field may stand: his last victim a third fighter still in hitstun (2149 f851, the Falcon's 14/1 standing, his last
+  victim a Jigglypuff in hitstun since f777), or the field already the move at count 1 (2790 f508, a pummel's 52/1 over
+  the pummel before). The two launches take consecutive instance ids on the posts, the lower port first, as the order
+  reads.
+- *The transfers*: main walk 2790 f508, a Sheik in a new CatchAttack (217, counter 1, its pummel not yet landed) holding
+  a Jigglypuff when a Pikachu's electric down smash hits both: the Sheik 2.00, freezing 4; the Jigglypuff 7.00, the
+  smash's 2 halved and the grab's slot-1 6 exact, freezing 4, her record the Pikachu's -- with (52, that pummel's
+  instance) pushed, her two later neutral aerials, R2's rows f1750 and f1756, read the game's 0.99, and her down smash
+  at f1103, which the probe does not grade, its 0.97. Main walk 2149 f851, a Captain Falcon in his up throw (221)
+  holding his teammate Marth when a Fox's down aerial hits both: the Marth 4.365, the aerial's 3 at 0.91 halved and the
+  throw's slot-1 3 at 1.00; with (55) pushed his neutral aerial at f1674 reads the game's 0.87 (F3's net, its probe
+  bullet).
+- *What the table did.* Its captured-release branch, the one written for a transfer, is reached only with no freeze on
+  either side, and a striker's hit freezes the held fighter; her lastHitBy names the striker, so no release path asks
+  the holder; and the second-hit rule's `hurtLanded`, which does read a hurt holder, asks his field, which stood on
+  both. So it pushed only the striker's hit.
+- *The census* (the code reader's, every native-record game, one game a process, the shape: a holder by his holding bit
+  on the frame before, hurt into a damage state, a fighter he held frozen afresh and credited to another): 429 frames --
+  183 in a grab state (212-216, move 1, no push due), 111 refused by the damage-and-freeze reading of `inlineB1`, 5 Ice
+  Climbers, and 130 with the move above 1: 41 a pair already queued, 82 pushed the same by the table today (76 through
+  `hurtLanded`), and 7 new. The skeptic built the route and ran it over 350 games: 121 fires, 54 the same pair
+  `hurtLanded` pushes, 60 already queued, 7 changing a queue; probe-graded, 26,458 to 26,461 of 26,470, the three hits
+  mended and none broken -- but second-set walk 244 f2337, a share of 0, broke the holder's two later pummels (2.49 = 3
+  × 0.83 and 2.55 = 3 × 0.85, the shipped table's): the held Ganondorf took the Falcon's jab whole, let go in the
+  frame's Anim before the collisions, so no transfer. Main 2341 f46 fires as a transfer and is a throw's release in the
+  frame's Anim beside a Shine, its thrower hurt (8.64 = the Shine's 5 + the release's 4 × 0.91), which pushes the same
+  pair.
+- *Built* (`transferLanded` in `landHits`' second-hit block, asked ahead of `hurtLanded`; transfer-beside-hit,
+  `SDS_NO_TRANSFER_BESIDE_HIT=1` turns it off): the transfer's own conditions -- his players slot, no Nana for him or
+  her; his holding bit on the frame before, in CatchAttack or a throw; he hurt and in a damage state; one fighter he
+  holds within `SECOND_HIT_RADIUS`, in the paired capture or Thrown state, hurt and frozen afresh, her lastHitBy not
+  his; `inlineB1` read off her damage, the striker's share (her damage less his slot-1 figure, `getHoldTransfer`) above
+  0 and under 6, one of its whole damages giving her freeze, plain or electric, and a damage of 6 or more not the freeze
+  of one hit; not T6's pummel at its last counter or a field turning to 1. Pushed under the sim's pair on the frame
+  before, booked to nobody, as the second-hit rule's pushes are. As the code reader proposed it, with its skeptic's
+  correction, the share above 0.
+- *Netted* (`.cache/debug/r2-transfer/build/`: on 884c0ef, the table traced off and on over every four-player game of
+  both collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs). 42
+  games' tables moved, 41 of the main collection and 1 of the second set, each by one push the holder had lacked -- a
+  pummel's 52 on 39, a throw's 53, 54 and 55 on one each -- 42 players' queues and 783 player-frames, and no booking,
+  the push booked to nobody. Six of the 42 carry a native record, the census's (main 1770 f6822, 2149 f851, 2341 f46,
+  2519 f9429, 2790 f508; second-set 237 f8102); the other 36 are older games, outside the census, scored against their
+  sidecar record and lastHitBy below. Second-set 244 f2337, the skeptic's refuted push, no longer fires.
+- *Answers*, re-scored on the moved games: every answer that moved was right before and after, the same player, onto
+  exact damage from move timing, the needle and two-hit-launch rules: 6 by the native record (2149 f1177, f1658 and
+  f1674; 2790 f1103, f1750 and f1756), none in the second set, 41 against the older games' sidecar record and the same
+  41 against their lastHitBy, none off the gate. Nothing turned wrong or open (rs/, scripts/diff-answers.mjs).
+- *The probe*: over the moved games with a native record, 381 to 384 of 384 hits at the table's factor: R2's two rows
+  mended (main 2790 f1750 and f1756) and F3's one probe cost (main 2149 f1674), none newly missed (psm/). And the held
+  fighters' hits, which the probe does not grade -- a holder's pummels and throw releases, graded at the table's factor
+  by the skeptic's grade-held.mjs read through the build's own src: over the 42 games 351 read, 328 fitting with the
+  rule off and the same 328 with it on, no factor moved (held.txt).
+- *The entries and KOs*: 6,717 of 6,720 punish entries and 6,717 of 6,720 combo entries right on both sides, none
+  changed; the KOs, 543, none changed (net/).
+- *Corrections the decomp's skeptic made, kept here*: `inlineB0`'s second test reads `kb < x140` on a fighter frozen by
+  an earlier knockback hit, not an earlier launch's (`x18A8` is zeroed by every launch's state change); the order does
+  matter at the edges -- a cape hit on the held fighter skips the transfer where she resolves first and not where he
+  does, and a bind or a screw is asked of whichever resolves first; and the pushed pair on the posts is the code's
+  reading, the later factors showing one push of some move other than those queued in the window, not its id. Predicted
+  and not measured: a held-first transfer's slot-1 knockback reading the frame's damage twice in her percent term.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
