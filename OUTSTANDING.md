@@ -339,6 +339,16 @@
 > under its thrower where another fighter's hit took the record on the frame, his field turning to the throw, read off
 > the game's order (`SDS_NO_RELEASE_BESIDE_HIT=1`); R1's 6 rows mended, nothing newly wrong, open or missed, and older
 > walk 4853 f12018 -- F3's one answer cost -- open to right with F3 on.*
+>
+> *And every build since b2a checked together since (12 Nov 2026; 7a, "Every build since b2a, checked together: arm fr1m
+> — measured"): the merge session's arm fr1m on 4479b29, every ALL row b2a's, every kind at 100.00%; 314 answers
+> changed, every one right to right with the same player, every one in a game the four attribution builds' nets had
+> moved.*
+>
+> *And the stale table's `firing()` since (12 Nov 2026; 7a, "A Fox's Blaster shot reaches back on the frame it is made —
+> built"): a Fox's Blaster shot behind him is let through, its hitboxes read off the game swept back from the gun on the
+> frame it is made (`SDS_NO_FOX_SHOT_SWEEP=1`); I5's 7 rows mended, 26 bookings wrong to right over every Fox game,
+> every moved answer right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -3911,7 +3921,9 @@ was the same laser"). Five of the open item hits were Falco lasers that vanished
 
 **A laser is a line of hitboxes, read off the disc.** Its item script (state 0, the Blaster's shot)
 creates four in a row along its model's z axis, behind its root: Fox's at z −0.78, −3.64 and −6.51
-(a fourth at −14.06 for its first frame only), Falco's at −0.78, −3.64, −6.51 and −9.38, all of size
+(a fourth at −14.06 for its first frame only) *(superseded, 12 Nov 2026: made and cleared in the one script run that
+makes it, never placed, so it never collides; 7a, "A Fox's Blaster shot reaches back on the frame it is made — built")*,
+Falco's at −0.78, −3.64, −6.51 and −9.38, all of size
 1.17 (`scripts/read-reflection-data.mjs`, which now decodes each hitbox's bone and offsets as
 `it_802790C0` places them, `itanimlist.c` at 79b13a3). And the model's z axis stretches as it
 flies: `Item_UpdateRayAnimation` (`it/kinds/inlines.h`) grows its scale by `|speed| / 11.25` a frame
@@ -4078,7 +4090,10 @@ for a shot fired and landed on one frame — a shooter in a firing move (`FIRING
 units whose shot, at their stale factor, is the damage taken — and it asks that the shooter face the
 victim. All three Foxes had their backs to their victims: at 3 to 6 units the two bodies overlap,
 and which of them is in front of the other, measured between their positions, says nothing about
-where the shot was. *Since (1 Nov 2026; 2e, "The older replays' new residue, read — shipped", `blaster-loop-frames`): a
+where the shot was. *(The overlap is an inference; for a Fox's Blaster shot the game's own reason was read since (12 Nov
+2026; 7a, "A Fox's Blaster shot reaches back on the frame it is made — built"): its hitboxes swept back from the gun on
+the frame it is made, a pose bound, not a distance -- and the stale table reads it too.)* *Since (1 Nov 2026; 2e, "The
+older replays' new residue, read — shipped", `blaster-loop-frames`): a
 Fox's or Falco's Blaster counts there only on its Loop's shot frame, and not where his laser of it is listed on the
 frame; `FIRING_MOVES`' other readers are unchanged.*
 
@@ -12274,9 +12289,13 @@ switch moved elsewhere. Made the default (1 Nov 2026); `SDS_NO_TWO_SHOTS_PUSH=1`
   and 120) and on their third elsewhere: the resting Jigglypuff's hurtboxes through her sleep are not posed
   (`scripts/lib/geometry.mjs` could). That a point-blank shot can land as it is made rests on the laser's hitbox 3 (size
   1.56, offset −14.06, behind the beam) being out on its first frame alone (`PlFx.dat` 0:2) — a hypothesis of the
-  verifier's, not posed.
+  verifier's, not posed. *(Superseded, 12 Nov 2026: hitbox 3 never collides; a point-blank shot lands as it is made by
+  the other three, swept back from the gun on that frame alone; 7a, "A Fox's Blaster shot reaches back on the frame it
+  is made — built".)*
 - That a landing laser is gone from the item list on that frame is inferred from every landing walked; the item's
-  damage-dealt path was not read (`itfoxlaser.c` has no callback of its own for it).
+  damage-dealt path was not read (`itfoxlaser.c` has no callback of its own for it). *(Read before this note was
+  written: 2e, "Read beside it: a laser that deals under 1 survives its hit" -- the laser's `dmg_dealt`,
+  `itFoxLaser_Logic94_Clanked`, destroys it where its hit deals 1 or more; found stale by I5's skeptic, 12 Nov 2026.)*
 - The unseen shot is not read off the frame before's one short of the shot frame (a Fox landed or hit on the frame): the
   prototype did not, and the port keeps it so, where exact damage and the stale table's firing test do read it.
 - Whether a two-shot frame's damage should be split between its two owners in the stats is a design question; the answer
@@ -21084,7 +21103,10 @@ eight builds, none newly visible; 7a, "The stale table's residue, refreshed on f
     - **I4, 3**: a shooter frozen in his own GuardSetOff taken for a landing (2e "A hit on a shield freezes the
       shielder, who landed nothing", resolver only).
     - **I5, 7**: a point-blank Blaster shot behind its shooter refused by the gate's `firing` (2d "A shot fired
-      point-blank, its shooter's back to the victim", `FIRING_OVERLAP`, resolver only).
+      point-blank, its shooter's back to the victim", `FIRING_OVERLAP`, resolver only). *(Built since, 12 Nov 2026: the
+      game's reason read, the shot's hitboxes swept back from the gun on the frame it is made, and the table's
+      `firing()` lets a Fox's shot through behind him; all 7 rows mended, 26 bookings wrong to right and none wrong. 7a,
+      "A Fox's Blaster shot reaches back on the frame it is made — built".)*
     - **I6, 2**: a turnip knocked from the hand, read as thrown (2e "A bomb staled by the move it last left the hand
       in", built for the bombs).
   - **C1, 1**, Ice Climbers, (b): Popo's pummel and Nana's jab on one frame, both pushed, the second-hit rule skipping a
@@ -21774,7 +21796,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     fresh, s311 f9661 fresh, s311 f9732 fresh. *(Mended since, 12 Nov 2026, all eight; the rule exposed one more, main
     2149 f1674, R2's missed transfer. 7a, "A holder's shared freeze is no second hit — built".)*
   - **I5, 7**: 2008 f4880 stale, 2322 f8643 stale, 2322 f8823 stale, 2322 f8833 stale, 2381 f4408 stale, 2839 f9441
-    stale, 2839 f9642 stale.
+    stale, 2839 f9642 stale. *(Mended since, 12 Nov 2026, all seven. 7a, "A Fox's Blaster shot reaches back on the frame
+    it is made — built".)*
   - **I1, 6**: 2599 f434 stale, 2599 f511 stale, 2599 f604 stale, 2599 f893 stale, 2599 f903 stale, 2599 f1081 stale.
   - **R1, 6**: 2370 f9356 stale, 2370 f9370 stale, 2528 f1059 stale, s74 f6971 stale, s74 f7337 stale, s104 f6087 stale.
     *(Mended since, 12 Nov 2026, all six. 7a, "A throw's release beside another's hit is pushed — built".)*
@@ -22025,6 +22048,94 @@ releases, a decomp reader and a code reader, each reading checked by a skeptic; 
   last victim another fighter): 22 frames counted, 21 a repeat `push()` refuses, main 1859 f9715 the one real push,
   which moves no probe row. A release where lastHitBy reads 6 (at least three native frames: second-set 52 f11677, main
   2708 f6310, main 2768 f6193). Cargo and command-grab releases beside another's hit.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**Every build since b2a, checked together: arm fr1m — measured** (12 Nov 2026; run by the merge session on 4479b29, its
+merge of F3 and R1, over every set, every answer diffed against its last full arm, b2a; recorded here at its word). The
+builds it covers, by the merge session's list: I1, the smash charge, the routing, the Egg Roll, I2, F3 and R1, the smash
+charge and the routing having moved no answer on their own nets.
+- *The scores.* Every ALL row is b2a's own: the main collection, the second set, the sidecars and the older replays'
+  four ranges, every kind at 100.00%, nothing wrong and nothing open -- labelled hits 629,985 against the sidecars,
+  197,525 by the main collection's record, 50,374 in the second set, and against lastHitBy 92,310, 171,221, 15,884 and
+  352,304 over the older ranges 0-600, 600-1700, 1700-3000 and 3000-5356 (`.cache/oracle-fr1m-score.txt`,
+  `full-fr1m.txt`, `full-new-fr1m.txt`, `precision-*-fr1m.txt`).
+- *The answers.* 314 changed: 117 against the sidecars in 55 games, 64 by the main collection's record in 28, 16 in the
+  second set in 9, 98 older against lastHitBy in 48 and 19 off the gate in 9 (`.cache/debug/t16-review/fr1m/diff-*.txt`;
+  the answers in `.cache/answers-*-fr1m`). Every one right to right with the same player -- answered to answered for the
+  10 with no truth -- most onto exact damage, a handful the other way.
+- *Accounted for.* Every changed answer's game lies in the union of the four attribution builds' traced moved-game
+  lists, I1's, I2's, F3's and R1's (`.cache/debug/since-b2a/`: 858 main and 61 second-set games), 0 outside it and 0 the
+  check could not map to a walk (`.cache/debug/t16-review/fr1m/check.mjs`): the per-build nets account for the whole
+  change.
+
+**A Fox's Blaster shot reaches back on the frame it is made — built** (12 Nov 2026, the merge session's ranking, its
+third: "I5, 7: point-blank shots behind the shooter, too stale"). Read by the workflow wf_143c8e60-357, a decomp reader,
+a code reader, a proposal and one reader for each of the four landings, each reading checked by a skeptic; the scripts
+and outputs in `.cache/debug/i5-shot/`.
+- *Where the shot is made* (doldecomp/melee 2f8eab8, read in code; the disc). In the shooter's own animation step:
+  `Fighter_procAnim` runs his script, which sets `cmd_vars[2]` on the Loop's frame 5, then the Loop's `anim_cb`
+  (`ftFx_SpecialNLoop_Anim`, `ftFx_SpecialAirNLoop_Anim`), which fires on it; `ftFx_SpecialN_CreateBlasterShot`, at link
+  9, then finds it cleared. The gun is his right thumb (`FtPart_RThumbNb`) at (0, 1.2325, 4.2636), z set to 0, posed at
+  the frame's counter on his root of the frame before, which `Fighter_procMap` has not yet moved; the shot's angle
+  `x10`, 0, and speed `x14`, 7 for a Fox and 5 for a Falco, off their `.dat`s. Measured: every laser at its first
+  listing stands one speed past that posed gun along his facing, 0.000 off in x and y -- 16 of 16 Fox lasers at main
+  walk 2381, 30 of 30 Falco and 4 of 4 Fox at 1746, 12 of 12 at 2008, 17 of 17 at 2322 at the Loop's frame 5 and 13 of
+  13 at 2839, three of them a down throw's -- its timer one below the disc's lifetime: the laser's Anim and Phys run on
+  the frame it is made, its procs queued after every fighter's (`Item_8026862C`, `HSD_GObjProc_QueueProc`).
+- *Its hitboxes on that frame*. The laser's state-0 script runs once as it is made (`Item_80268E5C`, `it_802799E4`,
+  which subtracts before it runs): a Fox's makes hitboxes 0-3 (z −0.78, −3.64, −6.51 at 1.17, and −14.06 at 1.56), waits
+  1 and clears 3 in that same run -- **so hitbox 3 is made and cleared at once and never collides**, superseding "for
+  its first frame only" -- and the clear (`it_80272560`) places the other three at the gun, unstretched, through
+  `it_8027129C`. Its Anim then stretches it by |speed| / 11.25 and its Phys moves it 7 on, and at link 11 `it_8027137C`
+  sweeps each hitbox from the gun to its new place: on the frame it is made they reach 7.68 back from the gun along the
+  flight (hitbox 2's −6.51 and its 1.17), the gun some 9.4 ahead of his root and 7.7 (ground) to 9.6 (air) above it.
+  Nothing in `ftColl_8007925C`'s hurtbox path asks where the victim stands. A body behind him that reaches forward into
+  that strip is hit, by a shot that freezes nobody and is gone by the frame's end (its `dmg_dealt`,
+  `itFoxLaser_Logic94_Clanked`, destroying a laser whose hit deals 1 or more: "Read beside it: a laser that deals under
+  1 survives its hit", 2e, which had read it). A Falco's script makes four hitboxes and clears nothing, so his shot is
+  placed unswept, 0.8 to 4.7 ahead of the gun: it cannot reach behind him in any ordinary pose (read, not measured on a
+  hit).
+- *The four landings*: main walk 2008 f4482 (a Fox's shot on the teammate behind him, 2.73, 3 at 0.91, the Fox landing
+  on the frame), 2322 f8478 (2.67, 3 at 0.89), 2381 f3861 and 2839 f9063 (3.00 each): each victim's posed body inside
+  the swept hitboxes by 0.97 to 2.39, where the hitboxes' unswept places miss it by 4.7 to 6.9; and none of the 207
+  other (fighter, shot frame) pairs of those four games reached anybody, the record never turning to the shooter's
+  instance (`scripts/lib/geometry.mjs`; `event2.mjs`, `shot-scan.mjs`, `firing-proposal-sweep.mjs`). The table's
+  `firing()` refused all four on its facing test, before any move is read: three through the shot branch, lastHitBy
+  naming the Fox ("no freeze on either side, no projectile"), and 2008 f4482 at the broken-hit gate, the grounded
+  victim's lastHitBy 6 ("broken, no sign of a hit"). Its pushes missed, the shooter's later hits were too stale: I5's
+  seven probe rows. A skeptic found four more of the shape: main walks 2682 f7192 and 2914 f46, second-set 8 f5176 (a
+  ground Loop's shot, 342) and 128 f7062, 7.39 apart.
+- *Built* (`foxShotBehind` in `landHits`; fox-shot-sweep, `SDS_NO_FOX_SHOT_SWEEP=1` turns it off): `firing()` lets a
+  Fox's Blaster shot through behind him -- the geometry not posed: a Fox within `FIRING_OVERLAP` of the victim (8; the
+  resolver's measured bound, a Fox's or Falco's Blaster shot fitting exactly, the record's attacker 8 of 8 behind under
+  8 and none at 8 to 15 -- 7 of them a Fox's and 1 a Falco's, `.cache/firing-facing.txt`); his Loop at its shot frame
+  and no laser of his first listed on the frame (`blasterFiresOn`, `blasterShotListedOn`); the victim not frozen afresh
+  nor for a hit the countdown hides, not held, nor thrown the frame before; the frame's damage his shot's own figure, 3
+  at his factor, within `TWO_SHOT_TOLERANCE`, as `blasterPairOn` reads an unseen shot. `FIRING_OVERLAP` moved beside
+  `FIRING_RADIUS` in `src/staleMoves.mjs`, the resolver importing it.
+- *Netted* (`.cache/debug/i5-shot/build/`: the table traced off and on over every four-player game with a Fox of both
+  collections, on 4479b29 with F3 and R1 merged -- and before that, in one process on a tree copy of 9f64b9f and I5
+  (`tr/`), the same 26 grades line for line; the moved games' answers re-scored, the probe over the native-record ones,
+  the entries and KOs). 26 games' tables moved, 24 of the main collection and 2 of the second set: on 26 frames the
+  shooter's booking went from nothing to the record's own move 18, wrong to right, none right to wrong; 24 players'
+  queues, 542 player-frames. Six fall in a game's first 50 frames (main walks 2734 f24, 2914 f46, 4339 f18, 4494 f-6,
+  4814 f21, 4892 f23), the rest mid-game; three of the 26 are the flinchless hits the resolver's FIRING_OVERLAP was
+  first measured on (2008 f4482, 2734 f24, 2914 f46).
+- *Answers*, re-scored on the moved games: every answer that moved was right before and after, the same player --
+  answered to answered for the 10 off the gate with no truth -- onto exact damage from move timing, the item,
+  item-signature, projectile and signature rules: 12 by the native record, none in the second set, 23 against the older
+  games' sidecar record and 7 against their lastHitBy, 16 off the gate. Nothing turned wrong or open (rs/,
+  scripts/diff-answers.mjs).
+- *The probe*: over the moved games with a native record, 654 to 661 of 662 hits at the table's factor: I5's seven rows
+  mended (main 2008 f4880, 2322 f8643, f8823 and f8833, 2381 f4408, 2839 f9441 and f9642), none newly missed (psm/).
+- *The entries and KOs*: 3,488 of 3,489 punish entries and 3,488 of 3,489 combo entries right on both sides, none
+  changed; the KOs, 301, none changed (net/).
+- *Not built*: `blasterPairOn`'s unseen shot keeps the facing test (no pair of the five read was of that shape); the
+  table reads the shooter's facing on the hit frame where the shot left at the frame before's, a shooter turned by a hit
+  on it unread (the resolver's `turnedByHit`); a Falco's Blaster shot and the throw lasers keep the refusal;
+  `resolveViaHiddenPuffTip`'s "as the stale table's firing() reads" now holds in front of the shooter only. The laser's
+  start against a wall (`it_80275E98`'s ECB sweep from the shooter's centre to the gun) is read, not met.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

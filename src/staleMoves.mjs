@@ -608,6 +608,14 @@ export const FIRING_MOVES = {
   Samus: [19, 21],
 };
 export const FIRING_RADIUS = 60;
+// Under FIRING_OVERLAP apart, shooter and victim stand close enough that which is in front, measured between their
+// positions, does not say where the shot was: resolveAttacker's exact damage leaves its facing test out there (its
+// comment has the measurement, 10 Oct 2026), and since 12 Nov 2026 firing() below lets a Fox's Blaster shot through
+// behind him inside it (foxShotBehind). Kept here, beside FIRING_RADIUS, so that the two read one figure.
+export const FIRING_OVERLAP = 8;
+// fox-shot-sweep (SDS_NO_FOX_SHOT_SWEEP=1 turns it off): firing()'s Fox Blaster shot behind its shooter, foxShotBehind
+// in landHits.
+const foxShotSweep = () => process.env.SDS_NO_FOX_SHOT_SWEEP !== "1";
 // A Blaster fires only on its Loop's shot frame (blaster-loop-frames; on by default, SDS_NO_BLASTER_LOOP_FRAMES=1 turns it
 // off), where
 // FIRING_MOVES lets in a Fox or Falco in any Blaster state, Start and End among them. A shot is made on cmd_vars[2] --
@@ -2315,12 +2323,53 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             cargoRelease ||
             nanaThrew;
           const note = (what) => trace?.({ frame: j, victim: v, group, attacker, damage: hitDamage(post, before), what });
+          // A Fox's Blaster shot lands behind him on the frame it is made (fox-shot-sweep, above; the merge session's
+          // I5 of 12 Nov 2026, OUTSTANDING.md 7a, "A Fox's Blaster shot reaches back on the frame it is made — built").
+          // Read off doldecomp/melee 2f8eab8 and the disc: the shot is made in his own animation step
+          // (ftFx_SpecialNLoop_Anim, ftFx_SpecialAirNLoop_Anim, on cmd_vars[2], which his script sets on the Loop's
+          // frame 5) at his right thumb, posed at the frame's counter on his root of the frame before; the laser's
+          // state-0 script, run once as it is made (Item_80268E5C, it_802799E4, which subtracts before it runs), makes
+          // hitboxes 0-3, waits 1 and clears 3 in that same run, and the clear (it_80272560) places the other three at
+          // the gun, unstretched, through it_8027129C. The laser's own procs are queued after every fighter's and run
+          // on the frame it is made, so its Anim stretches it, its Phys moves it 7 on, and it_8027137C sweeps each
+          // hitbox from the gun to its new place: on that frame alone they reach 7.68 back from the gun along the
+          // flight (hitbox 2's -6.51 and its 1.17), the gun some 9.4 ahead of his root and 7.7 to 9.6 above it, and a
+          // body behind him that reaches forward into that strip is hit, by a shot that freezes nobody and is gone by
+          // the frame's end (its dmg_dealt, itFoxLaser_Logic94_Clanked, destroys a laser whose hit deals 1 or more).
+          // Hitbox 3 (-14.06) is made and cleared in the one run and never collides. Falco's script clears nothing, so
+          // his shot is placed unswept, ahead of the gun, and is not read here.
+          // The geometry is not posed here. The test: a Fox within FIRING_OVERLAP of the victim, measured
+          // (resolveAttacker's comment at FIRING_OVERLAP: a Fox's or Falco's Blaster shot fitting exactly, 8 of 8 the
+          // record's attacker behind under 8, none at 8 to 15); his Loop at its shot frame, on the frame's post or one
+          // short on the frame before's, and no laser of his first listed on the frame (blasterFiresOn,
+          // blasterShotListedOn, as firing() reads a Blaster); the victim not frozen afresh nor for a hit the countdown
+          // hides, not held, nor thrown the frame before; and the frame's damage his shot's own figure, 3 at his
+          // factor, within TWO_SHOT_TOLERANCE, as blasterPairOn reads an unseen shot. Measured on the four frames the
+          // residue's I5 had, main walk 2008 f4482, 2322 f8478, 2381 f3861 and 2839 f9063: the victim's posed body
+          // inside the swept hitboxes by 0.97 to 2.39 where their unswept places miss it by 4.7 to 6.9, and none of the
+          // 207 other (fighter, shot frame) pairs of those four games reached (scripts/lib/geometry.mjs; the scratch
+          // probes in .cache/debug/i5-shot).
+          const foxShotBehind = (p, shooter) => {
+            if (!foxShotSweep() || game.names.get(p) !== "Fox" || !game.tables.has(p)) return null;
+            if (Math.hypot(shooter.positionX - post.positionX, shooter.positionY - post.positionY) >= FIRING_OVERLAP) return null;
+            if (freshFreeze || inRange(before.actionStateId, HELD) || inRange(post.actionStateId, HELD) || THROWN.includes(before.actionStateId)) return null;
+            const damage = hitDamage(post, before);
+            if (hiddenFreeze(post, before, damage) || blasterShotListedOn(frames, j, p, "Fox")) return null;
+            const figure = Math.fround(FOX_LASER_DAMAGE * staleFactor(tableBefore(game.tables.get(p), j), BLASTER_MOVE));
+            if (Math.abs(damage - figure) > TWO_SHOT_TOLERANCE) return null;
+            for (const t of [j, j - 1]) {
+              const at = game.sims.get(`players${p}`)?.byFrame.get(t);
+              if (at?.moveId === BLASTER_MOVE && blasterFiresOn("Fox", frames[t]?.players[p]?.post, t === j)) return at;
+            }
+            return null;
+          };
           // A shooter mid-move, facing the victim and close enough for what they
-          // fired on this frame to have hit on it (see FIRING_MOVES).
+          // fired on this frame to have hit on it (see FIRING_MOVES) -- or a Fox's Blaster shot behind him
+          // (foxShotBehind).
           const firing = (p) => {
             const shooter = frame.players[p]?.post;
             if (!shooter || Math.hypot(shooter.positionX - post.positionX, shooter.positionY - post.positionY) > FIRING_RADIUS) return null;
-            if ((post.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) return null;
+            if ((post.positionX - shooter.positionX) * (shooter.facingDirection ?? 0) < 0) return foxShotBehind(p, shooter);
             for (const t of [j, j - 1]) {
               const at = game.sims.get(`players${p}`)?.byFrame.get(t);
               // A Blaster only on its Loop's shot frame, and not where his shot of it is listed (blasterLoopFrames, above),
