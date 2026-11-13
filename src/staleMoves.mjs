@@ -131,7 +131,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
-import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer } from "./framedata.mjs";
+import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -1540,6 +1540,10 @@ const secondHitHolderShared = () => process.env.SDS_NO_SECOND_HIT_HOLDER_SHARED 
 // transfer-beside-hit (SDS_NO_TRANSFER_BESIDE_HIT=1 turns it off): a holder's transfer pushed where a striker's hit on
 // the fighter he holds took the record (transferLanded, in landHits).
 const transferBesideHit = () => process.env.SDS_NO_TRANSFER_BESIDE_HIT !== "1";
+// second-hit-no-room (SDS_NO_SECOND_HIT_NO_ROOM=1 turns it off): no second hit where the attacker's record wrote
+// nothing and no hurt fighter beside him has room in her damage for his hit (noRoomFor, in landHits).
+const secondHitNoRoom = () => process.env.SDS_NO_SECOND_HIT_NO_ROOM !== "1";
+const NO_ROOM = 0.005;
 const HELD_KEPT_UNDER = 6;
 // A Samus bomb's hit, read by the hitbox that landed it. Its touch (4, PlSs.dat article 0, description 0) is one hitbox
 // with one hit list through its states 0-2 and its bounces: each of those states is entered keeping its hitboxes
@@ -3448,6 +3452,66 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         // the frame's Anim beside a Shine, its thrower hurt, which pushes the same pair. Not read: a cape hit on the
         // held fighter, which skips the transfer where she resolves first; the Ice Climbers; command grabs and the
         // cargo states.
+        // No room for his hit (second-hit-no-room, above; the merge session's F1 of 12 Nov 2026, OUTSTANDING.md 7a, "A
+        // clank is no second hit: no room for his hit -- built"). Read off doldecomp/melee 2f8eab8, in code: a
+        // fighter's landing on another (ftColl_80076ED8) pushes his move (ftColl_8007891C) and adds its damage to her
+        // frame's sum (inlineB2) inside the one branch, so a landing beside the hit her record credits leaves its whole
+        // damage in hers -- halved where she is held by another (inlineB3's x128). A clank (ftColl_8007699C: both
+        // grounded, both clank bits, not Inert, overlapping) freezes him by his own hitbox's damage (updateClankDamage)
+        // and reaches no push, no field and no damage; so does his hit on an item's own hurtbox (it_802703E8). The
+        // second-hit rule's plain path took any fresh, unhurt freeze beside a fighter hurt and credited to another as
+        // his landing: the stale table's residue's F1, five probe rows too fresh or too stale -- main walk 1827 f706, a
+        // Fox's Shine clanking with his opponent's Shine, which landed on the Sheik for 5.00, and main walk 1913 f7643,
+        // a Jigglypuff's dash attack clanking with a Sheik's down tilt (into ReboundStop) that landed on the Falco for
+        // 8.00 -- their pushes the game did not make.
+        // The test, noRoomFor: his lastAttackLanded and currentComboCount both stand (the record wrote no call; a true
+        // second hit can leave them standing too, his last victim another fighter or a repeat, which the room keeps);
+        // his hitboxes out on his counter read off his state's windows (getMoveDamageWindows, its counter wrapped; not
+        // where a run can carry another state's hitboxes, hasEntryCarriedHitboxes -- the skeptic's correction), his
+        // figure the smallest out at the smaller of the table's factor before the frame and before his instance's own
+        // first push; and at least one fighter, either slot, hurt and frozen afresh within SECOND_HIT_RADIUS with
+        // lastHitBy not him, every one of them taking no more than his figure, halved for one held or thrown, plus
+        // NO_ROOM. Read where he is neither hurt nor knocked loose and his move is above 1. Not read: a victim in
+        // DamageIce (x714), in a Yoshi's egg (x182c) or a Kirby's Stone (x221C_b4), each of which cuts the damage a
+        // landing adds, so each could refuse a true push; none was seen. Measured (.cache/debug/f1-noroom/, on
+        // 91c6ece): 29 tables one push lighter over both collections, no booking; every moved answer right to right,
+        // the same player (9 by the native record, 19 by the older games' sidecars, 18 and one off the gate by
+        // lastHitBy); the probe 653 to 658 of 658, F1's five rows mended; the entries' moves and the 386 KOs the same.
+        const noRoomFor = (a, at) => {
+          if (!secondHitNoRoom() || !at || !(at.moveId > 1) || !at.name) return null;
+          const now = frame.players[a]?.post;
+          const was = prev.players[a]?.post;
+          if (!now || !was || now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount) return null;
+          if (hasEntryCarriedHitboxes(at.name, now.actionStateId)) return null;
+          const windows = getMoveDamageWindows(at.name, now.actionStateId);
+          if (!windows?.totalFrames) return null;
+          const counter = (now.actionStateCounter ?? 0) % windows.totalFrames;
+          const out = windows.windows.filter((w) => counter >= w.start && counter <= w.end).map((w) => w.damage);
+          if (!out.length) return null;
+          const table = game.tables.get(a);
+          let factor = staleFactor(tableBefore(table, j), at.moveId);
+          const list = table.records.get(at.instance);
+          let earlier = null;
+          for (let i = (list?.length ?? 0) - 1; i >= 0 && !earlier; i--) if (list[i].frame < j) earlier = list[i];
+          if (earlier && !table.resets.some((r) => r > earlier.frame && r <= j)) factor = Math.min(factor, staleFactor(earlier, at.moveId));
+          const figure = Math.fround(Math.min(...out) * factor);
+          const heldState = (st) => CAPTURED.some((r) => inRange(st, r)) || THROWN.includes(st);
+          const rooms = [];
+          for (const g of ["players", "followers"]) {
+            for (const p of game.playerIndices) {
+              if (g === "players" && p === a) continue;
+              const q = frame[g]?.[p]?.post;
+              const qw = prev[g]?.[p]?.post;
+              if (!q || !qw || q.lastHitBy === a) continue;
+              const d = hitDamage(q, qw);
+              if (!(d > 0) || !((q.hitlagRemaining ?? 0) > 0) || ((qw.hitlagRemaining ?? 0) > 0 && q.hitlagRemaining < qw.hitlagRemaining)) continue;
+              if (Math.hypot(q.positionX - now.positionX, q.positionY - now.positionY) > SECOND_HIT_RADIUS) continue;
+              rooms.push(d - figure * (heldState(qw.actionStateId) || heldState(q.actionStateId) ? 0.5 : 1));
+            }
+          }
+          if (!rooms.length || rooms.some((room) => room > NO_ROOM)) return null;
+          return { out, factor, rooms };
+        };
         const transferLanded = (a) => {
           if (!transferBesideHit()) return null;
           const now = frame.players[a]?.post;
@@ -3515,6 +3579,12 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // Frozen by the fighter he holds being hit, not by a landing of his (heldShares, above).
           if (!hurtLanding && !knocked && secondHitHolderShared() && heldShares(a)) {
             trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: a holder's shared freeze, state ${at?.state} move ${at?.moveId}` });
+            continue;
+          }
+          // His record wrote nothing and nobody hurt beside him has room for his hit: a clank, no landing (noRoomFor).
+          const noRoom = !hurtLanding && !knocked ? noRoomFor(a, at) : null;
+          if (noRoom) {
+            trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: no room for his hit, state ${at.state} move ${at.moveId} out ${noRoom.out.join(",")} factor ${noRoom.factor} rooms ${noRoom.rooms.map((r) => r.toFixed(3)).join(",")}` });
             continue;
           }
           const near = game.playerIndices.filter((p) => {

@@ -360,6 +360,11 @@
 > Sheik's End at a shoot step, a Blaster's Loop at its shot frame (`SDS_NO_BORN_MAKER_SHOT=1`); I1's last 6 rows mended
 > -- the one item of 41,805 shots, over 1,416 games with two of a kind, with two makers -- six answers moved, every one
 > right.*
+>
+> *And a clank since (13 Nov 2026; 7a, "A clank is no second hit: no room for his hit — built"): the second-hit rule
+> refuses a push where the attacker's record wrote nothing and no fighter hurt beside him has room in her damage for his
+> hit -- a clank, which pushes nothing (`SDS_NO_SECOND_HIT_NO_ROOM=1`); F1's 5 rows mended, 29 tables one push lighter,
+> every moved answer right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -7387,7 +7392,9 @@ and move to exact damage from the rules after it — move timing above all, 3,62
 Left: 433 misses, 0.50% of the hits read — the commonest still too stale by one slot, a push the table
 does not see — and the second-hit push's guards, which read an attacker frozen with nobody's named hit
 and so could misread a reflection, an item hit or a clank. The traces found two such misreads, the
-shield's and the phantom's, both guarded since; how many others the 433 hold is not counted.
+shield's and the phantom's, both guarded since; how many others the 433 hold is not counted. *(A clank among them,
+counted and guarded since, 13 Nov 2026: the second-hit push refused where no hurt fighter beside him has room for his
+hit; 7a, "A clank is no second hit: no room for his hit — built".)*
 
 > **Read since** (20 Oct 2026): three of the ledger's hits are a stale table one push short, each traced through
 > the resolver. 20260805T204047 f10699 and 20250420T224042 f2493, a Falco's aerial laser landing on the frame it was
@@ -21087,7 +21094,9 @@ eight builds, none newly visible; 7a, "The stale table's residue, refreshed on f
   - **V2, 1**, (c): an attacker hurt on the frame by a half, which leaves his entered state, his Shine, as the one that
     landed; the melee branch read the frame before's move 1.
   - **F1, 5**, a push the game did not make, (b): a clank read as a second hit; a clank calls no push. Named in advance
-    in 2e "Pushes the stale table did not see", its "Left:".
+    in 2e "Pushes the stale table did not see", its "Left:". *(Built since, 13 Nov 2026: the second-hit rule refuses a
+    push where his record wrote nothing and no hurt fighter beside him has room for his hit; all five mended, none
+    broken. 7a, "A clank is no second hit: no room for his hit — built".)*
   - **F2, 1**, (c): main walk 596 f7763, the merge session's row. At f6990 the second-hit rule read a Marth's Counter
     catching a Sheik's hit, which froze him 11 afresh, unhurt, into 370, as his landing. The game pushes nothing for the
     catch, and with that push gone his queue gives the forward smash 0.79, the game's.
@@ -21821,7 +21830,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     *(Mended since, 12 Nov 2026, all six. 7a, "A shot reflected at birth: its maker by the shot's own frame — built".)*
   - **R1, 6**: 2370 f9356 stale, 2370 f9370 stale, 2528 f1059 stale, s74 f6971 stale, s74 f7337 stale, s104 f6087 stale.
     *(Mended since, 12 Nov 2026, all six. 7a, "A throw's release beside another's hit is pushed — built".)*
-  - **F1, 5**: 1827 f724 fresh, 1827 f901 stale, 1827 f1113 stale, 1827 f1206 fresh, 1913 f8296 fresh.
+  - **F1, 5**: 1827 f724 fresh, 1827 f901 stale, 1827 f1113 stale, 1827 f1206 fresh, 1913 f8296 fresh. *(Mended since,
+    13 Nov 2026, all five. 7a, "A clank is no second hit: no room for his hit — built".)*
   - **G2, 5**: s51 f346 stale, s51 f636 stale, s51 f1315 stale, s52 f11696 stale, s52 f12238 stale.
   - **S3, 4**: 1947 f1694 stale, 2276 f4763 stale, 2276 f5481 stale, 2686 f5219 stale.
   - **V1, 4**: 2252 f4478 stale, 2351 f4076 stale, 2351 f4255 stale, 2351 f4438 stale.
@@ -22339,6 +22349,87 @@ first listed under an owner who was not firing, each reading checked by a skepti
   pick of games by the settings' characters is a superset of the frame-character test, so it missed no game. Re-traced
   with the fixes (`.cache/debug/i1-2599/fix/`, on e252a5b): over the same 1,415 games the same one queue moved, walk
   2599's Falco from f325, every shard's output the same as the first trace's.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A clank is no second hit: no room for his hit — built** (13 Nov 2026, the merge session's order: "The F1, G2, S3 and
+V1 batch, as one read with a skeptic each. Build only what's read; record the rest"). Read by the workflow
+wf_d57deffd-dab, a reader and a skeptic for each family; F1's scripts and outputs in `.cache/debug/batch-fgsv/F1/` (the
+skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
+- *What the game does* (doldecomp/melee 2f8eab8, read in code; held by the skeptic). A clank, `ftColl_8007699C`, is
+  called from the fighter-on-fighter loop (`ftColl_80078C70`) before any hurtbox test, where both fighters are grounded,
+  both hitboxes carry the clank bit (`x40_b0`), the element is not Inert and the boxes overlap; each side clanks where
+  its own damage less `ftCommonData` x3CC, 9, is under the other's. A clanking side gets `ftColl_80076808` (its hit list
+  marks the other) and `updateClankDamage`, its freeze its own hitbox's damage (`getEnvDmg`), a rebound (`x191C`) only
+  where its rebound bit is set; it reaches no `plStale_UpdateStaleMovesFromFighter`, no `ftColl_8007891C` and no
+  `ftColl_800763C0`: no push, no field, no count and no damage. `Fighter_procCollResolve` takes the freeze from a
+  knockback hit, a tip, a shield hit, a clank and a landing, in that order. An item clank (`ftColl_80077970`) asks the
+  clank bit of both hitboxes; a fighter's hit on an item's own hurtbox (`it_802703E8`) freezes him and pushes nothing. A
+  landing (`ftColl_80076ED8`) pushes his move and adds its damage to the victim's frame sum (`inlineB2`) inside one
+  branch, so a landing beside the hit her record credits leaves its whole damage in hers -- times `inlineB3`'s
+  multipliers: 0.5 for a victim held by another (`x128`), DamageIce's `x714` and a Yoshi's egg's `x182c`; a Kirby's
+  Stone soaks it while the push still happens.
+- *The roots*: main walk 1827 f706 (label 20250415T212951), two Foxes' Shines, both in Shine start (360) counter 1,
+  intangible and grounded, overlapping by 9.07 as posed by `scripts/lib/geometry.mjs`: P3's landed on the Sheik for
+  5.00, her record his instance, his field turning 13 to 21; P2 froze 4 afresh, unhurt, his field 13/1 standing, his box
+  clearing the Sheik's hurtboxes by 6.73 -- the clank's freeze, `getEnvDmg`(5) to 4; the table pushed (21, P2's
+  instance) and his four later hits read one slot too stale or too fresh (f724, f901, f1113, f1206). Main walk 1913
+  f7643 (20250420T133604), a Jigglypuff's dash attack (its 12) and a Sheik's down tilt (its 8): the Sheik entered
+  ReboundStop, which only the clank branch enters (`ftCo_80099D9C`, called only from `Fighter_procCollResolve`'s clank
+  branch, whose value only `updateClankDamage` writes -- so a clank, without the pose's 0.29 overlap), and her tilt
+  landed on the Falco for 8.00; the Jigglypuff froze 7 afresh, unhurt, field standing, no rebound bit on her box; the
+  table pushed (6, her instance), and her back aerial at f8296 read too fresh.
+- *What the table did.* The second-hit rule's plain path takes any fighter frozen afresh and unhurt, his move above 1,
+  beside a fighter hurt and frozen afresh whose lastHitBy is not him, as his landing; it asks neither his record nor her
+  damage. The knocked, shield and look-ahead routes and the holder's shared freeze did not apply.
+- *The census* (the reader's, every native-record four-player game, 1,500): 8,764 frames of the wide shape, a fighter
+  frozen afresh and unhurt in a move above 1 beside a fighter hurt and frozen afresh credited to another; 280 second-hit
+  pushes, 231 on the plain path, 130 of those with his field and count standing -- 66 with room in the victim's damage
+  for his smallest out hitbox at the table's factor (25 of them a victim frozen as by two hits), 43 whose out damage the
+  windows cannot read, and 21 with none. The 21: 8 fighter clanks (main 1827 f706, 1913 f7643, 1953 f1874, 2170 f4278,
+  2222 f1386, 2848 f7597, 2159 f66; second-set 4 f4621), five of them with the partner entering ReboundStop; 10 beside
+  another owner's Sheik needle within 30; a Marth's Counter (main 2864 f2457, F2's shape); a Fox's down aerial beside a
+  Shy Guy (item 210, main 2277 f5932); and main 2226 f3107. On every one the record names the credited instance on the
+  victim, and his own call wrote nothing. Of the 98 plain pushes whose field or count moved and whose figure is read,
+  none has no room (the smallest 0.91): where the record speaks, the room never contradicts it.
+- *Built* (`noRoomFor`, in `landHits`' second-hit block, after the holder's shared freeze; second-hit-no-room,
+  `SDS_NO_SECOND_HIT_NO_ROOM=1` turns it off): no push where he is neither hurt nor knocked loose, his move above 1; his
+  lastAttackLanded and currentComboCount both stand; his hitboxes out on his counter are read off his state's windows
+  (`getMoveDamageWindows`, its counter wrapped), not where a run can carry another state's hitboxes
+  (`hasEntryCarriedHitboxes`: the Rollout's and the Cyclone's; the skeptic's correction), his figure the smallest out at
+  the smaller of the table's factor before the frame and before his instance's first push; and at least one fighter,
+  either slot, hurt and frozen afresh within `SECOND_HIT_RADIUS` with lastHitBy not him, each taking no more than his
+  figure, halved for one held or thrown, plus 0.005. As the reader proposed it and its skeptic rebuilt it from the text;
+  the partner test (a fighter frozen beside him) was not taken, the credited attacker always looking like one.
+- *Netted* (`.cache/debug/f1-noroom/`: on 91c6ece, the table traced off and on over every four-player game of both
+  collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs). 29
+  tables moved, 27 of the main collection and 2 of the second set -- 9 of them native-record games (main 1789, 1827,
+  1913, 2069, 2159, 2277, 2864; second-set 4 and 58), the census's, and 20 older ones (main 144, 582, 796, 846, 935,
+  970, 1261, 2940, 2974, 3417, 3515, 4045, 4352, 4644, 4646, 4663, 4803, 5007, 5097, 5238), where the skeptic's sample
+  of 40 had found none -- each by one push refused, one player's queue, no booking (tr/).
+- *Answers*, re-scored on the moved games: every one that moved right before and after, the same player. By the native
+  record 9, move timing to exact damage (main 1827 f724, f901, f1113 and f1206; 1913 f8296; 2277 f6063, f6533, f6535 and
+  f6795); none in the second set. Against the older games' sidecar records 19: 16 move timing to exact damage, and one
+  each from paired (5238 f7698), signature-contested (5238 f8519) and two-hit-launch (582 f5512) to exact damage;
+  against their lastHitBy the same 18 labelled ones, and 5238 f7698 off the gate, a thrown fighter's broken hit, paired
+  to exact damage. Nothing turned wrong or open (rs/, `scripts/diff-answers.mjs`).
+- *The probe*: over the 9 native-record games, 653 to 658 of 658 hits at the table's factor: F1's five rows mended (main
+  1827 f724, f901, f1113, f1206; 1913 f8296), none newly missed (psm/).
+- *The entries and KOs*: 4,450 of 4,452 punish entries and 4,450 of 4,452 combo entries right on both sides; one entry
+  of each at older walk 5238 f7698 changed its method alone, paired to exact damage, the same attacker and damage; the
+  386 KOs, none changed (net/).
+- *Not reached*: F2's row, main walk 596 f7763 (its root f6990, a Marth's Counter catching a Sheik's hit): 596's table
+  did not move, so the guard does not fire there; why is not read. The 10 frames beside a needle and the Counter at 2864
+  f2457 are refused by the room alone, their mechanism unread (below).
+- *Corrections the skeptic made, kept here*: the reader's "needle clank" is refuted -- an item clank needs the clank bit
+  on the item's hitbox as well (`ftColl_8007925C`, its `x40_b0` off the create command's fifth word, `it/itanimlist.c`),
+  and PlSk.dat article 0's flying needle's four 3s carry none (read off the disc by a scratch copy of
+  `scripts/read-item-scripts.mjs` printing the bit; Samus's bomb, charge shot and missile read 1). What froze those
+  attackers is not established; the needles gone or changing state are mostly ones that landed on the victim, credited
+  to their owner, which is inferred. Main 2226 f3107 is no clank either: the Marth is airborne, and the fighter clank
+  needs both grounded; nobody took damage that could be his, and the push was a repeat, so nothing turns on it. And the
+  guard can refuse a true push through a multiplier it does not read -- an iced or egged victim, or a Stone Kirby --
+  none seen.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
