@@ -838,6 +838,47 @@ const SPAWN_LOOKBACK = 5;
 // other fighter was.
 const reflectedBirthSpawn = () => process.env.SDS_NO_REFLECTED_BIRTH_SPAWN !== "1";
 const BORN_MAKER = { [54]: "Fox", [55]: "Falco", [79]: "Sheik" };
+// born-maker-shot (SDS_NO_BORN_MAKER_SHOT=1 turns it off): where two or more fighters are in a move that fires the
+// kind, the makers narrowed to those whose posts show the shot made on the frame (shotMadeOn), the merge session's I1
+// of 12 Nov 2026 (OUTSTANDING.md 7a, "A shot reflected at birth: its maker by the shot's own frame -- built"). Read off
+// doldecomp/melee 2f8eab8, in code: a Sheik's thrown needle (It_Kind_Seak_NeedleThrow, 79) is made by shootNeedles
+// (ftseakspecialn.c), which the Loop's IASA installs as her End's accessory4_cb as it enters 344 or 348 and
+// Fighter_ChangeMotionState clears (fighter.c), run by Fighter_procCollPos where the End's Anim raised its flag, at its
+// own steps 2, 5, ..., 17 -- the post's counter moving into 3, 6, ..., 18 (the resolver's needleShotOn,
+// NEEDLE_SHOOT_COUNTERS) -- one needle a frame; her Start, Loop and Cancel make none that can be reflected (the damage
+// callback's dump, ftSk_SpecialN_80111FBC, puts its needles in state 1, which makes no hitbox, description 1 off the
+// disc). procCollPos runs at priority 9, before the frame's hits, so a Sheik hurt on her shot frame shows a damage
+// state on it: the frame before is read too, one short of a shoot step, as blasterFiresOn reads a Blaster. A Fox's or
+// Falco's laser: blasterFiresOn on the frame or one short on the frame before, a throw (53-56) kept, its shot frames
+// not read here. A fighter with a shot of the kind of her own first listed on the frame made no other (one a frame).
+// Her stored count is not read (the resolver's needlesStored): a Sheik at a shoot step with none stored is kept, which
+// leaves a tie. Where one is left, she is the maker; none or two, as before. Asked by the census over every
+// native-record and older doubles game with two of a kind (1,416; the reading's code reader and a skeptic,
+// .cache/debug/i1-2599/maker-census.jsonl and refute-census.jsonl): two makers on one item only, main walk 2599 f324, a
+// Sheik's End at its first shoot step and the other Sheik's Start, the Falco's powershield taking the needle. Measured
+// (.cache/debug/i1-2599/build/, on bfea79d): the table moved in walk 2599 alone, the Falco's queue from f325 and no
+// booking; six answers right to right, the same player, move timing to exact damage; the probe 89 to 95 of 95 there,
+// I1's six rows mended; the entries and KOs the same.
+const bornMakerShot = () => process.env.SDS_NO_BORN_MAKER_SHOT !== "1";
+const BORN_MAKER_ITEM = { Fox: 54, Falco: 55, Sheik: 79 };
+const NEEDLE_END_STATES = [344, 348]; // SpecialNEnd, SpecialAirNEnd
+const NEEDLE_SHOT_STEPS = [3, 6, 9, 12, 15, 18];
+const BLASTER_THROW_MOVES = [53, 54, 55, 56];
+/** Whether fighter p's posts show a shot of name's kind made on frame j (born-maker-shot, above). */
+function shotMadeOn(frames, j, p, name, moveId) {
+  const now = frames[j]?.players[p]?.post;
+  const was = frames[j - 1]?.players[p]?.post;
+  const kind = BORN_MAKER_ITEM[name];
+  const before = new Set((frames[j - 1]?.items ?? []).map((it) => it?.spawnId));
+  if ((frames[j]?.items ?? []).some((it) => it?.typeId === kind && it.owner === p && !before.has(it.spawnId))) return false;
+  if (name === "Sheik") {
+    const at = (post, steps) => !!post && NEEDLE_END_STATES.includes(post.actionStateId) && steps.some((t) => Math.abs((post.actionStateCounter ?? -1) - t) <= 0.01);
+    const shot = at(now, NEEDLE_SHOT_STEPS) && was?.actionStateId === now.actionStateId && now.actionStateCounter > was.actionStateCounter;
+    return shot || at(was, NEEDLE_SHOT_STEPS.map((t) => t - 1));
+  }
+  if (BLASTER_THROW_MOVES.includes(moveId)) return true;
+  return blasterFiresOn(name, now, true) || blasterFiresOn(name, was, false);
+}
 const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
 // A candidate change run without being made the default, named in SDS_EXPERIMENTS (comma separated); off unless named.
 // Read at each call, as this file's other switches are, where resolveAttacker's experiment() reads a set built once as
@@ -1718,7 +1759,10 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
       const firingRow = (p) => [j, j - 1].map((t) => game.sims.get(`players${p}`)?.byFrame.get(t)).find((row) => row && row.name === kind && FIRING_MOVES[kind]?.includes(row.moveId));
       if (kind && !nana && !firingRow(item.owner)) {
         const makers = game.playerIndices.filter((p) => p !== item.owner && firingRow(p));
-        if (makers.length === 1) born = firingRow(makers[0]);
+        // Two or more: those whose posts show the shot made on the frame (born-maker-shot, above).
+        const shooters = makers.length > 1 && bornMakerShot() ? makers.filter((p) => shotMadeOn(frames, j, p, kind, firingRow(p).moveId)) : makers;
+        if (shooters.length === 1) born = firingRow(shooters[0]);
+        if (makers.length > 1) trace?.({ frame: j, attacker: shooters.length === 1 ? shooters[0] : null, what: `a shot reflected at birth, spawn ${item.spawnId} kind ${item.typeId} under ${item.owner}: makers ${makers.join(",")}, shot on the frame ${shooters.join(",")}` });
       }
       const byFrame = game.sims.get(`${nana ? "followers" : "players"}${item.owner}`)?.byFrame;
       let owner = byFrame?.get(j);
