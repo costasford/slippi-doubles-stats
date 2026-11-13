@@ -416,6 +416,12 @@
 > bounced off its landing and stays listed (`SDS_NO_BOUNCED_NEEDLE_SHOT=1`); S2's 2194 f1611 and 2214 f6190 mended, 23
 > fires over every four-player game, each a landing that happened, 16 answers right to right and 16 later hits fitting
 > the build's factor alone; 2381 f371 read as two hits whose second push no hit reads, not built.*
+>
+> *And a shooter frozen on his own shield since (13 Nov 2026; 7a, "A shooter frozen on his own shield landed nothing,
+> his shot did — built"): a fighter frozen afresh, unhurt, in a shield state landed nothing, and the projectile pick and
+> the shot are asked for him (`SDS_NO_STALE_GUARD_NOT_LANDING=1`); I4's three rows mended, 9 bookings wrong to right by
+> the record and 14 right to right, 18 answers right to right and 14 later hits fitting the build's factor alone,
+> nothing wrong.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21198,7 +21204,9 @@ table's residue, refreshed on e1dde7e — read".)*
     - **I3, 2**: a trade's pick taking a hitboxless item of the hurt attacker's over his own aerial (7a "The projectile
       pick's dead items", its held state 4 not asked).
     - **I4, 3**: a shooter frozen in his own GuardSetOff taken for a landing (2e "A hit on a shield freezes the
-      shielder, who landed nothing", resolver only).
+      shielder, who landed nothing", resolver only). *(Built since, 13 Nov 2026: the shield freeze read as no landing
+      for the projectile pick and the shot; all three rows mended, 9 bookings wrong to right and none wrong. 7a, "A
+      shooter frozen on his own shield landed nothing, his shot did — built".)*
     - **I5, 7**: a point-blank Blaster shot behind its shooter refused by the gate's `firing` (2d "A shot fired
       point-blank, its shooter's back to the victim", `FIRING_OVERLAP`, resolver only). *(Built since, 12 Nov 2026: the
       game's reason read, the shot's hitboxes swept back from the gun on the frame it is made, and the table's
@@ -21921,7 +21929,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
   - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor. *(Since, 13 Nov 2026: 2194 f1611 and 2214 f6190
     mended, 2381 f371 read and not built. 7a, "S2's last roots: a shot the field could not name, and a needle that
     bounced off its landing — built".)*
-  - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale.
+  - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale. *(Mended since, 13 Nov 2026, all three. 7a, "A
+    shooter frozen on his own shield landed nothing, his shot did — built".)*
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
   - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
@@ -23162,7 +23171,8 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
   - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor. *(Since, 13 Nov 2026: 2194 f1611 and 2214 f6190
     mended, 2381 f371 read and not built. 7a, "S2's last roots: a shot the field could not name, and a needle that
     bounced off its landing — built".)*
-  - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale.
+  - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale. *(Mended since, 13 Nov 2026, all three. 7a, "A
+    shooter frozen on his own shield landed nothing, his shot did — built".)*
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
   - **I6, 2**: 2244 f601 fresh, 2244 f796 fresh.
   - **P4, 2**: 1759 f330 no factor, 1759 f1475 no factor.
@@ -23216,18 +23226,20 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
 - *What the game does* (doldecomp/melee 2f8eab8, read in code by the readers and held by the skeptics and the reviewer).
   An item's landing on a fighter, credited or not, reaches `ftColl_80078998` in `ftColl_80077C60`'s non-tip branch, past
   its invincibility test; it pushes the item's own pair -- the attack id `xD88` and instance `xD8C` it took from its
-  maker as it was made (`it_8027B070`) -- into its owner's queue (`plStale_UpdateStaleMovesFromItem`, which refuses only
-  attack id 1, a pair the queue holds and its owner as its victim, and reads neither `x2094` nor the field), and then
-  writes the owner's call (`ftColl_800763C0`), which writes nothing where his last victim `x2094` is another fighter. A
-  shot reflected after it was listed keeps its maker's pair (`Item_80269F14`, it/item.c), which the game pushes into the
-  reflector's queue; `it_8027236C`'s attack id 1 is a struck item changing hands (a metal box, a barrel, the shells),
-  not a reflection (the 2194 skeptic, correcting its reader). A Sheik's needle bounces off one landing in three, its
-  state 0 to 4 and its timer back to 120, and stays listed (`it_2725_Logic109_DmgDealt`, the same body in its Clanked,
-  DmgReceived and HitShield callbacks); a stage hit bounces it to 4 two times in five, and sticks it in state 2 on the
-  other three (`itSeakneedlethrown_UnkMotion0_Coll`), its x velocity set to the line's own speed by `mpGetSpeed`
-  (`itSeakNeedleThrown_CheckGroundHit`), 0 on a still line -- so the replay's velocity cannot tell the two bounces apart
-  (the 2214 skeptic; the reviewer placed the split); and a hit on a fighter who is invincible bounces it too, its
-  damage-dealt mark set before the invincibility test, with no push and no call (the reviewer, read in code, not seen).
+  maker as it was made (`it_8027B070`) -- into its owner's queue (`plStale_UpdateStaleMovesFromItem`, which refuses
+  ~~only~~ attack id 1, a pair the queue holds and its owner as its victim *(and does nothing for an owner that is no
+  fighter, its whole body under `ftLib_IsFighter(owner) && owner != gobj_2`: the merge session's review of a49a380,
+  wf_5ac1a068-646)*, and reads neither `x2094` nor the field), and then writes the owner's call (`ftColl_800763C0`),
+  which writes nothing where his last victim `x2094` is another fighter. A shot reflected after it was listed keeps its
+  maker's pair (`Item_80269F14`, it/item.c), which the game pushes into the reflector's queue; `it_8027236C`'s attack id
+  1 is a struck item changing hands (a metal box, a barrel, the shells), not a reflection (the 2194 skeptic, correcting
+  its reader). A Sheik's needle bounces off one landing in three, its state 0 to 4 and its timer back to 120, and stays
+  listed (`it_2725_Logic109_DmgDealt`, the same body in its Clanked, DmgReceived and HitShield callbacks); a stage hit
+  bounces it to 4 two times in five, and sticks it in state 2 on the other three (`itSeakneedlethrown_UnkMotion0_Coll`),
+  its x velocity set to the line's own speed by `mpGetSpeed` (`itSeakNeedleThrown_CheckGroundHit`), 0 on a still line --
+  so the replay's velocity cannot tell the two bounces apart (the 2214 skeptic; the reviewer placed the split); and a
+  hit on a fighter who is invincible bounces it too, its damage-dealt mark set before the invincibility test, with no
+  push and no call (the reviewer, read in code, not seen).
 - *2194 f1611* (label 20260627T141809), a Fox's dash attack on a Marth, 5 at 0.95 where the table had 0.94. Its root is
   f1380: his laser (made f1375, move 18), 3 at 1.00, and a Jigglypuff's late forward aerial, 7 at 0.92, took the Marth
   together, 9.44 in float32, freezing 5 -- one hit of 9 freezes 6 -- credited to the aerial. His field stood at 15 and
@@ -23290,7 +23302,10 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
     nothing since his reset (`Fighter_UnkInitReset_80067C98` nulls `x2094` with it; the skeptic), nor of 1, which
     `callShows` does not read. *As first built it took the first gone item of any move beside anybody hurt; the reviewer
     found that item need not be the one the freeze saw, nor one that could have landed, and the narrowing above is its
-    fix -- the one fire, 2194 f1380, stands under it.*
+    fix -- the one fire, 2194 f1380, stands under it.* *It keeps a Sheik's needles in her hand (item 80) among the
+    shots, measured: the held needle leaves the list on the frame her first needle is made, carrying that needle's pair,
+    and 4 of 221 such leavings in 40 games were needles that landed and vanished inside their own frame, which a filter
+    on 80 would lose (the merge session's review of a49a380, wf_5ac1a068-646, its skeptic, `refute-80/held-leave.mjs`).*
   - bounced-needle-shot (`SDS_NO_BOUNCED_NEEDLE_SHOT=1`): where no gone shot is beside and the call was written (his
     field turned or his count changed), a Sheik's needle of his of the move, flying on the frame before and in
     `NEEDLE_BOUNCED_STATE` on the frame, whose own box swept over the frame (`itemBoxReached`, the pick's needle band)
@@ -23299,8 +23314,10 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
     a clank, a shield or an invincible fighter bounces a needle too (the skeptic); a written call alone, because the
     two-hit route asks no item of his to have landed. The box reaches inside the victim's reach at every one of the 22
     fires, by 1.75 (main 1801 f5331) to 10.78 (`verify/adv/fires.txt`). A call shown by the count alone is no call under
-    `SDS_NO_REPEAT_LANDED=1`, so 14 of the 22 fires, main 2214 f5489 among them, go with that switch too (the reviewer,
-    `verify/adv/ablate.txt`).
+    `SDS_NO_REPEAT_LANDED=1`, so 14 of the 22 fires, main 2214 f5489 among them, go with that switch too ~~(the
+    reviewer, `verify/adv/ablate.txt`)~~ *(inferred, not run: the 14 are the fires in `verify/adv/fires.txt` whose field
+    stood at 18 with only the count changed, which `callShows` refuses under the switch; the switch was run on main 2214
+    f5489 alone, `verify/adv/ablate.txt` -- the merge session's review of a49a380, wf_5ac1a068-646)*.
   - Both trace as before, the `second` field the probe reads unchanged, the note naming the route.
 - *Netted* (`.cache/debug/s2-build/`, on 0b7d5e1, the build kept in a scratch tree, `tree/`, while the I4 read loaded
   the worktree's `src`; both switches off against on). The trace over every four-player game of both collections
@@ -23314,7 +23331,14 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
   and against `lastHitBy` the same 3; off the gate, 48 hits, none. The probe (the committed probe's listing copy,
   `psm-tree.mjs`) off and on over the four native ones, 376 hits: 2194 f1611 and 2214 f6190 mended, 2194 f1380 graded
   two hits named by the table's push where the freeze had graded it before; nothing else (`psm-net.txt`). The entries
-  and KOs (`final-net-tree.mjs`, `net/`): 1,786 punish and 1,786 combo entries and 137 KOs, each the same both sides.
+  and KOs (`final-net-tree.mjs`, `net/`): ~~1,786 punish and 1,786 combo entries~~ *1,786 scored punish and 1,786 scored
+  combo entries, 1,785 of each right on both sides (the games hold more than are scored: main 2194, 4530 and 865 alone
+  172, 180 and 151 against 170, 178 and 150; the merge session's review of a49a380, wf_5ac1a068-646)* and 137 KOs, each
+  the same both sides. *(Every figure here and under Verified -- the trace, the re-score, the probe, the entries and
+  KOs, and the graders -- was measured on the build as first built, and `tree/` holds the narrowed build since. They
+  carry over: the two routes are exclusive by the written test, the narrowing touches unwritten-shot alone and keeps the
+  field's key first, and its one fire and the queue it leaves are the same under both -- main walks 2194 and 2214
+  re-traced on the narrowed build, `retrace-narrowed.txt`; the merge session's review of a49a380, wf_5ac1a068-646.)*
 - *Verified* (wf_669c6699-0ee, `verify/g1`-`g4`: each fire's landing read off its frame, and every later hit whose
   factor differs between the two tables graded against its damage; the truth the native record, or the sidecar grafted
   after both tables were built). Every one of the 23 fires is a landing that happened: the victim's damage the credited
@@ -23335,6 +23359,103 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
     nothing measured);
   - a needle landing on a Nana, which `shotGoneBeside` does not look for (it reads the players slots alone);
   - two needles of different throws turning 0 to 4 on one frame, taken in list order (not met).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A shooter frozen on his own shield landed nothing, his shot did — built** (13 Nov 2026, the merge session's queue: "2.
+I4 (2137 f11533, 2380 f1025, 2468 f2964)"). Read by the workflow wf_a7b57a98-365, a reader and a skeptic on each row,
+their scripts and outputs in `.cache/debug/residue-i4/<row>/` (each skeptic's in its `skeptic/`); the build, its net and
+its verification (the workflow wf_e5287292-040, a grader and a reviewer) in `.cache/debug/i4-build/` (`verify/`).
+- *What the game does* (doldecomp/melee 2f8eab8, read in code by the readers and held by the skeptics). A hit on a
+  shield freezes the shielder by its damage (`x19A4`, in `Fighter_procCollResolve`'s else-if chain) and pushes nothing
+  -- a fighter's hitbox on a shield through `ftColl_80076CBC`, an item's through `ftColl_80077688`, neither calling a
+  `plStale` function -- and the guard callback puts him in GuardSetOff (`ftCo_80092E50`,
+  src/melee/ft/kinds/ftCommon/ftCo_Guard.c, the 2468 skeptic correcting its reader's path), entered with `Ft_MF_None`
+  (`ftCo_80092F2C`, the 2137 skeptic). No fighter has a hitbox out in the shield states, GuardOn to GuardReflect
+  (178-182), ShieldBreakFly (205) or a Yoshi's 341-345 (read off the disc tables, every character: the 2468 skeptic), so
+  his freeze there is no landing of his. An item of his landing on the same frame is pushed all the same: its landing
+  reaches `plStale_UpdateStaleMovesFromItem` through `ftColl_80077C60` and `ftColl_80078998`, which test nothing of its
+  owner's state. The resolver has read the shield freeze as no landing since 2e ("A hit on a shield freezes the
+  shielder, who landed nothing", `shieldHitState`, `SDS_NO_GUARD_NOT_LANDING`); the table had no counterpart.
+- *The rows* (each the table one push short from its root on; the game's factor read off the hit's damage):
+  - *2380 f1025* (label 20260712T171527), a Falco's back aerial on a Sheik, 9 at 0.95 where the table had 0.94. Its
+    root, f354: in GuardOn (178) on f352-353, he froze 7 afresh in GuardSetOff, unhurt, by a Samus's super missile (12,
+    unstaled) exploding on his shield, its root 14.5 from his (16.2 the frame before; the build's reviewer, where the
+    reader had 11) -- 12 freezes 7 -- as his laser (made f347) took her for 2.55, 3 at 0.85, her instanceHitBy the
+    laser's and his field turning 15 to 18 with his count at 1 (a call with `x2094` empty). The table booked "melee
+    state 181 move 1", which `push()` refuses.
+  - *2137 f11533* (label 20260625T201158), a Samus's neutral aerial, 14 at 0.96 where the table had 0.95. Its root,
+    f10362: running into her shield, she froze 5 afresh in GuardSetOff, unhurt, as her super missile took her teammate
+    for 12.00, his instanceHitBy the missile's, her field turning 13 to 19. Three of her later hits fit only with the
+    push: f10804's forward smash 12.88, 14 at 0.92 uncharged (the table had 0.90); f11034's super missile 11.28, 12 at
+    0.94 (the table had 1.00); and the row. What hit her shield is inferred, not checked: the box near her is a thrown
+    Jigglypuff's body, 6, and a 6, 7 or 8 all freeze 5.
+  - *2468 f2964* (label 20260715T162959), a Falco's down aerial, 12 at 0.96 where the table had 0.95. Its root, f2500: a
+    Sheik's forward aerial (13) on his shield froze them both 7, he going from GuardReflect (182) to GuardSetOff, as his
+    laser (made f2486) took his teammate for 2.52, 3 at 0.84, her instanceHitBy turning to the laser's; his field stood
+    at 18 and his count went 1 to 2, a repeat on her, his last victim since his laser of f2490.
+- *Built* (stale-guard-not-landing, `SDS_NO_STALE_GUARD_NOT_LANDING=1` turns it off): in `landHits`' victim loop, an
+  attacker frozen afresh and unhurt whose post is in GUARD (178-182), ShieldBreakFly (205) or a Yoshi's 341-345 (the
+  resolver's `shieldHitState`, kept in step by hand) is `guardFroze`, and for him the projectile pick and the unseen
+  shot (`firing`) are asked as for an unfrozen shooter. And for a Popo so frozen, Nana's own freeze stands for his
+  side's as it does where he is unfrozen (`nanaFrozeOwn`), so the pick his shield freeze opens is not asked over her own
+  landing -- the build's reviewer's fix, its shape met once over the 115 four-player Ice Climbers games, main walk 1301
+  f8365, Nana unfrozen there; traced off against on over all 115 on the build as committed, nothing moved
+  (`ic-main.txt`, `ic-new.txt`). Nothing else reads it: the branch for a victim with no fresh freeze still takes his
+  freeze as one, since a guard-frozen tipper's half pushes his live `x2068`, the guard state's 1, which is nothing
+  (`ftColl_8007BE3C`) -- the scope the 2468 and 2380 skeptics advised, the readers' copies having set the freeze aside
+  everywhere. Where the pick finds nothing, the melee branch books the guard state's move 1 as before. The state set is
+  the resolver's `shieldHitState`, wider than the states a shield hit puts him in (GuardSetOff, ShieldBreakFly, a
+  Yoshi's GuardDamage), none of them with a hitbox out (the reviewer); every one of the 23 moved frames froze in 181.
+- *Netted* (`.cache/debug/i4-build/`, a scratch tree of the S2 build as first built with this on top -- its tables the
+  committed S2's on every game, the narrowing keeping the field's key first and its one any-move fire, main 2194 f1380,
+  the same; the build in `src` checked line for line against it, and the 23 booking changes and 9 queue pushes
+  reproduced on the worktree's own `src` by the build's reviewer, `verify/review/frames.txt`; the reviewer's
+  `nanaFrozeOwn` change after, traced apart, above). The trace over every four-player game of both collections
+  (`trace.mjs`, `tr/`): 23 bookings moved, every one graded against the record -- 9 wrong to right, the guard state's
+  move 1 become the shooter's laser or missile, each with the queue push the game made (native main 2137 f10362, 2371
+  f2765, 2380 f354, 2389 f142, 2468 f2500; older 983 f219, 3005 f9119, 3486 f7584, 5175 f8987), and 14 right to right, a
+  move 1 become no booking where the record names no move (the second set's 13 frames of a Young Link frozen on his
+  shield beside his own bomb, walks 141, 148, 158, 163 and 165; older 1501 f3687, a thrown turnip); 10 main and 5
+  second-set games moved, nothing else. At 2371 f2765 the push evicts an 18 from a queue full of them, which a
+  comparison of the slots' moves alone would hide, and the shooter's call does not show there -- the push rests on the
+  victim's instanceHitBy (the 2380 skeptic). The answers re-scored off and on (`rs/`): by the native record 8 moved --
+  2137 f10804, f11034 and f11533; 2380 f1025 and f2072; 2389 f318 and f371; 2468 f2964 -- against the sidecars 5 (983
+  f623 and f809; 5175 f9046, f9048 and f9054) and against `lastHitBy` the same 5, every one right to right with the same
+  player, each to exact damage; off the gate 69 hits and the second set's 1,207, none. The probe off and on over the
+  native ones, 981 hits: the three rows mended, nothing else (`psm-net.txt`). The entries and KOs (`net/`): 2,541 of
+  2,548 punish and of 2,548 combo entries right on both sides, and 206 KOs, none changed.
+- *Verified*: (wf_e5287292-040; the grader's `verify/grade/`, the reviewer's `verify/review/`). Every one of the nine
+  pushes is a landing that happened: the record's instanceHitBy (native) or the sidecar's attacker (older, grafted after
+  both tables were built) names the shooter's item on the push frame, and the victim's damage is its figure at its spawn
+  factor -- 3 for the eight lasers, the missile's 12 at 1.00 -- the shooter's call showing in seven and standing in 2371
+  and 3486, where it contradicts nothing. Of the later hits credited to the pushed player, 14 read a different factor
+  between the two tables, and every one fits the build's factor alone, none the old one's: 983 f623 and f809; 2137
+  f10804, f11034 and f11533; 2380 f1025 and f2072; 2389 f318 and f371; 2468 f2964; 5175 f9032, f9046, f9048 and f9054 --
+  the three rows among them. In 2371, 3005 and 3486 no hit of the pushed player's falls before his stock or the game
+  ends. The reviewer found nothing wrong on the data and every decomp claim in the comments as stated
+  (`Fighter_procCollResolve`'s chain, `ftColl_80076CBC` and `ftColl_80077688` with no `plStale` call, the item push
+  testing nothing of its owner's state, the guard states entered with no hitbox kept); on the 13 Young Link frames the
+  pick books his own bomb, released in move 1, nothing pushed, and no reader of the bookings -- `bookedMove`,
+  `landedOnSeveral`, the landing launch's precheck, the KO's label -- reads them differently.
+- *Not built, read beside*:
+  - the second-shot block's own skip of a shooter frozen afresh ("may have landed the move themselves") still passes
+    over a guard-frozen one, so his uncredited shot landing beside another fighter's credited hit as his shield is hit
+    stays unpushed (the 2468 skeptic). Measured by the build's reviewer over every four-player game of both collections
+    (`verify/review/shot-skip.mjs`): of 150,890 fresh, unhurt guard freezes, 7 show a call, every one a frame this build
+    moved, and the block's shape appears once, main walk 5175 f8987, whose victim's `lastHitBy` reads 6 and which the
+    victim loop books through the resolver;
+  - a guard-frozen tipper's phantom half landing beside an item of his within the pick's reach books the item and pushes
+    its pair, where the game pushes nothing -- the pick and the shot run ahead of the branch for a victim with no fresh
+    freeze, as they already do for an unfrozen tipper; none of the 23 moved bookings has the half's shape, and closing
+    the pick to a victim not frozen afresh would lose a Fox's lasers, which freeze nobody (3486 f7584, 5175 f8987; the
+    reviewer);
+  - `src/doublesKnockouts.mjs`'s `attackerFrozeFresh`, read by `frozeByOwnHit` and `phantomHalf`, reads a shield freeze
+    as his own landing too; it changes no reading on the 14 frames moved right to right, where the field is 1 and no
+    move comes out either way (the reviewer), read, not built;
+  - a fighter frozen in GuardReflect itself as a shot he reflected lands (not met; a shot reflected on the frame is the
+    shooter's in the frame before's list, so the pick cannot take it, the reviewer); and the readers' "4 new pushes" on
+    the native games, which is 5 (2371 f2765, above).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

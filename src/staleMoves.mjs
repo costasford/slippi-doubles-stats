@@ -400,6 +400,12 @@ const LINK_BOMB_IDLE_STATES = new Set([0, 1, 4, 6]);
 const GUARD_SET_OFF = 181;
 // A Yoshi's shield hit: ftYs_MS_GuardDamage, ftCo_MS_Count (341) + 3 (ftYoshi/forward.h at 2f8eab8).
 const YOSHI_GUARD_DAMAGE = 344;
+// The states resolveAttacker's shieldHitState reads as a shield's freeze, kept in step by hand: those a hit on a shield
+// puts him in -- GuardSetOff (181), ShieldBreakFly (205, ftCo_80098B20) and a Yoshi's GuardDamage (344) -- and the
+// guard states around them, GuardOn to GuardReflect (GUARD, below) and a Yoshi's GuardOn to his second GuardOn
+// (341-345), none with a hitbox out (the I4 build's review). Read by stale-guard-not-landing, landHits.
+const SHIELD_BREAK_FLY = 205;
+const YOSHI_GUARD = [341, 345];
 // Kirby's copy of Yoshi's egg: CaptureKirbyYoshi and KirbyYoshiEgg (ftCommon/forward.h at 2f8eab8), as resolveAttacker's
 // KIRBY_YOSHI_CAPTURE has them, kept in step by hand.
 const KIRBY_YOSHI_EGG = [331, 332];
@@ -997,6 +1003,11 @@ const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
 // shot, and admitting a needle that bounced off its landing and stays listed. Read there.
 const unwrittenShot = () => process.env.SDS_NO_UNWRITTEN_SHOT !== "1";
 const bouncedNeedleShot = () => process.env.SDS_NO_BOUNCED_NEEDLE_SHOT !== "1";
+// stale-guard-not-landing (13 Nov 2026; OUTSTANDING.md 7a, "A shooter frozen on his own shield landed nothing, his shot
+// did -- built"; SDS_NO_STALE_GUARD_NOT_LANDING=1 turns it off): an attacker frozen afresh, unhurt, in a state a hit
+// on a shield freezes him in, is no landing of his own, so the projectile pick and the shot are asked. Read in
+// landHits, beside `guardFroze`.
+const staleGuardNotLanding = () => process.env.SDS_NO_STALE_GUARD_NOT_LANDING !== "1";
 // The second of two hits landed by an attacker hurt on the same frame (on by default; SDS_NO_STALE_UNCREDITED_PUSH=1
 // turns it off). The second-hit push below asks for an attacker frozen fresh and unhurt, the only freeze a landing of
 // theirs shows; an attacker hurt on the frame freezes for the hit on them whether or not they landed, so a landing of
@@ -2701,6 +2712,27 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             }
           }
           let attackerFroze = frozeFresh(attacker);
+          // stale-guard-not-landing (above): a hit on his shield froze him, not a landing of his. The shield hit's
+          // damage is the shielder's freeze (x19A4, Fighter_procCollResolve's else-if chain) and no push
+          // (ftColl_80076CBC, ftColl_80077688 call no plStale function); no fighter has a hitbox out in these states
+          // (the disc tables; GuardSetOff entered with Ft_MF_None, ftCo_80092F2C) -- doldecomp/melee 2f8eab8, read in
+          // code by the I4 readers and skeptics. An item of his landing on the frame is pushed all the same
+          // (ftColl_80077C60 -> ftColl_80078998 -> plStale_UpdateStaleMovesFromItem, no test of its owner's state). The
+          // table read the freeze as his landing, asked neither the pick nor the shot, and booked the guard state's
+          // move 1, which push() refuses: main walk 2380 f354, a Falco frozen 7 in GuardSetOff by a Samus missile on
+          // his shield as his laser took her for 2.55, 3 at 0.85, her instanceHitBy the laser's and his field turning
+          // 15 to 18 -- his back aerial at f1025 read 0.94 where the game's was 0.95 (I4; 2137 f10362, a Samus missile,
+          // and 2468 f2500, a laser, the same). Read by the pick, the shot and nanaFrozeOwn: the branch for a victim
+          // with no fresh freeze still takes his freeze as one, since a guard-frozen tipper's half pushes his live
+          // x2068, the guard state's 1, which is nothing (ftColl_8007BE3C; the I4 skeptics). Not caught: the pick and
+          // the shot run ahead of that branch, so a guard-frozen tipper's half landing beside an item of his within the
+          // pick's reach books the item and pushes its pair, as it already does for an unfrozen tipper; none of the 23
+          // bookings this moved has the half's shape (the I4 build's review, wf_e5287292-040). Closing the pick to a
+          // victim not frozen afresh would lose a Fox's lasers, which freeze nobody (main 3486 f7584, 5175 f8987).
+          const guardFroze = staleGuardNotLanding() && attackerFroze && (() => {
+            const s = frame.players[attacker]?.post?.actionStateId;
+            return inRange(s, GUARD) || s === SHIELD_BREAK_FLY || (inRange(s, YOSHI_GUARD) && game.sims.get(`players${attacker}`)?.byFrame.get(j)?.name === "Yoshi");
+          })();
           // T2, a holder's shared freeze (holderSharedFreeze; SDS_NO_HOLDER_SHARED_FREEZE=1 turns it off): an Ice Climbers'
           // Popo frozen afresh in a hold (212-217) as the fighter he holds is hurt, with no pummel hitbox of his out -- not
           // in CatchAttack (217), or in it outside its hit window (getPummelHitFrame's, the counter wrapped by its loop, as
@@ -2792,10 +2824,14 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // it moved 4 answers, all onto exact damage, and set the two frames' four entries right.
           const nanaPost = frame.followers?.[attacker]?.post;
           const nanaPrevPost = prev.followers?.[attacker]?.post;
+          // A Popo frozen on his own shield landed nothing (guardFroze, stale-guard-not-landing), so her own freeze
+          // stands for his side's there too, and the pick his shield freeze now opens is not asked over her landing
+          // (the I4 build's review, wf_e5287292-040: one frame of a guard-frozen Popo over the 115 four-player Ice
+          // Climbers games, main walk 1301 f8365, Nana unfrozen there, so nothing moves).
           const nanaFrozeOwn =
             nanaFreezeStands() &&
             climberInstances() &&
-            !attackerFroze &&
+            (!attackerFroze || guardFroze) &&
             !nanaHolderShared &&
             !!nanaPost &&
             !!nanaPrevPost &&
@@ -3141,7 +3177,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             return c2 === 2 && c !== 1 ? "a stand from an empty last victim, 2" : false;
           };
           const secondNote = (where, first, it, made, call) => note(`a second landing of his own, ${where}: first move ${first.moveId} key ${first.key}; second type ${it.typeId} spawn ${it.spawnId} move ${made.moveId} key ${made.key}; call ${call}`);
-          const item = (attackerFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull);
+          const item = (attackerFroze && !guardFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull);
           // Beside an item: the runner-up among his items of another instance (secondOwnLanding, above), pushed after
           // the first's own bookkeeping below.
           let secondOwnLanding = null;
@@ -3219,7 +3255,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const shooterBefore = prev.players[attacker]?.post;
           const shooterHit = !!shooterPost && !!shooterBefore && hitDamage(shooterPost, shooterBefore) > 0;
           const frozenVictimShot = stalePushes() && freshFreeze && !shooterHit && !!shooterNow && (shooterNow.moveId === 1 || !!FIRING_MOVES[shooterNow.name]?.includes(shooterNow.moveId));
-          const shot = attackerFroze || nanaFrozeOwn || capturedCut || throwRelease || (freshFreeze && !frozenVictimShot) ? null : firing(attacker);
+          const shot = (attackerFroze && !guardFroze) || nanaFrozeOwn || capturedCut || throwRelease || (freshFreeze && !frozenVictimShot) ? null : firing(attacker);
           if (shot) {
             pushes.push({ player: attacker, moveId: shot.moveId, key: shot.instance });
             note(`unseen projectile, shooter in state ${shot.state} move ${shot.moveId} instance ${shot.instance}`);
