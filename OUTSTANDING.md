@@ -370,6 +370,12 @@
 > built"): a throw's release on a victim who ends the frame grounded, whose lastHitBy the game writes 6
 > (`ftCommon_800804FC`), read as the thrower's where his call shows (`SDS_NO_RELEASE_SIX=1`); G2's 5 rows mended, 11
 > tables one push heavier, every moved answer right.*
+>
+> *And a 0-damage landing since (13 Nov 2026; 7a, "A 0-damage hitbox's landing pushes — built"): a hitbox of damage 0 --
+> a Sing, Peach's and Kirby's down throws' 0, Samus's up throw's -- pushes as a damaging one does, read ahead of the
+> fast path by its call or its launch's credit (`SDS_NO_ZERO_DAMAGE_LANDING=1`), and an attacker sung to sleep as his
+> own hit lands pushed at his swing (`SDS_NO_STALE_SUNG_ATTACKER=1`); V1's 4 rows mended, 89 tables moved and 7 bookings
+> wrong to right, every moved answer right -- 10 of them Kirby's down throw's 1 on the fighter he held.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -15544,7 +15550,10 @@ frame before. Measured with 2d's "A shot fired as a hit turns its shooter round"
 alone): f10896 fixed and f7916 answered, the record's attacker each, and five right answers moved to exact damage from
 the contested signature, the same player each — f10896's other victim among them; nothing anywhere turned wrong or
 open. Made the default (`.cache/full-sffd`); `SDS_NO_SUNG_ATTACKER=1` turns it off. Why a Sing leaves its sleeper no
-freeze of their own is not traced.
+freeze of their own is not traced. *(Traced since (13 Nov 2026; 7a, "A 0-damage hitbox's landing pushes — built"), read
+in code at doldecomp 2f8eab8: the sleeper is launched by the Sing's 0, so his `Fighter_procCollResolve` takes his hitlag
+from the frame's largest whole damage, 0, and the branch that would freeze him by his own landing (`x1914`) sits in the
+same else-if chain and is not reached.)*
 
 ### Six hits on a fighter held on the ground, scored by the regenerated record — read, not built
 
@@ -21099,7 +21108,9 @@ eight builds, none newly visible; 7a, "The stale table's residue, refreshed on f
     where the striker's hit froze the fighter he held, read off the game; both rows mended, and F3's one probe cost,
     main 2149 f1674. 7a, "A holder's transfer beside a striker's hit is pushed — built".)*
   - **V1, 4**, (c): a 0-damage hitbox landing (a Jigglypuff's Sing, Peach's down throw's 0) pushes, and the victim loop
-    asks only fighters with damage.
+    asks only fighters with damage. *(Built since, 13 Nov 2026: a 0 box's landing pushed, asked ahead of the fast path,
+    its call or its launch's credit the sign; all four mended, none broken. 7a, "A 0-damage hitbox's landing pushes —
+    built".)*
   - **V2, 1**, (c): an attacker hurt on the frame by a half, which leaves his entered state, his Shine, as the one that
     landed; the melee branch read the frame before's move 1.
   - **F1, 5**, a push the game did not make, (b): a clank read as a second hit; a clank calls no push. Named in advance
@@ -21844,7 +21855,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
   - **G2, 5**: s51 f346 stale, s51 f636 stale, s51 f1315 stale, s52 f11696 stale, s52 f12238 stale. *(Mended since, 13
     Nov 2026, all five. 7a, "A release on a grounded victim, lastHitBy 6, is pushed — built".)*
   - **S3, 4**: 1947 f1694 stale, 2276 f4763 stale, 2276 f5481 stale, 2686 f5219 stale.
-  - **V1, 4**: 2252 f4478 stale, 2351 f4076 stale, 2351 f4255 stale, 2351 f4438 stale.
+  - **V1, 4**: 2252 f4478 stale, 2351 f4076 stale, 2351 f4255 stale, 2351 f4438 stale. *(Mended since, 13 Nov 2026, all
+    four. 7a, "A 0-damage hitbox's landing pushes — built".)*
   - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor.
   - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale.
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh.
@@ -22514,6 +22526,93 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
   replays, by the skeptic's sample, main 157 f7069, 1325 f7805, 1386 f373 and 4368 f7659 -- two of them a Popo's down
   throw with his Nana present, read here as a players slot, main 157's four later hits by the thrower fitting only with
   the push). Two throwers paired (second-set 325 f3377, older main 3882 f618) are not read.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A 0-damage hitbox's landing pushes — built** (13 Nov 2026, the merge session's order: "The F1, G2, S3 and V1 batch, as
+one read with a skeptic each. Build only what's read; record the rest"; and its notes on the build: the Kirby answers
+listed, the Kirby throw's 0 checked against the disc). Read by the workflow wf_d57deffd-dab, V1's reader and skeptic,
+their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its `refute/`); the build's net in
+`.cache/debug/v1-zero/`.
+- *What the game does* (doldecomp/melee 2f8eab8, read in code; held by the skeptic, the lines exact). A fighter's hitbox
+  reaches `ftColl_80076ED8` from the hit loop (`ftColl_80078C70`) unless its element is catch (dropped at the loop's
+  top) or inert (routed away before the call); its non-tip branch calls `ftColl_8007891C` --
+  `plStale_UpdateStaleMovesFromFighter`, which has no damage test, and the call (`ftColl_800763C0`) -- with no test on
+  the damage, and logs the hit, so the frame's credit (`ftColl_8007A06C`, the largest knockback) names him on the
+  victim's record. Nobody freezes: a launched fighter's hitlag is the frame's largest whole damage (`x183C_applied`), 0,
+  and the lander's own branch (`x1914`) sits in the same else-if chain and is not reached for a fighter launched that
+  frame, an unhurt lander's `x1914` being 0 anyway (`Fighter_procCollResolve`). So a 0 box lands as a damaging one does,
+  on a frame nobody is hurt on. A tip of one pushes nothing and its half is 0 (read in code, not seen).
+- *Off the disc*, the fighter hitboxes of damage 0 that are neither catch nor inert: Peach's down throw (222, PlPe.dat
+  subaction 250, made at f34 and cleared at f43 with the release), Kirby's down throw (222, PlKb.dat subaction 250),
+  Samus's up throw (221, PlSs.dat 249, made at f13, the release at f31) and the four Sing states (365-368, PlPr.dat
+  319-322, element nap, made at f28, cleared at f126). Kirby's, read for this build at the merge session's word
+  (`scripts/dump-subaction.mjs` on PlKb.dat 250, `.cache/debug/v1-zero/kirby-throwlw-250.txt`): f0 the throw slots' 7
+  and 3; f10 hitbox 0, damage 0; f12 clear; f56 hitbox 0, damage 1; f57 lets go and clears; and in
+  `src/data/framedata-disc.json`, subaction 250, the 0 normal, angle 270, growth 100, base 0, set 10, nine windows by
+  the script's loop, 10-11, 14-15 to 42-43, and the 1 at angle 90, growth 100, base 10, window 56. So the 0 is the
+  disc's own, not read off the move id.
+- *The roots*: main walk 2252 f2872 (label 20260629T230026), a Peach's down throw at counter 34, her 0 landing on the
+  Marth she held (his instanceHitBy turning to hers, lastHitBy standing 6, no damage or freeze), her field turning 52 to
+  56 -- the throw knocked loose two frames on by a Jigglypuff's Pound before its release at 43, so the release that
+  would have pushed the same pair never came; her back aerial at f4478 read too stale. Main walk 2351 f3529, a
+  Jigglypuff's Sing landing on a Fox as his down tilt hit her for 10.00, his entry into DamageSong (297), no damage or
+  freeze, her field turning 14 to 20; her three later back aerials (f4076, f4255, f4438) read too stale.
+- *What the table did.* A frame nobody was hurt on takes `landHits`' fast path (`hurtOn`), and the victim loop asks only
+  a fighter with damage, so 55 of the census's 57 such landings were never looked at; the second-hit rule found the
+  Sing's landing (her field turned) but refused it, the sung Fox beside her neither frozen nor hurt.
+- *The census* (the reader's, every native-record four-player game, 1,500; the skeptic re-counted it): 57 victims of a 0
+  box in 55 instances -- Peach's down throw 19 in 18, Samus's up throw 17 in 16, Kirby's down throw 11 in 11, the Sing
+  10 in 10 -- every victim and every unhurt writer frozen 0, 55 of them on a frame nobody was hurt on. 43 throws are
+  pushed later by their release with the same pair; 12 instances never are (Peach's down throws knocked loose before the
+  release, main 2252 f2872 and 1859 f9706, and every Sing). The reader's "a completed throw ends up the same" is wrong
+  for Kirby's down throw (the skeptic): its 1 at f56 is staled when it is made, after the 0's push (`ftColl_8007ABD0` ->
+  `ft_80089228`/`ft_80089118`), so the 0's push stales the 1 it lands on the fighter he holds before the release -- main
+  walk 2262 f144, the held fighter taking 0.91 where an empty queue gives 1.00.
+- *Built* (`zeroLandings`, asked ahead of `landHits`' fast path; zero-damage-landing, `SDS_NO_ZERO_DAMAGE_LANDING=1`
+  turns it off): a players slot with no Nana whose collision state -- the frame's for an unhurt attacker, the frame
+  before's one step on at its rate for one hurt on the frame or newly in a damage state or DamageSong -- holds a 0 box
+  off the disc (`getMoveHitboxes`: damage 0, not catch or inert, memoised by state) whose window is out at the collision
+  counter; and a landing shows: his call (`callShows` on the state's move), or a fighter free on the frame before (not
+  held, thrown or command-grabbed, the sleep states aside) newly in a damage state or DamageSong, unhurt, her lastHitBy
+  naming him -- the 0 box's launch, credited to him, which catches the four Sings whose call wrote (20, 1) over (20, 1).
+  Pushed under the sim's pair of the collision state, booked to nobody, before the victim loop; a frame with such a
+  landing does not take the fast path. And its sibling (stale-sung-attacker, `SDS_NO_STALE_SUNG_ATTACKER=1`): an
+  attacker newly in DamageSong, entered from outside the sleep states, is read as a knocked attacker is, at the frame
+  before's swing -- his `x2068` is the swing's at the collisions, his state changing in his `Fighter_procCollResolve`
+  after them; main walk 2351 f3529's Fox, whose field turned 11 to 9, had been booked as DamageSong's move 1. The
+  resolver has read the same swing for exact damage since 24 Oct 2026 (`SDS_NO_SUNG_ATTACKER`, 2e above).
+- *Netted* (`.cache/debug/v1-zero/`: on fb25416, the table traced off and on, both switches together, over every
+  four-player game of both collections, each booking change asked of each switch alone, the moved games' answers
+  re-scored, the probe over the native-record ones, the entries and KOs). 89 tables moved, 88 of the main collection and
+  1 of the second set (s14), each by the pushes the 0 boxes made -- a Sing's 20 on most, a Peach's or Kirby's 56 -- and
+  7 bookings, every one wrong to right against the record and every one the sibling's alone: the sung attacker's swing
+  booked where DamageSong's move 1 had been (main 2351 f3529, 141 f10896 on two victims, 4221 f7916, 4309 f5548, 4485
+  f6648, 5144 f6221) (tr/). The trace compares each player's queue after every frame somebody was hurt, so it cannot see
+  a completed Kirby down throw, whose release re-pushes the 0's pair after the 1 it lands at f56 -- the queues agree
+  again by then, the 1's factor alone having moved; the 13 other four-player Kirby games were re-scored besides
+  (rs-kirby/, net-kirby/, psm-kirby/), main 2261 a 154-frame game with nothing to net.
+- *Answers*, re-scored on the moved games: every one that moved right before and after, the same player. By the native
+  record 15: Kirby's down throw's 1 on the fighter he held, paired to exact damage, 10 -- main 2262 f144, f4315, f4859,
+  f11300 and f11968; 2263 f10479 and 2264 f5062 (these two found only by the Kirby re-score); 2270 f5517, f7401 and
+  f10754 -- and V1's own, move timing to exact damage, 5 -- main 2252 f3339 (a Peach's down smash the probe does not
+  grade) and f4478; 2351 f4076, f4255 and f4438. None in the second set (216 hits). Against the older games' sidecar
+  records 86: 83 labelled move timing to exact damage, 3645 f3123 two-hit-launch to exact damage, 3655 f6964 a broken
+  hit move timing to exact damage, and 4825 f7683 a Kirby's broken hit paired to exact damage; against their lastHitBy
+  the same 84 labelled, and 3655 f6964 and 4825 f7683 off the gate, answered to answered. Nothing turned wrong or open
+  (rs/, rs-kirby/, scripts/diff-answers.mjs).
+- *The probe*: over the native-record games among them, 781 to 785 of 785 hits at the table's factor: V1's four rows
+  mended (main 2252 f4478; 2351 f4076, f4255, f4438), none newly missed (psm/); over the Kirby games re-scored besides,
+  873 of 876 on both sides, nothing moved (psm-kirby/) -- the probe does not grade a held fighter's hits, where the
+  Kirby answers moved.
+- *The entries and KOs*: 12,110 of 12,114 punish entries and 12,110 of 12,114 combo entries right on both sides over the
+  89, and 1,668 of 1,668 over the Kirby games; one entry of each changed its method alone, the same attacker and damage
+  -- older walk 3655 f6964 move timing to exact damage, 4825 f7683 paired to exact damage; the 1,085 and 150 KOs, none
+  changed (net/, net-kirby/).
+- *Not caught*: a 0 box's landing on a held fighter with the holder's call hidden (main walk 2262 f12207, a Kirby's 0 on
+  the fighter he held, his field and count standing; his release pushes that pair later, but the 1 he lands at f12253
+  deals 0.78, which needs the f12207 push -- the skeptic: [56,56,2,15,56] gives 0.78, the table's [56,2,15,56] 0.85 --
+  its answer right by paired either way). The fast path's added cost, a test per player on every frame, is not timed.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

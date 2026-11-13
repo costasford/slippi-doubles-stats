@@ -131,7 +131,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
-import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes } from "./framedata.mjs";
+import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -1543,6 +1543,22 @@ const secondHitHolderShared = () => process.env.SDS_NO_SECOND_HIT_HOLDER_SHARED 
 // transfer-beside-hit (SDS_NO_TRANSFER_BESIDE_HIT=1 turns it off): a holder's transfer pushed where a striker's hit on
 // the fighter he holds took the record (transferLanded, in landHits).
 const transferBesideHit = () => process.env.SDS_NO_TRANSFER_BESIDE_HIT !== "1";
+// zero-damage-landing (SDS_NO_ZERO_DAMAGE_LANDING=1 turns it off): a landing of a hitbox of damage 0 pushed, on a frame
+// nobody need be hurt on (zeroLandings, asked ahead of landHits' fast path).
+const zeroDamageLanding = () => process.env.SDS_NO_ZERO_DAMAGE_LANDING !== "1";
+// stale-sung-attacker (SDS_NO_STALE_SUNG_ATTACKER=1 turns it off): an attacker newly in DamageSong, put to sleep as his
+// own hit lands, read as knocked, his swing of the frame before pushed (knockedNow, in landHits).
+const staleSungAttacker = () => process.env.SDS_NO_STALE_SUNG_ATTACKER !== "1";
+const DAMAGE_SONG = 297;
+// Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
+// free victim of a 0 box's launch (zeroLandings' second signal).
+const HELD_BEFORE_ZERO = (st) => inRange(st, [223, 232]) || inRange(st, [239, 243]) || (inRange(st, [266, 304]) && !inRange(st, [297, 299]));
+const zeroBoxes = new Map(); // "name:state" -> the state's hitboxes of damage 0, not catch, not inert
+function zeroBoxesOf(name, state) {
+  const key = `${name}:${state}`;
+  if (!zeroBoxes.has(key)) zeroBoxes.set(key, (getMoveHitboxes(name, state) ?? []).filter((h) => h.damage === 0 && h.element !== "catch" && h.element !== "inert"));
+  return zeroBoxes.get(key);
+}
 // second-hit-no-room (SDS_NO_SECOND_HIT_NO_ROOM=1 turns it off): no second hit where the attacker's record wrote
 // nothing and no hurt fighter beside him has room in her damage for his hit (noRoomFor, in landHits).
 const secondHitNoRoom = () => process.env.SDS_NO_SECOND_HIT_NO_ROOM !== "1";
@@ -2002,18 +2018,91 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
     return pair;
   }
 
+  // A landing of a hitbox of damage 0 (zero-damage-landing, above; the merge session's V1 of 12 Nov 2026,
+  // OUTSTANDING.md 7a, "A 0-damage hitbox's landing pushes -- built"). Read off doldecomp/melee 2f8eab8, in code: a
+  // fighter's hitbox reaches ftColl_80076ED8 unless it is a catch's or inert, and its non-tip branch calls
+  // ftColl_8007891C -- the stale push and the call (ftColl_800763C0) -- with no test on the damage; the credit
+  // (ftColl_8007A06C, the frame's largest knockback) names him on the victim's record; and nobody freezes, the victim's
+  // hitlag being the frame's largest whole damage, 0, and an unhurt lander's x1914 0 too. So a 0 box lands as a
+  // damaging one does, on a frame nobody is hurt on, which landHits' fast path passes over and its victim loop's damage
+  // gate skips: the stale table's residue's V1, four probe rows too stale -- main walk 2252 f2872, a Peach's down
+  // throw's 0 landing on the fighter she held, the throw then knocked loose before its release, and main walk 2351
+  // f3529, a Jigglypuff's Sing landing on a Fox. Off the disc, the fighter boxes of damage 0 that are neither catch nor
+  // inert: Peach's and Kirby's down throws (222), Samus's up throw (221) and the four Sing states (365-368, element
+  // nap).
+  // The test, by player, no Nana: his collision state -- the frame's for an unhurt attacker, the frame before's for one
+  // hurt on the frame or newly in a damage state or DamageSong, one step on at its rate unless frozen 2 or more --
+  // holds a 0 box (zeroBoxesOf) whose window is out at the collision counter; and a landing shows, by his call
+  // (callShows on the state's move), or by a fighter free on the frame before, newly in a damage state or DamageSong,
+  // unhurt, her lastHitBy naming him -- the 0 box's launch, credited to him, which covers a Sing whose call writes (20,
+  // 1) over (20, 1). Pushed under the sim's pair of the collision state, booked to nobody; push() refuses a pair
+  // queued, so a throw's later release, which pushes the same pair, changes nothing. Measured by the reading over every
+  // native-record game (.cache/debug/batch-fgsv/V1/): 57 victims of a 0 box in 55 instances, 56 caught, the one missed
+  // a Kirby's 0 on the fighter he held with his call hidden (main walk 2262 f12207). Not caught: a tip of a 0 box,
+  // which pushes nothing (its half is 0; read in code, not seen). Measured (.cache/debug/v1-zero/, on fb25416): 89
+  // tables moved over both collections, 7 bookings wrong to right (the sibling's), and the 13 other four-player Kirby
+  // games re-scored, the trace blind to a completed down throw; every moved answer right to right, the same player (15
+  // by the native record, 10 of them Kirby's 1 on the fighter he held; 86 by the older games' sidecars; 84 and two off
+  // the gate by lastHitBy); the probe 781 to 785 of 785, V1's four rows mended; the entries' moves and the KOs the
+  // same.
+  function zeroLandings(game, frames, j) {
+    const frame = frames[j];
+    const prev = frames[j - 1];
+    const out = [];
+    const inDamage = (st) => inRange(st, DAMAGE_STATES) || st === DAMAGE_SONG;
+    for (const a of game.playerIndices) {
+      const an = frame.players[a]?.post;
+      const aw = prev.players[a]?.post;
+      if (!an || !aw || frame.followers?.[a]?.post || prev.followers?.[a]?.post) continue;
+      const hurt = hitDamage(an, aw) > 0 || (inDamage(an.actionStateId) && !inDamage(aw.actionStateId));
+      const state = hurt ? aw.actionStateId : an.actionStateId;
+      const row = game.sims.get(`players${a}`)?.byFrame.get(hurt ? j - 1 : j);
+      if (!row?.name || row.state !== state || !(row.moveId > 1)) continue;
+      const boxes = zeroBoxesOf(row.name, state);
+      if (!boxes.length) continue;
+      const aww = frames[j - 2]?.players?.[a]?.post;
+      const step = aww?.actionStateId === aw.actionStateId && aw.actionStateCounter > aww.actionStateCounter ? aw.actionStateCounter - aww.actionStateCounter : 1;
+      const counter = hurt ? aw.actionStateCounter + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : step) : an.actionStateCounter;
+      const total = getMoveHitFrameWindows(row.name, state)?.[0]?.totalFrames;
+      const at = total ? counter % total : counter;
+      if (!boxes.some((h) => (h.windows ?? []).some((w) => at >= w.start - 0.01 && at < w.end + 0.99))) continue;
+      let shows = callShows(an, aw, row.moveId, "zero-damage-landing");
+      if (!shows) {
+        for (const group of GROUPS) {
+          for (const v of game.playerIndices) {
+            if (shows || (group === "players" && v === a)) continue;
+            const vn = frame[group]?.[v]?.post;
+            const vw = prev[group]?.[v]?.post;
+            if (!vn || !vw || HELD_BEFORE_ZERO(vw.actionStateId)) continue;
+            if (!inDamage(vn.actionStateId) || inDamage(vw.actionStateId) || hitDamage(vn, vw) > 0.0001 || vn.lastHitBy !== a) continue;
+            shows = true;
+          }
+        }
+      }
+      if (shows) out.push({ player: a, moveId: row.moveId, key: row.instance, state });
+    }
+    return out;
+  }
+
   // Phase 2 of a frame: the hits that landed on it, pushed once all are known
   // (every hitbox on the frame was made before any of them landed).
   function landHits(game, frames, j) {
     const frame = frames[j];
     const prev = frames[j - 1];
     const pushes = [];
+    // A 0 box's landing, pushed before the victim loop and booked to nobody (zeroLandings, above); a frame that has one
+    // does not take the fast path below.
+    const zero = zeroDamageLanding() && frame?.players && prev?.players ? zeroLandings(game, frames, j) : [];
+    for (const z of zero) {
+      pushes.push({ player: z.player, moveId: z.moveId, key: z.key });
+      trace?.({ frame: j, victim: null, group: "players", attacker: z.player, damage: 0, what: `a zero-damage landing, state ${z.state} move ${z.moveId} instance ${z.key}` });
+    }
     // A frame on which no fighter took damage -- most of a game -- pushes nothing, books nothing and traces nothing, so
     // nothing below is built for it: the victim loop reads only a fighter hurt on the frame, the second hit pushes only
     // beside one (freshWith(p, true)), and the second shot only where one is (shotGoneBeside), each by hitDamage above
     // 0. Items that are not an array go the full way, which reads them as one (the review). (The speed pass, at FrameRows
     // above.)
-    if (frame?.players && prev?.players && (frame.items == null || Array.isArray(frame.items)) && (prev.items == null || Array.isArray(prev.items)) && !hurtOn(game, frame, prev)) {
+    if (!zero.length && frame?.players && prev?.players && (frame.items == null || Array.isArray(frame.items)) && (prev.items == null || Array.isArray(prev.items)) && !hurtOn(game, frame, prev)) {
       game.tableThrough = j;
       return;
     }
@@ -3157,7 +3246,13 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // A damage state entered on the frame counts as much as damage taken: a Jigglypuff's Pound
           // landed for 13.00 as something launched her for none, and read off her damage state, it never
           // pushed (20260629T230026 f2874).
-          const knockedNow = stalePushes() && !!attackerNow && !!attackerBefore && inRange(attackerNow.actionStateId, DAMAGE_STATES) && !inRange(attackerBefore.actionStateId, DAMAGE_STATES);
+          // An attacker put to sleep as his own hit lands (stale-sung-attacker, above; V1's sibling, main walk 2351
+          // f3529, a Fox's down tilt landing as a Jigglypuff's Sing put him in DamageSong, his field turning 11 to 9):
+          // his x2068 is the swing's at the collisions, the state changing in his procCollResolve after them
+          // (doldecomp/melee 2f8eab8, read in code), so he is read as a knocked attacker is, at the frame before's
+          // state. DamageSong (297) is no damage state (75-91); entered from outside the sleep states (297-299).
+          const sungNow = staleSungAttacker() && !!attackerNow && !!attackerBefore && attackerNow.actionStateId === DAMAGE_SONG && !inRange(attackerBefore.actionStateId, [297, 299]);
+          const knockedNow = stalePushes() && !!attackerNow && !!attackerBefore && ((inRange(attackerNow.actionStateId, DAMAGE_STATES) && !inRange(attackerBefore.actionStateId, DAMAGE_STATES)) || sungNow);
           const hitNow = !!attackerNow && !!attackerBefore && (hitDamage(attackerNow, attackerBefore) > 0 || knockedNow);
           // T4, the rebound's swing (reboundSwingPush; SDS_NO_REBOUND_SWING_PUSH=1 turns it off): an attacker entering
           // ReboundStop or Rebound on this frame clanked as his hit landed; the landing is the swing's, his state on the
