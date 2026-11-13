@@ -1563,6 +1563,7 @@ function zeroBoxesOf(name, state) {
 // nothing and no hurt fighter beside him has room in her damage for his hit (noRoomFor, in landHits).
 const secondHitNoRoom = () => process.env.SDS_NO_SECOND_HIT_NO_ROOM !== "1";
 const NO_ROOM = 0.005;
+const GIANT_PUNCH_STATES = [372, 377]; // a Donkey Kong's Giant Punch, its hitbox rewritten as it runs (noRoomFor)
 const HELD_KEPT_UNDER = 6;
 // A Samus bomb's hit, read by the hitbox that landed it. Its touch (4, PlSs.dat article 0, description 0) is one hitbox
 // with one hit list through its states 0-2 and its bounces: each of those states is entered keeping its hitboxes
@@ -2238,21 +2239,31 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
           // table's residue's G2, five probe rows too stale -- second-set walk 51 f327 and walk 52 f11677, a Mario's
           // down throw landing a Game & Watch at once.
           // The test: lastHitBy 6; the victim in a Thrown state on the frame before and out of it now; exactly one
-          // players or followers slot in the paired throw on the frame before (throwPairHolds), a players slot -- a
-          // Nana's left to nanaThrew, below (the reading's skeptic: three Nana releases read 6, her call standing on
-          // each); his sim's move on the frame before above 1 and his call showing it (callShows: his field turned to
-          // it, or standing at it with his count changed -- the write made only beside a push); he unhurt, not frozen
-          // afresh and in the same throw state. Then he is the attacker, and the release branch reads the frame as it
-          // reads a release lastHitBy credits to him. A release whose call stands -- a Fox's or Falco's down throw,
-          // whose lasers pushed the same pair first, 154 of the 161 with damage -- is left as it was, the game refusing
-          // that pair. It catches a release on which another fighter's grab connects too (main walk 2768 f6193, the
+          // players or followers slot in the paired throw on the frame before (throwPairHolds), a players slot -- ~~a
+          // Nana's left to nanaThrew, below~~ *a Nana's not read: nanaThrew needs lastHitBy's attacker and is computed
+          // before the broken-hit gate, so it never runs on a 6, and a Nana's release reading 6 ends at that gate
+          // unbooked (the merge session's review of fb25416, R4)* (the reading's skeptic: three Nana releases read 6,
+          // her call standing on each; no push lost on them -- at second-set 275 f5430 her up throw's own hitbox had
+          // queued the pair at f5420); his sim's move on the frame before above 1 and his call showing it (callShows:
+          // his field turned to it, or standing at it with his count changed -- the write made only beside a push); he
+          // unhurt, not frozen afresh and in the same throw state. Then he is the attacker, and the release branch
+          // reads the frame as it reads a release lastHitBy credits to him. A release whose call stands -- ~~a Fox's or
+          // Falco's down throw, whose lasers pushed the same pair first, 154 of the 161 with damage~~ *154 of the 161
+          // with damage: 150 Fox's or Falco's down throws, whose lasers land first, a Sheik's back and down throw, a
+          // Captain Falcon's back throw and a Nana's up throw, the pair already queued by an earlier landing of the
+          // throw, its own hitbox or a laser (the merge session's review of fb25416, R5)* -- is left as it was, the
+          // game refusing that pair. It reads no grounded test, and catches a release on which another fighter's grab
+          // connects too *(5 of the 11 tables it moved, the victim ending airborne: R1)* (main walk 2768 f6193, the
           // known-bad-truth frame), the 6 the catch's (ftColl_80078754), the release having run first. Measured
           // (.cache/debug/g2-releasesix/, on f4427f0): 11 tables one push heavier over both collections, each booking
           // the release; every moved answer right to right, the same player (2 by the native record, 5 in the second
           // set, 6 by the older games' sidecars and the same 6 by lastHitBy); the probe 441 to 446 of 446, G2's five
           // rows mended; the entries and KOs the same. Two older bookings grade wrong against a record naming the
-          // thrower's own Nana's grab (main 157 f7069, 1325 f7805), main 2768 f6193's known-bad-truth shape; by damage
-          // they are the release's.
+          // thrower's own Nana's grab (main 157 f7069, 1325 f7805), ~~main 2768 f6193's known-bad-truth shape~~ *(no
+          // known-bad-truth case: that file corrects a player, and here Popo and Nana share the index, the player
+          // right, only the instance differing, the catch writing it after the release's damage -- the merge session,
+          // 13 Nov 2026)*; by damage they are the release's, the release's 6 at his own 0.92 and 0.94, 5.52 and 5.64;
+          // no harness scores these two bookings, and the entries and KOs are unchanged.
           if (attacker === null && releaseSix() && raw === 6 && THROWN.includes(before.actionStateId) && !THROWN.includes(post.actionStateId)) {
             const slots = [];
             for (const g of GROUPS) for (const q of game.playerIndices) if (!(g === group && q === v) && throwPairHolds(before.actionStateId, prev[g]?.[q]?.post, g === "followers")) slots.push([g, q]);
@@ -3600,31 +3611,48 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
         // frame's sum (inlineB2) inside the one branch, so a landing beside the hit her record credits leaves its whole
         // damage in hers -- halved where she is held by another (inlineB3's x128). A clank (ftColl_8007699C: both
         // grounded, both clank bits, not Inert, overlapping) freezes him by his own hitbox's damage (updateClankDamage)
-        // and reaches no push, no field and no damage; so does his hit on an item's own hurtbox (it_802703E8). The
-        // second-hit rule's plain path took any fresh, unhurt freeze beside a fighter hurt and credited to another as
-        // his landing: the stale table's residue's F1, five probe rows too fresh or too stale -- main walk 1827 f706, a
-        // Fox's Shine clanking with his opponent's Shine, which landed on the Sheik for 5.00, and main walk 1913 f7643,
-        // a Jigglypuff's dash attack clanking with a Sheik's down tilt (into ReboundStop) that landed on the Falco for
-        // 8.00 -- their pushes the game did not make.
-        // The test, noRoomFor: his lastAttackLanded and currentComboCount both stand (the record wrote no call; a true
-        // second hit can leave them standing too, his last victim another fighter or a repeat, which the room keeps);
-        // his hitboxes out on his counter read off his state's windows (getMoveDamageWindows, its counter wrapped; not
-        // where a run can carry another state's hitboxes, hasEntryCarriedHitboxes -- the skeptic's correction), his
-        // figure the smallest out at the smaller of the table's factor before the frame and before his instance's own
-        // first push; and at least one fighter, either slot, hurt and frozen afresh within SECOND_HIT_RADIUS with
-        // lastHitBy not him, every one of them taking no more than his figure, halved for one held or thrown, plus
-        // NO_ROOM. Read where he is neither hurt nor knocked loose and his move is above 1. Not read: a victim in
-        // DamageIce (x714), in a Yoshi's egg (x182c) or a Kirby's Stone (x221C_b4), each of which cuts the damage a
-        // landing adds, so each could refuse a true push; none was seen. Measured (.cache/debug/f1-noroom/, on
+        // and reaches no push, no field and no damage; so does his hit on an item's own hurtbox (it_802703E8). *(And so
+        // does a hit on a shield (ftColl_80076CBC), a reflect or an absorb, and a hit on an intangible or invincible
+        // capsule: ftColl_80076ED8 writes the lander's x1914 before its x1988, x198C and x221D_b6 gate and pushes only
+        // inside it -- the rule rests on no landing on anybody hurt, not on a clank: 18 of the 29 tables it moved
+        // refuse an airborne attacker, who cannot clank with a fighter (ftColl_80078C70 asks both grounded), beside Shy
+        // Guys, a shield, fighters just off their Rebirth platform (respawn invincibility, inferred), needles, a Vanish
+        // and PK Thunder; the merge session's review of f4427f0, R1.)* The second-hit rule's plain path took any fresh,
+        // unhurt freeze beside a fighter hurt and credited to another as his landing: the stale table's residue's F1,
+        // five probe rows too fresh or too stale -- main walk 1827 f706, a Fox's Shine clanking with his opponent's
+        // Shine, which landed on the Sheik for 5.00, and main walk 1913 f7643, a Jigglypuff's dash attack clanking with
+        // a Sheik's down tilt (into ReboundStop) that landed on the Falco for 8.00 -- their pushes the game did not
+        // make. The test, noRoomFor: his lastAttackLanded and currentComboCount both stand (the record wrote no call; a
+        // true second hit can leave them standing too, his last victim another fighter or a repeat, which the room
+        // keeps *(where his figure is read right and his real victim stands inside the radius and froze afresh: the
+        // review's R4, below)*); his hitboxes out on his counter read off his state's windows (getMoveDamageWindows,
+        // its counter wrapped; not where a run can carry another state's hitboxes, hasEntryCarriedHitboxes -- the
+        // skeptic's correction), his figure the smallest out at the smaller of the table's factor before the frame and
+        // ~~before his instance's own first push~~ *at his instance's latest record before the frame, unless a reset
+        // falls between (the merge session's review of f4427f0, R5)*; and at least one fighter, either slot, hurt and
+        // frozen afresh within SECOND_HIT_RADIUS with lastHitBy not him, every one of them taking no more than his
+        // figure, halved for one held or thrown, plus NO_ROOM. Read where he is neither hurt nor knocked loose and his
+        // move is above 1, and not for a Donkey Kong in his Giant Punch (372, 377), whose hitbox ftDk_SpecialN_Anim
+        // rewrites as it runs to (s32)(12 x f) + 2 a swing (ftdonkeyspecialn.c at 2f8eab8), so that with no swing and a
+        // factor under 1 it deals trunc(12f) x f, under the 12f this would read (the merge session's review of f4427f0,
+        // C1; none was seen). Not read: a victim in DamageIce (x714), in a Yoshi's egg (x182c) or a Kirby's Stone
+        // (x221C_b4), each of which cuts the damage a landing adds, so each could refuse a true push; none was seen.
+        // *(Nor, the review's R4: his real victim standing past SECOND_HIT_RADIUS, 40, a bound with no provenance here,
+        // or his real victim's freeze reading as a countdown, which the room's victim test drops -- either could refuse
+        // a true push; in all 31 refusals every hurt fighter stood within 40 and froze afresh,
+        // .cache/debug/f1-noroom-review/refusals.mjs and excluded.mjs.)* Measured (.cache/debug/f1-noroom/, on
         // 91c6ece): 29 tables one push lighter over both collections, no booking; every moved answer right to right,
-        // the same player (9 by the native record, 19 by the older games' sidecars, 18 and one off the gate by
-        // lastHitBy); the probe 653 to 658 of 658, F1's five rows mended; the entries' moves and the 386 KOs the same.
+        // the same player (9 by the native record, 19 by the older games' sidecars, 18 by lastHitBy ~~and one off the
+        // gate~~ *-- and one off the gate answered to answered, paired to exact damage, which lastHitBy cannot score
+        // and its sidecar scores right; the review's R6*); the probe 653 to 658 of 658, F1's five rows mended; the
+        // entries' moves and the 386 KOs the same.
         const noRoomFor = (a, at) => {
           if (!secondHitNoRoom() || !at || !(at.moveId > 1) || !at.name) return null;
           const now = frame.players[a]?.post;
           const was = prev.players[a]?.post;
           if (!now || !was || now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount) return null;
           if (hasEntryCarriedHitboxes(at.name, now.actionStateId)) return null;
+          if (at.name === "Donkey Kong" && GIANT_PUNCH_STATES.includes(now.actionStateId)) return null;
           const windows = getMoveDamageWindows(at.name, now.actionStateId);
           if (!windows?.totalFrames) return null;
           const counter = (now.actionStateCounter ?? 0) % windows.totalFrames;
@@ -3723,7 +3751,8 @@ export function createStaleMoves(resolveBroken, { trace = null } = {}) {
             trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: a holder's shared freeze, state ${at?.state} move ${at?.moveId}` });
             continue;
           }
-          // His record wrote nothing and nobody hurt beside him has room for his hit: a clank, no landing (noRoomFor).
+          // His record wrote nothing and nobody hurt beside him has room for his hit: no landing on anybody hurt
+          // (noRoomFor).
           const noRoom = !hurtLanding && !knocked ? noRoomFor(a, at) : null;
           if (noRoom) {
             trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: no room for his hit, state ${at.state} move ${at.moveId} out ${noRoom.out.join(",")} factor ${noRoom.factor} rooms ${noRoom.rooms.map((r) => r.toFixed(3)).join(",")}` });

@@ -363,13 +363,17 @@
 >
 > *And a clank since (13 Nov 2026; 7a, "A clank is no second hit: no room for his hit — built"): the second-hit rule
 > refuses a push where the attacker's record wrote nothing and no fighter hurt beside him has room in her damage for his
-> hit -- a clank, which pushes nothing (`SDS_NO_SECOND_HIT_NO_ROOM=1`); F1's 5 rows mended, 29 tables one push lighter,
-> every moved answer right.*
+> hit ~~-- a clank, which pushes nothing~~ *-- no landing on anybody hurt, which pushes nothing: a clank, a shield hit,
+> a reflect, a hit on an intangible or invincible capsule or on an item's hurtbox (the merge session's review of
+> f4427f0, R1)* (`SDS_NO_SECOND_HIT_NO_ROOM=1`); F1's 5 rows mended, 29 tables one push lighter, every moved answer
+> right.*
 >
 > *And a release credited to nobody since (13 Nov 2026; 7a, "A release on a grounded victim, lastHitBy 6, is pushed —
 > built"): a throw's release on a victim who ends the frame grounded, whose lastHitBy the game writes 6
-> (`ftCommon_800804FC`), read as the thrower's where his call shows (`SDS_NO_RELEASE_SIX=1`); G2's 5 rows mended, 11
-> tables one push heavier, every moved answer right.*
+> (`ftCommon_800804FC`) *-- or on any victim where another fighter's catch connects on the release frame, the catch
+> writing 6 too (`ftColl_80078754`), the victim airborne: 5 of the 11 tables (the merge session's review of fb25416,
+> R1)* -- read as the thrower's where his call shows (`SDS_NO_RELEASE_SIX=1`); G2's 5 rows mended, 11 tables one push
+> heavier, every moved answer right.*
 >
 > *And a 0-damage landing since (13 Nov 2026; 7a, "A 0-damage hitbox's landing pushes — built"): a hitbox of damage 0 --
 > a Sing, Peach's and Kirby's down throws' 0, Samus's up throw's -- pushes as a damaging one does, read ahead of the
@@ -7404,8 +7408,10 @@ Left: 433 misses, 0.50% of the hits read — the commonest still too stale by on
 does not see — and the second-hit push's guards, which read an attacker frozen with nobody's named hit
 and so could misread a reflection, an item hit or a clank. The traces found two such misreads, the
 shield's and the phantom's, both guarded since; how many others the 433 hold is not counted. *(A clank among them,
-counted and guarded since, 13 Nov 2026: the second-hit push refused where no hurt fighter beside him has room for his
-hit; 7a, "A clank is no second hit: no room for his hit — built".)*
+~~counted and~~ guarded since, 13 Nov 2026 -- not counted among the 433: what was counted is 8 fighter clanks among the
+census's 21 plain no-room pushes over the 1,500 native-record games at 91c6ece (the merge session's review of f4427f0,
+R9): the second-hit push refused where no hurt fighter beside him has room for his hit; 7a, "A clank is no second hit:
+no room for his hit — built".)*
 
 > **Read since** (20 Oct 2026): three of the ledger's hits are a stale table one push short, each traced through
 > the resolver. 20260805T204047 f10699 and 20250420T224042 f2493, a Falco's aerial laser landing on the frame it was
@@ -22381,16 +22387,22 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
 - *What the game does* (doldecomp/melee 2f8eab8, read in code; held by the skeptic). A clank, `ftColl_8007699C`, is
   called from the fighter-on-fighter loop (`ftColl_80078C70`) before any hurtbox test, where both fighters are grounded,
   both hitboxes carry the clank bit (`x40_b0`), the element is not Inert and the boxes overlap; each side clanks where
-  its own damage less `ftCommonData` x3CC, 9, is under the other's. A clanking side gets `ftColl_80076808` (its hit list
-  marks the other) and `updateClankDamage`, its freeze its own hitbox's damage (`getEnvDmg`), a rebound (`x191C`) only
-  where its rebound bit is set; it reaches no `plStale_UpdateStaleMovesFromFighter`, no `ftColl_8007891C` and no
-  `ftColl_800763C0`: no push, no field, no count and no damage. `Fighter_procCollResolve` takes the freeze from a
-  knockback hit, a tip, a shield hit, a clank and a landing, in that order. An item clank (`ftColl_80077970`) asks the
-  clank bit of both hitboxes; a fighter's hit on an item's own hurtbox (`it_802703E8`) freezes him and pushes nothing. A
+  its own damage less `ftCommonData` x3CC, 9, is under the other's *(x3CC's 9 read off PlCo.dat by a scratch reader,
+  `.cache/debug/inv4-release-freeze-frames/ftcd-read.mjs`, not off the decomp: the merge session's review of f4427f0,
+  R8)*. A clanking side gets `ftColl_80076808` (its hit list marks the other) and `updateClankDamage`, its freeze its
+  own hitbox's damage (`getEnvDmg`), a rebound (`x191C`) only where its rebound bit is set; it reaches no
+  `plStale_UpdateStaleMovesFromFighter`, no `ftColl_8007891C` and no `ftColl_800763C0`: no push, no field, no count and
+  no damage. `Fighter_procCollResolve` takes the freeze from a knockback hit, a tip, a shield hit, a clank and a
+  landing, in that order. ~~An item clank (`ftColl_80077970`) asks the clank bit of both hitboxes~~ *An item clank's
+  caller, `ftColl_8007925C`, asks the clank bit (`x40_b0`) of both hitboxes, `ftColl_80077970` comparing only the
+  damages against x3CC (R8)*; a fighter's hit on an item's own hurtbox (`it_802703E8`) freezes him and pushes nothing. A
   landing (`ftColl_80076ED8`) pushes his move and adds its damage to the victim's frame sum (`inlineB2`) inside one
   branch, so a landing beside the hit her record credits leaves its whole damage in hers -- times `inlineB3`'s
   multipliers: 0.5 for a victim held by another (`x128`), DamageIce's `x714` and a Yoshi's egg's `x182c`; a Kirby's
-  Stone soaks it while the push still happens.
+  Stone soaks it while the push still happens. *(And no landing at all, nor its push, for a hit on a shield
+  (`ftColl_80076CBC`), a reflect or an absorb, or a hit on an intangible or invincible capsule -- `ftColl_80076ED8`
+  writes the lander's `x1914` before its `x1988`, `x198C` and `x221D_b6` gate and pushes only inside it: the review's
+  decomp lens. The rule rests on no landing on anybody hurt, which pushes nothing, not on a clank -- R1, below.)*
 - *The roots*: main walk 1827 f706 (label 20250415T212951), two Foxes' Shines, both in Shine start (360) counter 1,
   intangible and grounded, overlapping by 9.07 as posed by `scripts/lib/geometry.mjs`: P3's landed on the Sheik for
   5.00, her record his instance, his field turning 13 to 21; P2 froze 4 afresh, unhurt, his field 13/1 standing, his box
@@ -22410,39 +22422,54 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
   for his smallest out hitbox at the table's factor (25 of them a victim frozen as by two hits), 43 whose out damage the
   windows cannot read, and 21 with none. The 21: 8 fighter clanks (main 1827 f706, 1913 f7643, 1953 f1874, 2170 f4278,
   2222 f1386, 2848 f7597, 2159 f66; second-set 4 f4621), five of them with the partner entering ReboundStop; 10 beside
-  another owner's Sheik needle within 30; a Marth's Counter (main 2864 f2457, F2's shape); a Fox's down aerial beside a
-  Shy Guy (item 210, main 2277 f5932); and main 2226 f3107. On every one the record names the credited instance on the
-  victim, and his own call wrote nothing. Of the 98 plain pushes whose field or count moved and whose figure is read,
-  none has no room (the smallest 0.91): where the record speaks, the room never contradicts it.
+  another owner's Sheik needle within 30; ~~a Marth's Counter (main 2864 f2457, F2's shape)~~ *main 2864 f2457, the push
+  refused there a Fox's Firefox (P2, state 356, its 14) beside a Marth's Counter catch whose own push (369 to 370, no
+  hitbox out) still stands, the trace moving P2's queue alone (the merge session's review of f4427f0, R2)*; a Fox's down
+  aerial beside a Shy Guy (item 210, main 2277 f5932); and main 2226 f3107. On every one the record names the credited
+  instance on the victim, and his own call wrote nothing. Of the 98 plain pushes whose field or count moved and whose
+  figure is read, none has no room (the smallest 0.91): where the record speaks, the room never contradicts it. *(12 of
+  the 21 were repeats push() refuses anyway, so refusing them moves nothing -- four of the eight clanks (main 1953
+  f1874, 2170 f4278, 2222 f1386, 2848 f7597), seven of the needle frames and 2226 f3107 (the reader's analyze.txt) --
+  which is why the 21 moved 9 native tables: R7.)*
 - *Built* (`noRoomFor`, in `landHits`' second-hit block, after the holder's shared freeze; second-hit-no-room,
   `SDS_NO_SECOND_HIT_NO_ROOM=1` turns it off): no push where he is neither hurt nor knocked loose, his move above 1; his
   lastAttackLanded and currentComboCount both stand; his hitboxes out on his counter are read off his state's windows
   (`getMoveDamageWindows`, its counter wrapped), not where a run can carry another state's hitboxes
   (`hasEntryCarriedHitboxes`: the Rollout's and the Cyclone's; the skeptic's correction), his figure the smallest out at
-  the smaller of the table's factor before the frame and before his instance's first push; and at least one fighter,
-  either slot, hurt and frozen afresh within `SECOND_HIT_RADIUS` with lastHitBy not him, each taking no more than his
-  figure, halved for one held or thrown, plus 0.005. As the reader proposed it and its skeptic rebuilt it from the text;
-  the partner test (a fighter frozen beside him) was not taken, the credited attacker always looking like one.
+  the smaller of the table's factor before the frame and ~~before his instance's first push~~ *at his instance's latest
+  record before the frame, unless a reset falls between, as the code reads it (R5)*; and at least one fighter, either
+  slot, hurt and frozen afresh within `SECOND_HIT_RADIUS` with lastHitBy not him, each taking no more than his figure,
+  halved for one held or thrown, plus 0.005. As the reader proposed it and its skeptic rebuilt it from the text; the
+  partner test (a fighter frozen beside him) was not taken, the credited attacker always looking like one.
 - *Netted* (`.cache/debug/f1-noroom/`: on 91c6ece, the table traced off and on over every four-player game of both
   collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs). 29
   tables moved, 27 of the main collection and 2 of the second set -- 9 of them native-record games (main 1789, 1827,
   1913, 2069, 2159, 2277, 2864; second-set 4 and 58), the census's, and 20 older ones (main 144, 582, 796, 846, 935,
   970, 1261, 2940, 2974, 3417, 3515, 4045, 4352, 4644, 4646, 4663, 4803, 5007, 5097, 5238), where the skeptic's sample
-  of 40 had found none -- each by one push refused, one player's queue, no booking (tr/).
+  of 40 had found none -- each by one push refused, one player's queue, no booking (tr/). *(18 of the 29 refuse an
+  airborne attacker -- states 65-69 and 356 -- who cannot clank with a fighter; the refusals read off the frames: Shy
+  Guys (main 2277, 2940), a shield (2864 f5492), fighters 30 to 104 frames off their Rebirth platform (935, 2974, 3417,
+  4352, 5238; respawn invincibility, inferred), needles, a Vanish and PK Thunder (an item clank or an item's hurtbox,
+  their clank bits unread): R1.)*
 - *Answers*, re-scored on the moved games: every one that moved right before and after, the same player. By the native
   record 9, move timing to exact damage (main 1827 f724, f901, f1113 and f1206; 1913 f8296; 2277 f6063, f6533, f6535 and
   f6795); none in the second set. Against the older games' sidecar records 19: 16 move timing to exact damage, and one
   each from paired (5238 f7698), signature-contested (5238 f8519) and two-hit-launch (582 f5512) to exact damage;
   against their lastHitBy the same 18 labelled ones, and 5238 f7698 off the gate, a thrown fighter's broken hit, paired
-  to exact damage. Nothing turned wrong or open (rs/, `scripts/diff-answers.mjs`).
+  to exact damage *(answered to answered: lastHitBy names nobody there, and its sidecar scores it right, above -- R6)*.
+  Nothing turned wrong or open (rs/, `scripts/diff-answers.mjs`).
 - *The probe*: over the 9 native-record games, 653 to 658 of 658 hits at the table's factor: F1's five rows mended (main
   1827 f724, f901, f1113, f1206; 1913 f8296), none newly missed (psm/).
 - *The entries and KOs*: 4,450 of 4,452 punish entries and 4,450 of 4,452 combo entries right on both sides; one entry
   of each at older walk 5238 f7698 changed its method alone, paired to exact damage, the same attacker and damage; the
   386 KOs, none changed (net/).
 - *Not reached*: F2's row, main walk 596 f7763 (its root f6990, a Marth's Counter catching a Sheik's hit): 596's table
-  did not move, so the guard does not fire there; why is not read. The 10 frames beside a needle and the Counter at 2864
-  f2457 are refused by the room alone, their mechanism unread (below).
+  did not move, so the guard does not fire there; ~~why is not read~~ *read since (R3): `noRoomFor` returns null where
+  no hitbox of his is out, and a Counter's catch has none on the catch frame -- at 596 f6990 the Marth is in 370 at
+  counter 0, outside its 3-9 windows; all ten native 369-to-370 catches in the census are among the 43 whose out damage
+  is not read. F2 needs its own reading, the catch's freeze, not the room*. The 10 frames beside a needle and ~~the
+  Counter at~~ *the Firefox beside the Counter at* 2864 f2457 (R2) are refused by the room alone, their mechanism unread
+  (below).
 - *Corrections the skeptic made, kept here*: the reader's "needle clank" is refuted -- an item clank needs the clank bit
   on the item's hitbox as well (`ftColl_8007925C`, its `x40_b0` off the create command's fifth word, `it/itanimlist.c`),
   and PlSk.dat article 0's flying needle's four 3s carry none (read off the disc by a scratch copy of
@@ -22451,7 +22478,21 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
   to their owner, which is inferred. Main 2226 f3107 is no clank either: the Marth is airborne, and the fighter clank
   needs both grounded; nobody took damage that could be his, and the push was a repeat, so nothing turns on it. And the
   guard can refuse a true push through a multiplier it does not read -- an iced or egged victim, or a Stone Kirby --
-  none seen.
+  none seen. *(Nor, R4: his real victim standing past `SECOND_HIT_RADIUS`, 40, a bound with no provenance here, or his
+  real victim's freeze reading as a countdown, which the room's victim test drops; in all 31 refusals every hurt fighter
+  stood within 40 and froze afresh, `.cache/debug/f1-noroom-review/refusals.mjs` and `excluded.mjs`. And a Donkey Kong's
+  Giant Punch, whose hitbox is rewritten as it runs (C1): not read since.)*
+- *The review* (the merge session's review of f4427f0, wf_2255687c-a9c: twenty agents, four lenses -- decomp, code,
+  record, net -- and a skeptic on each finding). Nothing turns an answer wrong. One code point stood, C1: a Donkey
+  Kong's Giant Punch (372, 377) -- `ftDk_SpecialN_Anim` (ftdonkeyspecialn.c at 2f8eab8) rewrites its hitbox as it runs
+  to (s32)(12 x f) + 2 a swing, so that with no swing and a factor under 1 the game deals trunc(12f) x f, under the 12f
+  the room read, and a true push beside a credited hit of 1 to 3 could be refused; none was seen. Not read since (the
+  same-day fix commit; `GIANT_PUNCH_STATES`), re-traced over every four-player game with a Donkey Kong
+  (`.cache/debug/f1-review-fix/`), on HEAD's committed table (43d6901) the guard refusing 2 pushes over those 157 games,
+  none by a Donkey Kong and none in 372 or 377 (`dk-fires.mjs`), so the change moves nothing. And ten record points,
+  R1-R10, marked where they stand above, in the build's comments and in `CLAUDE.md`'s clause, which now names its
+  subject. Refuted, so left: the "Not read" list missing runtime specials (Luigi's Missile is never in those states with
+  that window out), "one slot too stale" at 1827, and "each by one push refused" (it counts pushes).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -22474,8 +22515,9 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
 - *The roots*: second-set walk 51 f327 and walk 52 f11677, a Mario's down throw (222, counter 16.67 to 18.33) letting a
   Game & Watch go into DownBoundU (183), grounded by the replay's own airborne byte, for its 6 at 1.00, nobody freezing;
   lastHitBy 6 before and after, the record turning to the Mario's instance, his field turning to 56 (2 to 56; 52 to 56),
-  his count 1. The table noted "broken, no sign of a hit" and booked nothing; his later jabs and Mario Tornado read one
-  slot too stale (s51 f346, f636, f1315; s52 f11696, f12238), each the game's factor with (56) pushed.
+  his count 1. The table noted "broken, no sign of a hit" and booked nothing; his later jabs and ~~Mario Tornado~~
+  *aerial Super Jump Punch (348, move 20, s52 f12238; the merge session's review of fb25416, R6)* read one slot too
+  stale (s51 f346, f636, f1315; s52 f11696, f12238), each the game's factor with (56) pushed.
 - *What the table did.* Its victim loop is keyed on lastHitBy: a 6 is no player, so the attacker is null and the release
   branches (`throwRelease`, `cargoRelease`, `nanaThrew`), which need one, never ran; the broken-hit gate saw no freeze
   and nothing firing, and the second-hit rules need a fighter frozen or hurt. The airborne release (lastHitBy the
@@ -22485,17 +22527,33 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
   throw on the frame, unhurt) -- 11,826 read the thrower, every one airborne at the frame's end; 162 read 6, all 159
   grounded ones and 3 airborne where another fighter's grab connected (main 2438 f1111, 2768 f6193, second-set 86
   f5800); 53 another player, R1's. Of the 161 releases with damage reading 6: 154 with the thrower's call standing --
-  151 the record already holding the throw's instance before the release, a Fox's or Falco's down throw whose lasers
-  pushed it first, and 3 whose own hitbox had landed -- a pair already queued, which the game refuses; 6 with the call
-  showing, where this reads; and 1 with two throwers paired (second-set 325 f3377), not read.
+  ~~151 the record already holding the throw's instance before the release, a Fox's or Falco's down throw whose lasers
+  pushed it first, and 3 whose own hitbox had landed~~ *150 Fox's or Falco's down throws, whose lasers land first, and
+  four others -- a Sheik's back throw (main 2438 f1111) and down throw (second-set 86 f5800), each on a frame another
+  fighter's grab connects, a Captain Falcon's back throw (s219 f7210) and a Nana's up throw (s275 f5430); the record
+  already holding the throw's instance before the release on 151, and the other 3 with their pair already queued: the
+  throw's own hitbox at main 2438 f1103 (her back throw's own 5, 4.55 = 5 × 0.91) and second-set 86 f5789 (her down
+  throw's own 5), a laser at 2787 f1285 (his first down-throw laser, his field 13 to 56); and among the 151, the throw's
+  own hitbox landing first at s219 f7199 (the Captain Falcon's back throw) and s275 f5420 (the Nana's up throw), the
+  skeptic's reading -- re-counted off the reader's shape.txt and the frames (`.cache/debug/f1-review-fix/g2-r5.mjs`; the
+  merge session's review of fb25416, R5)* -- a pair already queued, which the game refuses; 6 with the call showing,
+  where this reads; and 1 with two throwers paired (second-set 325 f3377), not read.
 - *Built* (in `landHits`' victim loop beside R1's `releaseBesideHit`; release-six, `SDS_NO_RELEASE_SIX=1` turns it off):
   lastHitBy 6; the victim in a Thrown state on the frame before and out of it now; exactly one slot in the paired throw
-  on the frame before (`throwPairHolds`), a players slot -- a Nana's left to `nanaThrew` (the skeptic's point: if a
-  Nana's slot were taken and her Popo showed a landing, the general path could push one of Popo's moves; three Nana
-  releases read 6, her call standing on each); his sim's move on the frame before above 1 and his call showing it
-  (`callShows`); he unhurt, not frozen afresh and in the same throw state. Then he is the attacker, and the release
-  branch books and pushes it as it does a release lastHitBy credits to him. As the reader proposed it, without the cargo
-  arm (no cargo release with damage reads 6 in the native set).
+  on the frame before (`throwPairHolds`), a players slot -- ~~a Nana's left to `nanaThrew`~~ *a Nana's not read:
+  `nanaThrew` needs lastHitBy's attacker and is computed before the broken-hit gate, so it never runs on a 6, and a
+  Nana's release reading 6 ends at that gate unbooked; no push is lost on the three seen, at s275 f5430 her up throw's
+  own hitbox having queued the pair at f5420 (R4)* (the skeptic's point: if a Nana's slot were taken and her Popo showed
+  a landing, the general path could push one of Popo's moves; three Nana releases read 6, her call standing on each);
+  his sim's move on the frame before above 1 and his call showing it (`callShows`); he unhurt, not frozen afresh and in
+  the same throw state. Then he is the attacker, and the release branch books and pushes it as it does a release
+  lastHitBy credits to him. As the reader proposed it, without the cargo arm (no cargo release with damage reads 6 in
+  the native set). *And the catch's 6 (R1): the rule has no grounded test, and reads a release on which another
+  fighter's catch connects as well, `ftColl_80078754` writing 6 there whatever her state, the victim ending airborne in
+  223 -- main 2768 f6193 (its field 15 to 53), and on the older replays 157 f7069, 1325 f7805, 4368 f7659 and 5161
+  f2308; and 1386 f373, where it fires and moves nothing, the broken-hit gate's resolver answering the thrower with it
+  off and the same pair pushed (`.cache/debug/f1-review-fix/g2-1386.txt`) -- the release's push right there all the
+  same, the game making it regardless.*
 - *Netted* (`.cache/debug/g2-releasesix/`: on f4427f0, the table traced off and on over every four-player game of both
   collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs). 11
   tables moved, 9 of the main collection and 2 of the second set, each by one push the thrower's release made, his queue
@@ -22503,29 +22561,55 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
   pick already books under the same pair (main 2623 f124, 2708 f6310, 2768 f6193; second-set 51 f327 and 52 f11677), and
   6 older games (main 157 f7069, 1325 f7805, 4368 f7659, 5161 f2308, 5165 f2292, 5174 f1079), the skeptic's sample's and
   two more. The new bookings, graded against the record's attacker and move (tr/): 6 wrong to right (the record naming
-  the thrower: 2623, 2708, 5165, 5174, s51, s52), 3 right to right (the record naming a catcher in another slot, 2768,
-  4368, 5161), and 2 right to wrong -- main 157 f7069 and 1325 f7805, a Popo's down throw letting a fighter go as his
-  own Nana's grab connects (242 to 223; Nana 212 to 213), the victim taking 5.52 and 5.64, the throw's release of 6 at
-  Popo's own 0.92 and 0.94, the regenerated record naming Nana's grab instance, which deals nothing: the shape of main
-  2768 f6193's entry in scripts/known-bad-truth.json, the record naming the event that changed the victim's state and
-  not the one that dealt the damage, here within one slot (look.mjs). By damage the booking is the release's.
+  the thrower: 2623, 2708, 5165, 5174, s51, s52), ~~3 right to right~~ *3 not graded (R2): the trace grades only the
+  booking of the record's attacker, and there the record names a catcher in another slot, so it compared nothing with
+  nothing; they rest on the decomp, the call (`callShows`) and the later answers that moved (2768 f6359, f7120; 5161
+  f2686, f2831, f2989, f3432)* (the record naming a catcher in another slot, 2768, 4368, 5161), and 2 right to wrong --
+  main 157 f7069 and 1325 f7805, a Popo's down throw letting a fighter go as his own Nana's grab connects (242 to 223;
+  Nana 212 to 213), the victim taking 5.52 and 5.64, the throw's release of 6 at Popo's own 0.92 and 0.94, the
+  regenerated record naming Nana's grab instance, which deals nothing: ~~the shape of main 2768 f6193's entry in
+  scripts/known-bad-truth.json, the record naming the event that changed the victim's state and not the one that dealt
+  the damage, here within one slot (look.mjs)~~ *-- no known-bad-truth case (the merge session, 13 Nov 2026): that file
+  corrects a player, and here Popo and Nana share the index, so the player is right and only the instance differs, the
+  catch writing it after the release's damage (look.mjs). The record names the catch because the grab's connection is
+  the frame's last credit -- `Fighter_procGrabColl` at proc priority 12, after the release in `Fighter_procAnim` (1),
+  `ftColl_80078754` stamping the victim's x18ec through `pl_80038144` before writing x18c4 6 -- as section 1's "The
+  record" reads it, which marks f6193's gloss; both frames are already in its "The precedent", the victim's record
+  turning to Nana's Catch instance of the frame before (2426 at 157, 2647 at 1325; the merge session's review of
+  fb25416, R3)*. By damage the booking is the release's; no harness scores these two bookings, and the entries and KOs
+  are unchanged.
 - *Answers*, re-scored on the moved games: every one that moved right before and after, the same player: by the native
-  record 2, move timing to exact damage (main 2768 f6359 and f7120, the reading's skeptic's two neutral aerials); in the
-  second set 5, move timing to exact damage (s51 f346, f636, f1315; s52 f11696, f12238); against the older games'
-  sidecar records 6 (main 5161 f2686, f2831, f2989 and f3432 and 5165 f2770, move timing to exact damage; 157 f7852,
-  signature-contested to exact damage), and against their lastHitBy the same 6; none off the gate. Nothing turned wrong
-  or open (rs/, scripts/diff-answers.mjs).
+  record 2, move timing to exact damage (main 2768 f6359 and f7120, the reading's skeptic's two ~~neutral aerials~~
+  *forward aerials (66, move 14: 9.96 = 12 × 0.83, 7.70 = 10 × 0.77; R7)*); in the second set 5, move timing to exact
+  damage (s51 f346, f636, f1315; s52 f11696, f12238); against the older games' sidecar records 6 (main 5161 f2686,
+  f2831, f2989 and f3432 and 5165 f2770, move timing to exact damage; 157 f7852, signature-contested to exact damage),
+  and against their lastHitBy the same 6; none off the gate. Nothing turned wrong or open (rs/,
+  scripts/diff-answers.mjs).
 - *The probe*: over the native-record games among them, 441 to 446 of 446 hits at the table's factor: G2's five rows
   mended (s51 f346, f636, f1315; s52 f11696, f12238), none newly missed (psm/).
 - *The entries and KOs*: 1,815 of 1,819 punish entries and 1,815 of 1,819 combo entries right on both sides, none
   changed; the 154 KOs, none changed (net/). The two bookings graded wrong above move no entry and no KO.
 - *Read beside, not built*: why a Mario's or Luigi's down throw lands a Game & Watch at once at the thrower's own height
   (the reader guessed the ECB lock `ftCommon_8007D5D4` sets; the skeptic pointed at `ftCo_800DDDE4`'s own move to the
-  thrower's TransN2 bone and `mpColl_800471F8`; neither read). A release on which another fighter's grab connects reads
-  the catch's 6 and is read here too (main 2768 f6193, the known-bad-truth frame, its field 15 to 53; on the older
-  replays, by the skeptic's sample, main 157 f7069, 1325 f7805, 1386 f373 and 4368 f7659 -- two of them a Popo's down
-  throw with his Nana present, read here as a players slot, main 157's four later hits by the thrower fitting only with
-  the push). Two throwers paired (second-set 325 f3377, older main 3882 f618) are not read.
+  thrower's TransN2 bone and `mpColl_800471F8`; neither read). ~~A release on which another fighter's grab connects
+  reads the catch's 6 and is read here too~~ *(moved to Built, the rule reading it: R1)* A release on which another
+  fighter's grab connects reads the catch's 6 (main 2768 f6193, the known-bad-truth frame, its field 15 to 53; on the
+  older replays, by the skeptic's sample, main 157 f7069, 1325 f7805, 1386 f373 and 4368 f7659 -- two of them a Popo's
+  down throw with his Nana present, read here as a players slot, main 157's four later hits by the thrower fitting only
+  with the push). Two throwers paired (second-set 325 f3377, older main 3882 f618) are not read.
+- *Not read* (R9): other writes of 6 -- an ownerless item's hit (`ftColl_800787B4`), a hit with no knockback beside a
+  grounded release (a Fox laser, a phantom's half), and a release dealing 0 on an invincible victim (`ftColl_8007B868`);
+  in the second, release-six takes the frame from the broken-hit gate's resolver and the other hit's push is lost. None
+  seen: every moved booking was off [].
+- *The review* (the merge session's review of fb25416, wf_be1ee390-928: nineteen agents, four lenses and a skeptic on
+  each finding). No code defect, and no answer wrong; the merge session's own run of the second set matched this build's
+  net exactly -- the five at s51 f346, f636, f1315 and s52 f11696, f12238, right to right, move timing to exact damage,
+  nothing else changed of 53,157. The decomp lens held the core: `ftCo_800DDDE4` calls `ftColl_8007891C`
+  unconditionally; `Fighter_ChangeMotionState` zeroes `kb_applied`, so a release frame always takes the no-knockback
+  branch; the release and the victim's state change come in one `ftCo_800DD724` call; and the two Popo and Nana frames
+  are booked right by damage. Nine record points, R1-R9, marked where they stand above, in the build's comment and in
+  `CLAUDE.md` (R8: the `shotOrState` fragment put back after the shield clause, where 86ee32c wrote it). Two net
+  findings refuted.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -22613,6 +22697,14 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   the fighter he held, his field and count standing; his release pushes that pair later, but the 1 he lands at f12253
   deals 0.78, which needs the f12207 push -- the skeptic: [56,56,2,15,56] gives 0.78, the table's [56,2,15,56] 0.85 --
   its answer right by paired either way). The fast path's added cost, a test per player on every frame, is not timed.
+- *A limit of the trace method, kept for later nets* (the merge session's word, 13 Nov 2026). The trace each build's net
+  runs (`trace.mjs`, copied net to net) compares each player's queue, and each fighter's bookings, after every frame
+  somebody was hurt. A push the switched-off table makes later under the same (move, instance) brings the two queues
+  together again, so a factor read in between -- a hitbox made between the two pushes, staled as it is made -- can move
+  with no compared queue differing: here every completed Kirby down throw, the 0 pushed at its f10, the release's same
+  pair at f57, and the 1 at f56 between them staled at 0.91 where it had been 1.00, which the trace did not flag at main
+  walks 2263 and 2264. So where a build pushes a pair earlier than the table did, the games where the same pair can be
+  pushed again later are re-scored besides the trace's moved list -- here the 13 other four-player Kirby games.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
