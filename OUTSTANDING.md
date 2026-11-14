@@ -448,6 +448,12 @@
 > after its bounce at its re-made figures (`SDS_NO_PROBE_DAIR_REARM=1`) and a hit on a fighter caught on its own frame
 > halved (`SDS_NO_PROBE_CAUGHT_HALF=1`); P4's and P5's four rows, the table right on each, mended, 12 hits read that
 > were not, every one at the table's factor, nothing else moving over every native-record game.*
+>
+> *And a Counter's catch since (13 Nov 2026; 7a, "A Counter's catch is a shield's freeze, no landing — built"): a
+> Marth's or Roy's Counter, and a Peach's Toad, are shields, their catch a shield hit's freeze that pushes nothing for
+> either side; the second-hit rule passes the catcher over (`SDS_NO_SECOND_HIT_COUNTER_CATCH=1`) and counts him as a
+> shield beside the hitter (`SDS_NO_SECOND_HIT_COUNTER_SHIELD=1`); F2's row mended, 71 tables moved, every removed push
+> at a real catch, 11 answers right to right, no later hit fitting the old table alone.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21203,7 +21209,9 @@ table's residue, refreshed on e1dde7e — read".)*
     broken. 7a, "A clank is no second hit: no room for his hit — built".)*
   - **F2, 1**, (c): main walk 596 f7763, the merge session's row. At f6990 the second-hit rule read a Marth's Counter
     catching a Sheik's hit, which froze him 11 afresh, unhurt, into 370, as his landing. The game pushes nothing for the
-    catch, and with that push gone his queue gives the forward smash 0.79, the game's.
+    catch, and with that push gone his queue gives the forward smash 0.79, the game's. *(Built since, 13 Nov 2026: the
+    Counter is a shield, its catch a shield hit's freeze -- read off the decomp, not the room. 7a, "A Counter's catch is
+    a shield's freeze, no landing — built".)*
   - **F3, 8**, (b): a non-climber holder's shared freeze (`ftCo_8008EC90`) read as a second hit: 2e "A tip hidden
     inside...", its not-built item, and T2, built for the Ice Climbers alone. *(Built since, 12 Nov 2026: the second-hit
     rule passes over any holder frozen by the shared freeze, his window the guard; all 8 rows mended, one hit at main
@@ -21984,7 +21992,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
   - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
     id 1, which the game refuses to push. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - **C1, 1**: s276 f4070 fresh.
-  - **F2, 1**: 596 f7763 (by hand, an older game) fresh.
+  - **F2, 1**: 596 f7763 (by hand, an older game) fresh. *(Mended since, 13 Nov 2026. 7a, "A Counter's catch is a
+    shield's freeze, no landing — built".)*
   - **S4, 1**: 2687 f3690 stale.
   - **V2, 1**: 2009 f9670 fresh.
 - *Read beside, not built.*
@@ -22542,13 +22551,14 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
   2222 f1386, 2848 f7597, 2159 f66; second-set 4 f4621), five of them with the partner entering ReboundStop; 10 beside
   another owner's Sheik needle within 30; ~~a Marth's Counter (main 2864 f2457, F2's shape)~~ *main 2864 f2457, the push
   refused there a Fox's Firefox (P2, state 356, its 14) beside a Marth's Counter catch whose own push (369 to 370, no
-  hitbox out) still stands, the trace moving P2's queue alone (the merge session's review of f4427f0, R2)*; a Fox's down
-  aerial beside a Shy Guy (item 210, main 2277 f5932); and main 2226 f3107. On every one the record names the credited
-  instance on the victim, and his own call wrote nothing. Of the 98 plain pushes whose field or count moved and whose
-  figure is read, none has no room (the smallest 0.91): where the record speaks, the room never contradicts it. *(12 of
-  the 21 were repeats push() refuses anyway, so refusing them moves nothing -- four of the eight clanks (main 1953
-  f1874, 2170 f4278, 2222 f1386, 2848 f7597), seven of the needle frames and 2226 f3107 (the reader's analyze.txt) --
-  which is why the 21 moved 9 native tables: R7.)*
+  hitbox out) still stands, the trace moving P2's queue alone (the merge session's review of f4427f0, R2)* *(removed
+  since, 13 Nov 2026: 7a, "A Counter's catch is a shield's freeze, no landing — built")*; a Fox's down aerial beside a
+  Shy Guy (item 210, main 2277 f5932); and main 2226 f3107. On every one the record names the credited instance on the
+  victim, and his own call wrote nothing. Of the 98 plain pushes whose field or count moved and whose figure is read,
+  none has no room (the smallest 0.91): where the record speaks, the room never contradicts it. *(12 of the 21 were
+  repeats push() refuses anyway, so refusing them moves nothing -- four of the eight clanks (main 1953 f1874, 2170
+  f4278, 2222 f1386, 2848 f7597), seven of the needle frames and 2226 f3107 (the reader's analyze.txt) -- which is why
+  the 21 moved 9 native tables: R7.)*
 - *Built* (`noRoomFor`, in `landHits`' second-hit block, after the holder's shared freeze; second-hit-no-room,
   `SDS_NO_SECOND_HIT_NO_ROOM=1` turns it off): no push where he is neither hurt nor knocked loose, his move above 1; his
   lastAttackLanded and currentComboCount both stand; his hitboxes out on his counter are read off his state's windows
@@ -22585,9 +22595,9 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
   did not move, so the guard does not fire there; ~~why is not read~~ *read since (R3): `noRoomFor` returns null where
   no hitbox of his is out, and a Counter's catch has none on the catch frame -- at 596 f6990 the Marth is in 370 at
   counter 0, outside its 3-9 windows; all ten native 369-to-370 catches in the census are among the 43 whose out damage
-  is not read. F2 needs its own reading, the catch's freeze, not the room*. The 10 frames beside a needle and ~~the
-  Counter at~~ *the Firefox beside the Counter at* 2864 f2457 (R2) are refused by the room alone, their mechanism unread
-  (below).
+  is not read. F2 needs its own reading, the catch's freeze, not the room*. *(Read and built since, 13 Nov 2026: 7a, "A
+  Counter's catch is a shield's freeze, no landing — built".)* The 10 frames beside a needle and ~~the Counter at~~ *the
+  Firefox beside the Counter at* 2864 f2457 (R2) are refused by the room alone, their mechanism unread (below).
 - *Corrections the skeptic made, kept here*: the reader's "needle clank" is refuted -- an item clank needs the clank bit
   on the item's hitbox as well (`ftColl_8007925C`, its `x40_b0` off the create command's fifth word, `it/itanimlist.c`),
   and PlSk.dat article 0's flying needle's four 3s carry none (read off the disc by a scratch copy of
@@ -23233,7 +23243,8 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
   - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
     id 1, which the game refuses to push. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - **C1, 1**: s276 f4070 fresh.
-  - **F2, 1**: 596 f7763 (by hand, an older game) fresh.
+  - **F2, 1**: 596 f7763 (by hand, an older game) fresh. *(Mended since, 13 Nov 2026. 7a, "A Counter's catch is a
+    shield's freeze, no landing — built".)*
   - **S4, 1**: 2687 f3690 stale.
   - **V2, 1**: 2009 f9670 fresh.
 - *Record only*: nothing in `src/` or `scripts/` changed.
@@ -23768,6 +23779,94 @@ four rows: the probe read the hit's figure wrong.
   well, which by this reading the game cannot give a hitbox re-made after its bounce's push: the two readings differ on
   11 of the 14 hits' factors, no answer turning on it (the review) -- a candidate for the resolver, for the harness to
   measure before anything changes.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A Counter's catch is a shield's freeze, no landing — built** (13 Nov 2026, the merge session's queue: "F2 by hand. The
+F1 review read it: a Counter catch has no hitbox out on the catch frame, so the room cannot reach it. It needs the
+catch's freeze (369→370 and the aerial 371→372), read off the decomp"; and its word on the hitter's side: fold it in "if
+the shield test can take 'a fighter newly in 370/372 this frame' with a trace showing no queue moves"). Read by hand off
+the decomp; built in scratch trees, traced and netted in `.cache/debug/f2-build/`; verified by the workflow
+wf_1671e94d-87f (`verify/grade/`, `verify/review/`).
+- *What the game does* (doldecomp/melee 2f8eab8, read for F2 and held by the review: ft/kinds/ftMars/ftmarsspeciallw.c,
+  ft/kinds/ftEmblem/ftemblem.c). A Marth's or Roy's Counter is a shield: on its active frame `ftMs_SpecialLw_Anim` (and
+  its aerial twin) registers a ShieldDesc through `ftColl_8007B1B8`, the guard's own call, with
+  `ftMs_SpecialLw_80139140` as the shield-hit callback, which turns on the shield capsule the hit loop tests
+  (`x221B_b0`); neither front-only nor unbreakable bit is set, so it catches from behind and never breaks (the review).
+  A hit it catches reaches it as a hit on a shield -- `ftColl_80076CBC` for a fighter's, `ftColl_80077688` for an
+  item's, neither calling a `plStale` function or `ftColl_800763C0` -- and `Fighter_procCollResolve`'s `x19A4` branch
+  freezes him and runs the callback, which enters SpecialLwHit or SpecialAirLwHit (370, 372) from SpecialLw or
+  SpecialAirLw (369, 371), all move 21, so no new attack instance; nothing else enters 370 or 372 (the ground-air
+  changes swap 369 and 371, or 370 and 372). Roy's state table runs the same functions at the same numbers. The freeze
+  is the larger of the caught hit's hitlag and the Counter's own floor, ext_attr +0x60 through `x1964` -- 11 for a
+  Marth, 13 for a Roy, off the disc -- and `ftColl_80076CBC` sets the same floor on the hitter (the review,
+  `counter-attrs.mjs`; of 2,041 main Marth catches 1,904 froze 11, all 7 Roy catches 13, the rest a projectile's own or
+  a hit of 27 or more): so a lander beside a Counter catch freezes at the floor, not at her landing's hitlag. Neither
+  side of the catch pushes: the catcher lands nothing, his counter attack later landing under its own push, and the
+  hitter's hit fell on a shield. And a Peach's Toad is the same path: her `doAnim` registers a ShieldDesc through
+  `ftColl_8007B1B8` with `onUnkHit`, which enters SpecialNHit or SpecialAirNHit (366, 368) from SpecialN or SpecialAirN
+  (365, 367) (ft/kinds/ftPeach/ftpeachspecialn.c and forward.h; found by the review, read for F2).
+- *The row*: main walk 596 (label 20221222T143117), a Marth's forward smash at f7763, 14 at 0.79 on one victim (11.06)
+  and 20 at 0.79 on another (15.80), where the table had 0.81. Its root, f6990: his Counter caught his teammate Sheik's
+  up tilt -- which landed on a Fox for 8.00 too, her field turning 15 to 8 (the review) -- and froze him 11 afresh,
+  unhurt, into 370, his hitbox not yet out; the second-hit rule read the freeze as his landing beside a fighter hurt by
+  another and pushed his 21 -- a push the game never made, which put his forward smash a slot fresher. F1's room test
+  could not reach it, a Counter's catch having no hitbox out on the catch frame (`noRoomFor` returns null; the F1
+  review). And main 2864 f2457, where F1's review found a Counter catch's own push (369 to 370, no hitbox out) still
+  standing beside a refused Firefox, is the same push.
+- *Built*, both in the second-hit rule (`staleSecondHit`), over one table of the specials' shields, the states each
+  catches in and the states its catch enters (`SHIELD_CATCHES`, `caughtOnSpecialShield`: a Marth's and a Roy's 369 and
+  371 into 370 and 372, a Peach's 365 and 367 into 366 and 368):
+  - second-hit-counter-catch (`SDS_NO_SECOND_HIT_COUNTER_CATCH=1` turns it off): a fighter gone from such a shield into
+    its catch's state on the frame is passed over, his fresh freeze the shield hit's (`counterCaught`).
+  - second-hit-counter-shield (`SDS_NO_SECOND_HIT_COUNTER_SHIELD=1`): the rule's shield test counts such a fighter as a
+    shield beside an attacker, as it counts a guard state, so the fighter whose hit was caught is pushed only where her
+    landing shows past it (`landedPastShield`).
+- *Netted* (`.cache/debug/f2-build/`, on 56c9eec, the builds in scratch trees while the singles' read loaded `src`:
+  `tree/` the catch switch alone, as first built, `tree2/` both and, since the review, the Toad; each switch off against
+  on, traced over every four-player game that can hold such a catch -- a Marth or Roy, 2,347 main and 113 second-set
+  (`mr-main.txt`, `mr-new.txt`), and a Peach, 849 and 7 (`pe-main.txt`, `pe-new.txt`); the trace files' headers name the
+  pairs tree, a copied literal, though each loaded the tree named here):
+  - the Counter's catch (`tree/`, `tr/`): 69 tables moved (68 main, the second set's 283), each by one removed 21 at a
+    Counter catch, no booking -- where his counter attack later landed, the push moving to that landing, as the game
+    makes it. Re-scored off against on (`net-F2/rs/`): by the native record 2 moved (2000 f6907 and f6916), against the
+    sidecars 8 (261 f4374; 596 f7202 on two victims, f7763 on two -- F2's own row -- f8057, and f8602 on two), and
+    against `lastHitBy` the same 8, every one right to right with the same player, to exact damage; off the gate 333
+    hits and the second set's 68, none. The probe, 1,051 hits over the native ones, the same both ways. The entries and
+    KOs: 10,570 scored punish and 10,570 combo entries, 10,568 of each right on both sides, and 887 KOs, unchanged
+    (`net-F2/net/`). F2's row mended: 596's forward smash at f7763 now 0.79 (`factor-596.mjs`).
+  - the shield (`tree2/`, `tr2/`): one table moved, main walk 2667 f6067: a Marth's Counter caught a Fox's down aerial,
+    both freezing 11, the floor, as a Sheik's down smash (AttackLw4, move 12, her field turning 18 to 12), charged one
+    frame, took the Fox's teammate for 11.6408 -- 13 x 1.0061 x 0.89, the whole of her damage, no room for the down
+    aerial of a Fox 35.5 units off (the review, `verify/review/sheik-2667.mjs`) -- and the rule had pushed the Fox's 17
+    for it, his field standing at 21 (`look-2667.mjs`). Re-scored, 241 hits, none changed; the probe 78 of 78 both ways;
+    195 entries and 12 KOs, unchanged (`net-shield/`).
+  - the Toad (`tree2/`, the generalised table, `trpe-*/`): over the Peach games the catch switch moved, beside four
+    Marth games already above, one table, main walk 1858 f2966, a native-record game: a Peach's Toad caught a hit, and
+    the rule had pushed her 18 for it, her field standing at 12, as a Sheik's forward aerial froze both 7 beside a
+    Jigglypuff hurt for 12.61 (the review, `verify/review/peach-1858.txt`); the shield switch moved none. Re-scored, 210
+    hits, one moved, f2974, right to right with the same player, to exact damage; the probe 69 of 69 both ways; 177
+    entries and 15 KOs, unchanged (`net-toad/`).
+- *Verified*: (wf_1671e94d-87f; on `tree2/` before the Toad was added). Every one of the 71 pushes the catch switch
+  removes over the 69 games was made at a real Counter catch -- the catcher gone 369 to 370 or 371 to 372, frozen afresh
+  and unhurt, his field and count standing, no window of his out -- and the one the shield switch removes, main 2667
+  f6067, at a hit a Counter caught. Of the 85 later hits whose factor differs between the two tables, none fits the old
+  table's alone: 10 fit the build's alone (the net's 10 answers), and 75 fit both, every one the counter attack's own
+  landing, which the old table read at its factor before its own push, its extra catch push standing in for the
+  landing's; the build's 64 later pushes are those landings, 6 to 18 frames on (`verify/grade/`). Over every Marth and
+  Roy game the review counted 2,164 catches, every one fresh and unhurt, no fighter entering 370 or 372 any other way,
+  and 11 more of the second-hit shape refused in both arms by the existing guard test (`verify/review/census.mjs`,
+  `eleven.mjs`). Its corrections are in: the catch's freeze the Counter's floor, the hitter's too; 2667's hit a down
+  smash, read by its sum; the Toad, built; the shield readers it does not reach and the trace headers, recorded.
+- *Not built, read beside*: the table's other readers of an attacker frozen on a shield -- the shield shot
+  (`shieldShot`) and Nana's own freeze (`nanaFrozeOwn`) -- still ask a guard state alone, so a hitter whose hit a
+  Counter or a Toad caught reads to them as a melee landing (not measured; the review); Kirby's copy of the Toad
+  (ftkirbyspecialpeach.c) registers the same shield, its states not read; a Roy's counter attack is staled at a figure
+  the catch writes, (s32)(`x19A4` x ext_attr +0x5C, 1.5 off the disc) (`ftMars_SpecialLwHit_ApplyDamage`, Roy's alone; a
+  Marth's is the script's 7), which nothing here reads by its window; and a hitter whose caught hit is beside her own
+  other landing on the frame is refused with the rest unless her landing shows past it (not met: the review found every
+  hitter frozen 11 or more within 38 of her catcher, and the bystanders' pummels beside a catch pushed by the victim
+  loop, unchanged).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
