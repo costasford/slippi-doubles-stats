@@ -510,6 +510,12 @@
 > session's review of V2-1, wf_0ca107f3-d2f)*, the booking kept at ~~the record's credit~~ *the frame before's move, the
 > record's tip move on the three met (the merge session's review of V2-1, wf_0ca107f3-d2f)*
 > (`SDS_NO_KNOCKED_TIPPER_HALF=1`); 2 tables moved over every four-player game, no booking, no answer.*
+>
+> *And a renewal across states since (14 Nov 2026; 7a, "A renewal across states at an animation's end — built"): a
+> change between two states of one move renews the stale instance where the first's animation ran out into Wait or Fall
+> and its move was entered again on that frame -- every listed state's Anim cited, every length checked against every
+> run -- as the game's `ft_800890D0` renews it twice (`SDS_NO_CROSS_ANIM_END=1`); 28 tables moved, 62 answers right to
+> right onto exact damage, 69 later hits fitting only the renewal and none the table as it was.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -24912,25 +24918,27 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   record turning on all, their states with no windows.
 - *What it costs, measured in scratch* (`read/tree/`, a switch, cross-anim-end, renewing on a same-move change where X
   is a listed family-A state or a common tilt or smash, `CROSS_ANIM_ENDS` and `CROSS_COMMON`, and its last counter
-  reached its windows' total or its animation length): it fires on 375 changes, the record turning on all 375, and never
-  where the record stands (the skeptic). Traced off against on over the second set and the games the census fires in
-  (`read/tr/`, `tr2/`): 28 tables move -- main walks 31, 212, 290, 298, 303, 304, 308, 334, 1008, 1202, 1526, 2585,
-  2599, 2986, 3016, 3294, 3312, 3782, 4091, 4455, 4544, 4569, 4582, 4884 and 5035, second-set walks 54, 140 and 239 --
-  and no booking; on each the first differing landing is a push the game made and the table refused as a pair already
-  queued, under the attacker's renewed instance (at second-set 140 through a Fox's laser Mario's cape reflected, the
-  renewal carried in the laser's stale key: the skeptic). Of those players' later hits whose factor differs, graded
-  against the record: 69 fit only the renewing table, 0 only the old, 38 both, 0 neither -- the reader's 63 and 7
-  neither, six of which are Falcon and Ganondorf dive releases at `getThrowReleaseDamage`'s 12 and 15
-  (`src/framedata.mjs`), whole at the renewing factor and at neither of the old's, and the seventh a two-needle sum
-  fitting both (the skeptic's re-grade, `skeptic/regrade.txt`). Blinded as the harness blinds it, over the 28 games'
-  5,496 hits, 62 answers move, all right to right with the same player, onto exact damage (`read/answers-*.txt`; not
-  re-run by the skeptic, nor `measure.mjs`, the entries or the KOs, which move only through bookings, none moved). The
-  probe on the moved native games (main 2585 and 2599, second-set 54, 140 and 239) is the same in both arms, and blind
-  to them: every later hit there whose factor differs is a projectile, which it does not read. Family B's turn renewal
-  (`read/tree-b/`, Rollout and Egg Roll) moves 2 tables, main walks 2775 and 4948, 1 later hit fitting only it (4948
-  f12263, 9 x 0.97) and 1 answer right to right -- but as built keyed by X alone, it renews where the game does not on
-  377 changes (a Jigglypuff's 351 to 352, 353, 361 or 360, a Yoshi's 358 to 359 or 363), costing nothing, the End states
-  making no hitbox: it is to be keyed on Y (350 or 362, 357; the skeptic, `agg-all.txt`).
+  reached its windows' total or its animation length): it fires on 375 changes, the record turning on all 375 *(built
+  since, 14 Nov 2026, as cross-anim-end, without a Ganondorf's 358 and 360, whose runs pass their lengths: 373 firings,
+  the same 28 tables; 7a, "A renewal across states at an animation's end — built")*, and never where the record stands
+  (the skeptic). Traced off against on over the second set and the games the census fires in (`read/tr/`, `tr2/`): 28
+  tables move -- main walks 31, 212, 290, 298, 303, 304, 308, 334, 1008, 1202, 1526, 2585, 2599, 2986, 3016, 3294, 3312,
+  3782, 4091, 4455, 4544, 4569, 4582, 4884 and 5035, second-set walks 54, 140 and 239 -- and no booking; on each the
+  first differing landing is a push the game made and the table refused as a pair already queued, under the attacker's
+  renewed instance (at second-set 140 through a Fox's laser Mario's cape reflected, the renewal carried in the laser's
+  stale key: the skeptic). Of those players' later hits whose factor differs, graded against the record: 69 fit only the
+  renewing table, 0 only the old, 38 both, 0 neither -- the reader's 63 and 7 neither, six of which are Falcon and
+  Ganondorf dive releases at `getThrowReleaseDamage`'s 12 and 15 (`src/framedata.mjs`), whole at the renewing factor and
+  at neither of the old's, and the seventh a two-needle sum fitting both (the skeptic's re-grade,
+  `skeptic/regrade.txt`). Blinded as the harness blinds it, over the 28 games' 5,496 hits, 62 answers move, all right to
+  right with the same player, onto exact damage (`read/answers-*.txt`; not re-run by the skeptic, nor `measure.mjs`, the
+  entries or the KOs, which move only through bookings, none moved). The probe on the moved native games (main 2585 and
+  2599, second-set 54, 140 and 239) is the same in both arms, and blind to them: every later hit there whose factor
+  differs is a projectile, which it does not read. Family B's turn renewal (`read/tree-b/`, Rollout and Egg Roll) moves
+  2 tables, main walks 2775 and 4948, 1 later hit fitting only it (4948 f12263, 9 x 0.97) and 1 answer right to right --
+  but as built keyed by X alone, it renews where the game does not on 377 changes (a Jigglypuff's 351 to 352, 353, 361
+  or 360, a Yoshi's 358 to 359 or 363), costing nothing, the End states making no hitbox: it is to be keyed on Y (350 or
+  362, 357; the skeptic, `agg-all.txt`).
 - *Read beside it, not built*: the table's `DANCING_BLADE_SWINGS` renews on Dancing Blade's 155 air-ground switches,
   where the record stands on all 155 and the switches (`ftMs_SpecialS_80137940`, `801379D0`, `80137CBC`, `80137D60`,
   `80137FF8`, `8013809C`) set no `x21EC` -- a renewal the game does not make; at the one where both halves landed, main
@@ -24954,6 +24962,95 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   window-frames' six games, and the knocked tipper's summaries.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture (the commit's code changes are comments alone).
+
+**A renewal across states at an animation's end — built** (14 Nov 2026, the merge session's word on the cross-state
+read: "Yes, start with 1, cross-anim-end ... net it as you propose, measure.mjs on main, the second set and --records,
+plus the moved games re-scored by lastHitBy and its off-gate pass, with the probe and entries/KOs. Keep the
+per-character X list and its lengths cited, as W1's are. Include the skeptic's re-grade of the six Falcon/Ganondorf dive
+releases at getThrowReleaseDamage's 12 and 15 in the record"; the read, 7a, "The cross-state renewals, read — not
+built"). Built, cited, length-checked and netted in `.cache/debug/cross-build/` (`tree/`, from a9a5425); verified by the
+workflow wf_97815188-703 (`verify/`).
+- *The reading* (the cross-state read's, doldecomp/melee 2f8eab8, in code): a change between two states of one move, X
+  to Y, where X's Anim, its animation ended, entered a move-1 state -- Wait, Fall, or a landing-lag FallSpecial -- in
+  procAnim (link 1), Y entered on that frame by that state's own interrupt in procInput (link 3):
+  `Fighter_ChangeMotionState`'s `ft_800890D0`, ungated, renews `x206C` on the move-1 state and again on Y. And a Donkey
+  Kong's 383, whose Anim enters 384 itself, setting `x21EC` to the `ft_80089824` and `ft_800892A0` pair first. On a
+  same-move change the record's `instanceId` turning proves the renewal (the read's proxy, `ft_800895E0`).
+- *The list, cited state by state* (the workflow wf_fb95e5d8-f4b, eight readers by character group, every Anim callback
+  read at 2f8eab8; `cite/rows.json`, 119 rows, every one "list"): a Sheik's 343, 344 (into Wait), 347, 348 (into Fall,
+  or FallSpecial by her landing-lag attribute `x10`, not read off the disc); a Zelda's 345 (Wait) and 358 (Fall); a
+  Fox's and a Falco's 343 (Wait), 346 (Fall or FallSpecial by `x18`), 363 and 368 (`ftCommon_8007D92C`); a Captain
+  Falcon's 350, 356, 358, 360 and 362, and a Ganondorf's 350, 356 and 362; a Luigi's 346 and 352; a Samus's 346 and 351;
+  a Pikachu's 351; a Ness's 360; a Mr. Game & Watch's 355-372 (the Judges, ground into Wait, air into Fall); a Marth's
+  and a Roy's 343, 344, 347, 348, 349-366 (Dancing Blade's states, each into Wait on the ground and Fall in the air) and
+  370, 372; a Link's and a Young Link's 350 and 353; a Donkey Kong's 383 (the pair) and 385; a Peach's 344-348
+  (FloatAttackAir, into Fall or Float, 341, move 1) and 366, 368; and every character's forward tilts, 51-55, and
+  forward smashes, 58-62 (`ftCo_AttackS3_Anim`, `ftCo_AttackS4_Anim`) -- each with its Anim function in
+  `src/staleMoves.mjs`'s comment at `CROSS_ANIM_ENDS`. Where a FallSpecial is entered, `ftCo_FallSpecial_IASA` enters no
+  special, so the renewal is made and no same-move Y shows it.
+- *The lengths, checked* (as W1's were: `len/lengths.mjs`, `lengths.txt`, every run of every listed state in the
+  players' slots over every four-player game of both collections, 5,659; a Nana's runs of her listed common states, 51,
+  53, 55 and 60, counted apart by the build's review, none past and none leaving at the length into its move,
+  `verify/adversarial/frac-*.txt`): X's length is its windows' totalFrames, else slippi-js's animation length (a Luigi's
+  352, whose windows read 1,000,000, at its animation's 29). No run passes its length but a Ganondorf's 358 and 360 (233
+  and 28 runs, to 29.6 against 29 and 44.8 against 44, his counters fractional there -- why, not read): cited alike but
+  not listed for him, at the cost of his 358's 3 exits at the length, the record turning on each. The 373 same-move
+  exits at a listed length show Y at counter 1 (0 for the Donkey Kong's 383) and the record turning on 372, standing on
+  none -- the 373rd, one of a Sheik's 344's 34 (main walk 1014 f7902), past its sidecar's trust boundary (the build's
+  grader, `verify/grader/agg.txt`) -- among them a Sheik's 344 34 times, a Fox's 368 40, a Falcon's 356 27, a Luigi's
+  352 17, a Donkey Kong's 383 178. States whose runs never reach their length renew nothing: a Kirby's 55 and 62, a
+  Roy's 350, 360, 362 and 372, a Marth's 361 and 366, a Mr. Game & Watch's 365, a Zelda's 51 and 55, a Yoshi's 52, a
+  Bowser's 51, a Ness's 52, and a Ganondorf's 58, whose windows and animation (20-24 of 66) his 60 shares, his 60
+  reaching its 66 on 16 of 216 runs, none past, so his 58's 0 of 23 inferred to be chance (the build's review).
+- *Built*: cross-anim-end (`SDS_NO_CROSS_ANIM_END=1` turns it off), in `src/staleMoves.mjs`: `CROSS_ANIM_ENDS`,
+  `CROSS_COMMON` and `renewsAcross`, asked by `advanceSims` on a change between two states of one move (not 1).
+- *Netted* (the switch off against on, both arms on `tree/`, `run-all.sh`): the stale table traced over every
+  four-player game of both collections (`tr/`): 28 tables moved -- main walks 31, 212, 290, 298, 303, 304, 308, 334,
+  1008, 1202, 1526, 2585, 2599, 2986, 3016, 3294, 3312, 3782, 4091, 4455, 4544, 4569, 4582, 4884 and 5035, second-set
+  walks 54, 140 and 239, the cross-state read's 28 -- and no booking. The harness (`measure.mjs`, arms
+  `.cache/cae-off-main` and `cae-on-main`, `-new`, `-rec`; `net-*.txt`, `diff-*.txt`): the main set 4 of 208,513 answers
+  changed, the second set 4 of 53,157, the older replays against their sidecars 54 of 668,310 -- every one right to
+  right with the same player onto exact damage (22 from move timing, 24 from the item rule -- 3, 3 and 18 -- and 16 from
+  the needle -- 1, 1 and 14), and every set's ALL rows 100% on both arms, 0 wrong and 0 open. The 28 games re-scored
+  apart (`net-CAE/`, `run-fam.sh`): by `lastHitBy` the same 54 of 4,279, off the gate 0 of 157; the probe's listing copy
+  over the moved native games, 452 hits read, none moved (blind to them: every later hit there whose factor differs is a
+  projectile, the read's skeptic); 365 KOs and 4,593 punish and 4,593 combo entries, unchanged.
+- *The later hits, graded* (the cross-state read, on its scratch switch, which listed a Ganondorf's 358 and 360 too, the
+  same 28 tables moving; `../cross-renewal/read/grade-*.txt`, re-graded by its skeptic,
+  `../cross-renewal/skeptic/regrade.txt` and its result in `../cross-renewal/result.json.txt`; and repeated on this
+  build's own tree by its grader, `verify/grader/grade2.mjs`, `grade-main.txt`, `grade-second.txt`, the same): of those
+  players' later hits whose factor differs, 69 fit only the renewing table, 0 only the table as it was, 38 both, 0
+  neither. The reader had 63 and 7 neither: six of the seven are Captain Falcon and Ganondorf dive releases, which the
+  skeptic re-graded at `getThrowReleaseDamage`'s 12 and 15 (`src/framedata.mjs`) -- 3312 f6027 9.96 = 12 x 0.83, 4582
+  f6976 9.96 = 12 x 0.83, 3782 f1827 8.40 = 12 x 0.70, 4569 f9945 7.80 = 12 x 0.65 and f10049 7.32 = 12 x 0.61, and 2986
+  f1511 12.45 = 15 x 0.83 -- whole at the renewing factor and at neither of the old's; the seventh, 1008 f422, a
+  two-needle sum, 2 x 3 x 0.70, fitting both (the renewing factor when the needles were made and the old on the frame
+  both 0.70: the grader, `needles-1008.mjs`). Of the 69, 36 are a Sheik's needles, 1 another item of hers, and 32 melee
+  hits, the six releases among them. Graded over the whole game for every player, the grader adds only the 11 first
+  differing landings, each fitting both (main walk 212 f4994, a Luigi's Green Missile, 4.55 = 5 x 0.91 under both, its
+  figure computed and not in the windows). At second-set walk 140 the table moving is a Mario's, through a Fox's lasers
+  his cape reflected, their key the maker's spawn instance, which the renewal moves -- how the game keys a reflected
+  shot's push not read (the grader, `walk140*.mjs`).
+- *Not built*: a Ganondorf's 358 and 360 (above); a Kirby's copies, with no lengths; the read's family B, a Jigglypuff's
+  Rollout turn and a Yoshi's Egg Roll (build 2), and Dancing Blade's air-ground switches (build 3).
+- *Verified*: the workflow wf_97815188-703, a grader and an adversarial reviewer, on `tree/` (code the worktree's,
+  comments aside). The grader (`verify/grader/`), holds with corrections: every firing counted two ways over every
+  four-player game with a record, 5,654 -- a logging copy of the tree and its own re-walk, 0 mismatches -- 373 firings,
+  all in the players' slots, the record turning on 372 and standing on none, Y's first counter 1 on all 195 outside the
+  Donkey Kong's 383 and 0 on its 178; as a control the record standing on 911,391 same-move changes out of unlisted
+  states and 2,962 out of listed states short of their length; the later hits re-graded on this tree, 69 / 0 / 38 / 0,
+  the six releases at 12 and 15; the 62 changed answers all in the moved games, each the same player right to right; the
+  length census's sample re-checked. The reviewer (`verify/adversarial/`), holds with corrections: the mechanism read
+  again at 2f8eab8, 18 Anim functions across 12 characters and the common table spot-checked, each into Wait, Fall or
+  FallSpecial unconditionally; no false renewal, in code or in the data; its place in advanceSims beside the restart,
+  the swing, `breathInstance` and climber-made's log, sound; the net's figures held. Their points taken: the 373rd
+  exit's missing record named; the never-reaching states listed in full and the Ganondorf's 58 told by his 60; "a rate
+  slippi-js's length does not carry" withdrawn for "why, not read"; the census named the players' slots, with a Nana's
+  counted apart; Marth's and Roy's two tables; the later hits' grade repeated on this tree and the seventh re-grade
+  cited to the skeptic's result; second-set walk 140's reflected lasers noted; and the latent character and rounding
+  points recorded where the code stands.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
