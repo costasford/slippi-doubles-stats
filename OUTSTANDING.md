@@ -494,6 +494,13 @@
 > (`SDS_NO_CLIMBERS_BOTH_SHIELD=1`); `shotGoneBeside`'s move-keyed loop passes over a gone Vanish
 > (`SDS_NO_GONE_VANISH_SKIP=1`); 3 tables and 3 answers moved, right to right; a knocked tipper's half read by slot
 > order, built next, the climbers' push order by defender recorded.*
+>
+> *And the making time since (13 Nov 2026; 7a, "A climber's hit staled when its hitbox was made — built"): exact damage
+> and the stale probe ask a climber's hitbox at the table as it stood before its window was made, where the other
+> climber pushed into the shared queue between the making and the landing, Popo's throw release on that frame, made in
+> his Anim, folded in first for a Nana's (`SDS_NO_CLIMBER_MADE=1`); the read's 21 made-only hits fit at the build's own
+> factor, no table moved, 5 answers moved right to right onto exact damage, no new fit or tie for anybody else; main
+> walk 2950's two read -- one needs DamageIce's x714, not built, the other is Nana's ice block.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -9240,8 +9247,9 @@ throughout (`resolveViaExactDamage`).
 `.cache/debug/ab-ics.mjs`, scratch copies of the resolver against the default, 18,115 hits): the throw rule asking
 Nana's state too fixed f4695, f4032 and 20210223T020028 f6321, moved 32 right answers to itself, the same player each,
 and turned nothing wrong or open. Move timing counting Nana's hit frame fixed f2808 and turned 20210223T014610 f6462
-wrong — a Nana on a hit frame of her Ice Shot, her freeze running out; counting it only where she froze afresh on the
-frame, as a hitbox that connects freezes its owner, f2808 alone changed.
+wrong — a Nana on a hit frame of her Ice Shot, her freeze running out *(read since, 13 Nov 2026, as her sliding block's
+4 x 0.83, not her hammer's: 7a, "A climber's hit staled when its hitbox was made — built", its main walk 2950 f6462)*;
+counting it only where she froze afresh on the frame, as a hitbox that connects freezes its owner, f2808 alone changed.
 
 **Built** both. Measured (`SDS_EXPERIMENTS=nana-throw,nana-window`, `.cache/full-nan` against `.cache/full-rhb`, each
 changed answer put to its change): f4032, f4695 and f2808 fixed, and 21 right answers moved to the throw rule, the same
@@ -9376,16 +9384,18 @@ exact damage; 349 right answers moved between rules, the same player each — f2
 damage, as the investigation's refute check predicted — 343 onto exact damage (307 from move timing, 27 from the item
 rule, 4 from the pairing, 3 from the two-hit launch, 1 each from the launch and the contested signature) and six off it
 to move timing: 20220327T005428 f6787, 20220327T015120 f3168, 20221206T153531 f6064, 20230111T133338 f7549 and
-20230111T140341 f2008, all five among the eight the port's walk named, and the second set's 20261022T193546 f4972. 284
-of the 349 are over the older replays, 7 over the main scored set's two Ice Climbers games and 58 over the second set,
-four of those broken hits; and three older broken hits, which nothing scores, are answered by the same player. The
-hidden puff, only with the instances, answered nine open hits right — f140, f5487 (replays 0-600) and
-replay#bdb07938ac's seven (600-1700) — and alone none of them. The investigation's other four puffs, and the other three
-of the port's eight, lie in the 3.9.0 games at walk indices 1700-2999, which carry no record, so neither harness scores
-them (*the older replays' harness does since, as its fourth range — 31 Oct 2026, section 3, "The older replays' harness
-takes every hit"*). Nana's throw: f287 and f6077's release (replays 3000-5356) open to right, by the throw rule, and 20230111T132627
-f8932 (600-1700) moved from the two-hit launch to the release-and-hit reading, the same player. Nothing anywhere turned
-wrong or open. `SDS_NO_CLIMBER_INSTANCES=1`, `SDS_NO_HIDDEN_PUFF=1` and `SDS_NO_CLIMBER_THROW=1` turn them off.
+20230111T140341 f2008, all five among the eight the port's walk named, and the second set's 20261022T193546 f4972
+*(f3168, f7549 and f4972 back on exact damage since, 13 Nov 2026, each a climber's window made before the other
+climber's push and read at its made factor: 7a, "A climber's hit staled when its hitbox was made — built")*. 284 of the
+349 are over the older replays, 7 over the main scored set's two Ice Climbers games and 58 over the second set, four of
+those broken hits; and three older broken hits, which nothing scores, are answered by the same player. The hidden puff,
+only with the instances, answered nine open hits right — f140, f5487 (replays 0-600) and replay#bdb07938ac's seven
+(600-1700) — and alone none of them. The investigation's other four puffs, and the other three of the port's eight, lie
+in the 3.9.0 games at walk indices 1700-2999, which carry no record, so neither harness scores them (*the older replays'
+harness does since, as its fourth range — 31 Oct 2026, section 3, "The older replays' harness takes every hit"*). Nana's
+throw: f287 and f6077's release (replays 3000-5356) open to right, by the throw rule, and 20230111T132627 f8932
+(600-1700) moved from the two-hit launch to the release-and-hit reading, the same player. Nothing anywhere turned wrong
+or open. `SDS_NO_CLIMBER_INSTANCES=1`, `SDS_NO_HIDDEN_PUFF=1` and `SDS_NO_CLIMBER_THROW=1` turn them off.
 
 **Not read.** Both climbers landing on one frame push once here where the game pushes twice, and Nana's fresh freeze is
 a proxy for which of them landed: 20220327T005428 f6787's 1.84 = 2 × 0.92 and 20210225T145012 f5218's 8.46 = 9 × 0.94
@@ -9396,9 +9406,10 @@ do both climbers' calls show on one frame; their same-move landings fall on sepa
 where the later hit says the game queued one -- not read.)* *(For 2966 f5218 superseded since, 13 Nov 2026, the merge
 session's review of the singles, C1-4: the making-time rule with both pushes -- Nana's down aerial's 9s made at its
 script's frame 3, her counter at 3 on f5214, the queue then [52, 19, 19, 17], 0.94, and Popo's release pushing 56 at
-f5216, after the making.)* ~~Nana's throw releases,~~ *(her release is read off her own throw since T1 where she alone
-of the two climbers was in one, narrowed by throw-not-let-go, 10 Nov 2026, 7a "The stale table's misreadings the entries
-met, built: T1-T6"; and her own fresh, unhurt freeze stands for a landing since nana-own-freeze, the same day, 7a "The
+f5216, after the making; the rule read since by exact damage, 7a, "A climber's hit staled when its hitbox was made —
+built".)* ~~Nana's throw releases,~~ *(her release is read off her own throw since T1 where she alone of the two
+climbers was in one, narrowed by throw-not-let-go, 10 Nov 2026, 7a "The stale table's misreadings the entries met,
+built: T1-T6"; and her own fresh, unhurt freeze stands for a landing since nana-own-freeze, the same day, 7a "The
 residue's one-offs read: six readings of the table built"; noted at the merge's review of the one-offs)* phantoms and
 second hits are still read off Popo; a puff made while both climbers are in their Blizzard is booked to Popo — which
 climber's counter made it, 16 + 5n, the puffs' analogue of a block's 7, is not read; a Nana's own hit on someone's
@@ -12153,10 +12164,12 @@ every read that changed went to the figure the damage shows.
 
 Not modelled, and said so in the code: the game's own rule, a hitbox's factor fixed when it is made (`ftColl_8007ABD0`,
 named by the review at 598987c), so an Ice Climbers hitbox made before the other climber's death and landing after it is
-read after the reset (no case found by either); and the star and fall KO's reset, which the game makes after the KO's
-countdowns — about 131 frames into DeadUpStar (`ftCommonData` x504 1, then x508 130) and about 94 into DeadUpFall (x524
-1, x528 50, x52C 3, x530 40) — where the simulator makes it on the first dead frame (`ft/ft_0D31.c` at 598987c; the
-values off `PlCo.dat` by the investigation's scratch reader `read-dead-timers.mjs`, modelled on
+read after the reset (no case found by either) *(the rule read since, 13 Nov 2026, by exact damage and the stale probe
+where the other climber pushed between the making and the landing: 7a, "A climber's hit staled when its hitbox was made
+— built"; a reset between, with no push, still read after it)*; and the star and fall KO's reset, which the game makes
+after the KO's countdowns — about 131 frames into DeadUpStar (`ftCommonData` x504 1, then x508 130) and about 94 into
+DeadUpFall (x524 1, x528 50, x52C 3, x530 40) — where the simulator makes it on the first dead frame (`ft/ft_0D31.c` at
+598987c; the values off `PlCo.dat` by the investigation's scratch reader `read-dead-timers.mjs`, modelled on
 `scripts/read-ftcommondata.mjs`, its self-check passing; when the first Anim runs, and so the exact frame, is not read).
 A defect of its own, unmeasured; the verifier looked at one window, 20210223T011037 f3142-f3151, whose two hits read 1.0
 either way. Neither reading touches it.
@@ -24246,16 +24259,17 @@ wf_74ae36ed-e7b (`verify/grade-c1/`, `verify/review-c1/`).
   or release on 28, the 29th (main walk 2945 f5100) a refused re-push of his pummel of the frame before; of the 205
   later hits the record credits to the Ice Climbers player through each fire's stock, the 39 whose factor differs: 34
   fit the build alone, 4 both, none neither, and one, main walk 2949 f3699, the table without it alone, read at its
-  factor on the hit's frame -- which fits the build where her hitbox was made, as the game stales it (Not built, below).
-  The reviewer (`verify/review-c1/`): the reading held in the decomp -- one queue per player index, each climber's own
-  pair, Popo before Nana by the proc list's order *(on one defender: the pushes go defender by defender, corrected
-  since, C1-2, above)*, a release ahead of the collisions -- with three points on the guard, each taken: a let-go a hit
-  makes, refused by the release test since (no fire moved); the shared freeze, which the freeze route admits, safe where
-  the table has read it (above); and a sung climber's row, read as the victim loop reads it since (no fire moved); and
-  its comment and record points taken -- the order's citation, the field's other writer, the victim loop's three Nana
-  branches, the spawn record's note on `nana`, the counts (25 games, not 24), the item test's blind spot, and why the
-  "replace" key cannot matter later. Re-traced over every Ice Climbers game after the fixes (`c1/tr3/`): the same 29
-  fires and the same queues.
+  factor on the hit's frame -- which fits the build where her hitbox was made, as the game stales it (Not built, below)
+  *(fitted since by climber-made at 0.85, no answer moved there: 7a, "A climber's hit staled when its hitbox was made —
+  built")*. The reviewer (`verify/review-c1/`): the reading held in the decomp -- one queue per player index, each
+  climber's own pair, Popo before Nana by the proc list's order *(on one defender: the pushes go defender by defender,
+  corrected since, C1-2, above)*, a release ahead of the collisions -- with three points on the guard, each taken: a
+  let-go a hit makes, refused by the release test since (no fire moved); the shared freeze, which the freeze route
+  admits, safe where the table has read it (above); and a sung climber's row, read as the victim loop reads it since (no
+  fire moved); and its comment and record points taken -- the order's citation, the field's other writer, the victim
+  loop's three Nana branches, the spawn record's note on `nana`, the counts (25 games, not 24), the item test's blind
+  spot, and why the "replace" key cannot matter later. Re-traced over every Ice Climbers game after the fixes
+  (`c1/tr3/`): the same 29 fires and the same queues.
 - *Not built, read beside*: the read's "replace" -- where Popo was hurt on the frame and his call is silent, his push
   dropped for hers. On all six of its frames both climbers were in the same move (10, 21, 16, 19, 10, 12), so the push
   the table makes there carries the game's move id and its factors are the game's; only its key differs *(but at 3071
@@ -24278,14 +24292,17 @@ wf_74ae36ed-e7b (`verify/grade-c1/`, `verify/review-c1/`).
   Hammer f4954 and his f4961), the table pushes both, and the later hit says the game queued one -- the opposite way,
   not read. *(For 2966 f5218 superseded since, 13 Nov 2026, the merge session's review of the singles, C1-4: it is the
   making-time rule with both pushes, Nana's down aerial's 9s made at its script's frame 3, her counter at 3 on f5214,
-  the queue then [52, 19, 19, 17], 0.94, and Popo's release pushing 56 at f5216, after the making.)* And one later hit,
-  found by the build's grader: main walk 2949 f3699, Nana's down aerial, 9 x 0.85, fits the table without the build
-  alone at its factor on the hit's frame -- with it, Popo's down aerial pushed at f3696 between, 0.78 -- but fits the
-  build at the factor where her hitbox was made, f3685 (0.85; without the build 0.93): the game stales a fighter's
-  hitbox as its script makes it (the create-hitbox command, `ftColl_8007ABD0` to `ft_80089228`, ft/ftaction.c and
-  ft/ftcoll.c *and, for `ft_80089228`, ft/ft_0881.c (the merge session's review of the singles, C1-5)*, doldecomp
-  2f8eab8; 2e's re-made down aerial reads the same), and neither table reads a fighter's hitbox at its making -- a gap
-  of the table's own, outside C1, not built (`verify/grade-c1/`).
+  the queue then [52, 19, 19, 17], 0.94, and Popo's release pushing 56 at f5216, after the making; the rule read since
+  by exact damage, 7a, "A climber's hit staled when its hitbox was made — built".)* And one later hit, found by the
+  build's grader: main walk 2949 f3699, Nana's down aerial, 9 x 0.85, fits the table without the build alone at its
+  factor on the hit's frame -- with it, Popo's down aerial pushed at f3696 between, 0.78 -- but fits the build at the
+  factor where her hitbox was made, f3685 (0.85; without the build 0.93): the game stales a fighter's hitbox as its
+  script makes it (the create-hitbox command, `ftColl_8007ABD0` to `ft_80089228`, ft/ftaction.c and ft/ftcoll.c *and,
+  for `ft_80089228`, ft/ft_0881.c (the merge session's review of the singles, C1-5)*, doldecomp 2f8eab8; 2e's re-made
+  down aerial reads the same), and neither table reads a fighter's hitbox at its making -- a gap of the table's own,
+  outside C1, not built (`verify/grade-c1/`) *(built since for the climbers, 13 Nov 2026: exact damage and the stale
+  probe read a climber's window at the table before its making where the other climber pushed between, 2949 f3699 one of
+  the making-time read's 21; 7a, "A climber's hit staled when its hitbox was made — built")*.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -24560,6 +24577,152 @@ netted in `.cache/debug/singles-fu/` (`tree/`); V2-1 read by the workflow wf_3d9
   guard and "replace" passages marked for 2941 and 3071; the order's wording and C1's Verified bullet; the aerial-clank
   premise corrected; C1-4's mark moved to the clause it supersedes and the comment's bullets kept; 1644 f2907 named; the
   quotations cited.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A climber's hit staled when its hitbox was made — built** (13 Nov 2026, the merge session's queue: "a climber's hit
+read at the factor when its hitbox was made, where the other climber pushed between making and landing. Net it, and read
+the two 2950 hits"; its review of the singles, wf_00f77b15-21b, sized the gap). Read by the workflow wf_1bf49497-71a, a
+reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, checked and netted in
+`.cache/debug/making-time/build/` (`tree/`, from 01f8a50); verified by the workflow wf_e59b6e83-5a2 (`verify/`).
+- *The reading* (doldecomp/melee 2f8eab8, in code, read by the reader, re-read by the skeptic and by the build's
+  reviewer through `gh api`): a fighter hitbox's damage is staled each time its script writes it -- every create and
+  set-damage command, `ftAction_8007121C` and `ftAction_8007162C` (and `ftAction_80071E04`), calling `ftColl_8007ABD0`,
+  which stales it through `ft_80089228` and `ft_80089118` (ft/ft_0881.c) over the player's one queue, by move id alone,
+  move id 1 giving 1.0; each create a window of its own here -- and the landing reads it as written: `ftColl_80076ED8`
+  takes `hit->damage` through `inlineB3`, which halves it on a held victim (`x128`) or one whose motion is DamageIce
+  (`ftCommonData` `x714`, 0.5 off PlCo.dat, read in scratch by `read/x714.mjs`) and multiplies it by the victim's
+  `dmg.x182c_behavior`, and re-stales nothing, the push after it (ft/ftcoll.c). The script runs in `Fighter_procAnim`
+  (proc link 1), every collision after it (`Fighter_procAttackColl` and `Fighter_procCollResolve`, links 13 and 14),
+  each link's procs in GObj order, a slot's Popo before its Nana (`HSD_GObjProc_QueueProc`, gobjproc.c; fighter.c's
+  `HSD_GObj_SetupProc`; `GObj_Create` appending, `Player_80031AD0` making Popo then Nana); and a throw lets go in its
+  thrower's Anim (`ftCo_800DDDE4`, reached from the throw's Anim callback through `ftCo_800DD724` and `ftCo_800DE2A8`;
+  the climbers throw by the common throws). So the table before the hit's frame, which the stale table's `factor()`
+  reads, is the made factor wherever nothing pushed between the making and the landing. The rule is any fighter's. An
+  attack instance's own push between moves the table's factor for every fighter, and beforeOwnAttack reads it (1,007 of
+  the 15,713 other fighters' hits in the climbers' games, the read's class B), and a window re-made after its own
+  instance pushed carries that push, which the game dealt and beforeOwnAttack would leave out (the skeptic's 17,594
+  hits, 118 of them the climbers'); a push between that neither the table before the frame nor beforeOwnAttack reads was
+  met only for the Ice Climbers, whose two climbers share one queue, and a fighter's own item landing between, the other
+  way it could come, was not met.
+- *Measured* (the read's census, `read/census.mjs`, re-found by the skeptic's, `skeptic/census2.mjs`): over the 115
+  four-player games with an Ice Climbers of both collections, 3,235 climber hits graded at the record's instance (Popo
+  2,008, Nana 1,227), each at the table before the landing frame, at beforeOwnAttack and at the table before the frame
+  its window was made: 25 whose made factor differs from both. 21 fit it alone, each with the other climber's push
+  between -- 17 Nana's after Popo's same-move landing, 3 Popo's after Nana's, and 2966 f5218 Nana's down aerial after
+  Popo's down throw's release (56), which moved her down aerial a slot older, 9 x 0.94 where the table read 0.95; 2 are
+  the Anim order, Popo's down throw letting go on the frame Nana's window was made and counted before her script (main
+  walk 1294 f9092, 14 x 0.93; second-set walk 276 f2155, 9 x 0.99; a one-frame shift of the making breaks these two one
+  way and four of the 21 -- 1295, 3066, 3083, second-set 275 -- the other, which pins the convention); and main walk
+  2950's two, below. Over the 1,191 native-record main games without a climber, 164,771 hits graded the same way, none
+  (the skeptic's; both censuses leave out a hit beside a listed item of its own instance). Not explained by it, and not
+  read: 22 climber hits the skeptic's census graded -- some factor from 0.55 to 1.00 fits their window's figure -- that
+  fit none of the factors read (the landing table, beforeOwnAttack, the made factor and the Anim fold): 13 smashes, 9
+  down and 4 forward, which neither census charges; 4 jabs, one, main walk 2970 f2716, 2 x 0.92 on a table just reset; 3
+  up aerials whose factor stands a slot or more older than the table's, main walk 446 f4213 7 x 0.97 against 0.95; a
+  Squall Hammer; and one throw, main walk 2940 f4091, Popo's forward throw's own hitbox at counter 24, made on the hit's
+  frame, 6 x 1.00 on a held fighter where every factor read is 0.93 -- a throw's release, staled at its command, is not
+  it; beside it the skeptic's main walk 2941 f7019, the same throw's hitbox on two held fighters at 6 and 3 (halved),
+  fitting beforeOwnAttack's 1.00 alone where the table reads 0.92 (`skeptic/ic-main.txt`; the reviewer of the build).
+  And 81 climber hits whose figure fits no factor from 0.55 to 1.00 at all, ungraded (36 Popo's and 36 Nana's in the
+  main set, 9 Nana's in the second).
+- *Main walk 2950's two, read* (20210223T014610, through its sidecar, trusted to the game's end; the read's `look.mjs`).
+  f6458: the Jigglypuff, in DamageIce (325) since f6457, when Popo's Ice Shot block took her for 5 x 1.00, took 4.500,
+  the record naming Nana's instance; Nana in SpecialAirN (342) at counter 18, frozen afresh for 4, her field turning 14
+  to 18. Her hammer's window (subaction 296, 15-20 for 9) was made on f6455, the table then [14, 14, 17], move 18 at
+  1.00: 9 x 1.00 x 0.5 = 4.500, the 0.5 `inlineB3`'s `x714` for a victim in DamageIce (ft/ftcoll.c, 2f8eab8; the value
+  off PlCo.dat, `read/x714.mjs`). The table on the landing frame, 0.91, holds Popo's block's push between, 4.095; her
+  own block gives 2.5 or 2.0 on an iced victim. So it needs the made factor and `x714` both, and the build alone does
+  not fit it -- nor reaches it: a Nana's special is skipped by exact damage (`moveIdOf("Nana", 342)` is null). f6462:
+  the Fox's 3.320 is not her hammer's: she did not freeze afresh, her freeze running out from f6458; her block (spawn
+  47), sliding in its state 3 at 1.5 a frame, listed beside him on f6461 and gone on f6462, rewrites its hitbox every
+  frame as 3 + (u32)|1.5 x 1| = 4 and stales it there (itclimbersice.c to `it_80272460`, which stales by its owner's
+  queue, read by the reader and the skeptic; the resolver's `ICE_SHOT_BASE` + trunc(|velX|)), the table then holding
+  move 18 twice, 0.83: 4 x 0.83 = 3.320. The census put it on her hammer only because the block carries her instance.
+  Masked as the harness masks, both were answered right before the build, f6458 by the freeze rule and f6462 by exact
+  damage, and are after.
+- *Built*: climber-made (`SDS_NO_CLIMBER_MADE=1` turns it off). In `src/staleMoves.mjs`, each key's slot as minted
+  (`keyGroup`), every push logged in order (`pushes`), a players slot's throw release tagged as pushed in his Anim (the
+  melee branch's `throwRelease` and release-beside-hit), and `madeFactor(frames, M, k, ..., { group })`: the table
+  before M, a Nana's window taking Popo's Anim pushes on M first, null where no push of the other slot's lies in [M, k)
+  -- a Popo's Anim push on M not counted between for hers. In `src/resolveAttacker.mjs`, `windowMadeOn`, the making
+  frame, walked back inside one run of the state (any state change stops it), and `climberMadeFactors`, exported, which
+  exact damage's fighter path asks for a climber, either slot, every window out at the counter it already reads and able
+  to reach the victim's side, adding each made factor not already among its two; and `scripts/probe-stale-misses.mjs`
+  asks a Popo's hit at it too, on a line of its own. On the read's 25: the 21 fit at the build's own factor, the
+  census's factor row for row (`check-25.mjs`, `check-25.txt`, the table built unblinded; built as the harness builds
+  it, blinded and a sidecar grafted first, the same on all 25, the grader's `verify/grader/rows.txt`), and the build's
+  making frame the census's on all 25 (`verify/adversarial/made-frames.txt`); 1294 f9092 and second-set 276 f2155 get
+  none, Popo's release folded in and nothing else between, the landing table already their factor (0.93 and 0.99, the
+  census's 0.92 and 0.98 without the fold); 2950's two fit nothing, as read.
+- *Not built*: `x714` in exact damage, which 2950 f6458 needs (noRoomFor's and the stale table's notes list DamageIce as
+  not read); a Nana's specials, which exact damage skips (`moveIdOf("Nana", s)` null for every s from 341 to 365,
+  measured by the reviewer), and her special lookups under "Nana", which other readers pass (`FOLLOWER_NAME`) -- 341
+  reading null, 343-346 one subaction off (343 reading the Ice Shot's 15-20 for 9), 347 and 361 given windows the
+  decomp's table has none for, 359 null and 360 reading 359's, 342 the same windows either way (the reviewer's list;
+  `skeptic/win.mjs`): 13 hits over the 115 games fit only under the decomp's table, none of them in 343-347 (the
+  skeptic's count; the read's "about 160" counted Popo's under a name the resolver never passes him, `infoFor` naming
+  him "Ice Climbers"); the carried runs the walk does not cross, a table incomplete outside the climbers too -- Marth's
+  Counter hit, 370 and 372, changing between ground and air under `ftCommon_GroundAirColl_MF` with `Ft_MF_SkipHit`
+  (ftmarsspeciallw.c, read by the skeptic; main walks 2215 f6443, 7 x 0.99, and 2874 f594, 7 x 0.93, made in 372 and
+  landing after the change), the Squall Hammer's (0x0C4C528A) and Belay's -- the Hammer's windows one frame long and
+  re-made; two gaps of the walk, unmet (the build's review) -- a re-entry of the same state at a counter no lower than
+  the frame before's, which its restart test misses, and a set-damage that re-stales a window without changing its
+  figure, which the extractor opens no new window for; the anim tag on a release keyed to Popo's throw where both
+  climbers throw and the fighter let go is Nana's (throwRelease asks no pairing), unmet; two cases of the proc order,
+  unmet -- a Nana's window made on the hit's frame beside Popo's Anim release there, which the table walked to the frame
+  before has not pushed, and a window made on entry to a state from `Fighter_procInput` (link 3), after both Anims
+  (every climber window starts on its script's frame 3 or later); every reader but exact damage's fighter path and the
+  probe; and a reset between the making and the landing with no push.
+- *Netted* (`.cache/debug/making-time/build/`, the switch off against on, both arms on `tree/`): the stale table traced
+  over every Ice Climbers game, 106 main and 9 second-set (`tr/`): no table moved, as built -- the push log, `keyGroup`
+  and the anim tag are read by `madeFactor` alone. Re-scored (`net-CM/rs/`, `run-fam.sh`): against the native records of
+  main walks 2684 and 2750, none of 349 moved; against the sidecars of the other 104, 4 of 17,766 (`rerun-rec.sh`: the
+  first run found no sidecars beside the tree, whose harness reads them off its own root, and scored none,
+  `*-rec-nosidecar`); by `lastHitBy`, the same 4 of 17,408 -- main walks 1295 f7549, 2949 f8040, 2966 f5218 and 3083
+  f3168, right to right with the same player from move timing onto exact damage -- and off the gate none of 470; the
+  second set's records, 1 of 1,293, second-set walk 275 f4972, the same way: the read's five, and no other. The probe's
+  listing copy over the 11 native-record games (`net-CM/psm-net.txt`): 601 hits read, none moved, its new line firing on
+  none -- the three Popo rows lie in sidecar games, which the probe does not read. Every entry compared by key, scored
+  or not, and every KO by move, killer, frame and label: none differed -- 16,658 punish and 16,658 combo entries scored,
+  1,416 KOs (`net-CM/net/`).
+- *Exact damage's fits, at the merge session's ask* ("count exact damage's ties and its fits for any fighter other than
+  the record's, off against on"): an instrumented copy of the build's resolver (`instr/`, exact damage's fit set logged
+  on every call before and after `narrowExactTie`, with its two-freezes-short flag), asked of every hit on a players
+  slot with a record in the 115 games, blinded as the harness blinds it, each arm (`exact-ties.mjs`, `compare-ties.mjs`,
+  `ties/compare.txt`): of 19,397 hits, exact damage's fit set changed on 5, the read's five, each from none to the
+  record's player alone; no new fit for another player, no new tie, no new two-freezes-short -- 90 hits with a fit for a
+  player other than the record's and 19 ties on either arm. The census compares sets of players, so a new fit for a
+  player already fitting does not show: counted by the grader at the call (`verify/grader/tally.txt`, every hit, the
+  chain's, exact damage's default and the general path's options), the made factor was new on 22 climber candidates, 21
+  of them fitting at it alone, the read's 21, every one the record's player (18 Nana's, 3 Popo's) -- 16 for a player
+  already fitting through the other climber's window at its own factors, 5 new to the set -- and one fitting nothing,
+  main walk 1535 f5364, a Nana's down aerial on a hit a Captain Falcon's forward aerial answers right on both arms
+  (under the default options 3066 f5911 also fits the old 0.78 as a charged smash; his counter runs 1 to 9 unheld, no
+  charge).
+- *Verified*: the workflow wf_e59b6e83-5a2, a grader and an adversarial reviewer, on `tree/` (whose code is the
+  worktree's, comments aside, a diff run by both). The grader (`verify/grader/`), holds: on the 21, its own walk over
+  the posts gives the build's making frame and its own factor off the slots the build's, the damage fitting at it and at
+  neither existing factor, read post by post on eight rows (446 f2741, Popo's down aerial made at f2734 and Nana's
+  landing at f2740; 1295 f7549, Nana's collision push on the making frame itself counted between for a Popo window, made
+  in his Anim before hers; 3066 f5911's counter running 1 to 9, no charge); 1294 and 276 folded to 0.93 and 0.99,
+  nothing between; 2950's two at 1.00, fitting nothing, x714 0.5 re-read, the block's 3 + trunc(1.5) at its f6461
+  listing; every firing over the 115 games counted (the tie census's sets hiding 16 of the 21, above); the tie census
+  sound -- every exact-damage call that can fit logged, the record blinded as the harness blinds it, its own driver's
+  answers the census's on all 19,397 hits; the net's tables, every move right to right with the same player. The
+  reviewer (`verify/adversarial/`), holds with corrections: the decomp citations all read at 2f8eab8
+  (`ftAction_8007121C`, `ftAction_8007162C` and `ftAction_80071E04` calling `ftColl_8007ABD0`; `ft_80089228` and
+  `ft_80089118` in ft/ft_0881.c; `inlineB3`'s `x128` and `x714`; the proc links and GObj order; the throws' Anim
+  callbacks to `ftCo_800DDDE4`); `keyGroup` covering every key pushed, the push log frame-ordered, the fold copying
+  `push()`'s write; the call adding no wrong fit; the record's figures re-counted off the read's files. Its points
+  taken: "staled once" made "each time its script writes it"; the push between met only for the climbers narrowed to one
+  neither factor reads, an instance's own push moving every fighter's; `inlineB3`'s `dmg.x182c_behavior` named; the 22
+  unexplained hits re-described -- graded, fitting none of the factors read, one throw (2940 f4091) and not throws, the
+  81 ungraded and 2941 f7019 named; the making frames cited to its `made-frames.txt`; the misread Nana special states
+  listed in full; the walk's two unmet gaps, the anim tag's unpaired release and climber-instances' coupling noted where
+  the code stands; two lines rewrapped; and the marks placed -- C1's "Not built, read beside" bullet and its Verified
+  bullet's "(Not built, below)", and 2e's "Nana's own throws and hits — shipped" on 2950 f6462, as well as those
+  planned.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

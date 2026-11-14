@@ -1227,7 +1227,9 @@ const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 // exact damage (307 from move timing, 27 from the item rule, f214 above among them, 4 from the pairing, 3 from the
 // two-hit launch, 1 each from the launch and the contested signature) and six off it to move timing (20220327T005428
 // f6787, 20220327T015120 f3168, 20221206T153531 f6064, 20230111T133338 f7549, 20230111T140341 f2008 and the second
-// set's 20261022T193546 f4972); three older broken hits, which nothing scores, answered by the same player; nothing
+// set's 20261022T193546 f4972 *-- f3168, f7549 and f4972 back on exact damage since, 13 Nov 2026, each a climber's
+// window made before the other climber's push and read at its made factor: climber-made, above*); three older broken
+// hits, which nothing scores, answered by the same player; nothing
 // anywhere turned wrong or open. With resolveViaHiddenPuff, nine open hits more, which neither answers alone. The three
 // guards the review of 29 Oct 2026 put on the hit reading (above) were made after that measurement; with them, the
 // defaults (.cache/full-rxd against .cache/full-rx28, every answer compared) moved five right answers more onto exact
@@ -1258,6 +1260,40 @@ const climbersBoth = () => process.env.SDS_NO_CLIMBERS_BOTH !== "1";
 // victim loop reads him at, and his fresh freeze no landing beside a shield. Read in climbers-both.
 const climbersBothRow = () => process.env.SDS_NO_CLIMBERS_BOTH_ROW !== "1";
 const climbersBothShield = () => process.env.SDS_NO_CLIMBERS_BOTH_SHIELD !== "1";
+// climber-made (13 Nov 2026; OUTSTANDING.md 7a, "A climber's hit staled when its hitbox was made -- built";
+// SDS_NO_CLIMBER_MADE=1 turns it off): the factor a climber's hitbox carries where the other climber pushed between its
+// making and its landing, madeFactor below. Read off doldecomp/melee 2f8eab8, in code: a fighter hitbox's damage is
+// staled each time its script writes it -- every create and set-damage command, ftAction_8007121C and
+// ftAction_8007162C (and ftAction_80071E04), calling ftColl_8007ABD0, which stales it through ft_80089228 and
+// ft_80089118 (ft/ft_0881.c) over the player's one queue, matching by move id alone; each create a window of its own
+// here -- and the landing reads it as written (ftColl_80076ED8, through inlineB3, which halves it on a held victim,
+// x128, or one in DamageIce, ftCommonData x714, 0.5 off PlCo.dat, and multiplies it by the victim's
+// dmg.x182c_behavior, and re-stales nothing), the push after it. The script runs in Fighter_procAnim (proc link 1),
+// every collision after (Fighter_procAttackColl and Fighter_procCollResolve, links 13 and 14), each link's procs in
+// GObj order, a slot's Popo before its Nana (HSD_GObjProc_QueueProc). So the table before the hit's frame, which
+// factor() reads, is the made factor wherever nothing pushed between the making and the landing. The rule is any
+// fighter's. An attack instance's own push between moves the table's factor for every fighter, and beforeOwnAttack
+// reads it; a push between that neither the table before the frame nor beforeOwnAttack reads was met only for the Ice
+// Climbers, whose two climbers share one queue -- where the other climber lands between, the table holds a push the
+// hitbox never saw -- and a fighter's own item landing between, the other way it could come, was not met (the read's
+// skeptic). So it is read for the climbers alone. And a throw lets go in its thrower's Anim (ftCo_800DDDE4, reached
+// from the throw's Anim callback through ftCo_800DD724 and ftCo_800DE2A8), so Popo's release on the frame Nana's
+// window is made comes before her script; Nana's on the frame his is made, after his. Measured by the making-time read
+// (wf_1bf49497-71a, .cache/debug/making-time/read/census.mjs; its skeptic's re-count, skeptic/census2.mjs): over the
+// 115 four-player games with an Ice Climbers of both collections, 3,235 climber hits graded at the record's instance,
+// 25 whose made factor differs from both the table's and beforeOwnAttack's -- 21 fitting it alone, each with the
+// other climber's push between (17 Nana's after Popo's landing, 3 Popo's after Nana's, 1 Nana's after Popo's down
+// throw's release); 2 the Anim order, Popo's down throw letting go on the frame Nana's window was made (main walk 1294
+// f9092, 14 x 0.93; second-set walk 276 f2155, 9 x 0.99); and main walk 2950's two, f6458 Nana's Ice Shot's hammer at
+// its made factor in DamageIce, 9 x 1.00 x 0.5, which needs x714 (not built here, nor her specials, which exact damage
+// skips), and f6462 her sliding block, not a fighter hit -- and, the skeptic's count, over the 1,191 native-record
+// main games without a climber, 164,771 hits, none (hits beside a listed item of their own instance left out by both).
+// Measured as built (.cache/debug/making-time/build/, the switch off against on over the 115 games): no table moved;
+// exact damage's own made-factor fits 21, the read's 21, every one the record's player; 5 answers moved right to
+// right with the same player, from move timing onto exact damage (main walks 1295 f7549, 2949 f8040, 2966 f5218 and
+// 3083 f3168, second-set walk 275 f4972), and nothing else, in any harness; no new fit or tie for another player;
+// the entries, the KOs and the probe unchanged -- a reading understood, no coverage changed.
+const climberMade = () => process.env.SDS_NO_CLIMBER_MADE !== "1";
 const ICE_SHOT_ITEM = 106;
 const ICE_SHOT_STATES = [341, 342];
 const ICE_SHOT_MADE_ON = 7;
@@ -1989,7 +2025,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       slotsOf: new Map(),
       // `records` and `resets`: every push's record and every reset's frame, kept by frame (stale-records-by-frame, at
       // resetTable).
-      tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [keepKeys ? { frame: -Infinity, moves: new Array(10).fill(0), keys: new Array(10).fill(null), index: 0 } : { frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map(), records: new Map(), resets: [] }])),
+      // `pushes`: every push in the order made, { frame, key, moveId, anim } (climber-made's madeFactor, below).
+      tables: new Map(playerIndices.map((p) => [p, { ...emptyTable(), history: [keepKeys ? { frame: -Infinity, moves: new Array(10).fill(0), keys: new Array(10).fill(null), index: 0 } : { frame: -Infinity, moves: new Array(10).fill(0), index: 0 }], beforePush: new Map(), records: new Map(), resets: [], pushes: [] }])),
+      keyGroup: new Map(), // a sim's key -> its slot, "players" or "followers", as minted (madeFactor)
       spawns: new Map(), // item spawn id -> { frame, owner, instance, moveId }
       bombHits: new Map(), // Samus bomb spawn id -> Map of `${group}${victim}:pre` or `:boom` credited -> its frame (bombPick; a `:boom` its latest)
       bombBoom: new Map(), // Samus bomb spawn id -> the first frame it shows in state 3 (bombPick)
@@ -2031,7 +2069,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         const restarted = !changed && counter + 0.5 < sim.counter && renewsOnRestart(name, state, moveId, sim.counter);
         if (changed || restarted) {
           const swing = stalePushes() && changed && (name === "Marth" || name === "Roy") && DANCING_BLADE_SWINGS.has(state);
-          if (restarted || moveId === 1 || moveId !== sim.moveId || swing) sim.instance = ++game.counter;
+          if (restarted || moveId === 1 || moveId !== sim.moveId || swing) game.keyGroup.set((sim.instance = ++game.counter), group);
           sim.moveId = moveId;
         }
         if (changed && name === "Bowser" && breathInstance() && BREATH_START_STATES.includes(state)) sim.flames = 0;
@@ -2092,7 +2130,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       if (breathInstance() && item.typeId === KOOPA_FLAME_ITEM && owner.name === "Bowser") {
         const sim = game.sims.get(`players${item.owner}`);
         if (sim) {
-          if ((sim.flames ?? 0) % FLAMES_A_INSTANCE === 0) sim.instance = ++game.counter;
+          if ((sim.flames ?? 0) % FLAMES_A_INSTANCE === 0) game.keyGroup.set((sim.instance = ++game.counter), "players");
           sim.flames = (sim.flames ?? 0) + 1;
         }
       }
@@ -2158,7 +2196,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
   // before landHits pushes on it), kept by frame. A read that lags the walk is read as of the frame asked, where
   // beforePush reads it as of the walk; the five production reads below that differ are of that kind. It does not model
   // the game's own rule -- a hitbox's factor is fixed when it is made (ftColl_8007ABD0) -- so an Ice Climbers hitbox made
-  // before the other climber's death and landing after it is read after the reset (no case found);
+  // before the other climber's death and landing after it is read after the reset (no case found) *(the rule read
+  // since, 13 Nov 2026, by exact damage and the stale probe where the other climber pushed between the making and the
+  // landing: climber-made and madeFactor; a reset between, with no push, still read after it)*;
   // and a star or fall KO's reset still falls on the first dead frame, where the game resets the table after the KO's
   // countdowns, about 131 and 94 frames on (ft/ft_0D31.c and pl/plstale.c at doldecomp 598987c; the countdowns read off
   // PlCo.dat by the investigation's scratch reader, .cache/debug/inv4-stale-walk-order-fix/read-dead-timers.mjs) -- a
@@ -2249,10 +2289,13 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
     table.history.push(keepKeys ? { frame: j, moves: [...table.moves], keys: [...table.keys], index: table.index } : { frame: j, moves: [...table.moves], index: table.index });
   }
 
-  function push(game, p, moveId, key, j) {
+  // `anim`: a push the game makes in its fighter's Fighter_procAnim, ahead of the frame's collisions -- a players
+  // slot's throw release (climber-made, above).
+  function push(game, p, moveId, key, j, anim = false) {
     if (moveId === 1 || moveId === null) return;
     const table = game.tables.get(p);
     for (let i = 0; i < 10; i++) if (moveId === table.moves[i] && key === table.keys[i]) return;
+    table.pushes.push({ frame: j, key, moveId, anim });
     const record = { frame: j, moves: [...table.moves], index: table.index };
     table.beforePush.set(key, record);
     if (table.records.has(key)) table.records.get(key).push(record);
@@ -2606,7 +2649,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               qn.lastAttackLanded !== qw.lastAttackLanded && qn.lastAttackLanded === rel.moveId &&
               !frozeFresh(q) && !(hitDamage(qn, qw) > 0) && qn.actionStateId === qw.actionStateId
             ) {
-              pushes.push({ player: q, moveId: rel.moveId, key: rel.instance, release: true });
+              pushes.push({ player: q, moveId: rel.moveId, key: rel.instance, release: true, anim: true });
               trace?.({ frame: j, victim: v, group, attacker: q, damage: hitDamage(post, before), what: `a release beside another's hit, thrower in state ${rel.state} move ${rel.moveId} instance ${rel.instance}` });
             }
           }
@@ -3877,7 +3920,12 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const hers = nana.get(nanaHit && !nanaHere ? j - 1 : j);
             if (hers && hers.moveId !== 1) at = hers;
           }
-          if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance });
+          // A players slot's throw release is pushed in his Anim, ahead of the scripts after his (climber-made). Not
+          // read: with both climbers in throws, the release of the fighter Nana throws is keyed to Popo's throw here
+          // (throwRelease asks no pairing) and tagged so, where the game lets that fighter go in Nana's own Anim,
+          // after her script -- only the fold of a Nana window made on that frame could read it, never met (the
+          // build's review).
+          if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance, anim: throwRelease && !cargoRelease && !nanaThrew });
           // Beside his melee hit: an item of his the pick reads (secondOwnLanding, above).
           if (ownSecondLanding() && at && at.moveId !== 1 && attackerFroze && !hitNow && !reboundNow && !holderShared && !throwRelease && !frame.followers?.[attacker]?.post && secondGate()) {
             const second = projectileOf(attacker, PROJECTILE_RADIUS, inPull);
@@ -4691,7 +4739,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         }
       }
     }
-    for (const { player, moveId, key, bookOnly } of pushes) if (!bookOnly) push(game, player, moveId, key, j);
+    for (const { player, moveId, key, bookOnly, anim } of pushes) if (!bookOnly) push(game, player, moveId, key, j, !!anim);
     game.tableThrough = j;
   }
 
@@ -4831,6 +4879,57 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       const game = gameFor(frames, playerIndices, characterByIndex);
       if (!ensure(game, frames, frameNumber) || !game.tables.has(playerIndex)) return null;
       return staleFactor(tableBefore(game.tables.get(playerIndex), Math.min(spawnFrame, frameNumber)), moveId);
+    },
+    /**
+     * The factor a climber's hitbox of this move carries where it was made on madeFrame and lands on frameNumber, and
+     * the other climber -- the other slot of the player's, Nana's for a Popo's and his for hers -- pushed in between:
+     * the table as it stood before madeFrame, with, for a Nana's (group "followers"), Popo's pushes made in his Anim on
+     * madeFrame applied first, his throw release running before her script (climber-made, above). Null with the
+     * reading off, for a madeFrame not below frameNumber, or where no push of the other slot's key lies in [madeFrame,
+     * frameNumber) -- there the table before the hit's frame holds no push the hitbox did not see from her side, and
+     * factor() reads it. A push of the other slot's on madeFrame is counted between for a Popo's window, made in his
+     * Anim ahead of hers, and for a Nana's only where it is not one of Popo's Anim pushes. Not read: a Nana's window
+     * made on frameNumber itself beside his Anim release there, which the walk to frameNumber - 1 has not pushed; and a
+     * window made on entry to a state from Fighter_procInput (link 3), after both Anims -- every Ice Climbers window
+     * starts on its script's frame 3 or later, made in Anim (the making-time read's skeptic); neither met. The gate
+     * reads climber-instances' keys: with SDS_NO_CLIMBER_INSTANCES=1 a Nana's melee landing is pushed under Popo's
+     * instance, so a Popo window never passes it and a Nana window passes on her own landings -- an ablation's
+     * reading only, the factor still the table before the making (the build's review, inferred).
+     */
+    madeFactor(frames, madeFrame, frameNumber, playerIndices, characterByIndex, playerIndex, moveId, { group = "players" } = {}) {
+      if (!climberMade() || !(madeFrame < frameNumber)) return null;
+      const game = gameFor(frames, playerIndices, characterByIndex);
+      if (!ensure(game, frames, frameNumber) || !game.tables.has(playerIndex)) return null;
+      const table = game.tables.get(playerIndex);
+      const other = group === "followers" ? "players" : "followers";
+      const ofOther = (p) => game.keyGroup.get(p.key) === other;
+      let lo = 0;
+      let hi = table.pushes.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (table.pushes[mid].frame < madeFrame) lo = mid + 1;
+        else hi = mid;
+      }
+      const onMade = [];
+      let between = false;
+      for (let i = lo; i < table.pushes.length && table.pushes[i].frame < frameNumber; i++) {
+        const p = table.pushes[i];
+        if (!ofOther(p)) continue;
+        if (group === "followers" && p.frame === madeFrame && p.anim) onMade.push(p);
+        else between = true;
+      }
+      if (!between) return null;
+      const before = tableBefore(table, madeFrame);
+      if (!onMade.length) return staleFactor(before, moveId);
+      // Popo's Anim pushes on madeFrame, in order, on a copy: each was pushed (push() logs no refusal), so none was in
+      // the queue before the frame.
+      const moves = [...before.moves];
+      let index = before.index;
+      for (const p of onMade) {
+        moves[index] = p.moveId;
+        index = index === 9 ? 0 : index + 1;
+      }
+      return staleFactor({ moves, index }, moveId);
     },
     /** The move ids in a player's table before this frame, most recent first (for probes). */
     recent(frames, frameNumber, playerIndices, characterByIndex, playerIndex) {
