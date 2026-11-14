@@ -10323,7 +10323,8 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame, ...ownGroup }),
     ].filter((f) => f !== null);
     // And a climber's window at its made factor, where the other climber pushed between its making and the landing
-    // (climber-made, climberMadeFactors above): every figure out is asked at it, as at the two above.
+    // (climber-made, climberMadeFactors ~~above~~ *below, at windowMadeOn: the merge session's review of a718f39*):
+    // every figure out is asked at it, as at the two above.
     if (!rearm && !travel) {
       const counter = stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at);
       for (const f of climberMadeFactors(staleMoves, frames, frameNumber, stateFrame, otherIdx, group, info.name, state, counter, side, playerIndices, characterByIndex, moveId)) if (!factors.includes(f)) factors.push(f);
@@ -12894,7 +12895,10 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
 // into the instance before; and a set-damage command that re-stales a window without changing its figure, which
 // scripts/extract-hitboxes.mjs opens no new window for, the making read at the first. A fractional counter crosses
 // its start between frames, the script's timer less the rate each update (ftAction_80073240), so the frame may be
-// one off at a float's edge; the read's 25 rows had whole counters (the climbers' aerials and tilts run at rate 1).
+// one off at a float's edge; the read's 25 rows had whole counters ~~(the climbers' aerials and tilts run at rate
+// 1)~~ *(their states the up and down aerials, 68 and 69, the forward and down smashes, 60 and 64, the Ice Shot,
+// 342, and the Squall Hammer, 346 -- no tilts; the rate not read. The merge session's review of a718f39,
+// wf_da78148e-123, found no fractional crossing over 4,121 window-frames)*.
 // The read's census walked the same way, stopping where the record's instance turned instead (read/census.mjs; its
 // walk crossed into a Fox's Fire Fox charge, 15 travel hits read wrong, and fits once it stops at the change); the
 // build's walk gives the census's frame on all 25 of its rows (the build's review, verify/adversarial/made-frames.txt).
