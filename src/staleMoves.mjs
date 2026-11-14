@@ -1648,6 +1648,39 @@ function zeroBoxesOf(name, state) {
 // second-hit-no-room (SDS_NO_SECOND_HIT_NO_ROOM=1 turns it off): no second hit where the attacker's record wrote
 // nothing and no hurt fighter beside him has room in her damage for his hit (noRoomFor, in landHits).
 const secondHitNoRoom = () => process.env.SDS_NO_SECOND_HIT_NO_ROOM !== "1";
+// second-hit-counter-catch (13 Nov 2026; OUTSTANDING.md 7a, "A Counter's catch is a shield's freeze, no landing --
+// built"; SDS_NO_SECOND_HIT_COUNTER_CATCH=1 turns it off): a Marth's or Roy's Counter is a shield. Its Anim registers a
+// ShieldDesc with ftColl_8007B1B8, its catch the shield-hit callback (ftMs_SpecialLw_80139140, which Roy's state table
+// shares); a hit it catches reaches it as a hit on a shield (ftColl_80076CBC, which calls no plStale function), and
+// Fighter_procCollResolve's x19A4 branch freezes him -- at the larger of the caught hit's hitlag and the Counter's own
+// floor, ext_attr +0x60 through x1964, 11 for a Marth and 13 for a Roy off the disc, ftColl_80076CBC setting the same
+// floor on the hitter (the F2 build's review) -- and puts him in SpecialLwHit or SpecialAirLwHit (370, 372) from
+// SpecialLw or SpecialAirLw (369, 371) -- ft/kinds/ftMars/ftmarsspeciallw.c and ftEmblem/ftemblem.c, doldecomp 2f8eab8,
+// read for F2. So his fresh, unhurt freeze on that frame is no landing of his, and the second-hit
+// rule passes him over (counterCaught, in landHits). Main walk 596 f6990: a Marth's Counter caught a Sheik's hit and
+// froze him 11 afresh into 370, his hitbox not yet out; the rule pushed his 21 for it, a push the game never made, and
+// his forward smash at f7763 read 0.81 where the game's was 0.79 (F2; no room cannot reach it, a Counter's catch having
+// no hitbox out: the F1 review).
+const secondHitCounterCatch = () => process.env.SDS_NO_SECOND_HIT_COUNTER_CATCH !== "1";
+// second-hit-counter-shield (SDS_NO_SECOND_HIT_COUNTER_SHIELD=1 turns it off): the other side of the same catch -- the
+// fighter whose hit the Counter caught froze on a shield (ftColl_80076CBC, no push), so the second-hit rule's shield
+// test counts a fighter gone from such a shield into its catch's state on the frame as a shield beside her, as it
+// counts a guard state: her push only where her landing shows past it (landedPastShield). Main walk 2667 f6067: a
+// Marth's Counter caught a Fox's down aerial as a Sheik's down smash took the Fox's teammate, the whole of her 11.64
+// the smash's, and the rule had pushed the Fox's 17. The table's other readers of a fighter frozen on a shield --
+// shieldShot, nanaFrozeOwn -- ask a guard state alone (not measured).
+const secondHitCounterShield = () => process.env.SDS_NO_SECOND_HIT_COUNTER_SHIELD !== "1";
+// The shields a special makes, each character's states that catch on it and the states its catch enters: a Marth's or
+// Roy's Counter (above), and a Peach's Toad -- the same path, her doAnim registering a ShieldDesc through
+// ftColl_8007B1B8 and its callback (onUnkHit) entering SpecialNHit or SpecialAirNHit (366, 368) from SpecialN or
+// SpecialAirN (365, 367), ft/kinds/ftPeach/ftpeachspecialn.c and forward.h at 2f8eab8 (the F2 build's review found it;
+// read for F2). Kirby's copy of the Toad (ftkirbyspecialpeach.c) registers one too, its states not read.
+const SHIELD_CATCHES = { Marth: [[369, 371], [370, 372]], Roy: [[369, 371], [370, 372]], Peach: [[365, 367], [366, 368]] };
+/** Whether a fighter went, on the frame, from a special's shield into the state its catch enters. */
+function caughtOnSpecialShield(name, before, now) {
+  const c = SHIELD_CATCHES[name];
+  return !!c && c[0].includes(before) && c[1].includes(now);
+}
 const NO_ROOM = 0.005;
 const GIANT_PUNCH_STATES = [372, 377]; // a Donkey Kong's Giant Punch, its hitbox rewritten as it runs (noRoomFor)
 const HELD_KEPT_UNDER = 6;
@@ -4127,6 +4160,13 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: a holder's shared freeze, state ${at?.state} move ${at?.moveId}` });
             continue;
           }
+          // Frozen by a hit his Counter caught, a shield's freeze, not by a landing of his (second-hit-counter-catch,
+          // above): a Marth or Roy gone from his Counter into its Hit state on the frame.
+          const counterCaught = !hurtLanding && !knocked && secondHitCounterCatch() && caughtOnSpecialShield(game.sims.get(`players${a}`)?.byFrame.get(j)?.name, prev.players[a]?.post?.actionStateId, ap.actionStateId);
+          if (counterCaught) {
+            trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: a special shield's catch (a Counter, a Toad), state ${ap.actionStateId} move ${at?.moveId}` });
+            continue;
+          }
           // His record wrote nothing and nobody hurt beside him has room for his hit: no landing on anybody hurt
           // (noRoomFor).
           const noRoom = !hurtLanding && !knocked ? noRoomFor(a, at) : null;
@@ -4140,8 +4180,12 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           });
           // A shield on the frame before counts: a Fox's Shine refroze on a shield in its stun as somebody
           // else's hit broke through it, and pushed nothing.
+          // And a Counter catching a hit on the frame is a shield (second-hit-counter-shield, above): its catcher
+          // newly in SpecialLwHit or SpecialAirLwHit, a Marth or Roy, his hitter's freeze the shield hit's.
+          const counterShield = (p) =>
+            secondHitCounterShield() && caughtOnSpecialShield(game.sims.get(`players${p}`)?.byFrame.get(j)?.name, prev.players[p]?.post?.actionStateId, frame.players[p]?.post?.actionStateId);
           let pastShield = false;
-          if (near.some((p) => (freshWith(p, false) && inRange(frame.players[p].post.actionStateId, GUARD)) || inRange(prev.players[p]?.post?.actionStateId ?? -1, GUARD))) {
+          if (near.some((p) => (freshWith(p, false) && inRange(frame.players[p].post.actionStateId, GUARD)) || inRange(prev.players[p]?.post?.actionStateId ?? -1, GUARD) || counterShield(p))) {
             const past = landedPastShield(a, at);
             if (!past) continue;
             at = past;
