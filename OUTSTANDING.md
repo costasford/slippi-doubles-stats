@@ -407,7 +407,8 @@
 > 2026: S2's 2194 f1611 and 2214 f6190, I4's three and the pairs' ten mended, G1's row moved to the probe's by-design
 > line, and S2's 2381 f371 read and not built; left, by each build's own net and not a refreshed census, 2381 f371, C1,
 > S4 and V2, and F2 by hand. 7a, "S2's last roots ... — built" to "The probe reads a re-made down aerial ... — built".)*
-> *(S4 mended since, 13 Nov 2026: 7a, "A Vanish landing as the second hit of a frame, still listed — built".)*
+> *(S4 mended since, 13 Nov 2026: 7a, "A Vanish landing as the second hit of a frame, still listed — built".)* *(V2
+> mended since, 13 Nov 2026: 7a, "An attacker hurt with no reaction lands from the state he entered — built".)*
 >
 > *And every build since fr1m checked together since (13 Nov 2026; 7a, "Every build since fr1m, checked together: arm
 > e1d — measured"): arm e1d on e1dde7e, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
@@ -461,6 +462,12 @@
 > shows as neither a gone shot nor a bounce; the second-shot block now asks a Vanish of hers still listed, its hitbox
 > out by its own age, beside a fighter frozen as by two hits (`SDS_NO_LISTED_SECOND_ITEM=1`); S4's row mended, 2 fires
 > over every Sheik and Zelda game, 2 answers right to right.*
+>
+> *And a hurt attacker's state since (13 Nov 2026; 7a, "An attacker hurt with no reaction lands from the state he
+> entered — built"): an attacker hurt on the frame with no reaction -- a phantom's half -- lands from the state his
+> input put him in on it, so the victim loop reads him there where his field turned to that state's move, another than
+> the frame before's (`SDS_NO_HURT_IN_PLACE=1`); V2's row mended, 1 fire over every doubles game, 2 answers right to
+> right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21209,7 +21216,9 @@ table's residue, refreshed on e1dde7e — read".)*
     its call or its launch's credit the sign; all four mended, none broken. 7a, "A 0-damage hitbox's landing pushes —
     built".)*
   - **V2, 1**, (c): an attacker hurt on the frame by a half, which leaves his entered state, his Shine, as the one that
-    landed; the melee branch read the frame before's move 1.
+    landed; the melee branch read the frame before's move 1. *(Built since, 13 Nov 2026: a hurt attacker with no
+    reaction is read at the state he entered where his field turned to its move; the row mended, and the laser at f9394
+    with it. 7a, "An attacker hurt with no reaction lands from the state he entered — built".)*
   - **F1, 5**, a push the game did not make, (b): a clank read as a second hit; a clank calls no push. Named in advance
     in 2e "Pushes the stale table did not see", its "Left:". *(Built since, 13 Nov 2026: the second-hit rule refuses a
     push where his record wrote nothing and no hurt fighter beside him has room for his hit; all five mended, none
@@ -22006,7 +22015,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     shield's freeze, no landing — built".)*
   - **S4, 1**: 2687 f3690 stale. *(Mended since, 13 Nov 2026. 7a, "A Vanish landing as the second hit of a frame, still
     listed — built".)*
-  - **V2, 1**: 2009 f9670 fresh.
+  - **V2, 1**: 2009 f9670 fresh. *(Mended since, 13 Nov 2026. 7a, "An attacker hurt with no reaction lands from the
+    state he entered — built".)*
 - *Read beside, not built.*
   - G1's last row, 2127 f3312, a Jigglypuff's move 15 for 18.06, is the one no-factor row of its 169 the grounded half
     did not mend. The probe now reads its victim's freeze as two hits with no share at the table's factor: two hits
@@ -23258,7 +23268,8 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
     shield's freeze, no landing — built".)*
   - **S4, 1**: 2687 f3690 stale. *(Mended since, 13 Nov 2026. 7a, "A Vanish landing as the second hit of a frame, still
     listed — built".)*
-  - **V2, 1**: 2009 f9670 fresh.
+  - **V2, 1**: 2009 f9670 fresh. *(Mended since, 13 Nov 2026. 7a, "An attacker hurt with no reaction lands from the
+    state he entered — built".)*
 - *Record only*: nothing in `src/` or `scripts/` changed.
 
 **Every build since fr1m, checked together: arm e1d — measured** (13 Nov 2026, the merge session's order: "Run the full
@@ -23958,6 +23969,89 @@ residue by family, "the singles (C1, S4, V2)"). Read by the workflow wf_636c9b0e
   landing ten frames on -- the Jigglypuff intangible through f11118 and vulnerable on f11119 by the replay's hurtbox
   state, which is why it landed only then -- and both Vanishes' timers fell one a frame through their landings, no item
   hitlag holding them (the review, `verify/grade-s4/hurtbox.mjs`).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**An attacker hurt with no reaction lands from the state he entered — built** (13 Nov 2026, the merge session's queue:
+the residue by family, "the singles (C1, S4, V2)"). Read by the workflow wf_636c9b0e-c63, the V2 reader and skeptic in
+`.cache/debug/residue-singles/main-2009-f9670/` (`skeptic/`); built, traced and netted in `.cache/debug/singles-build/`
+(`tree-v2/`, `v2/`, `net-V2/`); verified by the workflow wf_c257fa1e-d50 (`verify/grade-v2/`, the reviewer's in the
+workflow's journal).
+- *What the game does* (doldecomp/melee 2f8eab8, read for the singles' V2 and held by its skeptic: ft/fighter.c,
+  pl/plstale.c, ft/ft_0763.c). Every way a fighter's state can change in a frame before his collisions -- Anim (priority
+  1), input (`procInput`, 3), Update and Map -- runs before the attack collisions (13), which push a landing off his
+  attack id and instance (`x2068`, `x206C`), and those before `Fighter_procCollResolve` (14, in ft/fighter.c), where a
+  hit's reaction moves him into its damage state (its `kb_applied` branch; the review corrected the file, ft/ftcoll.c
+  holding only the phantom's `ftColl_8007BE3C`). So a fighter hurt on a frame whose reaction moves him to no damage
+  state -- a phantom's half -- lands from the state he stood in at the collisions, the frame's own, not the frame
+  before's. The table reads a hurt attacker at the frame before, as it must for a knocked one: his posts show only the
+  damage state. *The skeptic's narrowing:* his own `deal_dmg_cb` can still move him on after the push in the same
+  procCollResolve -- a Rollout's SpecialNHit (`ftPr_SpecialS_8013D764`), a Green Missile's SpecialAirSEnd
+  (`ftLg_SpecialS_OnGiveDamage`), a Skull Bash's (`ftPk_SpecialS_ZeroVelocity`) -- each of the same move id as the state
+  before it; and, the build's review found by code search, Kirby's copy of the Rollout (`fn_80100E0C`) and a Link's or
+  Young Link's down aerial re-entered as it bounces (`lwOnHit`), the same; and a Kirby losing his copy on a hit
+  (`ftKb_SpecialN_800F5C34`), to a move-1 state. What the build relies on is the outcome: a change after the push goes
+  to a damage state or a move-1 state, which it refuses; to another move's state, so that the field no longer equals the
+  frame's move; or within the same move, which the guard below leaves to the frame before.
+- *The row*: main walk 2009 (label 20250422T203031) f9670, a Fox's Shine on a Falco, 4.90 = 5 x 0.98, where the table
+  had 1.00. Its root: at f7883 the Falco's Shine started and tipped the Fox, crouching in SquatWait, freezing him 4 with
+  no damage; at f7887, the tip's freeze later, its half landed, 3.96 (8 at 0.99, halved), writing no launch, his state
+  standing and his `lastHitBy` turning to 6 (a grounded half), and on the same frame, out of his freeze, he shined: 360,
+  counter 1, a new instance (2961) the record names on the Falco, who took 5.00 and was launched; his field turned 18 to
+  21, his freeze 4 afresh. The game pushed (21, 2961). The table read f7886's SquatWait, move 1, and pushed nothing, so
+  in the game's queue at f9670 the 21 is eighth newest, 0.02, and in the table's absent. A second hit shows it: his
+  laser at f9394, 3 x 0.95 = 2.85, where the table had 0.93 (the skeptic; the probe does not grade a Fox's laser, which
+  freezes nobody).
+- *Built*: stale-hurt-in-place (`SDS_NO_HURT_IN_PLACE=1` turns it off), in the victim loop's melee branch: an attacker
+  hurt on the frame but not knocked -- no damage state entered (75-91), not sung -- nor rebounding nor releasing a
+  throw, his state on the frame no damage state, whose field turned on the frame to the move of his state on the frame,
+  a move other than 1 and other than his state's of the frame before, is read at the frame's state (`inPlace`,
+  `hereNow`); and a Nana's frame by the same test (`nanaHere`). And not where an item of his of that move, made by him
+  (by her, for a Nana), is listed on the frame or the frame before: an item's landing turns its owner's field to its own
+  move id (`ftColl_8007646C`), and its pair is the one it was made with -- main walk 294 f9156, a Falco's laser turning
+  his field 15 to 18 as he was hurt into Landing, refused there by move 1 alone, is the near miss (the review; free on
+  the data, the one fire passing it). Not knocked, sung or rebounding, which the state tests refuse anyway, and not
+  releasing a throw, whose push runs in his Anim, before input. The field's turn to a move the frame before did not have
+  is the skeptic's guard: it leaves every deal_dmg_cb change above to the frame before, its move the same. The read's
+  launch test (no launch written, the game's own sign of no knockback) is not built: the state test alone separated
+  every record-named landing over the native records (the reader), and the launch test is private to the resolver.
+- *Netted* (`.cache/debug/singles-build/`, on df94895): a prefilter over every four-player game, 5,362 main and 297
+  second-set (`v2/prefilter.mjs`, `v2/pre-*.txt`) -- a fighter or a Nana hurt on the frame, in no damage state on it,
+  his field and his state both changed on it, a superset of the frames the build reads -- found four frames, in four
+  games, none in the second set: this row's f7887, walk 294 f9156, walk 1624 f-3 and walk 2701 f8378 (a field turning to
+  1, which the build refuses); traced off against on over those four games (`v2/tr.txt`), the build fires on f7887
+  alone: one table moved, and the booking on the Falco at f7887 move 1 to 21, wrong to right by the record; the other
+  three refused, each by the frame's move alone (294 f9156's Landing and 1624 f-3's state 15, move 1; 2701 f8378's field
+  turned to 1), so of the build's guards only that one is exercised by the data. The grader's own scan, emulating the
+  sims' moves over every four-player game of both sets (`verify/grade-v2/scan.mjs`), found the one frame and none the
+  prefilter misses. Re-scored off against on (`net-V2/rs/`): against the native record 2 moved, f9394 (the laser,
+  flinchless; the item rule to exact damage) and f9670 (move timing to exact damage), right to right with the same
+  player. The probe, 102 hits, mends the row (too fresh to one hit at the table's factor) and moves nothing else. The
+  entries and KOs: 205 scored punish and 205 combo entries, 203 of each right both ways, and 15 KOs, unchanged
+  (`net-V2/net/`) -- the booking's change reaches no entry, the landing reader reading his field's turn first. V2's row
+  mended.
+- *Verified*: the workflow wf_c257fa1e-d50, a grader and an adversarial reviewer. The grader (`verify/grade-v2/`): the
+  push at f7887 the game's (21, 2961) -- the Fox in SquatWait on f7886 and his Shine's 360 at counter 1 on f7887 under
+  the new instance, which lands nothing else through f7895, his field turning 18 to 21 and his freeze 1 to 4, the Falco
+  carrying 2961 -- and of the 14 later hits the record credits to the Fox through his stock, the two whose factor
+  differs fit the build alone (the f9394 laser, 3 x 0.95, and the f9670 Shine, 5 x 0.98); the other 12 alike either way,
+  10 fitting and 2 fitting neither (a down aerial's landing hit with no window, a reflected Falco laser); and the
+  prefilter a true superset of the frames the build can fire on, its own emulated scan over every four-player game of
+  both sets finding the one frame. The reviewer: nothing unsound -- the proc order, the push and field writers and the
+  knockback branch read in the decomp, the switch restoring the old code exactly, nanaHere touching only the branches it
+  should; its points taken: the file (`Fighter_procCollResolve` is ft/fighter.c's), the reading reworded around the
+  outcome the code relies on, the deal_dmg_cb list widened, the item of the same move guarded (above), the redundant
+  exclusions named as such and the release's kept with its reason, the trace note marking a frame read in place, and
+  three sibling readers that keep the frame before for a hurt attacker recorded below. Re-traced over the four candidate
+  games after the fixes (`v2/tr2.txt`): the same fire, the same queue and booking.
+- *Not built, read beside*: a knocked attacker who entered a new attack on the frame he was hit, its hitbox landing that
+  frame: his post shows only the damage state, so the frame before is wrong there and the record names an instance on
+  neither post; the read's scans asked the record's instance to be the frame's or the frame before's, and so cannot see
+  one (the reader). Not measured. And three readers beside the victim loop keep the frame before for any hurt attacker
+  (the review): the phantom branch's tipper (`tipKnocked`, which counts any damage as a knock, where `ftColl_8007BE3C`
+  pushes the half at the top of the victim's procCollResolve with the tipper's state of the frame), `twoHitBeside` (the
+  frame before one frame on), and the bomb release; the prefilter does not bound the first, which needs no field turn --
+  read, not built, not measured.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

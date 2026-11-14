@@ -1638,6 +1638,11 @@ const zeroDamageLanding = () => process.env.SDS_NO_ZERO_DAMAGE_LANDING !== "1";
 // own hit lands, read as knocked, his swing of the frame before pushed (knockedNow, in landHits).
 const staleSungAttacker = () => process.env.SDS_NO_STALE_SUNG_ATTACKER !== "1";
 const DAMAGE_SONG = 297;
+// stale-hurt-in-place (13 Nov 2026; OUTSTANDING.md 7a, "An attacker hurt with no reaction lands from the state he
+// entered -- built"; SDS_NO_HURT_IN_PLACE=1 turns it off): an attacker hurt on the frame but not knocked, whose field
+// turned on it to the move of a state he entered on it, read at that state rather than the frame before's (inPlace, in
+// landHits).
+const hurtInPlace = () => process.env.SDS_NO_HURT_IN_PLACE !== "1";
 // Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
 // free victim of a 0 box's launch (zeroLandings' second signal). *(Wider than that gloss (the merge session's review of
 // 43d6901, R5): its 266-304 takes BarrelWait, Bury, BuryWait and BuryJump (293-296) and DamageBind (300) too, and its
@@ -3638,7 +3643,40 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // 80 native-record hits more, losing none (7a, "The stale table's misreadings the entries met, built: T1-T6").
           const reboundNow =
             reboundSwingPush() && !!attackerNow && !!attackerBefore && REBOUND_STATES.includes(attackerNow.actionStateId) && !REBOUND_STATES.includes(attackerBefore.actionStateId);
-          let at = holderShared ? null : game.sims.get(`players${attacker}`)?.byFrame.get(throwRelease || hitNow || reboundNow ? j - 1 : j);
+          // stale-hurt-in-place: a hurt attacker is read at the frame before because a hit's reaction moves him into
+          // its damage state in his own Fighter_procCollResolve (priority 14, its kb_applied branch), after the attack
+          // collisions (13) that push his landing off his x2068 and x206C; and every way his state can change earlier
+          // in the frame -- input (procInput, 3) among them -- runs before those collisions (Fighter_Create's
+          // priorities, ft/fighter.c; doldecomp 2f8eab8, read for the singles' V2 and its review). So where his
+          // reaction moves him to no damage state, the state he stood in at the collisions is the frame's own, and a
+          // state he entered on the frame landed under its own move and instance. What the code relies on is the
+          // outcome, not a branch: a state change after the push goes to a damage state or a move-1 state (Wait, Fall,
+          // Rebound; a Kirby losing his copy on a hit, ftKb_SpecialN_800F5C34, too), which inPlace refuses; or to a
+          // state of another move, so the field no longer equals the frame's move and the frame is refused; or within
+          // the same move -- his own deal_dmg_cb, among them a Rollout's SpecialNHit and Kirby's copy of it, a Green
+          // Missile's SpecialAirSEnd, a Skull Bash's, a Link's down aerial re-entered as it bounces -- which the guard
+          // that the frame's move differ from the frame before's leaves to the frame before (the read's skeptic,
+          // wf_636c9b0e-c63; the build's review, wf_c257fa1e-d50, by code search). And an item of his of the move turns
+          // his field too (ftColl_8007646C, the item's own move id): where one of that move is listed, made by him, on
+          // the frame or the frame before, the frame before is read as it was -- main walk 294 f9156, a Falco's laser
+          // turning his field 15 to 18 as he was hurt into Landing, move 1, refused anyway, is the near miss (the
+          // review). Not knocked, sung or rebounding, which those tests refuse anyway, and not releasing a throw, whose
+          // push runs in his Anim (priority 1) before input. Main walk 2009 f7887: a Falco's Shine had tipped a
+          // crouching Fox at f7883, and as the half landed on him, 3.96 with no launch, his freeze ran out and he
+          // shined -- 360, a new instance the record names on the Falco, his field turning 18 to 21; read at SquatWait,
+          // move 1, nothing was pushed, and his Shine at f9670 read 1.00 where the game's was 0.98, his laser at f9394
+          // 0.93 where it was 0.95.
+          const inPlace = (now, was, sim, byNana) => {
+            if (!hurtInPlace() || !now || !was || !sim || inRange(now.actionStateId, DAMAGE_STATES)) return false;
+            const here = sim.get(j);
+            if (!here || here.moveId === 1 || now.lastAttackLanded === was.lastAttackLanded || now.lastAttackLanded !== here.moveId || here.moveId === sim.get(j - 1)?.moveId) return false;
+            return ![...(prev.items ?? []), ...(frame.items ?? [])].some((item) => {
+              const spawn = item?.owner === attacker ? game.spawns.get(item.spawnId) : null;
+              return !!spawn && spawn.moveId === here.moveId && !!spawn.nana === byNana;
+            });
+          };
+          const hereNow = hitNow && !knockedNow && !throwRelease && !reboundNow && inPlace(attackerNow, attackerBefore, game.sims.get(`players${attacker}`)?.byFrame, false);
+          let at = holderShared ? null : game.sims.get(`players${attacker}`)?.byFrame.get((throwRelease || hitNow || reboundNow) && !hereNow ? j - 1 : j);
           // A Nana's release (T1, above) is hers, off her own state on the frame before.
           if (nanaThrew) at = game.sims.get(`followers${attacker}`)?.byFrame.get(j - 1) ?? at;
           // Or Nana's: her own hit, she frozen afresh and unhurt and Popo not, on this frame; or, Popo in no attack, the
@@ -3652,6 +3690,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const nanaOwnFreeze = !!nanaNow && !inRange(nanaNow.actionStateId, GUARD) && !inRange(nanaNow.actionStateId, DAMAGE_STATES) && !REBOUND_STATES.includes(nanaNow.actionStateId);
           const nanaHit =
             !!nanaNow && !!nanaBefore && (hitDamage(nanaNow, nanaBefore) > 0 || (stalePushes() && inRange(nanaNow.actionStateId, DAMAGE_STATES) && !inRange(nanaBefore.actionStateId, DAMAGE_STATES)));
+          // Hers as his: a Nana hurt with no reaction, read at the state she entered on the frame where her field
+          // turned to it.
+          const nanaHere = nanaHit && inPlace(nanaNow, nanaBefore, nana, true);
           // popo-no-landing (popoLandedNothing; SDS_NO_POPO_NO_LANDING=1 turns it off; the residue's one-offs, 10 Nov
           // 2026): Popo in an attack that shows no landing --
           // not frozen afresh nor hurt, his field and count standing, and either not frozen at all or, his freeze a
@@ -3705,10 +3746,11 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const hers = nana.get(j);
             if (hers && hers.moveId !== 1) at = hers;
           } else if (nana && (!at || at.moveId === 1) && !nanaHolderShared) {
-            const hers = nana.get(nanaHit ? j - 1 : j);
+            // (Popo read in place, hereNow, stands aside from this, where his frame before's move 1 would have let hers in.)
+            const hers = nana.get(nanaHit && !nanaHere ? j - 1 : j);
             if (hers && hers.moveId !== 1) at = hers;
           } else if (popoNoLanding && !nanaHolderShared) {
-            const hers = nana.get(nanaHit ? j - 1 : j);
+            const hers = nana.get(nanaHit && !nanaHere ? j - 1 : j);
             if (hers && hers.moveId !== 1) at = hers;
           }
           if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance });
@@ -3723,7 +3765,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               secondNote("beside his melee hit", { moveId: at.moveId, key: at.instance }, second, made, call);
             }
           }
-          note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}` : "melee, no state");
+          note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}${hereNow || nanaHere ? " (read in place, at the frame's state)" : ""}` : "melee, no state");
         }
       }
       book();
