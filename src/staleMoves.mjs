@@ -1857,15 +1857,47 @@ const restartAnimLength = () => process.env.SDS_NO_RESTART_ANIM_LENGTH !== "1";
 // (ft/ft_0892.c, ft/ft_0881.c; the skeptics).
 const RESTART_ANIM_ENDS_MORE = { "Dr. Mario": [343, 344], Pikachu: [342], Pichu: [341, 342], Samus: [349, 350, 351], Ness: [356, 357], Yoshi: [364, 365], Roy: [369] };
 const restartAnimMore = () => process.env.SDS_NO_RESTART_ANIM_MORE !== "1";
+// restart-anim-own (13 Nov 2026; OUTSTANDING.md 7a, "The restart's exit through a state's own function -- built";
+// SDS_NO_RESTART_ANIM_OWN=1 turns it off): windowless entry states whose own Anim, a function no listed state runs,
+// ends into Wait or Fall as the listed ones do -- found by the W1-C1 sweep (.cache/debug/pairs-followup/w1c1/sweep/)
+// and each put to a skeptic of its own (the workflow wf_3d98560f-70e, .cache/debug/pairs-followup/kind2/), read off
+// doldecomp 2f8eab8: a Mewtwo's 359 and 360 (Disable, ftMt_SpecialLw_Anim and ftMt_SpecialAirLw_Anim, the Disable item
+// destroyed and then Wait or Fall; ftMt_SpecialLw_Enter and its aerial twin ungated), a Mr. Game & Watch's 375 (Oil
+// Panic, ftGw_SpecialLw_Anim into Wait; its loop from frame 38 back to 4 while B is held stays on move 21 and renews
+// nothing, kept out by the 49), the Ice Climbers' 357 (Blizzard, ftPp_SpecialLw_Anim into Wait, run by Popo's and
+// Nana's tables alike, ftData_SpecialLw giving ftPp_SpecialLw_Enter for both, the table keying both slots "Ice
+// Climbers"), and a Link's and a Young Link's 350 and 353 (the boomerang throw, ftLk_SpecialS1_Anim into Wait and
+// ftLk_SpecialAirS1_Anim into Fall, re-entered by ftLk_SpecialS_Enter and ftLk_SpecialAirS_Enter only where no
+// boomerang is out, u.lk.used_boomerang; the boomerang takes its thrower's instance once, at counter 5, so a restart
+// reaches the next boomerang alone). Each length, slippi-js's, checked against every run in every four-player game of
+// both collections, the older games through graftRecord, no run past it: Mewtwo's 39 and 39 (29 runs and 11, one of 360
+// reaching it), Mr. Game & Watch's 49 (3 runs), the Ice Climbers' 79 (212 runs, 168 reaching it), the Links' 45 (Link's
+// 350 334 runs and 353 258, Young Link's 240 and 131; the disc's figatrees 46 frames, one more than slippi-js's for
+// every Link state, the restart's 45 the last counter seen, the build's review, verify/review/figa.txt). Seen
+// restarting: the Ice Climbers' 357 once, a Nana's, older main walk 2947 (label 20210223T013526) f9485, 79 to 1, her
+// sidecar's record turning 3678 to 3711, the puffs of her second run carrying the new instance -- inert there, no puff
+// of her first run having landed; the others never, listed off the decomp and the length check alone. Not listed, by
+// the skeptics: a Peach's 365 and 367 (the Toad's instance lands nothing, the spore made in 366 and 368), the Ice
+// Climbers' 358 (no run of its 8 reaches its 79, nor was its figatree read, where Pichu's lengths were read off the
+// disc), a Mr. Game & Watch's 376 (its end reaches Wait only with the bucket full, after which down-B enters 377) --
+// and his 378 listed beside 375 though its windows give it the 49 already, those windows slippi-js's and not the
+// disc's, which makes no hitbox in its subaction (the build's review), so that the renewal stands if they go; and the
+// Links' 352 and 355 (no boomerang or hitbox made in them).
+const RESTART_ANIM_ENDS_OWN = { Mewtwo: [359, 360], "Mr. Game & Watch": [375, 378], "Ice Climbers": [357], Link: [350, 353], "Young Link": [350, 353] };
+const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
   if (breathInstance() && characterName === "Bowser" && moveId === 18) return false;
   if (RENEWING_COMMON_MOVES.has(moveId) || RENEWING_MOVES[characterName]?.includes(moveId)) return true;
   const loops = state < 341 ? moveData.loopStates?.common : moveData.loopStates?.characters?.[characterName];
   if (loops?.includes(state)) return false;
   let total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveHitFrameWindows(characterName, state)[0]?.totalFrames;
-  // Each list under its own switch: restart-anim-length's alone does not turn restart-anim-more off (the follow-up's
-  // review, wf_a11bb9c4-6ad, which found it nested so, as I6-R1 had found the turnip's release).
-  const listed = (restartAnimLength() && RESTART_ANIM_ENDS[characterName]?.includes(state)) || (restartAnimMore() && RESTART_ANIM_ENDS_MORE[characterName]?.includes(state));
+  // Each list under its own switch: restart-anim-length's alone turns neither restart-anim-more nor restart-anim-own
+  // off (the follow-up's review, wf_a11bb9c4-6ad, which found the second nested so, as I6-R1 had found the turnip's
+  // release).
+  const listed =
+    (restartAnimLength() && RESTART_ANIM_ENDS[characterName]?.includes(state)) ||
+    (restartAnimMore() && RESTART_ANIM_ENDS_MORE[characterName]?.includes(state)) ||
+    (restartAnimOwn() && RESTART_ANIM_ENDS_OWN[characterName]?.includes(state));
   if (total == null && listed) total = getMoveAnimationLength(characterName, state) ?? undefined;
   return total != null && Math.round(prevCounter) >= total;
 }
