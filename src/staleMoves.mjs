@@ -163,6 +163,38 @@ const CARGO_THROWING = [361, 368];
 // ftMs_SpecialS_80137A68, which Fighter_ChangeMotionState runs -- ft_800892A0, a new attack instance
 // (ftmarsspecials.c) -- though the move id stays 19.
 const DANCING_BLADE_SWINGS = new Set([350, 351, 352, 353, 354, 355, 356, 357, 359, 360, 361, 362, 363, 364, 365, 366]);
+// blade-air-ground (14 Nov 2026; OUTSTANDING.md 7a, "Dancing Blade's air-ground switches renew nothing -- built";
+// SDS_NO_BLADE_AIR_GROUND=1 turns it off): a swing's change between the ground and the air is no new swing. Read off
+// doldecomp/melee 2f8eab8, in code (ftmarsspecials.c; Marth's motion-state enum in ftMars/forward.h, S1 349 to S4Lw
+// 357 and AirS1 358 to AirS4Lw 366, Roy's table running the same ftMs_ callbacks): ftMs_SpecialS_80137940 and
+// 801379D0 (the second swing), 80137CBC and 80137D60 (the third) and 80137FF8 and 8013809C (the fourth) change a swing
+// into the same swing on the other side -- S2Hi to AirS2Hi and back, and so on, nine states apart -- with
+// transition_flags and the animation's frame, and set no x21EC, so Fighter_ChangeMotionState's ft_800890D0, the move
+// id 19 on both, renews no stale instance (x206C), and x21EC, run and cleared by every Fighter_ChangeMotionState, is
+// null at a switch; only the swing entries, 80137A9C, 80137E0C and 80138148, set x21EC to ftMs_SpecialS_80137A68's
+// pair, each entering the next swing, never the same one. One frame can run an entry (procInput) and then a switch
+// (the Coll), but that change is 4-8 or 10-14 states, never 9, and renews as an entry should, so a change between two
+// swing states nine apart can only be a switch (this build's review, wf_152153a4-84c). ft_800895E0 renews no x2088
+// on a switch either, the state's flags' low byte 0x12 on every one of 349-366, so here the record turns exactly where
+// the x21EC pair runs, and its standing on a switch witnesses no x206C renewal. A grounded swing's Coll switches only
+// where ft_800827A0's ground collision, which stops at a ledge, finds no floor (read in part). Measured over every
+// four-player game with a Marth or a Roy, 2,460, two of them (main walks 282 and 4563) with no frames and no sidecar,
+// the other 2,458 the record native or a sidecar grafted (.cache/debug/blade-build/census.mjs, census/agg.txt): 1,652
+// changes into a swing state from anything else, the record's instanceId turning on every one, and 155 switches, every
+// one from the air to the ground (a Marth's 147, a Roy's 8), the counter running on by one and the record standing on
+// every one -- the cross-state read's 1,652 and 155; the ground-to-air half (80137940, 80137CBC, 80137FF8) excluded on
+// the decomp's reading alone, never met. Traced off against on (tr/): those 155 no longer renewed, one table moved,
+// main walk 1885, where the swing landed before its switch at f582 and after it, at f597, and the table had pushed a
+// second 19 for it; no answer changed over the three sets (run-measure.sh). No hit's damage tells the two tables
+// apart, so this stands on the decomp's reading and on the record's standing. At 1885 f597 the hit's 5, made at 357's
+// frame 36 after the swing's push at f577, is staled by the queue as it then stands, the frame's 0.83, in both;
+// factor(..., { beforeOwnAttack }), the table before that push, now reads 0.91, which fits nothing -- that reading's
+// own limit for a hitbox made after its instance's first push (madeFactor reads it for the climbers alone), which
+// the false renewal had hidden there; no answer reads it at f597. Not built (latent, never met): a switch from X at its
+// own last counter, which only a freeze could make, would still renew by cross-anim-end (renewsAcross).
+const bladeAirGround = () => process.env.SDS_NO_BLADE_AIR_GROUND !== "1";
+const bladeSwitch = (prevState, state) =>
+  bladeAirGround() && DANCING_BLADE_SWINGS.has(prevState) && DANCING_BLADE_SWINGS.has(state) && Math.abs(state - prevState) === 9;
 // A projectile beside the victim the frame before; one that vanished on the
 // hit (a laser, a needle) can have been a frame's flight further off.
 const PROJECTILE_RADIUS = 25;
@@ -2312,7 +2344,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         const changed = state !== sim.state;
         const restarted = !changed && counter + 0.5 < sim.counter && renewsOnRestart(name, state, moveId, sim.counter);
         if (changed || restarted) {
-          const swing = stalePushes() && changed && (name === "Marth" || name === "Roy") && DANCING_BLADE_SWINGS.has(state);
+          // blade-air-ground (above): a swing's switch between the ground and the air renews nothing.
+          const swing = stalePushes() && changed && (name === "Marth" || name === "Roy") && DANCING_BLADE_SWINGS.has(state) && !bladeSwitch(sim.state, state);
           // cross-anim-end (above): a change between two states of one move where the first's animation ended.
           const across = changed && moveId !== 1 && moveId === sim.moveId && renewsAcross(name, sim.state, sim.counter);
           // turn-renewal (above): a Rollout's or an Egg Roll's turn, the x21EC pair run as the change is made.
