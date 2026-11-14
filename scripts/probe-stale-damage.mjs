@@ -18,7 +18,10 @@
 // Fighter_ChangeMotionState passes each new state's move id to ft_800890D0,
 // which starts a new instance only when the move id differs or is 1; a few
 // moves start one again without changing state (ft_800892A0: jabs, rapid jab,
-// down tilt, and every shot of Fox's and Falco's Blaster, among others).
+// down tilt, and every shot of Fox's and Falco's Blaster, among others) *(the
+// jabs a Pikachu's and a Pichu's jab 1 alone, and the down tilt not a Mr. Game &
+// Watch's own 345, read since, 14 Nov 2026: src/staleMoves.mjs, gw-down-tilt; this
+// probe keys restarts off its own rule, below, and is unchanged by it)*.
 // Slippi's instance id is the stats system's (ft_800895E0), which can change
 // between two states of one move — a Shine's start and its loop. So this
 // simulates the staling instance from the replay's state changes: a new one
