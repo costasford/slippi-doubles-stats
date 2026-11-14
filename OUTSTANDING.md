@@ -408,7 +408,8 @@
 > line, and S2's 2381 f371 read and not built; left, by each build's own net and not a refreshed census, 2381 f371, C1,
 > S4 and V2, and F2 by hand. 7a, "S2's last roots ... — built" to "The probe reads a re-made down aerial ... — built".)*
 > *(S4 mended since, 13 Nov 2026: 7a, "A Vanish landing as the second hit of a frame, still listed — built".)* *(V2
-> mended since, 13 Nov 2026: 7a, "An attacker hurt with no reaction lands from the state he entered — built".)*
+> mended since, 13 Nov 2026: 7a, "An attacker hurt with no reaction lands from the state he entered — built".)* *(C1
+> mended since, 13 Nov 2026: 7a, "Both climbers' landings on one frame pushed — built".)*
 >
 > *And every build since fr1m checked together since (13 Nov 2026; 7a, "Every build since fr1m, checked together: arm
 > e1d — measured"): arm e1d on e1dde7e, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
@@ -468,6 +469,11 @@
 > input put him in on it, so the victim loop reads him there where his field turned to that state's move, another than
 > the frame before's (`SDS_NO_HURT_IN_PLACE=1`); V2's row mended, 1 fire over every doubles game, 2 answers right to
 > right.*
+>
+> *And both climbers' landings since (13 Nov 2026; 7a, "Both climbers' landings on one frame pushed — built"): where
+> Popo's own landing shows -- his fresh freeze, his call, or his throw's release -- and Nana's call shows beside it on
+> one frame, her pair is pushed after his, as the game pushes both into the one queue (`SDS_NO_CLIMBERS_BOTH=1`); C1's
+> row mended, 29 fires over every Ice Climbers game, 18 answers right to right; the read's "replace" not built.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -9363,17 +9369,20 @@ wrong or open. `SDS_NO_CLIMBER_INSTANCES=1`, `SDS_NO_HIDDEN_PUFF=1` and `SDS_NO_
 
 **Not read.** Both climbers landing on one frame push once here where the game pushes twice, and Nana's fresh freeze is
 a proxy for which of them landed: 20220327T005428 f6787's 1.84 = 2 × 0.92 and 20210225T145012 f5218's 8.46 = 9 × 0.94
-say one push where it makes two, and f6787 is one of the six that left exact damage. ~~Nana's throw releases,~~ *(her
-release is read off her own throw since T1 where she alone of the two climbers was in one, narrowed by
-throw-not-let-go, 10 Nov 2026, 7a "The stale table's misreadings the entries met, built: T1-T6"; and her own fresh,
-unhurt freeze stands for a landing since nana-own-freeze, the same day, 7a "The residue's one-offs read: six readings
-of the table built"; noted at the merge's review of the one-offs)* phantoms and
-second hits are still read off Popo; a puff made while both climbers are in their Blizzard is booked to Popo — which
-climber's counter made it, 16 + 5n, the puffs' analogue of a block's 7, is not read; a Nana's own hit on someone's
-shield, beside a hit of Popo's that does not freeze him, still swaps his push for hers, the limit `connectedThisFrame`
-has (the review's note); the hidden puff reads the factor before its climber's own attack by Popo's instance, as the
-copy did; a frozen or slowed Blizzard would shift its puffs' frames, whether the spawn runs in hitlag not read; and a
-held victim takes a puff's half, 1.00, which the rule leaves alone.
+say one push where it makes two, and f6787 is one of the six that left exact damage. *(The first clause built since, 13
+Nov 2026, where Popo's own landing shows beside hers: 7a, "Both climbers' landings on one frame pushed — built". The two
+examples are the opposite case, not that shape (the singles' C1 reader): in neither walk 3072 f6787 nor walk 2966 f5218
+do both climbers' calls show on one frame; their same-move landings fall on separate frames, the table pushing both
+where the later hit says the game queued one -- not read.)* ~~Nana's throw releases,~~ *(her release is read off her own
+throw since T1 where she alone of the two climbers was in one, narrowed by throw-not-let-go, 10 Nov 2026, 7a "The stale
+table's misreadings the entries met, built: T1-T6"; and her own fresh, unhurt freeze stands for a landing since
+nana-own-freeze, the same day, 7a "The residue's one-offs read: six readings of the table built"; noted at the merge's
+review of the one-offs)* phantoms and second hits are still read off Popo; a puff made while both climbers are in their
+Blizzard is booked to Popo — which climber's counter made it, 16 + 5n, the puffs' analogue of a block's 7, is not read;
+a Nana's own hit on someone's shield, beside a hit of Popo's that does not freeze him, still swaps his push for hers,
+the limit `connectedThisFrame` has (the review's note); the hidden puff reads the factor before its climber's own attack
+by Popo's instance, as the copy did; a frozen or slowed Blizzard would shift its puffs' frames, whether the spawn runs
+in hitlag not read; and a held victim takes a puff's half, 1.00, which the rule leaves alone.
 
 ### A fighter hit mid-attack had their hitbox out for that frame's collisions — shipped
 
@@ -21276,7 +21285,9 @@ table's residue, refreshed on e1dde7e — read".)*
       in", built for the bombs). *(Built since, 13 Nov 2026, for a turnip, with a guard for one knocked loose as a
       Peach's pull runs out; both rows mended. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
   - **C1, 1**, Ice Climbers, (b): Popo's pummel and Nana's jab on one frame, both pushed, the second-hit rule skipping a
-    player already pushed (2e "Nana's own attack instance...", "Not read").
+    player already pushed (2e "Nana's own attack instance...", "Not read"). *(Built since, 13 Nov 2026: Nana's pair
+    pushed after Popo's where both landings show; the row mended. 7a, "Both climbers' landings on one frame pushed —
+    built".)*
   - **A wrong move: none.** The census's three move changes read as other mechanisms.
 - *The probe's own reading, not the table's, 132 rows in 6 families* (every one no factor; in each the table's factor,
   or its before-own-attack cut, gives the damage once the right figure is used):
@@ -22010,7 +22021,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     last frame is a new instance — built".)*
   - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
     id 1, which the game refuses to push. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
-  - **C1, 1**: s276 f4070 fresh.
+  - **C1, 1**: s276 f4070 fresh. *(Mended since, 13 Nov 2026. 7a, "Both climbers' landings on one frame pushed —
+    built".)*
   - **F2, 1**: 596 f7763 (by hand, an older game) fresh. *(Mended since, 13 Nov 2026. 7a, "A Counter's catch is a
     shield's freeze, no landing — built".)*
   - **S4, 1**: 2687 f3690 stale. *(Mended since, 13 Nov 2026. 7a, "A Vanish landing as the second hit of a frame, still
@@ -23263,7 +23275,8 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
     last frame is a new instance — built".)*
   - **G1, 1**: 2127 f3312 two hits unread. *(By design since, 13 Nov 2026: the hit beside it a thrown turnip's, attack
     id 1, which the game refuses to push. 7a, "A turnip knocked from the hand carries the holder's move — built".)*
-  - **C1, 1**: s276 f4070 fresh.
+  - **C1, 1**: s276 f4070 fresh. *(Mended since, 13 Nov 2026. 7a, "Both climbers' landings on one frame pushed —
+    built".)*
   - **F2, 1**: 596 f7763 (by hand, an older game) fresh. *(Mended since, 13 Nov 2026. 7a, "A Counter's catch is a
     shield's freeze, no landing — built".)*
   - **S4, 1**: 2687 f3690 stale. *(Mended since, 13 Nov 2026. 7a, "A Vanish landing as the second hit of a frame, still
@@ -24052,6 +24065,116 @@ workflow's journal).
   pushes the half at the top of the victim's procCollResolve with the tipper's state of the frame), `twoHitBeside` (the
   frame before one frame on), and the bomb release; the prefilter does not bound the first, which needs no field turn --
   read, not built, not measured.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**Both climbers' landings on one frame pushed — built** (13 Nov 2026, the merge session's queue: the residue by family,
+"the singles (C1, S4, V2)"; and its word on the read's "replace": "it removes a push the table makes today, so it needs
+its own reading in the game's code ... Net it apart from climbers-both, each switch alone"). Read by the workflow
+wf_636c9b0e-c63, the C1 reader and skeptic in `.cache/debug/residue-singles/s276-f4070/` (`skeptic/`); built, traced and
+netted in `.cache/debug/singles-build/` (`tree-c1/`, `c1/`, `net-C1/`, `net-C1r/`); verified by the workflow
+wf_74ae36ed-e7b (`verify/grade-c1/`, `verify/review-c1/`).
+- *What the game does* (doldecomp/melee 2f8eab8, read for the singles' C1 and held by its skeptic: pl/plstale.c,
+  ft/ftcoll.c, ft/ft_0763.c, ft/fighter.c). Popo and Nana each keep their own attack id and instance (`x2068`, `x206C`);
+  every landing of a fighter's hitbox pushes that fighter's own pair into the one queue their player index keeps
+  (`plStale_UpdateStaleMovesFromFighter`), and `ftColl_800763C0`, which no other landing writes (a reset zeroes them,
+  `Fighter_UnkInitReset_80067C98`), sets her field and count beside it. So where both land on one frame the game pushes
+  both, Popo's first: each fighter's `Fighter_procAttackColl` (proc link 13) runs `ftColl_80078C70` as the attacker, in
+  the proc list's order, which `HSD_GObjProc_QueueProc` keeps as the fighters were made, Popo before Nana
+  (`Player_80031AD0`; `GObj_Create` appending among equal priority; pl/player.c, baselib/gobjplink.c and
+  baselib/gobjproc.c, the review). A throw's release pushes in its thrower's Anim, ahead of every collision
+  (`Fighter_procAnim`; 2e, "A throw's own hitbox, and its release, on the frame its thrower is hit"). The table's victim
+  loop takes one climber's row -- Nana's where Popo did not freeze afresh and she did, where his row is in no move, or
+  where popo-no-landing reads the hit hers -- and the second-hit rule reads the players slot alone and passes over a
+  player already pushed (`pushes.some((p) => p.player === a)`), so the second climber's landing went unpushed.
+- *The row*: second-set walk 276 (label 20261022T193936) f4070, Popo's jab (44, move 2) on P3, 1.86 = 2 x 0.93, where
+  the table had 1.00. Its root, f3945: Popo, holding P1, landed his second pummel (217, counter 12, 3 x 0.91 = 2.73) and
+  Nana her jab (44, counter 4) on the held P1, 2 x 1.00 halved, 1.00; P1 took 3.73 and froze 3, the larger whole damage
+  2's, and both climbers froze 3, unhurt, her field turning 0 to 2 and her count 0 to 1; the record names her jab's
+  instance (1658; his pummel's 1656). The table pushed the pummel alone (key 1541). The order is pinned by the data: his
+  jab at f4070 needs her jab pushed after the pummel (0.93; the other order gives 0.94), and her own jab at f4076, 1.70
+  = 2 x 0.85, needs both jabs queued (the table had 0.91).
+- *Built*: climbers-both (`SDS_NO_CLIMBERS_BOTH=1` turns it off), at the end of `landHits`, after the second-shot block:
+  where the frame's pushes hold Popo's own pair (his collision state's -- the frame's, or the frame before's where he
+  was hurt, knocked into a damage state or sung asleep on it, as the victim loop reads him) and not Nana's, her own call
+  shows a landing of her collision state's move (`callShows`), and his own landing shows too -- his fresh freeze,
+  unhurt, his own call, or a fighter let go on the frame from the Thrown state his throw of the frame before pairs with
+  (`throwPairHolds`), he in no damage state on it -- her pair is pushed after his. Where she did not freeze afresh
+  unhurt and an item of hers of that move made under another instance is listed, nothing is pushed: an item pushes the
+  pair it was made with (`plStale_UpdateStaleMovesFromItem`), the same as her row's only where it was made in her
+  state's run. Two guards narrower than the read's reading, each found by the build:
+  - *His landing shows.* The read's census fired 37 times; 11 had Popo's landing showing nowhere, and the build stands
+    aside on them. Six are the read's "replace" frames, Popo hurt with his call silent, where adding hers beside his put
+    a push too many (three later hits the shipped table had right read wrong; the skeptic). Five had Popo in a throw,
+    unfrozen and silent: three his forward throw letting go of the fighter it held, his release real, which the release
+    test takes back (main walk 1534 f7074, 3076 f5513, 3080 f5606: his 219 and the let-go fighter's 239, Nana's forward
+    tilt freezing 5 afresh, her field turning to 7); and two where his push is the victim loop's alone -- walk 3083
+    f3421, his down throw booked for a hit of her down smash, nobody thrown (the read's "known misbooked throw"), and
+    walk 2941 f7042, the fighter let go in ThrownLw from Nana's own down throw while Popo stood in his forward throw.
+  - *Her item of another run.* Not met in the trace; kept because the read's skeptic found nothing ruling it out. It
+    sees only what the spawn record marks hers (`madeByNana`): a puff she made while both climbers stood in their
+    Blizzard is marked Popo's, and an item made and gone inside one frame is never listed (the review).
+  - *Three readings of his landing, from the build's review* (wf_74ae36ed-e7b, `verify/review-c1/`). A let-go that a hit
+    on the thrown fighter makes knocks the thrower loose into a damage state and pushes nothing of his (`ftCo_8008EC90`
+    to `ftCo_800DCE34` and `ftCo_800DE2F0`), so the release test asks that he stand in no damage state; met at main walk
+    1310 f3065, his up throw at counter 25, which releases at 31, where his landing showed anyway, by his throw's own
+    hitbox, his fresh freeze and his call. His fresh freeze may be the shared one `ftCo_8008EC90` gives a holder as the
+    fighter he holds is hit and kept held, no landing: where his pummel's window is not out the victim loop reads that
+    hit hers already (`holderShared`, T2); where it is, his pummel is read to have landed (an inference), or, spent, its
+    pair stands queued and `push()` refuses it -- main walk 2945 f5100, his pummel landed at f5099, its pair refused,
+    Nana's jab added, as the game has it. At the row's own root his call is silent and his freeze is the shared freeze's
+    too; only the sum, 3.73, shows his pummel landed. And a climber sung asleep on the frame is read at the frame
+    before, as the victim loop reads him (`DAMAGE_SONG`); not met.
+- *Netted* (`.cache/debug/singles-build/`, on df94895, the build in `tree-c1/` while S4's trace loaded its own tree):
+  traced off against on over every four-player game with an Ice Climbers, 106 main and 9 second-set (`c1/tr2/`; the
+  first trace, before the release test, `c1/tr/`): 29 fires, every one adding Nana's pair, in 25 games -- the second
+  set's 276, the row's own, and 24 older main games (walks 160 to 3080; none with a native record) -- 24 tables moved,
+  walk 2964 f1688's fire pushing a pair her own landing had queued at f1678, which `push()` refuses
+  (`c1/look-2964.mjs`); no booking moved, the push being booked to nobody. Re-scored off against on (`net-C1/rs/`,
+  `net-C1r/rs/`): against the second set's record 2 moved (276 f4070 and f4076), against the sidecars 16, and against
+  `lastHitBy` the same 16, every one right to right with the same player, all onto exact damage; off the gate 126 hits,
+  none. The probe, 51 hits over the native ones, mends the row (too fresh to one hit at the table's factor) and moves
+  nothing else. The entries and KOs: 3,775 scored punish and 3,775 combo entries, 3,774 of each right both ways, and 313
+  KOs, unchanged (`net-C1/net/`, `net-C1r/net/`). C1's row mended.
+- *Verified*: the workflow wf_74ae36ed-e7b, a grader and an adversarial reviewer. The grader (`verify/grade-c1/`): all
+  29 fires add a real landing of Nana's -- her field or count turning at her row's move on every one, her fresh unhurt
+  freeze on all but two (a puff's landing at walk 165, she hurt on the frame at walk 1323), the victim's damage breaking
+  into Popo's part and hers on all 29, the record or sidecar naming her instance on 17 -- and Popo's push a real landing
+  or release on 28, the 29th (main walk 2945 f5100) a refused re-push of his pummel of the frame before; of the 205
+  later hits the record credits to the Ice Climbers player through each fire's stock, the 39 whose factor differs: 34
+  fit the build alone, 4 both, none neither, and one, main walk 2949 f3699, the table without it alone, read at its
+  factor on the hit's frame -- which fits the build where her hitbox was made, as the game stales it (Not built, below).
+  The reviewer (`verify/review-c1/`): the reading held in the decomp -- one queue per player index, each climber's own
+  pair, Popo before Nana by the proc list's order, a release ahead of the collisions -- with three points on the guard,
+  each taken: a let-go a hit makes, refused by the release test since (no fire moved); the shared freeze, which the
+  freeze route admits, safe where the table has read it (above); and a sung climber's row, read as the victim loop reads
+  it since (no fire moved); and its comment and record points taken -- the order's citation, the field's other writer,
+  the victim loop's three Nana branches, the spawn record's note on `nana`, the counts (25 games, not 24), the item
+  test's blind spot, and why the "replace" key cannot matter later. Re-traced over every Ice Climbers game after the
+  fixes (`c1/tr3/`): the same 29 fires and the same queues.
+- *Not built, read beside*: the read's "replace" -- where Popo was hurt on the frame and his call is silent, his push
+  dropped for hers. On all six of its frames both climbers were in the same move (10, 21, 16, 19, 10, 12), so the push
+  the table makes there carries the game's move id and its factors are the game's; only its key differs -- and both
+  climbers were knocked out of the move on the frame, so neither body could land under either instance again, only an
+  item already out (the review). That his push is not the game's is read in code only where his field and count stood at
+  0 (main walk 909 f3955): his last victim `x2094` is then empty, reset with them (`Fighter_UnkInitReset_80067C98`), so
+  a landing would have written (10, 1) (`ftColl_800763C0`). The others' silence proves nothing: with `x2094` another
+  fighter, a landing writes nothing. The mirror -- Popo's call beside a push of Nana's alone -- never fired in the
+  read's census. Walk 3083 f3421 and walk 2941 f7042 (above) book Popo's move for a landing of Nana's, the victim loop's
+  choice; not read. Two more, found beside it by the read: a release and a collision on one frame pushed out of order
+  (main walk 1301 f2965, Nana's pummel pushed ahead of Popo's back-throw release), and a puff of Nana's booked to Popo
+  while she stands in a damage state (walk 930 f10327, 2e's unread puff maker); and a Nana landing credited to nobody
+  beside no push of Popo's, which neither the victim loop nor the second-hit rule can see. And the two examples 2e's
+  "Nana's own attack instance ..." gives for its "Not read" are not this shape (the reader, `skeptic/`): in neither walk
+  3072 f6787 nor walk 2966 f5218 do both climbers' calls show on one frame; their same-move landings fall on separate
+  frames (Popo's forward aerial f6706 and Nana's f6712; her Squall Hammer f4954 and his f4961), the table pushes both,
+  and the later hit says the game queued one -- the opposite way, not read. And one later hit, found by the build's
+  grader: main walk 2949 f3699, Nana's down aerial, 9 x 0.85, fits the table without the build alone at its factor on
+  the hit's frame -- with it, Popo's down aerial pushed at f3696 between, 0.78 -- but fits the build at the factor where
+  her hitbox was made, f3685 (0.85; without the build 0.93): the game stales a fighter's hitbox as its script makes it
+  (the create-hitbox command, `ftColl_8007ABD0` to `ft_80089228`, ft/ftaction.c and ft/ftcoll.c, doldecomp 2f8eab8; 2e's
+  re-made down aerial reads the same), and neither table reads a fighter's hitbox at its making -- a gap of the table's
+  own, outside C1, not built (`verify/grade-c1/`).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

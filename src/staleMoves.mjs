@@ -1218,8 +1218,10 @@ const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 // damage over the older replays, the same player each -- 20230111T143019 f4352, 20230111T144448 f5262, and
 // 20230111T154331 f10632, f10888 and f10961, by Nana's frame chosen by her own hit (re-run with that alone reverted,
 // .cache/debug/rv/, each goes back to move timing) -- and changed no outcome; her freeze's guard moved nothing. Not
-// read: both climbers landing on one frame push once here, where the game pushes twice; ~~Nana's throw releases,~~
-// *(her releases read off her own state since T1, 10 Nov 2026, and her own fresh freeze for a landing since
+// read: both climbers landing on one frame push once here, where the game pushes twice *(built since, 13 Nov 2026,
+// where Popo's own landing shows beside hers: climbers-both, at the end of landHits; and the two examples below are the
+// opposite case, the climbers' landings on separate frames, the singles' C1 reader found -- not read)*; ~~Nana's throw
+// releases,~~ *(her releases read off her own state since T1, 10 Nov 2026, and her own fresh freeze for a landing since
 // nana-own-freeze, the same day; noted at the merge's review of the one-offs)* phantoms and second hits are still read
 // off Popo; a puff made while both climbers are in their Blizzard is Popo's (which
 // climber's counter made it, 16 + 5n as a block's is 7, is not read); a Nana's own hit on someone's shield, beside a
@@ -1228,6 +1230,10 @@ const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 // 20210225T145012 f5218's 8.46 = 9 x 0.94 say one push where it makes two, and f6787 is one of the six above.
 // SDS_NO_CLIMBER_INSTANCES=1 turns it off.
 const climberInstances = () => process.env.SDS_NO_CLIMBER_INSTANCES !== "1";
+// climbers-both (13 Nov 2026; OUTSTANDING.md 7a, "Both climbers' landings on one frame pushed -- built";
+// SDS_NO_CLIMBERS_BOTH=1 turns it off): where the frame's pushes hold Popo's own pair and not Nana's, and her own call
+// shows a landing of her state's move, hers is pushed after his. Read at the end of landHits.
+const climbersBoth = () => process.env.SDS_NO_CLIMBERS_BOTH !== "1";
 const ICE_SHOT_ITEM = 106;
 const ICE_SHOT_STATES = [341, 342];
 const ICE_SHOT_MADE_ON = 7;
@@ -1979,7 +1985,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       if (!owner) continue;
       const pulled = !!PULLING_MOVES[owner.name]?.includes(owner.moveId);
       // `nana`: made by the slot's Nana (madeByNana), which resolveAttacker's projectile proximity reads
-      // (itemOwnFacing; SDS_NO_ITEM_OWN_FACING=1); nothing here reads it.
+      // (itemOwnFacing; SDS_NO_ITEM_OWN_FACING=1); ~~nothing here reads it~~ *read here too, since 13 Nov 2026, by the
+      // unwritten shot's gone shots, which pass over a Nana's, and by climbers-both's test of an item of hers made
+      // under another instance (the review of C1, wf_74ae36ed-e7b)*.
       game.spawns.set(item.spawnId, { frame: j, owner: item.owner, instance: owner.instance, moveId: owner.moveId, thrown: pulled || THROWN_ITEM_TYPES.has(item.typeId), nana, ...(born ? { bookAs } : {}) });
       // The first flame of every twelve, made with the breath's instance, then a new one (breathInstance, above).
       if (breathInstance() && item.typeId === KOOPA_FLAME_ITEM && owner.name === "Bowser") {
@@ -4422,6 +4430,84 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const { item, spawn } = shot;
           pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
           trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${anyMove && spawn.moveId !== ap.lastAttackLanded ? `, unwritten (his field ${ap.lastAttackLanded}, count ${ap.currentComboCount ?? 0})` : ""}${shot.bounced ? ", a needle bounced off its landing" : ""}${shot.listed ? ", a Vanish still listed" : ""}` });
+        }
+      }
+      // climbers-both: Popo and Nana each keep their own attack id and instance (x2068, x206C), and every landing of a
+      // fighter's hitbox pushes that fighter's own pair into the one queue their player index keeps
+      // (plStale_UpdateStaleMovesFromFighter), writing her field beside it (ftColl_800763C0, which no other landing
+      // writes; a reset zeroes it, Fighter_UnkInitReset_80067C98): so where both landed on one frame the game pushed
+      // both, Popo's first -- each fighter's Fighter_procAttackColl (proc link 13) runs ftColl_80078C70 as the
+      // attacker, in the proc list's order, which HSD_GObjProc_QueueProc keeps as the fighters were made, Popo before
+      // Nana (Player_80031AD0; GObj_Create appending among equal priority) (pl/plstale.c, pl/player.c, ft/fighter.c,
+      // ft/ftcoll.c, ft/ft_0763.c, baselib/gobjplink.c, baselib/gobjproc.c, doldecomp 2f8eab8, read for the singles' C1
+      // and its review). The victim loop takes one climber's row -- Nana's where Popo did not freeze afresh and she
+      // did, where his row is in no move, or where popo-no-landing reads the hit hers -- and the second-hit rule reads
+      // the players slot alone and skips a player already pushed, so the second climber's landing went unpushed. Asked
+      // where the frame's pushes hold Popo's own pair (his collision state's: the frame's, or the frame before's where
+      // he was hurt, knocked into a damage state or sung asleep on it, as the victim loop reads him) and not Nana's,
+      // her own call shows a landing of her collision state's move, and his own landing shows too -- his fresh freeze,
+      // unhurt, or his own call, or a fighter let go on the frame from the Thrown state his throw of the frame before
+      // pairs with (throwPairHolds), he in no damage state on it: a release, which pushes in his Anim ahead of every
+      // collision (ftCo_ThrowF_Anim to ftCo_800DDDE4 to ftColl_8007891C, from Fighter_procAnim, link 1): hers is pushed
+      // after his. A let-go a hit on the thrown fighter makes knocks him loose into a damage state and pushes nothing
+      // of his (ftCo_8008EC90 to ftCo_800DCE34 and ftCo_800DE2F0; the review, main walk 1310 f3065, where his landing
+      // showed anyway by his up throw's own hitbox). His fresh freeze may also be the one ftCo_8008EC90 gives a holder
+      // as the fighter he holds is hit and kept held, no landing: where his pummel's window is not out the victim loop
+      // reads that hit hers already (holderShared, T2); where it is, his pummel is read to have landed on her (an
+      // inference), or, spent, its pair stands in the queue and push() refuses it -- main walk 2945 f5100, his pummel
+      // landed the frame before (the review). Where his landing does not show his push may be the victim loop's alone,
+      // a landing of hers taken for his: where he was hurt and his call is silent, adding hers beside it put a push too
+      // many in the queue, three later hits the table had right read wrong (the read's skeptic; its "replace", which
+      // drops his push there, is not built: OUTSTANDING.md 7a); and in a throw that let nobody go -- main walk 3083
+      // f3421, his down throw booked for her down smash; walk 2941 f7042, the fighter let go hers, from her own down
+      // throw -- the same. Her row's pair is her fighter landing's; an item of hers pushes the pair it was made with
+      // (plStale_UpdateStaleMovesFromItem), the same where it was made in her state's run, so where she did not freeze
+      // afresh unhurt -- no landing of her body -- and an item of hers of that move made under another instance is
+      // listed, nothing is pushed; the test sees only what the spawn record marks hers (madeByNana): a puff she made
+      // while both climbers stood in their Blizzard is marked Popo's, and an item made and gone inside one frame is
+      // never listed (the review). Second-set walk 276 f3945: Popo, holding a fighter, landed his second pummel (52)
+      // and Nana her jab (2) on him, 3.73 = 3 x 0.91 + 2 x 1.00 halved, all three freezing 3, the record naming her
+      // jab's instance, his own call silent and his freeze the one the shared freeze would give, the sum alone showing
+      // his pummel landed; the table pushed the pummel alone, and his jab at f4070 read 1.00 where the game's was 0.93,
+      // her jab at f4076 0.91 where it was 0.85. The mirror -- his call showing beside her push alone -- did not fire
+      // in the read's census and is not built.
+      if (climbersBoth()) {
+        // The victim loop's row for each climber: the frame before's where hurt, knocked into a damage state, or sung
+        // asleep on the frame (hitNow, knockedNow and sungNow, there).
+        const hurtOrKnocked = (now, was) =>
+          hitDamage(now, was) > 0 ||
+          (inRange(now.actionStateId, DAMAGE_STATES) && !inRange(was.actionStateId, DAMAGE_STATES)) ||
+          (staleSungAttacker() && now.actionStateId === DAMAGE_SONG && !inRange(was.actionStateId, [297, 299]));
+        for (const a of game.playerIndices) {
+          const pn = frame.players[a]?.post;
+          const pw = prev.players[a]?.post;
+          const nn = frame.followers?.[a]?.post;
+          const nw = prev.followers?.[a]?.post;
+          if (!pn || !pw || !nn || !nw) continue;
+          const mine = pushes.filter((p) => p.player === a && !p.bookOnly && !p.zero);
+          if (!mine.length) continue;
+          const popo = game.sims.get(`players${a}`)?.byFrame.get(hurtOrKnocked(pn, pw) ? j - 1 : j);
+          const nana = game.sims.get(`followers${a}`)?.byFrame.get(hurtOrKnocked(nn, nw) ? j - 1 : j);
+          if (!popo || !nana || !(nana.moveId > 1)) continue;
+          const keys = new Set(mine.map((p) => p.key));
+          if (!keys.has(popo.instance) || keys.has(nana.instance) || !callShows(nn, nw, nana.moveId, "climbers")) continue;
+          const popoReleased = game.playerIndices.some((v) => {
+            const vb = prev.players[v]?.post;
+            const vn = frame.players[v]?.post;
+            return v !== a && !!vb && !!vn && THROWN.includes(vb.actionStateId) && !THROWN.includes(vn.actionStateId) && throwPairHolds(vb.actionStateId, pw, false) && !inRange(pn.actionStateId, DAMAGE_STATES);
+          });
+          if (!frozeFresh(a) && !callShows(pn, pw, popo.moveId, "climbers") && !popoReleased) continue;
+          const body = frozeFresh(a, "followers");
+          const otherRun = [...(prev.items ?? []), ...(frame.items ?? [])].some((item) => {
+            const spawn = item?.owner === a ? game.spawns.get(item.spawnId) : null;
+            return !!spawn?.nana && spawn.moveId === nana.moveId && spawn.instance !== nana.instance;
+          });
+          if (!body && otherRun) {
+            trace?.({ frame: j, victim: null, group: "followers", attacker: a, damage: 0, what: `climbers-both stood aside: Nana's call of move ${nana.moveId} with no fresh freeze, an item of hers of it made under another instance listed` });
+            continue;
+          }
+          pushes.push({ player: a, moveId: nana.moveId, key: nana.instance });
+          trace?.({ frame: j, victim: null, group: "followers", attacker: a, damage: 0, what: `climbers-both: Nana's landing beside Popo's push, state ${nana.state} move ${nana.moveId} instance ${nana.instance}${body ? "" : " (no fresh freeze of hers)"}` });
         }
       }
     }
