@@ -531,6 +531,13 @@
 > and a Peach's forward smash, its length 47, its one figatree's 48 frames less one, listed under a switch of their own
 > (`SDS_NO_CROSS_ANIM_MORE=1`); it fires once, a Peach's forward smash at main walk 2704 f7947, the record turning, and
 > moves no table: no answer changed. Every row but hers listed on the decomp's reading alone, never met.*
+>
+> *And Dancing Blade's air-ground switches since (14 Nov 2026; 7a, "Dancing Blade's air-ground switches renew nothing —
+> built"): a swing's change between the ground and the air, the same swing nine states away, made with no x21EC, renews
+> no stale instance, where the table had renewed on every change into a swing state (`SDS_NO_BLADE_AIR_GROUND=1`); the
+> record standing on all 155 such switches, every one from the air to the ground, the other way excluded on the decomp's
+> reading alone, never met, and turning on all 1,652 swing entries; one table moved, main walk 1885's, and no answer
+> changed over the three sets.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -7494,7 +7501,7 @@ not, each read in the decomp at 79b13a3:
 | a phantom's half, pushed as it lands | `ftColl_8007BE3C` → `ftColl_8007891C`, by the attacker stored when the phantom connected | the probe's 1700-2100 misses: 39 fewer with it |
 | the second of two hits on one fighter on one frame | `ftColl_80076ED8` pushes every full hit, though the record names the one with the most knockback | the probe's 1700-2100 misses: 15 fewer with it; guarded: not beside a shield this frame or the one before (a Fox's Shine refroze on a shield in its stun, 20250415T212257 f4763), not frozen by a phantom landing on them (a Sheik's forward aerial, 20250416T202113 f200) |
 | Donkey Kong's cargo throws | the release pushes as a throw's (`ftCo_Throw.c`, `ftCo_Thrown.c`); the table knew the four ordinary throws only | 20250418T223237 f6458, a cargo throw's 7.00 dropped as "no freeze, no projectile" |
-| each Dancing Blade swing, a new attack | swings 2-4 are entered with `x21EC` = `ftMs_SpecialS_80137A68` (`ft_800892A0`), which `Fighter_ChangeMotionState` runs; the move id stays 19 | a fourth swing at 0.76, three entries — one per swing (20250421T203141 f4849) — where the table had one |
+| each Dancing Blade swing, a new attack | swings 2-4 are entered with `x21EC` = `ftMs_SpecialS_80137A68` (`ft_800892A0`), which `Fighter_ChangeMotionState` runs; the move id stays 19 *(its switches between the ground and the air set no `x21EC`, and since 14 Nov 2026 renew nothing in the table: 7a, "Dancing Blade's air-ground switches renew nothing — built")* | a fourth swing at 0.76, three entries — one per swing (20250421T203141 f4849) — where the table had one |
 | a shot that freezes its victim, fired on the frame it hits | the table skipped its same-frame-shot test whenever the victim froze, and a Falco laser freezes | a short-hop laser hitting as its Falco landed (20250420T142534 f2542), its `lastAttackLanded` turning to the Blaster's 18 |
 | the release of a fighter held or caught by a command grab | damage on a captured fighter with no freeze pushes as a throw's (`ftCo_Thrown.c`) | a Kirby's spit, CaptureWaitKirby to ThrownKirbyStar for 10.00 (20260730T161402 f4030); a Falcon's or Ganondorf's up special on the fighter it caught |
 | an attacker knocked into a damage state for no damage on the frame their hit lands | the table read their move off the damage state, move id 1 | a Jigglypuff's Pound for 13.00 (20260629T230026 f2874) |
@@ -24978,6 +24985,7 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   Yoshi's into 357 14), so it is keyed on the pair of states (X, Y), built since, 14 Nov 2026: 7a, "A Rollout's and an
   Egg Roll's turn renew the instance — built" (its review, off `read/census.txt`)*.
 - *Read beside it, not built*: the table's `DANCING_BLADE_SWINGS` renews on Dancing Blade's 155 air-ground switches,
+  *(no longer, since 14 Nov 2026: blade-air-ground; 7a, "Dancing Blade's air-ground switches renew nothing — built")*
   where the record stands on all 155 and the switches (`ftMs_SpecialS_80137940`, `801379D0`, `80137CBC`, `80137D60`,
   `80137FF8`, `8013809C`) set no `x21EC` -- a renewal the game does not make; at the one where both halves landed, main
   walk 1885 f582, it puts an extra 19 into the queue from f597, and none of that Marth's 53 later hits is of a move
@@ -25091,7 +25099,8 @@ workflow wf_97815188-703 (`verify/`).
   shot's push not read (the grader, `walk140*.mjs`).
 - *Not built*: a Ganondorf's 358 and 360 (above); a Kirby's copies, with no lengths; the read's family B, a Jigglypuff's
   Rollout turn and a Yoshi's Egg Roll (build 2), *(built since, 14 Nov 2026: 7a, "A Rollout's and an Egg Roll's turn
-  renew the instance — built")* and Dancing Blade's air-ground switches (build 3).
+  renew the instance — built")* and Dancing Blade's air-ground switches (build 3) *(built since, 14 Nov 2026: 7a,
+  "Dancing Blade's air-ground switches renew nothing — built")*.
 - *Verified*: the workflow wf_97815188-703, a grader and an adversarial reviewer, on `tree/` (code the worktree's,
   comments aside). The grader (`verify/grader/`), holds with corrections: every firing counted two ways over every
   four-player game with a record, 5,654 -- a logging copy of the tree and its own re-walk, 0 mismatches -- 373 firings,
@@ -25288,6 +25297,92 @@ which added a Pichu's 346, 362 and 366.
   check on every fixture -- run on the final code, and blind to this change: no fixture holds a Samus, a Pikachu, a
   Pichu, a Mr. Game & Watch or a Peach (the review's critic, `verify/critic/fixtures.txt`), so they show the rest
   unbroken, and the firings above are the change's own evidence.
+
+**Dancing Blade's air-ground switches renew nothing — built** (14 Nov 2026, the merge session's queue, build 3 of the
+cross-state read's five: "The Dancing Blade switch removes a renewal the table makes today... build it, and net it the
+same way"; the read, 7a, "The cross-state renewals, read — not built", its "Read beside it, not built"). Built, counted,
+traced and netted in `.cache/debug/blade-build/` (`tree/`, from 7353498); verified by the workflow wf_152153a4-84c
+(`verify/`).
+- *The reading* (doldecomp/melee 2f8eab8, in code, `ftmarsspecials.c`; Marth's motion-state enum in `ftMars/forward.h`,
+  SpecialS1 349 to SpecialS4Lw 357 and SpecialAirS1 358 to SpecialAirS4Lw 366, Roy's table, `ftFe_Init_MotionStateTable`
+  in `ftemblem.c`, running the same `ftMs_` callbacks): `ftMs_SpecialS_80137940` and `801379D0` (the second swing),
+  `80137CBC` and `80137D60` (the third) and `80137FF8` and `8013809C` (the fourth) change a swing into the same swing on
+  the other side of the ground -- SpecialS2Hi to SpecialAirS2Hi and back, and so on, nine states apart -- through
+  `Fighter_ChangeMotionState` with `transition_flags` and the animation's frame, setting no `x21EC`, so its
+  `ft_800890D0`, move 19 on both sides, renews no stale instance (`x206C`), and `x21EC`, run and cleared by every
+  `Fighter_ChangeMotionState`, is null at a switch. Only the swing entries, `80137A9C`, `80137E0C` and `80138148`, set
+  `x21EC` to `ftMs_SpecialS_80137A68`'s `ft_80089824` and `ft_800892A0`, each entering the next swing, never the same
+  one. One frame can run an entry (procInput) and then a switch (the Coll), but that change is 4-8 or 10-14 states,
+  never 9, and renews as an entry should -- 3 times in the data, the record turning (this build's review,
+  `verify/decomp/enumerate.txt`, `verify/grader/scan/agg.txt`) -- so a change between two swing states nine apart can
+  only be a switch. And `ft_800895E0` renews no `x2088` on a switch either, the state's flags' low byte 0x12 on every
+  one of 349-366, so here the record turns exactly where the `x21EC` pair runs, and its standing on a switch witnesses
+  no `x206C` renewal. A grounded swing's Coll switches only where `ft_800827A0`'s ground collision, which stops at a
+  ledge, finds no floor (read in part, the review). The table's `DANCING_BLADE_SWINGS` renewed on every change into a
+  swing state, switches among them.
+- *Measured* (`census.mjs`, `census/agg.txt`, every four-player game with a Marth or a Roy, 2,460 -- 2,347 main and 113
+  second-set -- two of them, main walks 282 and 4563, with no frames and no sidecar, the other 2,458 the record native
+  or a sidecar grafted, trusted frames only): 1,652 changes into a swing state from anything else (a Marth's 1,538, a
+  Roy's 114), the record's `instanceId` turning on every one; and 155 switches, every one from the air to the ground (a
+  Marth's 147, a Roy's 8), the counter running on by one on every one and the record standing on every one -- the
+  cross-state read's calibration, 1,652 and 155 (`../cross-renewal/read/db-stand.txt`). No change of either kind on an
+  untrusted frame and none from the ground to the air (a follower, a Nana, never in these states). The review's grader
+  repeated it with a scan of its own (`verify/grader/scan.mjs`, `scan/agg.txt`): the same figures and the same 155,
+  event by event.
+- *Built*: blade-air-ground (`SDS_NO_BLADE_AIR_GROUND=1` turns it off), in `src/staleMoves.mjs`: `bladeSwitch`, a change
+  between two `DANCING_BLADE_SWINGS` states nine apart, in either direction, which `advanceSims`' swing renewal passes
+  over -- the air-to-ground half met 155 times, the record standing on every one; the ground-to-air half (`80137940`,
+  `80137CBC`, `80137FF8`) on the decomp's reading alone, never met.
+- *Netted* (the switch off against on): the stale table traced over every four-player game with a Marth or a Roy
+  (`trace-blade.mjs`, the cross-anim-end follow-up's review's trace copy printing its switch and the code's hash and
+  counting the changes the exclusion catches in each arm, on a logging copy, `logtree/`; `tr/`, its command in
+  `run-trace.log`): 2,345 main games (the census's 2,347 less walks 282 and 4563, which hold no frame) and 113
+  second-set games, the exclusion catching the census's 155 (none with the switch set, by construction) -- each logged
+  twice where the resolver's own module-level stale table walks the frame too, 203 lines (confirmed by the review's
+  grader, `verify/grader/walk/agg.txt`) -- and one table moving, main walk 1885, a Marth's: his down-angled fourth swing
+  landed in the air at f577 as instance 246, came down at f582 (366 at 21 into 357 at 22) and landed again at f597, the
+  record's `instanceHitBy` there still 246, where the table as it was renewed at the switch and pushed a second 19 for
+  the one swing (`../cross-renewal/skeptic/db-1885-queue.txt`). 1885 re-scored (`net-BLADE/`, `run-fam.sh`,
+  `run-BLADE.log`): 0 of 251 answers changed against its native record; the probe's listing copy, 94 hits read, none
+  moved; its 13 KOs and 218 scored punish and 218 scored combo entries, unchanged (one of each wrong in both arms). Of
+  every player's hits in 1885 whose factor differs between the arms (`grade-blade.mjs`, `grade-1885.txt`, the whole
+  game; its trace path corrected by the review): one, f597 itself, 4.15 = 5 x 0.83. Its 5 is made at 357's script frame
+  36 (`PlMs.dat` subaction 311), after the swing's one push, at f577 (2.73 = 3 x 0.91), and staled by the queue as it
+  then stands, by move id alone (`ftColl_8007ABD0`, `ft_80089118`): 0.83, the factor on the frame in both arms.
+  `factor(..., { beforeOwnAttack })`, the table before that push, reads 0.91 with the build -- which would give 4.55 and
+  fits nothing -- and 0.83 without, the false renewal at f582 having left the new instance no earlier record: that
+  reading's own limit for a hitbox made after its instance's first push (`madeFactor` reads it for the climbers alone),
+  which the renewal had hidden here. No answer reads either factor there: the sole freeze answers the hit in both arms,
+  and exact damage, which asks both, passes him over, 37.04 from his victim, past its reach (`verify/skeptic-code-0/`).
+  And the harness over the whole of each set, both arms on `tree/` (`run-measure.sh`, `run-measure.log`; arms
+  `.cache/blade-off-main` and `blade-on-main`, `-new`, `-rec`; `diff-*.txt`, `net-*.txt`), for whatever an instance
+  renewed or not could move with no queue moving: the main set 0 of 208,513 answers changed, the second set 0 of 53,157,
+  the older replays against their sidecars 0 of 668,310, no method moving, and every set's ALL rows 100% in both arms, 0
+  wrong and 0 open. The table's own reads, `factor` and `beforeOwnAttack`, on every hurt frame of the 139 games with a
+  switch, for every player (the review's critic, `verify/critic/reads.mjs`, `summary.txt`): differing in 1885 and, with
+  no queue moving, at main walk 2626 f9912 and main walk 1194 f852, each a candidate's read of a Marth just after his
+  switch, no credited hit's; no read of a hit the record credits differs but 1885 f597, so the stale probe's grades can
+  move nowhere else; and no booking differs on any hurt frame (`tr/`), so no KO or entry can move elsewhere either. No
+  hit's damage in the collection tells the two tables apart: the build stands on the decomp's reading and on the
+  record's standing.
+- *Not built* (the review, none met): a switch from X at its own last counter, which only a freeze could make (the
+  switch runs in the Coll, after the Anim, and every swing's windows end before its last frame), would still be renewed
+  by cross-anim-end, Marth's and Roy's 349-366 being in `CROSS_ANIM_ENDS`; and `beforeOwnAttack`'s reading of a hitbox
+  made after its instance's first push, above, as it was.
+- *Verified*: the workflow wf_152153a4-84c on `tree/` (code the worktree's, comments aside): a grader, a reader of the
+  decomp, a code reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). No
+  defect in the code; the grader re-derived every figure above with a scan and a logging copy of its own, the same, and
+  confirmed the 203 lines as 155 and 48 doubles from the resolver's table. Their points taken: the entry-then-switch
+  frame and `ft_800895E0`'s byte in the reading, and `x21EC` cleared after each call; the ground-to-air half said to
+  rest on the decomp alone; the two games with no frames; f597's 4.15 read as the frame's factor, `beforeOwnAttack`'s
+  0.91 fitting nothing, a limit of that reading; the critic's read of the table's own factors over the 139 switch games;
+  the controls that hold by construction said so; "renews no stale instance (`x206C`)" for "renews nothing" in the
+  code's comment; the grader's trace path; and the gates' fixtures named.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture (`gates-final.txt`, `web-gate-final.log`) -- run on the final code, and blind to this change:
+  the fixtures hold Marths, but none an air-ground switch, `doubles.slp`'s Marth entering a swing 5 times and switching
+  none (the review, `verify/skeptic-code-1/fixture-switches.txt`); the census, the trace and the net are the change's
+  own evidence.
 
 ## 8. What the sources say that this project does not yet use
 
