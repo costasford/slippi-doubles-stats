@@ -209,8 +209,12 @@ const probeNamedTwo = process.env.SDS_NO_PROBE_NAMED_TWO !== "1";
 // window the probe read, 19, is not what landed: main walk 1759 f330, a Link's re-made 8 at 0.91, 7.28, and f1475, 8 at
 // 0.86, 6.88, "no factor" (P4). Read as exact damage reads it (the resolver's dairRearm, exported for this): its
 // figures, all of them, at the table's factor on the hit's frame -- the re-make's frame's factor, his slots unchanged
-// between, on all 14 re-made hits the probe reads over the native-record games (the pairs' build review,
-// .cache/debug/pairs-build/verify/review-probe/remake-factor.mjs, remake-main.txt, remake-second.txt) -- never the
+// between, on ~~all 14~~ *13 of the 14* re-made hits the probe reads over the native-record games (the pairs' build
+// review, .cache/debug/pairs-build/verify/review-probe/remake-factor.mjs, remake-main.txt, remake-second.txt) *-- the
+// 14th, the second set's walk 141 f2611, re-made on the hit's own frame, his counter put back from 70 to 60, so the
+// re-make's frame and the hit's are one, its factor 0.90, which the script, reading the re-make's frame off the
+// counter, printed as CHANGED (the merge session's review of the pairs, P45-R3;
+// .cache/debug/pairs-build/verify/review-probe/remake-second.txt, its 141 f2611 line, at the hit 0.90)* -- never the
 // factor before the attack's own push; a bounced dair whose re-made hitboxes are not out is skipped, as a window with
 // no single damage is.
 const probeDairRearm = process.env.SDS_NO_PROBE_DAIR_REARM !== "1" && process.env.SDS_NO_DAIR_REARM !== "1";
