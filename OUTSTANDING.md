@@ -538,6 +538,12 @@
 > record standing on all 155 such switches, every one from the air to the ground, the other way excluded on the decomp's
 > reading alone, never met, and turning on all 1,652 swing entries; one table moved, main walk 1885's, and no answer
 > changed over the three sets.*
+>
+> *And a Mr. Game & Watch's tilts since (14 Nov 2026; 7a, "Mr. Game & Watch's tilts restarted as the game restarts them
+> — built"): his down tilt, his own 345, whose entry runs no x21EC pair, renews on a restart only at its animation's
+> end, through SquatWait, not on every re-entry as the common down tilt does (`SDS_NO_GW_DOWN_TILT=1`), and his up tilt
+> restarts at 29, its figatree's 30 frames less one, not its windows' 30 (`SDS_NO_GW_UP_TILT=1`); the table as built
+> matching the record on all 13 of his tilt restarts, as it was on 2, and no table, answer, KO or entry moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -23865,7 +23871,16 @@ built, traced and netted in `.cache/debug/pairs-build/` (`net-W1/`); verified by
   built";* the same length question in the windows branch -- a Mr. Game & Watch's 56 reads 30 off its windows where its
   animation, and 3 restarts the record turns on, say 29 -- its own change; and a Mr. Game & Watch's 345 and a Bowser's
   342, which the reader's census flags off the record's `x2088` alone, a field that cannot witness a renewal made inside
-  a state (`ft_800892A0` writes `x206C` alone; the skeptic), so not shown to be the table's errors.
+  a state (`ft_800892A0` writes `x206C` alone; the skeptic), so not shown to be the table's errors. *(For a Mr. Game &
+  Watch's 56 and 345: built since, 14 Nov 2026, gw-up-tilt and gw-down-tilt, the table matching the record on all 13 of
+  his tilt restarts; 7a, "Mr. Game & Watch's tilts restarted as the game restarts them — built". The witness objection
+  is answered twice: his own 345's entry, `ftGw_AttackLw3_Enter`, sets no `x21EC`, and its re-entry reaches no
+  `ft_800892A0` at all (`ftgamewatchattacklw3.c`, 2f8eab8); and `ft_800892A0` is called only beside `ft_80089824`, at
+  every one of their call sites (18 at 2f8eab8 by that build's review,
+  `.cache/debug/gw-build/verify/skeptic-grader-0/adjacency.txt`; 17 in the cross-state read), so a record standing on a
+  same-state restart shows `x206C` not renewed inside the state (7a, "The cross-state renewals, read — not built", its
+  proxy). The 3 here were the native-record games'; the fourth, main walk 816 f4290, an older game under its sidecar. A
+  Bowser's 342 stands as written: that census's replica of the table could not judge it without `breathInstance`.)*
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -24921,7 +24936,10 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   `x21EC`. `ft_800890D0` (ft/ft_0881.c) renews `x206C`, the stale instance, where the new state's move id is 1 or
   differs from `x2068`; `ft_800895E0` (ft/ft_0892.c) renews `x2088`, the instance the replay records as `instanceId`,
   where the new state's flags' low byte is 0 or differs from the current one; inside a state `ft_800892A0` renews
-  `x206C` alone and `ft_80089824` `x2088` alone, the two adjacent at all 17 call sites in 15 files (the jabs, rapid jab,
+  `x206C` alone and `ft_80089824` `x2088` alone, the two adjacent at all 17 call sites in 15 files *(18 at 2f8eab8,
+  `ft_0CE3.c`, `ftCo_ItemScopeRapid.c` and `ftCo_Attack100.c` holding two each; and the jabs' site, `onPkPc21EC`, a
+  Pikachu's and a Pichu's jab 1 alone: the review of gw-down-tilt, wf_baaec316-998,
+  `.cache/debug/gw-build/verify/skeptic-grader-0/adjacency.txt`, `skeptic-decomp-0/notes.txt`)* (the jabs, rapid jab,
   down tilt, hammer, scope, Fox's Blaster, and the `x21EC` callbacks of Dancing Blade, Rollout, Hand Slap, Egg Roll,
   Bowser's breath and Kirby's copies); `x206C` is written only in ft_0881.c and `x2088` only in ft_0892.c. Wait, Fall,
   FallSpecial and Landing carry byte 0, every state of one move one byte, no other move's (the reader's evaluation of
@@ -24992,8 +25010,10 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   whose factor it changes (`skeptic/db-1885-queue.txt`). A Mr. Game & Watch's up tilt restarted through Wait at counter
   29, missed 4 times, `renewsOnRestart` reading its windows' 30 against an animation of 29; his down tilt (345,
   `ftGw_AttackLw3_Anim`) renewed 7 times where the record stood, `RENEWING_COMMON_MOVES` holding 9 though his state runs
-  no pair. And the reader's Peach 346 to 67 path corrected: `ftPe_8011BB6C` enters Float (341, move 1), the back aerial
-  from Float's interrupt -- a renewal still.
+  no pair. *(Built since, 14 Nov 2026, gw-up-tilt and gw-down-tilt, the table matching the record on all 13 of his tilt
+  restarts: 7a, "Mr. Game & Watch's tilts restarted as the game restarts them — built".)* And the reader's Peach 346 to
+  67 path corrected: `ftPe_8011BB6C` enters Float (341, move 1), the back aerial from Float's interrupt -- a renewal
+  still.
 - *Not read*: frames past a sidecar's trust boundary and the 5 older games with none; the MF macros evaluated once, by
   the reader; Kirby's copies, with no lengths.
 - *Verified*: by the read's own skeptic, which re-read the decomp for the proxy and the three biggest kinds, re-counted
@@ -25224,14 +25244,19 @@ which added a Pichu's 346, 362 and 366.
   length, so its length was read off the disc: the 48 frames of its one figatree,
   `PlyPeach5K_Share_ACTION_AttackS4_figatree` in `PlPeAJ.dat`, which 349, 350 and 351 all play (`PlPe.dat`'s animation
   entries 298-300, the common 60's 62 the same; the review, `verify/skeptic-decomp-gw-peach-0/peach-anims.txt`), less
-  one -- 47, in `CROSS_LENGTHS`. That relation holds wherever both are known: the switch's length is the figatree's
-  frames less one on all 209 states checked -- the listed, their characters' forward tilts and smashes, and a
-  Ganondorf's unlisted 358 and 360, whose fractional counters pass it -- and slippi-js's animation length is on all 206
-  that have one (`figlen.mjs`, `figlen.txt`, the review's `verify/grader/figlen.mjs` widened to a Pichu's three;
-  `figa.mjs` the build's first 19 rows). Counted at 47 (`len/lengths-peach.mjs`, `peach-agg.txt`, every four-player game
-  with a Peach, 856): 84 of her 808 runs reach it, none passes it -- her counters whole, none fractional in 808 runs --
-  and one leaves at it into its move, 350 at 47 into 351 at 1, main walk 2704 f7947, the native record turning. So every
-  added row but a Peach's is listed on the decomp's reading alone, never met; hers is the one the record confirms.
+  one -- 47, in `CROSS_LENGTHS`. That relation holds ~~wherever both are known~~ on the states checked *(not wherever
+  both are known, read since, 14 Nov 2026: of the 882 states with hit windows and a figatree read, 28 have their
+  windows' `totalFrames` other than the frames less one, a Mr. Game & Watch's up tilt among them, and of the 1,155 with
+  a slippi-js animation length and a figatree, 6, none in a list the table reads a length from; 7a, "Mr. Game & Watch's
+  tilts restarted as the game restarts them — built", its sweep, `../gw-build/sweep-lengths.txt` and
+  `../gw-build/verify/skeptic-record-2/full-sweep.txt`)*: the switch's length is the figatree's frames less one on all
+  209 states checked -- the listed, their characters' forward tilts and smashes, and a Ganondorf's unlisted 358 and 360,
+  whose fractional counters pass it -- and slippi-js's animation length is on all 206 that have one (`figlen.mjs`,
+  `figlen.txt`, the review's `verify/grader/figlen.mjs` widened to a Pichu's three; `figa.mjs` the build's first 19
+  rows). Counted at 47 (`len/lengths-peach.mjs`, `peach-agg.txt`, every four-player game with a Peach, 856): 84 of her
+  808 runs reach it, none passes it -- her counters whole, none fractional in 808 runs -- and one leaves at it into its
+  move, 350 at 47 into 351 at 1, main walk 2704 f7947, the native record turning. So every added row but a Peach's is
+  listed on the decomp's reading alone, never met; hers is the one the record confirms.
 - *Built*: cross-anim-more (`SDS_NO_CROSS_ANIM_MORE=1` turns it off, cross-anim-end's own switch turning off both), in
   `src/staleMoves.mjs`: `CROSS_ANIM_ENDS_MORE` and `CROSS_LENGTHS`, read by `renewsAcross`.
 - *Fired* (`fire.mjs`, a logging copy of `src/`, `logtree/`, its stale table walked to the last frame of every
@@ -25383,6 +25408,98 @@ traced and netted in `.cache/debug/blade-build/` (`tree/`, from 7353498); verifi
   the fixtures hold Marths, but none an air-ground switch, `doubles.slp`'s Marth entering a swing 5 times and switching
   none (the review, `verify/skeptic-code-1/fixture-switches.txt`); the census, the trace and the net are the change's
   own evidence.
+
+**Mr. Game & Watch's tilts restarted as the game restarts them — built** (14 Nov 2026, the merge session's queue, build
+4 of the cross-state read's five: "give G&W's up tilt its length fix (29, not the windows' 30) and drop the down tilt
+from RENEWING_COMMON_MOVES, citing the record standing 7 of 7", `QUEUE.txt`; the read, 7a, "The cross-state renewals,
+read — not built", its "Read beside it, not built"). Built, counted, traced and netted in `.cache/debug/gw-build/`
+(`tree/`, from f6a7ee7); verified by the workflow wf_baaec316-998 (`verify/`).
+- *The reading* (doldecomp/melee 2f8eab8, in code): the common down tilt's `doEnter` (`ftCo_AttackLw3.c`) sets `x21EC`
+  to `callUnk`, `ft_800892A0` and `ft_80089824`, so every entry of it renews both counters -- which is why
+  `RENEWING_COMMON_MOVES` holds 9 -- but its `decideFighter` sends a Mr. Game & Watch to `ftGw_AttackLw3_Enter`
+  (`ftgamewatchattacklw3.c`), his own 345, which sets no `x21EC`: his IASA, once `allow_interrupt` is set, enters it
+  again through `ftCo_AttackLw3_CheckInput`, move 9 again, so `ft_800890D0` renews nothing; and his Anim, its animation
+  ended, enters SquatWait (40, move 1) through `ftCo_800D638C` (`ftCo_SquatWait.c`), whose IASA enters his down tilt
+  again through `ftCo_AttackLw3_CheckInput` on the frame -- `Fighter_procAnim`, proc link 1, running before
+  `Fighter_procInput`, link 3, so at his animation's end his own IASA never runs -- a renewal at the length, as
+  `renewsOnRestart`'s length test reads it, his windows' 29. His up tilt is the common 56 (`ftCo_AttackHi3.c`, no
+  `x21EC`), whose Anim, its animation ended, enters Wait through `ft_8008A2BC`, whose IASA enters it again -- a renewal
+  at the length, but its windows read 30 where its figatree's 30 frames end at 29, slippi-js's animation length 29 too
+  (`figa-gw.mjs`, `figa-gw.txt`; his down tilt's figatree 30 frames too, its windows 29). And `ft_800895E0` renews no
+  `x2088` on his 345 into 345 (its flags' low byte 0x08 on both) or 56 into 56 (0x07), and does through SquatWait (0x65)
+  and Wait (0), so on these paths the record's `x2088` witnesses `x206C` (the review): its standing on a restart says no
+  renewal, by that and by the cross-state read's proxy (`ft_800892A0` called only beside `ft_80089824`, at all 18 of
+  their call sites).
+- *Measured* (`census.mjs`, `census-main.txt`, `census-second.txt`, every four-player game with a Mr. Game & Watch, 32
+  -- 22 main and 10 second-set, every game that holds one, the main collection having no others and the second set's 32
+  singles none with one (`verify/critic/gw-games-by-size.txt`) -- the record native or a sidecar grafted): 13 restarts
+  of his tilts, none of the common 57. His up tilt 4, every one at 29, the record turning on every one, the table as it
+  was keeping the instance on all 4; his down tilt 9, the 7 at 26 to 28 with the record standing, which the table as it
+  was renewed, and the 2 at 29 with it turning -- the cross-state read's skeptic's 13
+  (`../cross-renewal/skeptic/agg-all.txt`). The table as built matches the record on all 13, the table as it was on 2.
+  The review's grader repeated it with a census of its own over all 1,808 of his restarts
+  (`verify/grader/gc-summary.txt`): the build changes the decision on exactly the 11 of the 56 and the 345, each switch
+  only its own state, and its 83 restarts of states with a move are decided right as built, 72 as it was. In the
+  cross-state read's census of every restart of a state with a move (move id not 1) over every game with a record, his
+  two tilts are the only kinds the table got wrong but a Bowser's breath (342), which that census's replica of the table
+  could not judge, leaving out `breathInstance`, which renews it by its flames (its own note,
+  `../cross-renewal/result.json.txt`). And a sweep of every character's every state with hit windows against its
+  figatree (`sweep-lengths.mjs`, `sweep-lengths.txt`; the review's full sweep,
+  `verify/skeptic-record-2/full-sweep.txt`): of 1,012, 854 have the windows' `totalFrames` the figatree's frames less
+  one, 130 no figatree read, and 28 another -- his up tilt among them; loops, Mewtwo's Shadow Ball charge (342, 343,
+  347, 348) and his rapid jab (48, 343); the aerials' landings (70-74, ten), their windows the aerial's landing lag over
+  a 30-frame figatree; eight specials (a Captain Falcon's and a Ganondorf's 359, a Donkey Kong's 382, a Fox's and a
+  Falco's 355 and 356, an Ice Climbers' 345); a Peach's parasol fall (370); and a Mario's two getup attacks (187, 195)
+  -- none of which the restart census shows the table getting wrong, and none in a list the table reads a length from;
+  of the 1,155 states with a slippi-js animation length and a figatree, 6 differ.
+- *Built*: gw-down-tilt (`SDS_NO_GW_DOWN_TILT=1` turns it off), a Mr. Game & Watch's move 9 left out of
+  `RENEWING_COMMON_MOVES` in `renewsOnRestart`, so its length test reads his down tilt; and gw-up-tilt
+  (`SDS_NO_GW_UP_TILT=1`), `GW_RESTART_LENGTHS`, his 56 at 29, which `renewsOnRestart` puts in place of its windows'
+  total once that is read, ahead of the listed states' animation-length fallback -- a move it renews on every restart,
+  or a loop-listed state, never reaching it; his 56 is neither.
+- *Netted* (both switches off against on, both arms on `tree/`): the stale table traced over the 32 games
+  (`trace-gw.mjs`, the blade build's trace copy printing its switches and the code's hash, on a logging copy logging
+  every restart of his 56, 57 or 345 with its decision, `logtree/`; `tr/`, its command in `run-trace.log`): the 13
+  restarts, decided as the census says in each arm -- the 4 up tilts kept off and renewed on, the 7 down tilts at 26 to
+  28 renewed off and kept on, the 2 at 29 renewed in both -- and no table moved and no booking, the same traced again on
+  the final code, `GW_RESTART_LENGTHS` renamed (`tr-final/`); the table's own reads, `factor` and `beforeOwnAttack`, on
+  every hurt frame of the 32 for every player, 20,481, differing once, a candidate's at main walk 816 f4306 (the
+  review's critic, `verify/critic/reads-*.txt`). The 32 re-scored (`net-GW/`, `run-fam.sh`, `run-GW.log`), for whatever
+  an instance renewed or not could move with no queue moving: against the native record 0 of 2,381 answers changed, the
+  second set 0 of 1,652, the older games against their sidecars 0 of 1,482, by `lastHitBy` 0 of 1,470 and off the gate 0
+  of 29; the probe's listing copy, 1,994 hits read, none moved; their 401 KOs and 4,804 scored punish and 4,804 scored
+  combo entries, unchanged. `tree/`'s `staleMoves.mjs` was refreshed after these runs with comment-only changes, and the
+  trace's header prints the hash of the worktree's file before them; the code was the same throughout.
+- *Not built*: `beforeOwnAttack`'s reading of a hitbox re-made after its instance's first push, now met on his 345
+  re-entered from its interrupt, where the false renewal had hidden it, and gone on his 56 at 29 -- on the run after, at
+  main walk 2266 f2470 (0.91 to 1.00, the table before the frame 0.91), at 816 f4290 (0.83 to 0.76), and at 2893 f6860
+  and second-set 235 f8089 (1.00 to 0.91, the 56's now the table's) -- no run after landing behind a run before that
+  did, so no hit reads it; over 573 native-record games, of the 335 landings of a re-made hitbox under a kept instance
+  that tell the two readings apart, 330 fit the table before the frame (4 more halved on a held victim, 1 a sum) and
+  none `beforeOwnAttack` (`verify/critic/making-all-summary.txt`; 3,369 such restarts over every set,
+  `kept-both-landed.txt`) -- the class the merge session's queued making-time read, `madeFactor` for every fighter
+  (`QUEUE.txt`), is to take. The jabs' place in `RENEWING_COMMON_MOVES`, read by the review: 2 backed in code for a
+  Pikachu's and a Pichu's jab 1 alone (`getMotionFlags`, `onPkPc21EC`), 3 and 4 for none, harmless in the data --
+  another's jab 1 restarting only through Wait at its end (20 over every game with a record, each at its windows' total,
+  the record turning), the second jab with no path into itself, the third's needing `x2218_b1`, which no third-jab
+  script on the v1.02 disc sets (`verify/skeptic-decomp-0/notes.txt`, `restart-keys.txt`, `jab-lengths.txt`,
+  `verify/skeptic-code-2/jab-combo.txt`) -- marked at the list, not built. And the 27 other states whose windows' total
+  is not the figatree's frames less one, none met as a restart the table gets wrong.
+- *Verified*: the workflow wf_baaec316-998 on `tree/` (code the worktree's, comments aside): a grader, a reader of the
+  decomp, a code reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). No
+  defect in the code; the grader re-derived every figure above with a census and a copy of `renewsOnRestart` of its own,
+  the same. Their points taken: the restart-anim-length section's "Not built, read beside" on his 56 and 345 marked
+  built, its witness objection answered; the file header's and the probe's "the jabs, rapid jab and down tilt" and the
+  head's "two ways" marked; `RENEWING_COMMON_MOVES`' premise read and marked; the cross-anim-end follow-up's "wherever
+  both are known" struck, here and in the code; the cross-state read's call sites counted 18, the jabs' site a Pikachu's
+  and a Pichu's; `ft_800895E0`'s bytes and the proc order in the reading; the census named a census of restarts of
+  states with a move; the 28 named as they are; `GW_RESTART_LENGTHS` named for its switch; the population of 32 said to
+  be every game with one; the critic's reads and the `beforeOwnAttack` limit recorded; the queue's words kept in
+  `QUEUE.txt`.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture (`gates-final.txt`, `web-gate-final.log`) -- run on the final code, and blind to this change,
+  no fixture holding a Mr. Game & Watch (`verify/skeptic-grader-1/fixture-chars.txt`): the census, the trace and the net
+  are the change's own evidence.
 
 ## 8. What the sources say that this project does not yet use
 

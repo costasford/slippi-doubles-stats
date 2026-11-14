@@ -21,7 +21,9 @@
 // ft_800890D0, which starts a new instance only when that move id differs
 // from the fighter's current one or is 1 — so a landing lag state, which
 // carries its aerial's move id, is the same attack. A few moves start one
-// again within a state (ft_800892A0): the jabs, rapid jab and down tilt, and
+// again within a state (ft_800892A0): the jabs, rapid jab and down tilt *(the jabs
+// a Pikachu's and a Pichu's jab 1 alone, and the down tilt not a Mr. Game & Watch's
+// own 345, read since, 14 Nov 2026: at RENEWING_COMMON_MOVES and gw-down-tilt)*, and
 // among specials Fox's and Falco's Blaster (every shot), Bowser's Fire
 // Breath, Donkey Kong's Hand Slap, Marth's Dancing Blade, Yoshi's Egg Roll,
 // Jigglypuff's Rollout, and Kirby's copies of the Blaster, Fire Breath and
@@ -38,7 +40,10 @@
 // animation is looping in place: over 140 games recorded by Slippi 3.19,
 // Jigglypuff's forward aerial started over from counters 34-38 in 251 cases
 // with its attack instance unchanged every time, and from 39, its last frame,
-// in 21 with a new one every time (.cache/restart-counters.mjs).
+// in 21 with a new one every time (.cache/restart-counters.mjs). *(And a third
+// way, read since, 14 Nov 2026: entered again from its own interrupt, the same
+// move, so ft_800890D0 keeps the attack -- a Mr. Game & Watch's down tilt from 26
+// to 28: gw-down-tilt, at renewsOnRestart.)*
 //
 // Who landed each hit comes from the replay: a valid lastHitBy, or for a
 // broken hit, whatever the caller's resolver answers. A hit is counted when
@@ -1347,7 +1352,17 @@ function madeByNana(game, frame, item, j) {
 }
 
 // Moves whose code calls ft_800892A0: a new attack instance when the state's
-// counter starts over.
+// counter starts over. *(Not every one of them, read since, 14 Nov 2026, off doldecomp/melee 2f8eab8 by the review of
+// gw-down-tilt, wf_baaec316-998, .cache/debug/gw-build/verify/skeptic-decomp-0/notes.txt: 9 does, doEnter's x21EC,
+// callUnk (ftCo_AttackLw3.c), but not a Mr. Game & Watch's, his own 345, whose ftGw_AttackLw3_Enter sets none --
+// gw-down-tilt, at renewsOnRestart; 5 does at each wrap of its loop (Attack100Loop_Anim, and ftCo_800D6C60 for his
+// 343); 2 only for a Pikachu or a Pichu (ftCo_Attack1.c's getMotionFlags setting x21EC to onPkPc21EC), and 2 for
+// anyone else (his ftGw_Attack11_Enter too), 3 and 4 call none. The list does no harm there in the data: another's jab
+// 1, 44, restarts only through Wait at its animation's end, a renewal the length test would read too -- 20 such over
+// every game with a record, each at its windows' total and the record turning (skeptic-decomp-0/restart-keys.txt,
+// jab-lengths.txt); 45 has no path into itself; and 46's, through Attack13_IASA, ftCo_Wait_IASA and doAttack13, needs
+// x2218_b1, which only set_jab_combo sets and no Attack13 script on the v1.02 disc carries (skeptic-code-2/
+// jab-combo.txt) -- no restart of 45, 46 or his 341 seen.)*
 const RENEWING_COMMON_MOVES = new Set([2, 3, 4, 5, 9]);
 const RENEWING_MOVES = {
   Fox: [18],
@@ -2085,7 +2100,12 @@ const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 // or, for a Peach's forward smash, whose windows read 1,000,000 and which has no animation length, its figatree's
 // frames less one (CROSS_LENGTHS: the 48 frames of its one figatree, PlyPeach5K_Share_ACTION_AttackS4_figatree in
 // PlPeAJ.dat, which 349, 350 and 351 all play, as the common 60 does, read through scripts/lib/geometry.mjs; the
-// follow-up's review, verify/skeptic-decomp-gw-peach-0/peach-anims.txt). That relation holds wherever both are known:
+// follow-up's review, verify/skeptic-decomp-gw-peach-0/peach-anims.txt). That relation holds ~~wherever both are
+// known~~ on the states checked *(not wherever both are known, read since, 14 Nov 2026: of the 882 states with windows
+// and a figatree read, 28 have their windows' totalFrames other than the frames less one, a Mr. Game & Watch's up tilt
+// among them, and of the 1,155 with a slippi-js animation length and a figatree, 6, none in a list the table reads a
+// length from -- OUTSTANDING.md 7a, "Mr. Game & Watch's tilts restarted as the game restarts them -- built", its sweep,
+// .cache/debug/gw-build/sweep-lengths.txt and verify/skeptic-record-2/full-sweep.txt)*:
 // the switch's length is the figatree's frames less one on all 209 states checked -- the listed, their characters'
 // forward tilts and smashes, and a Ganondorf's unlisted 358 and 360, whose fractional counters pass it -- and
 // slippi-js's animation length is on all 206 that have one (.cache/debug/cross-fu/figlen.mjs, figlen.txt) -- checked
@@ -2208,12 +2228,50 @@ function renewsAcross(characterName, prevState, prevCounter) {
   const total = CROSS_LENGTHS[characterName]?.[prevState] ?? (windows != null && windows < 100000 ? windows : getMoveAnimationLength(characterName, prevState));
   return total != null && Math.round(prevCounter) >= total;
 }
+// gw-down-tilt (14 Nov 2026; OUTSTANDING.md 7a, "Mr. Game & Watch's tilts restarted as the game restarts them --
+// built"; SDS_NO_GW_DOWN_TILT=1 turns it off): a Mr. Game & Watch's down tilt is no RENEWING_COMMON_MOVES move. Read
+// off doldecomp/melee 2f8eab8, in code: the common down tilt's doEnter (ftCo_AttackLw3.c) sets x21EC to callUnk,
+// ft_800892A0 and ft_80089824, so every entry renews, which is why 9 is listed; but its decideFighter sends a Mr. Game
+// & Watch to ftGw_AttackLw3_Enter (ftgamewatchattacklw3.c), his own state 345, which sets no x21EC, so his IASA's
+// re-entry (ftCo_AttackLw3_CheckInput, move 9 again) renews nothing, and only the end of his animation renews: it
+// enters SquatWait (40, move 1) through ftCo_800D638C (ftCo_SquatWait.c), whose IASA enters his down tilt again
+// through ftCo_AttackLw3_CheckInput on the frame -- Fighter_procAnim, proc link 1, running before Fighter_procInput,
+// link 3, so at his animation's end his own IASA never runs -- the restart's length test, his windows' 29, his
+// figatree's 30 frames less one. gw-up-tilt (SDS_NO_GW_UP_TILT=1 turns it off): his up tilt is the common 56
+// (ftCo_AttackHi3.c, no x21EC), whose Anim, its animation ended, enters Wait (ft_8008A2BC), whose IASA enters it again
+// -- at 29, its figatree's 30 frames less one and slippi-js's animation length, where its windows read 30
+// (GW_RESTART_LENGTHS, under this switch alone; a later entry wants a switch of its own). And ft_800895E0 renews no
+// x2088 on his 345 into 345 (its flags' low byte 0x08 on both) or 56 into 56 (0x07), and does through SquatWait (0x65)
+// and Wait (0), so on these paths the record's x2088 witnesses x206C (the review, wf_baaec316-998). The figures: the
+// cross-state read's skeptic's census (.cache/debug/cross-renewal/skeptic/agg-all.txt), his up tilt restarted 4 times
+// at 29, the record turning on all 4, which the table missed, and his down tilt 9 times, the record standing on the 7
+// at 26 to 28 and turning on the 2 at 29, which the table renewed all of -- recounted by this build over every
+// four-player game with a Mr. Game & Watch, 32, every game that holds one (.cache/debug/gw-build/census.mjs,
+// census-*.txt), the same 13, the table as built matching the record on all 13; and in that census of every restart
+// of a state with a move (move id not 1), his two tilts are the only kinds the table got wrong but a Bowser's breath,
+// which its replica of the table, leaving out breathInstance, could not judge -- though the windows' totalFrames is
+// not the figatree's frames less one on 28 states of 1,012 with windows, mostly loops and landings
+// (sweep-lengths.mjs, sweep-lengths.txt). Traced off against on over the 32 (tr/): no table moved, and the table's own
+// reads, factor and beforeOwnAttack, on every hurt frame for every player, 20,481, differing once, a candidate's at
+// main walk 816 f4306 (the review's critic, verify/critic/reads-*.txt); the 32 re-scored, no answer, probe hit, KO or
+// entry changed (net-GW/). Not built: beforeOwnAttack's reading of a hitbox re-made after its instance's first push,
+// now met on his 345 re-entered from its interrupt, where the false renewal had hidden it (main walk 2266 f2470: 0.91
+// to 1.00, the table before the frame 0.91), and gone on his 56 at 29 -- no landing reads it there; over 573
+// native-record games, of the 335 landings of a re-made hitbox under a kept instance that tell the two apart, 330 fit
+// the table before the frame (4 more halved on a held victim, 1 a sum) and none beforeOwnAttack
+// (verify/critic/making-all-summary.txt), the class the queued
+// making-time read (.cache/debug/gw-build/QUEUE.txt) is to take.
+const gwDownTilt = () => process.env.SDS_NO_GW_DOWN_TILT !== "1";
+const gwUpTilt = () => process.env.SDS_NO_GW_UP_TILT !== "1";
+const GW_RESTART_LENGTHS = { "Mr. Game & Watch": { 56: 29 } };
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
   if (breathInstance() && characterName === "Bowser" && moveId === 18) return false;
-  if (RENEWING_COMMON_MOVES.has(moveId) || RENEWING_MOVES[characterName]?.includes(moveId)) return true;
+  const commonRenews = RENEWING_COMMON_MOVES.has(moveId) && !(gwDownTilt() && characterName === "Mr. Game & Watch" && moveId === 9);
+  if (commonRenews || RENEWING_MOVES[characterName]?.includes(moveId)) return true;
   const loops = state < 341 ? moveData.loopStates?.common : moveData.loopStates?.characters?.[characterName];
   if (loops?.includes(state)) return false;
   let total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveHitFrameWindows(characterName, state)[0]?.totalFrames;
+  if (GW_RESTART_LENGTHS[characterName]?.[state] != null && gwUpTilt()) total = GW_RESTART_LENGTHS[characterName][state];
   // Each list under its own switch: restart-anim-length's alone turns neither restart-anim-more nor restart-anim-own
   // off (the follow-up's review, wf_a11bb9c4-6ad, which found the second nested so, as I6-R1 had found the turnip's
   // release).
