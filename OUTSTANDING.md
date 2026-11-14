@@ -493,7 +493,8 @@
 > pair of Popo's already queued pass (`SDS_NO_CLIMBERS_BOTH_ROW=1`), and stands aside from his freeze beside a shield
 > (`SDS_NO_CLIMBERS_BOTH_SHIELD=1`); `shotGoneBeside`'s move-keyed loop passes over a gone Vanish
 > (`SDS_NO_GONE_VANISH_SKIP=1`); 3 tables and 3 answers moved, right to right; a knocked tipper's half read by slot
-> order, built next, the climbers' push order by defender recorded.*
+> order, built next *(built since, 14 Nov 2026: 7a, "A knocked tipper's half read by slot order — built")*, the
+> climbers' push order by defender recorded.*
 >
 > *And the making time since (13 Nov 2026; 7a, "A climber's hit staled when its hitbox was made — built"): exact damage
 > and the stale probe ask a climber's hitbox at the table as it stood before its window was made, where the other
@@ -501,6 +502,12 @@
 > his Anim, folded in first for a Nana's (`SDS_NO_CLIMBER_MADE=1`); the read's 21 made-only hits fit at the build's own
 > factor, no table moved, 5 answers moved right to right onto exact damage, no new fit or tie for anybody else; main
 > walk 2950's two read -- one needs DamageIce's x714, not built, the other is Nana's ice block.*
+>
+> *And a knocked tipper's half since (14 Nov 2026; 7a, "A knocked tipper's half read by slot order — built"): a
+> phantom's half by the game's own clock whose tipper was hurt or knocked on its frame is read at the landing frame
+> where his slot comes before the victim's, his own procCollResolve having made his move 1, nothing pushed, the booking
+> kept at the record's credit (`SDS_NO_KNOCKED_TIPPER_HALF=1`); 2 tables moved over every four-player game, no booking,
+> no answer.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -24168,7 +24175,9 @@ workflow's journal).
   the half pushed in the victim's own procCollResolve with the tipper's `x2068` as it stands then, the procs in slot
   order, so a tipper knocked on the frame has the frame before's move pushed only where the victim's slot comes first
   and nothing where after -- 4 halves over every doubles game telling, slot order predicting all 4, the table wrong on
-  two, second-set walk 72 f8362 and older 4623 f4589, built next: 7a, "The singles follow-up ... — built".)*
+  two, second-set walk 72 f8362 and older 4623 f4589, built next: 7a, "The singles follow-up ... — built" *-- built
+  since, 14 Nov 2026, in the phantom branch's tipper and the melee branch's frame-before read alike, where the half is
+  one by its own clock: 7a, "A knocked tipper's half read by slot order — built"*.)*
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -24532,24 +24541,25 @@ netted in `.cache/debug/singles-fu/` (`tree/`); V2-1 read by the workflow wf_3d9
   earlier (the second review). climbers-both appends hers last, right on 28 of its 29 fires -- at main walk 2948 f6221
   her Squall Hammer on P0 was pushed before his on P3, both move 19, no factor moved -- and wrong where the moves differ
   and she hit a defender ahead of his; not built. C1's "as the attacker", from its review, is struck where it stands.
-- *V2-1, a knocked tipper's half* (read, built next; the reading of wf_3d98560f-70e, its census over every doubles
-  game). A phantom's half is pushed in the victim's own procCollResolve, through `ftColl_8007BE3C`, with the tipper's
-  `x2068` as it stands then; the fighters' procCollResolve run in slot order, a slot's Popo before its Nana
-  (`HSD_GObjProc_QueueProc`, `GObj_Create` appending, VS mode's slots made in order by `fn_8016E2BC`, `Player_80031AD0`
-  making Popo then Nana), and no fighter's gobj is made again at a respawn (`Fighter_Spawn` on the same gobj; a Nana
-  absent while dead because Slippi skips a sleeping fighter). So a tipper knocked on the half's frame has his move of
-  the frame before pushed where the victim's slot comes before his, and nothing -- his own resolve having made it the
-  damage state's 1 -- where after. Over the 1,500 native-record games and the 4,159 older ones, 4 halves tell, 2 each
-  way, and slot order predicts all 4 (the reading's summary lists a fifth, older main walk 1644 f2907, which the half's
-  clock leaves out: no tip found, the victim's freeze a countdown; the second review): V2's 2009 f7887 and older 3089
-  f7118 pushed the frame before's move (3089's two later forward aerials, f7794 and f8450, fitting only the push),
-  second-set walk 72 f8362 and older 4623 f4589 nothing, their tippers' fields turning to 1 -- and on those two the
-  table, through the melee branch's frame-before read, pushes the frame before's move, no later hit of either tipper,
-  both KO'd first, checking it. Built next, its own commit after the making-time build, at the merge session's word --
-  "it is the game's reading, and the project builds a reading in code over a known wrong push even at measured-equal"
-  (FOLLOWUP-TODO.txt) -- its own switch, the half's own clock test (the reading's `halfNow`: a tip's fresh no-damage
-  freeze counting out on the frame, no launch) with the slot rank, netted over every four-player game, 3089 f7118's two
-  later aerials its measured support; V2's comment and the phantom branch's `tipKnocked` point to it where they stand.
+- *V2-1, a knocked tipper's half* (read, built next *-- built since, 14 Nov 2026: 7a, "A knocked tipper's half read by
+  slot order — built"*; the reading of wf_3d98560f-70e, its census over every doubles game). A phantom's half is pushed
+  in the victim's own procCollResolve, through `ftColl_8007BE3C`, with the tipper's `x2068` as it stands then; the
+  fighters' procCollResolve run in slot order, a slot's Popo before its Nana (`HSD_GObjProc_QueueProc`, `GObj_Create`
+  appending, VS mode's slots made in order by `fn_8016E2BC`, `Player_80031AD0` making Popo then Nana), and no fighter's
+  gobj is made again at a respawn (`Fighter_Spawn` on the same gobj; a Nana absent while dead because Slippi skips a
+  sleeping fighter). So a tipper knocked on the half's frame has his move of the frame before pushed where the victim's
+  slot comes before his, and nothing -- his own resolve having made it the damage state's 1 -- where after. Over the
+  1,500 native-record games and the 4,159 older ones, 4 halves tell, 2 each way, and slot order predicts all 4 (the
+  reading's summary lists a fifth, older main walk 1644 f2907, which the half's clock leaves out: no tip found, the
+  victim's freeze a countdown; the second review): V2's 2009 f7887 and older 3089 f7118 pushed the frame before's move
+  (3089's two later forward aerials, f7794 and f8450, fitting only the push), second-set walk 72 f8362 and older 4623
+  f4589 nothing, their tippers' fields turning to 1 -- and on those two the table, through the melee branch's
+  frame-before read, pushes the frame before's move, no later hit of either tipper, both KO'd first, checking it. Built
+  next, its own commit after the making-time build, at the merge session's word -- "it is the game's reading, and the
+  project builds a reading in code over a known wrong push even at measured-equal" (FOLLOWUP-TODO.txt) -- its own
+  switch, the half's own clock test (the reading's `halfNow`: a tip's fresh no-damage freeze counting out on the frame,
+  no launch) with the slot rank, netted over every four-player game, 3089 f7118's two later aerials its measured
+  support; V2's comment and the phantom branch's `tipKnocked` point to it where they stand.
 - *C1-4, C1-5, and a line too long*: the 2e paragraph and C1's section's 20210225T145012 (walk 2966) f5218 marked: it is
   the making-time rule with both pushes, not the game queuing one -- Nana's down aerial's 9s made at its script's frame
   3, her counter at 3 on f5214, the queue then [52, 19, 19, 17], 0.94, and Popo's release pushing 56 at f5216, after the
@@ -24601,10 +24611,14 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   reads, is the made factor wherever nothing pushed between the making and the landing. The rule is any fighter's. An
   attack instance's own push between moves the table's factor for every fighter, and beforeOwnAttack reads it (1,007 of
   the 15,713 other fighters' hits in the climbers' games, the read's class B), and a window re-made after its own
-  instance pushed carries that push, which the game dealt and beforeOwnAttack would leave out (the skeptic's 17,594
-  hits, 118 of them the climbers'); a push between that neither the table before the frame nor beforeOwnAttack reads was
-  met only for the Ice Climbers, whose two climbers share one queue, and a fighter's own item landing between, the other
-  way it could come, was not met.
+  instance pushed carries that push, which the game dealt and beforeOwnAttack would leave out (~~the skeptic's 17,594
+  hits, 118 of them the climbers'~~ *19,382 graded hits over the whole census, its class `Fm=Ft | t-ma`
+  (`skeptic/census2.mjs`): 17,476 over the 1,191 main-set native-record games without a climber (`noic-a.txt` 9,332,
+  `noic-b.txt` 8,144), 1,780 other fighters' over the 115 climber games (`ic-main.txt` 1,658, `ic-second.txt` 122) and
+  126 the climbers' (Nana's 18, Popo's 100 and 8) -- the 17,594 a partial sum with no population named; the merge
+  session's review of a718f39, wf_da78148e-123*); a push between that neither the table before the frame nor
+  beforeOwnAttack reads was met only for the Ice Climbers, whose two climbers share one queue, and a fighter's own item
+  landing between, the other way it could come, was not met.
 - *Measured* (the read's census, `read/census.mjs`, re-found by the skeptic's, `skeptic/census2.mjs`): over the 115
   four-player games with an Ice Climbers of both collections, 3,235 climber hits graded at the record's instance (Popo
   2,008, Nana 1,227), each at the table before the landing frame, at beforeOwnAttack and at the table before the frame
@@ -24629,18 +24643,18 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
 - *Main walk 2950's two, read* (20210223T014610, through its sidecar, trusted to the game's end; the read's `look.mjs`).
   f6458: the Jigglypuff, in DamageIce (325) since f6457, when Popo's Ice Shot block took her for 5 x 1.00, took 4.500,
   the record naming Nana's instance; Nana in SpecialAirN (342) at counter 18, frozen afresh for 4, her field turning 14
-  to 18. Her hammer's window (subaction 296, 15-20 for 9) was made on f6455, the table then [14, 14, 17], move 18 at
-  1.00: 9 x 1.00 x 0.5 = 4.500, the 0.5 `inlineB3`'s `x714` for a victim in DamageIce (ft/ftcoll.c, 2f8eab8; the value
-  off PlCo.dat, `read/x714.mjs`). The table on the landing frame, 0.91, holds Popo's block's push between, 4.095; her
-  own block gives 2.5 or 2.0 on an iced victim. So it needs the made factor and `x714` both, and the build alone does
-  not fit it -- nor reaches it: a Nana's special is skipped by exact damage (`moveIdOf("Nana", 342)` is null). f6462:
-  the Fox's 3.320 is not her hammer's: she did not freeze afresh, her freeze running out from f6458; her block (spawn
-  47), sliding in its state 3 at 1.5 a frame, listed beside him on f6461 and gone on f6462, rewrites its hitbox every
-  frame as 3 + (u32)|1.5 x 1| = 4 and stales it there (itclimbersice.c to `it_80272460`, which stales by its owner's
-  queue, read by the reader and the skeptic; the resolver's `ICE_SHOT_BASE` + trunc(|velX|)), the table then holding
-  move 18 twice, 0.83: 4 x 0.83 = 3.320. The census put it on her hammer only because the block carries her instance.
-  Masked as the harness masks, both were answered right before the build, f6458 by the freeze rule and f6462 by exact
-  damage, and are after.
+  to 18. Her hammer's window (subaction 296, 15-20 for 9) was made on f6455, the table then ~~[14, 14, 17]~~ *[17, 14,
+  14], newest first as this document prints a queue (the merge session's review of a718f39)*, move 18 at 1.00: 9 x 1.00
+  x 0.5 = 4.500, the 0.5 `inlineB3`'s `x714` for a victim in DamageIce (ft/ftcoll.c, 2f8eab8; the value off PlCo.dat,
+  `read/x714.mjs`). The table on the landing frame, 0.91, holds Popo's block's push between, 4.095; her own block gives
+  2.5 or 2.0 on an iced victim. So it needs the made factor and `x714` both, and the build alone does not fit it -- nor
+  reaches it: a Nana's special is skipped by exact damage (`moveIdOf("Nana", 342)` is null). f6462: the Fox's 3.320 is
+  not her hammer's: she did not freeze afresh, her freeze running out from f6458; her block (spawn 47), sliding in its
+  state 3 at 1.5 a frame, listed beside him on f6461 and gone on f6462, rewrites its hitbox every frame as 3 + (u32)|1.5
+  x 1| = 4 and stales it there (itclimbersice.c to `it_80272460`, which stales by its owner's queue, read by the reader
+  and the skeptic; the resolver's `ICE_SHOT_BASE` + trunc(|velX|)), the table then holding move 18 twice, 0.83: 4 x 0.83
+  = 3.320. The census put it on her hammer only because the block carries her instance. Masked as the harness masks,
+  both were answered right before the build, f6458 by the freeze rule and f6462 by exact damage, and are after.
 - *Built*: climber-made (`SDS_NO_CLIMBER_MADE=1` turns it off). In `src/staleMoves.mjs`, each key's slot as minted
   (`keyGroup`), every push logged in order (`pushes`), a players slot's throw release tagged as pushed in his Anim (the
   melee branch's `throwRelease` and release-beside-hit), and `madeFactor(frames, M, k, ..., { group })`: the table
@@ -24731,6 +24745,104 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   the code stands; two lines rewrapped; and the marks placed -- C1's "Not built, read beside" bullet and its Verified
   bullet's "(Not built, below)", and 2e's "Nana's own throws and hits — shipped" on 2950 f6462, as well as those
   planned.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A knocked tipper's half read by slot order — built** (14 Nov 2026, the merge session's word on the singles' V2-1:
+"build it, as its own commit after the making-time build ... Give it its own switch, net it with the trace over every
+four-player game, and record 3089 f7118's two later aerials as the measured support"; the reading the singles follow-up
+recorded, 7a, "The singles follow-up: a rebounding climber, a shield's freeze, a gone Vanish and the review's points —
+built", its V2-1). Built, traced and netted in `.cache/debug/v2-1-build/` (`tree/`, from dc7d5ee); verified by the
+workflow wf_0742fb97-bdd (`verify/`).
+- *The reading* (doldecomp/melee 2f8eab8, in code, read by the singles review's reading, wf_3d98560f-70e, and re-read by
+  the build's reviewer): a phantom's half is pushed in the victim's own `Fighter_procCollResolve` (proc link 14) as her
+  `dmg.x189C` counts out, only with no knockback on her that frame (ft/fighter.c), through `ftColl_8007BE3C` and
+  `ftColl_8007891C`, whose `plStale_UpdateStaleMovesFromFighter` reads the tipper's `x2068` and `x206C` as they stand
+  then (ft/ftcoll.c, pl/plstale.c) -- an item's tip goes instead to `ftColl_80078998`, which pushes the item's own pair
+  and never reads its owner's. Every link-13 collision runs before any link-14 resolve (`HSD_GObj_RunProcs`), and each
+  link in GObj order: the slots made in port order (`fn_8016E2BC`), a slot's Popo before its Nana (`Player_80031AD0`),
+  each made once and kept at a respawn (`Fighter_Spawn` on the same gobj), every fighter at priority 0
+  (`Fighter_Create`), `CreateGObj`'s where 0 appending after every gobj of equal priority (`gobj_first_lower_prio`,
+  gobjplink.c), `HSD_GObjProc_QueueProc` keeping a link's procs in that order -- nothing found that reorders a fighter's
+  gobj during a game (inferred from a code search, the reviewer). And a hit's reaction moves its victim into a damage
+  state in his own procCollResolve, `Fighter_ChangeMotionState` writing `x2068` (`ft_800890D0`) as it enters, move id 1
+  for a damage state and DamageSong alike (`FtMoveId_Default`). So where the tipper's slot comes first his own resolve
+  has run, and the half reads the state it left him in, his post on the landing frame -- a damage state's 1, nothing
+  pushed, where he was knocked; his own state either way where he was hurt but not knocked; where the victim's comes
+  first, the state before his knock, which the frame before's post stands for, as the table read it already.
+- *Measured* (the reading's census, `.cache/debug/pairs-followup/kind2/v2-1/`: `halfscan.mjs`, `strict.mjs`,
+  `hs-native-summary.txt`, `hs-old-summary.txt`), over every doubles game, 1,500 native-record and 4,159 older (18 of
+  the 5,659, 2 native and 16 older, ending at or before frame 0, with no hits; the grader): of the 8 halves by the
+  game's own clock whose tipper was hurt or knocked on the frame, 4 tell the order apart by the tipper's field, 2 each
+  way, and slot order predicts all 4 -- main walk 2009 f7887 and older 3089 f7118, the victim first, the frame before's
+  move called; second-set walk 72 f8362 and older 4623 f4589, the tipper first, his field turning to 1. Of the other
+  four, main walk 1986 f4572 and second-set walk 320 f6289 are silent (1986's tipper's last victim another fighter, whom
+  his neutral aerial had hit at f4550 and who stood in hitstun through f4574, so no call could write his field: inferred
+  off the posts, the grader); 2141 f8916 is the same either way, the frame before's move 1; and older 1608 f1946 is an
+  item's half, a Falco's laser, the field's 18 the laser's own write (`ftColl_8007646C`; the reviewer,
+  `verify/adversarial/look-1608.txt`). The measured support for the victim-first side: 3089 f7118's two later forward
+  aerials of the tipping Jigglypuff (state 66), f7794 5.32 = 7 x 0.76 and f8450 8.16 = 12 x 0.68, fit only with the
+  half's push of the frame before's move, 14, at f7118 -- without it 0.81 and 0.72, fitting no figure of 12, 10 or 7.
+  The builder's `later-3089.txt` ran the reading's `later-hits.mjs`, whose push-dropped arm is the reading's own copy of
+  the table (`staleMoves-drop.mjs`, made at a9012ae), against the worktree's; the grader re-derived it on the build's
+  tree alone, only that push dropped, the same figures (`verify/grader/out/later-3089.txt`). For the tipper-first side
+  no later hit checks it, both tippers KO'd first (72's P0 at f8548, 4623's P1 at f4988, before either lands again; the
+  reviewer, `ko-after.txt`).
+- *Built*: knocked-tipper-half (`SDS_NO_KNOCKED_TIPPER_HALF=1` turns it off), in `src/staleMoves.mjs`. `halfNow`, the
+  reading's clock test (`strict.mjs`'s, the same on all 543 of its cases and all 46 of halfscan's rows: the grader's
+  `halfcheck.txt`): the victim frozen on the frame before; not frozen afresh on the frame but beside a landing of her
+  own; no launch written and no damage state entered; and a frame in the 25 before on which she froze afresh with no
+  damage, neither side of it in a guard state, her field and count standing, the freeze running out on this frame. Where
+  it holds, the tipper was hurt or knocked on the frame and his rank (twice his port, and one more for a Nana) is below
+  hers, the tipper is read at the landing frame: in the melee branch's frame-before read (`halfFirst`; not for an
+  attacker with a Nana, whose half may be hers) and in the phantom branch's `tipKnocked` (`tipFirst`, by `tipGroup`).
+  Where that state is a damage state's 1, nothing is pushed, and the landing is booked `bookOnly` as the frame before's
+  move: the booking follows the record's credit -- what landed on her, the tip's hitbox, which her record names -- and
+  the push the game's queue, which took nothing, his live `x2068` 1 by then (the merge session's ruling, the thrown
+  body's `bookOnly` the same split). The frame before's move is the tip's own state run on all three such halves, and
+  the record names it: main walk 1986 f4572 and older 4623 f4589 move 13, second-set walk 72 f8362 move 2 -- built first
+  with the booking following the push, the targeted trace turned those three bookings right to wrong against the record
+  (`tr-cases-v1/`, its GRADE lines); where the frame before's move and the tip's differ, not met. As built it fires 3
+  times over every replay of both collections, with the record or blinded, all in the melee branch -- those three -- and
+  the phantom branch's `tipFirst` never: the reading's 98 phantom-branch halves with a hurt or knocked tipper over the
+  native games, 53 of them tipper first, all fail its clock (the grader, `verify/grader/out/sum.txt`), so that path is
+  read in code only.
+- *Not built* (the reviewer, none met): a holder knocked loose by a hit on the fighter he holds changes state in her
+  resolve (`ftCo_8008EC90`, through `ftCo_800DCE34` or `ftCo_800DE2F0`, ftCo_Damage.c), so his order is hers, not his
+  own -- no test of it; a tip's freeze broken before the frame, a knockback hit zeroing `x189C` or a later tip resetting
+  it, which `halfNow`, as `strict.mjs` before it, does not ask; an item's half reaching the melee branch, which has no
+  item test like the phantom branch's `tipItemBeside` (1608 f1946 routed right only because the laser was listed); the
+  launch test without resolveAttacker's `LAUNCH_SHRINK_MAX` bound, which can only add fires (the three fires' launches
+  did not change at all); and, before this build and not its own, the phantom branch's `tipKnocked` asks no sung test,
+  so a sung tipper is read at the frame there in either order.
+- *Netted* (`.cache/debug/v2-1-build/`, the switch off against on, both arms on `tree/`): the stale table traced over
+  every four-player game of both collections, 5,357 of the main set's 5,362 read (`tr/m0.txt` to `m4.txt`) and all 297
+  of the second set's (`tr/n.txt`): 2 tables moved, older main walk 4623 (P1 after f4589) and second-set walk 72 (P0
+  after f8362), and no booking anywhere; main walk 1986 f4572, the third tipper-first half, moved none, the frame
+  before's push there a pair already queued since f4550, which `push()` refused. Re-scored (`net-V21/`, `run-fam.sh`,
+  4623's sidecar copied beside the tree first): against 4623's sidecar 0 of 185 changed, by `lastHitBy` 0 of 183 and off
+  the gate 0 of 6, and second-set 72 against its record 0 of 188; the probe's listing copy over 72, 66 hits read, none
+  moved; their entries and KOs, unchanged. Neither tipper lands again before he is KO'd, so the queue is made the game's
+  and no answer, factor or entry moves.
+- *Verified*: the workflow wf_0742fb97-bdd, a grader and an adversarial reviewer, on `tree/` (code the worktree's,
+  comments aside). The grader (`verify/grader/`), holds with corrections: every firing counted by an instrumented copy
+  over every replay of both collections, 5,344 main walked and 297 second-set, with the record and blinded -- the 3
+  above, each a half of a fighter's tip (none a whole hit: as whole hits they would want a factor of 0.49 or less, below
+  the table's floor of 0.55), each tipper knocked and first, the game's own evidence agreeing or unable to speak on all
+  three (72's and 4623's fields turning to 1; 1986's silent, its last victim another fighter), the record's instance
+  unchanged from the tip through the landing; the victim-first halves untouched, their pushes and bookings the same in
+  three arms (the build, the switch off, dc7d5ee's table); the two moved queues the build's alone and inert after the
+  frame, both tippers KO'd before they push again; the net re-done on the tree's own scripts, the same; `halfNow` the
+  reading's test case for case. Its points taken: the phantom branch's path never firing, said; 3089's support cited to
+  its one-tree re-run; the 18 games ending at frame 0 named. The reviewer (`verify/adversarial/`), holds with
+  corrections: the decomp chain read at 2f8eab8 -- the half's push from the victim's resolve reading the tipper's live
+  `x2068`, the item's tip by its own pair, link 13 before link 14, the GObj order, the damage state's and DamageSong's
+  move id 1 -- with the equal-priority append and the code search for a reorder added; the push site still pushing every
+  case it pushed before, `bookOnly` read only by the final push loop and climbers-both's `mine`. Its points taken: the
+  holder knocked loose, the broken tip freeze and the melee branch's missing item test recorded as not read, none met;
+  the denominator of 8 halves given and 1608 f1946 named an item's half; the booking said to be the frame before's move,
+  the tip's own state run on the three, cited to `tr-cases-v1/`; and the climber-made mark's 1,191 games named the main
+  set's native-record ones.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

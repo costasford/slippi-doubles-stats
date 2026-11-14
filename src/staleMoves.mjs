@@ -1228,8 +1228,8 @@ const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 // two-hit launch, 1 each from the launch and the contested signature) and six off it to move timing (20220327T005428
 // f6787, 20220327T015120 f3168, 20221206T153531 f6064, 20230111T133338 f7549, 20230111T140341 f2008 and the second
 // set's 20261022T193546 f4972 *-- f3168, f7549 and f4972 back on exact damage since, 13 Nov 2026, each a climber's
-// window made before the other climber's push and read at its made factor: climber-made, above*); three older broken
-// hits, which nothing scores, answered by the same player; nothing
+// window made before the other climber's push and read at its made factor: climber-made, ~~above~~ below (the merge
+// session's review of a718f39)*); three older broken hits, which nothing scores, answered by the same player; nothing
 // anywhere turned wrong or open. With resolveViaHiddenPuff, nine open hits more, which neither answers alone. The three
 // guards the review of 29 Oct 2026 put on the hit reading (above) were made after that measurement; with them, the
 // defaults (.cache/full-rxd against .cache/full-rx28, every answer compared) moved five right answers more onto exact
@@ -1709,6 +1709,47 @@ const DAMAGE_SONG = 297;
 // turned on it to the move of a state he entered on it, read at that state rather than the frame before's (inPlace, in
 // landHits).
 const hurtInPlace = () => process.env.SDS_NO_HURT_IN_PLACE !== "1";
+// knocked-tipper-half (14 Nov 2026; OUTSTANDING.md 7a, "A knocked tipper's half read by slot order -- built";
+// SDS_NO_KNOCKED_TIPPER_HALF=1 turns it off): a phantom's half whose tipper is hurt or knocked on its frame, read at
+// the landing frame where his slot comes before the victim's. Read off doldecomp/melee 2f8eab8, in code: the half is
+// pushed in the victim's own Fighter_procCollResolve (proc link 14) as her dmg.x189C counts out, through
+// ftColl_8007BE3C and ftColl_8007891C, whose plStale_UpdateStaleMovesFromFighter reads the tipper's x2068 and x206C as
+// they stand then (ft/fighter.c, ft/ftcoll.c, pl/plstale.c) -- an item's tip goes instead to ftColl_80078998, which
+// pushes the item's own pair and never reads its owner's x2068; every fighter's procCollResolve runs in GObj order
+// (HSD_GObj_RunProcs running every link-13 collision before any link-14 resolve), the slots made in port order
+// (fn_8016E2BC), a slot's Popo before its Nana (Player_80031AD0), each made once and never again at a respawn
+// (Fighter_Spawn on the same gobj), every fighter made at priority 0 (Fighter_Create) and CreateGObj's where 0
+// appending after every gobj of equal priority (gobj_first_lower_prio, gobjplink.c), HSD_GObjProc_QueueProc keeping a
+// link's procs in that order -- nothing found that reorders a fighter's gobj during a game (inferred from a code
+// search, the build's review); and a hit's reaction moves its victim into a damage state in his own procCollResolve,
+// Fighter_ChangeMotionState writing x2068 (ft_800890D0) as it enters -- move id 1 for a damage state and DamageSong
+// alike (FtMoveId_Default). So where the tipper's slot comes first his own resolve has run, and the half reads the
+// state it left him in, which his post on the landing frame shows (a damage state's 1, pushing nothing, where he was
+// knocked; for a tipper hurt but not knocked, his own state either way); where the victim's comes first, the state
+// before his knock, which the frame before's post stands for, as the table already read it. Measured by the singles
+// review's reading (wf_3d98560f-70e, .cache/debug/pairs-followup/kind2/v2-1/: halfscan.mjs, strict.mjs,
+// hs-native-summary.txt, hs-old-summary.txt) over every doubles game, 1,500 native-record and 4,159 older (18 of them
+// ending at or before frame 0, with no hits): of the 8 halves by the game's own clock (halfNow, in landHits) whose
+// tipper was hurt or knocked on the frame, 4 tell the order apart by the tipper's field, 2 each way, and slot order
+// predicts all 4 -- main walk 2009 f7887 and older 3089 f7118, the victim first, the frame before's move called (3089's
+// later forward aerials, f7794 5.32 = 7 x 0.76 and f8450 8.16 = 12 x 0.68, fitting only with that push, 0.81 and 0.72
+// without, re-derived on the build's tree alone by its grader: .cache/debug/v2-1-build/verify/grader/out/
+// later-3089.txt); second-set walk 72 f8362 and older 4623 f4589, the tipper first, his field turning to 1, where the
+// table had pushed the frame before's move. Of the other four, main walk 1986 f4572 and second-set walk 320 f6289 are
+// silent, 2141 f8916 the same either way (its frame before's move 1), and older 1608 f1946 is an item's half, a Falco's
+// laser, its field's 18 the laser's own write (ftColl_8007646C; the build's review, verify/adversarial/look-1608.txt).
+// As built it fires 3 times over every replay of both collections, record or blinded, all in the melee branch
+// (halfFirst): 1986 f4572, 4623 f4589 and 72 f8362; the phantom branch's tipFirst never -- the reading's 98
+// phantom-branch halves with a hurt or knocked tipper over the native games, 53 of them tipper first, all fail its
+// clock (the build's grader, verify/grader/out/sum.txt). Not read (the build's review, none met): a holder knocked
+// loose by a hit on the fighter he holds changes state in her resolve (ftCo_8008EC90, through ftCo_800DCE34 or
+// ftCo_800DE2F0, ftCo_Damage.c), so his order is hers, not his own; a tip's freeze broken before the frame -- a
+// knockback hit zeroing x189C (fighter.c) or a later tip resetting it -- which halfNow, as strict.mjs before it, does
+// not ask; and an item's half reaching the melee branch, which has no item test like the phantom branch's tipItemBeside
+// (1608 f1946 routed right only because the laser was listed). And the phantom branch's tipKnocked, before this, asks
+// no sung test, so a sung tipper is read at the frame there in either order (the review; not this build's).
+const knockedTipperHalf = () => process.env.SDS_NO_KNOCKED_TIPPER_HALF !== "1";
+const slotRank = (group, p) => 2 * p + (group === "followers" ? 1 : 0);
 // Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
 // free victim of a 0 box's launch (zeroLandings' second signal). *(Wider than that gloss (the merge session's review of
 // 43d6901, R5): its 266-304 takes BarrelWait, Bury, BuryWait and BuryJump (293-296) and DamageBind (300) too, and its
@@ -2451,6 +2492,38 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         const now = frame[group]?.[p]?.post;
         const was = prev[group]?.[p]?.post;
         return !!now && !!was && (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && !(hitDamage(now, was) > 0);
+      };
+      // A phantom's half by the game's own clock (knocked-tipper-half, above; the reading's strict.mjs): the half
+      // lands in the victim's procCollResolve on the frame her dmg.x189C, set at the tip to the tip's freeze, counts
+      // out, and only with no knockback on her that frame (ft/fighter.c, its x18a0 and kb_applied branches, doldecomp
+      // 2f8eab8). So: she was frozen on the frame before; not frozen afresh on this one but beside a landing of her
+      // own (her field or count changed); no launch written (attackX and attackY, the old one's shrink aside -- the
+      // reading's copy of resolveAttacker's launchWritten, without its LAUNCH_SHRINK_MAX bound) and no damage state
+      // entered; and a frame t in the 25 before on which she froze afresh with no damage, neither side of it in a
+      // guard state, her field and count standing, the freeze j - t long.
+      const halfNow = (vGroup, vIdx) => {
+        const now = frame[vGroup]?.[vIdx]?.post;
+        const was = prev[vGroup]?.[vIdx]?.post;
+        if (!now || !was || !((was.hitlagRemaining ?? 0) > 0)) return false;
+        const freshOn = (n, w) => (n.hitlagRemaining ?? 0) > 0 && !((w.hitlagRemaining ?? 0) > 0 && n.hitlagRemaining < w.hitlagRemaining);
+        const ownLanding = now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount;
+        if (freshOn(now, was) && !ownLanding) return false;
+        const r = [now.selfInducedSpeeds?.attackX ?? 0, now.selfInducedSpeeds?.attackY ?? 0];
+        const o = [was.selfInducedSpeeds?.attackX ?? 0, was.selfInducedSpeeds?.attackY ?? 0];
+        const launch =
+          Math.hypot(o[0], o[1]) < 0.001
+            ? Math.hypot(r[0], r[1]) >= 0.001
+            : ![0, 1].every((c) => (Math.abs(r[c]) < 0.002 || Math.sign(r[c]) === Math.sign(o[c])) && Math.abs(r[c]) <= Math.abs(o[c]) + 0.002);
+        if (launch || (inRange(now.actionStateId, DAMAGE_STATES) && !inRange(was.actionStateId, DAMAGE_STATES))) return false;
+        for (let t = j - 1; t >= j - 25; t--) {
+          const n = frames[t]?.[vGroup]?.[vIdx]?.post;
+          const w = frames[t - 1]?.[vGroup]?.[vIdx]?.post;
+          if (!n || !w) return false;
+          if (!freshOn(n, w) || hitDamage(n, w) > 0.0001 || inRange(n.actionStateId, GUARD) || inRange(w.actionStateId, GUARD)) continue;
+          if (n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount) continue;
+          if (Math.round(n.hitlagRemaining) === j - t) return true;
+        }
+        return false;
       };
       // A repeat's call that changes neither field, read off the victim beside it (repeat-two-hit;
       // SDS_NO_REPEAT_TWO_HIT=1 turns it off), asked by callShows where the attacker's field stands at the move and his
@@ -3709,15 +3782,22 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                   const tipNow = frame[tipGroup]?.[attacker]?.post;
                   const tipWas = prev[tipGroup]?.[attacker]?.post;
                   // A tipper hurt or knocked on the frame, read at the frame before: right only where the victim's slot
-                  // comes before his, the half pushed in her procCollResolve ahead of his knock (V2-1, read, built
-                  // next: the note at the melee branch's inPlace, below).
+                  // comes before his, the half pushed in her procCollResolve ahead of his knock (V2-1, ~~read, built
+                  // next~~ *built since, 14 Nov 2026: where his slot comes first and the half is one by its own clock,
+                  // he is read at the landing frame, knocked-tipper-half, above*).
                   const tipKnocked =
                     !!tipNow && !!tipWas && (hitDamage(tipNow, tipWas) > 0 || (inRange(tipNow.actionStateId, DAMAGE_STATES) && !inRange(tipWas.actionStateId, DAMAGE_STATES)));
-                  const live = game.sims.get(`${tipGroup}${attacker}`)?.byFrame.get(tipKnocked ? j - 1 : j);
+                  const tipFirst = tipKnocked && knockedTipperHalf() && slotRank(tipGroup, attacker) < slotRank(group, v) && halfNow(group, v);
+                  const live = game.sims.get(`${tipGroup}${attacker}`)?.byFrame.get(tipKnocked && !tipFirst ? j - 1 : j);
                   if (live && live.moveId !== 1) pushes.push({ player: attacker, moveId: live.moveId, key: live.instance });
+                  else if (tipFirst) {
+                    // Nothing pushed; booked as the frame before's move for the page, as the melee branch's halfBooked.
+                    const was = game.sims.get(`${tipGroup}${attacker}`)?.byFrame.get(j - 1);
+                    if (was && was.moveId !== 1) pushes.push({ player: attacker, moveId: was.moveId, key: was.instance, bookOnly: true });
+                  }
                   note(
                     live
-                      ? `a phantom's half, the tipper's move as it landed${byNana}${tipKnocked ? " (the frame before's, the tipper hurt or knocked into a damage state on the frame)" : ""}: state ${live.state} move ${live.moveId} instance ${live.instance}${live.moveId === 1 ? " (no push)" : ""}; its freeze from f${start}: ${then ? `state ${then.state} move ${then.moveId} instance ${then.instance}` : "no state"}`
+                      ? `a phantom's half, the tipper's move as it landed${byNana}${tipFirst ? " (the frame's, the tipper hurt or knocked on it and his slot first: knocked-tipper-half)" : tipKnocked ? " (the frame before's, the tipper hurt or knocked into a damage state on the frame)" : ""}: state ${live.state} move ${live.moveId} instance ${live.instance}${live.moveId === 1 ? " (no push)" : ""}; its freeze from f${start}: ${then ? `state ${then.state} move ${then.moveId} instance ${then.instance}` : "no state"}`
                       : "a phantom's half, no state",
                   );
                   continue;
@@ -3830,8 +3910,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // reading, which found over every doubles game 4 halves that tell, slot order predicting all 4 -- this frame
           // and older 3089 f7118 the frame before's move, second-set walk 72 f8362 and older 4623 f4589 nothing, where
           // the table pushes the frame before's, no later hit checking either
-          // (.cache/debug/pairs-followup/kind2/v2-1/). Built next, its own commit after the making-time build, at the
-          // merge session's word.)*
+          // (.cache/debug/pairs-followup/kind2/v2-1/). ~~Built next, its own commit after the making-time build, at the
+          // merge session's word.~~ *Built since, 14 Nov 2026: knocked-tipper-half, above, read here by halfFirst,
+          // below, and in the phantom branch's tipFirst.*)*
           const inPlace = (now, was, sim, byNana) => {
             if (!hurtInPlace() || !now || !was || !sim || inRange(now.actionStateId, DAMAGE_STATES)) return false;
             const here = sim.get(j);
@@ -3842,7 +3923,13 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             });
           };
           const hereNow = hitNow && !knockedNow && !throwRelease && !reboundNow && inPlace(attackerNow, attackerBefore, game.sims.get(`players${attacker}`)?.byFrame, false);
-          let at = holderShared ? null : game.sims.get(`players${attacker}`)?.byFrame.get((throwRelease || hitNow || reboundNow) && !hereNow ? j - 1 : j);
+          // knocked-tipper-half (above): the victim's damage a phantom's half of his by its own clock, he hurt or
+          // knocked on the frame, his slot before hers -- his own procCollResolve has run, so the half reads the
+          // state it left him in, the frame's. Not for a climber's attacker, whose half may be Nana's (the phantom
+          // branch reads her by the victim's x221F_b5; not read here).
+          const halfFirst =
+            knockedTipperHalf() && hitNow && !throwRelease && !reboundNow && !frame.followers?.[attacker]?.post && slotRank("players", attacker) < slotRank(group, v) && halfNow(group, v);
+          let at = holderShared ? null : game.sims.get(`players${attacker}`)?.byFrame.get((throwRelease || hitNow || reboundNow) && !hereNow && !halfFirst ? j - 1 : j);
           // A Nana's release (T1, above) is hers, off her own state on the frame before.
           if (nanaThrew) at = game.sims.get(`followers${attacker}`)?.byFrame.get(j - 1) ?? at;
           // Or Nana's: her own hit, she frozen afresh and unhurt and Popo not, on this frame; or, Popo in no attack, the
@@ -3925,7 +4012,16 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // (throwRelease asks no pairing) and tagged so, where the game lets that fighter go in Nana's own Anim,
           // after her script -- only the fold of a Nana window made on that frame could read it, never met (the
           // build's review).
-          if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance, anim: throwRelease && !cargoRelease && !nanaThrew });
+          // knocked-tipper-half: where the frame's state the half reads is a damage state's 1, nothing is pushed,
+          // and the landing is booked as the frame before's move for the page, apart from the queue (bookOnly, as a
+          // thrown body's landing is): the booking follows the record's credit, the push the game's queue (the merge
+          // session's ruling). The record's credit is the tip's move, and the frame before's is the tip's own state
+          // run on all three such halves -- 13, 13 and 2 -- where the first build, booking the push, turned the
+          // three bookings right to wrong (.cache/debug/v2-1-build/tr-cases-v1/, its GRADE lines); where the two
+          // differ, not met.
+          const halfBooked = halfFirst && at?.moveId === 1 ? game.sims.get(`players${attacker}`)?.byFrame.get(j - 1) : null;
+          if (halfBooked && halfBooked.moveId !== 1) pushes.push({ player: attacker, moveId: halfBooked.moveId, key: halfBooked.instance, bookOnly: true });
+          else if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance, anim: throwRelease && !cargoRelease && !nanaThrew });
           // Beside his melee hit: an item of his the pick reads (secondOwnLanding, above).
           if (ownSecondLanding() && at && at.moveId !== 1 && attackerFroze && !hitNow && !reboundNow && !holderShared && !throwRelease && !frame.followers?.[attacker]?.post && secondGate()) {
             const second = projectileOf(attacker, PROJECTILE_RADIUS, inPull);
@@ -3937,7 +4033,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               secondNote("beside his melee hit", { moveId: at.moveId, key: at.instance }, second, made, call);
             }
           }
-          note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}${hereNow || nanaHere ? " (read in place, at the frame's state)" : ""}` : "melee, no state");
+          note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}${hereNow || nanaHere ? " (read in place, at the frame's state)" : ""}${halfFirst ? " (a half, his slot first: at the frame's state, knocked-tipper-half)" : ""}` : "melee, no state");
         }
       }
       book();
