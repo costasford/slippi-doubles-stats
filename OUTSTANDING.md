@@ -24700,6 +24700,14 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   main walk 1535 f5364, a Nana's down aerial on a hit a Captain Falcon's forward aerial answers right on both arms
   (under the default options 3066 f5911 also fits the old 0.78 as a charged smash; his counter runs 1 to 9 unheld, no
   charge).
+- *Its cost* (read in code, not timed, at the merge session's word of 14 Nov 2026): `climberMadeFactors` returns on its
+  first line for a candidate who is no climber -- one environment read and a name compare on every other fighter's
+  exact-damage call -- so `windowMadeOn` and `madeFactor` run for the climbers alone: their windows out at the counter,
+  a walk back inside one run of the state to the window's start or the run's first frame, and a binary search over the
+  player's push log where the window was made before the hit's frame. The push log takes one small object a push, and
+  `keyGroup` one entry an instance minted, for every player: the log grows at the history's own rate less its resets,
+  which P3's timing measured at 0.013 to 0.033 entries a frame over 12 four-player main games (7a, "The probe names a
+  second hit by the table's own push — built", its "What the keys cost").
 - *Verified*: the workflow wf_e59b6e83-5a2, a grader and an adversarial reviewer, on `tree/` (whose code is the
   worktree's, comments aside, a diff run by both). The grader (`verify/grader/`), holds: on the 21, its own walk over
   the posts gives the build's making frame and its own factor off the slots the build's, the damage fitting at it and at
