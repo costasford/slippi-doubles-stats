@@ -407,6 +407,7 @@
 > 2026: S2's 2194 f1611 and 2214 f6190, I4's three and the pairs' ten mended, G1's row moved to the probe's by-design
 > line, and S2's 2381 f371 read and not built; left, by each build's own net and not a refreshed census, 2381 f371, C1,
 > S4 and V2, and F2 by hand. 7a, "S2's last roots ... — built" to "The probe reads a re-made down aerial ... — built".)*
+> *(S4 mended since, 13 Nov 2026: 7a, "A Vanish landing as the second hit of a frame, still listed — built".)*
 >
 > *And every build since fr1m checked together since (13 Nov 2026; 7a, "Every build since fr1m, checked together: arm
 > e1d — measured"): arm e1d on e1dde7e, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
@@ -454,6 +455,12 @@
 > either side; the second-hit rule passes the catcher over (`SDS_NO_SECOND_HIT_COUNTER_CATCH=1`) and counts him as a
 > shield beside the hitter (`SDS_NO_SECOND_HIT_COUNTER_SHIELD=1`); F2's row mended, 71 tables moved, every removed push
 > at a real catch, 11 answers right to right, no later hit fitting the old table alone.*
+>
+> *And a Vanish's second hit since (13 Nov 2026; 7a, "A Vanish landing as the second hit of a frame, still listed —
+> built"): a Sheik's Vanish is not destroyed by its landing, so a landing of it beside another fighter's credited hit
+> shows as neither a gone shot nor a bounce; the second-shot block now asks a Vanish of hers still listed, its hitbox
+> out by its own age, beside a fighter frozen as by two hits (`SDS_NO_LISTED_SECOND_ITEM=1`); S4's row mended, 2 fires
+> over every Sheik and Zelda game, 2 answers right to right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21236,6 +21243,9 @@ table's residue, refreshed on e1dde7e — read".)*
       second; all four mended, none broken. 7a, "A second landing of one attacker on one victim, under another key, is
       pushed — built".)*
     - **S4, 1**: an item made and landing as a second hit, still listed (2d's PK Fire pillar, traced, not built).
+      *(Built since, 13 Nov 2026, for the row's own item, a Sheik's Vanish made on the frame -- the pillar named the
+      family's precedent, S3's shape, which S3's build fires on: the second-shot block asks a Vanish still listed with
+      its hitbox out; the row mended. 7a, "A Vanish landing as the second hit of a frame, still listed — built".)*
     - **I2, 12**: the pick's 25 from the feet to the item's root, where the game collides the item's hitbox with the
       body (2d "An item's own hitbox, swept over the frame", resolver only). *(Built since, 12 Nov 2026: the pick admits
       an item whose own hitbox reached the victim's body, its root still ranking it; all 12 rows mended. 7a, "The pick
@@ -21994,7 +22004,8 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
   - **C1, 1**: s276 f4070 fresh.
   - **F2, 1**: 596 f7763 (by hand, an older game) fresh. *(Mended since, 13 Nov 2026. 7a, "A Counter's catch is a
     shield's freeze, no landing — built".)*
-  - **S4, 1**: 2687 f3690 stale.
+  - **S4, 1**: 2687 f3690 stale. *(Mended since, 13 Nov 2026. 7a, "A Vanish landing as the second hit of a frame, still
+    listed — built".)*
   - **V2, 1**: 2009 f9670 fresh.
 - *Read beside, not built.*
   - G1's last row, 2127 f3312, a Jigglypuff's move 15 for 18.06, is the one no-factor row of its 169 the grounded half
@@ -23245,7 +23256,8 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
   - **C1, 1**: s276 f4070 fresh.
   - **F2, 1**: 596 f7763 (by hand, an older game) fresh. *(Mended since, 13 Nov 2026. 7a, "A Counter's catch is a
     shield's freeze, no landing — built".)*
-  - **S4, 1**: 2687 f3690 stale.
+  - **S4, 1**: 2687 f3690 stale. *(Mended since, 13 Nov 2026. 7a, "A Vanish landing as the second hit of a frame, still
+    listed — built".)*
   - **V2, 1**: 2009 f9670 fresh.
 - *Record only*: nothing in `src/` or `scripts/` changed.
 
@@ -23867,6 +23879,85 @@ wf_1671e94d-87f (`verify/grade/`, `verify/review/`).
   other landing on the frame is refused with the rest unless her landing shows past it (not met: the review found every
   hitter frozen 11 or more within 38 of her catcher, and the bystanders' pummels beside a catch pushed by the victim
   loop, unchanged).
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A Vanish landing as the second hit of a frame, still listed — built** (13 Nov 2026, the merge session's queue: the
+residue by family, "the singles (C1, S4, V2)"). Read by the workflow wf_636c9b0e-c63, the S4 reader and skeptic in
+`.cache/debug/residue-singles/main-2687-f3690/` (`skeptic/`); built, traced and netted in `.cache/debug/singles-build/`
+(`tree-s4/`, `s4/`, `net-S4/`); verified by the workflow wf_74ae36ed-e7b (`verify/grade-s4/`, `verify/review-s4/`).
+- *What the game does* (doldecomp/melee 2f8eab8, read for the singles' S4 and held by its skeptic: ft/ftcoll.c,
+  pl/plstale.c, ft/ft_0763.c, it/kinds/itseakvanish.c). An item's whole hit on a fighter (`ftColl_80077C60`'s whole-hit
+  branch) calls `ftColl_80078998`, which pushes the item's own attack id and instance (`xD88`, `xD8C`) into its owner's
+  queue (`plStale_UpdateStaleMovesFromItem`, refusing attack id 1, a pair already queued, and an owner that is no
+  fighter or is the victim) whichever hit the record credits, on a fighter neither invincible nor intangible (`x1988`,
+  `x198C`, `x221D_b6`) with its hit2 disabled (the review), and writes its owner's field through `ftColl_8007646C` to
+  `ftColl_800763C0`. A Sheik's Vanish takes her 20 and her instance as it is made (`it_8027B0C4` to `it_8027B070` at
+  spawn, it/it_279C.c), and its landing does not destroy it (`itSeakVanish_Logic42_DmgDealt` returns false; in the
+  replay it stays listed past its landing). A tip, the `inlineB1` path, pushes only where `ftColl_8007BE3C` picks it as
+  the frame's hit (the skeptic; not met here). So a Vanish landing beside another fighter's credited hit is pushed --
+  and for a Sheik her written call to 20 alone says so, her field written only by `ftColl_8007646C`, called only from
+  `ftColl_80078998` after its push, and her 355-360 making no hitbox (the review) -- and the table saw no sign of it:
+  the victim loop pushes the credited hit, the second-hit rule asks attackers frozen afresh -- the Sheik was not -- and
+  the second-shot block asked only shots gone on the frame, or a needle bounced on it.
+- *The row*: main walk 2687 (label 20260730T153231) f3690, a Sheik's dash attack (50, move 6) on a Luigi, 9.90 = 10 x
+  0.99, where the table had 0.98. Its root, f2382: a crouching Marth took 30.00 -- the Fox's up smash, 18 at 1.00,
+  credited (the record's instance 862), uncharged (his counter ran 1 to 7 one a frame from f2375, and the sum is exact),
+  and his teammate Sheik's Vanish, made on the frame (spawn 9, type 85, first listed at timer 80), 12 at 1.00 --
+  freezing 6, 18's 9 cut by the crouch, where one hit of 30 freezes 8 crouched; her field turned 14 to 20, her count at
+  1, she unfrozen. The table pushed nothing for her. Her queue's arithmetic, rebuilt off the table's own pushes, puts
+  exactly one push missing between f2239 and f2511, and her only landing signal there is f2382; with it her back aerial
+  on the Marth at f3179, 9.70, is 10 x 0.97 (the table's 0.95 gave no window figure) and this row 10 x 0.99, and none of
+  her 26 other credited landings after f2300 moves (the reader). *The classification's "(2d's PK Fire pillar, traced,
+  not built)" named the family's precedent, not this row's item: that is 2d's walk 4793 f8039, two pillars of one Ness,
+  S3's shape, which S3's build fires on (the skeptic).*
+- *Built*: listed-second-item (`SDS_NO_LISTED_SECOND_ITEM=1` turns it off), in the second-shot block
+  (`staleSecondShot`): where no gone shot and no bounced needle is beside, and the shooter's call is written -- her
+  field turned, or her count changed -- to a Vanish's move, a Vanish of hers listed on the frame, its hitbox out by its
+  own copy's age (`VANISH_TIMER_START` less its timer, 0 on the frame it is first listed, under `vanishHitboxFrames()`,
+  13: the pick's T3 reads the frame before's copy plus one, the skeptic's off-by-one), within the resolver's
+  `VANISH_REACH`, 35, of a fighter hurt and credited to somebody else, frozen afresh as by two hits, her own call
+  unwritten (`twoHitHurt`, lifted out of `shotGoneBeside`'s `anyMove` for both: the same code moved, HEAD's src and the
+  tree with the switch set giving every queue and booking alike over walks 2194, 2687 and 2214, the review's
+  `lift-check.mjs`), one (move, instance) pair found (`listedVanishBeside`). Kept to the Vanish: another item kind, with
+  no window read for it here, could stand for a body hitbox's landing of the same move id (a Kirby's Final Cutter, a
+  Pikachu's Thunder, a Ness's PK Thunder, a Yoshi's down special), or for a pair the game refused (the skeptic). The
+  victim and the reach only narrow: over the native records 445 frames had her call written to 20 beside a Vanish under
+  13, 443 of them a hit credited to her and the other two the fires (the review's `written-scan.mjs`).
+- *Netted* (`.cache/debug/singles-build/`, on df94895): traced off against on over every four-player game with a Sheik
+  or a Zelda, 2,922 main read and 167 second-set (`s4/tr/`): 2 fires, the row's root and the second set's walk 304
+  (label 20261029T212839) f11119 -- a Jigglypuff on the ledge took 28, her teammate Falco's Fire Bird's 16 and the
+  Sheik's Vanish's 12, made ten frames before, freezing 8 -- 2 tables moved, no booking (the push is booked to nobody).
+  None in the older replays. Re-scored off against on (`net-S4/rs/`): against the native record 2 moved, 2687 f3179 and
+  f3690, right to right with the same player, onto exact damage; the second set's 203 hits, none. The probe, 154 hits
+  over the native ones, mends the row (too stale to one hit at the table's factor) and moves nothing else. The entries
+  and KOs: 314 scored punish and 314 combo entries, all right both ways, and 25 KOs, unchanged (`net-S4/net/`). S4's row
+  mended; the reader's scan over every native-record game (12 frames of the shape, 10 the table already read as a gone
+  shot, a bounced needle or a pair already queued) found these two alone.
+- *Verified*: the workflow wf_74ae36ed-e7b, a grader and an adversarial reviewer. The grader (`verify/grade-s4/`): both
+  fires real Vanish landings the game pushed -- 18 + 12 x 1.00 = 30.00 exactly on the crouched Marth, frozen 6, and 16 +
+  12 = 28.00 on the Jigglypuff, frozen 8, nobody else able to give the 12, the Vanish the only item listed, and each
+  Sheik's field turning 14 to 20 on the landing frame -- and of every later hit the record credits to either Sheik
+  through the rest of her stock (14 and 6), the two whose factor differs fit the build alone: 2687 f3179, 10 x 0.97, and
+  f3690, 10 x 0.99, the old table's 0.95 and 0.98 giving no window figure; the second set's Sheik landed no later
+  Vanish, her queue never filling. The reviewer (`verify/review-s4/`): no correctness defect -- the route can push only
+  a pair the game pushed, the decomp at 2f8eab8 making a Sheik's written call to 20 decisive (above), push() refusing
+  what plStale refuses; the age on the frame's own copy right (both Vanishes first listed at 80 and falling one a frame
+  through their landings); the lift of `twoHitHurt` behaviour-preserving (`lift-check.mjs`); and every figure of the
+  draft checked. Its points, all comments and record, taken: the reach's provenance -- the resolver's `VANISH_REACH` an
+  investigation's bound, measured here to the victim's post on the frame before, not on the hit frame as `vanishLanded`
+  measures it; the spawn path (`it_8027B0C4` to `it_8027B070`); the whole hit's gate on the victim and plStale's two
+  other refusals; the clank observation, above; and the helpers' comment moved above `shotGoneBeside`'s.
+- *Not built, read beside*: an item of another kind that survives its landing -- a PK Fire pillar, a Bowser's flame, a
+  Thunder bolt, a bomb, a turnip, a boomerang -- beside another fighter's credited hit: none was missed over the native
+  records (the reader's scan), and each would need its own hitbox window to be asked; the older replays were scanned for
+  the Vanish alone, by the trace. And a Vanish that clanks: the Fox entered ReboundStop on f2382, frozen 9, as his up
+  smash landed, and the Falco froze 8 unhurt at the second set's f11109, the frame the Vanish appeared 5.7 units from
+  him; by `ftColl_80077970`'s arithmetic a 16 and a 12 would both clank. That these were clanks is inferred, and
+  `it_8026FA2C`, the hit list's mark, is not read; but at the second set's fire the Vanish's hitbox lived through it,
+  landing ten frames on -- the Jigglypuff intangible through f11118 and vulnerable on f11119 by the replay's hurtbox
+  state, which is why it landed only then -- and both Vanishes' timers fell one a frame through their landings, no item
+  hitlag holding them (the review, `verify/grade-s4/hurtbox.mjs`).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 

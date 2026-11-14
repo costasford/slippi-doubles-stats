@@ -1057,6 +1057,14 @@ const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
 // shot, and admitting a needle that bounced off its landing and stays listed. Read there.
 const unwrittenShot = () => process.env.SDS_NO_UNWRITTEN_SHOT !== "1";
 const bouncedNeedleShot = () => process.env.SDS_NO_BOUNCED_NEEDLE_SHOT !== "1";
+// listed-second-item (13 Nov 2026; OUTSTANDING.md 7a, "A Vanish landing as the second hit of a frame, still listed --
+// built"; SDS_NO_LISTED_SECOND_ITEM=1 turns it off): the second-shot block below, admitting a Sheik's Vanish of the
+// shooter's still listed on the frame, its hitbox out, where no gone shot and no bounced needle is beside. Read there.
+const listedSecondItem = () => process.env.SDS_NO_LISTED_SECOND_ITEM !== "1";
+// The resolver's VANISH_REACH, an investigation's bound, not read off the game: vanishLanded measures it from a
+// Vanish's root to its victim on the hit frame; listedVanishBeside measures it to her post on the frame before, as
+// twoHitHurt reads her (the build's review, wf_74ae36ed-e7b: 9.95 and 3.96 at the two fires).
+const LISTED_VANISH_REACH = 35;
 // stale-guard-not-landing (13 Nov 2026; OUTSTANDING.md 7a, "A shooter frozen on his own shield landed nothing, his shot
 // did -- built"; SDS_NO_STALE_GUARD_NOT_LANDING=1 turns it off): an attacker frozen afresh, unhurt, in a state a hit
 // on a shield freezes him in, is no landing of his own, so the projectile pick and the shot are asked. Read in
@@ -3719,33 +3727,40 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         }
       }
       book();
+      // A fighter v hurt on the frame whom the record credits to somebody other than `a`: her post on the frame before,
+      // or null. And those of them a second hit of a's could have landed on, as twoHitBeside reads its victims at the
+      // shot site: frozen afresh as by two hits, her own record unwritten (read by shotGoneBeside's `anyMove` and by
+      // listedVanishBeside, below).
+      const hurtByOther = (a, v) => {
+        const now = frame.players[v]?.post;
+        const was = prev.players[v]?.post;
+        return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a ? was : null;
+      };
+      const twoHitHurt = (a) =>
+        game.playerIndices
+          .map((v) => {
+            const was = hurtByOther(a, v);
+            const now = frame.players[v]?.post;
+            if (!was) return null;
+            const fresh = (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining);
+            const landedToo = now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount;
+            return fresh && !landedToo && frozenAsTwo(hitDamage(now, was), now.hitlagRemaining, !!now.crouchedAtHit) ? was : null;
+          })
+          .filter(Boolean);
       // A shot of `a`'s of this move, gone on the frame beside a fighter hurt whom the record credits to somebody else: the
       // first such in the frame before's items, with its spawn record, or null (read by the shot rule below, and by
       // hurtLanded). Asked by the shot rule alone: `anyMove`, the one gone shot of any move of his that could have been
       // the second hit on a victim frozen as by two hits (unwritten-shot); and `bounced`, where none is gone, a needle
       // of his that bounced off its landing (bounced-needle-shot) -- both read at the shot rule.
       const shotGoneBeside = (a, moveId, { anyMove = false, bounced = false } = {}) => {
-        const hurtBy = (v) => {
-          const now = frame.players[v]?.post;
-          const was = prev.players[v]?.post;
-          return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a ? was : null;
-        };
+        const hurtBy = (v) => hurtByOther(a, v);
         if (anyMove) {
           // As twoHitBeside reads its victims at the shot site: hurt, credited to somebody else, frozen afresh as by
           // two hits, her own record unwritten; and his shots as its goneLive reads them -- not leaving on its timer,
           // a needle flying -- made by him (a Nana's shot writes her own call, ftColl_8007646C's itGetOwner), of a
           // move above 1. Only where one (move, instance) pair is left: the review of the build (workflow
           // wf_669c6699-0ee) found the first gone item beside anybody hurt need not be the one the freeze saw.
-          const twoHit = game.playerIndices
-            .map((v) => {
-              const was = hurtBy(v);
-              const now = frame.players[v]?.post;
-              if (!was) return null;
-              const fresh = (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining);
-              const landedToo = now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount;
-              return fresh && !landedToo && frozenAsTwo(hitDamage(now, was), now.hitlagRemaining, !!now.crouchedAtHit) ? was : null;
-            })
-            .filter(Boolean);
+          const twoHit = twoHitHurt(a);
           const found = new Map();
           for (const item of prev.items ?? []) {
             if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) continue;
@@ -3776,6 +3791,24 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (game.playerIndices.some((v) => itemBoxReached(item, after, hurtBy(v)))) return { item, spawn, bounced: true };
         }
         return null;
+      };
+      // A Sheik's Vanish of `a`'s listed on the frame with its hitbox out, made under `moveId`, within the resolver's
+      // VANISH_REACH of a fighter a second hit of hers could have landed on (twoHitHurt): { item, spawn, listed } where
+      // one (move, instance) pair is found, else null (listed-second-item, read by the shot rule below). Its age is
+      // read off the frame's own copy, VANISH_TIMER_START less its timer -- 0 on the frame it is first listed -- under
+      // vanishHitboxFrames(), the window the pick's T3 reads off the frame before's copy plus one.
+      const listedVanishBeside = (a, moveId) => {
+        const twoHit = twoHitHurt(a);
+        if (!twoHit.length) return null;
+        const found = new Map();
+        for (const item of frame.items ?? []) {
+          if (item?.owner !== a || item.typeId !== VANISH_ITEM || item.expirationTimer == null) continue;
+          if (VANISH_TIMER_START - item.expirationTimer >= vanishHitboxFrames()) continue;
+          const spawn = game.spawns.get(item.spawnId);
+          if (!spawn || spawn.thrown || spawn.nana || spawn.moveId !== moveId) continue;
+          if (twoHit.some((was) => Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= LISTED_VANISH_REACH)) found.set(`${spawn.moveId}/${spawn.instance}`, { item, spawn, listed: true });
+        }
+        return found.size === 1 ? [...found.values()][0] : null;
       };
       // The second of two hits on one fighter on one frame: the record names only the hit with the
       // most knockback (ftColl_8007A06C), but both landed in full and both pushed (ftColl_80076ED8).
@@ -4319,11 +4352,34 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // held by its teammate Ganondorf's Dark Dive, beside the dive's 1 at 0.91, 2.155, credited to the dive; the
           // Sheik's count went 2 to 1 at 18 and the needle bounced, so nothing was pushed for her and her up aerial at
           // f6190 read 0.98 where the game's was 0.99.
-          const shot = shotGoneBeside(a, ap.lastAttackLanded, { bounced: bouncedNeedleShot() && written }) ?? (anyMove ? shotGoneBeside(a, ap.lastAttackLanded, { anyMove }) : null);
+          // listed-second-item: a Sheik's Vanish is not destroyed by its landing (itSeakVanish_Logic42_DmgDealt returns
+          // false, it/kinds/itseakvanish.c, doldecomp 2f8eab8; listed on after it in the replay), so a landing of it
+          // beside another's credited hit shows in neither the gone shots nor a bounce -- and ftColl_80077C60's whole
+          // hit, on a fighter neither invincible nor intangible (x1988, x198C, x221D_b6) with its hit2 disabled,
+          // pushes it all the same, ftColl_80078998 to plStale_UpdateStaleMovesFromItem (which refuses attack id 1, a
+          // pair already queued, and an owner that is no fighter or is the victim), its xD88 and xD8C its owner's 20
+          // and instance as it was made (it_8027B0C4 to it_8027B070 at spawn, it/it_279C.c). Asked where neither is
+          // beside, on a written call to the Vanish's move, of a Vanish of hers listed on the frame, its hitbox out by
+          // its own copy's age, within the resolver's VANISH_REACH of a fighter frozen as by two hits
+          // (listedVanishBeside). For a Sheik the written call alone says it: her field is written only by
+          // ftColl_8007646C, called only from ftColl_80078998 after its push, and her 355-360 make no hitbox -- the
+          // victim and the reach only narrow, and over the native records turned away no written call without a
+          // credited victim (445 frames with her call written to 20 beside a Vanish under 13: 443 credited to her, the
+          // two fires; the build's review, wf_74ae36ed-e7b, written-scan.mjs). Kept to the Vanish:
+          // another item kind, with no window read for it here, could stand for a body hitbox's landing of the same
+          // move id, or a pair the game refused (the skeptic of the singles' read, wf_636c9b0e-c63). Main walk 2687
+          // f2382: a Marth, crouched, took 30.00 -- a Fox's up smash, 18 at 1.00, credited, and his teammate Sheik's
+          // Vanish, made on the frame, 12 at 1.00 -- freezing 6, 18's freeze cut by the crouch; her field turned 14 to
+          // 20 and nothing was pushed for her, so her back aerial at f3179 read 0.95 and her dash attack at f3690 0.98
+          // where the game's were 0.97 and 0.99.
+          const shot =
+            shotGoneBeside(a, ap.lastAttackLanded, { bounced: bouncedNeedleShot() && written }) ??
+            (anyMove ? shotGoneBeside(a, ap.lastAttackLanded, { anyMove }) : null) ??
+            (listedSecondItem() && written ? listedVanishBeside(a, ap.lastAttackLanded) : null);
           if (!shot) continue;
           const { item, spawn } = shot;
           pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${anyMove && spawn.moveId !== ap.lastAttackLanded ? `, unwritten (his field ${ap.lastAttackLanded}, count ${ap.currentComboCount ?? 0})` : ""}${shot.bounced ? ", a needle bounced off its landing" : ""}` });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${anyMove && spawn.moveId !== ap.lastAttackLanded ? `, unwritten (his field ${ap.lastAttackLanded}, count ${ap.currentComboCount ?? 0})` : ""}${shot.bounced ? ", a needle bounced off its landing" : ""}${shot.listed ? ", a Vanish still listed" : ""}` });
         }
       }
     }
