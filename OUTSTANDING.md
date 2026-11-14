@@ -482,6 +482,11 @@
 > under their own switch (`SDS_NO_RESTART_ANIM_MORE=1`), 4 tables and 6 answers moved, right to right; a turnip's
 > release read under turnip-release alone; and the merge session's record points on the pairs and on F2 marked where
 > they stand.*
+>
+> *And the restart's own exits since (13 Nov 2026; 7a, "The restart's exit through a state's own function — built"): the
+> sweep's states of the same exit through an Anim of their own, each put to a skeptic -- a Mewtwo's 359 and 360, a Mr.
+> Game & Watch's 375 and 378, the Ice Climbers' 357, the Links' 350 and 353 -- read as W1's are under their own switch
+> (`SDS_NO_RESTART_ANIM_OWN=1`); no table moved, the one restart, a Nana's Blizzard, inert.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -24332,24 +24337,90 @@ the workflow wf_a11bb9c4-6ad (`verify/grade/`, `verify/review/`).
   Peach's 365 and 367 (Toad, through `doAnim`), a Mewtwo's 359 and 360 (Disable), a Mr. Game & Watch's 375 (Oil Panic,
   three runs), and a Link's and a Young Link's 350, 352, 353 and 355 (the boomerang throw, its exits through Wait seen
   across states) -- read by the sweep alone, with no skeptic on each as the five groups had, so not built here: put to a
-  skeptic of their own first, the merge session told so. Kirby's copies of the listed specials (399, 400, 512, 513, 431,
-  432, 429, 526, 449, 451) run the same exits, but slippi-js gives their states no length and no run of any was seen in
-  15 Kirby games: not built. And a renewal across states. `renewsOnRestart` is asked of a same-state restart alone, and
-  `advanceSims` renews on a change only where the move id differs, so a move's last state ending into Wait or Fall and
-  one of its states entered on the same frame keeps one instance where `ft_800890D0` made two: 15 such frames over the
-  second set's 297 games by the Yoshi skeptic's scan -- a Sheik's 344 to 341 three times, a Ganondorf's 356 to 354
-  twice, a Donkey Kong's 383 to 384 twice, a Captain Falcon's 350 to 349 and 356 to 354, a Fox's 343 to 341, 363 to 360
-  and 368 to 365, a Link's and a Young Link's 350 to 351, a Marth's 360 to 358 -- the path inferred, the record's turn
-  its proxy (`skeptic-yoshi/cross.mjs`, `cross-second.txt`) -- and over every native-record game, 1,500, the sweep
-  counted 48 such transitions from the state's length with the record turning (a Sheik's 344 to 341 nine times, a Fox's
-  or Falco's 368 to 365 fourteen, a Falcon's or Ganondorf's 356 to 354 eleven, among them; `w1c1/sweep/cross-main.txt`,
-  35 over the main set's 1,203, and `cross-2026-10.txt`, 13 over the second set's 297), a probable gap larger than the
-  list's, whether it costs a push not checked; Samus's missile hand-offs, once in the scored collections (older walk
-  1636 f4080) and three more in singles games outside them (the Samus skeptic); a Ness's 360 to 358 through an unseen
-  Wait, the record turning 2 of 2, no push moved. A Yoshi's Egg Roll turning round (358 to 357) renews the stale
-  instance through its callback, `fn_8012EFC0` calling `ft_800892A0`, the record turning on 20 of 20 such changes, which
-  the table does not model (the Yoshi skeptic). Pikachu's 358 restarts from 7 with the record standing, 13 times, as the
-  table reads it. Kirby's copies run Kirby's own functions under Kirby's states, outside the list.
+  skeptic of their own first, the merge session told so. *(Read by their skeptics and built since, 13 Nov 2026, for the
+  Ice Climbers' 357, a Mewtwo's 359 and 360, a Mr. Game & Watch's 375 and 378 and the Links' 350 and 353; the rest not,
+  each for its reason: 7a, "The restart's exit through a state's own function — built".)* Kirby's copies of the listed
+  specials (399, 400, 512, 513, 431, 432, 429, 526, 449, 451) run the same exits, but slippi-js gives their states no
+  length and no run of any was seen in 15 Kirby games: not built. And a renewal across states. `renewsOnRestart` is
+  asked of a same-state restart alone, and `advanceSims` renews on a change only where the move id differs, so a move's
+  last state ending into Wait or Fall and one of its states entered on the same frame keeps one instance where
+  `ft_800890D0` made two: 15 such frames over the second set's 297 games by the Yoshi skeptic's scan -- a Sheik's 344 to
+  341 three times, a Ganondorf's 356 to 354 twice, a Donkey Kong's 383 to 384 twice, a Captain Falcon's 350 to 349 and
+  356 to 354, a Fox's 343 to 341, 363 to 360 and 368 to 365, a Link's and a Young Link's 350 to 351, a Marth's 360 to
+  358 -- the path inferred, the record's turn its proxy (`skeptic-yoshi/cross.mjs`, `cross-second.txt`) -- and over
+  every native-record game, 1,500, the sweep counted 48 such transitions from the state's length with the record turning
+  (a Sheik's 344 to 341 nine times, a Fox's or Falco's 368 to 365 fourteen, a Falcon's or Ganondorf's 356 to 354 eleven,
+  among them; `w1c1/sweep/cross-main.txt`, 35 over the main set's 1,203, and `cross-2026-10.txt`, 13 over the second
+  set's 297), a probable gap larger than the list's, whether it costs a push not checked; Samus's missile hand-offs,
+  once in the scored collections (older walk 1636 f4080) and three more in singles games outside them (the Samus
+  skeptic); a Ness's 360 to 358 through an unseen Wait, the record turning 2 of 2, no push moved. A Yoshi's Egg Roll
+  turning round (358 to 357) renews the stale instance through its callback, `fn_8012EFC0` calling `ft_800892A0`, the
+  record turning on 20 of 20 such changes, which the table does not model (the Yoshi skeptic). Pikachu's 358 restarts
+  from 7 with the record standing, 13 times, as the table reads it. Kirby's copies run Kirby's own functions under
+  Kirby's states, outside the list.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**The restart's exit through a state's own function — built** (13 Nov 2026, the merge session: "The kind-2 states go in
+their own commit after their skeptics"). The states the pairs follow-up's sweep found ending into Wait or Fall through
+an Anim of their own, which no listed state runs (`.cache/debug/pairs-followup/w1c1/sweep/`), each group put to a
+skeptic of its own by the workflow wf_3d98560f-70e (`.cache/debug/pairs-followup/kind2/`); built, traced and netted in
+`.cache/debug/kind2-build/`; verified by VERIFYWF.
+- *What the game does* (doldecomp/melee 2f8eab8, read by the skeptics). Each is an entry state whose IASA enters no
+  other state (empty, but for Mr. Game & Watch's, which turns him and marks B's release for his loop) and whose Anim,
+  its animation ended, enters Wait (`ft_8008A2BC`) or Fall (`ftCo_Fall_Enter`), so that the interrupt of the move-1
+  state, run on the same frame (procAnim at priority 1, procInput at 3), can enter it again through its
+  `ftData_Special*` entry, `ft_800890D0` renewing the stale instance twice: a Mewtwo's 359 and 360 (Disable,
+  `ftMt_SpecialLw_Anim` and `ftMt_SpecialAirLw_Anim`, the Disable item destroyed first; `ftMt_SpecialLw_Enter` and its
+  aerial twin ungated); a Mr. Game & Watch's 375 and its aerial twin 378 (Oil Panic, `ftGw_SpecialLw_Anim`; its loop
+  from frame 38 back to 4 while B is held stays on move 21 and renews nothing, and the 49 keeps it out); the Ice
+  Climbers' 357 (Blizzard, `ftPp_SpecialLw_Anim`, run by Popo's and Nana's tables alike, `ftData_SpecialLw` giving
+  `ftPp_SpecialLw_Enter` for both, the table keying both slots "Ice Climbers"); and a Link's and a Young Link's 350 and
+  353 (the boomerang throw, `ftLk_SpecialS1_Anim` into Wait and `ftLk_SpecialAirS1_Anim` into Fall, entered again by
+  `ftLk_SpecialS_Enter` and `ftLk_SpecialAirS_Enter` only where no boomerang is out -- `u.lk.used_boomerang`; the
+  boomerang takes its thrower's instance once, at counter 5, so a restart reaches the next boomerang alone).
+- *Built*: restart-anim-own (`SDS_NO_RESTART_ANIM_OWN=1` turns it off), `RESTART_ANIM_ENDS_OWN` beside W1's and the
+  follow-up's lists, each under its own switch, read by `renewsOnRestart` as they are. Each length, slippi-js's, checked
+  against every run in every four-player game of both collections, the older games through `graftRecord`, no run past it
+  (the skeptics): Mewtwo's 39 and 39 (29 runs, 23 reaching it, and 11, one), Mr. Game & Watch's 49 (3 runs, all reaching
+  it), the Ice Climbers' 79 (212 runs, 168), the Links' 45 (Link's 350 334 runs and 353 258, Young Link's 240 and 131;
+  the disc's figatrees 46 frames, one more than slippi-js's for every Link state, the restart's 45 the last counter
+  seen: the build's review, `verify/review/figa.txt`). Mr. Game & Watch's 378 listed though its windows give it the 49
+  already: they are slippi-js's, not the disc's, which makes no hitbox in its subaction, so the list keeps the renewal
+  if they go; `listed` is read only where the windows give no length, so it moves nothing now (the build's review). Seen
+  restarting: the Ice Climbers' 357 once, a Nana's, older main walk 2947 (label 20210223T013526) f9485, 79 to 1, the
+  sidecar trusted throughout and its record turning 3678 to 3711 (`kind2/ic-blizzard/runs.txt`, `runs.json`), the puffs
+  of her second run carrying the new record and those of her first the old; the others never, listed off the decomp and
+  the length check alone, as Luigi's 342 and Samus's 355 are.
+- *Netted* (`.cache/debug/kind2-build/`, on a9012ae): traced off against on over every four-player game with a Mewtwo, a
+  Mr. Game & Watch, an Ice Climbers, a Link or a Young Link, 232 main and 54 second-set (`tr/`, `run-trace.log`): no
+  table moved and no booking, the list firing at 2947 all the same -- her later puffs keyed apart from her first run's,
+  every later instance number one higher (the build's review, `verify/review/build2947.txt`). Re-scored off against on
+  over the one game with a renewal, 2947 (`net-K2/`): its 219 hits against the sidecar, the same 214 by `lastHitBy` and
+  6 off the gate, none changed; 194 entries and 15 KOs, unchanged. At 2947 the renewal is inert: no puff of her first
+  run had landed, so the queue's moves and every factor and booking stand, only the keys of her later puffs moving (the
+  skeptic's patch of W1's list with 357 and 358 against the shipped table, `kind2/ic-blizzard/table2947.txt`, and the
+  build's own run, `verify/review/build2947.txt`).
+- *Verified*: the skeptics who read each state (the workflow wf_3d98560f-70e, above) and a reviewer of the build (the
+  workflow wf_df037a0d-7d9, `verify/review/`): sound -- every name key the one `renewsOnRestart`'s caller passes (a
+  Nana's slot keyed "Ice Climbers" with Popo's), no listed state a loop state or of a renewing move, every figure in the
+  skeptics' files, and no path where a listed state renews and the game does not (Mr. Game & Watch's loop re-enters 375
+  at frame 4 below its 49; every ground-air change of these moves carries the animation's frame; a Kirby is keyed
+  "Kirby"); the list firing at 2947, her later puffs keyed apart (`build2947.txt`). Its points taken: the IASA wording
+  (Mr. Game & Watch's is not empty), the pairs follow-up's not-built paragraph and CLAUDE.md marked in this commit, the
+  358's reason told apart from Pichu's, the figatrees' figure and its kept output, the Links' run counts labelled, the
+  trace's command kept (`run-trace.log`), the citations for the restart and the inert renewal, `ftLk_SpecialAirS_Enter`,
+  "four-player", and Mr. Game & Watch's 378 listed beside 375.
+- *Not built, read beside* (the skeptics): a Peach's 365 and 367, whose Toad's instance lands nothing -- the states make
+  no hitbox, the Toad no script, the spore is made in 366 and 368, taking her instance on its first frame (113 of 114)
+  -- so a renewal pushes nothing; the Ice Climbers' 358, no run of its 8 reaching its 79 and no figatree read for it,
+  where Pichu's lengths were read off the disc; a Mr. Game & Watch's 376, whose end reaches Wait only with the bucket
+  full, after which down-B enters 377; the Links' 352 and 355, which make no boomerang and no hitbox. And beside them: a
+  Peach's 366 at its last counter becoming 365 at 1 through an unseen Wait, main walk 548 f4413, a renewal across states
+  the table keeps one instance through (the pairs follow-up's "renewal across states"); the stale table's
+  `PROP_ITEM_TYPES` lacking the Toad (104) that the resolver's `PROP_ITEMS` has, so the projectile pick could book a
+  landing to it under the Toad's instance -- not measured; a Nana restarting her Blizzard while Popo stands in his, her
+  puffs keyed by his (`madeByNana`), not seen.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
