@@ -609,12 +609,15 @@ export function releaseOn(spawn, frame) {
   return latest;
 }
 // And a Bob-omb's (own-bobomb, on by default; SDS_NO_OWN_BOBOMB=1 turns it off): common item 6, a Peach's pull now and
-// then, released from the hand by the same it_80273F34 -> it_8027B070 copy and staled by the same it_80272460 -> ft_80089228,
-// which reads any fighter-owned item's xD88 (it/itcoll.c, doldecomp/melee master 2f8eab8). Its hand is two states, 7 and 8,
-// unarmed and armed (itBombhei_Logic6_PickedUp, it/kinds/itbombhei.c at 2f8eab8: ItemStateTable it_803F54D8, both
-// playing a description with no script, ItCo.usd article 6 descriptions 1 and 4; scripts/read-item-scripts.mjs). Read over
-// both collections (.cache/debug/bobomb/census.mjs, every Peach game, 856): four Bob-ombs, every one let go by a throw --
-// three into state 9, one straight into its explosion, 11 -- so move 1 each, and nothing this reading books pushes.
+// then, released from the hand by the same it_80273F34 -> it_8027B070 copy and staled by the same it_80272460 ->
+// ft_80089228, which reads any fighter-owned item's xD88 (it/itcoll.c, doldecomp/melee master 2f8eab8). Its hand is two
+// states, 7 and 8, unarmed and armed (itBombhei_Logic6_PickedUp, it/kinds/itbombhei.c at 2f8eab8: ItemStateTable
+// it_803F54D8, ~~both playing a description with no script, ItCo.usd article 6 descriptions 1 and 4~~ *no hitbox
+// reaching the hand from any of its scripts -- every ItCo.usd article 6 script ends right after its frame 0
+// (description 3 after its frame 3), Command_00 nulling the pointer as its state is loaded, the merge session's review
+// of the pairs, I3-R4*; scripts/read-item-scripts.mjs). Read over both collections (.cache/debug/bobomb/census.mjs,
+// every Peach game, 856): four Bob-ombs, every one let go by a throw -- three into state 9, one straight into its
+// explosion, 11 -- so move 1 each, and nothing this reading books pushes.
 const BOBOMB_ITEM = 6;
 const BOBOMB_HELD_STATES = [7, 8];
 const ownBobomb = () => process.env.SDS_NO_OWN_BOBOMB !== "1";
@@ -623,20 +626,25 @@ const ownBobomb = () => process.env.SDS_NO_OWN_BOBOMB !== "1";
 // and on the frame -- a turnip's 0 and 4 (itPeachTurnip_Logic56_PickedUp, it/kinds/itpeachturnip.c), a Mr. Saturn's 4
 // (itDosei_Logic7_PickedUp, it/kinds/itdosei.c), a Bob-omb's 7 and 8 (above), the states only picking it up enters --
 // which makes no hitbox: Item_80268E5C clears an item's hitboxes on a state change without ITEM_HIT_PRESERVE, which
-// PickedUp does not pass (it/item.c), and the hand states play descriptions with no script (a turnip's state 0
-// PlPe.dat article 1's description 1, its state 4 none at all (-1), a Mr. Saturn's ItCo.usd article 7's description 3,
-// a Bob-omb's 6's 1 and 4; scripts/read-item-scripts.mjs) -- doldecomp 2f8eab8, read by the I3 reader and skeptic and
-// the pairs' build review. Both listings, because a turnip in the hand on the frame before can land on the frame: 47
-// turnips held on the frame before were out of the hand on a frame their owner was credited with a hit, 46 of them
-// already bounced (state 1), the landing inferred (the I3 census, .cache/debug/residue-pairs/I3/census-*.txt). A held
-// item stays listed where it was picked up (measured on main walks 2054 and 2207, and older 5030), so its distance
-// says nothing. Main walk 2054 f10343: a Peach's float neutral aerial traded with a Sheik's back aerial, and the pick
-// took the Mr. Saturn in her hand, a thrown item, pushing nothing, so her 13 went unpushed and her neutral aerial at
-// f10762 read 0.99 where the game's was 0.92 (I3). Not asked in a pull, as the dead turnip and the spent bomb are not;
-// asked, like every dead item, by the broken path's sign of a hit too (projectileOf(null)). The record never names a
-// held item's own instance over the I3 census's Peach and Kirby games. A held Beam Sword or other common item is not
-// read; a Sheik's needles in the hand (80, a Kirby's copy 153) make no hitbox either, and are not a gap here: where one
-// vanishes beside a hit the record names its instance, which the thrown needles share (the review's census,
+// PickedUp does not pass (it/item.c), and the hand states play descriptions with no script (a turnip's state 0 PlPe.dat
+// article 1's description 1, its state 4 none at all (-1), a Mr. Saturn's ItCo.usd article 7's description 3, ~~a
+// Bob-omb's 6's 1 and 4~~; scripts/read-item-scripts.mjs) *-- and a Bob-omb's hitbox reaching the hand from none of its
+// scripts, its state 8 not playing description 4's: every ItCo.usd article 6 script ends right after its frame 0
+// (description 3 after its frame 3), Command_00 nulling the script pointer x8, which the state change that loads it
+// runs at once, so the pointer is already NULL at pickup (the merge session's review of the pairs, I3-R4)* -- doldecomp
+// 2f8eab8, read by the I3 reader and skeptic and the pairs' build review. Both listings, because a turnip in the hand
+// on the frame before can land on the frame: 47 turnips *in the main set (census-main.txt; 50 over both sets, the
+// second set's 3 beside them: the merge session's review of the pairs, I3-R2)* held on the frame before were out of the
+// hand on a frame their owner was credited with a hit, 46 of them already bounced (state 1), the landing inferred (the
+// I3 census, .cache/debug/residue-pairs/I3/census-*.txt). A held item stays listed where it was picked up (measured on
+// main walks 2054 and 2207, and older 5030), so its distance says nothing. Main walk 2054 f10343: a Peach's float
+// neutral aerial traded with a Sheik's back aerial, and the pick took the Mr. Saturn in her hand, a thrown item,
+// pushing nothing, so her 13 went unpushed and her neutral aerial at f10762 read 0.99 where the game's was 0.92 (I3).
+// Not asked in a pull, as the dead turnip and the spent bomb are not; asked, like every dead item, by the broken path's
+// sign of a hit too (projectileOf(null)). The record never names a held item's own instance over the I3 census's Peach
+// and Kirby games. A held Beam Sword or other common item is not read; a Sheik's needles in the hand (80, a Kirby's
+// copy 153) make no hitbox either, and are not a gap here: where one vanishes beside a hit the record names its
+// instance, which the thrown needles share (the review's census,
 // .cache/debug/pairs-build/verify/review-table/needle-held-census.txt).
 const MR_SATURN_ITEM = 7;
 const HELD_ITEM_STATES = { [TURNIP_ITEM]: [0, 4], [MR_SATURN_ITEM]: [4], [BOBOMB_ITEM]: BOBOMB_HELD_STATES };
@@ -650,6 +658,11 @@ const heldItem = () => process.env.SDS_NO_HELD_ITEM !== "1";
 // its replay instance turning to the aerial's, and it landed at f145 -- the game pushed her 14, the table booked a
 // thrown turnip, and her forward aerials at f601 and f796 read 0.92 and 0.86 where the game's were 0.85 and 0.81 (I6).
 const turnipRelease = () => process.env.SDS_NO_TURNIP_RELEASE !== "1";
+// Whether an item's releases are read: a bomb's or a Bob-omb's under bomb-release, a turnip's under turnip-release
+// alone. Until 13 Nov 2026 the release block and its readers stood under bombRelease() for a turnip too, so
+// SDS_NO_BOMB_RELEASE=1 turned turnip-release off with it (the merge session's review of the pairs, I6-R1); decoupled
+// since, every release read as before with both switches unset.
+const releaseRead = (typeId) => bombRelease() || (typeId === TURNIP_ITEM && turnipRelease());
 // Peach's pull (her SpecialLw and SpecialAirLw, ftPeach/forward.h at 2f8eab8), whose Anim ends it into Wait or Fall
 // (ftPe_SpecialLw_Anim, ftPe_SpecialAirLw_Anim): a turnip knocked loose on the frame her pull ran out takes the state
 // it ended into, move 1 (pullEnded in the release block, below).
@@ -1673,21 +1686,30 @@ const secondHitNoRoom = () => process.env.SDS_NO_SECOND_HIT_NO_ROOM !== "1";
 // shares); a hit it catches reaches it as a hit on a shield (ftColl_80076CBC, which calls no plStale function), and
 // Fighter_procCollResolve's x19A4 branch freezes him -- at the larger of the caught hit's hitlag and the Counter's own
 // floor, ext_attr +0x60 through x1964, 11 for a Marth and 13 for a Roy off the disc, ftColl_80076CBC setting the same
-// floor on the hitter (the F2 build's review) -- and puts him in SpecialLwHit or SpecialAirLwHit (370, 372) from
-// SpecialLw or SpecialAirLw (369, 371) -- ft/kinds/ftMars/ftmarsspeciallw.c and ftEmblem/ftemblem.c, doldecomp 2f8eab8,
-// read for F2. So his fresh, unhurt freeze on that frame is no landing of his, and the second-hit
-// rule passes him over (counterCaught, in landHits). Main walk 596 f6990: a Marth's Counter caught a Sheik's hit and
-// froze him 11 afresh into 370, his hitbox not yet out; the rule pushed his 21 for it, a push the game never made, and
-// his forward smash at f7763 read 0.81 where the game's was 0.79 (F2; no room cannot reach it, a Counter's catch having
-// no hitbox out: the F1 review).
+// floor on the hitter (the F2 build's review) *(the floor only where no ground-air change came after its active frame:
+// the Anim writes shield_unk0 and shield_unk1, ext_attr +0x60, once, on that frame, cmd_vars[1] turning 1 to 2; a later
+// ground-air change through Fighter_ChangeMotionState zeroes both, ftMs_SpecialLw_80138D38 and 80138DD0 registering the
+// shield again without it, and a hit caught then freezes both at its own hitlag -- the merge session's review of F2,
+// F2-R1, f2-review/floor-lost.mjs and refute-floor.mjs)* -- and puts him in SpecialLwHit or SpecialAirLwHit (370, 372)
+// from SpecialLw or SpecialAirLw (369, 371) -- ft/kinds/ftMars/ftmarsspeciallw.c and ftEmblem/ftemblem.c, doldecomp
+// 2f8eab8, read for F2. So his fresh, unhurt freeze on that frame is no landing of his, and the second-hit rule passes
+// him over (counterCaught, in landHits) *-- a catcher of any of SHIELD_CATCHES' specials, a Counter or a Toad, below
+// (the merge session's review of F2, F2-R5)*. Main walk 596 f6990: a Marth's Counter caught a Sheik's hit and froze him
+// 11 afresh into 370, his hitbox not yet out; the rule pushed his 21 for it, a push the game never made, and his
+// forward smash at f7763 read 0.81 where the game's was 0.79 (F2; no room cannot reach it, a Counter's catch having no
+// hitbox out: the F1 review).
 const secondHitCounterCatch = () => process.env.SDS_NO_SECOND_HIT_COUNTER_CATCH !== "1";
 // second-hit-counter-shield (SDS_NO_SECOND_HIT_COUNTER_SHIELD=1 turns it off): the other side of the same catch -- the
-// fighter whose hit the Counter caught froze on a shield (ftColl_80076CBC, no push), so the second-hit rule's shield
-// test counts a fighter gone from such a shield into its catch's state on the frame as a shield beside her, as it
-// counts a guard state: her push only where her landing shows past it (landedPastShield). Main walk 2667 f6067: a
-// Marth's Counter caught a Fox's down aerial as a Sheik's down smash took the Fox's teammate, the whole of her 11.64
-// the smash's, and the rule had pushed the Fox's 17. The table's other readers of a fighter frozen on a shield --
-// shieldShot, nanaFrozeOwn -- ask a guard state alone (not measured).
+// fighter whose hit the Counter *(or a Toad, any of SHIELD_CATCHES' specials: the merge session's review of F2, F2-R5)*
+// caught froze on a shield (ftColl_80076CBC, no push), so the second-hit rule's shield test counts a fighter gone from
+// such a shield into its catch's state on the frame as a shield beside her, as it counts a guard state: her push only
+// where her landing shows past it (landedPastShield). Main walk 2667 f6067: a Marth's Counter caught a Fox's down
+// aerial as a Sheik's down smash took the Fox's teammate, the whole of her 11.64 the smash's, and the rule had pushed
+// the Fox's 17. The table's other readers of a fighter frozen on a shield -- shieldShot, nanaFrozeOwn -- ask a guard
+// state alone (not measured); *and on the catcher's side, I4's guardFroze asks GUARD, 205 and a Yoshi's 341-345 alone,
+// so a Counter or Toad catcher credited for a victim on the catch frame -- a Peach whose turnip lands as her Toad
+// catches -- would have the pick and firing() skipped and her catch state's move pushed: 0 frames of the shape over
+// every catch (the merge session's review of F2, F2-R6, catch-readers.mjs kind "a")*.
 const secondHitCounterShield = () => process.env.SDS_NO_SECOND_HIT_COUNTER_SHIELD !== "1";
 // The shields a special makes, each character's states that catch on it and the states its catch enters: a Marth's or
 // Roy's Counter (above), and a Peach's Toad -- the same path, her doAnim registering a ShieldDesc through
@@ -1792,25 +1814,59 @@ const FLAMES_A_INSTANCE = 12;
 // skeptic: Luigi's and Mario's Fireballs, Samus's 352, 355 and 356, Marth's 369 and Pikachu's 341. Restarted from its
 // last counter, it went through that unseen move-1 state (procAnim before procInput), so ft_800890D0 gave it a new
 // instance; the hit windows give it no length, so its animation's is read (getMoveAnimationLength, slippi-js's
-// totalFrames). Each length checked against the highest last counter of the state's runs: over the first 120
+// totalFrames). Each length checked against the highest last counter of the state's runs: ~~over the first 120
 // native-record four-player games with a listed character, and over every native-record game with a Luigi or a Mario,
-// 160 (.cache/debug/pairs-build/len-check.txt, len-check-lm.txt). Seen restarting from their length with the record
-// turning (the W1 census, .cache/debug/residue-pairs/W1/census-*.txt): Luigi's 341 twice, Mario's 343 and 344 twice
-// each, Pikachu's 341 once, Samus's 352 once and 356 23 times, Marth's 369 once; Luigi's 342 and Samus's 355 are listed
-// off the decomp and the length check alone (the pairs' build review). Main walk 2263 f9525: a Luigi's grounded
-// Fireball restarted from 46, the record's instance turning, and the table kept one instance for two fireballs,
-// refusing the second's landing at f9578 -- his neutral aerial at f9865 read 0.98 where the game's was 0.99 (W1). Not
-// every windowless state: a Kirby's 391 and a Ness's 350 loop in place, the record standing on all 26 of their
-// restarts, and a Kirby's 356 restarted once from 17, the record standing.
+// 160~~ *over the first 120 four-player games at main walks 1743-2939 with a Samus, a Marth or a Pikachu, and over
+// every four-player game there with a Luigi or a Mario, 160 -- not the three Luigi games at 5356-5358 nor the second
+// set's 100 (the merge session's review of the pairs, W1-R2)* (.cache/debug/pairs-build/len-check.txt,
+// len-check-lm.txt). Seen restarting from their length with the record turning (the W1 census,
+// .cache/debug/residue-pairs/W1/census-*.txt): Luigi's 341 twice, Mario's 343 and 344 twice each, Pikachu's 341 once,
+// Samus's 352 once and 356 23 times, Marth's 369 once; Luigi's 342 and Samus's 355 are listed off the decomp and the
+// length check alone (the pairs' build review). Main walk 2263 f9525: a Luigi's grounded Fireball restarted from 46,
+// the record's instance turning, and the table kept one instance for two fireballs, refusing the second's landing at
+// f9578 -- his neutral aerial at f9865 read 0.98 where the game's was 0.99 (W1). Not every windowless state: a Kirby's
+// 391 and a Ness's 350 loop in place, the record standing on all 26 of their restarts, and a Kirby's 356 restarted once
+// from 17, the record standing.
 const RESTART_ANIM_ENDS = { Luigi: [341, 342], Mario: [343, 344], Samus: [352, 355, 356], Marth: [369], Pikachu: [341] };
 const restartAnimLength = () => process.env.SDS_NO_RESTART_ANIM_LENGTH !== "1";
+// restart-anim-more (13 Nov 2026; OUTSTANDING.md 7a, "The pairs follow-up: the restart's callbacks and the review's
+// points -- built"; SDS_NO_RESTART_ANIM_MORE=1 turns it off): the states beside those that run an Anim of the same
+// kind, their animation's end entering Wait (ft_8008A2BC) or Fall (ftCo_Fall_Enter), with no hit windows and no loop --
+// read off doldecomp 2f8eab8 by the W1-C1 readers and their skeptics (the workflow wf_6532ea89-a5a,
+// .cache/debug/pairs-followup/w1c1/), the merge session's review of the pairs (W1-C1) having found the list short of
+// them: Dr. Mario's 343 and 344 (Mario's own ftMr_SpecialN_Anim and ftMr_SpecialAirN_Anim, ftDr_Init_MotionStateTable);
+// Pikachu's 342 (ftPk_SpecialAirN_Anim, into Fall where specialairn_landing_lag, ftPikachuAttributes +0x10, is 0.0, as
+// PlPk.dat has it) and Pichu's 341 and 342 (the same two callbacks, ftPc_Init_MotionStateTable; PlPc.dat's +0x10 0.0
+// too); Samus's 349, 350 and 351 (her missiles, ftSs_SpecialS_Anim, ftSs_SpecialSSmash_Anim and ftSs_SpecialAirS_Anim,
+// each its own function of the listed 352's body); Ness's 356 and 357 (PK Fire, ftNs_SpecialS_Anim and
+// ftNs_SpecialAirS_Anim); Yoshi's 364 and 365 (Egg Throw, ftYs_SpecialHi_Anim and ftYs_SpecialAirHi_Anim); and Roy's
+// 369, his Counter, which runs Marth's listed ftMs_SpecialLw_Anim (ftemblem.c's table, entry 28; the sweep). Their
+// lengths, slippi-js's, checked against the highest last counter of their runs over every game with the character in
+// both collections, the older ones through graftRecord (no run past it anywhere): Dr. Mario's 43 and 43, Pikachu's 342
+// 57, Samus's 59, 49 and 59, Ness's 69 and 69, Yoshi's 54 and 54, Roy's 59 over his 18 games; Pichu's 57 off the disc
+// and slippi-js alone, no Pichu run in either collection. Restarted from their length: Dr. Mario's 343 eleven times,
+// every one in an older game with the record turning (main walks 820, 1276, 1277 and 1281), the table refusing three
+// landings the record names (1281 f134, 820 f7505 and f7713) and two later hits fitting only the renewal (1281 f706, 8
+// x 0.93; 820 f7557); Ness's 356 once, main walk 4002 f5119, its second PK Fire's pillar landing four times at 0.83
+// where the table had 0.91 and his forward smash at f6767 at 1.00 where it had 0.99, 27.2495 -- 22 charged 39 frames at
+// 1.00 exactly, no figure at 0.99 fitting (the follow-up's review, wf_a11bb9c4-6ad, f6767b.mjs); Samus's 350 once,
+// older walk 1036 f2795, past its sidecar's boundary, no witness; the others never, listed off the decomp and the
+// length check alone, as Luigi's 342 and Samus's 355 are. The record's turn is a proxy: it is x2088, which ft_800895E0
+// renews off plAttack_80037B08 where the new state's flags' low byte is 0 or differs, and the stale instance is x206C,
+// which ft_800890D0 renews where the move id is 1 or differs -- through Wait or Fall (Ft_MF_None, move 1) both renew
+// (ft/ft_0892.c, ft/ft_0881.c; the skeptics).
+const RESTART_ANIM_ENDS_MORE = { "Dr. Mario": [343, 344], Pikachu: [342], Pichu: [341, 342], Samus: [349, 350, 351], Ness: [356, 357], Yoshi: [364, 365], Roy: [369] };
+const restartAnimMore = () => process.env.SDS_NO_RESTART_ANIM_MORE !== "1";
 function renewsOnRestart(characterName, state, moveId, prevCounter) {
   if (breathInstance() && characterName === "Bowser" && moveId === 18) return false;
   if (RENEWING_COMMON_MOVES.has(moveId) || RENEWING_MOVES[characterName]?.includes(moveId)) return true;
   const loops = state < 341 ? moveData.loopStates?.common : moveData.loopStates?.characters?.[characterName];
   if (loops?.includes(state)) return false;
   let total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveHitFrameWindows(characterName, state)[0]?.totalFrames;
-  if (total == null && restartAnimLength() && RESTART_ANIM_ENDS[characterName]?.includes(state)) total = getMoveAnimationLength(characterName, state) ?? undefined;
+  // Each list under its own switch: restart-anim-length's alone does not turn restart-anim-more off (the follow-up's
+  // review, wf_a11bb9c4-6ad, which found it nested so, as I6-R1 had found the turnip's release).
+  const listed = (restartAnimLength() && RESTART_ANIM_ENDS[characterName]?.includes(state)) || (restartAnimMore() && RESTART_ANIM_ENDS_MORE[characterName]?.includes(state));
+  if (total == null && listed) total = getMoveAnimationLength(characterName, state) ?? undefined;
   return total != null && Math.round(prevCounter) >= total;
 }
 
@@ -2014,37 +2070,35 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         if (at) spawn.drop = { frame: j, holder: item.owner, moveId: at.moveId, instance: at.instance };
       }
     }
-    // Every release from the hand (bombRelease, above): listed out of it on this frame, held by the same owner on the frame
-    // before, the holder's move and instance on this frame -- or on the frame before, where the holder took damage on this
-    // one, the knock dropping it before the damage state is entered. And a release ends on the frame the bomb is next
-    // listed in a hand, anybody's (`until`), as the drop record's does.
-    if (bombRelease()) {
-      for (const item of frame?.items ?? []) {
-        const hand = releaseHand(item?.typeId);
-        if (!hand) continue;
-        if (hand.includes(item.state)) {
-          const standing = releaseOn(game.spawns.get(item.spawnId), j);
-          if (standing && standing.until == null && standing.frame < j) standing.until = j;
-          continue;
-        }
-        const spawn = game.spawns.get(item.spawnId);
-        if (!spawn || spawn.releases?.some((r) => r.frame === j)) continue;
-        const was = (frames[j - 1]?.items ?? []).find((it) => it?.spawnId === item.spawnId);
-        if (!was || !hand.includes(was.state) || was.owner !== item.owner || game.sims.has(`followers${item.owner}`)) continue;
-        const holderNow = frame.players?.[item.owner]?.post;
-        const holderWas = frames[j - 1]?.players?.[item.owner]?.post;
-        const hurt = !!holderNow && !!holderWas && hitDamage(holderNow, holderWas) > 0;
-        const at = game.sims.get(`players${item.owner}`)?.byFrame.get(hurt ? j - 1 : j);
-        // A turnip knocked loose on the frame a Peach's pull ran out: her own Anim, which runs before the hits, ended
-        // the pull into Wait or Fall, so the knock copied that state's move, 1. Older main walk 3101: knocked at f7502
-        // with her pull at its last counter, 29 of 29, the turnip's instance naming a state the replay never shows; it
-        // landed at f7524, her field turning 13 to 1. Main walk 179 f1586 is the other knock at a pull's last counter
-        // in the I6 reader's census with the record native or grafted (.cache/debug/residue-pairs/I6/last-frame.txt).
-        // Only for a Peach whose Anim ran, unfrozen on the frame before; a turnip alone, the bombs' releases not
-        // measured against it.
-        const pullEnded = hurt && item.typeId === TURNIP_ITEM && at?.name === "Peach" && PEACH_PULL_STATES.includes(holderWas.actionStateId) && !((holderWas.hitlagRemaining ?? 0) > 0) && holderWas.actionStateCounter >= (getMoveAnimationLength("Peach", holderWas.actionStateId) ?? Infinity);
-        if (at) (spawn.releases ??= []).push({ frame: j, holder: item.owner, moveId: pullEnded ? 1 : at.moveId, instance: at.instance });
+    // Every release from the hand (bombRelease and releaseRead, above): listed out of it on this frame, held by the
+    // same owner on the frame before, the holder's move and instance on this frame -- or on the frame before, where the
+    // holder took damage on this one, the knock dropping it before the damage state is entered. And a release ends on
+    // the frame the bomb is next listed in a hand, anybody's (`until`), as the drop record's does.
+    for (const item of frame?.items ?? []) {
+      const hand = releaseRead(item?.typeId) ? releaseHand(item?.typeId) : null;
+      if (!hand) continue;
+      if (hand.includes(item.state)) {
+        const standing = releaseOn(game.spawns.get(item.spawnId), j);
+        if (standing && standing.until == null && standing.frame < j) standing.until = j;
+        continue;
       }
+      const spawn = game.spawns.get(item.spawnId);
+      if (!spawn || spawn.releases?.some((r) => r.frame === j)) continue;
+      const was = (frames[j - 1]?.items ?? []).find((it) => it?.spawnId === item.spawnId);
+      if (!was || !hand.includes(was.state) || was.owner !== item.owner || game.sims.has(`followers${item.owner}`)) continue;
+      const holderNow = frame.players?.[item.owner]?.post;
+      const holderWas = frames[j - 1]?.players?.[item.owner]?.post;
+      const hurt = !!holderNow && !!holderWas && hitDamage(holderNow, holderWas) > 0;
+      const at = game.sims.get(`players${item.owner}`)?.byFrame.get(hurt ? j - 1 : j);
+      // A turnip knocked loose on the frame a Peach's pull ran out: her own Anim, which runs before the hits, ended
+      // the pull into Wait or Fall, so the knock copied that state's move, 1. Older main walk 3101: knocked at f7502
+      // with her pull at its last counter, 29 of 29, the turnip's instance naming a state the replay never shows; it
+      // landed at f7524, her field turning 13 to 1. Main walk 179 f1586 is the other knock at a pull's last counter
+      // in the I6 reader's census with the record native or grafted (.cache/debug/residue-pairs/I6/last-frame.txt).
+      // Only for a Peach whose Anim ran, unfrozen on the frame before; a turnip alone, the bombs' releases not
+      // measured against it.
+      const pullEnded = hurt && item.typeId === TURNIP_ITEM && at?.name === "Peach" && PEACH_PULL_STATES.includes(holderWas.actionStateId) && !((holderWas.hitlagRemaining ?? 0) > 0) && holderWas.actionStateCounter >= (getMoveAnimationLength("Peach", holderWas.actionStateId) ?? Infinity);
+      if (at) (spawn.releases ??= []).push({ frame: j, holder: item.owner, moveId: pullEnded ? 1 : at.moveId, instance: at.instance });
     }
     game.simsThrough = j;
   }
@@ -2861,18 +2915,23 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // his shield as his laser took her for 2.55, 3 at 0.85, her instanceHitBy the laser's and his field turning
           // 15 to 18 -- his back aerial at f1025 read 0.94 where the game's was 0.95 (I4; 2137 f10362, a Samus missile,
           // and 2468 f2500, a laser, the same). Read by the pick, the shot and nanaFrozeOwn: the branch for a victim
-          // with no fresh freeze still takes his freeze as one, since a guard-frozen tipper's half pushes his live
-          // x2068, the guard state's 1, which is nothing (ftColl_8007BE3C; the I4 skeptics) -- where his own hitbox
-          // tipped: ftColl_8007BE3C pushes by x1894's classifier, a fighter's tip through ftColl_8007891C, his live
-          // x2068, an item's through ftColl_80078998, the item's own xD88/xD8C whatever its owner's state (ft/ftcoll.c
-          // at 2f8eab8; the merge session's review of f861ffc, wf_6083d942-8d1). Not caught: the pick and the shot run
-          // ahead of that branch, so (a) where his own hitbox tipped, an item of his within the pick's reach is booked
-          // and its pair pushed, which the game does not; (b) where his item tipped within the reach, booking it is the
-          // game's push; (c) where it tipped past the reach or is gone, nothing is pushed where the game pushes the
-          // item's pair (whether a gone item still pushes through x1894 is not read). None seen: 34 hurt fighters
-          // credited to a guard-frozen fighter over 5,653 games, none in the half's shape (that review). Closing the
-          // pick to a victim not frozen afresh would lose a Fox's lasers, which freeze nobody (main 3486 f7584, 5175
-          // f8987; the I4 build's review, wf_e5287292-040).
+          // with no fresh freeze still takes his freeze as one, since ~~a guard-frozen tipper's half pushes his live
+          // x2068, the guard state's 1, which is nothing (ftColl_8007BE3C; the I4 skeptics). Not caught: the pick and
+          // the shot run ahead of that branch, so a guard-frozen tipper's half landing beside an item of his within the
+          // pick's reach books the item and pushes its pair, as it already does for an unfrozen tipper; none of the 23
+          // bookings this moved has the half's shape (the I4 build's review, wf_e5287292-040).~~ *(Corrected 13 Nov
+          // 2026, the merge session's review of f861ffc, wf_6083d942-8d1:) a guard-frozen tipper's half pushes his live
+          // x2068, the guard state's 1, which is nothing, only where his own hitbox tipped: ftColl_8007BE3C pushes by
+          // x1894's classifier, a fighter's tip through ftColl_8007891C, his live x2068, an item's through
+          // ftColl_80078998, the item's own xD88/xD8C whatever its owner's state (ft/ftcoll.c at 2f8eab8). Not caught:
+          // the pick and the shot run ahead of that branch, so (a) where his own hitbox tipped, an item of his within
+          // the pick's reach is booked and its pair pushed, which the game does not; (b) where his item tipped within
+          // the reach, booking it is the game's push; (c) where it tipped past the reach or is gone, nothing is pushed
+          // where the game pushes the item's pair (whether a gone item still pushes through x1894 is not read). None
+          // seen: 34 hurt fighters credited to a guard-frozen fighter over 5,653 games, none in the half's shape (that
+          // review).* *(The old text kept struck where it was rewritten in place: the merge session's review of the
+          // pairs, I3-R3.)* Closing the pick to a victim not frozen afresh would lose a Fox's lasers, which freeze
+          // nobody (main 3486 f7584, 5175 f8987; the I4 build's review, wf_e5287292-040).
           const guardFroze = staleGuardNotLanding() && attackerFroze && (() => {
             const s = frame.players[attacker]?.post?.actionStateId;
             return inRange(s, GUARD) || s === SHIELD_BREAK_FLY || (inRange(s, YOSHI_GUARD) && game.sims.get(`players${attacker}`)?.byFrame.get(j)?.name === "Yoshi");
@@ -3249,7 +3308,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // net -- none of the 12 refused, so no table, booking or answer moves (run-trace.log).
           const secondPushOf = (it) => {
             const sp = game.spawns.get(it.spawnId);
-            const latest = bombRelease() ? releaseOn(sp, j) : null;
+            const latest = releaseRead(it.typeId) ? releaseOn(sp, j) : null;
             const inHand = !!latest && latest.until != null && latest.until <= j;
             const released = latest && !inHand && latest.holder === it.owner ? latest : null;
             const dropped = !released && !inHand && bombDropPush() && sp?.drop && sp.drop.frame < j && j < (sp.drop.until ?? Infinity) && it.owner === sp.drop.holder ? sp.drop : null;
@@ -3361,7 +3420,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             // passes over a bomb idle on both listings, the hand (0) among them (deadItemReads, above), so this is left for a
             // bomb taken into the hand on this frame out of flight, one held the frame before and gone on this one, and
             // every case under SDS_NO_SPENT_LINK_BOMB=1.
-            const latest = bombRelease() ? releaseOn(spawn, j) : null;
+            const latest = releaseRead(item.typeId) ? releaseOn(spawn, j) : null;
             const inHand = !!latest && latest.until != null && latest.until <= j;
             const released = latest && !inHand && latest.holder === item.owner ? latest : null;
             const dropped = !released && !inHand && bombDropPush() && spawn?.drop && spawn.drop.frame < j && j < (spawn.drop.until ?? Infinity) && item.owner === spawn.drop.holder ? spawn.drop : null;
@@ -4244,7 +4303,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             continue;
           }
           // Frozen by a hit his Counter caught, a shield's freeze, not by a landing of his (second-hit-counter-catch,
-          // above): a Marth or Roy gone from his Counter into its Hit state on the frame.
+          // above): ~~a Marth or Roy gone from his Counter into its Hit state on the frame~~ *a fighter gone from one
+          // of SHIELD_CATCHES' special shields -- a Counter, a Toad -- into its catch's state on the frame (the merge
+          // session's review of F2, F2-R5)*.
           const counterCaught = !hurtLanding && !knocked && secondHitCounterCatch() && caughtOnSpecialShield(game.sims.get(`players${a}`)?.byFrame.get(j)?.name, prev.players[a]?.post?.actionStateId, ap.actionStateId);
           if (counterCaught) {
             trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: a special shield's catch (a Counter, a Toad), state ${ap.actionStateId} move ${at?.moveId}` });
@@ -4261,10 +4322,11 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const q = frame.players[p]?.post;
             return p !== a && !!q && Math.hypot(q.positionX - ap.positionX, q.positionY - ap.positionY) <= SECOND_HIT_RADIUS;
           });
-          // A shield on the frame before counts: a Fox's Shine refroze on a shield in its stun as somebody
-          // else's hit broke through it, and pushed nothing.
-          // And a Counter catching a hit on the frame is a shield (second-hit-counter-shield, above): its catcher
-          // newly in SpecialLwHit or SpecialAirLwHit, a Marth or Roy, his hitter's freeze the shield hit's.
+          // A shield on the frame before counts: a Fox's Shine refroze on a shield in its stun as somebody else's hit
+          // broke through it, and pushed nothing. And a Counter catching a hit on the frame is a shield
+          // (second-hit-counter-shield, above): its catcher ~~newly in SpecialLwHit or SpecialAirLwHit, a Marth or
+          // Roy~~ *newly in the catch's state of one of SHIELD_CATCHES' specials -- a Counter, a Toad (the merge
+          // session's review of F2, F2-R5) --* his hitter's freeze the shield hit's.
           const counterShield = (p) =>
             secondHitCounterShield() && caughtOnSpecialShield(game.sims.get(`players${p}`)?.byFrame.get(j)?.name, prev.players[p]?.post?.actionStateId, frame.players[p]?.post?.actionStateId);
           let pastShield = false;
