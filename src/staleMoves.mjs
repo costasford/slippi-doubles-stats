@@ -1057,6 +1057,14 @@ const staleSecondShot = () => process.env.SDS_NO_STALE_SECOND_SHOT !== "1";
 // shot, and admitting a needle that bounced off its landing and stays listed. Read there.
 const unwrittenShot = () => process.env.SDS_NO_UNWRITTEN_SHOT !== "1";
 const bouncedNeedleShot = () => process.env.SDS_NO_BOUNCED_NEEDLE_SHOT !== "1";
+// listed-second-item (13 Nov 2026; OUTSTANDING.md 7a, "A Vanish landing as the second hit of a frame, still listed --
+// built"; SDS_NO_LISTED_SECOND_ITEM=1 turns it off): the second-shot block below, admitting a Sheik's Vanish of the
+// shooter's still listed on the frame, its hitbox out, where no gone shot and no bounced needle is beside. Read there.
+const listedSecondItem = () => process.env.SDS_NO_LISTED_SECOND_ITEM !== "1";
+// The resolver's VANISH_REACH, an investigation's bound, not read off the game: vanishLanded measures it from a
+// Vanish's root to its victim on the hit frame; listedVanishBeside measures it to her post on the frame before, as
+// twoHitHurt reads her (the build's review, wf_74ae36ed-e7b: 9.95 and 3.96 at the two fires).
+const LISTED_VANISH_REACH = 35;
 // stale-guard-not-landing (13 Nov 2026; OUTSTANDING.md 7a, "A shooter frozen on his own shield landed nothing, his shot
 // did -- built"; SDS_NO_STALE_GUARD_NOT_LANDING=1 turns it off): an attacker frozen afresh, unhurt, in a state a hit
 // on a shield freezes him in, is no landing of his own, so the projectile pick and the shot are asked. Read in
@@ -1210,8 +1218,10 @@ const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 // damage over the older replays, the same player each -- 20230111T143019 f4352, 20230111T144448 f5262, and
 // 20230111T154331 f10632, f10888 and f10961, by Nana's frame chosen by her own hit (re-run with that alone reverted,
 // .cache/debug/rv/, each goes back to move timing) -- and changed no outcome; her freeze's guard moved nothing. Not
-// read: both climbers landing on one frame push once here, where the game pushes twice; ~~Nana's throw releases,~~
-// *(her releases read off her own state since T1, 10 Nov 2026, and her own fresh freeze for a landing since
+// read: both climbers landing on one frame push once here, where the game pushes twice *(built since, 13 Nov 2026,
+// where Popo's own landing shows beside hers: climbers-both, at the end of landHits; and the two examples below are the
+// opposite case, the climbers' landings on separate frames, the singles' C1 reader found -- not read)*; ~~Nana's throw
+// releases,~~ *(her releases read off her own state since T1, 10 Nov 2026, and her own fresh freeze for a landing since
 // nana-own-freeze, the same day; noted at the merge's review of the one-offs)* phantoms and second hits are still read
 // off Popo; a puff made while both climbers are in their Blizzard is Popo's (which
 // climber's counter made it, 16 + 5n as a block's is 7, is not read); a Nana's own hit on someone's shield, beside a
@@ -1220,6 +1230,10 @@ const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 // 20210225T145012 f5218's 8.46 = 9 x 0.94 say one push where it makes two, and f6787 is one of the six above.
 // SDS_NO_CLIMBER_INSTANCES=1 turns it off.
 const climberInstances = () => process.env.SDS_NO_CLIMBER_INSTANCES !== "1";
+// climbers-both (13 Nov 2026; OUTSTANDING.md 7a, "Both climbers' landings on one frame pushed -- built";
+// SDS_NO_CLIMBERS_BOTH=1 turns it off): where the frame's pushes hold Popo's own pair and not Nana's, and her own call
+// shows a landing of her state's move, hers is pushed after his. Read at the end of landHits.
+const climbersBoth = () => process.env.SDS_NO_CLIMBERS_BOTH !== "1";
 const ICE_SHOT_ITEM = 106;
 const ICE_SHOT_STATES = [341, 342];
 const ICE_SHOT_MADE_ON = 7;
@@ -1630,6 +1644,11 @@ const zeroDamageLanding = () => process.env.SDS_NO_ZERO_DAMAGE_LANDING !== "1";
 // own hit lands, read as knocked, his swing of the frame before pushed (knockedNow, in landHits).
 const staleSungAttacker = () => process.env.SDS_NO_STALE_SUNG_ATTACKER !== "1";
 const DAMAGE_SONG = 297;
+// stale-hurt-in-place (13 Nov 2026; OUTSTANDING.md 7a, "An attacker hurt with no reaction lands from the state he
+// entered -- built"; SDS_NO_HURT_IN_PLACE=1 turns it off): an attacker hurt on the frame but not knocked, whose field
+// turned on it to the move of a state he entered on it, read at that state rather than the frame before's (inPlace, in
+// landHits).
+const hurtInPlace = () => process.env.SDS_NO_HURT_IN_PLACE !== "1";
 // Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
 // free victim of a 0 box's launch (zeroLandings' second signal). *(Wider than that gloss (the merge session's review of
 // 43d6901, R5): its 266-304 takes BarrelWait, Bury, BuryWait and BuryJump (293-296) and DamageBind (300) too, and its
@@ -1966,7 +1985,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       if (!owner) continue;
       const pulled = !!PULLING_MOVES[owner.name]?.includes(owner.moveId);
       // `nana`: made by the slot's Nana (madeByNana), which resolveAttacker's projectile proximity reads
-      // (itemOwnFacing; SDS_NO_ITEM_OWN_FACING=1); nothing here reads it.
+      // (itemOwnFacing; SDS_NO_ITEM_OWN_FACING=1); ~~nothing here reads it~~ *read here too, since 13 Nov 2026, by the
+      // unwritten shot's gone shots, which pass over a Nana's, and by climbers-both's test of an item of hers made
+      // under another instance (the review of C1, wf_74ae36ed-e7b)*.
       game.spawns.set(item.spawnId, { frame: j, owner: item.owner, instance: owner.instance, moveId: owner.moveId, thrown: pulled || THROWN_ITEM_TYPES.has(item.typeId), nana, ...(born ? { bookAs } : {}) });
       // The first flame of every twelve, made with the breath's instance, then a new one (breathInstance, above).
       if (breathInstance() && item.typeId === KOOPA_FLAME_ITEM && owner.name === "Bowser") {
@@ -3630,7 +3651,40 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // 80 native-record hits more, losing none (7a, "The stale table's misreadings the entries met, built: T1-T6").
           const reboundNow =
             reboundSwingPush() && !!attackerNow && !!attackerBefore && REBOUND_STATES.includes(attackerNow.actionStateId) && !REBOUND_STATES.includes(attackerBefore.actionStateId);
-          let at = holderShared ? null : game.sims.get(`players${attacker}`)?.byFrame.get(throwRelease || hitNow || reboundNow ? j - 1 : j);
+          // stale-hurt-in-place: a hurt attacker is read at the frame before because a hit's reaction moves him into
+          // its damage state in his own Fighter_procCollResolve (priority 14, its kb_applied branch), after the attack
+          // collisions (13) that push his landing off his x2068 and x206C; and every way his state can change earlier
+          // in the frame -- input (procInput, 3) among them -- runs before those collisions (Fighter_Create's
+          // priorities, ft/fighter.c; doldecomp 2f8eab8, read for the singles' V2 and its review). So where his
+          // reaction moves him to no damage state, the state he stood in at the collisions is the frame's own, and a
+          // state he entered on the frame landed under its own move and instance. What the code relies on is the
+          // outcome, not a branch: a state change after the push goes to a damage state or a move-1 state (Wait, Fall,
+          // Rebound; a Kirby losing his copy on a hit, ftKb_SpecialN_800F5C34, too), which inPlace refuses; or to a
+          // state of another move, so the field no longer equals the frame's move and the frame is refused; or within
+          // the same move -- his own deal_dmg_cb, among them a Rollout's SpecialNHit and Kirby's copy of it, a Green
+          // Missile's SpecialAirSEnd, a Skull Bash's, a Link's down aerial re-entered as it bounces -- which the guard
+          // that the frame's move differ from the frame before's leaves to the frame before (the read's skeptic,
+          // wf_636c9b0e-c63; the build's review, wf_c257fa1e-d50, by code search). And an item of his of the move turns
+          // his field too (ftColl_8007646C, the item's own move id): where one of that move is listed, made by him, on
+          // the frame or the frame before, the frame before is read as it was -- main walk 294 f9156, a Falco's laser
+          // turning his field 15 to 18 as he was hurt into Landing, move 1, refused anyway, is the near miss (the
+          // review). Not knocked, sung or rebounding, which those tests refuse anyway, and not releasing a throw, whose
+          // push runs in his Anim (priority 1) before input. Main walk 2009 f7887: a Falco's Shine had tipped a
+          // crouching Fox at f7883, and as the half landed on him, 3.96 with no launch, his freeze ran out and he
+          // shined -- 360, a new instance the record names on the Falco, his field turning 18 to 21; read at SquatWait,
+          // move 1, nothing was pushed, and his Shine at f9670 read 1.00 where the game's was 0.98, his laser at f9394
+          // 0.93 where it was 0.95.
+          const inPlace = (now, was, sim, byNana) => {
+            if (!hurtInPlace() || !now || !was || !sim || inRange(now.actionStateId, DAMAGE_STATES)) return false;
+            const here = sim.get(j);
+            if (!here || here.moveId === 1 || now.lastAttackLanded === was.lastAttackLanded || now.lastAttackLanded !== here.moveId || here.moveId === sim.get(j - 1)?.moveId) return false;
+            return ![...(prev.items ?? []), ...(frame.items ?? [])].some((item) => {
+              const spawn = item?.owner === attacker ? game.spawns.get(item.spawnId) : null;
+              return !!spawn && spawn.moveId === here.moveId && !!spawn.nana === byNana;
+            });
+          };
+          const hereNow = hitNow && !knockedNow && !throwRelease && !reboundNow && inPlace(attackerNow, attackerBefore, game.sims.get(`players${attacker}`)?.byFrame, false);
+          let at = holderShared ? null : game.sims.get(`players${attacker}`)?.byFrame.get((throwRelease || hitNow || reboundNow) && !hereNow ? j - 1 : j);
           // A Nana's release (T1, above) is hers, off her own state on the frame before.
           if (nanaThrew) at = game.sims.get(`followers${attacker}`)?.byFrame.get(j - 1) ?? at;
           // Or Nana's: her own hit, she frozen afresh and unhurt and Popo not, on this frame; or, Popo in no attack, the
@@ -3644,6 +3698,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const nanaOwnFreeze = !!nanaNow && !inRange(nanaNow.actionStateId, GUARD) && !inRange(nanaNow.actionStateId, DAMAGE_STATES) && !REBOUND_STATES.includes(nanaNow.actionStateId);
           const nanaHit =
             !!nanaNow && !!nanaBefore && (hitDamage(nanaNow, nanaBefore) > 0 || (stalePushes() && inRange(nanaNow.actionStateId, DAMAGE_STATES) && !inRange(nanaBefore.actionStateId, DAMAGE_STATES)));
+          // Hers as his: a Nana hurt with no reaction, read at the state she entered on the frame where her field
+          // turned to it.
+          const nanaHere = nanaHit && inPlace(nanaNow, nanaBefore, nana, true);
           // popo-no-landing (popoLandedNothing; SDS_NO_POPO_NO_LANDING=1 turns it off; the residue's one-offs, 10 Nov
           // 2026): Popo in an attack that shows no landing --
           // not frozen afresh nor hurt, his field and count standing, and either not frozen at all or, his freeze a
@@ -3697,10 +3754,11 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const hers = nana.get(j);
             if (hers && hers.moveId !== 1) at = hers;
           } else if (nana && (!at || at.moveId === 1) && !nanaHolderShared) {
-            const hers = nana.get(nanaHit ? j - 1 : j);
+            // (Popo read in place, hereNow, stands aside from this, where his frame before's move 1 would have let hers in.)
+            const hers = nana.get(nanaHit && !nanaHere ? j - 1 : j);
             if (hers && hers.moveId !== 1) at = hers;
           } else if (popoNoLanding && !nanaHolderShared) {
-            const hers = nana.get(nanaHit ? j - 1 : j);
+            const hers = nana.get(nanaHit && !nanaHere ? j - 1 : j);
             if (hers && hers.moveId !== 1) at = hers;
           }
           if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance });
@@ -3715,37 +3773,44 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               secondNote("beside his melee hit", { moveId: at.moveId, key: at.instance }, second, made, call);
             }
           }
-          note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}` : "melee, no state");
+          note(at ? `melee state ${at.state} move ${at.moveId} instance ${at.instance}${attackerFroze ? "" : " (attacker not frozen)"}${hitNow ? " (attacker hit too)" : ""}${hereNow || nanaHere ? " (read in place, at the frame's state)" : ""}` : "melee, no state");
         }
       }
       book();
+      // A fighter v hurt on the frame whom the record credits to somebody other than `a`: her post on the frame before,
+      // or null. And those of them a second hit of a's could have landed on, as twoHitBeside reads its victims at the
+      // shot site: frozen afresh as by two hits, her own record unwritten (read by shotGoneBeside's `anyMove` and by
+      // listedVanishBeside, below).
+      const hurtByOther = (a, v) => {
+        const now = frame.players[v]?.post;
+        const was = prev.players[v]?.post;
+        return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a ? was : null;
+      };
+      const twoHitHurt = (a) =>
+        game.playerIndices
+          .map((v) => {
+            const was = hurtByOther(a, v);
+            const now = frame.players[v]?.post;
+            if (!was) return null;
+            const fresh = (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining);
+            const landedToo = now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount;
+            return fresh && !landedToo && frozenAsTwo(hitDamage(now, was), now.hitlagRemaining, !!now.crouchedAtHit) ? was : null;
+          })
+          .filter(Boolean);
       // A shot of `a`'s of this move, gone on the frame beside a fighter hurt whom the record credits to somebody else: the
       // first such in the frame before's items, with its spawn record, or null (read by the shot rule below, and by
       // hurtLanded). Asked by the shot rule alone: `anyMove`, the one gone shot of any move of his that could have been
       // the second hit on a victim frozen as by two hits (unwritten-shot); and `bounced`, where none is gone, a needle
       // of his that bounced off its landing (bounced-needle-shot) -- both read at the shot rule.
       const shotGoneBeside = (a, moveId, { anyMove = false, bounced = false } = {}) => {
-        const hurtBy = (v) => {
-          const now = frame.players[v]?.post;
-          const was = prev.players[v]?.post;
-          return v !== a && !!now && !!was && hitDamage(now, was) > 0 && now.lastHitBy !== a ? was : null;
-        };
+        const hurtBy = (v) => hurtByOther(a, v);
         if (anyMove) {
           // As twoHitBeside reads its victims at the shot site: hurt, credited to somebody else, frozen afresh as by
           // two hits, her own record unwritten; and his shots as its goneLive reads them -- not leaving on its timer,
           // a needle flying -- made by him (a Nana's shot writes her own call, ftColl_8007646C's itGetOwner), of a
           // move above 1. Only where one (move, instance) pair is left: the review of the build (workflow
           // wf_669c6699-0ee) found the first gone item beside anybody hurt need not be the one the freeze saw.
-          const twoHit = game.playerIndices
-            .map((v) => {
-              const was = hurtBy(v);
-              const now = frame.players[v]?.post;
-              if (!was) return null;
-              const fresh = (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining);
-              const landedToo = now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount;
-              return fresh && !landedToo && frozenAsTwo(hitDamage(now, was), now.hitlagRemaining, !!now.crouchedAtHit) ? was : null;
-            })
-            .filter(Boolean);
+          const twoHit = twoHitHurt(a);
           const found = new Map();
           for (const item of prev.items ?? []) {
             if (item?.owner !== a || present.has(item.spawnId) || WEAPON_ITEM_TYPES.has(item.typeId) || propItemType(item.typeId)) continue;
@@ -3776,6 +3841,24 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (game.playerIndices.some((v) => itemBoxReached(item, after, hurtBy(v)))) return { item, spawn, bounced: true };
         }
         return null;
+      };
+      // A Sheik's Vanish of `a`'s listed on the frame with its hitbox out, made under `moveId`, within the resolver's
+      // VANISH_REACH of a fighter a second hit of hers could have landed on (twoHitHurt): { item, spawn, listed } where
+      // one (move, instance) pair is found, else null (listed-second-item, read by the shot rule below). Its age is
+      // read off the frame's own copy, VANISH_TIMER_START less its timer -- 0 on the frame it is first listed -- under
+      // vanishHitboxFrames(), the window the pick's T3 reads off the frame before's copy plus one.
+      const listedVanishBeside = (a, moveId) => {
+        const twoHit = twoHitHurt(a);
+        if (!twoHit.length) return null;
+        const found = new Map();
+        for (const item of frame.items ?? []) {
+          if (item?.owner !== a || item.typeId !== VANISH_ITEM || item.expirationTimer == null) continue;
+          if (VANISH_TIMER_START - item.expirationTimer >= vanishHitboxFrames()) continue;
+          const spawn = game.spawns.get(item.spawnId);
+          if (!spawn || spawn.thrown || spawn.nana || spawn.moveId !== moveId) continue;
+          if (twoHit.some((was) => Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= LISTED_VANISH_REACH)) found.set(`${spawn.moveId}/${spawn.instance}`, { item, spawn, listed: true });
+        }
+        return found.size === 1 ? [...found.values()][0] : null;
       };
       // The second of two hits on one fighter on one frame: the record names only the hit with the
       // most knockback (ftColl_8007A06C), but both landed in full and both pushed (ftColl_80076ED8).
@@ -4319,11 +4402,112 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // held by its teammate Ganondorf's Dark Dive, beside the dive's 1 at 0.91, 2.155, credited to the dive; the
           // Sheik's count went 2 to 1 at 18 and the needle bounced, so nothing was pushed for her and her up aerial at
           // f6190 read 0.98 where the game's was 0.99.
-          const shot = shotGoneBeside(a, ap.lastAttackLanded, { bounced: bouncedNeedleShot() && written }) ?? (anyMove ? shotGoneBeside(a, ap.lastAttackLanded, { anyMove }) : null);
+          // listed-second-item: a Sheik's Vanish is not destroyed by its landing (itSeakVanish_Logic42_DmgDealt returns
+          // false, it/kinds/itseakvanish.c, doldecomp 2f8eab8; listed on after it in the replay), so a landing of it
+          // beside another's credited hit shows in neither the gone shots nor a bounce -- and ftColl_80077C60's whole
+          // hit, on a fighter neither invincible nor intangible (x1988, x198C, x221D_b6) with its hit2 disabled,
+          // pushes it all the same, ftColl_80078998 to plStale_UpdateStaleMovesFromItem (which refuses attack id 1, a
+          // pair already queued, and an owner that is no fighter or is the victim), its xD88 and xD8C its owner's 20
+          // and instance as it was made (it_8027B0C4 to it_8027B070 at spawn, it/it_279C.c). Asked where neither is
+          // beside, on a written call to the Vanish's move, of a Vanish of hers listed on the frame, its hitbox out by
+          // its own copy's age, within the resolver's VANISH_REACH of a fighter frozen as by two hits
+          // (listedVanishBeside). For a Sheik the written call alone says it: her field is written only by
+          // ftColl_8007646C, called only from ftColl_80078998 after its push, and her 355-360 make no hitbox -- the
+          // victim and the reach only narrow, and over the native records turned away no written call without a
+          // credited victim (445 frames with her call written to 20 beside a Vanish under 13: 443 credited to her, the
+          // two fires; the build's review, wf_74ae36ed-e7b, written-scan.mjs). Kept to the Vanish:
+          // another item kind, with no window read for it here, could stand for a body hitbox's landing of the same
+          // move id, or a pair the game refused (the skeptic of the singles' read, wf_636c9b0e-c63). Main walk 2687
+          // f2382: a Marth, crouched, took 30.00 -- a Fox's up smash, 18 at 1.00, credited, and his teammate Sheik's
+          // Vanish, made on the frame, 12 at 1.00 -- freezing 6, 18's freeze cut by the crouch; her field turned 14 to
+          // 20 and nothing was pushed for her, so her back aerial at f3179 read 0.95 and her dash attack at f3690 0.98
+          // where the game's were 0.97 and 0.99.
+          const shot =
+            shotGoneBeside(a, ap.lastAttackLanded, { bounced: bouncedNeedleShot() && written }) ??
+            (anyMove ? shotGoneBeside(a, ap.lastAttackLanded, { anyMove }) : null) ??
+            (listedSecondItem() && written ? listedVanishBeside(a, ap.lastAttackLanded) : null);
           if (!shot) continue;
           const { item, spawn } = shot;
           pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${anyMove && spawn.moveId !== ap.lastAttackLanded ? `, unwritten (his field ${ap.lastAttackLanded}, count ${ap.currentComboCount ?? 0})` : ""}${shot.bounced ? ", a needle bounced off its landing" : ""}` });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${anyMove && spawn.moveId !== ap.lastAttackLanded ? `, unwritten (his field ${ap.lastAttackLanded}, count ${ap.currentComboCount ?? 0})` : ""}${shot.bounced ? ", a needle bounced off its landing" : ""}${shot.listed ? ", a Vanish still listed" : ""}` });
+        }
+      }
+      // climbers-both: Popo and Nana each keep their own attack id and instance (x2068, x206C), and every landing of a
+      // fighter's hitbox pushes that fighter's own pair into the one queue their player index keeps
+      // (plStale_UpdateStaleMovesFromFighter), writing her field beside it (ftColl_800763C0, which no other landing
+      // writes; a reset zeroes it, Fighter_UnkInitReset_80067C98): so where both landed on one frame the game pushed
+      // both, Popo's first -- each fighter's Fighter_procAttackColl (proc link 13) runs ftColl_80078C70 as the
+      // attacker, in the proc list's order, which HSD_GObjProc_QueueProc keeps as the fighters were made, Popo before
+      // Nana (Player_80031AD0; GObj_Create appending among equal priority) (pl/plstale.c, pl/player.c, ft/fighter.c,
+      // ft/ftcoll.c, ft/ft_0763.c, baselib/gobjplink.c, baselib/gobjproc.c, doldecomp 2f8eab8, read for the singles' C1
+      // and its review). The victim loop takes one climber's row -- Nana's where Popo did not freeze afresh and she
+      // did, where his row is in no move, or where popo-no-landing reads the hit hers -- and the second-hit rule reads
+      // the players slot alone and skips a player already pushed, so the second climber's landing went unpushed. Asked
+      // where the frame's pushes hold Popo's own pair (his collision state's: the frame's, or the frame before's where
+      // he was hurt, knocked into a damage state or sung asleep on it, as the victim loop reads him) and not Nana's,
+      // her own call shows a landing of her collision state's move, and his own landing shows too -- his fresh freeze,
+      // unhurt, or his own call, or a fighter let go on the frame from the Thrown state his throw of the frame before
+      // pairs with (throwPairHolds), he in no damage state on it: a release, which pushes in his Anim ahead of every
+      // collision (ftCo_ThrowF_Anim to ftCo_800DDDE4 to ftColl_8007891C, from Fighter_procAnim, link 1): hers is pushed
+      // after his. A let-go a hit on the thrown fighter makes knocks him loose into a damage state and pushes nothing
+      // of his (ftCo_8008EC90 to ftCo_800DCE34 and ftCo_800DE2F0; the review, main walk 1310 f3065, where his landing
+      // showed anyway by his up throw's own hitbox). His fresh freeze may also be the one ftCo_8008EC90 gives a holder
+      // as the fighter he holds is hit and kept held, no landing: where his pummel's window is not out the victim loop
+      // reads that hit hers already (holderShared, T2); where it is, his pummel is read to have landed on her (an
+      // inference), or, spent, its pair stands in the queue and push() refuses it -- main walk 2945 f5100, his pummel
+      // landed the frame before (the review). Where his landing does not show his push may be the victim loop's alone,
+      // a landing of hers taken for his: where he was hurt and his call is silent, adding hers beside it put a push too
+      // many in the queue, three later hits the table had right read wrong (the read's skeptic; its "replace", which
+      // drops his push there, is not built: OUTSTANDING.md 7a); and in a throw that let nobody go -- main walk 3083
+      // f3421, his down throw booked for her down smash; walk 2941 f7042, the fighter let go hers, from her own down
+      // throw -- the same. Her row's pair is her fighter landing's; an item of hers pushes the pair it was made with
+      // (plStale_UpdateStaleMovesFromItem), the same where it was made in her state's run, so where she did not freeze
+      // afresh unhurt -- no landing of her body -- and an item of hers of that move made under another instance is
+      // listed, nothing is pushed; the test sees only what the spawn record marks hers (madeByNana): a puff she made
+      // while both climbers stood in their Blizzard is marked Popo's, and an item made and gone inside one frame is
+      // never listed (the review). Second-set walk 276 f3945: Popo, holding a fighter, landed his second pummel (52)
+      // and Nana her jab (2) on him, 3.73 = 3 x 0.91 + 2 x 1.00 halved, all three freezing 3, the record naming her
+      // jab's instance, his own call silent and his freeze the one the shared freeze would give, the sum alone showing
+      // his pummel landed; the table pushed the pummel alone, and his jab at f4070 read 1.00 where the game's was 0.93,
+      // her jab at f4076 0.91 where it was 0.85. The mirror -- his call showing beside her push alone -- did not fire
+      // in the read's census and is not built.
+      if (climbersBoth()) {
+        // The victim loop's row for each climber: the frame before's where hurt, knocked into a damage state, or sung
+        // asleep on the frame (hitNow, knockedNow and sungNow, there).
+        const hurtOrKnocked = (now, was) =>
+          hitDamage(now, was) > 0 ||
+          (inRange(now.actionStateId, DAMAGE_STATES) && !inRange(was.actionStateId, DAMAGE_STATES)) ||
+          (staleSungAttacker() && now.actionStateId === DAMAGE_SONG && !inRange(was.actionStateId, [297, 299]));
+        for (const a of game.playerIndices) {
+          const pn = frame.players[a]?.post;
+          const pw = prev.players[a]?.post;
+          const nn = frame.followers?.[a]?.post;
+          const nw = prev.followers?.[a]?.post;
+          if (!pn || !pw || !nn || !nw) continue;
+          const mine = pushes.filter((p) => p.player === a && !p.bookOnly && !p.zero);
+          if (!mine.length) continue;
+          const popo = game.sims.get(`players${a}`)?.byFrame.get(hurtOrKnocked(pn, pw) ? j - 1 : j);
+          const nana = game.sims.get(`followers${a}`)?.byFrame.get(hurtOrKnocked(nn, nw) ? j - 1 : j);
+          if (!popo || !nana || !(nana.moveId > 1)) continue;
+          const keys = new Set(mine.map((p) => p.key));
+          if (!keys.has(popo.instance) || keys.has(nana.instance) || !callShows(nn, nw, nana.moveId, "climbers")) continue;
+          const popoReleased = game.playerIndices.some((v) => {
+            const vb = prev.players[v]?.post;
+            const vn = frame.players[v]?.post;
+            return v !== a && !!vb && !!vn && THROWN.includes(vb.actionStateId) && !THROWN.includes(vn.actionStateId) && throwPairHolds(vb.actionStateId, pw, false) && !inRange(pn.actionStateId, DAMAGE_STATES);
+          });
+          if (!frozeFresh(a) && !callShows(pn, pw, popo.moveId, "climbers") && !popoReleased) continue;
+          const body = frozeFresh(a, "followers");
+          const otherRun = [...(prev.items ?? []), ...(frame.items ?? [])].some((item) => {
+            const spawn = item?.owner === a ? game.spawns.get(item.spawnId) : null;
+            return !!spawn?.nana && spawn.moveId === nana.moveId && spawn.instance !== nana.instance;
+          });
+          if (!body && otherRun) {
+            trace?.({ frame: j, victim: null, group: "followers", attacker: a, damage: 0, what: `climbers-both stood aside: Nana's call of move ${nana.moveId} with no fresh freeze, an item of hers of it made under another instance listed` });
+            continue;
+          }
+          pushes.push({ player: a, moveId: nana.moveId, key: nana.instance });
+          trace?.({ frame: j, victim: null, group: "followers", attacker: a, damage: 0, what: `climbers-both: Nana's landing beside Popo's push, state ${nana.state} move ${nana.moveId} instance ${nana.instance}${body ? "" : " (no fresh freeze of hers)"}` });
         }
       }
     }
