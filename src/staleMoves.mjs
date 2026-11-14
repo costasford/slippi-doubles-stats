@@ -2061,6 +2061,37 @@ const CROSS_ANIM_ENDS = {
 };
 const CROSS_COMMON = [51, 52, 53, 54, 55, 58, 59, 60, 61, 62];
 const crossAnimEnd = () => process.env.SDS_NO_CROSS_ANIM_END !== "1";
+// turn-renewal (14 Nov 2026; OUTSTANDING.md 7a, "A Rollout's and an Egg Roll's turn renew the instance -- built";
+// SDS_NO_TURN_RENEWAL=1 turns it off): the cross-state read's family B, a direct change between two states of one move
+// on which the game runs the ft_80089824 and ft_800892A0 pair through x21EC (Fighter_ChangeMotionState runs x21EC as
+// it changes), renewing x2088 and x206C both. Read off doldecomp/melee 2f8eab8, in code: ftPr_SpecialNTurn_Phys
+// (ft/kinds/ftPurin/ftpurinspecialn.c) sets x21EC to ftPr_SpecialS_8013D8B0 -- ft_80089824 then ft_800892A0 -- on
+// both its direction branches before Fighter_ChangeMotionState(ftPr_MS_SpecialNRelease); by ftPurin's motion-state
+// enum (341-345 her aerial jumps) that is 351, SpecialNTurn, into 350, SpecialNRelease; and 351 into 362,
+// SpecialNHit, which the deal-damage callback ftPr_SpecialS_8013D764 enters where her hit lands, its cases taking 351
+// itself -- through that hidden 350 inferred, not read: 351 makes no hitbox of its own (no windows, entered without
+// Ft_MF_SkipHit), and the record turned on all 42 (the read; the build's review). ftPr_SpecialAirNStartTurn_Phys
+// sets no x21EC. ftYs_SpecialAirSLoop_1_Phys (ft/kinds/ftYoshi/ftyoshispecials.c) sets x21EC to fn_8012EFC0, the
+// same pair, at both its sites before Fighter_ChangeMotionState(ftYs_MS_SpecialAirSLoop_0): 358 into 357;
+// SpecialAirSLoop_2_Coll's own entries into 357 set none. Keyed on the pair of states (X, Y), not on X alone nor on Y
+// alone: keyed by X the read's scratch switch renewed 377 changes where the record stood (a Jigglypuff's 351 into
+// 352, 353, 361 or 360, a Yoshi's 358 into 359 or 363; the read's skeptic), the End and Landing states making no
+// hitbox, and keyed by Y it would renew 2,991 more (into 350 1,985, into 362 992, a Yoshi's into 357 14: the build's
+// review, off the read's census.txt). Measured over every four-player game with a Jigglypuff or a Yoshi and a
+// record, 4,510 (the build's grader, verify/grader/fire-scan.mjs): 1,336 firings in 741 games -- 351 to 350 1,274,
+// 351 to 362 42, a Yoshi's 358 to 357 20 -- the record turning on all 1,334 on trusted frames and standing on none,
+// the other 2 past main walk 1014's sidecar boundary; and every other same-move change out of 351 or 358, and into
+// 350, 362 or 357 from another state of the move, standing. The read's third member of the family, a Donkey Kong's
+// 383 into 384, is renewed by cross-anim-end, 383 in CROSS_ANIM_ENDS, its pair run from ftDk_SpecialLwStart_Anim at
+// its end. Not built (the build's review, none met): a Jigglypuff's 351 into 358, through a hidden 350 and
+// ftPr_SpecialNRelease_Coll's airborne entry into 358, which the game renews, never in the census; a Yoshi's 358 into
+// 362 or 363, which 358's own Coll (no x21EC) or a hidden 357 and SpecialAirSLoop_0_Coll could make, the record
+// standing on 358 into 363 twice; Kirby's copied Rollout, the same pair in his own states; and the rapid jab, whose
+// Attack100Loop_Anim runs the pair at its wrap and can enter Attack100End in the same call (ftCo_Attack100.c), the
+// read's Kirby's 48 into 49, the record turning on all 10, which the table does not renew.
+const TURN_RENEWALS = { Jigglypuff: [[351, 350], [351, 362]], Yoshi: [[358, 357]] };
+const turnRenewal = () => process.env.SDS_NO_TURN_RENEWAL !== "1";
+const renewsOnTurn = (characterName, prevState, state) => turnRenewal() && !!TURN_RENEWALS[characterName]?.some(([x, y]) => x === prevState && y === state);
 // Whether a change out of X (prevState, its last counter prevCounter) into another state of its move renews.
 function renewsAcross(characterName, prevState, prevCounter) {
   if (!crossAnimEnd() || !(prevState < 341 ? CROSS_COMMON.includes(prevState) : CROSS_ANIM_ENDS[characterName]?.includes(prevState))) return false;
@@ -2207,7 +2238,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const swing = stalePushes() && changed && (name === "Marth" || name === "Roy") && DANCING_BLADE_SWINGS.has(state);
           // cross-anim-end (above): a change between two states of one move where the first's animation ended.
           const across = changed && moveId !== 1 && moveId === sim.moveId && renewsAcross(name, sim.state, sim.counter);
-          if (restarted || moveId === 1 || moveId !== sim.moveId || swing || across) game.keyGroup.set((sim.instance = ++game.counter), group);
+          // turn-renewal (above): a Rollout's or an Egg Roll's turn, the x21EC pair run as the change is made.
+          const turned = changed && moveId !== 1 && moveId === sim.moveId && renewsOnTurn(name, sim.state, state);
+          if (restarted || moveId === 1 || moveId !== sim.moveId || swing || across || turned) game.keyGroup.set((sim.instance = ++game.counter), group);
           sim.moveId = moveId;
         }
         if (changed && name === "Bowser" && breathInstance() && BREATH_START_STATES.includes(state)) sim.flames = 0;

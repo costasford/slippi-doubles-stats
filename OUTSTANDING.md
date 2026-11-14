@@ -516,6 +516,12 @@
 > and its move was entered again on that frame -- every listed state's Anim cited, every length checked against every
 > run -- as the game's `ft_800890D0` renews it twice (`SDS_NO_CROSS_ANIM_END=1`); 28 tables moved, 62 answers right to
 > right onto exact damage, 69 later hits fitting only the renewal and none the table as it was.*
+>
+> *And a Rollout's and an Egg Roll's turn since (14 Nov 2026; 7a, "A Rollout's and an Egg Roll's turn renew the instance
+> — built"): a Jigglypuff's Rollout turning into its release (351 into 350, or into 362 as her hit lands) and a Yoshi's
+> Egg Roll's 358 into 357 renew the stale instance, the game running the `ft_80089824` and `ft_800892A0` pair through
+> `x21EC` as it changes, keyed on the pair of states (`SDS_NO_TURN_RENEWAL=1`); 2 tables moved, 1 answer right to
+> right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -24937,8 +24943,10 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   differs is a projectile, which it does not read. Family B's turn renewal (`read/tree-b/`, Rollout and Egg Roll) moves
   2 tables, main walks 2775 and 4948, 1 later hit fitting only it (4948 f12263, 9 x 0.97) and 1 answer right to right --
   but as built keyed by X alone, it renews where the game does not on 377 changes (a Jigglypuff's 351 to 352, 353, 361
-  or 360, a Yoshi's 358 to 359 or 363), costing nothing, the End states making no hitbox: it is to be keyed on Y (350 or
-  362, 357; the skeptic, `agg-all.txt`).
+  or 360, a Yoshi's 358 to 359 or 363), costing nothing, the End states making no hitbox: ~~it is to be keyed on Y (350
+  or 362, 357; the skeptic, `agg-all.txt`)~~ *keyed on Y alone it would renew 2,991 more where the record stands (into
+  350 1,985, into 362 992, a Yoshi's into 357 14), so it is keyed on the pair of states (X, Y), built since, 14 Nov
+  2026: 7a, "A Rollout's and an Egg Roll's turn renew the instance — built" (its review, off `read/census.txt`)*.
 - *Read beside it, not built*: the table's `DANCING_BLADE_SWINGS` renews on Dancing Blade's 155 air-ground switches,
   where the record stands on all 155 and the switches (`ftMs_SpecialS_80137940`, `801379D0`, `80137CBC`, `80137D60`,
   `80137FF8`, `8013809C`) set no `x21EC` -- a renewal the game does not make; at the one where both halves landed, main
@@ -24953,13 +24961,13 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
 - *Verified*: by the read's own skeptic, which re-read the decomp for the proxy and the three biggest kinds, re-counted
   the census independently (the same 917,744 changes and families), and re-graded a sample of the later hits; its six
   refutations taken above -- the seven "neither" re-graded as six renewing alone and one both, the dive releases at
-  getThrowReleaseDamage's 12 and 15, not inferred; the turn switch to be keyed on Y; main walk 2585 native too; the
-  probe blind to the projectiles that differ; second-set 140's renewal carried by a reflected laser's key; Bowser's
-  breath already renewed by breathInstance, and the Zelda-Sheik transforms and the Peach path named. And the six record
-  points of the merge session's review of V2-1 (wf_0ca107f3-d2f), marked in the same commit: the proc-order "not read"
-  claims answered (staleMoves.mjs's phantom-branch note, 2e's sentence, the "Still open" object order, C2's slot loop
-  and its open item), second-set 320 f6289 an item's half, the 98's citation to strict.json, 0.49 to 0.50, the 4,121
-  window-frames' six games, and the knocked tipper's summaries.
+  getThrowReleaseDamage's 12 and 15, not inferred; the turn switch to be keyed on Y *(on the pair (X, Y), since:
+  above)*; main walk 2585 native too; the probe blind to the projectiles that differ; second-set 140's renewal carried
+  by a reflected laser's key; Bowser's breath already renewed by breathInstance, and the Zelda-Sheik transforms and the
+  Peach path named. And the six record points of the merge session's review of V2-1 (wf_0ca107f3-d2f), marked in the
+  same commit: the proc-order "not read" claims answered (staleMoves.mjs's phantom-branch note, 2e's sentence, the
+  "Still open" object order, C2's slot loop and its open item), second-set 320 f6289 an item's half, the 98's citation
+  to strict.json, 0.49 to 0.50, the 4,121 window-frames' six games, and the knocked tipper's summaries.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture (the commit's code changes are comments alone).
 
@@ -25003,7 +25011,15 @@ workflow wf_97815188-703 (`verify/`).
   Bowser's 51, a Ness's 52, and a Ganondorf's 58, whose windows and animation (20-24 of 66) his 60 shares, his 60
   reaching its 66 on 16 of 216 runs, none past, so his 58's 0 of 23 inferred to be chance (the build's review).
 - *Built*: cross-anim-end (`SDS_NO_CROSS_ANIM_END=1` turns it off), in `src/staleMoves.mjs`: `CROSS_ANIM_ENDS`,
-  `CROSS_COMMON` and `renewsAcross`, asked by `advanceSims` on a change between two states of one move (not 1).
+  `CROSS_COMMON` and `renewsAcross`, asked by `advanceSims` on a change between two states of one move (not 1). *(Only
+  the hidden case and a Donkey Kong's 383 need it: `advanceSims` already renews on any change whose new move id is 1 or
+  differs from the sim's, so a Wait or Fall shown on even one frame between X and Y, or any state of another move,
+  renews as the game's two `ft_800890D0` calls do; the build covers the move-1 state entered in procAnim and left in
+  procInput on one frame, Y at counter 1 on its 195 firings outside the Donkey Kong's 383, and his 383 into 384, whose
+  178 show Y at 0, the `x21EC` pair run by 383's own Anim with no move-1 state between; and a same-move change short of
+  X's length renews in neither -- the record standing on 2,962 of them, the grader's control, and turning on 1,652 more,
+  every one a Marth's or a Roy's change into a `DANCING_BLADE_SWINGS` state, which the swing rule renews, not this one
+  (`verify/grader/agg.txt`). The merge session's review of fe0523f, wf_5ff3c458-150.)*
 - *Netted* (the switch off against on, both arms on `tree/`, `run-all.sh`): the stale table traced over every
   four-player game of both collections (`tr/`): 28 tables moved -- main walks 31, 212, 290, 298, 303, 304, 308, 334,
   1008, 1202, 1526, 2585, 2599, 2986, 3016, 3294, 3312, 3782, 4091, 4455, 4544, 4569, 4582, 4884 and 5035, second-set
@@ -25049,6 +25065,69 @@ workflow wf_97815188-703 (`verify/`).
   counted apart; Marth's and Roy's two tables; the later hits' grade repeated on this tree and the seventh re-grade
   cited to the skeptic's result; second-set walk 140's reflected lasers noted; and the latent character and rounding
   points recorded where the code stands.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture.
+
+**A Rollout's and an Egg Roll's turn renew the instance — built** (14 Nov 2026, the merge session's queue, build 2 of
+the cross-state read's five, "the turn renewal keyed on Y"; the read, 7a, "The cross-state renewals, read — not built",
+its family B). Built, traced and netted in `.cache/debug/turn-build/` (`tree/`, from 533ceb4); verified by the workflow
+wf_7055a89e-1bc (`verify/`).
+- *The reading* (doldecomp/melee 2f8eab8, in code, read for the build and re-read by its reviewer):
+  `ftPr_SpecialNTurn_Phys` (ft/kinds/ftPurin/ftpurinspecialn.c) sets `x21EC` to `ftPr_SpecialS_8013D8B0` --
+  `ft_80089824` then `ft_800892A0`, renewing `x2088` and `x206C` -- on both its direction branches before
+  `Fighter_ChangeMotionState(ftPr_MS_SpecialNRelease)`, and `Fighter_ChangeMotionState` runs `x21EC` as it changes: by
+  ftPurin's motion-state enum (341-345 her aerial jumps, then SpecialNStartR 346 ...) that is 351, SpecialNTurn, into
+  350, SpecialNRelease. 351 into 362, SpecialNHit, is entered by the deal-damage callback `ftPr_SpecialS_8013D764` where
+  her hit lands, its cases taking 351 itself -- through that hidden 350 inferred, not read: 351 makes no hitbox of its
+  own (no windows, entered without `Ft_MF_SkipHit`). `ftPr_SpecialAirNStartTurn_Phys` sets no `x21EC`.
+  `ftYs_SpecialAirSLoop_1_Phys` (ft/kinds/ftYoshi/ftyoshispecials.c) sets `x21EC` to `fn_8012EFC0`, the same pair, at
+  both its sites before `Fighter_ChangeMotionState(ftYs_MS_SpecialAirSLoop_0)` -- 358 into 357 by ftYoshi's enum
+  (GuardOn_0 341 ...); `ftYs_SpecialAirSLoop_2_Coll`'s entries into 357 set none.
+- *Measured* (the build's grader, `verify/grader/fire-scan.mjs`, over every four-player game with a Jigglypuff or a
+  Yoshi and a record, 4,510): 1,336 firings in 741 games -- 351 to 350 1,274, 351 to 362 42, a Yoshi's 358 to 357 20 --
+  the record's `instanceId` turning on all 1,334 on trusted frames and standing on none, the other 2 past main walk
+  1014's sidecar boundary; and every other same-move change out of 351 or 358, and into 350, 362 or 357 from another
+  state of the move, standing. So the pair of states is the key: keyed by X alone, as the read's scratch switch was, it
+  renewed 377 changes where the record stood (a Jigglypuff's 351 into 352, 353, 360 or 361, a Yoshi's 358 into 359 or
+  363; the read's skeptic), the End and Landing states making no hitbox; keyed by Y alone, as the read advised, it would
+  renew 2,991 more (into 350 1,985, into 362 992, a Yoshi's into 357 14; the reviewer, off the read's `census.txt`) --
+  the read's advice marked where it stands.
+- *Built*: turn-renewal (`SDS_NO_TURN_RENEWAL=1` turns it off), in `src/staleMoves.mjs`: `TURN_RENEWALS`, a Jigglypuff's
+  (351, 350) and (351, 362) and a Yoshi's (358, 357), and `renewsOnTurn`, asked by `advanceSims` on a change between two
+  states of one move (not 1), beside cross-anim-end's `renewsAcross`. The read's third member of the family, a Donkey
+  Kong's 383 into 384, is renewed by cross-anim-end (383 in `CROSS_ANIM_ENDS`, its pair run from
+  `ftDk_SpecialLwStart_Anim` at its end).
+- *Netted* (`.cache/debug/turn-build/`, the switch off against on, both arms on `tree/`): the stale table traced over
+  every four-player game of both collections (`tr/`): 2 tables moved, main walk 2775 (a Yoshi, P0 after f3500) and older
+  main walk 4948 (a Jigglypuff, P0 after f10893), the read's two, and no booking -- the grader finding, off the record
+  alone, exactly these two of the 269 firing runs with a landing that land in two segments. Re-scored (`net-TURN/`,
+  `run-fam.sh`): 2775 against its native record, 0 of 147 changed; 4948 against its sidecar 1 of 207, f12263, right to
+  right with the same player from move timing onto exact damage, and by `lastHitBy` the same 1 of 202, off the gate 0 of
+  5; the probe's listing copy over 2775, 65 hits read, none moved; their 25 KOs and 293 punish and 293 combo entries,
+  unchanged. Of the moved players' later hits whose factor differs (the grader, both arms' tables on `tree/`): 1 fits
+  only the renewing table -- 4948 f12263, 8.73 = 9 x 0.97 against the old 0.96's 8.64, a neutral aerial -- 0 only the
+  old, 0 both, 0 neither; 2775 has none, its queues differing only in move 19, which he lands no more through f3896,
+  where the queues part no further. The two landings on the turn frames (2775 f3500, 3.64 = 4 x 0.91; 4948 f10893, 9.10
+  = 10 x 0.91) differ only in their beforeOwnAttack factor and fit both.
+- *Not built* (the reviewer, none met): a Jigglypuff's 351 into 358, through a hidden 350 and
+  `ftPr_SpecialNRelease_Coll`'s airborne entry into 358, which the game renews, never in the census; a Yoshi's 358 into
+  362 or 363, which 358's own Coll (no `x21EC`) or a hidden 357 and `SpecialAirSLoop_0_Coll` could make, the record
+  standing on 358 into 363 twice and 358 into 362 never seen; Kirby's copied Rollout, the same pair in his own states;
+  and the rapid jab, whose `Attack100Loop_Anim` runs the pair at its wrap and can enter Attack100End in the same call
+  (ftCo_Attack100.c), the read's Kirby's 48 into 49, the record turning on all 10 -- a pair the code and the census show
+  and the table does not renew, open.
+- *Verified*: the workflow wf_7055a89e-1bc, a grader and an adversarial reviewer, on `tree/`. The grader
+  (`verify/grader/`), holds with corrections: every firing re-derived off the posts over the 4,510 games, the record
+  turning on all 1,334 trusted and standing on none, every other same-move change out of 351 or 358 and into 350, 362 or
+  357 standing; the two moved tables found off the record alone; the later hits graded on both arms' tables, 1 / 0 / 0 /
+  0; the one changed answer re-scored in its own run, its answer files the build's byte for byte; the decomp's two x21EC
+  sites re-read. The reviewer (`verify/adversarial/`), holds with corrections: the reading confirmed at 2f8eab8, the
+  code and its place beside renewsAcross sound. Their points taken: the read's "keyed on Y" marked superseded, keyed on
+  Y alone renewing 2,991 where the record stands; 351 into 362 through a hidden 350 filed as inferred; the latent pairs,
+  the Jigglypuff's 351 into 358 and the Yoshi's 358 into 362 and 363, and the rapid jab's wrap, recorded as not built;
+  the Donkey Kong's 383 named as cross-anim-end's; the trusted-frame counts and the grade filled in; and
+  cross-anim-end's own note corrected in the same commit for its Donkey Kong's 383 and the 1,652 Dancing Blade swings
+  short of their length.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
