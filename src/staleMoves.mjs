@@ -1987,59 +1987,94 @@ const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 // wf_1fe1dbd2-cf0, and the build's citing of every listed state, wf_fb95e5d8-f4b, .cache/debug/cross-build/cite/
 // rows.json): each listed X's Anim, its animation ended (!ftAnim_IsFramesRemaining), enters a move-1 state -- Wait
 // through ft_8008A2BC and ft_8008A348, Fall through ftCo_Fall_Enter, ftCommon_8007D92C (Fall in the air, Wait on the
-// ground), or a landing-lag FallSpecial through ftCo_80096900 -- in procAnim (link 1), and Fighter_ChangeMotionState
+// ground), or a landing-lag FallSpecial through ftCo_80096900 *(or a Peach's Float, 341, through ftPe_8011BB6C, below:
+// the merge session's review of fe0523f)* -- in procAnim (link 1), and Fighter_ChangeMotionState
 // replaces the input callback with that state's, so its interrupt in procInput (link 3) can enter Y on the same frame
 // (ftCo_Wait_IASA's ftCo_SpecialS_CheckInput, ftCo_800D6824 for a neutral special, ftCo_800D68C0 for a down special,
 // the attack checks; ftCo_Fall_IASA_Inner's ftCo_SpecialAir_CheckInput, the aerials); ft_800890D0, called from
 // Fighter_ChangeMotionState with no flag gating it, renews x206C on the move-1 state and again on Y, whose move then
 // differs from x2068. Where a FallSpecial is entered (a Sheik's 347 and 348, a Fox's or Falco's 346, by their landing
-// lag attribute, not read off the disc), no special can follow on the frame, ftCo_FallSpecial_IASA entering none: the
+// lag attribute, not read off the disc *(and a Samus's 348 by her x24, which reads 0, so never: below, the follow-up's
+// review)*), no special can follow on the frame, ftCo_FallSpecial_IASA entering none: the
 // renewal is made, and no same-move Y shows to read it by. A Donkey Kong's 383 (SpecialLwStart) enters 384 straight
 // from its Anim, but setting x21EC to the ft_80089824 and ft_800892A0 pair first, which renews both counters as the
 // change is made: the same renewal by another path. Per state (the citing's rows, each its Anim function):
-// - Sheik 343 and 344 (SpecialNCancel, SpecialNEnd: ftSk_SpecialNCancel_Anim, ftSk_SpecialNEnd_Anim into Wait), 347
-//   and 348 (SpecialAirNCancel, SpecialAirNEnd: into Fall, or FallSpecial by her x10); Zelda 345 (SpecialSEnd,
+// - Sheik 343 and 344 (SpecialNCancel, SpecialNEnd: ftSk_SpecialNCancel_Anim, ftSk_SpecialNEnd_Anim into Wait), 347 and
+//   348 (SpecialAirNCancel, SpecialAirNEnd: into Fall, or FallSpecial by her x10); Zelda 345 (SpecialSEnd,
 //   ftZd_SpecialSEnd_Anim into Wait) and 358 (SpecialAirLw2, into Fall);
-// - Fox and Falco 343 (SpecialNEnd, ftFox_SpecialN_RemoveBlaster then Wait), 346 (SpecialAirNEnd, Fall or FallSpecial
-//   by x18), 363 and 368 (SpecialLwEnd, SpecialAirLwEnd: ftCommon_8007DB24 then ftCommon_8007D92C);
-// - Captain Falcon and Ganondorf 350 (SpecialS, into Wait), 356 (SpecialHiThrow, ftCa_SpecialHiThrow0_Anim into
-//   Fall), 358 and 362 (SpecialLwEnd, SpecialLwEndAir: ftCommon_8007D92C), 360 (SpecialAirLwEnd, grounded, into Wait)
-//   -- a Ganondorf's 358 and 360 cited alike but not listed, their lengths not his (the length check, below);
-// - Luigi 346 (SpecialSEnd, into Wait) and 352 (SpecialAirSEnd, into Fall; slippi-js gives it windows of 1,000,000,
-//   so it is read at its animation's length); Samus 346 (SpecialN, into Wait) and 351 (SpecialAirS, into Fall);
-//   Pikachu 351 (SpecialAirSEnd, into Fall); Ness 360 (SpecialHiEnd, into Wait);
+// - Fox and Falco 343 (SpecialNEnd, ~~ftFox_SpecialN_RemoveBlaster then Wait~~ ftFox_SpecialN_RemoveBlasterNULL, a
+//   static inline in ftfoxspecialn.c, then ft_8008A2BC into Wait: the merge session's review of fe0523f), 346
+//   (SpecialAirNEnd, Fall or FallSpecial by x18), 363 and 368 (SpecialLwEnd, SpecialAirLwEnd: ftCommon_8007DB24 then
+//   ftCommon_8007D92C);
+// - Captain Falcon and Ganondorf 350 (SpecialS, into Wait), 356 (SpecialHiThrow, ftCa_SpecialHiThrow0_Anim into Fall),
+//   358 and 362 (SpecialLwEnd, SpecialLwEndAir: ftCommon_8007D92C), 360 (SpecialAirLwEnd, grounded, into Wait) -- a
+//   Ganondorf's 358 and 360 cited alike but not listed, their lengths not his (the length check, below);
+// - Luigi 346 (SpecialSEnd, into Wait) and 352 (SpecialAirSEnd, into Fall; ~~slippi-js gives it windows of 1,000,000~~
+//   this project's framedata gives it the 1,000,000 of MEASURED_NO_LOOP, MEASURED_STATES' window 0-0, slippi-js's own
+//   entry 29 frames and no windows -- the review of fe0523f -- so it is read at its animation's length); Samus 346
+//   (SpecialN, into Wait) and 351 (SpecialAirS, into Fall), and since the review of fe0523f her 345 (SpecialNCancel,
+//   ftSs_SpecialNCancel_Anim into Wait), 348 (SpecialAirN, ftSs_SpecialAirN_Anim into Fall where her x24 is 0, else
+//   FallSpecial -- and it reads 0 off PlSs.dat, ftDataSamus's ext_attr +0x24, so always Fall: the follow-up's review,
+//   .cache/debug/cross-fu/verify/decomp-samus/samus-attrs.mjs, verify/skeptic-decomp-samus-0/x24.mjs), 349 and 350
+//   (SpecialS, SpecialSSmash: ftSs_SpecialS_Anim, ftSs_SpecialSSmash_Anim into Wait) and 352 (SpecialAirSSmash,
+//   ftSs_SpecialAirSSmash_Anim into Fall); Pikachu 351 (SpecialAirSEnd, into Fall), and since that review his 346
+//   (SpecialSEnd, into Wait), 362 (SpecialLwEnd, into Wait) and 366 (SpecialAirLwEnd, into Fall), and a Pichu's 351
+//   and, since the follow-up's review, her 346, 362 and 366 (Pikachu's ftPk_ Anim functions in Pichu's own table,
+//   ftPc_Init_MotionStateTable, re-entered through ftData_SpecialS, ftData_SpecialAirS, ftData_SpecialLw and
+//   ftData_SpecialAirLw, whose Pichu entries are Pikachu's); Ness 360 (SpecialHiEnd, into Wait);
 // - Mr. Game & Watch 355-363 (the ground Judges, ftGw_SpecialS_Anim into Wait) and 364-372 (the air Judges,
-//   ftGw_SpecialAirS_Anim into Fall), all move 19;
+//   ftGw_SpecialAirS_Anim into Fall), all move 19, and since the review of fe0523f his 377 and 380 (SpecialLwShoot,
+//   SpecialAirLwShoot: ftGw_SpecialLwShoot_Anim into Wait, ftGw_SpecialAirLwShoot_Anim into Fall), move 21, Oil Panic
+//   re-entered through 375 by Wait and 378 by Fall, never 377 or 380 again: ReleaseOil empties the bucket as the shoot
+//   begins, and no absorb can fill it there, x2218_b6 cleared by every state change and set only in or on the way into
+//   375 and 378 (the follow-up's review, wf_c4c8e808-bc7);
 // - Marth and Roy (two tables, ftMs_Init_MotionStateTable and Roy's ftFe_Init_MotionStateTable in ftemblem.c, the same
-//   ftMs_ callbacks): 343 and 344 (SpecialNEnd0, 1, into Wait), 347 and 348
-//   (SpecialAirNEnd0, 1, into Fall), 349-357 and 358-366 (Dancing Blade's ground and air states, each into Wait on the
-//   ground and Fall in the air), 370 and 372 (SpecialLwHit, SpecialAirLwHit, into Wait and Fall);
-// - Link and Young Link 350 (SpecialS1, into Wait) and 353 (SpecialAirS1, into Fall); Donkey Kong 383 (the pair,
-//   above) and 385 (SpecialLwEnd0, into Wait);
+//   ftMs_ callbacks): 343 and 344 (SpecialNEnd0, 1, into Wait), 347 and 348 (SpecialAirNEnd0, 1, into Fall), 349-357
+//   and 358-366 (Dancing Blade's ground and air states, each into Wait on the ground and Fall in the air), 370 and 372
+//   (SpecialLwHit, SpecialAirLwHit, into Wait and Fall);
+// - Link and Young Link 350 (SpecialS1, into Wait) and 353 (SpecialAirS1, into Fall); Donkey Kong 383 (the pair, above)
+//   and 385 (SpecialLwEnd0, into Wait);
 // - Peach 344-348 (FloatAttackAirN to Lw: Fall, or Float, 341, move 1, through ftPe_8011BB6C, whose interrupt enters
-//   the aerial) and 366 and 368 (SpecialNHit, SpecialAirNHit: doHitAnim into Wait and Fall);
+//   the aerial) and 366 and 368 (SpecialNHit, SpecialAirNHit: doHitAnim into Wait and Fall), and since the review of
+//   fe0523f her forward smash, 349-351 (AttackS4Club, Pan, Racket: ftPe_AttackS4_Anim into Wait, another of the three
+//   entered by Wait's attack check through decideFighter and ftPe_AttackS4_Enter, whose random pick leaves out the one
+//   just run), move 10, its length read off the disc (CROSS_LENGTHS, below);
 // - and every character's forward tilts, 51-55 (ftCo_AttackS3_Anim), and forward smashes, 58-62 (ftCo_AttackS4_Anim),
-//   into Wait.
-// X's length is its windows' totalFrames, or slippi-js's animation length where it has none or a window's end is the
-// 1,000,000 slippi-js writes for "to the end" -- the length renewsOnRestart reads -- checked against every run of every
-// listed state in the players' slots over every four-player game of both collections, 5,659
-// (.cache/debug/cross-build/len/lengths.mjs, lengths.txt; a Nana's runs of her listed common states, 51, 53, 55 and
-// 60, counted apart by the build's review, none past and none leaving at the length into its move:
+//   into Wait -- the forward smashes but a Peach's, a Ness's and a Mr. Game & Watch's, whom decideFighter
+//   (ftCo_AttackS4.c) sends to their own states (the review of fe0523f).
+// The list is the cross-state read's observed kinds, the siblings its reader named, those the merge session's review
+// of fe0523f named (wf_5ff3c458-150; the follow-up's citing, wf_e0a4a3a4-b63, .cache/debug/cross-fu/cite-rows.json),
+// and a Pichu's three the follow-up's own review named (wf_c4c8e808-bc7), each cited row by row -- not a sweep of every
+// state whose Anim ends in Wait or Fall: a Samus's 351 was listed while her 349, 350 and 352, alike in code, were not
+// until that review. X's length is its windows' totalFrames, or slippi-js's animation length where it has none or a
+// window's end is ~~the 1,000,000 slippi-js writes for "to the end" -- the length renewsOnRestart reads --~~ 100,000 or
+// more (getMoveAnimationLength), the 1,000,000 being this project's framedata's where it knows no loop (NO_KNOWN_LOOP,
+// MEASURED_NO_LOOP), and renewsOnRestart reading windows[0].totalFrames with no such cutoff (the review of fe0523f) --
+// or, for a Peach's forward smash, whose windows read 1,000,000 and which has no animation length, its figatree's
+// frames less one (CROSS_LENGTHS: the 48 frames of its one figatree, PlyPeach5K_Share_ACTION_AttackS4_figatree in
+// PlPeAJ.dat, which 349, 350 and 351 all play, as the common 60 does, read through scripts/lib/geometry.mjs; the
+// follow-up's review, verify/skeptic-decomp-gw-peach-0/peach-anims.txt). That relation holds wherever both are known:
+// the switch's length is the figatree's frames less one on all 209 states checked -- the listed, their characters'
+// forward tilts and smashes, and a Ganondorf's unlisted 358 and 360, whose fractional counters pass it -- and
+// slippi-js's animation length is on all 206 that have one (.cache/debug/cross-fu/figlen.mjs, figlen.txt) -- checked
+// against every run of every listed state in the players' slots over every four-player game of both collections, 5,659
+// (.cache/debug/cross-build/len/lengths.mjs, lengths.txt; a Nana's runs of her listed common states, 51, 53, 55 and 60,
+// counted apart by the build's review, none past and none leaving at the length into its move:
 // verify/adversarial/frac-*.txt): no run passes its length but a Ganondorf's 358 and 360 (233 and 28 runs, to 29.6
-// against 29 and 44.8 against 44, his counters fractional there -- why, not read), so those two are not listed for
-// him, at the cost of his 358's 3 exits at the length, the record turning on each; the 373 same-move exits at a
-// listed length show Y at counter 1 (0 for the Donkey Kong's 383, its pair run by X's own Anim) and the record
-// turning on 372, standing on none, the 373rd (a Sheik's 344, main walk 1014 f7902) past its sidecar's trust boundary
-// (the build's grader, verify/grader/agg.txt); and a state whose runs never reach its length renews nothing, the list
-// erring there toward the table as it was -- a Kirby's 55 and 62, a Roy's 350, 360, 362 and 372, a Marth's 361 and
-// 366, a Mr. Game & Watch's 365, a Zelda's 51 and 55, a Yoshi's 52, a Bowser's 51, a Ness's 52, and a Ganondorf's 58,
-// whose windows and animation (20-24 of 66) his 60 shares, his 60 reaching its 66 on 16 of 216 runs, none past, so
-// his 58's 0 of 23 inferred to be chance (the build's review). Measured by the cross-state read: over
-// every game with a record, 197 such changes at X's length, the record's instanceId turning on every one, which on a
-// same-move change proves x206C renewed (the read's proxy, ft_800895E0); the table, renewing a change only where the
-// move id is 1 or differs, kept one instance through all of them. Not read (latent, the build's review, nothing fires
-// on either): X is looked up under the frame's character, not the frame before's, which a Zelda-Sheik transform
-// could split; and the length is met by Math.round, which at a fractional rate a counter half a frame short reaches.
+// against 29 and 44.8 against 44, his counters fractional there -- why, not read), so those two are not listed for him,
+// at the cost of his 358's 3 exits at the length, the record turning on each; the 373 same-move exits at a listed
+// length show Y at counter 1 (0 for the Donkey Kong's 383, its pair run by X's own Anim) and the record turning on 372,
+// standing on none, the 373rd (a Sheik's 344, main walk 1014 f7902) past its sidecar's trust boundary (the build's
+// grader, verify/grader/agg.txt); and a state whose runs never reach its length renews nothing, the list erring there
+// toward the table as it was -- a Kirby's 55 and 62, a Roy's 350, 360, 362 and 372, a Marth's 361 and 366, a Mr. Game &
+// Watch's 365, a Zelda's 51 and 55, a Yoshi's 52, a Bowser's 51, a Ness's 52, and a Ganondorf's 58, whose windows and
+// animation (20-24 of 66) his 60 shares, his 60 reaching its 66 on 16 of 216 runs, none past, so his 58's 0 of 23
+// inferred to be chance (the build's review). Measured by the cross-state read: over every game with a record, 197 such
+// changes at X's length, the record's instanceId turning on every one, which on a same-move change proves x206C renewed
+// (the read's proxy, ft_800895E0); the table, renewing a change only where the move id is 1 or differs, kept one
+// instance through all of them. Not read (latent, the build's review, nothing fires on either): X is looked up under
+// the frame's character, not the frame before's, which a Zelda-Sheik transform could split; and the length is met by
+// Math.round, which at a fractional rate a counter half a frame short reaches.
 const CROSS_ANIM_ENDS = {
   Sheik: [343, 344, 347, 348],
   Zelda: [345, 358],
@@ -2059,6 +2094,42 @@ const CROSS_ANIM_ENDS = {
   "Donkey Kong": [383, 385],
   Peach: [344, 345, 346, 347, 348, 366, 368],
 };
+// The states the merge session's review of fe0523f named, and a Pichu's 346, 362 and 366 the follow-up's review named
+// beside her 351 (all cited above), under a switch of their own, cross-anim-more (SDS_NO_CROSS_ANIM_MORE=1 turns them
+// off), as the restart lists are. Their lengths: a Samus's, a Pikachu's and a Pichu's their animation's, a Mr. Game &
+// Watch's his windows' 49, a Peach's 47 (CROSS_LENGTHS), each its figatree's frames less one (figlen.txt). Their runs
+// over every four-player game of both collections, 5,659 (.cache/debug/cross-fu/len/lengths.txt): none passes its
+// length, none of a Samus's or a Pikachu's leaves at it into its move, and a Pichu's and a Mr. Game & Watch's never run
+// (the one game with a Pichu, main walk 3691, 167 frames, shows her in no special state: pichu-runs.txt); a Peach's
+// forward smash, counted at its 47 (len/peach-agg.txt, 856 games with a Peach), 84 of 808 runs reaching it, none past,
+// one leaving at it into its move -- 350 into 351 at main walk 2704 f7947, the record turning. So every row but a
+// Peach's is listed on the decomp's reading alone, never met; hers is the one the record confirms. Fired in code
+// (fire.mjs, a logging copy, over 1,258 of the 1,259 four-player games with these characters, main walk 3360 ending
+// before frame 0; no singles game holds one): that one change alone; traced off against on over every four-player
+// game (tr/), no table moved and no booking, neither smash landing there; 2704 re-scored, no answer changed
+// (net-MORE/); all three repeated on this code by the follow-up's review (verify/grader/, verify/skeptic-grader-0/,
+// whose trace prints its switch and the code's hash and counts the firings, 1 on and 0 off). Not listed (the review,
+// none met): a Mr. Game & Watch's 376 and 379 (SpecialLwCatch, SpecialAirLwCatch), whose end enters Wait or Fall with
+// the bucket full, B and down on the frame entering 377 or 380, a renewal the table does not make, but 375 or 378
+// straight with it not full, at the same last counter, no renewal -- keyed on X it would renew falsely, keyed on the
+// pair, as TURN_RENEWALS is, it would not; inert, inferred, 375-379 making no hitbox (PlGw.dat subactions 317, 318, 320
+// and 321; verify/skeptic-decomp-gw-peach-2/); a Pikachu's and a Pichu's 355 (SpecialHiEnd, ftPk_SpecialHiEnd_Anim
+// into Wait where cmd_vars[0] is not 1, re-entered at 353 by Wait's up special), a Pikachu's 49 reached on 29 of 49
+// runs, none past and none into its move (verify/skeptic-decomp-pikachu-0/); a Samus's bomb, 355 and 356, a Fall,
+// a down special and a landing on one frame able to renew, never seen; and, latent, a Samus's 345, 346 or 348 frozen
+// at its last counter, whose Coll runs in hitlag and could change it into another of the move straight, no renewal,
+// which the table would read as one.
+const CROSS_ANIM_ENDS_MORE = {
+  Samus: [345, 348, 349, 350, 352],
+  Pikachu: [346, 362, 366],
+  Pichu: [346, 351, 362, 366],
+  "Mr. Game & Watch": [377, 380],
+  Peach: [349, 350, 351],
+};
+const crossAnimMore = () => process.env.SDS_NO_CROSS_ANIM_MORE !== "1";
+// The lengths read off the disc where the framedata has none (above): a Peach's forward smash, the 48 frames of its one
+// figatree, less one.
+const CROSS_LENGTHS = { Peach: { 349: 47, 350: 47, 351: 47 } };
 const CROSS_COMMON = [51, 52, 53, 54, 55, 58, 59, 60, 61, 62];
 const crossAnimEnd = () => process.env.SDS_NO_CROSS_ANIM_END !== "1";
 // turn-renewal (14 Nov 2026; OUTSTANDING.md 7a, "A Rollout's and an Egg Roll's turn renew the instance -- built";
@@ -2083,20 +2154,26 @@ const crossAnimEnd = () => process.env.SDS_NO_CROSS_ANIM_END !== "1";
 // the other 2 past main walk 1014's sidecar boundary; and every other same-move change out of 351 or 358, and into
 // 350, 362 or 357 from another state of the move, standing. The read's third member of the family, a Donkey Kong's
 // 383 into 384, is renewed by cross-anim-end, 383 in CROSS_ANIM_ENDS, its pair run from ftDk_SpecialLwStart_Anim at
-// its end. Not built (the build's review, none met): a Jigglypuff's 351 into 358, through a hidden 350 and
+// its end. Not built (the build's review, none met *but the rapid jab, which the census met, marked so at the list's
+// end: the merge session's review of f22e40e*): a Jigglypuff's 351 into 358, through a hidden 350 and
 // ftPr_SpecialNRelease_Coll's airborne entry into 358, which the game renews, never in the census; a Yoshi's 358 into
 // 362 or 363, which 358's own Coll (no x21EC) or a hidden 357 and SpecialAirSLoop_0_Coll could make, the record
-// standing on 358 into 363 twice; Kirby's copied Rollout, the same pair in his own states; and the rapid jab, whose
-// Attack100Loop_Anim runs the pair at its wrap and can enter Attack100End in the same call (ftCo_Attack100.c), the
-// read's Kirby's 48 into 49, the record turning on all 10, which the table does not renew.
+// standing on 358 into 363 twice; Kirby's copied Rollout, the same pair in his own states; and *(met, and open)* the
+// rapid jab, whose Attack100Loop_Anim runs the pair at its wrap and can enter Attack100End in the same call
+// (ftCo_Attack100.c), the read's Kirby's 48 into 49, the record turning on all 10, which the table does not renew.
 const TURN_RENEWALS = { Jigglypuff: [[351, 350], [351, 362]], Yoshi: [[358, 357]] };
 const turnRenewal = () => process.env.SDS_NO_TURN_RENEWAL !== "1";
 const renewsOnTurn = (characterName, prevState, state) => turnRenewal() && !!TURN_RENEWALS[characterName]?.some(([x, y]) => x === prevState && y === state);
 // Whether a change out of X (prevState, its last counter prevCounter) into another state of its move renews.
 function renewsAcross(characterName, prevState, prevCounter) {
-  if (!crossAnimEnd() || !(prevState < 341 ? CROSS_COMMON.includes(prevState) : CROSS_ANIM_ENDS[characterName]?.includes(prevState))) return false;
+  if (!crossAnimEnd()) return false;
+  const listed =
+    prevState < 341
+      ? CROSS_COMMON.includes(prevState)
+      : CROSS_ANIM_ENDS[characterName]?.includes(prevState) || (crossAnimMore() && CROSS_ANIM_ENDS_MORE[characterName]?.includes(prevState));
+  if (!listed) return false;
   const windows = getMoveHitFrameWindows(characterName, prevState)[0]?.totalFrames;
-  const total = windows != null && windows < 100000 ? windows : getMoveAnimationLength(characterName, prevState);
+  const total = CROSS_LENGTHS[characterName]?.[prevState] ?? (windows != null && windows < 100000 ? windows : getMoveAnimationLength(characterName, prevState));
   return total != null && Math.round(prevCounter) >= total;
 }
 function renewsOnRestart(characterName, state, moveId, prevCounter) {

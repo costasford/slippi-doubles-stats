@@ -513,6 +513,8 @@
 >
 > *And a renewal across states since (14 Nov 2026; 7a, "A renewal across states at an animation's end — built"): a
 > change between two states of one move renews the stale instance where the first's animation ran out into Wait or Fall
+> (or a Peach's Float, 341, the move-1 state her FloatAttackAir ends into; and a Donkey Kong's 383, whose Anim enters
+> 384 itself through the `x21EC` pair, 384 at counter 0, 178 of the 373 firings: the merge session's review of fe0523f)
 > and its move was entered again on that frame -- every listed state's Anim cited, every length checked against every
 > run -- as the game's `ft_800890D0` renews it twice (`SDS_NO_CROSS_ANIM_END=1`); 28 tables moved, 62 answers right to
 > right onto exact damage, 69 later hits fitting only the renewal and none the table as it was.*
@@ -522,6 +524,13 @@
 > Egg Roll's 358 into 357 renew the stale instance, the game running the `ft_80089824` and `ft_800892A0` pair through
 > `x21EC` as it changes, keyed on the pair of states (`SDS_NO_TURN_RENEWAL=1`); 2 tables moved, 1 answer right to
 > right.*
+>
+> *And the follow-up since (14 Nov 2026; 7a, "The cross-anim-end follow-up: the siblings, a Peach's forward smash and
+> the review's points — built"): the siblings the merge session's review and the follow-up's own named -- a Samus's 345,
+> 348-350 and 352, a Pikachu's 346, 362 and 366, a Pichu's 346, 351, 362 and 366, a Mr. Game & Watch's 377 and 380 --
+> and a Peach's forward smash, its length 47, its one figatree's 48 frames less one, listed under a switch of their own
+> (`SDS_NO_CROSS_ANIM_MORE=1`); it fires once, a Peach's forward smash at main walk 2704 f7947, the record turning, and
+> moves no table: no answer changed. Every row but hers listed on the decomp's reading alone, never met.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -24436,25 +24445,32 @@ the workflow wf_a11bb9c4-6ad (`verify/grade/`, `verify/review/`).
   each for its reason: 7a, "The restart's exit through a state's own function — built".)* Kirby's copies of the listed
   specials (399, 400, 512, 513, 431, 432, 429, 526, 449, 451) run the same exits, but slippi-js gives their states no
   length and no run of any was seen in 15 Kirby games: not built. And a renewal across states. `renewsOnRestart` is
-  asked of a same-state restart alone, and `advanceSims` renews on a change only where the move id differs, so a move's
-  last state ending into Wait or Fall and one of its states entered on the same frame keeps one instance where
-  `ft_800890D0` made two: 15 such frames over the second set's 297 games by the Yoshi skeptic's scan -- a Sheik's 344 to
-  341 three times, a Ganondorf's 356 to 354 twice, a Donkey Kong's 383 to 384 twice, a Captain Falcon's 350 to 349 and
-  356 to 354, a Fox's 343 to 341, 363 to 360 and 368 to 365, a Link's and a Young Link's 350 to 351, a Marth's 360 to
-  358 -- the path inferred, the record's turn its proxy (`skeptic-yoshi/cross.mjs`, `cross-second.txt`) -- and over
-  every native-record game, 1,500, the sweep counted 48 such transitions from the state's length with the record turning
-  (a Sheik's 344 to 341 nine times, a Fox's or Falco's 368 to 365 fourteen, a Falcon's or Ganondorf's 356 to 354 eleven,
-  among them; `w1c1/sweep/cross-main.txt`, 35 over the main set's 1,203, and `cross-2026-10.txt`, 13 over the second
-  set's 297), a probable gap larger than the list's, whether it costs a push not checked *(read since, 14 Nov 2026: 197
-  such changes at an animation's end over every record game, each a renewal by the record's turn, which is exact on a
-  same-move change, and they cost pushes -- 28 tables moved by a scratch renewal, 69 later hits fitting only it and none
-  the table as it stands; 7a, "The cross-state renewals, read — not built")*; Samus's missile hand-offs, once in the
-  scored collections (older walk 1636 f4080) and three more in singles games outside them (the Samus skeptic); a Ness's
-  360 to 358 through an unseen Wait, the record turning 2 of 2, no push moved. A Yoshi's Egg Roll turning round (358 to
-  357) renews the stale instance through its callback, `fn_8012EFC0` calling `ft_800892A0`, the record turning on 20 of
-  20 such changes, which the table does not model (the Yoshi skeptic). Pikachu's 358 restarts from 7 with the record
-  standing, 13 times, as the table reads it. Kirby's copies run Kirby's own functions under Kirby's states, outside the
-  list.
+  asked of a same-state restart alone, and `advanceSims` renews on a change only where the move id differs, *(no longer
+  alone, since 14 Nov 2026: across states at an animation's end and on a Rollout's and an Egg Roll's turn it renews on a
+  same-move change too; 7a, "A renewal across states at an animation's end — built", its follow-up, "The cross-anim-end
+  follow-up: the siblings, a Peach's forward smash and the review's points — built", and "A Rollout's and an Egg Roll's
+  turn renew the instance — built")* so a move's last state ending into Wait or Fall and one of its states entered on
+  the same frame keeps one instance where `ft_800890D0` made two: 15 such frames over the second set's 297 games by the
+  Yoshi skeptic's scan -- a Sheik's 344 to 341 three times, a Ganondorf's 356 to 354 twice, a Donkey Kong's 383 to 384
+  twice, a Captain Falcon's 350 to 349 and 356 to 354, a Fox's 343 to 341, 363 to 360 and 368 to 365, a Link's and a
+  Young Link's 350 to 351, a Marth's 360 to 358 -- the path inferred, the record's turn its proxy
+  (`skeptic-yoshi/cross.mjs`, `cross-second.txt`) -- and over every native-record game, 1,500, the sweep counted 48 such
+  transitions from the state's length with the record turning (a Sheik's 344 to 341 nine times, a Fox's or Falco's 368
+  to 365 fourteen, a Falcon's or Ganondorf's 356 to 354 eleven, among them; `w1c1/sweep/cross-main.txt`, 35 over the
+  main set's 1,203, and `cross-2026-10.txt`, 13 over the second set's 297), a probable gap larger than the list's,
+  whether it costs a push not checked *(read since, 14 Nov 2026: 197 such changes at an animation's end over every
+  record game, each a renewal by the record's turn, which is exact on a same-move change, and they cost pushes -- 28
+  tables moved by a scratch renewal, 69 later hits fitting only it and none the table as it stands; 7a, "The cross-state
+  renewals, read — not built")*; Samus's missile hand-offs, once in the scored collections (older walk 1636 f4080) and
+  three more in singles games outside them (the Samus skeptic); a Ness's 360 to 358 through an unseen Wait, the record
+  turning 2 of 2, no push moved *(renewed since, 14 Nov 2026, a Ness's 360 listed by cross-anim-end: it fires at both,
+  main walks 1321 f4900 and 1325 f6476, and moves neither table -- the build's grader,
+  `.cache/debug/cross-build/verify/grader/c-main-1.json`, and the build's trace, `.cache/debug/cross-build/tr/`)*. A
+  Yoshi's Egg Roll turning round (358 to 357) renews the stale instance through its callback, `fn_8012EFC0` calling
+  `ft_800892A0`, the record turning on 20 of 20 such changes, which the table does not model *(modelled since, 14 Nov
+  2026, as turn-renewal: 7a, "A Rollout's and an Egg Roll's turn renew the instance — built")* (the Yoshi skeptic).
+  Pikachu's 358 restarts from 7 with the record standing, 13 times, as the table reads it. Kirby's copies run Kirby's
+  own functions under Kirby's states, outside the list.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -24462,7 +24478,8 @@ the workflow wf_a11bb9c4-6ad (`verify/grade/`, `verify/review/`).
 their own commit after their skeptics"). The states the pairs follow-up's sweep found ending into Wait or Fall through
 an Anim of their own, which no listed state runs (`.cache/debug/pairs-followup/w1c1/sweep/`), each group put to a
 skeptic of its own by the workflow wf_3d98560f-70e (`.cache/debug/pairs-followup/kind2/`); built, traced and netted in
-`.cache/debug/kind2-build/`; verified by VERIFYWF.
+`.cache/debug/kind2-build/`; verified by ~~VERIFYWF~~ *the workflow wf_df037a0d-7d9 (its Verified line, below; a
+placeholder left unfilled in 1aa413e, found by the cross-anim-end follow-up's review, wf_c4c8e808-bc7)*.
 - *What the game does* (doldecomp/melee 2f8eab8, read by the skeptics). Each is an entry state whose IASA enters no
   other state (empty, but for Mr. Game & Watch's, which turns him and marks B's release for his loop) and whose Anim,
   its animation ended, enters Wait (`ft_8008A2BC`) or Fall (`ftCo_Fall_Enter`), so that the interrupt of the move-1
@@ -24514,10 +24531,13 @@ skeptic of its own by the workflow wf_3d98560f-70e (`.cache/debug/pairs-followup
   where Pichu's lengths were read off the disc; a Mr. Game & Watch's 376, whose end reaches Wait only with the bucket
   full, after which down-B enters 377; the Links' 352 and 355, which make no boomerang and no hitbox. And beside them: a
   Peach's 366 at its last counter becoming 365 at 1 through an unseen Wait, main walk 548 f4413, a renewal across states
-  the table keeps one instance through (the pairs follow-up's "renewal across states"); the stale table's
-  `PROP_ITEM_TYPES` lacking the Toad (104) that the resolver's `PROP_ITEMS` has, so the projectile pick could book a
-  landing to it under the Toad's instance -- not measured; a Nana restarting her Blizzard while Popo stands in his, her
-  puffs keyed by his (`madeByNana`), not seen.
+  the table keeps one instance through (the pairs follow-up's "renewal across states") *(no longer, since 14 Nov 2026:
+  cross-anim-end lists a Peach's 366 and fires there, the record turning, the table not moving -- the build's grader,
+  `.cache/debug/cross-build/verify/grader/c-main-0.json`, and the build's trace, `.cache/debug/cross-build/tr/`; 7a, "A
+  renewal across states at an animation's end — built")*; the stale table's `PROP_ITEM_TYPES` lacking the Toad (104)
+  that the resolver's `PROP_ITEMS` has, so the projectile pick could book a landing to it under the Toad's instance --
+  not measured; a Nana restarting her Blizzard while Popo stands in his, her puffs keyed by his (`madeByNana`), not
+  seen.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -24913,15 +24933,22 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   standing on none: a Sheik's 344 to 341 33 (`ftSk_SpecialNEnd_Anim` to Wait, `ftCo_Wait_IASA` to her neutral special),
   a Fox's or Falco's 368 to 365 45 (`ftFx_SpecialAirLwEnd_Anim` to Fall), a Falcon's or Ganondorf's 356 to 354 31
   (`ftCa_SpecialHiThrow0_Anim` to Fall), a Luigi's 352 to 349 17, and the common forward tilt and forward smash angles
-  18, among the kinds `read/classify.txt` lists; and (B) the `ft_80089824` and `ft_800892A0` pair run through `x21EC` on
-  a direct change -- a Donkey Kong's 383 to 384 178 times (383 makes no hitbox), a Jigglypuff's Rollout turn into its
-  release 1,314 (351 to 350 1,272; 351 to 362 42, through a hidden 350), a Yoshi's Egg Roll 358 to 357 20. A Y entered
-  straight by X's own Anim shows counter 0 and the record standing (a Fox's 360 to 361 2,382 times). The sweep's 48
+  18, among the kinds `read/classify.txt` lists; *(and a Peach's forward smash, 349-351 (move 10), `ftPe_AttackS4_Anim`
+  into Wait by `ft_8008A2BC`, read and measured by the merge session's review of fe0523f, its windows 1,000,000 and its
+  length not read here: 350 to 351 once at counter 47, main walk 2704 f7947, the record turning, and 349 to 350 twice,
+  at 42 and 45, standing, short of its length; listed since, 7a, "The cross-anim-end follow-up: the siblings, a Peach's
+  forward smash and the review's points — built")* and (B) the `ft_80089824` and `ft_800892A0` pair run through `x21EC`
+  on a direct change -- a Donkey Kong's 383 to 384 178 times (383 makes no hitbox), a Jigglypuff's Rollout turn into its
+  release 1,314 (351 to 350 1,272; 351 to 362 42, through a hidden 350 *(inferred, 351 making no hitbox: the merge
+  session's review of f22e40e, wf_3addba79-363)*), a Yoshi's Egg Roll 358 to 357 20. A Y entered straight by X's own
+  Anim shows counter 0 and the record standing (a Fox's 360 to 361 2,382 times). The sweep's 48
   (`.cache/debug/pairs-followup/w1c1/sweep/`) left out Luigi's 352, whose windows read 1,000,000, and the common tilts
   and smashes; on the native games alone family A is 53. Not in either family: a Bowser's breath start to loop (19),
   which `breathInstance` already renews on the frame the record turns (the skeptic, `skeptic/bowser-flame.txt`, the 15
-  native changes); a Kirby's 48 to 49 (10 turns, 49 with no hitbox; not read); and 658 Zelda-Sheik transforms, the
-  record turning on all, their states with no windows.
+  native changes); a Kirby's 48 to 49 (10 turns, 49 with no hitbox; not read) *(read since, 14 Nov 2026, not built:
+  `Attack100Loop_Anim` runs the `ft_80089824` and `ft_800892A0` pair at its wrap and can enter Attack100End in the same
+  call, ftCo_Attack100.c; 7a, "A Rollout's and an Egg Roll's turn renew the instance — built", its "Not built")*; and
+  658 Zelda-Sheik transforms, the record turning on all, their states with no windows.
 - *What it costs, measured in scratch* (`read/tree/`, a switch, cross-anim-end, renewing on a same-move change where X
   is a listed family-A state or a common tilt or smash, `CROSS_ANIM_ENDS` and `CROSS_COMMON`, and its last counter
   reached its windows' total or its animation length): it fires on 375 changes, the record turning on all 375 *(built
@@ -24935,18 +24962,21 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   stale key: the skeptic). Of those players' later hits whose factor differs, graded against the record: 69 fit only the
   renewing table, 0 only the old, 38 both, 0 neither -- the reader's 63 and 7 neither, six of which are Falcon and
   Ganondorf dive releases at `getThrowReleaseDamage`'s 12 and 15 (`src/framedata.mjs`), whole at the renewing factor and
-  at neither of the old's, and the seventh a two-needle sum fitting both (the skeptic's re-grade,
-  `skeptic/regrade.txt`). Blinded as the harness blinds it, over the 28 games' 5,496 hits, 62 answers move, all right to
-  right with the same player, onto exact damage (`read/answers-*.txt`; not re-run by the skeptic, nor `measure.mjs`, the
-  entries or the KOs, which move only through bookings, none moved). The probe on the moved native games (main 2585 and
-  2599, second-set 54, 140 and 239) is the same in both arms, and blind to them: every later hit there whose factor
-  differs is a projectile, which it does not read. Family B's turn renewal (`read/tree-b/`, Rollout and Egg Roll) moves
-  2 tables, main walks 2775 and 4948, 1 later hit fitting only it (4948 f12263, 9 x 0.97) and 1 answer right to right --
-  but as built keyed by X alone, it renews where the game does not on 377 changes (a Jigglypuff's 351 to 352, 353, 361
-  or 360, a Yoshi's 358 to 359 or 363), costing nothing, the End states making no hitbox: ~~it is to be keyed on Y (350
-  or 362, 357; the skeptic, `agg-all.txt`)~~ *keyed on Y alone it would renew 2,991 more where the record stands (into
-  350 1,985, into 362 992, a Yoshi's into 357 14), so it is keyed on the pair of states (X, Y), built since, 14 Nov
-  2026: 7a, "A Rollout's and an Egg Roll's turn renew the instance — built" (its review, off `read/census.txt`)*.
+  at neither of the old's, and the seventh a two-needle sum fitting both (the skeptic's re-grade, `skeptic/regrade.txt`
+  *(which has no line for the seventh, main walk 1008 f422: its re-grade is in `result.json.txt`, its two needles'
+  factors in the build's `../cross-build/verify/grader/needles-1008.mjs`; the merge session's review of fe0523f)*).
+  Blinded as the harness blinds it, over the 28 games' 5,496 hits, 62 answers move, all right to right with the same
+  player, onto exact damage (`read/answers-*.txt`; not re-run by the skeptic, nor `measure.mjs`, the entries or the KOs,
+  which move only through bookings, none moved). The probe on the moved native games (main 2585 and 2599, second-set 54,
+  140 and 239) is the same in both arms, and blind to them: every later hit there whose factor differs is a projectile,
+  which it does not read. Family B's turn renewal (`read/tree-b/`, Rollout and Egg Roll) moves 2 tables, main walks 2775
+  and 4948, 1 later hit fitting only it (4948 f12263, 9 x 0.97) and 1 answer right to right -- but as built keyed by X
+  alone, it renews where the game does not on 377 changes (a Jigglypuff's 351 to 352, 353, 361 or 360, a Yoshi's 358 to
+  359 or 363), costing nothing, the End states making no hitbox *(the End and Landing states, a Yoshi's 363 being
+  SpecialAirSLanding: the merge session's review of f22e40e)*: ~~it is to be keyed on Y (350 or 362, 357; the skeptic,
+  `agg-all.txt`)~~ *keyed on Y alone it would renew 2,991 more where the record stands (into 350 1,985, into 362 992, a
+  Yoshi's into 357 14), so it is keyed on the pair of states (X, Y), built since, 14 Nov 2026: 7a, "A Rollout's and an
+  Egg Roll's turn renew the instance — built" (its review, off `read/census.txt`)*.
 - *Read beside it, not built*: the table's `DANCING_BLADE_SWINGS` renews on Dancing Blade's 155 air-ground switches,
   where the record stands on all 155 and the switches (`ftMs_SpecialS_80137940`, `801379D0`, `80137CBC`, `80137D60`,
   `80137FF8`, `8013809C`) set no `x21EC` -- a renewal the game does not make; at the one where both halves landed, main
@@ -24979,11 +25009,13 @@ releases at getThrowReleaseDamage's 12 and 15 in the record"; the read, 7a, "The
 built"). Built, cited, length-checked and netted in `.cache/debug/cross-build/` (`tree/`, from a9a5425); verified by the
 workflow wf_97815188-703 (`verify/`).
 - *The reading* (the cross-state read's, doldecomp/melee 2f8eab8, in code): a change between two states of one move, X
-  to Y, where X's Anim, its animation ended, entered a move-1 state -- Wait, Fall, or a landing-lag FallSpecial -- in
-  procAnim (link 1), Y entered on that frame by that state's own interrupt in procInput (link 3):
-  `Fighter_ChangeMotionState`'s `ft_800890D0`, ungated, renews `x206C` on the move-1 state and again on Y. And a Donkey
-  Kong's 383, whose Anim enters 384 itself, setting `x21EC` to the `ft_80089824` and `ft_800892A0` pair first. On a
-  same-move change the record's `instanceId` turning proves the renewal (the read's proxy, `ft_800895E0`).
+  to Y, where X's Anim, its animation ended, entered a move-1 state -- Wait, Fall, or a landing-lag FallSpecial *(which
+  enters no special, so no same-move Y follows it, as the list bullet says; or a Peach's Float, 341: the merge session's
+  review of fe0523f and its follow-up's)* -- in procAnim (link 1), Y entered on that frame by that state's own interrupt
+  in procInput (link 3): `Fighter_ChangeMotionState`'s `ft_800890D0`, ungated, renews `x206C` on the move-1 state and
+  again on Y. And a Donkey Kong's 383, whose Anim enters 384 itself, setting `x21EC` to the `ft_80089824` and
+  `ft_800892A0` pair first. On a same-move change the record's `instanceId` turning proves the renewal (the read's
+  proxy, `ft_800895E0`).
 - *The list, cited state by state* (the workflow wf_fb95e5d8-f4b, eight readers by character group, every Anim callback
   read at 2f8eab8; `cite/rows.json`, 119 rows, every one "list"): a Sheik's 343, 344 (into Wait), 347, 348 (into Fall,
   or FallSpecial by her landing-lag attribute `x10`, not read off the disc); a Zelda's 345 (Wait) and 358 (Fall); a
@@ -24993,23 +25025,33 @@ workflow wf_97815188-703 (`verify/`).
   and a Roy's 343, 344, 347, 348, 349-366 (Dancing Blade's states, each into Wait on the ground and Fall in the air) and
   370, 372; a Link's and a Young Link's 350 and 353; a Donkey Kong's 383 (the pair) and 385; a Peach's 344-348
   (FloatAttackAir, into Fall or Float, 341, move 1) and 366, 368; and every character's forward tilts, 51-55, and
-  forward smashes, 58-62 (`ftCo_AttackS3_Anim`, `ftCo_AttackS4_Anim`) -- each with its Anim function in
-  `src/staleMoves.mjs`'s comment at `CROSS_ANIM_ENDS`. Where a FallSpecial is entered, `ftCo_FallSpecial_IASA` enters no
-  special, so the renewal is made and no same-move Y shows it.
+  forward smashes, 58-62 (`ftCo_AttackS3_Anim`, `ftCo_AttackS4_Anim`) *(but a Peach's, a Ness's and a Mr. Game & Watch's
+  forward smashes, which `ftCo_AttackS4`'s `decideFighter` sends to states of their own -- a Peach's 349-351 listed
+  since by the follow-up: the merge session's review of fe0523f)* -- each with its Anim function in
+  `src/staleMoves.mjs`'s comment at `CROSS_ANIM_ENDS`. *(The list is the cross-state read's observed kinds and the
+  siblings its readers named, not a sweep of every state whose Anim ends in Wait or Fall: a Samus's 351 was listed while
+  her 349, 350 and 352, alike in code, each its own Anim of the same exit, were not, nor a Pichu's 351 beside a
+  Pikachu's (nor, the follow-up's review found, her 346, 362 and 366 beside his), nor a Peach's forward smash -- each
+  listed since by the follow-up, 7a, "The cross-anim-end follow-up: the siblings, a Peach's forward smash and the
+  review's points — built": the merge session's review of fe0523f.)* Where a FallSpecial is entered,
+  `ftCo_FallSpecial_IASA` enters no special, so the renewal is made and no same-move Y shows it.
 - *The lengths, checked* (as W1's were: `len/lengths.mjs`, `lengths.txt`, every run of every listed state in the
   players' slots over every four-player game of both collections, 5,659; a Nana's runs of her listed common states, 51,
   53, 55 and 60, counted apart by the build's review, none past and none leaving at the length into its move,
   `verify/adversarial/frac-*.txt`): X's length is its windows' totalFrames, else slippi-js's animation length (a Luigi's
-  352, whose windows read 1,000,000, at its animation's 29). No run passes its length but a Ganondorf's 358 and 360 (233
-  and 28 runs, to 29.6 against 29 and 44.8 against 44, his counters fractional there -- why, not read): cited alike but
-  not listed for him, at the cost of his 358's 3 exits at the length, the record turning on each. The 373 same-move
-  exits at a listed length show Y at counter 1 (0 for the Donkey Kong's 383) and the record turning on 372, standing on
-  none -- the 373rd, one of a Sheik's 344's 34 (main walk 1014 f7902), past its sidecar's trust boundary (the build's
-  grader, `verify/grader/agg.txt`) -- among them a Sheik's 344 34 times, a Fox's 368 40, a Falcon's 356 27, a Luigi's
-  352 17, a Donkey Kong's 383 178. States whose runs never reach their length renew nothing: a Kirby's 55 and 62, a
-  Roy's 350, 360, 362 and 372, a Marth's 361 and 366, a Mr. Game & Watch's 365, a Zelda's 51 and 55, a Yoshi's 52, a
-  Bowser's 51, a Ness's 52, and a Ganondorf's 58, whose windows and animation (20-24 of 66) his 60 shares, his 60
-  reaching its 66 on 16 of 216 runs, none past, so his 58's 0 of 23 inferred to be chance (the build's review).
+  352, whose windows read 1,000,000, *(this project's own `MEASURED_NO_LOOP` in `src/framedata.mjs`'s `MEASURED_STATES`,
+  not slippi-js's, whose data gives the state 29 frames and no windows; the length is the windows' totalFrames where it
+  is under 100,000, as `renewsAcross` reads it: the merge session's review of fe0523f)* at its animation's 29). No run
+  passes its length but a Ganondorf's 358 and 360 (233 and 28 runs, to 29.6 against 29 and 44.8 against 44, his counters
+  fractional there -- why, not read): cited alike but not listed for him, at the cost of his 358's 3 exits at the
+  length, the record turning on each. The 373 same-move exits at a listed length show Y at counter 1 (0 for the Donkey
+  Kong's 383) and the record turning on 372, standing on none -- the 373rd, one of a Sheik's 344's 34 (main walk 1014
+  f7902), past its sidecar's trust boundary (the build's grader, `verify/grader/agg.txt`) -- among them a Sheik's 344 34
+  times, a Fox's 368 40, a Falcon's 356 27, a Luigi's 352 17, a Donkey Kong's 383 178. States whose runs never reach
+  their length renew nothing: a Kirby's 55 and 62, a Roy's 350, 360, 362 and 372, a Marth's 361 and 366, a Mr. Game &
+  Watch's 365, a Zelda's 51 and 55, a Yoshi's 52, a Bowser's 51, a Ness's 52, and a Ganondorf's 58, whose windows and
+  animation (20-24 of 66) his 60 shares, his 60 reaching its 66 on 16 of 216 runs, none past, so his 58's 0 of 23
+  inferred to be chance (the build's review).
 - *Built*: cross-anim-end (`SDS_NO_CROSS_ANIM_END=1` turns it off), in `src/staleMoves.mjs`: `CROSS_ANIM_ENDS`,
   `CROSS_COMMON` and `renewsAcross`, asked by `advanceSims` on a change between two states of one move (not 1). *(Only
   the hidden case and a Donkey Kong's 383 need it: `advanceSims` already renews on any change whose new move id is 1 or
@@ -25048,7 +25090,8 @@ workflow wf_97815188-703 (`verify/`).
   his cape reflected, their key the maker's spawn instance, which the renewal moves -- how the game keys a reflected
   shot's push not read (the grader, `walk140*.mjs`).
 - *Not built*: a Ganondorf's 358 and 360 (above); a Kirby's copies, with no lengths; the read's family B, a Jigglypuff's
-  Rollout turn and a Yoshi's Egg Roll (build 2), and Dancing Blade's air-ground switches (build 3).
+  Rollout turn and a Yoshi's Egg Roll (build 2), *(built since, 14 Nov 2026: 7a, "A Rollout's and an Egg Roll's turn
+  renew the instance — built")* and Dancing Blade's air-ground switches (build 3).
 - *Verified*: the workflow wf_97815188-703, a grader and an adversarial reviewer, on `tree/` (code the worktree's,
   comments aside). The grader (`verify/grader/`), holds with corrections: every firing counted two ways over every
   four-player game with a record, 5,654 -- a logging copy of the tree and its own re-walk, 0 mismatches -- 373 firings,
@@ -25058,13 +25101,14 @@ workflow wf_97815188-703 (`verify/`).
   the six releases at 12 and 15; the 62 changed answers all in the moved games, each the same player right to right; the
   length census's sample re-checked. The reviewer (`verify/adversarial/`), holds with corrections: the mechanism read
   again at 2f8eab8, 18 Anim functions across 12 characters and the common table spot-checked, each into Wait, Fall or
-  FallSpecial unconditionally; no false renewal, in code or in the data; its place in advanceSims beside the restart,
-  the swing, `breathInstance` and climber-made's log, sound; the net's figures held. Their points taken: the 373rd
-  exit's missing record named; the never-reaching states listed in full and the Ganondorf's 58 told by his 60; "a rate
-  slippi-js's length does not carry" withdrawn for "why, not read"; the census named the players' slots, with a Nana's
-  counted apart; Marth's and Roy's two tables; the later hits' grade repeated on this tree and the seventh re-grade
-  cited to the skeptic's result; second-set walk 140's reflected lasers noted; and the latent character and rounding
-  points recorded where the code stands.
+  FallSpecial unconditionally *(and a Donkey Kong's 383 into 384 itself through the `x21EC` pair, and a Peach's
+  FloatAttackAir into her Float, 341: the merge session's review of fe0523f)*; no false renewal, in code or in the data;
+  its place in advanceSims beside the restart, the swing, `breathInstance` and climber-made's log, sound; the net's
+  figures held. Their points taken: the 373rd exit's missing record named; the never-reaching states listed in full and
+  the Ganondorf's 58 told by his 60; "a rate slippi-js's length does not carry" withdrawn for "why, not read"; the
+  census named the players' slots, with a Nana's counted apart; Marth's and Roy's two tables; the later hits' grade
+  repeated on this tree and the seventh re-grade cited to the skeptic's result; second-set walk 140's reflected lasers
+  noted; and the latent character and rounding points recorded where the code stands.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -25109,13 +25153,14 @@ wf_7055a89e-1bc (`verify/`).
   old, 0 both, 0 neither; 2775 has none, its queues differing only in move 19, which he lands no more through f3896,
   where the queues part no further. The two landings on the turn frames (2775 f3500, 3.64 = 4 x 0.91; 4948 f10893, 9.10
   = 10 x 0.91) differ only in their beforeOwnAttack factor and fit both.
-- *Not built* (the reviewer, none met): a Jigglypuff's 351 into 358, through a hidden 350 and
+- *Not built* (the reviewer, none met *but the rapid jab, which the census met, marked so at the list's end: the merge
+  session's review of f22e40e, wf_3addba79-363*): a Jigglypuff's 351 into 358, through a hidden 350 and
   `ftPr_SpecialNRelease_Coll`'s airborne entry into 358, which the game renews, never in the census; a Yoshi's 358 into
   362 or 363, which 358's own Coll (no `x21EC`) or a hidden 357 and `SpecialAirSLoop_0_Coll` could make, the record
   standing on 358 into 363 twice and 358 into 362 never seen; Kirby's copied Rollout, the same pair in his own states;
-  and the rapid jab, whose `Attack100Loop_Anim` runs the pair at its wrap and can enter Attack100End in the same call
-  (ftCo_Attack100.c), the read's Kirby's 48 into 49, the record turning on all 10 -- a pair the code and the census show
-  and the table does not renew, open.
+  and *(met, and open)* the rapid jab, whose `Attack100Loop_Anim` runs the pair at its wrap and can enter Attack100End
+  in the same call (ftCo_Attack100.c), the read's Kirby's 48 into 49, the record turning on all 10 -- a pair the code
+  and the census show and the table does not renew, open.
 - *Verified*: the workflow wf_7055a89e-1bc, a grader and an adversarial reviewer, on `tree/`. The grader
   (`verify/grader/`), holds with corrections: every firing re-derived off the posts over the 4,510 games, the record
   turning on all 1,334 trusted and standing on none, every other same-move change out of 351 or 358 and into 350, 362 or
@@ -25130,6 +25175,119 @@ wf_7055a89e-1bc (`verify/`).
   short of their length.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
+
+**The cross-anim-end follow-up: the siblings, a Peach's forward smash and the review's points — built** (14 Nov 2026,
+the merge session's review of fe0523f, wf_5ff3c458-150: "no logic defect. A cross-anim-end follow-up commit after build
+2, netted where the list changes", its points X1-X3 and R1-R6, `TODO.txt` as it was sent; and its review of f22e40e,
+wf_3addba79-363, five record points of turn-renewal's, folded in here, `TODO-turn.txt`). Built, cited, length-checked
+and netted in `.cache/debug/cross-fu/` (`tree/`, from 97d9017); verified by the workflow wf_c4c8e808-bc7 (`verify/`),
+which added a Pichu's 346, 362 and 366.
+- *The list, cited state by state* (the workflow wf_e0a4a3a4-b63, doldecomp/melee 2f8eab8, every Anim callback and its
+  re-entry read; `cite-rows.json`, 14 rows, 13 "list" and a Samus's 348 "list-with-condition", its condition met on this
+  disc, below): a Samus's 345 (SpecialNCancel, `ftSs_SpecialNCancel_Anim` into Wait by `ft_8008A2BC`), 348 (SpecialAirN,
+  `ftSs_SpecialAirN_Anim` into Fall where her `x24` is 0, else FallSpecial, which enters no special -- and `x24` reads 0
+  off `PlSs.dat`, `ftDataSamus`'s ext_attr +0x24, so always Fall: the review, `verify/decomp-samus/samus-attrs.mjs` and
+  `verify/skeptic-decomp-samus-0/x24.mjs`, two readers, and 117 of the 122 runs reaching its 29 going into Fall and none
+  into FallSpecial), 349 and 350 (SpecialS, SpecialSSmash, `ftSs_SpecialS_Anim` and `ftSs_SpecialSSmash_Anim` into Wait)
+  and 352 (SpecialAirSSmash, `ftSs_SpecialAirSSmash_Anim` into Fall); a Pikachu's 346 (SpecialSEnd,
+  `ftPk_SpecialSEnd_Anim` into Wait), 362 (SpecialLwEnd, `ftPk_SpecialLwEnd_Anim`, Wait) and 366 (SpecialAirLwEnd,
+  `ftPk_SpecialAirLwEnd_Anim`, Fall); a Pichu's 351 and, named by the review and read again for it
+  (`ftPc_Init_MotionStateTable` in ftpichu.c, and ftdata.c's entries), her 346, 362 and 366 -- Pikachu's own Anim
+  functions in Pichu's own table, re-entered through `ftData_SpecialS`, `ftData_SpecialAirS`, `ftData_SpecialLw` and
+  `ftData_SpecialAirLw`, whose Pichu entries are Pikachu's; a Mr. Game & Watch's 377 and 380 (SpecialLwShoot,
+  SpecialAirLwShoot, `ftGw_SpecialLwShoot_Anim` into Wait and `ftGw_SpecialAirLwShoot_Anim` into Fall), move 21, Oil
+  Panic re-entered through 375 by Wait and 378 by Fall and never 377 or 380 again: `ReleaseOil` empties the bucket as
+  the shoot begins, and no absorb can fill it there, `x2218_b6` cleared by every state change and set only in or on the
+  way into 375 and 378 (the review; the citing's "whether one can is not read", read since); and a Peach's forward
+  smash, 349-351 (AttackS4Club, Pan, Racket: `ftPe_AttackS4_Anim` into Wait by `ft_8008A2BC`, Wait's
+  `ftCo_AttackS4_CheckInput` entering another through `decideFighter` and `ftPe_AttackS4_Enter`, whose random pick
+  leaves out the one just run), move 10 -- each re-entered on the frame by Wait's or Fall's own interrupt in procInput
+  (link 3), after procAnim (link 1), and each in `src/staleMoves.mjs`'s comment at `CROSS_ANIM_ENDS`. The list is the
+  cross-state read's observed kinds and the siblings its readers and these reviews named, cited row by row -- not a
+  sweep of every state whose Anim ends in Wait or Fall.
+- *The lengths, checked* (as cross-anim-end's: `len/lengths2.mjs`, `lengths.txt`, every run of every added state in the
+  players' slots over every four-player game of both collections, 5,659): a Samus's, a Pikachu's and a Pichu's their
+  animation's (a Pichu's 346 and 351 29, her 362 and 366 35), a Mr. Game & Watch's his windows' 49. No run passes its
+  length; a Samus's 345 reaches its 7 on 859 of 875 runs, her 352 its 49 on 157 of 2,632, a Pikachu's 362 its 35 on 118
+  of 171, and so on, none leaving at the length into its move; a Pichu's four and a Mr. Game & Watch's two, no run seen
+  (the one four-player game with a Pichu, main walk 3691, 167 frames, shows her in no special state: `pichu-runs.mjs`,
+  `pichu-runs.txt`). A Peach's forward smash has windows of 1,000,000 (the framedata's `NO_KNOWN_LOOP`) and no animation
+  length, so its length was read off the disc: the 48 frames of its one figatree,
+  `PlyPeach5K_Share_ACTION_AttackS4_figatree` in `PlPeAJ.dat`, which 349, 350 and 351 all play (`PlPe.dat`'s animation
+  entries 298-300, the common 60's 62 the same; the review, `verify/skeptic-decomp-gw-peach-0/peach-anims.txt`), less
+  one -- 47, in `CROSS_LENGTHS`. That relation holds wherever both are known: the switch's length is the figatree's
+  frames less one on all 209 states checked -- the listed, their characters' forward tilts and smashes, and a
+  Ganondorf's unlisted 358 and 360, whose fractional counters pass it -- and slippi-js's animation length is on all 206
+  that have one (`figlen.mjs`, `figlen.txt`, the review's `verify/grader/figlen.mjs` widened to a Pichu's three;
+  `figa.mjs` the build's first 19 rows). Counted at 47 (`len/lengths-peach.mjs`, `peach-agg.txt`, every four-player game
+  with a Peach, 856): 84 of her 808 runs reach it, none passes it -- her counters whole, none fractional in 808 runs --
+  and one leaves at it into its move, 350 at 47 into 351 at 1, main walk 2704 f7947, the native record turning. So every
+  added row but a Peach's is listed on the decomp's reading alone, never met; hers is the one the record confirms.
+- *Built*: cross-anim-more (`SDS_NO_CROSS_ANIM_MORE=1` turns it off, cross-anim-end's own switch turning off both), in
+  `src/staleMoves.mjs`: `CROSS_ANIM_ENDS_MORE` and `CROSS_LENGTHS`, read by `renewsAcross`.
+- *Fired* (`fire.mjs`, a logging copy of `src/`, `logtree/`, its stale table walked to the last frame of every
+  four-player game with a Samus, a Pikachu, a Pichu, a Mr. Game & Watch or a Peach, each firing out of an added state
+  read against the record): 1,258 of those 1,259 games read (main walk 3360 ends before frame 0; 25 of them the second
+  set's; no singles game in either collection holds one of the five), one firing -- a Peach's 350 at 47 into 351 at 1,
+  main walk 2704 f7947, the native record turning, 2419 to 2436 (`fire-out/`, `fire-main-3.json`) -- and none out of the
+  other added states, as the length census found none of them leaving at its length into its move. The review's grader
+  repeated it with a scan and a logging copy of its own over all 1,259 (`verify/grader/scan.mjs`, `agg.txt`): the same
+  one, in the data and in the code, 0 with the switch set. A Pichu's three, added after these runs, cannot fire where
+  she never stands in them.
+- *Netted* (the switch off against on, both arms on `tree/`): the stale table traced over every four-player game of both
+  collections (`tr/`; the launch copying the worktree's `src/staleMoves.mjs` into `tree/` first, `run-trace.log`): no
+  table moved and no booking, over 5,357 main and 297 second-set games, the games cross-anim-end's and turn-renewal's
+  traces read. Its output names no switch, so an empty MOVED reads the same as a switch that does nothing: the review's
+  skeptic re-ran it on this code with a copy that prints its switch and the code's hash and counts the firings, 1 with
+  the switch unset and 0 with it set, over the 1,233 main and 25 second-set games with these characters, MOVED empty
+  (`verify/skeptic-grader-0/sk-trace.mjs`, `full-*.txt`). At 2704 f7947 neither smash lands -- her field 1/1 from f7890
+  to f8010 and no fighter's `instanceHitBy` naming either instance over the whole game (`peach-2704.mjs`,
+  `peach-2704.txt`; the grader, `verify/grader/g2704.txt`) -- so the renewal moves no push. Re-scored all the same
+  (`net-MORE/`, `run-fam.sh`, `run-MORE.log`), since a renewed instance can move a hit's `beforeOwnAttack` factor with
+  no queue moving, as turn-renewal's two turn-frame landings did: 2704 against its native record, 0 of 137 answers
+  changed; the probe's listing copy, 63 hits read, none moved; its 11 KOs, its 125 scored punish and 125 scored combo
+  entries, and every entry, unchanged -- repeated by the grader on this code (`verify/grader/rr/`).
+- *Not built* (the review, none met): a Mr. Game & Watch's 376 and 379 (SpecialLwCatch, SpecialAirLwCatch), whose end
+  enters Wait or Fall with the bucket full, B and down on the frame entering 377 or 380 through `ReleaseOil`, a renewal
+  the table does not make, but 375 or 378 straight with it not full, at the same last counter, no renewal -- keyed on X,
+  as this list is, it would renew falsely; keyed on the pair, as `TURN_RENEWALS` is, it would not -- inert, inferred,
+  375-379 making no hitbox (`PlGw.dat` subactions 317, 318, 320 and 321; `verify/skeptic-decomp-gw-peach-2/`); a
+  Pikachu's and a Pichu's 355 (SpecialHiEnd, `ftPk_SpecialHiEnd_Anim` into Wait where `cmd_vars[0]` is not 1, re-entered
+  at 353 by Wait's up special), a Pikachu's 49 reached on 29 of 49 runs, none past and none into its move, a Pichu's
+  never run (`verify/skeptic-decomp-pikachu-0/`); a Samus's bomb, 355 and 356, a Fall, a down special and a landing on
+  one frame able to renew, never seen (the review's Samus reader); and, latent, a Samus's 345, 346 or 348 frozen at its
+  last counter, whose Coll runs in hitlag and could change it into another state of the move straight, no renewal, which
+  the table would read as one.
+- *The record's points* (marked where they stand, not rewritten): R1, the pairs follow-up's "renews on a change only
+  where the move id differs", its Ness's 360 to 358 (firing since at main walks 1321 f4900 and 1325 f6476, no table
+  moving) and its Peach's 366 at main walk 548 f4413 (firing since); R2, a Luigi's 352's 1,000,000 this project's
+  `MEASURED_NO_LOOP`, not slippi-js's, and `renewsOnRestart` reading no such cutoff; R3, the summaries (the head note,
+  CLAUDE.md, the Verified line) naming a Donkey Kong's 383 and a Peach's Float, and CLAUDE.md's FallSpecial struck; R4,
+  the forward smashes but a Peach's, a Ness's and a Mr. Game & Watch's; R5, `ftFox_SpecialN_RemoveBlasterNULL`; R6, the
+  read's seventh re-grade cited to `result.json.txt` and `needles-1008.mjs`; X2's account of what the list is, in both
+  sections; X3's Peach's forward smash in the read's census and here. And turn-renewal's review: family B marked built
+  at both its unbuilt sites; its "none met" limited, the rapid jab marked met and open; the read's Kirby's 48 into 49
+  marked read since, not built; the read's "through a hidden 350" marked inferred and its "End states" the End and
+  Landing states; CLAUDE.md's 362 struck to SpecialNHit, entered as her hit lands.
+- *Verified*: the workflow wf_c4c8e808-bc7 on `tree/` (code the worktree's): a grader, three readers of the decomp by
+  character group (Samus; Pikachu and Pichu; Mr. Game & Watch and Peach), a code reviewer and a record auditor, each
+  finding put to a skeptic, and a completeness critic (`verify/`). No defect in the code; the grader re-derived every
+  figure above, in the data and in a logging copy of its own, the same. Their points taken, confirmed by their skeptics:
+  a Samus's `x24` read off the disc, 0; a Pichu's 346, 362 and 366 listed beside her 351; Peach's length off one
+  figatree in `PlPeAJ.dat`, not three in `PlPe.dat`; Oil Panic re-entered through 375 and 378, the bucket empty; Peach's
+  three "another of the three", not "another angle"; the figatree relation counted over 209 states, a Ganondorf's two
+  unlisted among them; the never-run states' lengths labelled; the citing's 13 and 1; the trace's provenance and its
+  re-run on this code; 1,258 of 1,259 games and the singles; the rows met and unmet said outright; the lengths' old
+  sentence struck, not rewritten; R1's no-move halves cited to `.cache/debug/cross-build/tr/`; "alike in code" for a
+  Samus's 349, 350 and 352, not "the same callbacks"; the reading's FallSpecial marked in cross-anim-end's section;
+  CLAUDE.md's framedata row marked for the figatrees; the gates re-run on the final code, and said to be blind here, no
+  fixture holding a Samus, a Pikachu, a Pichu, a Mr. Game & Watch or a Peach; and the four states read and not listed
+  recorded under Not built. And beside them, the restart-anim-own section's unfilled "verified by VERIFYWF" (1aa413e)
+  marked with its workflow. Set aside: a Sheik's `x10` and a Fox's and a Falco's `x18` still not read off the disc.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture -- run on the final code, and blind to this change: no fixture holds a Samus, a Pikachu, a
+  Pichu, a Mr. Game & Watch or a Peach (the review's critic, `verify/critic/fixtures.txt`), so they show the rest
+  unbroken, and the firings above are the change's own evidence.
 
 ## 8. What the sources say that this project does not yet use
 
