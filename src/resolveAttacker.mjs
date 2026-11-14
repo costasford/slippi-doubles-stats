@@ -12898,7 +12898,10 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
 // one off at a float's edge; the read's 25 rows had whole counters ~~(the climbers' aerials and tilts run at rate
 // 1)~~ *(their states the up and down aerials, 68 and 69, the forward and down smashes, 60 and 64, the Ice Shot,
 // 342, and the Squall Hammer, 346 -- no tilts; the rate not read. The merge session's review of a718f39,
-// wf_da78148e-123, found no fractional crossing over 4,121 window-frames)*.
+// wf_da78148e-123, found no fractional crossing over 4,121 window-frames)* *-- over six climber games, main walks
+// 1294, 1295, 2949, 2950, 2966 and 3083, Popo's 2,863 crossings and Nana's 1,258, and one entry at a state change,
+// 2950 f6046, Popo's 343 entered at its window's 23 from 345 (.cache/debug/climber-made-review/made-walk.mjs, its
+// output made-walk-6.txt; the merge session's review of V2-1)*.
 // The read's census walked the same way, stopping where the record's instance turned instead (read/census.mjs; its
 // walk crossed into a Fox's Fire Fox charge, 15 travel hits read wrong, and fits once it stops at the change); the
 // build's walk gives the census's frame on all 25 of its rows (the build's review, verify/adversarial/made-frames.txt).

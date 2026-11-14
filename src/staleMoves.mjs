@@ -1735,19 +1735,27 @@ const hurtInPlace = () => process.env.SDS_NO_HURT_IN_PLACE !== "1";
 // later forward aerials, f7794 5.32 = 7 x 0.76 and f8450 8.16 = 12 x 0.68, fitting only with that push, 0.81 and 0.72
 // without, re-derived on the build's tree alone by its grader: .cache/debug/v2-1-build/verify/grader/out/
 // later-3089.txt); second-set walk 72 f8362 and older 4623 f4589, the tipper first, his field turning to 1, where the
-// table had pushed the frame before's move. Of the other four, main walk 1986 f4572 and second-set walk 320 f6289 are
-// silent, 2141 f8916 the same either way (its frame before's move 1), and older 1608 f1946 is an item's half, a Falco's
-// laser, its field's 18 the laser's own write (ftColl_8007646C; the build's review, verify/adversarial/look-1608.txt).
-// As built it fires 3 times over every replay of both collections, record or blinded, all in the melee branch
-// (halfFirst): 1986 f4572, 4623 f4589 and 72 f8362; the phantom branch's tipFirst never -- the reading's 98
-// phantom-branch halves with a hurt or knocked tipper over the native games, 53 of them tipper first, all fail its
-// clock (the build's grader, verify/grader/out/sum.txt). Not read (the build's review, none met): a holder knocked
-// loose by a hit on the fighter he holds changes state in her resolve (ftCo_8008EC90, through ftCo_800DCE34 or
-// ftCo_800DE2F0, ftCo_Damage.c), so his order is hers, not his own; a tip's freeze broken before the frame -- a
-// knockback hit zeroing x189C (fighter.c) or a later tip resetting it -- which halfNow, as strict.mjs before it, does
-// not ask; and an item's half reaching the melee branch, which has no item test like the phantom branch's tipItemBeside
-// (1608 f1946 routed right only because the laser was listed). And the phantom branch's tipKnocked, before this, asks
-// no sung test, so a sung tipper is read at the frame there in either order (the review; not this build's).
+// table had pushed the frame before's move. Of the other four, main walk 1986 f4572 ~~and second-set walk 320 f6289
+// are~~ *is* silent, 2141 f8916 the same either way (its frame before's move 1), and older 1608 f1946 is an item's
+// half, a Falco's laser, its field's 18 the laser's own write (ftColl_8007646C; the build's review,
+// verify/adversarial/look-1608.txt) *-- and second-set walk 320 f6289 another, a Falco's laser (spawn 73, instance
+// 1902) tipping at f6286, gone by f6288, D 1.00 = 0.5 x (int) 2.34 by the item tip's path, not a silent fighter's tip
+// (the merge session's review of V2-1, wf_0ca107f3-d2f; .cache/debug/v2-1-build/look-320.txt)*. As built it fires 3
+// times over every replay of both collections, record or blinded, all in the melee branch (halfFirst): 1986 f4572,
+// 4623 f4589 and 72 f8362; the phantom branch's tipFirst never (the build's grader, verify/grader/out/sum.txt) -- the
+// reading's 98 phantom-branch halves with a hurt or knocked tipper, 53 of them tipper first, all fail its clock
+// (~~the build's grader, verify/grader/out/sum.txt~~ *.cache/debug/pairs-followup/kind2/v2-1/strict.json by its
+// notes, 69 main and 29 second-set, every one "no tip freeze counting out on L": the merge session's review*). Not
+// read (the build's review, none met *but the item's half*): a holder knocked loose by a hit on the fighter he holds
+// changes state in her resolve (ftCo_8008EC90, through ftCo_800DCE34 or ftCo_800DE2F0, ftCo_Damage.c), so his order
+// is hers, not his own; a tip's freeze broken before the frame -- a knockback hit zeroing x189C (fighter.c) or a later
+// tip resetting it -- which halfNow, as strict.mjs before it, does not ask; and an item's half reaching the melee
+// branch, which has no item test like the phantom branch's tipItemBeside (1608 f1946 routed right only because the
+// laser was listed) *-- met at second-set walk 320 f6289, the laser no longer listed: the table read the Falco's
+// Catch (212) as move 1 and booked move 1 against the record's laser (18), its queue right only because the laser's
+// pair was already queued by its whole hit at f6288 (the merge session's review); queued as a build of its own*. And
+// the phantom branch's tipKnocked, before this, asks no sung test, so a sung tipper is read at the frame there in
+// either order (the review; not this build's).
 const knockedTipperHalf = () => process.env.SDS_NO_KNOCKED_TIPPER_HALF !== "1";
 const slotRank = (group, p) => 2 * p + (group === "followers" ? 1 : 0);
 // Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
@@ -3727,9 +3735,12 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // .cache/debug/review-c/ccr/all.txt); where a tip's, a half due on the frame lands beside it --
               // captured-cut's qualification, above; the merge's review of 4b55e77.)*
               // The procs of one priority run in the order of the object list (HSD_GObj_RunProcs, sysdolphin/baselib/gobj.c;
-              // HSD_GObjProc_QueueProc, gobjproc.c, at 598987c, read 2 Nov 2026); which fighter comes first in it is not
-              // read, and the port does not say: on the pummel releases among those, the victim's freeze run out on the
-              // landing frame, 11 turns to the pummel had the tipper's port first and 11 the victim's (halves-hurt.txt).
+              // HSD_GObjProc_QueueProc, gobjproc.c, at 598987c, read 2 Nov 2026); ~~which fighter comes first in it is
+              // not read, and the port does not say~~ *(read since, 14 Nov 2026: the slots in port order, a slot's Popo
+              // before its Nana -- OUTSTANDING.md 7a, "A knocked tipper's half read by slot order — built"; the merge
+              // session's review of V2-1)*: on the pummel releases among those, the victim's freeze run out on the
+              // landing frame, 11 turns to the pummel had the tipper's port first and 11 the victim's (halves-hurt.txt)
+              // *-- read since as captured-cut's releases, not halves (above)*.
               // And where an item of the tipper's, not a weapon or a prop, lay within VANISHED_PROJECTILE_RADIUS of the
               // victim on the freeze's first frame or the frame before it -- the widest reach this file grants a
               // projectile, so that the test errs toward the shipped reading -- the shipped reading stands: an item's tip
