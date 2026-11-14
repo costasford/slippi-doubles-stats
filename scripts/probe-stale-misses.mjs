@@ -41,7 +41,7 @@ import { createRequire } from "node:module";
 import { getMoveDamageWindows } from "../src/framedata.mjs";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { charactersOnFrame } from "../src/replayFlags.mjs";
-import { attackerByInstance, dairRearm, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow } from "../src/resolveAttacker.mjs";
+import { attackerByInstance, climberMadeFactors, dairRearm, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow } from "../src/resolveAttacker.mjs";
 import { createStaleMoves, moveIdOf, releaseOn, WEAPON_ITEM_TYPES } from "../src/staleMoves.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
@@ -336,8 +336,15 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
             staleMoves.factor(F, k, idxs, chars, truth, moveId, { beforeOwnAttack: true, stateFrame: k }),
           ].filter((f) => f != null);
       if (!factors.length) continue;
+      // A Popo's window at its made factor too, where Nana pushed between its making and the landing, as exact damage
+      // asks it (climber-made; the resolver's climberMadeFactors, exported for this; SDS_NO_CLIMBER_MADE=1 turns both
+      // off; OUTSTANDING.md 7a, "A climber's hit staled when its hitbox was made -- built"). The probe grades a players
+      // slot's hit alone, so a Nana's is not read here.
+      const made = rearm ? [] : climberMadeFactors(staleMoves, F, k, k, truth, "players", who, state, aNow.actionStateCounter, null, idxs, chars, moveId).filter((f) => !factors.includes(f));
+      factors.push(...made);
       bump("hits read");
       bump(`by attacker | ${who} | read`);
+      if (made.length) bump("of them, a climber's window asked at its made factor too, the other climber having pushed between");
       if (rearm) bump("of them, a down aerial re-made after its bounce, asked at its re-made figures");
       else if (figures.length > 1) bump("of them, a special whose damage is written as it runs, asked at every figure");
       if (caught) bump("of them, a fighter caught on the hit's frame, every figure halved");

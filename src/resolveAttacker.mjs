@@ -10312,7 +10312,8 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     // (src/staleMoves.mjs, climberInstances): read by Popo's, the residue investigation's cost check of 28 Oct 2026 lost
     // 17 exact fits to move timing (.cache/debug/wf-f197-cost-ra.mjs against -cost-ra2.mjs, in scratch, not the harness),
     // and got them back this way, losing 4 others -- 20220327T015120 f3168 among them, Popo landing on the frame Nana's
-    // hitbox was made; the table as it stood then is what ftColl_8007ABD0 reads, and neither lookup gives it. Part of
+    // hitbox was made; the table as it stood then is what ftColl_8007ABD0 reads, and neither lookup gives it *(the
+    // made factor, read since, 13 Nov 2026: climber-made, below, where f3168 fits at 1.00)*. Part of
     // climber-instances and measured by the harness with it (src/staleMoves.mjs, the comment above climberInstances):
     // f3168 is one of the six right answers that moved off exact damage to move timing there, the same player each.
     // SDS_NO_CLIMBER_INSTANCES=1 turns both halves off.
@@ -10321,6 +10322,12 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame, ...ownGroup }),
     ].filter((f) => f !== null);
+    // And a climber's window at its made factor, where the other climber pushed between its making and the landing
+    // (climber-made, climberMadeFactors above): every figure out is asked at it, as at the two above.
+    if (!rearm && !travel) {
+      const counter = stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at);
+      for (const f of climberMadeFactors(staleMoves, frames, frameNumber, stateFrame, otherIdx, group, info.name, state, counter, side, playerIndices, characterByIndex, moveId)) if (!factors.includes(f)) factors.push(f);
+    }
     // Two freezes short of one hit. A hit freezes the fighter who lands it and its victim alike, for the
     // whole damage it lands (ftCommon_CalcHitlag, ft/ftcommon.c at 79b13a3; an electric hitbox lengthens the victim's
     // alone, ELECTRIC_HITLAG), so a fit whose whole damage would freeze both longer than both froze did not land alone:
@@ -12870,6 +12877,56 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
   if (!run || !own) return null;
   const windows = run.states.flatMap((made) => (getMoveDamageWindows(characterName, made)?.windows ?? []).filter((w) => run.maker(w.start) === made));
   return { ...own, windows };
+}
+// climber-made (13 Nov 2026; src/staleMoves.mjs, at climberMade, has the reading; OUTSTANDING.md 7a, "A climber's hit
+// staled when its hitbox was made -- built"; SDS_NO_CLIMBER_MADE=1 turns it off): the frame a fighter's damage window
+// out on the hit's frame was made, walked back from the frame its state is read on through the posts of one run of
+// that state -- the first frame whose counter, modulo the state's length, has reached the window's start while the
+// frame before's had not (a command at frame f has run on the frame whose counter reads f, the convention
+// src/data/hitbox-slots.json records), a frozen fighter's counter standing still and walked over, or the run's first
+// frame where its state was entered or restarted at or past the start (a command runs on entry). A candidate read
+// at the frame before and projected one frame on (`counter`, counterOneFrameOn) whose counter crosses the start
+// between the two made it on the hit's frame. The walk stops at any state change: no Ice Climbers state is in
+// ENTRY_CARRIED_HITBOX_STATES, though the Squall Hammer's ground and air changes (0x0C4C528A) and Belay's carry their
+// hitboxes, Ft_MF_SkipHit with Ft_MF_UpdateCmd (ftpopospecials.c, ftpopospecialhi.c) -- not read: the Hammer's
+// windows last one frame and are re-made (the making-time read's skeptic). Nor, unmet (the build's review): a re-entry
+// of the same state at a counter no lower than the frame before's, which the restart test misses, the walk going on
+// into the instance before; and a set-damage command that re-stales a window without changing its figure, which
+// scripts/extract-hitboxes.mjs opens no new window for, the making read at the first. A fractional counter crosses
+// its start between frames, the script's timer less the rate each update (ftAction_80073240), so the frame may be
+// one off at a float's edge; the read's 25 rows had whole counters (the climbers' aerials and tilts run at rate 1).
+// The read's census walked the same way, stopping where the record's instance turned instead (read/census.mjs; its
+// walk crossed into a Fox's Fire Fox charge, 15 travel hits read wrong, and fits once it stops at the change); the
+// build's walk gives the census's frame on all 25 of its rows (the build's review, verify/adversarial/made-frames.txt).
+function windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, window, totalFrames) {
+  const post = (t) => frames[t]?.[group]?.[idx]?.post;
+  const at = post(stateFrame);
+  if (!at || at.actionStateId !== state || !(totalFrames > 0)) return null;
+  const mod = (c) => (c ?? 0) % totalFrames;
+  if (stateFrame < frameNumber && mod(at.actionStateCounter) < window.start && mod(counter) >= window.start) return frameNumber;
+  for (let t = stateFrame; ; t--) {
+    const p = post(t);
+    const q = post(t - 1);
+    if (!q || q.actionStateId !== state || (q.actionStateCounter ?? 0) > (p.actionStateCounter ?? 0) + 0.5) return t;
+    if (mod(q.actionStateCounter) < window.start && mod(p.actionStateCounter) >= window.start) return t;
+  }
+}
+// The made factors of a climber's windows out on the hit's frame and able to reach the victim's side, one for each
+// making frame below the hit's where the other climber pushed between (staleMoves.madeFactor), for exact damage's
+// fighter path and the stale probe.
+export function climberMadeFactors(staleMoves, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, side, playerIndices, characterByIndex, moveId) {
+  if (process.env.SDS_NO_CLIMBER_MADE === "1" || !(characterName === "Ice Climbers" || group === "followers") || !staleMoves?.madeFactor) return [];
+  const windows = damageWindowsMadeFor(frames, stateFrame, idx, characterName, state, group) ?? getMoveDamageWindows(characterName, state);
+  if (!windows?.totalFrames) return [];
+  const c = (counter ?? 0) % windows.totalFrames;
+  const out = windows.windows.filter((w) => c >= w.start && c <= w.end && (!side || hitboxReaches(w, side)));
+  const made = new Set(out.map((w) => windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, w, windows.totalFrames)).filter((t) => t != null && t < frameNumber));
+  const factors = [];
+  for (const t of made) {
+    const f = staleMoves.madeFactor(frames, t, frameNumber, playerIndices, characterByIndex, idx, moveId, { group });
+    if (f != null && !factors.includes(f)) factors.push(f);
+  }
+  return factors;
 }
 // The other readers of a fighter's hitboxes or windows in a state read them through the same run since (reader-run, 12
 // Nov 2026, the merge session's follow-up to its review of db2bdd7, its #2; SDS_NO_READER_RUN=1 restores each state's
