@@ -34,16 +34,20 @@ import { fileURLToPath } from "node:url";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange, getMoveHitboxAngles, getMoveHitboxes } from "../src/framedata.mjs";
 import { launchSpeed, weightOf, SILENT_BELOW_SPEED, knockbackUnits } from "../src/knockback.mjs";
+import { windowCounter } from "../src/scriptClock.mjs";
 
 // isOnHitFrame is private to src/resolveAttacker.mjs. Copied rather than exported
 // because this is a probe and src/ should not grow an export for it; kept
 // character-for-character with the original so the numbers below mean what the
 // resolver means.
-const isOnHitFrame = (characterName, post) =>
-  getMoveHitFrameWindows(characterName, post.actionStateId).some(({ totalFrames, start, end }) => {
-    const loopFrame = post.actionStateCounter % totalFrames;
+// (Its counter windowCounter's since 14 Nov 2026, as the original's: script-clock, src/scriptClock.mjs.)
+const isOnHitFrame = (characterName, post) => {
+  const counter = windowCounter(post);
+  return getMoveHitFrameWindows(characterName, post.actionStateId).some(({ totalFrames, start, end }) => {
+    const loopFrame = counter % totalFrames;
     return loopFrame >= start && loopFrame <= end;
   });
+};
 import * as fc from "./lib/frame-cache.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -243,7 +247,7 @@ for (const [base, list] of byFile) {
       if (!now || !before) return null;
       if (!(now.percent - before.percent > 0.001)) return { applies: false };
       const nm2 = nameOf(idx);
-      const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
+      const projected = { actionStateId: before.actionStateId, actionStateCounter: windowCounter(before) + 1 };
       const dist = Math.hypot(now.positionX - victim.positionX, now.positionY - victim.positionY);
       const reach = Math.max(30, getMoveReach(nm2, projected.actionStateId) ?? 0);
       const dmg2 = victim.percent - victimWas.percent;

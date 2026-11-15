@@ -27,6 +27,7 @@ import { State, characters } from "@slippi/slippi-js";
 // of six positional arguments) got a TypeError out of node_modules instead of
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
+import { windowCounter } from "./scriptClock.mjs";
 import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
 import { flagByte, charactersOnFrame, selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED, KNOCKBACK_TO_SPEED, TUMBLE_THRESHOLD } from "./knockback.mjs";
@@ -3264,12 +3265,17 @@ const MOVE_HIT_FRAME_RADIUS = 30;
  * that move's *real* hit-frame windows right now. Real per-character
  * animation data, not a guess — confirmed against real replay data (e.g.
  * Jigglypuff's dair, whose hitFrames include a window at exactly frame
- * 11-12, matching a real unresolved hit at counter=11).
+ * 11-12, matching a real unresolved hit at counter=11). *(The counter since 14
+ * Nov 2026 windowCounter's: the script's own clock where src/scriptClock.mjs puts
+ * one on the post, a Mr. Game & Watch's 343 and a Mewtwo's 48, the
+ * actionStateCounter elsewhere; script-clock, OUTSTANDING.md 7a, "A looping
+ * script's windows read by its own clock -- built".)*
  */
 function isOnHitFrame(characterName, post) {
   const windows = getMoveHitFrameWindows(characterName, post.actionStateId);
+  const counter = windowCounter(post);
   return windows.some(({ totalFrames, start, end }) => {
-    const loopFrame = post.actionStateCounter % totalFrames;
+    const loopFrame = counter % totalFrames;
     return loopFrame >= start && loopFrame <= end;
   });
 }
@@ -4389,7 +4395,7 @@ function strikerHits(frames, frameNumber, playerIndices, characterByIndex, strik
     let boxes = moveId == null || moveId === 1 ? [] : (readerHitboxes(frames, stateFrame, striker, info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
     const windows = getMoveDamageWindows(info.name, state);
     if (windows?.totalFrames) {
-      const at = (hurt || clanked ? counterOneFrameOn(was) : now.actionStateCounter) % windows.totalFrames;
+      const at = (hurt || clanked ? counterOneFrameOn(was) : windowCounter(now)) % windows.totalFrames;
       const on = boxes.filter((box) => (box.windows ?? []).some((w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1)));
       if (on.length || outOnly) boxes = on;
     }
@@ -4466,8 +4472,10 @@ function windowDamage() {
 // they are frozen, and moves on as the freeze runs out -- 16 at hitlag 3, 2 and 1, then 17 at 0. A
 // Jigglypuff frozen on its forward aerial's frame 8 and hit on the next was still on frame 8, the 12's
 // window, where one frame on is the 7's.
+// The script's own clock where it is put on the post (windowCounter, src/scriptClock.mjs): every reader of this
+// places a hit window by it.
 function counterOneFrameOn(post) {
-  return post.actionStateCounter + (post.hitlagRemaining >= 2 ? 0 : 1);
+  return windowCounter(post) + (post.hitlagRemaining >= 2 ? 0 : 1);
 }
 
 // Given a victim's side (victimSideAtHit, below), only the windows whose hitbox can hit it (hitboxReaches): `out` is
@@ -4627,7 +4635,7 @@ function boxesReaching(boxes, side) {
 /** getMoveDamageRange, narrowed to the windows out on this post's frame of the move. */
 function moveDamageRangeOn(characterName, post) {
   const range = getMoveDamageRange(characterName, post.actionStateId);
-  const on = range ? damagesOutOn(characterName, post.actionStateId, post.actionStateCounter) : null;
+  const on = range ? damagesOutOn(characterName, post.actionStateId, windowCounter(post)) : null;
   if (!on) return range;
   // A charge move's ceiling lies above every window (chargedCeiling, in src/framedata.mjs), and stays.
   return { min: Math.min(...on.out), max: range.max > on.top ? range.max : Math.max(...on.out) };
@@ -4737,9 +4745,9 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
     if (reboundStaysSpent() && REBOUND_STATES.includes(now.actionStateId)) continue;
     // A new action can carry its own hitbox — Mario's dair spent on the
     // victim, then his landing hitting them on its first frame.
-    if (now.actionStateId !== hitWith.actionStateId || now.actionStateCounter < before.actionStateCounter) return false;
+    if (now.actionStateId !== hitWith.actionStateId || windowCounter(now) < windowCounter(before)) return false;
     const sameHitbox =
-      now.actionStateCounter === hitWith.actionStateCounter || (inSingle(hitWith.actionStateCounter) && inSingle(now.actionStateCounter));
+      windowCounter(now) === windowCounter(hitWith) || (inSingle(windowCounter(hitWith)) && inSingle(windowCounter(now)));
     if (!sameHitbox) return false;
   }
   return true;
@@ -5104,7 +5112,7 @@ function resolveViaPhantomHit(frames, frameNumber, victimIndex, playerIndices, c
     // f6368 fixed with it, and nothing changed by it alone. SDS_NO_PHANTOM_CLANK=1 turns it off.
     const otherWas = frames[start - 1]?.players[otherIdx]?.post;
     if (process.env.SDS_NO_PHANTOM_CLANK !== "1" && otherWas && REBOUND_STATES.includes(other.actionStateId) && !REBOUND_STATES.includes(otherWas.actionStateId)) {
-      const was = { ...otherWas, actionStateCounter: counterOneFrameOn(otherWas) };
+      const was = { ...otherWas, actionStateCounter: counterOneFrameOn(otherWas), scriptFrame: undefined };
       if (dist <= Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, was.actionStateId) ?? 0) && isOnHitFrame(info.name, was)) {
         const range = moveDamageRangeOn(info.name, was);
         if (!(range && (doubled < minimumDamage(range, false) || doubled > range.max * MOVE_DAMAGE_CEILING))) return true;
@@ -5322,7 +5330,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // on, is where it was.
     const clankedNow = !!before && REBOUND_STATES.includes(other.actionStateId) && !REBOUND_STATES.includes(before.actionStateId);
     if (before && (hitDamage(other, before) > 0 || clankedNow)) {
-      const projected = { actionStateId: before.actionStateId, actionStateCounter: before.actionStateCounter + 1 };
+      const projected = { actionStateId: before.actionStateId, actionStateCounter: windowCounter(before) + 1 };
       if (dist <= reach(projected.actionStateId) && isOnHitFrame(info.name, projected)) {
         const range = damage === null ? null : moveDamageRangeOn(info.name, { actionStateId: projected.actionStateId, actionStateCounter: counterOneFrameOn(before) });
         if (!range || moveCouldDeal(damage, range, heldByAnother, chargedMax(range, frames, frameNumber - 1, "players", otherIdx, info.name, projected.actionStateId), transfer)) {
@@ -5583,7 +5591,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
         // rule, and f1677, f1639 and f4551 from move timing to the contested signature, the same player each; nothing
         // anywhere turned wrong or open. SDS_NO_WINDOW_PROJECTED=1 turns it off.
         const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
-        const projectedOn = process.env.SDS_NO_WINDOW_PROJECTED !== "1" && !!post && !!info && !!was && hitDamage(post, was) > 0 && isOnHitFrame(info.name, { actionStateId: was.actionStateId, actionStateCounter: was.actionStateCounter + 1 });
+        const projectedOn = process.env.SDS_NO_WINDOW_PROJECTED !== "1" && !!post && !!info && !!was && hitDamage(post, was) > 0 && isOnHitFrame(info.name, { actionStateId: was.actionStateId, actionStateCounter: windowCounter(was) + 1 });
         return projectedOn || (!!post && !!info && isOnHitFrame(info.name, post)) || (!!nana && isOnHitFrame(FOLLOWER_NAME, nana) && freshHitlag(nana, frames[frameNumber - 1]?.followers?.[otherIdx]?.post));
       });
       if (onWindowNow.length === 1) live = onWindowNow;
@@ -6444,7 +6452,7 @@ const GRAB_ONLY_STATES = [0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xda]; // Catch, CatchPu
 function hitboxCouldBeOut(characterName, post, frames = null, frameNumber = null, idx = null) {
   if (!windowDamage() || !characterName || !getMoveDamageWindows(characterName, post.actionStateId)) return true;
   const made = frames ? readerWindows(frames, frameNumber, idx, characterName, post.actionStateId) : null;
-  return damagesOutOn(characterName, post.actionStateId, counterOneFrameOn(post), null, made) != null || damagesOutOn(characterName, post.actionStateId, post.actionStateCounter, null, made) != null;
+  return damagesOutOn(characterName, post.actionStateId, counterOneFrameOn(post), null, made) != null || damagesOutOn(characterName, post.actionStateId, windowCounter(post), null, made) != null;
 }
 function releaseDamageOnly(frames, frameNumber, victimIndex, playerIndices, throwerIdx, characterByIndex, group = "players") {
   const now = frames[frameNumber].players[victimIndex].post;
@@ -6968,7 +6976,7 @@ function hitboxOutOneFrameOn(characterName, was, wasBefore) {
 // did not. Read by phantomCandidateReads too.
 function counterOneFrameOnAtRate(was, wasBefore) {
   const step = wasBefore?.actionStateId === was.actionStateId && was.actionStateCounter > wasBefore.actionStateCounter ? was.actionStateCounter - wasBefore.actionStateCounter : 1;
-  return was.actionStateCounter + (was.hitlagRemaining >= 2 ? 0 : step);
+  return windowCounter(was) + (was.hitlagRemaining >= 2 ? 0 : step);
 }
 
 // Was a flyer's damage on this frame their own thrower's shots? Fox and Falco shoot the fighter
@@ -7645,7 +7653,7 @@ function resolveViaCaughtAndStruck(frames, frameNumber, victimIndex, playerIndic
     if (Math.hypot(a.positionX - now.positionX, a.positionY - now.positionY) > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0)) return false;
     const windows = getMoveDamageWindows(info.name, state);
     if (!windows?.totalFrames) return false;
-    const at = a.actionStateCounter % windows.totalFrames;
+    const at = windowCounter(a) % windows.totalFrames;
     // Each hitbox's damage in the windows out on the counter: a window's own where the script changes it.
     const outOn = (box) =>
       (box.windows ?? []).filter((w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1)).map((w) => (typeof w.damage === "number" ? w.damage : box.damage)).filter((d) => typeof d === "number");
@@ -10286,13 +10294,13 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       ? rearm.length > 0
       : intoTravel
         ? FIREFOX_CHARGE_TRAVEL[state].some((travelState) => isOnHitFrame(info.name, { actionStateId: travelState, actionStateCounter: 0 }))
-        : isOnHitFrame(info.name, stateFrame === frameNumber ? at : { actionStateId: state, actionStateCounter: pummelKnockedLoose ? counterOneFrameOn(at) : at.actionStateCounter + 1 });
+        : isOnHitFrame(info.name, stateFrame === frameNumber ? at : { actionStateId: state, actionStateCounter: pummelKnockedLoose ? counterOneFrameOn(at) : windowCounter(at) + 1 });
     if (requireHitFrame && (!freshHitlag(now, before) || !onHitFrame)) continue;
     const reach = Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0, tradeReach(frames, frameNumber, victimIndex, playerIndices, characterByIndex, group, other, was, otherIdx));
     if (Math.hypot(other.positionX - now.positionX, other.positionY - now.positionY) > reach) continue;
     // A throw's release figure left out before the throw lets go, under release-let-go (releaseLetGo, above).
     const releaseNotYet = releaseLetGo() && throwLetGo(frames, frameNumber, otherIdx, info.name, group) === false;
-    let damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at), side, !releaseNotYet, damageWindowsMadeFor(frames, stateFrame, otherIdx, info.name, state, group));
+    let damages = hitboxDamagesOn(info.name, state, stateFrame === frameNumber ? windowCounter(at) : counterOneFrameOn(at), side, !releaseNotYet, damageWindowsMadeFor(frames, stateFrame, otherIdx, info.name, state, group));
     if (rearm) damages = rearm;
     const travel = stateFrame === frameNumber - 1 ? firefoxTravelAfter(info.name, at) : null;
     if (travel) damages = [...damages, ...travel];
@@ -10326,7 +10334,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     // (climber-made, climberMadeFactors ~~above~~ *below, at windowMadeOn: the merge session's review of a718f39*):
     // every figure out is asked at it, as at the two above.
     if (!rearm && !travel) {
-      const counter = stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at);
+      const counter = stateFrame === frameNumber ? windowCounter(at) : counterOneFrameOn(at);
       for (const f of climberMadeFactors(staleMoves, frames, frameNumber, stateFrame, otherIdx, group, info.name, state, counter, side, playerIndices, characterByIndex, moveId)) if (!factors.includes(f)) factors.push(f);
     }
     // Two freezes short of one hit. A hit freezes the fighter who lands it and its victim alike, for the
@@ -10389,7 +10397,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     const fitWith = (a) => scales.some((scale) => damageFitsExactly(damage, damages, factors, scale, allowCharge && SMASH_MOVE_IDS.includes(moveId), a));
     if (fitWith(admits)) {
       fits.add(otherIdx);
-      noteFit(otherIdx, group, moveId, { state, counter: stateFrame === frameNumber ? at.actionStateCounter : counterOneFrameOn(at), stateFrame }, other, reach);
+      noteFit(otherIdx, group, moveId, { state, counter: stateFrame === frameNumber ? windowCounter(at) : counterOneFrameOn(at), stateFrame }, other, reach);
     }
     // A fit the freezes turned down says two hits landed, so no single fit of the frame's damage stands: the frame is
     // left to the rules after this one, the two-hit rules among them, as a tie leaves it (the review of 29 Oct 2026:
@@ -11159,7 +11167,9 @@ function tieFitSpent(frames, frameNumber, victimIndex, characterByIndex, j, by) 
   const hitWith = hitFrame === null ? null : frames[hitFrame].players[j]?.post;
   if (!hitWith || THROW_STATES.includes(hitWith.actionStateId)) return false;
   return by.every(({ swing }) => {
-    if (swing.state !== hitWith.actionStateId || swing.counter !== hitWith.actionStateCounter) return false;
+    // The swing's counter is noteFit's, the script's own clock where one is set (windowCounter, script-clock), so the
+    // earlier hit's is read the same way, as swingAlreadyHitVictim reads both; standing still is the animation's.
+    if (swing.state !== hitWith.actionStateId || swing.counter !== windowCounter(hitWith)) return false;
     for (let u = hitFrame + 1; u <= swing.stateFrame; u++) {
       const post = frames[u]?.players[j]?.post;
       if (!post || post.actionStateId !== hitWith.actionStateId || post.actionStateCounter !== hitWith.actionStateCounter) return false;
@@ -11481,7 +11491,7 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       if (far && (!soleHitboxTipOn() || k !== 0)) continue;
       const moveId = moveIdOf(info.name, past.actionStateId);
       if (moveId === null || moveId === 1) continue;
-      let damages = hitboxDamagesOn(info.name, past.actionStateId, past.actionStateCounter, side, true, damageWindowsMadeFor(frames, start - k, otherIdx, info.name, past.actionStateId));
+      let damages = hitboxDamagesOn(info.name, past.actionStateId, windowCounter(past), side, true, damageWindowsMadeFor(frames, start - k, otherIdx, info.name, past.actionStateId));
       if (!damages.length) continue;
       // A Jigglypuff's Rollout tipping at its computed figure (rollout-tip-figure; SDS_NO_ROLLOUT_TIP_FIGURE=1 turns it off).
       // The Rollout's hitbox damage is written as it rolls, (s32)(3 x (2 + |ground speed|)), at least 1, through
@@ -11708,7 +11718,7 @@ function phantomCandidateReads(frames, start, otherIdx, playerIndices) {
   const firstFrame = process.env.SDS_NO_PHANTOM_FIRST_FRAME !== "1";
   // Hurt, or put in a rebound state, on the freeze's first frame.
   const struck = (hurtRead || firstFrame) && !!other && !!was && (hitDamage(other, was) > 0.001 || (REBOUND_STATES.includes(other.actionStateId) && !REBOUND_STATES.includes(was.actionStateId)));
-  if (hurtRead && struck && !changedBeforeCollisions(frames, start, otherIdx, playerIndices)) reads.push({ k: 1, past: { ...was, actionStateCounter: counterOneFrameOnAtRate(was, frames[start - 2]?.players[otherIdx]?.post) } });
+  if (hurtRead && struck && !changedBeforeCollisions(frames, start, otherIdx, playerIndices)) reads.push({ k: 1, past: { ...was, scriptFrame: undefined, actionStateCounter: counterOneFrameOnAtRate(was, frames[start - 2]?.players[otherIdx]?.post) } });
   const last = firstFrame && (hurtRead || !struck) ? 0 : MOVE_TIMING_LOOKBACK;
   for (let k = 0; k <= last; k++) reads.push({ k, past: frames[start - k]?.players[otherIdx]?.post });
   return reads;
@@ -12910,12 +12920,12 @@ function windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counte
   const at = post(stateFrame);
   if (!at || at.actionStateId !== state || !(totalFrames > 0)) return null;
   const mod = (c) => (c ?? 0) % totalFrames;
-  if (stateFrame < frameNumber && mod(at.actionStateCounter) < window.start && mod(counter) >= window.start) return frameNumber;
+  if (stateFrame < frameNumber && mod(windowCounter(at)) < window.start && mod(counter) >= window.start) return frameNumber;
   for (let t = stateFrame; ; t--) {
     const p = post(t);
     const q = post(t - 1);
-    if (!q || q.actionStateId !== state || (q.actionStateCounter ?? 0) > (p.actionStateCounter ?? 0) + 0.5) return t;
-    if (mod(q.actionStateCounter) < window.start && mod(p.actionStateCounter) >= window.start) return t;
+    if (!q || q.actionStateId !== state || (windowCounter(q) ?? 0) > (windowCounter(p) ?? 0) + 0.5) return t;
+    if (mod(windowCounter(q)) < window.start && mod(windowCounter(p)) >= window.start) return t;
   }
 }
 // The made factors of a climber's windows out on the hit's frame and able to reach the victim's side, one for each
@@ -14438,7 +14448,7 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     if (process.env.SDS_NO_SPLIT_BOXES_ON_FRAME !== "1") {
       const windows = getMoveDamageWindows(info.name, state);
       if (windows?.totalFrames) {
-        const at = (fromBefore ? counterOneFrameOn(was) : now.actionStateCounter) % windows.totalFrames;
+        const at = (fromBefore ? counterOneFrameOn(was) : windowCounter(now)) % windows.totalFrames;
         const isOut = (w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1);
         const out = boxes.filter((box) => (box.windows ?? []).some(isOut));
         if (out.length) boxes = out;
@@ -15350,7 +15360,7 @@ function resolveViaLingeringSlot(frames, frameNumber, victimIndex, playerIndices
     if (!cNow || !cWas || !freshHitlag(cNow, cWas)) return false;
     const hurt = hitDamage(cNow, cWas) > 0.001;
     const stateAtHit = hurt ? cWas.actionStateId : cNow.actionStateId;
-    if (ownWindowNear(name, stateAtHit, hurt ? counterOneFrameOn(cWas) : cNow.actionStateCounter, readerWindows(frames, hurt ? frameNumber - 1 : frameNumber, c, name, stateAtHit))) return false;
+    if (ownWindowNear(name, stateAtHit, hurt ? counterOneFrameOn(cWas) : windowCounter(cNow), readerWindows(frames, hurt ? frameNumber - 1 : frameNumber, c, name, stateAtHit))) return false;
     if (slot.made?.state === stateAtHit && slot.made.frame >= Math.max(slot.start, stateBeganOn(frames, hurt ? frameNumber - 1 : frameNumber, c))) return false;
     if (Math.abs(slot.damage - dealt) > EXACT_DAMAGE_TOLERANCE) return false;
     const electric = slot.figure.element === "electric";

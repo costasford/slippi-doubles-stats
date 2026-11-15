@@ -315,6 +315,11 @@ export function extractHitboxes(data, { onCommand = null } = {}) {
   // frame 16,662. Its windows repeat, so the first several describe the move
   // and the rest are noise. Sheik's rapid jab, the longest real case, needs
   // six. The walk itself is not cut short, so the damages are untouched.
+  // *(Superseded in part, 14 Nov 2026: not a SetLoop -- subactions 296 and 297 of
+  // PlMt.dat loop by a goto back to their create, 301 and 302 going to them, and
+  // the 3,333 windows are MAX_STEPS cut over the goto's six-command cycle, about
+  // (20,000 - 4) / 6, five frames each; the script-clock review, wf_569a4136-c99,
+  // .cache/debug/gw343/verify/decomp/.)*
   const MAX_WINDOWS = 16;
   const runScript = (start, index) => {
     const order = [];

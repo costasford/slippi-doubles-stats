@@ -52,7 +52,9 @@ function walk(dir) {
   }
   return out;
 }
-// Which of a move's windows a frame counter falls in, as swingAlreadyHitVictim reads them.
+// Which of a move's windows a frame counter falls in, as swingAlreadyHitVictim reads them *(by the counter it is given:
+// the resolver reads the script's own clock since, 14 Nov 2026, for a Mr. Game & Watch's 343 and a Mewtwo's 48,
+// windowCounter, script-clock; this probe's callers pass the counter)*.
 function windowOf(windows, counter) {
   for (let i = 0; i < windows.length; i++) {
     const f = counter % windows[i].totalFrames;

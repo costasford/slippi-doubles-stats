@@ -559,6 +559,17 @@
 > a Kirby's checks on the wrap, and a Mr. Game & Watch's on a later pass's fourth check, never met; the record turning on
 > all 10 of a Kirby's ends at his loop's 19 and standing on the 5 at his earlier checks; it fires those 10, in three main
 > games, and moves no table, answer, KO or entry, neither end making a hitbox.*
+>
+> *And a looping script's windows by its own clock since (14 Nov 2026; 7a, "A looping script's windows read by its own
+> clock — built"): a Mr. Game & Watch's rapid jab, 343, runs its script in passes of 72 frames over his 12-frame
+> animation, and a Mewtwo's, 48, in passes of 51, his animation's own, each after the first a frame behind it, so the
+> counter, which the animation keeps, does not place the Game & Watch's windows, nor Mewtwo's after his first pass; the
+> script's own clock is put on their posts and every reader in `src/` placing a window by a counter reads it
+> (`SDS_NO_SCRIPT_CLOCK=1`). His 343's freezes in a window went from 3 of 9 to 9 of 9 and his hits from 3 of 8 to 8 of
+> 8; the harness on all three sets moved 5 answers, right to right, his five at main walk 1716 onto exact damage, and
+> the page's output not at all. A Mewtwo's Shadow Ball charge loops and a Kirby's copy, found by the same census of
+> every state, not built, queued, with the reading of their changes the review found (41 of 41 freezes placed); and the
+> 49 states whose windows disagree with their script in the first loop, queued.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -2002,24 +2013,24 @@ or the rules learn them.
    Worth measuring only with the windows' frame alignment checked, since 2e found some of the disc's
    script windows a frame off. *Checked, measured and shipped since: item 16. f3803 went right, by the
    launch rule, rather than open.*
-16. **The damage on the frame the move is on** (10 Oct 2026; 2e, "The damage on the frame the move is
-   on"). Every damage test reads the windows out on the attacker's counter, which line up with the
-   replays frame for frame (143,421 of 143,451 hits, no offset), and a frozen fighter's counter is held
-   where it stands. Twenty-three errors fixed or left open across the populations and five answers made
-   worse, each a hit that is not one full hit of the window out. Labelled **197,441 / 27, 57 open**,
-   flinchless **3,475 / 2, 8 open**, replays 1-600 92,244 / 13, the older replays 110 errors from 127.
-   Not understood is down to two: the Firefox frame-data gap (20260803T164917 f5647; *answered since, 2d, 15 Oct
-   2026*) and item 57's
-   steady-state signature (20260805T201522 f6051) — *since, the afterimage listed twice by a rollback copy;
-   answered (2d, 15 Oct 2026)*. Found beside it and not built: phantom halves landing
-   where the phantom rule does not look — mid-freeze (*read since: on their own freeze's count, a later freeze
-   in between; section 2, 20 Oct 2026*), and as a freeze begun by a real hit runs out (two of
-   the five); two halves of a window with a launch whose halving is not identified (20221223T163822
-   f6831, 20221213T224746 f9322; *identified since, 31 Oct 2026: a fighter caught and struck on one frame, 2e, "The
-   older replays' open hits, read — the other thirty-three shipped"*); the stale simulator a step off on twelve hits
-   whose window fits (Sheik's down smash, Fox's up smash); Sheik's chain window, which the animation length closes two
-   frames before its hits; and the hit-frame tests' own one-frame projection, which a frozen fighter's
-   counter does not follow.
+16. **The damage on the frame the move is on** (10 Oct 2026; 2e, "The damage on the frame the move is on"). Every damage
+   test reads the windows out on the attacker's counter, which line up with the replays frame for frame (143,421 of
+   143,451 hits, no offset) *(but not in two states, whose scripts run out of step with their animation's loops -- a Mr.
+   Game & Watch's 343, and a Mewtwo's 48 past its first pass; no hit of theirs in that population, the native records
+   crediting none: read through the script's own clock since, 14 Nov 2026, 7a, "A looping script's windows read by its
+   own clock — built")*, and a frozen fighter's counter is held where it stands. Twenty-three errors fixed or left open
+   across the populations and five answers made worse, each a hit that is not one full hit of the window out. Labelled
+   **197,441 / 27, 57 open**, flinchless **3,475 / 2, 8 open**, replays 1-600 92,244 / 13, the older replays 110 errors
+   from 127. Not understood is down to two: the Firefox frame-data gap (20260803T164917 f5647; *answered since, 2d, 15
+   Oct 2026*) and item 57's steady-state signature (20260805T201522 f6051) — *since, the afterimage listed twice by a
+   rollback copy; answered (2d, 15 Oct 2026)*. Found beside it and not built: phantom halves landing where the phantom
+   rule does not look — mid-freeze (*read since: on their own freeze's count, a later freeze in between; section 2, 20
+   Oct 2026*), and as a freeze begun by a real hit runs out (two of the five); two halves of a window with a launch
+   whose halving is not identified (20221223T163822 f6831, 20221213T224746 f9322; *identified since, 31 Oct 2026: a
+   fighter caught and struck on one frame, 2e, "The older replays' open hits, read — the other thirty-three shipped"*);
+   the stale simulator a step off on twelve hits whose window fits (Sheik's down smash, Fox's up smash); Sheik's chain
+   window, which the animation length closes two frames before its hits; and the hit-frame tests' own one-frame
+   projection, which a frozen fighter's counter does not follow.
 17. **The stale table's missing pushes** (11 Oct 2026; 2e, "Pushes the stale table did not see"). With a
    hit's hitbox known from the window out, its damage says what the stale factor was, and the rebuilt
    table was right on 98.87% of 86,953 hits. Its misses traced to seven things the game does and it did
@@ -7297,20 +7308,21 @@ frames 4-7 and 9 from 8 to 31. Read move-wide, a 10.68 beside one on frame 24 wa
 Super Jump Punch's by its 20, with only its 1 out on the frame (20260715T160319 f2267); and two Foxes'
 neutral aerials, one on its frame 6 and one on frame 31, tied on a 12 (20260729T160849 f4).
 
-**The windows line up with the replays' counter, frame for frame** (`scripts/probe-window-damage.mjs`,
-every scoreable replay, 10 Oct 2026). A hitbox that connects freezes its owner on that frame, so the
-counter they freeze on is the frame that hit (`scripts/audit-hit-windows.mjs`). Of the 143,451 labelled
-hits whose attacker froze alone on landing them, the victim not held, whose damage a hitbox of the move
-fits at one of the attacker's stale factors (a smash's anywhere up to its full charge), **143,421** are
-fitted by a window out on that counter — 99.98%, smashes 14,689 of 14,701 — with no offset. Of the
-thirty, seventeen have no window out on the counter: sixteen are Sheik's chain (349, 352), whose window
-the script leaves open and the animation length closes two frames before the hits land, and one a Falco
-forward throw. Thirteen have windows out, none of whose damages fits: twelve deal the window's own
-damage at a stale factor the simulator does not give (Sheik's down smash's 13 at 0.91, 0.84, 0.74; Fox's
-up smash's 18 at 0.96, 0.90, 0.89; a Pikachu down smash), which the whole move's set had fitted only as
-a weaker hitbox charged; one Jigglypuff forward aerial deals its 10 a frame past the window that carries
-it. The probe's first run read each fighter's character off the settings, and a Sheik turned Zelda had
-Zelda's forward and down smashes looked up in Sheik's windows, two and three frames off; read per frame
+**The windows line up with the replays' counter, frame for frame** (`scripts/probe-window-damage.mjs`, every scoreable
+replay, 10 Oct 2026). A hitbox that connects freezes its owner on that frame, so the counter they freeze on is the frame
+that hit (`scripts/audit-hit-windows.mjs`). Of the 143,451 labelled hits whose attacker froze alone on landing them, the
+victim not held, whose damage a hitbox of the move fits at one of the attacker's stale factors (a smash's anywhere up to
+its full charge), **143,421** are fitted by a window out on that counter — 99.98%, smashes 14,689 of 14,701 — with no
+offset. *(Not in two states, read since, 14 Nov 2026: a Mr. Game & Watch's 343 and a Mewtwo's 48 past its first pass,
+whose scripts run out of step with the animation's loops, none of their hits in this population; their windows read
+through the script's own clock, 7a, "A looping script's windows read by its own clock — built".)* Of the thirty,
+seventeen have no window out on the counter: sixteen are Sheik's chain (349, 352), whose window the script leaves open
+and the animation length closes two frames before the hits land, and one a Falco forward throw. Thirteen have windows
+out, none of whose damages fits: twelve deal the window's own damage at a stale factor the simulator does not give
+(Sheik's down smash's 13 at 0.91, 0.84, 0.74; Fox's up smash's 18 at 0.96, 0.90, 0.89; a Pikachu down smash), which the
+whole move's set had fitted only as a weaker hitbox charged; one Jigglypuff forward aerial deals its 10 a frame past the
+window that carries it. The probe's first run read each fighter's character off the settings, and a Sheik turned Zelda
+had Zelda's forward and down smashes looked up in Sheik's windows, two and three frames off; read per frame
 (`charactersOnFrame`), they line up.
 
 **Built** (`SDS_NO_WINDOW_DAMAGE=1` turns it off). `getMoveDamageWindows` (`src/framedata.mjs`) gives
@@ -25763,7 +25775,8 @@ corrections the build as committed carries.
   census. And, found beside by the review (`verify/skeptic-record-N6/gw-wrap-scan.txt`), a Mr. Game & Watch's 343's hit
   windows: his counter wraps by the animation, 11 to 0, while the hit lookups take the disc's seven windows over 62,
   which his counter never reaches past 11, so they hold 3 of his 9 fresh freezes in 343 on the frame -- no modulus of
-  the counter places them; the lookups not changed here (`src/framedata.mjs`, its note at `DISC_WINDOW_MOVES`, marked).
+  the counter places them; the lookups not changed here (`src/framedata.mjs`, its note at `DISC_WINDOW_MOVES`, marked)
+  *(built since, 14 Nov 2026: 7a, "A looping script's windows read by its own clock — built")*.
 - *Verified*: the workflow wf_41c0c0e4-537 on the worktree's code, `tree/` the same: a grader, a reader of the decomp, a
   code reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). No defect in
   the code: the grader re-derived every Kirby figure and the firing bound over the 47 Kirby and Mr. Game & Watch games
@@ -25786,6 +25799,168 @@ corrections the build as committed carries.
   corrections since, its code lines the same) -- blind to this change, no fixture holding a Kirby or a Mr. Game & Watch
   (`../gw-build/verify/skeptic-grader-1/fixture-chars.txt`): the census, the scan, the trace and the net are its own
   evidence.
+
+**A looping script's windows read by its own clock — built** (14 Nov 2026, the merge session's queue: "G&W's 343 windows
+as its own small item, and do it before the making-time read. It is a frame-data error the attribution rules read, not
+only the table", `QUEUE.txt`; found by the rapid-wrap review, 7a, "A rapid jab ended on its loop's wrap renews the
+instance — built", its "Not built"). Read, counted, built and netted in `.cache/debug/gw343/` (`tree/`, from 82a7a46);
+verified by the workflow wf_569a4136-c99 (`verify/`), whose corrections the build as committed carries.
+- *The reading*: the hit lookups (`getMoveHitFrameWindows`, `getMoveDamageWindows`, `getMoveHitboxes`) hold one run of a
+  state's script off the disc -- `scripts/extract-hitboxes.mjs` starts it a frame before the animation and stops at a
+  wait for the animation's loop -- and every reader places them by the counter wrapped by their `totalFrames`. A Mr.
+  Game & Watch's 343 (PlGw.dat subaction 50) repeats a nine-frame body seven times by relative waits, 63 frames, then
+  waits for the loop of his twelve-frame animation (command 8, `Command_08` in lb/lbcommand.c, whose wait
+  `ftAction_80073240` releases on the update the animation's frame falls under the rate) and goes to its start: a pass
+  of the script every 72 frames, six of the animation's loops, the first from his entry a frame early (its hitboxes at
+  counters 5, 2, 11, 8, 5, 2, 11) and each later one begun on a wrap (6, 3, 0, 9 ...) -- the rapid-wrap review's
+  simulator of `ftAction_80073240` and lb/lbcommand.c at doldecomp/melee 2f8eab8
+  (`../rapid-wrap/verify/decomp/sim-loop.mjs`), and his run at main walk 1716 f233-f339 (his 344 at f340), every
+  landing's freeze on the simulated frame. Its one later-pass landing, f326 (u 78, counter 6), is inside the window 5-7
+  under either offset, and the frame before tells them apart: read with no offset his box would be made at f325, where
+  the geometry reader (`scripts/lib/geometry.mjs`) puts two of its three hitboxes into the Pikachu's hurtboxes, she
+  unfrozen and hittable, and nothing landed; every hitbox made in a first pass that the reader put into an opponent's
+  hurtboxes landed on its frame, 19 of 19 over the main set (the review, `verify/skeptic-grader-G6/`). A window's end is
+  not tested by any landing. The counter wraps 11 to 0 meanwhile, so no modulus of it places his windows.
+- *Measured before* (`probe.mjs`, `probe-main.txt`, `probe-second.txt`; every four-player game with a Mr. Game & Watch,
+  32, 306 frames in his 343, 9 fresh freezes and 8 hits credited to his instance by the record, all 8 at main walk
+  1716): the lookups by the counter, out on 71 of the 306 frames, on 3 of the 9 freezes and 3 of the 8 hits; his seven
+  windows folded onto his twelve-frame animation, out on all 306, so on all 9 and 8 -- no reading at all; the script's
+  own clock, out on 113, on 9 of 9 and 8 of 8.
+- *The census* (`loop-census.mjs`, `loop-census.txt`; the merge session's step before the build): every fighter's every
+  state with hit windows and a loop length in the lookups, 1,012 of the 1,068 with windows (the 56 others wrap by
+  `NO_KNOWN_LOOP` and were run by the review's critic, `verify/critic/`), 130 of the 1,012 with no figatree read (angled
+  forward tilts and smashes, whose scripts end or are not there when run over the straight variant's figatree: the
+  review, `verify/skeptic-record-R8/nofig-run.txt`), each script run by the same simulator over a looping animation of
+  its figatree's length at rate 1 -- which changes no period, `ftAction_80073240` taking `frame_speed_mul` off the
+  script's timer as the animation advances by it -- and its windows by counter compared with the lookups'. A script that
+  cycles -- never reaches its end, or waits for the animation's loop -- and, led by relative waits that do not re-sync
+  at the wrap as the Async-led rapid jabs' do (a Fox's and a Captain Falcon's land on the same counters every loop),
+  falls out of step with the counter in the animation's later loops: a Mr. Game & Watch's 343, a period of its own, 72
+  against his 12 (and his common 48, a state he never enters: `fn_800D6AC4` sends him to his own 342); a Mewtwo's rapid
+  jab, the common 48, a 49-frame body inside his 51-frame animation, a pass a loop -- his animation's own period, the
+  script a frame behind the counter in every pass after the first, its first placed exactly (hitboxes at 5, 12 ... 47,
+  then 6, 13 ... 48); and a Mewtwo's Shadow Ball charge, 342, 343, 347 and 348, a hitbox every five frames by a goto
+  over an eight-frame animation, a period of its own, the lookups holding its first 77 frames (extract-hitboxes' sixteen
+  windows), and among the 56 a Kirby's copy of it, his 501, 502, 506 and 507 (PlKb.dat subactions 436, 437, 441 and
+  442), the same goto and the same sixteen windows (the critic). No other of the 882 read, nor of the 56. The census
+  marks a Marth's and a Roy's 342 and 346 (Shield Breaker's charge loops) and a Jigglypuff's 348, 349, 356 and 357
+  (Rollout's charge) as cycling too, but no script of theirs makes a hitbox in any loop, nor does code
+  (ftmarsspecialn.c, ftpurinspecialn.c at 2f8eab8): the lookups' windows for them are the vendored file's
+  (`src/data/framedata.json`'s hitFrames), not the extractor's, and have no period; a Marth's and a Roy's are read,
+  isOnHitFrame's test holding on 312 of 4,578 frames over 150 Marth and 16 Roy games with no fresh freeze or
+  record-credited hit on any, and a Jigglypuff's are not, her charge running at animation speed 0, her counter 0 on all
+  7,285 frames over 150 games (the review, `verify/skeptic-grader-G9/charge-probe.txt`). And 49 states disagree with the
+  lookups in the first loop -- 37 only on the animation's last frame, where the counter equals the windows'
+  `totalFrames` and wraps to 0, 3 there and elsewhere, 9 not there (a Captain Falcon's and a Ganondorf's 356, a Donkey
+  Kong's 382, a Mr. Game & Watch's 378 and 379, a Marth's and a Roy's 371, a Mewtwo's 346 and 350, a Peach's 370, a
+  Zelda's 348, a Pichu's 257); 47 of the 49 with `totalFrames` the figatree's frames less one (the review,
+  `verify/skeptic-record-R7/`) -- and 8 more among the 56 (a Luigi's 351 and 352, a Ness's 343, a Jigglypuff's 362, a
+  Sheik's 350, 351, 353 and 354), most of them windows written by hand rather than read off a script; queued
+  (`QUEUE.txt`). The aerials' landings, 70-74, ten with windows, every script ending, set aside by their state ids: each
+  plays its 30-frame animation at the landing lag's rate, an L-cancel's faster (`ftCo_LandingAir_EnterWithLag`,
+  ftCo_LandingAir.c at 2f8eab8; the replays' landing counters step by exactly 30.1 over the lag), and their lookups are
+  SSBWiki's game-frame windows, so read at their real rates the lookups by the counter differ from the script on 10 game
+  frames of 20 landings, one hit met, main walk 2702 f5586, a Kirby's 74, answered right by move timing (the review,
+  `verify/skeptic-record-R8/`); not this build's, queued.
+- *Built*: script-clock (`SDS_NO_SCRIPT_CLOCK=1` turns it off), in `src/scriptClock.mjs`: for a Mr. Game & Watch's 343
+  (a pass of 72) and a Mewtwo's 48 (a pass of 51), `attachScriptClock` puts on each post `scriptFrame`, the frames since
+  the state was entered that the animation advanced, in the lookups' terms -- its frame within the pass, the first
+  pass's as it is and a later one's less one, and -1, no window, past the lookups' run or before a later pass's first
+  frame -- after clearing it from every post (a cache entry written with an older clock keeps none), attached where the
+  frame cache (`scripts/lib/frame-cache.mjs`, both paths) and `computeDoublesStats` attach the crouch and the breakouts;
+  and `windowCounter(post)`, the clock where one is set and the counter elsewhere, read by every reader in `src/` that
+  places a window by a counter: in `src/resolveAttacker.mjs` `isOnHitFrame`, `counterOneFrameOn` and
+  `counterOneFrameOnAtRate` (the counter's step still the animation's), `strikerHits`, `moveDamageRangeOn`, the
+  spent-swing test (`swingAlreadyHitVictim`), the phantom rule's clank read, move timing's two projected reads,
+  `hitboxCouldBeOut`, the caught-and-struck fits, exact damage's fighter path and its spent tie (`tieFitSpent`, the
+  earlier hit's counter read through `windowCounter` as the fit's is), `phantomExactFits` and `phantomCandidateReads` (a
+  copy of a post with its counter set clears its clock), `windowMadeOn`, the two-source split and the lingering slot's
+  own-window test; in `src/staleMoves.mjs` `boxOutAt`, `twoHitBeside`'s window, the melee shot's figure
+  (`meleeFigureFits`) and `noRoomFor`; and `scripts/probe-stale-misses.mjs`'s window, the instance harness's open-hit
+  label (`scripts/validate-instance-truth.mjs`'s `onAHitFrame`), which no answer reads, and
+  `scripts/probe-labelled-errors.mjs`'s copy of `isOnHitFrame`. Untouched, the states the clock never reaches: the
+  pummels', throws', a Falcon's dive's, Nana's, the entry-carried runs', the shots' and the zero-damage boxes' sites,
+  and Link's down aerial's re-arm (its frame-before counter now `counterOneFrameOn`'s, which no Link post carries a
+  clock for). Not routed, read by no harness: the diagnostic scripts' own copies of the test, which read the counter in
+  these two states -- `census-residue.mjs`'s `onHitFrame`, `audit-held-labels.mjs`, `probe-held-hits.mjs`,
+  `probe-held-mechanisms.mjs`, `probe-release-hit.mjs`, `audit-hit-windows.mjs`, `compare-hit-windows.mjs`,
+  `check-exchange-mechanisms.mjs`, `probe-window-damage.mjs` (the probe behind 2e's "The windows line up with the
+  replays' counter, frame for frame") and `probe-swing-rehits.mjs`'s `windowOf` (its comment marked). The stale table's
+  `advanceSims` keeps the animation's counter, its restarts and rapid-wrap's test reading it, as the game's pair runs on
+  the animation's wrap (`ftCo_Attack100Loop_Anim`, `ftCo_800D6C60`; the review's critic). With the switch set, nothing
+  is attached and every routed site reads the counter as before; the review ran HEAD's src against the build's with it
+  set over all 56 four-player games with a Mr. Game & Watch or a Mewtwo, 10,278 hurt frames, every answer the same
+  (`verify/code/`). A reader's projection one frame on adds a step to the clock (-1 reads 0, a pass's last frame its
+  total), harmless here, no window of either state opening before 5 (the header of `src/scriptClock.mjs`); the
+  harnesses' `--no-cache` path attaches nothing, as it attaches none of the other fields. Attaching costs about 3 ms a
+  game (the review).
+- *Measured after* (`probe2.mjs`, the build's own clock; `probe2-main.txt` written by a first draft that clocked a
+  Mewtwo's charge loops too, its 343 and 48 rows the same as the build's, re-run by the review, `verify/record/`;
+  `probe2-second.txt`): a Mr. Game & Watch's 343 out on 113 of 306 frames, on 9 of 9 freezes and 8 of 8 hits, where the
+  lookups by the counter had 3 and 3; a Mewtwo's 48, over every four-player game with a Mewtwo, out on 67 of 334 frames
+  either way, on 13 of 13 freezes and 9 of 9 hits either way -- his clock and his counter differ on 38 of his 334
+  frames, all in later passes, the windows out by them on 10, and no freeze or hit falls on one (the review,
+  `verify/record/`).
+- *Netted*: the full harness, the switch set against unset, over each set whole (`run-measure.sh`, `run-measure.log`;
+  each arm in `.cache/sc-{off,on}-{main,new,rec}/` and every answer in `ans/`; `diff-*.txt`, `net-*.txt`): the main
+  set's 208,513 answers and the second set's 53,157 the same, every one; the older replays against their sidecars
+  (`--records`), 668,310 answers, 5 moved, every one right to right with the same player -- the Mr. Game & Watch's 343
+  at main walk 1716 f250, f261, f272, f294 and f305, the five of his eight hits the counter had placed outside every
+  window, from move timing (3) and the projectile rule (2) onto exact damage; no answer wrong, open or with no player,
+  before or after, in any set. The record credits no hit to either state in the main or the second set: all 17 it
+  credits to them are sidecar hits, scored by the `--records` arm alone -- his 8 at walk 1716, and a Mewtwo's 9, 2 at
+  walk 1641 and 7 at walk 4391 (`verify/skeptic-grader-G5/carrier-census.txt`) -- so the native arms' unchanged answers
+  say only that no hit credited to another moved. The stale table traced over every four-player game with a Mr. Game &
+  Watch or a Mewtwo, 45 main and 11 second-set (`trace-sc.mjs`, `tr/`, the switch set against unset on fresh frames): no
+  queue and no booking differing. Walk 1716 re-scored (`net-SC/`, `run-fam.sh`): the same five against `lastHitBy` too,
+  its 4 hits off the gate unchanged; its 14 KOs and 146 punish and 146 combo entries unchanged. And the page's own
+  output, `computeDoublesStats` as `cli.mjs` calls it on the raw replay, over all 56 games, switch set against unset:
+  680 KOs, 4,210 punishes, 5,515 combos, their 17,164 move entries and 97 flinchless hits, 0 of 245,401 values differing
+  -- the five moved hits answered on the page by the raw `lastHitBy`, ahead of every rule, either way (the review's
+  critic, `verify/critic/page-diff.txt`). The review's fixes since (`tieFitSpent`'s comparison, the attach's clearing)
+  re-run on the three on arms: every answer the same as the first on arms', 208,513, 53,157 and 668,310 (`run-reon.sh`,
+  `run-reon.log`, `diff-reon-*.txt`).
+- *Not built*: a Mewtwo's Shadow Ball charge loops, and a Kirby's copy. Each change between a Mewtwo's four -- the
+  ground and the air (`ftCommon_GroundToAirStateChange` and its like, ftCommon/inlines.h, `ftCommon_GroundAirColl_MF |
+  Ft_MF_KeepSfx`) and the full charge (`ftMt_SpecialNLoop_Anim`'s and `ftMt_SpecialAirNLoop_Anim`'s
+  `Fighter_ChangeMotionState` with `FTMEWTWO_SPECIALN_ACTION_FLAG`, ftmewtwospecialn.c), all with `Ft_MF_UpdateCmd` and
+  none with `Ft_MF_SkipHit` -- enters the next at the animation's frame c0 (`anim_start` = `cur_anim_frame`). Read off
+  doldecomp/melee 2f8eab8 by the review (ft/fighter.c 955-957 and its `anim_start` branch, ft/ftcoll.c 2593-2601,
+  ft/ftaction.c's `ftAction_8007349C`): it clears every hitbox (`ftColl_8007AFF8`), sets the new script's timer to -c0
+  and catches it up through `ftAction_8007349C`, which runs only the commands under 10 (the waits and gotos) while the
+  timer is at or under 0 and steps over the rest by their lengths, hitbox creates among them; `ftAction_80073354`, the
+  branch for an `anim_start` without `Ft_MF_UpdateCmd`, is taken by none of these changes. So the new script stands
+  where a fresh run stands at frame c0, s = c0 + u, read past the lookups' 77 by the goto's period of 5, and no window
+  whose create falls at or before c0 is made; an entry from 341 or 346 is `Ft_MF_None` at 0, a fresh run. c0 is the
+  post's counter on the change frame on all 96 changes over the main set's 23 four-player Mewtwo games, and that reading
+  places 41 of his 41 fresh freezes and 30 of the 30 hits the record credits to his instance in the four, where a clock
+  from each entry placed 25 (the first draft's, `probe2-main.txt`), the counter 31, a phase a frame earlier 21 and the
+  script running on unbroken 30; a phase a frame later places 41 and 30 too, and so does keeping a hitbox across the
+  change, so the data pins the phase to c0 + u or a frame later, and the clear rests on the decomp alone
+  (`verify/skeptic-decomp-D6/`, `verify/decomp/probe-shadow-main.txt`). A hypothesis checked against data, not built;
+  queued (the merge session: its transitions' runners and `Ft_MF_UpdateCmd` read first). And, queued beside the 49
+  first-loop disagreements, the vendored windows on a Marth's and a Roy's Shield Breaker loops and a Jigglypuff's
+  Rollout charge, which no script makes.
+- *Verified*: the workflow wf_569a4136-c99 on the worktree's code, `tree/` the same: a grader, a reader of the decomp, a
+  code reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). The grader
+  re-derived every figure with scripts and a clock of its own, the same; the decomp reader re-read the reading and ran a
+  script runner of its own, `scriptFrameAt` matching it on u 0 to 300 for both states, both entered only from their
+  Start at frame 0, on all 17 entries; the code reviewer found the switch giving back HEAD's answers on every hurt frame
+  of the 56 games; the critic found no counter read outside the two routed files reaching a clocked state, and the
+  page's output unmoved. Defects found and taken: `tieFitSpent` comparing the clock-based swing counter with the raw one
+  (latent, no game reaching it: the code reviewer's logging copy found no such comparison in the 56 games); the Shadow
+  Ball's change runner misread as running the script only to its first wait, here and in the code; and the census's
+  scope, 1,012 of the 1,068 states with windows, a Kirby's copied charge loops among the 56 it skipped. Their other
+  points taken: Mewtwo's 48 a phase, not a period; the counts of the 49; the census's scope and the landings' rate; the
+  probe's draft file; the routed copies in the harness and the labelled-error probe, and the copies left; the clearing
+  attach; the projection's limit; the older passages marked -- `isOnHitFrame`'s docblock, the extractor's SetLoop, the
+  11-frame animation, item 16 of "The path to 100%" and 2e's "The damage on the frame the move is on — shipped",
+  CLAUDE.md's damage row.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture (`gates-final.txt`, `web-gate-final.log`, run on the final files) -- all blind to this change,
+  no fixture holding a Mr. Game & Watch or a Mewtwo (`verify/critic/fixture-chars.txt`), and the stale probe reading
+  native records only, which credit no hit to either state: the census, the probes, the nets, the trace and the page's
+  output are its own evidence.
 
 ## 8. What the sources say that this project does not yet use
 
