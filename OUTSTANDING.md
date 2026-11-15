@@ -552,6 +552,13 @@
 > between took its slot -- not as the tipper's state when it lands (`SDS_NO_MELEE_ITEM_HALF=1`); it fires once,
 > second-set walk 320 f6289, a gone laser's half booked right with nothing pushed, and no answer, KO or entry moved. The
 > phantom branch's item halves read, its test clean over its halves by the clock, a candidate to build.*
+>
+> *And a rapid jab's end on its loop's wrap since (14 Nov 2026; 7a, "A rapid jab ended on its loop's wrap renews the
+> instance — built"): a rapid jab's loop runs the renewing pair on the frame its animation wraps and can enter its end in
+> the same call, so an end entered on a wrap's frame is a new instance (`SDS_NO_RAPID_WRAP=1`); of the loop scripts only
+> a Kirby's checks on the wrap, and a Mr. Game & Watch's on a later pass's fourth check, never met; the record turning on
+> all 10 of a Kirby's ends at his loop's 19 and standing on the 5 at his earlier checks; it fires those 10, in three main
+> games, and moves no table, answer, KO or entry, neither end making a hitbox.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -24513,11 +24520,12 @@ the workflow wf_a11bb9c4-6ad (`verify/grade/`, `verify/review/`).
   alone, since 14 Nov 2026: across states at an animation's end and on a Rollout's and an Egg Roll's turn it renews on a
   same-move change too; 7a, "A renewal across states at an animation's end — built", its follow-up, "The cross-anim-end
   follow-up: the siblings, a Peach's forward smash and the review's points — built", and "A Rollout's and an Egg Roll's
-  turn renew the instance — built")* so a move's last state ending into Wait or Fall and one of its states entered on
-  the same frame keeps one instance where `ft_800890D0` made two: 15 such frames over the second set's 297 games by the
-  Yoshi skeptic's scan -- a Sheik's 344 to 341 three times, a Ganondorf's 356 to 354 twice, a Donkey Kong's 383 to 384
-  twice, a Captain Falcon's 350 to 349 and 356 to 354, a Fox's 343 to 341, 363 to 360 and 368 to 365, a Link's and a
-  Young Link's 350 to 351, a Marth's 360 to 358 -- the path inferred, the record's turn its proxy
+  turn renew the instance — built")* *(and on a rapid jab's end entered on its loop's wrap, since: 7a, "A rapid jab
+  ended on its loop's wrap renews the instance — built")* so a move's last state ending into Wait or Fall and one of its
+  states entered on the same frame keeps one instance where `ft_800890D0` made two: 15 such frames over the second set's
+  297 games by the Yoshi skeptic's scan -- a Sheik's 344 to 341 three times, a Ganondorf's 356 to 354 twice, a Donkey
+  Kong's 383 to 384 twice, a Captain Falcon's 350 to 349 and 356 to 354, a Fox's 343 to 341, 363 to 360 and 368 to 365,
+  a Link's and a Young Link's 350 to 351, a Marth's 360 to 358 -- the path inferred, the record's turn its proxy
   (`skeptic-yoshi/cross.mjs`, `cross-second.txt`) -- and over every native-record game, 1,500, the sweep counted 48 such
   transitions from the state's length with the record turning (a Sheik's 344 to 341 nine times, a Fox's or Falco's 368
   to 365 fourteen, a Falcon's or Ganondorf's 356 to 354 eleven, among them; `w1c1/sweep/cross-main.txt`, 35 over the
@@ -25015,8 +25023,9 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   which `breathInstance` already renews on the frame the record turns (the skeptic, `skeptic/bowser-flame.txt`, the 15
   native changes); a Kirby's 48 to 49 (10 turns, 49 with no hitbox; not read) *(read since, 14 Nov 2026, not built:
   `Attack100Loop_Anim` runs the `ft_80089824` and `ft_800892A0` pair at its wrap and can enter Attack100End in the same
-  call, ftCo_Attack100.c; 7a, "A Rollout's and an Egg Roll's turn renew the instance — built", its "Not built")*; and
-  658 Zelda-Sheik transforms, the record turning on all, their states with no windows.
+  call, ftCo_Attack100.c; 7a, "A Rollout's and an Egg Roll's turn renew the instance — built", its "Not built")* *(built
+  since, 14 Nov 2026: 7a, "A rapid jab ended on its loop's wrap renews the instance — built")*; and 658 Zelda-Sheik
+  transforms, the record turning on all, their states with no windows.
 - *What it costs, measured in scratch* (`read/tree/`, a switch, cross-anim-end, renewing on a same-move change where X
   is a listed family-A state or a common tilt or smash, `CROSS_ANIM_ENDS` and `CROSS_COMMON`, and its last counter
   reached its windows' total or its animation length): it fires on 375 changes, the record turning on all 375 *(built
@@ -25232,7 +25241,8 @@ wf_7055a89e-1bc (`verify/`).
   standing on 358 into 363 twice and 358 into 362 never seen; Kirby's copied Rollout, the same pair in his own states;
   and *(met, and open)* the rapid jab, whose `Attack100Loop_Anim` runs the pair at its wrap and can enter Attack100End
   in the same call (ftCo_Attack100.c), the read's Kirby's 48 into 49, the record turning on all 10 -- a pair the code
-  and the census show and the table does not renew, open.
+  and the census show and the table does not renew, open *(built since, 14 Nov 2026: 7a, "A rapid jab ended on its
+  loop's wrap renews the instance — built")*.
 - *Verified*: the workflow wf_7055a89e-1bc, a grader and an adversarial reviewer, on `tree/`. The grader
   (`verify/grader/`), holds with corrections: every firing re-derived off the posts over the 4,510 games, the record
   turning on all 1,334 trusted and standing on none, every other same-move change out of 351 or 358 and into 350, 362 or
@@ -25241,10 +25251,10 @@ wf_7055a89e-1bc (`verify/`).
   sites re-read. The reviewer (`verify/adversarial/`), holds with corrections: the reading confirmed at 2f8eab8, the
   code and its place beside renewsAcross sound. Their points taken: the read's "keyed on Y" marked superseded, keyed on
   Y alone renewing 2,991 where the record stands; 351 into 362 through a hidden 350 filed as inferred; the latent pairs,
-  the Jigglypuff's 351 into 358 and the Yoshi's 358 into 362 and 363, and the rapid jab's wrap, recorded as not built;
-  the Donkey Kong's 383 named as cross-anim-end's; the trusted-frame counts and the grade filled in; and
-  cross-anim-end's own note corrected in the same commit for its Donkey Kong's 383 and the 1,652 Dancing Blade swings
-  short of their length.
+  the Jigglypuff's 351 into 358 and the Yoshi's 358 into 362 and 363, and the rapid jab's wrap, recorded as not built
+  *(the wrap built since, 14 Nov 2026: rapid-wrap)*; the Donkey Kong's 383 named as cross-anim-end's; the trusted-frame
+  counts and the grade filled in; and cross-anim-end's own note corrected in the same commit for its Donkey Kong's 383
+  and the 1,652 Dancing Blade swings short of their length.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
@@ -25290,8 +25300,11 @@ which added a Pichu's 346, 362 and 366.
   one -- 47, in `CROSS_LENGTHS`. That relation holds ~~wherever both are known~~ on the states checked *(not wherever
   both are known, read since, 14 Nov 2026: of the 882 states with hit windows and a figatree read, 28 have their
   windows' `totalFrames` other than the frames less one, a Mr. Game & Watch's up tilt among them, and of the 1,155 with
-  a slippi-js animation length and a figatree, 6, none in a list the table reads a length from; 7a, "Mr. Game & Watch's
-  tilts restarted as the game restarts them — built", its sweep, `../gw-build/sweep-lengths.txt` and
+  a slippi-js animation length and a figatree, 6, none in a list the table reads a length from *(a Mr. Game & Watch's
+  343, one of the 28, in one since, 14 Nov 2026 -- `RAPID_WRAP_LENGTHS`, at its figatree's frames less one, 11, not its
+  windows' 62; and his own 48, another of the 28, in `RAPID_WRAPS`' common pair at its windows' 62, a state he never
+  enters: 7a, "A rapid jab ended on its loop's wrap renews the instance — built")*; 7a, "Mr. Game & Watch's tilts
+  restarted as the game restarts them — built", its sweep, `../gw-build/sweep-lengths.txt` and
   `../gw-build/verify/skeptic-record-2/full-sweep.txt`)*: the switch's length is the figatree's frames less one on all
   209 states checked -- the listed, their characters' forward tilts and smashes, and a Ganondorf's unlisted 358 and 360,
   whose fractional counters pass it -- and slippi-js's animation length is on all 206 that have one (`figlen.mjs`,
@@ -25344,8 +25357,9 @@ which added a Pichu's 346, 362 and 366.
   read's seventh re-grade cited to `result.json.txt` and `needles-1008.mjs`; X2's account of what the list is, in both
   sections; X3's Peach's forward smash in the read's census and here. And turn-renewal's review: family B marked built
   at both its unbuilt sites; its "none met" limited, the rapid jab marked met and open; the read's Kirby's 48 into 49
-  marked read since, not built; the read's "through a hidden 350" marked inferred and its "End states" the End and
-  Landing states; CLAUDE.md's 362 struck to SpecialNHit, entered as her hit lands.
+  marked read since, not built *(built since, 14 Nov 2026: rapid-wrap)*; the read's "through a hidden 350" marked
+  inferred and its "End states" the End and Landing states; CLAUDE.md's 362 struck to SpecialNHit, entered as her hit
+  lands.
 - *Verified*: the workflow wf_c4c8e808-bc7 on `tree/` (code the worktree's): a grader, three readers of the decomp by
   character group (Samus; Pikachu and Pichu; Mr. Game & Watch and Peach), a code reviewer and a record auditor, each
   finding put to a skeptic, and a completeness critic (`verify/`). No defect in the code; the grader re-derived every
@@ -25493,8 +25507,10 @@ read — not built", its "Read beside it, not built"). Built, counted, traced an
   347, 348) and his rapid jab (48, 343); the aerials' landings (70-74, ten), their windows the aerial's landing lag over
   a 30-frame figatree; eight specials (a Captain Falcon's and a Ganondorf's 359, a Donkey Kong's 382, a Fox's and a
   Falco's 355 and 356, an Ice Climbers' 345); a Peach's parasol fall (370); and a Mario's two getup attacks (187, 195)
-  -- none of which the restart census shows the table getting wrong, and none in a list the table reads a length from;
-  of the 1,155 states with a slippi-js animation length and a figatree, 6 differ.
+  -- none of which the restart census shows the table getting wrong, and none in a list the table reads a length from
+  *(his 343 in one since, 14 Nov 2026 -- `RAPID_WRAP_LENGTHS`, at its figatree's frames less one, 11, not its windows'
+  62; and his own 48 in `RAPID_WRAPS`' common pair at its windows' 62, a state he never enters: rapid-wrap)*; of the
+  1,155 states with a slippi-js animation length and a figatree, 6 differ.
 - *Built*: gw-down-tilt (`SDS_NO_GW_DOWN_TILT=1` turns it off), a Mr. Game & Watch's move 9 left out of
   `RENEWING_COMMON_MOVES` in `renewsOnRestart`, so its length test reads his down tilt; and gw-up-tilt
   (`SDS_NO_GW_UP_TILT=1`), `GW_RESTART_LENGTHS`, his 56 at 29, which `renewsOnRestart` puts in place of its windows'
@@ -25649,6 +25665,127 @@ traced and netted in `.cache/debug/item-half/` (`tree/`, from 0cc0b72); verified
   check on every fixture (`gates-final.txt`, `web-gate-final.log`, run on the final file, its staleMoves.mjs sha1
   effc1a622235 -- the corrected code of 659a840f8c42, the second review's comment marks added since) -- blind to this
   change: its one firing is in the second set, in no fixture; the census, the trace and the net are its own evidence.
+
+**A rapid jab ended on its loop's wrap renews the instance — built** (14 Nov 2026, the merge session's queue, its first
+item after melee-item-half: "the rapid jab's Attack100Loop wrap (read)", its message merging 2ee91bb, kept in
+`QUEUE.txt`; the cross-state read's Kirby's 48 into 49, the record turning on all 10, left open at turn-renewal's "Not
+built" -- 7a, "A Rollout's and an Egg Roll's turn renew the instance — built"). Read, counted, built, traced and netted
+in `.cache/debug/rapid-wrap/` (`tree/`, from 69efd84); verified by the workflow wf_41c0c0e4-537 (`verify/`), whose
+corrections the build as committed carries.
+- *The reading* (doldecomp/melee 2f8eab8, in code): `ftCo_Attack100Loop_Anim` (ft/kinds/ftCommon/ftCo_Attack100.c), the
+  common 48's, runs `ft_800892A0` and `ft_80089824` where its animation's frame stands in `[0, frame_speed_mul)` -- the
+  frame it wraps: `Fighter_procAnim` (ft/fighter.c) runs `ftAnim_8006EBA4`, the animation's advance and then its script
+  (`ftAction_80073240`), before `anim_cb` -- and sets `attack100.x0`; then, where the script set `throw_flags_b3` on the
+  frame (command 20, index 0) and, `x0` set, A was neither pressed nor released since (`x4`, set by the loop's IASA,
+  `ftCo_Attack100Loop_IASA`, on a frame A is pressed or released; cleared at the Start's entry, `ftCo_800D6B00`, and at
+  a check that does not end the jab, unless `ftpickupitem_80094790` picks up an item there; already false where a check
+  ends it), enters Attack100End (49) in the same call. A Mr. Game & Watch's 343 runs the same through `ftCo_800D6C60`,
+  its callback `ftGw_Attack100End_Enter` into his 344 (ftgamewatchattack100.c). The change into the end renews nothing
+  itself (one move, `ft_800890D0`), so an end entered on a wrap's frame is a new instance and one entered at any other
+  check is not. The entry into the loop runs no pair (`ftCo_Attack100Start_Anim`, `ftGw_Attack100Loop_Enter`), and `x0`
+  stands false until the first wrap, so the first pass's checks before it end nothing.
+- *The scripts* (off the disc, each fighter's subaction 50, Attack100Loop, by a scratch copy of
+  `scripts/dump-subaction.mjs` printing commands 3, 4 and 8 -- `dump-op8.mjs`, `loop-scripts-op8.txt`, each script
+  printed several times over, loops not expanded; command 8 `SetTimerAnimation`, `Command_08` in lb/lbcommand.c, sets
+  the script's timer to `F32_MAX`, and `ftAction_80073240` (ft/ftaction.c) runs nothing more until an update whose
+  `frame_count`, the animation's frame plus `x898_unk`, falls under `frame_speed_mul`, its loop -- `x898_unk` 0 from the
+  state's entry and growing at a wrap only where the animation's `x594_b2` is set, which these loops' recurring checks
+  show it is not, inferred from the replays): a Kirby's sets its checks at 7 and 15 and its last after the wait for the
+  loop, so on the wrap's own frame; a Fox's, a Falco's, a Link's and a Young Link's at 4, 11, 18, 25 and 32, a Captain
+  Falcon's at 6, 14, 22, 30 and 37, a Sheik's by a loop at 4, 10, 16, 22, 28 and 34, every one before its wait; a
+  Mewtwo's seven repeats of a seven-frame body by relative waits, 49 frames inside its 51-frame animation, before its
+  wait; and a Mr. Game & Watch's seven repeats of a nine-frame body by relative waits, 63 frames, before its wait, over
+  a twelve-frame animation, the script's first pass a frame early from his entry (its landings' freezes at 5, 2, 11, 8
+  ...) and each later pass begun on a wrap by its wait (at 6, 3, 0, 9 ...), so a later pass's fourth check, its 36th
+  frame, falls on a wrap -- read so off his long run at main walk 1716 f233-f340 (`gw-run.mjs`), its second pass's
+  second check, at 6, its end from last counter 5. The looped scripts' frames, a Sheik's, a Mewtwo's and a Mr. Game &
+  Watch's, were worked out from the dump's SET-LOOP counts and the bodies' waits, and checked since by the review's
+  reader, which runs the loops as `Command_03` and `Command_04` do (`verify/skeptic-record-N9/`) and by its decomp
+  reader's own simulation of `ftAction_80073240` (`verify/decomp/`); the census bears them out, each end's last counter
+  one frame before a check -- a Sheik's 326 at 3, 9, 15, 21, 27 and 33, a Mewtwo's 3 at 6 and 20
+  (`../cross-renewal/read/census.txt`). Neither end makes a hitbox (PlKb.dat and PlGw.dat subaction 51; their windows
+  none) or keeps the loop's (both entered with `Ft_MF_None`), so no hitbox lands under the renewed instance. A tip's
+  half from the loop's last pass could: `ftColl_8007BE3C`, run from the victim's `Fighter_procCollResolve` as her freeze
+  counts out, pushes the tipper's `x206C` as it stands then, after his Anim has renewed it -- inferred from the code,
+  not met -- as the table's phantom branch pushes it at his live instance (phantom-push-live-move). None met: over the
+  49 wraps of a Kirby's 48 in the record games (39 within it, 10 into 49), nobody was hurt credited to him on the wrap's
+  frame or in 49 (`verify/skeptic-grader-N2/wrap-half.mjs`); and every end met, a Kirby's 15 and a Mr. Game & Watch's 7,
+  left into a move-1 state -- Wait, a damage state, GuardOn, Squat or WalkSlow -- which renews anyway
+  (`verify/critic/after-end-*.txt`), so the key the build mints reaches no further than its end.
+- *Measured* (`runs.mjs`, every run of a rapid jab's loop over the four-player games of both sets with a Kirby, a Mr.
+  Game & Watch, a Link, a Young Link or a Mewtwo and a record, 186, native or a sidecar grafted; `tally.cjs`,
+  `tally-small.txt`, `runs-kirby-gw.txt`): a Kirby's 18 runs, his 39 wraps of 48, 19 to 0, the record turning on all;
+  his 15 ends into 49, the 10 at 19, a wrap's, the record turning on all 10, and the 5 at 6 and 14, checks before the
+  wrap, standing on all 5, the first pass's wrap ending it as any other (main walk 2264, the run entered at f400 and
+  ended at f422 on its first wrap); a Mr. Game & Watch's 9 runs, 20 wraps of 343, 11 to 0, all turning (13 at main walk
+  1716, 3 at 2468, 2 at 2770, 2 at second-set walk 52), his 7 ends into 344 at 4, 1 and 5, standing -- his end on a wrap
+  never met, needing a run of nine wraps or more where the longest met had seven; a Link's, a Young Link's and a
+  Mewtwo's ends into 49 at their checks, standing. Every character's 48 into 49 in the cross-state read's census of
+  every record game (`../cross-renewal/read/census.txt`): none at its loop's length but a Kirby's. And the build's
+  firing bound (`scan.mjs`, every frame of every four-player game of both sets, record or none, Nana's slots too, 5,659,
+  `scan-*.txt`): 10 firings, every one a Kirby's 48 at 19 into 49 -- main walk 2262 f7817, eight at 2264 from f422 to
+  f1614, 2700 f9584, every one a native-record game, the record turning on all 10 -- of 713 changes of 48 into 49 (707
+  of them on the cross-state census's record frames, the other 6, inferred from the difference, past a sidecar's trust
+  boundary: the review's critic) and 7 of a Mr. Game & Watch's 343 into 344. Singles read no stale table (the critic,
+  `src/resolveAttacker.mjs`'s raw and trivial-singles answers, `src/doublesKnockouts.mjs`'s two-player gates).
+- *Built*: rapid-wrap (`SDS_NO_RAPID_WRAP=1` turns it off), in `src/staleMoves.mjs`: `RAPID_WRAPS`, the common 48 into
+  49 and a Mr. Game & Watch's 343 into 344, and `renewsOnWrap`, read in `advanceSims` beside `renewsAcross` and
+  `renewsOnTurn` on a same-move change: the pair of states listed and the loop's last counter at its length -- the
+  windows' `totalFrames` for the common 48 (a Kirby's 19, his figatree's 20 frames less one), a Mr. Game & Watch's 343
+  its animation's 11, its figatree's 12 frames less one, where its windows read 62 (`RAPID_WRAP_LENGTHS`; the G&W
+  build's sweep). The common 48 into 49 keyed for every character, as the code reads; of the common 48's scripts only a
+  Kirby's ends on a wrap, and a Mr. Game & Watch's 343 on a later pass's fourth check, never met. His own 48, its
+  windows 62, he never enters (`fn_800D6AC4` sends him to his own 342).
+- *Netted* (the switch off against on): the stale table traced over the three games it fires in (`trace-rw.mjs`, a copy
+  of the item-half build's trace printing its switch and the code's hash, its logging copy `logtree/` counting the
+  renewals; `tr/main-fired.txt`): 10 renewals on, 0 off, no queue and no booking differing on any hurt frame, no table
+  moved -- the trace comparing queues of move ids and bookings, not keys; every key is compared only for equality, so
+  the one each firing mints shifts the later ones harmlessly, and no item of the Kirby's is listed in any of the ten
+  ends (the critic, `verify/critic/items-in-end.txt`). No other game fires, by the bound above. The table's
+  `beforeOwnAttack` read, which the trace does not compare, moves: read with the switch off and on over the three games
+  on every frame, for every slot and move (`verify/skeptic-code-N1/factor-reads.mjs`, `factor-reads.txt`), it differs on
+  69 frames at the frame and 69 at the frame before, every one a Kirby's in 49 under the new instance, which has no
+  record, so that it reads the table before the frame -- main walk 2262's 9, 50 over five of 2264's eight ends, 2700's
+  10 -- among them two hurt frames, 2262 f7826 and 2264 f1296, read into no answer. The three re-scored (`net-RW/`,
+  `run-fam.sh`, sequential, `run-RW.log`): 0 of their 649 answers changed against their native record; the probe's
+  listing copy, 303 hits read, none moved; their 40 KOs and 519 scored punish and 519 scored combo entries, unchanged.
+  So the build moves no output of the page or the harnesses; its effect is the table's instance at those ten ends.
+- *Not built*: the Super Scope's rapid fire, `ftCo_ItemScopeRapid_Anim` and `ftCo_ItemScopeAirRapid_Anim`
+  (ftCo_ItemScopeRapid.c), which run the same pair on every wrap, the animation's frame under the rate, whether or not
+  the state changes; the table renews none of those wraps (move 91 not in `RENEWING_COMMON_MOVES`, none of 159, 163, 167
+  and 171 a loop state, no windows nor animation length, none listed), so a rapid fire is one instance in the table
+  where the game makes one a wrap; its count out enters an end of move 1 (`fn_800D86E0`, `fn_800D874C` through
+  `fn_800D769C`, ftCo_ItemScope.c), which the table renews, and only its empty change, 159 into 167 or 163 into 171,
+  stays in 91 -- the review's decomp skeptic (`verify/skeptic-decomp-N3/notes.txt`), `ftCommonData` `x5BC`, its count, 3
+  off the disc. And `ft_0CE3.c`'s pair is the Fire Flower's (`ftCo_800CE650`, FireFlowerShoot 152 and 153, move 89), run
+  every `x5B4`, 8, flames within its state, which the table does not renew either. Neither met: no state of 152 to 173
+  in the second set or an eighth of the main set (`scope-scan.mjs`), no kind of move 89, 91 or 92 in the cross-state
+  census. And, found beside by the review (`verify/skeptic-record-N6/gw-wrap-scan.txt`), a Mr. Game & Watch's 343's hit
+  windows: his counter wraps by the animation, 11 to 0, while the hit lookups take the disc's seven windows over 62,
+  which his counter never reaches past 11, so they hold 3 of his 9 fresh freezes in 343 on the frame -- no modulus of
+  the counter places them; the lookups not changed here (`src/framedata.mjs`, its note at `DISC_WINDOW_MOVES`, marked).
+- *Verified*: the workflow wf_41c0c0e4-537 on the worktree's code, `tree/` the same: a grader, a reader of the decomp, a
+  code reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). No defect in
+  the code: the grader re-derived every Kirby figure and the firing bound over the 47 Kirby and Mr. Game & Watch games
+  with a scan of its own; the decomp reader re-read every function and simulated every rapid jab's loop script off the
+  disc, every one of the 29 ends met on a check its simulation predicts and the record turning on exactly the 10 on a
+  wrap, nothing else entering 49 or 344, and only nine fighters with a rapid jab, no Kirby copy; the code reviewer found
+  the switch giving back HEAD's table exactly over five games. Defects found and taken: a Mr. Game & Watch's wraps of
+  343 counted 22 where the census has 20, here and in the code; and the code's twin of the sweep's "none in a list the
+  table reads a length from" left unmarked. Their other points taken: the `beforeOwnAttack` reads counted; a tip's half
+  under the renewed instance named, and every exit met; command 8's wait read where it lives, `ftAction_80073240`;
+  "pass" kept for the script's block, its body's iterations repeats; the Kirby-only sentence and `x4`'s clearing made
+  exact; a Mr. Game & Watch's own 48 named; the looped frames' provenance; the Super Scope's and the Fire Flower's pairs
+  read further; his 343's hit windows recorded, and `src/framedata.mjs`'s open question marked; the same-move renewals'
+  list in 7a's "The pairs follow-up: the restart's callbacks and the review's points — built" marked; the file header's
+  and `scripts/probe-stale-damage.mjs`'s instance accounts marked; `RENEWING_COMMON_MOVES`' jab sentence corrected, its
+  "and 2 for anyone else" struck; the queue quote's source kept.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture (`gates-final.txt`, `web-gate-final.log`, run on the final file, its staleMoves.mjs sha1
+  8a84e06d7aef -- the code of ceb6d3280e31, on which `gates.txt` and `web-gate.log` ran, the review's comment
+  corrections since, its code lines the same) -- blind to this change, no fixture holding a Kirby or a Mr. Game & Watch
+  (`../gw-build/verify/skeptic-grader-1/fixture-chars.txt`): the census, the scan, the trace and the net are its own
+  evidence.
 
 ## 8. What the sources say that this project does not yet use
 

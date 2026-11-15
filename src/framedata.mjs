@@ -413,7 +413,18 @@ const SPECIAL_WINDOW_CORRECTIONS = {
 // that wants its own evidence: Kirby's and Mewtwo's script windows sit one
 // frame earlier throughout, and Game & Watch's script runs 63 frames against
 // an 11-frame animation, so which number the action state counter wraps by is
-// an open question rather than a detail.
+// an open question rather than a detail. *(Answered since, 14 Nov 2026,
+// measured, not built: his 343's counter wraps by the animation, 11 to 0 on all
+// 20 wraps of his 9 runs over every four-player Mr. Game & Watch game of both
+// sets, his figatree's 12 frames, while his script runs on across the wraps --
+// his fresh freezes there at its hitboxes' frames in script time, 5, 14, 23, 32,
+// 41, 50 and 59 and, its second pass begun on a wrap at 72, 78, at counters 5,
+// 2, 11, 8, 5, 2, 11 and 6 (and a 23 at 11 in another run) -- so no modulus of
+// the counter places his windows, and the disc's 62, which the lookups take for
+// him whatever this list leaves out, holds 3 of his 9 fresh freezes in 343 on
+// the frame. OUTSTANDING.md 7a, "A rapid jab ended on its loop's wrap renews the
+// instance -- built", its "Not built"; .cache/debug/rapid-wrap/verify/
+// skeptic-record-N6/gw-wrap-scan.txt.)*
 //
 // State 355 is the grab at the start of Falcon Dive and Flame Choke
 // (SpecialHiCatch), and it is the clearest case in the cast. Over the same
