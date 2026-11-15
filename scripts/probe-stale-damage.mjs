@@ -21,7 +21,10 @@
 // down tilt, and every shot of Fox's and Falco's Blaster, among others) *(the
 // jabs a Pikachu's and a Pichu's jab 1 alone, and the down tilt not a Mr. Game &
 // Watch's own 345, read since, 14 Nov 2026: src/staleMoves.mjs, gw-down-tilt; this
-// probe keys restarts off its own rule, below, and is unchanged by it)*.
+// probe keys restarts off its own rule, below, and is unchanged by it)* *(nor does
+// its own instance model, below, renew on a change between two states of one
+// move, as the table since does -- renewsAcross, renewsOnTurn and renewsOnWrap in
+// src/staleMoves.mjs: the rapid-wrap review, 14 Nov 2026)*.
 // Slippi's instance id is the stats system's (ft_800895E0), which can change
 // between two states of one move — a Shine's start and its loop. So this
 // simulates the staling instance from the replay's state changes: a new one

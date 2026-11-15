@@ -43,7 +43,12 @@
 // in 21 with a new one every time (.cache/restart-counters.mjs). *(And a third
 // way, read since, 14 Nov 2026: entered again from its own interrupt, the same
 // move, so ft_800890D0 keeps the attack -- a Mr. Game & Watch's down tilt from 26
-// to 28: gw-down-tilt, at renewsOnRestart.)*
+// to 28: gw-down-tilt, at renewsOnRestart.)* *(And a change between two states of
+// one move can be a new attack too, read since, 14 Nov 2026 -- through a state
+// the replay never shows, or the pair run on the change -- which the replay shows
+// as no counter starting over: across an animation's end, on a Rollout's and an
+// Egg Roll's turn, and on a rapid jab's end entered on its loop's wrap;
+// renewsAcross, renewsOnTurn and renewsOnWrap.)*
 //
 // Who landed each hit comes from the replay: a valid lastHitBy, or for a
 // broken hit, whatever the caller's resolver answers. A hit is counted when
@@ -1356,8 +1361,11 @@ function madeByNana(game, frame, item, j) {
 // gw-down-tilt, wf_baaec316-998, .cache/debug/gw-build/verify/skeptic-decomp-0/notes.txt: 9 does, doEnter's x21EC,
 // callUnk (ftCo_AttackLw3.c), but not a Mr. Game & Watch's, his own 345, whose ftGw_AttackLw3_Enter sets none --
 // gw-down-tilt, at renewsOnRestart; 5 does at each wrap of its loop (Attack100Loop_Anim, and ftCo_800D6C60 for his
-// 343); 2 only for a Pikachu or a Pichu (ftCo_Attack1.c's getMotionFlags setting x21EC to onPkPc21EC), and 2 for
-// anyone else (his ftGw_Attack11_Enter too), 3 and 4 call none. The list does no harm there in the data: another's jab
+// 343) *(and so its end, entered on a wrap's frame, is a new instance too: rapid-wrap, at renewsOnWrap)*; 2 only for
+// a Pikachu or a Pichu (ftCo_Attack1.c's getMotionFlags setting x21EC to onPkPc21EC), ~~and 2 for
+// anyone else (his ftGw_Attack11_Enter too)~~ *and not for anyone else: getMotionFlags' default is Ft_MF_None with no
+// x21EC, and his ftGw_Attack11_Enter sets none either (corrected by the rapid-wrap review, wf_41c0c0e4-537, off
+// 2f8eab8)*, 3 and 4 call none. The list does no harm there in the data: another's jab
 // 1, 44, restarts only through Wait at its animation's end, a renewal the length test would read too -- 20 such over
 // every game with a record, each at its windows' total and the record turning (skeptic-decomp-0/restart-keys.txt,
 // jab-lengths.txt); 45 has no path into itself; and 46's, through Attack13_IASA, ftCo_Wait_IASA and doAttack13, needs
@@ -2143,7 +2151,10 @@ const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 // known~~ on the states checked *(not wherever both are known, read since, 14 Nov 2026: of the 882 states with windows
 // and a figatree read, 28 have their windows' totalFrames other than the frames less one, a Mr. Game & Watch's up tilt
 // among them, and of the 1,155 with a slippi-js animation length and a figatree, 6, none in a list the table reads a
-// length from -- OUTSTANDING.md 7a, "Mr. Game & Watch's tilts restarted as the game restarts them -- built", its sweep,
+// length from *(a Mr. Game & Watch's 343, one of the 28, in one since -- RAPID_WRAP_LENGTHS, at its figatree's frames
+// less one, 11, not its windows' 62; and his own 48, another, in RAPID_WRAPS' common pair at its windows' 62, a state
+// he never enters: rapid-wrap, at renewsOnWrap)* -- OUTSTANDING.md 7a, "Mr. Game & Watch's tilts restarted as the game
+// restarts them -- built", its sweep,
 // .cache/debug/gw-build/sweep-lengths.txt and verify/skeptic-record-2/full-sweep.txt)*:
 // the switch's length is the figatree's frames less one on all 209 states checked -- the listed, their characters'
 // forward tilts and smashes, and a Ganondorf's unlisted 358 and 360, whose fractional counters pass it -- and
@@ -2251,10 +2262,52 @@ const crossAnimEnd = () => process.env.SDS_NO_CROSS_ANIM_END !== "1";
 // 362 or 363, which 358's own Coll (no x21EC) or a hidden 357 and SpecialAirSLoop_0_Coll could make, the record
 // standing on 358 into 363 twice; Kirby's copied Rollout, the same pair in his own states; and *(met, and open)* the
 // rapid jab, whose Attack100Loop_Anim runs the pair at its wrap and can enter Attack100End in the same call
-// (ftCo_Attack100.c), the read's Kirby's 48 into 49, the record turning on all 10, which the table does not renew.
+// (ftCo_Attack100.c), the read's Kirby's 48 into 49, the record turning on all 10, which the table does not renew
+// *(built since, 14 Nov 2026: rapid-wrap, below)*.
 const TURN_RENEWALS = { Jigglypuff: [[351, 350], [351, 362]], Yoshi: [[358, 357]] };
 const turnRenewal = () => process.env.SDS_NO_TURN_RENEWAL !== "1";
 const renewsOnTurn = (characterName, prevState, state) => turnRenewal() && !!TURN_RENEWALS[characterName]?.some(([x, y]) => x === prevState && y === state);
+// rapid-wrap (14 Nov 2026; OUTSTANDING.md 7a, "A rapid jab ended on its loop's wrap renews the instance -- built";
+// SDS_NO_RAPID_WRAP=1 turns it off): the merge session's queue, its first item after melee-item-half
+// (.cache/debug/rapid-wrap/; verified by the workflow wf_41c0c0e4-537, its verify/). Read off doldecomp/melee 2f8eab8,
+// in code: ftCo_Attack100Loop_Anim (ft/kinds/ftCommon/ftCo_Attack100.c), the common 48's, runs ft_800892A0 and
+// ft_80089824 where its animation's frame stands in [0, frame_speed_mul) -- the frame it wraps, Fighter_procAnim
+// (ft/fighter.c) running ftAnim_8006EBA4, the animation's advance and then its script (ftAction_80073240), before
+// anim_cb -- and then, where the script set throw_flags_b3 on the frame (command 20, index 0) and, a wrap having run
+// (attack100.x0), A was neither pressed nor released since (x4, set by its IASA, cleared at the Start's entry and at a
+// check that ends nothing), enters Attack100End (49) in the same call. A Mr. Game & Watch's 343 runs the same through
+// ftCo_800D6C60 into his 344 (ftGw_Attack100End_Enter, ftgamewatchattack100.c). So an end entered on a wrap's frame is
+// a new instance and one entered elsewhere is not, the change itself renewing nothing (one move). A Kirby's loop
+// script (PlKb.dat subaction 50) sets its last check after a wait for the animation's loop (command 8,
+// SetTimerAnimation, lb/lbcommand.c, its timer set to F32_MAX, which ftAction_80073240 releases on the update the
+// animation's frame falls under the rate), so on the wrap's own frame; every other common 48's read sets its last
+// before that wait, so none ends on a wrap (.cache/debug/rapid-wrap/loop-scripts-op8.txt, by a scratch copy of
+// scripts/dump-subaction.mjs printing command 8); and a Mr. Game & Watch's repeats a nine-frame body seven times by
+// relative waits, 63 frames, before its wait, over a twelve-frame animation, the script's first pass a frame early
+// from his entry and each later pass begun on a wrap by its wait, so a later pass's fourth check falls on one (his run
+// at main walk 1716 f233-f340, its landings' freezes and its end, read so: gw-run.mjs). Keyed on the pair, the loop's
+// last counter at its length: the windows' totalFrames for the common 48 (a Kirby's 19, his figatree's 20 frames less
+// one, his 39 wraps 19 to 0; a Mr. Game & Watch's own 48, its windows 62, never entered -- fn_800D6AC4 sends him to his
+// own 342); a Mr. Game & Watch's 343 its animation's 11, 20 wraps 11 to 0, where its windows read 62
+// (RAPID_WRAP_LENGTHS; the G&W build's sweep, its figatree's 12 frames). Measured over every four-player game with a
+// Kirby, a Mr. Game & Watch, a Link, a Young Link or a Mewtwo and a record (rapid-wrap/runs.mjs, tally-small.txt): a
+// Kirby's 48 into 49 15 times, the 10 at 19 the record turning and the 5 at 6 and 14 standing; a Mr. Game & Watch's
+// 343 into 344 7 times, none at 11, the record standing on all 7 -- his end on a wrap never met; the others' 48 into 49
+// none at its length, standing, as the cross-state read had every character's
+// (.cache/debug/cross-renewal/read/census.txt). Neither end makes a hitbox (PlKb and PlGw subaction 51) or keeps the
+// loop's (both entered with Ft_MF_None), so no hitbox lands under the renewed instance; a tip's half from the loop's
+// last pass could, ftColl_8007BE3C pushing the tipper's x206C as it stands when the half lands, as the phantom branch
+// pushes it -- none met (verify/skeptic-grader-N2/), and every end met left into a move-1 state (verify/critic/).
+const RAPID_WRAPS = { common: [[48, 49]], "Mr. Game & Watch": [[343, 344]] };
+const RAPID_WRAP_LENGTHS = { "Mr. Game & Watch": { 343: 11 } };
+const rapidWrap = () => process.env.SDS_NO_RAPID_WRAP !== "1";
+function renewsOnWrap(characterName, prevState, state, prevCounter) {
+  if (!rapidWrap()) return false;
+  const pairs = prevState < 341 ? RAPID_WRAPS.common : RAPID_WRAPS[characterName];
+  if (!pairs?.some(([x, y]) => x === prevState && y === state)) return false;
+  const total = RAPID_WRAP_LENGTHS[characterName]?.[prevState] ?? getMoveHitFrameWindows(characterName, prevState)[0]?.totalFrames;
+  return total != null && Math.round(prevCounter) >= total;
+}
 // Whether a change out of X (prevState, its last counter prevCounter) into another state of its move renews.
 function renewsAcross(characterName, prevState, prevCounter) {
   if (!crossAnimEnd()) return false;
@@ -2447,7 +2500,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const across = changed && moveId !== 1 && moveId === sim.moveId && renewsAcross(name, sim.state, sim.counter);
           // turn-renewal (above): a Rollout's or an Egg Roll's turn, the x21EC pair run as the change is made.
           const turned = changed && moveId !== 1 && moveId === sim.moveId && renewsOnTurn(name, sim.state, state);
-          if (restarted || moveId === 1 || moveId !== sim.moveId || swing || across || turned) game.keyGroup.set((sim.instance = ++game.counter), group);
+          // rapid-wrap (above): a rapid jab's end entered on its loop's wrap, the pair its Anim runs as it wraps.
+          const wrapped = changed && moveId !== 1 && moveId === sim.moveId && renewsOnWrap(name, sim.state, state, sim.counter);
+          if (restarted || moveId === 1 || moveId !== sim.moveId || swing || across || turned || wrapped) game.keyGroup.set((sim.instance = ++game.counter), group);
           sim.moveId = moveId;
         }
         if (changed && name === "Bowser" && breathInstance() && BREATH_START_STATES.includes(state)) sim.flames = 0;
