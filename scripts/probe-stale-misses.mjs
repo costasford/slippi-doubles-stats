@@ -45,6 +45,7 @@ import { attackerByInstance, climberMadeFactors, dairRearm, damageWindowsMadeFor
 import { createStaleMoves, moveIdOf, releaseOn, WEAPON_ITEM_TYPES } from "../src/staleMoves.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
+import { windowCounter } from "../src/scriptClock.mjs";
 
 const { characters } = createRequire(import.meta.url)("@slippi/slippi-js/node");
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -318,7 +319,9 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // A carried run's windows, each its maker's, as exact damage reads them (damageWindowsMadeFor; Luigi's Cyclone).
       const windows = rearm ? null : damageWindowsMadeFor(F, k, truth, who, state) ?? getMoveDamageWindows(who, state);
       if (!rearm && !windows) continue;
-      const out = rearm ? [] : [...new Set(windows.windows.filter((w) => (aNow.actionStateCounter ?? 0) % windows.totalFrames >= w.start && (aNow.actionStateCounter ?? 0) % windows.totalFrames <= w.end).map((w) => w.damage))];
+      // The script's own clock where one is put on the post (script-clock, src/scriptClock.mjs), as the rules read it.
+      const wc = windowCounter(aNow) ?? 0;
+      const out = rearm ? [] : [...new Set(windows.windows.filter((w) => wc % windows.totalFrames >= w.start && wc % windows.totalFrames <= w.end).map((w) => w.damage))];
       if (!rearm && out.length !== 1) continue;
       const D = rearm ? rearm[0] : out[0];
       const runtime = rearm ? null : runtimeFigures(who, state, moveId, D, [aNow, aWas]);

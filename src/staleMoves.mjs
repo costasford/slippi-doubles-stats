@@ -141,6 +141,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
+import { windowCounter } from "./scriptClock.mjs";
 import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
@@ -2930,7 +2931,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         if (!post || !name) return false;
         const before = frames[k - 1]?.players?.[p]?.post;
         const step = before?.actionStateId === post.actionStateId && post.actionStateCounter > before.actionStateCounter ? post.actionStateCounter - before.actionStateCounter : 1;
-        const counter = (post.actionStateCounter ?? 0) + (oneOn ? step : 0);
+        const counter = (windowCounter(post) ?? 0) + (oneOn ? step : 0);
         return (getMoveHitFrameWindows(name, post.actionStateId) ?? []).some(({ totalFrames, start, end }) => {
           const f = totalFrames ? counter % totalFrames : counter;
           return f >= start - 0.01 && f < end + 0.99;
@@ -2961,7 +2962,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const aww = frames[j - 2]?.players[a]?.post;
           const state = before ? aw.actionStateId : an.actionStateId;
           const step = aww?.actionStateId === aw.actionStateId && aw.actionStateCounter > aww.actionStateCounter ? aw.actionStateCounter - aww.actionStateCounter : 1;
-          const counter = before ? aw.actionStateCounter + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : step) : an.actionStateCounter;
+          const counter = before ? windowCounter(aw) + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : step) : windowCounter(an);
           const name = game.sims.get(`players${a}`)?.byFrame.get(before ? j - 1 : j)?.name;
           const windows = name ? getMoveHitFrameWindows(name, state) : [];
           const out = windows.some(({ totalFrames, start, end }) => {
@@ -3635,8 +3636,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             // His state on this frame at its counter, and the frame before's one frame on (standing still where he was
             // frozen 2 or more then).
             const reads = [
-              [ap.actionStateId, ap.actionStateCounter],
-              [aw?.actionStateId, aw ? (aw.actionStateCounter ?? 0) + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : 1) : null],
+              [ap.actionStateId, windowCounter(ap)],
+              [aw?.actionStateId, aw ? (windowCounter(aw) ?? 0) + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : 1) : null],
             ];
             for (const [state, counter] of reads) {
               if (state == null || counter == null) continue;
@@ -4888,7 +4889,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (at.name === "Donkey Kong" && GIANT_PUNCH_STATES.includes(now.actionStateId)) return null;
           const windows = getMoveDamageWindows(at.name, now.actionStateId);
           if (!windows?.totalFrames) return null;
-          const counter = (now.actionStateCounter ?? 0) % windows.totalFrames;
+          const counter = (windowCounter(now) ?? 0) % windows.totalFrames;
           const out = windows.windows.filter((w) => counter >= w.start && counter <= w.end).map((w) => w.damage);
           if (!out.length) return null;
           const table = game.tables.get(a);

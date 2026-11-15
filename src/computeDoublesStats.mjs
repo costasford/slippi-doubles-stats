@@ -11,6 +11,7 @@ import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 import { Frames } from "@slippi/slippi-js";
 import { attachStateFlags, packPreFrames, attachFinalItems } from "./replayFlags.mjs";
 import { attachCrouchAtHit } from "./knockback.mjs";
+import { attachScriptClock } from "./scriptClock.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -44,6 +45,7 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
   attachGlassCharges(rawFrames, settings.stageId);
   attachSelfDamage(rawFrames, settings.players);
   attachCargoBreakouts(rawFrames, settings.players);
+  attachScriptClock(rawFrames, settings.players);
   attachCrouchAtHit(rawFrames, packPreFrames(rawFrames));
   // Only keep frames that are complete for every player — mirrors upstream's
   // FINALIZED_FRAME semantics. getFrames() can include partially-populated

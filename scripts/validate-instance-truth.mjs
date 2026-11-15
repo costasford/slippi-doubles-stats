@@ -73,14 +73,19 @@ const frameCache = await import("./lib/frame-cache.mjs");
 const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const { SlippiGame, calcDamageTaken, characters } = await import("@slippi/slippi-js/node");
 const { getMoveHitboxes, getMoveHitFrameWindows } = await import("../src/framedata.mjs");
+const { windowCounter } = await import("../src/scriptClock.mjs");
 // The same test resolveAttacker's own isOnHitFrame makes, replicated rather than
-// exported: whether the counter, wrapped by the move's length, lands on a real
-// hit-frame window. Only used to label an open hit, never to resolve one.
-const onAHitFrame = (name, post) =>
-  getMoveHitFrameWindows(name, post.actionStateId).some(({ totalFrames, start, end }) => {
-    const loopFrame = post.actionStateCounter % totalFrames;
+// exported: whether the counter -- the script's own clock where one is put on the
+// post (windowCounter; script-clock, src/scriptClock.mjs) -- wrapped by the move's
+// length, lands on a real hit-frame window. Only used to label an open hit, never
+// to resolve one.
+const onAHitFrame = (name, post) => {
+  const counter = windowCounter(post);
+  return getMoveHitFrameWindows(name, post.actionStateId).some(({ totalFrames, start, end }) => {
+    const loopFrame = counter % totalFrames;
     return loopFrame >= start && loopFrame <= end;
   });
+};
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
 const { isBeingHit } = await import("../src/doublesFlinchless.mjs");
 const { isMagnifyingGlassTick, glassTickDiagnostics, isSelfDamage, isCargoBreakout } = await import("../src/magnifyingGlass.mjs");

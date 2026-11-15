@@ -424,7 +424,10 @@ const SPECIAL_WINDOW_CORRECTIONS = {
 // him whatever this list leaves out, holds 3 of his 9 fresh freezes in 343 on
 // the frame. OUTSTANDING.md 7a, "A rapid jab ended on its loop's wrap renews the
 // instance -- built", its "Not built"; .cache/debug/rapid-wrap/verify/
-// skeptic-record-N6/gw-wrap-scan.txt.)*
+// skeptic-record-N6/gw-wrap-scan.txt.)* *(Built since, 14 Nov 2026: his 343's
+// windows, and a Mewtwo's rapid jab's, placed by the script's own clock, which
+// src/scriptClock.mjs puts on the posts (script-clock); OUTSTANDING.md 7a, "A
+// looping script's windows read by its own clock -- built".)*
 //
 // State 355 is the grab at the start of Falcon Dive and Flame Choke
 // (SpecialHiCatch), and it is the clearest case in the cast. Over the same
@@ -455,7 +458,11 @@ const DISC_WINDOW_MOVES = {
  * that length is right, but Game & Watch's script runs 63 frames against an
  * 11-frame animation, because his animation loops several times over one pass
  * of the script. Taking whichever is longer keeps the wrap from cutting a
- * window off, and never shortens one that was already right.
+ * window off, and never shortens one that was already right. *(But his counter
+ * wraps by the animation, 11 to 0 -- its figatree's 12 frames, 11 the counter's
+ * last and slippi-js's totalFrames; the script's pass 72 with its wait -- so no
+ * modulus of it places his windows: read since, 14 Nov 2026, and his windows
+ * placed by the script's own clock instead, src/scriptClock.mjs, script-clock.)*
  */
 function discWindows(characterName, move) {
   const index = move?.subactionIndex;

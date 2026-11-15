@@ -24,6 +24,7 @@ import v8 from "node:v8";
 import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc, finalItemsOn, readItemCopies, attachFinalItems } from "../../src/replayFlags.mjs";
 import { attachCrouchAtHit } from "../../src/knockback.mjs";
 import { attachGlassCharges, attachSelfDamage, attachCargoBreakouts } from "../../src/magnifyingGlass.mjs";
+import { attachScriptClock } from "../../src/scriptClock.mjs";
 
 // Every field src/*.mjs reads off a post-frame, an item or a player.
 const POST_FIELDS = ["actionStateCounter", "actionStateId", "currentComboCount", "frame", "hitlagRemaining", "instanceHitBy", "instanceId", "lastAttackLanded", "lastHitBy", "percent", "positionX", "positionY", "stocksRemaining", "facingDirection", "selfInducedSpeeds"];
@@ -151,6 +152,7 @@ export function extract(game, file = null) {
   attachGlassCharges(out.frames, settings.stageId ?? (file ? readStageId(file) : null));
   attachSelfDamage(out.frames, out.settings.players);
   attachCargoBreakouts(out.frames, out.settings.players);
+  attachScriptClock(out.frames, out.settings.players);
   return out;
 }
 
@@ -170,6 +172,7 @@ export function read(dir, file) {
   attachGlassCharges(cached.frames, readStageId(file));
   attachSelfDamage(cached.frames, cached.settings?.players);
   attachCargoBreakouts(cached.frames, cached.settings?.players);
+  attachScriptClock(cached.frames, cached.settings?.players);
   return cached;
 }
 
