@@ -544,6 +544,14 @@
 > end, through SquatWait, not on every re-entry as the common down tilt does (`SDS_NO_GW_DOWN_TILT=1`), and his up tilt
 > restarts at 29, its figatree's 30 frames less one, not its windows' 30 (`SDS_NO_GW_UP_TILT=1`); the table as built
 > matching the record on all 13 of his tilt restarts, as it was on 2, and no table, answer, KO or entry moved.*
+>
+> *And an item's half in the melee branch since (14 Nov 2026; 7a, "An item's half in the melee branch pushes the item's
+> own — built"): a half by its own clock that reaches the melee branch, its tipper with no hit window out on the tip's
+> frame or the one before and an item of his beside the victim there, is booked as the item's own move and instance, and
+> pushed so while the item stands -- `ftColl_80078998` pushing it then, a freed item nothing unless a GObj made in
+> between took its slot -- not as the tipper's state when it lands (`SDS_NO_MELEE_ITEM_HALF=1`); it fires once,
+> second-set walk 320 f6289, a gone laser's half booked right with nothing pushed, and no answer, KO or entry moved. The
+> phantom branch's item halves read, its test clean over its halves by the clock, a candidate to build.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -13325,42 +13333,45 @@ speak — shipped", below), answered P0 by exact damage at arm b8: none of the t
 
 Why the last two are broken. A grounded fighter's damage taken without knockback runs `ftCommon_800804FC`, which sets
 `x18c4_source_ply` (`lastHitBy`) to 6 and `x18C8` to −1 when `ground_or_air` is ground (`ft/ftcommon.c` at 598987c),
-called from `Fighter_procCollResolve`'s no-knockback damage branch (`if (!forceAppliedOnHit && x1838_percentTemp)`),
-and a phantom's half, landing only where `kb_applied` is 0, always takes that branch; the tip's own credit
+called from `Fighter_procCollResolve`'s no-knockback damage branch (`if (!forceAppliedOnHit && x1838_percentTemp)`), and
+a phantom's half, landing only where `kb_applied` is 0, always takes that branch; the tip's own credit
 (`ftColl_8007861C`) had set `x18C8` to −1 and no state change re-armed the landed-free timer (claim 8, verdict 8; its
 other callers `ftCo_8008E9D0` and an inline in `ftCo_Damage.c`, hits with no damage reaction, and `ftCo_800C3598` in
-`ftCo_0C35.c`, not identified). Measured over the
-1,197 recorded replays of the main collection (walk 1743-2939; `inv4-freeze-out-phantom/ground-clear.mjs`, the
-airborne byte at post-frame 0x2F as `slpReader.cjs` reads it, `gc-1743-2940.txt`): 2,778 of 2,778 grounded damage frames
-with no fresh freeze and no launch written read 6 after, and 0 of 6,928 airborne ones turned to 6. And over the older
-replays, by the verifier (`inv4-freeze-out-verify/older-ground-labelled.mjs`, the raw post-frames of the 2,521 older
-games holding off-gate flinchless rows of arm b3h, `older-ground-labelled.txt`): every one of the 4,569
-labelled-flinchless rows airborne, every one of the 4,727 broken-flinchless rows grounded and reading 6 — the kinds set
-by `lastHitBy`, the side read apart, so a measurement, not a definition. So over the older replays no grounded
-flinchless hit is scored, f8818 and f10936 among them (both grounded on every frame, `out-airborne.txt`), and their
-truths are the investigation's readings. Not built (the batch's `notBuilt`): reading a grounded half's standing credit,
-on the frame before — it needs the airborne byte, which the frame cache does not keep (`POST_FIELDS`), and could be
-scored only through the instance harness; and the investigation's supported reading that the game pushes a phantom's
-half as the tipper's live attack id and instance at the landing — nothing for id 1, a damage state's — where
-`src/staleMoves.mjs` pushes the tipping move as it stood at the freeze's start (claim 11, verdict 11; `pl/plstale.c` and
-`ft/ftcoll.c` at 598987c against the table's branch), its effect on factors not measured. *Qualified since (1 Nov 2026;
-"A Falco laser made, tipped and spent on a shield inside one frame — shipped", below, D12, inferred from the decomp, not
-measured): `ftColl_8007BE3C` books the half by the class of the object the tip stored (`x1894`). So for an item freed
-before its half lands, as f8818's laser was on f8815 by that section's reading, the push holds only where an item or a
-fighter has since taken the freed slot; at f8818 most likely none had, and the game booked no push.* *Built since (2 Nov
-2026; "A tip hidden inside its victim's own freeze, and the stale table's missed throw push — shipped", below), as
-`phantom-push-live-move`, the push read off the code by that reading's verifier (`plStale_UpdateStaleMovesFromFighter`
-reading the tipper's live `x2068` and `x206C`) — and qualified: "nothing for id 1, a damage state's" holds for a tipper
-already in a damage state, while one hurt or put in one on the landing frame itself is read at the frame before, their
-`lastAttackLanded` saying the push read that move on 192 of 194 turns (its review's count over every phantom booking of
-both collections; *28 of the 192 and both of the 2 booked by the captured-release branch since 10 Nov 2026 (26 since its
-holder test, the same day: walks 2144 f2895 and 4526 f1850 back to the phantom branch), captured-cut
-passing the phantom branch over: 2e, "A tip hidden inside its victim's own freeze, and the stale table's missed throw
-push — shipped", `phantom-push-live-move`*); and beside an item of the tipper's the shipped reading stands, the item's own move and instance, the
-decomp's reading for an item, not built. Its effect on factors measured since: `scripts/probe-stale-misses.mjs` over
-the 1,500 recorded games, 109,846 → 109,887 of 110,450 hits at the table's factor, 41 misses mended and none made.
-arm b7 measured it alone moving 242 right answers to another method, the same player each, and nothing else
-(`.cache/debug/attr-b7/join.txt`). made the default (2 Nov 2026); `SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1` turns it off.*
+`ftCo_0C35.c`, not identified). Measured over the 1,197 recorded replays of the main collection (walk 1743-2939;
+`inv4-freeze-out-phantom/ground-clear.mjs`, the airborne byte at post-frame 0x2F as `slpReader.cjs` reads it,
+`gc-1743-2940.txt`): 2,778 of 2,778 grounded damage frames with no fresh freeze and no launch written read 6 after, and
+0 of 6,928 airborne ones turned to 6. And over the older replays, by the verifier
+(`inv4-freeze-out-verify/older-ground-labelled.mjs`, the raw post-frames of the 2,521 older games holding off-gate
+flinchless rows of arm b3h, `older-ground-labelled.txt`): every one of the 4,569 labelled-flinchless rows airborne,
+every one of the 4,727 broken-flinchless rows grounded and reading 6 — the kinds set by `lastHitBy`, the side read
+apart, so a measurement, not a definition. So over the older replays no grounded flinchless hit is scored, f8818 and
+f10936 among them (both grounded on every frame, `out-airborne.txt`), and their truths are the investigation's readings.
+Not built (the batch's `notBuilt`): reading a grounded half's standing credit, on the frame before — it needs the
+airborne byte, which the frame cache does not keep (`POST_FIELDS`), and could be scored only through the instance
+harness; and the investigation's supported reading that the game pushes a phantom's half as the tipper's live attack id
+and instance at the landing — nothing for id 1, a damage state's — where `src/staleMoves.mjs` pushes the tipping move as
+it stood at the freeze's start (claim 11, verdict 11; `pl/plstale.c` and `ft/ftcoll.c` at 598987c against the table's
+branch), its effect on factors not measured. *Qualified since (1 Nov 2026; "A Falco laser made, tipped and spent on a
+shield inside one frame — shipped", below, D12, inferred from the decomp, not measured): `ftColl_8007BE3C` books the
+half by the class of the object the tip stored (`x1894`). So for an item freed before its half lands, as f8818's laser
+was on f8815 by that section's reading, the push holds only where an item or a fighter has since taken the freed slot;
+at f8818 most likely none had, and the game booked no push.* *Built since (2 Nov 2026; "A tip hidden inside its victim's
+own freeze, and the stale table's missed throw push — shipped", below), as `phantom-push-live-move`, the push read off
+the code by that reading's verifier (`plStale_UpdateStaleMovesFromFighter` reading the tipper's live `x2068` and
+`x206C`) — and qualified: "nothing for id 1, a damage state's" holds for a tipper already in a damage state, while one
+hurt or put in one on the landing frame itself is read at the frame before, their `lastAttackLanded` saying the push
+read that move on 192 of 194 turns (its review's count over every phantom booking of both collections; *28 of the 192
+and both of the 2 booked by the captured-release branch since 10 Nov 2026 (26 since its holder test, the same day: walks
+2144 f2895 and 4526 f1850 back to the phantom branch), captured-cut passing the phantom branch over: 2e, "A tip hidden
+inside its victim's own freeze, and the stale table's missed throw push — shipped", `phantom-push-live-move`*); and
+beside an item of the tipper's the shipped reading stands, the item's own move and instance, the decomp's reading for an
+item, not built. *(For the melee branch built since, 14 Nov 2026, melee-item-half -- its pair pushed while the item
+stands, a gone one booked with nothing pushed; this branch's read since, a candidate, not built: 7a, "An item's half in
+the melee branch pushes the item's own — built".)* Its effect on factors measured since:
+`scripts/probe-stale-misses.mjs` over the 1,500 recorded games, 109,846 → 109,887 of 110,450 hits at the table's factor,
+41 misses mended and none made. arm b7 measured it alone moving 242 right answers to another method, the same player
+each, and nothing else (`.cache/debug/attr-b7/join.txt`). made the default (2 Nov 2026);
+`SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1` turns it off.*
 
 *Batch R, a thrown-back body's let-go and a pummel on another's thrown fighter (the groups release-freeze,
 `.cache/debug/inv4-result/release-freeze.json`, scratch in `inv4-release-freeze-frames/`, `-decomp/` and
@@ -13864,13 +13875,16 @@ vanishes two times in three"), so a replay with it off would need that field car
 read it.
 
 *Left out*, each for its reason: the spawn-id gap (`spawnIdUnshownAt`) — an item made and freed inside a frame takes an
-id no list shows, but the test wants a later id listed, and none is after f8815 in that game, so it refuses f8818
-itself (R15); any read of the victim's records on the freeze's first frame, where the tip writes `lastHitBy`, on a
-labelled half the truth's neighbour; the shield, which the frame cache does not keep; and any stale push, the game most
-likely having booked none (D12, R9). Not built either: the rules reader's companion stale-side switch (R15), and a
-general reading of a phantom's half as a broken hit's sign of a hit, whose reach is unmeasured (R8). *(Built since, 11
-Nov 2026, for a grounded victim's half: the gate reads the frame before's `lastHitBy`, 7a, "The grounded phantom half
-pushed — built". At f8818 itself the Falco's live move is 1, so it pushes nothing, as R9 has the game.)*
+id no list shows, but the test wants a later id listed, and none is after f8815 in that game, so it refuses f8818 itself
+(R15); any read of the victim's records on the freeze's first frame, where the tip writes `lastHitBy`, on a labelled
+half the truth's neighbour; the shield, which the frame cache does not keep; and any stale push, the game most likely
+having booked none (D12, R9). *(Met since in the melee branch at second-set walk 320 f6289, a laser freed at f6288
+before its half landed: melee-item-half books it with nothing pushed, the decomp read since agreeing; 7a, "An item's
+half in the melee branch pushes the item's own — built".)* Not built either: the rules reader's companion stale-side
+switch (R15), and a general reading of a phantom's half as a broken hit's sign of a hit, whose reach is unmeasured (R8).
+*(Built since, 11 Nov 2026, for a grounded victim's half: the gate reads the frame before's `lastHitBy`, 7a, "The
+grounded phantom half pushed — built". At f8818 itself the Falco's live move is 1, so it pushes nothing, as R9 has the
+game.)*
 
 *The review* (1 Nov 2026; `.cache/debug/f8818-result/review.txt`, scratch `f8818-review/`): "sound with fixes", five
 findings of guards and four of provenance and style. *The fix* (`fixed.txt`; scratch `f8818-fix/`): every one applied,
@@ -14215,9 +14229,10 @@ whose note in the code states its reading and what it measured; read off the dec
 - **`shotOrState`**, for both: where a shot of the pushed move is gone on the frame beside a fighter hurt whom the
   record credits to somebody else (`shotGoneBeside`, as `hurtLanded` reads one), the push is keyed by the shot's spawn
   move and instance, not the state's. An item takes its owner's `x2068` and `x206C` as it spawns (`it_8027B0C4` →
-  `it_8027B070`, `it/it_279C.c`), and its landing turns its owner's `x208C` to its attack id (`ftColl_80078998` →
-  `ftColl_8007646C` → `ftColl_800763C0`), so a turn can be a shot's (the review's finding 3). It never fired: none of
-  the 106 pushes of the two switches over every game of both collections is a shot's.
+  `it_8027B070`, `it/it_279C.c`) *(and again at every release from the hand, `it_80273F34`: 7a, "An item's half in the
+  melee branch pushes the item's own — built")*, and its landing turns its owner's `x208C` to its attack id
+  (`ftColl_80078998` → `ftColl_8007646C` → `ftColl_800763C0`), so a turn can be a shot's (the review's finding 3). It
+  never fired: none of the 106 pushes of the two switches over every game of both collections is a shot's.
 - **`phantom-push-live-move`** (the phantom branch). A phantom's half is pushed under the tipper's move and instance as
   they stand when it lands, and nothing where that is move id 1, in place of the move from when the freeze began:
   `ftColl_8007BE3C` keeps no move — it hands what the tip stored (`x1894`) to `ftColl_8007891C` for a fighter, whose
@@ -14249,9 +14264,16 @@ whose note in the code states its reading and what it measured; read off the dec
   prop, lay within `VANISHED_PROJECTILE_RADIUS` (60) of the victim on the freeze's first frame or the frame before it,
   the shipped reading stands: an item's tip pushes the item's own attack id and instance (`ftColl_80078998`), taken from
   its owner as it spawned, not its owner's move at the landing; nearness cannot say which item tipped, so pushing an
-  item's own, the decomp's reading, would add pushes nobody has measured (the fixer's call). Over every game three
-  bookings keep the shipped reading where the landing frame's move would have differed: 20220823T214710 f750, a Falco
-  landing out of his Blaster, his laser 30.9 off; 20230116T014813 f5296; and 20220728T221108 f8866.
+  item's own, the decomp's reading, would add pushes nobody has measured (the fixer's call). *(Measured since, 14 Nov
+  2026, by melee-item-half's census: of this branch's 1,265 halves by the game's own clock, 36 have an item of the
+  tipper's near, and with no hit window of his out the record credits the item on all 21; read off the code
+  (doldecomp/melee 2f8eab8), not measured: the item's pair as it stands at the landing, not as it spawned (a release
+  re-stamps it), and only while it stands, a freed item pushing nothing unless a GObj made between the free and the
+  landing took its slot (as D12 of the f8818 read had it: 2e, "What the half books, and what it does not"); built for
+  the melee branch, read and not built here: 7a, "An item's half in the melee branch pushes the item's own — built".)*
+  Over every game three bookings keep the shipped reading where the landing frame's move would have differed:
+  20220823T214710 f750, a Falco landing out of his Blaster, his laser 30.9 off; 20230116T014813 f5296; and
+  20220728T221108 f8866.
 
 *The review* (2 Nov 2026; `.cache/debug/stale2-result/review.txt`, scratch `stale2-review/`): every figure of the
 builder's reproduced — the answer re-asks (`rerun.sh`, `re-*.txt`), the probe's sums and the tests with all three on —
@@ -14403,7 +14425,9 @@ differ).
   loose", and the second-hit trace's label, "knocked loose on the frame", which `knockedLanding` writes for a clank's
   rebound too — 34 of the 62, and 6 of the 8 with switch 2 (the review's `scan-sum.txt`, by state transition).
 - An item tip's own push: the decomp pushes the item's own attack id and instance (`ftColl_80078998`), where
-  `phantom-push-live-move` keeps the shipped reading beside an item (the three bookings above); not built.
+  `phantom-push-live-move` keeps the shipped reading beside an item (the three bookings above); not built. *(Built since
+  for the melee branch alone, 14 Nov 2026, melee-item-half; this branch's read, a candidate: 7a, "An item's half in the
+  melee branch pushes the item's own — built".)*
 - The review's 229 of 238 — the bookings whose victim's freeze ran out on the landing frame and whose tipper was hurt or
   knocked into a damage state on it, 229 with the tipper holding someone the frame before by a test the review did not
   record (`halves-hurt.txt`: 230 in a grab state, 21 of them Catch or CatchDash): the phantom branch takes captured
@@ -14729,7 +14753,13 @@ comment in `src/resolveAttacker.mjs` corrected as "The review" above has it, six
 - 20230104T161957 f10024's cause: an uncredited second pummel on T, inferred, not checked.
 - The census's 6 halves beside an item of the tipper's that no item id explains (above).
 - Whether an item tip's half writes its owner's record at all once the item is freed, `ftColl_8007BE3C` reading a
-  dangling `x1894`: a guess either way.
+  dangling `x1894`: a guess either way. *(Read since, 14 Nov 2026, off doldecomp/melee 2f8eab8: freed, it is neither a
+  fighter nor an item to `ftColl_8007BE3C`'s switch -- `Item_8026A8EC` clears its owner, `HSD_ObjFree` writes the free
+  list's link over its classifier -- so no push and no record write, unless a GObj made in between took its slot
+  (`HSD_ObjAlloc` takes the last freed first); inferred from the code, not measured, as D12 of the f8818 read had it
+  (2e, "What the half books, and what it does not"), the gone Illusions at main walks 664 f3589 and 1551 f5296 fitting
+  it (`.cache/debug/item-half/verify/skeptic-decomp-0/later-664-*.txt`, `later-1551-*.txt`): 7a, "An item's half in the
+  melee branch pushes the item's own — built".)*
 - 87 of the global check's 89 same-state misses, never read.
 - Whether the death and capture states pass `Ft_MF_SkipHitStun`, and the frame a dead fighter is put to sleep — how
   long `x2094` can hold a dead or captured victim before the respawn's reset: not read.
@@ -16862,9 +16892,13 @@ corrected where they stood.
   (`.cache/debug/f8818-build/item-makers.txt`); its `PlKb.dat` article is not read off the disc, and the guard leaves it
   out.
 - *`shotGoneBeside` and the phantom branch's `tipItemBeside`* read no item's state — a needle's, an arrow's or a
-  missile's — as the pick does. `shotGoneBeside` can take a still needle only on a frame its owner's
-  `lastAttackLanded` turned to 18; the one in-data case of `tipItemBeside` found (walk 3030 f993, a needle in state 2
-  23.8 units off) books the same move and instance either way. Both are older than this change.
+  missile's — as the pick does. `shotGoneBeside` can take a still needle only on a frame its owner's `lastAttackLanded`
+  turned to 18; the one in-data case of `tipItemBeside` found (walk 3030 f993, a needle in state 2 23.8 units off) books
+  the same move and instance either way. *(More since, 14 Nov 2026: melee-item-half's census rows show a Sheik's still
+  needle near on 20 of the phantom branch's landings (21 with a Kirby's copied needle), only still needles on 17,
+  whether each books the same either way not read (that build's review,
+  `.cache/debug/item-half/verify/record/still-needle-beside.txt`, `verify/skeptic-record-2/still-needle-recount.txt`);
+  melee-item-half itself passes over a needle not flying.)* Both are older than this change.
 
 ### A Link's and Young Link's bomb's explosion window, read off its clock — checked, not built
 
@@ -21442,12 +21476,15 @@ table's residue, refreshed on e1dde7e — read".)*
   - What a build would push, read as the phantom branch reads its tipper. The tipper is the frame before's `lastHitBy`,
     or Nana where the victim's `x221F_b5` is set on the frame (`ftCommon_800804FC` writes only `x18c4` and `x18C8`; one
     such frame of the 748). The move is that slot's move as the half lands, the frame before's for a tipper hurt or
-    knocked (phantom-push-live-move); an item of the tipper's beside pushes its own move (tipItemBeside):
+    knocked (phantom-push-live-move); an item of the tipper's beside pushes its own move (tipItemBeside) *(not its own:
+    the tipper's state at the freeze's start, `then`, the item's own only where that is the item's spawn state run --
+    read since, 14 Nov 2026: 7a, "An item's half in the melee branch pushes the item's own — built")*:
     - 496 frames push the move the tipper's own field turns to on the frame. Not one turns to another move.
     - 192 push a move where the field stands.
     - 44 push nothing, the move being 1. Among them is the f8818 read's frame (sidecar walk 254, 20221212T160831), where
       the Falco's live move is 1, matching that read's conclusion that the game booked nothing there.
-    - 16 have an item of the tipper's beside, which pushes its own move. *(14 of them as built; 2 book move 1 and push
+    - 16 have an item of the tipper's beside, which pushes its own move. *(which pushes `then`, as above.)* *(14 of them
+      as built; 2 book move 1 and push
   nothing, wrong by the record's 18: the merge session's review of e58934f, 7a "The grounded phantom half pushed —
   built".)*
   - What the broken-hit rules do there now: on the 52 frames of the shape that `resolveBroken` already reaches (another
@@ -23042,14 +23079,15 @@ skeptic's in its `refute/`, its variant V2 in `refute/src-v2`); the build's net 
   landing pushes, credited or not -- a fighter's through `ftColl_8007891C`, an item's through `ftColl_80078998`
   (`plStale_UpdateStaleMovesFromFighter`, `plStale_UpdateStaleMovesFromItem`, which refuse a pair already queued and
   attack id 1) -- each with its call (`ftColl_800763C0`); an item takes its owner's `x2068` and `x206C` as it spawns
-  (`it_8027B070`). A fighter's hitbox and his item, or two of his items of different hit lists, are separate landings. A
-  Bowser dozen's flames share one hit list: `it_8026FAC4` marks every item of the landing item's `xAC4_ignoreItemID`,
-  which each flame takes from `mv.kp.specialn.x4`, renewed with the attack instance every twelve (ftkoopaspecialn.c) --
-  that `lbColl_80008688` adds the victim to a hit list is ~~inferred from its use, its body not read~~ *read in code
-  since: it adds the victim to `victims_1`, which `lbColl_8000ACFC` reads before every item collision (the merge
-  session's review of S3, 13 Nov 2026)*; a Samus's bombs
-  spawn with `x40` 0, each its own. The credit is the strictly largest knockback (`ftColl_8007A06C`). So the game pushes
-  both landings and the record names one.
+  (`it_8027B070`) *(and again at every release from the hand, `it_80273F34`: 7a, "An item's half in the melee branch
+  pushes the item's own — built")*. A fighter's hitbox and his item, or two of his items of different hit lists, are
+  separate landings. A Bowser dozen's flames share one hit list: `it_8026FAC4` marks every item of the landing item's
+  `xAC4_ignoreItemID`, which each flame takes from `mv.kp.specialn.x4`, renewed with the attack instance every twelve
+  (ftkoopaspecialn.c) -- that `lbColl_80008688` adds the victim to a hit list is ~~inferred from its use, its body not
+  read~~ *read in code since: it adds the victim to `victims_1`, which `lbColl_8000ACFC` reads before every item
+  collision (the merge session's review of S3, 13 Nov 2026)*; a Samus's bombs spawn with `x40` 0, each its own. The
+  credit is the strictly largest knockback (`ftColl_8007A06C`). So the game pushes both landings and the record names
+  one.
 - *The roots*: main walk 1947 f795 (label 20250420T151529), a Samus's forward smash (14 at 0.93) and her bomb's
   explosion (4 at 1.00) on a Fox, 17.02, frozen 7, her field 17/1 to 21/0, the record the smash's; main walk 2276 f4240,
   two of a Bowser's flames of two dozens (instances 1148 and 1151) on a Pikachu, 2 and 2, his field 20/1 to 18/2; main
@@ -23430,20 +23468,22 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
 - *What the game does* (doldecomp/melee 2f8eab8, read in code by the readers and held by the skeptics and the reviewer).
   An item's landing on a fighter, credited or not, reaches `ftColl_80078998` in `ftColl_80077C60`'s non-tip branch, past
   its invincibility test; it pushes the item's own pair -- the attack id `xD88` and instance `xD8C` it took from its
-  maker as it was made (`it_8027B070`) -- into its owner's queue (`plStale_UpdateStaleMovesFromItem`, which refuses
-  ~~only~~ attack id 1, a pair the queue holds and its owner as its victim *(and does nothing for an owner that is no
-  fighter, its whole body under `ftLib_IsFighter(owner) && owner != gobj_2`: the merge session's review of a49a380,
-  wf_5ac1a068-646)*, and reads neither `x2094` nor the field), and then writes the owner's call (`ftColl_800763C0`),
-  which writes nothing where his last victim `x2094` is another fighter. A shot reflected after it was listed keeps its
-  maker's pair (`Item_80269F14`, it/item.c), which the game pushes into the reflector's queue; `it_8027236C`'s attack id
-  1 is a struck item changing hands (a metal box, a barrel, the shells), not a reflection (the 2194 skeptic, correcting
-  its reader). A Sheik's needle bounces off one landing in three, its state 0 to 4 and its timer back to 120, and stays
-  listed (`it_2725_Logic109_DmgDealt`, the same body in its Clanked, DmgReceived and HitShield callbacks); a stage hit
-  bounces it to 4 two times in five, and sticks it in state 2 on the other three (`itSeakneedlethrown_UnkMotion0_Coll`),
-  its x velocity set to the line's own speed by `mpGetSpeed` (`itSeakNeedleThrown_CheckGroundHit`), 0 on a still line --
-  so the replay's velocity cannot tell the two bounces apart (the 2214 skeptic; the reviewer placed the split); and a
-  hit on a fighter who is invincible bounces it too, its damage-dealt mark set before the invincibility test, with no
-  push and no call (the reviewer, read in code, not seen).
+  maker as it was made (`it_8027B070`) *(and again by every release from the hand, `it_80273F34`, renewed by
+  `it_8027B330` -- read since, 14 Nov 2026: 7a, "An item's half in the melee branch pushes the item's own — built")* --
+  into its owner's queue (`plStale_UpdateStaleMovesFromItem`, which refuses ~~only~~ attack id 1, a pair the queue holds
+  and its owner as its victim *(and does nothing for an owner that is no fighter, its whole body under
+  `ftLib_IsFighter(owner) && owner != gobj_2`: the merge session's review of a49a380, wf_5ac1a068-646)*, and reads
+  neither `x2094` nor the field), and then writes the owner's call (`ftColl_800763C0`), which writes nothing where his
+  last victim `x2094` is another fighter. A shot reflected after it was listed keeps its maker's pair (`Item_80269F14`,
+  it/item.c), which the game pushes into the reflector's queue; `it_8027236C`'s attack id 1 is a struck item changing
+  hands (a metal box, a barrel, the shells), not a reflection (the 2194 skeptic, correcting its reader). A Sheik's
+  needle bounces off one landing in three, its state 0 to 4 and its timer back to 120, and stays listed
+  (`it_2725_Logic109_DmgDealt`, the same body in its Clanked, DmgReceived and HitShield callbacks); a stage hit bounces
+  it to 4 two times in five, and sticks it in state 2 on the other three (`itSeakneedlethrown_UnkMotion0_Coll`), its x
+  velocity set to the line's own speed by `mpGetSpeed` (`itSeakNeedleThrown_CheckGroundHit`), 0 on a still line -- so
+  the replay's velocity cannot tell the two bounces apart (the 2214 skeptic; the reviewer placed the split); and a hit
+  on a fighter who is invincible bounces it too, its damage-dealt mark set before the invincibility test, with no push
+  and no call (the reviewer, read in code, not seen).
 - *2194 f1611* (label 20260627T141809), a Fox's dash attack on a Marth, 5 at 0.95 where the table had 0.94. Its root is
   f1380: his laser (made f1375, move 18), 3 at 1.00, and a Jigglypuff's late forward aerial, 7 at 0.92, took the Marth
   together, 9.44 in float32, freezing 5 -- one hit of 9 freezes 6 -- credited to the aerial. His field stood at 15 and
@@ -23670,8 +23710,10 @@ its verification (the workflow wf_e5287292-040, a grader and a reviewer) in `.ca
     (a) his own hitbox tipped and the pick books an item of his in reach -- a wrong push; (b) his tipping item lies
     within the pick's reach -- booking it is what the game does; (c) his tipping item lies past the reach or is gone --
     the unchanged gate pushes nothing where the game pushes the item's pair, the phantom branch's move matching only
-    where he still stands in the state that made it; whether a gone item still pushes through `x1894` is not read. None
-    seen: 34 hurt fighters credited to a guard-frozen fighter over 5,653 games, none in the half's shape,
+    where he still stands in the state that made it; whether a gone item still pushes through `x1894` is not read.
+    *(read since, 14 Nov 2026: by the code, no, unless a GObj made between the free and the landing took its slot -- 7a,
+    "An item's half in the melee branch pushes the item's own — built", its reading)* None seen: 34 hurt fighters
+    credited to a guard-frozen fighter over 5,653 games, none in the half's shape,
     `.cache/debug/i4-guard-review/shape.mjs`.)*
   - `src/doublesKnockouts.mjs`'s `attackerFrozeFresh`, read by `frozeByOwnHit` and `phantomHalf`, reads a shield freeze
     as his own landing too; it changes no reading on the 14 frames moved right to right, where the field is 1 and no
@@ -24889,7 +24931,8 @@ workflow wf_0742fb97-bdd (`verify/`).
   ~~none met~~ met since, at second-set walk 320 f6289: the laser no longer listed, the table read the Falco's Catch
   (212) as move 1 and booked move 1 against the record's laser (18), its queue right only because the laser's pair was
   already queued by its whole hit at f6288 (the merge session's review of V2-1, wf_0ca107f3-d2f); queued as a build of
-  its own*; the launch test without resolveAttacker's `LAUNCH_SHRINK_MAX` bound, which can only add fires (the three
+  its own, built since, 14 Nov 2026: melee-item-half, 7a, "An item's half in the melee branch pushes the item's own —
+  built"*; the launch test without resolveAttacker's `LAUNCH_SHRINK_MAX` bound, which can only add fires (the three
   fires' launches did not change at all); and, before this build and not its own, the phantom branch's `tipKnocked` asks
   no sung test, so a sung tipper is read at the frame there in either order.
 - *Netted* (`.cache/debug/v2-1-build/`, the switch off against on, both arms on `tree/`): the stale table traced over
@@ -25500,6 +25543,112 @@ read — not built", its "Read beside it, not built"). Built, counted, traced an
   check on every fixture (`gates-final.txt`, `web-gate-final.log`) -- run on the final code, and blind to this change,
   no fixture holding a Mr. Game & Watch (`verify/skeptic-grader-1/fixture-chars.txt`): the census, the trace and the net
   are the change's own evidence.
+
+**An item's half in the melee branch pushes the item's own — built** (14 Nov 2026, the merge session's queue, build 5 of
+its builds after the cross-anim-end follow-up, the item's half found by its review of V2-1: "an item's half reaching the
+melee branch (320 f6289, 1608 f1946). Read whether the phantom branch's item reading (tipItemBeside) can take it, and
+net it", `QUEUE.txt`; 7a, "A knocked tipper's half read by slot order — built", its "Not built"). Read, counted, built,
+traced and netted in `.cache/debug/item-half/` (`tree/`, from 0cc0b72); verified by the workflow wf_ad06aa83-584
+(`verify/`), whose corrections the build as committed carries.
+- *The reading* (doldecomp/melee 2f8eab8, read for the build's review, the phantom branch's comment in
+  `src/staleMoves.mjs` having read it at 598987c): `ftColl_8007BE3C`, run from the victim's `Fighter_procCollResolve` as
+  her `x189C` counts out, switches on the classifier of what the tip stored (`x1894`): a fighter to `ftColl_8007891C`,
+  which reads his `x2068` and `x206C` as they stand then, an item to `ftColl_80078998`, whose
+  `plStale_UpdateStaleMovesFromItem` pushes the item's `xD88` and `xD8C` as they stand then -- set at its spawn by
+  `it_8027B0C4` (`it_8027B070` off a fighter parent), re-stamped by every release from the hand (`it_80273F34`), reset
+  by `it_8027B1F4`, renewed by `it_8027B330`, left alone by a reflection -- onto its owner's table then. And only while
+  the item stands: `Item_8026A8EC` sets its owner to NULL before `HSD_GObjFree`, and `HSD_ObjFree` writes the free
+  list's link over the GObj's classifier, so an item freed before its half lands is neither a fighter nor an item to
+  that switch and the game pushes nothing, unless a GObj made between the free and the landing took its slot
+  (`HSD_ObjAlloc` takes the last freed first, one pool for every GObj), whose class then decides -- inferred from the
+  code, not measured, as D12 of the f8818 read had it (2e, "What the half books, and what it does not"; the resolver's
+  note at f8818), the phantom branch's gone Illusions at main walks 664 f3589 and 1551 f5296 fitting it (their later
+  factors fitting no push: `verify/skeptic-decomp-0/later-664-*.txt`, `later-1551-*.txt`). The phantom branch's item
+  reading cannot take the melee branch's case as it stands: where an item of the tipper's lay beside the victim
+  (`tipItemBeside`) it pushes the tipper's state at the freeze's start (`then`), at second-set walk 320 the Falco's
+  Catch, 212, move 1, as the melee branch did.
+- *Measured* (`make-logtree.cjs`, a logging copy of `src/`, `logtree/`; `census.mjs` over every four-player game of both
+  collections, 5,654, against the record, native or a sidecar grafted; `tally.cjs`, `census-tally.txt`, its rows
+  deduplicated, the resolver's own stale table walking the frames too; `features.mjs`, `features.txt`; the review's
+  recounts, `verify/skeptic-grader-0/`, `verify/record/`): every half by the game's own clock the melee branch meets
+  (`halfNow`'s test, its tip's frame returned), 12, and every landing the phantom branch books, 2,254, 1,265 of them
+  halves by the clock -- 1,277 such halves, not the 2,266 rows all. The melee branch's 12: the record credits the tipper
+  on 11 and an item on 1, second-set walk 320 f6289, a Falco's laser (spawn 73, its record instance 1902) that tipped
+  the Sheik at f6286, 37.6 off, and was freed at f6288 by its whole hit on his teammate the Captain Falcon (2.34), while
+  he stood in Catch -- the table reading his Catch, move 1, and booking 1 against the record's laser, 18 (older 1608
+  f1946, the other named, reached the projectile pick, its laser still listed, and was booked right there). Of the melee
+  branch's 2 with an item of the tipper's near, the item's had no hit window of his out on the tip's frame or the one
+  before, the tipper's (second-set walk 138 f3433, a forward tilt at 8 and 9) one. Over the phantom branch's halves by
+  the clock with an item of the tipper's near, 36, the record credits the item on 23 and the tipper on 13, and the same
+  test is clean: the 21 with no window of the tipper's out every one the item's (the branch pushing nothing on 15, the
+  item's own on 5, another on 1, main walk 1980 f9871), the 15 with one the tipper's 13 and a Peach's parasol's 2 (item
+  103 beside her up special, main walks 3774 f3701 and 5092 f8866) -- the doubtful rows the build's first count had
+  (`features.txt`: 5 with no window out, a third parasol, main walk 4606 f2160) all landings that are no half by the
+  clock (`verify/record/own-clock-split.txt`, the window split `verify/record/boxout-own-clock.txt`, the rows
+  `verify/record/phantom-own-clock.txt`; under the corrected gate the same, `verify2/grader/gate2.txt`). Over every half
+  by the clock of every game the project holds, four-player and singles, under any attacker, the build's gate opens on
+  two: 1608 f1946, which the pick takes first, and 320 (the review's critic, `verify/critic/blind-superset.txt`,
+  `singles-superset.txt`) -- taken on the first gate, which the corrected one, only narrower, keeps, both passing its
+  added tests (`verify2/grader/gate2.txt`, `verify2/code/gate-1608.txt`).
+- *Built*: melee-item-half (`SDS_NO_MELEE_ITEM_HALF=1` turns it off), in `src/staleMoves.mjs`: `halfStartOf`,
+  `halfNow`'s test giving the tip's frame (`halfNow` its yes), and `boxOutAt`, a players slot's hit window out at a
+  frame, or at the frame's state one frame on, as `twoHitBeside` reads one but stepping a tipper frozen there too, which
+  can only close the gate; in the melee branch, for a players slot with no Nana on the landing frame, the tip's or the
+  one before, a half by its own clock whose tip was the tipper's (the victim's `lastHitBy` there his, or 6) and who had
+  no window out on the tip's frame, the one before, or the one before's state one frame on -- and an item of his within
+  `VANISHED_PROJECTILE_RADIUS` of the victim on the tip's frame or the one before, not a weapon nor a prop, not an arrow
+  or needle not flying, a missile gone off or an item held in the hand (the pick's item-alone tests, at the tip, read at
+  each listing with no first-listing exception; the pick's Vanish-age and Bowser-flame-age tests not asked), not thrown,
+  released or dropped (the pick's other cases), its spawn move not 1 -- is booked as the nearest such item's spawn move
+  and instance (and its `bookAs`), and pushed so where the item is listed on the landing frame, booked with nothing
+  pushed (`bookOnly`) where it is gone, the booking following the record's credit and the push the game's queue (the
+  merge session's ruling at knocked-tipper-half); the melee reading set aside. An item listed on the frame before and
+  gone on this one is read as gone, its destruction's order inside the frame against the victim's resolve not read,
+  never met. The item is inferred by nearness; the game stores the frame's largest-knockback tip.
+- *Netted* (the switch off against on): the stale table traced over every four-player game of both collections
+  (`trace-ih.mjs`, the G&W build's trace copy printing its switch and the code's hash and counting the build's pushes in
+  each arm, on logging copies of `src/`: `logtree2/` for the first build, `tr/`, and `logtree3/` for the build as
+  corrected, `tr2/`, its headers' worktree hash 01cd6ade69d7 the source before one comment's mark, the code the same;
+  their commands in `run-trace.log` and `run-trace2.log`, each shard its own background task; under the unblinded
+  resolver, the page's configuration, which the gate's bound above covers for the harnesses' blinded table too): 5,357
+  main games, no firing; 297 second-set, one, walk 320 f6289, the laser gone, its 18 booked with nothing pushed where
+  Catch's 1 was -- the booking turned wrong to right against the record (its GRADE line), the queue unmoved (the first
+  build pushed the pair, refused there as a repeat of its whole hit at f6288) -- and 0 firings with the switch set. Walk
+  320 re-scored on the corrected build (`net-IH/`, `run-fam.sh`, made sequential, `run-IH.log`, the tree's
+  `staleMoves.mjs` and the worktree's both sha1 659a840f8c42; the first build's re-score re-run by the review on its
+  tree, ad5e5dc5d036, the same, `verify/skeptic-code-1/net-rerun/`): 0 of 151 answers changed against its native record;
+  the probe's listing copy, 67 hits read, none moved; its 12 KOs and 138 scored punish and 138 scored combo entries,
+  unchanged -- the booking read by no entry or KO (the Sheik's 1.00 at f6289 opens none:
+  `verify/critic/entry-6289.txt`). So the build moves no output of the page or the harnesses; its effect is the table's
+  booking at that landing.
+- *Not built*: the phantom branch's item halves -- over its halves by the clock with an item near, the test clean, 21 of
+  21, a candidate to build and net: the 15 it pushes nothing on -- 2 of them thrown turnips, which the melee test's
+  spawn guard passes over, so 13 -- and the 1 another, where the nearest-item pick at main walk 1980 f9871 would choose
+  a laser of the same move under another instance than the record's; and with it, its gone items' halves, which `then`
+  pushes where the game pushes nothing. The pick's frame-relative dead-item tests (a turnip bounced, a bomb spent or
+  idle, a Vanish past its 13 frames, a Bowser flame past its 20) not asked at the tip, never met. The spawn record's
+  pair is read: the common items' reset (`it_8027236C`) and the Warp Star's renewal (`it_8027B330`) are not modelled,
+  never met -- for a character's article not released the spawn pair is the pair as it stands. The melee branch for a
+  climber's tipper, whose half may be Nana's (as `halfFirst` leaves it).
+- *Verified*: the workflow wf_ad06aa83-584 on `tree/` (code the worktree's): a grader, a reader of the decomp, a code
+  reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). The grader
+  re-derived the census with a clock of its own -- every melee row and every phantom row with a tip frame, the same but
+  one verdict, main walk 3076 f5430, a Nana's carrier with no item near -- and the trace and the re-score, the same.
+  Defects found and taken: an item's half pushes only while the item stands, so a gone item's is booked with nothing
+  pushed (the build's one firing such an item); and the census's phantom rows not all halves by the clock, so the
+  phantom side's test is clean where the record said it was not, the reason for not building it corrected here and in
+  the code. Their other points taken: the item's pair as it stands at the landing, not as it spawned; the tip's credit
+  his, no Nana at the tip, the one before's state one frame on, the pick's item-alone tests and a spawn move of 1
+  refused; the gate's bound over every game; the booking read by nothing; the marks at the older passages that called
+  the item's own push unbuilt or unread, and at those that said `tipItemBeside` pushes the item's own (it pushes
+  `then`); the header's place in the queue; the trees' provenance. And the workflow wf_7fb31209-676 re-checked the
+  corrected build (`verify2/`): a code reviewer, a record auditor and a grader, each finding to a skeptic -- no defect;
+  its points taken: a freed item's slot re-used by a GObj made before the half lands, the pair-as-spawned claims marked
+  where they stand, the clause's wording, the citations, the Vanish and flame tests named.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
+  check on every fixture (`gates-final.txt`, `web-gate-final.log`, run on the final file, its staleMoves.mjs sha1
+  effc1a622235 -- the corrected code of 659a840f8c42, the second review's comment marks added since) -- blind to this
+  change: its one firing is in the second set, in no fixture; the census, the trace and the net are its own evidence.
 
 ## 8. What the sources say that this project does not yet use
 

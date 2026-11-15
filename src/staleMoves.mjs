@@ -1800,11 +1800,50 @@ const hurtInPlace = () => process.env.SDS_NO_HURT_IN_PLACE !== "1";
 // branch, which has no item test like the phantom branch's tipItemBeside (1608 f1946 routed right only because the
 // laser was listed) *-- met at second-set walk 320 f6289, the laser no longer listed: the table read the Falco's
 // Catch (212) as move 1 and booked move 1 against the record's laser (18), its queue right only because the laser's
-// pair was already queued by its whole hit at f6288 (the merge session's review); queued as a build of its own*. And
+// pair was already queued by its whole hit at f6288 (the merge session's review); queued as a build of its own, built
+// since, 14 Nov 2026: melee-item-half, below*. And
 // the phantom branch's tipKnocked, before this, asks no sung test, so a sung tipper is read at the frame there in
 // either order (the review; not this build's).
 const knockedTipperHalf = () => process.env.SDS_NO_KNOCKED_TIPPER_HALF !== "1";
 const slotRank = (group, p) => 2 * p + (group === "followers" ? 1 : 0);
+// melee-item-half (14 Nov 2026; OUTSTANDING.md 7a, "An item's half in the melee branch pushes the item's own -- built";
+// SDS_NO_MELEE_ITEM_HALF=1 turns it off): a half by its own clock (halfStartOf, in landHits) reaching the melee branch
+// -- the victim or the tipper frozen afresh on the landing frame -- whose tip was an item's is booked as the item's,
+// and pushed under the item's own attack id and instance while the item lives. Read off doldecomp/melee 2f8eab8 (the
+// build's review, wf_ad06aa83-584): ftColl_8007BE3C, run from the victim's procCollResolve as her x189C counts out,
+// switches on what the tip stored (x1894): a fighter to ftColl_8007891C, an item to ftColl_80078998, whose
+// plStale_UpdateStaleMovesFromItem pushes the item's xD88 and xD8C as they stand then -- set at its spawn by
+// it_8027B0C4 (it_8027B070 off a fighter parent), re-stamped by every release from the hand (it_80273F34), reset by
+// it_8027B1F4, renewed by it_8027B330, left alone by a reflection -- onto its owner's table then. And only while the
+// item stands: Item_8026A8EC sets its owner to NULL before HSD_GObjFree, and HSD_ObjFree writes the free-list link over
+// the GObj's classifier, so an item freed before its half lands is neither, and the game pushes nothing, unless a GObj
+// made between the free and the landing took its slot (HSD_ObjAlloc takes the last freed first, one pool for every
+// GObj), whose class then decides (inferred from the code, not measured; the phantom branch's gone Illusions at main
+// walks 664 f3589 and 1551 f5296 fit it, their later factors fitting no push). So the build pushes the item's pair
+// where the item is listed on the landing frame, and books it with nothing pushed (bookOnly) where it is gone -- the
+// booking following the record's credit, the push the game's queue (the merge session's ruling at knocked-tipper-half);
+// an item listed on the frame before and gone on this one is read so too, its destruction's order inside the frame
+// against the victim's procCollResolve not read. The item: the tipper's nearest not a weapon nor a prop within
+// VANISHED_PROJECTILE_RADIUS of the victim on the tip's frame or the one before (the phantom branch's tipItemBeside),
+// passing over the pick's item-alone tests at the tip (an arrow or needle not flying, a missile gone off, an item held
+// in the hand, read at each listing with no first-listing exception; the pick's Vanish-age and Bowser-flame-age tests
+// not asked), not thrown, released or dropped (the pick's other cases), its spawn move not 1 -- inferred by nearness:
+// the game stores the frame's largest-knockback tip, not the nearest. The tip read as the item's only where it is the
+// tipper's (the victim's lastHitBy there his, or 6), he had no Nana on the landing frame, the tip's or the one before,
+// and no hit window of his was out on the tip's frame or the one before, nor at the one before's state one frame on
+// (boxOutAt). Measured (.cache/debug/item-half/: a logging copy, census.mjs, over every four-player game of both
+// collections, 5,654, against the record; tally.cjs, features.mjs, features.txt): every half by the game's own clock
+// the melee branch meets, 12, and every landing the phantom branch books, 2,254, 1,265 of them halves by the clock. The
+// melee branch's 12: the record crediting the tipper on 11 and an item on 1, second-set walk 320 f6289, a Falco's laser
+// that tipped the Sheik at f6286 and was freed at f6288 by its whole hit on his teammate the Captain Falcon (2.34),
+// while he stood in Catch -- where the table read his Catch, move 1, booking 1 against the record's laser; of the 2
+// with an item of his near, the item's had no window of his out, the tipper's (second-set walk 138 f3433, a forward
+// tilt) one. Over the phantom branch's halves by the clock with an item near, 36, the same test is clean: the 21 with
+// no window out every one the item's, of the 15 with one, the tipper 13 and the item 2 (a Peach's parasol) -- that
+// branch keeps its reading for now (tipItemBeside, below), a candidate to build. Over every half by the clock of every
+// game the project holds, the gate opens on two: older main walk 1608 f1946, which the projectile pick takes first, its
+// laser still listed, and 320 (the review's critic, verify/critic/blind-superset*.txt).
+const meleeItemHalf = () => process.env.SDS_NO_MELEE_ITEM_HALF !== "1";
 // Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
 // free victim of a 0 box's launch (zeroLandings' second signal). *(Wider than that gloss (the merge session's review of
 // 43d6901, R5): its 266-304 takes BarrelWait, Bury, BuryWait and BuryJump (293-296) and DamageBind (300) too, and its
@@ -2799,29 +2838,48 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       // reading's copy of resolveAttacker's launchWritten, without its LAUNCH_SHRINK_MAX bound) and no damage state
       // entered; and a frame t in the 25 before on which she froze afresh with no damage, neither side of it in a
       // guard state, her field and count standing, the freeze j - t long.
-      const halfNow = (vGroup, vIdx) => {
+      // halfStartOf gives the tip's frame t, or null; halfNow, whether there is one (melee-item-half reads t).
+      const halfStartOf = (vGroup, vIdx) => {
         const now = frame[vGroup]?.[vIdx]?.post;
         const was = prev[vGroup]?.[vIdx]?.post;
-        if (!now || !was || !((was.hitlagRemaining ?? 0) > 0)) return false;
+        if (!now || !was || !((was.hitlagRemaining ?? 0) > 0)) return null;
         const freshOn = (n, w) => (n.hitlagRemaining ?? 0) > 0 && !((w.hitlagRemaining ?? 0) > 0 && n.hitlagRemaining < w.hitlagRemaining);
         const ownLanding = now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount;
-        if (freshOn(now, was) && !ownLanding) return false;
+        if (freshOn(now, was) && !ownLanding) return null;
         const r = [now.selfInducedSpeeds?.attackX ?? 0, now.selfInducedSpeeds?.attackY ?? 0];
         const o = [was.selfInducedSpeeds?.attackX ?? 0, was.selfInducedSpeeds?.attackY ?? 0];
         const launch =
           Math.hypot(o[0], o[1]) < 0.001
             ? Math.hypot(r[0], r[1]) >= 0.001
             : ![0, 1].every((c) => (Math.abs(r[c]) < 0.002 || Math.sign(r[c]) === Math.sign(o[c])) && Math.abs(r[c]) <= Math.abs(o[c]) + 0.002);
-        if (launch || (inRange(now.actionStateId, DAMAGE_STATES) && !inRange(was.actionStateId, DAMAGE_STATES))) return false;
+        if (launch || (inRange(now.actionStateId, DAMAGE_STATES) && !inRange(was.actionStateId, DAMAGE_STATES))) return null;
         for (let t = j - 1; t >= j - 25; t--) {
           const n = frames[t]?.[vGroup]?.[vIdx]?.post;
           const w = frames[t - 1]?.[vGroup]?.[vIdx]?.post;
-          if (!n || !w) return false;
+          if (!n || !w) return null;
           if (!freshOn(n, w) || hitDamage(n, w) > 0.0001 || inRange(n.actionStateId, GUARD) || inRange(w.actionStateId, GUARD)) continue;
           if (n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount) continue;
-          if (Math.round(n.hitlagRemaining) === j - t) return true;
+          if (Math.round(n.hitlagRemaining) === j - t) return t;
         }
-        return false;
+        return null;
+      };
+      const halfNow = (vGroup, vIdx) => halfStartOf(vGroup, vIdx) != null;
+      // Any hit window of a players slot's state out on frame k, at its counter there, the loop's as twoHitBeside reads
+      // it (melee-item-half, in landHits' melee branch); with oneOn, the state of k one frame on at its own rate, as
+      // twoHitBeside reads an attacker hurt on the frame -- the state the next frame's collisions may have seen -- but
+      // stepping a tipper frozen there too, where twoHitBeside holds a frozen attacker's counter, which can only close
+      // the gate.
+      const boxOutAt = (p, k, oneOn = false) => {
+        const post = frames[k]?.players?.[p]?.post;
+        const name = game.sims.get(`players${p}`)?.byFrame.get(k)?.name;
+        if (!post || !name) return false;
+        const before = frames[k - 1]?.players?.[p]?.post;
+        const step = before?.actionStateId === post.actionStateId && post.actionStateCounter > before.actionStateCounter ? post.actionStateCounter - before.actionStateCounter : 1;
+        const counter = (post.actionStateCounter ?? 0) + (oneOn ? step : 0);
+        return (getMoveHitFrameWindows(name, post.actionStateId) ?? []).some(({ totalFrames, start, end }) => {
+          const f = totalFrames ? counter % totalFrames : counter;
+          return f >= start - 0.01 && f < end + 0.99;
+        });
       };
       // A repeat's call that changes neither field, read off the victim beside it (repeat-two-hit;
       // SDS_NO_REPEAT_TWO_HIT=1 turns it off), asked by callShows where the attacker's field stands at the move and his
@@ -3384,7 +3442,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // the pick and the shot run ahead of that branch, so (a) where his own hitbox tipped, an item of his within
           // the pick's reach is booked and its pair pushed, which the game does not; (b) where his item tipped within
           // the reach, booking it is the game's push; (c) where it tipped past the reach or is gone, nothing is pushed
-          // where the game pushes the item's pair (whether a gone item still pushes through x1894 is not read). None
+          // where the game pushes the item's pair (whether a gone item still pushes through x1894 is not read *(read
+          // since, 14 Nov 2026: by the code, no, unless a GObj made between the free and the landing took its slot --
+          // melee-item-half's reading, as D12 of the f8818 read had it, src/resolveAttacker.mjs's note there)*). None
           // seen: 34 hurt fighters credited to a guard-frozen fighter over 5,653 games, none in the half's shape (that
           // review).* *(The old text kept struck where it was rewritten in place: the merge session's review of the
           // pairs, I3-R3.)* Closing the pick to a victim not frozen afresh would lose a Fox's lasers, which freeze
@@ -4034,15 +4094,27 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // And where an item of the tipper's, not a weapon or a prop, lay within VANISHED_PROJECTILE_RADIUS of the
               // victim on the freeze's first frame or the frame before it -- the widest reach this file grants a
               // projectile, so that the test errs toward the shipped reading -- the shipped reading stands: an item's tip
-              // pushes the item's own attack id and instance (ftColl_80078998), which it took from its owner as it spawned
-              // (it_8027B0C4 through it_8027B070, it/it_279C.c), not its owner's move at the landing. The review's scan
+              // pushes the item's own attack id and instance (ftColl_80078998), which it took from its owner as it
+              // spawned (it_8027B0C4 through it_8027B070, it/it_279C.c) *(read since, 14 Nov 2026: as it stands at the
+              // landing -- re-stamped by every release from the hand, it_80273F34; reset by it_8027B1F4; renewed by
+              // it_8027B330; and pushed only while the item stands -- OUTSTANDING.md 7a, "An item's half in the melee
+              // branch pushes the item's own -- built")*, not its owner's move at the landing. The review's scan
               // (stale2-review/scan-sum.txt) found three bookings where the victim's freeze had run out, the move at the
               // landing 1 and an item of the tipper's within 40 of the victim at the freeze's start -- 20220823T214710
               // f750, a Falco landing out of his Blaster with his laser 30.9 off, 20230116T014813 f5296 and 20220728T221108
               // f8866. The item's own move and instance would be the decomp's reading for those; not built.
-              // In scratch, not by the harness (2 Nov 2026). As first built -- the landing frame for every tipper, items
-              // too -- it cost (.cache/debug/stale2-build): one right answer of the check's rows moved alone, 20261007T121333
-              // f7101, exact damage to move timing (check-S3-*.txt), and scripts/probe-stale-misses.mjs over the 1,500
+              // *(Read since, 14 Nov 2026, by melee-item-half's census over every four-player game,
+              // .cache/debug/item-half/ and its review, wf_ad06aa83-584: of this branch's 2,254 landings, 1,265 halves
+              // by the game's own clock; of those with an item of the tipper's near, 36, the record credits the item on
+              // 23 and the tipper on 13, and the test melee-item-half asks is clean here -- the 21 with no hit window
+              // of the tipper's out every one the item's (this reading pushing nothing on 15, the item's own on 5,
+              // another on 1), the 15 with one the tipper's 13 and a Peach's parasol 2. A candidate to build, not
+              // built; and an item freed before its half lands pushes nothing in the game, unless a GObj made in
+              // between took its slot, which this reading, pushing then, does not ask: the gone Illusions at main walks
+              // 664 f3589 and 1551 f5296, their later factors fitting no push.)* In scratch, not by the harness (2 Nov
+              // 2026). As first built -- the landing frame for every tipper, items too -- it cost
+              // (.cache/debug/stale2-build): one right answer of the check's rows moved alone, 20261007T121333 f7101,
+              // exact damage to move timing (check-S3-*.txt), and scripts/probe-stale-misses.mjs over the 1,500
               // recorded games gave 109,840 of 110,450 at the table's factor against 109,846 off, 38 misses mended and 44
               // made (psm/S3-*.txt). Its phantom census, every 16th main-set game and the whole second set, 633 games
               // (phantom-census.mjs, phantom-census-sum.txt), found 63 of 234 bookings where it pushed nothing for the
@@ -4320,6 +4392,47 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // run on all three such halves -- 13, 13 and 2 -- where the first build, booking the push, turned the
           // three bookings right to wrong (.cache/debug/v2-1-build/tr-cases-v1/, its GRADE lines); where the two
           // differ, not met.
+          // melee-item-half (above): a half whose tip was an item of the tipper's, pushed under the item's own.
+          if (meleeItemHalf() && !frame.followers?.[attacker]?.post) {
+            const tip = halfStartOf(group, v);
+            const tipCredit = tip != null ? frames[tip]?.[group]?.[v]?.post?.lastHitBy : null;
+            const gate =
+              tip != null &&
+              (tipCredit === attacker || tipCredit === 6) &&
+              !frames[tip]?.followers?.[attacker]?.post &&
+              !frames[tip - 1]?.followers?.[attacker]?.post &&
+              !boxOutAt(attacker, tip - 1) &&
+              !boxOutAt(attacker, tip - 1, true) &&
+              !boxOutAt(attacker, tip);
+            if (gate) {
+              let best = null;
+              for (const k of [tip - 1, tip]) {
+                const vp = frames[k]?.[group]?.[v]?.post;
+                if (!vp) continue;
+                for (const it of frames[k]?.items ?? []) {
+                  if (it?.owner !== attacker || WEAPON_ITEM_TYPES.has(it.typeId) || propItemType(it.typeId)) continue;
+                  // The pick's state tests that read the item alone, at the tip: an arrow or a needle not flying, a
+                  // missile gone off, an item held in the hand -- none carrying a hitbox.
+                  if (stuckArrow() && ARROW_ITEM_TYPES.has(it.typeId) && it.state !== ARROW_FLYING_STATE) continue;
+                  if (stillNeedle() && (it.typeId === SHEIK_NEEDLE_ITEM || (kirbyStillNeedle() && it.typeId === KIRBY_NEEDLE_ITEM)) && it.state !== NEEDLE_FLYING_STATE) continue;
+                  if (samusExplodeBooking() && it.typeId === SAMUS_MISSILE_ITEM && SAMUS_MISSILE_EXPLODED_STATES.has(it.state)) continue;
+                  if (heldItem() && HELD_ITEM_STATES[it.typeId]?.includes(it.state)) continue;
+                  const d = Math.hypot(it.positionX - vp.positionX, it.positionY - vp.positionY);
+                  const spawn = game.spawns.get(it.spawnId);
+                  if (d > VANISHED_PROJECTILE_RADIUS || !spawn || spawn.moveId === 1 || spawn.thrown || spawn.drop || spawn.releases?.length) continue;
+                  if (!best || d < best.d) best = { d, spawn, it };
+                }
+              }
+              if (best) {
+                // The item's pair pushed only while it lives: one gone from the landing frame's listing is booked with
+                // nothing pushed (bookOnly), the booking following the record's credit and the push the game's queue.
+                const lives = present.has(best.it.spawnId);
+                pushes.push({ player: attacker, moveId: best.spawn.moveId, key: best.spawn.instance, bookAs: best.spawn.bookAs, ...(lives ? {} : { bookOnly: true }) });
+                note(`an item's half (melee-item-half): type ${best.it.typeId} spawned f${best.spawn.frame} move ${best.spawn.moveId} instance ${best.spawn.instance}, its tip at f${tip}, ${best.d.toFixed(1)} off, ${lives ? "pushed" : "gone, booked only"}; the melee reading ${at ? `state ${at.state} move ${at.moveId}` : "none"} set aside`);
+                continue;
+              }
+            }
+          }
           const halfBooked = halfFirst && at?.moveId === 1 ? game.sims.get(`players${attacker}`)?.byFrame.get(j - 1) : null;
           if (halfBooked && halfBooked.moveId !== 1) pushes.push({ player: attacker, moveId: halfBooked.moveId, key: halfBooked.instance, bookOnly: true });
           else if (at) pushes.push({ player: attacker, moveId: at.moveId, key: at.instance, anim: throwRelease && !cargoRelease && !nanaThrew });
@@ -4458,9 +4571,11 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         // move of `at`, where a shot of that move is gone beside a fighter hurt credited to somebody else
         // (shotGoneBeside), its spawn's move and instance; otherwise `at`. An item's landing turns its owner's x208C to the
         // item's attack id, ftColl_80078998 to ftColl_8007646C to ftColl_800763C0 (ft/ftcoll.c and ft/ft_0763.c), and
-        // the item took its owner's x2068 and x206C as it was spawned (it_8027B0C4 through it_8027B070, it/it_279C.c), so
-        // a turn to the move can be a shot's, keyed by the shot's own instance (doldecomp 598987c, read 2 Nov 2026; the
-        // review of the build, .cache/debug/stale2-review, its finding 3). Its count is in each switch's note.
+        // the item took its owner's x2068 and x206C as it was spawned (it_8027B0C4 through it_8027B070, it/it_279C.c)
+        // *(and again at every release from the hand, it_80273F34: OUTSTANDING.md 7a, "An item's half in the melee
+        // branch pushes the item's own -- built")*, so a turn to the move can be a shot's, keyed by the shot's own
+        // instance (doldecomp 598987c, read 2 Nov 2026; the review of the build, .cache/debug/stale2-review, its
+        // finding 3). Its count is in each switch's note.
         const shotOrState = (a, at) => {
           if (at.shot) return at;
           const shot = shotGoneBeside(a, at.moveId);
@@ -4479,26 +4594,28 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         // (sysdolphin/baselib/gobj.c) running every object's proc of one priority before any of the next (with
         // ft/ftcoll.c, ft/ft_0763.c and pl/plstale.c, at doldecomp 598987c, read 2 Nov 2026). x208C turns nowhere but in
         // ftColl_800763C0, beside a fighter's push (ftColl_8007891C, through ftColl_80076444, to the fighter's x2068) or an
-        // item's (ftColl_80078998, through ftColl_8007646C, to the item's attack id, its owner's move as it spawned: the
-        // shot read by shotOrState, above). So a lastAttackLanded turned to the frame before's move says the push read
-        // that move, ahead of whatever then put them in a state of move id 1 -- a holder knocked loose (ftCo_800DE2F0,
-        // ft/kinds/ftCommon/ftCo_Throw.c, called from ftCo_8008EC90's damage reaction: OUTSTANDING.md 2e, "A holder knocked
-        // into a damage state unhurt was not credited"), a clank's rebound. 20230104T213129 f10859: a Sheik's forward throw's own 6 landed on the Captain Falcon she held as a
-        // Jigglypuff's Rest on him knocked her loose -- her lastAttackLanded 52 to 53, combo count 1, frozen 5,
-        // CalcHitlag(6) -- and the table pushed nothing, so at f10932 her neutral aerial read 0.98 where its 9 landed
-        // 8.91, 0.99, and the hit its tip's half lands at f10936 stayed open (the f10936 reading's verifier,
-        // .cache/debug/f10936-verify, verdict.txt R8 and R9). Over 5,654 games the shape -- a fighter into a damage state
-        // unhurt, frozen fresh, their lastAttackLanded turning or mid-throw -- shows on 44 frames (its loose-table.txt):
-        // the table pushed 9 and nothing on 35, 32 of them with lastAttackLanded turning. A Mario in GuardSetOff 22.8 units
-        // off vetoes f10859 as well, so this answers it only with second-hit-shield-landed (below).
-        // In scratch, not by the harness (2 Nov 2026, .cache/debug/stale2-build). Over the 44 (loose-table.mjs,
-        // loose-S1.txt, loose-S1+S2.txt) it pushes 27 of the 35 alone, and with second-hit-shield-landed 29, f10859 and
-        // 20220608T224513 f7157 past a shield; of the 32 with lastAttackLanded turning it leaves 20221211T212540 f5495, a
-        // repeat of a (move, instance) the table held, and 20230107T212656 f1116 and 20220615T225336 f3249, a thrower hit
-        // afresh inside the freeze on the frame after, which the phantom look-ahead below takes for a phantom's half
-        // *(pushed since, 12 Nov 2026: the look-ahead stands aside where the turn shows, lookahead-landed, below; later
-        // hits fit the build's factor alone, f1573's 6.51 = 7 x 0.93 and f4364, .cache/debug/s1-lookahead/verify/
-        // older.txt)*. It
+        // item's (ftColl_80078998, through ftColl_8007646C, to the item's attack id, its owner's move as it spawned
+        // *(or as a release from the hand last re-stamped it, it_80273F34; reset by it_8027B1F4, renewed by it_8027B330
+        // -- read since, 14 Nov 2026: OUTSTANDING.md 7a, "An item's half in the melee branch pushes the item's own --
+        // built")*: the shot read by shotOrState, above). So a lastAttackLanded turned to the frame before's move says
+        // the push read that move, ahead of whatever then put them in a state of move id 1 -- a holder knocked loose
+        // (ftCo_800DE2F0, ft/kinds/ftCommon/ftCo_Throw.c, called from ftCo_8008EC90's damage reaction: OUTSTANDING.md
+        // 2e, "A holder knocked into a damage state unhurt was not credited"), a clank's rebound. 20230104T213129
+        // f10859: a Sheik's forward throw's own 6 landed on the Captain Falcon she held as a Jigglypuff's Rest on him
+        // knocked her loose -- her lastAttackLanded 52 to 53, combo count 1, frozen 5, CalcHitlag(6) -- and the table
+        // pushed nothing, so at f10932 her neutral aerial read 0.98 where its 9 landed 8.91, 0.99, and the hit its
+        // tip's half lands at f10936 stayed open (the f10936 reading's verifier, .cache/debug/f10936-verify,
+        // verdict.txt R8 and R9). Over 5,654 games the shape -- a fighter into a damage state unhurt, frozen fresh,
+        // their lastAttackLanded turning or mid-throw -- shows on 44 frames (its loose-table.txt): the table pushed 9
+        // and nothing on 35, 32 of them with lastAttackLanded turning. A Mario in GuardSetOff 22.8 units off vetoes
+        // f10859 as well, so this answers it only with second-hit-shield-landed (below). In scratch, not by the harness
+        // (2 Nov 2026, .cache/debug/stale2-build). Over the 44 (loose-table.mjs, loose-S1.txt, loose-S1+S2.txt) it
+        // pushes 27 of the 35 alone, and with second-hit-shield-landed 29, f10859 and 20220608T224513 f7157 past a
+        // shield; of the 32 with lastAttackLanded turning it leaves 20221211T212540 f5495, a repeat of a (move,
+        // instance) the table held, and 20230107T212656 f1116 and 20220615T225336 f3249, a thrower hit afresh inside
+        // the freeze on the frame after, which the phantom look-ahead below takes for a phantom's half *(pushed since,
+        // 12 Nov 2026: the look-ahead stands aside where the turn shows, lookahead-landed, below; later hits fit the
+        // build's factor alone, f1573's 6.51 = 7 x 0.93 and f4364, .cache/debug/s1-lookahead/verify/ older.txt)*. It
         // reads a hitbox landing and clanking on one frame too, the attacker in Rebound (237): 20250420T223734 f7868, a
         // Falco's jab landing (lastAttackLanded 17 to 2) as he rebounds, which mends three of his later hits' misses below
         // (s1-notes.mjs). With second-hit-shield-landed, 20230104T213129's table reads [53,52,52,18,18,6,15,18,13] from
