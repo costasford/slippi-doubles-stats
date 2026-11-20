@@ -41,7 +41,9 @@ import { createRequire } from "node:module";
 import { getMoveDamageWindows } from "../src/framedata.mjs";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { charactersOnFrame } from "../src/replayFlags.mjs";
-import { attackerByInstance, climberMadeFactors, dairRearm, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow } from "../src/resolveAttacker.mjs";
+import { animRewritten, attackerByInstance, climberMadeFactors, dairRearm, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow, windowMadeFactor } from "../src/resolveAttacker.mjs";
+// making-time, as the resolver reads it (SDS_NO_MAKING_TIME=1 turns it off in both).
+const makingTimeProbe = process.env.SDS_NO_MAKING_TIME !== "1";
 import { createStaleMoves, moveIdOf, releaseOn, WEAPON_ITEM_TYPES } from "../src/staleMoves.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
@@ -343,7 +345,13 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // asks it (climber-made; the resolver's climberMadeFactors, exported for this; SDS_NO_CLIMBER_MADE=1 turns both
       // off; OUTSTANDING.md 7a, "A climber's hit staled when its hitbox was made -- built"). The probe grades a players
       // slot's hit alone, so a Nana's is not read here.
-      const made = rearm ? [] : climberMadeFactors(staleMoves, F, k, k, truth, "players", who, state, aNow.actionStateCounter, null, idxs, chars, moveId).filter((f) => !factors.includes(f));
+      // Under making-time (the resolver's; SDS_NO_MAKING_TIME=1 turns both off) the window's own making-time factors
+      // in the pair's place, climber-made's among them (windowMadeFactor); a figure written as the move runs
+      // (runtimeFigures), a hitbox an Anim rewrites (animRewritten) or a re-made down aerial's on the pair still (not
+      // read), as the resolver reads them.
+      const madeFs = makingTimeProbe && !rearm && !runtime && !animRewritten(who, state) ? windows.windows.filter((w) => wc % windows.totalFrames >= w.start && wc % windows.totalFrames <= w.end && w.damage === D).map((w) => windowMadeFactor(staleMoves, F, k, k, truth, "players", who, state, wc, w, windows.totalFrames, idxs, chars, moveId)) : null;
+      if (madeFs?.length && madeFs.every((f) => f != null)) factors.splice(0, factors.length, ...new Set(madeFs));
+      const made = rearm || (madeFs?.length && madeFs.every((f) => f != null)) ? [] : climberMadeFactors(staleMoves, F, k, k, truth, "players", who, state, aNow.actionStateCounter, null, idxs, chars, moveId).filter((f) => !factors.includes(f));
       factors.push(...made);
       bump("hits read");
       bump(`by attacker | ${who} | read`);

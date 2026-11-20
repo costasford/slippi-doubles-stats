@@ -4021,10 +4021,14 @@ function transferFigures(frames, frameNumber, playerIndices, characterByIndex, h
   if (!transfer.stales) return transfer.damages;
   const move = moveIdOf(name, state);
   if (move == null) return [];
-  const factors = [
-    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, move),
-    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, move, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
-  ].filter((f) => f != null);
+  // The slot-1 at its write's factor under making-time (slotFactorsOr).
+  const factors = slotFactorsOr(
+    [
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, move),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, move, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+    ].filter((f) => f != null),
+    frames, frameNumber, frameNumber - 1, holder, "players", name, state, move, playerIndices, characterByIndex,
+  );
   return transfer.damages.flatMap((d) => factors.map((f) => Math.fround(d * f)));
 }
 
@@ -4147,13 +4151,16 @@ function diveCaptureTransfer(frames, frameNumber, victimIndex, playerIndices, ch
   const name = infoFor(characterByIndex.get(diver)).name;
   const slot = [...new Set(DIVE_REACH_STATES.flatMap((state) => getReachTransfer(name, state)?.damages ?? []))];
   const move = moveIdOf(name, DIVE_REACH_STATES[0]);
-  const factors =
+  const old =
     move == null
       ? []
       : [
           staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, diver, move),
           staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, diver, move, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
         ].filter((f) => f != null);
+  // The dive's slot-1 at its write's factor under making-time (diveSlotFactor).
+  const written = makingTime() && move != null ? diveSlotFactor(frames, frameNumber, frameNumber - 1, diver, playerIndices, characterByIndex, move) : null;
+  const factors = written != null ? [written] : old;
   const transfers = slot.flatMap((d) => factors.map((f) => Math.fround(d * f)));
   if (!transfers.length) return undefined;
   const struck = resolveAttacker(frame, diver, playerIndices, characterByIndex, frames, frameNumber);
@@ -4248,8 +4255,11 @@ function ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, charact
     staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, throwMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
   ].filter((f) => f != null);
   if (!factors.length) return undefined;
+  // Under making-time the own hitbox at the frame's plain factor, made on it, and the slot-1 at its write's.
+  const ownFactors = plainOr(factors, staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, throwMove));
+  const slotFactors = slotFactorsOr(factors, frames, frameNumber, frameNumber - 1, holder, "players", info.name, state, throwMove, playerIndices, characterByIndex);
   const damage = hitDamage(vNow, vWas);
-  const transfers = transfer.damages.flatMap((d) => (transfer.stales ? factors : [1]).map((f) => Math.fround(d * f)));
+  const transfers = transfer.damages.flatMap((d) => (transfer.stales ? slotFactors : [1]).map((f) => Math.fround(d * f)));
   const struck = resolveAttacker(frame, holder, playerIndices, characterByIndex, frames, frameNumber);
   const striker = struck?.index != null && struck.index !== victimIndex && struck.index !== holder ? struck.index : null;
   const strikes = striker == null ? [] : strikerHits(frames, frameNumber, playerIndices, characterByIndex, striker, hitDamage(frame.players[holder].post, prev.players[holder].post), HELD_DAMAGE_SCALE, side);
@@ -4257,7 +4267,7 @@ function ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, charact
   const credits = new Set();
   let undecided = false;
   for (const box of ownBoxes)
-    for (const f of factors) {
+    for (const f of ownFactors) {
       const own = Math.fround(box.damage * f);
       for (const strike of [null, ...strikes]) {
         const logged = own + (strike?.landed ?? 0);
@@ -4324,6 +4334,10 @@ function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characte
     staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, throwMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1, group }),
   ].filter((f) => f != null);
   if (!factors.length) return undefined;
+  // Under making-time the release at its slot's factor and the own hitbox at the frame's plain one, made on it.
+  const plain = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, holder, throwMove);
+  const releaseFactors = slotFactorsOr(factors, frames, frameNumber, frameNumber - 1, holder, group, info.name, state, throwMove, playerIndices, characterByIndex);
+  const ownFactors = plainOr(factors, plain);
   const firing = (w) => w.start > animation.from + 0.01 && w.start <= animation.to + 0.01;
   // The victim's side (hitbox-ground-air) -- a thrown victim's is not read (victimSideAtHit), so this asks it only
   // where the thrower let go the frame before.
@@ -4331,7 +4345,7 @@ function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characte
   const owns = boxesReaching(
     (readerHitboxes(frames, frameNumber - 1, holder, info.name, state, group) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing)),
     side,
-  ).flatMap((box) => factors.map((f) => ({ box, landed: Math.fround(box.damage * f) })));
+  ).flatMap((box) => ownFactors.map((f) => ({ box, landed: Math.fround(box.damage * f) })));
   const damage = hitDamage(vNow, vWas);
   // Whose hit can ride on the release: the fighter who launched the thrower, where the thrower was launched; otherwise
   // the strikers the caller names, each with their hits whole.
@@ -4344,7 +4358,7 @@ function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characte
   const whole = (x) => (x > 0 ? Math.trunc(x) || 1 : 0);
   const credits = new Set();
   let undecided = false;
-  for (const f of factors) {
+  for (const f of releaseFactors) {
     const released = Math.fround(release * f);
     for (const own of [null, ...owns])
       for (const strike of [null, ...strikes]) {
@@ -4409,7 +4423,9 @@ function strikerHits(frames, frameNumber, playerIndices, characterByIndex, strik
             staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, striker, moveId),
             staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, striker, moveId, { beforeOwnAttack: true, stateFrame }),
           ].filter((f) => f != null);
-    for (const box of boxes) for (const f of factors) out.push({ box, landed: Math.fround(Math.fround(box.damage * f) * scale) });
+    // Each box at its windows' making-time factors (boxMadeFactorsOr).
+    const counter = hurt || clanked ? counterOneFrameOn(was) : windowCounter(now);
+    for (const box of boxes) for (const f of moveId == null ? factors : boxMadeFactorsOr(factors, box, frames, frameNumber, stateFrame, striker, "players", info.name, state, counter, windows?.totalFrames, playerIndices, characterByIndex, moveId)) out.push({ box, landed: Math.fround(Math.fround(box.damage * f) * scale) });
   }
   if (holderHurt > 0 && !unreachable) {
     const box = out.find((s) => Math.abs(s.landed / scale - holderHurt) < EXACT_DAMAGE_TOLERANCE)?.box ?? null;
@@ -6240,10 +6256,14 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
   const release = getThrowReleaseDamage(throwerInfo.name, throwState);
   const throwMove = moveIdOf(throwerInfo.name, throwState);
   if (release == null || throwMove == null) return null;
-  const releaseFactors = [
-    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, throwMove),
-    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, throwMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
-  ].filter((f) => f !== null);
+  // The release at its slot's factor under making-time (slotFactorsOr).
+  const releaseFactors = slotFactorsOr(
+    [
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, throwMove),
+      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, throwMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+    ].filter((f) => f !== null),
+    frames, frameNumber, frameNumber - 1, thrower, "players", throwerInfo.name, throwState, throwMove, playerIndices, characterByIndex,
+  );
   const after = new Map((frame.items ?? []).map((it) => [it.spawnId, it]));
   const spent = new Map();
   for (const it of prev.items ?? []) {
@@ -6332,10 +6352,14 @@ function resolveViaReleaseProjectile(frames, frameNumber, victimIndex, playerInd
       if (!blaster || Math.hypot(blaster.positionX - before.positionX, blaster.positionY - before.positionY) > THROW_LASER_RADIUS + THROW_SHOT_SPEED[74]) continue;
       const shotMove = moveIdOf("Fox", prev.players[owner].post.actionStateId);
       if (shotMove == null || shotMove === 1) continue;
-      const shotFactors = [
-        staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, shotMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+      // The shot at the plain factor under making-time: made on the frame, in its thrower's Anim (plainOr).
+      const shotFactors = plainOr(
+        [
+          staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, shotMove, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+          staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, shotMove),
+        ].filter((f) => f !== null),
         staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, shotMove),
-      ].filter((f) => f !== null);
+      );
       const fit = shotFactors.some((sf) => releaseFactors.some((rf) => Math.abs(Math.fround(release * rf) + Math.fround(2 * sf) - damage) <= EXACT_DAMAGE_TOLERANCE));
       if (fit) fits.push(owner);
     }
@@ -6601,10 +6625,9 @@ function throwOwnHits(frames, frameNumber, playerIndices, characterByIndex, thro
   const animation = throwerAnimation(frames, frameNumber, thrower);
   const moveId = moveIdOf(name, was.actionStateId);
   if (!animation || moveId == null) return [];
-  const factors = [
-    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, moveId),
-    staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, moveId, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
-  ].filter((f) => f != null);
+  // The plain factor alone under making-time: the hitboxes are made on the frame (plainOr).
+  const plain = staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, moveId);
+  const factors = plainOr([plain, staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, thrower, moveId, { beforeOwnAttack: true, stateFrame: frameNumber - 1 })].filter((f) => f != null), plain);
   const firing = (w) => w.start > animation.from + 0.01 && w.start <= animation.to + 0.01;
   return (getMoveHitboxes(name, was.actionStateId) ?? [])
     .filter((box) => typeof box.damage === "number" && box.damage > 0 && (box.windows ?? []).some(firing))
@@ -7667,7 +7690,9 @@ function resolveViaCaughtAndStruck(frames, frameNumber, victimIndex, playerIndic
       [false, ...(electric ? [true] : [])].some((e) => now.hitlagRemaining === Math.min(hitlagForWhole(whole, e, false), HITLAG_CAP));
     const fitted = boxesReaching(readerHitboxes(frames, frameNumber, i, info.name, state) ?? [], side).filter((box) => {
       const out = outOn(box);
-      return out.length > 0 && damageFitsExactly(damage, out, factors, HELD_DAMAGE_SCALE, false, admits);
+      // Each window out at its making-time factor (boxMadePairs).
+      const figures = makingTime() ? boxMadePairs(box, factors, frames, frameNumber, frameNumber, i, "players", info.name, state, windowCounter(a), windows.totalFrames, playerIndices, characterByIndex, moveId) : out;
+      return out.length > 0 && damageFitsExactly(damage, figures, factors, HELD_DAMAGE_SCALE, false, admits);
     });
     if (!fitted.length) return false;
     // Nor a smash charge of the victim's: the capture's Fighter_ChangeMotionState (fn_800DA8E4) runs ftCo_800DEEA8,
@@ -9780,14 +9805,17 @@ function throwWriteStale() {
 // `admits`, where given, is asked the whole damage each fitting combination lands -- the int the game keeps of it,
 // truncated or 1 (ftColl_80076ED8), a charged smash's the lower reading of the frame's -- and a combination it turns
 // down does not fit (two freezes short of one hit, in resolveViaExactDamage; SDS_NO_TWO_FREEZES_SHORT=1 turns it off).
+// A figure in `damages` may carry its own factors, { damage, factors } (madeFigures, making-time); a bare number is
+// asked at `factors`.
 function damageFitsExactly(damage, damages, factors, scale, smash, admits) {
-  return factors.some((f) =>
-    damages.some((dmg) => {
+  return damages.some((entry) => {
+    const dmg = typeof entry === "number" ? entry : entry.damage;
+    return (typeof entry === "number" ? factors : entry.factors).some((f) => {
       const expected = Math.fround(dmg * f) * scale;
       if (Math.abs(expected - damage) <= EXACT_DAMAGE_TOLERANCE) return !admits || admits(Math.trunc(expected) || 1);
       return smash && damage >= expected - EXACT_DAMAGE_TOLERANCE && damage <= expected * SMASH_CHARGE_BOUND + EXACT_DAMAGE_TOLERANCE && (!admits || admits(lowerWhole(damage)));
-    }),
-  );
+    });
+  });
 }
 
 // Is this candidate holding *this* victim, or somebody else?
@@ -10346,9 +10374,14 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
     // And a climber's window at its made factor, where the other climber pushed between its making and the landing
     // (climber-made, climberMadeFactors ~~above~~ *below, at windowMadeOn: the merge session's review of a718f39*):
     // every figure out is asked at it, as at the two above.
-    if (!rearm && !travel) {
+    if (!rearm && !travel && !makingTime()) {
       const counter = stateFrame === frameNumber ? windowCounter(at) : counterOneFrameOn(at);
       for (const f of climberMadeFactors(staleMoves, frames, frameNumber, stateFrame, otherIdx, group, info.name, state, counter, side, playerIndices, characterByIndex, moveId)) if (!factors.includes(f)) factors.push(f);
+    }
+    // Under making-time every figure out at its own making's factor, climber-made's among them (madeFigures).
+    if (!rearm && !travel && makingTime()) {
+      const counter = stateFrame === frameNumber ? windowCounter(at) : counterOneFrameOn(at);
+      damages = madeFigures(staleMoves, frames, frameNumber, stateFrame, otherIdx, group, info.name, state, counter, side, damages, factors, playerIndices, characterByIndex, moveId, damageWindowsMadeFor(frames, stateFrame, otherIdx, info.name, state, group));
     }
     // Two freezes short of one hit. A hit freezes the fighter who lands it and its victim alike, for the
     // whole damage it lands (ftCommon_CalcHitlag, ft/ftcommon.c at 79b13a3; an electric hitbox lengthens the victim's
@@ -10488,7 +10521,8 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       // landed mid-throw and pushed it into the queue, as Sheik's, Peach's and Falco's do. So
       // the table before the throw's own push as well (throwWriteStale, below).
       if (throwWriteStale()) factors.push(staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }));
-      const known = factors.filter((f) => f !== null);
+      // The release at its slot's factor under making-time (slotFactorsOr).
+      const known = slotFactorsOr(factors.filter((f) => f !== null), frames, frameNumber, frameNumber - 1, otherIdx, "players", info.name, was.actionStateId, moveId, playerIndices, characterByIndex);
       if (known.length && damageFitsExactly(damage, [release], known, 1, false)) fits.add(otherIdx);
     }
   }
@@ -11506,6 +11540,7 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       if (moveId === null || moveId === 1) continue;
       let damages = hitboxDamagesOn(info.name, past.actionStateId, windowCounter(past), side, true, damageWindowsMadeFor(frames, start - k, otherIdx, info.name, past.actionStateId));
       if (!damages.length) continue;
+      let rolloutComputed = false;
       // A Jigglypuff's Rollout tipping at its computed figure (rollout-tip-figure; SDS_NO_ROLLOUT_TIP_FIGURE=1 turns it off).
       // The Rollout's hitbox damage is written as it rolls, (s32)(3 x (2 + |ground speed|)), at least 1, through
       // ftColl_8007ABD0 (ftPr_SpecialS_8013D8E4, ftpurinspecialn.c at doldecomp/melee 79b13a3; its 3 and 2 PlPr.dat's
@@ -11528,13 +11563,23 @@ function phantomExactFits(frames, start, damage, victimIndex, playerIndices, cha
       // exact damage, the same player each -- and none turned wrong or open. Made the default.
       if (process.env.SDS_NO_ROLLOUT_TIP_FIGURE !== "1" && info.name === "Jigglypuff" && ROLLOUT_STATES.includes(past.actionStateId)) {
         const computed = computedSpecialDamages({ damage: damages[0] }, { attackerName: info.name, state: past.actionStateId, attackerPosts: [frames[start - k]?.players[otherIdx]?.post, frames[start - k - 1]?.players[otherIdx]?.post].filter(Boolean), punchFactors: punchFactorsFor(frames, start - k, characterByIndex, otherIdx, info.name, past.actionStateId) });
-        if (computed.length) damages = computed;
+        if (computed.length) {
+          damages = computed;
+          rolloutComputed = true;
+        }
       }
       const holding = inRange(past.actionStateId, GRABBING_RANGE);
       const factors = [
         staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId),
         staleMoves.factor(frames, start, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame: start - k }),
       ].filter((f) => f !== null);
+      // Under making-time each figure at its making's factor (madeFigures), a Rollout's computed figure, written as it
+      // rolls, at the plain one.
+      if (makingTime() && factors.length) {
+        damages = rolloutComputed
+          ? damages.map((d) => ({ damage: d, factors: [factors[0]] }))
+          : madeFigures(staleMoves, frames, start, start - k, otherIdx, "players", info.name, past.actionStateId, windowCounter(past), side, damages, factors, playerIndices, characterByIndex, moveId, damageWindowsMadeFor(frames, start - k, otherIdx, info.name, past.actionStateId));
+      }
       if (damageFitsExactly(damage, damages, factors, 0.5 * (held && !holding ? HELD_DAMAGE_SCALE : 1), SMASH_MOVE_IDS.includes(moveId)) || phantomFloorFits(damage, damages, factors, held && !holding)) (far ? farFits : fits).add(otherIdx);
     }
   }
@@ -11841,9 +11886,9 @@ function soleHitboxOut(frames, start, who, victimIndex, playerIndices, character
 // nothing anywhere turned wrong or open. SDS_NO_PHANTOM_FLOOR=1 turns it off.
 function phantomFloorFits(damage, damages, factors, heldByAnother) {
   if (process.env.SDS_NO_PHANTOM_FLOOR === "1" || Math.abs(damage - 1) > EXACT_DAMAGE_TOLERANCE) return false;
-  return damages.some((d) =>
-    factors.some((f) => {
-      const dealt = Math.fround(d * f) * (heldByAnother ? HELD_DAMAGE_SCALE : 1);
+  return damages.some((entry) =>
+    (typeof entry === "number" ? factors : entry.factors).some((f) => {
+      const dealt = Math.fround((typeof entry === "number" ? entry : entry.damage) * f) * (heldByAnother ? HELD_DAMAGE_SCALE : 1);
       return dealt > 0 && Math.trunc(0.5 * dealt) === 0;
     }),
   );
@@ -12784,8 +12829,22 @@ function punchFigures(state, factors) {
 function punchFactorsFor(frames, frameNumber, characterByIndex, idx, characterName, state) {
   if (characterName !== "Donkey Kong" || PUNCH_FIRST_FIGURE[state] == null || !frames || frameNumber == null || !characterByIndex) return null;
   const players = [...characterByIndex.keys()];
+  // Under making-time the cache's own factor: the table when the counter reached 17, the script's 12 made and cached in
+  // that Anim (ftDk_SpecialN_Anim), walked back through the run, across its own ground and air switch, 372 and 377,
+  // which keeps the cache and the hitboxes (the build's review, its D1); the rewrite each unfrozen Anim after is the
+  // plain factor, which the callers ask of the figure.
+  if (makingTime()) {
+    const post = (t) => frames[t]?.players?.[idx]?.post;
+    let t = frameNumber;
+    if (post(t)?.actionStateId === state && (post(t).actionStateCounter ?? 0) >= PUNCH_CACHE_FRAME) {
+      while (PUNCH_FIRST_FIGURE[post(t - 1)?.actionStateId] != null && (post(t - 1).actionStateCounter ?? 0) >= PUNCH_CACHE_FRAME && (post(t - 1).actionStateCounter ?? 0) <= (post(t).actionStateCounter ?? 0) + 0.5) t--;
+      const f = factorMadeOn(staleMoves, frames, t, frameNumber, players, characterByIndex, idx, 18);
+      if (f != null) return [f];
+    }
+  }
   return [staleMoves.factor(frames, frameNumber, players, characterByIndex, idx, 18), staleMoves.factor(frames, frameNumber, players, characterByIndex, idx, 18, { beforeOwnAttack: true, stateFrame: frameNumber })].filter((f) => f != null);
 }
+const PUNCH_CACHE_FRAME = 17;
 const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
 const GREEN_MISSILE_FLIGHT = 351;
 const GREEN_MISSILE_END = 352; // the state its own hit puts Luigi in (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1)
@@ -12928,16 +12987,39 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
 // The read's census walked the same way, stopping where the record's instance turned instead (read/census.mjs; its
 // walk crossed into a Fox's Fire Fox charge, 15 travel hits read wrong, and fits once it stops at the change); the
 // build's walk gives the census's frame on all 25 of its rows (the build's review, verify/adversarial/made-frames.txt).
-function windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, window, totalFrames) {
+// *Under making-time (below; SDS_NO_MAKING_TIME=1), given the fighter's name, the walk goes on through a change between
+// two states of one move, not move 1, on which the counter ran on (it rose, by no more than 2.5): a change that keeps
+// the hitboxes, Ft_MF_SkipHit, and the animation's frame -- read in code for a Marth's Counter landing, 372 into 370
+// (ftMs_SpecialAirLwHit_Coll -> ftMs_SpecialLw_801390E0 -> ftCommon_AirToGroundStateChange with
+// ftMs_MF_SpecialLwHit_Coll, ftmarsspeciallw.c at doldecomp/melee 2f8eab8; Fighter_ChangeMotionState clears the
+// hitboxes only without the flag, and the catch-up runner ftAction_8007349C runs no fighter command, so nothing
+// re-stales them); met besides by the census (.cache/debug/making-gen/census2.mjs, tally-c2.txt, 1,500 native-record
+// games) for Luigi's Cyclone, 357 and 358, a Marth's Shield Breaker End from the air to the ground, 347 into 343 (move
+// 18, its hitboxes rewritten each Anim and so left on the old pair, animRewritten, below), and his Dancing Blade's air
+// and ground switches, 358 into 349 and 361 into 352, the factors the same whether the walk stops or carries but on 5
+// of the Cyclone's 358 into 357, which miss both ways. A window crossed on the frame of the change is the frame's (its
+// script ran in Anim, ahead of the change, a landing's in the collision step). Inferred, not read for every move: a
+// same-move change whose hitboxes were cleared is read as carried; a window out after it is the lookups', which the
+// script would have had to make again, and a re-made window crosses its start after the change, where the walk stops
+// first.*
+function windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, window, totalFrames, characterName = null) {
   const post = (t) => frames[t]?.[group]?.[idx]?.post;
   const at = post(stateFrame);
   if (!at || at.actionStateId !== state || !(totalFrames > 0)) return null;
   const mod = (c) => (c ?? 0) % totalFrames;
   if (stateFrame < frameNumber && mod(windowCounter(at)) < window.start && mod(counter) >= window.start) return frameNumber;
+  const carry = makingTime() && characterName != null;
+  let st = state;
   for (let t = stateFrame; ; t--) {
     const p = post(t);
     const q = post(t - 1);
-    if (!q || q.actionStateId !== state || (windowCounter(q) ?? 0) > (windowCounter(p) ?? 0) + 0.5) return t;
+    if (!q) return t;
+    if (q.actionStateId !== st) {
+      const ran = (windowCounter(p) ?? 0) - (windowCounter(q) ?? 0);
+      const move = carry ? moveIdOf(characterName, st) : null;
+      if (!carry || !(ran > 0 && ran <= 2.5) || move == null || move === 1 || moveIdOf(characterName, q.actionStateId) !== move) return t;
+      st = q.actionStateId;
+    } else if ((windowCounter(q) ?? 0) > (windowCounter(p) ?? 0) + 0.5) return t;
     if (mod(windowCounter(q)) < window.start && mod(windowCounter(p)) >= window.start) return t;
   }
 }
@@ -12957,6 +13039,177 @@ export function climberMadeFactors(staleMoves, frames, frameNumber, stateFrame, 
     if (f != null && !factors.includes(f)) factors.push(f);
   }
   return factors;
+}
+// making-time (19 Nov 2026; OUTSTANDING.md 7a, "A fighter's hit staled when the game wrote it -- built";
+// SDS_NO_MAKING_TIME=1 turns it off): every stale factor the resolver asks of a fighter's own hit is the table as it
+// stood when the game wrote that hit's damage, in the place of the pair it asked before -- the table before the hit's
+// frame and before the attack instance's first push (factor()'s beforeOwnAttack). Read off doldecomp/melee 2f8eab8, in
+// code: a fighter hitbox's damage is staled each time something writes it -- the script's create, set-damage and
+// set-throw-hitbox commands (ftAction_8007121C, ftAction_8007162C, ftAction_80071E04), an Anim callback rewriting it
+// (the Giant Punch's, ftDk_SpecialN_Anim) -- through ftColl_8007ABD0 and ft_80089228 over the player's one queue, by
+// move id alone, and the landing reads it as written (ftColl_80076ED8, through inlineB3), re-staling nothing, its push
+// after it; an item's each time its damage is written, through it_80272460. So each figure has its own making frame:
+// - a fighter window's: the frame its script made it (windowMadeOn, walked through a change that carries it), the
+//   factor the table before that frame's hits, a Nana's with Popo's Anim pushes of that frame first (madeFactor's
+//   fold, `always`), and the table before the hit's frame where it was made on it (windowMadeFactor);
+// - a throw's slots, its release (slot 0) and its transfer (slot 1): the throw's entry, where its script's frame 0
+//   writes them inside Fighter_ChangeMotionState, but for Pikachu's and Pichu's forward and back throws, written on
+//   frame 4, and their up throws, on 2 (throwSlotFactor); a Captain Falcon's or Ganondorf's dive's slot 1, written on
+//   its frame 13 (diveSlotFactor);
+// - a hitbox a throw makes on the frame asked, and an item made on it -- a throw's shot, a Blizzard puff: the table
+//   before that frame's hits, the plain factor;
+// - the Giant Punch's cache: the frame its counter reached 17 (punchFactorsFor), its rewrite the plain factor.
+// The making-time read (wf_c55764c9-be9, .cache/debug/making-gen/) read every one of the 18 callers of beforeOwnAttack
+// that way. Its census (census2.mjs, tally-c2.txt; 1,500 native-record four-player games, 123,040 graded fighter-window
+// hits, one damage out, the attacker unhurt, no smash; the plain factor at each window's making frame, with no Nana
+// fold, before held-throw-start) found the made factor fitting wherever the table before the hit's frame or
+// beforeOwnAttack fitted -- where the first fitted and beforeOwnAttack missed on 12,789, the second and not the first
+// on 3,376 -- but on 8: 7 throw hits, the rebuilt table's false push of the throw's move, which held-throw-start
+// (src/staleMoves.mjs) removes, the plain factor then fitting them, and a Nana's down aerial (second-set walk 276
+// f2155) whose making frame is the frame Popo's throw let go in his Anim, which the build's fold (madeFactor's
+// `always`) reads at the 0.99 dealt. It fitted alone on 2, both Nana's. The release census
+// (verify/throw/release-census.mjs, release-tally.txt; 11,900 releases graded, players-slot throwers, the 45 climbers'
+// releases left out, the slot read at the throw's entry, Pikachu's and Pichu's too) found the entry's factor equal to
+// beforeOwnAttack's on every one. Not read, the old pair kept: a figure no window out carries but a throw's release --
+// a vendored range (getMoveDamageRange), a pummel's range, a Link's or Young Link's down aerial re-made after its
+// bounce (dairRearm), a Fire Fox's travel; a hit made on the frame asked beside the same frame's Anim pushes (a puff,
+// made after every Anim, sees them; the walk to the hit's frame has not pushed them); every hitbox whose damage an Anim
+// callback rewrites as the move runs, staled at the table as it then stands (animRewritten, below; the build's review,
+// wf_701c6013-99a); a state entered in the collision step whose frame-0 script makes a hitbox, staled after some of
+// that frame's pushes (none found in what the read read, the roster not swept); a set-damage command later in a script
+// than the window's making (a Ness's jab, 46, the read's open point). With making-time on, the old pair -- factor()'s
+// beforeOwnAttack and climberMadeFactors -- is read only under SDS_NO_MAKING_TIME=1, for the figures not read, and by
+// scripts/probe-stale-misses.mjs's fallback; and SDS_NO_CLIMBER_MADE=1 turns nothing off unless SDS_NO_MAKING_TIME=1 is
+// set too, madeFactor's `always` folding Nana's Anim pushes whatever it says. Seven probe scripts keep their own copies
+// of the old pair: probe-crouch-at-hit.mjs, probe-freeze-truncation.mjs, probe-held-mechanisms.mjs,
+// probe-release-trade.mjs, probe-stale-damage.mjs, probe-two-source-split.mjs and probe-window-damage.mjs.
+const makingTime = () => process.env.SDS_NO_MAKING_TIME !== "1";
+// A hitbox whose damage an Anim callback rewrites through ftColl_8007ABD0 every unfrozen frame it runs, staled at the
+// table as it then stands, is made last at the latest unfrozen Anim before the landing, not at its window's start: left
+// on the old pair under making-time, not read (the build's review, wf_701c6013-99a, its MT-L1, R1 and CC-1, read off
+// doldecomp/melee 2f8eab8). The states, by the resolver's own readings of them (computedSpecialDamages,
+// punchFactorsFor): a Marth's or Roy's neutral special, move 18 (inlineA0, ftmarsspecialn.c, rewriting every enabled
+// hitbox on 343 and 347; Roy's Flare Blade read at Marth's offsets); a Donkey Kong's, the Giant Punch
+// (ftDk_SpecialN_Anim); a Jigglypuff's Rollout (ROLLOUT_STATES); a Yoshi's Egg Roll (EGG_ROLL_STATES); a Luigi's Green
+// Missile in flight, 351 and 352; a Roy's Counter, move 21, its figure set by its Anim (the read's open point; a
+// Marth's, carried through 372 into 370 by windowMadeOn, is read); and a Kirby's specials, 341 on, his copies'
+// rewriters not each read. SDS_NO_ANIM_REWRITE_PAIR=1 reads them by their windows' making frames, as first built and
+// netted.
+const animRewritePair = () => process.env.SDS_NO_ANIM_REWRITE_PAIR !== "1";
+export function animRewritten(characterName, state) {
+  if (!animRewritePair()) return false;
+  const move = moveIdOf(characterName, state);
+  if (characterName === "Marth" || characterName === "Donkey Kong") return move === 18;
+  if (characterName === "Roy") return move === 18 || move === 21;
+  if (characterName === "Jigglypuff") return ROLLOUT_STATES.includes(state);
+  if (characterName === "Yoshi") return EGG_ROLL_STATES.includes(state);
+  if (characterName === "Luigi") return state === 351 || state === 352;
+  if (characterName === "Kirby") return state >= 341;
+  return false;
+}
+// The factor of a thing of this player's made on frame `made` and landing on frameNumber (making-time, above).
+function factorMadeOn(sm, frames, made, frameNumber, playerIndices, characterByIndex, idx, moveId, group = "players") {
+  if (made == null) return null;
+  if (!(made < frameNumber)) return sm.factor(frames, frameNumber, playerIndices, characterByIndex, idx, moveId);
+  return sm.madeFactor(frames, made, frameNumber, playerIndices, characterByIndex, idx, moveId, { group, always: true });
+}
+// A fighter window's making-time factor: its own making frame's (windowMadeOn, carried); null where the walk cannot
+// say.
+export function windowMadeFactor(sm, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, window, totalFrames, playerIndices, characterByIndex, moveId) {
+  const t = windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, window, totalFrames, characterName);
+  return t == null ? null : factorMadeOn(sm, frames, t, frameNumber, playerIndices, characterByIndex, idx, moveId, group);
+}
+// The throw-hitbox slots' write frames off the disc where not the script's frame 0: Pikachu's and Pichu's forward and
+// back throws write both slots on frame 4, their up throws on 2, their down throws on 0 (PlPk.dat and PlPc.dat
+// subactions 247-250, scripts/dump-subaction.mjs on the v1.02 disc, 19 Nov 2026,
+// .cache/debug/making-gen/netB2/dump-throw-slots.txt: "f4 throw hitbox slot 0 damage 2; f4 throw hitbox slot 1 damage
+// 3" in ThrowF). The rest of the 108 throw scripts the read dumped over 27 fighter files, 102, write theirs on frame 0,
+// a Donkey Kong's forward throw slot 1 alone (verify/callers/throw-slot-frames.txt).
+const SLOT_WRITE_FRAMES = { Pikachu: { 219: 4, 220: 4, 221: 2 }, Pichu: { 219: 4, 220: 4, 221: 2 } };
+// A throw's slot's making-time factor: the throw's run walked back from stateFrame to its entry, and on to the slot's
+// write frame where it is not 0 (a command at frame N has run on the frame whose counter reads N). For a throw state
+// (219-222) alone; null elsewhere, or where the walk cannot say. Not read: a Popo's entry, made in the input step after
+// both climbers' Anims, beside a Nana's Anim push on the entry frame (not measured: the release census left the
+// climbers out).
+export function throwSlotFactor(sm, frames, frameNumber, stateFrame, idx, group, characterName, state, playerIndices, characterByIndex, moveId) {
+  if (!inRange(state, [219, 222]) || moveId == null) return null;
+  const post = (t) => frames[t]?.[group]?.[idx]?.post;
+  if (post(stateFrame)?.actionStateId !== state) return null;
+  let t = stateFrame;
+  while (post(t - 1)?.actionStateId === state && (post(t - 1).actionStateCounter ?? 0) <= (post(t).actionStateCounter ?? 0) + 0.5) t--;
+  const at = SLOT_WRITE_FRAMES[characterName]?.[state] ?? 0;
+  if (at > 0) {
+    while (t <= stateFrame && (post(t)?.actionStateCounter ?? 0) < at) t++;
+    if (t > stateFrame) return null;
+  }
+  return factorMadeOn(sm, frames, t, frameNumber, playerIndices, characterByIndex, idx, moveId, group);
+}
+// A throw's slots' factors under making-time where read, else `old`.
+function slotFactorsOr(old, frames, frameNumber, stateFrame, idx, group, characterName, state, moveId, playerIndices, characterByIndex) {
+  if (!makingTime()) return old;
+  const f = throwSlotFactor(staleMoves, frames, frameNumber, stateFrame, idx, group, characterName, state, playerIndices, characterByIndex, moveId);
+  return f == null ? old : [f];
+}
+// The plain factor alone under making-time, for a hit made on the frame asked; `old` otherwise.
+function plainOr(old, plain) {
+  return makingTime() && plain != null ? [plain] : old;
+}
+// A dive's slot-1 (diveCaptureTransfer): written on its script's frame 13 in a reach state (PlCa.dat and PlGn.dat
+// subactions 307 and 308, "f13 throw hitbox slot 1 damage 6", verify/callers/throw-scripts.txt, Ganondorf's in
+// netB2/dump-throw-slots.txt), the diver walked back from stateFrame through the hold state's run into the reach
+// state's.
+const DIVE_SLOT_FRAME = 13;
+function diveSlotFactor(frames, frameNumber, stateFrame, idx, playerIndices, characterByIndex, moveId) {
+  const post = (t) => frames[t]?.players?.[idx]?.post;
+  let t = stateFrame;
+  while (post(t)?.actionStateId === FALCON_DIVE_HOLD_STATE) t--;
+  if (!DIVE_REACH_STATES.includes(post(t)?.actionStateId)) return null;
+  const reach = post(t).actionStateId;
+  while (post(t - 1)?.actionStateId === reach && (post(t - 1).actionStateCounter ?? 0) <= (post(t).actionStateCounter ?? 0) + 0.5) t--;
+  while (post(t)?.actionStateId === reach && (post(t).actionStateCounter ?? 0) < DIVE_SLOT_FRAME) t++;
+  if (post(t)?.actionStateId !== reach) return null;
+  return factorMadeOn(staleMoves, frames, t, frameNumber, playerIndices, characterByIndex, idx, moveId);
+}
+// A hitbox's windows out on the counter, each with its making-time factor; `old` for one the walk cannot say.
+function boxMadePairs(box, old, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, totalFrames, playerIndices, characterByIndex, moveId, windows = null) {
+  const at = (counter ?? 0) % totalFrames;
+  const out = windows ?? (box.windows ?? []).filter((w) => at >= w.start && at <= (w.end ?? totalFrames - 1));
+  if (animRewritten(characterName, state)) return out.map((w) => ({ damage: typeof w.damage === "number" ? w.damage : box.damage, factors: old }));
+  return out.map((w) => {
+    const f = windowMadeFactor(staleMoves, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, w, totalFrames, playerIndices, characterByIndex, moveId);
+    return { damage: typeof w.damage === "number" ? w.damage : box.damage, factors: f == null ? old : [f] };
+  });
+}
+// The factors a hitbox's windows out carry under making-time, together; `old` where it is off, the box has no window
+// out, or the walk cannot say.
+function boxMadeFactorsOr(old, box, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, totalFrames, playerIndices, characterByIndex, moveId, windows = null) {
+  if (!makingTime() || !(totalFrames > 0) || animRewritten(characterName, state)) return old;
+  const pairs = boxMadePairs(box, old, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, totalFrames, playerIndices, characterByIndex, moveId, windows);
+  if (!pairs.length || pairs.some((p) => p.factors === old)) return old;
+  return [...new Set(pairs.flatMap((p) => p.factors))];
+}
+// The figures a fighter's read deals, each with the factors it can carry under making-time (damageFitsExactly and
+// phantomFloorFits take them so): a window's damage at its out windows' making-time factors; a throw's release at its
+// slot's; any other figure at `old`, the factors asked before (not read, above). `made`: a carried run's windows
+// (damageWindowsMadeFor). Exported for scripts/probe-stale-misses.mjs.
+export function madeFigures(sm, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, side, damages, old, playerIndices, characterByIndex, moveId, made = null) {
+  if (animRewritten(characterName, state)) return damages.map((d) => ({ damage: d, factors: old }));
+  const windows = made ?? getMoveDamageWindows(characterName, state);
+  const total = windows?.totalFrames;
+  const c = total ? (counter ?? 0) % total : null;
+  const open = total ? windows.windows.filter((w) => c >= w.start && c <= w.end && (!side || hitboxReaches(w, side))) : [];
+  const release = getThrowReleaseDamage(characterName, state);
+  const slot = release != null ? throwSlotFactor(sm, frames, frameNumber, stateFrame, idx, group, characterName, state, playerIndices, characterByIndex, moveId) : null;
+  return damages.map((d) => {
+    const fs = new Set();
+    for (const w of open.filter((x) => x.damage === d)) {
+      const f = windowMadeFactor(sm, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, w, total, playerIndices, characterByIndex, moveId);
+      if (f == null) return { damage: d, factors: old };
+      fs.add(f);
+    }
+    if (d === release && slot != null) fs.add(slot);
+    return { damage: d, factors: fs.size ? [...fs] : old };
+  });
 }
 // The other readers of a fighter's hitboxes or windows in a state read them through the same run since (reader-run, 12
 // Nov 2026, the merge session's follow-up to its review of db2bdd7, its #2; SDS_NO_READER_RUN=1 restores each state's
@@ -14251,10 +14504,14 @@ function splitProjectileOptions(frames, frameNumber, victimIndex, playerIndices,
     const was = prev.players[owner].post;
     const moveId = moveIdOf(info.name, was.actionStateId);
     if (moveId == null || moveId === 1) continue;
-    const factors = [
-      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, moveId, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+    // The shot at the plain factor under making-time: made on the frame (plainOr).
+    const factors = plainOr(
+      [
+        staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, moveId, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+        staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, moveId),
+      ].filter((f) => f != null),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, owner, moveId),
-    ].filter((f) => f != null);
+    );
     const box = { ...SPLIT_PROJECTILE_BOXES[shot.typeId][THROW_SHOT_STATE], damage: 2 };
     for (const f of factors) add(owner, { lo: Math.fround(2 * f), box, charge: 1 });
   }
@@ -14458,8 +14715,10 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     // The windows each hitbox has out on the frame, kept for the launch's narrowing (splitLaunch, below): a window can
     // carry a damage of its own.
     let windowsOut = () => undefined;
+    let splitTotal = null;
     if (process.env.SDS_NO_SPLIT_BOXES_ON_FRAME !== "1") {
       const windows = getMoveDamageWindows(info.name, state);
+      splitTotal = windows?.totalFrames ?? null;
       if (windows?.totalFrames) {
         const at = (fromBefore ? counterOneFrameOn(was) : windowCounter(now)) % windows.totalFrames;
         const isOut = (w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1);
@@ -14482,7 +14741,10 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
     ].filter((f) => f != null);
     const charge = SMASH_MOVE_IDS.includes(moveId) ? (getSmashCharge(info.name, state)?.multiplier ?? 1.3671) : 1;
     const options = [];
-    for (const box of boxes) for (const f of factors) options.push({ lo: halved(Math.fround(box.damage * f), j), box, charge, state, stateFrame, windowsOut: windowsOut(box) });
+    // Each box at its windows' making-time factors (boxMadeFactorsOr), the windows the split keeps for it.
+    const splitCounter = fromBefore ? counterOneFrameOn(was) : windowCounter(now);
+    const boxFactors = (box) => (windowsOut(box)?.length ? boxMadeFactorsOr(factors, box, frames, frameNumber, stateFrame, j, "players", info.name, state, splitCounter, splitTotal, playerIndices, characterByIndex, moveId, windowsOut(box)) : factors);
+    for (const box of boxes) for (const f of boxFactors(box)) options.push({ lo: halved(Math.fround(box.damage * f), j), box, charge, state, stateFrame, windowsOut: windowsOut(box) });
     if (options.length) hits.set(j, options);
   }
   if (splitProjectiles()) {
@@ -14787,10 +15049,14 @@ function resolveViaHiddenPuff(frames, frameNumber, victimIndex, playerIndices, c
       return Math.hypot(p.positionX - now.positionX, p.positionY - now.positionY) <= PUFF_REACH;
     });
     if (!puffing) return false;
-    const factors = [
+    // The puff at the plain factor under making-time: made on the frame, at Fighter_procCollPos (plainOr).
+    const factors = plainOr(
+      [
+        staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, c, move),
+        staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, c, move, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
+      ].filter((f) => f != null),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, c, move),
-      staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, c, move, { beforeOwnAttack: true, stateFrame: frameNumber - 1 }),
-    ].filter((f) => f != null);
+    );
     if (heldPuff) return factors.some((f) => heldHiddenPuffFits(f, damage) || (!heldHiddenPuffHeldAtHit(now) && Math.abs(Math.fround(PUFF_MADE_DAMAGE * f) - damage) <= EXACT_DAMAGE_TOLERANCE));
     return factors.some((f) => Math.abs(Math.fround(PUFF_MADE_DAMAGE * f) - damage) <= EXACT_DAMAGE_TOLERANCE);
   });
@@ -14934,10 +15200,14 @@ function resolveViaHiddenPuffTip(frames, frameNumber, victimIndex, playerIndices
       return Math.hypot(p.positionX - victimThen.positionX, p.positionY - victimThen.positionY) <= PUFF_REACH;
     });
     if (!puffing) return false;
-    const factors = [
+    // The puff at the plain factor under making-time: made on the tip's frame (plainOr).
+    const factors = plainOr(
+      [
+        staleMoves.factor(frames, start, playerIndices, characterByIndex, c, move),
+        staleMoves.factor(frames, start, playerIndices, characterByIndex, c, move, { beforeOwnAttack: true, stateFrame: start - 1 }),
+      ].filter((f) => f != null),
       staleMoves.factor(frames, start, playerIndices, characterByIndex, c, move),
-      staleMoves.factor(frames, start, playerIndices, characterByIndex, c, move, { beforeOwnAttack: true, stateFrame: start - 1 }),
-    ].filter((f) => f != null);
+    );
     return factors.some((f) => PUFF_MADE_FIGURES.every((figure) => Math.abs(itemTipDamage(figure, f, scale) - damage) <= EXACT_DAMAGE_TOLERANCE));
   });
   return fits.length === 1 && spawnIdUnshownAt(frames, start) ? { index: fits[0], method: "hidden-puff-tip" } : null;

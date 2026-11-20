@@ -596,6 +596,17 @@
 > set, and the stale probe's grades are the same, 87,447 of 87,451 hits of the main set's native-record games and
 > 23,007 of 23,011 of the second's, the rest by design but one. The same margin in `sharedFreezeIn` decides none of its
 > 19 frames and is left as built.*
+>
+> *And a fighter's hit staled when the game wrote it since (19 Nov 2026; 7a, "A fighter's hit staled when the game
+> wrote it — built"): every stale factor the resolver asked of a fighter's own hit was a pair, the table before the
+> hit's frame and the table before the attack instance's first push, the second standing in, unread, for the table
+> when the hitbox was made. A fighter's hitbox is staled when something writes its damage and read as written (read in
+> code), so each figure is now read at its own making frame: a window's when its script made it, a throw's slots at the
+> throw's entry (Pikachu's and Pichu's on frames 4 and 2, off the disc), a dive's slot on its frame 13, a hit made on
+> the frame asked at the plain factor, the Giant Punch's cache where its counter reached 17. A hitbox an Anim rewrites
+> as the move runs keeps the old pair, not read. Built behind `SDS_NO_MAKING_TIME=1`, which gives every answer back:
+> over every set 72 answers moved between methods, 39 hits, every one right to right, none changing outcome -- 70 by
+> exact damage's fighter path alone, 2 by its thrower branch -- and the stale probe's grades are A's.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -24820,7 +24831,9 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   and the skeptic; the resolver's `ICE_SHOT_BASE` + trunc(|velX|)), the table then holding move 18 twice, 0.83: 4 x 0.83
   = 3.320. The census put it on her hammer only because the block carries her instance. Masked as the harness masks,
   both were answered right before the build, f6458 by the freeze rule and f6462 by exact damage, and are after.
-- *Built*: climber-made (`SDS_NO_CLIMBER_MADE=1` turns it off). In `src/staleMoves.mjs`, each key's slot as minted
+- *Built*: climber-made (`SDS_NO_CLIMBER_MADE=1` turns it off *(only with `SDS_NO_MAKING_TIME=1` since 19 Nov 2026:
+  under making-time every window is read at its making frame, Nana's Anim fold whatever this says; 7a, "A fighter's
+  hit staled when the game wrote it — built")*). In `src/staleMoves.mjs`, each key's slot as minted
   (`keyGroup`), every push logged in order (`pushes`), a players slot's throw release tagged as pushed in his Anim (the
   melee branch's `throwRelease` and release-beside-hit), and `madeFactor(frames, M, k, ..., { group })`: the table
   before M, a Nana's window taking Popo's Anim pushes on M first, null where no push of the other slot's lies in [M, k)
@@ -26193,6 +26206,108 @@ never measured against its absence.
   hit of the window)"; over its walks 5356-5361 (`probe-*-main-5356.txt`) 496 of 496; over the second set's 23,011
   hits 23,007, and 4 by design. No hit the probe grades reads a factor the four false pushes moved.
 - *Gates*, on the worktree, f4ab571 with this change (`netA/gates-A.txt`, `web-build-A.log`, `web-check-A.log`):
+  `npm test` 12 of 12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build
+  and its check on every fixture.
+
+**A fighter's hit staled when the game wrote it — built** (19 Nov 2026, the coverage session; commit B of the
+making-time read, the merge session's queue as the review wf_569a4136-c99 left it, its item 1: "read the 17 hits where
+beforeOwnAttack alone fits ... before the making-time factor replaces beforeOwnAttack, as one switch, beforeOwnAttack's
+callers listed so the net shows each moving onto it"). Every stale factor the resolver asked of a fighter's own hit was
+a pair -- the table before the hit's frame, and the table before the attack instance's first push (`factor()`'s
+`beforeOwnAttack`) -- the second standing in, unread, for "the table when the hitbox was made". It is now the table as
+it stood when the game wrote that hit's damage.
+- *The reading* (read in code, doldecomp/melee 2f8eab8): a fighter hitbox's damage is staled each time something
+  writes it -- the script's create, set-damage and set-throw-hitbox commands (`ftAction_8007121C`, `ftAction_8007162C`,
+  `ftAction_80071E04`), an Anim callback rewriting it (the Giant Punch's `ftDk_SpecialN_Anim`) -- through
+  `ftColl_8007ABD0` and `ft_80089228` over the player's one queue, matched by move id alone (`ft_80089118`, which never
+  reads its instance argument); the landing reads the damage as written (`ftColl_80076ED8`), re-staling nothing, its
+  push after it. An item's is staled each time its damage is written, through `it_80272460`. So each figure has its own
+  making frame: a fighter window's, the frame its script made it, walked back through a change that carries the
+  hitboxes (`Ft_MF_SkipHit`: a Marth's Counter landing, 372 into 370, `ftmarsspeciallw.c`), a Nana's with Popo's Anim
+  pushes of that frame folded in first; a throw's slots, its entry, where frame 0 writes them, but Pikachu's and
+  Pichu's forward and back throws, frame 4, and their up throws, frame 2 (PlPk.dat and PlPc.dat subactions 247-250,
+  `scripts/dump-subaction.mjs` on the v1.02 disc, `.cache/debug/making-gen/netB2/dump-throw-slots.txt`; the other 102
+  of the 108 throw scripts on frame 0, a Donkey Kong's forward throw slot 1 alone,
+  `verify/callers/throw-slot-frames.txt`); a Captain Falcon's or Ganondorf's dive's slot 1, frame 13 of its reach
+  state (PlCa.dat and PlGn.dat subactions 307 and 308, the same dump); a hitbox or item made on the frame asked -- a
+  throw's shot, a Blizzard puff -- the plain factor; the Giant Punch's cache, the frame its counter reached 17, across
+  its own ground and air switch.
+- *Measured before* (the making-time read, wf_c55764c9-be9, 46 agents, every finding put to a skeptic, none refuted;
+  `.cache/debug/making-gen/`): its census (`census2.mjs`, `tally-c2.txt`), over the 1,500 native-record four-player
+  games, graded 123,040 fighter-window hits with one damage out, the attacker unhurt and no smash, at the plain factor
+  of each window's making frame (no Nana fold, before held-throw-start): 105,288 every reading fits; 12,789 the plain
+  factor and the made one, not `beforeOwnAttack`; 3,376 `beforeOwnAttack` and the made one, not the plain; 1,575 none
+  (566 a Jigglypuff's forward throw, not read; 303 a Captain Falcon's up throw -- of his and Ganondorf's 315, 288
+  releases at three times the entry's factor and 27 thrown bodies' 6s, which the census graded as windows, the re-run
+  check T9). The made factor missed where another fitted on 8: the 7 throw hits of
+  held-throw-start's false push ("A throw's hitbox read from its window's start in heldShares — built", above), and
+  second-set walk 276 f2155, a Nana's down aerial made on the frame Popo's throw let go in his Anim, which the build's
+  fold reads at the 0.99 dealt (`verify/callers/probe-made-276.txt`); it fitted alone on 2, both Nana's (second-set 66
+  f1409, 275 f4972). The walk that carries fits where the one that stops misses on 2, a Marth's Counter, 372 into 370
+  (main 2215 f6443, 2874 f594), and never the other way. The 17 hits where `beforeOwnAttack` alone fitted, read one by
+  one: the 7 throw hits; the 2 Counters; a Mr. Game & Watch's down aerial with two 13s out, made seven frames apart
+  (main 2922 f9780, fitting asked per window); and 7 of exactly 1, a tip's half floored to 1 (`ftColl_80076ED8`), which
+  says nothing of the factor. The release census (`verify/throw/release-census.mjs`, `release-tally.txt`): 11,900
+  releases graded, players-slot throwers, the 45 climbers' left out, the slot read at the throw's entry, the entry's
+  factor equal to `beforeOwnAttack`'s on every one. The completeness critic: on 2,456 smashes (the charge applied
+  before the staling, `ftColl_8007ABD0`) and 7,161 hits with more than one damage out, over 184 games, the made reading
+  never missed where the old fitted.
+- *Built* (`src/resolveAttacker.mjs`, the comment "making-time"; making-time, `SDS_NO_MAKING_TIME=1` turns it off and
+  gives every answer back): `windowMadeOn`'s carry walk; `factorMadeOn`, `windowMadeFactor`, `throwSlotFactor`
+  (`SLOT_WRITE_FRAMES`), `diveSlotFactor`, `slotFactorsOr`, `plainOr`, `boxMadePairs`, `boxMadeFactorsOr`,
+  `madeFigures`, and `punchFactorsFor`'s cache frame; `staleMoves.madeFactor`'s `always`; exact damage's and the
+  floor's fits taking a figure with its own factors. The 18 callers, each now asking its figure's making-time factor:
+  the fighter windows of `strikerHits`, caught-and-struck, exact damage's fighter path, `phantomExactFits`, the
+  two-source split and the stale probe (`scripts/probe-stale-misses.mjs`, through `windowMadeFactor`); the throw and
+  dive slots of `transferFigures`, `diveCaptureTransfer`, `ownHitOnLaunch`'s transfer, `releaseAndHit`'s release,
+  `resolveViaReleaseProjectile`'s release and exact damage's thrower branch; the hits made on the frame asked --
+  `ownHitOnLaunch`'s and `releaseAndHit`'s own hitbox, `throwOwnHits`, the throw shots of `resolveViaReleaseProjectile`
+  and `splitProjectileOptions`, and the two Blizzard-puff readers; and the Giant Punch's cache. And, from the build's
+  review (wf_701c6013-99a, 18 agents, 13 findings, none refuted), every hitbox whose damage an Anim callback rewrites
+  as the move runs left on the old pair (`animRewritten`; anim-rewrite-pair, `SDS_NO_ANIM_REWRITE_PAIR=1` reading them
+  by their windows' making frames, as first built): a Marth's or Roy's neutral special (`inlineA0`,
+  `ftmarsspecialn.c`), the Giant Punch, a Jigglypuff's Rollout, a Yoshi's Egg Roll, a Luigi's Green Missile in flight,
+  a Roy's Counter and a Kirby's specials, his copies' rewriters not each read; the stale probe reads them on the pair
+  too.
+- *Not read, the old pair kept*: a figure no window out carries but a throw's release (a vendored range, a pummel's
+  range, a Link's or Young Link's re-made down aerial, a Fire Fox's travel); a hit made on the frame asked beside the
+  same frame's Anim pushes; the Anim-rewritten hitboxes above; a state entered in the collision step whose frame-0
+  script makes a hitbox (none found, the roster not swept); a set-damage later in a script than the window's making (a
+  Ness's jab, 46). With making-time on, `factor()`'s `beforeOwnAttack` and `climberMadeFactors` are read only for
+  these, under `SDS_NO_MAKING_TIME=1`, and by the stale probe's fallback; `SDS_NO_CLIMBER_MADE=1` turns nothing off
+  unless `SDS_NO_MAKING_TIME=1` is set too (noted in "A climber's hit staled when its hitbox was made — built",
+  above). Seven probe scripts keep their own copies of the old pair, unchanged: `probe-crouch-at-hit.mjs`,
+  `probe-freeze-truncation.mjs`, `probe-held-mechanisms.mjs`, `probe-release-trade.mjs`, `probe-stale-damage.mjs`,
+  `probe-two-source-split.mjs` and `probe-window-damage.mjs`.
+- *Netted* (`.cache/debug/making-gen/netB4/`: `run-B.sh`, `diff-*.txt`, `net-*.txt`; this tree against commit A's
+  on-arms, `netA/ans/hts-on-*`): no outcome changed on any set, every total, error list and open list the same; 72
+  answers moved between methods, every one right to right or answered to answered -- the second set 1 of 53,157, the
+  main set 5 of 208,513, the sidecars (`--records`) 33 of 668,310, the older replays 27 of 652,708 and 6 of 19,639 off
+  their gate -- 39 hits, the older replays' 33 each scored twice, against the sidecar's record and against
+  `lastHitBy`. With the switch set the second set's answers are A's, 0 of 53,157 changed (`check-off-new.txt`). The
+  tree first netted, before the review's fix, gave the same answers on every set (`b2-vs-b4.txt`, `netB2/`): no moved
+  hit was an Anim-rewritten one.
+  - *By caller* (`trace.mjs` over a logging copy, each making-time helper's differing factors named by the caller off
+    the stack, `callers-table.txt`; `ablate.mjs` over a gated copy, every moved hit re-resolved in its own process with
+    making-time on at one caller alone, `ablate-table.txt`). The control, no caller on, gives arm a's answer on 72 of
+    72, and every re-run with all on gives arm b's. Exact damage's fighter path alone moves 70: move timing to exact
+    damage 34, exact damage to move timing 16, the two-hit launch to exact damage 5, exact damage to paired 4 and to the
+    freeze 4, to the throw rule 2 and to the item owner 2, the contested signature to exact damage 2, the item rule to
+    exact damage 1. Exact damage's thrower branch alone moves 2, the throw rule to exact damage. The two-source split,
+    `resolveViaReleaseProjectile`'s release, `strikerHits` and `releaseAndHit` give other factors on 20, 6, 2 and 2 of
+    the moved hits but alone move none; the other twelve callers give no other factor on any. No moved hit's window was
+    carried across a state change, and none read a climber-made factor: climber-made's own frames moved nothing.
+  - *The stale probe* on this tree (`probe-on-*.txt`), reading the made factors, gives A's lines exactly: 86,951 of
+    86,955 hits at the table's factor over the main set's walks 1700-2999, 496 of 496 over 5356-5361, 23,007 of 23,011
+    over the second set, the rest by design but one.
+  - *Not timed*: the resolver's cost, the machine loaded by the nets throughout.
+- *Verified*: the build's review, wf_701c6013-99a (switch identity, the on path's logic, the decomp readings and the
+  record's claims, each finding put to a skeptic, then a completeness critic): 13 findings, none refuted, all taken --
+  the Anim-rewritten hitboxes left on the old pair and the punch's cache walked across its switch, in the code; the
+  census's 8 misses and its reading, the Shield Breaker End named apart from Dancing Blade, the release census's scope,
+  the throw scripts' count, an item re-staled when written, the climber-made switch's standing, in the comments and
+  here.
+- *Gates*, on the worktree, 2a9fbcc with this change (`.cache/debug/making-gen/netB4/gates-B.txt`, `web-*-B.log`):
   `npm test` 12 of 12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build
   and its check on every fixture.
 
