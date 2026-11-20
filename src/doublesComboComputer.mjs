@@ -11,7 +11,7 @@
 // @slippi/slippi-js's ComboComputer / handleComboCompute.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, isDead, Timers } from "@slippi/slippi-js";
-import { didDie, lostStock, entryMoveOf } from "./doublesKnockouts.mjs";
+import { didDie, lostStock, entryReadOf, sameMoveLabel } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
@@ -149,16 +149,21 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
     }
     if (damageTaken) {
       openWithFirstHit(state.combo, attributed, playerIndices);
-      if (attributed && state.lastHitAnimation == null) {
+      // The landing's move in doubles, and what hit where it names none, as a punish's entry reads them; and a labelled
+      // entry taking in only the hits that read as it does (src/doublesConversionComputer.mjs, the same lines).
+      const opens = !!attributed && state.lastHitAnimation == null;
+      const joins = !!attributed && !opens && !!state.move?.moveLabel && state.move.playerIndex === attributed.index;
+      const read = opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : null;
+      if (opens || (joins && (read.moveId !== state.move.moveId || !sameMoveLabel(read.moveLabel, state.move.moveLabel)))) {
         state.move = {
           playerIndex: attributed.index,
           attackerMethod: attributed.method,
           frame: currentFrameNumber,
-          // The landing's move in doubles, as a punish's entry reads it (src/doublesKnockouts.mjs, entryMoveOf).
-          moveId: entryMoveOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex),
+          moveId: read.moveId,
           hitCount: 0,
           damage: 0,
         };
+        if (read.moveLabel) state.move.moveLabel = read.moveLabel;
         state.combo.moves.push(state.move);
       } else if (!attributed && (!state.move || state.move.playerIndex !== null)) {
         state.move = { playerIndex: null, attackerMethod: null, frame: currentFrameNumber, moveId: null, hitCount: 0, damage: 0 };

@@ -3,6 +3,7 @@
 // report with computeDoublesStats run directly on the same file, as the CLI runs it. Every per-player
 // figure the page shows, the kills and the punishes must agree. Run after `npm run build`:
 //   node scripts/check-build.mjs
+// (SDS_CHECK_REPLAYS=<path>;<path> adds replays of one's own to the fixtures.)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -31,8 +32,12 @@ const check = (ok, what) => {
 };
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
-for (const name of fs.readdirSync(fixtures).filter((f) => f.endsWith(".slp"))) {
-  const file = path.join(fixtures, name);
+// And any replays named in SDS_CHECK_REPLAYS (paths, ";" between them), for a check on games the fixtures cannot stand
+// for -- a labelled entry, an item's KO -- named by their place in the list alone: a replay's file name can carry its
+// players' connect codes.
+const extras = (process.env.SDS_CHECK_REPLAYS ?? "").split(";").filter(Boolean);
+const replays = [...fs.readdirSync(fixtures).filter((f) => f.endsWith(".slp")).map((name) => ({ name, file: path.join(fixtures, name) })), ...extras.map((file, i) => ({ name: `extra replay ${i + 1}`, file }))];
+for (const { name, file } of replays) {
   const bytes = fs.readFileSync(file);
   replies.length = 0;
   const copy = new Uint8Array(bytes).buffer;
@@ -68,7 +73,18 @@ for (const name of fs.readdirSync(fixtures).filter((f) => f.endsWith(".slp"))) {
   check(report.punishes.length === stats.conversions.length, `${name}: punish count`);
   const keys = new Set(report.punishes.map((p) => p.key));
   stats.conversions.forEach((c) => check(keys.has(`${c.playerIndex}:${c.startFrame}`), `${name}: punish ${c.playerIndex}:${c.startFrame}`));
-  console.log(`${name}: ${report.stats.length} players, ${report.kills.length} kills, ${report.punishes.length} punishes, ${Math.round(report.computeMs)} ms`);
+  // Each punish entry's move id and label (what hit, where src/ names no move), entry by entry -- and where an entry or a
+  // KO carries a label, that the page shows a name for it and not the move's. The fixtures hold few labelled hits or
+  // none (the count is printed), so the label half is exercised only as far as that count says.
+  let labelled = 0;
+  for (const k of report.kills) if (k.moveLabel) { labelled++; check(typeof k.move === "string" && k.move.length > 0, `${name}: a labelled kill shows no name`); }
+  for (const p of report.punishes) for (const m of p.moves) if (m.moveLabel) { labelled++; check(m.move === m.moveFull && m.move.length > 0 && m.move !== "?", `${name}: a labelled entry shows no name`); }
+  for (const c of stats.conversions) {
+    const p = report.punishes.find((x) => x.key === `${c.playerIndex}:${c.startFrame}`);
+    check(p?.moves.length === c.moves.length, `${name}: punish ${c.playerIndex}:${c.startFrame} entry count`);
+    c.moves.forEach((m, i) => check(p?.moves[i]?.moveId === (m.moveId ?? null) && JSON.stringify(p?.moves[i]?.moveLabel ?? null) === JSON.stringify(m.moveLabel ?? null), `${name}: punish ${c.playerIndex}:${c.startFrame} entry ${i}`));
+  }
+  console.log(`${name}: ${report.stats.length} players, ${report.kills.length} kills, ${report.punishes.length} punishes, ${labelled} labelled hits compared, ${Math.round(report.computeMs)} ms`);
 }
 console.log(failures ? `${failures} check(s) failed` : "every check passed");
 process.exitCode = failures ? 1 : 0;

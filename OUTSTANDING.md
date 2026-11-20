@@ -179,7 +179,7 @@
 > *And a shot reflected at birth since (10 Nov 2026; 7a, "A shot reflected at birth named by its reflector — built"): a
 > shot first listed already its reflector's — his character on that frame not its kind's maker — is named, for a
 > punish's and a combo's entry and a KO, by his state at that first listing, as a shot handed over later already was; a
-> powershield's move 1 names nothing, so that class stands as the owner's open question.
+> powershield's move 1 names nothing, so that class stands as the owner's open question. *(Decided 19 Nov 2026 and built: 7a, "What hit, where the game names no move — built".)*
 > `SDS_NO_REFLECTED_AT_BIRTH_MOVE=1` turns it off. Netted over all 5,620 games: 380 of 798,498 punish entries and 380 of
 > 798,508 combo entries are wrong, from 396, none broken; every KO the same.* *(The powershield class is 123 of the 380,
 > punish and combo alike, measured since: 7a, "A shot reflected at birth named by its reflector — built", its note on
@@ -198,7 +198,8 @@
 > naming his live instance, a sub-question of its own; 123 powershields; the rest thrown turnips, a Donkey Kong's cargo,
 > bombs let go and catches. Of the 22 decision-free, 12 are read and not built, 2 known-bad-truth frames are ruled not to
 > be built and 8 are not read. Four of the 12 are right entries graded wrong: Yoshi's states 352 and 360 are missing
-> from `move-ids.json`.* *(Fixed since: below.)*
+> from `move-ids.json`.* *(Fixed since: below.)* *(And the 358 decided 19 Nov 2026 and built: 7a, "What hit, where
+> the game names no move — built".)*
 >
 > *And Yoshi's map since (11 Nov 2026; 7a, "Yoshi's states 352 and 360 read off the decomp — built"): `move-ids.json`
 > has his 352 (18) and 360 (19), the extractor reading an entry with a comment line before its fields;
@@ -570,6 +571,22 @@
 > the page's output not at all. A Mewtwo's Shadow Ball charge loops and a Kirby's copy, found by the same census of
 > every state, not built, queued, with the reading of their changes the review found (41 of 41 freezes placed); and the
 > 49 states whose windows disagree with their script in the first loop, queued.*
+>
+> *And what hit, where the game names no move, since (19 Nov 2026; 7a, "What hit, where the game names no move —
+> built"): the owner's word on the no-move question -- "label what hit, the way KOs already do: the throw for a thrown
+> body, 'Powershield' for a powershield's reflection, the item's name for a turnip or bomb, the grab for a release" --
+> built for the punish's and the combo's entries and the KOs alike, one reading. A thrown fighter's own hitbox names
+> its throw; a powershield's reflection, an item let go from the hand in no move, a release from a hold and a Kong
+> Karry breakout's cargo-side 10 read no move and carry a label, which the page shows. Each signal read by a reader
+> and then a skeptic before it was built, the build reviewed twice. Netted on two trees over all 5,620 games: wrong
+> punish entries against the record 361 to 182 of 798,498, the combos the same; of the 182, 179 read a throw (the 171
+> thrown bodies, six more bodies whose thrower had begun his next attack, and the two Nana catches), right by the
+> owner's word, and 3 remain: the two known-bad-truth frames and one row not read. 4,645 of the 4,759 punish entries
+> naming no move now say what hit, 4,448 of them entries whose move did not change; 114 still say nothing, most a
+> Samus's aerial grapple or a Link's aerial hookshot, which the owner may ask a label for. 12 KOs gain or change a
+> label, none loses one. An entry that carries a label takes in only the hits that read as it does: 45 entries split
+> off, every one right. Put to the owner: the wording of a Donkey Kong's carry's mash-out, and of a release in
+> mid-pummel. The page's cost not timed, the machine loaded throughout.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -20489,7 +20506,8 @@ launch", "What it does not reach").
     cape's 19; walk 1632 f59, the Reflector's 21, the reading naming them already); the shots 10 Falco lasers (55) and 8
     Sheik needles (79);
   - 24 in GuardReflect (182), a powershield, its move 1, each wrong today, the record naming move 1: the reading names
-    nothing on them, and they stand — the powershield class, whose chip is the owner's open question, kept out *(these
+    nothing on them, and they stand — the powershield class, whose chip is the owner's open question *(decided 19 Nov
+    2026, "Powershield": "What hit, where the game names no move — built", below)*, kept out *(these
     24 are the part of that class first listed already the shielder's, not the whole of it: of the 474's 123 wrong
     entries whose record carrier was first shown in GuardReflect (182), 104 of them lasers, all 24 are among them and 99
     lie outside this census (`.cache/debug/rab-review/skeptic-doc/count182.mjs` and `cross.mjs`, re-run into
@@ -20603,7 +20621,9 @@ tree, a comment apart), one class each.
   carrier is in a state of move 1 — the record names no move — and the field does not name 1; where the field rightly
   names 1 and the reading a move, it is decision-free, as the 9 Nov residue section took its 13 (the merge session, 10
   Nov: "where the game itself wrote 1, reading 1 is matching the game").
-- *(a), waiting on the owner: 358.*
+- *(a), waiting on the owner: 358.* *(Decided 19 Nov 2026 -- "label what hit, the way KOs already do" -- and built:
+  "What hit, where the game names no move — built", below. 356 are read by five signals; the 2 of Nana's catch stay 56,
+  Popo's throw.)*
   - *171, a thrown body's 6 landing on a bystander after its thrower has left the throw.* The record names the thrower's
     attack instance as it stands when the body lands, a non-attack state (measured: "A thrown fighter's own hitbox books
     and pushes nothing — built", above); the thrower's field stood at his throw, which the reading names — 55 on 100, 53
@@ -25961,6 +25981,151 @@ verified by the workflow wf_569a4136-c99 (`verify/`), whose corrections the buil
   no fixture holding a Mr. Game & Watch or a Mewtwo (`verify/critic/fixture-chars.txt`), and the stale probe reading
   native records only, which credit no hit to either state: the census, the probes, the nets, the trace and the page's
   output are its own evidence.
+
+**What hit, where the game names no move — built** (19 Nov 2026, the owner's word on the no-move question: "label what
+hit, the way KOs already do: the throw for a thrown body, 'Powershield' for a powershield's reflection, the item's name
+for a turnip or bomb, the grab for a release"; built by the merge session in the main checkout, the coverage session
+keeping out of `src/doublesKnockouts.mjs`, the two computers and `web/` meanwhile). The 358 entries of "The 380,
+classified", above, its class (a), and every other entry and KO of the same kinds: the game books these landings under
+attack id 1, or under no attack at all, so the record's carrier is a state of move 1 and the reading named whatever the
+attacker's field, a turn or a booking happened to say.
+- *Read first, each class twice* (workflow `no-move-labels-read`, wf_99c174ea-92f, 19 Nov 2026): a reader per class
+  (what lands, what the reading says today, a record-free signal, the label, where it goes) and then a skeptic told to
+  break the signal on games the reader had not used. Their reports are `.cache/debug/labels/read/read-<class>.md` and
+  `refute-<class>.md` (thrown-body, powershield, thrown-items, dk-cargo, catch-holds), their probes in the folders
+  beside them. What is built is each signal as it survived, the skeptic's corrections in. Every signal reads posts,
+  items and the stale table only; none reads the record.
+- *The five signals* (`src/doublesKnockouts.mjs`, each with its comment, its frames and its switch):
+  - *A thrown fighter's own hitbox: the throw* (`thrownBodyThrow`, `SDS_NO_LANDING_THROWN_BODY=1`; 171 rows). The
+    stale table's own test of the landing (`thrownBodyLanding`, `thrownBy`), copied by hand so that it returns the
+    throw, with two more signs of the flyer's landing: its field silent and only its fresh unhurt freeze showing, and
+    a trade, the victim's own hit taking the flyer on the frame. The move is the thrower's paired slot's throw where
+    the flyer's Thrown state is found, 53-56, a Donkey Kong's cargo throws 57-60. It is the one step that names a move
+    over the record's own: six entries change from the thrower's next attack, whose instance the record carries, to
+    the throw (main 352 f5027, 1973 f4203, 2955 f470, 3149 f5877, 4056 f1083; the second set's 53 f2090), by the
+    owner's word. The 171 rows already read the throw, by his standing field or the booking; they were wrong only
+    against the record, and stay so graded.
+  - *A powershield's reflection: no move, "Powershield"* (in `reflectorReadOf`, `reflectorMoveOf` as it was;
+    `powershieldHand`, `pillarBoltHand`; `SDS_NO_POWERSHIELD_LABEL=1`; 123 rows). The item came into the attacker's
+    hands, by the walk's own hand-off or birth listing, on a frame he stood in GuardReflect (182), or a Yoshi in his
+    345, or his Nana in 182 for a kind nobody holds. Read ahead of the Nana aside and not behind the KO's reflector
+    switch. A PK Fire pillar is read through its parent bolt, for this test alone. Not an item he has had in his own
+    hand since. The reading had named the maker's move as the reflector's own: 18 on 116 rows, 19 on 6, 10 on 1.
+  - *An item let go from the hand in no move: no move, the item's name* (`thrownItemLanding`, `handReleaseOf`,
+    `repeatShows`, `standingMoveItemBeside`; the spawn record through the resolver's new `spawnRecordOf`;
+    `SDS_NO_LANDING_THROWN_ITEM=1`; 28 turnips and 13 bombs). The table's booked item whose latest release was the
+    attacker's, in move 1; or, where the pick could not see it, an item of his on the frame out of its hand, released
+    by him in move 1, within 25 of the victim. A Mr. Saturn's and a Beam Sword's releases are read here, their hand
+    states off the decomp (`itDosei_Logic7_PickedUp`, 4; `itSword_Logic12_PickedUp`, 2; doldecomp 2f8eab8). Over one
+    turn the step answers only where another fighter hurt on the frame names the attacker; with no turn it stands
+    aside where his record shows a real move's call or another item of his made in the standing field's move lies
+    beside the victim. A release in a move keeps that move, as the record does.
+  - *A Kong Karry breakout's cargo-side 10: no move, "Grab release"* (`cargoBreakoutRelease`,
+    `SDS_NO_LANDING_CARGO_BREAKOUT=1`; 16 rows). The breakout deals both fighters a 10 (`ftCo_Shouldered_Anim`, then
+    `ftCo_8009C744`): the Donkey Kong's is nobody's (2d, "A Donkey Kong's 10 as his cargo mashes free"), the carried
+    fighter's is credited to him with no push and no write. Read by the mark alone; a raw-posts copy of the same
+    clauses fired on three releases by a hit whose record names his forward throw.
+  - *A release from a hold: no move, "Grab release"* (`grabReleaseSlot`, `SDS_NO_LANDING_GRAB_RELEASE=1`; 5 rows). The
+    releasing slot paired with the fighter let go: her damage, with no fresh freeze, exactly the slot's hold figure
+    (`getHoldTransfer`), the slot holding her on the frame before (arm H) or catching and letting go inside the frame
+    (arm C). A release in mid-pummel is booked by the game under the pummel and keeps that name.
+  - *Left as they read*: the 2 rows of Nana's catch as Popo's throw lets go (walks 157 f7069, 1325 f7805) read 56,
+    Popo's down throw, by his field's turn: the throw.
+- *Where they sit.* In `landingMoveOf`, which the KOs and the entries share: the breakout and the body first, ahead of
+  every older step; the powershield in the reflector's walk; the release before the landing launch; the item after
+  it, ahead of the turn. And the label, `landingLabelOf` (`killLabelOf` as it was), asked wherever the reading names
+  no move: the breakout and the release, `{ kind: "grab-release" }`; `{ kind: "powershield", itemType }`; the item
+  let go, else the first the table booked, `{ kind: "item", itemType }`; and last the KO's first test again (the
+  attacker holding on k-1 and hit on k) where the victim was captured or within a catch's reach. With every switch set
+  the readings are the base's.
+- *The entries.* A punish's and a combo's entry carries `moveLabel` where its move is none and a label reads
+  (`entryReadOf`, `entryLabelOf`; `SDS_NO_PUNISH_LABELS=1`), the key absent otherwise, its `moveId` still the game's 1.
+  And an entry that carries a label takes in only the hits that read as it does (`sameMoveLabel`): an entry gathers
+  every hit landed while its attacker stays in one state, whatever landed them, so three bombs and the down aerial he
+  threw them out of read "Bomb ×4: 23%" (the second set's walk 147 f4997-f5010). Such a hit now opens an entry of its
+  own. An entry with no label gathers as it always has, so which landed first still decides: the mirror case, a named
+  move's entry taking in a later bomb, is as it was.
+- *The page* (`web/`): a labelled entry shows its label, in its chip and its tooltip, a powershield's as
+  "Powershield"; the report carries each entry's `moveId` and `moveLabel` (`PunishMove`, `MoveLabel`); a Thunder
+  Jolt's and a Samus's grapple beam's kinds are named (`itemNames.ts`, 89-92 and 96, the enum's identifiers beside
+  them), which landed with no move in the net and showed as "Item". The build check compares every entry's move id
+  and label between the built worker and `src/`, and takes replays of one's own beside the fixtures
+  (`SDS_CHECK_REPLAYS`), which hold no labelled hit: on six games of the collections with 46 labelled hits between
+  them, every check passed.
+- *The net: two trees on the same frames* (`.cache/debug/labels/`: `census2.mjs`, `net.mjs`; the base `tree-base/`,
+  1cad5e2; every doubles game with a record, 5,620 -- 1,171 native, the second set's 295, 4,154 by their sidecars,
+  graded before the graft's boundary; the truth the move of the first state of the attacker's run carrying the
+  victim's recorded instance, as "The 380, classified" graded). Run twice: on the build as first written
+  (`tree-built/`, into `net/`) and on the build with the first review's fixes (`tree-built2/`, into `net2/`), whose
+  figures these are; the second review's fixes after it change no default reading but the one named below, checked by running
+  `tree-built2/` against the final tree (`tree-final/`, into `net3/`) over the 235 games the second net shows any
+  change, split or powershield label in: one entry differs, that one.
+  - *Punish entries*: 797,547 scored of 806,299. Wrong against the record 361 at the base, 182 built. 185 wrong to
+    right: the 123 powershields, 41 items (28 turnips, 13 bombs), the 16 cargo rows, the 5 releases. 6 right to wrong
+    by the record: the six bodies named above, now the throw. 12 unscored moved, read by hand where odd: 10 releases
+    whose record names an instance on no post, the holder in CatchWait after his pummel ended and his field standing
+    at 52 (sidecar walk 23 f6499: a Marth in 216 two frames out of his pummel, hit, the Fox he held taking 2.00
+    unfrozen; "Pummel" to a grab release); the 17th breakout (sidecar walk 816 f10383); a turnip (4514 f8631). Nothing
+    else moved. Of the 182 left wrong by the record, 179 read a throw -- the 171, the six, the two Nana rows -- and by
+    the owner's word are right; the other 3 are the two known-bad-truth frames (the second set's 86 f5800, main 2768
+    f6193) and one row not read (reading 3, the record 19, carrier first in 350).
+  - *Combo entries*: 797,557 scored, the same 361 to 182, the same rows.
+  - *Labels*: of 4,759 punish entries naming no move, 4,645 now say what hit -- 1,180 a grab release, 3,339 an item
+    (2,005 turnips, 1,305 bombs, 6 Mr. Saturns, 4 Beam Swords, 3 Bob-ombs, 14 Thunder Jolts, 2 grapple beams), 126 a
+    powershield -- and 114 say nothing still. 4,448 of the labels are on entries whose move did not change: they read
+    no move before and showed the game's name for move 1. Every labelled entry scored has a record naming no move.
+  - *KOs*: of 68,720, 12 changed, none losing a label: 10 that named nothing gain one (8 a turnip, 2 a grab release),
+    sidecar walk 678's (hit f4286) goes from a forward aerial to the turnip that landed, and sidecar walk 4280's (hit
+    f3383) from 16 to a grab release, the breakout. No KO's killer or hit frame moved.
+  - *Splits*: 45 punish entries opened where the base folded the hit into a labelled entry (46 in `net2/`, the
+    reflected PK Fire's pillar among them, one entry with its bolt again on the final tree, `net3/`), every one
+    scored right against the record; 10 punishes go from one entry to two, which the opening-conversion figure counts as
+    converted (`successfulConversions` asks more than one move), a bomb and the aerial it was thrown out of now two
+    moves.
+- *Reviewed twice* (workflows `no-move-labels-review`, wf_b7a7a903-c36, seven lenses, and `no-move-labels-review-2`,
+  wf_fc71d64c-847, three lenses over the first's fixes; every finding put to a skeptic; `review/result.json`,
+  `review2/result.json`). No finding moved a measured entry; what they found was shapes built on synthetic frames
+  and never met, switch couplings, and comments stating more than was measured. Taken from the first: a thrower hurt
+  mid-attack stands aside from the body's reading; the at-birth switch gates the reflector's move alone; an item the
+  reflector has had in his own hand since is neither his reflection nor his reflector's move (read off the item's own
+  listings, the table recording no release for a climbers' port); a pulled item still in its hand is not thrown; arm C
+  stands aside beside the other climber's own fresh landing (main 1325 f7837, where a Nana's forward throw's hammer
+  clips a bystander for an unstaled, flinchless 6.00, the climbers' own hold figure); the KO's first test kept as the
+  label's last resort; the entry's split; the comment corrections. From the second: the hand test on the powershield
+  whatever the thrown-item switch says; a powershield's label one word whatever was reflected (a reflected PK Fire's
+  bolt and pillar one entry again, main walk 1752 f5153-f5154, the one default reading the second round changed); the
+  last resort asked of the victim too, within `LAST_RESORT_REACH`, 40, a bound above the two longest reaches the
+  reader met (33.4, 30.4), not a measurement.
+- *Measured and not built*: standing aside from the item step wherever the attacker's own state's move is the move his
+  field stands at (the first review's wider guard). On the 42 punish entries the step moved in the first net it would
+  stand aside on 18, each a thrown item landing while its thrower was again in the move he last landed, and mend
+  nothing measured, the step turning no right entry wrong (`guard8.mjs`, `guard8-out.txt`). Its other half, another
+  item of his made in the standing field's move beside the victim, costs none of the 42 and is built
+  (`guard8b.mjs`: 42 of 42 still no move).
+- *Not built, each recorded where it would live*: the stand-aside for an unhurt thrower whose freeze counts down
+  mid-attack (a choice: his freeze is far more often his last landing's, still running as the body lands);
+  `standingMoveItemBeside` reading an item's release move, not its spawn move (with the field at the pull's 21 a
+  second bomb beside the victim withdraws a real fix; base's answer, shown on a built frame); arm C told from the
+  other climber's landing by the victim's own `x221F_b5`. None is met on a replay.
+- *What still says nothing*: the 114. Of the 109 scored, 59 have their carrier first in state 357, dealing 4 -- a
+  Samus's aerial grapple, inferred from the two more the table booked to her grapple beam (96) in the same state, the
+  state not read off the decomp -- 33 in 360, dealing 5 or 6, a Link's or Young Link's aerial hookshot by the
+  thrown-items skeptic's two frames (the second set's 135 f7047, 155 f1698), 4 in 264, a Luigi's taunt, and 13 others
+  (25, 20, 233, 255, 113, 115, 236, 244). They read no move, rightly, and show the game's name for move 1. A label
+  for them -- "Grapple Beam", "Hookshot", "Taunt" -- is the owner's to ask for; the states would be read off the
+  decomp first.
+- *The owner's, put in the build's report*: whether a mash-out of a Donkey Kong's carry should read "Grab release" or
+  be worded apart (16 entries and one KO); and whether a release in mid-pummel, which the game books under the
+  pummel and the record names so, should say "Grab release" (the skeptic counted 14 in 141 games against 30 releases
+  from a hold).
+- *Not measured*: the page's cost. The label is asked only where the reading names no move, and the new steps test
+  the posts before they ask the table, but nothing was timed: the machine was loaded by the coverage session's arms
+  throughout, and the page is timed in ABBA order on a quiet machine or not at all (CLAUDE.md, "Timing the page").
+  The attribution harness is untouched: no rule reads any of this, and `spawnRecordOf` is an export, read by nothing
+  in `src/resolveAttacker.mjs`.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing (singles: an entry's
+  `moveLabel` is never set, the split never asked); the web build and its check on the four fixtures and the six
+  games.
 
 ## 8. What the sources say that this project does not yet use
 

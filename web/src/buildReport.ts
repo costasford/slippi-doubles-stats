@@ -39,6 +39,8 @@ interface RawMove {
   /** The frame the entry's first hit landed on. */
   frame?: number;
   moveId: number | null;
+  /** What hit, where the entry names no move (src/doublesKnockouts.mjs, entryLabelOf); absent where there is none. */
+  moveLabel?: Kill["moveLabel"];
   hitCount: number;
   damage: number;
 }
@@ -206,13 +208,26 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
     };
   });
 
+  // src/'s label for a hit that names no move (landingLabelOf: a KO's moveLabel, and since 19 Nov 2026 a punish
+  // entry's): an item by its kind, a release from a grab, a powershield's reflection.
+  const labelName = (label: Kill["moveLabel"] | undefined): string | null =>
+    !label ? null : label.kind === "item" ? itemName(label.itemType) : label.kind === "powershield" ? "Powershield" : label.kind === "grab-release" ? "Grab release" : null;
   const punishKey = (victim: number, startFrame: number) => `${victim}:${startFrame}`;
   const punishes: Punish[] = stats.conversions
     .map((c): Punish => {
       const shownOpener = c.openerIndex ?? c.moves.find((m) => m.playerIndex != null)?.playerIndex ?? null;
       const contribution = new Map<number | null, number>();
       for (const m of c.moves) contribution.set(m.playerIndex, (contribution.get(m.playerIndex) ?? 0) + m.damage);
-      const punishMoves: PunishMove[] = c.moves.map((m) => ({ player: m.playerIndex, move: moveName(m.moveId, true), moveFull: moveName(m.moveId, false), hits: m.hitCount, damage: m.damage }));
+      // An entry that names no move shows what hit, where src/ labels it (entryLabelOf), as a KO does.
+      const punishMoves: PunishMove[] = c.moves.map((m) => ({
+        player: m.playerIndex,
+        moveId: m.moveId ?? null,
+        moveLabel: m.moveLabel ?? null,
+        move: labelName(m.moveLabel) ?? moveName(m.moveId, true),
+        moveFull: labelName(m.moveLabel) ?? moveName(m.moveId, false),
+        hits: m.hitCount,
+        damage: m.damage,
+      }));
       return {
         key: punishKey(c.playerIndex, c.startFrame),
         victim: c.playerIndex,
@@ -238,16 +253,15 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
   const killingPunish = new Map<string, string>();
   for (const c of stats.conversions) if (c.didKill && c.endFrame != null) killingPunish.set(`${c.playerIndex}:${c.endFrame}`, punishKey(c.playerIndex, c.startFrame));
 
-  // src/'s label for a killing hit that names no move (computeKnockouts' moveLabel): an item by its kind, or a release.
-  const labelName = (label: Kill["moveLabel"] | undefined): string | null =>
-    !label ? null : label.kind === "item" ? itemName(label.itemType) : "Grab release";
   // The killing hit's own entry in its punish -- the killer's, its first hit on the KO's move frame, found wherever it
   // sits (a glass tick after it is an entry of nobody's) -- shows the KO's move or label, so that the punish and the
   // kills table say the same of one hit. Since 9 Nov 2026 a doubles entry reads the landing's move as the KO does
   // (src/doublesKnockouts.mjs, entryMoveOf over landingMoveOf, read on the entry's first frame, as killMoveOf is on the
   // KO's move frame), so an entry the killing hit opened already shows the KO's move. The join still sets the KO's label
   // where the KO names no move and the entry's id is 1 (an item's, a grab release's), and the KO's move where a switch
-  // sets the two readings apart (SDS_NO_PUNISH_MOVE_BOOKED=1 reads the killer's lastAttackLanded as it stands).
+  // sets the two readings apart (SDS_NO_PUNISH_MOVE_BOOKED=1 reads the killer's lastAttackLanded as it stands). *Since
+  // 19 Nov 2026 the entry carries the same label itself (entryLabelOf, the KO's own reading), so the join changes
+  // nothing with the switches unset; it is kept for the switches.*
   for (const k of stats.knockouts) {
     if (k.killerIndex == null || k.killMoveFrame == null || (k.moveId == null && !k.moveLabel)) continue;
     const key = killingPunish.get(`${k.victimIndex}:${k.frame}`);

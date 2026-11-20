@@ -24,7 +24,7 @@
 // fixes in the writeup for why forcing an attribution there is unsafe.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, Timers } from "@slippi/slippi-js";
-import { didDie, lostStock, entryMoveOf } from "./doublesKnockouts.mjs";
+import { didDie, lostStock, entryReadOf, sameMoveLabel } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
@@ -275,17 +275,28 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
     }
     if (damageTaken) {
       openWithFirstHit(state.conversion, attributed, playerIndices);
-      if (attributed && state.lastHitAnimation == null) {
+      const opens = !!attributed && state.lastHitAnimation == null;
+      // A labelled entry takes in only the hits that read as it does (19 Nov 2026): an entry gathers every hit landed
+      // while its attacker stays in one state, whatever landed them, and a label names one thing -- three bombs and the
+      // down aerial he threw them out of read "Bomb x4: 23%" (the second set's walk 147 f4997-f5010; the review of the
+      // label build, its #17). So a hit that would join an entry carrying a label is read again, and opens an entry of
+      // its own where its move or its label differs. An entry with no label gathers as it always has.
+      const joins = !!attributed && !opens && !!state.move?.moveLabel && state.move.playerIndex === attributed.index;
+      const read = opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : null;
+      if (opens || (joins && (read.moveId !== state.move.moveId || !sameMoveLabel(read.moveLabel, state.move.moveLabel)))) {
         state.move = {
           playerIndex: attributed.index,
           attackerMethod: attributed.method,
           frame: currentFrameNumber,
           // In doubles the landing's move as the KO reads it, not the raw field (src/doublesKnockouts.mjs, entryMoveOf;
           // SDS_NO_PUNISH_MOVE_BOOKED=1 reads the field).
-          moveId: entryMoveOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex),
+          moveId: read.moveId,
           hitCount: 0,
           damage: 0,
         };
+        // Where the landing names no move, in doubles: what hit -- a grab release, a powershield's reflection, an item
+        // (src/doublesKnockouts.mjs, entryLabelOf; SDS_NO_PUNISH_LABELS=1 turns it off). Set only where there is one.
+        if (read.moveLabel) state.move.moveLabel = read.moveLabel;
         state.conversion.moves.push(state.move);
       } else if (!attributed && (!state.move || state.move.playerIndex !== null)) {
         // Starting (or continuing into) an unresolved-or-self stretch —

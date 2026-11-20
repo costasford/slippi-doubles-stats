@@ -1,8 +1,10 @@
-// The name the page gives an item a KO's label names (src/doublesKnockouts.mjs, killLabelOf), by its kind: the number
+// The name the page gives an item a KO's label names, and since 19 Nov 2026 a punish entry's (src/doublesKnockouts.mjs,
+// landingLabelOf, killLabelOf as it was), by its kind: the number
 // the replay records as an item's type, which is the decomp's It_Kind enum (doldecomp/melee src/melee/it/forward.h,
 // master 2f8eab8, its entries counted from It_Kind_Capsule = 0; every number below checked against the enum's
 // identifier, given beside it). The names are Melee's own English ones, this project's wording. Only the items a
-// fighter can hold, throw or drop are listed -- the common items, and the character items that are held: a kind not
+// fighter can hold, throw or drop are listed -- the common items, and the character items that are held -- and, since
+// 19 Nov 2026, the few articles met landing with no move (below): a kind not
 // here is named "Item".
 const ITEM_NAMES: Record<number, string> = {
   0: "Capsule", // It_Kind_Capsule
@@ -42,6 +44,15 @@ const ITEM_NAMES: Record<number, string> = {
   34: "Poké Ball", // It_Kind_M_Ball
   58: "Bomb", // It_Kind_Link_Bomb
   59: "Bomb", // It_Kind_CLink_Bomb
+  // A fighter's own article that lands where the game names no move, so that its label is asked (19 Nov 2026; the
+  // two-tree census of the label build, .cache/debug/labels/net/): a jolt stamped as its Pikachu stood in a state of no
+  // move, a Samus's grapple beam in the air. The kinds as src/resolveAttacker.mjs reads them (PIKACHU_JOLT_COMPANION,
+  // "Samus's grapple (96)") and src/doublesKnockouts.mjs (ITEM_KIND_MAKER: 89-90 Pikachu, 91-92 Pichu, 93-96 Samus).
+  89: "Thunder Jolt", // It_Kind_Pikachu_TJolt_Ground
+  90: "Thunder Jolt", // It_Kind_Pikachu_TJolt_Air
+  91: "Thunder Jolt", // It_Kind_Pichu_TJolt_Ground
+  92: "Thunder Jolt", // It_Kind_Pichu_TJolt_Air
+  96: "Grapple Beam", // It_Kind_Samus_GBeam
   99: "Turnip", // It_Kind_Peach_Turnip
 };
 

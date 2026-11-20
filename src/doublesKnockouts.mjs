@@ -36,10 +36,11 @@
 // before they died, and the KO goes to whoever really landed it.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations, characters } from "@slippi/slippi-js";
-import { resolveAttacker, bookedMove, bookingsOn, landedItems, landingLaunchCandidates } from "./resolveAttacker.mjs";
+import { resolveAttacker, bookedMove, bookingsOn, landedItems, landingLaunchCandidates, spawnRecordOf } from "./resolveAttacker.mjs";
 import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
-import { moveIdOf } from "./staleMoves.mjs";
-import { selectIdOnFrame } from "./replayFlags.mjs";
+import { moveIdOf, releaseOn } from "./staleMoves.mjs";
+import { selectIdOnFrame, flagByte } from "./replayFlags.mjs";
+import { getHoldTransfer } from "./framedata.mjs";
 
 const { getDeathDirection } = animations;
 
@@ -128,7 +129,7 @@ const NO_MOVE = 1; // FtMoveId_Default -- "Miscellaneous" upstream, not an attac
  *   direction: "up" | "down" | "left" | "right" | undefined,
  *   percent: number | undefined, moveId: number | null,
  *   killMoveFrame: number | null,
- *   moveLabel: { kind: "item", itemType: number } | { kind: "grab-release" } | null }[]}
+ *   moveLabel: { kind: "item", itemType: number } | { kind: "grab-release" } | { kind: "powershield", itemType: number } | null }[]}
  *
  * killMoveFrame is the last damaging hit before the death whether or not a move
  * could be named from it, so the two nulls stay distinguishable: no frame means
@@ -144,7 +145,8 @@ const NO_MOVE = 1; // FtMoveId_Default -- "Miscellaneous" upstream, not an attac
  *
  * moveLabel, in doubles, says what the killing hit was where it names no move (a
  * null moveId with a frame): an item of the killer's, by its kind (the decomp's
- * It_Kind number, the replay's item type), or a grab release (killLabelOf).
+ * It_Kind number, the replay's item type), a grab release, or since 19 Nov 2026 a
+ * powershield's reflection (landingLabelOf, killLabelOf as it was).
  */
 export function computeKnockouts(frames, frameKeys, settings) {
   const playerIndices = settings.players.map((p) => p.playerIndex);
@@ -369,7 +371,7 @@ function creditFor(frames, deathFrame, victimIndex, playerIndices, characterByIn
   const landed = killerIndex !== null && killerIndex === moveLander ? killMoveOf(frames, moveFrame, victimIndex, killerIndex, playerIndices, characterByIndex) : null;
   const moveId = landed == null || landed === NO_MOVE ? null : landed;
   const labelled = doubles && moveId === null && moveFrame !== null && killerIndex !== null && killerIndex === moveLander && process.env.SDS_NO_KILL_LABELS !== "1";
-  const moveLabel = labelled ? killLabelOf(frames, moveFrame, victimIndex, killerIndex, playerIndices, characterByIndex) : null;
+  const moveLabel = labelled ? landingLabelOf(frames, moveFrame, victimIndex, killerIndex, playerIndices, characterByIndex) : null;
   return { killerIndex, hitFrame: moveFrame, moveId, moveLabel };
 }
 
@@ -450,7 +452,7 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 // reflector's state at the first listing: 16 wrong to right (15 Reflector, 1 cape, the second set's walk 239 f104) and
 // 2 right either way (walk 824 f12216, the cape's 19; walk 1632 f59, the Reflector's 21); and 24 a powershield
 // (GuardReflect, 182, move 1), which names nothing, so they stand as they were, out of the powershield class, whose
-// chip is the owner's open question *(in that class, rather, and kept out of the reading: its part first listed already
+// chip is the owner's open question *(decided 19 Nov 2026 and built: the walk's powershield reading, below)* *(in that class, rather, and kept out of the reading: its part first listed already
 // the shielder's; of the 474's 123 wrong entries whose record carrier was first in 182, 99 lie outside this census,
 // five traced as shots handed to the shield after they were made, which handOff reads at 182, move 1, and passes, the
 // rest inferred; all 123 wrong today, 123 of the 380, .cache/debug/review-cc/mine/stand123.txt; OUTSTANDING.md 7a, "A
@@ -513,7 +515,75 @@ function bornListing(frames, spawnId, typeId, t, killer, characterByIndex) {
 // item is labelled
 // (killLabelOf) where a KO is read. SDS_NO_KILL_REFLECTOR=1 turns it off for the KOs alone (killMoveOf); the entries
 // always read it (landingMoveOf's `reflector`).
-function reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
+//
+// *Since 19 Nov 2026 the walk reads a powershield's reflection too (reflectorReadOf; SDS_NO_POWERSHIELD_LABEL=1 turns
+// it off; the owner's word, "'Powershield' for a powershield's reflection"; OUTSTANDING.md 7a, "What hit, where the
+// game names no move -- built"): the item came into his hands -- by the same hand-off or birth listing -- on a frame he
+// stood in GuardReflect (182), or a Yoshi in his own GuardOn_1 (345, ftYs_MS_GuardOn_1 = ftCo_MS_Count + 4,
+// ftYoshi/forward.h at 2f8eab8; a Mario's 345 is his cape), or his Nana did, for a kind nobody can hold. 182 is the
+// ordinary hard-press shield's start, its reflecting bubble live only for its first frames (ftCo_Guard.c, guard.x14 in
+// ftCo_80093BC0), so it is the change of hands in 182 that says powershield, not the state: an item's owner is written
+// by a reflection (Item_80269F14), a pick-up (it_802742F4), a release from the hand, and itcoll.c's it_8027236C and
+// it_802723FC (called only from the shells, the metal box and the barrel, by a code search on master, not pinned to
+// 2f8eab8), and across the skeptic's 109 games every change of hands was in 182 (31), a Shine (6), a cape's 345 (2) or
+// a catch state (5). The game stamps the reflected item with the reflector's attack instance and leaves its stale
+// identity the maker's, and the field turned to the maker's move on 113 of the class's 123 rows (measured; that it is
+// the unchanged stale identity ftColl_800763C0 writes is inferred), the table's booking named it on 7 more and, on 1,
+// the reflector's own earlier forward smash kept by bookAs (10; sidecar walk 4676 f5447, a needle), and the 2 pillar
+// rows read the field as it stood (19): the reading named a move as the reflector's own on all 123 (18 on 116 rows, 19
+// on 6, 10 on 1). Read ahead of the Nana aside, which threw
+// the one Nana row away (sidecar walk 2947 f11387), and not behind the KO's SDS_NO_KILL_REFLECTOR. A PK Fire pillar
+// (67), which is made by its bolt and first listed under the bolt's holder, is read through its parent bolt (66) -- for
+// the powershield alone: a Shine- or cape-reflected bolt's pillar names nothing here, as before (the skeptic's first
+// correction; one pillar seen, main walk 1752's). Not a powershield, and no reflector's move either: an item its reflector
+// has had in his own hand since (a hand state on its listings from the hand-off on) -- that landing is his throw's or
+// his drop's, thrownItemLanding's; inferred, never met (the first review, in the item loop below).
+// Measured (the skeptic's own code, every landing of 49 native-record games the reader's probe did not use): 29
+// firings, the record's carrier first in 182 on all 29, no landing with a 182 carrier silent, none with a real move
+// fired; 53 of the 123 rows re-run, 53 caught. Not met on frames: a Yoshi's 345, Nayru's Love, Ness's bat, a
+// same-character shot reflected at birth, one climber catching while the other shields.*
+// *Corrected 19 Nov 2026 (the powershield reader and skeptic): "a Mewtwo's Shadow Ball keeps its owner", above, is
+// wrong -- Item_80269F14's special case is It_Kind_M_Ball, enum 34, the Poke Ball, and a Shadow Ball (112) handed to a
+// Peach's powershield changed owner (sidecar walk 1635 f7115); and a Mewtwo's Confusion sets the item's xDCC_flag.b1
+// (ftColl_80077464), so its reflection shows no change of hands and is read by neither step.*
+const powershieldLabel = () => process.env.SDS_NO_POWERSHIELD_LABEL !== "1";
+const GUARD_REFLECT_STATE = 182;
+const YOSHI_GUARD_REFLECT_STATE = 345;
+const PK_FIRE_BOLT = 66;
+const PK_FIRE_PILLAR = 67;
+// The kinds a fighter can hold (web/src/lib/itemNames.ts has the same list): the common items, a Link's or Young
+// Link's bomb, a turnip. A Nana's GuardReflect is not read for these: the item is listed under the port, and one
+// climber may catch it while the other shields (the skeptic's guard; unobserved).
+const holdableKind = (typeId) => typeId <= 34 || typeId === 58 || typeId === 59 || typeId === 99;
+function powershieldHand(frames, handed, attackerIndex, typeId, characterByIndex) {
+  const post = frames[handed]?.players?.[attackerIndex]?.post;
+  if (post?.actionStateId === GUARD_REFLECT_STATE) return true;
+  if (post?.actionStateId === YOSHI_GUARD_REFLECT_STATE && characterNameOn(post, characterByIndex.get(attackerIndex)) === "Yoshi") return true;
+  return frames[handed]?.followers?.[attackerIndex]?.post?.actionStateId === GUARD_REFLECT_STATE && !holdableKind(typeId);
+}
+// The frame a PK Fire pillar's parent bolt came into the attacker's hands: the bolt of his nearest the pillar on the
+// frame before the pillar's first listing (or on it), by its own hand-off or birth listing; or null.
+function pillarBoltHand(frames, spawnId, t, attackerIndex, playerIndices, characterByIndex) {
+  let first = t;
+  while (first > t - REFLECT_LOOKBACK && listedItem(frames, first - 1, spawnId)) first--;
+  const pillar = listedItem(frames, first, spawnId);
+  if (!pillar) return null;
+  for (const u of [first - 1, first]) {
+    let best = null;
+    for (const it of frames[u]?.items ?? []) {
+      if (it?.typeId !== PK_FIRE_BOLT || it.owner !== attackerIndex || it.spawnId == null) continue;
+      const reach = Math.hypot(it.positionX - pillar.positionX, it.positionY - pillar.positionY);
+      if (!best || reach < best.reach) best = { it, reach };
+    }
+    if (best) return handOff(frames, best.it.spawnId, u, attackerIndex, playerIndices) ?? bornListing(frames, best.it.spawnId, PK_FIRE_BOLT, u, attackerIndex, characterByIndex);
+  }
+  return null;
+}
+// The reflector walk's reading (reflectorMoveOf until 19 Nov 2026, the name older comments here, in
+// src/staleMoves.mjs and in OUTSTANDING.md give it): { move } -- the reflector's own move (`moves`) -- or { powershield: the item's kind }
+// (`powershield`), whichever the first item that gives either gives, or null.
+function reflectorReadOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex, { moves = true, powershield = powershieldLabel() } = {}) {
+  if (!moves && !powershield) return null;
   // Only an item of the killer's listed beside the hit that came into his hands from another player, read off its own
   // listings (handOff): landedItems builds the stale table as far as k, which a KO the field names would otherwise
   // never need (the page's cost, OUTSTANDING.md 7a, "The cost") -- *since 9 Nov 2026 not quite: where a fighter besides
@@ -543,23 +613,47 @@ function reflectorMoveOf(frames, k, victimIndex, killerIndex, playerIndices, cha
       if (it?.spawnId == null || it.owner !== killerIndex || handedAt.has(it.spawnId)) continue;
       const handed = handOff(frames, it.spawnId, t, killerIndex, playerIndices);
       handedAt.set(it.spawnId, handed);
-      if (handed === null && reflectedAtBirth()) bornAt.set(it.spawnId, bornListing(frames, it.spawnId, it.typeId, t, killerIndex, characterByIndex));
+      // The birth listing for either reading: the reflector's move, under its own switch, and the powershield's test.
+      if (handed === null && (reflectedAtBirth() || powershield)) bornAt.set(it.spawnId, bornListing(frames, it.spawnId, it.typeId, t, killerIndex, characterByIndex));
     }
   }
-  if (![...handedAt.values(), ...bornAt.values()].some((h) => h !== null)) return null;
+  // A pillar of his listed reaches the item loop too, for its parent bolt's powershield (pillarBoltHand).
+  const pillarListed = powershield && [k, k - 1].some((t) => (frames[t]?.items ?? []).some((it) => it?.typeId === PK_FIRE_PILLAR && it.owner === killerIndex));
+  if (!pillarListed && ![...handedAt.values(), ...bornAt.values()].some((h) => h !== null)) return null;
   const items = landedItems(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex);
   for (const item of items ?? []) {
     if (item.maker == null) continue;
     // A shot made by another player and handed to the killer later, or one first listed his at its birth, its spawn
     // record's maker the killer himself (the table books the first owner among the players). A shot of his own made,
     // sent away and handed back is not read (reflected-at-birth's note, above).
-    const handed = item.maker !== killerIndex ? (handedAt.get(item.spawnId) ?? null) : (bornAt.get(item.spawnId) ?? null);
-    if (handed === null) continue;
+    const born = item.maker === killerIndex;
+    const handed = born ? (bornAt.get(item.spawnId) ?? null) : (handedAt.get(item.spawnId) ?? null);
+    // A pillar by its parent bolt, for the powershield's test alone.
+    const at = handed ?? (powershield && item.typeId === PK_FIRE_PILLAR ? pillarBoltHand(frames, item.spawnId, listedItem(frames, k, item.spawnId) ? k : k - 1, killerIndex, playerIndices, characterByIndex) : null);
+    if (at === null) continue;
+    // Not an item he has had in his own hand since it came to him: caught, or reflected and then taken up, its landing
+    // is his throw's or his drop's, stamped again as it left his hand (it_80273F34 -> it_8027B070), and is read by the
+    // steps after this one (thrownItemLanding). No powershield's reflection, whatever the switches; and no reflector's
+    // move under the thrown-item step's switch, so that with it and the powershield's both off the walk is as it was
+    // (the second review, its #1). Read off the item's own listings -- a hand state on any frame from the hand-off on -- and not the table's release, which
+    // is not recorded for a climbers' port (src/staleMoves.mjs, the release block's followers test). The first review, its #4
+    // and #14: an aerial's Z-catch leaves the catcher in a state with a move id (ftCo_800D7100,
+    // called from the aerials' IASA; read off the decomp at 2f8eab8, never met -- every catch met was in a state of
+    // move 1, so the walk named nothing either way).
+    const hand = RELEASE_HANDS[item.typeId] ?? LOCAL_HANDS[item.typeId];
+    let held = false;
+    if (hand) for (let j = at; j <= k && !held; j++) held = hand.includes(listedItem(frames, j, item.spawnId)?.state);
+    // A powershield's reflection, ahead of the Nana aside.
+    if (powershield && !held && powershieldHand(frames, at, killerIndex, item.typeId, characterByIndex)) return { powershield: item.typeId };
+    if (held && thrownItemLabel()) continue;
+    // The reflector's own move: a shot reflected at birth under its own switch (SDS_NO_REFLECTED_AT_BIRTH_MOVE=1 turns
+    // off this move alone, not the powershield's test; the review's #5).
+    if (handed === null || !moves || (born && !reflectedAtBirth())) continue;
     // A climber's reflection is a powershield, and Popo's post stands for Nana's here (the note above): stand aside.
     if (reflectorNanaAside() && frames[handed]?.followers?.[killerIndex]?.post) continue;
     const post = frames[handed]?.players?.[killerIndex]?.post;
     const move = post ? moveIdOf(characterNameOn(post, characterByIndex.get(killerIndex)), post.actionStateId) : null;
-    if (move != null && move !== NO_MOVE) return move;
+    if (move != null && move !== NO_MOVE) return { move };
   }
   return null;
 }
@@ -584,17 +678,502 @@ const CATCH_HOLD_STATES = new Set([212, 213, 214, 215, 216, 217]);
 // keeps the pummel's instance and field (f3647 of the same game, hit at counter 14: the victim's instanceHitBy her
 // pummel's 1186, her field standing at 52; .cache/debug/punish-residue/review/probe-pummel.mjs).* Slippi Launcher's own wording for a killing punish
 // with no moves is "Grab Release". Null where neither reads. SDS_NO_KILL_LABELS=1 turns it off.
-function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex) {
-  // The release first: the stale table's pick books an item of the holder's beside the victim whatever its state, and a
-  // holder hit out of a hold is never frozen afresh, so the pick runs for him (the review of 8 Nov 2026, on frames with
-  // a turnip laid beside a real release; no real case read). Popo's posts and Nana's, who grabs on her own.
-  for (const group of ["players", "followers"]) {
-    const was = frames[k - 1]?.[group]?.[killerIndex]?.post;
-    const now = frames[k]?.[group]?.[killerIndex]?.post;
-    if (was && now && CATCH_HOLD_STATES.has(was.actionStateId) && hitDamage(now, was) > 0) return { kind: "grab-release" };
+// *Since 19 Nov 2026 the reading is landingLabelOf, below, shared with the punish's and the combo's entries: the
+// release paired with the fighter let go (grabReleaseSlot) where killLabelOf asked only that the killer held and was
+// hit -- a holder's hit, his item landing on some other fighter, now falls to the item -- with a Kong Karry breakout
+// ahead of it, a powershield's reflection after it, and the item one let go from the hand in no move before the first
+// the table booked. killLabelOf's own test is kept inside it, where the pairing is switched off or cannot be read.*
+// ---------------------------------------------------------------------------------------------------------------------
+// What hit, where the game names no move (19 Nov 2026, the owner's word: "label what hit, the way KOs already do: the
+// throw for a thrown body, 'Powershield' for a powershield's reflection, the item's name for a turnip or bomb, the grab
+// for a release"; OUTSTANDING.md 7a, "What hit, where the game names no move -- built"). Five landings whose
+// record names a carrier state of move id 1 -- the record names no move -- while the reading named one: by
+// landingMoveOf's last step, the attacker's field as it stood, on a thrown body (167 of the 171; 4 by the table's
+// booking), a thrown item (40 of the 41; 1 by a single turn, main 4261 f7977), a Donkey Kong's cargo (16) and a catch
+// hold (5); and for a powershield by the field's turn to the maker's move (113 of the 123), the table's booking (8) or
+// the field as it stood (2). That is 356 of the 358 class-(a) rows among the 380 wrong entries classified 10-11 Nov
+// 2026 (the census run 10 Nov on f19d3d7, .cache/debug/residue380/; OUTSTANDING.md 7a, "The 380, classified"); the
+// other 2, Nana's catch as Popo's throw lets go (walks 157 f7069 and 1325 f7805), read 56, Popo's down throw, by his
+// field's turn, the throw, and are left so. Each was read first by a reader and
+// then by a skeptic told to break it, on frames the reader had not used (workflow no-move-labels-read, 19 Nov 2026;
+// their reports kept in .cache/debug/labels/read/read-<class>.md and refute-<class>.md, their probes beside them), and
+// each signal below is the one that survived, with the skeptic's corrections built in. Every one is posts, items and
+// the stale table only: no record is read.
+// ---------------------------------------------------------------------------------------------------------------------
+
+// A Kong Karry breakout's cargo-side 10 (SDS_NO_LANDING_CARGO_BREAKOUT=1 turns it off). As the fighter on a Donkey
+// Kong's shoulders mashes free, ftCo_Shouldered_Anim (ft/kinds/ftCommon/ftCo_Shouldered.c, doldecomp/melee 2f8eab8)
+// deals him the carried fighter's throw slot 1 -- the 10 this project counts as nobody's (attachCargoBreakouts,
+// src/magnifyingGlass.mjs) -- and then, through ftCo_8009C744, deals the carried fighter his own throw slot 1, credited
+// to him by ftColl_80078710 with no ftColl_8007891C: no push, no write to his field. So the entry is his, and no move
+// landed it. Read by the mark attachCargoBreakouts puts on his post, never off the raw posts: a raw-posts version of
+// the same clauses fired on three releases by a hit whose record names his forward throw (native walk 1880 f6195, the
+// second set's 311 f343, sidecar walk 809 f2050; the skeptic's ablate.mjs). Measured on the 17 breakout frames (the
+// reader, 31 Donkey Kong games; the skeptic, 81 of the 157, no mark in the 47 the reader did not use): the cargo taking
+// 10.0000 unfrozen on each, his field standing on each; the record names his damage state begun on the frame (79 or 85,
+// move 1) on the 16 scored. That these 17 are every breakout in both collections is the census of 31 Oct 2026's
+// (.cache/debug/inv4-cargo-breakout-verify/scan.txt, all 157 Donkey Kong games), not measured again. Labelled a grab
+// release, as the reader proposed: the fighter was held and came loose, and the owner's word is "the grab for a
+// release"; whether a mash-out should be worded apart from a hold's release is the owner's to say, and is put to him
+// in the build's report (read-dk-cargo.md, its first open question; refute-dk-cargo.md, its seventh correction).
+const cargoBreakoutLabel = () => process.env.SDS_NO_LANDING_CARGO_BREAKOUT !== "1";
+export function cargoBreakoutRelease(frames, k, victimIndex, attackerIndex) {
+  if (!frames[k]?.players?.[attackerIndex]?.post?.cargoBreakout) return false;
+  const now = frames[k]?.players?.[victimIndex]?.post;
+  const was = frames[k - 1]?.players?.[victimIndex]?.post;
+  return !!now && !!was && inStates(was.actionStateId, CARGO_SHOULDERED_STATES) && !inStates(now.actionStateId, CARGO_SHOULDERED_STATES) && now.lastHitBy === attackerIndex;
+}
+
+// A thrown fighter's own hitbox landing on another fighter: the throw (SDS_NO_LANDING_THROWN_BODY=1 turns it off).
+// Every DamageFly script's hitbox 0 of 6, and a back throw's swing's 8, are the thrown fighter's own hitboxes, logged to
+// the thrower (ftColl_80076ED8 under the hitbox's owner, set by ftColl_8007B8CC on entering Thrown and again at the release, through
+// fn_800DE798, the callback ftCo_800DE7C0 stores; CLAUDE.md, "a thrown body's own
+// hitbox"), pushed under the thrown fighter's attack id 1, and written to the thrown fighter's field, never the
+// thrower's: nothing of the thrower's shows the landing, and the reading fell to his live state or his field. Named
+// here is the throw that made the body, by the owner's word. The stale table's own test of the same landing
+// (thrownBodyLanding and thrownBy in src/staleMoves.mjs, which book it and push nothing), copied by hand so that it
+// returns the throw, with two more signs of the flyer's landing the table does not read:
+//   T1 the figure: the victim's damage the 6 or the 8 alone, halved where she was held or thrown on the frame before;
+//   T2 the thrower shows no landing of his own, either climber: field and combo count standing, not frozen afresh unhurt;
+//   T3 a flyer -- any slot of another player's but the victim's own -- holding nobody on the frame before, within 30 of
+//      the victim, thrown by the attacker and by nobody else (walked back through its damage states to its Thrown
+//      state, 30 frames, or 240 where it flew at 2.3 or more), whose landing shows one of three ways: (i) the table's
+//      sign, in a DamageFly, Thrown or cargo-thrown state with its field turned to 1, or at 1 and frozen afresh unhurt;
+//      (ii) its field silent (measured, the class's 1 row, main 1137 f7676, and 2 of the skeptic's; the cause, no write
+//      where its stored last victim is another fighter, inferred), only its fresh unhurt freeze showing; (iii) a trade, the
+//      victim's own hit taking the flyer on the frame, its field at 1 -- and for (iii) a DamageFly flyer at 2.3 or more
+//      on the frame before, the game's own condition for the body's hitbox (ftCo_DamageFly_Phys), the skeptic's guard --
+//      a suggestion, not netted on its own -- which every one of the 171 rows and its 36 in-flight firings met (minimum
+//      2.31).
+// The move is the thrower's paired slot's throw where the flyer's Thrown state is found: 53-56, a Donkey Kong's cargo
+// throws 57-60. Measured: all 171 class rows fire and read the throw (the reader, and the skeptic's own code: 162 by
+// (i), 1 by (ii), 8 by (iii)); over 84 games outside the reader's 36-game census (72 with no class row; the other
+// 12 hold the 12 rows that follow), 60 firings, the record naming the thrower on all 60 -- his throw on 48, a move-1
+// state on the 12 class rows -- and today's reading already the throw on all 60. Six known entries
+// change from a move the record names to the throw (main 352 f5027, 1973 f4203, 2955 f470, 3149 f5877, 4056 f1083; the
+// second set's 53 f2090): bodies landing after their thrower began his next attack, whose instance the record carries;
+// the owner's word names the throw, so a census grades these frames against the throw, not the record. Not read: the
+// table's shared-freeze pass (4 of its frames; today's reading names the throw on all four, measured by the skeptic,
+// by the booking at main walks 2956 and 3066 per an older note, the step not measured at 1301 and 2964), and a thrower
+// landing a hit of his own elsewhere on the frame his body lands, where T2 refuses for a thrower unhurt and frozen
+// afresh, a hurt one mid-attack stands aside (below), and an unhurt one's own shot of 6 or 8, which freezes him not at
+// all, is not told from his body (inferred from the code, never met).
+const thrownBodyLabel = () => process.env.SDS_NO_LANDING_THROWN_BODY !== "1";
+const BODY_FIGURES = [6, 8];
+const BODY_REACH = 30;
+const BODY_FAST = 2.3;
+const BODY_LOOKBACK = 30;
+const BODY_FAST_LOOKBACK = 240;
+const BODY_HELD_STATES = [223, 228];
+const DAMAGE_FLY_STATES = [87, 91];
+const CARGO_THROWN_STATES = [271, 274];
+const CARGO_THROWING_STATES = [361, 368];
+const CATCH_TO_PUMMEL = [212, 217];
+const THROW_PAIRS = { 239: [219], 240: [220], 241: [221], 242: [222], 271: [361, 365], 272: [362, 366], 273: [363, 367], 274: [364, 368] };
+const THROWN_TO_MOVE = { 239: 53, 240: 54, 241: 55, 242: 56, 271: 57, 272: 58, 273: 59, 274: 60 };
+const EXACT_FIGURE = 0.011; // the resolver's EXACT_DAMAGE_TOLERANCE
+const GROUPS = ["players", "followers"];
+const holdingBit = (post) => post?.stateFlags != null && (flagByte(post.stateFlags, 3) & 0x04) !== 0;
+const freshUnhurt = (now, was) => (now.hitlagRemaining ?? 0) > 0 && !((was.hitlagRemaining ?? 0) > 0 && now.hitlagRemaining < was.hitlagRemaining) && !(hitDamage(now, was) > 0);
+// A Thrown state paired with a thrower's post: the cargo pairs for a Donkey Kong's own slot alone (staleMoves'
+// throwPairHolds).
+function throwPairs(thrown, post, follower) {
+  const states = THROW_PAIRS[thrown];
+  if (!states || !post || !states.includes(post.actionStateId)) return false;
+  return thrown < 271 || (!follower && (post.internalCharacterId == null || post.internalCharacterId === 3));
+}
+// Where the flyer was thrown by the attacker and nobody else: { t, thrown, slot } -- the frame its Thrown state is
+// found on, that state, and the attacker's paired slot there -- or null.
+function bodyThrownBy(frames, k, flyer, flyerGroup, attackerIndex, playerIndices) {
+  const slotAt = (t, state) => {
+    for (const group of GROUPS) {
+      const post = frames[t]?.[group]?.[attackerIndex]?.post;
+      if (throwPairs(state, post, group === "followers")) return { group, post };
+    }
+    return null;
+  };
+  const speed = frames[k - 1]?.[flyerGroup]?.[flyer]?.post?.selfInducedSpeeds;
+  const back = Math.hypot(speed?.attackX ?? 0, speed?.attackY ?? 0) >= BODY_FAST ? BODY_FAST_LOOKBACK : BODY_LOOKBACK;
+  for (let t = k - 1; t >= k - back; t--) {
+    const state = frames[t]?.[flyerGroup]?.[flyer]?.post?.actionStateId;
+    if (state == null) break;
+    if (THROW_PAIRS[state]) {
+      const by = playerIndices.filter((i) => i !== flyer && GROUPS.some((group) => throwPairs(state, frames[t]?.[group]?.[i]?.post, group === "followers")));
+      if (by.length === 1 && by[0] === attackerIndex) return { t, thrown: state, slot: slotAt(t, state) };
+      break;
+    }
+    if (!inStates(state, DAMAGE_STATES)) break;
   }
-  const items = landedItems(frames, k, victimIndex, killerIndex, playerIndices, characterByIndex);
+  const now = frames[k]?.[flyerGroup]?.[flyer]?.post?.actionStateId;
+  if (THROW_PAIRS[now]) {
+    for (const t of [k - 1, k]) {
+      const slot = slotAt(t, now);
+      if (slot) return { t, thrown: now, slot };
+    }
+  }
+  return null;
+}
+/** The throw whose thrown fighter's own hitbox landed on `victimIndex` on frame k, thrown by `attackerIndex`: its move id, or null. */
+export function thrownBodyThrow(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const frame = frames[k];
+  const prev = frames[k - 1];
+  const now = frame?.players?.[victimIndex]?.post;
+  const before = prev?.players?.[victimIndex]?.post;
+  if (!now || !before || attackerIndex == null || attackerIndex === victimIndex) return null;
+  const held = inStates(before.actionStateId, BODY_HELD_STATES) || inStates(before.actionStateId, THROWN_STATES);
+  const damage = hitDamage(now, before);
+  if (!BODY_FIGURES.some((d) => Math.abs(damage - d * (held ? 0.5 : 1)) <= EXACT_FIGURE)) return null;
+  for (const group of GROUPS) {
+    const n = frame[group]?.[attackerIndex]?.post;
+    const w = prev[group]?.[attackerIndex]?.post;
+    if (!n || !w) continue;
+    if (n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount || freshUnhurt(n, w)) return null;
+    // A thrower hurt on the frame, where none of the three can speak: his field and count are not written for a landing
+    // on anybody but his stored last victim, the flyer, while she is in hitstun (ftColl_800763C0), and a hurt fighter is
+    // not "frozen afresh unhurt". Mid-attack on the frame before -- any move but a throw's -- he may have traded with
+    // the victim himself, so the reading stands aside and falls to what it was (the first review, its #3; shown on
+    // built frames only, never met on a replay's). Not so for an unhurt thrower whose freeze is counting down
+    // mid-attack, the other case that verdict named, where the freeze cannot speak either (a landing on a fighter
+    // already frozen can read as a countdown): his freeze is far more often the one his last landing gave him, still
+    // running as the body lands, and standing aside there would hand a true body back to his field. A choice, not a
+    // measurement: neither shape is met (the second review, its #9).
+    if (hitDamage(n, w) > 0) {
+      const swing = moveIdOf(group === "followers" ? "Ice Climbers" : characterNameOn(w, characterByIndex.get(attackerIndex)), w.actionStateId);
+      if (swing != null && swing !== NO_MOVE && !(swing >= 53 && swing <= 60)) return null;
+    }
+  }
+  const flying = (state) => inStates(state, DAMAGE_FLY_STATES) || inStates(state, THROWN_STATES) || inStates(state, CARGO_THROWN_STATES);
+  for (const group of GROUPS) {
+    for (const flyer of playerIndices) {
+      if ((group === "players" && flyer === victimIndex) || flyer === attackerIndex) continue;
+      const n = frame[group]?.[flyer]?.post;
+      const w = prev[group]?.[flyer]?.post;
+      if (!n || !w) continue;
+      const whole = flying(n.actionStateId) && n.lastAttackLanded === NO_MOVE && (w.lastAttackLanded !== NO_MOVE || freshUnhurt(n, w));
+      const silent = !whole && flying(n.actionStateId) && n.lastAttackLanded !== NO_MOVE && freshUnhurt(n, w);
+      const flewFast = Math.hypot(w.selfInducedSpeeds?.attackX ?? 0, w.selfInducedSpeeds?.attackY ?? 0) >= BODY_FAST;
+      const traded =
+        !whole && !silent && flying(w.actionStateId) && hitDamage(n, w) > 0 && n.lastHitBy === victimIndex && n.lastAttackLanded === NO_MOVE && (!inStates(w.actionStateId, DAMAGE_FLY_STATES) || flewFast);
+      if (!whole && !silent && !traded) continue;
+      // Holding nobody on the frame before (staleMoves' heldSomebody): a holder's own landing is another reading's.
+      if (inStates(w.actionStateId, CATCH_TO_PUMMEL) || inStates(w.actionStateId, THROWING_STATES) || inStates(w.actionStateId, CARGO_THROWING_STATES) || holdingBit(w)) continue;
+      if (Math.hypot(n.positionX - now.positionX, n.positionY - now.positionY) > BODY_REACH) continue;
+      const thrown = bodyThrownBy(frames, k, flyer, group, attackerIndex, playerIndices);
+      if (!thrown) continue;
+      const slot = thrown.slot;
+      const byState = slot ? moveIdOf(slot.group === "followers" ? "Ice Climbers" : characterNameOn(slot.post, characterByIndex.get(attackerIndex)), slot.post.actionStateId) : null;
+      return byState != null && byState !== NO_MOVE ? byState : THROWN_TO_MOVE[thrown.thrown];
+    }
+  }
+  return null;
+}
+
+// A release from a hold: the grab (SDS_NO_LANDING_GRAB_RELEASE=1 turns it off; the label then falls back to the KO's
+// first test, any slot of the attacker's in 212-217 on k-1 and hurt on k). A holder hit, or captured, sung or buried
+// himself, lets go of the fighter he holds with his throw slot 1 (ftCo_800DCFD4, ft/kinds/ftCommon/ftCo_CaptureCut.c at
+// 2f8eab8, called from ftCo_8008EC90's holder branch and from ftCo_800DD168 through ftCo_ReleaseItemAndVictim), pushed
+// and written under his attack id, 1 in every catch state but the pummel -- and written only where his last victim is
+// empty or the fighter let go (ftColl_800763C0), so the field can stand at an older move: the five rows of the class
+// (main 1943 f295, 2157 f6324, 2363 f6172, 2544 f1476, 4051 f8166) read 16, 14, 14, 14 and 11 so. Which slot of the
+// attacker's let go of this victim, "players" or "followers", or null:
+//   - the victim damaged with no fresh freeze (0, or one below the frame before), by exactly the slot's hold figure
+//     (getHoldTransfer: 2 for most, 6 for seven, a Yoshi's 2 or 3; unstaled). Neither test holds alone -- a striker's
+//     12 halved to 6.00 on a six-figure holder's victim passes the figure (main 2180 f6026, 2173 f989), a jab's halved
+//     2 plus the slot's 2 on a countdown passes the freeze (main 2144 f2895) -- the conjunction does, and beside it the
+//     attribution: the reading is asked for the entry's attacker alone (the skeptic, 117 games);
+//   - the slot in 212-217 on k-1, its field not turned to a move other than 1 (the game wrote a landing of his own), and
+//     not standing at a move with its combo count risen (a repeat's call; inferred from ftColl_800763C0, never met);
+//     a slot in the pummel, 217, only where its field turned to 1 -- a release in mid-pummel is booked by the game
+//     under the pummel, 52, and keeps that name (14 such frames in the skeptic's 141 games; the record names 52);
+//   - arm H, the fighter he held: his holding bit on k-1 (flags byte 3, 0x04; without the flags, 213 or 215-217), he
+//     hurt on k or out of 212-222, the victim held (223-228) on k-1 and not on k, and no other holder nearer her;
+//   - arm C, caught and let go inside one frame: no holding bit, in Catch or CatchDash (212, 214), hurt on k, the victim
+//     in no capture state on k-1, within 25 of him or his field turned to 1 (the resolver's resolveViaCatchRelease).
+// Null where the replay records no freeze (Slippi before 3.8.0; no doubles game of either collection, read off the
+// indices' slpVersion). Measured (the skeptic's own code, 141 native-record games the reader did not use): 36 firings,
+// none wrong -- 26 scored, each the record's carrier the firing slot's own instance first made in 213 or 216, move 1 --
+// and the reading already no move on all 35 read through landingMoveOf; a pummel's own hit (375 frames), a throw's
+// release (485) and a held fighter hit and let go by a striker (77) all silent. Not met: a Nana as the hurt holder; a
+// holder sung, buried or barrelled.
+const grabReleaseLabel = () => process.env.SDS_NO_LANDING_GRAB_RELEASE !== "1";
+const HELD_STATES = [223, 228];
+const CATCH_RELEASE_REACH = 25; // the resolver's CATCH_RELEASE_RADIUS
+const LAST_RESORT_REACH = 40; // landingLabelOf's last test: a bound, not a measurement (there)
+const CAPTURE_STATE_RANGES = [
+  [223, 232],
+  [239, 243],
+  [266, 304],
+  [327, 338],
+];
+export function grabReleaseSlot(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const vNow = frames[k]?.players?.[victimIndex]?.post;
+  const vWas = frames[k - 1]?.players?.[victimIndex]?.post;
+  if (!vNow || !vWas || vNow.hitlagRemaining == null) return null;
+  const damage = hitDamage(vNow, vWas);
+  if (!(damage > 0)) return null;
+  if (!(vNow.hitlagRemaining === 0 || (vWas.hitlagRemaining != null && vNow.hitlagRemaining === vWas.hitlagRemaining - 1))) return null;
+  const holds = (post) => (post.stateFlags != null ? holdingBit(post) : [213, 215, 216, 217].includes(post.actionStateId));
+  for (const group of GROUPS) {
+    const was = frames[k - 1]?.[group]?.[attackerIndex]?.post;
+    const now = frames[k]?.[group]?.[attackerIndex]?.post;
+    if (!was || !now) continue;
+    const state = was.actionStateId;
+    if (!CATCH_HOLD_STATES.has(state)) continue;
+    const name = group === "followers" ? "Nana" : characterNameOn(was, characterByIndex.get(attackerIndex));
+    if (!(getHoldTransfer(name, state)?.damages ?? []).some((figure) => Math.abs(figure - damage) <= EXACT_FIGURE)) continue;
+    const fieldNow = now.lastAttackLanded;
+    const fieldWas = was.lastAttackLanded;
+    if (fieldNow == null || fieldWas == null) continue;
+    const turnedToNoMove = fieldNow === NO_MOVE && fieldWas !== NO_MOVE;
+    if (fieldNow !== fieldWas && fieldNow !== NO_MOVE) continue;
+    if (state === 217 && !turnedToNoMove) continue;
+    if (fieldNow === fieldWas && fieldNow !== NO_MOVE && (now.currentComboCount ?? 0) > (was.currentComboCount ?? 0)) continue;
+    const hurt = hitDamage(now, was) > 0;
+    if (holds(was)) {
+      const letGo = (hurt || now.actionStateId < 212 || now.actionStateId > 222) && inStates(vWas.actionStateId, HELD_STATES) && !inStates(vNow.actionStateId, HELD_STATES);
+      if (!letGo) continue;
+      const reach = Math.hypot(was.positionX - vWas.positionX, was.positionY - vWas.positionY);
+      const nearer = playerIndices.some((other) =>
+        GROUPS.some((otherGroup) => {
+          if (other === victimIndex || (other === attackerIndex && otherGroup === group)) return false;
+          const post = frames[k - 1]?.[otherGroup]?.[other]?.post;
+          return !!post && CATCH_HOLD_STATES.has(post.actionStateId) && holds(post) && Math.hypot(post.positionX - vWas.positionX, post.positionY - vWas.positionY) < reach;
+        }),
+      );
+      if (!nearer) return group;
+    } else if ((state === 212 || state === 214) && hurt && !CAPTURE_STATE_RANGES.some((range) => inStates(vWas.actionStateId, range))) {
+      // Not beside a landing of the other climber's own on the frame, frozen afresh unhurt: a Nana's forward throw's
+      // hammer clips a bystander for an unstaled, flinchless 6.00, the climbers' own hold figure, as Popo reaches with
+      // a regrab beside her (main 1325 f7837, where only Popo's being unhurt kept this arm silent; the review's #12).
+      // Her freeze is not tied to this victim: a real caught-and-let-go of his beside her landing on some other
+      // fighter stands aside too, and reads her move by the turn, as it did at the base (the second review, its #7,
+      // on built frames; never met; the victim's own record of which climber hit her, x221F_b5, would tell them
+      // apart and is not read here, unmeasured on such a frame).
+      const other = frames[k]?.[group === "players" ? "followers" : "players"]?.[attackerIndex]?.post;
+      const otherWas = frames[k - 1]?.[group === "players" ? "followers" : "players"]?.[attackerIndex]?.post;
+      if (other && otherWas && freshUnhurt(other, otherWas)) continue;
+      if (Math.hypot(was.positionX - vWas.positionX, was.positionY - vWas.positionY) <= CATCH_RELEASE_REACH || turnedToNoMove) return group;
+    }
+  }
+  return null;
+}
+
+// An item thrown or dropped from the hand in a state of no move: the item (SDS_NO_LANDING_THROWN_ITEM=1 turns it off;
+// the label then names the first item the table booked, as the KO's did). An item let go from the hand is stamped with
+// its holder's attack id (it_80273F34 -> it_8027B070, it/it_2725.c and it/it_279C.c at 2f8eab8) -- a throw's or a
+// drop's 1, which pushes nothing and writes field 1 or nothing -- so the reading fell to the field as it stood on 40 of
+// the class's 41 (28 turnips, 13 Link's or Young Link's bombs) and to another landing's turn on the 41st (main 4261
+// f7977). Two parts, read off the stale table's spawn record and the
+// items listed:
+//   S1, the table's pick: an item of the attacker's the table booked on the victim on k (landedItems) whose latest
+//       release (releaseOn; a Mr. Saturn's and a Beam Sword's read here, handReleaseOf) was the attacker's, in move 1,
+//       and not back in a hand since; with no release on record, a pulled item of his never listed under anybody else;
+//   S2, the item the pick could not see (it reads a listed item where it was on k-1): an item of his on k of a kind
+//       with a hand, out of it, released by him in move 1, not one of the pick's dead items, the nearest within 25 of
+//       the victim on k.
+// `move`: the landing names no move -- the table pushed nothing for it (bookedMove null) and S1 holds, or the table
+// booked no item and S2 does. landingMoveOf asks two guards more: the reader's, a single turn passed over only where
+// another fighter hurt on the frame names him (the skeptic measured the unguarded form breaking the second set's 153
+// f9834), and the skeptic's, no turn and a real move's call on his own record (the second set's 143 f461). `typeId`:
+// the item, S1's else S2's, for the label, whatever `move` says (main 2793 f2744 needs it so). A release in a move
+// keeps that move, as the record does (a Young Link's bomb let go in his bow, 18, or his pull, 21 -- the second set's
+// 157 f4329, 161 f13102; a turnip in a forward aerial, 14 -- main 2244 f145).
+// Measured: all 41 class rows caught and set right, none broken (the skeptic's own code); over 54 games the reader did
+// not use, 9,729 scored landings read as a KO reads its hit, the guarded reading loses none of the 9,725 right today.
+// The frames that set the guards: the second set's 143 f461 (an up special beside a lying bomb, his combo count
+// rising) and 153 f9834 (a boomerang's turn beside an exploding bomb); main 2164 f5647 (a Beam Sword knocked from a
+// Peach's hand in her forward aerial, the punish entry right today by the turn) set the release reading for a Mr.
+// Saturn and a Beam Sword (handReleaseOf), which refuses it before the guards are asked. The item named, S1's or S2's,
+// carried the record's instance on 735 of 742 scored fires; 5 name another bomb of the same kind beside the one that
+// hit, the same word; the other 2 are the two bomb frames above, where the guards keep the move and no label is asked.
+// Not read: a Young Link's hookshot's own landing (item 63; the second set's 135 f7047, 155 f1698), which stays
+// unlabelled.
+const thrownItemLabel = () => process.env.SDS_NO_LANDING_THROWN_ITEM !== "1";
+// The hand states the stale table's release reading takes (src/staleMoves.mjs, releaseHand): a bomb's 0, a turnip's 0
+// and 4, a Bob-omb's 7 and 8.
+const RELEASE_HANDS = { 58: [0], 59: [0], 99: [0, 4], 6: [7, 8] };
+// And the two pulled kinds the table reads no release for, their hand states off the decomp at 2f8eab8: a Mr. Saturn's
+// 4 (itDosei_Logic7_PickedUp, it/kinds/itdosei.c) and a Beam Sword's 2 (itSword_Logic12_PickedUp, it/kinds/itsword.c;
+// the one sword met, main 2164's, held in 2).
+const LOCAL_HANDS = { 7: [4], 12: [2] };
+const ITEM_PICK_RADIUS = 25; // the stale table's PROJECTILE_RADIUS
+const ITEM_LIFE_BOUND = 6000;
+const listedItem = (frames, t, spawnId) => (frames[t]?.items ?? []).find((it) => it?.spawnId === spawnId) ?? null;
+// The latest release from the hand of an item of a LOCAL_HANDS kind, as the table's release block reads the others':
+// listed out of the hand on a frame and in it, under the same owner, on the frame before; the holder's move on that
+// frame, or on the frame before where he was hurt on it (the knock drops it before the damage state is entered).
+// "held" where it is in a hand on k; null where no release is found.
+function handReleaseOf(frames, spawnId, typeId, k, characterByIndex) {
+  const hand = LOCAL_HANDS[typeId];
+  if (!hand) return null;
+  const t = listedItem(frames, k, spawnId) ? k : k - 1;
+  for (let j = t; j > t - ITEM_LIFE_BOUND; j--) {
+    const item = listedItem(frames, j, spawnId);
+    if (!item) return null;
+    if (hand.includes(item.state)) return j === t ? "held" : null;
+    const was = listedItem(frames, j - 1, spawnId);
+    if (!was) return null;
+    if (!hand.includes(was.state)) continue;
+    if (was.owner !== item.owner) return null;
+    const holderNow = frames[j]?.players?.[item.owner]?.post;
+    const holderWas = frames[j - 1]?.players?.[item.owner]?.post;
+    if (!holderNow || !holderWas) return null;
+    const post = hitDamage(holderNow, holderWas) > 0 ? holderWas : holderNow;
+    return { frame: j, holder: item.owner, moveId: moveIdOf(characterNameOn(post, characterByIndex.get(item.owner)), post.actionStateId) };
+  }
+  return null;
+}
+const itemReleaseOf = (frames, spawn, spawnId, typeId, k, characterByIndex) => (LOCAL_HANDS[typeId] ? handReleaseOf(frames, spawnId, typeId, k, characterByIndex) : releaseOn(spawn, k));
+/** The item of `attackerIndex`'s let go from his hand in no move that landed on `victimIndex` on k: { spawnId, typeId, move }, or null. */
+export function thrownItemLanding(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  if (![k, k - 1].some((t) => (frames[t]?.items ?? []).some((it) => it?.owner === attackerIndex))) return null;
+  const landed = landedItems(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) ?? [];
+  let found = null;
+  for (const item of landed) {
+    const spawn = spawnRecordOf(frames, k + 1, item.spawnId, playerIndices, characterByIndex);
+    const release = itemReleaseOf(frames, spawn, item.spawnId, item.typeId, k, characterByIndex);
+    let thrown = false;
+    if (release === "held") thrown = false;
+    else if (release) thrown = !(release.until != null && release.until <= k) && release.holder === attackerIndex && release.moveId === NO_MOVE;
+    else {
+      // Out of its hand on its latest listing: a pulled item never yet let go has no release either, and the table can
+      // book one in the puller's hand -- in a pull the pick is asked out to 60 with none of its held-item tests (the
+      // review's #9; built frames only, never met).
+      const t = listedItem(frames, k, item.spawnId) ? k : k - 1;
+      const inHand = !!RELEASE_HANDS[item.typeId]?.includes(listedItem(frames, t, item.spawnId)?.state);
+      thrown = !inHand && !!spawn?.thrown && spawn.owner === attackerIndex && handOff(frames, item.spawnId, t, attackerIndex, playerIndices) === null;
+    }
+    if (thrown) {
+      found = { spawnId: item.spawnId, typeId: item.typeId, picked: true };
+      break;
+    }
+  }
+  if (!found) {
+    const victim = frames[k]?.players?.[victimIndex]?.post;
+    let nearest = Infinity;
+    for (const item of victim ? (frames[k]?.items ?? []) : []) {
+      const hand = RELEASE_HANDS[item?.typeId];
+      if (item?.owner !== attackerIndex || item.spawnId == null || !hand || hand.includes(item.state)) continue;
+      const release = releaseOn(spawnRecordOf(frames, k + 1, item.spawnId, playerIndices, characterByIndex), k);
+      if (!release || release.holder !== attackerIndex || release.moveId !== NO_MOVE || (release.until != null && release.until <= k)) continue;
+      // The pick's dead items, read on the frame before's copy (src/staleMoves.mjs, deadItemOf): a turnip fallen after
+      // its landing, a bomb's explosion spent, a bomb idle on both listings.
+      const was = listedItem(frames, k - 1, item.spawnId);
+      if (was) {
+        const bomb = item.typeId === 58 || item.typeId === 59;
+        if (item.typeId === 99 && was.state === 1) continue;
+        if (bomb && was.state === 5 && was.expirationTimer != null && 80 - was.expirationTimer > (item.typeId === 58 ? 5 : 8)) continue;
+        if (bomb && [0, 1, 4, 6].includes(was.state) && [0, 1, 4, 6].includes(item.state)) continue;
+      }
+      const reach = Math.hypot(item.positionX - victim.positionX, item.positionY - victim.positionY);
+      if (reach <= ITEM_PICK_RADIUS && reach < nearest) {
+        nearest = reach;
+        found = { spawnId: item.spawnId, typeId: item.typeId, picked: false };
+      }
+    }
+  }
+  if (!found) return null;
+  const move = (found.picked || landed.length === 0) && bookedMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) === null;
+  return { spawnId: found.spawnId, typeId: found.typeId, move };
+}
+// Whether a slot of the attacker's shows a call of a real move's on k: its field standing at a move with its combo
+// count changed -- risen on a repeat on the stored victim, or set back to 1 where the stored victim had emptied
+// (ftColl_800763C0) -- which a thrown item's landing, attack id 1, cannot write: it writes field 1, or nothing. A call
+// that shows in neither -- (M, 1) written over (M, 1), or nothing written for another stored victim -- is not seen
+// here, and with the table's pick on a thrown item of his beside the real landing the step would answer no move over a
+// right field (the first review, its #8, which showed the shape on a built frame and met none on a replay).
+// Its two guards, measured on the 42 punish entries the step moved in the first net (every doubles game with a
+// record, 5,620, .cache/debug/labels/net/; the field standing at a move with its count standing on 41):
+//   - built, standingMoveItemBeside: another item of his, made in the very move the field stands at, beside the
+//     victim -- a boomerang's or an arrow's silent second landing beside a thrown bomb (the second set's 153 f9834 with
+//     its field's turn taken away). The built reading still answers no move on all 42 (guard8b.mjs, which runs
+//     landingMoveOf on them; guard8-out.txt's own count of such an item, 0, is of a narrower test). It reads the
+//     item's spawn move, which a pulled item no longer carries once it has left the hand, and does not pass over one
+//     still in the hand: with the field standing at the pull's 21, a second bomb or turnip of his beside the victim
+//     makes the step stand aside on a real thrown landing -- base's answer, a fix withdrawn, not a wrong one made;
+//     shown on a built frame, none of the 42 has a base reading of 21 (the second review, its #6; not built);
+//   - not built: his own state's move on k or k-1 the move the field stands at (the second set's 143 f461 with its
+//     count's rise taken away). It would stand aside on 18 of the 42 (guard8.mjs, guard8-out.txt), each a thrown item
+//     landing while its thrower was again in the move he last landed -- a Peach back in the aerial she threw the
+//     turnip out of -- and mend nothing measured: over every doubles game with a record the step turns no right entry wrong (OUTSTANDING.md 7a, "What
+//     hit, where the game names no move -- built", its net).
+function standingMoveItemBeside(frames, k, victimIndex, attackerIndex, thrownSpawnId, playerIndices, characterByIndex) {
+  const now = frames[k]?.players?.[attackerIndex]?.post;
+  const was = frames[k - 1]?.players?.[attackerIndex]?.post;
+  const victim = frames[k]?.players?.[victimIndex]?.post;
+  if (!now || !was || !victim || now.lastAttackLanded == null || now.lastAttackLanded === NO_MOVE || now.lastAttackLanded !== was.lastAttackLanded) return false;
+  for (const t of [k, k - 1]) {
+    for (const item of frames[t]?.items ?? []) {
+      if (item?.owner !== attackerIndex || item.spawnId == null || item.spawnId === thrownSpawnId) continue;
+      if (Math.hypot(item.positionX - victim.positionX, item.positionY - victim.positionY) > ITEM_PICK_RADIUS) continue;
+      if (spawnRecordOf(frames, k + 1, item.spawnId, playerIndices, characterByIndex)?.moveId === now.lastAttackLanded) return true;
+    }
+  }
+  return false;
+}
+function repeatShows(frames, k, attackerIndex) {
+  return GROUPS.some((group) => {
+    const now = frames[k]?.[group]?.[attackerIndex]?.post;
+    const was = frames[k - 1]?.[group]?.[attackerIndex]?.post;
+    return !!now && !!was && now.lastAttackLanded != null && now.lastAttackLanded === was.lastAttackLanded && now.lastAttackLanded !== NO_MOVE && (now.currentComboCount ?? 0) !== (was.currentComboCount ?? 0);
+  });
+}
+
+/**
+ * What a landing of `attackerIndex`'s on `victimIndex` on frame k was where it names no move (the game's move id 1), in
+ * doubles: the KO's label since 8 Nov 2026 (killLabelOf, as it was called), and since 19 Nov 2026 a punish's and a
+ * combo's entry's too (entryLabelOf), one reading for both so that a killing hit's entry and its KO say the same. In
+ * order: a Kong Karry breakout's cargo-side 10 and a release from a hold, { kind: "grab-release" }; a powershield's
+ * reflection, { kind: "powershield", itemType }; an item, { kind: "item", itemType } -- one let go from the hand in no
+ * move (thrownItemLanding), else the first the table booked; else, where the pairing was asked and refused, a holder
+ * hit on the frame with the victim his or within his catch's reach, { kind: "grab-release" } again; null where none
+ * reads. The release is read first: the
+ * stale table's pick books an item of the holder's beside the victim whatever its state (the review of 8 Nov 2026).
+ */
+export function landingLabelOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  if (cargoBreakoutLabel() && cargoBreakoutRelease(frames, k, victimIndex, attackerIndex)) return { kind: "grab-release" };
+  const freezeRead = frames[k]?.players?.[victimIndex]?.post?.hitlagRemaining != null;
+  if (grabReleaseLabel() && freezeRead) {
+    if (grabReleaseSlot(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex)) return { kind: "grab-release" };
+  } else {
+    // The KO's first test, kept where the pairing is switched off or the replay records no freeze: the attacker holding
+    // on k-1 and hit on k, Popo's posts and Nana's.
+    for (const group of GROUPS) {
+      const was = frames[k - 1]?.[group]?.[attackerIndex]?.post;
+      const now = frames[k]?.[group]?.[attackerIndex]?.post;
+      if (was && now && CATCH_HOLD_STATES.has(was.actionStateId) && hitDamage(now, was) > 0) return { kind: "grab-release" };
+    }
+  }
+  if (powershieldLabel()) {
+    const reflected = reflectorReadOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, { moves: false });
+    if (reflected?.powershield != null) return { kind: "powershield", itemType: reflected.powershield };
+  }
+  if (thrownItemLabel()) {
+    const thrown = thrownItemLanding(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+    if (thrown) return { kind: "item", itemType: thrown.typeId };
+  }
+  const items = landedItems(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
   if (items?.length) return { kind: "item", itemType: items[0].typeId };
+  // Last, where the pairing was asked and refused and no item reads: the KO's first test again -- the attacker holding
+  // on k-1 and hit on k -- so that a release the pairing's guards refuse (extra unfrozen damage beside it, a catch past
+  // 25 with the field already at 1, another holder nearer) keeps the label it had (the first review, its #11; shapes
+  // built, none met). Asked of the victim too, which the KO's test never was: captured on k-1, or within LAST_RESORT_REACH
+  // of a slot in Catch or CatchDash -- a bound, not a measurement, set above the two longest reaches the reader met, a
+  // Samus's tether hold at 33.4 (main 2556 f153) and a catch at 30.4 (main 4924 f5600) -- so that a hurt catcher's
+  // landing on a fighter he never had is not called a release (the second review, its #8). Over the first net, built
+  // without this block, no KO lost the label it had at the base, and over the second, built with it unguarded, no
+  // entry's label came from it (OUTSTANDING.md 7a, "What hit, where the game names no move -- built").
+  if (grabReleaseLabel() && freezeRead) {
+    const vWas = frames[k - 1]?.players?.[victimIndex]?.post;
+    const captured = !!vWas && CAPTURE_STATE_RANGES.some((range) => inStates(vWas.actionStateId, range));
+    for (const group of GROUPS) {
+      const was = frames[k - 1]?.[group]?.[attackerIndex]?.post;
+      const now = frames[k]?.[group]?.[attackerIndex]?.post;
+      if (!was || !now || !vWas || !CATCH_HOLD_STATES.has(was.actionStateId) || !(hitDamage(now, was) > 0)) continue;
+      const near = (was.actionStateId === 212 || was.actionStateId === 214) && Math.hypot(was.positionX - vWas.positionX, was.positionY - vWas.positionY) <= LAST_RESORT_REACH;
+      if (captured || near) return { kind: "grab-release" };
+    }
+  }
   return null;
 }
 
@@ -607,7 +1186,7 @@ function killLabelOf(frames, k, victimIndex, killerIndex, playerIndices, charact
 // on a landing, but not on every one"). The game writes the field beside its push of the hit's move into the
 // attacker's stale table (ftColl_800763C0), a push the rebuilt table makes too wherever it reads the landing right
 // (src/staleMoves.mjs). So in doubles the move is read in order:
-//   - since 8 Nov 2026, a reflected projectile's reflector's own move, where the killer landed one (reflectorMoveOf);
+//   - since 8 Nov 2026, a reflected projectile's reflector's own move, where the killer landed one (reflectorReadOf, its move);
 //   - lastAttackLanded where it turned on k: the game wrote it on a landing that frame. An Ice Climbers killer's two
 //     fields are each read, Popo's and Nana's (followers), and the one that turned is taken where only one did --
 //     Popo hit out of a throw on the frame Nana's forward smash lands shows his throw nowhere, Nana's field the smash;
@@ -660,13 +1239,18 @@ function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characte
 
 /**
  * The move a landing of `attackerIndex`'s on `victimIndex` on frame k was: the KO's reading (killMoveOf, above), shared
- * since 9 Nov 2026 with the punish's and the combo's move entries (entryMoveOf, below). In doubles, in order: a reflected
- * projectile's reflector's own move, where `reflector` (reflectorMoveOf); since 10 Nov 2026, where the attacker's
+ * since 9 Nov 2026 with the punish's and the combo's move entries (entryMoveOf, below). In doubles, in order: *since 19
+ * Nov 2026, where the game names no move for the landing (the signals above landingLabelOf, each with its switch), a
+ * Kong Karry breakout's cargo-side 10, no move, and a thrown fighter's own hitbox, the throw -- the one step that
+ * names a move over the record's own, by the owner's word;* a reflected projectile's reflector's own move, where
+ * `reflector` (reflectorReadOf) *-- and in the same walk, whatever `reflector` says, a powershield's reflection, no
+ * move; then a release from a hold, no move;* since 10 Nov 2026, where the attacker's
  * landing signals on k name two or more moves, the move of the one landing whose hitbox wrote the victim's launch
- * (landingLaunchMove; SDS_NO_LANDING_LAUNCH=1); lastAttackLanded where it turned on k,
+ * (landingLaunchMove; SDS_NO_LANDING_LAUNCH=1); *an item let go from the hand in no move, no move, over one turn only
+ * where another fighter hurt on the frame names the attacker;* lastAttackLanded where it turned on k,
  * Popo's or Nana's, the one that did where only one did; the move the stale table pushed for the landing (bookedMove);
  * the field as it stands. In singles, the field. `reflector` is the KO's SDS_NO_KILL_REFLECTOR, which the entries do
- * not read.
+ * not read; it turns off the reflector's move alone, not the powershield's test.
  *
  * Since 9 Nov 2026 five readings of the landing stand beside those, each read off the residue the KO's reading left in
  * the punish entries and netted over every doubles game with a record, the KOs and the combos with them (OUTSTANDING.md
@@ -701,11 +1285,23 @@ function killMoveOf(frames, k, victimIndex, killerIndex, playerIndices, characte
 export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, { reflector = true } = {}) {
   const field = frames[k]?.players[attackerIndex]?.post?.lastAttackLanded;
   if (playerIndices.length <= 2) return field;
-  // A reflected projectile's landing, ahead of the field, which turned to the maker's move on four of the five KOs read.
-  if (reflector) {
-    const reflected = reflectorMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
-    if (reflected !== null) return reflected;
+  // What hit, where the game names no move (19 Nov 2026; the signals and their switches above landingLabelOf). First,
+  // the two landings nothing of the attacker's shows at all, which every later step could only misread: a Kong Karry
+  // breakout's cargo-side 10, no move, and a thrown fighter's own hitbox, the throw.
+  if (cargoBreakoutLabel() && cargoBreakoutRelease(frames, k, victimIndex, attackerIndex)) return NO_MOVE;
+  if (thrownBodyLabel()) {
+    const thrown = thrownBodyThrow(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+    if (thrown !== null) return thrown;
   }
+  // A reflected projectile's landing, ahead of the field, which turned to the maker's move on four of the five KOs read
+  // -- a powershield's reflection, no move, read in the same walk and not behind `reflector`.
+  const reflected = reflector || powershieldLabel() ? reflectorReadOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, { moves: reflector }) : null;
+  if (reflected?.powershield != null) return NO_MOVE;
+  if (reflected?.move != null) return reflected.move;
+  // A release from a hold, no move: ahead of the launch, which the holder's slot-1 hitbox is no candidate of, and of
+  // the turn steps, which for a climber could take the other climber's landing elsewhere for this one (inferred from
+  // the order; on every firing measured the step that answered was the field or the turn to move 1).
+  if (grabReleaseLabel() && grabReleaseSlot(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex)) return NO_MOVE;
   // Two or more moves among one player's landing signals on the frame: the one whose hitbox wrote the victim's launch
   // (landingLaunchMove).
   const launched = landingLaunchMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
@@ -720,6 +1316,19 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
     else turnedToNoMove = true;
   }
   const hasNana = !!frames[k]?.followers?.[attackerIndex]?.post;
+  // An item let go from the hand in no move (thrownItemLanding), no move: over one turn only where another fighter hurt
+  // on the frame names him -- the turn is that landing's (main 4261 f7977); a turn with nobody else hurt by him is the
+  // game's own write for this landing and stands (the second set's 153 f9834) -- and with no turn unless, with nobody
+  // else hurt by him, his own record shows a real move's call (the second set's 143 f461) or another item of his made
+  // in the move his field stands at lies beside the victim (repeatShows, standingMoveItemBeside).
+  if (thrownItemLabel() && turned.length <= 1) {
+    const thrown = thrownItemLanding(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+    if (thrown?.move) {
+      const beside = hurtBesideBy(frames, k, victimIndex, attackerIndex, playerIndices);
+      const real = () => repeatShows(frames, k, attackerIndex) || standingMoveItemBeside(frames, k, victimIndex, attackerIndex, thrown.spawnId, playerIndices, characterByIndex);
+      if (turned.length === 1 ? beside : beside || !real()) return NO_MOVE;
+    }
+  }
   if (turned.length === 1) {
     // Where an attacker with no Nana landed on two fighters on the frame, the field was written for one landing alone --
     // on his stored last victim (x2094), or where none was stored the first landing processed (ftColl_800763C0) -- so the
@@ -1045,4 +1654,27 @@ export function entryMoveOf(frames, k, victimIndex, attackerIndex, playerIndices
   const field = frames[k]?.players[attackerIndex]?.post?.lastAttackLanded;
   if (playerIndices.length <= 2 || process.env.SDS_NO_PUNISH_MOVE_BOOKED === "1") return field;
   return landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+}
+
+/** An entry's reading on its first frame: { moveId, moveLabel } (entryMoveOf, entryLabelOf). */
+export function entryReadOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  const moveId = entryMoveOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+  return { moveId, moveLabel: entryLabelOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, moveId) };
+}
+/**
+ * Whether two labels say the same thing on the page: the same kind, and for an item the same item kind. A powershield's
+ * reflection is one word whatever was reflected: a reflected PK Fire's bolt (66) and the pillar it makes (67) read as
+ * one entry (main walk 1752 f5153-f5154; the second review, its #4).
+ */
+export function sameMoveLabel(a, b) {
+  return (a?.kind ?? null) === (b?.kind ?? null) && (a?.kind !== "item" || a.itemType === b?.itemType);
+}
+// The label of a punish's or a combo's move entry that names no move (19 Nov 2026, the owner's word; landingLabelOf,
+// above): what hit, as a KO's label says it -- a grab release, a powershield's reflection, an item by its kind -- or
+// null. Asked only in doubles, only where the entry's move is none, and not under SDS_NO_PUNISH_MOVE_BOOKED=1, where the
+// entry reads the raw field. SDS_NO_PUNISH_LABELS=1 turns it off.
+export function entryLabelOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, moveId) {
+  if (playerIndices.length <= 2 || process.env.SDS_NO_PUNISH_MOVE_BOOKED === "1" || process.env.SDS_NO_PUNISH_LABELS === "1") return null;
+  if (moveId != null && moveId !== NO_MOVE) return null;
+  return landingLabelOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
 }

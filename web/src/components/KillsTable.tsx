@@ -6,7 +6,8 @@ import { PlayerTag } from "./PlayerTag";
 const ARROWS: Record<Direction, string> = { up: "↑", down: "↓", left: "←", right: "→" };
 
 // What a KO with no move names, said as src/doublesKnockouts.mjs reads it: in doubles a credited killer's last landing
-// that caused no hitstun names the move, and an item or a grab release is labelled; in singles neither is read.
+// that caused no hitstun names the move, and an item, a grab release or a powershield's reflection is labelled; in
+// singles neither is read.
 function KillMove({ kill, doubles }: { kill: Kill; doubles: boolean }) {
   if (kill.killer == null) return <span className="muted">{DASH}</span>;
   if (kill.move) return <>{kill.move}</>;
@@ -28,7 +29,7 @@ function KillMove({ kill, doubles }: { kill: Kill; doubles: boolean }) {
       className="muted"
       title={
         doubles
-          ? "The last hit on the victim was somebody else's, or the killer's last attack names no move, and no item of his nor a grab release could be read for it."
+          ? "The last hit on the victim was somebody else's, or the killer's last attack names no move, and no item of his, grab release nor powershield's reflection could be read for it."
           : "The last hit on the victim was somebody else's, or the killer's last attack names no move."
       }
     >

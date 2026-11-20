@@ -8189,7 +8189,7 @@ export function bookingsOn(frames, frameNumber, victimIndex, playerIndices, char
  * where the table made no record), or null where the table is being built. The table's projectile pick decides the landing (staleMoves.landingsOf), whether or not it pushed for it: a
  * thrown item pushes nothing and is booked all the same. Read by the KOs for a reflected projectile's move and an item's
  * label (src/doublesKnockouts.mjs), and since 9 Nov 2026 for a doubles punish's and combo's move entry landed by a
- * reflected projectile (entryMoveOf, through landingMoveOf's reflectorMoveOf); no attribution rule reads it.
+ * reflected projectile (entryMoveOf, through landingMoveOf's reflectorReadOf, reflectorMoveOf as it was); no attribution rule reads it.
  */
 export function landedItems(frames, frameNumber, victimIndex, attackerIndex, playerIndices, characterByIndex) {
   const out = [];
@@ -8206,6 +8206,19 @@ export function landedItems(frames, frameNumber, victimIndex, attackerIndex, pla
     }
   }
   return out;
+}
+
+/**
+ * The stale table's spawn record of an item, the table walked at least to `frameNumber` (staleMoves.spawnOf): its first
+ * owner among the players, the move and instance it was made under, whether the table books it as thrown, and its
+ * releases from the hand -- or null where the table made none or is being built. It is the table's live record: its
+ * `releases`, and each release's `until`, may hold frames after `frameNumber`, so they are read through staleMoves'
+ * releaseOn(spawn, k) with `until <= k` asked.
+ * Read since 19 Nov 2026 by the readings of a landing that names no move (src/doublesKnockouts.mjs: thrownItemLanding,
+ * its releases and `thrown`; standingMoveItemBeside, its `moveId`); no attribution rule reads it.
+ */
+export function spawnRecordOf(frames, frameNumber, spawnId, playerIndices, characterByIndex) {
+  return staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, spawnId);
 }
 const EXACT_DAMAGE_TOLERANCE = 0.011;
 const SMASH_CHARGE_BOUND = 1.4;
