@@ -570,7 +570,8 @@
 > 8; the harness on all three sets moved 5 answers, right to right, his five at main walk 1716 onto exact damage, and
 > the page's output not at all. A Mewtwo's Shadow Ball charge loops and a Kirby's copy, found by the same census of
 > every state, not built, queued, with the reading of their changes the review found (41 of 41 freezes placed); and the
-> 49 states whose windows disagree with their script in the first loop, queued.*
+> 49 states whose windows disagree with their script in the first loop, queued (read since, 20 Nov 2026: below, and 7a,
+> "The 49 first-loop window disagreements, read").*
 >
 > *And what hit, where the game names no move, since (19 Nov 2026; 7a, "What hit, where the game names no move —
 > built"): the owner's word on the no-move question -- "label what hit, the way KOs already do: the throw for a thrown
@@ -626,6 +627,16 @@
 > of the frame on all three; they include T5's two jolt entries, recorded there as not built. Built behind
 > `SDS_NO_JOLT_CONTACT=1`: no outcome moved on any set, and 7 answers moved between methods, the down smash's, every one
 > right to right.*
+>
+> *And the 49 first-loop window disagreements read since (20 Nov 2026; 7a, "The 49 first-loop window disagreements,
+> read"): a lookup's totalFrames is the last counter a state that ends at its animation's end shows, the figatree's
+> frames less one on 854 of 882 states, not the period, so `counter % totalFrames` folds the animation's last frame, a
+> frame the game hit-checks (read in code), onto 0. Measured over 5,651 games: where a window holds 0 and closes earlier
+> the lookups read a hitbox out there that the game does not have (a Fox's and a Falco's shine start at counter 3,
+> 107,362 frames, no landing of the shine), and where a script never clears its hitbox they read none where the game has
+> one (a Sheik's 349 and 352, a Peach's 369: real landings). The rest are vendored windows on states that make no
+> hitbox, a Pichu's edge attack a frame early, a Donkey Kong's hand-set length, and two where the lookups are right. Not
+> built here: two items queued, the sources first and then the fold.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -25925,7 +25936,9 @@ verified by the workflow wf_569a4136-c99 (`verify/`), whose corrections the buil
   Zelda's 348, a Pichu's 257); 47 of the 49 with `totalFrames` the figatree's frames less one (the review,
   `verify/skeptic-record-R7/`) -- and 8 more among the 56 (a Luigi's 351 and 352, a Ness's 343, a Jigglypuff's 362, a
   Sheik's 350, 351, 353 and 354), most of them windows written by hand rather than read off a script; queued
-  (`QUEUE.txt`). The aerials' landings, 70-74, ten with windows, every script ending, set aside by their state ids: each
+  (`QUEUE.txt`). *(The 49 read since, 20 Nov 2026: "The 49 first-loop window disagreements, read", below; the 8 among
+  the 56 not read there.)* The aerials' landings, 70-74, ten with windows, every script ending, set aside by their state
+  ids: each
   plays its 30-frame animation at the landing lag's rate, an L-cancel's faster (`ftCo_LandingAir_EnterWithLag`,
   ftCo_LandingAir.c at 2f8eab8; the replays' landing counters step by exactly 30.1 over the lag), and their lookups are
   SSBWiki's game-frame windows, so read at their real rates the lookups by the counter differ from the script on 10 game
@@ -26009,7 +26022,8 @@ verified by the workflow wf_569a4136-c99 (`verify/`), whose corrections the buil
   (`verify/skeptic-decomp-D6/`, `verify/decomp/probe-shadow-main.txt`). A hypothesis checked against data, not built;
   queued (the merge session: its transitions' runners and `Ft_MF_UpdateCmd` read first). And, queued beside the 49
   first-loop disagreements, the vendored windows on a Marth's and a Roy's Shield Breaker loops and a Jigglypuff's
-  Rollout charge, which no script makes.
+  Rollout charge, which no script makes. *(The 49 read since, 20 Nov 2026: "The 49 first-loop window disagreements,
+  read", below; these cycling states not among them, still queued.)*
 - *Verified*: the workflow wf_569a4136-c99 on the worktree's code, `tree/` the same: a grader, a reader of the decomp, a
   code reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). The grader
   re-derived every figure with scripts and a clock of its own, the same; the decomp reader re-read the reading and ran a
@@ -26479,6 +26493,82 @@ T1-T6", T5), now read.
 - *Gates*, on the worktree, with this change on stored-needle's commit (`.cache/debug/t2211/net2/gates.txt`,
   `web-*.log`): `npm test` 12 of 12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the
   web build and its check on every fixture.
+
+**The 49 first-loop window disagreements, read** (20 Nov 2026, the coverage session; the merge session's queue after
+script-clock: "a census of hits at a state's last frame, the simulator against the lookups, before anything is built").
+The script-clock census (`.cache/debug/gw343/loop-census.mjs`, "A looping script's windows read by its own clock —
+built", above) ran every state's subaction script and found 49 states whose windows in the lookups
+(`getMoveHitFrameWindows`, read through `counter % totalFrames`) disagree with the script in the animation's first loop,
+37 of them only on its last frame. Read here, not built; the merge session's word on what to build follows at the end.
+- *The census of hits* (`.cache/debug/lastframe/`: `cells.mjs`, a copy of the census writing each of the 49 states'
+  first-loop frames as the counter, the simulator's hitbox out and the lookups', to `cells.json`; `hits.mjs`;
+  `tally.mjs`, `tally-all.txt`): over 5,651 four-player games -- the 1,500 native-record ones and 4,151 older ones with
+  their sidecar records grafted -- every frame a fighter stood in one of the 49 states at a first-loop counter, his
+  first frame there, with his fresh unhurt freezes and the record's landings under his instance. Its two signals
+  over-count: a fresh freeze catches a tip on him and the record a tip's half shown as the victim's freeze runs out, so
+  the landings at the disputed cells were read one by one (the workflow below, `wf/landings/`).
+- *The counter* (the workflow's counter reader, every finding put to a skeptic): the replay's counter is the fighter's
+  `cur_anim_frame`, fp+0x894, Slippi's post-frame writing it from its hook in `Fighter_procCamera`
+  (SendGamePostFrame.asm at d0ce23a), after the frame's hit checks; the game copies it from the joint animation object's
+  `curr_frame` each update (`ftAnim_8006E9B4`, `ftAnim_8006F3DC`), that object's end frame the figatree's frames, L
+  (`lbAnim_8001E6D8`; doldecomp/melee 2f8eab8). A looping animation wraps `curr_frame` back by L as it reaches L
+  (`HSD_AObjInterpretAnim`, aobj.c); one that does not stops it at L, `ftAnim_IsFramesRemaining` turns false, and a
+  state whose Anim callback ends it there changes inside `Fighter_procAnim`, before `Fighter_procAttackColl`: its last
+  post shows L - 1, and that frame is hit-checked. Measured over 150 native-record games (`wf/counter/`): no counter
+  above L in any of the 49; L itself only where an animation stopped while its state went on (a Sheik's 349 and 352, a
+  Zelda's 353), the counter standing there; every other visit that ran to its end ended at L - 1 (a Fox's 360: 1,630 of
+  1,669 visits ended at 3, none showed 4). And slippi-js's totalFrames is L - 1 on 854 of the 882 states with windows
+  and a figatree (7 equal L, 10 above it, 11 below L - 1; `wf/totalframes/modulus.txt`): the last counter, not the
+  period. So `counter % totalFrames` folds the animation's last frame, a real hit-checked frame, onto 0.
+- *Windows holding frame 0 that close before L - 1 read out on the last frame* (24 of the 49: a Fox's and a Falco's 360
+  and 365, the Pikachus' and Pichus' 361 and 365, a Zelda's 351 and 354, a Captain Falcon's and a Ganondorf's 360, a Mr.
+  Game & Watch's 373 and 374, a Kirby's 386 and 390, a Bowser's 363, a Ness's 361 and 365, a Peach's 356 and 360, and
+  among those differing elsewhere too a Captain Falcon's and a Ganondorf's 356 at 59), and the game has nothing there.
+  The shine starts at counter 3: 107,362 frames over the 5,651 games, 4 freezes and 10 record landings, every one read
+  and none the shine's -- a Falco's back aerial tipping a Fox (walk 2564 f1211) and a counter-1 shine's tip on a second
+  victim showing as its freeze ran out (walks 2030 f2438 and f5537, 2048 f178) -- where the frames both readings call
+  out land on half of them (360) to a quarter (365).
+- *Hitboxes their scripts never clear read not out on the last frame* (15 states and a Peach's 369): `discWindows`
+  closes such a window at totalFrames - 1, L - 2, and the fold reads L - 1 as 0. The game has them out: a Sheik's 349
+  and 352 at 24, three landings of the chain's 5 (walks 1887 f6093, 2180 f9072, 1898 f2867), and at the stopped 25 too;
+  a Peach's 369 at 15, three of the parasol's 3 (2123 f1775, 2127 f6731, 2479 f6112), its window libmelee's [10,15]
+  itself, wrapped away by `% 15`. The rest show none, for reasons read: a Captain Falcon's and a Ganondorf's 349 and 351
+  make inert boxes (element inert off the disc; ftcoll's loops land no inert box), a Luigi's 347, 348, 353 and 354 and a
+  Pichu's 347 and 352 leave the state before L - 1 (their Anim callbacks enter the flight state on `cmd_vars[0]`), and a
+  Link's 65 and a Kirby's 353 and 371 have too few frames there to say.
+- *Off the last frame, sources rather than the fold* (the workflow's decomp reader, each state's script off the disc by
+  `scripts/dump-subaction.mjs` and its code read): vendored windows on states whose script and code make no attack
+  hitbox -- a Mr. Game & Watch's 378 and 379 (an absorb capsule only; 379's windows are the first two of the Shoot
+  scripts', 319 and 322, a misplaced transcription, inferred), a Marth's and a Roy's 371 (the aerial Counter stance, a
+  counter capsule by `ftColl_8007B1B8`; Marth's 32-33, 1,659 first frames, none landed), a Mewtwo's 346 and 350 and a
+  Zelda's 348 (item spawns only); a Pichu's 257, SSBWiki's 21-24 taken over libmelee's 22-24 where the disc's script
+  makes its 8s at 22 and clears them at 25; a Donkey Kong's 382, a hand-set totalFrames of 81 on an 85-frame animation
+  (`SPECIAL_WINDOW_CORRECTIONS`), so 83 and 84 wrap into [2,5], 614 frames with no landing. And two where the lookups
+  are right and the simulator blind: a Captain Falcon's and a Ganondorf's 356 at 0, SpecialHiThrow's release of the
+  fighter the dive caught, made by code (`ftCo_800DDDE4`; a record landing on 1,190 of their 1,197 first frames at 0
+  over all the games, none with a freeze of his), the window the hand-written [0,0]; and a Peach's 370, the parasol
+  fall, entered with `Ft_MF_SkipHit` so that 369's hitbox is carried, its own script empty: 26 real landings at counters
+  0 to 99, the lookups' [1,100] missing the one at 0 (walk 2243 f4523).
+- *The readers* (the workflow's totalFrames reader): 23 sites in `src/resolveAttacker.mjs` fold a counter by totalFrames
+  and 6 close an open window at totalFrames - 1, 7 in `src/staleMoves.mjs` fold one, and so do the harness's own
+  `onAHitFrame` (`scripts/validate-instance-truth.mjs`), `scripts/probe-labelled-errors.mjs` and the stale probe; the
+  length readers (`renewsOnRestart`, `renewsAcross`, `renewsOnWrap`, the pummel guard in `heldShares`,
+  `getMoveAnimationLength`, the script clock's totals) read totalFrames as the last counter and are right to. No pummel
+  window holds 0, so the pummel readers are not moved by the fold (every character's `getPummelHitFrame`, read). Over
+  121 native games the exposure is small: 24 victims hurt beside a fighter at a disputed last frame, none of them his
+  (`wf/critic/exposure.txt`).
+- *Verified*: the workflow `last-frame-read`, wf_05b82837-6d5 (four readers -- the counter, totalFrames and the readers,
+  the disputed landings, the decomp of each disputed state -- each finding put to a skeptic, and a completeness critic;
+  `.cache/debug/lastframe/wf-result.txt`, `wf/`): 43 findings, none refuted; the skeptics' corrections taken above (a
+  Captain Falcon's 349 lands nothing because its boxes are inert, not because of its `cmd_vars` gate; DK 382's 81 is a
+  hand-set total beside libmelee's windows, not libmelee's own; the 2,497 first frames of DK 382 at 67-84; a Peach's
+  370's 25 landings at counters 1-99 and 1 at 0).
+- *The merge session's word* (20 Nov 2026): "build both, as two items, each with its own switch and its own net, (b)
+  first and then (a)": (b) the sources -- the vendored non-hitbox windows dropped, Pichu's 257 to 22-24, in an override
+  in `src/framedata.mjs`, `src/data/framedata.json` left as the slippi-js copy it is; (a) the fold -- a disc-read L by a
+  committed script, one helper every reader goes through, the open end run to L - 1 in the same switch, the step-a-frame
+  readers given what the census supports at L. "Leave Falcon's and Ganondorf's 356 at counter 0 and Peach's 370 as they
+  are."
 
 ## 8. What the sources say that this project does not yet use
 
