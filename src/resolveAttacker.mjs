@@ -4724,8 +4724,9 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
   // instead, and the frame data doesn't show which, so only moves the replays
   // show never hitting a player twice in one swing are read this way
   // (isOneHitListMove) — Sheik's neutral aerial isn't one. Sheik's back aerial,
-  // 4-7 then 8-19, already spent on a Falco, stayed a suspect when Marth's
-  // forward smash hit him and took the credit. Measured: 5 labelled hits right
+  // 4-7 then 8-19 *(one window, 4-19, since adbb7b6, so read as one hitbox without the list, which holds 19 moves
+  // since 20 Nov 2026: OUTSTANDING.md 7a, "The spent-span table rebuilt -- built")*, already spent on a Falco,
+  // stayed a suspect when Marth's forward smash hit him and took the credit. Measured: 5 labelled hits right
   // over the first 200 replays, one of them wrong before, and a wrong answer
   // left open; 3 over replays 401-600; nothing broken or lost on either.
   const span =

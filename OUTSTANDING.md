@@ -652,6 +652,11 @@
 > them, behind `SDS_NO_LAST_FRAME=1`; a window its script never closes runs to L, not L - 1 (a Bowser's 362 lands at its
 > L), where its old end already reached it. 29 hits moved, every one right to right; over their 28 games no KO or entry
 > moved.*
+>
+> *And the spent-span table since (20 Nov 2026; 7a, "The spent-span table rebuilt — built"):
+> `src/data/spent-span-moves.json` rebuilt by its own scripts over its own ranges, 76 moves to 19 -- the 58 dropped one
+> window each since their windows merged, read as one hitbox without the list, none lost; a Captain Falcon's 60 added --
+> netted on all five sets, 0 changed; its source line naming the ranges and the commit.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -26731,21 +26736,23 @@ animation's last frame, a frame the game hit-checks, onto 0.
   harness's `onAHitFrame` (`scripts/validate-instance-truth.mjs`), the labelled-error probe's `isOnHitFrame`
   (`scripts/probe-labelled-errors.mjs`), the stale probe's two (`scripts/probe-stale-misses.mjs`), and `windowOf` in
   `scripts/probe-swing-rehits.mjs`, a copy of `swingAlreadyHitVictim`'s reading whose output built
-  `src/data/spent-span-moves.json`, which `isOneHitListMove` reads (the commit review's finding). Run over its own
-  ranges, replays 601-1000 and 1001-1400, with the switch set and unset, `scripts/build-spent-span.mjs --dry` gives the
-  same table both ways (`.cache/debug/srcfix/spent/`, `run.sh`, `build-{off,on}.txt`): the probe's moves differ only in
-  clean hits on the last frames the net found -- a Link's 65, 29 to 30, a Peach's 369, 8 to 10, a Sheik's 349 and 352
-  new at 1 to 6 -- and in the open windows run on (`diff-moves.txt`), none reaching the build's 20 clean hits and two
-  windows in one span. So the file would not change by this fold. It does not rebuild as committed, though, whichever
-  fold: the build gives 19 moves where the file holds 76, its windows since read as one where they were listed back to
-  back when it was built (16 Sep 2026, 6d9b5af; a Fox's 50 one window, [4,17], now), which `swingAlreadyHitVictim` reads
-  as a single hitbox anyway (the cause read so, off the windows; its effect on answers not measured) -- older than this
-  change, not rebuilt here, at the merge session's word, and taken as its own item next. Left on the old fold,
-  diagnostic scripts no rule or harness reads and no data file is built from: `audit-held-labels`, `audit-hit-windows`,
-  `census-residue`, `check-exchange-mechanisms`, `check-getup-ledge-timing`, `compare-hit-windows`, `probe-held-hits`,
-  `probe-held-mechanisms`, `probe-release-hit`, `probe-transfer-frames` and `probe-window-damage` (its fold by offsets,
-  negative ones among them). The length readers -- `renewsOnRestart`, `renewsAcross`, `renewsOnWrap`,
-  `getMoveAnimationLength`, the script clock's totals -- read totalFrames as the last counter and are unchanged.
+  `src/data/spent-span-moves.json`, which `isOneHitListMove` reads (the commit review's finding). Run over ~~its own
+  ranges, replays 601-1000 and 1001-1400~~ replays 602-1001 and 1002-1401 (`--from 601 --limit 1001` and `--from 1001
+  --limit 1401`, a game on from the file's own; the spent-span item's correction, below), with the switch set and unset,
+  `scripts/build-spent-span.mjs --dry` gives the same table both ways (`.cache/debug/srcfix/spent/`, `run.sh`,
+  `build-{off,on}.txt`): the probe's moves differ only in clean hits on the last frames the net found -- a Link's 65, 29
+  to 30, a Peach's 369, 8 to 10, a Sheik's 349 and 352 new at 1 to 6 -- and in the open windows run on
+  (`diff-moves.txt`), none reaching the build's 20 clean hits and two windows in one span. So the file would not change
+  by this fold. It does not rebuild as committed, though, whichever fold: the build gives 19 moves where the file holds
+  76, its windows since read as one where they were listed back to back when it was built (16 Sep 2026, 6d9b5af; a Fox's
+  50 one window, [4,17], now), which `swingAlreadyHitVictim` reads as a single hitbox anyway (the cause read so, off the
+  windows; its effect on answers not measured) -- older than this change, not rebuilt here, at the merge session's word,
+  and taken as its own item next. Left on the old fold, diagnostic scripts no rule or harness reads and no data file is
+  built from: `audit-held-labels`, `audit-hit-windows`, `census-residue`, `check-exchange-mechanisms`,
+  `check-getup-ledge-timing`, `compare-hit-windows`, `probe-held-hits`, `probe-held-mechanisms`, `probe-release-hit`,
+  `probe-transfer-frames` and `probe-window-damage` (its fold by offsets, negative ones among them). The length readers
+  -- `renewsOnRestart`, `renewsAcross`, `renewsOnWrap`, `getMoveAnimationLength`, the script clock's totals -- read
+  totalFrames as the last counter and are unchanged.
 - *Nana at Popo's lengths* (the merge session's condition): her animation entries carry no figatree (their size 0) but
   for her own 359-366, so the table has 8 states for her and she is read at the Ice Climbers' lengths, 279 states.
   Checked against her own posts over 39 Ice Climbers games (the first 30 of each set's index with an Ice Climbers player
@@ -26800,6 +26807,73 @@ animation's last frame, a frame the game hit-checks, onto 0.
   Climbers' 345 at 90 and a Donkey Kong's 382 at 85 never shown; `resolveViaMoveHitFrame` a caller, not a fold;
   `probe-window-damage` among the scripts left; the older replays' totals cited from their precision summaries.
 - *Gates* (on the tree as committed, `.cache/debug/srcfix/final/gates.txt`): `npm test` 12 of 12;
+  `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
+  (`web-build.log`, `web-check.log`).
+
+**The spent-span table rebuilt — built** (20 Nov 2026, the coverage session; the merge session's word, after last-frame:
+"a data file that its own script no longer reproduces is a provenance hole: (1) list the 57 moves the rebuild drops and
+for each say whether isOneHitListMove's answer is now given some other way ... or is simply lost; (2) net the rebuilt
+file against the committed one on all five sets from a scratch tree ...; (3) if nothing moves, or everything that moves
+is right to right and read, commit the rebuilt file"). `src/data/spent-span-moves.json`, which `isOneHitListMove` reads
+for `swingAlreadyHitVictim` -- a move whose windows run back to back read as one hitbox, spent once it has hit the
+victim -- was built on 16 Sep 2026 (6d9b5af) by `scripts/build-spent-span.mjs` from `scripts/probe-swing-rehits.mjs`, 76
+moves; from the lookups as they stand it rebuilds to 19 (last-frame's record, above).
+- *Why it shrinks* (`.cache/debug/srcfix/spent2/classify.mjs`, `classify.txt`: each move's windows read off the lookups
+  at 6d9b5af, a `git archive` of its src, and at 588df83). `swingAlreadyHitVictim` asks the list only of a state with
+  two or more windows; a state with one is one hitbox without it. Of the 58 moves the rebuild drops (the merge session's
+  57 is 76 less 19; one move is added), none is lost: 55 have one window now, the old back-to-back pair's span exactly
+  (a Fox's 50 then 4-7 and 8-17, now 4-17; a Ganondorf's 68 then 6-10, 11-13 and 14-16, now 6-16), so their answer is
+  given the other way; and 3 have one window now that is not quite the old span -- a Link's 65, then 4-5 and 6-39, one
+  window 4-38 since adbb7b6 and 4-40 since last-frame, its open end run to its L, a superset of the old span (the
+  review's archives of adbb7b6 and its parent, `review/sk1/`), and a Marth's 367 and 368, then 5 and 6-11, now 5-10.
+  Kept: the 18 whose windows are still listed as several copies of one (a Mario's 60, 12-16 three times): states that
+  `UNIVERSAL_MOVE_KEYS` maps to several angle entries -- 51-55 to the five forward tilts, 58-62 to the five forward
+  smashes -- each giving the same disc windows, which the lookup concatenates unmerged; for them the list alone makes
+  the window one hitbox, and an angled state not listed is read as several windows and never spent across them (the
+  review's reading of `hitFrameWindowsOf`). Added: a Captain Falcon's 60, 18-21 three times now, which at 6d9b5af
+  carried a 63 as well and so was not one span.
+- *A Marth's 367 and 368, read* (the merge session's condition): the lookup changed at adbb7b6 (26 Sep 2026, "Take the
+  hit windows from the game's own scripts everywhere", a bisection over the 63 commits since 6d9b5af that touch
+  `src/framedata.mjs` or `src/data/`, `.cache/debug/srcfix/spent2/bisect/`), from the vendored 5 and 6-11 to the disc's
+  5-10. The game's ends at 10: the disc's scripts, subactions 321 (SpecialHi) and 322 (SpecialAirHi) in PlMs.dat, make
+  their 13 and two 10s on frame 5 and their two 7s and a 6 on frame 6 and clear them on frame 11
+  (`scripts/dump-subaction.mjs`), and over the first 40 Marth games of the main index his fresh, unhurt freezes in 367
+  and 368 fall at counters 5 to 10 and never at 11, 66 frames, 58 with a victim credited to him beside
+  (`.cache/debug/srcfix/spent2/marth-up.mjs`, `marth-up.txt`).
+- *Rebuilt* over the file's own ranges -- "replays 601-1000, replays 1001-1400", which the build numbers from + 1 to the
+  limit, so `--from 600 --limit 1000` and `--from 1000 --limit 1400` -- from a scratch tree of 588df83
+  (`.cache/debug/srcfix/spent2/probe.sh`, `rebuilt/`, `build.txt`): 19 moves, the dry build's, its clean hits by a
+  game's shift a few apart. The build now writes each input's `--from` and `--limit` and the commit it runs at into the
+  file's source line -- read only where the script's own tree is its git repository, a scratch tree under `.cache`
+  sitting inside another checkout's, and marked "with uncommitted changes" where the tree has them, as this build's does
+  (the review's finding) -- and the phrase "outside both scored slices" is glossed where it stands, in the build's
+  header and in `isOneHitListMove`'s comment, and replaced in the source line: at the first build, 16 Sep 2026, the
+  scored slices were replays 1-400, where changes were built, and 401-600, held out, both against `lastHitBy`, the data
+  drawn only from replays past 600 (README.md at 6d9b5af, "Held-out accuracy"), and replays 601-1400 have been scored
+  since, against `lastHitBy` by 10 Oct 2026 (aefda3a's figures over 600-1700) and against their sidecar records from 6
+  Nov 2026. README.md's "76 moves" and `swingAlreadyHitVictim`'s Sheik back aerial example ("4-7 then 8-19") are marked.
+  The committed file is the worktree's own build of the same two probe outputs, its moves the scratch tree's.
+- *Netted* (`.cache/debug/srcfix/spent2/net.sh`, `rec.sh`: two scratch trees of 588df83, `base` with the committed file
+  and `rebuilt` with the rebuilt one, nothing else apart, the harness over all five sets, `diff-answers` on each pair):
+  0 of 53,157 hits changed on the second set, 0 of 208,513 on the main set, 0 of 668,310 against the sidecars, 0 of
+  652,708 of the older replays against `lastHitBy` and 0 of 19,639 off their gate (`diff-*.txt`; `net-*.txt`). So no hit
+  moves through the added Captain Falcon's 60 or through any move dropped (the merge session asked each named). The base
+  tree's first sidecar arm graded no game: a scratch tree reads the sidecars from its own `.cache/oracle-records`, which
+  it lacked; both trees were given the junction (to the main checkout's `.cache/oracle-records`) and the arm run again.
+- *Not this change's, recorded* (the review's, its finding refuted as a defect of this change by both skeptics, the
+  measurement standing): states with one window now -- several at 6d9b5af, but a Sheik's 350, 351 and 353, then none,
+  now 0-999999 -- that the probe sees hitting the same player again inside that window, which `swingAlreadyHitVictim`
+  reads as spent whatever the list holds -- 17 over the two ranges, re-hits over clean hits, among them a Sheik's 65
+  (her neutral aerial, then 3-6 and 7-30, now 3-30; the move the list was built to keep out), 45 of 1,598; a Mario's
+  348, 382 of 662; a Samus's 353 and 354, 203 of 233 and 230 of 284; a Young Link's 356, 184 of 211; a Peach's 363, 146
+  of 245; a Bowser's 359 and 360 (thirteen windows then, 5-46 now) (the probe prints them as "single-window moves that
+  cleanly hit the same player again", `probe-600.txt`, `probe-1000.txt`; summed,
+  `.cache/debug/srcfix/spent2/single-window-rehits.txt`). The harness grades every scored hit right on both trees, so no
+  answer is known lost by it; the rule reads a merged window as one hitbox where the game re-hits. Open, not built.
+- *Last-frame's record corrected*: its "replays 601-1000 and 1001-1400" for the swing probe's off-and-on runs were
+  `--from 601 --limit 1001` and `--from 1001 --limit 1401`, by the build's numbering replays 602-1001 and 1002-1401, a
+  game on from the file's own; marked there. Its conclusion, the same table off and on, stands on its runs as they were.
+- *Gates* (on the worktree as committed, `.cache/debug/srcfix/spent2/gates.txt`): `npm test` 12 of 12;
   `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
   (`web-build.log`, `web-check.log`).
 

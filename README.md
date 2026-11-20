@@ -329,7 +329,8 @@ which does hit bystanders, is only a suspect for its 3% (every character's
 real trade partner of the victim. Again no right answer turned wrong.
 Counting a move whose clean and late hitboxes run back to back as one
 swing, for the 76 moves the replays show never hitting a player twice in
-one (`src/data/spent-span-moves.json`), then took development's wrong
+one (`src/data/spent-span-moves.json`; 19 since 20 Nov 2026, the rest's windows since merged into one, read as
+one hitbox without the list), then took development's wrong
 answers to 41, with the unseen replays' at 19 and nothing broken.
 Telling a held player's hits apart from whoever holds them — built where the
 game's own record could measure it, below — then took development's to 39,
