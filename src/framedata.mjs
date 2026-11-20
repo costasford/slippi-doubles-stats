@@ -379,6 +379,48 @@ const SPECIAL_WINDOW_CORRECTIONS = {
   "Ice Climbers": { 299: { totalFrames: 78, hitFrames: [12, 14, 17, 20, 23, 27, 31, 35, 41, 47, 55].map((f) => ({ start: f, end: f })) } },
 };
 
+// window-sources (20 Nov 2026; OUTSTANDING.md 7a, "The lookups' windows against their sources -- built";
+// SDS_NO_WINDOW_SOURCES=1 turns it off): the states whose vendored windows (src/data/framedata.json, the byte-for-byte
+// slippi-js copy, not edited) describe no attack hitbox of the state's own, read by the 49 first-loop disagreements'
+// read (the census .cache/debug/gw343/loop-census.mjs, its script simulator against these lookups; the workflow
+// wf_05b82837-6d5, its readers' every finding put to a skeptic, .cache/debug/lastframe/wf-result.txt). Each script was
+// read off the v1.02 disc (scripts/dump-subaction.mjs) and the code at doldecomp/melee 2f8eab8; each state's frames at
+// the disputed counters counted over the 5,651 four-player games with a record, 1,500 native and 4,151 older with
+// their sidecars grafted (.cache/debug/lastframe/hits.mjs, tally-all.txt: his first frames there, his fresh unhurt
+// freezes, the record's landings under his instance). getMoveHitFrameWindows gives them no window; their damage
+// ranges are left as they stand, not read.
+const NO_HITBOX_STATES = {
+  // SpecialAirLw (subaction 320): its script makes no hitbox, its code only an absorb capsule (ftColl_CreateAbsorbHit,
+  // ftgamewatchspeciallw.c); the vendored 39, 40 and 41: 8 first frames at each, none landed. And SpecialAirLwCatch
+  // (321): no hitbox either; its vendored 2-10 and 11-22 are the first two windows of the Shoot scripts (319, 322),
+  // which make them -- a misplaced transcription, inferred; no frame of it at a disputed counter in the census.
+  "Mr. Game & Watch": [378, 379],
+  // SpecialAirLw (325), the aerial Counter's stance: its script makes no hitbox, its code a counter capsule
+  // (ftColl_8007B1B8, ftmarsspeciallw.c), the counterattack's hitboxes 372's (vendored 3-9). Marth's vendored 32-33:
+  // 843 and 816 first frames, none landed; Roy's 23-24 (the same code): 4 and 4, none. The Counter's catch reads its
+  // states, not a window (staleMoves.mjs SHIELD_CATCHES, caughtOnSpecialShield; checked before this was built).
+  Marth: [371],
+  Roy: [371],
+  // SpecialAirNStart (346, subaction 300) and SpecialAirNEnd (350, 304): neither script makes a hitbox; 346's code
+  // spawns the held Shadow Ball (it_802C5000, ftMt_SpecialAirNStart_Anim) and 350's lets it go
+  // (ftMt_SpecialN_ReleaseShadowBall, it_802C53F0, ftMt_SpecialAirNEnd_Anim), an item. 346's vendored 13-15: 181, 181 and 179 first
+  // frames, none landed; 350's 12-15 (Confusion's 305 and 306 windows, a shifted transcription, inferred): 20 to 23
+  // each, none.
+  Mewtwo: [346, 350],
+  // SpecialAirSEnd (348, subaction 302): no hitbox in its script, none in its code: Din's Fire, an item, is spawned
+  // in the Start and Loop states (it_802C3BAC) and gone before this one is entered (ftZd_SpecialAirSLoop_Anim enters it
+  // as x222C reaches 0); its vendored 18: 4 first frames, none landed.
+  Zelda: [348],
+};
+// And a supplemental move whose SSBWiki window is a frame early: Pichu's fast edge attack (257), SSBWiki 21-24
+// (revision 1930678), libmelee's recording of the running game 22-24, and the disc's script (PlPc.dat subaction 222)
+// waiting to 22, making its two 8s, waiting 3 and clearing at 25: out 22-24, as Pikachu's is. The one move the two
+// sources disagree on (the supplement's comment below); no Pichu frame at counter 21 in the census: read off the
+// script. src/data/framedata-libmelee.json's own source line ("Used only where SSBWiki has no page for the move") no
+// longer holds for this one move, left as extracted.
+const LIBMELEE_TIMING_FIRST = { Pichu: ["edge_attack_fast"] };
+const windowSources = () => process.env.SDS_NO_WINDOW_SOURCES !== "1";
+
 // Where a move's hit windows come from the game's own script rather than from
 // a transcription of it, by character and action state.
 //
@@ -1211,6 +1253,23 @@ export function hitboxReaches(hitbox, side) {
  * @returns {{ totalFrames: number, start: number, end: number }[]}
  */
 export function getMoveHitFrameWindows(characterName, actionStateId) {
+  // A state whose vendored windows are no hitbox of its own (window-sources, NO_HITBOX_STATES above).
+  if (makesNoHitbox(characterName, actionStateId)) return [];
+  return hitFrameWindowsOf(characterName, actionStateId);
+}
+// Whether a state makes no hitbox of its own though its vendored windows say it does (window-sources,
+// NO_HITBOX_STATES above): asked by a reader that would otherwise take no windows as a hitbox it cannot place.
+export function makesNoHitbox(characterName, actionStateId) {
+  return windowSources() && !!NO_HITBOX_STATES[characterName]?.includes(actionStateId);
+}
+// The length the lookups carry for a state, its first window's totalFrames, read by the readers that take it as the
+// state's last counter (the stale table's restarts, renewals across states and wraps; its 0-damage landings' fold):
+// a NO_HITBOX_STATES state's as the windows dropped there had it, so that window-sources moves no length
+// (wf_19d13b25-cc8 found a Marth's and a Roy's 371 left to no length, never renewed on a restart, by the drop).
+export function getMoveWindowsTotal(characterName, actionStateId) {
+  return hitFrameWindowsOf(characterName, actionStateId)[0]?.totalFrames;
+}
+function hitFrameWindowsOf(characterName, actionStateId) {
   const moves = movesFor(characterName);
   if (!moves) return [];
   if (actionStateId === PUMMEL_STATE) {
@@ -1383,6 +1442,7 @@ export function isOneHitListMove(characterName, actionStateId) {
 //   Jigglypuff's floor attacks, and more. It numbers frames the same way: of
 //   the 51 of these moves both sources have, they agree on 50, and on the one
 //   they don't (Pichu's fast edge attack) the wiki's window is used.
+//   *(libmelee's since, 20 Nov 2026, the disc's script agreeing with it: window-sources, LIBMELEE_TIMING_FIRST.)*
 //
 // Damage comes from SSBWiki: the move's own page, or, for a move without
 // damage there, the damage its character's page lists in the moveset table —
@@ -1419,7 +1479,9 @@ const SUPPLEMENTAL_STATE_MOVES = {
 function supplementalTiming(characterName, actionStateId) {
   const move = SUPPLEMENTAL_STATE_MOVES[actionStateId];
   if (!move) return null;
-  for (const source of [ssbwiki.characters, libmelee.characters]) {
+  // libmelee first where SSBWiki's window is read wrong (window-sources, LIBMELEE_TIMING_FIRST above).
+  const first = windowSources() && LIBMELEE_TIMING_FIRST[characterName]?.includes(move);
+  for (const source of first ? [libmelee.characters, ssbwiki.characters] : [ssbwiki.characters, libmelee.characters]) {
     const entry = source[characterName]?.[move];
     if (entry?.windows?.length && entry.totalFrames) return entry;
   }

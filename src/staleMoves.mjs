@@ -142,7 +142,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
 import { windowCounter } from "./scriptClock.mjs";
-import { getMoveHitFrameWindows, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
+import { getMoveHitFrameWindows, getMoveWindowsTotal, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -2148,7 +2148,9 @@ const restartAnimMore = () => process.env.SDS_NO_RESTART_ANIM_MORE !== "1";
 // Climbers' 358 (no run of its 8 reaches its 79, nor was its figatree read, where Pichu's lengths were read off the
 // disc), a Mr. Game & Watch's 376 (its end reaches Wait only with the bucket full, after which down-B enters 377) --
 // and his 378 listed beside 375 though its windows give it the 49 already, those windows slippi-js's and not the
-// disc's, which makes no hitbox in its subaction (the build's review), so that the renewal stands if they go; and the
+// disc's, which makes no hitbox in its subaction (the build's review), so that the renewal stands if they go (they
+// went from the hit lookups since, window-sources, 20 Nov 2026; the length readers read their 49 still, through
+// getMoveWindowsTotal); and the
 // Links' 352 and 355 (no boomerang or hitbox made in them).
 const RESTART_ANIM_ENDS_OWN = { Mewtwo: [359, 360], "Mr. Game & Watch": [375, 378], "Ice Climbers": [357], Link: [350, 353], "Young Link": [350, 353] };
 const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
@@ -2382,7 +2384,7 @@ function renewsOnWrap(characterName, prevState, state, prevCounter) {
   if (!rapidWrap()) return false;
   const pairs = prevState < 341 ? RAPID_WRAPS.common : RAPID_WRAPS[characterName];
   if (!pairs?.some(([x, y]) => x === prevState && y === state)) return false;
-  const total = RAPID_WRAP_LENGTHS[characterName]?.[prevState] ?? getMoveHitFrameWindows(characterName, prevState)[0]?.totalFrames;
+  const total = RAPID_WRAP_LENGTHS[characterName]?.[prevState] ?? getMoveWindowsTotal(characterName, prevState);
   return total != null && Math.round(prevCounter) >= total;
 }
 // Whether a change out of X (prevState, its last counter prevCounter) into another state of its move renews.
@@ -2393,7 +2395,7 @@ function renewsAcross(characterName, prevState, prevCounter) {
       ? CROSS_COMMON.includes(prevState)
       : CROSS_ANIM_ENDS[characterName]?.includes(prevState) || (crossAnimMore() && CROSS_ANIM_ENDS_MORE[characterName]?.includes(prevState));
   if (!listed) return false;
-  const windows = getMoveHitFrameWindows(characterName, prevState)[0]?.totalFrames;
+  const windows = getMoveWindowsTotal(characterName, prevState);
   const total = CROSS_LENGTHS[characterName]?.[prevState] ?? (windows != null && windows < 100000 ? windows : getMoveAnimationLength(characterName, prevState));
   return total != null && Math.round(prevCounter) >= total;
 }
@@ -2439,7 +2441,7 @@ function renewsOnRestart(characterName, state, moveId, prevCounter) {
   if (commonRenews || RENEWING_MOVES[characterName]?.includes(moveId)) return true;
   const loops = state < 341 ? moveData.loopStates?.common : moveData.loopStates?.characters?.[characterName];
   if (loops?.includes(state)) return false;
-  let total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveHitFrameWindows(characterName, state)[0]?.totalFrames;
+  let total = state === 217 ? getPummelHitFrame(characterName)?.totalFrames : getMoveWindowsTotal(characterName, state);
   if (GW_RESTART_LENGTHS[characterName]?.[state] != null && gwUpTilt()) total = GW_RESTART_LENGTHS[characterName][state];
   // Each list under its own switch: restart-anim-length's alone turns neither restart-anim-more nor restart-anim-own
   // off (the follow-up's review, wf_a11bb9c4-6ad, which found the second nested so, as I6-R1 had found the turnip's
@@ -2900,7 +2902,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       const aww = frames[j - 2]?.players?.[a]?.post;
       const step = aww?.actionStateId === aw.actionStateId && aw.actionStateCounter > aww.actionStateCounter ? aw.actionStateCounter - aww.actionStateCounter : 1;
       const counter = hurt ? aw.actionStateCounter + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : step) : an.actionStateCounter;
-      const total = getMoveHitFrameWindows(row.name, state)?.[0]?.totalFrames;
+      const total = getMoveWindowsTotal(row.name, state);
       const at = total ? counter % total : counter;
       if (!boxes.some((h) => (h.windows ?? []).some((w) => at >= w.start - 0.01 && at < w.end + 0.99))) continue;
       let shows = callShows(an, aw, row.moveId, "zero-damage-landing");
