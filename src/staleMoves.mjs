@@ -5489,7 +5489,10 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
      * madeFrame applied first, his throw release running before her script (climber-made, above). Null with the
      * reading off, for a madeFrame not below frameNumber, or where no push of the other slot's key lies in [madeFrame,
      * frameNumber) -- there the table before the hit's frame holds no push the hitbox did not see from her side, and
-     * factor() reads it. A push of the other slot's on madeFrame is counted between for a Popo's window, made in his
+     * factor() reads it. With `always` (making-time, src/resolveAttacker.mjs; SDS_NO_MAKING_TIME=1), any fighter's: the
+     * table before madeFrame, a Nana's with Popo's Anim pushes of that frame folded in first, whatever pushed between,
+     * for any madeFrame below frameNumber -- the making-time factor of a hit made on madeFrame. A push of the other
+     * slot's on madeFrame is counted between for a Popo's window, made in his
      * Anim ahead of hers, and for a Nana's only where it is not one of Popo's Anim pushes. Not read: a Nana's window
      * made on frameNumber itself beside his Anim release there, which the walk to frameNumber - 1 has not pushed; and a
      * window made on entry to a state from Fighter_procInput (link 3), after both Anims -- every Ice Climbers window
@@ -5498,8 +5501,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
      * instance, so a Popo window never passes it and a Nana window passes on her own landings -- an ablation's
      * reading only, the factor still the table before the making (the build's review, inferred).
      */
-    madeFactor(frames, madeFrame, frameNumber, playerIndices, characterByIndex, playerIndex, moveId, { group = "players" } = {}) {
-      if (!climberMade() || !(madeFrame < frameNumber)) return null;
+    madeFactor(frames, madeFrame, frameNumber, playerIndices, characterByIndex, playerIndex, moveId, { group = "players", always = false } = {}) {
+      if (!(always || climberMade()) || !(madeFrame < frameNumber)) return null;
       const game = gameFor(frames, playerIndices, characterByIndex);
       if (!ensure(game, frames, frameNumber) || !game.tables.has(playerIndex)) return null;
       const table = game.tables.get(playerIndex);
@@ -5520,7 +5523,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         if (group === "followers" && p.frame === madeFrame && p.anim) onMade.push(p);
         else between = true;
       }
-      if (!between) return null;
+      if (!between && !always) return null;
       const before = tableBefore(table, madeFrame);
       if (!onMade.length) return staleFactor(before, moveId);
       // Popo's Anim pushes on madeFrame, in order, on a copy: each was pushed (push() logs no refusal), so none was in
