@@ -32,7 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
-import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange, getMoveHitboxAngles, getMoveHitboxes } from "../src/framedata.mjs";
+import { getMoveHitboxDamages, getMoveHitFrameWindows, getMoveReach, getMoveDamageRange, getMoveHitboxAngles, getMoveHitboxes, windowFrame } from "../src/framedata.mjs";
 import { launchSpeed, weightOf, SILENT_BELOW_SPEED, knockbackUnits } from "../src/knockback.mjs";
 import { windowCounter } from "../src/scriptClock.mjs";
 
@@ -41,10 +41,11 @@ import { windowCounter } from "../src/scriptClock.mjs";
 // character-for-character with the original so the numbers below mean what the
 // resolver means.
 // (Its counter windowCounter's since 14 Nov 2026, as the original's: script-clock, src/scriptClock.mjs.)
+// (Its fold windowFrame's since 20 Nov 2026, as the original's: last-frame, src/framedata.mjs.)
 const isOnHitFrame = (characterName, post) => {
   const counter = windowCounter(post);
   return getMoveHitFrameWindows(characterName, post.actionStateId).some(({ totalFrames, start, end }) => {
-    const loopFrame = counter % totalFrames;
+    const loopFrame = windowFrame(characterName, post.actionStateId, counter, totalFrames);
     return loopFrame >= start && loopFrame <= end;
   });
 };

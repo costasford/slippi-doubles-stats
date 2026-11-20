@@ -28,7 +28,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
-import { getMoveHitFrameWindows } from "../src/framedata.mjs";
+import { getMoveHitFrameWindows, windowFrame } from "../src/framedata.mjs";
 
 const root = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "D:/Slippi/doubles";
 const opt = (name, fallback) => {
@@ -54,10 +54,11 @@ function walk(dir) {
 }
 // Which of a move's windows a frame counter falls in, as swingAlreadyHitVictim reads them *(by the counter it is given:
 // the resolver reads the script's own clock since, 14 Nov 2026, for a Mr. Game & Watch's 343 and a Mewtwo's 48,
-// windowCounter, script-clock; this probe's callers pass the counter)*.
-function windowOf(windows, counter) {
+// windowCounter, script-clock; this probe's callers pass the counter)*, folded as the rule folds it since 20 Nov 2026
+// (windowFrame, last-frame, src/framedata.mjs).
+function windowOf(windows, counter, name, state) {
   for (let i = 0; i < windows.length; i++) {
-    const f = counter % windows[i].totalFrames;
+    const f = windowFrame(name, state, counter, windows[i].totalFrames);
     if (f >= windows[i].start && f <= windows[i].end) return i;
   }
   return -1;
@@ -100,7 +101,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const atBefore = P(k - 1, a);
       if (!at || !atBefore || at.hitlagRemaining == null || !fresh(at, atBefore) || at.percent - atBefore.percent > 0.001) continue;
       const windows = getMoveHitFrameWindows(nameOf(a), at.actionStateId);
-      if (windowOf(windows, at.actionStateCounter) === -1) continue;
+      if (windowOf(windows, at.actionStateCounter, nameOf(a), at.actionStateId) === -1) continue;
       const key = `${a}>${v}`;
       if (!hitsBy.has(key)) hitsBy.set(key, []);
       hitsBy.get(key).push({ k, state: at.actionStateId, counter: at.actionStateCounter });
@@ -126,8 +127,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       }
       if (!same) continue;
       m.rehits++;
-      const w1 = windowOf(m.windows, prev.counter);
-      const w2 = windowOf(m.windows, h.counter);
+      const w1 = windowOf(m.windows, prev.counter, m.character, m.actionStateId);
+      const w2 = windowOf(m.windows, h.counter, m.character, m.actionStateId);
       if (w1 !== w2) m.crossWindow++;
       m.samples.push(`${base} f${prev.k}->f${h.k}  P${a} ${character} st=${h.state} counters ${prev.counter}->${h.counter} (window ${w1}->${w2})  victim P${v} ${nameOf(v)}`);
     }

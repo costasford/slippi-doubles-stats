@@ -28,7 +28,7 @@ import { State, characters } from "@slippi/slippi-js";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { windowCounter } from "./scriptClock.mjs";
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, makesNoHitbox, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
+import { windowFrame, openWindowEnd, getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, makesNoHitbox, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
 import { flagByte, charactersOnFrame, selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED, KNOCKBACK_TO_SPEED, TUMBLE_THRESHOLD } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
@@ -560,7 +560,7 @@ function disambiguateByPummelHitFrame(candidates, frame, characterByIndex) {
     const info = infoFor(characterByIndex.get(otherIdx));
     const hitFrame = info && getPummelHitFrame(info.name);
     if (!hitFrame) return false;
-    const loopFrame = other.actionStateCounter % hitFrame.totalFrames;
+    const loopFrame = windowFrame(info.name, PUMMEL_STATE, other.actionStateCounter, hitFrame.totalFrames);
     return loopFrame >= hitFrame.start && loopFrame <= hitFrame.end;
   });
   return matching.length === 1 ? matching : candidates;
@@ -3275,7 +3275,7 @@ function isOnHitFrame(characterName, post) {
   const windows = getMoveHitFrameWindows(characterName, post.actionStateId);
   const counter = windowCounter(post);
   return windows.some(({ totalFrames, start, end }) => {
-    const loopFrame = counter % totalFrames;
+    const loopFrame = windowFrame(characterName, post.actionStateId, counter, totalFrames);
     return loopFrame >= start && loopFrame <= end;
   });
 }
@@ -4409,8 +4409,8 @@ function strikerHits(frames, frameNumber, playerIndices, characterByIndex, strik
     let boxes = moveId == null || moveId === 1 ? [] : (readerHitboxes(frames, stateFrame, striker, info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
     const windows = getMoveDamageWindows(info.name, state);
     if (windows?.totalFrames) {
-      const at = (hurt || clanked ? counterOneFrameOn(was) : windowCounter(now)) % windows.totalFrames;
-      const on = boxes.filter((box) => (box.windows ?? []).some((w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1)));
+      const at = windowFrame(info.name, state, hurt || clanked ? counterOneFrameOn(was) : windowCounter(now), windows.totalFrames);
+      const on = boxes.filter((box) => (box.windows ?? []).some((w) => at >= w.start && at <= (w.end ?? openWindowEnd(info.name, state, windows.totalFrames))));
       if (on.length || outOnly) boxes = on;
     }
     const reaching = boxesReaching(boxes, side);
@@ -4500,7 +4500,7 @@ function damagesOutOn(characterName, state, counter, side = null, made = null) {
   if (!windowDamage()) return null;
   const windows = made ?? getMoveDamageWindows(characterName, state);
   if (!windows) return null;
-  const frame = (counter ?? 0) % windows.totalFrames;
+  const frame = windowFrame(characterName, state, counter ?? 0, windows.totalFrames);
   const open = windows.windows.filter((w) => frame >= w.start && frame <= w.end);
   const out = (side ? open.filter((w) => hitboxReaches(w, side)) : open).map((w) => w.damage);
   return open.length ? { out, top: Math.max(...windows.windows.map((w) => w.damage)) } : null;
@@ -4735,7 +4735,7 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
   const single = windows.length === 1 ? windows[0] : span;
   const inSingle = (counter) => {
     if (!single) return false;
-    const f = counter % single.totalFrames;
+    const f = windowFrame(characterName, hitWith.actionStateId, counter, single.totalFrames);
     return f >= single.start && f <= single.end;
   };
   let knockedOut = false;
@@ -5400,7 +5400,7 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
   if (frames && process.env.SDS_NO_HELD_PUMMEL_STOOD !== "1") {
     for (const otherIdx of others) {
       const read = heldPummelPhase(frames, frameNumber, victimIndex, otherIdx, characterByIndex);
-      if (read?.phase === "stood" && stoodPummelLanded(frames, frameNumber, victimIndex, otherIdx, read.window)) spent.add(otherIdx);
+      if (read?.phase === "stood" && stoodPummelLanded(frames, frameNumber, victimIndex, otherIdx, read.window, read.name)) spent.add(otherIdx);
     }
   }
   let live = candidates.filter((otherIdx) => !spent.has(otherIdx));
@@ -6992,7 +6992,7 @@ function hitboxOutOneFrameOn(characterName, was, wasBefore) {
   if (!windows.length) return !makesNoHitbox(characterName, was.actionStateId);
   const counter = counterOneFrameOnAtRate(was, wasBefore);
   return windows.some(({ totalFrames, start, end }) => {
-    const frame = totalFrames ? counter % totalFrames : counter;
+    const frame = windowFrame(characterName, was.actionStateId, counter, totalFrames);
     return frame >= start - 0.01 && frame < end + 0.99;
   });
 }
@@ -7346,7 +7346,7 @@ function soleFreezePassesHolder(frame, prev, otherIdx, victimIndex, playerIndice
   if (!info || info.name === "Ice Climbers") return false;
   const w = getPummelHitFrame(info.name);
   if (!w || !w.totalFrames) return false;
-  const loop = hp.actionStateCounter % w.totalFrames;
+  const loop = windowFrame(info.name, PUMMEL_STATE, hp.actionStateCounter, w.totalFrames);
   if (loop >= w.start && loop <= w.end) return false;
   return freshHitlag(hp, hq) && hp.hitlagRemaining === now.hitlagRemaining;
 }
@@ -7654,7 +7654,7 @@ function resolveViaCaughtAndStruck(frames, frameNumber, victimIndex, playerIndic
     if (!n || !((n.hitlagRemaining ?? 0) > 0)) return false;
     if (Math.hypot(n.positionX - now.positionX, n.positionY - now.positionY) > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(FOLLOWER_NAME, n.actionStateId) ?? 0)) return false;
     const windows = getMoveDamageWindows(FOLLOWER_NAME, n.actionStateId);
-    const at = windows ? n.actionStateCounter % windows.totalFrames : null;
+    const at = windows ? windowFrame(FOLLOWER_NAME, n.actionStateId, n.actionStateCounter, windows.totalFrames) : null;
     return isOnHitFrame(FOLLOWER_NAME, n) || !!windows?.windows.some((w) => at >= w.start && at <= w.end);
   });
   if (nanaOut) return null;
@@ -7678,10 +7678,10 @@ function resolveViaCaughtAndStruck(frames, frameNumber, victimIndex, playerIndic
     if (Math.hypot(a.positionX - now.positionX, a.positionY - now.positionY) > Math.max(MOVE_HIT_FRAME_RADIUS, getMoveReach(info.name, state) ?? 0)) return false;
     const windows = getMoveDamageWindows(info.name, state);
     if (!windows?.totalFrames) return false;
-    const at = windowCounter(a) % windows.totalFrames;
+    const at = windowFrame(info.name, state, windowCounter(a), windows.totalFrames);
     // Each hitbox's damage in the windows out on the counter: a window's own where the script changes it.
     const outOn = (box) =>
-      (box.windows ?? []).filter((w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1)).map((w) => (typeof w.damage === "number" ? w.damage : box.damage)).filter((d) => typeof d === "number");
+      (box.windows ?? []).filter((w) => at >= w.start && at <= (w.end ?? openWindowEnd(info.name, state, windows.totalFrames))).map((w) => (typeof w.damage === "number" ? w.damage : box.damage)).filter((d) => typeof d === "number");
     const factors = [
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, i, moveId),
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, i, moveId, { beforeOwnAttack: true, stateFrame: frameNumber }),
@@ -8008,7 +8008,7 @@ function pummelThatLanded(frames, frameNumber, victimIndex, others, characterByI
     const info = infoFor(characterByIndex?.get(otherIdx));
     const hitFrame = info && getPummelHitFrame(info.name);
     if (!hitFrame) return false;
-    const loopFrame = other.actionStateCounter % hitFrame.totalFrames;
+    const loopFrame = windowFrame(info.name, PUMMEL_STATE, other.actionStateCounter, hitFrame.totalFrames);
     return loopFrame >= hitFrame.start && loopFrame <= hitFrame.end && connectedThisFrame(frames, frameNumber, otherIdx) === true;
   });
   if (pummelers.length !== 1) return null;
@@ -8101,10 +8101,10 @@ function heldPummelPhase(frames, frameNumber, victimIndex, holderIdx, characterB
   if (info.name === "Ice Climbers" && frames[frameNumber]?.followers?.[holderIdx]?.post) return null;
   const w = getPummelHitFrame(info.name);
   if (!w || !w.totalFrames) return null;
-  const loop = h1.actionStateCounter % w.totalFrames;
+  const loop = windowFrame(info.name, PUMMEL_STATE, h1.actionStateCounter, w.totalFrames);
   if (loop < w.start || loop > w.end) return null;
-  if (h0.actionStateId === PUMMEL_STATE && h0.actionStateCounter === h1.actionStateCounter) return { phase: "stood", window: w };
-  return { phase: Math.floor(loop) > w.start ? "past" : "arrived", window: w };
+  if (h0.actionStateId === PUMMEL_STATE && h0.actionStateCounter === h1.actionStateCounter) return { phase: "stood", window: w, name: info.name };
+  return { phase: Math.floor(loop) > w.start ? "past" : "arrived", window: w, name: info.name };
 }
 
 // Measured and deleted: held-pummel-after-arrival (6 Nov 2026), the synthesis's G_AP second clause, a holder past the window's
@@ -8136,12 +8136,12 @@ function heldPummelPhase(frames, frameNumber, victimIndex, holderIdx, characterB
 // at the arrival with the victim unhurt. A cost not guarded (the review's, 6 Nov 2026, .cache/debug/build/results/
 // reviews.txt): the test reads the victim hurt, not hurt by the pummel, so where another fighter's hit lands on the
 // arrival while the pummel makes contact without damage (walk 1528's shape), the holder is still spent. Not seen.
-function stoodPummelLanded(frames, frameNumber, victimIndex, holderIdx, w) {
+function stoodPummelLanded(frames, frameNumber, victimIndex, holderIdx, w, name = null) {
   const P = (t, i) => frames?.[t]?.players[i]?.post;
   for (let t = frameNumber - 1; t > frameNumber - 2 * w.totalFrames; t--) {
     const a = P(t, holderIdx), b = P(t - 1, holderIdx);
     if (!a || !b || a.actionStateId !== PUMMEL_STATE) return false;
-    const loop = a.actionStateCounter % w.totalFrames;
+    const loop = windowFrame(name, PUMMEL_STATE, a.actionStateCounter, w.totalFrames);
     if (loop < w.start || loop > w.end) return false;
     if (b.actionStateId === PUMMEL_STATE && b.actionStateCounter === a.actionStateCounter) continue;
     const va = P(t, victimIndex), vb = P(t - 1, victimIndex);
@@ -10164,7 +10164,7 @@ function tradeReach(frames, frameNumber, victimIndex, playerIndices, characterBy
   const victimName = infoFor(characterByIndex?.get(victimIndex))?.name;
   if (!before || !victimName) return 0;
   const windows = getMoveDamageWindows(victimName, before.actionStateId);
-  const at = windows ? counterOneFrameOn(before) % windows.totalFrames : null;
+  const at = windows ? windowFrame(victimName, before.actionStateId, counterOneFrameOn(before), windows.totalFrames) : null;
   if (!windows || !windows.windows.some((w) => at >= w.start && at <= w.end)) return 0;
   if (frames[frameNumber].followers?.[victimIndex] || frames[frameNumber - 1].followers?.[victimIndex]) return 0;
   const reach = getMoveReach(victimName, before.actionStateId) ?? 0;
@@ -12684,8 +12684,8 @@ function launchFits(frame, prevFrame, victimIndex, candidateIdx, characterByInde
   if (clanked) {
     const windows = getMoveDamageWindows(info.name, state);
     if (windows?.totalFrames) {
-      const at = counterOneFrameOn(was) % windows.totalFrames;
-      every = every.filter((box) => (box.windows ?? []).some((w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1)));
+      const at = windowFrame(info.name, state, counterOneFrameOn(was), windows.totalFrames);
+      every = every.filter((box) => (box.windows ?? []).some((w) => at >= w.start && at <= (w.end ?? openWindowEnd(info.name, state, windows.totalFrames))));
       if (!every.length) return null;
     }
   }
@@ -13004,11 +13004,14 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
 // same-move change whose hitboxes were cleared is read as carried; a window out after it is the lookups', which the
 // script would have had to make again, and a re-made window crosses its start after the change, where the walk stops
 // first.*
-function windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, window, totalFrames, characterName = null) {
+// characterName turns the making-time carry on; foldName, the name the counter is folded by (windowFrame, last-frame),
+// is characterName's unless given apart: climberMadeFactors folds by its name and walks as it did, stopping at a change
+// (the commit review of last-frame, wf_465f0074-4be).
+function windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, window, totalFrames, characterName = null, foldName = characterName) {
   const post = (t) => frames[t]?.[group]?.[idx]?.post;
   const at = post(stateFrame);
   if (!at || at.actionStateId !== state || !(totalFrames > 0)) return null;
-  const mod = (c) => (c ?? 0) % totalFrames;
+  const mod = (c) => windowFrame(foldName, state, c ?? 0, totalFrames);
   if (stateFrame < frameNumber && mod(windowCounter(at)) < window.start && mod(counter) >= window.start) return frameNumber;
   const carry = makingTime() && characterName != null;
   let st = state;
@@ -13032,9 +13035,9 @@ export function climberMadeFactors(staleMoves, frames, frameNumber, stateFrame, 
   if (process.env.SDS_NO_CLIMBER_MADE === "1" || !(characterName === "Ice Climbers" || group === "followers") || !staleMoves?.madeFactor) return [];
   const windows = damageWindowsMadeFor(frames, stateFrame, idx, characterName, state, group) ?? getMoveDamageWindows(characterName, state);
   if (!windows?.totalFrames) return [];
-  const c = (counter ?? 0) % windows.totalFrames;
+  const c = windowFrame(characterName, state, counter ?? 0, windows.totalFrames);
   const out = windows.windows.filter((w) => c >= w.start && c <= w.end && (!side || hitboxReaches(w, side)));
-  const made = new Set(out.map((w) => windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, w, windows.totalFrames)).filter((t) => t != null && t < frameNumber));
+  const made = new Set(out.map((w) => windowMadeOn(frames, frameNumber, stateFrame, idx, group, state, counter, w, windows.totalFrames, null, characterName)).filter((t) => t != null && t < frameNumber));
   const factors = [];
   for (const t of made) {
     const f = staleMoves.madeFactor(frames, t, frameNumber, playerIndices, characterByIndex, idx, moveId, { group });
@@ -13174,8 +13177,8 @@ function diveSlotFactor(frames, frameNumber, stateFrame, idx, playerIndices, cha
 }
 // A hitbox's windows out on the counter, each with its making-time factor; `old` for one the walk cannot say.
 function boxMadePairs(box, old, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, totalFrames, playerIndices, characterByIndex, moveId, windows = null) {
-  const at = (counter ?? 0) % totalFrames;
-  const out = windows ?? (box.windows ?? []).filter((w) => at >= w.start && at <= (w.end ?? totalFrames - 1));
+  const at = windowFrame(characterName, state, counter ?? 0, totalFrames);
+  const out = windows ?? (box.windows ?? []).filter((w) => at >= w.start && at <= (w.end ?? openWindowEnd(characterName, state, totalFrames)));
   if (animRewritten(characterName, state)) return out.map((w) => ({ damage: typeof w.damage === "number" ? w.damage : box.damage, factors: old }));
   return out.map((w) => {
     const f = windowMadeFactor(staleMoves, frames, frameNumber, stateFrame, idx, group, characterName, state, counter, w, totalFrames, playerIndices, characterByIndex, moveId);
@@ -13198,7 +13201,7 @@ export function madeFigures(sm, frames, frameNumber, stateFrame, idx, group, cha
   if (animRewritten(characterName, state)) return damages.map((d) => ({ damage: d, factors: old }));
   const windows = made ?? getMoveDamageWindows(characterName, state);
   const total = windows?.totalFrames;
-  const c = total ? (counter ?? 0) % total : null;
+  const c = total ? windowFrame(characterName, state, counter ?? 0, total) : null;
   const open = total ? windows.windows.filter((w) => c >= w.start && c <= w.end && (!side || hitboxReaches(w, side))) : [];
   const release = getThrowReleaseDamage(characterName, state);
   const slot = release != null ? throwSlotFactor(sm, frames, frameNumber, stateFrame, idx, group, characterName, state, playerIndices, characterByIndex, moveId) : null;
@@ -14694,11 +14697,11 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
       if (state !== FALCON_DIVE_HOLD_STATE) continue;
       const diveWindows = getMoveDamageWindows(info.name, FALCON_DIVE_HOLD_STATE);
       if (!diveWindows?.totalFrames) continue;
-      const at = (fromBefore ? counterOneFrameOn(was) : now.actionStateCounter) % diveWindows.totalFrames;
-      if (!diveWindows.windows.some((w) => at >= w.start && at <= (w.end ?? diveWindows.totalFrames - 1))) continue;
+      const at = windowFrame(info.name, FALCON_DIVE_HOLD_STATE, fromBefore ? counterOneFrameOn(was) : now.actionStateCounter, diveWindows.totalFrames);
+      if (!diveWindows.windows.some((w) => at >= w.start && at <= (w.end ?? openWindowEnd(info.name, FALCON_DIVE_HOLD_STATE, diveWindows.totalFrames)))) continue;
     } else if (heldBy != null && j === heldBy) {
       const hitFrame = getPummelHitFrame(info.name);
-      const loopFrame = hitFrame ? now.actionStateCounter % hitFrame.totalFrames : -1;
+      const loopFrame = hitFrame ? windowFrame(info.name, PUMMEL_STATE, now.actionStateCounter, hitFrame.totalFrames) : -1;
       if (now.actionStateId !== PUMMEL_STATE || !hitFrame || loopFrame < hitFrame.start || loopFrame > hitFrame.end) continue;
     }
     let boxes = (readerHitboxes(frames, stateFrame, j, info.name, state) ?? []).filter((box) => typeof box.damage === "number" && box.damage > 0);
@@ -14722,8 +14725,8 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
       const windows = getMoveDamageWindows(info.name, state);
       splitTotal = windows?.totalFrames ?? null;
       if (windows?.totalFrames) {
-        const at = (fromBefore ? counterOneFrameOn(was) : windowCounter(now)) % windows.totalFrames;
-        const isOut = (w) => at >= w.start && at <= (w.end ?? windows.totalFrames - 1);
+        const at = windowFrame(info.name, state, fromBefore ? counterOneFrameOn(was) : windowCounter(now), windows.totalFrames);
+        const isOut = (w) => at >= w.start && at <= (w.end ?? openWindowEnd(info.name, state, windows.totalFrames));
         const out = boxes.filter((box) => (box.windows ?? []).some(isOut));
         if (out.length) boxes = out;
         windowsOut = (box) => (box.windows ?? []).filter(isOut);
@@ -15602,7 +15605,7 @@ const lingeringSlot = () => process.env.SDS_NO_LINGERING_SLOT !== "1";
 function ownWindowNear(characterName, state, counter, made = null) {
   const windows = made ?? getMoveDamageWindows(characterName, state);
   if (!windows?.totalFrames) return false;
-  const at = (counter ?? 0) % windows.totalFrames;
+  const at = windowFrame(characterName, state, counter ?? 0, windows.totalFrames);
   return windows.windows.some((w) => at >= w.start - 1 && at <= w.end + 1);
 }
 // The frame on which the state a fighter is in on frameNumber began, as src/lingeringHitbox.mjs tells a change: walked
@@ -15868,7 +15871,7 @@ function resolveViaHeldLanding(frames, frameNumber, victimIndex, playerIndices, 
     const info = infoFor(characterByIndex.get(holders[0]));
     const hitFrame = info && getPummelHitFrame(info.name);
     if (!hitFrame) return null;
-    const loopFrame = holder.actionStateCounter % hitFrame.totalFrames;
+    const loopFrame = windowFrame(info.name, PUMMEL_STATE, holder.actionStateCounter, hitFrame.totalFrames);
     if (loopFrame >= hitFrame.start && loopFrame <= hitFrame.end) return null;
   }
   // The held fighter the only one hurt on the frame, Nana among the rest.

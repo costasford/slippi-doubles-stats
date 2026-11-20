@@ -142,7 +142,7 @@ import { hitDamage } from "./magnifyingGlass.mjs";
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
 import { windowCounter } from "./scriptClock.mjs";
-import { getMoveHitFrameWindows, getMoveWindowsTotal, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
+import { windowFrame, getMoveHitFrameWindows, getMoveWindowsTotal, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -2903,7 +2903,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       const step = aww?.actionStateId === aw.actionStateId && aw.actionStateCounter > aww.actionStateCounter ? aw.actionStateCounter - aww.actionStateCounter : 1;
       const counter = hurt ? aw.actionStateCounter + ((aw.hitlagRemaining ?? 0) >= 2 ? 0 : step) : an.actionStateCounter;
       const total = getMoveWindowsTotal(row.name, state);
-      const at = total ? counter % total : counter;
+      const at = windowFrame(row.name, state, counter, total);
       if (!boxes.some((h) => (h.windows ?? []).some((w) => at >= w.start - 0.01 && at < w.end + 0.99))) continue;
       let shows = callShows(an, aw, row.moveId, "zero-damage-landing");
       if (!shows) {
@@ -3011,7 +3011,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         const step = before?.actionStateId === post.actionStateId && post.actionStateCounter > before.actionStateCounter ? post.actionStateCounter - before.actionStateCounter : 1;
         const counter = (windowCounter(post) ?? 0) + (oneOn ? step : 0);
         return (getMoveHitFrameWindows(name, post.actionStateId) ?? []).some(({ totalFrames, start, end }) => {
-          const f = totalFrames ? counter % totalFrames : counter;
+          const f = windowFrame(name, post.actionStateId, counter, totalFrames);
           return f >= start - 0.01 && f < end + 0.99;
         });
       };
@@ -3044,7 +3044,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const name = game.sims.get(`players${a}`)?.byFrame.get(before ? j - 1 : j)?.name;
           const windows = name ? getMoveHitFrameWindows(name, state) : [];
           const out = windows.some(({ totalFrames, start, end }) => {
-            const f = totalFrames ? counter % totalFrames : counter;
+            const f = windowFrame(name, state, counter, totalFrames);
             return f >= start - 0.01 && f < end + 0.99;
           });
           if (!out) return false;
@@ -3628,7 +3628,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             let out;
             if (inRange(was.actionStateId, CATCH_HOLD) && inRange(before.actionStateId, CAPTURED[0])) {
               const window = now.actionStateId === PUMMEL_STATE ? getPummelHitFrame(name) : null;
-              const loop = window?.totalFrames ? (now.actionStateCounter ?? 0) % window.totalFrames : null;
+              const loop = window?.totalFrames ? windowFrame(name, PUMMEL_STATE, now.actionStateCounter ?? 0, window.totalFrames) : null;
               out = now.actionStateId === PUMMEL_STATE && (loop === null || (loop >= window.start && loop <= window.end));
             } else if (throws && inRange(was.actionStateId, THROWING) && now.actionStateId === was.actionStateId && THROWN.includes(before.actionStateId) && THROWN.includes(post.actionStateId)) {
               const windows = name ? getMoveHitFrameWindows(name, now.actionStateId) : null;
@@ -3728,7 +3728,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               if (charge && !smashRange()) return true;
               const windows = getMoveDamageWindows(row.name, state);
               if (!windows) continue;
-              const at = counter % windows.totalFrames;
+              const at = windowFrame(row.name, state, counter, windows.totalFrames);
               for (const w of windows.windows) {
                 if (at < w.start || at > w.end) continue;
                 const low = Math.fround(w.damage * factor);
@@ -4902,7 +4902,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           let out = false;
           if (now.actionStateId === PUMMEL_STATE) {
             const window = getPummelHitFrame(name);
-            const loop = window?.totalFrames ? (now.actionStateCounter ?? 0) % window.totalFrames : null;
+            const loop = window?.totalFrames ? windowFrame(name, PUMMEL_STATE, now.actionStateCounter ?? 0, window.totalFrames) : null;
             out = loop === null || (loop >= window.start && loop <= window.end);
           } else if (inRange(now.actionStateId, THROWING)) {
             const windows = getMoveHitFrameWindows(name, now.actionStateId);
@@ -5008,7 +5008,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (at.name === "Donkey Kong" && GIANT_PUNCH_STATES.includes(now.actionStateId)) return null;
           const windows = getMoveDamageWindows(at.name, now.actionStateId);
           if (!windows?.totalFrames) return null;
-          const counter = (windowCounter(now) ?? 0) % windows.totalFrames;
+          const counter = windowFrame(at.name, now.actionStateId, windowCounter(now) ?? 0, windows.totalFrames);
           const out = windows.windows.filter((w) => counter >= w.start && counter <= w.end).map((w) => w.damage);
           if (!out.length) return null;
           const table = game.tables.get(a);

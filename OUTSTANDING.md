@@ -645,6 +645,13 @@
 > untouched; the readers that take a state's length keep the windows' total
 > (`getMoveWindowsTotal`) and the thrown-collision rule's hitbox test asks `makesNoHitbox`, its record check's
 > finding: no answer moved on any set, before the fix or after.*
+>
+> *And the fold since (20 Nov 2026; 7a, "A window read on its animation's last frame — built"): a counter read against
+> its animation's own length L and loop bit off the disc (`src/data/animation-lengths.json`, by
+> `scripts/read-animation-lengths.mjs`) through `windowFrame` and `openWindowEnd`, every reader in `src/` routed through
+> them, behind `SDS_NO_LAST_FRAME=1`; a window its script never closes runs to L, not L - 1 (a Bowser's 362 lands at its
+> L), where its old end already reached it. 29 hits moved, every one right to right; over their 28 games no KO or entry
+> moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -26580,6 +26587,7 @@ built", above) ran every state's subaction script and found 49 states whose wind
   readers given what the census supports at L. "Leave Falcon's and Ganondorf's 356 at counter 0 and Peach's 370 as they
   are."
   *((b) built since, 20 Nov 2026: "The lookups' windows against their sources — built", below.)*
+  *((a) built since, 20 Nov 2026: "A window read on its animation's last frame — built", below.)*
 
 **The lookups' windows against their sources — built** (20 Nov 2026, the coverage session; the merge session's word on
 the 49 first-loop disagreements, item (b): "the source fixes ... Do not edit src/data/framedata.json ... Put the dropped
@@ -26591,14 +26599,15 @@ hitbox of the state's own, and one a frame early.
   348 -- given no window by `getMoveHitFrameWindows`, each entry with its script, its code and its frames at the
   vendored windows over the 5,651 games, none landed; their damage ranges left as they stand, not read. The drop means
   no hitbox and nothing else: the readers that take the first window's totalFrames as a state's length read it through
-  `getMoveWindowsTotal`, the windows' own total as before, and the one reader that took no windows as a hitbox it
-  cannot place asks `makesNoHitbox` (the readers, below). And `LIBMELEE_TIMING_FIRST`, a Pichu's fast edge attack (257)
-  taking libmelee's 22-24 over SSBWiki's 21-24, the disc's script (PlPc.dat subaction 222) making its 8s at 22 and
-  clearing them at 25, as a Pikachu's; the supplement's comment that chose the wiki is marked, and
+  `getMoveWindowsTotal`, the windows' own total as before, and the one reader that took no windows as a hitbox it cannot
+  place asks `makesNoHitbox` (the readers, below). And `LIBMELEE_TIMING_FIRST`, a Pichu's fast edge attack (257) taking
+  libmelee's 22-24 over SSBWiki's 21-24, the disc's script (PlPc.dat subaction 222) making its 8s at 22 and clearing
+  them at 25, as a Pikachu's; the supplement's comment that chose the wiki is marked, and
   `src/data/framedata-libmelee.json`'s source line ("Used only where SSBWiki has no page for the move"), no longer true
-  of this one move, is left as extracted, said so beside the override. `src/data/framedata.json`, the slippi-js copy,
-  is untouched. A Donkey Kong's 382, its hand-set totalFrames, is (a)'s, the fold's, not changed here; a Captain
-  Falcon's and a Ganondorf's 356 and a Peach's 370 are left as they are, at the merge session's word.
+  of this one move, is left as extracted, said so beside the override. `src/data/framedata.json`, the slippi-js copy, is
+  untouched. A Donkey Kong's 382, its hand-set totalFrames, is (a)'s, the fold's, not changed here *(read past since by
+  the fold, (a), below)*; a Captain Falcon's and a Ganondorf's 356 and a Peach's 370 are left as they are, at the merge
+  session's word.
 - *The Counter's catch, checked before the build* (the merge session's condition: "grep every reader"): `SHIELD_CATCHES`
   and `caughtOnSpecialShield` (`src/staleMoves.mjs`) read a Marth's and a Roy's 369/371 into 370/372 by their states
   alone, no window; no other reader of 371 asks its windows but through `getMoveHitFrameWindows`, which every window
@@ -26644,6 +26653,153 @@ hitbox of the state's own, and one a frame early.
   list and open list the same (`net-*.txt`), and the stale probe's three runs the first net's byte for byte
   (`p-net-*.txt` against `p-fix-*.txt`). The fix moved no answer either: what it repairs is latent on every set.
 - *Gates* (on the worktree as committed, `.cache/debug/srcfix/fix/gates.txt`): `npm test` 12 of 12;
+  `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
+  (`web-build.log`, `web-check.log`).
+
+**A window read on its animation's last frame — built** (20 Nov 2026, the coverage session; the merge session's word on
+the 49 first-loop disagreements, item (a), after (b): "L from the disc by a committed script into a data file that names
+its source, not totalFrames + 1 ... One helper for the fold, and every reader routed through it ... The open end to L-1
+ships in the same switch as the modulus"). The read ("The 49 first-loop window disagreements, read", above) found that a
+lookup's totalFrames is the last counter a state shows, L - 1, not the period, so `counter % totalFrames` folded the
+animation's last frame, a frame the game hit-checks, onto 0.
+- *Built* (`src/framedata.mjs`, the comment "last-frame"; `SDS_NO_LAST_FRAME=1` turns it off): `windowFrame`, where a
+  counter falls in a state's windows, and `openWindowEnd`, where a window its script never closes ends. L and the loop
+  bit are off the disc, by `scripts/read-animation-lengths.mjs` into `src/data/animation-lengths.json`, whose source
+  line and the script's header name what is read: the figatree's frames (FigaTree +8) and the animation entry's flags
+  (+0x10, `x10_animCurrFlags`), whose 0x40000000 is the loop bit `Fighter_ChangeMotionState` copies into the fighter's
+  x594 (`fp->x594.x594_s32 = ...x10_animCurrFlags`, `x594_b1_loop`, which `ftAnim_8006EBE8` turns into AOBJ_LOOP;
+  doldecomp/melee 2f8eab8). 7,648 states over 27 fighters, 1,275 of them looping; the file is the script's output,
+  regenerated and compared (`.cache/debug/srcfix/l28/regen.json`). A looping state's counter is read by L; a non-looping
+  one's as it stands up to L, and above L as L. A non-looping animation is not clamped: it stops at the first step that
+  reaches or passes L (`HSD_AObjInterpretAnim` adds the rate and stops the object, setting no frame;
+  sysdolphin/baselib/aobj.c at 2f8eab8, the commit review's reading), so its counter stands at L itself only for a state
+  stepping whole frames from a whole start, as every case met does: L shows only where an animation stopped while its
+  state goes on, and nothing above L was seen in a state with windows over 117 native-record games
+  (`.cache/debug/lastframe/wf/totalframes/counter-range.txt`). A counter above L, from a fractional start or rate, is
+  read as L. A state with no length read, and a state whose counter the script's own clock replaces (a Mr. Game &
+  Watch's 343, a Mewtwo's 48), keep the old fold. A state entered with another fighter's GObj plays that fighter's
+  animation and flags (`Fighter_ChangeMotionState`'s fourth argument; the Thrown states, `ftCo_Thrown.c`), so its entry
+  in the table is not what runs; no state so entered has windows (the commit review).
+- *The open end to L, not L - 1* (a departure from the merge session's word, made by the build's code review,
+  wf_de886cac-4f4, each finding put to a skeptic, and accepted by the merge session: "A measured landing at counter L on
+  Bowser's 362 outranks my 'L-1'"): a non-looping state's counter at L is not a frame its hitboxes stand over unchanged,
+  as the first build had it, reading L as L - 1. A Bowser's 362 makes its 21 on script frame 32, its L, and lands it at
+  counter 32 (3 landings over 13 Bowser games, walks 823 f4451, 902 f10017 and 1022 f9283, each 21.00;
+  `MEASURED_STATES`' own 4 hits, all at 32), and a Sheik's 349 and 352 stand at 25 with their chain's box still out. So
+  L reads as L, and an open window runs to L -- but only where its old end, totalFrames - 1, already reached the
+  window's start: as first built the open end also made windows where there had been none, on a Pikachu's 353, 354, 356
+  and 357 and a Yoshi's 366 and 368, and put the disc's [13,13] and [19,19] over `MEASURED_STATES`' measured [13,14] and
+  [19,20] (the review's second finding). As built, no state gains or loses a window and totalFrames is as it was on all
+  1,092 states with windows; 26 open windows run on, a Sheik's 349 and 352 to 25, a Link's 65 to 40, a Fox's and a
+  Falco's 355 and 356 to 30, and the rest by a frame or two (`.cache/debug/srcfix/totals-check.mjs`,
+  `totals-check.txt`). The review's third finding, `windowMadeOn` folding a carried walk's counters by the state it
+  started in, was refuted by its skeptic as latent (no such walk met over 54 games) and older than this change; it is
+  left as it was.
+- *The 28 states whose totalFrames is not L - 1* (the merge session's condition; `.cache/debug/srcfix/l28/`, `dump.mjs`
+  and `compare.mjs`, every counter 0 to L read off and on, `l28.txt`; 82 states differ counting the measured
+  supplement's no-loop 1e6, and none of those 54 reads differently at a counter the game shows). Eleven below L - 1: a
+  Donkey Kong's 382, its hand-set 81 on an 85-frame animation (`SPECIAL_WINDOW_CORRECTIONS`, left as it is), no longer
+  wraps its counters 83 and 84 into its [2,5] (85 is never shown: 84 at most over 25 Donkey Kong games, the commit
+  review's `.cache/debug/srcfix/review2/loops2.mjs`; the read's 614 frames there, no landing); a Mr. Game & Watch's 72
+  and 74, a Kirby's 71 and 74, a Mario's 74, a Mewtwo's 70 and a Pichu's 74, each a window at 0 that the short total
+  wrapped a later counter onto, no longer read out there (a Mr. Game & Watch's 72 at 18, a Kirby's 71 at 20-22, and so
+  on); an Ice Climbers' 345 (78, L 90) no longer out at 90, where a stopped animation would stand -- never seen: 89 at
+  most over 25 Ice Climbers games (the same probe), so l28's counters 0 to L are read off the tables, not all seen; and
+  a Falco's 355 and 356 (22, L 30), read out 0 to 30 as before, by the open end now and not by the fold. Seven at L: a
+  Fox's 355 and 356, a Mr. Game & Watch's 56, a Mario's 187 and 195 and a Peach's 370 read as they did (her 370 loops,
+  by its L of 100, its [1,100] as it stands, at the merge session's word); a Pikachu's 72 no longer out at 30, folded to
+  0 before. Ten above L: a Captain Falcon's and a Ganondorf's 359, a Bowser's and a Pikachu's 74, read the same at every
+  counter to L; a Mr. Game & Watch's 343, the same, the script clock's, the fold by totalFrames kept; his common 48 (62,
+  L 12, looping), on no script clock, read by its L now, the same at every counter to L and its windows past 11 never
+  out -- a state he was not seen in over 22 Mr. Game & Watch games, his rapid jab his own 343 (the commit review); a
+  Mewtwo's 342, 343, 347 and 348 (77, L 8, looping), the same at every counter the game shows -- the Shadow Ball's
+  charge loops, whose own clock the script-clock census found and nothing has built. And beside the 28, a Peach's 369
+  (15, L 16, its total L - 1) reads out at 15 now, its [10,15], where the fold read 0.
+- *The readers, every one routed through the two helpers* (the merge session's condition): in `src/resolveAttacker.mjs`
+  23 folds through `windowFrame` and 6 open ends through `openWindowEnd` -- `isOnHitFrame`,
+  `disambiguateByPummelHitFrame`, `damagesOutOn`, `ownWindowNear`, `swingAlreadyHitVictim`, `strikerHits`,
+  `heldPummelPhase`, `stoodPummelLanded`, `pummelThatLanded`, `hitboxOutOneFrameOn`, `soleFreezePassesHolder`,
+  `resolveViaCaughtAndStruck`, `resolveViaHeldLanding`, `resolveViaTwoSourceSplit`, `launchFits`, `tradeReach`,
+  `windowMadeOn`, `boxMadePairs`, `madeFigures` and `climberMadeFactors` (and `resolveViaMoveHitFrame`, which holds no
+  fold, passing `stoodPummelLanded` the holder's name). `windowMadeOn`'s name gates its making-time carry, which
+  `climberMadeFactors` did not pass at HEAD, its walk stopping at every change; the fold takes a name of its own,
+  `foldName`, so that it walks as it did (the commit review's finding, below); in `src/staleMoves.mjs` 7, in
+  `createStaleMoves` -- the 0-damage landings' fold (at `getMoveWindowsTotal`'s total, window-sources), `boxOutAt`,
+  `twoHitBeside`, `sharedFreezeIn`'s pummel test, `meleeFigureFits`, `heldShares`' pummel test and `noRoomFor`; and in
+  `src/framedata.mjs` `discWindows` and `getMoveDamageWindows`' open end. No other fold of a counter is left in `src/`
+  but `windowFrame`'s own fallback (a grep for `%` against every length's name). The copies in this commit: the
+  harness's `onAHitFrame` (`scripts/validate-instance-truth.mjs`), the labelled-error probe's `isOnHitFrame`
+  (`scripts/probe-labelled-errors.mjs`), the stale probe's two (`scripts/probe-stale-misses.mjs`), and `windowOf` in
+  `scripts/probe-swing-rehits.mjs`, a copy of `swingAlreadyHitVictim`'s reading whose output built
+  `src/data/spent-span-moves.json`, which `isOneHitListMove` reads (the commit review's finding). Run over its own
+  ranges, replays 601-1000 and 1001-1400, with the switch set and unset, `scripts/build-spent-span.mjs --dry` gives the
+  same table both ways (`.cache/debug/srcfix/spent/`, `run.sh`, `build-{off,on}.txt`): the probe's moves differ only in
+  clean hits on the last frames the net found -- a Link's 65, 29 to 30, a Peach's 369, 8 to 10, a Sheik's 349 and 352
+  new at 1 to 6 -- and in the open windows run on (`diff-moves.txt`), none reaching the build's 20 clean hits and two
+  windows in one span. So the file would not change by this fold. It does not rebuild as committed, though, whichever
+  fold: the build gives 19 moves where the file holds 76, its windows since read as one where they were listed back to
+  back when it was built (16 Sep 2026, 6d9b5af; a Fox's 50 one window, [4,17], now), which `swingAlreadyHitVictim` reads
+  as a single hitbox anyway (the cause read so, off the windows; its effect on answers not measured) -- older than this
+  change, not rebuilt here, at the merge session's word, and taken as its own item next. Left on the old fold,
+  diagnostic scripts no rule or harness reads and no data file is built from: `audit-held-labels`, `audit-hit-windows`,
+  `census-residue`, `check-exchange-mechanisms`, `check-getup-ledge-timing`, `compare-hit-windows`, `probe-held-hits`,
+  `probe-held-mechanisms`, `probe-release-hit`, `probe-transfer-frames` and `probe-window-damage` (its fold by offsets,
+  negative ones among them). The length readers -- `renewsOnRestart`, `renewsAcross`, `renewsOnWrap`,
+  `getMoveAnimationLength`, the script clock's totals -- read totalFrames as the last counter and are unchanged.
+- *Nana at Popo's lengths* (the merge session's condition): her animation entries carry no figatree (their size 0) but
+  for her own 359-366, so the table has 8 states for her and she is read at the Ice Climbers' lengths, 279 states.
+  Checked against her own posts over 39 Ice Climbers games (the first 30 of each set's index with an Ice Climbers player
+  that load; `.cache/debug/srcfix/nana-lengths.mjs`, `nana-lengths.txt`): of her 15,393 runs in a non-looping state,
+  2,961 ended at Popo's L - 1, 11,967 before it and 462 stood at L in a stopped animation, as his own do (25,403 runs:
+  3,165, 21,671 and 563); 3 ended above L, all in 240, ThrownB, as 4 of his do -- a thrown fighter's state, no window.
+- *Netted, as built* (`.cache/debug/srcfix/anet/`, `run.sh`: the scratch tree `atree`, a16fc79 with window-sources as
+  first built and jolt-contact as netted, the switch set and unset): every hit that moved went right to right -- 3 of
+  53,157 on the second set, 7 of 208,513 on the main set, 19 of 668,310 against the sidecars, 19 of 652,708 of the older
+  replays against `lastHitBy`, 0 of 19,639 off their gate, each move timing to exact damage but one, exact damage to the
+  throw rule on a sidecar game and its older copy (`diff-*.txt`); every total, error list and open list the same
+  (`net-*.txt` for the main set, the second set and the sidecars; for the older replays their precision summaries,
+  `.cache/lf-{off,on}-old/precision-*.txt`, every wrong figure 0 both ways and only the 19 moves between methods). The
+  29 hits, read one by one (`.cache/debug/srcfix/l28/moved.mjs`, `moved-states.txt`): a Peach's 369 landing at 15, 7; a
+  Link's 65 at 39, its open window run on, 9, one read a step on from 38; a Pikachu's 357 and a Yoshi's 368, stood at
+  their L as their hitbox landed and read a step on, at L where the fold read L + 1 outside `MEASURED_STATES`' window, 8
+  and 3; and a Fox at counter 3 of his shine's start on the frame before (360 and 365, walks 2489 f4321 and 5159 f1766),
+  no longer read out there, so that the rule answering had no second candidate -- the read's shine.
+- *Rebased* (`.cache/debug/srcfix/lfr/`, `run.sh`: the worktree on a99ade5, window-sources and its fix and
+  jolt-contact's two guards in, `atree`'s changes merged in three ways onto it, the base `atree`'s own,
+  `.cache/debug/srcfix/tree/`, the three conflicts -- two import lines and the 0-damage fold -- taken as both sides'):
+  against the tree before (`fix/`'s arms, a99ade5's src) the same 29 hits and only they, right to right, 3, 7, 19, 19
+  and 0 (`diff-before-*.txt`), every total, error list and open list the same (`net-*.txt`, and the older replays'
+  precision summaries in `.cache/lfr-on-old/`); against `atree`'s arms 0 changed on every set (`diff-netted-*.txt`); and
+  with the switch set, the second set the tree before's, 0 of 53,157 (`diff-off-identity-new.txt`). With the commit
+  review's fixes (`foldName`, the comments, the data note), the second set switch-on over the tree as committed against
+  the rebased net's arm, at the merge session's word (`.cache/debug/srcfix/final/`, `run.sh`): 0 of 53,157 changed
+  (`diff-new.txt`); the fix asked by no resolver path with making-time on, its default.
+- *The stale probe* (`scripts/probe-stale-misses.mjs --list`, its three runs: the main set's native-record games, walks
+  5356-5361, the second set): in `atree` identical with the switch set and unset but for process ids
+  (`.cache/debug/srcfix/anet/probe-{off,on}-*.txt`), every hit it grades graded the same, so the table moved in no game
+  the probe reads and no game was added to the census below; on the rebased tree identical to HEAD's (`fix/p-fix-*`) and
+  to `atree`'s on all three (`lfr/probe-on-*`); and on the tree as committed identical to both again
+  (`final/p-final-*.txt`), the `foldName` fix moving nothing the probe reads.
+- *The KOs and the entries* (the merge session's condition: "The page reads these lookups too", and its addition, the
+  two-tree check whether or not the table moves, since `landingLaunchCandidates` asks the window readers directly;
+  `.cache/debug/srcfix/census/`, `run.sh`, `.cache/debug/labels/census2.mjs` with `TREE_A` the tree before, a99ade5's
+  src, and `TREE_B` this one, over the games holding the 29 moved hits): over those 28 games -- 7 native-record ones, 19
+  older ones with a sidecar, 2 of the second set -- 0 of 9,460 punish and combo move entries and 0 of 374 KOs differ in
+  move id, label, killer or the kill's hit frame (`native.jsonl`, `sidecar.jsonl`, `new.jsonl`, `ko-tally.txt`); no
+  graft failed. Measured over those games, not over the collection.
+- *Reviewed* (the build's code review, wf_de886cac-4f4, above; and the commit's review, wf_465f0074-4be, four readers --
+  the code, the three-way merge, the data's provenance, the record -- each finding put to two skeptics;
+  `.cache/debug/srcfix/review2-result.txt`, scratch in `review2/`): the merge reader found nothing lost; the code
+  reader's equivalence check, the switch set, 168,280 lookups and 14,247,602 folds against HEAD's, none differing
+  (`review2/eq.mjs`). Eleven findings, nine standing, one refuted by both skeptics (the 117 games' source, which is
+  `counter-range.txt`, now cited), one split and taken: `climberMadeFactors` passing its name to `windowMadeOn` turned
+  on its making-time carry outside the switch -- latent in the resolver, which asks it only with making-time off,
+  reached by the stale probe's fallback -- fixed by `foldName`. The others, taken: `scripts/probe-swing-rehits.mjs`
+  (above); the stop at the first step reaching L, not a clamp; the Thrown states playing the thrower's animation; the
+  read's 854 of 882 put beside HEAD's 847 of 875 in the comment; a Mr. Game & Watch's common 48 read by its L; an Ice
+  Climbers' 345 at 90 and a Donkey Kong's 382 at 85 never shown; `resolveViaMoveHitFrame` a caller, not a fold;
+  `probe-window-damage` among the scripts left; the older replays' totals cited from their precision summaries.
+- *Gates* (on the tree as committed, `.cache/debug/srcfix/final/gates.txt`): `npm test` 12 of 12;
   `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
   (`web-build.log`, `web-check.log`).
 

@@ -72,17 +72,18 @@ const NO_CACHE = process.argv.includes("--no-cache");
 const frameCache = await import("./lib/frame-cache.mjs");
 const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const { SlippiGame, calcDamageTaken, characters } = await import("@slippi/slippi-js/node");
-const { getMoveHitboxes, getMoveHitFrameWindows } = await import("../src/framedata.mjs");
+const { getMoveHitboxes, getMoveHitFrameWindows, windowFrame } = await import("../src/framedata.mjs");
 const { windowCounter } = await import("../src/scriptClock.mjs");
 // The same test resolveAttacker's own isOnHitFrame makes, replicated rather than
 // exported: whether the counter -- the script's own clock where one is put on the
 // post (windowCounter; script-clock, src/scriptClock.mjs) -- wrapped by the move's
 // length, lands on a real hit-frame window. Only used to label an open hit, never
-// to resolve one.
+// to resolve one. Its fold windowFrame's since 20 Nov 2026, as the original's (last-frame,
+// src/framedata.mjs).
 const onAHitFrame = (name, post) => {
   const counter = windowCounter(post);
   return getMoveHitFrameWindows(name, post.actionStateId).some(({ totalFrames, start, end }) => {
-    const loopFrame = counter % totalFrames;
+    const loopFrame = windowFrame(name, post.actionStateId, counter, totalFrames);
     return loopFrame >= start && loopFrame <= end;
   });
 };

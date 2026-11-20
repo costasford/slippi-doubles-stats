@@ -27,6 +27,8 @@ import moveReach from "./data/move-reach.json" with { type: "json" };
 import spentSpan from "./data/spent-span-moves.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
 import disc from "./data/framedata-disc.json" with { type: "json" };
+import animationLengths from "./data/animation-lengths.json" with { type: "json" };
+import { scriptClockRule } from "./scriptClock.mjs";
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
 // but the frame data keys them separately as Popo (the one you control)
@@ -421,6 +423,60 @@ const NO_HITBOX_STATES = {
 const LIBMELEE_TIMING_FIRST = { Pichu: ["edge_attack_fast"] };
 const windowSources = () => process.env.SDS_NO_WINDOW_SOURCES !== "1";
 
+// last-frame (20 Nov 2026; OUTSTANDING.md 7a, "A window read on its animation's last frame -- built";
+// SDS_NO_LAST_FRAME=1 turns it off): where a counter falls in a state's windows. A lookup's totalFrames is slippi-js's
+// (src/data/framedata.json), the last counter a state that ends at its animation's end shows -- its figatree's frames
+// less one on 847 of the 875 states with windows and a figatree since window-sources (854 of 882 in the read, before
+// it; the commit review's count) -- not the period the counter repeats by, so `counter % totalFrames` folded the
+// animation's last frame, a frame the game hit-checks, onto 0: a window that holds frame 0 and closes earlier read out
+// there (Fox's and Falco's shine start, 360 and 365, at counter 3: 107,362 frames over 5,651 games with no landing of
+// the shine, where the frames both readings call out land on a half to a quarter), and a hitbox its script never
+// clears, run by discWindows only to totalFrames - 1, read not out where the game has it out (a Sheik's 349 and 352 at
+// 24, a Peach's 369 at 15: real landings there). The counter is the fighter's cur_anim_frame, its animation object's
+// curr_frame (Slippi's SendGamePostFrame.asm at d0ce23a; ft/ftanim.c, sysdolphin/baselib/aobj.c at doldecomp/melee
+// 2f8eab8): a looping animation wraps it by L, the figatree's frames, as it reaches L; one that does not stops at the
+// first step that reaches or passes L (HSD_AObjInterpretAnim sets no frame: at L for a state stepping whole frames from
+// a whole start, every case met), and a state ending there changes in Fighter_procAnim, before that frame's hit checks,
+// so its last counter is L - 1 (the read, OUTSTANDING.md 7a, "The 49 first-loop window disagreements, read"). So the
+// counter is read here against L and the loop bit off the disc (src/data/animation-lengths.json, by
+// scripts/read-animation-lengths.mjs): looping, by L; not, as it stands up to L -- a non-looping state shows L only
+// where its animation stopped while the state goes on (a Sheik's 349 and 352, a Zelda's 353, a Bowser's 362; nothing
+// above L over 117 native-record games, .cache/debug/lastframe/wf/totalframes/counter-range.txt), and its script runs
+// on there: a Bowser's 362 makes its 21 on script frame 32, its L, and lands it at counter 32 (3 hits over 13 Bowser
+// games, the build's code review, wf_de886cac-4f4) -- and above L, never seen in a state with windows, as L; a reader
+// stepping a frame on (counterOneFrameOn) meets L the same way. A window its script never closes runs to L, where
+// discWindows ran it to totalFrames - 1, but only where that old end already reached it, so no state gains a window,
+// and totalFrames is as it was on all 1,092 states with windows (the review; .cache/debug/srcfix/totals-check.txt): 26
+// open windows run on, a Sheik's 349 and 352 to 25, a Link's 65 to 40. A state with no length read, and a state whose
+// counter the script's own clock replaces (src/scriptClock.mjs: a Mr. Game & Watch's 343, a Mewtwo's 48, whose script
+// frames run past L), keep the fold by totalFrames. Nana's animations carry no figatree of their own (their entries'
+// size 0: she plays Popo's), so she is read at the Ice Climbers' lengths where hers are not read.
+const lastFrame = () => process.env.SDS_NO_LAST_FRAME !== "1";
+function animationEntry(characterName, actionStateId) {
+  const table = animationLengths.characters;
+  return table[characterName]?.[actionStateId] ?? (characterName === "Nana" ? table["Ice Climbers"]?.[actionStateId] : undefined) ?? null;
+}
+
+/** Where a counter falls in an action state's windows, whose totalFrames is the one given (last-frame, above). */
+export function windowFrame(characterName, actionStateId, counter, totalFrames) {
+  if (lastFrame() && !(scriptClockOn() && scriptClockRule(characterName, actionStateId))) {
+    const entry = animationEntry(characterName, actionStateId);
+    if (entry) {
+      const [length, loops] = entry;
+      if (loops) return counter % length;
+      return counter > length ? length : counter;
+    }
+  }
+  return totalFrames ? counter % totalFrames : counter;
+}
+
+/** The last frame of a window its script never closes: the animation's length (last-frame, above), else totalFrames - 1. */
+export function openWindowEnd(characterName, actionStateId, totalFrames) {
+  const entry = lastFrame() ? animationEntry(characterName, actionStateId) : null;
+  return entry ? entry[0] : (totalFrames ?? 0) - 1;
+}
+const scriptClockOn = () => process.env.SDS_NO_SCRIPT_CLOCK !== "1";
+
 // Where a move's hit windows come from the game's own script rather than from
 // a transcription of it, by character and action state.
 //
@@ -506,7 +562,7 @@ const DISC_WINDOW_MOVES = {
  * modulus of it places his windows: read since, 14 Nov 2026, and his windows
  * placed by the script's own clock instead, src/scriptClock.mjs, script-clock.)*
  */
-function discWindows(characterName, move) {
+function discWindows(characterName, move, actionStateId = null) {
   const index = move?.subactionIndex;
   if (index == null) return null;
   const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
@@ -519,15 +575,21 @@ function discWindows(characterName, move) {
   // active stretch -- 285 of them across the cast, though none in the moves
   // wired below.
   const openEnd = (move.totalFrames ?? 0) - 1;
+  // The open end run to the animation's last frame (last-frame, above), totalFrames left as it was: the length readers
+  // read it as the state's last counter.
+  const runTo = actionStateId == null ? openEnd : openWindowEnd(characterName, actionStateId, move.totalFrames);
+  let lastForTotal = -1;
   for (const hitbox of hitboxes) {
     for (const { start, end } of hitbox.windows ?? []) {
-      const last = end == null ? openEnd : end;
+      // Run on only where the old open end already reached the window (no window made where there was none).
+      const last = end == null ? (start <= openEnd ? runTo : openEnd) : end;
       for (let f = start; f <= last; f++) frames.add(f);
+      lastForTotal = Math.max(lastForTotal, end == null ? openEnd : end);
     }
   }
   if (!frames.size) return null;
   const sorted = [...frames].sort((a, b) => a - b);
-  const totalFrames = Math.max(move.totalFrames ?? 0, sorted[sorted.length - 1] + 1);
+  const totalFrames = Math.max(move.totalFrames ?? 0, lastForTotal + 1);
   const windows = [];
   for (const f of sorted) {
     const last = windows[windows.length - 1];
@@ -1299,7 +1361,7 @@ function hitFrameWindowsOf(characterName, actionStateId) {
   const fromDisc = true;
   for (const move of entries) {
     if (fromDisc) {
-      const script = discWindows(characterName, move);
+      const script = discWindows(characterName, move, actionStateId);
       if (script) {
         windows.push(...script);
         continue;
@@ -1321,7 +1383,7 @@ function hitFrameWindowsOf(characterName, actionStateId) {
       //
       // Strictly a fallback: it can only fire where the answer today is
       // nothing, so no move that already has windows changes.
-      const script = discWindows(characterName, move);
+      const script = discWindows(characterName, move, actionStateId);
       if (script) windows.push(...script);
       continue;
     }
@@ -1369,15 +1431,17 @@ export function getMoveDamageWindows(characterName, actionStateId) {
     const hitboxes = discHitboxes(characterName, move);
     if (!hitboxes) continue;
     const openEnd = (move.totalFrames ?? 0) - 1;
+    const runTo = openWindowEnd(characterName, actionStateId, move.totalFrames); // last-frame, above
     totalFrames = Math.max(totalFrames, move.totalFrames ?? 0);
     for (const hitbox of hitboxes) {
       for (const window of hitbox.windows ?? []) {
-        const end = window.end == null ? openEnd : window.end;
+        const end = window.end == null ? (window.start <= openEnd ? runTo : openEnd) : window.end;
         const damage = typeof window.damage === "number" ? window.damage : hitbox.damage;
         if (typeof damage !== "number" || end < window.start) continue;
         // Whom its hitbox can hit (hitboxReaches): read only where a rule asks it of the victim's side.
         windows.push({ start: window.start, end, damage, hitGrounded: hitbox.hitGrounded, hitAerial: hitbox.hitAerial });
-        totalFrames = Math.max(totalFrames, end + 1);
+        // totalFrames as it was, the old open end (last-frame, above): the length readers read it as the last counter.
+        totalFrames = Math.max(totalFrames, (window.end == null ? openEnd : end) + 1);
       }
     }
   }

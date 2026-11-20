@@ -38,7 +38,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { getMoveDamageWindows } from "../src/framedata.mjs";
+import { getMoveDamageWindows, windowFrame } from "../src/framedata.mjs";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { charactersOnFrame } from "../src/replayFlags.mjs";
 import { animRewritten, attackerByInstance, climberMadeFactors, dairRearm, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow, windowMadeFactor } from "../src/resolveAttacker.mjs";
@@ -323,7 +323,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (!rearm && !windows) continue;
       // The script's own clock where one is put on the post (script-clock, src/scriptClock.mjs), as the rules read it.
       const wc = windowCounter(aNow) ?? 0;
-      const out = rearm ? [] : [...new Set(windows.windows.filter((w) => wc % windows.totalFrames >= w.start && wc % windows.totalFrames <= w.end).map((w) => w.damage))];
+      const out = rearm ? [] : [...new Set(windows.windows.filter((w) => windowFrame(who, state, wc, windows.totalFrames) >= w.start && windowFrame(who, state, wc, windows.totalFrames) <= w.end).map((w) => w.damage))];
       if (!rearm && out.length !== 1) continue;
       const D = rearm ? rearm[0] : out[0];
       const runtime = rearm ? null : runtimeFigures(who, state, moveId, D, [aNow, aWas]);
@@ -349,7 +349,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // in the pair's place, climber-made's among them (windowMadeFactor); a figure written as the move runs
       // (runtimeFigures), a hitbox an Anim rewrites (animRewritten) or a re-made down aerial's on the pair still (not
       // read), as the resolver reads them.
-      const madeFs = makingTimeProbe && !rearm && !runtime && !animRewritten(who, state) ? windows.windows.filter((w) => wc % windows.totalFrames >= w.start && wc % windows.totalFrames <= w.end && w.damage === D).map((w) => windowMadeFactor(staleMoves, F, k, k, truth, "players", who, state, wc, w, windows.totalFrames, idxs, chars, moveId)) : null;
+      const madeFs = makingTimeProbe && !rearm && !runtime && !animRewritten(who, state) ? windows.windows.filter((w) => windowFrame(who, state, wc, windows.totalFrames) >= w.start && windowFrame(who, state, wc, windows.totalFrames) <= w.end && w.damage === D).map((w) => windowMadeFactor(staleMoves, F, k, k, truth, "players", who, state, wc, w, windows.totalFrames, idxs, chars, moveId)) : null;
       if (madeFs?.length && madeFs.every((f) => f != null)) factors.splice(0, factors.length, ...new Set(madeFs));
       const made = rearm || (madeFs?.length && madeFs.every((f) => f != null)) ? [] : climberMadeFactors(staleMoves, F, k, k, truth, "players", who, state, aNow.actionStateCounter, null, idxs, chars, moveId).filter((f) => !factors.includes(f));
       factors.push(...made);
