@@ -615,6 +615,17 @@
 > them T10, a down throw's release at main walk 1889 f4463, pushed as move 18 where the game pushed nothing. Built
 > behind `SDS_NO_STORED_NEEDLE=1`: no outcome moved on any set, and 7 answers moved between methods, every one right to
 > right.*
+>
+> *And a Thunder Jolt's contact read as its second article since (20 Nov 2026; 7a, "A Thunder Jolt's contact lands under
+> its owner's identity — built"): a jolt's first article makes its second as it meets the stage, and the second copies
+> its owner's attack id and instance as they stand then and lands inside the frame, never listed (read in code). The
+> stale table had pushed the first article's spawn move under its own instance; at main walk 2211 the game, the owner's
+> move 1 then, pushed nothing, and a Pikachu's down smash 91 frames on read 0.92 for the game's 0.91, then 0.84 for
+> 0.83. A landing booked to a first article on the frame it meets the stage now pushes the owner's identity of the
+> frame. Over 206 games with a Pikachu, a Pichu or a Kirby, three such landings, the record naming the owner's instance
+> of the frame on all three; they include T5's two jolt entries, recorded there as not built. Built behind
+> `SDS_NO_JOLT_CONTACT=1`: no outcome moved on any set, and 7 answers moved between methods, the down smash's, every one
+> right to right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -19357,7 +19368,9 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   listed, without `SPAWN_LOOKBACK`. The article is made on the first's contact with a stage line, its owner the parent
   (`it_802B4224` through `it_8027B0C4`), and so stamped with his attack id then. *Not built*: the two jolt entries the
   pick misread (walks 2211, 3734), each, inferred from the record and the decomp, a second article made and spent inside
-  the frame, never listed. Nothing on the replay shows that article.
+  the frame, never listed. Nothing on the replay shows that article. *(Built since, 20 Nov 2026: jolt-contact, 7a, "A
+  Thunder Jolt's contact lands under its owner's identity — built"; the second article read off the decomp to take its
+  owner's identity as it meets the stage, the record naming it on both.)*
 - *T6, a pummel's last frame* (`releasedAsOne`; `SDS_NO_PUMMEL_END_RELEASE=1`): in the captured-release branch, where
   the holder, in a hold on the frame before, wrote move 1 to his field on the release frame, the release pushes nothing.
   Move 1 is the attack id the game wrote for the release, CatchWait's, and plStale skips attack id 1. The table had
@@ -26382,6 +26395,90 @@ needles stored in her hand beside her.
 - *Gates*, on the worktree, 96fa92a with this change (`.cache/debug/t10/net2/gates.txt`, `web-*.log`): `npm test` 12 of
   12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build and its check on
   every fixture.
+
+**A Thunder Jolt's contact lands under its owner's identity — built** (20 Nov 2026, the coverage session, on
+stored-needle's merge 0553716; the merge session's queue, its second item: "the 2211 f4355-f4380 table off by one
+push"). The making-time read's completeness critic found a Pikachu's down smash at main walk 2211 f4350-f4380 reading
+0.92 and then 0.84, where the game's was 0.91 and then 0.83: the table was one push too many, its queue an entry longer
+than the game's, his 12s one slot older and so less staled. The extra push was at f4259. A jolt he made at f4197 met the
+stage beside P2 while he lay in DamageN3 (80, hit at f4247). The record names his instance of that frame, 1249, not the
+jolt's 1224, and his field turned to 1. The table pushed the jolt's spawn move, 18, under the jolt's instance; the game
+pushed nothing, the landing carrying his attack id of the frame, DamageN3's move 1, which plStale skips. These are the
+two jolt entries T5 recorded as "the pick misread", not built ("The stale table's misreadings the entries met, built:
+T1-T6", T5), now read.
+- *The reading* (read in code, doldecomp/melee 2f8eab8): a Thunder Jolt's first article (It_Kind_Pikachu_TJolt_Ground
+  89, Pichu's 91, Kirby's copies 147 and 149) makes its second (kind + 1) in its contact callback on the frame it meets
+  the stage. `itPikachutjoltground_UnkMotion0_Coll` sets its state 1, clears its own hitboxes (`it_802725D4`), so no
+  landing of that frame is its own, and spawns the second article through `it_802B4224`, the first's owner as its
+  parent. `Item_80268B18` -> `Item_8026862C` -> `Item_80267130` -> `it_8027B0C4` -> `it_8027B070` copies the fighter's
+  `x2068_attackID` and attack instance as they stand at that moment. The second article is destroyed as it deals damage,
+  and is never listed on the replay (T5's observation, not a code reading). Pichu's article and the Kirby's copies are
+  read in code too: `it_3F2F.c` maps all four ground kinds to one state table, `it_803F7190`, and `it_802B3554` switches
+  on all four. The items' collision step (`Item_80269978`, priority 5) runs after the fighters' Anim, input and update
+  steps and before their map, grab, attack and collision steps (`Fighter_procMap` 6 to `Fighter_procCollResolve` 14),
+  and Slippi writes the post after all of them (its hook in `Fighter_procCamera`). So the identity copied is the owner's
+  row on the frame, or the frame before's where his state changed on this frame into a damage or captured state, a hit
+  or a catch later in it (the build's review, wf_e5da8876-e3b) -- inferred from the step order, and never met: on all
+  three contact frames below his state stood. A clank, a landing or a ledge catch after the items' step, which would
+  also leave the frame's row a later state than the one copied, is not read.
+- *Measured before*: first (`.cache/debug/t2211/census.mjs`, `c-main.json`, `c-second.json`) every landing the record
+  names under a fighter's instance of the frame while he is in a state of move id 1, over every native-record
+  four-player game, to see which kinds of item land under their owner's identity at the landing: 345 over the main set's
+  1,203 games, in 38 families by fighter and the items of his near the victim (a Peach with a turnip, 99, 210; a Samus
+  with 96, 29; a Link with a bomb, 58, 16; a Jigglypuff with none, 12), and 219 over the second set's 297 (a Young Link
+  with a bomb, 59, 172; a Peach with a turnip, 13). The census reads no item's own instance, so it cannot tell an item
+  taking its identity at the landing from one carrying its making's or its release's while the owner's instance stands;
+  those families are not read here, and the jolt was built on its code alone. Then the contact frames themselves
+  (`contact.mjs`; `k-main.json`, `k-second.json`, the 71 native-record four-player games with a Pikachu, a Pichu or a
+  Kirby; `k-old.json`, the 135 older ones with a sidecar record, grafted through `graftRecord`): every landing within 40
+  of a first article turning from state 0 to 1. Over the 71, one, 2211 f4259. Over the 135, two: walk 3734 f7384, a
+  Pikachu dashing (20), his field turning 16 to 1, and walk 142 f3858, a Pikachu still in the Neutral B that made the
+  jolt, his instance of the frame the jolt's own (1006). On all three the record names the owner's instance of the
+  frame.
+- *Built* (`src/staleMoves.mjs`, the comment "jolt-contact"; `SDS_NO_JOLT_CONTACT=1` turns it off,
+  `JOLT_FIRST_ARTICLES`, `joltContactPair`): where the pick books a landing to a first article turning from state 0 to 1
+  on the frame, the table pushes the owner's row instead, the frame before's where his state changed on this frame into
+  a damage or captured state, and nothing where its move is 1. Where the second article is listed on the frame (it made
+  no landing inside it), the pick's reading stands; where the owner has no row -- a fighter asleep, his post left out,
+  an empty-stocked doubles player whose Sleep is move 1 (the record check's skeptic, reading Slippi's
+  SendGamePostFrame.asm and `ftCo_800BFD04`) -- nothing is pushed. A second landing of his beside it is pushed as beside
+  any item. `secondPushOf` reads a contacting jolt the same way. T5's code note is marked.
+- *Netted* (`.cache/debug/t2211/net2/`: `run.sh`, `diff-*.txt`, `net-*.txt`; the tree before the record check's fixes,
+  against making-time's on-arms, `making-gen/netB4/ans/mt-on4-*`, without stored-needle, the item kinds of the two
+  disjoint): no outcome changed on any set, and every total, error list and open list stayed the same. 7 answers moved
+  between methods, every one right to right, all of them the main set's, of 208,513: walk 2211 f4350, f4355, f4360,
+  f4365, f4370, f4375 and f4380, the Pikachu's down smash the critic found, move timing to exact damage. The second set
+  0 of 53,157, the sidecars 0 of 668,310, the older replays 0 of 652,708 and 0 of 19,639 off their gate: 3734 f7384
+  drops an 18 the game never made, no later answer turning on it, and 142 f3858 pushes the same pair as before. With the
+  switch set the second set's answers are making-time's (`check-off-new.txt`), empty as a test there as stored-needle's
+  was, so the harness was run off and on over the jolt's own games, on the worktree as committed, stored-needle with it
+  (`net2/switch-moved.sh`; `net2/sw1/` before the record check's code fixes, `net2/sw/` after): walk 2211 moves exactly
+  the 7, and 3734 and 142 move nothing, against the sidecars and `lastHitBy` alike, and the code as committed gives the
+  netted code's answers on every one of them (0 changed, sw1 to sw). The three contact frames are every contact landing
+  of every set the census found, so they are every frame the code fixes can touch; the table's notes there
+  (`contact-trace.mjs`; `contact-trace-on.txt`, `contact-trace-off.txt`) push nothing at 2211 f4259 and 3734 f7384, his
+  move 1, and his 18 at 142 f3858, where with the switch set it pushes the jolt's 18 on all three. The table's factor
+  for the down smash (`dsmash.mjs`; `dsmash-off.txt`, `dsmash-on.txt`) is 0.91 at f4350 and 0.83 after on this tree,
+  0.92 and 0.84 with the switch set: its 2 at 0.91 is the 1.82 dealt, its 2 and 3 at 0.83 the 1.66 and 2.49.
+  - *The stale probe* on the netted tree (`probe-on-*.txt`): the lines are making-time's exactly on all three ranges,
+    86,951 of 86,955 hits at the table's factor over the main set's walks 1700-2999, 496 of 496 over 5356-5361, 23,007
+    of 23,011 over the second set. The probe passes over smashes, so the down smash is not among the hits it grades.
+- *Verified*: the build's review, wf_e5da8876-e3b (each finding put to a skeptic). It read the frame's order of steps,
+  which is why the owner's row is the frame before's where he was moved later in the frame, and asked for the older
+  replays to be counted with their sidecar records, which found 3734 f7384 and walk 142 f3858. And the record check,
+  wf_07fb9d66-04c (three readers -- the figures, the code, the readings -- each finding put to a skeptic): 14 findings,
+  12 standing, 2 refuted: that the record never ties a post to the frame's end (it does, the hook in
+  `Fighter_procCamera`, recorded elsewhere here), and that a missing row should fall back to the spawn's pair (a missing
+  post is a fighter asleep, Sleep's move 1, so pushing nothing is the game's reading; the fallback was built once, by
+  mistake, and taken out). Taken: the 2211 account, first written backwards as a push short; the census's other
+  families, first written as none; 142 f3858, first written as a push put right; the decomp chain's two missing steps,
+  the Pichu and copies read in code, the first article's own clear, "never listed" named as T5's observation, the
+  frame-before branch named as never met and the clank, landing and ledge catch named as not read; and in the code, a
+  hurt owner read at the frame before only where his state changed, and the second article listed on the frame leaving
+  the pick's reading.
+- *Gates*, on the worktree, with this change on stored-needle's commit (`.cache/debug/t2211/net2/gates.txt`,
+  `web-*.log`): `npm test` 12 of 12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the
+  web build and its check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
