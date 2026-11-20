@@ -524,6 +524,25 @@ const NEEDLE_FLYING_STATE = 0;
 // his back aerial at f2166 read 0.82 where the game's was 0.78 (I3).
 const KIRBY_NEEDLE_ITEM = 152;
 const kirbyStillNeedle = () => process.env.SDS_NO_KIRBY_STILL_NEEDLE !== "1";
+// stored-needle (20 Nov 2026; OUTSTANDING.md 7a, "A Sheik's stored needles are no projectile -- built";
+// SDS_NO_STORED_NEEDLE=1 turns it off): the pick passes over a Sheik's needles stored in her hand,
+// It_Kind_Seak_NeedleHeld (80), and a Kirby's copy, It_Kind_Kirby_SeakNeedleHeld (153), listed on the frame before and
+// on the hit's frame -- by the pick and by the broken path's sign of a hit, projectileOf(null), alike -- and
+// melee-item-half's search passes over them on any listing. They make no hitbox: PlSk.dat article 1, every state
+// description without one (scripts/read-item-scripts.mjs on the v1.02 disc, .cache/debug/t10/disc-sheik-articles.txt),
+// and both kinds play one state table, it_803F70A8, its one state's animation -1, no script (it/it_3F2F.c,
+// it/kinds/itseakneedleheld.c at doldecomp/melee 2f8eab8; the build's review, wf_e5da8876-e3b). So a landing booked to
+// them is another of hers. One gone on the hit's frame is kept, its booking standing for the needles thrown out of it:
+// on every one of the 115 such frames that carry a record, the record names the booked needle's own instance or her
+// slot (the review's check). Counted before it was built (.cache/debug/t10/census.mjs, c-main.json, c-second.json;
+// every four-player game with a Sheik, a Zelda or a Kirby of both collections, 3,099): 469 bookings to a stored needle,
+// 464 gone on the frame, 5 listed on both -- main walk 1889 f4463, a down throw's release of 3 (T10 of the making-time
+// read's re-run checks: the pick took the needles beside her and pushed move 18 where the game pushed nothing, her
+// queue one push long after), and four of the older replays' hits, three melee hits of 9.60 to 11.96 (walks 3070 f2308
+// and f3851, 4046 f6061) and a Vanish's 12 first listed on the frame (3608 f3690), each pushed as move 18 where her own
+// landed. None of a Kirby's. Netted: no outcome moved on any set, 7 answers moved between methods, right to right.
+const STORED_NEEDLE_ITEMS = new Set([80, 153]);
+const storedNeedle = () => process.env.SDS_NO_STORED_NEEDLE !== "1";
 // A needle's bounce off its landing (it_2725_Logic109_DmgDealt, it/kinds/itseakneedlethrown.c at 79b13a3, one landing
 // in three): its state from flying to 4, its lifetimer set back to 120. Read off main walk 2200's needles
 // (.cache/debug/p3-precision/build/needle-states.mjs, 13 Nov 2026): 7 of their 12 turns from 0 to 4 had a fighter hurt
@@ -3242,6 +3261,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               if (stuckArrow() && ARROW_ITEM_TYPES.has(item.typeId) && item.state !== ARROW_FLYING_STATE) return;
               // Nor a Sheik's needle not flying on the frame before (stillNeedle, above); one new on this frame is kept.
               if (stillNeedle() && (item.typeId === SHEIK_NEEDLE_ITEM || (kirbyStillNeedle() && item.typeId === KIRBY_NEEDLE_ITEM)) && previous.has(item.spawnId) && item.state !== NEEDLE_FLYING_STATE) return;
+              // Nor a Sheik's needles stored in her hand, listed on both frames: they make none (stored-needle).
+              if (storedNeedle() && STORED_NEEDLE_ITEMS.has(item.typeId) && !vanished && previous.has(item.spawnId)) return;
               // Nor a Samus missile gone off on the frame before, which has none either (samusExplodeBooking, above).
               // An item first listed on this frame is read at its state now, which says nothing of its hitbox then.
               if (samusExplodeBooking() && item.typeId === SAMUS_MISSILE_ITEM && previous.has(item.spawnId) && SAMUS_MISSILE_EXPLODED_STATES.has(item.state)) return;
@@ -4497,10 +4518,12 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                 for (const it of frames[k]?.items ?? []) {
                   if (it?.owner !== attacker || WEAPON_ITEM_TYPES.has(it.typeId) || propItemType(it.typeId)) continue;
                   // The pick's state tests that read the item alone, at the tip: an arrow or a needle not flying, a
-                  // missile gone off, an item held in the hand -- none carrying a hitbox.
+                  // missile gone off, an item held in the hand, a Sheik's stored needles on any listing
+                  // (stored-needle) -- none carrying a hitbox.
                   if (stuckArrow() && ARROW_ITEM_TYPES.has(it.typeId) && it.state !== ARROW_FLYING_STATE) continue;
                   if (stillNeedle() && (it.typeId === SHEIK_NEEDLE_ITEM || (kirbyStillNeedle() && it.typeId === KIRBY_NEEDLE_ITEM)) && it.state !== NEEDLE_FLYING_STATE) continue;
                   if (samusExplodeBooking() && it.typeId === SAMUS_MISSILE_ITEM && SAMUS_MISSILE_EXPLODED_STATES.has(it.state)) continue;
+                  if (storedNeedle() && STORED_NEEDLE_ITEMS.has(it.typeId)) continue;
                   if (heldItem() && HELD_ITEM_STATES[it.typeId]?.includes(it.state)) continue;
                   const d = Math.hypot(it.positionX - vp.positionX, it.positionY - vp.positionY);
                   const spawn = game.spawns.get(it.spawnId);
