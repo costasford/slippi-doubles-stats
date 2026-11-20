@@ -1487,7 +1487,9 @@ export function getMoveReach(characterName, actionStateId) {
 // Whether this action state's hit windows, running back to back, are one hit
 // list, so its late hitboxes can't hit anyone its clean ones did
 // (src/data/spent-span-moves.json, built by scripts/build-spent-span.mjs from
-// replays outside both scored slices).
+// replays outside both scored slices *(those of its first build, 16 Sep 2026: replays 1-400, development, and 401-600,
+// held out, both against lastHitBy; its replays 601-1400 scored since, against lastHitBy by 10 Oct 2026 and their
+// sidecar records from 6 Nov 2026; rebuilt 20 Nov 2026, OUTSTANDING.md 7a, "The spent-span table rebuilt -- built")*).
 export function isOneHitListMove(characterName, actionStateId) {
   return !!spentSpan.characters?.[characterName]?.includes(actionStateId);
 }
