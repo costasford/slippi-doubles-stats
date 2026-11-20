@@ -587,6 +587,15 @@
 > label, none loses one. An entry that carries a label takes in only the hits that read as it does: 45 entries split
 > off, every one right. Put to the owner: the wording of a Donkey Kong's carry's mash-out, and of a release in
 > mid-pummel. The page's cost not timed, the machine loaded throughout.*
+>
+> *And a throw's hitbox read from its window's start in the holder test since (19 Nov 2026; 7a, "A throw's hitbox read
+> from its window's start in heldShares — built"): the second-hit rule's holder test read a throw's hitbox out a frame
+> before its window, a margin built in with it and never measured against its absence. A throw's create runs on the
+> frame its counter reaches it and not before at a whole rate (read in code), and over the 1,500 native-record games the
+> margin pushed a throw the game did not on 4 frames. Built behind `SDS_NO_HELD_THROW_START=1`: no answer moved on any
+> set, and the stale probe's grades are the same, 87,447 of 87,451 hits of the main set's native-record games and
+> 23,007 of 23,011 of the second's, the rest by design but one. The same margin in `sharedFreezeIn` decides none of its
+> 19 frames and is left as built.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -19676,8 +19685,11 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   a throw that has not let go: the victim Thrown on both frames, the thrower's state the same on both, and that state
   making no hitbox within a frame of its counter (`getMoveHitFrameWindows`' windows, each widened a frame either side, as
   the resolver's `ownWindowNear` reads them; a thrower whose name the table has not read is taken to have one out). The
-  margin was built in and measured with it, not measured against its absence. The fighter thrown is held until the
-  release, and the shared freeze is the held fighter's (`ftCo_8008EC90`, its victim the holder).
+  margin was built in and measured with it, not measured against its absence *(measured against it since, 19 Nov 2026:
+  over the 115 games with an Ice Climbers of both sets, 19 frames pass a scratch re-reading of its gates and the margin
+  decides none, so it is left as built; 7a, "A throw's hitbox read from its window's start in heldShares —
+  built")*. The fighter thrown is held until the release, and the shared freeze is the held fighter's (`ftCo_8008EC90`,
+  its victim the holder).
 - *throw-not-let-go* (`throwNotLetGo`; `SDS_NO_THROW_NOT_LET_GO=1`). No release where the victim still stands in a Thrown
   state on the frame, or where the thrower was knocked into a damage state unhurt on it. A throw lets go in the thrower's
   animation callback, before the frame's hits (`ftCo_800DD724`, run from each throw's Anim in `Fighter_procAnim`, letting
@@ -22334,8 +22346,11 @@ reading checked by a skeptic; the scripts and outputs in `.cache/debug/f3-holder
   second-hit rule passes over a holder -- in a hold (212-217) on the frame before and in a hold or a throw (219-222)
   now, or in the same throw on both frames -- whose `lastAttackLanded` and `currentComboCount` both stand, no hitbox of
   his out (a pummel's by `getPummelHitFrame`'s window, its counter wrapped by its loop; a throw's by
-  `getMoveHitFrameWindows` widened a frame either side; a name the sim did not read taken to have one out, as
-  `sharedFreezeIn` reads it), beside a fighter he holds -- captured on the frame before for a hold, thrown on both
+  `getMoveHitFrameWindows` ~~widened a frame either side~~ *(from its window's start since 19 Nov 2026, the frame after
+  its end kept: the lower margin, built in with the test and never measured against its absence, pushed a throw the
+  game did not on 4 frames; 7a, "A throw's hitbox read from its window's start in heldShares — built")*;
+  a name the sim did not read taken to have one out, as `sharedFreezeIn` reads it), beside a fighter he holds --
+  captured on the frame before for a hold, thrown on both
   frames for a throw -- within `SECOND_HIT_RADIUS` and hurt on the frame for under 6 (`HELD_KEPT_UNDER`). The window
   keeps his own landings: the field and the count stand under a repeat of the same move. Not read: a Donkey Kong's carry
   and cargo throws (351-368), whose windows `getMoveHitFrameWindows` does not hold, and the command grabs.
@@ -26126,6 +26141,60 @@ attacker's field, a turn or a booking happened to say.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing (singles: an entry's
   `moveLabel` is never set, the split never asked); the web build and its check on the four fixtures and the six
   games.
+
+**A throw's hitbox read from its window's start in heldShares — built** (19 Nov 2026, the coverage session; commit A
+of the making-time read, its throw investigator's finding, the merge session's word: "the 4 frames are a false push
+the game never made, so say in OUTSTANDING.md what the lower margin was (built in, never measured against its absence,
+as the record says) and strike it where it stands"). The second-hit rule's holder test, `heldShares` ("A holder's
+shared freeze is no second hit — built", above), passes over a holder with no hitbox of his out; it read a throw's
+hitbox out a frame either side of its windows. The margin below the window's start was built in with the test and
+never measured against its absence.
+- *The reading* (read in code, doldecomp/melee 2f8eab8): a throw's create runs in its script when the timer the wait
+  before it set runs out (`Command_02`, `lbcommand.c`; `ftAction_80073240`) -- at a whole rate on the frame the counter
+  reaches the create's frame and not before, at a fractional rate where the float32 timer says, which the counter can
+  miss by a residue (the resolver's `throwFiresNow` reads the timer for that reason). So at the window's start less one
+  no hitbox of the throw is out, and a holder frozen there with his field and count standing is frozen by
+  `ftCo_8008EC90`'s shared freeze, no landing of his.
+- *Measured before* (the making-time read's throw investigators, wf_c55764c9-be9, `.cache/debug/making-gen/verify/`):
+  - over the 1,500 native-record four-player games of both sets, of the 3,518 hits the record gives a thrower in a
+    throw with windows, not the release (his throw's hitboxes, or a Fox's or Falco's shots), 3,035 fall inside a
+    window, 302 in (end, end + 1], 181 past it or between windows (not read here) and none under a window's start
+    (`skeptic-throw-T1/landings.mjs`, `tally-land.txt`);
+  - of the 945 frames that pass a scratch re-reading of the test's other gates (`throw/scan.mjs`, `scan-tally.txt`; the
+    table not walked), the lower margin decides it on 4 -- main walks 1757 f5166, 2245 f2600, 2070 f174 and 2757 f2413
+    -- each a striker's hit under 6 on the thrown fighter, her record the striker's, his field turning to the throw 3-4
+    frames on. The table, walked there, pushed the throw's move where the game did not
+    (`skeptic-throw-T1/table-shipped.txt`, `throw/variant-and-release.txt`), and the throw's own landing 3-4 frames on
+    misses at the plain factor and is fitted by `beforeOwnAttack` alone: 1757 f5170 a 4 at 0.91, 3.64, where the game
+    dealt 4.000; 2245 f2604 1.70 for 1.86; 2070 f177 1.82 for 2; 2757 f2416 4.55 for 5. With the margin gone the plain
+    factor fits all four (`table-strict.txt`) -- the reason this lands before the making-time factor, which replaces
+    `beforeOwnAttack`;
+  - the upper margin, kept as shipped, turns the scratch reading's answer on 3 frames (main 2001 f4137 and f4210,
+    second-set 153 f5831), the record naming the thrower on each, a real landing at a fractional counter. The second-hit
+    rule passes over a player the frame's pushes already hold, so the margin is not asked there (read in code, the
+    re-run check T6, `skeptic-throw-T6/`; not traced on these frames). The game's bound there is counter < end + 1,
+    read, not built: the shipped <= end + 1 admits a whole counter of exactly end + 1, after the clear, and none of the
+    945 sits there;
+  - `sharedFreezeIn`'s own margin, the same (holder-shared-throw, "The residue's one-offs read", above), measured
+    against its absence for the first time: over the 115 games with an Ice Climbers of both sets, the record or not,
+    19 frames pass a scratch re-reading of its gates and the margin decides none
+    (`.cache/debug/making-gen/held-window/scan-shared.mjs`, `shared-main-all.json`, `shared-second.json`), so it is left
+    as built and noted where it stands.
+- *Built* (`src/staleMoves.mjs`, `heldThrowStart`; held-throw-start, `SDS_NO_HELD_THROW_START=1` turns it off): a
+  throw's hitbox read out from its window's start, the frame after its end kept. Struck where it stood, above, in "A
+  holder's shared freeze is no second hit — built", and noted in the code comments of `heldShares` and
+  `sharedFreezeIn`.
+- *Netted* (`.cache/debug/making-gen/netA/`: `run-A.sh`, `diff-*.txt`, `net-*.txt`; the switch set and unset on one
+  tree, 1cad5e2 with the switch): no answer changed on any set -- 208,513 hits of the main set, 53,157 of the second,
+  668,310 of the sidecars (`--records`), 652,708 of the older replays and 19,639 off their gate -- every total and list
+  the same. The stale probe (`scripts/probe-stale-misses.mjs --list` on the same tree, `netA/probe-off-main.txt` and
+  its siblings) gives the same lines off and on: over the main set's walks 1700-2999 (1,300 games, the default range)
+  86,955 hits read, 86,951 at the table's factor, 3 by design and 1 the probe's "no factor gives the damage (not one
+  hit of the window)"; over its walks 5356-5361 (`probe-*-main-5356.txt`) 496 of 496; over the second set's 23,011
+  hits 23,007, and 4 by design. No hit the probe grades reads a factor the four false pushes moved.
+- *Gates*, on the worktree, f4ab571 with this change (`netA/gates-A.txt`, `web-build-A.log`, `web-check-A.log`):
+  `npm test` 12 of 12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build
+  and its check on every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
