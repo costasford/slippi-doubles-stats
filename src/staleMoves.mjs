@@ -1747,6 +1747,32 @@ const PUMMEL_STATE = 217;
 // scripts/read-ftcommondata.mjs, "the holder transfer") stays held (inlineB1, ftCo_Damage.c), and only then does her
 // unhurt holder take the shared freeze.
 const secondHitHolderShared = () => process.env.SDS_NO_SECOND_HIT_HOLDER_SHARED !== "1";
+// held-throw-start (19 Nov 2026; OUTSTANDING.md 7a, "A throw's hitbox read from its window's start in heldShares --
+// built"; SDS_NO_HELD_THROW_START=1 turns it off): heldShares reads a throw's hitbox out from its window's start, not a
+// frame before it. A throw's create runs in its script when the timer the wait before it set runs out (Command_02,
+// lbcommand.c, ftAction_80073240; doldecomp/melee 2f8eab8, read in code): at a whole rate on the frame the counter
+// reaches the create's frame and not before, at a fractional one where the float32 timer says, which the counter can
+// miss by a residue (resolveAttacker's throwFiresNow reads the timer for that reason). So at start - 1 no hitbox of the
+// throw is out, and his freeze there is ftCo_8008EC90's shared one, no landing. The lower margin was built in with the
+// test, as sharedFreezeIn's was, and never measured against its absence. Measured since (the making-time read's throw
+// investigators, wf_c55764c9-be9, .cache/debug/making-gen/verify/): over the 1,500 native-record four-player games, of
+// the 3,518 hits the record gives a thrower in a throw with windows, not the release (his throw's hitboxes, or a Fox's
+// or Falco's shots), 3,035 fall inside a window, 302 in (end, end + 1], 181 past it or between windows (not read here)
+// and none under a window's start (skeptic-throw-T1/landings.mjs, tally-land.txt). Of the 945 frames that pass a
+// scratch re-reading of the test's other gates (throw/scan.mjs, scan-tally.txt; the table not walked), the lower margin
+// decides it on 4, each a striker's hit under 6 on the thrown fighter, her record the striker's, his field turning to
+// the throw 3-4 frames on (main walks 1757 f5166, 2245 f2600, 2070 f174, 2757 f2413). The table, walked there, pushed
+// the throw's move where the game did not, and the throw's landing 3-4 frames on misses at the plain factor, fitted by
+// beforeOwnAttack alone (skeptic-throw-T1/table-shipped.txt): 1757 f5170 a 4 at 0.91, 3.64, where the game dealt 4.000;
+// 2245 f2604 1.70 for 1.86; 2070 f177 1.82 for 2; 2757 f2416 4.55 for 5. The upper margin, kept as shipped, turns the
+// scratch reading's answer on 3 frames (main 2001 f4137 and f4210, second-set 153 f5831), the record naming the thrower
+// on each, a real landing at a fractional counter; the second-hit rule passes over a player the frame's pushes already
+// hold (read in code, not traced on these frames), so the margin is not asked there. The game's bound there is counter
+// < end + 1, read, not built: the shipped <= end + 1 admits a whole counter of exactly end + 1, after the clear, and
+// none of the 945 sits there. sharedFreezeIn's own margin, the same, is left as built: over the 115 games with an Ice
+// Climbers of both sets, the record or not, 19 frames pass a scratch re-reading of its gates and the margin decides
+// none (held-window/scan-shared.mjs).
+const heldThrowStart = () => process.env.SDS_NO_HELD_THROW_START !== "1";
 // transfer-beside-hit (SDS_NO_TRANSFER_BESIDE_HIT=1 turns it off): a holder's transfer pushed where a striker's hit on
 // the fighter he holds took the record (transferLanded, in landHits).
 const transferBesideHit = () => process.env.SDS_NO_TRANSFER_BESIDE_HIT !== "1";
@@ -3532,8 +3558,11 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // SDS_NO_HOLDER_SHARED_THROW=1 turns it off; the residue's one-offs, 10 Nov 2026) widens it to a throw that has
           // not let go -- the victim Thrown on both frames, the thrower's state the same on both -- whose state makes no
           // hitbox within a frame of its counter (getMoveHitFrameWindows', each window widened a frame either side, as
-          // resolveAttacker's ownWindowNear reads them, a margin built in and not measured against its absence; a
-          // thrower whose name is not read taken to have one out): the fighter thrown is held until the release, and the shared
+          // resolveAttacker's ownWindowNear reads them, a margin built in and not measured against its absence
+          // *(measured since, 19 Nov 2026: over the 115 games with an Ice Climbers of both sets, 19 frames pass
+          // a scratch re-reading of its gates and the margin decides none, so it is left as built; held-throw-start,
+          // above)*; a thrower whose name is not read taken to have one out): the fighter thrown is held until the
+          // release, and the shared
           // freeze is the held fighter's (ftCo_8008EC90, its victim_gobj her holder). 20220327T004201 (walk 3069) f5946:
           // Popo froze 4 with the Sheik his down throw held (ThrowLw, no hitbox on the disc) as Nana's down smash took
           // her, the record naming Nana's instance. Alone it moved no answer and set that frame's two entries right.
@@ -4762,8 +4791,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         // freeze in the victim loop, for the climbers alone; this rule never asked them.
         // The test, heldShares: he was in a hold on the frame before and is in a hold or a throw now, or in the same
         // throw on both frames; no hitbox of his is out -- a pummel's by getPummelHitFrame's window, its counter
-        // wrapped by the loop, a throw's by getMoveHitFrameWindows widened a frame either side, a holder whose state's
-        // name is not read taken to have one out, as sharedFreezeIn reads them; his lastAttackLanded and
+        // wrapped by the loop, a throw's by getMoveHitFrameWindows from its start to a frame past its end (widened a
+        // frame either side until held-throw-start, 19 Nov 2026, as sharedFreezeIn still reads it), a holder whose
+        // state's name is not read taken to have one out, as sharedFreezeIn takes it; his lastAttackLanded and
         // currentComboCount both stand; and a fighter he holds -- captured on the frame before for a hold, captured or
         // thrown now, or thrown on both frames for a throw -- within SECOND_HIT_RADIUS of him was hurt on the frame for
         // under HELD_KEPT_UNDER. The window is the test that keeps his own landings: the field and the count stand
@@ -4790,7 +4820,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           } else if (inRange(now.actionStateId, THROWING)) {
             const windows = getMoveHitFrameWindows(name, now.actionStateId);
             const counter = now.actionStateCounter ?? 0;
-            out = !windows || windows.some((w) => counter >= w.start - 1 && counter <= w.end + 1);
+            // From the window's start, not a frame before it (held-throw-start, above).
+            const from = heldThrowStart() ? 0 : 1;
+            out = !windows || windows.some((w) => counter >= w.start - from && counter <= w.end + 1);
           }
           if (out) return false;
           for (const g of ["players", "followers"]) {
