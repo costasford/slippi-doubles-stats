@@ -637,6 +637,14 @@
 > one (a Sheik's 349 and 352, a Peach's 369: real landings). The rest are vendored windows on states that make no
 > hitbox, a Pichu's edge attack a frame early, a Donkey Kong's hand-set length, and two where the lookups are right. Not
 > built here: two items queued, the sources first and then the fold.*
+>
+> *And the sources since (20 Nov 2026; 7a, "The lookups' windows against their sources — built"): the vendored windows
+> on states that make no hitbox of their own -- a Mr. Game & Watch's 378 and 379, a Marth's and a Roy's 371, a
+> Mewtwo's 346 and 350, a Zelda's 348 -- dropped, and a Pichu's fast edge attack read at libmelee's 22-24, the disc's
+> script agreeing, in an override in `src/framedata.mjs` behind `SDS_NO_WINDOW_SOURCES=1`, the slippi-js copy
+> untouched; the readers that take a state's length keep the windows' total
+> (`getMoveWindowsTotal`) and the thrown-collision rule's hitbox test asks `makesNoHitbox`, its record check's
+> finding: no answer moved on any set, before the fix or after.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -26541,14 +26549,16 @@ built", above) ran every state's subaction script and found 49 states whose wind
   hitbox -- a Mr. Game & Watch's 378 and 379 (an absorb capsule only; 379's windows are the first two of the Shoot
   scripts', 319 and 322, a misplaced transcription, inferred), a Marth's and a Roy's 371 (the aerial Counter stance, a
   counter capsule by `ftColl_8007B1B8`; Marth's 32-33, 1,659 first frames, none landed), a Mewtwo's 346 and 350 and a
-  Zelda's 348 (item spawns only); a Pichu's 257, SSBWiki's 21-24 taken over libmelee's 22-24 where the disc's script
-  makes its 8s at 22 and clears them at 25; a Donkey Kong's 382, a hand-set totalFrames of 81 on an 85-frame animation
-  (`SPECIAL_WINDOW_CORRECTIONS`), so 83 and 84 wrap into [2,5], 614 frames with no landing. And two where the lookups
-  are right and the simulator blind: a Captain Falcon's and a Ganondorf's 356 at 0, SpecialHiThrow's release of the
-  fighter the dive caught, made by code (`ftCo_800DDDE4`; a record landing on 1,190 of their 1,197 first frames at 0
-  over all the games, none with a freeze of his), the window the hand-written [0,0]; and a Peach's 370, the parasol
-  fall, entered with `Ft_MF_SkipHit` so that 369's hitbox is carried, its own script empty: 26 real landings at counters
-  0 to 99, the lookups' [1,100] missing the one at 0 (walk 2243 f4523).
+  Zelda's 348 (~~item spawns only~~ no hitbox: 346 spawns the held Shadow Ball, 350 lets it go, 348 makes nothing, Din's
+  Fire made before it is entered, the record check of window-sources, wf_19d13b25-cc8); a Pichu's 257, SSBWiki's 21-24
+  taken over libmelee's 22-24 where the disc's script makes its 8s at 22 and clears them at 25; a Donkey Kong's 382, a
+  hand-set totalFrames of 81 on an 85-frame animation (`SPECIAL_WINDOW_CORRECTIONS`), so 83 and 84 wrap into [2,5], 614
+  frames with no landing. And two where the lookups are right and the simulator blind: a Captain Falcon's and a
+  Ganondorf's 356 at 0, SpecialHiThrow's release of the fighter the dive caught, made by code (`ftCo_800DDDE4`; a record
+  landing on 1,190 of their 1,197 first frames at 0 over all the games, none with a freeze of his), the window the
+  hand-written [0,0]; and a Peach's 370, the parasol fall, entered with `Ft_MF_SkipHit` so that 369's hitbox is carried,
+  its own script empty: 26 real landings at counters 0 to 99, the lookups' [1,100] missing the one at 0 (walk 2243
+  f4523).
 - *The readers* (the workflow's totalFrames reader): 23 sites in `src/resolveAttacker.mjs` fold a counter by totalFrames
   and 6 close an open window at totalFrames - 1, 7 in `src/staleMoves.mjs` fold one, and so do the harness's own
   `onAHitFrame` (`scripts/validate-instance-truth.mjs`), `scripts/probe-labelled-errors.mjs` and the stale probe; the
@@ -26569,6 +26579,73 @@ built", above) ran every state's subaction script and found 49 states whose wind
   committed script, one helper every reader goes through, the open end run to L - 1 in the same switch, the step-a-frame
   readers given what the census supports at L. "Leave Falcon's and Ganondorf's 356 at counter 0 and Peach's 370 as they
   are."
+  *((b) built since, 20 Nov 2026: "The lookups' windows against their sources — built", below.)*
+
+**The lookups' windows against their sources — built** (20 Nov 2026, the coverage session; the merge session's word on
+the 49 first-loop disagreements, item (b): "the source fixes ... Do not edit src/data/framedata.json ... Put the dropped
+windows and Pichu's 257 in an override in src/framedata.mjs, one entry per state with what was read ... and what was
+measured"). The read ("The 49 first-loop window disagreements, read", above) found windows in the lookups that are no
+hitbox of the state's own, and one a frame early.
+- *Built* (`src/framedata.mjs`, the comment "window-sources"; `SDS_NO_WINDOW_SOURCES=1` turns it off):
+  `NO_HITBOX_STATES` -- a Mr. Game & Watch's 378 and 379, a Marth's and a Roy's 371, a Mewtwo's 346 and 350, a Zelda's
+  348 -- given no window by `getMoveHitFrameWindows`, each entry with its script, its code and its frames at the
+  vendored windows over the 5,651 games, none landed; their damage ranges left as they stand, not read. The drop means
+  no hitbox and nothing else: the readers that take the first window's totalFrames as a state's length read it through
+  `getMoveWindowsTotal`, the windows' own total as before, and the one reader that took no windows as a hitbox it
+  cannot place asks `makesNoHitbox` (the readers, below). And `LIBMELEE_TIMING_FIRST`, a Pichu's fast edge attack (257)
+  taking libmelee's 22-24 over SSBWiki's 21-24, the disc's script (PlPc.dat subaction 222) making its 8s at 22 and
+  clearing them at 25, as a Pikachu's; the supplement's comment that chose the wiki is marked, and
+  `src/data/framedata-libmelee.json`'s source line ("Used only where SSBWiki has no page for the move"), no longer true
+  of this one move, is left as extracted, said so beside the override. `src/data/framedata.json`, the slippi-js copy,
+  is untouched. A Donkey Kong's 382, its hand-set totalFrames, is (a)'s, the fold's, not changed here; a Captain
+  Falcon's and a Ganondorf's 356 and a Peach's 370 are left as they are, at the merge session's word.
+- *The Counter's catch, checked before the build* (the merge session's condition: "grep every reader"): `SHIELD_CATCHES`
+  and `caughtOnSpecialShield` (`src/staleMoves.mjs`) read a Marth's and a Roy's 369/371 into 370/372 by their states
+  alone, no window; no other reader of 371 asks its windows but through `getMoveHitFrameWindows`, which every window
+  reader shares (a grep of `src/` for 371 and for the lookups' callers).
+- *The readers of no windows* (the build's record check, wf_19d13b25-cc8, its eight findings each put to two skeptics,
+  none refuted; read in `src/` since, every caller of `getMoveHitFrameWindows`): `isOnHitFrame`, the spent-swing test
+  beside it and the stale table's two hitbox-out tests in its second-hit rule read no windows as no hitbox out, as the
+  drop means; its two throw readers ask throwing states only. Four read the first window's totalFrames as the state's
+  length -- `renewsOnRestart`, `renewsAcross`, `renewsOnWrap` and the 0-damage landings' fold -- and the drop as first
+  built left the seven with none: a Marth's or a Roy's 371 restarted from its last counter, which the game can do (its
+  Anim ends into Fall, its entry ungated: the check's reading of `ftMs_SpecialAirLw_Anim`), no longer renewed at the
+  vendored 59 (a Mr. Game & Watch's 378 kept its renewal, listed in `RESTART_ANIM_ENDS_OWN` for this case; its comment
+  is marked). They read `getMoveWindowsTotal` now: over every character and state 0-600, 16,227 lookups, its total is
+  HEAD's on every one, and the windows differ from HEAD's on the 8 states alone, on none with the switch set
+  (`.cache/debug/srcfix/fix/identity.mjs`, `identity.txt`). And `hitboxOutOneFrameOn` (`src/resolveAttacker.mjs`),
+  asked by the thrown-collision rule whether a partner hurt beside the body's victim had a hitbox out, takes no windows
+  as a hitbox it cannot place, out: the drop as first built widened it for these states from the vendored counters to
+  every counter, and it answers that they have none now (`makesNoHitbox`). The harness's `onAHitFrame` and the
+  labelled-error probe's copy read no windows as off; the web page runs `src/` unchanged.
+- *The code's citations corrected by the check*: a Mewtwo's 346 spawns the held Shadow Ball (`it_802C5000`,
+  `ftMt_SpecialAirNStart_Anim`) and 350 lets it go (`ftMt_SpecialN_ReleaseShadowBall`, `it_802C53F0`), not
+  `it_802C519C`, the forward throw's ball; a Zelda's 348 makes nothing, Din's Fire spawned in the Start and Loop states
+  (`it_802C3BAC`) and gone before it is entered (doldecomp/melee 2f8eab8, read by the check and again here).
+- *Netted, as first built* (`.cache/debug/srcfix/net/`, `run.sh`, one tree, the switch set and unset): no answer changed
+  on any set -- 0 of 53,157 hits on the second set, 0 of 208,513 on the main set, 0 of 668,310 against the sidecars, 0
+  of 652,708 of the older replays against `lastHitBy` and 0 of 19,639 off their gate (`diff-*.txt`), every total, error
+  list and open list the same (`net-*.txt` for the main set, the second set and the sidecars; the older replays'
+  `precision-*.txt` summaries in `.cache/ws-{off,on}-old/` identical but for their timings) -- and the stale probe's
+  three runs identical off and on but for their process ids (`probe-{off,on}-*.txt`). As expected: the dropped
+  windows' states land nothing at them, and no Pichu frame in the census stood at counter 21. With the switch set the
+  answers are the tree before's: against jolt-contact's net arms (`.cache/debug/t2211/net2/ans/jc2-on-*`, netted at
+  96fa92a, before stored-needle) the second set and the off-gate hits moved 0, and the other three sets only
+  stored-needle's own 7, right to right (its record, above). That tree was the worktree at 0553716 with jolt-contact as
+  it was netted, before the two code fixes its record check made before its commit e1adef0 -- a second article listed
+  new on the frame leaves the pick's reading, and a hurt owner is read at the frame before only where his state
+  changed (the netted tree also read him there where `hitDamage` was above 0) -- both latent on jolt-contact's own
+  switch check (`.cache/debug/t2211/net2/sw1/`, `sw/`); its `src/framedata.mjs` was this commit's as first built, byte
+  for byte, and rebased on a16fc79 the second set was re-run off and on (`.cache/debug/srcfix/rebased/`): off to on 0
+  of 53,157 changed, each side the netted tree's answers again.
+- *Netted, with the readers' fix* (`.cache/debug/srcfix/fix/`, `run.sh`: the worktree as committed, on a16fc79, the
+  switch unset, against both arms above): every answer the first build's, the switch off and on alike -- 0 changed of
+  53,157, 208,513, 668,310, 652,708 and 19,639 against both arms (`diff-on-*.txt`, `diff-off-*.txt`), every total, error
+  list and open list the same (`net-*.txt`), and the stale probe's three runs the first net's byte for byte
+  (`p-net-*.txt` against `p-fix-*.txt`). The fix moved no answer either: what it repairs is latent on every set.
+- *Gates* (on the worktree as committed, `.cache/debug/srcfix/fix/gates.txt`): `npm test` 12 of 12;
+  `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
+  (`web-build.log`, `web-check.log`).
 
 ## 8. What the sources say that this project does not yet use
 

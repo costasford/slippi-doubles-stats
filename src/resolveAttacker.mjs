@@ -28,7 +28,7 @@ import { State, characters } from "@slippi/slippi-js";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { windowCounter } from "./scriptClock.mjs";
-import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
+import { getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, makesNoHitbox, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
 import { flagByte, charactersOnFrame, selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED, KNOCKBACK_TO_SPEED, TUMBLE_THRESHOLD } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
@@ -6987,7 +6987,9 @@ function tookBodyFigure(now, before) {
 // resolveViaThrownCollision, for the thrown-body read (SDS_NO_PARTNER_HITBOX=1 turns it off).
 function hitboxOutOneFrameOn(characterName, was, wasBefore) {
   const windows = getMoveHitFrameWindows(characterName, was.actionStateId);
-  if (!windows.length) return true;
+  // No windows read as a hitbox that cannot be placed, out -- but not for a state that makes none (window-sources,
+  // makesNoHitbox; wf_19d13b25-cc8).
+  if (!windows.length) return !makesNoHitbox(characterName, was.actionStateId);
   const counter = counterOneFrameOnAtRate(was, wasBefore);
   return windows.some(({ totalFrames, start, end }) => {
     const frame = totalFrames ? counter % totalFrames : counter;
