@@ -607,6 +607,14 @@
 > as the move runs keeps the old pair, not read. Built behind `SDS_NO_MAKING_TIME=1`, which gives every answer back:
 > over every set 72 answers moved between methods, 39 hits, every one right to right, none changing outcome -- 70 by
 > exact damage's fighter path alone, 2 by its thrower branch -- and the stale probe's grades are A's.*
+>
+> *And a Sheik's stored needles read as no projectile since (20 Nov 2026; 7a, "A Sheik's stored needles are no
+> projectile — built"): the stale table's projectile pick could take the needles stored in a Sheik's hand for the
+> projectile that landed. They make no hitbox (off the disc and read in code), so the pick now passes over one listed on
+> the frame before and on the hit's frame, a Kirby's copy too. Over 3,099 games it had booked 5 such landings, among
+> them T10, a down throw's release at main walk 1889 f4463, pushed as move 18 where the game pushed nothing. Built
+> behind `SDS_NO_STORED_NEEDLE=1`: no outcome moved on any set, and 7 answers moved between methods, every one right to
+> right.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -26310,6 +26318,70 @@ it stood when the game wrote that hit's damage.
 - *Gates*, on the worktree, 2a9fbcc with this change (`.cache/debug/making-gen/netB4/gates-B.txt`, `web-*-B.log`):
   `npm test` 12 of 12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build
   and its check on every fixture.
+
+**A Sheik's stored needles are no projectile — built** (20 Nov 2026, the coverage session; the merge session's queue
+after the making-time build, its first item: "T10 (main 1889 f4463, the pick's push for a Sheik's down throw)"). Among
+the making-time read's re-run checks, T10: at main walk 1889 f4463 a Sheik's down throw let go of its victim, a release
+of 3, the game pushing nothing for it (a release is the thrower's attack id 1, which plStale skips), and the stale table
+pushed her move 18, Needle Storm, her queue one push long for the rest of the game. The projectile pick had taken the
+needles stored in her hand beside her.
+- *The reading* (read off the disc and in code): a Sheik's stored needles, It_Kind_Seak_NeedleHeld (80), and a Kirby's
+  copy, It_Kind_Kirby_SeakNeedleHeld (153), make no hitbox. PlSk.dat article 1 has no hitbox in any state description
+  (`scripts/read-item-scripts.mjs` on the v1.02 disc, `.cache/debug/t10/disc-sheik-articles.txt`), and both kinds play
+  one state table, `it_803F70A8`, whose one state has animation -1 and no script (`it/it_3F2F.c`,
+  `it/kinds/itseakneedleheld.c` at doldecomp/melee 2f8eab8; read again by the build's review, wf_e5da8876-e3b). So a
+  landing the pick books to one cannot be its own, and is another of hers. One that is gone on the hit's frame is
+  different: it may have been thrown as the needles it held, which share its instance.
+- *Measured before* (`.cache/debug/t10/census.mjs`, `c-main.json`, `c-second.json`; every four-player game with a Sheik,
+  a Zelda or a Kirby in both collections, 3,099): the table booked 469 landings to a stored needle. 464 were gone on the
+  frame and 5 were listed on both frames. Of the 464, the 115 frames that carry a record all name the booked needle's
+  own instance or her slot (the review's check), so the gone ones are kept. The 5 are T10 and four of the older replays'
+  hits: three melee hits of 9.60 to 11.96 (walks 3070 f2308 and f3851, 4046 f6061) and a Vanish's 12 first listed on the
+  frame (3608 f3690). Each was pushed as move 18 where her own landed. None was a Kirby's.
+- *Built* (`src/staleMoves.mjs`, the comment "stored-needle"; `SDS_NO_STORED_NEEDLE=1` turns it off,
+  `STORED_NEEDLE_ITEMS`, `storedNeedle`): the pick passes over a stored needle listed on the frame before and on the
+  hit's frame. So does the broken path's sign of a hit, `projectileOf(null)`, which shares its test. melee-item-half's
+  item search passes over them on any listing.
+- *Netted* (`.cache/debug/t10/net2/`: `run.sh`, `diff-*.txt`, `net-*.txt`; this tree against making-time's on-arms,
+  `making-gen/netB4/ans/mt-on4-*`): no outcome changed on any set, and every total, error list and open list stayed the
+  same. 7 answers moved between methods, every one right to right: the main set 4 of 208,513 (walk 1889 f4585, f4626,
+  f4984 and f5109, the hits after T10, now at exact damage), the second set 0 of 53,157, and the older replays 3 of
+  652,708 against `lastHitBy` and the same 3 of 668,310 against the sidecars (walk 3070 f2505 and f3631, 4046 f6160).
+  Each is a later hit of the Sheik whose push the change put right (a push taken away at walk 1889, her own move pushed
+  in place of 18 at 3070 and 4046), read now on her queue as the game kept it. Off their gate, 0 of 19,639 moved. With
+  the switch set the second set's answers are making-time's (0 of 53,157 changed, `check-off-new.txt`), which tests
+  nothing there, the change moving none of them either (the record check, below). So the harness was run off and on over
+  the games where the change moved answers, main walk 1889 and older 3070 and 4046, against the record, the sidecars and
+  `lastHitBy` (`net2/switch-moved.sh`, `net2/sw/diff-*.txt`): off to on moves exactly the net's 7 hits, 4, 2 and 1,
+  against the sidecars the same 2 and 1, and with the switch set each is answered by the method making-time's arm gave
+  it. The pass-overs, traced by caller on a logging copy (`census-gate.mjs` over `tree2i`, `g-main.json`,
+  `g-second.json`): over 3,099 games the pick passed over 49 and the gate 61, melee-item-half none. No frame the gate
+  passed over moved: the two that end "no sign of a hit" (older walks 1639 f16558 and 3807 f1727, a Link hit by his own
+  bomb, the sidecar record naming its instance) end so with the switch set too (`gate2.mjs`; `gate2-off.txt`,
+  `gate2-on.txt`).
+  - *The stale probe* on this tree (`probe-on-*.txt`): the lines are making-time's exactly, over the main set's walks
+    1700-2999 86,951 of 86,955 hits at the table's factor, over 5356-5361 496 of 496, over the second set 23,007 of
+    23,011, the rest by design but one. The four moved hits of walk 1889 are hits the probe does not grade, each dropped
+    at one of its first gates (`moved1889.mjs`; `moved1889-off.txt`, `moved1889-on.txt`): two back aerials (state 67,
+    move 15) at counter 6 with three figures out at once, 8, 10 and 14, where the probe grades a hit with one; a
+    needle's 3 with no fighter frozen afresh on the frame, its shooter unfrozen, where the probe grades a hit with
+    exactly one so frozen; and a down throw's hit (state 222) on the fighter it threw, in ThrownLw (242) on both frames
+    and not frozen afresh. On each the damage dealt divides to a whole figure at this tree's factor and to none at the
+    factor read with the switch set: 6.96 and 6.48 to 8 at 0.87 and 0.81 (0.90 and 0.84 with the switch), 8 a figure
+    out; 3.00 to 3 at 1.00 (0.93); 4.75 to 5 at 0.95 (0.96), 5 the figure out.
+- *Verified*: the build's review, wf_e5da8876-e3b (each finding put to a skeptic). It read the decomp again for both
+  kinds, which added the Kirby's copy, and checked the gone ones against the record, which is why they are kept. It also
+  asked for the gate's pass-overs to be counted, which is done above. And the record check, wf_03473fa4-bbb (three
+  readers -- the figures, the code, the readings -- each finding put to a skeptic): 8 findings, none refuted. One
+  confirmed the readings: the kinds' numbers off the It_Kind enum (`it/forward.h`), the one state table, its Anim only
+  hiding and scaling the needles' joints, and `Item_80268E5C` setting no script for an animation of -1. The rest are
+  taken: the two back aerials, first written as up smashes, and the probe's gates for all four hits, first named wrong
+  (two readers); the before figures and the gate frames, read first by scratch copies whose "base" arm loaded the
+  changed tree, now read under the switch with their output kept; and the switch check, empty on the second set, run
+  since over the moved games.
+- *Gates*, on the worktree, 96fa92a with this change (`.cache/debug/t10/net2/gates.txt`, `web-*.log`): `npm test` 12 of
+  12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build and its check on
+  every fixture.
 
 ## 8. What the sources say that this project does not yet use
 
