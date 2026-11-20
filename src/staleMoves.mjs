@@ -963,7 +963,7 @@ const pullPick = () => process.env.SDS_NO_PULL_PICK !== "1";
 // src/doublesKnockouts.mjs); the push is the table's, and moves factors, so it is the next item's.* *Built since (10 Nov
 // 2026) for a jolt's second article alone, T5 (joltSpawnIdentity, below): the lookback stands for every other item, one
 // its fighter's move made, which can first show after he has left the move. The two made and spent inside the frame
-// are not read.*
+// are not read.* *Read since (20 Nov 2026) by jolt-contact, below: main walk 2211 f4259 and 3734 f7384.*
 const SPAWN_LOOKBACK = 5;
 // A shot reflected at birth (reflected-at-birth-spawn; SDS_NO_REFLECTED_BIRTH_SPAWN=1 turns it off): reflected inside
 // the frame it was made, it is first listed already its reflector's. Its landing pushes into its owner's queue -- the
@@ -1758,6 +1758,37 @@ const vanishHitboxFrames = () => (process.env.SDS_NO_VANISH_CLEAR_13 === "1" ? 1
 // unchanged since 5 Nov 2026), so it takes his identity on that frame: no lookback. Alone it
 // moved 30 answers, all onto exact damage.
 const JOLT_SECOND_ARTICLES = new Set([90, 92, 148, 150]);
+// jolt-contact (20 Nov 2026; OUTSTANDING.md 7a, "A Thunder Jolt's contact lands under its owner's identity -- built";
+// SDS_NO_JOLT_CONTACT=1 turns it off): a landing the pick books to a Thunder Jolt's first article
+// (It_Kind_Pikachu_TJolt_Ground 89, Pichu's 91, Kirby's copies 147 and 149) on the frame it turns from state 0 to 1 is
+// the second article's, made in the first's contact callback on that frame and landing inside it:
+// itPikachutjoltground_UnkMotion0_Coll sets its state 1, clears its own hitboxes (it_802725D4), so no landing of the
+// frame is its own, and spawns kind + 1 through it_802B4224 with the first's owner as parent, and Item_80268B18 ->
+// Item_8026862C -> Item_80267130 -> it_8027B0C4 -> it_8027B070 copies the fighter's x2068_attackID and attack instance
+// as they stand (doldecomp/melee 2f8eab8, read in code; Pichu's and the copies too, it_3F2F.c mapping all four ground
+// kinds to it_803F7190 and it_802B3554 switching on all four). The second article is destroyed as it deals damage, and
+// is never listed (T5's observation, below). The items' collision step (Item_80269978, priority 5) runs after the
+// fighters' Anim, input and update and before their map, grab, attack and collision steps (Fighter_procMap 6 to
+// Fighter_procCollResolve 14), and the post is written after all of them, so the identity copied is the owner's row on
+// the frame, or the frame before's where his state changed on this frame into a damage or captured state, a hit or a
+// catch later in it (inferred from the step order, never met; a clank, a landing or a ledge catch after the items' step
+// is not read). It pushes that pair, nothing where its move is 1, and the second landing of his beside it is pushed as
+// beside any item; secondPushOf reads a contacting jolt the same way (joltContactPair). Where the second article is
+// listed on the frame the pick's reading stands, and where the owner has no row, a fighter asleep with his post left
+// out (Sleep's move 1), nothing is pushed (the build's record check, wf_07fb9d66-04c). Main walk 2211 f4259: a
+// Pikachu's jolt made at f4197 met the stage beside P2 as he lay in DamageN3 (80, hit at f4247), and the record names
+// his instance of the frame, 1249, not the jolt's 1224, his field turning to 1: the game, his row's move 1, pushed
+// nothing, where the table had pushed the jolt's 18, one push too many, so his down smash at f4350-f4380 read 0.92 and
+// then 0.84 where the game's was 0.91 and then 0.83 (the making-time read's completeness critic). Older walk 3734
+// f7384, a Pikachu dashing (20), his field turning 16 to 1, the record naming his instance of the frame: the same, the
+// table's 18 a push the game never made. These are T5's two cases "the pick misread", recorded there as not built.
+// Counted before it was built (.cache/debug/t2211/contact.mjs; k-main.json, k-second.json, the 71 native-record
+// four-player games with a Pikachu, a Pichu or a Kirby; k-old.json, the 135 older ones with a sidecar record, grafted):
+// over the 71 one landing on such a frame, 2211 f4259; over the 135 two, 3734 f7384 and walk 142 f3858, a Pikachu still
+// in the Neutral B that made the jolt, his instance of the frame the jolt's own (1006), the pair pushed the same as
+// before; on all three the record names the owner's instance of the frame.
+const JOLT_FIRST_ARTICLES = new Set([89, 91, 147, 149]);
+const joltContact = () => process.env.SDS_NO_JOLT_CONTACT !== "1";
 // T2 (holderSharedFreeze) and T6 (pummelEndRelease): the grab's states from the catch to the pummel, and the pummel.
 const CATCH_HOLD = [212, 217];
 const PUMMEL_STATE = 217;
@@ -3929,7 +3960,25 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // game of both collections (5,357 of the main collection's 5,362 read, and the second set's 297), on 3f0347e
           // with them: the same 12 fires, each with the same call, and the same 11 games' tables moved as in S3's own
           // net -- none of the 12 refused, so no table, booking or answer moves (run-trace.log).
+          // A Thunder Jolt's first article meeting the stage on this frame: its second article's pair, its owner's
+          // identity as it stood in the items' collision step (jolt-contact, above) -- the frame before's row where his
+          // state changed on this frame into a damage or captured state, a hit or a catch later in it -- null where
+          // that is move 1, or where he has no row: a fighter asleep, his post left out (an empty-stocked doubles
+          // player, Sleep's move 1; the record check wf_07fb9d66-04c, its skeptic). Undefined, the pick's reading
+          // standing, for any other item and where the second article is listed on the frame, making no landing inside
+          // it (the same check).
+          const joltContactPair = (it) => {
+            if (!joltContact() || !JOLT_FIRST_ARTICLES.has(it?.typeId) || !previous.has(it.spawnId) || it.state !== 0 || nowItems.get(it.spawnId)?.state !== 1) return undefined;
+            if ([...nowItems.values()].some((x) => x.typeId === it.typeId + 1 && x.owner === it.owner && !previous.has(x.spawnId))) return undefined;
+            const op = frame.players[it.owner]?.post, ob = prev.players[it.owner]?.post;
+            const movedLate = !!op && !!ob && op.actionStateId !== ob.actionStateId && (inRange(op.actionStateId, DAMAGE_STATES) || CAPTURED.some((r) => inRange(op.actionStateId, r)));
+            const row = game.sims.get(`players${it.owner}`)?.byFrame.get(movedLate ? j - 1 : j);
+            return row && row.moveId !== 1 ? { player: attacker, moveId: row.moveId, key: row.instance } : null;
+          };
           const secondPushOf = (it) => {
+            // A jolt's contact reads as its second article (jolt-contact, above).
+            const contact = joltContactPair(it);
+            if (contact !== undefined) return contact;
             const sp = game.spawns.get(it.spawnId);
             const latest = releaseRead(it.typeId) ? releaseOn(sp, j) : null;
             const inHand = !!latest && latest.until != null && latest.until <= j;
@@ -4033,6 +4082,19 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const landed = game.itemLandings.get(item.spawnId);
             if (!landed.has(`${group}${v}`)) landed.set(`${group}${v}`, []);
             landed.get(`${group}${v}`).push(j);
+            // A jolt meeting the stage on this frame: its second article's landing, its owner's then (jolt-contact).
+            const contact = joltContactPair(item);
+            if (contact !== undefined) {
+              if (contact) pushes.push(contact);
+              if (secondOwnLanding) {
+                const { second, made, first, call } = secondOwnLanding;
+                bookSecond(second);
+                pushes.push(made);
+                secondNote("beside an item", first, second, made, call);
+              }
+              note(`a jolt's contact, type ${item.typeId}: its second article under its owner, ${contact ? `move ${contact.moveId} instance ${contact.key}` : "move 1 (no push)"}`);
+              continue;
+            }
             const spawn = game.spawns.get(item.spawnId);
             // A bomb knocked out of the hand lands under its holder's move then, not as thrown (bombDropPush, above).
             // Or, with every release read, under the move its holder was in when it last left the hand, which pushes
