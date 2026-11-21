@@ -23,12 +23,19 @@
 // scripts/build-spent-span.mjs. Ice Climbers are left out: Nana repeats
 // Popo's swing under the same index.
 //
+// Since 20 Nov 2026 (hit-lists; OUTSTANDING.md 7a, "A swing spent by its own hit list -- built") each hit's
+// character, the attacker's and the victim's, is read off its own frame, a Zelda and a Sheik transforming (the
+// settings' character was read before, so a Zelda's hits counted as her Sheik's); and a re-hit across a hit list
+// the state's own script makes in between (newHitListBetween, src/data/hit-lists.json) is not counted "again" --
+// the game hits the victim afresh there -- but apart, as `acrossNewList`, its total printed and in --out's JSON.
+//
 // Usage: node scripts/probe-swing-rehits.mjs <folder> [--from N] [--limit N] [--out file.json]
 
 import fs from "node:fs";
 import path from "node:path";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
-import { getMoveHitFrameWindows, windowFrame } from "../src/framedata.mjs";
+import { getMoveHitFrameWindows, windowFrame, newHitListBetween } from "../src/framedata.mjs";
+import { selectIdOnFrame } from "../src/replayFlags.mjs";
 
 const root = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "D:/Slippi/doubles";
 const opt = (name, fallback) => {
@@ -66,7 +73,8 @@ function windowOf(windows, counter, name, state) {
 // Hitlag that started on this frame, rather than hitlag left over and counting down.
 const fresh = (now, before) => now.hitlagRemaining > 0 && now.hitlagRemaining !== before.hitlagRemaining - 1;
 
-const moves = new Map(); // "Character state" -> { character, actionStateId, windows, cleanHits, rehits, crossWindow, samples }
+// "Character state" -> { character, actionStateId, windows, cleanHits, rehits, crossWindow, acrossNewList, samples }
+const moves = new Map();
 let games = 0;
 let labelled = 0;
 
@@ -85,9 +93,12 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   const idxs = settings.players.map((p) => p.playerIndex);
   const cbi = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
   const nameOf = (i) => characters.getCharacterInfo(cbi.get(i))?.name ?? "?";
+  // The character a fighter is on the frame: a Zelda and a Sheik transform, and the settings name the one picked
+  // (until 20 Nov 2026 the settings' name was read, so a Zelda's hits counted as her Sheik's and the reverse).
+  const nameOn = (i, post) => characters.getCharacterInfo(selectIdOnFrame(post, cbi.get(i)))?.name ?? "?";
   const P = (t, i) => frames[t]?.players?.[i]?.post;
   // Clean connects only, in frame order (object keys list negative frames last).
-  const hitsBy = new Map(); // "attacker>victim" -> [{ k, state, counter }]
+  const hitsBy = new Map(); // "attacker>victim" -> [{ k, name, state, counter }]
   for (const k of Object.keys(frames).map(Number).sort((a, b) => a - b)) {
     for (const v of idxs) {
       const now = P(k, v);
@@ -100,24 +111,25 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       const at = P(k, a);
       const atBefore = P(k - 1, a);
       if (!at || !atBefore || at.hitlagRemaining == null || !fresh(at, atBefore) || at.percent - atBefore.percent > 0.001) continue;
-      const windows = getMoveHitFrameWindows(nameOf(a), at.actionStateId);
-      if (windowOf(windows, at.actionStateCounter, nameOf(a), at.actionStateId) === -1) continue;
+      const name = nameOn(a, at);
+      const windows = getMoveHitFrameWindows(name, at.actionStateId);
+      if (windowOf(windows, at.actionStateCounter, name, at.actionStateId) === -1) continue;
       const key = `${a}>${v}`;
       if (!hitsBy.has(key)) hitsBy.set(key, []);
-      hitsBy.get(key).push({ k, state: at.actionStateId, counter: at.actionStateCounter });
+      hitsBy.get(key).push({ k, name, state: at.actionStateId, counter: at.actionStateCounter });
     }
   }
   for (const [key, hits] of hitsBy) {
     const [a, v] = key.split(">").map(Number);
-    const character = nameOf(a);
     for (let i = 0; i < hits.length; i++) {
       const h = hits[i];
+      const character = h.name;
       const moveKey = `${character} ${h.state}`;
-      if (!moves.has(moveKey)) moves.set(moveKey, { character, actionStateId: h.state, windows: getMoveHitFrameWindows(character, h.state), cleanHits: 0, rehits: 0, crossWindow: 0, samples: [] });
+      if (!moves.has(moveKey)) moves.set(moveKey, { character, actionStateId: h.state, windows: getMoveHitFrameWindows(character, h.state), cleanHits: 0, rehits: 0, crossWindow: 0, acrossNewList: 0, samples: [] });
       const m = moves.get(moveKey);
       m.cleanHits++;
       const prev = hits[i - 1];
-      if (!prev || prev.state !== h.state || h.k - prev.k > GAP) continue;
+      if (!prev || prev.state !== h.state || prev.name !== h.name || h.k - prev.k > GAP) continue;
       // One uninterrupted swing from the earlier hit to this one?
       let same = true;
       for (let t = prev.k + 1; t <= h.k && same; t++) {
@@ -126,11 +138,17 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         if (!now || !before || inDamage(now.actionStateId) || now.actionStateId !== h.state || now.actionStateCounter < before.actionStateCounter) same = false;
       }
       if (!same) continue;
+      // A re-hit across a new hit list is the script's own (hit-lists, newHitListBetween): no sign that one window is
+      // not one list, counted apart.
+      if (newHitListBetween(character, h.state, prev.counter, h.counter)) {
+        m.acrossNewList++;
+        continue;
+      }
       m.rehits++;
       const w1 = windowOf(m.windows, prev.counter, m.character, m.actionStateId);
       const w2 = windowOf(m.windows, h.counter, m.character, m.actionStateId);
       if (w1 !== w2) m.crossWindow++;
-      m.samples.push(`${base} f${prev.k}->f${h.k}  P${a} ${character} st=${h.state} counters ${prev.counter}->${h.counter} (window ${w1}->${w2})  victim P${v} ${nameOf(v)}`);
+      m.samples.push(`${base} f${prev.k}->f${h.k}  P${a} ${character} st=${h.state} counters ${prev.counter}->${h.counter} (window ${w1}->${w2})  victim P${v} ${nameOn(v, P(h.k, v))}`);
     }
   }
 }
@@ -149,6 +167,9 @@ for (const m of rows) {
   if (m.windows.length !== 1 || m.rehits === 0) continue;
   console.log(`${String(m.cleanHits).padStart(7)}${String(m.rehits).padStart(7)}${String(m.crossWindow).padStart(8)}  ${`${m.character} ${m.actionStateId}`.padEnd(24)}${fmtWindows(m.windows)}`);
 }
+const across = rows.filter((m) => m.acrossNewList > 0);
+console.log(`\nre-hits across a hit list the state's script makes in between, counted apart: ${across.reduce((n, m) => n + m.acrossNewList, 0)}` +
+  ` over ${across.length} moves`);
 console.log(`\nevery clean re-hit by a move listed with 2+ windows:`);
 for (const m of rows) if (m.windows.length >= 2) for (const s of m.samples) console.log(`  ${s}`);
 

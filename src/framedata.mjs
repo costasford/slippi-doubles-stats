@@ -25,6 +25,7 @@ import ssbwikiStates from "./data/framedata-ssbwiki-states.json" with { type: "j
 import libmeleeStates from "./data/framedata-libmelee-states.json" with { type: "json" };
 import moveReach from "./data/move-reach.json" with { type: "json" };
 import spentSpan from "./data/spent-span-moves.json" with { type: "json" };
+import hitLists from "./data/hit-lists.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
 import disc from "./data/framedata-disc.json" with { type: "json" };
 import animationLengths from "./data/animation-lengths.json" with { type: "json" };
@@ -1492,6 +1493,30 @@ export function getMoveReach(characterName, actionStateId) {
 // sidecar records from 6 Nov 2026; rebuilt 20 Nov 2026, OUTSTANDING.md 7a, "The spent-span table rebuilt -- built")*).
 export function isOneHitListMove(characterName, actionStateId) {
   return !!spentSpan.characters?.[characterName]?.includes(actionStateId);
+}
+
+// hit-lists (20 Nov 2026; OUTSTANDING.md 7a, "A swing spent by its own hit list -- built"; SDS_NO_HIT_LISTS=1 turns it
+// off): whether the state's script gives a hitbox slot a victim list of its own on a frame after one counter and up to
+// another, so that a fighter its swing hit at the first can be hit again by the second. A fighter hitbox hits each
+// victim once, the victim kept on its slot's list (HitCapsule victims_1, src/melee/lb/types.h) until the list is
+// emptied; a create command empties it where the slot is off or holds another hit group and no live slot of its group
+// is left to copy from (the create handler in ft/ftaction.c, ftColl_800768A0 -> lbColl_80008440), and the clear and
+// remove commands only switch slots off, the lists left in place (ftColl_8007AFF8, ftColl_8007AFC8 -> lbColl_80008428;
+// doldecomp/melee 2f8eab8, the read workflow wf_592d4ef7-782, each claim put to two skeptics). The frames are
+// src/data/hit-lists.json's, read off the disc by scripts/read-hit-lists.mjs: Mario's up special, 347 and 348, new
+// lists at 3, 9, 11 and every other frame to 23. Measured before it was built: over every game with a record, the 12
+// single-window states the swing probe had found re-hitting, whose scripts give new lists inside the window, hit the
+// same victim again in one swing 6,348 times, every one across a new list (.cache/debug/rehit/count.mjs, tally.txt).
+// Code that empties a list outside the script -- a Link's down aerial re-made after its bounce (ftColl_8007B064), a
+// Sheik's chain (ftSeakSpecialS_LoopChainHitCollisions), a Ness's yo-yo in his up and down smashes, a Samus's grapple
+// on the ground (it_802B7160) -- is not read here. The table holds more than the twelve: 26 states have one window, or
+// one span of isOneHitListMove's, with a new list inside it (the commit review's count), a Roy's up smash among them;
+// the test is asked of a span as of a window, and none of the spent-span table's 19 has a new list inside its span.
+export function newHitListBetween(characterName, actionStateId, fromCounter, toCounter) {
+  if (process.env.SDS_NO_HIT_LISTS === "1") return false;
+  const frames = hitLists.characters?.[characterName]?.[actionStateId]?.newLists;
+  if (!frames || fromCounter == null || toCounter == null) return false;
+  return frames.some((f) => f > fromCounter && f <= toCounter);
 }
 
 // Floor (getup) and edge (ledge) attacks are absent from the vendored frame

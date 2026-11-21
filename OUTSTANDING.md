@@ -657,6 +657,13 @@
 > `src/data/spent-span-moves.json` rebuilt by its own scripts over its own ranges, 76 moves to 19 -- the 58 dropped one
 > window each since their windows merged, read as one hitbox without the list, none lost; a Captain Falcon's 60 added --
 > netted on all five sets, 0 changed; its source line naming the ranges and the commit.*
+>
+> *And the hit lists since (20 Nov 2026; 7a, "A swing spent by its own hit list — built"): a single window is one hitbox
+> only where its script gives no slot a new hit list between the earlier hit and now, the frames read off the disc for
+> 359 states (`src/data/hit-lists.json`, `SDS_NO_HIT_LISTS=1`); the 17 single-window re-hits split -- 12 re-armed by
+> their scripts, 6,348 re-hits every one across a new list, built; a Zelda's neutral aerial read as a Sheik's by the
+> swing probe, fixed; a Sheik's chain and a Link's down aerial re-armed by code, not built. 19 hits moved, every one
+> right to right where a truth grades it.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -26741,18 +26748,20 @@ animation's last frame, a frame the game hit-checks, onto 0.
   --limit 1401`, a game on from the file's own; the spent-span item's correction, below), with the switch set and unset,
   `scripts/build-spent-span.mjs --dry` gives the same table both ways (`.cache/debug/srcfix/spent/`, `run.sh`,
   `build-{off,on}.txt`): the probe's moves differ only in clean hits on the last frames the net found -- a Link's 65, 29
-  to 30, a Peach's 369, 8 to 10, a Sheik's 349 and 352 new at 1 to 6 -- and in the open windows run on
-  (`diff-moves.txt`), none reaching the build's 20 clean hits and two windows in one span. So the file would not change
-  by this fold. It does not rebuild as committed, though, whichever fold: the build gives 19 moves where the file holds
-  76, its windows since read as one where they were listed back to back when it was built (16 Sep 2026, 6d9b5af; a Fox's
-  50 one window, [4,17], now), which `swingAlreadyHitVictim` reads as a single hitbox anyway (the cause read so, off the
-  windows; its effect on answers not measured) -- older than this change, not rebuilt here, at the merge session's word,
-  and taken as its own item next. Left on the old fold, diagnostic scripts no rule or harness reads and no data file is
-  built from: `audit-held-labels`, `audit-hit-windows`, `census-residue`, `check-exchange-mechanisms`,
-  `check-getup-ledge-timing`, `compare-hit-windows`, `probe-held-hits`, `probe-held-mechanisms`, `probe-release-hit`,
-  `probe-transfer-frames` and `probe-window-damage` (its fold by offsets, negative ones among them). The length readers
-  -- `renewsOnRestart`, `renewsAcross`, `renewsOnWrap`, `getMoveAnimationLength`, the script clock's totals -- read
-  totalFrames as the last counter and are unchanged.
+  to 30, a Peach's 369, 8 to 10, a Sheik's 349 and 352 new at 1 to 6 *(the probe naming each hit's character off the
+  game's settings until the hit-lists item, so a transform could have touched these: "A swing spent by its own hit list
+  — built", below)* -- and in the open windows run on (`diff-moves.txt`), none reaching the build's 20 clean hits and
+  two windows in one span. So the file would not change by this fold. It does not rebuild as committed, though,
+  whichever fold: the build gives 19 moves where the file holds 76, its windows since read as one where they were listed
+  back to back when it was built (16 Sep 2026, 6d9b5af; a Fox's 50 one window, [4,17], now), which
+  `swingAlreadyHitVictim` reads as a single hitbox anyway (the cause read so, off the windows; its effect on answers not
+  measured) -- older than this change, not rebuilt here, at the merge session's word, and taken as its own item next.
+  Left on the old fold, diagnostic scripts no rule or harness reads and no data file is built from: `audit-held-labels`,
+  `audit-hit-windows`, `census-residue`, `check-exchange-mechanisms`, `check-getup-ledge-timing`, `compare-hit-windows`,
+  `probe-held-hits`, `probe-held-mechanisms`, `probe-release-hit`, `probe-transfer-frames` and `probe-window-damage`
+  (its fold by offsets, negative ones among them). The length readers -- `renewsOnRestart`, `renewsAcross`,
+  `renewsOnWrap`, `getMoveAnimationLength`, the script clock's totals -- read totalFrames as the last counter and are
+  unchanged.
 - *Nana at Popo's lengths* (the merge session's condition): her animation entries carry no figatree (their size 0) but
   for her own 359-366, so the table has 8 states for her and she is read at the Ice Climbers' lengths, 279 states.
   Checked against her own posts over 39 Ice Climbers games (the first 30 of each set's index with an Ice Climbers player
@@ -26863,17 +26872,157 @@ moves; from the lookups as they stand it rebuilds to 19 (last-frame's record, ab
 - *Not this change's, recorded* (the review's, its finding refuted as a defect of this change by both skeptics, the
   measurement standing): states with one window now -- several at 6d9b5af, but a Sheik's 350, 351 and 353, then none,
   now 0-999999 -- that the probe sees hitting the same player again inside that window, which `swingAlreadyHitVictim`
-  reads as spent whatever the list holds -- 17 over the two ranges, re-hits over clean hits, among them a Sheik's 65
-  (her neutral aerial, then 3-6 and 7-30, now 3-30; the move the list was built to keep out), 45 of 1,598; a Mario's
-  348, 382 of 662; a Samus's 353 and 354, 203 of 233 and 230 of 284; a Young Link's 356, 184 of 211; a Peach's 363, 146
-  of 245; a Bowser's 359 and 360 (thirteen windows then, 5-46 now) (the probe prints them as "single-window moves that
-  cleanly hit the same player again", `probe-600.txt`, `probe-1000.txt`; summed,
+  reads as spent whatever the list holds -- ~~17~~ 16 and a Zelda's over the two ranges, re-hits over clean hits, among
+  them ~~a Sheik's 65 (her neutral aerial, then 3-6 and 7-30, now 3-30; the move the list was built to keep out), 45 of
+  1,598~~ a Zelda's 65, her neutral aerial, 45 of 1,598, read as a Sheik's off the game's settings (the hit-lists item's
+  correction, below); a Mario's 348, 382 of 662; a Samus's 353 and 354, 203 of 233 and 230 of 284; a Young Link's 356,
+  184 of 211; a Peach's 363, 146 of 245; a Bowser's 359 and 360 (thirteen windows then, 5-46 now) (the probe prints them
+  as "single-window moves that cleanly hit the same player again", `probe-600.txt`, `probe-1000.txt`; summed,
   `.cache/debug/srcfix/spent2/single-window-rehits.txt`). The harness grades every scored hit right on both trees, so no
-  answer is known lost by it; the rule reads a merged window as one hitbox where the game re-hits. Open, not built.
+  answer is known lost by it; the rule reads a merged window as one hitbox where the game re-hits. Open, not built
+  *(read since, and built for the twelve whose own scripts re-arm the hit: "A swing spent by its own hit list — built",
+  below)*.
 - *Last-frame's record corrected*: its "replays 601-1000 and 1001-1400" for the swing probe's off-and-on runs were
   `--from 601 --limit 1001` and `--from 1001 --limit 1401`, by the build's numbering replays 602-1001 and 1002-1401, a
   game on from the file's own; marked there. Its conclusion, the same table off and on, stands on its runs as they were.
 - *Gates* (on the worktree as committed, `.cache/debug/srcfix/spent2/gates.txt`): `npm test` 12 of 12;
+  `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
+  (`web-build.log`, `web-check.log`).
+
+**A swing spent by its own hit list — built** (20 Nov 2026, the coverage session; the merge session's item, "the
+single-window re-hits", its method: "(1) read first, per state: what re-arms the hit inside the window, off the disc
+script and the decomp, with the subaction cited ... (2) count over every game with a record before building ... re-hits
+of a clean hit by the gap in frames, so the reading has to predict the gaps ... (3) build 'spent' on that reading ...,
+one switch ... (4) name every reader of swingAlreadyHitVictim and of isOneHitListMove and say which change ... (5) net
+on all five sets, the probe, and census2 over any game where an answer or the table moves ... If the read shows the 17
+are not one mechanism, say so and split it"). The question was the spent-span item's open list, above: 17 states with
+one window that the swing probe sees hitting the same fighter again inside it, which `swingAlreadyHitVictim` read as
+spent whatever the hit list held.
+- *Read* (a read workflow, wf_592d4ef7-782, each claim put to two skeptics against doldecomp/melee at 2f8eab8, 63 of 67
+  standing; `.cache/debug/rehit/read-result.txt`). A fighter hitbox hits each victim once, the victim kept on its slot's
+  list (HitCapsule `victims_1`, +0x74; `victims_2`, +0xD4, a tip's, which the already-hit check, `lbColl_8000ACFC`, does
+  not read), and the live slots of one hit group (`x4`) share one. A create into a slot that is off or holds another
+  group runs `ftColl_800768A0`, which copies the list of a live slot of its group or, with none, empties it
+  (`lbColl_80008440`); a create into a live slot of its own group writes the figures and keeps the list. The clear and
+  remove commands (`ftColl_8007AFF8`, `ftColl_8007AFC8`) and a state change without `Ft_MF_SkipHit` only switch slots
+  off (`lbColl_80008428`), the lists left as they are. A fighter's hitbox has no rehit timer (`lbColl_80008A5C` runs on
+  items alone). So a script re-arms its hit inside one window by clearing its slots and creating them again. Code
+  outside the script that empties or re-makes a list, as the read found it (not shown exhaustive: one skeptic's search
+  at 2f8eab8 found the first list incomplete): a Link's or Young Link's down aerial re-made after it lands, thirty
+  animation frames on (`ftColl_8007B064` from `lwDoAnimHitCapsule`); a Sheik's chain
+  (`ftSeakSpecialS_LoopChainHitCollisions`, on a timer of ext_attr x18, 16, and the chain's speed against `x4C`); a
+  Ness's yo-yo, slot 0, in his up smash (`ftNs_AttackHi4_YoyoCheckTimedRehit` and its two Anims) and his down smash (the
+  same function from `ftnessattacklw4.c`'s three Anims, their Enters setting `deal_dmg_cb` to
+  `ftNs_AttackHi4_YoyoStartTimedRehit`; the commit review's read at 2f8eab8); and a Samus's grapple, which clears her
+  slots and creates one through `ftColl_800768A0` from its own update only where she is on the ground (`ground_or_air ==
+  GA_Ground`), its count `x16` at 1, with a button pressed (`it_802B7160`, `itsamusgrapple.c`; read in this session at
+  2f8eab8 through `gh api`, not in `read-result.txt`, and checked by the commit review: the motion test beside it, her
+  Catch, CatchDash and AirCatch, 212, 214 and 357, gates only the grapple's attach). The four claims that fell, each in
+  part: the clear, remove and state change are not the only callers that switch slots off (a respawn clears them too,
+  `fighter.c`); the list of code outside the script, as above; `swingAlreadyHitVictim` would not read the Link spent at
+  walk 821 f3290, its earlier hit 37 frames back, outside `SPENT_LOOKBACK`'s 20; and a claim about
+  `src/lingeringHitbox.mjs`, the slot simulator kept for a Ness, whose central part did not hold.
+- *Not one mechanism, split* (`.cache/debug/rehit/slots.mjs`, `slots.txt`: the 17 states' scripts run slot by slot). (A)
+  Twelve whose own scripts give a slot a new list inside the window: a Mario's 347 and 348 (subactions 299 and 300, new
+  lists at 3, 9 and every other frame to 23), a Dr. Mario's 348, a Samus's 353 and 354, a Young Link's 356, a Peach's
+  361 and 363, a Bowser's 359 and 360, a Ness's 66 and a Mr. Game & Watch's 348. (B) The Sheik's 65 was a Zelda's: the
+  probe named the character off the game's settings, which name the one picked, and a Zelda and a Sheik transform; on
+  every one of its 45 re-hits the attacker's own frame reads 19, Zelda, whose neutral aerial creates at 6, 10, 14, 18,
+  22 and 26, each into slots switched off by the clear two frames after the one before (8, 12, 16, 20 and 24; the last
+  cleared at 28; PlZd.dat subaction 68), and a Sheik's own 65 creates at 3 and again at 7 into its live group-0 slots,
+  one list (PlSk.dat subaction 68), 0 re-hits in 1,528 clean hits over walks 600-1399 (the read's). (C) A Sheik's chain,
+  350, 351 and 353, its list emptied by the chain's code. (D) A Link's down aerial, 69, re-made by code after its
+  bounce.
+- *Counted before it was built* (`.cache/debug/rehit/count.mjs`, `tally.txt`; every game with a record, 1,171 native,
+  295 of the second set and 4,154 with a sidecar; a clean hit as the probe takes one, with the victim's recorded
+  instance the attacker's, and each later clean hit on the same victim in the same unbroken swing a pair): 6,506 pairs.
+  (A) 6,348, every one across a new list the scripts give and none inside one; (C) 154, its lists not read, the chain's
+  code making them; (D) 4, inside one list as the script reads it, at gaps of 37 and 38 frames and counters 30 apart,
+  the down aerial's re-arm thirty animation frames on, each outside `SPENT_LOOKBACK`'s 20 frames. The gaps fall as the
+  scripts predict: a Mario's 348 at counters 9 to 11, 11 to 13 and on, a Peach's 363 at 10 to 12 and on, a Ness's 66 at
+  8, 11, 14, 17 and 20. The count's first run (`v1/`) read the internal character ids the wrong way round (19 as Sheik)
+  and was run again; its (A) the same 6,348.
+- *Built*: `scripts/read-hit-lists.mjs` reads off the disc, through `scripts/extract-hitboxes.mjs`'s walk, every
+  fighter's every action state whose script gives a slot a new list more than once -- 359 states over 27 fighters, into
+  `src/data/hit-lists.json`, each with its subaction and the frames a new list begins, a create before the animation's
+  first frame at -1, a create with `ignore_thrown_fighters` set left out; and `newHitListBetween` in `src/framedata.mjs`
+  asks whether one falls after the earlier hit's counter and up to the counter now. `swingAlreadyHitVictim` reads a
+  single window -- or the span of several that `isOneHitListMove` makes one -- as one hitbox only where none does
+  (hit-lists, `SDS_NO_HIT_LISTS=1` turning it off). The table holds more than the twelve: a Roy's up smash, 63 (new
+  lists at 15 to 23), moved four hits in the net; the screw attack's four common states, 154-157 (ItemScrew,
+  ItemScrewAir, DamageScrew, DamageScrewAir, the ftCommon enum at 2f8eab8), stand in it for every fighter and play only
+  with items on, an item's screw attack by their names -- inferred from the names, not measured over the sets.
+- *The readers* (the merge session's step 4; the read's census at 6b50521). `swingAlreadyHitVictim` has one caller, move
+  timing (`resolveViaMoveHitFrame`), which builds its spent set from it and reads that set three ways -- a spent fighter
+  dropped from the candidates, a spent recoiling fighter kept out of the clank block's ambiguity, a spent fighter kept
+  from vetoing the chosen one by proximity -- in its held, captured and general branches: all change with it.
+  `isOneHitListMove` has one reader, `swingAlreadyHitVictim`'s span of several windows, now asked for a new list as a
+  single window is; none of the table's 19 has one inside its span (the commit review's check), so no answer moves by
+  it. `tieFitSpent` (exact-tie-spent) calls neither: it reads a fit spent only where the fighter stood at the very
+  counter of the earlier hit on every frame since, where no list can be new, unchanged; its comment's walk 1018 f8177 --
+  a Mario's up special landing at counter 23 after 15, which read as spent by its one window had turned a right answer
+  wrong in exact-tie-spent's first build -- is one of the hits the net moved, read now as not spent, new lists at 17,
+  19, 21 and 23 between. held-pummel-stood adds to the spent set by its own test, unchanged. The stale table calls
+  neither; `web/` runs the defaults. `scripts/probe-swing-rehits.mjs`, a copy of the reading, now names a hit's
+  character off its own frame (`selectIdOnFrame`) and counts a re-hit across a new list apart.
+- *Reachable today, the merge session asked*: a Ness's yo-yo -- his up smash, 342, and down smash, 345, one window 12-31
+  each, their releases from a charge, 344 and 347, 14-31 each, and the up smash's charge, 343, at 13 (`ftNess/forward.h`
+  at 2f8eab8, 341 his forward smash, the bat) -- is in neither table, so `swingAlreadyHitVictim` reads each state spent
+  across its window where the yo-yo's timer may make a new list: they go with (C). A Samus's AirCatch, 357, one window
+  9-27, is reached too, but its script makes one list (it is not in `hit-lists.json`) and the grapple's code makes one
+  only on the ground (read off the code, not checked against the replays; the commit review's finding, correcting this
+  record's first draft, which put 357 with (C)): nothing to build there. Her Catch and CatchDash, where the code can,
+  carry no window.
+- *Netted* (`.cache/debug/rehit/net.sh`, `net.log`: a scratch tree, `rehit/tree`, of the worktree's src at 6b50521 with
+  the build, its code and table the committed files', its comments and the table's note alone apart (`diff -r`; a
+  comment there gives the count as 7,352, the tally's 6,348 written wrong, corrected before commit), with
+  `SDS_NO_HIT_LISTS=1` and without, the harness over all five sets, `diff-answers` and `net-arms`; `net/diff-*.txt`,
+  `net/net-*.txt`): 19 hits moved, 33 answers counting twice the 14 that the sidecars and `lastHitBy` both score, every
+  one right to right where a truth grades it, none right to open or wrong: on the main set 3 of 208,513, from freeze to
+  move timing; on the second set 2 of 53,157, the same; against the sidecars 14 of 668,310 -- 9 from freeze, 2 broken
+  hits from exact damage, one each from the contested signature, the launch and the projectile rule, all to move timing
+  -- and of the older replays against `lastHitBy` the same 14 of 652,708, the two broken ones there answered to
+  answered, no truth naming anybody, 0 of 19,639 off their gate. Every set's totals the same, 0 wrong and 0 open on
+  each. The moved hits' attackers (`.cache/debug/rehit/moved.mjs`): a Mario's 348 at walks 2622, 726, 1018 and 181 and
+  the second set's 172, a Peach's 363 at 2118, 3061 and 4182 and her 361 at 844, a Samus's 353 at 1947 and 354 at 330, a
+  Ness's 66 at the second set's 312, a Roy's 63 at 3113, four hits, and at walk 191 f853 a Mario in a damage state, 88,
+  on the frame. The stale probe the same off and on (`net/probe-*`). census2 over the 14 games, base 6b50521 against the
+  build (`.cache/debug/rehit/census.sh`, `census-*.jsonl`): 4,314 punish and combo entries, none different. With the
+  build the swing probe's single-window re-hits over the spent-span table's own ranges are a Sheik's 350, 351 and 353
+  and a Link's 69 alone, (C) and (D) (`.cache/debug/rehit/spent/both-600.txt`, `both-1000.txt`, against `char-*.txt`
+  without the build).
+- *The probe's mislabel, its earlier figures* (the merge session's condition 2). `scripts/probe-swing-rehits.mjs` read
+  every hit's character off the settings until this commit, so a Zelda's hits counted as her Sheik's and the reverse.
+  Its figures in this document: the spent-span item's open list, above, its Sheik's 65 a Zelda's (marked there);
+  last-frame's off-and-on runs, a Sheik's 349 and 352 new in clean hits among them, which a transform could have touched
+  (marked there; its conclusion, the same table both ways, standing on the rebuild below); the first table, 6d9b5af's,
+  listing a Sheik's 50, 67 and 68 on clean hits that may have counted a Zelda's, none of the three in the file since the
+  spent-span rebuild, each one window now; and `swingAlreadyHitVictim`'s 16 Sep 2026 comment, "Sheik's neutral aerial
+  isn't one", a Zelda's (marked there). `src/data/spent-span-moves.json`, rebuilt dry by `scripts/build-spent-span.mjs`
+  over its own ranges with the character fix alone and with the build as well, is the committed file's 19 moves both
+  ways (`.cache/debug/rehit/spent/build-char.txt`, `build-both.txt`), one more move under the build's 20 clean hits, 45
+  against 44.
+- *Not built, recorded*: (D), a Link's or Young Link's down aerial re-made after its bounce -- 4 pairs, each outside
+  `SPENT_LOOKBACK`, so latent today; the resolver's `dairRearm` would answer it, as exact damage reads it.
+- *The commit review* (a workflow, wf_e6e08d62-346: three reviewers -- the code, the probe, the record against its
+  evidence -- and two skeptics on each finding; its output kept as `.cache/debug/rehit/review-result.json`). Twenty
+  entries. One a clean bill on the core rule, both skeptics agreeing: `newListFrames` as the game's create handler runs
+  it (`ftAction_8007121C` calls `ftColl_800768A0` only for a slot off or of another group), the remove command's slot
+  `hit_idx`, 26 bits, the group `bits(w0, 9, 3)`, the walk's frame convention making `a < f <= b` right, the table byte
+  for byte what the reader prints. Thirteen standing, each taken: the comment's "12 single-window states" the count's,
+  26 such states in the table (above); the table's read date UTC's, a day on, now the machine's, and its source line
+  naming 2f8eab8; the test asked of a spent-span span too, which the record and CLAUDE.md had not said; the probe's
+  victim still named off the settings, its comments and header stale, its new count never printed (printed now); a
+  Ness's 344 and 347 14-31, not 12-31; 33 answers of 19 hits; a Samus's AirCatch put with (C) on code the source runs
+  only on the ground; the yo-yo's down smash; the scratch tree's hashes; the grapple missing from the code's comment; a
+  Zelda's neutral aerial's script misstated. One split, taken: the screw attack's states 'only with items on',
+  unsourced, marked inferred. Five refuted as defects of this change, the mechanics real and recorded here as latent:
+  the probe now leaving a re-hit across a new list out of `rehits`, so that `scripts/build-spent-span.mjs` would admit a
+  span move whose every re-hit crosses one (twice; none can today, no span holding a new list); `newHitListBetween`
+  given the counter unfolded where `inSingle` folds it, which no listed single-window or span state's animation reaches
+  today; the probe asking the table with the animation's counter where the resolver asks with the script's clock, for a
+  Mr. Game & Watch's 343 and a Mewtwo's 48; and the table's decomp commit, 598987c beside 2f8eab8 (taken anyway).
+- *Gates* (on the worktree as committed, `.cache/debug/rehit/gates.sh`, `gates.txt`): `npm test` 12 of 12;
   `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
   (`web-build.log`, `web-check.log`).
 
