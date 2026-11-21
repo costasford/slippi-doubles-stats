@@ -664,6 +664,12 @@
 > their scripts, 6,348 re-hits every one across a new list, built; a Zelda's neutral aerial read as a Sheik's by the
 > swing probe, fixed; a Sheik's chain and a Link's down aerial re-armed by code, not built. 19 hits moved, every one
 > right to right where a truth grades it.*
+>
+> *And the chain since (20 Nov 2026; 7a, "A Sheik's chain spent only while she is frozen — built"): a Sheik's chain in
+> 350, 351, 353 or 354 is spent on a victim only while her Anim has not run since the earlier hit, its lists emptied by
+> code at a moment the replay cannot show (`SDS_NO_CHAIN_LISTS=1`); the calls the record shows wrong 107 to 0, netted on
+> all five sets, 0 changed, dormant on today's answers; a Ness's yo-yo read, not built, today's rule agreeing with its
+> timer of 30 runs.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -26931,7 +26937,8 @@ spent whatever the hit list held.
   22 and 26, each into slots switched off by the clear two frames after the one before (8, 12, 16, 20 and 24; the last
   cleared at 28; PlZd.dat subaction 68), and a Sheik's own 65 creates at 3 and again at 7 into its live group-0 slots,
   one list (PlSk.dat subaction 68), 0 re-hits in 1,528 clean hits over walks 600-1399 (the read's). (C) A Sheik's chain,
-  350, 351 and 353, its list emptied by the chain's code. (D) A Link's down aerial, 69, re-made by code after its
+  350, 351 and 353, its list emptied by the chain's code *(read and built since: "A Sheik's chain spent only while
+  she is frozen — built", below)*. (D) A Link's down aerial, 69, re-made by code after its
   bounce.
 - *Counted before it was built* (`.cache/debug/rehit/count.mjs`, `tally.txt`; every game with a record, 1,171 native,
   295 of the second set and 4,154 with a sidecar; a clean hit as the probe takes one, with the victim's recorded
@@ -26968,11 +26975,12 @@ spent whatever the hit list held.
 - *Reachable today, the merge session asked*: a Ness's yo-yo -- his up smash, 342, and down smash, 345, one window 12-31
   each, their releases from a charge, 344 and 347, 14-31 each, and the up smash's charge, 343, at 13 (`ftNess/forward.h`
   at 2f8eab8, 341 his forward smash, the bat) -- is in neither table, so `swingAlreadyHitVictim` reads each state spent
-  across its window where the yo-yo's timer may make a new list: they go with (C). A Samus's AirCatch, 357, one window
-  9-27, is reached too, but its script makes one list (it is not in `hit-lists.json`) and the grapple's code makes one
-  only on the ground (read off the code, not checked against the replays; the commit review's finding, correcting this
-  record's first draft, which put 357 with (C)): nothing to build there. Her Catch and CatchDash, where the code can,
-  carry no window.
+  across its window where the yo-yo's timer may make a new list: they go with (C) *(read since, not built, today's rule
+  agreeing with the timer: "A Sheik's chain spent only while she is frozen — built", below)*. A Samus's AirCatch, 357,
+  one window 9-27, is reached too, but its script makes one list (it is not in `hit-lists.json`) and the grapple's code
+  makes one only on the ground (read off the code, not checked against the replays; the commit review's finding,
+  correcting this record's first draft, which put 357 with (C)): nothing to build there. Her Catch and CatchDash, where
+  the code can, carry no window.
 - *Netted* (`.cache/debug/rehit/net.sh`, `net.log`: a scratch tree, `rehit/tree`, of the worktree's src at 6b50521 with
   the build, its code and table the committed files', its comments and the table's note alone apart (`diff -r`; a
   comment there gives the count as 7,352, the tally's 6,348 written wrong, corrected before commit), with
@@ -27025,6 +27033,151 @@ spent whatever the hit list held.
 - *Gates* (on the worktree as committed, `.cache/debug/rehit/gates.sh`, `gates.txt`): `npm test` 12 of 12;
   `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
   (`web-build.log`, `web-check.log`).
+
+**A Sheik's chain spent only while she is frozen — built** (20 Nov 2026, the coverage session; the merge session's item
+(C), after hit-lists: "Sheik's chain 350/351/353 with Ness's yo-yo 342-347, counted before built ... how many does
+'never spent in these states' un-spend that today's rule calls spent, and over the same games how many candidates does
+it add on hits where the chain or the yo-yo did NOT re-hit (that is the cost side, the error-list trap); if the timer's
+16 alone predicts most of the gaps, say what share"; and on the count, "build the chain reading at X = 1 behind
+SDS_NO_CHAIN_LISTS=1 ... and build nothing for the yo-yo: record it as read").
+- *Read* (a read workflow, wf_f1b0a95a-a50: a reader each for the chain and the yo-yo, each claim put to two skeptics,
+  against doldecomp/melee at 2f8eab8 and the disc; `.cache/debug/chain/read-result.json`, the scratch readers beside
+  it). A Sheik's 349-354 are SpecialSStart, SpecialS, SpecialSEnd, SpecialAirSStart, SpecialAirS and SpecialAirSEnd
+  (`ftSeak/forward.h`; `ftseak.c`'s table). The Starts' scripts (PlSk.dat subactions 303 and 306) make the chain's four
+  slots at frame 22, a 5 and three 3s, all hit group 0, so a landing is logged on every live slot and the chain keeps
+  one list; the loops' scripts (305, 308) make nothing, the Ends' (304, 307) clear at 30, and every change between them
+  keeps the slots (`Ft_MF_SkipHit`). Code places the slots on the links, switches them on and off, and empties them:
+  `ftSk_SpecialS_80110BCC`, run from the Anims of 350, 353 and both Ends (`updateSpecialSEnd`, the Ends only while their
+  counter `x0` is under ext_attr x28, 28, the chain destroyed there), each run lowers the timer `x1C` and, where it
+  reaches 0, `ftSeakSpecialS_LoopChainHitCollisions` empties all four lists (`lbColl_80008440`) and switches them off; a
+  run on which a slot moved more than the chain article's `x4C`, 0.75, re-arms them, `x1C` back to ext_attr x18, 16,
+  where it stood at 0; a slow run after the grace `x20` has run out empties them too, `x20` set to 2, a constant, as her
+  freeze ends (her post-hitlag callback). Nothing empties a list in the Starts, whose Anims run only `CheckInitChain`.
+  Her Anim does not run while she is frozen (`Fighter_procAnim`'s `!x2219_b5`, cleared by `procHitlag` before `procAnim`
+  runs), and while she is frozen the chain item is frozen with her (her pre- and post-hitlag callbacks, `it_802BAEEC`,
+  `it_802BAF0C`). Off the disc (PlSk.dat ext_attr): x14 10, x18 16, x1C 22, x20 32, x24 18, x28 28; the chain article's
+  x4C 0.75. What the replay does not carry: `x1C`, `x20`, and the links' positions, so the speed test. So a second
+  landing can come on her very next Anim run after the first, and no list holds past 16 of her runs after its arming (27
+  for a landing in a Start, its timer not counting there): the only reading the code supports is spent while her Anim
+  has not run since the earlier hit. Corrected by the skeptics as the read went: the slots' bone; a second disabling
+  call (`ftColl_8007AFF8`), the chain run out of links, not a catch; "exactly" in the Anim rule, which also needs
+  `x1954` 0 and `x2219_b7` clear; and an End rule ("a landing on End count 17 or later is never re-hit") that fell.
+- *Ness's yo-yo, read, not built*. His 341-347 are AttackS4 (the bat, no yo-yo), AttackHi4, AttackHi4Charge,
+  AttackHi4Release, AttackLw4, AttackLw4Charge and AttackLw4Release (`ftNess/forward.h`). All six yo-yo states set
+  `ftNs_AttackHi4_YoyoStartTimedRehit` as the dealt-damage callback in their Enters and count the timer down in their
+  Anims (`ftNs_AttackHi4_YoyoCheckTimedRehit`, from `ftnessattacklw4.c`'s three Anims; the same code inline in
+  `ftnessattackhi4.c`'s). The callback sets the timer to (s32) ext_attr +0xB4, 30.0 off PlNs.dat (and +0xAC 60, +0xB0
+  350, the base checked by his weight, 94), on every frame his hits deal damage -- `Fighter_procCollResolve`'s branch on
+  `dmg.x1914`, which a hit on a fighter or on an item writes, which a clank or his being hurt on the frame passes over,
+  and which a tip does not reach -- so every landing restarts it. Each unfrozen Anim lowers it while `cmd_vars[0]` is 0,
+  and at 0 slot 0's lists are emptied and the slot switched on. Entering a charge or a release clears every slot, and
+  the create that follows makes a fresh list; `swingAlreadyHitVictim` already reads no swing spent across a change of
+  state. So inside one state the yo-yo's list holds for 30 of his Anim runs after his latest landing, at least 30 frames
+  -- longer than `SPENT_LOOKBACK`'s 20, within which the rule looks for the earlier hit, and that landing itself re-set
+  the timer: today's rule agrees with the code here, but where the earlier hit's own frame armed nothing (he hurt or
+  clanking on it; or the frame a tip's half landed: a tip never reaches the `dmg.x1914` write, and its half, landed by
+  `ftColl_8007BE3C` through `ftColl_8007891C` or `ftColl_80078998`, writes none either, so neither runs the callback --
+  and a tip leaves its victim on the tip list alone, `victims_2`, where the gate before a full hit, `lbColl_8000ACFC`,
+  reads only `victims_1`, so after a tip any swing may land on her whole whatever its timer; read off `ftcoll.c` and
+  `fighter.c` at 2f8eab8 by the commit review's skeptics, not checked against the replays), not seen. Counted: of the
+  209 hurt frames a Ness in 342-347 was asked on, the rule called him spent on 11 (342 1, 343 6, 344 4), none the record
+  credits to him, his runs since his latest landing on anybody at most 11. Standing aside would add 11 candidates and
+  give back none. The run-out also revives slot 0 after the release's clear, the glitch `src/lingeringHitbox.mjs`
+  models; that module keeps no victim list.
+- *Counted before it was built* (`.cache/debug/chain/count-c.mjs`, `run.sh`, `tally-c.mjs`, `tally.txt`: the resolver's
+  own `swingAlreadyHitVictim`, exported from a scratch tree of 22f1394, `tree/`, asked of every other fighter on every
+  hurt frame where he was a Sheik in 349-354 or a Ness in 342-347, the character read off the frame, over every game
+  with a record and one of the three -- 543 native, 166 of the second set, 2,402 with a sidecar). In the chain's states,
+  350, 351, 353 and 354, the rule called her spent on 117 frames: 107 the record credits to her (350 82, 351 24, 353 1,
+  354 none) -- answers it takes from the right fighter -- and 10 to another or nobody, 2 of them with no run of hers
+  since the earlier hit, 8 after one, every one inside a window. Her Anim runs since the earlier hit on the 107: 37 at
+  exactly 16 (35%; the timer's 16 run out, inferred from the figure alone and not measured: `x1C` is not in the replay,
+  and a second landing exactly 16 runs on is the timer only where the earlier hit came on the run that armed it -- the
+  commit review's finding), 69 at 1 to 15, and 1 at 17 (sidecar walk 1197 f3541, gap 19 frames), one past the code's
+  ceiling: open, not explained. A reading spent while fewer than X runs have passed gives back, against what it adds: X
+  = 1, 107 and 8; 8, 89 and 6; 12, 61 and 4; 16, 38 and 1; 17, 1 and 0. No X above 1 is sound by the code, which lets
+  her land again on her next run. In her Starts, 349 and 352, 1 frame called spent, another's, no run since: nothing to
+  change. The count's first launch was stopped and started again; the stopped shells' node children ran on and wrote
+  three shards over with the old script's output, found by their missing fields and run again (`stale/` holds the
+  overwritten files): every figure here is the final script's.
+- *Built*: `swingAlreadyHitVictim` reads a Sheik in 350, 351, 353 or 354 as not spent where her Anim has run on any
+  frame since the earlier hit -- a frame whose post before shows a freeze of 1 or less, an End's frames past its counter
+  27 not counted -- her Anim needs `x1954` 0 and `x2219_b7` clear as well, which the replay does not carry, so a frame
+  read as a run may not have been one, read as not spent, the side that offers a candidate, and a replay that records no
+  freeze (before Slippi 3.8) reads every frame as a run; a run is counted only on a frame she stands in the chain's
+  state, and only where she stands in it on the frame asked -- in an End at its counter 27 or under, an End past 27 left
+  to the old path, the chain destroyed there (`updateSpecialSEnd` calls `it_802BB20C` at its frame `x28`, 28, which
+  clears her chain pointer, so `ftSk_SpecialS_80110BCC` returns at once; the fix's skeptics' finding, below), every
+  landing of hers in the count lying at 27 or under: a hit on her destroys the chain (her `take_dmg_cb`,
+  `ftSk_Init_80110198`, calls `ftSk_SpecialS_CheckAndDestroyChain`, set by every chain entry in `ftseakspecials.c`), and
+  the test's own loop keeps a swing spent through a damage state and a rebound, which this reading leaves as they were
+  (the commit review's finding, below: the first build counted any frame, so a Sheik knocked out of her chain or
+  recoiling read as not spent) (`SHEIK_CHAIN_STATES`, `chainRanSince`; chain-lists, `SDS_NO_CHAIN_LISTS=1` turning it
+  off). The yo-yo, as read, is left as it was. The stale table calls neither `swingAlreadyHitVictim` nor anything of the
+  resolver's (`src/staleMoves.mjs` imports none of it), so the stale probe cannot move and was not run.
+- *The predicate before and after, against the record* (the merge session's footing for the default: the ablation rule
+  asks that a default measure better, and this one is measured at the predicate, the answers being moved by none).
+  `count-c.mjs` asked again of a copy of the net tree with the one export added (`.cache/debug/chain/xtree/`, `runx.sh`,
+  `x-*.json` and `x-*.log`), every game it asked before: with the first build, in the chain's states the rule called her
+  spent on 2 frames against 117, and with the build as committed, on 4: none of the 107 the record credits to her either
+  way (the calls the record shows wrong, 107 to 0), and of the 10 another's the 2 with no run of hers since the earlier
+  hit, main walk 2181 f2565 and the second set's walk 326 f12359, and, as committed, the 2 in an End past its counter
+  27, main walk 2077 f5194 (351 at 31) and 2181 f2610 (351 at 36), each of them right by the record, the build calling
+  them as 22f1394 does. The other 6 another's after a run are no longer called spent: candidates the reading adds, each
+  answered as before (below). Her Starts' 1 frame and the yo-yo's 11 are called as before. By shard, the first build
+  (`x-*.log`): main 1743-2400 19 to 2, 2400-5362 2 to 0; the second set 17 to 1; the sidecars' 0-1800 74 to 3, 1800-3600
+  1 to 0, 3600-5362 16 to 8, every call left a Start's, a yo-yo's or one of the 2; as committed, main 1743-2400 19 to 4
+  (`z-main-1743.log`, asked again of the committed tree, its 4 the Start's, the no-run frame and the two Ends'), every
+  other shard holding no End past 27 among the calls before (`c-*.json`), so the first build's. Asked again after the
+  commit review's fix (`y-*.json` and `y-*.log`): the same calls on every shard, event for event -- as they had to be,
+  the count asking only frames she stands in 349-354, where that fix cannot answer otherwise (the fix's skeptics): no
+  check of the fix; the net is.
+- *Netted* (`.cache/debug/chain/net.sh`, `net.log`: a scratch tree, `chain/nettree`, of the worktree's src at 22f1394
+  with the first build, resolver 548106edd91a, with `SDS_NO_CHAIN_LISTS=1` and without, the harness over all five sets,
+  `diff-answers` and `net-arms`; `net/diff-*.txt`, `net/net-*.txt`; and after the commit review's fix the on arms again
+  on a tree of that second build, resolver 65a8d03faeb6, against the same off arms, `net2.sh`, `net2.log`,
+  `net/diff2-*.txt`, `net/net2-*.txt`; and after the fix's skeptics a third time on the tree as committed, its comments
+  alone apart, resolver fc5283202d07, `net3.sh`, `net3.log`, `net/diff3-*.txt`, `net/net3-*.txt`; the switch's off side
+  being 22f1394's in all three): no answer moved, any build -- 0 of 53,157 on the second set, 0 of 208,513 on the main
+  set, 0 of 668,310 against the sidecars, 0 of 652,708 of the older replays against `lastHitBy` and 0 of 19,639 off
+  their gate -- and every net-arms table the same, 0 wrong and 0 open on each, no method's count moved. Why: the spent
+  set's one reader is move timing (`spent`, beside the candidates' filter), and on every frame the build reads
+  differently a rule ahead of it answers. The 107 she landed, each answered alike off and on and right
+  (`.cache/debug/chain/lookup-own.mjs`, `own.txt`): exact damage 104 and the contested signature 3, none by move timing
+  -- on the main set 15, the second set 15, against the sidecars 77, which the older replays' harness scores the same.
+  The 10 another's, each answered alike off and on and right (`lookup-other.mjs`, `other.txt`), the 8 after a run one by
+  one: main walk 2071 f3089 (351, truth P1), 2077 f5194 (351, P1), 2181 f2610 (351, P0), 2206 f9123 (351, P0) and the
+  second set's walk 326 f12692 (350, P0), each by exact damage; sidecar walk 1096 f136 (350, P0) by the two-hit launch,
+  and f225 and f229 (350, P1) by exact damage, the older replays' harness scoring the three the same; 2077 f5194 and
+  2181 f2610, Ends past 27, called spent again as committed (above), answered alike in all three runs. The 2 with no
+  run, which the build reads as before: main walk 2181 f2565 (350, P1) by move timing and the second set's walk 326
+  f12359 (350, P0) by exact damage; and the Start's one, main walk 2180 f9075 (349, P1), by exact damage. The yo-yo's
+  11, which the build does not touch: where scored, right -- 1 paired (sidecar walk 1316 f6480) and 8 by exact damage --
+  and 2 not scored (walk 1626 f4695 and f6161). The stale probe and census2 were not run: the stale table imports
+  nothing of the resolver's, and no answer moved for the entries to read.
+- *Dormant*: the reading is the game's, kept at no measured cost and moving no answer today, the footing the merge
+  session named, the Vanish's window's; it would decide a frame only where move timing comes to answer one of hers.
+- *The commit review* (a workflow, wf_a08741d9-c07: three reviewers -- the code, the record's figures, the read -- and
+  two skeptics on each finding; each finding confirmed by both). Three findings, all taken. The code: the first build
+  counted a run on any frame since the earlier hit, and the test's loop keeps a swing spent through a damage state and a
+  rebound, so a Sheik knocked out of her chain, which a hit destroys (`ftSk_Init_80110198`, her `take_dmg_cb`), or
+  recoiling, read as not spent, and an End's cut read the damage state's counter; its comment and this record said the
+  loop held her to one state, which it does not. Fixed: a run only on a frame in the chain's state and only where she
+  stands in it now; the net's on arms run again on the fixed tree, no answer moving (above). The record: the 37 at 16
+  called the timer run out, an inference from the figure, now marked one. The read: the yo-yo's exceptions left out the
+  frame a tip's half landed, which arms no timer, and a tip's own list (above). The record reviewer, asked to check
+  every figure against its file -- 117, 107, 10 and 8, 82, 24 and 1, the runs' bins, the X table, the shards' before and
+  after, each set's hit totals, the 8 and their methods, the 104 and 3, the yo-yo's 1, 8 and 2 -- reported no other, and
+  its skeptics found the runs' bins as written (`tally.txt`).
+- *The fix's skeptics* (a workflow, wf_cf4a7498-203: two skeptics on the fixed code and the corrected record). Two
+  findings, both taken. The code: an End past its counter 27 on the frame asked, the chain destroyed, still read as not
+  spent where her Anim had run at 27 or under, which put two of the 8 another's back among the candidates, main walk
+  2077 f5194 and 2181 f2610, where 22f1394 called her spent; fixed, the old path answering there (above), and asked
+  again over main 1743-2400, the one shard holding such a frame, and the net's on arms run a third time (above). The
+  record: the predicate's second asking cited as a check of the commit review's fix, which it could not be (above).
+- *Gates* (on the worktree as committed, resolver 6b42c8b2f9a9, `.cache/debug/chain/gates.sh`, `gates.txt`): `npm test`
+  12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every
+  check passed (`web-build.log`, `web-check.log`).
 
 ## 8. What the sources say that this project does not yet use
 
