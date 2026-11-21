@@ -29,7 +29,7 @@ import hitLists from "./data/hit-lists.json" with { type: "json" };
 import specialStates from "./data/special-states.json" with { type: "json" };
 import disc from "./data/framedata-disc.json" with { type: "json" };
 import animationLengths from "./data/animation-lengths.json" with { type: "json" };
-import { scriptClockRule } from "./scriptClock.mjs";
+import { gotoFold, scriptClockRule } from "./scriptClock.mjs";
 
 // slippi-js reports the climbers as a single character, "Ice Climbers",
 // but the frame data keys them separately as Popo (the one you control)
@@ -448,10 +448,13 @@ const windowSources = () => process.env.SDS_NO_WINDOW_SOURCES !== "1";
 // stepping a frame on (counterOneFrameOn) meets L the same way. A window its script never closes runs to L, where
 // discWindows ran it to totalFrames - 1, but only where that old end already reached it, so no state gains a window,
 // and totalFrames is as it was on all 1,092 states with windows (the review; .cache/debug/srcfix/totals-check.txt): 26
-// open windows run on, a Sheik's 349 and 352 to 25, a Link's 65 to 40. A state with no length read, and a state whose
-// counter the script's own clock replaces (src/scriptClock.mjs: a Mr. Game & Watch's 343, a Mewtwo's 48, whose script
-// frames run past L), keep the fold by totalFrames. Nana's animations carry no figatree of their own (their entries'
-// size 0: she plays Popo's), so she is read at the Ice Climbers' lengths where hers are not read.
+// open windows run on, a Sheik's 349 and 352 to 25, a Link's 65 to 40. A state with no length read, and a pass clock's
+// state (src/scriptClock.mjs: a Mr. Game & Watch's 343, a Mewtwo's 48, whose script frames run past L), keep the fold
+// by totalFrames; a goto clock's (charge-clock: a Mewtwo's 342, 343, 347 and 348 and a Kirby's 501, 502, 506 and 507)
+// folds its script frame by the goto's period, 72 + (s - 72) mod 5 past 77, whatever SDS_NO_LAST_FRAME says, an
+// unclocked post's raw counter the same (src/scriptClock.mjs's charge-clock note). Nana's animations carry no figatree
+// of their own (their entries' size 0: she plays Popo's), so she is read at the Ice Climbers' lengths where hers are
+// not read.
 const lastFrame = () => process.env.SDS_NO_LAST_FRAME !== "1";
 function animationEntry(characterName, actionStateId) {
   const table = animationLengths.characters;
@@ -460,7 +463,11 @@ function animationEntry(characterName, actionStateId) {
 
 /** Where a counter falls in an action state's windows, whose totalFrames is the one given (last-frame, above). */
 export function windowFrame(characterName, actionStateId, counter, totalFrames) {
-  if (lastFrame() && !(scriptClockOn() && scriptClockRule(characterName, actionStateId))) {
+  // A goto clock (charge-clock, src/scriptClock.mjs) folds its own script frame by the goto's period, chosen by
+  // character and state alone, so an unclocked post's raw counter takes the same fold.
+  const clock = scriptClockOn() ? scriptClockRule(characterName, actionStateId) : null;
+  if (clock?.kind === "goto") return gotoFold(clock, counter);
+  if (lastFrame() && !clock) {
     const entry = animationEntry(characterName, actionStateId);
     if (entry) {
       const [length, loops] = entry;

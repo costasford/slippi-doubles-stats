@@ -670,6 +670,13 @@
 > code at a moment the replay cannot show (`SDS_NO_CHAIN_LISTS=1`); the calls the record shows wrong 107 to 0, netted on
 > all five sets, 0 changed, dormant on today's answers; a Ness's yo-yo read, not built, today's rule agreeing with its
 > timer of 30 runs.*
+>
+> *And the charge loops since (21 Nov 2026; 7a, "The Shadow Ball's charge loops read by their own clock — built"): a
+> Mewtwo's Shadow Ball charge loops, 342, 343, 347 and 348, clocked as the game runs them -- a change among the four
+> entering the script at c0 + u, its hitbox cleared and no window at or before c0 made, a Start entering fresh
+> (`SDS_NO_CHARGE_CLOCK=1`); 41 of his 41 fresh freezes and 30 of the 30 hits the record credits placed, where today's
+> fold placed 31 and 22; a Kirby's copy under a switch of its own, off the code and the disc, never met
+> (`SDS_NO_KIRBY_CHARGE_CLOCK=1`); netted on all five sets, 8 answers right to right, every player the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -26055,7 +26062,9 @@ verified by the workflow wf_569a4136-c99 (`verify/`), whose corrections the buil
   (`verify/skeptic-decomp-D6/`, `verify/decomp/probe-shadow-main.txt`). A hypothesis checked against data, not built;
   queued (the merge session: its transitions' runners and `Ft_MF_UpdateCmd` read first). And, queued beside the 49
   first-loop disagreements, the vendored windows on a Marth's and a Roy's Shield Breaker loops and a Jigglypuff's
-  Rollout charge, which no script makes. *(The 49 read since, 20 Nov 2026: "The 49 first-loop window disagreements,
+  Rollout charge, which no script makes. *(Built since, 21 Nov 2026, the charge loops and a Kirby's copy: "The Shadow
+  Ball's charge loops read by their own clock — built", below.)*
+  *(The 49 read since, 20 Nov 2026: "The 49 first-loop window disagreements,
   read", below; these cycling states not among them, still queued.)*
 - *Verified*: the workflow wf_569a4136-c99 on the worktree's code, `tree/` the same: a grader, a reader of the decomp, a
   code reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). The grader
@@ -26731,7 +26740,9 @@ animation's last frame, a frame the game hit-checks, onto 0.
   L 12, looping), on no script clock, read by its L now, the same at every counter to L and its windows past 11 never
   out -- a state he was not seen in over 22 Mr. Game & Watch games, his rapid jab his own 343 (the commit review); a
   Mewtwo's 342, 343, 347 and 348 (77, L 8, looping), the same at every counter the game shows -- the Shadow Ball's
-  charge loops, whose own clock the script-clock census found and nothing has built. And beside the 28, a Peach's 369
+  charge loops, whose own clock the script-clock census found and ~~nothing has built~~ *built since, 21 Nov 2026, a
+  goto fold of its own ahead of the L ("The Shadow Ball's charge loops read by their own clock — built", below)*. And
+  beside the 28, a Peach's 369
   (15, L 16, its total L - 1) reads out at 15 now, its [10,15], where the fold read 0.
 - *The readers, every one routed through the two helpers* (the merge session's condition): in `src/resolveAttacker.mjs`
   23 folds through `windowFrame` and 6 open ends through `openWindowEnd` -- `isOnHitFrame`,
@@ -27178,6 +27189,135 @@ SDS_NO_CHAIN_LISTS=1 ... and build nothing for the yo-yo: record it as read").
 - *Gates* (on the worktree as committed, resolver 6b42c8b2f9a9, `.cache/debug/chain/gates.sh`, `gates.txt`): `npm test`
   12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every
   check passed (`web-build.log`, `web-check.log`).
+
+**The Shadow Ball's charge loops read by their own clock — built** (21 Nov 2026, the coverage session; the merge
+session's item, after the chain: "confirm that count on today's tree with last-frame and script-clock in, state which
+readers go through windowCounter for those states, and net on all five sets as usual"; and on a Kirby's copy, "keep
+Kirby's copy in, but under a switch of its own ... and say in the code, the record and CLAUDE.md exactly what it stands
+on"). The "Not built" of "A looping script's windows read by its own clock — built", above, built.
+- *Read again* (a read workflow, wf_baa5db2c-6d5: readers of the transitions, the script runner and the disc, each claim
+  put to two skeptics, against doldecomp/melee at 2f8eab8 -- ftmewtwospecialn.c, ftkirbyspecialmewtwo.c, ft/fighter.c's
+  `Fighter_ChangeMotionState`, ft/ftaction.c's `ftAction_8007349C` and `ftAction_80073240` -- and PlMt.dat and PlKb.dat
+  off the disc; `.cache/debug/charge/read-result.json`, `read-summary.txt`, the agents' scratch in `read/`, the decomp's
+  text they fetched deleted, no figure resting on it). A Mewtwo's 341-350 are SpecialNStart, SpecialNLoop,
+  SpecialNLoopFull, SpecialNCancel, SpecialNEnd and the five air forms; a Kirby's copy, 500-509
+  (`FtMoveId_KbSpecialNMt`). Each loop's script (PlMt.dat 296, 297, 301 and 302; PlKb.dat 436, 437, 441 and 442) makes
+  its one hitbox, a 2 (angle 80, knockback growth 100, base 20, electric), at script frames 0, 5, 10 ... by a goto,
+  clearing it 3 frames on, over an eight-frame looping animation, the air scripts a goto into the ground's; a Kirby's
+  the same creates, clears and waits, the hitbox's bone, size and offset alone apart. A Start's Anim enters its own
+  side's loop fresh at 0 (`Ft_MF_None`, `ftAction_80073240` running the new script from its start). Every change among
+  the four -- the full charge through `FTMEWTWO_SPECIALN_ACTION_FLAG` and its like in a Kirby's file, the ground and the
+  air through `ftCommon_GroundAirColl_MF` (with `Ft_MF_KeepSfx` for the loops) -- passes `Ft_MF_UpdateCmd` and not
+  `Ft_MF_SkipHit` at the animation's frame c0 (`anim_start` = `cur_anim_frame`): `Fighter_ChangeMotionState` clears
+  every hitbox (`ftColl_8007AFF8`), sets the new script's timer to -c0 and catches it up through `ftAction_8007349C`,
+  which runs only the commands under 10 and steps over the rest, every create among them. So the script stands at c0 +
+  u, u the animation frames since the change, and no window whose create falls at or before c0 is made; the hitbox the
+  old state had out is gone. A grounded loop also leaves for a roll (`ftCo_8009917C`), no loop. A frame's script and
+  Anim run before its attack collisions, and so does a ground and air change, made in the state's Coll callback
+  (`Fighter_procAnim`, proc 1, then `Fighter_procMap`, 6, before `Fighter_procAttackColl`, 13: the read's frame-order
+  claim, put to two skeptics, `read-summary.txt`), so the frame the post shows is the frame the hit was checked on.
+  Three other commands in the scripts, 52, 46 and 43, none a hitbox's: 52, a Mewtwo's alone, once in 296 and on every
+  pass of 297 (`ftAction_80072C6C` into `ft_8008A1B8`, a part's rotation, read at 2f8eab8 by the commit review's
+  skeptics; a Kirby's 436-437 have none, `review/skeptic1-op52/`); 46 and 43 not decoded.
+- *Counted* (`.cache/debug/charge/census.mjs`, `census-main.txt`, `census-second.txt`): 23 four-player games with a
+  Mewtwo in the main collection (walks 1362, 1363, 1633-1644, 3110, 4391 and 5284-5290, every one with a sidecar and
+  none with a native record), 1 in the second set (walk 242, never in the loops), none with a Kirby beside him in
+  either. 96 changes among the four -- 342 to 343 27, 347 to 342 68, 347 to 348 1 -- c0 the frame before's counter plus
+  one, mod 8, on every one, 2 with his freeze at 1 on the frame before (main walk 1636 f8208 and 1643 f11654) and none
+  while he was frozen; 285 entries from a Start, 341 to 342 128 and 346 to 347 157, c0 0 on each; and 1 across, main
+  walk 1641 f5538, 346 at 17 into 342 at 0. The record's instance the same across the change or entry on all 382.
+- *Placed, on today's tree* (`.cache/debug/charge/phase.mjs`, `phase-main.txt`, on 41fb963 with last-frame and
+  script-clock in; the D6 skeptic's phase probe of 14 Nov 2026 with a column added, "today", what today's readers place,
+  `windowFrame` over `windowCounter`): of his 41 fresh freezes in the four and the 30 hits the record credits to his
+  instance there, all sidecar games, this reading (c0 + u) places 41 and 30 inside a window; today's fold by the
+  animation's 8 places 31 and 22, the same as the counter alone. A phase a frame later places 41 and 30 too, and so does
+  keeping the old hitbox across a change, a frame earlier 21 and 18; so the data pins the phase to c0 + u or a frame on,
+  and the clear rests on the decomp. Asked again on the build (`phase2.mjs`, `phase2-main.txt`): the build's own reading
+  and c0 + u differ on 2 frames, main walk 1641 f5538 and f5539, the cross-start, which the probe reads as a fresh entry
+  and the build as a change at c0 0, the fresh window made and cleared inside the frame -- read off the code, not
+  measured, and nothing lands on either frame. The 30 hits, today: every one right, 22 by exact damage and 8 by move
+  timing, the 8 the ones today's fold puts outside a window (`lookup-hits.mjs`, `hits-today.txt`, off the chain net's
+  off arms, 22f1394 under `SDS_NO_CHAIN_LISTS=1`, the charge states untouched since; this net's off arm gives the same
+  22 and 8, its on arm 29 and 1, `review/skeptic2-today/hits.txt`).
+- *The readers* (the read's inventory, put to its skeptics, who corrected it): every reader that places a window by a
+  counter folds through `windowFrame` over `windowCounter` -- in `src/resolveAttacker.mjs`, `isOnHitFrame`,
+  `counterOneFrameOn`, `damagesOutOn` and `hitboxDamagesOn`, `moveDamageRangeOn`, `strikerHits` and its callers,
+  `swingAlreadyHitVictim`, `resolveViaPhantomHit`, `resolveViaMoveHitFrame`, `resolveViaHeldHalfLate`,
+  `hitboxCouldBeOut`, `hitboxOutOneFrameOn`, `counterOneFrameOnAtRate`, `resolveViaCaughtAndStruck`, `tradeReach`,
+  `exactGroups` and its fits, `narrowExactTie`'s `tieFitSpent`, `phantomExactFits`, `phantomCandidateReads`,
+  `soleHitboxOut`, `launchFits`' clanked path, `windowMadeOn` and the making-time readers through it, the two-source
+  split and `resolveViaUnlistedShotTip`; in `src/staleMoves.mjs`, `boxOutAt`, `twoHitBeside`, `meleeFigureFits` and
+  `noRoomFor`; and in scripts/, the labelled-error probe's copy (`scripts/probe-labelled-errors.mjs`), the instance
+  harness's open-hit label (`onAHitFrame`, `scripts/validate-instance-truth.mjs`) and the stale probe
+  (`scripts/probe-stale-misses.mjs`); the diagnostic scripts that pass a raw counter to `windowFrame`
+  (`scripts/probe-swing-rehits.mjs` among them) take the goto fold for these states, the same as the fold by L below 8
+  (the commit review's critic). The clock's frame is unfolded, so a reader that adds a frame (`counterOneFrameOn`) adds
+  it before the fold, and no projection needs changing. Inferred and not checked: `windowMadeOn` reading a window's
+  making across a change, which under the clock names no window the change did not make.
+- *Built*: `attachScriptClock` puts on each post in one of the four loops, entered from its own Start or from another of
+  the four or the other side's Start, `post.scriptFrame` = c0 + u (c0 0 from its own Start, the post's counter on the
+  change frame otherwise), and s - 1000 on a frame inside a window whose create falls at or before c0, never made
+  (negative, so no window reads out there, nor a frame on); a loop entered from anything else, or after a frame with no
+  post, is not clocked. `windowFrame` folds a goto clock's frame past the script's 77 (its last window ending at 76; a
+  Mewtwo's lookups' totalFrames 77 too, a Kirby's `NO_KNOWN_LOOP`) by the goto's period, 72 + (s - 72) mod 5, ahead of
+  last-frame's fold by L, the same as L's below 8, choosing the fold by character and state alone, as the pass clocks'
+  states keep the fold by totalFrames: an unclocked post's raw counter is read so too, and a step off its 7 reads 8, no
+  window, where the fold by L read 0 -- never met, 0 of the 8,544 loop posts unclocked (the commit review,
+  `review/completeness/unclocked-count.txt`) (`CHARGE_LOOPS`, `CHARGE_RULES`, `chargeFrameAt`, `gotoFold`, in
+  `src/scriptClock.mjs`; charge-clock, `SDS_NO_CHARGE_CLOCK=1` turning it off). A Kirby's copy, 501, 502, 506 and 507,
+  under a switch of its own (`SDS_NO_KIRBY_CHARGE_CLOCK=1`, the merge session's word), standing on the code and the disc
+  alone: the same flags, `anim_start` and transitions in ftkirbyspecialmewtwo.c as a Mewtwo's in ftmewtwospecialn.c,
+  read at 2f8eab8, and the same creates, clears and waits in PlKb.dat 436, 437, 441 and 442 as in PlMt.dat 296, 297, 301
+  and 302, read off the disc, a Mewtwo's command 52 apart (above); never met, no game in either collection holding both
+  a Kirby and a Mewtwo, so no freeze or hit has checked it. Checked (`.cache/debug/charge/switches/sw.mjs`, `sw.txt`,
+  the record reviewer's script): with both switches unset a Kirby's 501 and a Mewtwo's 342 take a goto rule; with
+  `SDS_NO_KIRBY_CHARGE_CLOCK=1` the Mewtwo's alone; with `SDS_NO_CHARGE_CLOCK=1` neither; a Mewtwo's 48 its pass rule
+  under all three; under `SDS_NO_SCRIPT_CLOCK=1` the rules stand but neither `attachScriptClock` nor `windowFrame` reads
+  them (the commit review's code reviewer, `review/code/`).
+- *Netted* (`.cache/debug/charge/net.sh`, `net.log`: a scratch tree, `charge/tree`, of the worktree's src at 41fb963
+  with the build before a Kirby's switch, its copy then under `SDS_NO_CHARGE_CLOCK=1` alone -- no game holds it, so the
+  switch's absence cannot move an answer -- the harness over all five sets with the switch and without, `diff-answers`
+  and `net-arms`; `net/diff-*.txt`, `net/net-*.txt`): no player's answer moved. Run again on the final tree, a Kirby's
+  switch in, at the merge session's word (`.cache/debug/charge/final.sh`, `final.log`; the worktree's own files,
+  scriptClock 42b42966faf0, framedata fcf3d84d874a): the second set, the switch on, against the net's on arm, 0 of
+  53,157 changed (`net/final-diff-new.txt`); and the sidecar harness over main walks 1635-1643, the games holding the 8,
+  off against on, the same 8 of 2,193 and no other, each with the same transition (`net/final-diff-rec8.txt`) -- as they
+  had to be, the two trees differing in a Kirby's switch and comments alone, and no game holding his copy. 0 of 208,513
+  on the main set and 0 of 53,157 on the second, which hold no Mewtwo in the loops on a scored hit; 8 of 668,310 against
+  the sidecars and the same 8 of 652,708 of the older replays against `lastHitBy`, each right to right; 0 of 19,639 off
+  their gate. Every net-arms table 0 wrong and 0 open; against the sidecars exact damage 576,591 to 576,599, move timing
+  8,146 to 8,139 and the item rule 622 to 621. The 8, read one by one (`read-two.mjs`, `read-rec.mjs`): 7 are the hits
+  today's fold puts outside a window, main walk 1635 f7962, 1636 f8205, 1637 f96, 1640 f1762, 1642 f167, 1643 f11255 and
+  f11698, move timing to exact damage, his 2 at the factor out on his clock; and main walk 1643 f8493, the item rule to
+  exact damage, the Mewtwo hurt on the frame out of 347 at 2, read a frame on at 11, inside [9, 11], beside his charging
+  ball (item 112, spawn 106, listed the frame before), which carries his own instance in the record, so the record
+  cannot tell the two apart: the same player either way. The eighth hit today's fold misplaces, main walk 1642 f6727,
+  did not move: move timing answers it both ways, right, exact damage standing aside both ways (a Link's item 58 listed,
+  not read further), and with move timing off the projectile rule names the Link both ways (`read-6727.mjs`). The stale
+  probe, both ways (`net/probe-{off,on}-*.txt`, the main set's native games, 5356-5362 and the second set): every line
+  the same; its games hold no Mewtwo in the loops, so it could not move. What the net does not score, checked by the
+  commit review's critic over the 23 Mewtwo games, the switch on against off: the stale table traced, 0 frames, bookings
+  or factors differing, 8,544 clocked posts added (`review/completeness/stale-trace.txt`), and `computeDoublesStats`,
+  every KO, punish and combo the same, 0 differences (`stats-both.txt`). Not done: the harnesses' `--no-cache` paths
+  attach no clock, nor any other attachment, before this build as after it (the critic; not touched here), so a
+  `--no-cache` run says nothing of it.
+- *The commit review* (a workflow, wf_bb1187c8-057: four reviewers -- the code, the record's figures, the decomp reading
+  and a completeness critic -- each finding put to two skeptics; their scratch in `.cache/debug/charge/review/`). The
+  reader of the decomp found nothing the code does not support. The code reviewer, running the build's own `src` on
+  synthetic posts and every switch setting, found no fault in the clocked path. Taken, each confirmed by both skeptics
+  unless said: an unclocked post's raw counter read on the goto fold, where the comments said only that such a loop is
+  not clocked (the code reviewer and the critic; said now, above, in the code and here, and not gated: the pass clocks'
+  states fold so too, and none is met); three stale comments, last-frame's naming only the pass clocks as kept off the
+  fold by L, the header's "wants the projection itself mapped", marked superseded, and `CLOCKED`'s "neither transforms";
+  a Kirby's scripts called the same commands as a Mewtwo's, where a Mewtwo's alone run command 52 (above); the readers'
+  list without the instance harness's label and the stale probe; the switches' check with no file (saved since); and
+  what the net does not score, the stale table and the stats on the Mewtwo games, checked by the critic (above). Taken
+  on one skeptic's word: the 30 hits' arm named; the 77 named as the script's, a Kirby's lookups' totalFrames being
+  `NO_KNOWN_LOOP`; and the Coll change's order against the collisions cited to the read's frame-order claim. The code's
+  change since the net is comments alone (its lines but comments the same as the net tree's, a Kirby's switch apart).
+- *Gates* (on the worktree as committed, its code the same as the gates ran on, `.cache/debug/charge/gates.sh`,
+  `gates.txt`): `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build
+  and its check, every check passed (`web-build.log`, `web-check.log`).
 
 ## 8. What the sources say that this project does not yet use
 
