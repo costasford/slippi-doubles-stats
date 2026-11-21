@@ -40,6 +40,7 @@ import { createStaleMoves, moveIdOf, FIRING_MOVES, FIRING_RADIUS, FIRING_OVERLAP
 import { isMagnifyingGlassTick, hitDamage, isSelfDamage, isCargoBreakout } from "./magnifyingGlass.mjs";
 import { lingeringSlotOn } from "./lingeringHitbox.mjs";
 import { segmentDistance } from "./segmentDistance.mjs";
+import { laserBeam, LASER_LAST_HITBOX, LASER_BODY_HEIGHT, LASER_REACH, THROW_SHOT_STATE, ZERO_KNOCKBACK_ITEMS } from "./laserBeam.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -700,12 +701,9 @@ const ITEM_HIT_RADIUS = Number(process.env.SDS_ITEM_HIT_RADIUS ?? 23);
 function laserBeamOn() {
   return process.env.SDS_NO_LASER_BEAM !== "1";
 }
-const LASER_LAST_HITBOX = { 54: 6.51, 55: 9.38 }; // Fox's, Falco's: the farthest lasting hitbox, model units
-const LASER_MAX_SCALE = 3;
-const LASER_GROWTH = 11.25;
-const LASER_LIFETIME = 100; // Falco's laser's, the longer (FoxLaserAttr, on the disc)
-const LASER_BODY_HEIGHT = 14;
-const LASER_REACH = 10;
+// The beam's constants and its geometry are in src/laserBeam.mjs since 21 Nov 2026 (moved unchanged, the stale table's
+// item halves reading it too): LASER_LAST_HITBOX, LASER_MAX_SCALE, LASER_GROWTH, LASER_LIFETIME, LASER_BODY_HEIGHT and
+// LASER_REACH, and the throw shots' below.
 // A laser fired during a back, up or down throw is the laser's state 1, and its two hitboxes are 2, electric, and far
 // wider than a Blaster shot's: Falco's size 7.81 at -3.91 and -7.81 down the beam, Fox's 6.64 at -0.78 and -2.54, where a
 // Blaster shot's are 1.17 (read off the disc, scripts/read-reflection-data.mjs). So its beam ends at its own last hitbox
@@ -716,25 +714,11 @@ const LASER_REACH = 10;
 // against .cache/full-tpd, 23 Oct 2026), every answer compared: labelled 197,509 / 6, 10 open -> 197,510 / 5, 10 open,
 // f3134 fixed; replays 3000-5356 an open hit answered (20221122T182640 f8225); four right answers moved to the item
 // rule, the same player each; nothing anywhere turned wrong or open. SDS_NO_THROW_SHOT_BEAM=1 turns it off.
-const THROW_SHOT_STATE = 1;
-const THROW_SHOT_LAST_HITBOX = { 54: 2.54, 55: 7.81 };
-const THROW_SHOT_WIDER = { 54: 6.64 - 1.17, 55: 7.81 - 1.17 };
+// The throw shots' figures above (THROW_SHOT_STATE, THROW_SHOT_LAST_HITBOX, THROW_SHOT_WIDER) and the geometry
+// below are in src/laserBeam.mjs since 21 Nov 2026, moved unchanged; the test is the beam's distance against its reach.
 function inLaserBeam(frames, frameNumber, item, victimWas) {
-  const throwShot = process.env.SDS_NO_THROW_SHOT_BEAM !== "1" && item.state === THROW_SHOT_STATE && THROW_SHOT_LAST_HITBOX[item.typeId] != null;
-  const last = throwShot ? THROW_SHOT_LAST_HITBOX[item.typeId] : LASER_LAST_HITBOX[item.typeId];
-  const speed = Math.hypot(item.velocityX ?? 0, item.velocityY ?? 0);
-  if (!last || !frames || !victimWas || !(speed > 0.5)) return false;
-  // Its age, from the first frame its spawn id is in the list.
-  let first = frameNumber - 1;
-  for (let f = frameNumber - 2; f >= frameNumber - 1 - LASER_LIFETIME; f--) {
-    if (!(frames[f]?.items ?? []).some((it) => it.spawnId === item.spawnId)) break;
-    first = f;
-  }
-  const behind = last * Math.min(LASER_MAX_SCALE, ((frameNumber - first) * speed) / LASER_GROWTH);
-  const tail = [item.positionX - (item.velocityX / speed) * behind, item.positionY - (item.velocityY / speed) * behind];
-  const head = [item.positionX + item.velocityX, item.positionY + item.velocityY];
-  const feet = [victimWas.positionX, victimWas.positionY];
-  return segmentDistance(tail, head, feet, [feet[0], feet[1] + LASER_BODY_HEIGHT]) <= LASER_REACH + (throwShot ? THROW_SHOT_WIDER[item.typeId] : 0);
+  const beam = laserBeam(frames, frameNumber, item, victimWas);
+  return !!beam && beam.distance <= beam.reach;
 }
 // Items already this close to their own expiration weren't "cut short by a
 // hit" — they were about to disappear on their own regardless, so a vanish
@@ -12184,8 +12168,8 @@ function resolveViaItemTipHit(frames, frameNumber, victimIndex, playerIndices, c
 // and the item tip rule still takes them. Fox's laser is the one such article found in the first description of each
 // fighter article -- description 0 of articles 0-7 of every fighter file, read with scripts/read-item-scripts.mjs by
 // the review of 31 Oct 2026 (.cache/debug/rev4S-apply/zero-kb.mjs, zero-kb.txt) -- the later descriptions and the
-// common items' archive, ItCo.usd, not surveyed.
-const ZERO_KNOCKBACK_ITEMS = new Set([FOX_LASER_ITEM]);
+// common items' archive, ItCo.usd, not surveyed. *(The set, ZERO_KNOCKBACK_ITEMS, its FOX_LASER_ITEM, is in
+// src/laserBeam.mjs since 21 Nov 2026, moved unchanged, the stale table's item halves reading it too.)*
 // And an item whose hitbox is gone (the review of 31 Oct 2026). The item tip loop reads a needle by its speed alone
 // (isStuckNeedle) and a Vanish at any age, projectileDamages giving its 12 whatever its age, where exact damage passes
 // over a needle not flying and the Vanish rules read its age; the stand-aside puts the loop's fits ahead of the phantom
@@ -15354,7 +15338,10 @@ function resolveViaHiddenPuffTip(frames, frameNumber, victimIndex, playerIndices
 //   the Falco and the victim, at any distance: a listed laser can tip past the beam's reach inLaserBeam gives it --
 //   20250420T223734 f9871, read by the verifier as a listed Falco laser 41-46 units off tipping, its owner's
 //   lastAttackLanded turning 15 to 18 as the half landed, which only ftColl_8007BE3C's item branch writes there (a lead,
-//   not posed: verdict.txt, C9 and "Still open" 6) -- and another owner's comes from a second Falco, a reflector (a
+//   not posed: verdict.txt, C9 and "Still open" 6 *-- read since, 21 Nov 2026: the native record's instance 3041 is
+//   the Falco's laser spawn 87, whose beam by inLaserBeam came 11.5 from her body on the tip's frame against the
+//   reach's 10, the other's, spawn 88, 38.5; OUTSTANDING.md 7a, "An item's half in the phantom branch pushes the
+//   item's own -- built"*) -- and another owner's comes from a second Falco, a reflector (a
 //   Fox's 21 shows 55 on 20 readings, about ten lasers, .cache/debug/f8818-build/item-makers.txt) or a powershield, by
 //   inference (move 1
 //   lists 55 there under eight characters besides the Falco); the Falco's own would credit him the same, and the
