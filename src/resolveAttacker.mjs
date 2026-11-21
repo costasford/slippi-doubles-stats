@@ -4687,6 +4687,52 @@ function reboundStaysSpent() {
   return process.env.SDS_NO_REBOUND_SPENT !== "1";
 }
 
+// chain-lists (20 Nov 2026; OUTSTANDING.md 7a, "A Sheik's chain spent only while she is frozen -- built";
+// SDS_NO_CHAIN_LISTS=1 turns it off): a Sheik's chain empties its hit lists by code, not by its script, at a moment the
+// replay cannot show, so it is spent on a victim only while her Anim has not run since its earlier hit. Read
+// (wf_f1b0a95a-a50, each claim put to two skeptics; doldecomp/melee 2f8eab8, ftseakspecials.c and itseakchain.c;
+// PlSk.dat off the disc): the four slots the Start scripts make at frame 22 share hit group 0, one list; in SpecialS,
+// SpecialAirS and the two Ends (350, 353, 351, 354; the Ends only while their own counter is 27 or under, the chain
+// destroyed at 28) her Anim runs ftSk_SpecialS_80110BCC, whose ftSeakSpecialS_LoopChainHitCollisions empties all four
+// where the timer x1C (ext_attr x18, 16) runs out or where a slow run (a link's speed against the chain article's x4C,
+// 0.75) follows the x20 grace of 2 runs after her freeze; and the Anim does not run while she is frozen. x1C, x20 and
+// the links' speed are not in the replay, and a second landing can come on her next Anim run, so no bound on the runs
+// is sound but this one. Her Anim runs on frame u only where the freeze her post shows on u - 1 is 1 or less
+// (procHitlag lowers it before procAnim); it needs x1954 0 and x2219_b7 clear as well, which the replay does not carry,
+// so a frame read as a run may not have been one -- read as not spent, the side that offers a candidate -- and a replay
+// that records no freeze (before Slippi 3.8) reads every frame as a run. A run is counted only on a frame she stands in
+// the chain's state, and only where she stands in it on the frame asked -- in an End at its counter 27 or under, the
+// chain destroyed past it (updateSpecialSEnd's it_802BB20C at x28), so that an End past 27 is left to the old path,
+// which every landing of hers in the count lies inside (the fix's skeptics, wf_cf4a7498-203): a hit on her destroys the
+// chain (her take_dmg_cb, ftSk_Init_80110198, calls ftSk_SpecialS_CheckAndDestroyChain), and the loop below keeps a
+// swing spent through a damage state and a rebound, which this reading leaves as they were -- the commit review's
+// finding (wf_a08741d9-c07), against a first build that counted any frame. Counted before it was built
+// (.cache/debug/chain/count-c.mjs, tally.txt; every game with a record and a Sheik or a Ness): of 117 hurt frames this
+// rule called her spent in these states, the record credits 107 to her, at 1 to 16 runs after the earlier hit but one
+// at 17, open; 10 are another's, 8 of them after a run. Netted on all five sets, off and on: no answer moved. Move
+// timing alone reads the spent set, and on every frame this reading changes -- the 107 and 6 of the 8 -- exact damage,
+// the contested signature or the two-hit launch answers ahead of it, so the reading is dormant on today's answers.
+const SHEIK_CHAIN_STATES = new Set([350, 351, 353, 354]);
+const SHEIK_CHAIN_END_STATES = new Set([351, 354]);
+const SHEIK_CHAIN_END_LAST = 27;
+function chainLists() {
+  return process.env.SDS_NO_CHAIN_LISTS !== "1";
+}
+function chainRanSince(frames, hitFrame, frameNumber, idx, state) {
+  const now = frames[frameNumber]?.players[idx]?.post;
+  if (!now || now.actionStateId !== state) return false;
+  if (SHEIK_CHAIN_END_STATES.has(state) && now.actionStateCounter > SHEIK_CHAIN_END_LAST) return false;
+  for (let u = hitFrame + 1; u <= frameNumber; u++) {
+    const post = frames[u]?.players[idx]?.post;
+    const before = frames[u - 1]?.players[idx]?.post;
+    if (!post || !before) return true;
+    if (post.actionStateId !== state) continue;
+    if (SHEIK_CHAIN_END_STATES.has(state) && post.actionStateCounter > SHEIK_CHAIN_END_LAST) continue;
+    if (!((before.hitlagRemaining ?? 0) > 1)) return true;
+  }
+  return false;
+}
+
 function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, characterName) {
   // Two bodies share this index. Nana repeats Popo's attack a few frames
   // behind him, so a second hit on the same victim is exactly what a real
@@ -4709,6 +4755,9 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
   // A throw damages the thrown player outside any hitbox window, and can do
   // so in more than one step, so the one-hit reasoning doesn't apply.
   if (!hitWith || THROW_STATES.includes(hitWith.actionStateId)) return false;
+  // A Sheik's chain, its lists emptied by code (chain-lists, above).
+  if (chainLists() && characterName === "Sheik" && SHEIK_CHAIN_STATES.has(hitWith.actionStateId) &&
+    chainRanSince(frames, hitFrame, frameNumber, otherIdx, hitWith.actionStateId)) return false;
   const windows = getMoveHitFrameWindows(characterName, hitWith.actionStateId);
   if (!windows.length) return false;
   // Only a single-window move is one hitbox for its whole window. Multi-hit
