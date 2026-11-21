@@ -28,7 +28,7 @@ import { State, characters } from "@slippi/slippi-js";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { windowCounter } from "./scriptClock.mjs";
-import { windowFrame, openWindowEnd, getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, makesNoHitbox, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
+import { windowFrame, newHitListBetween, openWindowEnd, getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, makesNoHitbox, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
 import { flagByte, charactersOnFrame, selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED, KNOCKBACK_TO_SPEED, TUMBLE_THRESHOLD } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
@@ -4723,7 +4723,9 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
   // still out do. A move's script can start a new group or clear the list
   // instead, and the frame data doesn't show which, so only moves the replays
   // show never hitting a player twice in one swing are read this way
-  // (isOneHitListMove) — Sheik's neutral aerial isn't one. Sheik's back aerial,
+  // (isOneHitListMove) — Sheik's neutral aerial isn't one *(a Zelda's, the probe naming the character off the game's
+  // settings; a Sheik's makes one list: OUTSTANDING.md 7a, "A swing spent by its own hit list -- built")*. Sheik's
+  // back aerial,
   // 4-7 then 8-19 *(one window, 4-19, since adbb7b6, so read as one hitbox without the list, which holds 19 moves
   // since 20 Nov 2026: OUTSTANDING.md 7a, "The spent-span table rebuilt -- built")*, already spent on a Falco,
   // stayed a suspect when Marth's forward smash hit him and took the credit. Measured: 5 labelled hits right
@@ -4763,8 +4765,12 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
     // A new action can carry its own hitbox — Mario's dair spent on the
     // victim, then his landing hitting them on its first frame.
     if (now.actionStateId !== hitWith.actionStateId || windowCounter(now) < windowCounter(before)) return false;
+    // One window, but not one hit list where the script gives a slot a list of its own in between (hit-lists,
+    // newHitListBetween in src/framedata.mjs): Mario's up special hits the same fighter again at each.
     const sameHitbox =
-      windowCounter(now) === windowCounter(hitWith) || (inSingle(windowCounter(hitWith)) && inSingle(windowCounter(now)));
+      windowCounter(now) === windowCounter(hitWith) ||
+      (inSingle(windowCounter(hitWith)) && inSingle(windowCounter(now)) &&
+        !newHitListBetween(characterName, hitWith.actionStateId, windowCounter(hitWith), windowCounter(now)));
     if (!sameHitbox) return false;
   }
   return true;
