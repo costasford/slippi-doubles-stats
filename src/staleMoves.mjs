@@ -147,6 +147,7 @@ import { windowFrame, getMoveHitFrameWindows, getMoveWindowsTotal, getPummelHitF
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
 import { segmentDistance } from "./segmentDistance.mjs";
+import { laserBeam, LASER_LAST_HITBOX, LASER_BODY_HEIGHT, LASER_REACH, ZERO_KNOCKBACK_ITEMS } from "./laserBeam.mjs";
 
 const SLOT_VALUES = [0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01].map(Math.fround);
 const DEAD = [0, 10];
@@ -242,8 +243,8 @@ const VANISHED_PROJECTILE_RADIUS = 60;
 // taken as 1. The body model is a reach, not a contact test: against a bolt it reached a frame before the game's hit
 // (2214 f12315). The pick is asked only for a fighter whose hitter is unfrozen.
 const pickItemReach = () => process.env.SDS_NO_PICK_ITEM_REACH !== "1";
-const PICK_BODY_HEIGHT = 14; // resolveAttacker's LASER_BODY_HEIGHT
-const PICK_BODY_REACH = 10 - 1.17; // resolveAttacker's LASER_REACH less LASER_HITBOX_RADIUS
+const PICK_BODY_HEIGHT = LASER_BODY_HEIGHT; // src/laserBeam.mjs's, 14, read off it since 21 Nov 2026, no hand copy
+const PICK_BODY_REACH = LASER_REACH - 1.17; // its LASER_REACH, 10, less resolveAttacker's LASER_HITBOX_RADIUS
 const PICK_THUNDER_BOLT = 81;
 const PICK_BOLT_SHRINKING = 2;
 const PICK_ITEM_BOXES = { 56: { y: 3.91, radius: 4.16 }, 57: { y: 6, radius: 4.16 }, [PICK_THUNDER_BOLT]: { y: -20, radius: 7.03 }, 100: { y: 0, radius: 2.73 } };
@@ -528,7 +529,8 @@ const kirbyStillNeedle = () => process.env.SDS_NO_KIRBY_STILL_NEEDLE !== "1";
 // SDS_NO_STORED_NEEDLE=1 turns it off): the pick passes over a Sheik's needles stored in her hand,
 // It_Kind_Seak_NeedleHeld (80), and a Kirby's copy, It_Kind_Kirby_SeakNeedleHeld (153), listed on the frame before and
 // on the hit's frame -- by the pick and by the broken path's sign of a hit, projectileOf(null), alike -- and
-// melee-item-half's search passes over them on any listing. They make no hitbox: PlSk.dat article 1, every state
+// itemHalfOf's search (melee-item-half's and phantom-item-half's) passes over them on any listing. They make no
+// hitbox: PlSk.dat article 1, every state
 // description without one (scripts/read-item-scripts.mjs on the v1.02 disc, .cache/debug/t10/disc-sheik-articles.txt),
 // and both kinds play one state table, it_803F70A8, its one state's animation -1, no script (it/it_3F2F.c,
 // it/kinds/itseakneedleheld.c at doldecomp/melee 2f8eab8; the build's review, wf_e5da8876-e3b). So a landing booked to
@@ -1925,10 +1927,56 @@ const slotRank = (group, p) => 2 * p + (group === "followers" ? 1 : 0);
 // with an item of his near, the item's had no window of his out, the tipper's (second-set walk 138 f3433, a forward
 // tilt) one. Over the phantom branch's halves by the clock with an item near, 36, the same test is clean: the 21 with
 // no window out every one the item's, of the 15 with one, the tipper 13 and the item 2 (a Peach's parasol) -- that
-// branch keeps its reading for now (tipItemBeside, below), a candidate to build. Over every half by the clock of every
+// branch keeps its reading for now (tipItemBeside, below), a candidate to build *(built since, 21 Nov 2026:
+// phantom-item-half, below)*. Over every half by the clock of every
 // game the project holds, the gate opens on two: older main walk 1608 f1946, which the projectile pick takes first, its
 // laser still listed, and 320 (the review's critic, verify/critic/blind-superset*.txt).
 const meleeItemHalf = () => process.env.SDS_NO_MELEE_ITEM_HALF !== "1";
+// phantom-item-half (21 Nov 2026; OUTSTANDING.md 7a, "An item's half in the phantom branch pushes the item's own --
+// built"; SDS_NO_PHANTOM_ITEM_HALF=1 turns it off): melee-item-half's reading asked in the phantom branch too, where an
+// item of the tipper's lay beside the victim at the freeze's start (tipItemBeside, which pushed the tipper's state
+// there, `then`): a half by its own clock whose tip was an item of his and not his own hitbox (itemHalfOf, the gate and
+// the search melee-item-half asks) is the item's -- ftColl_8007BE3C hands what the tip stored, an item, to
+// ftColl_80078998, which pushes the item's xD88 and xD8C as they stand when the half lands, and nothing for an item
+// freed before then unless a GObj made in between took its slot (doldecomp/melee 2f8eab8, read for melee-item-half and
+// its two reviews and again for this, wf_11da801b-1f3, .cache/debug/pih/read-result.json) -- pushed under the item's
+// own spawn move and instance while it stands, booked with nothing pushed where it is gone. Where no item passes the
+// search, the shipped reading stands, `then`. tipItemBeside is asked wherever this is on, phantom-push-live-move's
+// switch aside. Not built, never met among the firings: a climber's tipper with a Nana posted (the gate, as
+// melee-item-half's), whose half may be Nana's; a half whose tip and freeze's start differ (halfStartOf's tip earlier
+// than `start`, her own landing re-freezing her in between), asked at the freeze's start; a thrown, released or dropped
+// item, an item made by an item (a PK Fire pillar, which the read finds carrying its bolt's pair), a held hammer
+// re-stamped, a common item picked up or struck, a reflection between the tip and the landing; and a half whose only
+// item near cannot tip (a Fox's laser, an arrow stuck, an item held) or whose tip was his own hitbox, which
+// tipItemBeside, asking none of itemHalfOf's tests, leaves at `then` and not the live move, as before -- none of the 23
+// halves read so beside an item over the four-player Fox games of both collections with only a Fox's laser near (the
+// record review's count).
+const phantomItemHalf = () => process.env.SDS_NO_PHANTOM_ITEM_HALF !== "1";
+// item-half-beam (21 Nov 2026; the same section; SDS_NO_ITEM_HALF_BEAM=1 turns it off): where two or more candidates of
+// different instances pass itemHalfOf's search and every one is a laser with a beam read (a Falco's: a Fox's is passed
+// over first while item-half-fox-laser is on) -- its hitboxes, the segment from its last one back along its flight to
+// its root one frame on (src/laserBeam.mjs, the resolver's inLaserBeam's geometry), on the tip's frame, off its listing
+// and hers the frame before, as the resolver reads a laser's hit -- the beam decides, not the root: a laser's hitbox is
+// its beam behind the root. Of those whose beam came within its reach, the first listed: the tip log keeps the largest
+// knockback by a strict comparison, so a tie goes to the entry logged first, a laser's tip being 1 of knockback's
+// damage at any factor, and items are collided in the item list's order, oldest first (ftColl_8007A06C, ftColl_8007925C
+// at 2f8eab8, the code review's reading); the replay lists them by Slippi's walk of the same item link,
+// HSD_GObjPLinkHead[9] (OUTSTANDING.md 2e, "What a frame runs, and when Slippi lists its items"), its direction not
+// read, the spawns' order observed on every frame of more than one item read here (.cache/debug/pih/look/w1980.txt,
+// items.txt). This clause is read, not measured: no pick in either collection had a candidate within reach. Where none
+// came within its reach, the nearest beam. Main walk 1980 f9871, two Falco lasers of different instances, 87 42.6 from
+// the victim on the frame before the tip (45.8 on the tip's) and 88 42.4 on the tip's, each its nearest over the two:
+// the native record credits the farther root, spawn 87, the older, whose beam came 11.5 from her body, where the nearer
+// root's came 38.5 -- neither within the reach of 10, so the second clause decides there, between 87's near miss, 1.5
+// past the reach, the 1.5 not understood, and 88's clear one (the reach is measured, not read: the resolver's note at
+// inLaserBeam). Where the beams tie, or a candidate has no beam read (no laser, not listed the frame before the tip, or
+// slower than 0.5), the nearest root stands, each such pick traced ("by the root"). A thrown laser and a Blaster's
+// together, whose tips' knockback differ, are ranked so too, not read.
+const itemHalfBeam = () => process.env.SDS_NO_ITEM_HALF_BEAM !== "1";
+// item-half-fox-laser (21 Nov 2026; the same section; SDS_NO_ITEM_HALF_FOX_LASER=1 turns it off): a Fox's laser makes
+// no knockback, so its tip lands no half (ZERO_KNOCKBACK_ITEMS, src/laserBeam.mjs, read off the disc and the decomp),
+// and itemHalfOf passes over it, as the resolver's tipHitboxCouldBeOut does; never met among the firings.
+const itemHalfFoxLaser = () => process.env.SDS_NO_ITEM_HALF_FOX_LASER !== "1";
 // Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
 // free victim of a 0 box's launch (zeroLandings' second signal). *(Wider than that gloss (the merge session's review of
 // 43d6901, R5): its 266-304 takes BarrelWait, Bury, BuryWait and BuryJump (293-296) and DamageBind (300) too, and its
@@ -3014,6 +3062,77 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const f = windowFrame(name, post.actionStateId, counter, totalFrames);
           return f >= start - 0.01 && f < end + 0.99;
         });
+      };
+      // An item's half (melee-item-half, phantom-item-half): for a players slot a with no Nana on the landing frame, a
+      // half by its own clock on the victim whose tip was his (her lastHitBy there his, or 6), no Nana at the tip or
+      // the one before, no hit window of his out on the tip's frame, the one before or the one before's state one frame
+      // on, and the nearest item of his within VANISHED_PROJECTILE_RADIUS of her on the tip's frame or the one before
+      // that passes the pick's item-alone tests, is not thrown, released or dropped, and has a spawn move not 1: { tip,
+      // best }, best the item, its spawn and its distance; null otherwise. Lifted from melee-item-half's own code, the
+      // same tests in the same order.
+      const itemHalfOf = (a, vGroup, vIdx) => {
+        if (frame.followers?.[a]?.post) return null;
+        const tip = halfStartOf(vGroup, vIdx);
+        const tipCredit = tip != null ? frames[tip]?.[vGroup]?.[vIdx]?.post?.lastHitBy : null;
+        const gate =
+          tip != null &&
+          (tipCredit === a || tipCredit === 6) &&
+          !frames[tip]?.followers?.[a]?.post &&
+          !frames[tip - 1]?.followers?.[a]?.post &&
+          !boxOutAt(a, tip - 1) &&
+          !boxOutAt(a, tip - 1, true) &&
+          !boxOutAt(a, tip);
+        if (!gate) return null;
+        let best = null;
+        // Every candidate by spawn id, its root's nearest over the two listings and its laser beam on the tip's frame
+        // (item-half-beam, above).
+        const cands = new Map();
+        for (const k of [tip - 1, tip]) {
+          const vp = frames[k]?.[vGroup]?.[vIdx]?.post;
+          if (!vp) continue;
+          for (const it of frames[k]?.items ?? []) {
+            if (it?.owner !== a || WEAPON_ITEM_TYPES.has(it.typeId) || propItemType(it.typeId)) continue;
+            // The pick's state tests that read the item alone, at the tip: an arrow or a needle not flying, a missile
+            // gone off, an item held in the hand, a Sheik's stored needles on any listing (stored-needle) -- none
+            // carrying a hitbox.
+            if (stuckArrow() && ARROW_ITEM_TYPES.has(it.typeId) && it.state !== ARROW_FLYING_STATE) continue;
+            if (stillNeedle() && (it.typeId === SHEIK_NEEDLE_ITEM || (kirbyStillNeedle() && it.typeId === KIRBY_NEEDLE_ITEM)) && it.state !== NEEDLE_FLYING_STATE) continue;
+            if (samusExplodeBooking() && it.typeId === SAMUS_MISSILE_ITEM && SAMUS_MISSILE_EXPLODED_STATES.has(it.state)) continue;
+            if (storedNeedle() && STORED_NEEDLE_ITEMS.has(it.typeId)) continue;
+            if (heldItem() && HELD_ITEM_STATES[it.typeId]?.includes(it.state)) continue;
+            if (itemHalfFoxLaser() && ZERO_KNOCKBACK_ITEMS.has(it.typeId)) continue;
+            const d = Math.hypot(it.positionX - vp.positionX, it.positionY - vp.positionY);
+            const spawn = game.spawns.get(it.spawnId);
+            if (d > VANISHED_PROJECTILE_RADIUS || !spawn || spawn.moveId === 1 || spawn.thrown || spawn.drop || spawn.releases?.length) continue;
+            if (!best || d < best.d) best = { d, spawn, it };
+            const c = cands.get(it.spawnId) ?? { d, spawn, it };
+            c.d = Math.min(c.d, d);
+            cands.set(it.spawnId, c);
+          }
+        }
+        // Two or more instances: the beams decide where every candidate is a laser with a beam read (item-half-beam).
+        const instances = new Set([...cands.values()].map((c) => c.spawn.instance));
+        if (best && instances.size > 1 && itemHalfBeam()) {
+          // Each candidate's beam off its own listing and hers the frame before the tip, whatever its distance there.
+          const before = frames[tip - 1]?.items ?? [];
+          const vWas = frames[tip - 1]?.[vGroup]?.[vIdx]?.post;
+          const list = [...cands.values()].map((c) => {
+            const order = before.findIndex((it) => it?.spawnId === c.it.spawnId);
+            const b = order >= 0 && vWas && LASER_LAST_HITBOX[c.it.typeId] != null ? laserBeam(frames, tip, before[order], vWas) : null;
+            return { ...c, order, beam: b ? b.distance : Infinity, reaches: !!b && b.distance <= b.reach };
+          });
+          const read = list.every((c) => c.beam < Infinity);
+          const reaching = read ? list.filter((c) => c.reaches).sort((x, y) => x.order - y.order) : [];
+          const ranked = read ? [...list].sort((x, y) => x.beam - y.beam) : null;
+          const tie = ranked && !reaching.length && ranked.some((c) => c !== ranked[0] && c.spawn.instance !== ranked[0].spawn.instance && Math.abs(c.beam - ranked[0].beam) < 1e-9);
+          const pick = reaching[0] ?? (ranked && !tie ? ranked[0] : null);
+          if (pick) {
+            const how = reaching.length ? `the first listed of ${reaching.length} within reach` : "the nearest, none within reach";
+            trace?.({ frame: j, victim: vIdx, group: vGroup, attacker: a, damage: 0, what: `item-half pick: by the beam, ${how}, spawn ${pick.it.spawnId} (${pick.beam.toFixed(1)} off)${pick.it.spawnId === best.it.spawnId ? ", the root's the same" : ` over the root's spawn ${best.it.spawnId}`} among ${instances.size} instances` });
+            best = { d: pick.d, spawn: pick.spawn, it: pick.it };
+          } else trace?.({ frame: j, victim: vIdx, group: vGroup, attacker: a, damage: 0, what: `item-half pick: by the root, spawn ${best.it.spawnId}, among ${instances.size} instances (${ranked ? "the beams tie" : "a candidate with no beam read"})` });
+        }
+        return best ? { tip, best } : null;
       };
       // A repeat's call that changes neither field, read off the victim beside it (repeat-two-hit;
       // SDS_NO_REPEAT_TWO_HIT=1 turns it off), asked by callShows where the attacker's field stands at the move and his
@@ -4272,16 +4391,25 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // (stale2-review/scan-sum.txt) found three bookings where the victim's freeze had run out, the move at the
               // landing 1 and an item of the tipper's within 40 of the victim at the freeze's start -- 20220823T214710
               // f750, a Falco landing out of his Blaster with his laser 30.9 off, 20230116T014813 f5296 and 20220728T221108
-              // f8866. The item's own move and instance would be the decomp's reading for those; not built.
+              // f8866. The item's own move and instance would be the decomp's reading for those; not built
+              // *(built since, 21 Nov 2026, phantom-item-half, above: f750, main walk 5256, pushes its laser's own,
+              // the same pair as this reading; f5296, main walk 1551, is booked only, its Illusion gone; f8866 is not
+              // asked, the Peach's own window out at the tip)*.
               // *(Read since, 14 Nov 2026, by melee-item-half's census over every four-player game,
               // .cache/debug/item-half/ and its review, wf_ad06aa83-584: of this branch's 2,254 landings, 1,265 halves
               // by the game's own clock; of those with an item of the tipper's near, 36, the record credits the item on
               // 23 and the tipper on 13, and the test melee-item-half asks is clean here -- the 21 with no hit window
               // of the tipper's out every one the item's (this reading pushing nothing on 15, the item's own on 5,
               // another on 1), the 15 with one the tipper's 13 and a Peach's parasol 2. A candidate to build, not
-              // built; and an item freed before its half lands pushes nothing in the game, unless a GObj made in
+              // built *(built since, 21 Nov 2026: phantom-item-half, above; main walk 664 f3589 is no half by its own
+              // clock, the landing frame writing a launch by halfStartOf's test, so `then` stands there, the code
+              // review's critic)*;
+              // and an item freed before its half lands pushes nothing in the game, unless a GObj made in
               // between took its slot, which this reading, pushing then, does not ask: the gone Illusions at main walks
-              // 664 f3589 and 1551 f5296, their later factors fitting no push.)* In scratch, not by the harness (2 Nov
+              // 664 f3589 and 1551 f5296, their later factors fitting no push.)*
+              // *(Since 21 Nov 2026, phantom-item-half: 1551 f5296 booked only, nothing pushed; 664 f3589, no
+              // half by its own clock, `then` still.)*
+              // In scratch, not by the harness (2 Nov
               // 2026). As first built -- the landing frame for every tipper, items too -- it cost
               // (.cache/debug/stale2-build): one right answer of the check's rows moved alone, 20261007T121333 f7101,
               // exact damage to move timing (check-S3-*.txt), and scripts/probe-stale-misses.mjs over the 1,500
@@ -4307,7 +4435,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // before, 26 unlike it; 39 as shipped beside an item, where the landing frame's move would have differed on
               // three, the review's three above.
               let tipItemBeside = false;
-              if (process.env.SDS_NO_PHANTOM_PUSH_LIVE_MOVE !== "1") {
+              // Asked for phantom-push-live-move and, since 21 Nov 2026, for phantom-item-half (above), whichever is
+              // on.
+              if (process.env.SDS_NO_PHANTOM_PUSH_LIVE_MOVE !== "1" || phantomItemHalf()) {
                 tipItemBeside = [start - 1, start].some((t) => {
                   const vp = frames[t]?.[group]?.[v]?.post;
                   return (
@@ -4321,6 +4451,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                     )
                   );
                 });
+              }
+              if (process.env.SDS_NO_PHANTOM_PUSH_LIVE_MOVE !== "1") {
                 if (!tipItemBeside) {
                   const tipNow = frame[tipGroup]?.[attacker]?.post;
                   const tipWas = prev[tipGroup]?.[attacker]?.post;
@@ -4343,6 +4475,18 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                       ? `a phantom's half, the tipper's move as it landed${byNana}${tipFirst ? " (the frame's, the tipper hurt or knocked on it and his slot first: knocked-tipper-half)" : tipKnocked ? " (the frame before's, the tipper hurt or knocked into a damage state on the frame)" : ""}: state ${live.state} move ${live.moveId} instance ${live.instance}${live.moveId === 1 ? " (no push)" : ""}; its freeze from f${start}: ${then ? `state ${then.state} move ${then.moveId} instance ${then.instance}` : "no state"}`
                       : "a phantom's half, no state",
                   );
+                  continue;
+                }
+              }
+              // phantom-item-half (above): beside an item of the tipper's, a half whose tip was the item's pushes the
+              // item's own where it stands, and nothing where it is gone.
+              if (tipItemBeside && phantomItemHalf() && tipGroup === "players") {
+                const ih = itemHalfOf(attacker, group, v);
+                if (ih) {
+                  const { tip, best } = ih;
+                  const lives = present.has(best.it.spawnId);
+                  pushes.push({ player: attacker, moveId: best.spawn.moveId, key: best.spawn.instance, bookAs: best.spawn.bookAs, ...(lives ? {} : { bookOnly: true }) });
+                  note(`an item's half (phantom-item-half): type ${best.it.typeId} spawned f${best.spawn.frame} move ${best.spawn.moveId} instance ${best.spawn.instance}, its tip at f${tip}, ${best.d.toFixed(1)} off, ${lives ? "pushed" : "gone, booked only"}; the freeze's start f${start} ${then ? `state ${then.state} move ${then.moveId} instance ${then.instance}` : "no state"} set aside`);
                   continue;
                 }
               }
@@ -4563,46 +4707,16 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // three bookings right to wrong (.cache/debug/v2-1-build/tr-cases-v1/, its GRADE lines); where the two
           // differ, not met.
           // melee-item-half (above): a half whose tip was an item of the tipper's, pushed under the item's own.
-          if (meleeItemHalf() && !frame.followers?.[attacker]?.post) {
-            const tip = halfStartOf(group, v);
-            const tipCredit = tip != null ? frames[tip]?.[group]?.[v]?.post?.lastHitBy : null;
-            const gate =
-              tip != null &&
-              (tipCredit === attacker || tipCredit === 6) &&
-              !frames[tip]?.followers?.[attacker]?.post &&
-              !frames[tip - 1]?.followers?.[attacker]?.post &&
-              !boxOutAt(attacker, tip - 1) &&
-              !boxOutAt(attacker, tip - 1, true) &&
-              !boxOutAt(attacker, tip);
-            if (gate) {
-              let best = null;
-              for (const k of [tip - 1, tip]) {
-                const vp = frames[k]?.[group]?.[v]?.post;
-                if (!vp) continue;
-                for (const it of frames[k]?.items ?? []) {
-                  if (it?.owner !== attacker || WEAPON_ITEM_TYPES.has(it.typeId) || propItemType(it.typeId)) continue;
-                  // The pick's state tests that read the item alone, at the tip: an arrow or a needle not flying, a
-                  // missile gone off, an item held in the hand, a Sheik's stored needles on any listing
-                  // (stored-needle) -- none carrying a hitbox.
-                  if (stuckArrow() && ARROW_ITEM_TYPES.has(it.typeId) && it.state !== ARROW_FLYING_STATE) continue;
-                  if (stillNeedle() && (it.typeId === SHEIK_NEEDLE_ITEM || (kirbyStillNeedle() && it.typeId === KIRBY_NEEDLE_ITEM)) && it.state !== NEEDLE_FLYING_STATE) continue;
-                  if (samusExplodeBooking() && it.typeId === SAMUS_MISSILE_ITEM && SAMUS_MISSILE_EXPLODED_STATES.has(it.state)) continue;
-                  if (storedNeedle() && STORED_NEEDLE_ITEMS.has(it.typeId)) continue;
-                  if (heldItem() && HELD_ITEM_STATES[it.typeId]?.includes(it.state)) continue;
-                  const d = Math.hypot(it.positionX - vp.positionX, it.positionY - vp.positionY);
-                  const spawn = game.spawns.get(it.spawnId);
-                  if (d > VANISHED_PROJECTILE_RADIUS || !spawn || spawn.moveId === 1 || spawn.thrown || spawn.drop || spawn.releases?.length) continue;
-                  if (!best || d < best.d) best = { d, spawn, it };
-                }
-              }
-              if (best) {
-                // The item's pair pushed only while it lives: one gone from the landing frame's listing is booked with
-                // nothing pushed (bookOnly), the booking following the record's credit and the push the game's queue.
-                const lives = present.has(best.it.spawnId);
-                pushes.push({ player: attacker, moveId: best.spawn.moveId, key: best.spawn.instance, bookAs: best.spawn.bookAs, ...(lives ? {} : { bookOnly: true }) });
-                note(`an item's half (melee-item-half): type ${best.it.typeId} spawned f${best.spawn.frame} move ${best.spawn.moveId} instance ${best.spawn.instance}, its tip at f${tip}, ${best.d.toFixed(1)} off, ${lives ? "pushed" : "gone, booked only"}; the melee reading ${at ? `state ${at.state} move ${at.moveId}` : "none"} set aside`);
-                continue;
-              }
+          if (meleeItemHalf()) {
+            const ih = itemHalfOf(attacker, group, v);
+            if (ih) {
+              const { tip, best } = ih;
+              // The item's pair pushed only while it lives: one gone from the landing frame's listing is booked with
+              // nothing pushed (bookOnly), the booking following the record's credit and the push the game's queue.
+              const lives = present.has(best.it.spawnId);
+              pushes.push({ player: attacker, moveId: best.spawn.moveId, key: best.spawn.instance, bookAs: best.spawn.bookAs, ...(lives ? {} : { bookOnly: true }) });
+              note(`an item's half (melee-item-half): type ${best.it.typeId} spawned f${best.spawn.frame} move ${best.spawn.moveId} instance ${best.spawn.instance}, its tip at f${tip}, ${best.d.toFixed(1)} off, ${lives ? "pushed" : "gone, booked only"}; the melee reading ${at ? `state ${at.state} move ${at.moveId}` : "none"} set aside`);
+              continue;
             }
           }
           const halfBooked = halfFirst && at?.moveId === 1 ? game.sims.get(`players${attacker}`)?.byFrame.get(j - 1) : null;

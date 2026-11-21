@@ -553,6 +553,7 @@
 > between took its slot -- not as the tipper's state when it lands (`SDS_NO_MELEE_ITEM_HALF=1`); it fires once,
 > second-set walk 320 f6289, a gone laser's half booked right with nothing pushed, and no answer, KO or entry moved. The
 > phantom branch's item halves read, its test clean over its halves by the clock, a candidate to build.*
+> *(Built since, 21 Nov 2026: the note on an item's half in the phantom branch, below.)*
 >
 > *And a rapid jab's end on its loop's wrap since (14 Nov 2026; 7a, "A rapid jab ended on its loop's wrap renews the
 > instance — built"): a rapid jab's loop runs the renewing pair on the frame its animation wraps and can enter its end in
@@ -677,6 +678,15 @@
 > (`SDS_NO_CHARGE_CLOCK=1`); 41 of his 41 fresh freezes and 30 of the 30 hits the record credits placed, where today's
 > fold placed 31 and 22; a Kirby's copy under a switch of its own, off the code and the disc, never met
 > (`SDS_NO_KIRBY_CHARGE_CLOCK=1`); netted on all five sets, 8 answers right to right, every player the same.*
+>
+> *And an item's half in the phantom branch since (21 Nov 2026; 7a, "An item's half in the phantom branch pushes the
+> item's own — built"): melee-item-half's reading asked in the phantom branch too, beside an item of the tipper's, the
+> item's own pair pushed while it stands and booked only where gone (`SDS_NO_PHANTOM_ITEM_HALF=1`); of two lasers of
+> different instances, the one whose beam reached her, the first listed, else the nearest beam
+> (`SDS_NO_ITEM_HALF_BEAM=1`), met once, main walk 1980 f9871; a Fox's laser, which makes no knockback, passed over
+> (`SDS_NO_ITEM_HALF_FOX_LASER=1`); the beam's geometry moved into `src/laserBeam.mjs`. 13 bookings wrong to right, 10
+> later hits' factors mended -- the queue grading's 8 and walk 1551's two -- and none broken; netted on all five sets,
+> 17 answers right to right, every player the same.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -13493,7 +13503,8 @@ inside its victim's own freeze, and the stale table's missed throw push — ship
 beside an item of the tipper's the shipped reading stands, the item's own move and instance, the decomp's reading for an
 item, not built. *(For the melee branch built since, 14 Nov 2026, melee-item-half -- its pair pushed while the item
 stands, a gone one booked with nothing pushed; this branch's read since, a candidate, not built: 7a, "An item's half in
-the melee branch pushes the item's own — built".)* Its effect on factors measured since:
+the melee branch pushes the item's own — built"; built since, 21 Nov 2026: 7a, "An item's half in the phantom
+branch pushes the item's own — built".)* Its effect on factors measured since:
 `scripts/probe-stale-misses.mjs` over the 1,500 recorded games, 109,846 → 109,887 of 110,450 hits at the table's factor,
 41 misses mended and none made. arm b7 measured it alone moving 242 right answers to another method, the same player
 each, and nothing else (`.cache/debug/attr-b7/join.txt`). made the default (2 Nov 2026);
@@ -13958,7 +13969,10 @@ through `allow()`). Its gates, each with its reading:
 - no laser whose tip can freeze (`TIPPING_LASER_TYPES`: 55, and Kirby's two, whose hitboxes nothing here has read)
   listed on that frame or the one before under anybody but the Falco and the victim, at any distance — a listed laser may
   tip past the reach `inLaserBeam` gives it — the verifier's lead off 20250420T223734 f9871 (C9, still open; under
-  "Still open") — and another owner's comes from a second Falco, a reflector (a Fox's move 21 shows 55 on 20 readings,
+  "Still open")
+  *(read since, 21 Nov 2026: the tip was the Falco's laser spawn 87, the record's instance 3041; 7a, "An item's half in
+  the phantom branch pushes the item's own — built")*
+  — and another owner's comes from a second Falco, a reflector (a Fox's move 21 shows 55 on 20 readings,
   its first listings read on both posts, 22 on each — about ten lasers, `f8818-build/item-makers.txt`, whose kinds
   column counts each post) or, by inference, a powershield (55 listed under move 1 for eight characters besides the
   Falco);
@@ -14100,7 +14114,11 @@ conversion is one read, `unlistedShotTip`; with it, npm test and the regression 
   writes, and which, by the verifier's lead (C9, still open), points to the tipping item alive as the half landed — a
   listed laser (spawn 87 or 88, 41-46 units from the victim, the Falco 100 off in SpecialAirNLoop at counters 0-1), not
   an unlisted shot. Which one tipped, past `inLaserBeam`'s
-  reach, is not read (`f8818-census/win-223734-f9871.txt`). It is why the rule refuses beside another owner's listed
+  reach, is not read (`f8818-census/win-223734-f9871.txt`).
+  *(Read since, 21 Nov 2026: spawn 87, the native record's instance 3041 on the victim at the landing, the older of the
+  two; by `inLaserBeam`'s geometry on the tip's frame its beam came 11.5 from her body and 88's 38.5, neither within the
+  reach of 10; 7a, "An item's half in the phantom branch pushes the item's own — built".)*
+  It is why the rule refuses beside another owner's listed
   laser at any distance; f9871 itself, its Falco off his shot frame, the rule's shooter gate refuses.
   *Since (1 Nov 2026; 8h, "The glass's shape test refuses a tip's half, and 150% — shipped"): the glass cannot have
   charged it — the Ganondorf at 176.90%, past `x7B0`, 150 — and the glass's third test, its guards on, does not take it
@@ -17020,7 +17038,10 @@ corrected where they stood.
 - *`shotGoneBeside` and the phantom branch's `tipItemBeside`* read no item's state — a needle's, an arrow's or a
   missile's — as the pick does. `shotGoneBeside` can take a still needle only on a frame its owner's `lastAttackLanded`
   turned to 18; the one in-data case of `tipItemBeside` found (walk 3030 f993, a needle in state 2 23.8 units off) books
-  the same move and instance either way. *(More since, 14 Nov 2026: melee-item-half's census rows show a Sheik's still
+  the same move and instance either way.
+  *(Since 21 Nov 2026 the phantom branch asks the pick's item-alone tests too, through `itemHalfOf`, where its gate
+  opens beside an item: phantom-item-half, 7a, "An item's half in the phantom branch pushes the item's own — built".)*
+  *(More since, 14 Nov 2026: melee-item-half's census rows show a Sheik's still
   needle near on 20 of the phantom branch's landings (21 with a Kirby's copied needle), only still needles on 17,
   whether each books the same either way not read (that build's review,
   `.cache/debug/item-half/verify/record/still-needle-beside.txt`, `verify/skeptic-record-2/still-needle-recount.txt`);
@@ -19406,7 +19427,10 @@ there, and has been the default since, each with its `SDS_NO_*=1` switch:
   branch beside a rebound would still reach it: the projectile pick's spawn move, or ~~the phantom branch's frame
   before~~ *the phantom branch's `then` (corrected at the merge's review of T1-T6, 10 Nov 2026, its finding 4). `then`
   is the tipper's state where the victim's freeze began, or the frame before that where he was hurt then. It is pushed
-  beside an item of his (`tipItemBeside`) or under `SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1`. The branch's read at the frame
+  beside an item of his (`tipItemBeside`)
+  *(since 21 Nov 2026 only where no item of his passes `itemHalfOf`'s search, the item's own pushed where one does:
+  phantom-item-half, 7a, "An item's half in the phantom branch pushes the item's own — built")*
+  or under `SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1`. The branch's read at the frame
   before the landing (`live`) refuses move 1 (`src/staleMoves.mjs`, `live.moveId !== 1`)* (the review of 10 Nov 2026).
   *Not built*: T4 reads Popo alone, as the reader does. At walk 1312 f6454 both climbers rebounded and Nana's field
   turned (2 to 12), so the table pushes Popo's 12 under his own instance rather than hers. ~~The move is right and the
@@ -21613,11 +21637,17 @@ table's residue, refreshed on e1dde7e — read".)*
     knocked (phantom-push-live-move); an item of the tipper's beside pushes its own move (tipItemBeside) *(not its own:
     the tipper's state at the freeze's start, `then`, the item's own only where that is the item's spawn state run --
     read since, 14 Nov 2026: 7a, "An item's half in the melee branch pushes the item's own — built")*:
+    *(And since 21 Nov 2026 the item's own where an item of his passes `itemHalfOf`'s search: phantom-item-half, 7a, "An
+    item's half in the phantom branch pushes the item's own — built".)*
     - 496 frames push the move the tipper's own field turns to on the frame. Not one turns to another move.
     - 192 push a move where the field stands.
     - 44 push nothing, the move being 1. Among them is the f8818 read's frame (sidecar walk 254, 20221212T160831), where
       the Falco's live move is 1, matching that read's conclusion that the game booked nothing there.
-    - 16 have an item of the tipper's beside, which pushes its own move. *(which pushes `then`, as above.)* *(14 of them
+    - 16 have an item of the tipper's beside, which pushes its own move. *(which pushes `then`, as above.)*
+    *(Since 21 Nov 2026 the item's own where an item of his passes `itemHalfOf`'s search, the 2 below that book move 1
+    among them, right by the record since: phantom-item-half, 7a, "An item's half in the phantom branch pushes the
+    item's own — built".)*
+    *(14 of them
       as built; 2 book move 1 and push
   nothing, wrong by the record's 18: the merge session's review of e58934f, 7a "The grounded phantom half pushed —
   built".)*
@@ -21658,7 +21688,10 @@ stale table's own residue, classified — read, not built", above), built.
     unscored, and none went right to wrong. 704 is the sizing's 748 dropped frames less its 44 that push move 1,
     nothing. *(And of the 704, the merge session's review of e58934f: 2 book move 1 and push nothing, walks 3721 f7258
     and second 82 f4847, an item of the tipper's beside, wrong by the record's 18 -- the tipper's field turns to 18 on
-    both; the other 3 that stayed wrong, walks 1695 f3109, 2770 f8942 and 3017 f5152, book the tipper's live jab 2, move
+    both;
+    both right since 21 Nov 2026, the laser's own 18 booked and pushed (phantom-item-half, 7a, "An item's half in the
+    phantom branch pushes the item's own — built");
+    the other 3 that stayed wrong, walks 1695 f3109, 2770 f8942 and 3017 f5152, book the tipper's live jab 2, move
     3, where the record's tip instance is jab 1, move 2, and the tipper's field turns to 3 on all three, so the game
     most likely pushed what the build pushes. The queue moved in 527 games, for 557 players. e58934f's subject line says
     "704 bookings wrong to right": 694 of the 704 that moved went wrong to right, as here.)*
@@ -25715,6 +25748,9 @@ traced and netted in `.cache/debug/item-half/` (`tree/`, from 0cc0b72); verified
   reading cannot take the melee branch's case as it stands: where an item of the tipper's lay beside the victim
   (`tipItemBeside`) it pushes the tipper's state at the freeze's start (`then`), at second-set walk 320 the Falco's
   Catch, 212, move 1, as the melee branch did.
+  *(Since 21 Nov 2026 it asks `itemHalfOf` too, the item's own pushed where the gate opens -- phantom-item-half, 7a, "An
+  item's half in the phantom branch pushes the item's own — built"; at walk 320 the melee branch's firing is the item's
+  half, read there by melee-item-half.)*
 - *Measured* (`make-logtree.cjs`, a logging copy of `src/`, `logtree/`; `census.mjs` over every four-player game of both
   collections, 5,654, against the record, native or a sidecar grafted; `tally.cjs`, `census-tally.txt`, its rows
   deduplicated, the resolver's own stale table walking the frames too; `features.mjs`, `features.txt`; the review's
@@ -25769,7 +25805,10 @@ traced and netted in `.cache/debug/item-half/` (`tree/`, from 0cc0b72); verified
   unchanged -- the booking read by no entry or KO (the Sheik's 1.00 at f6289 opens none:
   `verify/critic/entry-6289.txt`). So the build moves no output of the page or the harnesses; its effect is the table's
   booking at that landing.
-- *Not built*: the phantom branch's item halves -- over its halves by the clock with an item near, the test clean, 21 of
+- *Not built*: the phantom branch's item halves
+  *(built since, 21 Nov 2026, 7a, "An item's half in the phantom branch pushes the item's own — built", below: the 13 of
+  those 15 turned right, 1980 f9871 taken by the laser's beam, the gone items booked only)*
+  -- over its halves by the clock with an item near, the test clean, 21 of
   21, a candidate to build and net: the 15 it pushes nothing on -- 2 of them thrown turnips, which the melee test's
   spawn guard passes over, so 13 -- and the 1 another, where the nearest-item pick at main walk 1980 f9871 would choose
   a laser of the same move under another instance than the record's; and with it, its gone items' halves, which `then`
@@ -27319,6 +27358,193 @@ on"). The "Not built" of "A looping script's windows read by its own clock — b
   `gates.txt`): `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build
   and its check, every check passed (`web-build.log`, `web-check.log`).
 
+**An item's half in the phantom branch pushes the item's own — built** (21 Nov 2026, the coverage session; the merge
+session's queue after the charge loops, "the phantom branch's item halves, the usual way: read, count both ways before
+building, switch, net, review, record"; the "Not built" of "An item's half in the melee branch pushes the item's own —
+built", above). Read, counted, built and netted in `.cache/debug/pih/`: `tree/`, the first build; `tree2/`, with the
+merge session's choice for walk 1980 (below); `tree3/`, the build as committed, the code review's fixes in; `base/`,
+90c3138's src -- each from 90c3138.
+- *Read* (a read workflow, wf_11da801b-1f3: three readers -- what the tip stores and how the half lands, the item's pair
+  at the landing, an item gone before it -- each claim put to two skeptics, against doldecomp/melee at 2f8eab8;
+  `.cache/debug/pih/read-result.json`, `read-summary.txt`, the skeptics' notes in `read/`, no decomp file kept).
+  melee-item-half's reading holds for the phantom branch: the game has one landing path, and the melee and phantom
+  branches are this project's split, not the game's. A tip is logged into the tip log with its source's GObj -- an
+  item's own entity, a fighter's GObj or his thrower's for a thrown body (`ftColl_80077C60`, `ftColl_80076ED8`) -- and
+  `ftColl_8007AB80` reduces the log into `dmg.x1870` by `ftColl_8007A06C`, the largest knockback kept by a strict
+  comparison, so an exact tie goes to the entry logged first; `dmg.x1894` is that GObj. `Fighter_procCollResolve` counts
+  `x189C` down and, where it reaches 0 with no knockback applied on the frame (`kb_applied` 0), calls `ftColl_8007BE3C`,
+  which switches on the GObj's classifier as it stands then: an item's to `ftColl_80078998`, whose
+  `plStale_UpdateStaleMovesFromItem` pushes the item's `xD88` and `xD8C` as they stand, onto its owner's table at the
+  landing, nothing for attack id 1, a pair already in the ten slots or an owner who is the victim. Nothing on either
+  side reads whether the victim was frozen when the tip came: a tip on a frozen victim -- the phantom branch's case --
+  overwrites her freeze (`x195c`, from `ftCommon_CalcHitlag` of the tip's halved damage, `x189C` set to the same), so
+  the half lands as the tip's own freeze runs out; a pending tip blocks any new one (both tip paths gated on `!x189C`);
+  a frame whose whole hit applies knockback drops it (`kb_applied` zeroes `x189C`), but a whole hit of no knockback does
+  not -- a Fox's Blaster shot, which freezes nobody (2d), can land beside a half (a skeptic's correction of "any whole
+  hit drops it", inferred from the code and that measurement). Fighters' hitboxes are collided before items'
+  (`Fighter_procAttackColl`: `ftColl_80078C70` before `ftColl_8007925C`), so where the tipper's own hitbox and his item
+  tip her on one frame, the larger knockback is stored and an exact tie goes to his own: the build tells the two apart
+  by whether a window of his is out, an inference. Within the landing frame every fighter's `procCollResolve` runs
+  before every item's own resolve (`Item_8026A294`), so an item destroyed by its own hit on the landing frame still
+  stands when the half lands. The item's pair: set at its spawn by `it_8027B0C4` (`it_8027B070` off a fighter parent, a
+  copy of the parent item's pair off an item parent, 1/0 otherwise); re-stamped by every release from the hand
+  (`it_80273F34`; a throw's states carry move 1, so a thrown item's half pushes nothing) and by a held hammer on each
+  loop of its animation (`ftCo_HammerWait.c`); reset by `it_8027B1F4` only for a struck shell, metal box or barrel;
+  renewed by `it_8027B330` only for the Warp Star; left alone by a reflection, which hands the item to the reflector
+  (`Item_80269F14`), so a reflected item's half lands on the reflector's table. An item freed before the half lands
+  pushes nothing: the free list's link overwrites the GObj's classifier (`HSD_ObjFree`), nothing clears the victim's
+  pending tip, and a GObj made in between takes the slot, last freed first, and is read by its own class. And the
+  landing writes the owner's `lastAttackLanded` through `ftColl_8007646C` only where his last victim is empty or this
+  victim (a skeptic's correction).
+- *Counted both ways before building* (`.cache/debug/pih/trace-pih.mjs`, melee-item-half's trace copied, over every
+  four-player game of both collections, 5,654, the stale table traced with the switch set and unset on the first build,
+  `tree/`, each firing printed and each changed booking graded against the record, native or a sidecar grafted;
+  `tr/*.txt`, `run-trace.log`): 19 firings, every one a half by its own clock of the 21 melee-item-half's census found
+  with an item near and no window of the tipper's out (`../item-half/verify/record/phantom-own-clock.txt`), the other
+  two its thrown turnips, main walks 3655 f6759 and 5090 f9089, which the spawn guard passes over and where `then` was
+  move 1. 13 bookings turned wrong to right, every one a half the record credits to a shot whose `then` was move 1 --
+  main walks 550 f1405, 905 f4346, 1616 f311, 1914 f6946, 3209 f3338, 3319 f3651, 3325 f6127, 3503 f3313, 3721 f7258,
+  3839 f2285, 3850 f2669 and 4599 f8063, and the second set's walk 82 f4847 -- 11 of them pushing the shot's pair, which
+  `then` did not, and 3325 and 3850 booked only, their shots gone; main walk 1551 f5296, a Fox's Illusion gone before
+  its half landed, booked only where `then` pushed its pair; 4 the item's pair the same as `then`'s, nothing changed
+  (main walks 2700 f1722, 5247 f2465, 5256 f750 and the second set's 303 f5819); and main walk 1980 f9871, below. Each
+  firing read against the read's points (`look/items.mjs`, `items.txt`): the three gone items each last listed two or
+  three frames before the landing (3325's laser last at f6124, gone at f6125 as another fighter took 2.76, 3850's needle
+  last at f2666, 1551's Illusion at f5294), none destroyed on the landing frame; no item's owner changed between the tip
+  and the landing; no thrown or released item, no item made by an item, no common item among them -- Falco lasers (55),
+  Sheik needles (79), Illusions (56) and a Kirby's copied needle (152). The item the pick chose, against the record's
+  credit, the victim's `instanceHitBy` on the landing frame (`look/pick-vs-record.mjs`, `pick-vs-record.txt`): the
+  record's on 18 of 19, the candidates sharing one instance wherever there were several; and on 1980 f9871 not.
+- *Main walk 1980 f9871, and the beam* (the merge session's choice of three: the build as it stood, ranking a laser by
+  its beam, or standing aside where candidates of different instances pass): two of a Falco's lasers, spawns 87 and 88,
+  of different instances, lay 42.6 from the victim on the frame before the tip, f9867 (45.8 on the tip's, f9868), and
+  42.4 on the tip's, each its nearest over the two, and the nearest root took 88, where the native record credits 87,
+  instance 3041 (`look/w1980.txt`). Neither pair stood in his queue before f9871 (`look/w1980-keys.txt`, on `tree/`):
+  the game pushes 87's there and 88's at its own later landing; `then` pushed a third pair, the moves right and one key
+  wrong; the first build pushed 88's at f9871, so 88's own landing became a repeat, his queue one 18 short. A laser's
+  hitbox is its beam behind its root: by the resolver's beam (`inLaserBeam`), on the tip's frame, off its listing and
+  hers the frame before, 87's came 11.5 from her body and 88's 38.5 (`look/beam-1980.mjs`, `beam-1980.txt`) -- neither
+  within the beam's reach of 10: 87's a near miss, 1.5 past it, the 1.5 not understood (the reach is measured, not read:
+  the resolver's note at `inLaserBeam`), 88's a clear one; and 87 is the older laser as well, which the game's tie rule
+  takes where both reach (below), so 1980 cannot tell the two rules apart. The merge session's word: the beam, its
+  reason that ranking two lasers by their roots is a misreading met once, and standing aside would keep it.
+- *Built*: phantom-item-half (`SDS_NO_PHANTOM_ITEM_HALF=1` turns it off), in `src/staleMoves.mjs`: melee-item-half's
+  gate and search lifted, unchanged, into `itemHalfOf`, which the melee branch asks as before; and in the phantom
+  branch, where an item of the tipper's lay beside the victim at the freeze's start (`tipItemBeside`, asked since
+  whichever of phantom-push-live-move and this is on) and the tipper is a players slot, a half by its own clock whose
+  tip was an item of his and not his own hitbox is booked as the chosen item's spawn move and instance (and its
+  `bookAs`), pushed so where the item is listed on the landing frame and booked with nothing pushed where it is gone;
+  where no item passes the search, `then` stands as shipped. item-half-beam (`SDS_NO_ITEM_HALF_BEAM=1`), in
+  `itemHalfOf`, both branches: where two or more candidates of different instances pass the search and every one is a
+  laser with a beam read off its own listing and hers the frame before the tip (whatever its distance there), of those
+  whose beam came within its reach the first listed -- the tip log keeps the larger knockback and the earlier entry on a
+  tie, a laser's tip is 1 of knockback's damage at any factor, and items are collided in the item list's order, oldest
+  first (`ftColl_8007A06C`, `ftColl_8007925C` at 2f8eab8, the code review's reading); the replay lists them by Slippi's
+  walk of the same item link, `HSD_GObjPLinkHead[9]` (2e, "What a frame runs, and when Slippi lists its items"), its
+  direction not read, the spawns' order observed on every frame of more than one item read here (`look/w1980.txt`,
+  `look/items.txt`); this clause rests on the code alone, read and not measured, no pick in either collection having a
+  candidate within reach -- and where none came within reach, the nearest beam, the clause that decides 1980 f9871,
+  between a near miss and a clear one; where the beams tie or a candidate has no beam read (no laser, not listed the
+  frame before the tip, or slower than 0.5), the nearest root stands; each such pick traced ("item-half pick").
+  item-half-fox-laser (`SDS_NO_ITEM_HALF_FOX_LASER=1`): a Fox's laser makes no knockback, so its tip lands no half
+  (`ZERO_KNOCKBACK_ITEMS`, read off the disc and the decomp, the resolver's note), and `itemHalfOf` passes over it, as
+  the resolver's `tipHitboxCouldBeOut` does -- the game's reading at no measured effect: no firing in either trace names
+  a Fox's laser (54), and `tr3/` is `tr2/` over. The beam's geometry is in one place, `src/laserBeam.mjs` (the
+  constants, `inLaserBeam`'s geometry and `ZERO_KNOCKBACK_ITEMS` moved there unchanged, `laserBeam` giving the distance
+  and the reach, the resolver's `inLaserBeam` the one against the other), as `src/segmentDistance.mjs` was moved.
+- *The move, the pick and the table, checked* (the merge session's conditions): the second set off `tree2/` with both
+  switches then set against the charge net's final on arm, 0 of 53,157 changed (`net/id-diff-new.txt`); and the net's
+  own off arms against the charge net's on arms (below). Both branches traced over every four-player game, every switch
+  set and unset (`tr2/*.txt` on `tree2/`, `tr3/*.txt` on `tree3/`, the same line for line but the wording of 1980's
+  pick): the pick met candidates of different instances once in the collection, 1980 f9871, taken by the beam, none
+  within reach, spawn 87 over the root's 88; taken by the root among different instances, a tie or a candidate with no
+  beam, never -- so where the pick still rests on the root, its candidates share one instance. The melee branch fired
+  once, the second set's walk 320 f6289, its pick unchanged; the phantom branch 19 times as before; the same 13 bookings
+  wrong to right; 14 games' tables moved and 11 players' queues by their moves -- the trace compares moves and bookings,
+  not keys, so it does not show 1980, whose push's key alone changed: on `tree3/`, his queue before f9879 holds 87's
+  pair and 88's, as the game pushes, where with the switches set it holds `then`'s and 88's
+  (`look/w1980-keys-tree3.txt`). The queues the trace moved, graded by the table's factor (a copy of the stale probe
+  that grafts a sidecar's record, `psmtree/scripts/psm-graft.mjs`, `psm/psm-off.txt` and `psm-on.txt`, over the 13 moved
+  main-set games, 12 of them sidecar games, and 1980, the second set's 82 left to the net's probe): with the switches
+  set, 8 hits fit no factor, every one a Falco's later hit the table makes too stale by 0.01 to 0.03 (main walks 550
+  f1706, 905 f4410, f4428 and f5097, 3319 f3744 and f4304, 3503 f3682 and 4599 f8241); with them unset, all 1,154 hits
+  at the table's factor -- 8 misses mended, none made. Main walk 1551 f5296, booked only: the Fox's later hits fit the
+  factor with no push, 1.88 at f6100 being his 2 at 0.94 and 2.61 at f6104 his 3 at 0.87, where with the Illusion's pair
+  pushed the factors are 0.96 and 0.89 and neither figure fits a window of his (melee-item-half's review,
+  `../item-half/verify/skeptic-decomp-0/later-1551-A.txt` and `-B.txt`). census2 over the 14 moved games and 1980
+  (`census.sh`, `census-summary.txt`; `base/` against `tree3/`): 5,290 punish and combo entries and 201 KOs, none
+  different.
+- *Netted* (`.cache/debug/pih/net.sh`, `net.log`, on `tree3/`, the three switches set and unset, the harness over all
+  five sets, `diff-answers` and `net-arms`, the stale probe both ways; `net/diff-*.txt`, `net/net-*.txt`): no player's
+  answer moved, 0 wrong and 0 open on every set and either side. 2 of 208,513 on the main set and 0 of 53,157 on the
+  second; 15 of 668,310 against the sidecars and the same 15 of 652,708 of the older replays against `lastHitBy`; 0 of
+  19,639 off their gate; each right to right. The methods: on the main set exact damage 181,106 to 181,108 and move
+  timing 2,025 to 2,023; against the sidecars exact damage 576,599 to 576,614, move timing 8,139 to 8,129, the two-hit
+  launch 912 to 910 and the item rule 621 to 618. The off arms each HEAD's answers exactly, 0 changed against the charge
+  net's on arms on every set (`net/id-*.txt`), the move and the refactor answering as before. The first run's on arms
+  shared their folders with the stopped `tree2/` net's shell, which outlived its stop and ran on beside it until the
+  script was edited under it (its lines among `net.log`'s); so the on arms were run again alone (`net-on.sh`,
+  `net-on.log`, `net/diff2-*.txt`, `net/net2-*.txt`): 0 changed against the first run's on every set (`net/onon-*.txt`),
+  the figures here theirs too. The 17, read one by one (`look/moved.mjs`, `moved.txt`, `moved-1914.mjs`,
+  `moved-1914.txt`), each where the build's factor gives the damage and the switches set's did not: the queue grading's
+  8, move timing to exact damage (above); 1551's f6100 and f6104, the same (above); three Falco lasers, the item rule to
+  exact damage, 2.46 = 3 x 0.82 at main walk 550 f1767, 2.97 = 3 x 0.99 at 3319 f4925 and 2.58 = 3 x 0.86 at 4599 f8188,
+  where the switches set give 2.58, 3.00 and 2.82; two of a Falco's own hits, the two-hit launch to exact damage, 11.16
+  = 12 x 0.93 at 4599 f8210 and 14.70 = 15 x 0.98 at 905 f4975 (10.92 and 14.55); and main walk 1914 f7007, a Falco's
+  forward smash on two victims, 15.64 = 17 x 0.92, move timing to exact damage, his laser's half at f6946 having put an
+  18 at the head of his queue (17 x 0.91, 15.47, with the switches set). The stale probe both ways
+  (`net/probe-{off,on}-*.txt`: the main set's native games, 5356-5362 and the second set): every line the same -- it
+  passes over 1914 f7007, a smash by an attacker hurt on the frame.
+- *The code review* (a workflow, wf_49ad77a8-327: four reviewers -- the move, the refactor and the melee branch, the
+  phantom branch and the beam, and a completeness critic -- each finding put to two skeptics; `review/`,
+  `review-code-result.json`). The move: `src/laserBeam.mjs` the old geometry and constants value for value,
+  `inLaserBeam` the same boolean on 400,000 random inputs over both of its switch's settings (`review/move/eq.mjs`), no
+  reader left undefined, no import cycle. The refactor: `itemHalfOf` with the beam off melee-item-half's gate and
+  search, the same tests in the same order and the same tie-breaking. Taken, each confirmed by both skeptics: where two
+  lasers both reach her the game keeps the older, not the nearer beam (the rule above, which 1980 cannot tell apart);
+  87's 11.5 beyond the reach of 10, so the beam ordered two misses there, now said; a Fox's laser, which cannot tip, a
+  candidate (passed over since); phantom-item-half silently off under `SDS_NO_PHANTOM_PUSH_LIVE_MOVE=1` (`tipItemBeside`
+  asked under either since); a laser listed past the radius the frame before the tip given no beam (read off its own
+  listing since); the stale table's copies of the body's height and reach now read off the module; the older passages
+  and comments that called this unbuilt, C9's open lead at 1980 f9871 and the resolver's note there, and `CLAUDE.md`'s
+  two rows, marked; the probe's coverage -- the moved native games 1914, 1980 and 82, and 1914 and 82 alone on `tree2/`
+  -- and the trace's blindness to keys, said above; and the not-built cases below. The changes since the trace on
+  `tree2/` move nothing: `tr3/` is its lines over (above).
+- *The record review* (a workflow, wf_1fbacb72-084: three reviewers -- every figure, the claims' provenance, the code as
+  it stands with the code review's fixes -- each finding put to two skeptics; `review2/`, `review-record-result.json`,
+  `review-record-summary.txt`). Every figure matched its file, every walk its label, the worktree's src `tree3/`'s.
+  Taken, each confirmed by both skeptics unless said: the head note's 8 mended, the queue grading's, beside walk 1551's
+  two it does not read, so 10; 1980's 42.6 the frame before the tip's, and 88's 38.5 no near miss; one older mark set
+  between its clause and that clause's own citation, now after it; the listing order's source (above); the comment's
+  "Not read" for cases this read read and did not build, and its citation of this read; two older passages that still
+  had `tipItemBeside` push `then` unmarked, and the code's note on 664 and 1551; the stale table's comment on the body's
+  height, and the beam's, which named a Falco's laser alone; and, on one skeptic's word, the tip test's cases above. And
+  the merge session's two: the beam's first clause read and not measured, and the Fox's laser's pass-over at no measured
+  effect (above).
+- *Not built, never met among the firings*: a climber's tipper with a Nana posted on the landing frame, the tip's or the
+  one before (the gate, as melee-item-half's; the half may be Nana's), and a Nana tipper, where `then` stands; a half
+  whose tip comes before the freeze's start (`halfStartOf`'s tip earlier than the branch's `start`, her own landing
+  re-freezing her in between), asked at the freeze's start; a half by no clock beside an item gone before it -- main
+  walk 664 f3589, a Fox's Illusion, the landing frame writing a launch by `halfStartOf`'s test (attackY 1.2750 to
+  1.4151, the review's critic), so `then` pushes there where the game, its later factors say, pushed nothing
+  (`../item-half/verify/skeptic-decomp-0/later-664-*.txt`); a thrown or released item's half (the spawn guard passes
+  over a turnip, a bomb or a Bob-omb released from the hand, and `then` stands), where the game pushes the re-stamped
+  pair, nothing for a throw -- `then` was move 1 on both thrown turnips -- and the holder's move for a drop or a knock,
+  this project's reading, not traced in the decomp; an item made by an item (a PK Fire pillar, a PK Flash's explosion),
+  whose pair is its parent's (`it_8027B0C4`), where the spawn record reads its owner's state; a held hammer's re-stamp,
+  and a common item picked up and thrown, or struck and reset, which the spawn record does not model; a reflection
+  between the tip and the landing, which moves the push to the reflector's table, the build pushing on the tipper's; an
+  item destroyed by its own hit on the landing frame, which the game pushes and the build, reading it gone, books only;
+  a thrown laser and a Blaster's laser together, whose tips' knockback differ, ranked by the beam as two of one kind;
+  and a half whose only item near cannot tip -- a Fox's laser, an arrow stuck, an item held -- or whose tip was the
+  tipper's own hitbox, which `tipItemBeside`, asking none of `itemHalfOf`'s tests, leaves at `then` and not the live
+  move, as before: of the 23 halves read so beside an item over the four-player Fox games of both collections, none had
+  only a Fox's laser near (the record review's count, `review2/sk2-foxlaser/`).
+- *Gates* (on the worktree as committed, its code the same as `tree3/`'s, the record review's comments apart,
+  staleMoves.mjs sha1 7c424b8f7007, `.cache/debug/pih/gates.sh`, `gates.txt`): `npm test` 12 of 12;
+  `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
+  (`web-build.log`, `web-check.log`).
+
 ## 8. What the sources say that this project does not yet use
 
 A survey of the decompilation, the disc data already extracted, and the public frame
@@ -28479,7 +28705,11 @@ players within 0.5 either way, 4,950 → 4,953 on both sides (`.cache/debug/b6/c
   A frame, 20220703T153523 f9372, its charge predicted 18 frames later landing nothing, left to the glass by the guards;
   and whether the bubble rather than the bounds drives the count. A guess, not checked (D6): a scene loop that runs more
   than one logic frame per render (`gm/gmscene.c` 292-377) would hold the bubble still across them.
-- f9871's item: no listed item reaches the victim, yet the Falco's `lastAttackLanded` turned 15 → 18 on L (2e, "A Falco
+- f9871's item: no listed item reaches the victim,
+  *(read since, 21 Nov 2026, by its record: the Falco's laser spawn 87, instance 3041, its beam 11.5 from her body on
+  the tip's frame, past the reach of 10 by 1.5 -- 7a, "An item's half in the phantom branch pushes the item's own —
+  built")*
+  yet the Falco's `lastAttackLanded` turned 15 → 18 on L (2e, "A Falco
   laser made, tipped and spent on a shield inside one frame — shipped", under "Still open"). Released from the glass, it
   is answered P3 by `signature-contested`, not by a reading of its tip.
 - 20221226T150556 f10431's turn to 6 on L (the `x18C8` timer improbable, not excluded); 20220422T225238 f5174's
