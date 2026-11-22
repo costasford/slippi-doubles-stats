@@ -29,7 +29,7 @@
 > same hits on every set -- 0 wrong and 0 open at both, every summary row the same -- and differ only in which rule
 > answers 5, 0, 42 and 42 hits on the main collection, the second set, `--records` and `lastHitBy`
 > (on and off the gate), the last two the same older games read against two truths; 2e, "Two hits on one frame, settled by the launch — shipped", its note
-> "Re-measured, 22 Nov 2026". The decision itself is still the owner's)*; and whether "What only you can supply" still stands (section 4, "The real gap: character
+> "Re-measured, 22 Nov 2026". Decided the same day, the owner's answer: kept at 1.15)*; and whether "What only you can supply" still stands (section 4, "The real gap: character
 > coverage"): its premise that the older replays carry no record predates their regenerated records of 6 Nov 2026
 > (section 3, "A truth for the older replays"), and its "never seen" for Mewtwo predates his 23 main-collection games,
 > every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own clock — built", its census) -- marked
@@ -8454,7 +8454,8 @@ at 1.15. **Still the user's choice.**
 > whether any scored hit is right, on any set; what it absorbed -- the smash charge, the holder transfer, two sources
 > on one frame ("So what `MOVE_DAMAGE_CEILING` absorbs is now understood", above) -- is read by
 > rules of its own now. Which value stands is the owner's call; under this file's rule (a change
-> becomes the default only when it measures better) neither measures better.
+> becomes the default only when it measures better) neither measures better. *Decided 22 Nov 2026, the owner's
+> answer: kept at 1.15.*
 
 ### A two-hit launch points the credited hitbox's way — shipped
 

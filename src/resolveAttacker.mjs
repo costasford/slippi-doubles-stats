@@ -3373,6 +3373,11 @@ const MOVE_TIMING_LOOKBACK = 4;
 // decide. The way down on understanding is to hold a move to the freeze's damage -- the
 // largest hit of the frame, x183C_applied -- rather than the frame's sum, x1838_percentTemp
 // (both kept by ftColl_80076640).
+//
+// Re-measured 22 Nov 2026 at e1de1e9, 1.15 against 1.01 over every set (.cache/debug/ceil/): right and wrong on
+// exactly the same hits everywhere, 0 wrong and 0 open at both; only the rule answering 47 hits of the main collection
+// and --records moved. Kept at 1.15 at the owner's word (OUTSTANDING.md 2e, "Two hits on one frame, settled by the
+// launch — shipped", its note "Re-measured, 22 Nov 2026").
 const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
 
 // A smash's damage rises with its charge, and a range read from the disc's hitboxes is the
