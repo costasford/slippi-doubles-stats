@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Original code for this project; see LICENSE.
+//
+// Everything this project puts on a parsed replay's frames beyond what slippi-js gives, put on by one function on
+// every path that builds frames for the rules or the stats: the frame cache's extract and read
+// (scripts/lib/frame-cache.mjs), both harnesses' --no-cache (scripts/validate-instance-truth.mjs,
+// scripts/validate-precision.mjs), scripts/diff-variants.mjs, scripts/probe-labelled-errors.mjs's fallback, and
+// computeDoublesStats, which cli.mjs and the web page feed (OUTSTANDING.md 7a, "One function attaches what the cache
+// attaches — built"). Before it each path made its own calls, and the harnesses' --no-cache and diff-variants.mjs made
+// none: a parsed run there answered without the flags, the final-copy cut, the crouch, the glass's charges,
+// self-damage, a breakout's mark or the script clock, so comparing it with a cached run measured the attachments as
+// well as the cache's field list.
+//
+// The function is one; the readings are what a path has. A cached read, an extract given the file and the harnesses'
+// --no-cache all take readFrameReads' off the file, so those agree reading for reading. An extract given no file
+// (scripts/build-frame-cache.mjs and some probes) takes parsedFrameReads': no flags, no final-copy cut, and no
+// character, its posts picked to the cache's fields without one -- a cached read of its entry attaches them all
+// again off the file. computeDoublesStats takes the flags and the cut its caller passes, and slippi-js's own
+// characters and misc bytes.
+//
+// The order is the cache's, and two steps depend on it. The crouch reads each post's character
+// (post.internalCharacterId, crouchedOutOfLanding in src/knockback.mjs), so the characters go on first. And a
+// breakout's mark reads a percent rise less the glass's point and a fighter's own move's damage (hitDamage in
+// src/magnifyingGlass.mjs, reading post.glassCharge and post.selfDamage), so the glass's charges and self-damage go on
+// before it. The rest read only what slippi-js parses.
+import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc, finalItemsOn, readItemCopies, attachFinalItems } from "./replayFlags.mjs";
+import { attachCrouchAtHit } from "./knockback.mjs";
+import { attachGlassCharges, attachSelfDamage, attachCargoBreakouts } from "./magnifyingGlass.mjs";
+import { attachScriptClock } from "./scriptClock.mjs";
+
+/**
+ * What a replay's file says that slippi-js does not parse, or that the frame cache does not keep, read off the file
+ * (a path, or its bytes): the post-frame flags, the character bytes, the pre-frames packed for the crouch, the four
+ * item kinds' misc bytes, which of a rolled-back frame's items are the final copy's (only where that cut is on), and
+ * the stage off the Game Start.
+ */
+export function readFrameReads(file) {
+  return {
+    flags: readStateFlags(file),
+    characters: readCharacterBytes(file),
+    preFrames: readPreFrames(file),
+    itemMisc: readItemMisc(file),
+    itemCopies: finalItemsOn() ? readItemCopies(file) : null,
+    stageId: readStageId(file),
+  };
+}
+
+/**
+ * As much as a parsed game alone gives, where there is no file: the pre-frames and the misc bytes off slippi-js's own
+ * frames, the stage off its settings; no flags, no character bytes, and no final-copy cut.
+ */
+export function parsedFrameReads(frames, settings) {
+  return { flags: null, characters: null, preFrames: packPreFrames(frames), itemMisc: packItemMisc(frames), itemCopies: null, stageId: settings?.stageId ?? null };
+}
+
+/**
+ * Puts every reading on the frames, in place: reads as readFrameReads or parsedFrameReads gives them, any of them
+ * null to leave that one off (players, the settings' players, for the readings keyed by character).
+ */
+export function attachFrameReads(frames, players, reads) {
+  attachStateFlags(frames, reads.flags);
+  attachCharacters(frames, reads.characters);
+  // The crouch after the characters: crouchedOutOfLanding names the fighter by post.internalCharacterId. Not asserted:
+  // a post with no character (an extract given no file) is read as no landing lag, no landing crouch, as before.
+  attachCrouchAtHit(frames, reads.preFrames);
+  attachItemMisc(frames, reads.itemMisc);
+  attachFinalItems(frames, reads.itemCopies);
+  // The glass's charges and self-damage before the breakout's mark, which reads both (hitDamage).
+  attachGlassCharges(frames, reads.stageId);
+  attachSelfDamage(frames, players);
+  attachCargoBreakouts(frames, players);
+  attachScriptClock(frames, players);
+  return frames;
+}

@@ -705,6 +705,14 @@
 > 349, 356 and 357, whose vendored windows no script and no code makes, given none, as window-sources gave its states
 > (`SDS_NO_CHARGE_WINDOWS=1`); over 219,895 frames in the eight in every set, the windows out on 4,133 and no fresh
 > freeze, record landing or credit on any; netted on all five sets, no answer moved.*
+>
+> *And one function attaching what the cache attaches since (21 Nov 2026; 7a, "One function attaches what the cache
+> attaches — built"): `attachFrameReads` in `src/frameReads.mjs` puts the flags, the characters, the crouch, the misc
+> bytes, the final-copy cut, the glass's charges, self-damage, the breakout mark and the script clock on the frames for
+> the frame cache, both harnesses' --no-cache, `diff-variants.mjs` and `computeDoublesStats`, where the harnesses'
+> --no-cache and `diff-variants.mjs` had put on nothing; cached against --no-cache over 40 games of each of the instance
+> harness's three sets and 80 older games, no answer changed, where before 80 answers had; the cache's frames and
+> `computeDoublesStats`'s output the same as before.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -27795,6 +27803,100 @@ against their sources — built", above) and left these. Read, counted, built an
 - *Gates* (on the worktree as committed, framedata.mjs sha1 a1f158062cdd, `.cache/debug/cyc/gates.sh`, `gates.txt`):
   `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its
   check, every check passed (`web-build.log`, `web-check.log`).
+
+**One function attaches what the cache attaches — built** (21 Nov 2026, the coverage session; the merge session's order,
+item 3: "one function that attaches everything the cache attaches ..., called by the cache and by every no-cache path
+(both harnesses' --no-cache, diff-variants.mjs, computeDoublesStats where it applies); a list in the record of what each
+path attached before and after; and the proof: diff-answers of a cached against an uncached run over a few dozen games
+of each harness, 0 changed, with the game count stated"; and, on the read below, its conditions: the frame cache on disk
+reading to exactly the frames it read to, computeDoublesStats's output identical, the order dependence commented). Read,
+built and proved in `.cache/debug/nocache/`: `base/`, 56a0c3d's src and scripts; `build/`, the build; `final/`, the
+build with the review's comment fixes, its code the build's in all 229 files.
+- *Read first: every difference but the attachments* (`compare.mjs`; `cmp-native.txt`, `cmp-older.txt`,
+  `cmp-second.txt`). Each game's cached frames against slippi-js's raw frames with every attachment the cache makes put
+  on them -- the frame keys and their order, each frame's ports, every post field the cache keeps or attaches, the
+  items' count, order and fields, the settings src reads -- over 30 native games (`D:/Slippi/doubles` walks 1743-2939
+  step 40), 30 older across the walk (walks 0-5355 step 180) and 34 of the second set (step 9): equal in all but one
+  field. slippi-js parses the four misc bytes on every item; the cache attaches them only on the four kinds it reads
+  (94, 95, 99 and 112: a charge shot, a missile, a turnip, a Shadow Ball), on which every value agrees; and every read
+  of them in `src/` is guarded by the kind (a turnip's 99 in `resolveAttacker.mjs`'s turnip readers, a missile's 95 in
+  `samusProjectileDamage`), so no answer turns on it. Reported to the merge session before anything was built. And what
+  `computeDoublesStats` takes from slippi-js where the cache reads the file (`native.mjs`,
+  `native-doubles-1743-2940-s40.txt`, the same 30 native games): each players' post's `internalCharacterId` against
+  `readCharacterBytes`, 0 of 1,050,559 differing; the four kinds' misc bytes against `readItemMisc`, 0 of 10,230 items,
+  rollback copies included; `packPreFrames` against `readPreFrames`, equal in all 30.
+- *Each path before*: the frame cache's `extract` and `read` put on the post-frame flags, the character bytes, the
+  crouch off the pre-frames, the four kinds' misc bytes, the final-copy cut, the glass's charges, self-damage, the
+  breakout mark and the script clock, in that order (an `extract` given no file: no flags, no characters, no cut, the
+  pre-frames and misc off slippi-js's frames). `computeDoublesStats`: the flags and the cut its caller passes, the
+  glass, self-damage, the breakout and the clock, the crouch last off `packPreFrames`, the characters and misc
+  slippi-js's own. Both harnesses' --no-cache (`scripts/validate-instance-truth.mjs`, `scripts/validate-precision.mjs`)
+  and `scripts/diff-variants.mjs`: nothing. `scripts/probe-labelled-errors.mjs`'s fallback: an `extract` given no file.
+- *Built*: `src/frameReads.mjs` -- `readFrameReads(file)`, every reading off a path or the bytes;
+  `parsedFrameReads(frames, settings)`, what a parsed game alone gives; `attachFrameReads(frames, players, reads)`,
+  every attachment in the cache's order. *Each path after*: `extract` and `read` call it with the readings they took
+  before (on an `extract` the stage the settings', else the Game Start's; on a `read` the Game Start's); both harnesses'
+  --no-cache branches and `diff-variants.mjs` with `readFrameReads(file)`, a cached read's readings;
+  `probe-labelled-errors.mjs`'s fallback an `extract` given the file; `computeDoublesStats` with its caller's flags and
+  cut, `packPreFrames` and its settings' stage, the characters and misc slippi-js's own as before, the crouch now third.
+  No switch: the readings are those the cache already made, and the paths that gain them are measuring paths. Two order
+  dependences, commented in the function and kept on every path: the crouch reads `post.internalCharacterId`
+  (`crouchedOutOfLanding`), so the characters go first; and a breakout's mark reads a percent rise less
+  `post.glassCharge` and `post.selfDamage` (`hitDamage`), so the glass and self-damage go before it (the review found
+  the second). No assertion: a post with no character is read as no landing crouch, as it was.
+- *Left as they are* (each by a grep over `scripts/`). 51 scripts that read slippi-js's `getFrames()` and neither the
+  cache nor `computeDoublesStats` (`grep -l "getFrames()" scripts/*.mjs`, less those naming frameReads, frame-cache or
+  `computeDoublesStats(`): the diagnostics, `regenerate-replays.mjs` among them, each reading what it reads. 11 that
+  `extract` with no file on a cache miss (`grep -ln "extract(new SlippiGame([^)]*))"`): `build-frame-cache.mjs` and ten
+  probes -- `probe-freeze-pairing`, `-freeze-residue`, `-hitlag-decomposes`, `-item-angles`, `-knockback-angle`,
+  `-launch-discriminates`, `-launch-speed`, `-sakurai-angle`, `-sakurai-constants`, `-unmapped-states` -- whose frames
+  carry no flags, no character and no cut (a cached read of `build-frame-cache.mjs`'s entries attaches them all again).
+  12 callers of `computeDoublesStats` passing no flags or cut (`grep -ln
+  "computeDoublesStats(game)\|computeDoublesStats(new SlippiGame("`): `batch-test-real-replays`, the seven
+  `check-*.mjs`, `probe-kill-details`, `profile-one`, `regression-test` and `test/stats.test.mjs`. And
+  `scripts/lib/regenerated-record.mjs`, which compares records and cuts its items itself. Read and not changed (the
+  review): `diff-variants.mjs` attaches with its own tree's `src/`, not an --a-src or --b-src copy's, so a change to an
+  attachment itself is not diffed there (commented); and under `SDS_NO_ITEM_FINAL=1` a cache entry a harness wrote holds
+  its items already cut, which a `read` cannot undo, where --no-cache does not cut -- as before this build.
+- *The cache on disk* (`frames-eq.mjs`, `eq-doubles.txt`, `eq-second.txt`): each game's `read` (its entry and the files
+  beside it) and `extract`, by the base tree and by the build, compared strictly -- every value by `Object.is`, every
+  key list in order, prototypes, typed arrays byte for byte: equal on 30 games across the walk and 34 of the second set,
+  `read` and `extract` alike; `VERSION`, the entry keys and every stored field as they were. Not by `v8.serialize`'s
+  bytes, the first form of the check, which failed on 2 reads and 27 extracts: one tree against itself differs there
+  too, a number written as an int or a double as V8 happens to hold it (`why2.mjs`: 17,282,881 bytes against 17,300,587,
+  no value apart; the review's reader found the same).
+- *Proved* (`proof.sh`, `proof.log`, `proof/diff-*.txt`): both harnesses, each tree cached and --no-cache, over 40 games
+  of the main native set (walks 1743-1782), 40 of the second set (0-39), 40 with sidecars (--records, 0-39), and the
+  older replays' harness on walks 0-39 and 3000-3039, 80 games. On the build, cached against --no-cache, no answer
+  changed: main 7,270 hits, the second set 7,247, the sidecars 6,509, the older replays 12,117 and their off-gate 364.
+  Cached, base against build, none either. On the base, --no-cache had differed in 80 answers: main 11, the second set
+  42, the sidecars 6, the older 20, the off-gate 1 -- 66 command grabs answered by move timing or paired, the same
+  player each time (the holding bit is in the flags), 6 hits exact damage answered moving to move timing (for want of
+  which attachment not read), 3 of the glass's points left open (no charges), and 5 hits a cached run does not ask, 4
+  left open and 1 answered.
+- *The page's path*: `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check
+  with the six labelled games of `.cache/debug/labels/check-replays.txt` (`SDS_CHECK_REPLAYS`), every check passed;
+  `computeDoublesStats` itself, called as `cli.mjs` calls it, base against build, the whole output compared as JSON
+  (`cds-eq.mjs`, `cds-eq.txt`): identical on all 97 games, 30 native (walks 1743-2939 step 40), 30 older across the walk
+  (0-5355 step 180) and 37 of the second set (step 9), their 1,193 KOs, 7,108 punishes and 9,332 combos among it; and
+  `.cache/debug/labels/census2.mjs`, base against build (`census2-*.jsonl`, `census2-net.txt`), over 38 native games
+  (walks 1743-1782) and 39 of the second set (0-39): 0 of 24,188 punish and combo entries and 0 of 995 KOs differing in
+  move, label, killer or frame. (census2 reads the frames through one tree's cache reader and runs the computers, so it
+  does not see `computeDoublesStats`'s own attachments; `cds-eq.mjs` does.)
+- *The review* (a workflow, wf_660141c5-0cb: three reviewers -- equivalence, completeness, the comments -- each finding
+  put to two skeptics; `review-summary.txt`, `review/`): no input found on which base and build differ on a path that
+  must keep its output (its reader's own strict check over two games of the second set, `review/eq.mjs`). Taken, each
+  kept by both skeptics: the second order dependence, which the first comment said there was none of; the
+  missing-character note, wrong -- every replay the scanner reads carries the byte, and the path with no character is an
+  `extract` given no file; the header's "every path", narrowed to the readings each path has; `diff-variants.mjs`'
+  --a-src limit, commented; the native figures' set, range and output, named and kept; the harnesses' older --no-cache
+  comments; `read`'s note on the stage, which is not kept beside the entry; and this section and the CLAUDE.md row.
+  Recorded and not changed: the ten probes (one skeptic refuting it: nothing they print reads those fields), the
+  `computeDoublesStats` callers without flags, `SDS_NO_ITEM_FINAL`'s written cut, two small redundancies.
+- *Gates* (on the worktree as committed, `src/frameReads.mjs` sha1 21c840150ad2, `src/computeDoublesStats.mjs`
+  166cabfac806, `scripts/lib/frame-cache.mjs` bfbc18135b2c; `.cache/debug/nocache/gates.sh`, `gates.txt`): `npm test` 12
+  of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, with the six
+  labelled games, every check passed (`web-build.log`, `web-check.log`).
 
 ## 8. What the sources say that this project does not yet use
 

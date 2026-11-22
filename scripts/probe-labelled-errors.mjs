@@ -84,7 +84,7 @@ for (const [base, list] of byFile) {
   }
   let game;
   try {
-    game = (NO_CACHE ? null : fc.read(CACHE_DIR, full)) ?? fc.extract(new SlippiGame(full));
+    game = (NO_CACHE ? null : fc.read(CACHE_DIR, full)) ?? fc.extract(new SlippiGame(full), full);
   } catch {
     missing += list.length;
     continue;

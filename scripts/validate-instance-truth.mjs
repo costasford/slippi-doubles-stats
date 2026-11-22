@@ -70,6 +70,7 @@ process.env.SDS_DISABLE_METHODS = [process.env.SDS_DISABLE_METHODS, "instance"].
 // forces a real parse, which is how the two are checked against each other.
 const NO_CACHE = process.argv.includes("--no-cache");
 const frameCache = await import("./lib/frame-cache.mjs");
+const { attachFrameReads, readFrameReads } = await import("../src/frameReads.mjs");
 const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const { SlippiGame, calcDamageTaken, characters } = await import("@slippi/slippi-js/node");
 const { getMoveHitboxes, getMoveHitFrameWindows, windowFrame } = await import("../src/framedata.mjs");
@@ -306,7 +307,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   // The frame a grafted record stops being trusted at (--records); every frame otherwise.
   let trustBefore = Infinity;
   try {
-    // --no-cache reads the replay through slippi-js exactly as before, so
+    // --no-cache reads the replay through slippi-js exactly as before, the
+    // readings a cached read attaches put on off the file as well (below), so
     // comparing a cached run against one checks the cache's field list for
     // completeness and not merely its round trip.
     const cached = NO_CACHE ? null : frameCache.read(CACHE_DIR, file);
@@ -321,6 +323,9 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         const kept = frameCache.extract(game, file);
         frameCache.write(CACHE_DIR, file, kept);
         ({ settings, frames } = kept);
+      } else {
+        // What a cached read puts on the frames, put on the parsed ones (src/frameReads.mjs).
+        attachFrameReads(frames, settings.players, readFrameReads(file));
       }
     }
     if (!takes(settings)) continue;
