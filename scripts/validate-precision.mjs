@@ -183,10 +183,12 @@ const INVALID_SENTINEL = 6;
 // built by scripts/build-frame-cache.mjs rather than as a side effect of
 // running, those were the replays nothing ever cached, because the other
 // harness drops them before it reads their frames. --no-cache parses through
-// slippi-js exactly as before, which is how the two are checked against each
-// other.
+// slippi-js exactly as before, the readings a cached read attaches put on off
+// the file as well (src/frameReads.mjs), which is how the two are checked
+// against each other.
 const NO_CACHE = process.argv.includes("--no-cache");
 const frameCache = await import("./lib/frame-cache.mjs");
+const { attachFrameReads, readFrameReads } = await import("../src/frameReads.mjs");
 const { replayLabel } = await import("./lib/replay-label.mjs");
 // Every answer, as scripts/validate-instance-truth.mjs writes them: SDS_ANSWERS=<dir> writes
 // <dir>/answers-precision-<from>-<limit>.json, one [replay, frame, victim, kind, truth, answer,
@@ -306,6 +308,9 @@ function tally(files) {
           const kept = frameCache.extract(game, file);
           frameCache.write(CACHE_DIR, file, kept);
           ({ settings, frames } = kept);
+        } else {
+          // What a cached read puts on the frames, put on the parsed ones (src/frameReads.mjs).
+          attachFrameReads(frames, settings.players, readFrameReads(file));
         }
       }
       if (!settings?.players || settings.players.length < 3) {

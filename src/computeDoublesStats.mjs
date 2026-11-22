@@ -6,12 +6,11 @@ import { DoublesComboComputer } from "./doublesComboComputer.mjs";
 import { DoublesStockComputer, DoublesInputComputer, DoublesActionsComputer } from "./doublesSimpleComputers.mjs";
 import { generateDoublesOverallStats } from "./doublesOverall.mjs";
 import { computeKnockouts } from "./doublesKnockouts.mjs";
-import { countMagnifyingGlass, attachGlassCharges, attachSelfDamage, attachCargoBreakouts, countCargoBreakouts } from "./magnifyingGlass.mjs";
+import { countMagnifyingGlass, countCargoBreakouts } from "./magnifyingGlass.mjs";
 import { computeFlinchlessHits } from "./doublesFlinchless.mjs";
 import { Frames } from "@slippi/slippi-js";
-import { attachStateFlags, packPreFrames, attachFinalItems } from "./replayFlags.mjs";
-import { attachCrouchAtHit } from "./knockback.mjs";
-import { attachScriptClock } from "./scriptClock.mjs";
+import { packPreFrames } from "./replayFlags.mjs";
+import { attachFrameReads } from "./frameReads.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -40,13 +39,12 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
   [conversionComputer, comboComputer, stockComputer, inputComputer, actionsComputer].forEach((c) => c.setup(settings));
 
   const rawFrames = game.getFrames();
-  attachStateFlags(rawFrames, flags);
-  attachFinalItems(rawFrames, itemCopies);
-  attachGlassCharges(rawFrames, settings.stageId);
-  attachSelfDamage(rawFrames, settings.players);
-  attachCargoBreakouts(rawFrames, settings.players);
-  attachScriptClock(rawFrames, settings.players);
-  attachCrouchAtHit(rawFrames, packPreFrames(rawFrames));
+  // What the frame cache puts on its frames, by the same function (src/frameReads.mjs): the flags and the final-copy
+  // cut as given, the pre-frames off slippi-js's own, the stage its settings'. The character bytes and the four item
+  // kinds' misc bytes are slippi-js's own here, which agree with the file's (.cache/debug/nocache/native.mjs over
+  // D:/Slippi/doubles walks 1743-2939 step 40, 30 games carrying the record, native-doubles-1743-2940-s40.txt: 0 of
+  // 1,050,559 players' posts and 0 of 10,230 items, rollback copies included, differing; the pre-frames equal in all).
+  attachFrameReads(rawFrames, settings.players, { flags, characters: null, preFrames: packPreFrames(rawFrames), itemMisc: null, itemCopies, stageId: settings.stageId });
   // Only keep frames that are complete for every player — mirrors upstream's
   // FINALIZED_FRAME semantics. getFrames() can include partially-populated
   // frames (e.g. during the pre-game countdown before every port has

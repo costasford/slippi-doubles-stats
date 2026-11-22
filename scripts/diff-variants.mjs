@@ -44,6 +44,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { SlippiGame, characters, isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken } from "@slippi/slippi-js/node";
+import { attachFrameReads, readFrameReads } from "../src/frameReads.mjs";
 
 const root = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "D:/Slippi/doubles";
 const opt = (flag, dflt) => {
@@ -92,6 +93,10 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     settings = game.getSettings();
     if (!settings?.players || settings.players.length < 3) continue;
     frames = game.getFrames();
+    // What a cached read puts on the frames (src/frameReads.mjs), once, for both variants: the attachments read only
+    // SDS_NO_* switches, not the SDS_EXPERIMENTS each variant sets. They are this tree's, not an --a-src or --b-src
+    // copy's, so a change to an attachment itself (the crouch, the glass, the script clock) is not diffed here.
+    attachFrameReads(frames, settings.players, readFrameReads(file));
   } catch {
     continue;
   }

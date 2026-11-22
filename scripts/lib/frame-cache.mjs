@@ -17,14 +17,16 @@
 // replacing a file invalidates its entry. What it cannot notice is this file's
 // own field list going stale: add a field to src/ that is not kept here and a
 // cached run will quietly answer differently from a parsed one. Hence
-// --no-cache on scripts/measure.mjs, and the check that the two agree.
+// --no-cache on scripts/measure.mjs, and the check that the two agree. What is put on
+// the frames beyond the fields -- the flags, the crouch, the glass's charges and the rest
+// -- is put on by one function (src/frameReads.mjs, attachFrameReads), and a cached read
+// and a --no-cache parse take the same readings off the file, so the check measures the
+// field list alone.
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
-import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc, finalItemsOn, readItemCopies, attachFinalItems } from "../../src/replayFlags.mjs";
-import { attachCrouchAtHit } from "../../src/knockback.mjs";
-import { attachGlassCharges, attachSelfDamage, attachCargoBreakouts } from "../../src/magnifyingGlass.mjs";
-import { attachScriptClock } from "../../src/scriptClock.mjs";
+import { readStateFlags, readCharacterBytes, readStageId, readPreFrames, readItemMisc, finalItemsOn, readItemCopies } from "../../src/replayFlags.mjs";
+import { attachFrameReads, readFrameReads, parsedFrameReads } from "../../src/frameReads.mjs";
 
 // Every field src/*.mjs reads off a post-frame, an item or a player.
 const POST_FIELDS = ["actionStateCounter", "actionStateId", "currentComboCount", "frame", "hitlagRemaining", "instanceHitBy", "instanceId", "lastAttackLanded", "lastHitBy", "percent", "positionX", "positionY", "stocksRemaining", "facingDirection", "selfInducedSpeeds"];
@@ -140,19 +142,10 @@ export function extract(game, file = null) {
     for (const i of Object.keys(frame.followers ?? {})) if (frame.followers[i]?.post) entry.followers[i] = { post: pick(frame.followers[i].post, POST_FIELDS) };
     out.frames[key] = entry;
   }
-  if (file) {
-    attachStateFlags(out.frames, readStateFlags(file));
-    attachCharacters(out.frames, readCharacterBytes(file));
-  }
-  attachCrouchAtHit(out.frames, file ? readPreFrames(file) : packPreFrames(frames));
-  attachItemMisc(out.frames, file ? readItemMisc(file) : packItemMisc(frames));
-  attachFinalItems(out.frames, file && finalItemsOn() ? readItemCopies(file) : null);
-  // The magnifying glass's charges, from the stage, which the entries do not keep: a cached
-  // read takes it from the replay's Game Start (src/magnifyingGlass.mjs, attachGlassCharges).
-  attachGlassCharges(out.frames, settings.stageId ?? (file ? readStageId(file) : null));
-  attachSelfDamage(out.frames, out.settings.players);
-  attachCargoBreakouts(out.frames, out.settings.players);
-  attachScriptClock(out.frames, out.settings.players);
+  // The readings off the file where it is given, else what the parsed game carries. The magnifying glass's stage is the
+  // settings', else the Game Start's, which is all a cached read has: the entries do not keep it.
+  const reads = file ? readFrameReads(file) : parsedFrameReads(frames, settings);
+  attachFrameReads(out.frames, out.settings.players, { ...reads, stageId: settings.stageId ?? reads.stageId });
   return out;
 }
 
@@ -164,15 +157,16 @@ export function read(dir, file) {
     return null;
   }
   if (cached?.version !== VERSION) return null;
-  attachStateFlags(cached.frames, loadFlags(dir, file));
-  attachCharacters(cached.frames, loadCharacters(dir, file));
-  attachCrouchAtHit(cached.frames, loadPreFrames(dir, file));
-  attachItemMisc(cached.frames, loadItemMisc(dir, file));
-  attachFinalItems(cached.frames, finalItemsOn() ? loadItemCopies(dir, file) : null);
-  attachGlassCharges(cached.frames, readStageId(file));
-  attachSelfDamage(cached.frames, cached.settings?.players);
-  attachCargoBreakouts(cached.frames, cached.settings?.players);
-  attachScriptClock(cached.frames, cached.settings?.players);
+  // readFrameReads' readings, each but the stage kept beside the entry after its first scan (loadBeside); the stage
+  // off the Game Start each time.
+  attachFrameReads(cached.frames, cached.settings?.players, {
+    flags: loadFlags(dir, file),
+    characters: loadCharacters(dir, file),
+    preFrames: loadPreFrames(dir, file),
+    itemMisc: loadItemMisc(dir, file),
+    itemCopies: finalItemsOn() ? loadItemCopies(dir, file) : null,
+    stageId: readStageId(file),
+  });
   return cached;
 }
 
