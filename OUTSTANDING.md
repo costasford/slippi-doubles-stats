@@ -65,27 +65,25 @@
 > *Not measured.* The page's cost since 13 Nov 2026: last timed then, not resolvable (about 1.5% estimated; 7a, "A
 > 0-damage hitbox's landing pushes — built"), and no build since timed -- climber-made's cost read in code at the merge
 > session's word, the label build saying so of the page's and making-time of the resolver's, the rest saying nothing; to
-> be timed next at the merge session's order of 21 Nov 2026, item 6. The KO move's total since 9 Nov: 65,388 right and 1
-> wrong of the 65,389 scored on 8 Nov, that one right on 9 Nov, and no KO graded against the record since, so 65,389
-> right is inferred and not counted (7a, "The KO move's last cases, built" and "The KO reading's residue in the entries,
-> read"). A Kirby's copy of the Shadow Ball charge: built under its own switch on the code and the disc alone, never
-> met, no game holding a Kirby and a Mewtwo (7a, "The Shadow Ball's charge loops read by their own clock — built"). And
-> the laser beam's first clause in the phantom branch, read off the code and not measured, no pick in either collection
-> having a candidate within reach (7a, "An item's half in the phantom branch pushes the item's own — built").
-
-> **At the cap (7 Nov 2026).** Attribution stands at its cap, before the web tool (section 7, un-parked). At the
-> defaults (arm f3: `.cache/full-f3`, `.cache/full-new-f3`, `.cache/precision-*-f3.txt`, `.cache/oracle-f3-score.txt`),
-> the resolver blinded to the record as the harnesses blind it:
-> - **the main collection's 1,203 recorded games**: broken 7,171 / 0, labelled 197,525 / 0, flinchless 3,485 / 0, none
->   open; **the second set's 297**: 1,802 / 0, 50,374 / 0, 749 / 0, none open;
-> - **the 4,159 older games, against `lastHitBy`**: labelled 631,719 / 0 and flinchless 4,584 / 0, none open, and every
->   broken hit there answered (17,099 on the victim-state gate, and off it 4,733 flinchless and 9,370 on a thrown
->   fighter, with no truth);
-> - **the same games against the record Slippi's playback build regenerated** (4,154 sidecars, section 3, "A truth for
->   the older replays"): of the 30,240 broken hits it scores, 30,239 right *(30,240 since, the note below)*; labelled
->   629,985 / 0, flinchless 9,287 / 0;
->   and the 677 broken hits it does not score — a throwing Fox's lasers, the record unmoved — the record's carrier on all
->   677, in scratch.
+> be timed next at the merge session's order of 21 Nov 2026, item 6. *(Timed since, 22 Nov 2026: "The page timed: the
+> label build and everything since, 1cad5e2 against 55a6689 — measured")* The KO move's total since 9 Nov: 65,388 right
+> and 1 wrong of the 65,389 scored on 8 Nov, that one right on 9 Nov, and no KO graded against the record since, so
+> 65,389 right is inferred and not counted (7a, "The KO move's last cases, built" and "The KO reading's residue in the
+> entries, read"). A Kirby's copy of the Shadow Ball charge: built under its own switch on the code and the disc alone,
+> never met, no game holding a Kirby and a Mewtwo (7a, "The Shadow Ball's charge loops read by their own clock —
+> built"). And the laser beam's first clause in the phantom branch, read off the code and not measured, no pick in
+> either collection having a candidate within reach (7a, "An item's half in the phantom branch pushes the item's own —
+> built"). **At the cap (7 Nov 2026).** Attribution stands at its cap, before the web tool (section 7, un-parked). At
+> the defaults (arm f3: `.cache/full-f3`, `.cache/full-new-f3`, `.cache/precision-*-f3.txt`,
+> `.cache/oracle-f3-score.txt`), the resolver blinded to the record as the harnesses blind it: - **the main collection's
+> 1,203 recorded games**: broken 7,171 / 0, labelled 197,525 / 0, flinchless 3,485 / 0, none open; **the second set's
+> 297**: 1,802 / 0, 50,374 / 0, 749 / 0, none open; - **the 4,159 older games, against `lastHitBy`**: labelled 631,719 /
+> 0 and flinchless 4,584 / 0, none open, and every broken hit there answered (17,099 on the victim-state gate, and off
+> it 4,733 flinchless and 9,370 on a thrown fighter, with no truth); - **the same games against the record Slippi's
+> playback build regenerated** (4,154 sidecars, section 3, "A truth for the older replays"): of the 30,240 broken hits
+> it scores, 30,239 right *(30,240 since, the note below)*; labelled 629,985 / 0, flinchless 9,287 / 0; and the 677
+> broken hits it does not score — a throwing Fox's lasers, the record unmoved — the record's carrier on all 677, in
+> scratch.
 >
 > The one wrong *(none since, the note below)* is walk 4019 f5639, by the reading the record's own error — a catch
 > stamping it between a tip and its
@@ -805,6 +803,13 @@
 > at the top of what is open and whose: the owner's three label questions and four older calls, the readings not built
 > with their counts, what is not read, what is measured and not understood, and what is not measured. Reviewed with
 > skeptics (wf_5f47b964-009), its figures traced to their files.*
+>
+> *And the page timed since (22 Nov 2026; 7a, "The page timed: the label build and everything since, 1cad5e2 against
+> 55a6689 — measured"): each commit's page built from its own tree and its worker run in node as the page runs it, ABBA
+> order, a warm-up round discarded, the load 0-7%: on ten ordinary second-set games no cost the runs resolve; on ten
+> label-heavy ones the wall clock 1-4% longer and the CPU over every thread 6-17% more, not compilation; the growth
+> named by profile -- the label readers in src/doublesKnockouts.mjs (about 8 ms a game) and the stale table's builds
+> since -- about 3-4% of the main thread. Nothing proposed.*
 
 > **Superseded (21 Nov 2026, the record pass).** From here to "Where it stands" the figures are October's -- labelled
 > 197,307 / 81, the three populations' 207,946 / 82 -- stepped forward "at HEAD" to 197,522 / 2 and left there; each
@@ -28134,6 +28139,53 @@ and the game, its later factors said, pushed nothing. Read and counted in `.cach
   trust boundary; 2138 f4360's moved queue untold, not confirmed; "already queued" only where read; and arm B's
   after-loop rules. Refuted, or no error: the counts as worded, the tolerance, the trees' one-line switches, the gate
   order's effect on any count.
+
+**The page timed: the label build and everything since, 1cad5e2 against 55a6689 — measured** (22 Nov 2026, the coverage
+session; the merge session's order of 21 Nov 2026, item 6: "Build the worker for 1cad5e2 and for HEAD ..., a discarded
+warm-up round, ABBA order, CPU time as well as wall clock, a quiet machine recorded, the figure surviving the drop of
+its outlier; over ten ordinary games and, apart, ten with many labelled entries ... Report the ratio; if it is above a
+few percent, name which step costs it before proposing anything"). The page was last timed on 13 Nov 2026, not
+resolvably (7a, "A 0-damage hitbox's landing pushes — built"), and every build since went in untimed. Measured in
+`.cache/debug/pagetime/`, the merge session asked beforehand to keep its runs off the machine; the load recorded before
+every pass is the check.
+- *How*: each commit's whole page built from its own tree (`t-1cad5e2/`, `t-55a6689/`: `git archive` of src, web and
+  package.json, `web/node_modules` a junction to the main checkout's, `npm run build`, so `web/`'s label display is
+  timed with `src/`), each bundle checked to carry its own tree's code (HEAD's 148 KB larger, the charge-windows states
+  in it). `time-run.mjs` loads one bundle's worker in node and hands it each replay as bytes, as the page does, every
+  file read into memory first: a warm-up pass discarded, then a timed pass, each game's CPU time (`process.cpuUsage`,
+  every thread) and wall clock around its `onmessage`. `run.sh` runs one process a pass: per set a discarded warm-up
+  round of each build, then three ABBA blocks (six timed passes a build), the CPU load recorded before each
+  (`Win32_Processor` LoadPercentage: 0 to 7%). Two game sets of the second set's four-player games: ten ordinary (rows
+  0, 20, ..., 180, as the 9 Nov timing took them), and ten with the most labelled entries among the 39 others with a
+  Peach, a Link or a Young Link (44 to 68 entries each against those games' median of 26; `rank-labels.mjs`,
+  `games.json`). Summed by `analyse.mjs`: the median over each build's six passes of its ten games' sum, HEAD over base,
+  and again with each build's largest dropped.
+- *The ratios* (`run1-summary.txt`, `run2-summary.txt`, two independent runs; `run3-summary.txt`, the label-heavy set
+  with three warm-up passes a process):
+  - ordinary games: CPU 0.971 and 1.002 (0.988 and 1.008 the outlier dropped); wall clock 0.989 and 1.015 (0.985, 1.013)
+    -- no cost the runs resolve;
+  - label-heavy games: wall clock 1.022 and 1.020 (1.007, 1.013), and 1.040 (1.025) with three warm-ups; CPU 1.120 and
+    1.076 (1.076, 1.056), and 1.175 (1.143).
+- So the user's wait on a label-heavy game is some 1-4% longer and on an ordinary one not resolvably; the CPU over every
+  thread on the label-heavy games is some 6-17% more, across all three runs and their outlier drops. The CPU's excess
+  does not fall with more warm-up, so it is not the larger bundle's compilation (a guess, tested and refuted); that it
+  is concurrent garbage collection from more allocation is inferred, not measured -- `process.cpuUsage` counts the
+  collector's threads, and the main thread's profile shows its own collection up 1% only.
+- *The step* (`prof-run.mjs`, `node --cpu-prof`, each tree's `src/` unbundled over the label-heavy set, three profiles a
+  tree in ABBA order; `prof-med.mjs`, `prof-med.txt`, `prof-fns.txt`): per source file the median self time, also taken
+  against slippi-js's own parse in the same profile (identical code in both trees, so the ratio cancels the machine's
+  drift). `src/doublesKnockouts.mjs`, the label build's readers, 330 to 564 ms (1.52 against the parse): `landingMoveOf`
+  +55 ms, `entryReadOf` +33, `reflectorReadOf` +32, `bornListing` +23, `thrownItemLanding` +11, `thrownItemLabel` +9.
+  `src/staleMoves.mjs` 1.03 against the parse, its builds since 1cad5e2: `advanceSims` +82, `landHits` +64, `ensure`
+  +28, `bombPick` +26, `bombDropPush` +23, `bookedOn` +16, `foxLaserSum` +13, `releaseRead` +9. And `attachFrameReads`
+  116 ms new beside `computeDoublesStats.mjs`'s 417 to 379, read as the attach calls moved into it, not new work (not
+  checked function by function). Each profile covers 20 runs of a game (a warm-up pass and a timed one), so the main
+  thread's growth is some 25-30 ms a game, against some 650 ms of CPU a game in the bundle and some 1,000 ms unbundled
+  with the profiler on: 3-4%, the wall clock's figure. Unbundled, the timed passes' CPU showed no cost at all (base
+  10,203, 10,735 and 9,281 ms, HEAD 9,782, 9,766 and 10,625, profiler on).
+- *What it says*: no step costs above a few percent of the user's wait; the largest single growth is the label readers',
+  some 8 ms a label-heavy game. Nothing proposed, at the merge session's word. Not measured: the page in a browser,
+  where the worker runs on its own thread and the collector's work may land differently.
 
 ## 8. What the sources say that this project does not yet use
 
