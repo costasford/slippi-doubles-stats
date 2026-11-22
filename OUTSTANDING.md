@@ -12,15 +12,18 @@
 > counted 14 in 141 games against 30 releases from a hold (the same section). (3) A label for the 114 punish entries
 > that still name nothing: of the 109 scored, 59 a carrier first in 357 dealing 4 (a Samus's aerial grapple, inferred),
 > 33 in 360 dealing 5 or 6 (a Link's or Young Link's aerial hookshot, inferred), 4 in 264 (a Luigi's taunt), 13 others;
-> the states read off the decomp before any label (the same section, "What still says nothing"). Older and still open:
-> where the page is hosted (7a, "The page, and the stats definitions it settled"); a truth for the 134 hits past a
-> sidecar's first difference, 114 broken and 20 flinchless, which would need those 27 games regenerated again (section
-> 3, "Every hit scored"); `MOVE_DAMAGE_CEILING`, at 1.15, "still the user's choice", not re-measured since 9 Oct 2026
-> (2e, "Two hits on one frame, settled by the launch — shipped"); and whether "What only you can supply" still stands
-> (section 4, "The real gap: character coverage"): its premise that the older replays carry no record predates their
-> regenerated records of 6 Nov 2026 (section 3, "A truth for the older replays"), and its "never seen" for Mewtwo
-> predates his 23 main-collection games, every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own
-> clock — built", its census) -- marked where it stands.
+> the states read off the decomp before any label (the same section, "What still says nothing"). *(Read since, 22 Nov
+> 2026, a table for the owner: Samus's and the Links' aerial grapples, 92 entries and 5 KOs; Luigi's taunt, 4; Ness in
+> five states with no move, 10 entries and 1 KO, what hits not understood; and four items let go; 7a, "Five reads of the
+> open list ... — read and counted, nothing built", its item 3.)* Older and still open: where the page is hosted (7a,
+> "The page, and the stats definitions it settled"); a truth for the 134 hits past a sidecar's first difference, 114
+> broken and 20 flinchless, which would need those 27 games regenerated again (section 3, "Every hit scored");
+> `MOVE_DAMAGE_CEILING`, at 1.15, "still the user's choice", not re-measured since 9 Oct 2026 (2e, "Two hits on one
+> frame, settled by the launch — shipped"); and whether "What only you can supply" still stands (section 4, "The real
+> gap: character coverage"): its premise that the older replays carry no record predates their regenerated records of 6
+> Nov 2026 (section 3, "A truth for the older replays"), and its "never seen" for Mewtwo predates his 23 main-collection
+> games, every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own clock — built", its census) --
+> marked where it stands.
 >
 > *Read and not built, with the count each rests on.* A Ness's yo-yo: its 30-run timer read off the code and not built,
 > today's rule agreeing with it on all 11 of the 209 hurt frames it calls him spent (none the record credits to him;
@@ -51,13 +54,16 @@
 > hitbox was made — built").
 >
 > *Not read.* One punish entry wrong by the record (reading 3, the record 19, its carrier first in 350), nobody's yet
-> (7a, "What hit, where the game names no move — built", its net). And a clank, a landing or a ledge catch after the
-> items' step on a Thunder Jolt's contact frame (7a, "A Thunder Jolt's contact lands under its owner's identity —
-> built").
+> *(read already, 11 Nov 2026: sidecar walk 1642 f497, a Link's boomerang behind him beside his jab; 7a, "Five reads of
+> the open list ... — read and counted, nothing built", its item 2)* (7a, "What hit, where the game names no move —
+> built", its net). And a clank, a landing or a ledge catch after the items' step on a Thunder Jolt's contact frame
+> *(counted since: none but three ground-air switches, no fighter hurt beside them; the same, its item 4)* (7a, "A
+> Thunder Jolt's contact lands under its owner's identity — built").
 >
 > *Measured, not understood.* A Sheik's chain landing at 17 of her Anim runs since the earlier hit, one past the code's
 > ceiling of 16: sidecar walk 1197 f3541 (7a, "A Sheik's chain spent only while she is frozen — built"). The Blaster
-> shot's late 2: from the 16th frame after the laser first shows on 204 of 208 hits, the four others not understood (7a,
+> shot's late 2: from the 16th frame after the laser first shows on 204 of 208 hits, the four others not understood
+> *(630 of 633 since, the three 3s each on a Jigglypuff in an aerial, still not understood; the same, its item 5)* (7a,
 > "A Fox's laser beside another's hit, read by the sum — built"; the resolver's note at `FOX_LASER_LATE_AGE`). And main
 > walk 1980 f9871, a laser's beam 11.5 from her body against a reach of 10, the 1.5 not understood (7a, "An item's half
 > in the phantom branch pushes the item's own — built").
@@ -68,12 +74,14 @@
 > be timed next at the merge session's order of 21 Nov 2026, item 6. *(Timed since, 22 Nov 2026: "The page timed: the
 > label build and everything since, 1cad5e2 against 55a6689 — measured")* The KO move's total since 9 Nov: 65,388 right
 > and 1 wrong of the 65,389 scored on 8 Nov, that one right on 9 Nov, and no KO graded against the record since, so
-> 65,389 right is inferred and not counted (7a, "The KO move's last cases, built" and "The KO reading's residue in the
-> entries, read"). A Kirby's copy of the Shadow Ball charge: built under its own switch on the code and the disc alone,
-> never met, no game holding a Kirby and a Mewtwo (7a, "The Shadow Ball's charge loops read by their own clock —
-> built"). And the laser beam's first clause in the phantom branch, read off the code and not measured, no pick in
-> either collection having a candidate within reach (7a, "An item's half in the phantom branch pushes the item's own —
-> built").
+> 65,389 right is inferred and not counted *(Counted since, 22 Nov 2026: 65,389 right, and the two that name a move
+> where the record's is 1 thrown bodies named by their throw, right by the owner's word; 7a, "Five reads of the open
+> list ... — read and counted, nothing built", its item 1.)* (7a, "The KO move's last cases, built" and "The KO
+> reading's residue in the entries, read"). A Kirby's copy of the Shadow Ball charge: built under its own switch on the
+> code and the disc alone, never met, no game holding a Kirby and a Mewtwo (7a, "The Shadow Ball's charge loops read by
+> their own clock — built"). And the laser beam's first clause in the phantom branch, read off the code and not
+> measured, no pick in either collection having a candidate within reach (7a, "An item's half in the phantom branch
+> pushes the item's own — built").
 
 > **At the cap (7 Nov 2026).** Attribution stands at its cap, before the web tool (section 7, un-parked). At the
 > defaults (arm f3: `.cache/full-f3`, `.cache/full-new-f3`, `.cache/precision-*-f3.txt`, `.cache/oracle-f3-score.txt`),
@@ -814,6 +822,14 @@
 > label-heavy ones the wall clock 1-4% longer and the CPU over every thread 6-17% more, not compilation; the growth
 > named by profile -- the label readers in src/doublesKnockouts.mjs (about 8 ms a game) and the stale table's builds
 > since -- about 3-4% of the main thread. Nothing proposed.*
+>
+> *And five reads of the open list since (22 Nov 2026; 7a, "Five reads of the open list: the KO move against the record,
+> the unread entry, the 114 blanks, the jolt's late changes, the Blaster's late 3s — read and counted, nothing built"):
+> the KO move graded against the record over every game, 65,389 right and the two others thrown bodies named by their
+> throw, right by the owner's word; the unread punish entry read already on 11 Nov; the 114 blanks' states off the
+> decomp and the disc for the owner, the aerial grapples 92 of them and 5 KOs, Ness's 10 not understood; the jolt's late
+> changes counted, none that a landing reads; and the Blaster's late 3s, 3 of 633, each on a Jigglypuff in an aerial,
+> not understood. Nothing built.*
 
 > **Superseded (21 Nov 2026, the record pass).** From here to "Where it stands" the figures are October's -- labelled
 > 197,307 / 81, the three populations' 207,946 / 82 -- stepped forward "at HEAD" to 197,522 / 2 and left there; each
@@ -26417,14 +26433,16 @@ attacker's field, a turn or a booking happened to say.
   `tree-built2/` against the final tree (`tree-final/`, into `net3/`) over the 235 games the second net shows any
   change, split or powershield label in: one entry differs, that one.
   - *Punish entries*: 797,547 scored of 806,299. Wrong against the record 361 at the base, 182 built. 185 wrong to
-    right: the 123 powershields, 41 items (28 turnips, 13 bombs), the 16 cargo rows, the 5 releases. 6 right to wrong
-    by the record: the six bodies named above, now the throw. 12 unscored moved, read by hand where odd: 10 releases
-    whose record names an instance on no post, the holder in CatchWait after his pummel ended and his field standing
-    at 52 (sidecar walk 23 f6499: a Marth in 216 two frames out of his pummel, hit, the Fox he held taking 2.00
-    unfrozen; "Pummel" to a grab release); the 17th breakout (sidecar walk 816 f10383); a turnip (4514 f8631). Nothing
-    else moved. Of the 182 left wrong by the record, 179 read a throw -- the 171, the six, the two Nana rows -- and by
-    the owner's word are right; the other 3 are the two known-bad-truth frames (the second set's 86 f5800, main 2768
-    f6193) and one row not read (reading 3, the record 19, carrier first in 350).
+    right: the 123 powershields, 41 items (28 turnips, 13 bombs), the 16 cargo rows, the 5 releases. 6 right to wrong by
+    the record: the six bodies named above, now the throw. 12 unscored moved, read by hand where odd: 10 releases whose
+    record names an instance on no post, the holder in CatchWait after his pummel ended and his field standing at 52
+    (sidecar walk 23 f6499: a Marth in 216 two frames out of his pummel, hit, the Fox he held taking 2.00 unfrozen;
+    "Pummel" to a grab release); the 17th breakout (sidecar walk 816 f10383); a turnip (4514 f8631). Nothing else moved.
+    Of the 182 left wrong by the record, 179 read a throw -- the 171, the six, the two Nana rows -- and by the owner's
+    word are right; the other 3 are the two known-bad-truth frames (the second set's 86 f5800, main 2768 f6193) and one
+    row not read (reading 3, the record 19, carrier first in 350). *(Read already, 11 Nov 2026, "Read, not built: 1642
+    f497" in 7a, "The melee shot asked by the far victim's damage — built": sidecar walk 1642 f497; 7a, "Five reads of
+    the open list ... — read and counted, nothing built", its item 2.)*
   - *Combo entries*: 797,557 scored, the same 361 to 182, the same rows.
   - *Labels*: of 4,759 punish entries naming no move, 4,645 now say what hit -- 1,180 a grab release, 3,339 an item
     (2,005 turnips, 1,305 bombs, 6 Mr. Saturns, 4 Beam Swords, 3 Bob-ombs, 14 Thunder Jolts, 2 grapple beams), 126 a
@@ -26727,7 +26745,9 @@ T1-T6", T5), now read.
   row on the frame, or the frame before's where his state changed on this frame into a damage or captured state, a hit
   or a catch later in it (the build's review, wf_e5da8876-e3b) -- inferred from the step order, and never met: on all
   three contact frames below his state stood. A clank, a landing or a ledge catch after the items' step, which would
-  also leave the frame's row a later state than the one copied, is not read.
+  also leave the frame's row a later state than the one copied, is not read. *(Counted since, 22 Nov 2026: over 284
+  contact frames, no common landing, ledge catch or clank, and three a landing's ground-air switch with no fighter hurt
+  within 40 of the jolt; 7a, "Five reads of the open list ... — read and counted, nothing built", its item 4.)*
 - *Measured before*: first (`.cache/debug/t2211/census.mjs`, `c-main.json`, `c-second.json`) every landing the record
   names under a fighter's instance of the frame while he is in a state of move id 1, over every native-record
   four-player game, to see which kinds of item land under their owner's identity at the landing: 345 over the main set's
@@ -27826,9 +27846,12 @@ before building"; and on the read, "build it", its conditions below). Read, coun
   `ft_80089228` stales an item's hitbox as its script makes it, read off the decomp, the resolver's note at
   `FOX_LASER_LATE_AGE`), 2 at the factor of its 16th frame from then (its script sets the 2 at its frame 18, and the 2
   lands from the 16th frame after the laser first shows, measured, 204 of 208 hits by `scripts/probe-laser-damage.mjs`,
-  the four others not understood). Then the laser's spawn pair is pushed, booked to nobody, traced as a second hit by a
-  shot so the probe names it. And `scripts/probe-stale-misses.mjs` lists its "no factor gives the damage" rows, both
-  kinds, by game and frame (the merge session's condition: a row counted and never named cost a read to find).
+  the four others not understood) *(Over both indexes since, 22 Nov 2026: 630 of the 633 hits at 16 frames or more, the
+  three 3s each on a Jigglypuff in an aerial, no freeze or reflection between; 7a, "Five reads of the open list ... —
+  read and counted, nothing built", its item 5.)*. Then the laser's spawn pair is pushed, booked to nobody, traced as a
+  second hit by a shot so the probe names it. And `scripts/probe-stale-misses.mjs` lists its "no factor gives the
+  damage" rows, both kinds, by game and frame (the merge session's condition: a row counted and never named cost a read
+  to find).
 - *Traced* (`trace-fls.mjs`, the item halves' trace copied, over every four-player game of both collections, 5,654, the
   switch set and unset; `tr/` on the first build, `tr2/` on the build as committed, `run-trace.log`): four fires -- main
   walk 2381 f371 (a Jigglypuff's 7 at 0.91 and the laser's 3 at 0.70, 8.47), 872 f5602 (a Marth's neutral aerial, 10 at
@@ -28190,6 +28213,88 @@ every pass is the check.
 - *What it says*: no step costs above a few percent of the user's wait; the largest single growth is the label readers',
   some 8 ms a label-heavy game. Nothing proposed, at the merge session's word. Not measured: the page in a browser,
   where the worker runs on its own thread and the collector's work may land differently.
+
+**Five reads of the open list: the KO move against the record, the unread entry, the 114 blanks, the jolt's late
+changes, the Blaster's late 3s — read and counted, nothing built** (22 Nov 2026, the coverage session; the merge
+session's order of 22 Nov 2026, five items from "Open, and whose", "All reads or counts; build only where I say"). On
+87e9733; nothing in `src/` changed.
+- *1. The KO move against the record* (`.cache/debug/ko-now/`: `grade.mjs`, a one-arm copy of the 8 Nov census
+  `.cache/debug/ko-census/net-labels.mjs`, the defaults; `native-main.txt`, `native-tail.txt`, `second.txt`,
+  `sidecar-0-1743.txt`, `sidecar-2940-5356.txt`, `totals.txt`): every doubles KO of every game with a record graded as
+  the 8 Nov census graded it -- a native-record game read with its record, a regenerated one on its original frames and
+  its truth off the record grafted afterwards, before its first difference; the truth the move of the state the killer
+  carried the victim's recorded instance in, the state's character the one on that frame. Over the 5,620 games, 68,720
+  KOs: 65,389 name the record's move; 134 name none where the record's state is move 1, right; and 2 name a move where
+  the record's is 1, both a thrown body named by its throw -- main walk 2596 (the KO at f1968, its hit f1682: a
+  Jigglypuff's up throw, 55, the Falco's flying body landing its 6 on a Sheik, his field turning to 1, the record
+  logging it to the thrower under her JumpB's instance) and sidecar walk 3659 (f1313, hit f1210, the same shape, the
+  record under her Wait's) -- wrong by the record and right by the owner's word of 19 Nov ("the throw for a thrown
+  body"), as the 179 punish entries are. Unscored: 2,996 with no killer or no hit frame, 188 past a sidecar's boundary,
+  11 whose record names another. So the 65,389 the record pass inferred is counted, and every KO the record scores is
+  right by the owner's word. Labelled and graded: grab release 40 right (11 more where the record names another), item
+  88 right -- turnips (99) 80, Link's bombs (58) 4, Beam Swords (12) 2, a Young Link's bomb (59) 1, a Bob-omb (6) 1 --
+  no label wrong. (Powershield labels, which no KO here carries, are not graded.)
+- *2. The punish entry not read* (sidecar walk 1642 f497; `.cache/debug/p1642/`: `look.mjs`, `ask.mjs`): read on 11 Nov
+  already, "Read, not built: 1642 f497" (7a, "The melee shot asked by the far victim's damage — built"). The Link froze
+  afresh on his jab (45, move 3) landing on the Mewtwo 26 in front as his returning boomerang (item 60, instance 168,
+  his side special's) took the Marth 32 behind him, inside 40, for 3.00 -- a figure of the jab's too, so the figure
+  clause does not reach it and the projectile pick is not asked; the table books the jab on both (its bookings at f497:
+  P0 and P1 each `{attacker 2, move 3}`, no item), `landedOnSeveral` takes the booking, and the entry reads 3 where the
+  record's carrier is his 350, the side special, 19. Only the Marth's launch tells them apart
+  (`landingLaunchCandidates`: the jab fits the Mewtwo's launch, not the Marth's). The mechanism was counted then -- a
+  launch refusing every one of the shooter's own slots, right 3 times in 10 over its population -- and not built, the
+  game's push (19, 168) already in the queue. The label build's "one row not read" missed that reading; nothing new to
+  count.
+- *3. The states behind the 114 blanks* (`.cache/debug/blanks/`: `tally.mjs`, `rows.json`, `carrier.mjs`,
+  `carriers.json`, `ness.mjs`, `kos.mjs`, `kos.txt`; the label build's net, `.cache/debug/labels/net2/`, tree B; the
+  states named off doldecomp/melee 2f8eab8 -- `ftCommon/forward.h`, `ftSamus/forward.h`, `ftLink/forward.h` -- and every
+  one given attack id 1 by the motion-state tables, `src/data/move-ids.json` (read at 04e283a); the hitboxes off the
+  v1.02 disc, `src/data/framedata-disc.json`): for the owner, the 114 punish entries that name no move and carry no
+  label, by the record's carrying state, with what carried the victim's instance on the hit frame:
+  - *Samus, 357, `ftSs_MS_AirCatch`* (subaction 311, her aerial grapple): 59 entries in 50 games, every one 4 but one 2;
+    the instance carried by her grapple beam's article (item 96, state 1) on 58 and by it in state 2 on one; its
+    script's hitboxes a 4, electric, out frames 9-27. KOs among them: 2 (sidecar walks 910 f6499 and 1249 f5368).
+  - *Link, 360, `ftLk_MS_AirCatch`* (subaction 312, his aerial hookshot): 29 entries in 21 games, every one 6; the
+    instance carried by his hookshot's article (item 62, state 1); a 6, slash, frames 10-17. KOs: 2 (sidecar walks 1634
+    f1893 and 1742 f6521).
+  - *Young Link, 360, the same* (`PlyClink5K_Share_ACTION_AirCatch`): 4 entries in 4 games, each 5; his hookshot's
+    article (item 63); a 5, slash, frames 10-17. KOs: 1 (sidecar walk 1361 f1842).
+  - *Luigi, 264, `ftCo_MS_AppealSR`* (his taunt, subaction 239): 4 entries, all in sidecar walk 3161, 0.5, 1, 1 and 6.5;
+    his own post at counter 45, the taunt's one hitbox, a 1 at frame 45. KOs: none.
+  - *Ness, 20, 25, 233, 236, 255* (`Dash`, `JumpF`, `EscapeF`, `EscapeAir`, `CliffClimbQuick`): 10 entries in 5 games
+    (sidecar walks 1320, 1323, 1324, 1325, 4337), a 25 on six, 18.8 on two, 11.16 and 4.86; his own post's instance of
+    the frame, his field turning to 1 and his freeze the 11 a fresh 25 gives, with no item listed near the victim on
+    seven of them and no item of his on any of the 60 frames before seven. What hits there is not understood: no hitbox
+    of those states is read, and no item is listed. KOs: 1 (sidecar walk 1324 f6299).
+  - *Link, 244 and 113* (`Pass` and `LightThrowAirB4`, the second carried into `LightThrowB4`, 109): one each, 2.184 and
+    4.581, a bomb of his (item 58, state 5) carrying the instance -- an item let go in no move, which
+    `thrownItemLanding` did not label here. *Peach, 115* (`LightThrowAirLw4`): one, 10.718, item 7 (state 5).
+  - *Unscored, 5*: two Fox and two Jigglypuff entries out of a throw (212-214 into 226), no carrier found, and a Sheik's
+    (91) whose carrier is a Link's bomb, item 58. Why attack id 1: the grapples, the taunt and Ness's states are given
+    move id 1 by their motion-state entries (each 1 in `src/data/move-ids.json`), and the grapple beams and hookshots
+    carry their maker's attack id and instance as they are made, so the game pushes nothing for them and the record
+    names no move. Read off the tables and the record, not traced in the decomp's code for each. KOs among the 114: 6
+    (`kos.txt`), the label build's six "KO no move, label NONE".
+- *4. The jolt's contact frame: a change after the items' step* (`.cache/debug/jolt4/count.mjs`, `count.txt`): the
+  items' collision step (priority 5) runs before `Fighter_procMap` (6), where a landing or a ledge catch is taken, and
+  the attack collisions, where a clank is (read in jolt-contact's reading, above). Over every four-player game with a
+  Pikachu, a Pichu or a Kirby, both indexes (207 games), 284 contact frames: 278 with the owner's state standing, 3 of
+  them with a fighter hurt within 40 of the jolt (the three contact landings jolt-contact read; 2211 f4259's owner
+  already in DamageN3 from f4247), and 6 changed -- three before the items' step (a jolt into a shield, a landing into a
+  walk, a shield into a jump: main walks 440 f3041, 2795 f3455 and 5189 f1703) and three a landing's ground-air switch
+  in `Fighter_procMap`: a Pikachu's aerial Thunder Jolt into the ground one, 342 to 341, at main walk 2279 f3325 and
+  second-set walk 327 f4135, and a Kirby's copy, 358 to 357, at main walk 2685 f11751. None into a common landing, a
+  ledge catch or a clank. On none of the three switches is a fighter hurt within 40 of the jolt, so no landing reads it;
+  the move id is 18 on both sides, and whether the switch keeps his instance is not read.
+- *5. The Blaster's late 3s* (`.cache/debug/late2/`: `list.mjs`, `list.txt`, `track.mjs`, `track.txt`;
+  `scripts/probe-laser-damage.mjs`'s measurement, over the games with a Fox in both indexes): 6,630 Fox Blaster hits by
+  a laser that vanished on its victim, kept one owner, and was the only such laser; 633 at 16 or more frames after it
+  first showed, 630 of them the staled 2 and 3 a 3 -- main walks 1331 f12392 (age 21), 1919 f1710 (18) and 2629 f3105
+  (25). Each laser listed every frame from its making to the hit, stepping exactly 7 a frame, its timer falling one a
+  frame, one owner, its maker unfrozen at its making: no freeze and no reflection between. Every one of the three
+  victims is a Jigglypuff, two in her aerial Pound (364, `ftPr_MS_SpecialAirS`) and one in her forward aerial (66). Not
+  understood. (The 204 of 208 the resolver's note cites was the probe's narrower population; the nine early hits listed
+  beside these, bases of 2.5-2.85 and two of 5 and 15, are factor misreadings of the early 3, not the late 2.)
 
 ## 8. What the sources say that this project does not yet use
 
