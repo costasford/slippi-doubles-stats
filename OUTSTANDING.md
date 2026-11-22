@@ -25,7 +25,11 @@
 > 2026, the owner's answer: left unscored, not regenerated)*; `MOVE_DAMAGE_CEILING`,
 > at 1.15, "still the user's choice", not re-measured since 9 Oct 2026 (2e, "Two hits on one frame, settled by the
 > launch — shipped") *(the owner's answer, 22 Nov 2026: re-measured, 1.15 against 1.01 over every set, before a
-> decision; the run .cache/debug/ceil/)*; and whether "What only you can supply" still stands (section 4, "The real gap: character
+> decision; the run .cache/debug/ceil/)* *(measured 22 Nov 2026: the two ceilings are right and wrong on exactly the
+> same hits on every set -- 0 wrong and 0 open at both, every summary row the same -- and differ only in which rule
+> answers 5, 0, 42 and 42 hits on the main collection, the second set, `--records` and `lastHitBy`
+> (on and off the gate), the last two the same older games read against two truths; 2e, "Two hits on one frame, settled by the launch — shipped", its note
+> "Re-measured, 22 Nov 2026". The decision itself is still the owner's)*; and whether "What only you can supply" still stands (section 4, "The real gap: character
 > coverage"): its premise that the older replays carry no record predates their regenerated records of 6 Nov 2026
 > (section 3, "A truth for the older replays"), and its "never seen" for Mewtwo predates his 23 main-collection games,
 > every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own clock — built", its census) -- marked
@@ -8426,6 +8430,31 @@ at 1.15. **Still the user's choice.**
 > **Since** (9 Oct 2026, "The freeze on a two-hit frame", below): the first two of the six, f475's
 > victims, are answered by the split now, ahead of move timing; the other four stand. The ceiling
 > has not been re-measured since.
+
+> **Re-measured, 22 Nov 2026** (the owner's answer that day, "re-measure, then decide"). A frozen copy of e1de1e9's
+> `src` and `scripts` (`.cache/debug/ceil/tree`, its resolver's sha1 357e547adb21), run at
+> `SDS_MOVE_DAMAGE_CEILING` 1.15 and 1.01 over every set at six workers, every answer kept
+> (`.cache/debug/ceil/net.sh`, `rec.sh`; summaries `.cache/ceil115-*.txt` and `.cache/ceil101-*.txt`, the arms'
+> files under `.cache/ceil115-*` and `.cache/ceil101-*`, the answer diffs `.cache/debug/ceil/diff-*.txt`, the nets
+> `net-{main,new,rec}.txt`):
+>
+> | set | 1.15 | 1.01 | answers whose rule changed |
+> |---|---|---|---|
+> | main collection, the native record (labelled / broken / flinchless) | 197,525 / 7,171 / 3,485, 0 wrong, 0 open | the same | 5 of 208,513 |
+> | the second set, `D:/Slippi/2026-10` | 50,374 / 1,802 / 749, 0 wrong, 0 open | the same | 0 of 53,157 |
+> | the older replays, `--records` | 629,985 / 25,527 / 9,287, 0 wrong, 0 open | the same | 42 of 668,310 |
+> | the older replays against `lastHitBy`, four ranges | ALL 92,310, 171,221, 15,884 and 352,304 right, 0 wrong, each | the same, every row | 38 of 652,708 on the gate, 4 of 19,639 off it |
+>
+> Every answer that moved is right under both (the two older broken hits among them with no valid `lastHitBy`,
+> 20221226T135529 f5497 and 20230105T233957 f1838, the same player at both and right against the regenerated record): at 1.01
+> move timing gives up 26 to `freeze` and `launch` and a few more to `signature-contested` and `trade`, and
+> exact damage and `phantom` trade a handful each way (the diffs list them all). That the two arms ran different
+> ceilings is shown by those moves, not assumed. Among them is f4063 above, the throw laser 1.15 cleared "by a
+> hundredth": right at both now, `item` at 1.15 and `throw-laser` at 1.01. So the ceiling no longer decides
+> whether any scored hit is right, on any set; what it absorbed -- the smash charge, the holder transfer, two sources
+> on one frame ("So what `MOVE_DAMAGE_CEILING` absorbs is now understood", above) -- is read by
+> rules of its own now. Which value stands is the owner's call; under this file's rule (a change
+> becomes the default only when it measures better) neither measures better.
 
 ### A two-hit launch points the credited hitbox's way — shipped
 
