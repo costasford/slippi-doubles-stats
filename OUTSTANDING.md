@@ -20,14 +20,16 @@
 > in an ordinary state is his lingering slot 0 — read")* and four items let go; 7a, "Five reads of the open list ... —
 > read and counted, nothing built", its item 3.)* *(Decided 22 Nov 2026, "lets label the blanks", and built, with the eight they left: 7a, "The blanks labelled, and the mash-out called DKCMO — built".)* Older and
 > still open: where the page is hosted (7a, "The page, and the
-> stats definitions it settled"); a truth for the 134 hits past a sidecar's first difference, 114 broken and 20
-> flinchless, which would need those 27 games regenerated again (section 3, "Every hit scored"); `MOVE_DAMAGE_CEILING`,
+> stats definitions it settled") *(Decided 22 Nov 2026, the owner's answer: kept local until the repository is published, then served from GitHub Pages on it.)*; a truth for the 134 hits past a sidecar's first difference, 114 broken and 20
+> flinchless, which would need those 27 games regenerated again (section 3, "Every hit scored") *(decided 22 Nov
+> 2026, the owner's answer: left unscored, not regenerated)*; `MOVE_DAMAGE_CEILING`,
 > at 1.15, "still the user's choice", not re-measured since 9 Oct 2026 (2e, "Two hits on one frame, settled by the
-> launch — shipped"); and whether "What only you can supply" still stands (section 4, "The real gap: character
+> launch — shipped") *(the owner's answer, 22 Nov 2026: re-measured, 1.15 against 1.01 over every set, before a
+> decision; the run .cache/debug/ceil/)*; and whether "What only you can supply" still stands (section 4, "The real gap: character
 > coverage"): its premise that the older replays carry no record predates their regenerated records of 6 Nov 2026
 > (section 3, "A truth for the older replays"), and its "never seen" for Mewtwo predates his 23 main-collection games,
 > every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own clock — built", its census) -- marked
-> where it stands.
+> where it stands. *(Retired 22 Nov 2026, the owner's answer "recount, then retire": section 4, its note.)*
 >
 > *Read and not built, with the count each rests on.* A Ness's yo-yo: its 30-run timer read off the code and not built,
 > today's rule agreeing with it on all 11 of the 209 hurt frames it calls him spent (none the record credits to him;
@@ -18322,6 +18324,9 @@ machine shared with another session).
   truth**: 134, broken 114 and flinchless 20, which have no valid `lastHitBy` while the record is another game's. A truth
   for them would need the 27 games regenerated again with the regenerated files kept, and a test of whether each
   fighter's record comes back into step after the difference. That is not run; it is the repository owner's call.
+  *(Decided 22 Nov 2026, the owner's answer: left unscored. Not regenerated: 134 hits, and past the first difference
+  the regenerated game is another game, so a record may never come back into step -- the merge session's reasoning,
+  not tested.)*
 - **A `lastHitBy` naming its own victim: `self`**, 137, 20 and 125, and `self-past`'s one. They are scored against the
   record where it names someone, which it does on all 282, never anyone but the victim (`selfDisagrees`, 0 on every
   set). In what ships, `lastHitBy` answers each of them ahead of the rules (`method: "self"`). Blinded, **the rules
@@ -18404,6 +18409,13 @@ the record a hit is scored against; and a Link or Young Link landing aerial grap
 for the older replays"), Mewtwo's 23 four-player games of the main collection among them, every one with a sidecar (7a,
 "The Shadow Ball's charge loops read by their own clock — built", its census): the record no longer needs a 3.16 replay,
 and whether this ask still stands is the owner's. The record pass, 21 Nov 2026.)*
+*(Retired 22 Nov 2026, at the owner's word, "recount, then retire". Recounted off the replay indexes and the sidecars'
+names (`.cache/debug/ask/count.mjs`, `count.txt`): of the 5,659 four-player games, 5,654 carry a record -- 1,203 native,
+4,154 regenerated, 297 the second set's -- and the five without are the five that end before frame 0. Every character
+the ask named is in them: Mewtwo 24 player-games, Roy 18, Zelda 15 (picked), Pichu 1 (the 167-frame game), Ice Climbers
+115 (2 when this was written). The thinnest are Pichu 1, Zelda 15 and Kirby 15, then Roy 18 and Mewtwo 24; more of
+those would widen what is scored, but nothing is unscorable for want of a record now, and the aerial grapples the ask
+named are met and labelled (7a, "The blanks labelled, and the mash-out called DKCMO — built": 33 hookshots).)*
 
 ## 5. Settled: the electric freeze stays
 
@@ -18543,7 +18555,7 @@ worker in Node on every fixture in `slp/` and compares its report with `computeD
 runs it: every per-player figure, kill and punish agrees. Rendered in the desktop app's browser pane on the fixtures.
 The worker bundle is 4.1 MB, about 330 kB gzipped as built (326 KiB, the audit), most of it the frame data the resolver
 reads (3.25 MB of inlined JSON in the readers' scratch build, `.cache/debug/web/understand.md`). Not deployed: the
-repository has no remote, and where it is hosted is the owner's call.
+repository has no remote, and where it is hosted is the owner's call. *(Decided 22 Nov 2026, the owner's answer: kept local until the repository is published, then served from GitHub Pages on it.)*
 
 The page's readers found three places where the doubles stats said something other than what they meant
 (`.cache/debug/web/understand.md`), and the owner settled each: punishes opened by a grab counted for nobody; the
@@ -18805,7 +18817,7 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   (the stats-table reader, `.cache/debug/web/understand.md`). Times are the in-game clock, which runs from frame 0 where
   Slippi Launcher counts from frame -123, 2.05 s apart (the kills reader, there). Both as the owner chose: upstream's
   meaning, and the game's clock.
-- *Not deployed*: the repository has no remote, and where the page is hosted is the owner's call. A replay's names and
+- *Not deployed*: the repository has no remote, and where the page is hosted is the owner's call. *(Decided 22 Nov 2026, the owner's answer: kept local until the repository is published, then served from GitHub Pages on it.)* A replay's names and
   connect codes stay in the browser that opened the file.
 
 **The KO move's last cases, read — not built** (8 Nov 2026). A census at 281b05c (`.cache/debug/ko-census/census.mjs`,
