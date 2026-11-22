@@ -20,7 +20,7 @@ function MoveChips({ punish, players }: { punish: Punish; players: Map<number, P
             key={i}
             className={`chip${player ? "" : " unknown"}`}
             style={player ? { borderColor: colourOf(player) } : undefined}
-            title={`${m.moveFull}${m.hits > 1 ? ` ×${m.hits}` : ""}: ${m.damage.toFixed(1)}%${player ? ` by ${player.characterShort} (${player.name})` : ", attacker not found"}`}
+            title={`${m.moveFull}${m.hits > 1 ? ` ×${m.hits}` : ""}: ${m.damage.toFixed(1)}%${player ? ` by ${player.characterShort} (${player.name})` : ", attacker not found"}${m.moveTip ? `\n${m.moveTip}` : ""}`}
           >
             {m.move}
             {m.hits > 1 && <span className="hits">×{m.hits}</span>}

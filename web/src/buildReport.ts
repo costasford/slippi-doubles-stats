@@ -209,9 +209,25 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
   });
 
   // src/'s label for a hit that names no move (landingLabelOf: a KO's moveLabel, and since 19 Nov 2026 a punish
-  // entry's): an item by its kind, a release from a grab, a powershield's reflection.
+  // entry's): an item by its kind, a release from a grab, a powershield's reflection; and since 22 Nov 2026, at the
+  // owner's word, a Donkey Kong's carry's mash-out as "DKCMO" with a tooltip ("lets called it DKCMO and have a tooltip
+  // when it hovers"), a Luigi's taunt and a Ness's lingering slot, the yo-yo glitch (an aerial grapple or hookshot comes
+  // as its article, an item: itemNames.ts).
+  const LABEL_NAMES: Record<string, string> = {
+    powershield: "Powershield",
+    "grab-release": "Grab release",
+    "dk-carry-mash-out": "DKCMO",
+    taunt: "Taunt",
+    "yoyo-glitch": "Yo-yo glitch",
+  };
+  const LABEL_TIPS: Record<string, string> = {
+    "dk-carry-mash-out":
+      "DK carry mash-out: the fighter on Donkey Kong's shoulders mashed free of his Kong Karry, and the game credits the 10% they take breaking out to him.",
+    "yoyo-glitch": "The yo-yo glitch: a hitbox Ness's yo-yo left live, carrying an earlier move's damage into a move that has none.",
+  };
   const labelName = (label: Kill["moveLabel"] | undefined): string | null =>
-    !label ? null : label.kind === "item" ? itemName(label.itemType) : label.kind === "powershield" ? "Powershield" : label.kind === "grab-release" ? "Grab release" : null;
+    !label ? null : label.kind === "item" ? itemName(label.itemType) : (LABEL_NAMES[label.kind] ?? null);
+  const labelTip = (label: Kill["moveLabel"] | undefined): string | null => (label ? (LABEL_TIPS[label.kind] ?? null) : null);
   const punishKey = (victim: number, startFrame: number) => `${victim}:${startFrame}`;
   const punishes: Punish[] = stats.conversions
     .map((c): Punish => {
@@ -225,6 +241,7 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
         moveLabel: m.moveLabel ?? null,
         move: labelName(m.moveLabel) ?? moveName(m.moveId, true),
         moveFull: labelName(m.moveLabel) ?? moveName(m.moveId, false),
+        moveTip: labelName(m.moveLabel) ? labelTip(m.moveLabel) : null,
         hits: m.hitCount,
         damage: m.damage,
       }));
@@ -273,6 +290,7 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
     if (!last || !raw || raw.moveId === k.moveId) continue;
     last.move = k.moveId != null ? moveName(k.moveId, true) : (labelName(k.moveLabel) ?? last.move);
     last.moveFull = k.moveId != null ? moveName(k.moveId, false) : (labelName(k.moveLabel) ?? last.moveFull);
+    last.moveTip = k.moveId != null ? null : labelName(k.moveLabel) ? labelTip(k.moveLabel) : last.moveTip;
   }
 
   const kills: Kill[] = stats.knockouts.map((k) => ({
@@ -285,6 +303,7 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
     moveId: k.moveId ?? null,
     move: k.moveId != null ? moveName(k.moveId, false) : labelName(k.moveLabel),
     moveLabel: k.moveLabel ?? null,
+    moveTip: k.moveId == null && labelName(k.moveLabel) ? labelTip(k.moveLabel) : null,
     moveNote: k.killerIndex == null || k.moveId != null || k.moveLabel ? null : k.killMoveFrame == null ? "no-hit" : "unnamed",
     direction: k.direction ?? null,
     percent: k.percent ?? null,

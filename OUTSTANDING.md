@@ -7,16 +7,19 @@
 >
 > *The repository owner's to decide.* (1) How a Donkey Kong's carry's mash-out reads: built as "Grab release" -- 16
 > scored punish entries, a 17th unscored (sidecar walk 816 f10383), and one KO (sidecar walk 4280, hit f3383) -- or
-> worded apart (7a, "What hit, where the game names no move — built", "The owner's, put in the build's report"). (2)
+> worded apart (7a, "What hit, where the game names no move — built", "The owner's, put in the build's report").
+> *(Decided 22 Nov 2026, "lets called it DKCMO and have a tooltip when it hovers", and built: 7a, "The blanks labelled, and the mash-out called DKCMO — built".)* (2)
 > Whether a release in mid-pummel says "Grab release": as built it keeps the pummel's name, the record's; its skeptic
-> counted 14 in 141 games against 30 releases from a hold (the same section). (3) A label for the 114 punish entries
+> counted 14 in 141 games against 30 releases from a hold (the same section). *(Decided 22 Nov 2026, "lets keep
+> pummel": nothing built.)* (3) A label for the 114 punish entries
 > that still name nothing: of the 109 scored, 59 a carrier first in 357 dealing 4 (a Samus's aerial grapple, inferred),
 > 33 in 360 dealing 5 or 6 (a Link's or Young Link's aerial hookshot, inferred), 4 in 264 (a Luigi's taunt), 13 others;
 > the states read off the decomp before any label (the same section, "What still says nothing"). *(Read since, 22 Nov
 > 2026, a table for the owner: Samus's and the Links' aerial grapples, 92 entries and 5 KOs; Luigi's taunt, 4; Ness in
 > five states with no move, 10 entries and 1 KO, what hits not understood; *(his lingering slot 0 since, 7a, "Ness's 25
 > in an ordinary state is his lingering slot 0 — read")* and four items let go; 7a, "Five reads of the open list ... —
-> read and counted, nothing built", its item 3.)* Older and still open: where the page is hosted (7a, "The page, and the
+> read and counted, nothing built", its item 3.)* *(Decided 22 Nov 2026, "lets label the blanks", and built, with the eight they left: 7a, "The blanks labelled, and the mash-out called DKCMO — built".)* Older and
+> still open: where the page is hosted (7a, "The page, and the
 > stats definitions it settled"); a truth for the 134 hits past a sidecar's first difference, 114 broken and 20
 > flinchless, which would need those 27 games regenerated again (section 3, "Every hit scored"); `MOVE_DAMAGE_CEILING`,
 > at 1.15, "still the user's choice", not re-measured since 9 Oct 2026 (2e, "Two hits on one frame, settled by the
@@ -838,6 +841,14 @@
 > smash's figure) into a dash, a jump, a roll, an air dodge or a ledge climb, its damage exact on all ten; answered
 > right by `lastHitBy` today and, blinded, by the freeze, the signature and the lingering-slot rule. A fourth name for
 > the owner's label question. Nothing built.*
+>
+> *And the owner's answers since (22 Nov 2026; 7a, "The blanks labelled, and the mash-out called DKCMO — built"): the blanks labelled -- the aerial grapples and hookshots as
+> their articles, a Luigi's taunt, a Ness's lingering slot as "Yo-yo glitch", and the eight they left, read by the
+> build's review (three bombs and a Mr. Saturn let go from the hand, four catchers caught as their catch connected) --
+> so that every punish entry naming no move carries a label, 4,759 of 4,759; the mash-out "DKCMO" with a tooltip; the
+> mid-pummel release left the pummel's. Labels only: no move id changed, no entry split, wrong against the record 182
+> before and after. And CLAUDE.md's "Measuring" figures corrected at the owner's word to the coverage session's draft
+> (9c40344).*
 
 > **Superseded (21 Nov 2026, the record pass).** From here to "Where it stands" the figures are October's -- labelled
 > 197,307 / 81, the three populations' 207,946 / 82 -- stepped forward "at HEAD" to 197,522 / 2 and left there; each
@@ -26400,7 +26411,8 @@ attacker's field, a turn or a booking happened to say.
     turn the step answers only where another fighter hurt on the frame names the attacker; with no turn it stands
     aside where his record shows a real move's call or another item of his made in the standing field's move lies
     beside the victim. A release in a move keeps that move, as the record does.
-  - *A Kong Karry breakout's cargo-side 10: no move, "Grab release"* (`cargoBreakoutRelease`,
+  - *A Kong Karry breakout's cargo-side 10: no move, ~~"Grab release"~~ "DKCMO" since 22 Nov 2026, at the owner's word,
+    `{ kind: "dk-carry-mash-out" }` with a tooltip (7a, "The blanks labelled, and the mash-out called DKCMO — built")* (`cargoBreakoutRelease`,
     `SDS_NO_LANDING_CARGO_BREAKOUT=1`; 16 rows). The breakout deals both fighters a 10 (`ftCo_Shouldered_Anim`, then
     `ftCo_8009C744`): the Donkey Kong's is nobody's (2d, "A Donkey Kong's 10 as his cargo mashes free"), the carried
     fighter's is credited to him with no push and no write. Read by the mark alone; a raw-posts copy of the same
@@ -26495,11 +26507,13 @@ attacker's field, a turn or a booking happened to say.
   thrown-items skeptic's two frames (the second set's 135 f7047, 155 f1698), 4 in 264, a Luigi's taunt, and 13 others
   (25, 20, 233, 255, 113, 115, 236, 244). They read no move, rightly, and show the game's name for move 1. A label
   for them -- "Grapple Beam", "Hookshot", "Taunt" -- is the owner's to ask for; the states would be read off the
-  decomp first.
+  decomp first. *(Asked for and built 22 Nov 2026, the states read first ("Five reads ...", its item 3), the 13 others
+  read too -- Ness's 10 his lingering slot, the 3 items let go: 7a, "The blanks labelled, and the mash-out called DKCMO — built".)*
 - *The owner's, put in the build's report*: whether a mash-out of a Donkey Kong's carry should read "Grab release" or
   be worded apart (16 entries and one KO); and whether a release in mid-pummel, which the game books under the
   pummel and the record names so, should say "Grab release" (the skeptic counted 14 in 141 games against 30 releases
-  from a hold).
+  from a hold). *(Answered 22 Nov 2026: the mash-out "DKCMO" with a tooltip; the pummel's name kept, "lets keep pummel":
+  7a, "The blanks labelled, and the mash-out called DKCMO — built".)*
 - *Not measured*: the page's cost. The label is asked only where the reading names no move, and the new steps test
   the posts before they ask the table, but nothing was timed: the machine was loaded by the coverage session's arms
   throughout, and the page is timed in ABBA order on a quiet machine or not at all (CLAUDE.md, "Timing the page").
@@ -28267,7 +28281,11 @@ session's order of 22 Nov 2026, five items from "Open, and whose", "All reads or
     f1893 and 1742 f6521).
   - *Young Link, 360, the same* (`PlyClink5K_Share_ACTION_AirCatch`): 4 entries in 4 games, each 5; his hookshot's
     article (item 63); a 5, slash, frames 10-17. KOs: 1 (sidecar walk 1361 f1842).
-  - *Luigi, 264, `ftCo_MS_AppealSR`* (his taunt, subaction 239): 4 entries, all in sidecar walk 3161, 0.5, 1, 1 and 6.5;
+  - *Luigi, 264, `ftCo_MS_AppealSR`* (his taunt, subaction 239): 4 entries, all in sidecar walk 3161, 0.5, 1, 1 and 6.5
+    *(the 1s a free victim's at f7632 and the holding Jigglypuff's at f8268, knocked from 217 into 87; the 0.5 at f7207
+    a held victim's half, she in 228 held by that Jigglypuff in 217; the 6.5 at f8268 on a victim in 227 held the same
+    way, freezing 3, so not one hit -- the taunt's half and something more, not read, perhaps the holder's transfer;
+    read off the posts with the record grafted by the label build's review, 22 Nov 2026)*;
     his own post at counter 45, the taunt's one hitbox, a 1 at frame 45. KOs: none.
   - *Ness, 20, 25, 233, 236, 255* (`Dash`, `JumpF`, `EscapeF`, `EscapeAir`, `CliffClimbQuick`): 10 entries in 5 games
     (sidecar walks 1320, 1323, 1324, 1325, 4337), a 25 on six, 18.8 on two, 11.16 and 4.86; his own post's instance of
@@ -28325,7 +28343,72 @@ blanks (above, "Five reads of the open list ...", its item 3), read in `.cache/d
 - *What it means for the labels*: the row was the one the five reads left not understood; it is the yo-yo glitch this
   project models, so the owner's third question has a fourth name beside the grapple, the hookshot and the taunt -- what
   a hit by the lingering slot should be called, the record naming no move (his field turning to 1, the state's move id
-  1). 10 entries, 1 KO (sidecar walk 1324 f6299).
+  1). 10 entries, 1 KO (sidecar walk 1324 f6299). *(Named "Yo-yo glitch", `{ kind: "yoyo-glitch" }`, and built 22 Nov
+  2026, at the owner's word: 7a, "The blanks labelled, and the mash-out called DKCMO — built".)*
+
+**The blanks labelled, and the mash-out called DKCMO — built** (22 Nov 2026, the merge session; the owner's answers
+of the same day to the three label questions in "Open, and whose": "lets label the blanks", "lets called it DKCMO and
+have a tooltip when it hovers", "lets keep pummel"). Built in `src/doublesKnockouts.mjs` (`landingLabelOf`, its new last
+step `blankLabelOf`) and the page; the resolver exports three readers for it, read by no rule there
+(`lingeringSlotOf`, `bombContactFigures`, `thrownCommonFigures`). Every step below is a label only, asked where every
+older reading named nothing, on a landing that already names no move: no entry's or KO's move id can change.
+- *The mash-out*: a Kong Karry breakout's cargo-side 10 reads `{ kind: "dk-carry-mash-out" }` where it read
+  `{ kind: "grab-release" }` (`SDS_NO_DKCMO_LABEL=1` gives the grab release back); the page shows "DKCMO" with a hover
+  tooltip, "DK carry mash-out: the fighter on Donkey Kong's shoulders mashed free of his Kong Karry, and the game credits
+  the 10% they take breaking out to him." (`web/src/buildReport.ts`, `LABEL_NAMES`, `LABEL_TIPS`; `moveTip` on `Kill` and
+  `PunishMove`; the `.tip` class). The yo-yo glitch carries a tooltip too, the merge session's addition, the name not
+  saying what it is.
+- *A release in mid-pummel*: keeps the pummel's name, the record's; nothing built.
+- *The four the coverage session read* (above, "Five reads ...", its item 3, and "Ness's 25 ... — read"): an aerial
+  grapple or hookshot -- a Samus in 357, a Link or Young Link in 360, on the hit's frame or the one before, an article of
+  his of the state's kind listed (96, 62, 63) -- labelled as that article, `{ kind: "item", itemType }`, the page's
+  "Grapple Beam" (already named for the grapple beams the table books) and "Hookshot" (62 and 63 named since); a Luigi in
+  264, `{ kind: "taunt" }`, "Taunt"; a Ness whose lingering slot 0 is live with its staled figure within 0.011 of the
+  damage, `{ kind: "yoyo-glitch" }`, "Yo-yo glitch" (the name `src/lingeringHitbox.mjs`'s header gives the mechanism,
+  read off the source alone, 2e). `SDS_NO_BLANK_LABELS=1` turns these and the three below off.
+- *The eight they left, read by the build's review* (workflow blank-labels-review, a reader and a skeptic;
+  `.cache/debug/labels2/review/result.json`, scratch `blanks8/`, `skeptic8/`): every one a hit of the entry's own
+  attacker. Three bombs let go from the hand in no move (sidecar walks 1634 f3130 and 1740 f2470, a Link's dropped and
+  thrown; the second set's 239 f4749, a Link's bomb knocked from a Sheik's hand), each refused by `thrownItemLanding`'s
+  25 and the table's pick by a little -- all three victims Marths mid-attack, their hurtboxes carried forward or up,
+  inferred, not posed -- their figures the bomb's contact exactly; a Mr. Saturn a Peach threw point-blank (sidecar walk
+  3599 f7791), which `thrownItemLanding`'s S2 never asks (it reads the table's `releaseOn`, which keeps no release for
+  the kind); and four catchers caught as their catch connected (native 2189 f5999 and sidecar 4815 f5506, a Fox's 2;
+  sidecar 442 f353 and 3372 f4495, a Jigglypuff's 6), read off the decomp at 2f8eab8 by both -- the capture entry
+  fn_800DA8E4 runs ftCo_ReleaseItemAndVictim before its motion change, which through ftCo_800DD168 calls ftCo_800DCFD4 on
+  the held fighter where the holder's x221B_b5 is set: his slot-1 damage, no freeze, credited to him, knockback into a
+  damage state; that his own catch resolved first inside the frame is inferred (4 of 4 holders in a lower slot than their
+  catcher), not traced; unscored because the record's instance is his CatchPull, made inside the frame and on no post.
+  Built as three label-only arms, each with the skeptic's corrections: the bomb's contact figure unfloored and above 1,
+  its release his in move 1, within a bound of 40 (measured by the skeptic ungated over 11 Link games: 34 figure fits,
+  every one the owner's in move 1 and credited to him by the record); the Saturn's or Beam Sword's thrown figure
+  (`thrownCommonFigures`, as `resolveViaTurnip` reads it), its release by `handReleaseOf`; the caught catcher only into
+  223 or 226, unhurt, his field turned to no move, the victim in a damage state and unfrozen, her damage his hold figure
+  exactly -- asked only as a label, so `grabReleaseSlot`, which `landingMoveOf` reads, is untouched. The Saturn arm and
+  the catcher arm are measured on their own rows only; the other callers of ftCo_ReleaseItemAndVictim are not read.
+  Not built: the skeptic's proposed 2d note that the same path explains a Donkey Kong's two cargo let go "as he was
+  grabbed" -- the two frames were not re-read against it; a hypothesis only.
+- *The net*, two trees on the same cached frames (`.cache/debug/labels/census2.mjs`, `net.mjs`): the base (main 9c40344)
+  against the first four and DKCMO over every doubles game with a record, 5,620 (1,171 native, 295 the second set's, 4,154
+  sidecars; `.cache/debug/labels2/net/`, `net-out.txt`), then that tree against the final one on the eight blanks'
+  eight games (`net8/`; no other no-move entry was unlabelled, so no other could change). Of 806,344 punish entries
+  (798,543 scored): 92 aerial grapples and hookshots labelled (59 item 96, 29 item 62, 4 item 63), 4 taunts, 10 yo-yo
+  glitches, 17 mash-outs from "Grab release" to DKCMO (16 scored, the 17th unscored), and then the eight, 3 items scored
+  (two bombs, 58, and the Saturn, 7) and 5 unscored (4 grab releases and the second set's bomb); the combos the same of
+  806,354. No move id changed, no entry split off a labelled one, wrong against the record 182 before and after. KOs, of
+  68,720: 7 changed, 6 that named nothing now labelled (2 grapple beams, 3 hookshots, 1 yo-yo glitch; the six of
+  `.cache/debug/blanks/kos.txt`) and the one breakout KO (sidecar walk 4280) from "Grab release" to DKCMO. Every punish
+  entry naming no move now carries a label, 4,759 of 4,759.
+- *Gates*: `npm test` 12/12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its check
+  on the fixtures and twelve labelled games (`.cache/debug/labels/check-replays.txt` and
+  `.cache/debug/labels2/check-replays-new.txt`), the check comparing each tooltip since (`web/scripts/check-build.mjs`,
+  `TIPPED`, kept by hand from `LABEL_TIPS`; the fixtures hold no labelled hit, so it bites only under
+  `SDS_CHECK_REPLAYS`).
+- *Reviewed* (the same workflow, five lenses, two skeptics a finding): the lone code finding -- the taunt and grapple
+  tests read no counter or window -- refuted by both (no false label met; the label is asked only for the credited
+  attacker), recorded here and not built; the rest taken -- comments and docs marked, the tooltip check, the tooltip's
+  underline the page's own (`.stats-table tbody th[title]`'s). Not timed: the page's cost of the new step, asked only on
+  a no-move landing that nothing else labelled, the 4,759 of some 806,000 entries and fewer since.
 
 ## 8. What the sources say that this project does not yet use
 

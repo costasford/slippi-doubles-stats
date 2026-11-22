@@ -36,7 +36,7 @@
 // before they died, and the KO goes to whoever really landed it.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations, characters } from "@slippi/slippi-js";
-import { resolveAttacker, bookedMove, bookingsOn, landedItems, landingLaunchCandidates, spawnRecordOf } from "./resolveAttacker.mjs";
+import { resolveAttacker, bookedMove, bookingsOn, landedItems, landingLaunchCandidates, spawnRecordOf, lingeringSlotOf, bombContactFigures, thrownCommonFigures } from "./resolveAttacker.mjs";
 import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 import { moveIdOf, releaseOn } from "./staleMoves.mjs";
 import { selectIdOnFrame, flagByte } from "./replayFlags.mjs";
@@ -129,7 +129,8 @@ const NO_MOVE = 1; // FtMoveId_Default -- "Miscellaneous" upstream, not an attac
  *   direction: "up" | "down" | "left" | "right" | undefined,
  *   percent: number | undefined, moveId: number | null,
  *   killMoveFrame: number | null,
- *   moveLabel: { kind: "item", itemType: number } | { kind: "grab-release" } | { kind: "powershield", itemType: number } | null }[]}
+ *   moveLabel: { kind: "item", itemType: number } | { kind: "grab-release" } | { kind: "powershield", itemType: number }
+ *     | { kind: "dk-carry-mash-out" } | { kind: "taunt" } | { kind: "yoyo-glitch" } | null }[]}
  *
  * killMoveFrame is the last damaging hit before the death whether or not a move
  * could be named from it, so the two nulls stay distinguishable: no frame means
@@ -146,7 +147,8 @@ const NO_MOVE = 1; // FtMoveId_Default -- "Miscellaneous" upstream, not an attac
  * moveLabel, in doubles, says what the killing hit was where it names no move (a
  * null moveId with a frame): an item of the killer's, by its kind (the decomp's
  * It_Kind number, the replay's item type), a grab release, or since 19 Nov 2026 a
- * powershield's reflection (landingLabelOf, killLabelOf as it was).
+ * powershield's reflection (landingLabelOf, killLabelOf as it was)
+ * *(and since 22 Nov 2026, at the owner's word, a Kong Karry breakout's cargo-side 10 as { kind: "dk-carry-mash-out" }, a Luigi's taunt and a Ness's lingering slot as { kind: "taunt" } and { kind: "yoyo-glitch" }, an aerial grapple or hookshot as its article: blankLabelOf)*.
  */
 export function computeKnockouts(frames, frameKeys, settings) {
   const playerIndices = settings.players.map((p) => p.playerIndex);
@@ -716,6 +718,9 @@ const CATCH_HOLD_STATES = new Set([212, 213, 214, 215, 216, 217]);
 // release, as the reader proposed: the fighter was held and came loose, and the owner's word is "the grab for a
 // release"; whether a mash-out should be worded apart from a hold's release is the owner's to say, and is put to him
 // in the build's report (read-dk-cargo.md, its first open question; refute-dk-cargo.md, its seventh correction).
+// *(Worded apart since, at the owner's word of 22 Nov 2026 -- "lets called it DKCMO and have a tooltip when it hovers":
+// { kind: "dk-carry-mash-out" }, which the page shows as "DKCMO" with the tooltip; landingLabelOf, below;
+// SDS_NO_DKCMO_LABEL=1 gives the grab release back.)*
 const cargoBreakoutLabel = () => process.env.SDS_NO_LANDING_CARGO_BREAKOUT !== "1";
 export function cargoBreakoutRelease(frames, k, victimIndex, attackerIndex) {
   if (!frames[k]?.players?.[attackerIndex]?.post?.cargoBreakout) return false;
@@ -1123,15 +1128,19 @@ function repeatShows(frames, k, attackerIndex) {
  * What a landing of `attackerIndex`'s on `victimIndex` on frame k was where it names no move (the game's move id 1), in
  * doubles: the KO's label since 8 Nov 2026 (killLabelOf, as it was called), and since 19 Nov 2026 a punish's and a
  * combo's entry's too (entryLabelOf), one reading for both so that a killing hit's entry and its KO say the same. In
- * order: a Kong Karry breakout's cargo-side 10 and a release from a hold, { kind: "grab-release" }; a powershield's
+ * order: a Kong Karry breakout's cargo-side 10 *(since 22 Nov 2026, the owner's word, { kind: "dk-carry-mash-out" };
+ * SDS_NO_DKCMO_LABEL=1 gives the grab release back)* and a release from a hold, { kind: "grab-release" }; a powershield's
  * reflection, { kind: "powershield", itemType }; an item, { kind: "item", itemType } -- one let go from the hand in no
  * move (thrownItemLanding), else the first the table booked; else, where the pairing was asked and refused, a holder
  * hit on the frame with the victim his or within his catch's reach, { kind: "grab-release" } again; null where none
- * reads. The release is read first: the
+ * reads *(since 22 Nov 2026 only after blankLabelOf, below, the last step: an aerial grapple's or hookshot's article
+ * and a bomb, a Mr. Saturn or a Beam Sword let go from the hand, { kind: "item", itemType }; a Luigi's taunt,
+ * { kind: "taunt" }; a Ness's lingering slot, { kind: "yoyo-glitch" }; a catcher caught as his catch connects,
+ * { kind: "grab-release" }; SDS_NO_BLANK_LABELS=1)*. The release is read first: the
  * stale table's pick books an item of the holder's beside the victim whatever its state (the review of 8 Nov 2026).
  */
 export function landingLabelOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
-  if (cargoBreakoutLabel() && cargoBreakoutRelease(frames, k, victimIndex, attackerIndex)) return { kind: "grab-release" };
+  if (cargoBreakoutLabel() && cargoBreakoutRelease(frames, k, victimIndex, attackerIndex)) return { kind: process.env.SDS_NO_DKCMO_LABEL === "1" ? "grab-release" : "dk-carry-mash-out" };
   const freezeRead = frames[k]?.players?.[victimIndex]?.post?.hitlagRemaining != null;
   if (grabReleaseLabel() && freezeRead) {
     if (grabReleaseSlot(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex)) return { kind: "grab-release" };
@@ -1174,8 +1183,155 @@ export function landingLabelOf(frames, k, victimIndex, attackerIndex, playerIndi
       if (captured || near) return { kind: "grab-release" };
     }
   }
+  // Last of all, the hits the label build left naming nothing (22 Nov 2026; blankLabelOf, below), asked only where
+  // every reading above named none, so that no label above changes.
+  return blankLabelOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The blanks: what hit, where the label build named nothing (22 Nov 2026, the owner's word -- "lets label the blanks" --
+// to the merge session's proposal of the same day: "Grapple Beam" for a Samus's aerial grapple, "Hookshot" for a Link's
+// or Young Link's, "Taunt" for a Luigi's, and a name such as "Yo-yo glitch" for a Ness's lingering slot).
+//
+// The 114 punish entries the label build left naming no move and carrying no label were read by the coverage session
+// (OUTSTANDING.md 7a, "Five reads of the open list ...", its item 3, and "Ness's 25 in an ordinary state is his
+// lingering slot 0 — read"; .cache/debug/blanks/): every state below has attack id 1 in the motion-state tables
+// (src/data/move-ids.json), so its landing pushes nothing, the field turns to 1 and the record names no move; the
+// grapple beam and the hookshots carry their maker's attack id and instance as they are made (read off the tables and
+// the record, not traced in the decomp's code for each). Of the 109 scored: 59 a Samus first in 357 dealing 4 (one 2),
+// 29 a Link and 4 a Young Link first in 360 dealing 6 and 5, 4 a Luigi in 264, 10 a Ness's lingering slot -- and 3 an
+// item let go -- and 5 unscored. Posts, items and the stale table only: no record is read. SDS_NO_BLANK_LABELS=1 turns
+// all of them off. *(And the eight left by the first four -- the three items let go and the five unscored -- read the
+// same day by the build's review, a reader and a skeptic (.cache/debug/labels2/review/result.json, its "reading" and
+// "refute"; scratch blanks8/ and skeptic8/): each a hit of the entry's own attacker with a nameable label, three more
+// label-only arms built for them, below.)*
+//
+// The aerial grapples (ftSs_MS_AirCatch, 357; ftLk_MS_AirCatch, 360, which Young Link's shares; ftSamus/forward.h and
+// ftLink/forward.h, doldecomp/melee 2f8eab8): the hitbox is the fighter's own script's (subaction 311: a 4, electric,
+// frames 9-27; subaction 312: Link's 6 and Young Link's 5, slash, frames 10-17; src/data/framedata-disc.json), its
+// instance carried by the article the state makes -- the grapple beam (It_Kind_Samus_GBeam, 96) or the hookshot
+// (It_Kind_Link_HShot, 62; It_Kind_CLink_HShot, 63; it/forward.h at 2f8eab8) -- which the stale table does not book here
+// (a hookshot is a prop to it, HOOKSHOT_ITEM_TYPES). Labelled as that article, { kind: "item", itemType }, so that the
+// page names it as it names a grapple beam the table did book ("Grapple Beam", web/src/lib/itemNames.ts) and the two
+// read as one entry (sameMoveLabel). Asked: the attacker's post (none of the three has a Nana) in the state on the hit's
+// frame or the one before -- the frame before for an attacker hurt as his grapple lands -- the character on that frame
+// the state's own, and an article of that kind of his listed on either frame. The read: 92 of the 114 (59 + 29 + 4),
+// the carrier that article on all 92 (item 96 in state 1 on 58 and in state 2 on one; 62 and 63 in state 1).
+const AERIAL_GRAPPLES = { Samus: { state: 357, items: [96] }, Link: { state: 360, items: [62] }, "Young Link": { state: 360, items: [63] } };
+// Luigi's taunt (264, AppealSR; its hitbox a 1 on frame 45, subaction 239, src/framedata.mjs's APPEAL_SUBACTIONS, which
+// has why 265 is not met): { kind: "taunt" }. The read: 4, all in sidecar walk 3161 (0.5, 1, 1 and 6.5), his own post
+// at counter 45 on each *(the 1s a free victim's at f7632 and, at f8268, the holding Jigglypuff's, knocked from 217 into
+// 87; the 0.5 at f7207 a held victim's half, she in 228 held by that Jigglypuff in 217; the 6.5 at f8268 on a victim in
+// 227 held the same way, freezing 3, so not one hit -- the taunt's half and something more, not read, perhaps the
+// holder's transfer as she is knocked loose; read off the posts with the record grafted by the build's review)*.
+// Asked: a Luigi in 264 on the hit's frame or the one before.
+const TAUNT_HITBOXES = { Luigi: 264 };
+// A Ness's lingering slot 0 -- the yo-yo glitch this project models, as src/lingeringHitbox.mjs's header names it (read
+// off the source alone, no account of the glitch checked against it: OUTSTANDING.md 2e; CLAUDE.md, "a fighter's
+// four hitbox slots run frame by frame ..."): his yo-yo's rehit timer reviving slot 0 after his release's own clear, the
+// figure last written into it carried into a state with no move: { kind: "yoyo-glitch" }. The read: 10 entries in 5
+// games, the slot live on every hit frame and its figure, staled as the table stood when it was made, the entry's damage
+// exactly (PK Thunder 2's body's 25 on six, its 20 staled to 18.8 on two, a down aerial's 12 to 11.16, a charged up
+// smash's 6 to 4.86; .cache/debug/blanks/linger.txt). Asked as resolveViaLingeringSlot asks the figure: the slot live
+// on the hit's frame (the resolver's lingeringSlotOf) and the victim's damage on the frame its figure within the
+// resolver's exact tolerance, 0.011, so that a lingering slot beside another hit of his names nothing.
+const YOYO_GLITCH_FIGURE_TOLERANCE = 0.011;
+const blankLabels = () => process.env.SDS_NO_BLANK_LABELS !== "1";
+export function blankLabelOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) {
+  if (!blankLabels()) return null;
+  const picked = characterByIndex?.get?.(attackerIndex);
+  const posts = [frames[k]?.players?.[attackerIndex]?.post, frames[k - 1]?.players?.[attackerIndex]?.post].filter(Boolean);
+  for (const post of posts) {
+    const name = characterNameOn(post, picked);
+    const grapple = AERIAL_GRAPPLES[name];
+    if (grapple && post.actionStateId === grapple.state) {
+      for (const t of [k, k - 1]) {
+        const article = (frames[t]?.items ?? []).find((it) => it?.owner === attackerIndex && grapple.items.includes(it.typeId));
+        if (article) return { kind: "item", itemType: article.typeId };
+      }
+    }
+    if (TAUNT_HITBOXES[name] != null && post.actionStateId === TAUNT_HITBOXES[name]) return { kind: "taunt" };
+  }
+  const now = frames[k]?.players?.[attackerIndex]?.post;
+  const vNow = frames[k]?.players?.[victimIndex]?.post;
+  const vWas = frames[k - 1]?.players?.[victimIndex]?.post;
+  if (now && vNow && vWas && characterNameOn(now, picked) === "Ness") {
+    const slot = lingeringSlotOf(frames, k, attackerIndex, "Ness", playerIndices, characterByIndex);
+    if (slot?.damage != null && Math.abs(slot.damage - hitDamage(vNow, vWas)) <= YOYO_GLITCH_FIGURE_TOLERANCE) return { kind: "yoyo-glitch" };
+  }
+  if (!vNow || !vWas) return null;
+  const damage = hitDamage(vNow, vWas);
+  if (!(damage > 0)) return null;
+  // A Link's or Young Link's bomb let go from the hand in no move, its contact landing: the reader's rows sidecar walk
+  // 1634 f3130 (dropped in Pass, 2.184) and 1740 f2470 (thrown in an aerial item throw, 4.581), and the second set's 239
+  // f4749 (a Link's bomb knocked from a Sheik's hand, 1.464; the Sheik the entry's attacker). Neither thrownItemLanding
+  // nor the table's pick saw them: S2's 25 and the pick's 25 and its box sweep refused each by a little (the victims
+  // Marths in a forward smash or up tilt, their hurtboxes carried forward or up, inferred, not posed), and the table
+  // pushed his own move-1 landing. Asked: a bomb (58, 59) listed on the frame before in its thrown or dropped state,
+  // 2 or 3, whatever its owner's character; its latest release (the stale table's releaseOn on its spawn record) his,
+  // in no move, not ended; within BLANK_BOMB_REACH of the victim on the frame (on the frame before's listing where gone);
+  // its contact figure (the resolver's bombContactFigures, unfloored, above 1) within 0.011 of her damage. Measured by
+  // the skeptic, the predicate asked ungated on every damage frame of 11 Link games (sidecar 1634, 1740, 912, 4261,
+  // 4285; native 1759, 1981, 2267, 2793, 2823; the second set's 239; skeptic8/bombarm.mjs): 107 frames beside such a
+  // bomb, 34 figure fits, every one released by the owner in move 1 and credited to him by the record, the record's
+  // instance the bomb's on the 12 frames whose items carry one; the three rows' figures exact to float precision (one
+  // within 2e-6, a difference of two recorded percents).
+  for (const was of frames[k - 1]?.items ?? []) {
+    if ((was?.typeId !== 58 && was?.typeId !== 59) || was.spawnId == null || (was.state !== 2 && was.state !== 3)) continue;
+    const release = releaseOn(spawnRecordOf(frames, k + 1, was.spawnId, playerIndices, characterByIndex), k);
+    if (!release || release.holder !== attackerIndex || release.moveId !== NO_MOVE || (release.until != null && release.until <= k)) continue;
+    const at = listedItem(frames, k, was.spawnId) ?? was;
+    if (Math.hypot(at.positionX - vNow.positionX, at.positionY - vNow.positionY) > BLANK_BOMB_REACH) continue;
+    if (bombContactFigures(was).some((figure) => Math.abs(figure - damage) <= BLANK_FIGURE_TOLERANCE)) return { kind: "item", itemType: was.typeId };
+  }
+  // A Mr. Saturn or a Beam Sword let go from the hand in no move: the reader's row sidecar walk 3599 f7791, a Saturn a
+  // Peach threw point-blank from an aerial item throw down (115) into a Sheik, 10.718 (the very hit the resolver's
+  // THROWN_COMMON_ITEMS[7] note cites). S2 asks the table's releaseOn, which keeps no release for these two kinds, and
+  // the pick read the Saturn at its stale hand position on the frame before (28.3). Asked: a 7 or 12 listed on both
+  // frames, its release from the hand (handReleaseOf) his, in no move; within 25 of the victim on the frame; its thrown
+  // figure (the resolver's thrownCommonFigures, as resolveViaTurnip reads it) within 0.011 of her damage -- the figure
+  // test the skeptic asked for, a Saturn staying in its hitbox state for many frames after a throw. Measured on that one
+  // row only.
+  for (const was of frames[k - 1]?.items ?? []) {
+    if ((was?.typeId !== 7 && was?.typeId !== 12) || was.spawnId == null) continue;
+    const now = listedItem(frames, k, was.spawnId);
+    if (!now) continue;
+    const release = handReleaseOf(frames, was.spawnId, was.typeId, k, characterByIndex);
+    if (!release || release === "held" || release.holder !== attackerIndex || release.moveId !== NO_MOVE) continue;
+    if (Math.hypot(now.positionX - vNow.positionX, now.positionY - vNow.positionY) > ITEM_PICK_RADIUS) continue;
+    if (thrownCommonFigures(frames, k, was, now, characterByIndex).some((figure) => Math.abs(figure - damage) <= BLANK_FIGURE_TOLERANCE)) return { kind: "item", itemType: was.typeId };
+  }
+  // A catcher caught as his catch connects: { kind: "grab-release" }. The reader's four unscored rows -- native 2189
+  // f5999 and sidecar 4815 f5506 (a Fox, 2), sidecar 442 f353 and 3372 f4495 (a Jigglypuff, 6): his Catch or CatchDash
+  // (212, 214) connected on the victim and was cut inside the frame by another fighter's catch on him. Read off the
+  // decomp at 2f8eab8 by the reader and the skeptic: the capture entry fn_800DA8E4 runs ftCo_ReleaseItemAndVictim before
+  // its motion change, which through ftCo_800DD168 calls ftCo_800DCFD4 on the held fighter where the holder's x221B_b5
+  // is set -- the holder's slot-1 damage with no freeze, credited to him (ftColl_80078710), and knockback into a damage
+  // state. That his own catch resolved first inside the frame is inferred (all four holders in a lower slot than their
+  // catcher), not traced; unscored because the record's instance is his CatchPull, made inside the frame and on no
+  // post. grabReleaseSlot's arm C asks a holder hurt on the frame; this asks him caught instead, narrowed as the skeptic
+  // said, and only here, as a label, so that landingMoveOf's reading is untouched: on the frame before in 212 or 214,
+  // on the frame in CapturePulledHi or CapturePulledLw (223, 226: the states fn_800DA8E4 enters; 226 on all four) and
+  // unhurt, his field turned to no move; the victim not captured on the frame before, in a damage state on the frame and
+  // unfrozen (no freeze, or the old one counting down), her damage exactly his hold figure (getHoldTransfer). Measured
+  // on those four rows only; the other callers of ftCo_ReleaseItemAndVictim (the command grabs' captures, DamageSong,
+  // Bury, Barrel and more) not read.
+  if (!CAPTURE_STATE_RANGES.some((range) => inStates(vWas.actionStateId, range)) && isDamaged(vNow.actionStateId) && vNow.hitlagRemaining != null && (vNow.hitlagRemaining === 0 || (vWas.hitlagRemaining != null && vNow.hitlagRemaining === vWas.hitlagRemaining - 1))) {
+    for (const group of GROUPS) {
+      const was = frames[k - 1]?.[group]?.[attackerIndex]?.post;
+      const nowPost = frames[k]?.[group]?.[attackerIndex]?.post;
+      if (!was || !nowPost || (was.actionStateId !== 212 && was.actionStateId !== 214) || (nowPost.actionStateId !== 223 && nowPost.actionStateId !== 226)) continue;
+      if (hitDamage(nowPost, was) > 0 || nowPost.lastAttackLanded !== NO_MOVE || was.lastAttackLanded == null || was.lastAttackLanded === NO_MOVE) continue;
+      const name = group === "followers" ? "Nana" : characterNameOn(was, picked);
+      if ((getHoldTransfer(name, was.actionStateId)?.damages ?? []).some((figure) => Math.abs(figure - damage) <= EXACT_FIGURE)) return { kind: "grab-release" };
+    }
+  }
   return null;
 }
+// The bomb arm's reach: a bound, not a measurement, above the three rows' 25.6-27.4 and the skeptic's 34 fits' 1.2-27.3.
+const BLANK_BOMB_REACH = 40;
+// The resolver's exact tolerance (EXACT_DAMAGE_TOLERANCE), as the yo-yo arm's.
+const BLANK_FIGURE_TOLERANCE = 0.011;
 
 // The move of the killing hit, landed by the killer on the victim on frame k.
 //
@@ -1671,7 +1827,7 @@ export function sameMoveLabel(a, b) {
 }
 // The label of a punish's or a combo's move entry that names no move (19 Nov 2026, the owner's word; landingLabelOf,
 // above): what hit, as a KO's label says it -- a grab release, a powershield's reflection, an item by its kind -- or
-// null. Asked only in doubles, only where the entry's move is none, and not under SDS_NO_PUNISH_MOVE_BOOKED=1, where the
+// null *(and since 22 Nov 2026, at the owner's word, a Kong Karry breakout's cargo-side 10 as { kind: "dk-carry-mash-out" }, a Luigi's taunt and a Ness's lingering slot as { kind: "taunt" } and { kind: "yoyo-glitch" }, an aerial grapple or hookshot as its article: blankLabelOf)*. Asked only in doubles, only where the entry's move is none, and not under SDS_NO_PUNISH_MOVE_BOOKED=1, where the
 // entry reads the raw field. SDS_NO_PUNISH_LABELS=1 turns it off.
 export function entryLabelOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, moveId) {
   if (playerIndices.length <= 2 || process.env.SDS_NO_PUNISH_MOVE_BOOKED === "1" || process.env.SDS_NO_PUNISH_LABELS === "1") return null;

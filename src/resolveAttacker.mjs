@@ -8287,6 +8287,44 @@ export function landedItems(frames, frameNumber, victimIndex, attackerIndex, pla
 export function spawnRecordOf(frames, frameNumber, spawnId, playerIndices, characterByIndex) {
   return staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, spawnId);
 }
+/**
+ * A fighter's lingering slot 0 on a frame (src/lingeringHitbox.mjs, lingeringSlotOn), its figure staled as the stale
+ * table stood when it was made, exactly as resolveViaLingeringSlot asks it: for src/doublesKnockouts.mjs's yo-yo label
+ * (22 Nov 2026), read by no rule here.
+ */
+export function lingeringSlotOf(frames, frameNumber, playerIndex, characterName, playerIndices, characterByIndex) {
+  if (!frames || characterName == null) return null;
+  return lingeringSlotOn(frames, frameNumber, playerIndex, characterName, { factorAt: (t, move) => staleMoves.factorAt(frames, t, frameNumber, playerIndices, characterByIndex, playerIndex, move) });
+}
+/**
+ * For the blank labels too (22 Nov 2026), read by no rule here: what a Link's or Young Link's bomb thrown or dropped (its
+ * state 2 or 3, as listed on the frame before) deals on contact -- bombDamages' two thrown figures, its speed one fall
+ * step on or as listed, without bombDamages' floor of 1, which makes a just-dropped bomb read exactly 1 and so collide
+ * with any other 1 (the skeptic of the eight blanks, its correction (2)); the bare contact and the explosion left out.
+ * [] for any other item or state.
+ */
+export function bombContactFigures(item) {
+  if (BOMB_CONTACT[item?.typeId] == null || (item.state !== BOMB_THROWN && item.state !== BOMB_DROPPED)) return [];
+  const contact = BOMB_CONTACT[item.typeId];
+  const thrown = (speed) => Math.fround(Math.fround(contact + Math.fround(Math.fround(speed) * Math.fround(turnipFaces.thrownSpeedMul))) + Math.fround(turnipFaces.thrownAdd));
+  const fell = Math.hypot(item.velocityX, Math.fround(item.velocityY - BOMB_FALL[item.typeId]));
+  return [...new Set([thrown(fell), thrown(Math.hypot(item.velocityX, item.velocityY))])].filter((d) => d > 1);
+}
+/**
+ * And a Mr. Saturn's or a Beam Sword's (THROWN_COMMON_ITEMS) thrown figures as resolveViaTurnip reads them, `was` its
+ * listing on the frame before and `now` on the frame: in its thrown state on the frame before, at either reading of its
+ * speed, or thrown from the hand on the frame (a Saturn's 4 to 5), at its thrower's speed (throwSpeedOf). [] otherwise.
+ */
+export function thrownCommonFigures(frames, frameNumber, was, now, characterByIndex) {
+  const common = process.env.SDS_NO_THROWN_SWORD !== "1" ? THROWN_COMMON_ITEMS[was?.typeId] : null;
+  if (!common) return [];
+  const pointBlank = common.held != null && was.state === common.held && now?.state === common.state;
+  if (was.state !== common.state && !pointBlank) return [];
+  const thrownSpeed = pointBlank ? throwSpeedOf(frames, frameNumber, was.owner, characterByIndex, was.typeId) : null;
+  if (pointBlank && thrownSpeed == null) return [];
+  const speeds = pointBlank ? [thrownSpeed] : [Math.hypot(was.velocityX, Math.max(Math.fround(was.velocityY - common.fallSpeed), -common.fallSpeedMax)), Math.hypot(was.velocityX, was.velocityY)];
+  return speeds.map((speed) => thrownCommonDamage(common, Math.fround(speed)));
+}
 const EXACT_DAMAGE_TOLERANCE = 0.011;
 const SMASH_CHARGE_BOUND = 1.4;
 const SMASH_MOVE_IDS = [10, 11, 12];

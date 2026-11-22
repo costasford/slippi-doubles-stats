@@ -79,6 +79,15 @@ for (const { name, file } of replays) {
   let labelled = 0;
   for (const k of report.kills) if (k.moveLabel) { labelled++; check(typeof k.move === "string" && k.move.length > 0, `${name}: a labelled kill shows no name`); }
   for (const p of report.punishes) for (const m of p.moves) if (m.moveLabel) { labelled++; check(m.move === m.moveFull && m.move.length > 0 && m.move !== "?", `${name}: a labelled entry shows no name`); }
+  // A short label shows its meaning on hover (22 Nov 2026, the owner's word: "lets called it DKCMO and have a tooltip
+  // when it hovers"): the kinds that carry a tip, kept here by hand from buildReport.ts's LABEL_TIPS, since this reads the
+  // built worker's report; a tip nowhere else. The fixtures hold no labelled hit, so this bites only under
+  // SDS_CHECK_REPLAYS naming a game with one (a breakout: sidecar walk 816, f10383; the yo-yo: sidecar walk 1324).
+  const TIPPED = ["dk-carry-mash-out", "yoyo-glitch"];
+  const tipOk = (moveId, label, move, tip) =>
+    moveId == null && TIPPED.includes(label?.kind) ? typeof tip === "string" && tip.length > 0 && (label.kind !== "dk-carry-mash-out" || move === "DKCMO") : tip == null;
+  for (const k of report.kills) check(tipOk(k.moveId, k.moveLabel, k.move, k.moveTip), `${name}: kill ${k.key}'s tooltip`);
+  for (const p of report.punishes) for (const m of p.moves) check(tipOk(m.moveId != null && m.moveId !== 1 ? m.moveId : null, m.moveLabel, m.move, m.moveTip), `${name}: punish ${p.key}'s entry tooltip`);
   for (const c of stats.conversions) {
     const p = report.punishes.find((x) => x.key === `${c.playerIndex}:${c.startFrame}`);
     check(p?.moves.length === c.moves.length, `${name}: punish ${c.playerIndex}:${c.startFrame} entry count`);

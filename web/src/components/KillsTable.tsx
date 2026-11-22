@@ -6,11 +6,18 @@ import { PlayerTag } from "./PlayerTag";
 const ARROWS: Record<Direction, string> = { up: "↑", down: "↓", left: "←", right: "→" };
 
 // What a KO with no move names, said as src/doublesKnockouts.mjs reads it: in doubles a credited killer's last landing
-// that caused no hitstun names the move, and an item, a grab release or a powershield's reflection is labelled; in
-// singles neither is read.
+// that caused no hitstun names the move, and an item, a grab release, a powershield's reflection, a DK carry mash-out,
+// a taunt or the yo-yo glitch is labelled, a short label's meaning on hover (moveTip); in singles neither is read.
 function KillMove({ kill, doubles }: { kill: Kill; doubles: boolean }) {
   if (kill.killer == null) return <span className="muted">{DASH}</span>;
-  if (kill.move) return <>{kill.move}</>;
+  if (kill.move)
+    return kill.moveTip ? (
+      <span className="tip" title={kill.moveTip}>
+        {kill.move}
+      </span>
+    ) : (
+      <>{kill.move}</>
+    );
   if (kill.moveNote === "no-hit")
     return (
       <span
@@ -29,7 +36,7 @@ function KillMove({ kill, doubles }: { kill: Kill; doubles: boolean }) {
       className="muted"
       title={
         doubles
-          ? "The last hit on the victim was somebody else's, or the killer's last attack names no move, and no item of his, grab release nor powershield's reflection could be read for it."
+          ? "The last hit on the victim was somebody else's, or the killer's last attack names no move, and nothing that hit could be read for it: no item of his, grab release, powershield's reflection, carry mash-out, taunt or yo-yo glitch."
           : "The last hit on the victim was somebody else's, or the killer's last attack names no move."
       }
     >

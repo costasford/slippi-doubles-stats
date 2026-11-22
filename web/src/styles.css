@@ -71,6 +71,13 @@ h3 {
   color: var(--muted);
 }
 
+/* A short label whose meaning shows on hover (a KO's "DKCMO"). */
+.tip {
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
 .small {
   font-size: 0.85rem;
 }

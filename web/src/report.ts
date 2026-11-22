@@ -77,11 +77,14 @@ export interface Kill {
   move: string | null;
   /** src/'s label for a killing hit that names no move, as computeKnockouts gives it; the build check compares this. */
   moveLabel: MoveLabel | null;
+  /** What a label's short name means, shown on hover where it needs saying ("DKCMO"); null otherwise. */
+  moveTip: string | null;
   /**
    * Why there is no move where there is a killer. In doubles: "no-hit" -- nothing that damaged the victim this stock can
    * be tied to the killer: nothing did, or the last thing that did was somebody else's; "unnamed" -- the last hit was
-   * somebody else's, or the killer's last attack names no move and no item of his, grab release nor powershield's
-   * reflection could be read for it. In singles, where neither reading runs: "no-hit" -- no hit or grab that left the victim damaged or held in the
+   * somebody else's, or the killer's last attack names no move and ~~no item of his, grab release nor powershield's
+   * reflection could be read for it~~ nothing that hit could be read for it: no item of his, grab release,
+   * powershield's reflection, carry mash-out, taunt or yo-yo glitch (22 Nov 2026). In singles, where neither reading runs: "no-hit" -- no hit or grab that left the victim damaged or held in the
    * five seconds before, and the stock's last hit was none or caused no hitstun; "unnamed" -- the last hit was somebody
    * else's, or the killer's last attack names no move.
    */
@@ -94,9 +97,17 @@ export interface Kill {
 
 /**
  * What hit where src/ names no move (src/doublesKnockouts.mjs, landingLabelOf): an item by its kind, a release from a
- * grab, a powershield's reflection (the reflected item's kind beside it).
+ * grab, a powershield's reflection (the reflected item's kind beside it); and since 22 Nov 2026 a Donkey Kong's carry's
+ * mash-out, a Luigi's taunt and a Ness's lingering slot (the yo-yo glitch) -- an aerial grapple or hookshot is labelled
+ * as its article, an item.
  */
-export type MoveLabel = { kind: "item"; itemType: number } | { kind: "grab-release" } | { kind: "powershield"; itemType: number };
+export type MoveLabel =
+  | { kind: "item"; itemType: number }
+  | { kind: "grab-release" }
+  | { kind: "powershield"; itemType: number }
+  | { kind: "dk-carry-mash-out" }
+  | { kind: "taunt" }
+  | { kind: "yoyo-glitch" };
 
 export interface PunishMove {
   player: number | null;
@@ -105,6 +116,8 @@ export interface PunishMove {
   moveLabel: MoveLabel | null;
   move: string;
   moveFull: string;
+  /** What the label's short name means, for the chip's hover; null where it needs no saying. */
+  moveTip: string | null;
   hits: number;
   damage: number;
 }

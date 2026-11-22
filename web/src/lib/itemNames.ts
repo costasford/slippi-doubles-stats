@@ -48,6 +48,10 @@ const ITEM_NAMES: Record<number, string> = {
   // two-tree census of the label build, .cache/debug/labels/net/): a jolt stamped as its Pikachu stood in a state of no
   // move, a Samus's grapple beam in the air. The kinds as src/resolveAttacker.mjs reads them (PIKACHU_JOLT_COMPANION,
   // "Samus's grapple (96)") and src/doublesKnockouts.mjs (ITEM_KIND_MAKER: 89-90 Pikachu, 91-92 Pichu, 93-96 Samus).
+  // And since 22 Nov 2026 a Link's and a Young Link's aerial hookshot, labelled as the article that carries its hit
+  // (src/doublesKnockouts.mjs, blankLabelOf), as a Samus's aerial grapple is labelled as her grapple beam.
+  62: "Hookshot", // It_Kind_Link_HShot
+  63: "Hookshot", // It_Kind_CLink_HShot
   89: "Thunder Jolt", // It_Kind_Pikachu_TJolt_Ground
   90: "Thunder Jolt", // It_Kind_Pikachu_TJolt_Air
   91: "Thunder Jolt", // It_Kind_Pichu_TJolt_Ground
