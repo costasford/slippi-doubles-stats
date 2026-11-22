@@ -1138,6 +1138,33 @@ const bouncedNeedleShot = () => process.env.SDS_NO_BOUNCED_NEEDLE_SHOT !== "1";
 // built"; SDS_NO_LISTED_SECOND_ITEM=1 turns it off): the second-shot block below, admitting a Sheik's Vanish of the
 // shooter's still listed on the frame, its hitbox out, where no gone shot and no bounced needle is beside. Read there.
 const listedSecondItem = () => process.env.SDS_NO_LISTED_SECOND_ITEM !== "1";
+// fox-laser-sum (21 Nov 2026; OUTSTANDING.md 7a, "A Fox's laser beside another's hit, read by the sum — built";
+// SDS_NO_FOX_LASER_SUM=1 turns it off): the second-shot block below, where callShows refuses the shooter's call. Read
+// there. Its figures are the table's own: FOX_LASER_DAMAGE and FOX_LASER_LATE_DAMAGE at FOX_LASER_LATE_AGE, as
+// blasterPairOn reads a Blaster shot, and TWO_SHOT_TOLERANCE.
+const foxLaserSum = () => process.env.SDS_NO_FOX_LASER_SUM !== "1";
+// A smash's charge held, as resolveAttacker's smashChargeMultiplier counts it -- the longest run of the attacker's
+// animation counter held still outside hitlag in the state, less one, capped at the charge's frames -- kept here by
+// hand for fox-laser-sum, the table importing nothing of the resolver's.
+const FOX_SUM_CHARGE_LOOKBACK = 240;
+function heldChargeScale(frames, t, group, p, name, state) {
+  const charge = getSmashCharge(name, state);
+  if (!charge) return 1;
+  const post = (f) => frames[f]?.[group]?.[p]?.post;
+  let prev = post(t);
+  if (!prev || prev.actionStateId !== state) return 1;
+  let longest = 1;
+  let run = 1;
+  for (let f = t - 1; f > t - FOX_SUM_CHARGE_LOOKBACK; f--) {
+    const q = post(f);
+    if (!q || q.actionStateId !== state) break;
+    const still = q.actionStateCounter === prev.actionStateCounter && !(q.hitlagRemaining > 0) && !(prev.hitlagRemaining > 0);
+    run = still ? run + 1 : 1;
+    if (run > longest) longest = run;
+    prev = q;
+  }
+  return smashChargeScale(charge, Math.min(longest - 1, charge.chargeFrames));
+}
 // gone-vanish-skip (13 Nov 2026; OUTSTANDING.md 7a, "The singles follow-up -- built"; SDS_NO_GONE_VANISH_SKIP=1 turns
 // it off): shotGoneBeside's move-keyed loop passes over a Vanish gone on the frame. Read there.
 const goneVanishSkip = () => process.env.SDS_NO_GONE_VANISH_SKIP !== "1";
@@ -5335,6 +5362,79 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       // needle-body, each changed answer put to its change), every answer compared: 20250420T224042 f2493, an open hit,
       // answered right, the Falco's laser at the 0.86 it landed at; and 143 right answers moved to exact damage
       // from move timing and the item rules, the same player each; nothing anywhere turned wrong or open.
+      // fox-laser-sum's reading (above, in the block): the one laser of his gone beside one fighter hurt, and the sum.
+      const foxLaserSumOf = (a) => {
+        const ap = frame.players[a]?.post;
+        const aw = prev.players[a]?.post;
+        if (!ap || !aw || !(ap.lastAttackLanded > 0)) return null;
+        if ((ap.hitlagRemaining ?? 0) > 0 && !((aw.hitlagRemaining ?? 0) > 0 && ap.hitlagRemaining < aw.hitlagRemaining)) return null;
+        const lasers = (prev.items ?? []).filter(
+          (it) => it?.owner === a && ZERO_KNOCKBACK_ITEMS.has(it.typeId) && it.state === 0 && !present.has(it.spawnId) && !(it.expirationTimer != null && it.expirationTimer <= LASER_EXPIRY_THRESHOLD),
+        );
+        if (lasers.length !== 1) return null;
+        const item = lasers[0];
+        const spawn = game.spawns.get(item.spawnId);
+        // A laser reflected at birth is first listed already its reflector's, its spawn record his with the maker's
+        // pair (bookAs, reflected-at-birth-spawn), and its figure rebuilt by his multiplier: refused, as one reflected
+        // later is by the owner walk below.
+        if (!spawn || spawn.owner !== a || spawn.moveId !== BLASTER_MOVE || spawn.bookAs !== undefined) return null;
+        for (let t = j - 2; t >= j - LASER_OWNER_LOOKBACK; t--) {
+          const earlier = frames[t]?.items?.find((it) => it.spawnId === item.spawnId);
+          if (!earlier) break;
+          if (earlier.owner !== a) return null;
+        }
+        const live = game.tables.get(a);
+        for (let i = 0; i < 10; i++) if (live.moves[i] === spawn.moveId && live.keys[i] === spawn.instance) return null;
+        const near = [];
+        for (const group of GROUPS) {
+          for (const v of game.playerIndices) {
+            if (v === a) continue;
+            const n = frame[group]?.[v]?.post;
+            const w = prev[group]?.[v]?.post;
+            if (!n || !w || !(hitDamage(n, w) > 0.001)) continue;
+            if (Math.hypot(item.positionX - w.positionX, item.positionY - w.positionY) <= VANISHED_PROJECTILE_RADIUS) near.push({ group, v, n, w });
+          }
+        }
+        if (near.length !== 1) return null;
+        const { group: vg, v, n, w } = near[0];
+        const c = n.lastHitBy;
+        if (c === a || c === v || !game.playerIndices.includes(c) || isLastAttackerSubFighter(n.stateFlags) === true) return null;
+        const vName = (t) => game.sims.get(`${vg}${v}`)?.byFrame.get(t)?.name;
+        const scaled = (st, t) => st != null && (CAPTURED.some((r) => inRange(st, r)) || THROWN.includes(st) || inRange(st, CARGO_THROWN) || st === 325 || st === 326 || inRange(st, KIRBY_YOSHI_EGG) || (KIRBY_STONE_STATES.includes(st) && vName(t) === "Kirby"));
+        if (scaled(n.actionStateId, j) || scaled(w.actionStateId, j - 1)) return null;
+        const cn = frame.players[c]?.post;
+        const cw = prev.players[c]?.post;
+        const row = game.sims.get(`players${c}`)?.byFrame.get(j);
+        if (!cn || !row) return null;
+        const late = j - spawn.frame >= FOX_LASER_LATE_AGE;
+        const af = staleFactor(tableBefore(live, Math.min(late ? spawn.frame + FOX_LASER_LATE_AGE : spawn.frame, j)), BLASTER_MOVE);
+        const shot = Math.fround((late ? FOX_LASER_LATE_DAMAGE : FOX_LASER_DAMAGE) * af);
+        const dealt = hitDamage(n, w);
+        // His state on the frame at its counter, and the frame before's one frame on (standing still where he was
+        // frozen 2 or more then), as meleeFigureFits reads them; a smash at the charge he held there.
+        // Each read's window staled by its own frame's move (the frame before's where he changed move between).
+        const rowWas = game.sims.get(`players${c}`)?.byFrame.get(j - 1);
+        const reads = [
+          [cn.actionStateId, windowCounter(cn), j, row],
+          [cw?.actionStateId, cw ? (windowCounter(cw) ?? 0) + ((cw.hitlagRemaining ?? 0) >= 2 ? 0 : 1) : null, j - 1, rowWas ?? row],
+        ];
+        for (const [state, counter, t, r] of reads) {
+          if (state == null || counter == null) continue;
+          const cf = staleFactor(tableBefore(game.tables.get(c), j), r.moveId);
+          const windows = getMoveDamageWindows(r.name, state);
+          if (!windows) continue;
+          const scale = heldChargeScale(frames, t, "players", c, r.name, state);
+          const at = windowFrame(r.name, state, counter, windows.totalFrames);
+          for (const win of windows.windows) {
+            if (at < win.start || at > win.end) continue;
+            const figure = scale === 1 ? Math.fround(win.damage * cf) : Math.fround(Math.fround(win.damage * scale) * cf);
+            if (Math.abs(figure + shot - dealt) <= TWO_SHOT_TOLERANCE) {
+              return { item, spawn, victim: v, credited: c, figure: `${r.name} state ${state} ${win.damage}${scale === 1 ? "" : ` charged x${scale.toFixed(3)}`} at ${cf.toFixed(2)} and the laser's ${late ? FOX_LASER_LATE_DAMAGE : FOX_LASER_DAMAGE} at ${af.toFixed(2)}, ${dealt.toFixed(2)}` };
+            }
+          }
+        }
+        return null;
+      };
       if (staleSecondShot()) {
         for (const a of game.playerIndices) {
           // A 0 box's landing (zeroLandings, marked zero) is no landing of a shot's, and does not stand in the way of
@@ -5344,7 +5444,49 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (pushes.some((p) => p.player === a && !p.zero)) continue;
           const ap = frame.players[a]?.post;
           const aw = prev.players[a]?.post;
-          if (!callShows(ap, aw, ap?.lastAttackLanded, "shot", () => twoHitBeside(a, "shot"))) continue;
+          if (!callShows(ap, aw, ap?.lastAttackLanded, "shot", () => twoHitBeside(a, "shot"))) {
+            // fox-laser-sum (above): the call test's gap, at four frames over every four-player game. A Fox's laser
+            // makes no knockback (ZERO_KNOCKBACK_ITEMS, src/laserBeam.mjs), so beside any other hit the credit is the
+            // other's; and at these frames the shooter's field and count both stand -- his call writes nothing that
+            // shows: (18, 1) over (18, 1) with his last victim x2094 empty, or nothing at all where x2094 is another
+            // fighter (ftColl_800763C0) -- and the sum's whole damage, read both ways, gives the freeze the larger
+            // hit's whole damage gives (8.47 beside 7 freezing 5, 11.65 beside 10 and 12.00 beside 9 freezing 6, 8.95
+            // beside 7 freezing 5), so callShows' last route, a victim frozen as by two hits, is shut. Where the laser
+            // carries the sum across a freeze step that route can admit the frame, and where his field turns to 18 its
+            // first route does: the census's sum rows at main walks 2570 f1780, 725 f4740 and 26 f2489 were pushed by
+            // the field's turn (0, 51 and 21 to 18; the record review). So the block never reaches its field-keyed
+            // search, which would take the laser by the field's 18, nor unwritten-shot's, which refuses a count of 1
+            // because a count of 1 standing can be (M, 1) over (M, 1), the field's own key, which that search covers:
+            // the gap is the call test, not a count of 1. The game pushes the laser's pair all the same
+            // (ftColl_80077C60's whole-hit branch to ftColl_80078998, plStale_UpdateStaleMovesFromItem, which refuses
+            // attack id 1 and a pair its queue holds; doldecomp 2f8eab8, read for S2's roots). The one sign the table
+            // can read is the victim's damage: where it is the credited fighter's figure out at the table's factor plus
+            // the laser's own, each in float32 within TWO_SHOT_TOLERANCE, the laser's spawn pair is pushed. The laser's
+            // figure as blasterPairOn reads a Blaster shot: 3 at its owner's factor for 18 as the queue stood when it
+            // was made (it_80272460 to ft_80089228 stales an item's hitbox as its script makes it, read off the decomp,
+            // the resolver's note at FOX_LASER_LATE_AGE), 2 at the factor of its 16th frame from then (its script sets
+            // the 2 at its frame 18; the 2 lands from the 16th frame after the laser first shows, measured, 204 of 208
+            // hits by scripts/probe-laser-damage.mjs, the four others not understood). The credited figure is read at
+            // the table's factor on the frame, as meleeFigureFits reads a shooter's, not at his window's making time, a
+            // smash at the charge he held (heldChargeScale). Asked of one laser of his, state 0, a Blaster shot of his
+            // own (its spawn his and not reflected at birth, its owner never another over LASER_OWNER_LOOKBACK, as
+            // blasterPairOn walks it: a reflected laser's figure is rebuilt by its reflector's multiplier), listed the
+            // frame before and gone on the frame not by its timer, its pair not in his queue; his field above 0 (a
+            // field of 0 says x2094 is empty, so a landing would have turned it); one fighter hurt within
+            // VANISHED_PROJECTILE_RADIUS of it, not he, credited to another players slot and not by a Nana (x221F_b5),
+            // in no state that scales her damage (held, thrown, captured, DamageIce, an egg, a Kirby's Stone); the
+            // shooter not frozen afresh. Its four fires: main walk 2381 f371 (read on 13 Nov 2026 under S2's roots and
+            // not built then), 872 f5602, 1683 f5815 and 3906 f331.
+            // Asked only with the repeat switches unset: with either set callShows refuses the frames its routes admit,
+            // which the clause would then take, widening where those switches should turn it off.
+            const laserSum = foxLaserSum() && process.env.SDS_NO_REPEAT_LANDED !== "1" && process.env.SDS_NO_REPEAT_TWO_HIT !== "1" ? foxLaserSumOf(a) : null;
+            if (laserSum) {
+              const { item, spawn, victim, credited, figure } = laserSum;
+              pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
+              trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}, read by the sum (fox-laser-sum): on P${victim}, beside P${credited}'s ${figure}` });
+            }
+            continue;
+          }
           // A shooter frozen afresh may have landed the move themselves.
           if ((ap.hitlagRemaining ?? 0) > 0 && !((aw.hitlagRemaining ?? 0) > 0 && ap.hitlagRemaining < aw.hitlagRemaining)) continue;
           // The call written (his field turned, or his count changed) or read off the victim's two-hit freeze alone,

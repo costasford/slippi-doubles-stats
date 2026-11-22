@@ -412,6 +412,7 @@
 > mended since, 13 Nov 2026: 7a, "An attacker hurt with no reaction lands from the state he entered — built".)* *(C1
 > mended since, 13 Nov 2026: 7a, "Both climbers' landings on one frame pushed — built".)* *(F2 mended since, 13 Nov
 > 2026: 7a, "A Counter's catch is a shield's freeze, no landing — built"; the merge session's review of F2, F2-R3.)*
+> *(2381 f371 built since, 21 Nov 2026: 7a, "A Fox's laser beside another's hit, read by the sum — built".)*
 >
 > *And every build since fr1m checked together since (13 Nov 2026; 7a, "Every build since fr1m, checked together: arm
 > e1d — measured"): arm e1d on e1dde7e, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
@@ -424,6 +425,7 @@
 > bounced off its landing and stays listed (`SDS_NO_BOUNCED_NEEDLE_SHOT=1`); S2's 2194 f1611 and 2214 f6190 mended, 23
 > fires over every four-player game, each a landing that happened, 16 answers right to right and 16 later hits fitting
 > the build's factor alone; 2381 f371 read as two hits whose second push no hit reads, not built.*
+> *(2381 f371 built since, 21 Nov 2026: 7a, "A Fox's laser beside another's hit, read by the sum — built".)*
 >
 > *And a shooter frozen on his own shield since (13 Nov 2026; 7a, "A shooter frozen on his own shield landed nothing,
 > his shot did — built"): a fighter frozen afresh, unhurt, in a shield state landed nothing, and the projectile pick and
@@ -687,6 +689,14 @@
 > (`SDS_NO_ITEM_HALF_FOX_LASER=1`); the beam's geometry moved into `src/laserBeam.mjs`. 13 bookings wrong to right, 10
 > later hits' factors mended -- the queue grading's 8 and walk 1551's two -- and none broken; netted on all five sets,
 > 17 answers right to right, every player the same.*
+>
+> *And a Fox's laser beside another's hit since (21 Nov 2026; 7a, "A Fox's laser beside another's hit, read by the sum —
+> built"): the stale probe's last unexplained hit, main walk 2381 f371, two hits -- a Jigglypuff's aerial and a Fox's
+> laser, which makes no knockback, so the credit, the freeze and his record show only hers -- its laser's push missed by
+> the table; where the call test refuses, a Fox's Blaster shot gone beside one fighter hurt and credited to another is
+> pushed where her damage is the credited figure plus the laser's at its making-time factor (`SDS_NO_FOX_LASER_SUM=1`);
+> four fires over every game, ten later hits fitting only the push's factor; netted on all five sets, 9 answers right to
+> right, every player the same; the probe's "no factor" rows 1 to 0, and listed by frame since.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -21505,6 +21515,7 @@ table's residue, refreshed on e1dde7e — read".)*
     roots read by the victim's two-hit freeze — built".)* *(2381 f371 is S2 proper since, 13 Nov 2026, not the probe's
     sum: a laser's push the table misses, which no hit reads; and 2194 f1611 and 2214 f6190 built. 7a, "S2's last roots:
     a shot the field could not name, and a needle that bounced off its landing — built".)*
+    *(2381 f371 built since, 21 Nov 2026: 7a, "A Fox's laser beside another's hit, read by the sum — built".)*
   - **R1, 6**, a push missed, (c): a throw's release on the frame another fighter's hit lands on the thrown fighter. The
     release pushes under the thrower, whose field turns to the throw; the record names the other hit, and `throwRelease`
     reads a release only for `lastHitBy`'s attacker. Among them is the second set's walk 104 f6087, the probe fix's new
@@ -22045,6 +22056,7 @@ freeze's own figure, the combo count's step").
   not one: two hits, a Fox's laser's push the table misses, which a push mends -- forced in scratch -- so "no push can
   mend" held for it only until the probe read the table's own pushes; and 2194 f1611 and 2214 f6190 built since, 13 Nov
   2026. 7a, "S2's last roots: a shot the field could not name, and a needle that bounced off its landing — built".)*
+  *(2381 f371 built since, 21 Nov 2026: 7a, "A Fox's laser beside another's hit, read by the sum — built".)*
 - *Kept*: the game's reading, every moved answer right and every graded later hit fitting it.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
@@ -22313,6 +22325,7 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
   - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor. *(Since, 13 Nov 2026: 2194 f1611 and 2214 f6190
     mended, 2381 f371 read and not built. 7a, "S2's last roots: a shot the field could not name, and a needle that
     bounced off its landing — built".)*
+    *(2381 f371 built since, 21 Nov 2026: 7a, "A Fox's laser beside another's hit, read by the sum — built".)*
   - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale. *(Mended since, 13 Nov 2026, all three. 7a, "A
     shooter frozen on his own shield landed nothing, his shot did — built".)*
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh. *(Mended since, 13 Nov 2026, both. 7a, "The pick's held items and a
@@ -22350,6 +22363,7 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
     is not the probe's -- two hits, a Jigglypuff's 7 at 0.91 and a Fox's laser's 3 at 0.70, the laser's push missed by
     the table and read by no hit, not built; the other two built. 7a, "S2's last roots: a shot the field could not name,
     and a needle that bounced off its landing — built".)*
+    *(2381 f371 built since, 21 Nov 2026: 7a, "A Fox's laser beside another's hit, read by the sum — built".)*
   - P3's ten: the eight whose freeze cannot say the hit was two, and second-set 95 f11344 and 147 f1774, two hits unread
     (the item above). *(Read since, 13 Nov 2026: the table right on all ten -- four by the probe's named sums, two by
     its information-only sums, and 2017 f8840, s145 f5034, s147 f1774 and s165 f962 by the P3 readers' arithmetic, each
@@ -23573,6 +23587,7 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
   - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor. *(Since, 13 Nov 2026: 2194 f1611 and 2214 f6190
     mended, 2381 f371 read and not built. 7a, "S2's last roots: a shot the field could not name, and a needle that
     bounced off its landing — built".)*
+    *(2381 f371 built since, 21 Nov 2026: 7a, "A Fox's laser beside another's hit, read by the sum — built".)*
   - **I4, 3**: 2137 f11533 stale, 2380 f1025 stale, 2468 f2964 stale. *(Mended since, 13 Nov 2026, all three. 7a, "A
     shooter frozen on his own shield landed nothing, his shot did — built".)*
   - **I3, 2**: 2054 f10762 fresh, 2700 f2166 fresh. *(Mended since, 13 Nov 2026, both. 7a, "The pick's held items and a
@@ -23700,6 +23715,13 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
   seven sites with a live shot of a fresh pair are a Sheik's needles in her hand (item 80), which leave the list
   unthrown or thrown, not landed (the skeptic). It stays on the probe's miss list for what it is, a push the table
   misses that no hit reads.
+  *(Built since, 21 Nov 2026, with what changed: the sum read in the table -- the credited fighter's figure at the
+  table's factor plus the laser's own, 3, or 2 from its 16th frame, at its making-time factor, as blasterPairOn reads a
+  Blaster shot, beside ZERO_KNOCKBACK_ITEMS -- the narrowing the unnarrowed push lacked; four fires over every
+  four-player game, this among them. "Every later hit of his reads the same factor both ways" holds for 2381 alone: in
+  the clause's three other games ten later hits the record credits to the Fox fit the push's factor alone. The gap is
+  the call test, shut at these frames, not a count of 1. 7a, "A Fox's laser beside another's hit, read by the sum —
+  built".)*
 - *Built*, both in the second-shot block (`staleSecondShot`) and nowhere else -- `hurtLanded` and `shotOrState` call
   `shotGoneBeside` as they did (the reviewer):
   - unwritten-shot (`SDS_NO_UNWRITTEN_SHOT=1` turns it off): where `callShows` admitted the call by its last route --
@@ -27544,6 +27566,154 @@ merge session's choice for walk 1980 (below); `tree3/`, the build as committed, 
   staleMoves.mjs sha1 7c424b8f7007, `.cache/debug/pih/gates.sh`, `gates.txt`): `npm test` 12 of 12;
   `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
   (`web-build.log`, `web-check.log`).
+
+**A Fox's laser beside another's hit, read by the sum — built** (21 Nov 2026, the coverage session; the merge session's
+order, its first item: "The stale probe's one open hit on the main native set ... read it first ... A read with its
+frames and the queue around it; build only if the read finds a mechanism, and count that mechanism over every game
+before building"; and on the read, "build it", its conditions below). Read, counted, built and netted in
+`.cache/debug/nf/`: `tree/`, 521176b with a listing copy of the probe; `btree/`, the first build; `btree2/` and
+`ftree/`, the build as committed, the code review's fixes in; `basetree/`, 521176b's src.
+- *The open hit* (`.cache/debug/nf/probe-main.txt`, the probe's listing copy, `nf-list.cjs`): the probe counted one hit
+  of its main native range as "no factor gives the damage (not one hit of the window)" and listed it nowhere. It is main
+  walk 2381 f371 (20260712T171825): a Ganondorf took 8.47, freezing 5, credited by the native record to a Jigglypuff in
+  her forward aerial (state 66, move 14) at counter 17, where only her late 7 is out, 6.37 at the table's 0.91. The same
+  row S2's read left open on 13 Nov 2026 ("S2's last roots ... — built", its 2381 f371 bullet).
+- *Read* (`look/frames.mjs`, `frames.txt`, `laser.mjs`, `laser.txt`, `keys.mjs`, `keys.txt`): a Fox's laser of P1's
+  (item 54, spawn 21, state 0, made f363) lay 12.8 from the Ganondorf at f370 with 27 frames left on its timer and was
+  gone at f371, nobody else hurt; 7 at her 0.91 and 3 at the Fox's 0.70 sum in float32 to 8.4699993 (8.4699998 as a
+  double) against 8.4699974 dealt, the difference of the two posts' percents (S2's read found his percent plus that sum
+  the post bit for bit, 34.75999450683594). Two hits, credited to the Jigglypuff: a Fox's laser makes no knockback
+  (`ZERO_KNOCKBACK_ITEMS`), so the largest knockback is hers (`ftColl_8007A06C`); the freeze is the larger hit's, 6
+  giving 5 (`ftColl_80076640`'s `x183C_applied`); and the Fox's record shows nothing, his 18/1 standing at 18/1 -- the
+  call of (18, 1) over (18, 1) with his last victim `x2094` empty, as S2's read found. His ten slots before f371 hold 18
+  under keys 31, 39, 41 and 169, not the laser's, 180, so the game pushes it (`ftColl_80077C60`'s whole-hit branch to
+  `ftColl_80078998`, `plStale_UpdateStaleMovesFromItem`, which refuses attack id 1 and a pair its queue holds;
+  doldecomp/melee 2f8eab8, read for S2's roots), and the table pushes nothing. Why the second-shot block cannot see it:
+  it asks `callShows` first, and here none of its routes is open -- his field does not turn, his count does not change,
+  and the sum's whole damage, 8, gives the freeze the larger hit's 6 gives, 5, so the last route, a victim frozen as by
+  two hits, is shut (where a laser carries the sum across a freeze step that route can admit the frame, and where his
+  field turns to 18 its first route does) -- so the block never reaches its field-keyed search, which would have taken
+  the laser by the field's 18, nor unwritten-shot's, which refuses a count of 1 because a count of 1 standing can be (M,
+  1) over (M, 1), the field's own key, which that search covers (S2's roots, its *Built* bullet). The gap is the call
+  test, not a count of 1 (the merge session's correction of its own first framing). And the probe could not name it: its
+  named-two reading names only the table's own traced second pushes and the pushes the game refuses.
+- *The 13 Nov read, and what changed* (the merge session's condition: S2's 2381 f371 bullet, read and not built then,
+  for three reasons). (a) "The only sign of the landing the table could read is the damage split ... and a shot's figure
+  lives in the resolver": the build reads the split with the table's own Blaster shot figure, `FOX_LASER_DAMAGE` and
+  `FOX_LASER_LATE_DAMAGE`, as `blasterPairOn` reads one, beside `ZERO_KNOCKBACK_ITEMS`. (b) "Pushing every live shot of
+  the field's move gone beside, unnarrowed, mends this row and breaks two (main 2410 f8935, 2801 f8006)": the sum is the
+  narrowing that version lacked. (c) "Every later hit of his reads the same factor both ways": so for 2381 alone
+  (`look/later-2381.txt`); in the build's three other games ten later hits the record credits to the Fox fit the push's
+  factor alone (below).
+- *Counted* (`census.mjs` v2, `rows2.txt`, over every four-player game with a Fox of both collections; v1,
+  `census-v1.mjs`, `rows.txt`, read the laser at the hit frame's factor, the code review's finding, below): a state-0
+  Fox laser listed on the frame before within 60 of a fighter hurt on the frame, gone on the frame not by its timer, its
+  owner not the fighter her `lastHitBy` names (those rows left out) -- 4,111 rows. 4,048 on a victim whose `lastHitBy`
+  reads the game's 6 (4,043 pushed, 5 its pair queued). 63 the shape, credited to another fighter: her damage the
+  credited hit's figure out at the table's factor plus the laser's at its making-time factor, 24 -- 20 pushed at
+  521176b, and the build's four; the credited hit alone, 30, one unpushed (main walk 1735 f3365: her 12 the Jigglypuff's
+  alone, so the laser did not land on her, where it went not read); and neither, 9, six of them pushed -- eight whose
+  credited figure the reading cannot give, no window of his out, and 1510 f8397, its figures read with no fit. The
+  census ran on the build's src, so its "pushed" holds the build's four. `ZERO_KNOCKBACK_ITEMS` holds a Fox's laser
+  alone, by the resolver's survey of description 0 of articles 0-7 of every fighter file, later descriptions and
+  ItCo.usd not surveyed (its note); the census covered exactly that kind.
+- *Built*: fox-laser-sum (`SDS_NO_FOX_LASER_SUM=1` turns it off), in `src/staleMoves.mjs`'s second-shot block, read only
+  where `callShows` refuses the shooter's call, so no other push changes (`foxLaserSumOf`): one laser of his, state 0, a
+  Blaster shot of his own (its spawn his, `BLASTER_MOVE`, its owner never another over `LASER_OWNER_LOOKBACK`, as
+  `blasterPairOn` walks it -- a reflected laser's figure is rebuilt by its reflector's multiplier), listed the frame
+  before and gone on the frame not by its timer, its pair not in his queue; his field above 0 (a field of 0 says `x2094`
+  is empty, so a landing would have turned it); one fighter hurt within `VANISHED_PROJECTILE_RADIUS` of it, not he,
+  credited to another players slot and not by a Nana (`x221F_b5`), in no state that scales her damage (held, thrown,
+  captured, DamageIce, an egg, a Kirby's Stone); the shooter not frozen afresh; the laser not reflected at birth either
+  (its spawn record's `bookAs`, the record review's finding); asked only with `SDS_NO_REPEAT_LANDED` and
+  `SDS_NO_REPEAT_TWO_HIT` unset, which would otherwise widen it; and her damage, within `TWO_SHOT_TOLERANCE`, the
+  credited fighter's figure out -- his state on the frame and the frame before's one frame on, as `meleeFigureFits`
+  reads a shooter's, at the table's factor on the frame, not his window's making time, a smash at the charge he held
+  (`heldChargeScale`, a hand copy of the resolver's `smashChargeMultiplier`), each read staled by its own frame's move
+  -- plus the laser's own: 3 at its owner's factor for 18 as the queue stood when it was made (`it_80272460` to
+  `ft_80089228` stales an item's hitbox as its script makes it, read off the decomp, the resolver's note at
+  `FOX_LASER_LATE_AGE`), 2 at the factor of its 16th frame from then (its script sets the 2 at its frame 18, and the 2
+  lands from the 16th frame after the laser first shows, measured, 204 of 208 hits by `scripts/probe-laser-damage.mjs`,
+  the four others not understood). Then the laser's spawn pair is pushed, booked to nobody, traced as a second hit by a
+  shot so the probe names it. And `scripts/probe-stale-misses.mjs` lists its "no factor gives the damage" rows, both
+  kinds, by game and frame (the merge session's condition: a row counted and never named cost a read to find).
+- *Traced* (`trace-fls.mjs`, the item halves' trace copied, over every four-player game of both collections, 5,654, the
+  switch set and unset; `tr/` on the first build, `tr2/` on the build as committed, `run-trace.log`): four fires -- main
+  walk 2381 f371 (a Jigglypuff's 7 at 0.91 and the laser's 3 at 0.70, 8.47), 872 f5602 (a Marth's neutral aerial, 10 at
+  0.91, and 3 at 0.85, 11.65), 3906 f331 (a Sheik's 7 at 1.00 and 3 at 0.65, 8.95) and 1683 f5815 (a Falco's back
+  aerial's 9 at 1.00 and 3 at 1.00, 12.00) -- four Fox queues moved, no booking, none in the second set. The first build
+  fired on the first two alone, reading the laser at the hit frame's factor -- as the first census did, whose two the
+  merge session's "expect exactly two" took; the code review's making-time correction found the other two, both read by
+  that census, their credited figures out, and counted neither because it read the laser at the hit frame's factor (0.91
+  at 1683, 0.61 at 3906). And on the build as committed, the record review's three code fixes in (`btree3/`, `tr3/`):
+  line for line `tr2/`'s, the same four fires and every booking and queue the same, so the net below, run on `ftree/`
+  before those fixes, stands for it.
+- *Each fire read against the record* (`look/later-any.mjs`, `later-<walk>.txt`: the credit on the frame, then every hit
+  the record credits to the Fox until his queue empties, the table's factor for its move with the switch set and unset,
+  each table built to the game's end under its own setting -- the table reads its switch as it builds -- the record
+  grafted on a copy). The record credits the fighter the sum names at all four (the Jigglypuff, the Marth, the Sheik P3
+  at 3906, the Falco P2 at 1683). Ten later hits fit the push's factor alone and none fits only without it: 3906's
+  lasers at f431, f450 and f457 (1.74 = 3 x 0.58 and 1.68 = 3 x 0.56, where 0.61 and 0.58 without); 1683's laser at
+  f5881 (3 x 0.83, 0.91 without), back aerials at f6026, f6708 and f6720 (15 x 0.94, 15 x 0.90, 9 x 0.83) and neutral
+  aerial at f6310 (12 x 0.98); 872's laser at f5611 (3 x 0.78, 0.85 without) and back aerial at f5731 (15 x 0.95, 0.93
+  without); 2381's none, every later hit the same both ways, as S2's read found. So in 2381 the build stands on the
+  code's reading and the sum, at no measured effect there; in the other three on that and their later hits.
+  (`look/later-872-keys.STALE.txt`, both tables built after the switch was unset, off equal to on, is not to be cited.)
+- *Netted* (`net.sh`, `net.log`, on `ftree/` -- the build before the record review's three code fixes, which change no
+  line of the trace (above) -- the switch set and unset, the harness over all five sets, `diff-answers` and `net-arms`,
+  the stale probe both ways; `net/diff-*.txt`, `net/net-*.txt`): no player's answer moved, 0 wrong and 0 open on every
+  set and either side. 0 of 208,513 on the main set and 0 of 53,157 on the second; 9 of 668,310 against the sidecars,
+  and the same 9 of the older replays against `lastHitBy`, 6 of 652,708 on their gate and 3 of 19,639 off it (two of
+  those a broken flinchless hit with no truth, the same player either way); each right to right. Against the sidecars
+  exact damage 576,614 to 576,620, move timing 8,129 to 8,124 and the item rule 618 to 617; their flinchless hits exact
+  damage 7,671 to 7,674 and the item rule 98 to 95. The 9 are later hits read above, each now answered by exact damage
+  at the push's factor: 872 f5611 and f5731, 1683 f5881, f6026, f6310, f6708 and f6720, and 3906 f431 and f450 (3906
+  f457 fits only with the push too, its answer unmoved). The stale probe both ways (`net/probe-{off,on}-*.txt`: the main
+  set's native games, 5356-5362, the second set): "no factor gives the damage (not one hit of the window)" 1 to 0, 2381
+  f371 named by the listing on the off arm; "two hits, the other named by the table's own push: the table's factors give
+  the sum" 13 to 14; and with them, the same hit, "the table's factor gives the damage" 86,951 to 86,952 and the split's
+  "no shield hit ... agrees" 79,830 to 79,831, its "off" 1 to 0; every other line the same, and 5356-5362's and the
+  second set's whole. census2 over the four games (`census2.sh`, `census2-summary.txt`; `basetree/` against `ftree/`):
+  1,328 punish and combo entries and 51 KOs, none different.
+- *Open, not built*: the shape's 9 rows that fit neither way (`rows2.txt`), by walk and frame and the credited move:
+  main walks 256 f-5 and 2465 f-12 (a Sheik's 344, her needles), 536 f6787 (a Sheik's 348), 1510 f8397 (a Sheik's
+  neutral aerial, 65, its figures read and no sum fitting), 4366 f5857 (a Fox's 351), 4782 f653 (a Ness's 356) -- each
+  pushed already -- and, unpushed, 4048 f41 (a Zelda's 345, her Din's Fire), 1013 f6778 (a Sheik's 359, her Vanish) and
+  4498 f1136 (a Marth's 219, his forward throw, move 53, 4.00). Of these, 4048 f41 and 1013 f6778 are sites of the
+  mechanism itself, the credited hit an item of the fighter's (the code review's evidence reader: the sum holds there at
+  the table's factors and the later lasers show the push), which the clause does not reach -- the rule not widened, at
+  the merge session's word. And the credited figure is read at the landing frame's factor, as `meleeFigureFits` reads
+  one, where the resolver since making-time reads a fighter's window at its making.
+- *The code review* (a workflow, wf_2618350f-752: three reviewers -- the code, the game's reading, the evidence -- each
+  finding put to two skeptics; `review/`, `review-result.json`, `review-summary.txt`). Taken, each confirmed by both:
+  the laser read at the hit frame's factor and always at 3, where the game stales an item's hitbox as it is made and a
+  Blaster shot deals 2 from its 16th frame -- the one finding that changed the fires, adding 1683 f5815 and 3906 f331,
+  both met in the replays by a skeptic, the census and the first build alike blind to them; a credited smash read over
+  its whole charge range, too loose where a match is what pushes (read at the charge held since); a shooter's field of
+  0, the shooter as his own laser's victim, a laser that changed hands, a victim in DamageIce or a Kirby's Stone, and a
+  credit a Nana's bit gives, each refused since; the table's own constants in place of two copies; the comment's "its
+  whole damage, 2 at most", which a fresh laser's 3 contradicts (corrected: at the four fires the other's 7, 10, 7 and 9
+  beside the laser's 2.10, 2.55, 1.95 and 3.00, the sum's whole damage giving the larger hit's freeze; a staled laser's
+  whole damage 2 or less, a fresh one's 3); the two item-credited sites of the mechanism (above, open); and
+  `look/later-872-keys.txt`, a run both of whose tables the lazy switch had built on, renamed `.STALE`. Kept as it was,
+  said: the credited figure at the landing frame's factor.
+- *The record review* (a workflow, wf_8140528f-7ec: three reviewers -- every figure, the claims' provenance, the code as
+  it stood -- each finding put to two skeptics; `review2/`, `review-record-result.json`, `review-record-summary.txt`).
+  Every figure but those below matched its file. Taken, each confirmed by both: the moves' names (state 66 the forward
+  aerial, 65 the neutral aerial, three hits called down smashes; 4498 f1136's 219 a forward throw, not a pummel); the
+  float32 sum, 8.4699993, where the text gave the double's; the probe's other moved lines; the census's criteria and its
+  nine "neither"; 1735 f3365's cause, a guess, now what was read; the first census's two read and not unread; the call
+  test's gap, shut at these frames and not by a property of a Fox's laser (2194 f1380 is admitted by the two-hit route);
+  the three rows the comment said `callShows` admits by the freeze, admitted by the field's turn; the comment's
+  whole-damage figures, the first build's two; the marks, spliced between a clause and its citation, set since after
+  their passages in their neighbours' form, and two passages left unmarked, marked; the late 2's measured standing; and
+  three latent code gaps, fixed since -- a laser reflected at birth passing the owner guards, the frame before's window
+  staled by the frame's move, and the repeat switches widening the clause. The fixes since the net change the trace
+  nothing (`tr3/`, against `tr2/`, below).
+- *Gates* (on the worktree as committed, its src `btree3/`'s, the record review's fixes in, staleMoves.mjs sha1
+  895b97d8838b, `.cache/debug/nf/gates.sh`, `gates.txt`): `npm test` 12 of 12; `scripts/regression-test.mjs` 514
+  comparisons, none differing; the web page's build and its check, every check passed (`web-build.log`,
+  `web-check.log`).
 
 ## 8. What the sources say that this project does not yet use
 
