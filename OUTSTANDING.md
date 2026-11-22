@@ -14,16 +14,17 @@
 > 33 in 360 dealing 5 or 6 (a Link's or Young Link's aerial hookshot, inferred), 4 in 264 (a Luigi's taunt), 13 others;
 > the states read off the decomp before any label (the same section, "What still says nothing"). *(Read since, 22 Nov
 > 2026, a table for the owner: Samus's and the Links' aerial grapples, 92 entries and 5 KOs; Luigi's taunt, 4; Ness in
-> five states with no move, 10 entries and 1 KO, what hits not understood; and four items let go; 7a, "Five reads of the
-> open list ... — read and counted, nothing built", its item 3.)* Older and still open: where the page is hosted (7a,
-> "The page, and the stats definitions it settled"); a truth for the 134 hits past a sidecar's first difference, 114
-> broken and 20 flinchless, which would need those 27 games regenerated again (section 3, "Every hit scored");
-> `MOVE_DAMAGE_CEILING`, at 1.15, "still the user's choice", not re-measured since 9 Oct 2026 (2e, "Two hits on one
-> frame, settled by the launch — shipped"); and whether "What only you can supply" still stands (section 4, "The real
-> gap: character coverage"): its premise that the older replays carry no record predates their regenerated records of 6
-> Nov 2026 (section 3, "A truth for the older replays"), and its "never seen" for Mewtwo predates his 23 main-collection
-> games, every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own clock — built", its census) --
-> marked where it stands.
+> five states with no move, 10 entries and 1 KO, what hits not understood; *(his lingering slot 0 since, 7a, "Ness's 25
+> in an ordinary state is his lingering slot 0 — read")* and four items let go; 7a, "Five reads of the open list ... —
+> read and counted, nothing built", its item 3.)* Older and still open: where the page is hosted (7a, "The page, and the
+> stats definitions it settled"); a truth for the 134 hits past a sidecar's first difference, 114 broken and 20
+> flinchless, which would need those 27 games regenerated again (section 3, "Every hit scored"); `MOVE_DAMAGE_CEILING`,
+> at 1.15, "still the user's choice", not re-measured since 9 Oct 2026 (2e, "Two hits on one frame, settled by the
+> launch — shipped"); and whether "What only you can supply" still stands (section 4, "The real gap: character
+> coverage"): its premise that the older replays carry no record predates their regenerated records of 6 Nov 2026
+> (section 3, "A truth for the older replays"), and its "never seen" for Mewtwo predates his 23 main-collection games,
+> every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own clock — built", its census) -- marked
+> where it stands.
 >
 > *Read and not built, with the count each rests on.* A Ness's yo-yo: its 30-run timer read off the code and not built,
 > today's rule agreeing with it on all 11 of the 209 hurt frames it calls him spent (none the record credits to him;
@@ -827,9 +828,16 @@
 > the unread entry, the 114 blanks, the jolt's late changes, the Blaster's late 3s — read and counted, nothing built"):
 > the KO move graded against the record over every game, 65,389 right and the two others thrown bodies named by their
 > throw, right by the owner's word; the unread punish entry read already on 11 Nov; the 114 blanks' states off the
-> decomp and the disc for the owner, the aerial grapples 92 of them and 5 KOs, Ness's 10 not understood; the jolt's late
-> changes counted, none that a landing reads; and the Blaster's late 3s, 3 of 633, each on a Jigglypuff in an aerial,
-> not understood. Nothing built.*
+> decomp and the disc for the owner, the aerial grapples 92 of them and 5 KOs, Ness's 10 not understood; *(his lingering
+> slot 0 since: 7a, "Ness's 25 in an ordinary state is his lingering slot 0 — read")* the jolt's late changes counted,
+> none that a landing reads; and the Blaster's late 3s, 3 of 633, each on a Jigglypuff in an aerial, not understood.
+> Nothing built.*
+>
+> *And Ness's 10 blanks read since (22 Nov 2026; 7a, "Ness's 25 in an ordinary state is his lingering slot 0 — read"):
+> his slot 0 left live by the yo-yo's rehit timer, carrying a PK Thunder 2 body's 25 (or a down aerial's or a charged up
+> smash's figure) into a dash, a jump, a roll, an air dodge or a ledge climb, its damage exact on all ten; answered
+> right by `lastHitBy` today and, blinded, by the freeze, the signature and the lingering-slot rule. A fourth name for
+> the owner's label question. Nothing built.*
 
 > **Superseded (21 Nov 2026, the record pass).** From here to "Where it stands" the figures are October's -- labelled
 > 197,307 / 81, the three populations' 207,946 / 82 -- stepped forward "at HEAD" to 197,522 / 2 and left there; each
@@ -28265,7 +28273,9 @@ session's order of 22 Nov 2026, five items from "Open, and whose", "All reads or
     (sidecar walks 1320, 1323, 1324, 1325, 4337), a 25 on six, 18.8 on two, 11.16 and 4.86; his own post's instance of
     the frame, his field turning to 1 and his freeze the 11 a fresh 25 gives, with no item listed near the victim on
     seven of them and no item of his on any of the 60 frames before seven. What hits there is not understood: no hitbox
-    of those states is read, and no item is listed. KOs: 1 (sidecar walk 1324 f6299).
+    of those states is read, and no item is listed. *(Read since, 22 Nov 2026: his slot 0 left live by the yo-yo,
+    carrying a PK Thunder 2 body's 25 -- 7a, "Ness's 25 in an ordinary state is his lingering slot 0 — read".)* KOs: 1
+    (sidecar walk 1324 f6299).
   - *Link, 244 and 113* (`Pass` and `LightThrowAirB4`, the second carried into `LightThrowB4`, 109): one each, 2.184 and
     4.581, a bomb of his (item 58, state 5) carrying the instance -- an item let go in no move, which
     `thrownItemLanding` did not label here. *Peach, 115* (`LightThrowAirLw4`): one, 10.718, item 7 (state 5).
@@ -28295,6 +28305,27 @@ session's order of 22 Nov 2026, five items from "Open, and whose", "All reads or
   victims is a Jigglypuff, two in her aerial Pound (364, `ftPr_MS_SpecialAirS`) and one in her forward aerial (66). Not
   understood. (The 204 of 208 the resolver's note cites was the probe's narrower population; the nine early hits listed
   beside these, bases of 2.5-2.85 and two of 5 and 15, are factor misreadings of the early 3, not the late 2.)
+
+**Ness's 25 in an ordinary state is his lingering slot 0 — read** (22 Nov 2026, the coverage session; the merge
+session's lead of 22 Nov 2026, "a hypothesis until you check it": "25 is the figure of his PK Thunder's body hit, and a
+hitbox live on Ness in an ordinary state is what src/lingeringHitbox.mjs already models ... ask lingeringSlotOn ... If
+the simulation says the slot is live with a 25 in it, that row is the lingering slot"). The ten Ness entries of the 114
+blanks (above, "Five reads of the open list ...", its item 3), read in `.cache/debug/blanks/` (`linger.mjs`,
+`linger.txt`, `linger-methods.txt`) on 90987d8, each game as the page reads an older replay; nothing built.
+- *The simulation*: on every one of the ten hit frames `lingeringSlotOn` has his slot 0 live with x2219_b3 off --
+  revived by the yo-yo's rehit timer in his up smash's release (344) -- and the figure last written into it deals the
+  entry's damage exactly at the table's factor as it was made: PK Thunder 2's body (365, move 20) a 25 on six (sidecar
+  walks 1323 f6177, 1324 f6299, f6327 and f6379, 4337 f5653 and f5657) and a 20 staled to 18.8 on two (1320 f7703 and
+  f7704); his down aerial (69, move 17) a 12 staled to 11.16 (1320 f7333); a charged up smash (344, move 11) a 6 to 4.86
+  (1325 f15305). Its slot reads stand against the frames on every one (`simulationOf`'s build check: no slot unknown).
+- *Who answers today*: the replay's own `lastHitBy`, the raw method, on all ten as the page reads them, every one right;
+  with the rules blinded as the harnesses blind them (the last full run's answers, `.cache/debug/cyc/net/ans/cw-on-rec`
+  and `cw-on-old`), all ten right: 8 by the freeze, 1 by the signature (1320 f7703), and 1 by `resolveViaLingeringSlot`
+  (4337 f5657).
+- *What it means for the labels*: the row was the one the five reads left not understood; it is the yo-yo glitch this
+  project models, so the owner's third question has a fourth name beside the grapple, the hookshot and the taunt -- what
+  a hit by the lingering slot should be called, the record naming no move (his field turning to 1, the state's move id
+  1). 10 entries, 1 KO (sidecar walk 1324 f6299).
 
 ## 8. What the sources say that this project does not yet use
 
