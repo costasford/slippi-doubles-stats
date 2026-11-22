@@ -131,7 +131,8 @@ documented it in forty lines.
 
 - `node scripts/measure.mjs D:/Slippi/doubles --workers 6` — the whole collection,
   **~11-13 minutes**, sharded, frame-cache backed. This is the harness. Use it. (About 16 minutes at 8694f55,
-  22 Oct 2026, the resolver having grown.)
+  22 Oct 2026, the resolver having grown. About 19 minutes at four workers on 21 Nov 2026, 1,116 s
+  (`.cache/cw-on-main.txt`), not timed at six since; six took 989 s on 13 Nov 2026, `.cache/full-e1d.txt`.)
 - `node scripts/validate-precision.mjs D:/Slippi/doubles --from A --limit B --workers 6` — the older replays,
   scored against `lastHitBy`. `--workers` shards it as `measure.mjs` shards its harness and writes the same files and
   lines one process writes (checked byte for byte over replays 0-600, 22 Oct 2026); six workers take 0-600 from 283 s
@@ -145,7 +146,8 @@ documented it in forty lines.
   harness took 4 min 53 s, and 4 min 29 s with its review's fixes, against HEAD cd4dcb1's 3 min 47 s, one run each
   (`.cache/debug/hx/p2/`, `.cache/debug/hx/fix/p2/`); single-process the second pass took 80 s beside a 260 s load and a
   156 s first pass (`.cache/debug/hx/order/out-0-600/summary.txt`; `OUTSTANDING.md` 3, "The older replays' harness takes
-  every hit").
+  every hit"). At four workers on 21 Nov 2026 (`.cache/debug/cyc/net.log`, its done times): 0-600 in 181 s, 600-1700 in
+  326 s, 1700-3000 in 62 s and 3000-5356 in 619 s, the four ranges about 1,190 s.
 - **Where a run's time goes** (measured 22 Oct 2026 with scratch profiles): about 70% loading the frame cache — a
   replay's entry is 15-17 MB, read off the disk in about 50 ms and rebuilt by `v8.deserialize` in 210-280 ms — and about
   30% the resolver, about 107 ms a replay with the record masked. About six loads at once saturate this 12-core, 16 GB
@@ -164,8 +166,9 @@ documented it in forty lines.
   carrying the record (and 32 singles, which the harness skips), kept apart from `D:/Slippi/doubles` at the user's
   choice so that collection's walk order, and every range here, stays as it was — and 45 more doubles games since (30 Oct
   2026), 297 in all, sorting after the first 284 replays so that every walk index before them stands. Measure it beside
-  the main run with `node scripts/measure.mjs D:/Slippi/2026-10 --workers 6`, keeping its six files apart as the main
-  run's are, and
+  the main run with `node scripts/measure.mjs D:/Slippi/2026-10 --workers 6`, keeping its ~~six~~ seven files apart as the main
+  run's are *(seven since 7 Nov 2026, `instance-more.json`; corrected 22 Nov 2026; the set took 91 s at four workers on
+  21 Nov 2026, `.cache/cw-on-new.txt`)*, and
   census it with `node scripts/census-residue.mjs <arm> D:/Slippi/2026-10 --list`. A probe that reads it takes its own
   index file, `replayIndex("D:/Slippi/2026-10", ".cache/replay-index-2026-10.json")`: given another root, the default
   index file is rewritten for it.
@@ -178,7 +181,7 @@ documented it in forty lines.
   this machine: the full run, some 18 hours, is the user's call, and nothing else that loads the machine should run
   beside it. *Run since (6 Nov 2026): the other 3,730 games in 56,730 s, 598 frames a second, so that every older
   doubles game but five (walks 282, 3124, 3153, 3360 and 4563, ending before frame 0) has a sidecar, 4,154; `--records`
-  scores them all in 1,067 s at six workers. Nothing needs Dolphin again unless a game is added or a sidecar re-made.*
+  scores them all in 1,067 s at six workers (1,103 s at four on 21 Nov 2026, `.cache/cw-on-rec.txt`). Nothing needs Dolphin again unless a game is added or a sidecar re-made.*
 - `scripts/diff-variants.mjs` parses replays without the cache and takes **hours** over
   the same range. It answers hit-by-hit transitions; do not reach for it when
   `measure.mjs` answers the question.
