@@ -1,5 +1,78 @@
 # Outstanding work
 
+> **Open, and whose (21 Nov 2026, at aaf8679; the record pass, the merge session's order of 21 Nov 2026, item 5).** No
+> scored hit of any kind in any set is answered wrong or left open ("Where it stands", its 21 Nov 2026 summary). What is
+> open with a decision pending, a count, or a residue not understood is this, each item's section named; each 7a
+> section's own "Not built" and "Not read" bullets hold the readings never met besides.
+>
+> *The repository owner's to decide.* (1) How a Donkey Kong's carry's mash-out reads: built as "Grab release" -- 16
+> scored punish entries, a 17th unscored (sidecar walk 816 f10383), and one KO (sidecar walk 4280, hit f3383) -- or
+> worded apart (7a, "What hit, where the game names no move — built", "The owner's, put in the build's report"). (2)
+> Whether a release in mid-pummel says "Grab release": as built it keeps the pummel's name, the record's; its skeptic
+> counted 14 in 141 games against 30 releases from a hold (the same section). (3) A label for the 114 punish entries
+> that still name nothing: of the 109 scored, 59 a carrier first in 357 dealing 4 (a Samus's aerial grapple, inferred),
+> 33 in 360 dealing 5 or 6 (a Link's or Young Link's aerial hookshot, inferred), 4 in 264 (a Luigi's taunt), 13 others;
+> the states read off the decomp before any label (the same section, "What still says nothing"). Older and still open:
+> where the page is hosted (7a, "The page, and the stats definitions it settled"); a truth for the 134 hits past a
+> sidecar's first difference, 114 broken and 20 flinchless, which would need those 27 games regenerated again (section
+> 3, "Every hit scored"); `MOVE_DAMAGE_CEILING`, at 1.15, "still the user's choice", not re-measured since 9 Oct 2026
+> (2e, "Two hits on one frame, settled by the launch — shipped"); and whether "What only you can supply" still stands
+> (section 4, "The real gap: character coverage"): its premise that the older replays carry no record predates their
+> regenerated records of 6 Nov 2026 (section 3, "A truth for the older replays"), and its "never seen" for Mewtwo
+> predates his 23 main-collection games, every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own
+> clock — built", its census) -- marked where it stands.
+>
+> *Read and not built, with the count each rests on.* A Ness's yo-yo: its 30-run timer read off the code and not built,
+> today's rule agreeing with it on all 11 of the 209 hurt frames it calls him spent (none the record credits to him;
+> standing aside would add 11 candidates and give back none), its exceptions -- a landing whose frame arms nothing, a
+> tip's own list -- not checked against the replays; nothing built at the merge session's word (7a, "A Sheik's chain
+> spent only while she is frozen — built"). A Link's or Young Link's down aerial re-armed by code, past the spent test's
+> lookback: 4 pairs, all past `SPENT_LOOKBACK`'s 20 frames, latent (7a, "A swing spent by its own hit list — built").
+> The Fox laser's sum: of the nine rows of its shape that fit neither way, six already pushed and three not -- main
+> walks 4048 f41 and 1013 f6778, an item the credited hit, the rule not widened at the merge session's word, and 4498
+> f1136, not explained -- and main walk 1735 f3365, unpushed, where the laser went not read; the credited figure read at
+> the landing frame's factor, kept as it is (7a, "A Fox's laser beside another's hit, read by the sum — built"). The
+> phantom branch's `then` beside an item, wrong on two landings, main walks 664 f3589 and 3662 f4930, one of its shape
+> each, nothing built at the merge session's condition; whether the game wrote them as a half or as an item's whole hit
+> not read, and 24 landings no later hit tells apart (7a, "The phantom branch's two leftovers, read and counted — not
+> built"). The no-move labels' three "Not built": the stand-aside for an unhurt thrower whose freeze counts down
+> mid-attack, left as a choice; `standingMoveItemBeside` reading an item's spawn move and not its release move, shown on
+> a built frame; and arm C of `grabReleaseSlot`, which stands aside beside the other climber's own fresh landing (met at
+> main walk 1325 f7837), not told from a real release beside one by the victim's `x221F_b5` -- none met on a replay (7a,
+> "What hit, where the game names no move — built"). Making-time's old plain-and-`beforeOwnAttack` pair, kept for the
+> figures it does not read -- one no window out carries but a throw's release, a hit made on the frame beside the
+> frame's Anim pushes, a frame-0 script hitbox in a state entered in the collision step, a set-damage later in a script
+> than its window's making, the Anim-rewritten hitboxes -- with 566 of a Jigglypuff's forward throw not read, and
+> whether it closes the Game & Watch tilts' `beforeOwnAttack` class not checked (7a, "A fighter's hit staled when the
+> game wrote it — built", and "Mr. Game & Watch's tilts restarted as the game restarts them — built"). The charge loops'
+> two readers that ask no `makesNoHitbox`: exact damage on a held, thrown or carried victim, and the release guard's
+> `hitboxCouldBeOut` (7a, "The charge loops' vendored windows are no hitbox — built"). Main walk 2950's two hits in the
+> climber-made build, one needing DamageIce's `x714` in exact damage, not built (7a, "A climber's hit staled when its
+> hitbox was made — built").
+>
+> *Not read.* One punish entry wrong by the record (reading 3, the record 19, its carrier first in 350), nobody's yet
+> (7a, "What hit, where the game names no move — built", its net). And a clank, a landing or a ledge catch after the
+> items' step on a Thunder Jolt's contact frame (7a, "A Thunder Jolt's contact lands under its owner's identity —
+> built").
+>
+> *Measured, not understood.* A Sheik's chain landing at 17 of her Anim runs since the earlier hit, one past the code's
+> ceiling of 16: sidecar walk 1197 f3541 (7a, "A Sheik's chain spent only while she is frozen — built"). The Blaster
+> shot's late 2: from the 16th frame after the laser first shows on 204 of 208 hits, the four others not understood (7a,
+> "A Fox's laser beside another's hit, read by the sum — built"; the resolver's note at `FOX_LASER_LATE_AGE`). And main
+> walk 1980 f9871, a laser's beam 11.5 from her body against a reach of 10, the 1.5 not understood (7a, "An item's half
+> in the phantom branch pushes the item's own — built").
+>
+> *Not measured.* The page's cost since 13 Nov 2026: last timed then, not resolvable (about 1.5% estimated; 7a, "A
+> 0-damage hitbox's landing pushes — built"), and no build since timed -- climber-made's cost read in code at the merge
+> session's word, the label build saying so of the page's and making-time of the resolver's, the rest saying nothing; to
+> be timed next at the merge session's order of 21 Nov 2026, item 6. The KO move's total since 9 Nov: 65,388 right and 1
+> wrong of the 65,389 scored on 8 Nov, that one right on 9 Nov, and no KO graded against the record since, so 65,389
+> right is inferred and not counted (7a, "The KO move's last cases, built" and "The KO reading's residue in the entries,
+> read"). A Kirby's copy of the Shadow Ball charge: built under its own switch on the code and the disc alone, never
+> met, no game holding a Kirby and a Mewtwo (7a, "The Shadow Ball's charge loops read by their own clock — built"). And
+> the laser beam's first clause in the phantom branch, read off the code and not measured, no pick in either collection
+> having a candidate within reach (7a, "An item's half in the phantom branch pushes the item's own — built").
+
 > **At the cap (7 Nov 2026).** Attribution stands at its cap, before the web tool (section 7, un-parked). At the
 > defaults (arm f3: `.cache/full-f3`, `.cache/full-new-f3`, `.cache/precision-*-f3.txt`, `.cache/oracle-f3-score.txt`),
 > the resolver blinded to the record as the harnesses blind it:
@@ -593,6 +666,9 @@
 > label, none loses one. An entry that carries a label takes in only the hits that read as it does: 45 entries split
 > off, every one right. Put to the owner: the wording of a Donkey Kong's carry's mash-out, and of a release in
 > mid-pummel. The page's cost not timed, the machine loaded throughout.*
+> *(Of 797,547 scored, not 798,498, which is the denominator of the entry nets of 9-17 Nov: the net's own figure, 7a,
+> "What hit, where the game names no move — built", its net, the 951 entries between the two not explained there; the
+> record pass, 21 Nov 2026.)*
 >
 > *And a throw's hitbox read from its window's start in the holder test since (19 Nov 2026; 7a, "A throw's hitbox read
 > from its window's start in heldShares — built"): the second-hit rule's holder test read a throw's hitbox out a frame
@@ -641,7 +717,8 @@
 > 107,362 frames, no landing of the shine), and where a script never clears its hitbox they read none where the game has
 > one (a Sheik's 349 and 352, a Peach's 369: real landings). The rest are vendored windows on states that make no
 > hitbox, a Pichu's edge attack a frame early, a Donkey Kong's hand-set length, and two where the lookups are right. Not
-> built here: two items queued, the sources first and then the fold.*
+> built here: two items queued, the sources first and then the fold.* *(Both built since, 20 Nov 2026: the next two
+> notes.)*
 >
 > *And the sources since (20 Nov 2026; 7a, "The lookups' windows against their sources — built"): the vendored windows
 > on states that make no hitbox of their own -- a Mr. Game & Watch's 378 and 379, a Marth's and a Roy's 371, a
@@ -668,7 +745,8 @@
 > 359 states (`src/data/hit-lists.json`, `SDS_NO_HIT_LISTS=1`); the 17 single-window re-hits split -- 12 re-armed by
 > their scripts, 6,348 re-hits every one across a new list, built; a Zelda's neutral aerial read as a Sheik's by the
 > swing probe, fixed; a Sheik's chain and a Link's down aerial re-armed by code, not built. 19 hits moved, every one
-> right to right where a truth grades it.*
+> right to right where a truth grades it.* *(The chain built since, the next note; the down aerial still not built,
+> latent: "Open, and whose", at the top.)*
 >
 > *And the chain since (20 Nov 2026; 7a, "A Sheik's chain spent only while she is frozen — built"): a Sheik's chain in
 > 350, 351, 353 or 354 is spent on a victim only while her Anim has not run since the earlier hit, its lists emptied by
@@ -719,6 +797,18 @@
 > and none of those beside an item, so the climber's leftover is never met; and of the 43 beside an item where `then` is
 > pushed, graded by the tipper's later hits, `then` errs on two -- 664 f3589, an item's pair the game did not push, and
 > 3662 f4930, a standing laser's pair it pushed where `then` pushes nothing -- and is borne out on 17; nothing built.*
+>
+> *And the record pass since (21 Nov 2026; the merge session's order, item 5): "Where it stands" and "What remains" each
+> given a dated summary at their head, every figure there with its file -- the last full run of every set, 0 wrong and 0
+> open, arm e1d's figures line for line; the stale probe's 110,455 of the 110,462 hits it reads, 7 by design; the page's
+> KO and entry figures -- and the older text marked where it stands, not rewritten, section 4's ask among it; and a list
+> at the top of what is open and whose: the owner's three label questions and four older calls, the readings not built
+> with their counts, what is not read, what is measured and not understood, and what is not measured. Reviewed with
+> skeptics (wf_5f47b964-009), its figures traced to their files.*
+
+> **Superseded (21 Nov 2026, the record pass).** From here to "Where it stands" the figures are October's -- labelled
+> 197,307 / 81, the three populations' 207,946 / 82 -- stepped forward "at HEAD" to 197,522 / 2 and left there; each
+> stands as it was measured. Today's: "Where it stands", its 21 Nov 2026 summary.
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -831,6 +921,54 @@ and 16 fewer left open; it is recorded as a trade in 8b rather than presented as
 fourth took one away again, and the fifth five more, with nothing traded.
 
 ## Where it stands
+
+> **Where it stands, 21 Nov 2026** (the record pass; the dated trail is the head notes at the top, from "At the cap" on,
+> newest last). The last full run of every set is the charge-windows net's arms with the build in
+> (`.cache/cw-on-main.txt`, `cw-on-new.txt`, `cw-on-rec.txt`, `cw-on-old/precision-*.txt`; run by
+> `.cache/debug/cyc/net.sh` on its `tree/`, the worktree at 35a0792 with charge-windows, main's code as 56a0c3d), the
+> resolver blinded to the record as the harnesses blind it. Main has moved twice since, on frameReads (proved over 40
+> games of each instance-harness set and 80 older games, no answer changed; 7a, "One function attaches what the cache
+> attaches — built") and on a record-only commit; no full run has been made of aaf8679 itself. Every figure is 0 wrong
+> and 0 open:
+> - **the main collection's 1,203 recorded games**: broken 7,171, labelled 197,525, flinchless 3,485 (`cw-on-main.txt`);
+> - **the second set's 297**: broken 1,802, labelled 50,374, flinchless 749 (`cw-on-new.txt`);
+> - **the 4,154 older games against their regenerated record**: broken 25,527, labelled 629,985, flinchless 9,287
+>   (`cw-on-rec.txt`; the record's own kinds -- not the 30,240 of the older harness's 31,202 broken hits that are scored
+>   against the record on the same games, the head notes' figure);
+> - **the 4,159 older games against `lastHitBy`**: labelled 631,719 and flinchless 4,584 and thrown 952 right, and every
+>   broken hit, which has no truth there, answered -- 17,099 on the victim-state gate (13 of them Kong Karry breakouts
+>   answered as nobody's), 4,733 flinchless and 9,370 thrown off it (`cw-on-old/precision-*.txt`);
+> - **the kinds scored apart** (section 3, "Every hit scored"): self 282 of 282 (20, 125, 137) and its one past a first
+>   difference; the record naming nobody 324 of 324 (63, 18, 243); unmoved 1,015 of 1,015 (249, 89, 677); past a
+>   sidecar's first difference 2,453 of 2,453 (2,443 labelled and 10 flinchless); and 134 hits there with no truth, 114
+>   broken and 20 flinchless.
+>
+> Every one of these equals arm e1d's, line for line (13 Nov 2026, e1dde7e: `.cache/full-e1d.txt`, `full-new-e1d.txt`,
+> `oracle-e1d-score.txt`, `precision-*-e1d.txt`), and the scored kinds' figures are the cap's of 7 Nov (arm f3, the head
+> note "At the cap"; the sidecars' broken hits f3kbt's) with the self kind's 282 of 8 Nov (arm bob1): no scored answer
+> has turned wrong or open since, the builds of 9-21 Nov moving answers right to right where they moved them at all
+> (each build's own net, in 7a). The stale table, which the harness does not score: the probe over every native-record
+> game, 110,455 of the 110,462 hits it reads at the table's factor and 7 ungraded by design, no row too stale, too fresh
+> or given by no factor (`.cache/debug/cyc/net/probe-on-main.txt`, `probe-on-main-5356.txt`, `probe-on-new.txt`) -- the
+> last such row, main walk 2381 f371, built on 21 Nov (7a, "A Fox's laser beside another's hit, read by the sum —
+> built"). Its 13 Nov census read 110,450 and 6 by design: the 12 hits since are probe-dair-rearm's re-made down aerials
+> (7a, "The probe reads a re-made down aerial and a hit on a fighter caught on its frame — built", its net), and the
+> seventh by-design row is main walk 2127 f3312, moved there by turnip-release (7a, "A turnip knocked from the hand
+> carries the holder's move — built"). It reads a hit only where the victim froze afresh unheld, the record's attacker,
+> unhurt and not shielding, alone froze beside her, the move is no smash and not 1, and the windows out carry one damage
+> (a re-made down aerial read at its re-made figures instead; `scripts/probe-stale-misses.mjs`'s header and its gate).
+> The page's figures, which the harness does not score either: a KO's move right on 65,388 of the 65,389 KOs the record
+> scored on 8 Nov (of 68,720), 1 wrong (7a, "The KO move's last cases, built"), that one right on 9 Nov (7a, "The KO
+> reading's residue in the entries, read"), and no KO graded against the record since -- so 65,389 right is inferred,
+> the two KOs the 19 Nov build moved from a move to a label (sidecar walks 678 f4286 and 4280 f3383) not graded; the
+> punish's move entries 182 wrong of 797,547 scored, 179 of them a throw and right by the owner's word, the 3 left the
+> two known-bad-truth frames and one row not read, the combos' the same over 797,557 (7a, "What hit, where the game
+> names no move — built", its net; the 19 Nov head note's "of 798,498" is the denominator of the entry nets of 9-17 Nov,
+> and the 951 entries between the two are not explained in 7a); and 4,645 of the 4,759 entries naming no move labelled
+> with what hit. The entries and KOs have not been netted over every game since 19 Nov: of the builds since, hit-lists,
+> last-frame, charge-clock, phantom-item-half, fox-laser-sum and frameReads checked the games they moved, none
+> different, the Sheik's chain build ran no such check, and the rest recorded none. What is open is listed at the top
+> ("Open, and whose").
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
@@ -1088,7 +1226,9 @@ split narrowed by the launch, **92,310 / 0, none open** (`.cache/precision-0-600
 The first row is the whole drive: 1,203 of the 5,362 doubles replays, which is
 every one Slippi 3.16.0 or later recorded and so every one that carries an
 attack-instance record to be scored against. It took 690 seconds, which is what
-the frame cache bought. The two held-out sets are inside it, so it is not an
+the frame cache bought *(1,116 s at four workers on 21 Nov 2026, `.cache/cw-on-main.txt`, and 989 s at six
+on 13 Nov, `.cache/full-e1d.txt`; the same net's other arm took 1,419 s on the same tree; the change from 690 s not
+attributed: the record pass)*. The two held-out sets are inside it, so it is not an
 independent test of the rules -- it is the widest statement of where they stand,
 and it is where a rule that fires twice per 200 games can finally be seen.
 
@@ -1710,6 +1850,20 @@ Items 5 and 6 of the list above — character coverage, and the 4,159 replays wi
 ground truth at all — are not reachable by code.
 
 ### What remains: the residue ledger, and the plan built on it
+
+> **What remains, 21 Nov 2026** (the record pass). The ledger below is arm rchd's (2eafd36, 30 Oct 2026) and the plan
+> stops at its item 120 (29 Oct 2026); both are kept as they were measured, the trail of how the residue was worked
+> down, and neither has been refreshed since. Nothing scored remains: every kind of every set is 0 wrong and 0 open on
+> the last full run ("Where it stands", its 21 Nov 2026 summary). The work since 31 Oct is in 2e and, from 7 Nov, 7a,
+> each item dated in the head notes. What remains with a decision, a count or a residue is listed at the top ("Open, and
+> whose"): the owner's three questions on the page's labels and four older calls; the readings made and not built, each
+> resting on a count of one to eleven frames or never met; two things not read; three measured and not understood -- a
+> Sheik's chain landing past the code's ceiling, four of the Blaster shot's late 2s, a laser beam's 1.5 -- and what is
+> not measured: the page's cost since 13 Nov, timed next at the merge session's order of 21 Nov 2026, item 6, the KO
+> move's total since 9 Nov, a Kirby's charge copy and a beam clause. Each 7a section's "Not built" and "Not read"
+> bullets hold the readings never met besides. And the stale probe reads only the hits whose figure it can place
+> (above), so its "no row unexplained" covers the 110,462 hits it reads and not every hit; and character coverage bounds
+> every claim (section 4, "The real gap: character coverage").
 
 **How the work is organised, from 1 Oct 2026.** By the residue, not by leads. The goal is
 every remaining error traced to something not yet understood about Melee, so the backlog
@@ -18202,6 +18356,10 @@ them only in older replays, which carry no record to score against: Mewtwo picke
 players, Roy by 16, Zelda by 15, Pichu by one, in a replay of 167 frames (*corrected, 3 Oct
 2026*, from 8h's probe); Ice Climbers games recorded by Slippi 3.16.0 or later, which carry
 the record a hit is scored against; and a Link or Young Link landing aerial grapples.
+*(Since 6 Nov 2026, 4,154 of the older replays carry a record Slippi's playback build regenerated (section 3, "A truth
+for the older replays"), Mewtwo's 23 four-player games of the main collection among them, every one with a sidecar (7a,
+"The Shadow Ball's charge loops read by their own clock — built", its census): the record no longer needs a 3.16 replay,
+and whether this ask still stands is the owner's. The record pass, 21 Nov 2026.)*
 
 ## 5. Settled: the electric freeze stays
 
