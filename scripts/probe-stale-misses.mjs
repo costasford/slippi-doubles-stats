@@ -574,10 +574,13 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // 2127 f3312: 28 of them), so it says nothing of the table's.
       if (!real.length && twoHit) {
         bump("no factor gives the damage (two hits by the victim's freeze, no share at the table's factor; unread)");
+        // Listed by game and frame since 21 Nov 2026, as the misses are.
+        if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${D}${caught ? " halved" : ""} where the table has ${factors.map((x) => x.toFixed(2)).join("/")}; no factor gives the damage (two hits by the victim's freeze, unread)`);
         continue;
       }
       if (!real.length) {
         bump("no factor gives the damage (not one hit of the window)");
+        if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${D}${caught ? " halved" : ""} where the table has ${factors.map((x) => x.toFixed(2)).join("/")}; no factor gives the damage (not one hit of the window)`);
         continue;
       }
       // The factor nearest the table's own, and how far off the table is.
