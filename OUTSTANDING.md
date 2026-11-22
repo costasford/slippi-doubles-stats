@@ -73,17 +73,21 @@
 > never met, no game holding a Kirby and a Mewtwo (7a, "The Shadow Ball's charge loops read by their own clock —
 > built"). And the laser beam's first clause in the phantom branch, read off the code and not measured, no pick in
 > either collection having a candidate within reach (7a, "An item's half in the phantom branch pushes the item's own —
-> built"). **At the cap (7 Nov 2026).** Attribution stands at its cap, before the web tool (section 7, un-parked). At
-> the defaults (arm f3: `.cache/full-f3`, `.cache/full-new-f3`, `.cache/precision-*-f3.txt`,
-> `.cache/oracle-f3-score.txt`), the resolver blinded to the record as the harnesses blind it: - **the main collection's
-> 1,203 recorded games**: broken 7,171 / 0, labelled 197,525 / 0, flinchless 3,485 / 0, none open; **the second set's
-> 297**: 1,802 / 0, 50,374 / 0, 749 / 0, none open; - **the 4,159 older games, against `lastHitBy`**: labelled 631,719 /
-> 0 and flinchless 4,584 / 0, none open, and every broken hit there answered (17,099 on the victim-state gate, and off
-> it 4,733 flinchless and 9,370 on a thrown fighter, with no truth); - **the same games against the record Slippi's
-> playback build regenerated** (4,154 sidecars, section 3, "A truth for the older replays"): of the 30,240 broken hits
-> it scores, 30,239 right *(30,240 since, the note below)*; labelled 629,985 / 0, flinchless 9,287 / 0; and the 677
-> broken hits it does not score — a throwing Fox's lasers, the record unmoved — the record's carrier on all 677, in
-> scratch.
+> built").
+
+> **At the cap (7 Nov 2026).** Attribution stands at its cap, before the web tool (section 7, un-parked). At the
+> defaults (arm f3: `.cache/full-f3`, `.cache/full-new-f3`, `.cache/precision-*-f3.txt`, `.cache/oracle-f3-score.txt`),
+> the resolver blinded to the record as the harnesses blind it:
+> - **the main collection's 1,203 recorded games**: broken 7,171 / 0, labelled 197,525 / 0, flinchless 3,485 / 0, none
+>   open; **the second set's 297**: 1,802 / 0, 50,374 / 0, 749 / 0, none open;
+> - **the 4,159 older games, against `lastHitBy`**: labelled 631,719 / 0 and flinchless 4,584 / 0, none open, and every
+>   broken hit there answered (17,099 on the victim-state gate, and off it 4,733 flinchless and 9,370 on a thrown
+>   fighter, with no truth);
+> - **the same games against the record Slippi's playback build regenerated** (4,154 sidecars, section 3, "A truth for
+>   the older replays"): of the 30,240 broken hits it scores, 30,239 right *(30,240 since, the note below)*; labelled
+>   629,985 / 0, flinchless 9,287 / 0;
+>   and the 677 broken hits it does not score — a throwing Fox's lasers, the record unmoved — the record's carrier on all
+>   677, in scratch.
 >
 > The one wrong *(none since, the note below)* is walk 4019 f5639, by the reading the record's own error — a catch
 > stamping it between a tip and its
