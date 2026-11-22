@@ -575,6 +575,8 @@
 > every state, not built, queued, with the reading of their changes the review found (41 of 41 freezes placed); and the
 > 49 states whose windows disagree with their script in the first loop, queued (read since, 20 Nov 2026: below, and 7a,
 > "The 49 first-loop window disagreements, read").*
+> *(The Shadow Ball's charge loops and a Kirby's copy built since, 21 Nov 2026: 7a, "The Shadow Ball's charge loops
+> read by their own clock — built".)*
 >
 > *And what hit, where the game names no move, since (19 Nov 2026; 7a, "What hit, where the game names no move —
 > built"): the owner's word on the no-move question -- "label what hit, the way KOs already do: the throw for a thrown
@@ -697,6 +699,12 @@
 > pushed where her damage is the credited figure plus the laser's at its making-time factor (`SDS_NO_FOX_LASER_SUM=1`);
 > four fires over every game, ten later hits fitting only the push's factor; netted on all five sets, 9 answers right to
 > right, every player the same; the probe's "no factor" rows 1 to 0, and listed by frame since.*
+>
+> *And the charge loops' vendored windows as no hitbox since (21 Nov 2026; 7a, "The charge loops' vendored windows are
+> no hitbox — built"): a Marth's and a Roy's Shield Breaker loops, 342 and 346, and a Jigglypuff's Rollout charge, 348,
+> 349, 356 and 357, whose vendored windows no script and no code makes, given none, as window-sources gave its states
+> (`SDS_NO_CHARGE_WINDOWS=1`); over 219,895 frames in the eight in every set, the windows out on 4,133 and no fresh
+> freeze, record landing or credit on any; netted on all five sets, no answer moved.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -26126,7 +26134,8 @@ verified by the workflow wf_569a4136-c99 (`verify/`), whose corrections the buil
   Rollout charge, which no script makes. *(Built since, 21 Nov 2026, the charge loops and a Kirby's copy: "The Shadow
   Ball's charge loops read by their own clock — built", below.)*
   *(The 49 read since, 20 Nov 2026: "The 49 first-loop window disagreements,
-  read", below; these cycling states not among them, still queued.)*
+  read", below; these cycling states not among them, still queued.)* *(These cycling states built since, 21 Nov 2026:
+  "The charge loops' vendored windows are no hitbox — built", below.)*
 - *Verified*: the workflow wf_569a4136-c99 on the worktree's code, `tree/` the same: a grader, a reader of the decomp, a
   code reviewer and a record auditor, each finding put to a skeptic, and a completeness critic (`verify/`). The grader
   re-derived every figure with scripts and a clock of its own, the same; the decomp reader re-read the reading and ran a
@@ -27714,6 +27723,78 @@ before building"; and on the read, "build it", its conditions below). Read, coun
   895b97d8838b, `.cache/debug/nf/gates.sh`, `gates.txt`): `npm test` 12 of 12; `scripts/regression-test.mjs` 514
   comparisons, none differing; the web page's build and its check, every check passed (`web-build.log`,
   `web-check.log`).
+
+**The charge loops' vendored windows are no hitbox — built** (21 Nov 2026, the coverage session; the merge session's
+order, item 2: "The eight cycling states with vendored windows no script or code makes (Marth's and Roy's 342/346;
+Jigglypuff's 348/349/356/357): count hits and freezes first, then an override in framedata.mjs as window-sources did
+(never the vendored json), its own switch, five-set net"). The script-clock census marked them cycling and read them as
+no hitbox ("A looping script's windows read by its own clock — built", above, its census bullet), and they were queued
+beside the 49 first-loop disagreements; window-sources dropped the other states of that kind ("The lookups' windows
+against their sources — built", above) and left these. Read, counted, built and netted in `.cache/debug/cyc/`: `tree/`,
+35a0792 with the build in.
+- *Read*, off the v1.02 disc (`scripts/dump-subaction.mjs`) and doldecomp/melee 2f8eab8 (through `gh api`, nothing
+  kept). A Marth's and a Roy's Shield Breaker loops, SpecialNLoop (342, subaction 296) and SpecialAirNLoop (346, 300),
+  vendored 19-20 and 11-12: their scripts make no hitbox (commands 52, 35, 43 and 10, a Roy's 40 too, every eight
+  frames), nor do the Starts that enter them carry one in, and their code (ftmarsspecialn.c, whose functions a Roy's
+  table runs too, ftemblem.c) sets the damage of enabled hitboxes only in its End Anims (`inlineA0`), the End's script
+  making the four. A Jigglypuff's Rollout charge, SpecialNLoop and SpecialNFull (348 and 349, subactions 302 and 303)
+  and their aerial pair (356 and 357, 310 and 311), vendored 29-48 and 21-40: no script makes a hitbox, and
+  ftpurinspecialn.c enables her capsule only in the Release Anims (`ftPr_SpecialS_8013D8E4`, the roll) and enters each
+  of her four at animation speed 0, the Starts' switches and the ground-air changes alike, so her scripts, written to
+  clear every four frames, run their frame-0 commands once on each entry and stand still (the review's correction: the
+  build's first comment read the clears as running). A Kirby's copies of the two loops carry no lookup windows at all.
+- *Counted* before the build (`.cache/debug/cyc/count.mjs`, `tally.txt`; its window columns reproduce only with
+  `SDS_NO_CHARGE_WINDOWS=1` since, the review's grader): every frame of every four-player game with a Marth, a Roy or a
+  Jigglypuff in one of the eight -- 1,040 native games, 242 of the second set and 3,856 older with their sidecars
+  grafted -- 219,895 frames; the lookups' windows out on 4,133 of them, a Marth's and a Roy's alone, a Jigglypuff's
+  counter 0 on all 156,688 of hers; and on none of the 219,895 a fresh unhurt freeze of his, a landing the record puts
+  under his instance (an item of his within 30 counted apart, none either) or a victim hurt whose `lastHitBy` names him.
+  (An older game's record sign is silent past its sidecar's trust boundary; how many of the older frames lie past one
+  was not counted, the freeze and `lastHitBy` signs reading them all the same.) The census of the script clock had read
+  a Marth's and a Roy's over 150 Marth and 16 Roy games, 312 of 4,578 frames on a window and none landed, and a
+  Jigglypuff's counter 0 on 7,285 frames over 150 games; this count is the whole of every set.
+- *Built*: charge-windows (`SDS_NO_CHARGE_WINDOWS=1` turns it off), `CHARGE_NO_HITBOX_STATES` in `src/framedata.mjs`
+  beside window-sources' `NO_HITBOX_STATES`, folded into `makesNoHitbox`, so `getMoveHitFrameWindows` gives the eight no
+  window and `hitboxOutOneFrameOn` reads them as no hitbox out; `src/data/framedata.json` untouched. Their damage
+  ranges, the vendored 7 (a Marth's), 6 (a Roy's) and 10, left as they stand, as window-sources left its states'; their
+  lengths kept, `getMoveWindowsTotal` giving 29 and 59 either way (the review's reader ran every length lookup both
+  ways).
+- *The readers* (the review's reader, every caller in `src/` and the harness): every reader that asks a window out reads
+  an empty list as no hitbox, so the drop takes the eight out as candidates -- move timing, its phantom reading, the
+  held-half-late fit, exact damage's `requireHitFrame` path, `phantomExactFits`, `twoHitBeside`; `swingAlreadyHitVictim`
+  alone reads an empty list as a swing not spent, unreachable here, no earlier hit credited to him in the eight. And
+  five readers ask whether another fighter's hitbox is out to make a rule stand aside -- move timing's closer-fighter
+  veto, `soleHitboxOut`, the unlisted shot tip's refusal, the thrown-collision rule's `tradedMidAttack` (through
+  `hitboxOutOneFrameOn`), and the stale table's `itemHalfOf` gate (`boxOutAt`) -- which the drop lifts where a Marth or
+  a Roy charges on a vendored window: right by the mechanism, and an answer change the count does not measure, which the
+  net below does. Read and not built: exact damage on a held, thrown or carried victim offers a fighter hurt mid-attack
+  at his state's damage whatever its counter, and the release guard's `hitboxCouldBeOut` reads `getMoveDamageWindows`'
+  null as could be out, neither asking `makesNoHitbox`; window-sources' states share both, and neither moved by this
+  build.
+- *Traced* (`trace-cw.mjs`, a copy of the fox-laser-sum trace, `tr/`): the stale table built with the switch set and
+  unset over every four-player game with one of the three, 4,901 on the main index (4,896 read) and 242 of the second
+  set: no queue and no booking differing.
+- *Netted* (`net.sh`, `net.log`, `net/`; the tree frozen as `tree/`, its framedata.mjs the committed one's but for its
+  comment; each arm at four workers, the switch set and unset): no answer and no method moved on any of the five sets --
+  diff-answers over the main set's 208,513 answers, the second set's 53,157, the sidecars' 668,310, the older replays'
+  652,708 and their off-gate 19,639 found 0 changed (`net/diff-*.txt`); net-arms on the main set, the second and the
+  sidecars every kind right both ways and none open (main 197,525 labelled, 7,171 broken, 3,485 flinchless; second
+  50,374, 1,802, 749; sidecars 629,985, 25,527, 9,287); the older replays' four ranges 631,719 of 631,719 right both
+  ways; and the stale probe over the main index, its 5356-5362 and the second set printing the same lines, only node's
+  process ids differing (`net/probe-*.txt`). So wherever the five blocker-side readers read the eight, the same rule
+  gave the same answer: the build corrects what the lookups say and is measured to change no answer today.
+- *The review* (a workflow, wf_2a7acf05-a05: four readers -- the code's readers, the disc and the decomp, the count, a
+  completeness critic -- each finding put to two skeptics; `review/`, `result.txt`, `summary.txt`): no finding refuted.
+  Taken: Roy's vendored damage 6, not 7; a Jigglypuff's scripts standing still at rate 0, not clearing every four
+  frames; ftemblem.c cited for a Roy's use of Marth's functions and the animation speed 0 as read off the decomp; the
+  Starts carrying nothing in; the blocker-side readers, settled by the net; the count's window columns now reproducing
+  only with the switch set; the head note that still called the Shadow Ball's charge loops queued, marked; and the set
+  of eight whole, the critic's own census over the disc finding no other charge or hold loop of the kind (a Kirby's
+  copied Shadow Ball makes hitboxes, charge-clock's; an Ice Climbers' 359 and 360, with no figatree, make theirs at
+  their vendored windows). Its reader found the stale probe reading only `getMoveDamageWindows`, so it moves nothing.
+- *Gates* (on the worktree as committed, framedata.mjs sha1 a1f158062cdd, `.cache/debug/cyc/gates.sh`, `gates.txt`):
+  `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its
+  check, every check passed (`web-build.log`, `web-check.log`).
 
 ## 8. What the sources say that this project does not yet use
 

@@ -424,6 +424,27 @@ const NO_HITBOX_STATES = {
 const LIBMELEE_TIMING_FIRST = { Pichu: ["edge_attack_fast"] };
 const windowSources = () => process.env.SDS_NO_WINDOW_SOURCES !== "1";
 
+// charge-windows (21 Nov 2026; OUTSTANDING.md 7a, "The charge loops' vendored windows are no hitbox -- built";
+// SDS_NO_CHARGE_WINDOWS=1 turns it off): the charge loops the script-clock census (.cache/debug/gw343/loop-census.mjs)
+// marked cycling whose lookups are the vendored file's hitFrames, not the extractor's -- a Marth's and a Roy's Shield
+// Breaker loops, SpecialNLoop (342, subaction 296) and SpecialAirNLoop (346, 300), vendored 19-20 and 11-12, and a
+// Jigglypuff's Rollout charge, SpecialNLoop and SpecialNFull (348 and 349, subactions 302 and 303) and their aerial
+// pair (356 and 357, 310 and 311), vendored 29-48 and 21-40. No script of the eight makes a hitbox, nor do the Starts
+// that enter them carry one in (read off the v1.02 disc, scripts/dump-subaction.mjs: no create in any); nor does their
+// code (doldecomp/melee 2f8eab8: ftmarsspecialn.c, whose functions a Roy's table runs too, ftemblem.c, sets the damage
+// of enabled hitboxes only in its End Anims, inlineA0; ftpurinspecialn.c enables its capsule only in the Release Anims,
+// ftPr_SpecialS_8013D8E4, the roll, and enters each of her four at animation speed 0, the Starts' switches and the
+// ground-air changes alike, so her scripts, written to clear every four frames, run their frame-0 commands once on each
+// entry and stand still). Counted before this was built over every four-player game with one of the three, 1,040
+// native, 242 of the second set and 3,856 older with their sidecars grafted (.cache/debug/cyc/count.mjs, tally.txt; its
+// window columns reproduce only with this switch set): 219,895 frames in the eight, the lookups' windows out on 4,133
+// (a Marth's and a Roy's alone: a Jigglypuff's counter is 0 on every one of her 156,688), and on none of the 219,895 a
+// fresh unhurt freeze of his, a landing the record puts under his instance or a victim hurt whose lastHitBy names him.
+// Their damage ranges, the vendored 7 (a Marth's), 6 (a Roy's) and 10, left as they stand, as window-sources left its
+// states'; their lengths kept (getMoveWindowsTotal). A Kirby's copies of the two loops carry no windows to drop.
+const CHARGE_NO_HITBOX_STATES = { Marth: [342, 346], Roy: [342, 346], Jigglypuff: [348, 349, 356, 357] };
+const chargeWindows = () => process.env.SDS_NO_CHARGE_WINDOWS !== "1";
+
 // last-frame (20 Nov 2026; OUTSTANDING.md 7a, "A window read on its animation's last frame -- built";
 // SDS_NO_LAST_FRAME=1 turns it off): where a counter falls in a state's windows. A lookup's totalFrames is slippi-js's
 // (src/data/framedata.json), the last counter a state that ends at its animation's end shows -- its figatree's frames
@@ -1323,14 +1344,17 @@ export function hitboxReaches(hitbox, side) {
  * @returns {{ totalFrames: number, start: number, end: number }[]}
  */
 export function getMoveHitFrameWindows(characterName, actionStateId) {
-  // A state whose vendored windows are no hitbox of its own (window-sources, NO_HITBOX_STATES above).
+  // A state whose vendored windows are no hitbox of its own (window-sources, NO_HITBOX_STATES above; charge-windows,
+  // CHARGE_NO_HITBOX_STATES).
   if (makesNoHitbox(characterName, actionStateId)) return [];
   return hitFrameWindowsOf(characterName, actionStateId);
 }
 // Whether a state makes no hitbox of its own though its vendored windows say it does (window-sources,
-// NO_HITBOX_STATES above): asked by a reader that would otherwise take no windows as a hitbox it cannot place.
+// NO_HITBOX_STATES above; charge-windows, CHARGE_NO_HITBOX_STATES): asked by a reader that would otherwise take no
+// windows as a hitbox it cannot place.
 export function makesNoHitbox(characterName, actionStateId) {
-  return windowSources() && !!NO_HITBOX_STATES[characterName]?.includes(actionStateId);
+  return (windowSources() && !!NO_HITBOX_STATES[characterName]?.includes(actionStateId))
+    || (chargeWindows() && !!CHARGE_NO_HITBOX_STATES[characterName]?.includes(actionStateId));
 }
 // The length the lookups carry for a state, its first window's totalFrames, read by the readers that take it as the
 // state's last counter (the stale table's restarts, renewals across states and wraps; its 0-damage landings' fold):
