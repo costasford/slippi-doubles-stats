@@ -713,6 +713,12 @@
 > --no-cache and `diff-variants.mjs` had put on nothing; cached against --no-cache over 40 games of each of the instance
 > harness's three sets and 80 older games, no answer changed, where before 80 answers had; the cache's frames and
 > `computeDoublesStats`'s output the same as before.*
+>
+> *And the phantom branch's two leftovers read and counted since (21 Nov 2026; 7a, "The phantom branch's two leftovers,
+> read and counted — not built"): over every four-player game, 2,254 phantom landings, 10 with an Ice Climbers tipper
+> and none of those beside an item, so the climber's leftover is never met; and of the 43 beside an item where `then` is
+> pushed, graded by the tipper's later hits, `then` errs on two -- 664 f3589, an item's pair the game did not push, and
+> 3662 f4930, a standing laser's pair it pushed where `then` pushes nothing -- and is borne out on 17; nothing built.*
 
 Where this stands, what is left, and what only you can supply. **Broken hits are
 at 100.00% over every scoreable replay** — 7,171 right, none wrong, none left
@@ -27578,7 +27584,9 @@ merge session's choice for walk 1980 (below); `tree3/`, the build as committed, 
   and a half whose only item near cannot tip -- a Fox's laser, an arrow stuck, an item held -- or whose tip was the
   tipper's own hitbox, which `tipItemBeside`, asking none of `itemHalfOf`'s tests, leaves at `then` and not the live
   move, as before: of the 23 halves read so beside an item over the four-player Fox games of both collections, none had
-  only a Fox's laser near (the record review's count, `review2/sk2-foxlaser/`).
+  only a Fox's laser near (the record review's count, `review2/sk2-foxlaser/`). *(The climber's tipper and 664 f3589's
+  shape read and counted since, 21 Nov 2026: "The phantom branch's two leftovers, read and counted — not built",
+  below.)*
 - *Gates* (on the worktree as committed, its code the same as `tree3/`'s, the record review's comments apart,
   staleMoves.mjs sha1 7c424b8f7007, `.cache/debug/pih/gates.sh`, `gates.txt`): `npm test` 12 of 12;
   `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, every check passed
@@ -27897,6 +27905,77 @@ build with the review's comment fixes, its code the build's in all 229 files.
   166cabfac806, `scripts/lib/frame-cache.mjs` bfbc18135b2c; `.cache/debug/nocache/gates.sh`, `gates.txt`): `npm test` 12
   of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web page's build and its check, with the six
   labelled games, every check passed (`web-build.log`, `web-check.log`).
+
+**The phantom branch's two leftovers, read and counted — not built** (21 Nov 2026, the coverage session; the merge
+session's order, item 4: "The phantom branch's two uncounted leftovers (664 f3589 shape; a climber's tipper with Nana
+posted): reads with counts, build nothing without a net"). The two are cases of "An item's half in the phantom branch
+pushes the item's own — built", above, its "Not built, never met among the firings" bullet: a climber's tipper with a
+Nana posted on the landing frame, the tip's or the one before, or a Nana tipper, where `then` stands; and a phantom
+landing that is no half by `halfStartOf`'s test beside an item gone before it, main walk 664 f3589, where `then` pushes
+and the game, its later factors said, pushed nothing. Read and counted in `.cache/debug/phl/` on fce7a8d; nothing in
+`src/` changed.
+- *The census* (`logtree/`, fce7a8d's `src/staleMoves.mjs` with one logging insertion, `make-logtree.cjs`; `census.mjs`,
+  `tally.mjs`, `tally.txt`; and `logtree2/`, `census-all.mjs`, `tally-all.mjs`, `tally-all.txt`, every phantom landing):
+  the stale table walked over every four-player game of the main index and the second set, 5,654, each landing read
+  against the record -- the victim's `instanceHitBy` on the landing frame against each item's record instance and the
+  tipper's own, both climbers' (native games, and the older ones through their sidecars, trusted frames only: 46 of the
+  62 rows below older, all with a trusted credit; 6 of the 2,254 landings fall past a sidecar's trust boundary, none of
+  them a climber's or beside an item). The phantom branch made 2,254 landings (deduplicated: the resolver's own
+  module-level table walks the same frames into the same log, so 970 are logged twice, every pair identical -- the
+  review); the figure the item-half census gave, 14 Nov 2026. 62 of them have an item of the tipper's within
+  `VANISHED_PROJECTILE_RADIUS` of the victim at the freeze's start (`tipItemBeside`): 19 that phantom-item-half reads
+  (16 pushing the item's pair, 3 booking a gone item), and 43 where `itemHalfOf` gives nothing and `then` is pushed.
+- *The climber's tipper* (`tally-all.txt`): of the 2,254 landings, 10 have an Ice Climbers tipper (9 landing frames, one
+  with two victims): 4 Nana's by the victim's `x221F_b5`, each of which the record credits to Nana; a Nana posted on 9
+  (on the landing frame alone where there is no tip); an item of theirs beside on none. So neither the phantom-item-half
+  gate's Nana refusal nor a Nana tipper's `then` ever meets an item: the leftover is never met over every four-player
+  game.
+- *664 f3589's shape, and the 43 that push `then`*: each graded by its later hits (`rows3.mjs`, `solo3.mjs`,
+  `grade3.sh`, `join3.mjs`, `join3.txt`; on `review/treeadd/`, fce7a8d with two switches: `SKIP_PUSH_AT` drops the
+  `then` push at one landing, `ADD_PUSH_AT` with `ADD_PAIR` pushes another pair there; one arm a process, so the
+  resolver's own table takes the switch too). Three tables -- A as built, B with `then` dropped, C with the credited
+  item's pair in its place where the record credits an item whose pair `then` does not push -- and every later hit of
+  the tipper's (her `lastHitBy` his) until his next stock is lost, graded where two tables' factors differ: its damage
+  against his state's damage windows, plain and `beforeOwnAttack`, at each table's factor within 0.006 (the smallest
+  one-arm margin met, 0.03; the review). Items' own hits are not graded. Arm B is `then` dropped and the after-loop
+  rules that wait for a push of his asked on that frame; on every row whose queue moved, B differed from A by the `then`
+  pair alone (the review).
+- *The shapes*, as the code's gate sees them (`itemHalfOf`'s order): 8 not halves by `halfStartOf`'s test with every
+  item beside gone by the landing frame (664's shape, 6 credited to an item, 2 to the tipper); 18 not halves with an
+  item still listed (11 the tipper, 5 an item, 2 another); 15 with a hit window of the tipper's out at the tip (13 the
+  tipper, 2 an item); 2 passing the gate with no item passing the item-alone tests (an item each, thrown turnips). "Not
+  a half by `halfStartOf`'s test" (the review's correction of "no clock"): a launch written or a damage state entered on
+  the landing frame -- 3030 f993's freeze of 4 counted out at its landing, refused on the launch test, attackX turning
+  sign; 4948 f12954 no half at all, an ordinary hit on a victim frozen a frame before, his fresh freeze reading as a
+  countdown (the review, `review/why-noclock.mjs`); the other six not read one by one.
+- *The grades*: the queue moved on 22 of the 43: 13 of the window rows', 5 of the not-half rows with an item listed, 3
+  with every item gone and 1 of the window rows credited to an item. The later hits: `then` fits and dropping it does
+  not on 16 landings, 36 hits -- 10 window rows (17 hits), 4 not-half rows with an item listed (6), the two
+  tipper-credited rows with every item gone, 4948 f12954 (8) and 3030 f993 (5); dropping it fits and `then` does not on
+  one, main walk 664 f3589 (4 hits, 1 fitting both): the Fox's Illusion pair `then` pushes is one the game, by its later
+  factors, did not; the other 5 moved queues no later hit tells apart. And arm C, on the four rows whose `then` is move
+  1 beside a credited item listed on the landing frame: main walk 3662 f4930, a Falco's laser, its pair 18/1448 not
+  queued, one later hit fitting with that pair pushed and not without (f4999, 12 at 1.00 against the built table's
+  11.88; the review found it, `review/solo-*-3662-*`); main walk 3655 f6759, a thrown turnip, one later hit fitting
+  without its pair and not with it -- a throw re-stamps the item's pair to 1, which the game does not push, as the
+  bullet above read; 5090 f9089 and the second set's walk 11 f4263, no later hit telling them apart.
+- *What it says*: over every four-player game, the phantom branch's `then` beside an item errs on two landings -- 664
+  f3589, where it pushes an item's pair the game did not, the Illusion freed before the landing, and 3662 f4930, where
+  it pushes nothing (`then` move 1) and the game pushed a standing laser's pair -- each one of its shape among those
+  that can be graded, and is borne out on 17 (16 by `then`, 3655 against arm C). Both errors are landings no half by
+  `halfStartOf`'s test, a hit on a victim already frozen read as a half's landing; whether the game wrote them as a half
+  or as an item's whole hit is not read. A rule for either would rest on one landing each, so nothing is built (the
+  merge session's condition). 24 landings stand untold by the later hits: 5 whose `then` is move 1 with no credited item
+  beside, and 5090 f9089 and walk 11 f4263 above; the 5 moved queues with no telling hit; and 12 whose queue is the same
+  either way, the pair already queued or pushed on the frame by the landing's own push.
+- *The review* (a workflow, wf_2ce97318-af8: three lenses -- the method, the grading, completeness -- each finding put
+  to two skeptics; `review-summary.txt`, `review/`): no count found wrong. Taken, each kept by both skeptics: the
+  grading could not see a third pair, and 3662 f4930 errs that way (above, its arm C); the 15 window rows pushed `then`
+  and had not been graded (graded since, above); "no clock" the wrong name for the not-half rows, 4948 no half at all;
+  the deduplication's reason, the resolver's table and not a walk per player; the older games' share and the 6 past a
+  trust boundary; 2138 f4360's moved queue untold, not confirmed; "already queued" only where read; and arm B's
+  after-loop rules. Refuted, or no error: the counts as worded, the tolerance, the trees' one-line switches, the gate
+  order's effect on any count.
 
 ## 8. What the sources say that this project does not yet use
 
