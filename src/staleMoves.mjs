@@ -1390,16 +1390,26 @@ const ICE_SHOT_STATES = [341, 342];
 const ICE_SHOT_MADE_ON = 7;
 const BLIZZARD_ITEM = 107;
 const BLIZZARD_MOVE = 21;
+const blizzardHurtFrame = () => process.env.SDS_NO_BLIZZARD_HURT_FRAME !== "1";
 // Whether a climbers slot's item, first showing on frame j, is Nana's (climberInstances, above).
-function madeByNana(game, frame, item, j) {
+function madeByNana(game, frame, item, j, prev) {
   if (!climberInstances() || !game.sims.has(`followers${item.owner}`)) return false;
   if (item.typeId === ICE_SHOT_ITEM) {
     const nana = frame?.followers?.[item.owner]?.post;
     return !!nana && ICE_SHOT_STATES.includes(nana.actionStateId) && Math.abs((nana.actionStateCounter ?? -1) - ICE_SHOT_MADE_ON) < 0.01;
   }
   if (item.typeId === BLIZZARD_ITEM) {
-    const popo = game.sims.get(`players${item.owner}`)?.byFrame.get(j);
-    const nana = game.sims.get(`followers${item.owner}`).byFrame.get(j);
+    // Where Nana was hurt on j, a hit has already put her in a damage state there, and her move on j says nothing of
+    // the puff: read the frame before (23 Nov 2026, blizzard-hurt-frame; SDS_NO_BLIZZARD_HURT_FRAME=1). Counted over
+    // every four-player game with an Ice Climbers in both collections (.cache/debug/grade/blizzard/count.mjs,
+    // count.txt): 6 of 1,566 puffs first listed on a frame their Nana was hurt on, five with her in Blizzard the
+    // frame before and Popo not (main walks 160 f8200, 164 f8508, 446 f3336, 1312 f4241, 2948 f5402: hers, read as
+    // Popo's), one with both climbers in it (930 f10322: Popo's, as before). Found by the joined-hit census, sidecar
+    // walk 2948 f5406 (OUTSTANDING.md 7a, "A Blizzard puff made as Nana is hit is hers — built").
+    const hurt = blizzardHurtFrame() && (frame?.followers?.[item.owner]?.post?.percent ?? 0) > (prev?.followers?.[item.owner]?.post?.percent ?? Infinity);
+    const at = hurt ? j - 1 : j;
+    const popo = game.sims.get(`players${item.owner}`)?.byFrame.get(at);
+    const nana = game.sims.get(`followers${item.owner}`).byFrame.get(at);
     return nana?.moveId === BLIZZARD_MOVE && popo?.moveId !== BLIZZARD_MOVE;
   }
   return false;
@@ -2678,7 +2688,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
     }
     for (const item of frame?.items ?? []) {
       if (item?.spawnId == null || game.spawns.has(item.spawnId) || !game.playerIndices.includes(item.owner)) continue;
-      const nana = madeByNana(game, frame, item, j);
+      const nana = madeByNana(game, frame, item, j, frames[j - 1]);
       // Its maker where it was reflected at birth (reflectedBirthSpawn, above).
       let born = null;
       const kind = reflectedBirthSpawn() ? BORN_MAKER[item.typeId] : null;

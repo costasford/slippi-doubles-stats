@@ -28613,7 +28613,8 @@ taking in the other climber's hits, and a thrown body's mirror case, neither cou
   landing during the attacker's own throw, pushing nothing, as the throw (proposed by the reader, tried on these three
   frames in scratch, `.cache/debug/grade/jread/c-fox-uthrow/`, never netted; it would move KOs too). (b) The Blizzard
   puff made on the frame Nana is hit booked as move 1 (`madeByNana` reading the frame, not the one before): a stale-
-  table misreading, its count and its effect on any factor not read. (c) An attributed hit after an unattributed one, the
+  table misreading, its count and its effect on any factor not read. *(Counted and built since, 23 Nov 2026: 5 puffs of
+  1,566, no figure moving; 7a, "A Blizzard puff made as Nana is hit is hers — built".)* (c) An attributed hit after an unattributed one, the
   attacker still in one state, joins the nobody entry (a defect older than this build; the computers' unattributed
   branch, read off the code by the review, not counted). *(Built since, 23 Nov 2026: two entries, both right; 7a, "An attributed hit after nobody's opens its own entry — built".)*
 
@@ -28630,6 +28631,27 @@ games (census2; `.cache/debug/grade/tree-a83`, a830ab9, against `tree-nobody`; r
 (18, 3.00) and sidecar walk 5302 f3476 (20, 1.82); nothing else moved, wrong by the record 182 before and after, no KO
 changed. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing, the web build's
 check on the fixtures. Not reviewed by a workflow: a one-line change, netted over every game.
+
+### A Blizzard puff made as Nana is hit is hers — built
+
+(23 Nov 2026, the owner's "continue as you see fit"; found by the joined-hit census, 7a, "Every joined hit read again
+— built", its class C row at sidecar walk 2948 f5406, and its "Read, not built" (b).) `madeByNana`
+(`src/staleMoves.mjs`) tells a Blizzard puff (item 107) Nana's where her move on the frame it is first listed is the
+Blizzard (21) and Popo's is not. On a frame a hit puts her in a damage state, her move there is that state's, so a puff
+she made in the Blizzard read as Popo's and was booked under his move. *Counted* over every four-player game with an
+Ice Climbers in both collections, 115 (`.cache/debug/grade/blizzard/count.mjs`, `count.txt`): 1,566 puffs, 6 first
+listed on a frame their Nana was hurt on -- five with her in Blizzard on the frame before and Popo not (main walks 160
+f8200, 164 f8508, 446 f3336, 1312 f4241, 2948 f5402, all sidecar games), one with both climbers in it (930 f10322).
+*Built*: where Nana's percent rose on the puff's first frame, her move and Popo's are read on the frame before
+(`blizzard-hurt-frame`, `SDS_NO_BLIZZARD_HURT_FRAME=1`); the five read as hers, 930 as before (Popo in Blizzard
+there too). At 2948 f5406 the table now books her Blizzard, 21, where it booked move 1, and the entry's reading is 21,
+the record's, where it was Popo's field, 0 (`.cache/debug/grade/blizzard/one.mjs`, both arms). *Measured* the switch
+off against on over the five games, the complete population (the function's answer changes nowhere else): the
+`--records` harness 938 hits, the older replays' harness 918 on the gate and 24 off it, none changed
+(`diff-rec.txt`, `diff-old.txt`, `diff-old-offgate.txt`); every punish and combo entry and KO the same (census3,
+`off/census.jsonl` against `on/census.jsonl`). The stale probe reads only the native record and cannot grade these
+sidecar games. So the table reads the game right where it did not, and no figure moves: the one hit it reached was a
+joined hit already held right. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing.
 
 ## 8. What the sources say that this project does not yet use
 
