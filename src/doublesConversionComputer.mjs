@@ -24,7 +24,7 @@
 // fixes in the writeup for why forcing an attribution there is unsafe.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isInControl, Timers } from "@slippi/slippi-js";
-import { didDie, lostStock, entryReadOf, sameMoveLabel } from "./doublesKnockouts.mjs";
+import { didDie, lostStock, entryReadOf, sameMoveLabel, entryNamedByBody } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
@@ -281,7 +281,9 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
       // down aerial he threw them out of read "Bomb x4: 23%" (the second set's walk 147 f4997-f5010; the review of the
       // label build, its #17). So a hit that would join an entry carrying a label is read again, and opens an entry of
       // its own where its move or its label differs. An entry with no label gathers as it always has.
-      const joins = !!attributed && !opens && !!state.move?.moveLabel && state.move.playerIndex === attributed.index;
+      // And an entry a thrown body named, likewise (entryNamedByBody, 22 Nov 2026; the marker kept on the computer's state,
+      // off the entry, so the report is unchanged in shape).
+      const joins = !!attributed && !opens && (!!state.move?.moveLabel || state.moveByBody === state.move) && state.move?.playerIndex === attributed.index;
       const read = opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : null;
       if (opens || (joins && (read.moveId !== state.move.moveId || !sameMoveLabel(read.moveLabel, state.move.moveLabel)))) {
         state.move = {
@@ -297,6 +299,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
         // Where the landing names no move, in doubles: what hit -- a grab release, a powershield's reflection, an item
         // (src/doublesKnockouts.mjs, entryLabelOf; SDS_NO_PUNISH_LABELS=1 turns it off). Set only where there is one.
         if (read.moveLabel) state.move.moveLabel = read.moveLabel;
+        state.moveByBody = entryNamedByBody(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex, read.moveId) ? state.move : undefined;
         state.conversion.moves.push(state.move);
       } else if (!attributed && (!state.move || state.move.playerIndex !== null)) {
         // Starting (or continuing into) an unresolved-or-self stretch —

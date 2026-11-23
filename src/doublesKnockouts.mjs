@@ -1825,6 +1825,24 @@ export function entryReadOf(frames, k, victimIndex, attackerIndex, playerIndices
 export function sameMoveLabel(a, b) {
   return (a?.kind ?? null) === (b?.kind ?? null) && (a?.kind !== "item" || a.itemType === b?.itemType);
 }
+/**
+ * Whether an entry opened on frame k, reading `moveId`, was named by a thrown body's landing (thrownBodyThrow) -- the
+ * one step that names a move over the attacker's own state -- so that the hits joining it are read again, as a labelled
+ * entry's are (22 Nov 2026, body-entry-split). An entry gathers every hit its attacker lands while his tracked slot stays
+ * in one state, and a thrown body lands beside whatever that slot stands in: sidecar walk 3149 f5877, the body's 6 under
+ * an up throw (55) as the thrower stood in his up aerial (68), whose 5.00 at f5882 and 11.83 at f5887 read "up throw,
+ * 22.83" (read by the workflow read-three-entries, its reader and two skeptics, .cache/debug/grade/read/); and sidecar
+ * walk 2966 f5322, a Popo's down throw's body (56, 6) with Nana's forward smash (10) joining it at f5324 as Popo stood in
+ * the throw. The re-read names the joining hit by landingMoveOf's own steps; where they fall to a field still standing
+ * at the throw (3149's stood at 55 throughout), the hit joins as before. Doubles only, where the entry reads the
+ * landing, and off with the thrown-body reading (SDS_NO_LANDING_THROWN_BODY=1); SDS_NO_BODY_ENTRY_SPLIT=1 turns it off.
+ * OUTSTANDING.md 7a, "The stats side graded by the owner's rulings, and a thrown body's entry split — built".
+ */
+export function entryNamedByBody(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, moveId) {
+  if (playerIndices.length <= 2 || process.env.SDS_NO_BODY_ENTRY_SPLIT === "1" || process.env.SDS_NO_PUNISH_MOVE_BOOKED === "1" || !thrownBodyLabel()) return false;
+  if (moveId == null || moveId < 53 || moveId > 60) return false;
+  return thrownBodyThrow(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) === moveId;
+}
 // The label of a punish's or a combo's move entry that names no move (19 Nov 2026, the owner's word; landingLabelOf,
 // above): what hit, as a KO's label says it -- a grab release, a powershield's reflection, an item by its kind -- or
 // null *(and since 22 Nov 2026, at the owner's word, a Kong Karry breakout's cargo-side 10 as { kind: "dk-carry-mash-out" }, a Luigi's taunt and a Ness's lingering slot as { kind: "taunt" } and { kind: "yoyo-glitch" }, an aerial grapple or hookshot as its article: blankLabelOf)*. Asked only in doubles, only where the entry's move is none, and not under SDS_NO_PUNISH_MOVE_BOOKED=1, where the

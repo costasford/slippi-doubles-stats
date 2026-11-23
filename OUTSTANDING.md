@@ -35,6 +35,14 @@
 > every one with a sidecar (7a, "The Shadow Ball's charge loops read by their own clock — built", its census) -- marked
 > where it stands. *(Retired 22 Nov 2026, the owner's answer "recount, then retire": section 4, its note.)*
 >
+> *Put to the owner since (22 Nov 2026; 7a, "The stats side graded by the owner's rulings, and a thrown body's entry split — built").* (a) A Popo's down-throw release landing on the frame Nana's catch
+> connects on the freed victim (sidecar walks 157 f7069 and 1325 f7805, 2 punish entries and their combos): the page
+> names the down throw, which dealt the damage; the record names the catch, move 1. (b) The two known-bad-truth frames
+> (the second set's 86 f5800, main 2768 f6193): on these native replays the page follows the record and credits the
+> grabber, where the owner ruled the thrower; left so by the merge session's ruling of 11 Nov 2026, not the owner's.
+> And read, not built: an Ice Climbers entry taking in the other climber's hits while the tracked climber's slot stands,
+> and a thrown body landing after its thrower's own entry opened, neither counted.
+>
 > *Read and not built, with the count each rests on.* A Ness's yo-yo: its 30-run timer read off the code and not built,
 > today's rule agreeing with it on all 11 of the 209 hurt frames it calls him spent (none the record credits to him;
 > standing aside would add 11 candidates and give back none), its exceptions -- a landing whose frame arms nothing, a
@@ -688,7 +696,9 @@
 > mid-pummel. The page's cost not timed, the machine loaded throughout.*
 > *(Of 797,547 scored, not 798,498, which is the denominator of the entry nets of 9-17 Nov: the net's own figure, 7a,
 > "What hit, where the game names no move — built", its net, the 951 entries between the two not explained there; the
-> record pass, 21 Nov 2026.)*
+> record pass, 21 Nov 2026.)* *(**Superseded**, 22 Nov 2026: 798,498 was right; "797,547" is a mis-copy, 798,498
+> less the 951 entries scored on the six native games at walks 5356-5361, and nothing was unscored -- 7a, "The stats side graded by the owner's rulings, and a thrown body's entry split — built", "The 951,
+> explained".)*
 >
 > *And a throw's hitbox read from its window's start in the holder test since (19 Nov 2026; 7a, "A throw's hitbox read
 > from its window's start in heldShares — built"): the second-hit rule's holder test read a throw's hitbox out a frame
@@ -1019,6 +1029,11 @@ fourth took one away again, and the fifth five more, with nothing traded.
 > last-frame, charge-clock, phantom-item-half, fox-laser-sum and frameReads checked the games they moved, none
 > different, the Sheik's chain build ran no such check, and the rest recorded none. What is open is listed at the top
 > ("Open, and whose").
+> *(Since, 22 Nov 2026, measured on main 8fed13c over every game with a record: every KO graded against the record,
+> 65,389 of 65,389 right, the 134 naming no move every one labelled; the entries netted, 182 wrong by the record of
+> ~~797,547~~ 798,543 -- 177 a thrown body, right by the owner's word, 2 the known-bad frames, 1642 f497, and the two
+> Nana rows, which are no thrown body and are put to the owner; the 951 a mis-copy. And a thrown body's entry no longer
+> takes in the thrower's next attack: two entries split off, both right. 7a, "The stats side graded by the owner's rulings, and a thrown body's entry split — built".)*
 
 | | broken | labelled | flinchless |
 |---|---|---|---|
@@ -26494,18 +26509,23 @@ attacker's field, a turn or a booking happened to say.
   figures these are; the second review's fixes after it change no default reading but the one named below, checked by running
   `tree-built2/` against the final tree (`tree-final/`, into `net3/`) over the 235 games the second net shows any
   change, split or powershield label in: one entry differs, that one.
-  - *Punish entries*: 797,547 scored of 806,299. Wrong against the record 361 at the base, 182 built. 185 wrong to
+  - *Punish entries*: ~~797,547~~ 798,498 scored of 806,299 *(corrected 22 Nov 2026: 797,547 is in no net's output; it
+    is 798,498 less the 951 entries scored on the six native games at walks 5356-5361, and the reviewed build's net,
+    `net2-out.txt`, counts 806,345 entries; 7a, "The stats side graded by the owner's rulings, and a thrown body's entry split — built")*. Wrong against the record 361 at the base, 182 built. 185 wrong to
     right: the 123 powershields, 41 items (28 turnips, 13 bombs), the 16 cargo rows, the 5 releases. 6 right to wrong by
     the record: the six bodies named above, now the throw. 12 unscored moved, read by hand where odd: 10 releases whose
     record names an instance on no post, the holder in CatchWait after his pummel ended and his field standing at 52
     (sidecar walk 23 f6499: a Marth in 216 two frames out of his pummel, hit, the Fox he held taking 2.00 unfrozen;
     "Pummel" to a grab release); the 17th breakout (sidecar walk 816 f10383); a turnip (4514 f8631). Nothing else moved.
     Of the 182 left wrong by the record, 179 read a throw -- the 171, the six, the two Nana rows -- and by the owner's
-    word are right; the other 3 are the two known-bad-truth frames (the second set's 86 f5800, main 2768 f6193) and one
+    word are right *(~~179~~ 177, 22 Nov 2026: the two Nana rows, sidecar walks 157 f7069 and 1325 f7805, are no thrown
+    body but a Popo's down-throw release beside Nana's catch connecting on the frame, the record naming the catch; the
+    owner's call, not ruled; 7a, "The stats side graded by the owner's rulings, and a thrown body's entry split — built")*; the other 3 are the two known-bad-truth frames (the second set's 86 f5800, main 2768 f6193) and one
     row not read (reading 3, the record 19, carrier first in 350). *(Read already, 11 Nov 2026, "Read, not built: 1642
     f497" in 7a, "The melee shot asked by the far victim's damage — built": sidecar walk 1642 f497; 7a, "Five reads of
     the open list ... — read and counted, nothing built", its item 2.)*
-  - *Combo entries*: 797,557 scored, the same 361 to 182, the same rows.
+  - *Combo entries*: ~~797,557~~ 798,508 *(corrected 22 Nov 2026, as the punish entries': 798,508 less the same 951)*
+    scored, the same 361 to 182, the same rows.
   - *Labels*: of 4,759 punish entries naming no move, 4,645 now say what hit -- 1,180 a grab release, 3,339 an item
     (2,005 turnips, 1,305 bombs, 6 Mr. Saturns, 4 Beam Swords, 3 Bob-ombs, 14 Thunder Jolts, 2 grapple beams), 126 a
     powershield -- and 114 say nothing still. 4,448 of the labels are on entries whose move did not change: they read
@@ -28451,6 +28471,86 @@ older reading named nothing, on a landing that already names no move: no entry's
   attacker), recorded here and not built; the rest taken -- comments and docs marked, the tooltip check, the tooltip's
   underline the page's own (`.stats-table tbody th[title]`'s). Not timed: the page's cost of the new step, asked only on
   a no-move landing that nothing else labelled, the 4,759 of some 806,000 entries and fewer since.
+
+### The stats side graded by the owner's rulings, and a thrown body's entry split — built
+
+(22 Nov 2026, at the owner's word: "Lets fix the stats side then", and "sure" to the plan put to them -- grade the 182
+punish entries the record calls wrong by the rulings already given, grade the KOs against the record again, and explain
+the 951 entries the record pass could not.)
+
+- *The census* (`.cache/debug/grade/census3.mjs`, on a frozen copy of main 8fed13c, `.cache/debug/grade/tree`; its rows
+  `.cache/debug/grade/out/*.jsonl`, graded by `net3.mjs` into `net3-out.txt`): every punish and combo entry and every KO
+  of the 5,620 doubles games with a record (1,171 native, the second set's 295, 4,154 by their sidecars), the entries'
+  truth census2's (the move of the first state of the attacker's run carrying the victim's recorded instance), and for a
+  KO beside it the 8 Nov census's (the state on the frame the killer's post carried it; `.cache/debug/ko-census/census.mjs`).
+  For every row the record calls wrong it asks `thrownBodyThrow` and, on a `scripts/known-bad-truth.json` frame, reads
+  the corrected attacker's state.
+- *Punish entries: 798,543 scored of 806,344* -- the 19 Nov build's 798,498 and the 45 its label split opened; unscored
+  5,270 nobody's, 2,194 past a sidecar's boundary, 328 the record naming another, 9 no carrier. Right by the record
+  798,361. Wrong by the record 182:
+  - *177 a thrown body, right by the owner's word* (19 Nov 2026, "the throw for a thrown body"): 171 where the record
+    names move 1, 6 where it names the thrower's later move (7a, "What hit, where the game names no move — built").
+    Checked apart from `thrownBodyThrow`, which the page itself asks: 176 of the 177 deal exactly 6, a body's figure off
+    the disc; the 177th, sidecar walk 3149 f5877, reads 22.83, which is the entry's sum over three hits (below).
+  - *2 on the known-bad-truth frames* (the second set's walk 86 f5800, main 2768 f6193): the page credits the grabber
+    the record names, the entry's player therefore wrong as well as its move, by the merge session's ruling of 11 Nov
+    2026 (7a, "The 380, classified — read, not built", "Read and ruled not to be built"), not the owner's -- put to the
+    owner (the head list). The four other known-bad frames are older replays whose page sees no record: there it names
+    the corrected attacker and the corrected move on all four (sidecar walks 1386 f373, 54; 4019 f5639, 21; 4368 f7659,
+    53; 5161 f2308, 55), graded "other" against the record.
+  - *1, sidecar walk 1642 f497*: the jab beside the returning boomerang, read already (7a, "Five reads of the open list
+    ... — read and counted, nothing built", its item 2); nothing new.
+  - *2, sidecar walks 157 f7069 and 1325 f7805*, ~~"the two Nana catches ... right by the owner's word"~~ (the label
+    build's net, 19 Nov) -- no thrown body; the owner's word does not reach them. Read on 22 Nov by the workflow
+    read-three-entries, a reader and two skeptics a row, none refuting (`.cache/debug/grade/read/`): a Popo's down
+    throw lets go of the victim on the frame his counter crosses its release frame 36 (`src/data/throw-release.json`,
+    Popo's subaction 250), dealing all of the frame's damage, 6 × 0.92 = 5.52 and 6 × 0.94 = 5.64 (the stale table's
+    0.9399999976 traced on 1325); on the same frame Nana's Catch (212, entered seven frames before) connects on the freed
+    victim, dealing nothing, and the victim's instance turns to the catch's (157: 2411 to 2426; 1325: 2631 to 2647) and
+    her `x221F_b5` on, while Popo's `lastAttackLanded` turns 52 to 56. The page names the down throw, the move that
+    dealt the damage; the record names the catch, move 1. That the catch lands after the release is the frame order this
+    project read off the decomp before (`Fighter_procAnim` ahead of the collisions; 2e, "A throw's own hitbox, and its
+    release, on the frame its thrower is hit"), not re-read here. On 9 Nov this shape was "the owner's call" (7a, "The KO
+    reading's residue in the entries, read", Nana's), and it still is: the page left as it reads, put to the owner.
+- *Combo entries*: 798,553 scored of 806,354, the same 182 rows.
+- *KOs, 68,720*: 2,996 self-destructs, 188 past a boundary, 11 the record naming another. Of the 65,525 where the record
+  names the killer, by the 8 Nov truth 65,389 scored and **65,389 right**; 134 name no move, every one labelled (93 an
+  item, 39 a grab release, 1 a DK carry mash-out, 1 a yo-yo glitch), and 2 the record's move is unreadable. By the
+  entries' truth, 65,523 right and 2 a thrown body, right by the owner's word. The page's KO figure, "65,389 right ... so
+  65,389 right is inferred", is measured on today's tree: none wrong.
+- *The 951, explained.* "797,547 scored of 806,299" (7a, "What hit, where the game names no move — built", its net) is
+  no net's output: the label build's first net (`.cache/debug/labels/net/`, re-netted from its rows on 22 Nov) counts
+  806,299 punish entries and scores 798,498, and its reviewed net (`net2-out.txt`) 806,345 and 798,498. 797,547 is
+  798,498 less 951, and 951 is exactly the punish entries scored on the six native games at walks 5356-5361 (counted off
+  `net2/native-tail.jsonl`); the combos' 797,557 is 798,508 less the same 951. That the figure was netted without those
+  six games is inferred from the arithmetic; how it came to be written is not found. So nothing was unscored: the 19 Nov
+  head note's "of 798,498" was right, and the record pass's correction of it is struck where it stands.
+- *A thrown body's entry split -- built* (`entryNamedByBody` in `src/doublesKnockouts.mjs`, read by both computers;
+  `SDS_NO_BODY_ENTRY_SPLIT=1`). At sidecar walk 3149 f5877 one hit landed, the body's 6 (the victim's percent 88.64 to
+  94.64, a freeze of 5, floor(6/3 + 3); the thrower unfrozen, his windows not out); the thrower had stood in his up
+  aerial (68) since f5874, and its 5.00 at f5882 and 11.83 at f5887 joined the up throw's entry, "up throw, 22.83",
+  since an entry gathers every hit its attacker lands while his tracked slot stays in one state (the reading's reader
+  and both skeptics). So an entry a thrown body named re-reads the hits that would join it, as a labelled entry's do
+  (`sameMoveLabel`, 19 Nov), and one that reads otherwise opens an entry of its own. The marker is kept on the
+  computer's state, off the entry, so the report is unchanged in shape; doubles only, and off with the thrown-body
+  reading (`SDS_NO_LANDING_THROWN_BODY=1`). Netted on two trees over all 5,620 games (census2, `.cache/debug/grade/tree`
+  against `tree-split`; rows `.cache/debug/grade/split/`, net `split-net.txt`): two entries split off, each a punish and
+  a combo entry, both right by the record -- 3149 f5882 (16, 16.83) and sidecar walk 2966 f5324, a Popo's down-throw body
+  (56, 6, at f5322) with Nana's forward smash (10) joining it as Popo stood in the throw; no move id or label changed
+  anywhere else, wrong by the record 182 before and after (3149's throw entry still graded wrong against the record and
+  right by the ruling, its damage 6 now), no KO changed. Reviewed by the workflow body-entry-split-review (three lenses,
+  each finding put to two refuters, none refuted): no defect; the marker's gate on `SDS_NO_LANDING_THROWN_BODY` added
+  after it, changing nothing with the switches unset. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514
+  comparisons, none differing, the web build's check on the fixtures and on both games (`.cache/debug/grade/web-check.txt`).
+  - *Not built, recorded.* (i) The re-read names a joining hit by `landingMoveOf`'s own steps: at 3149 the thrower's
+    field stood at 55 through both up-aerial landings (his last victim still the flyer, inferred from
+    `ftColl_800763C0`'s rule), so where every step falls through to a field still standing at the throw, the hit joins
+    as before. (ii) The mirror case -- a body landing after the thrower's own entry opened, while he stands in the same
+    state -- is still absorbed; read off the code, not met. (iii) The wider class: an Ice Climbers entry takes in the
+    other climber's hits while the tracked climber's slot stands (the computers track `players[i]`, not `followers`). At
+    2966 the same Nana forward smash landed on the thrown Fox too, for 14, and stays inside that victim's "down throw,
+    19.70" entry (a release's 5.70 and the 14), base and build alike. The census grades an entry by its first hit, so
+    neither (ii) nor (iii) is counted.
 
 ## 8. What the sources say that this project does not yet use
 
