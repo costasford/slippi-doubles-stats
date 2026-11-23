@@ -79,12 +79,15 @@
 > *(counted since: none but three ground-air switches, no fighter hurt beside them; the same, its item 4)* (7a, "A
 > Thunder Jolt's contact lands under its owner's identity — built").
 >
-> *Measured, not understood.* A Sheik's chain landing at 17 of her Anim runs since the earlier hit, one past the code's
-> ceiling of 16: sidecar walk 1197 f3541 (7a, "A Sheik's chain spent only while she is frozen — built"). The Blaster
+> *Measured, not understood.* *(All three read since, 23 Nov 2026, none moving a figure: 7a, "The three measured, not understood, read".)* A Sheik's chain
+> landing at 17 of her Anim runs since the earlier hit, ~~one past the code's ceiling of 16~~ *(no ceiling: 16 runs
+> bound how long the list holds a victim, not the gap; 17 was the count's own lookback)*: sidecar walk 1197 f3541 (7a, "A Sheik's chain spent only while she is frozen — built"). The Blaster
 > shot's late 2: from the 16th frame after the laser first shows on 204 of 208 hits, the four others not understood
-> *(630 of 633 since, the three 3s each on a Jigglypuff in an aerial, still not understood; the same, its item 5)* (7a,
+> *(630 of 633 since, the three 3s each on a Jigglypuff in an aerial, ~~still not understood~~ each the staled 2 and the
+> magnifying glass's point on one frame, 633 of 633 the 2 with it off; the same, its item 5)* (7a,
 > "A Fox's laser beside another's hit, read by the sum — built"; the resolver's note at `FOX_LASER_LATE_AGE`). And main
-> walk 1980 f9871, a laser's beam 11.5 from her body against a reach of 10, the 1.5 not understood (7a, "An item's half
+> walk 1980 f9871, a laser's beam 11.5 from her body against a reach of 10, ~~the 1.5 not understood~~ *(the victim's
+> body posed 2-16 units off its feet in Dark Dive's leap; the game's test, posed off the disc, a tip at -0.009)* (7a, "An item's half
 > in the phantom branch pushes the item's own — built").
 >
 > *Not measured.* The page's cost since 13 Nov 2026: last timed then, not resolvable (about 1.5% estimated; 7a, "A
@@ -850,7 +853,8 @@
 > throw, right by the owner's word; the unread punish entry read already on 11 Nov; the 114 blanks' states off the
 > decomp and the disc for the owner, the aerial grapples 92 of them and 5 KOs, Ness's 10 not understood; *(his lingering
 > slot 0 since: 7a, "Ness's 25 in an ordinary state is his lingering slot 0 — read")* the jolt's late changes counted,
-> none that a landing reads; and the Blaster's late 3s, 3 of 633, each on a Jigglypuff in an aerial, not understood.
+> none that a landing reads; and the Blaster's late 3s, 3 of 633, each on a Jigglypuff in an aerial, ~~not understood~~
+> *(the laser's 2 and the glass's point on one frame, 23 Nov 2026; 7a, "The three measured, not understood, read")*.
 > Nothing built.*
 >
 > *And Ness's 10 blanks read since (22 Nov 2026; 7a, "Ness's 25 in an ordinary state is his lingering slot 0 — read"):
@@ -27461,8 +27465,9 @@ SDS_NO_CHAIN_LISTS=1 ... and build nothing for the yo-yo: record it as read").
   since the earlier hit, 8 after one, every one inside a window. Her Anim runs since the earlier hit on the 107: 37 at
   exactly 16 (35%; the timer's 16 run out, inferred from the figure alone and not measured: `x1C` is not in the replay,
   and a second landing exactly 16 runs on is the timer only where the earlier hit came on the run that armed it -- the
-  commit review's finding), 69 at 1 to 15, and 1 at 17 (sidecar walk 1197 f3541, gap 19 frames), one past the code's
-  ceiling: open, not explained. A reading spent while fewer than X runs have passed gives back, against what it adds: X
+  commit review's finding), 69 at 1 to 15, and 1 at 17 (sidecar walk 1197 f3541, gap 19 frames), ~~one past the code's
+  ceiling: open, not explained~~ *(no ceiling on the gap, 23 Nov 2026: the 16 bounds how long the list holds her victim,
+  and 17 is the most this count's 19-frame lookback can show; lifted, 49 re-landings at 16 to 596 runs; 7a, "The three measured, not understood, read")*. A reading spent while fewer than X runs have passed gives back, against what it adds: X
   = 1, 107 and 8; 8, 89 and 6; 12, 61 and 4; 16, 38 and 1; 17, 1 and 0. No X above 1 is sound by the code, which lets
   her land again on her next run. In her Starts, 349 and 352, 1 frame called spent, another's, no run since: nothing to
   change. The count's first launch was stopped and started again; the stopped shells' node children ran on and wrote
@@ -27742,7 +27747,8 @@ merge session's choice for walk 1980 (below); `tree3/`, the build as committed, 
   wrong; the first build pushed 88's at f9871, so 88's own landing became a repeat, his queue one 18 short. A laser's
   hitbox is its beam behind its root: by the resolver's beam (`inLaserBeam`), on the tip's frame, off its listing and
   hers the frame before, 87's came 11.5 from her body and 88's 38.5 (`look/beam-1980.mjs`, `beam-1980.txt`) -- neither
-  within the beam's reach of 10: 87's a near miss, 1.5 past it, the 1.5 not understood (the reach is measured, not read:
+  within the beam's reach of 10: 87's a near miss, 1.5 past it, ~~the 1.5 not understood~~ *(read 23 Nov 2026: the
+  victim's body in Dark Dive's leap, the game's test a tip at -0.009 posed off the disc; 7a, "The three measured, not understood, read")* (the reach is measured, not read:
   the resolver's note at `inLaserBeam`), 88's a clear one; and 87 is the older laser as well, which the game's tie rule
   takes where both reach (below), so 1980 cannot tell the two rules apart. The merge session's word: the beam, its
   reason that ranking two lasers by their roots is a misreading met once, and standing aside would keep it.
@@ -27934,7 +27940,7 @@ before building"; and on the read, "build it", its conditions below). Read, coun
   lands from the 16th frame after the laser first shows, measured, 204 of 208 hits by `scripts/probe-laser-damage.mjs`,
   the four others not understood) *(Over both indexes since, 22 Nov 2026: 630 of the 633 hits at 16 frames or more, the
   three 3s each on a Jigglypuff in an aerial, no freeze or reflection between; 7a, "Five reads of the open list ... —
-  read and counted, nothing built", its item 5.)*. Then the laser's spawn pair is pushed, booked to nobody, traced as a
+  read and counted, nothing built", its item 5.)* *(Each the 2 and the glass's point, 23 Nov 2026: 633 of 633; 7a, "The three measured, not understood, read".)*. Then the laser's spawn pair is pushed, booked to nobody, traced as a
   second hit by a shot so the probe names it. And `scripts/probe-stale-misses.mjs` lists its "no factor gives the
   damage" rows, both kinds, by game and frame (the merge session's condition: a row counted and never named cost a read
   to find).
@@ -28384,8 +28390,9 @@ session's order of 22 Nov 2026, five items from "Open, and whose", "All reads or
   first showed, 630 of them the staled 2 and 3 a 3 -- main walks 1331 f12392 (age 21), 1919 f1710 (18) and 2629 f3105
   (25). Each laser listed every frame from its making to the hit, stepping exactly 7 a frame, its timer falling one a
   frame, one owner, its maker unfrozen at its making: no freeze and no reflection between. Every one of the three
-  victims is a Jigglypuff, two in her aerial Pound (364, `ftPr_MS_SpecialAirS`) and one in her forward aerial (66). Not
-  understood. (The 204 of 208 the resolver's note cites was the probe's narrower population; the nine early hits listed
+  victims is a Jigglypuff, two in her aerial Pound (364, `ftPr_MS_SpecialAirS`) and one in her forward aerial (66). ~~Not
+  understood.~~ *(Read 23 Nov 2026: each the staled 2 and the magnifying glass's point on the same frame, the victims
+  off-stage where a 16-frame-old laser flies; with the point off, 633 of 633 the 2; 7a, "The three measured, not understood, read".)* (The 204 of 208 the resolver's note cites was the probe's narrower population; the nine early hits listed
   beside these, bases of 2.5-2.85 and two of 5 and 15, are factor misreadings of the early 3, not the late 2.)
 
 **Ness's 25 in an ordinary state is his lingering slot 0 — read** (22 Nov 2026, the coverage session; the merge
@@ -28652,6 +28659,47 @@ off against on over the five games, the complete population (the function's answ
 `off/census.jsonl` against `on/census.jsonl`). The stale probe reads only the native record and cannot grade these
 sidecar games. So the table reads the game right where it did not, and no figure moves: the one hit it reached was a
 joined hit already held right. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing.
+
+### The three measured, not understood, read
+
+(23 Nov 2026, the owner's "continue as you see fit": the "Measured, not understood" list at the top, read by the workflow
+measured-not-understood, a reader and two skeptics an item, none refuting; `.cache/debug/mnu/`.) None moves a figure.
+
+- *A Sheik's chain landing at 17 runs* (sidecar walk 1197 f3541). **Explained; read off the code and checked against
+  every re-landing in the games that hold the count.** `ftSk_SpecialS_80110BCC` (`ftseakspecials.c` at 2f8eab8) lowers the
+  chain's `x1C` on each Anim run of 350/353 (and of the Ends while `x0` is under 28); at 0 it empties the four slots'
+  victim lists (`lbColl_80008440`) and disables them (`lbColl_80008428`), and a run on which a link moved more than the
+  chain's `x4C` (0.75) re-arms them, `x1C` back to ext_attr `x18`, 16 (`lbColl_80008434`, emptying nothing); a run with
+  no such move counts `x20` (2 from her freeze's end, `ftSk_SpecialS_ChainSomething`) down and then empties and
+  disables. So 16 runs bound how long a victim stays listed -- what the built reading uses -- and nothing bounds the gap
+  between two landings: she lands again on the first run an enabled slot meets the victim. The "17, one past the code's
+  ceiling" was the count's own bound: `count-c.mjs` looked back 19 frames for the earlier hit, and with a 3-frame freeze
+  17 runs is the most it can show. Lifted, over the 32 games holding its 107 (`.cache/debug/mnu/chain17/relandings.mjs`,
+  `relandings.json`), 164 re-landings: inside 19 frames 1-16 runs and the one 17; past it 49 more, at 16 to 596 runs, 7
+  of them at exactly 17. Why the chain met the victim on f3541 and not f3540, the run its walk's 16-run clock ticks on
+  (runs 826-1155 of the chain fitting one clock at runs 3 mod 16), cannot be read: the links' positions, `x1C` and `x20`
+  are not in the replay; a slow run or an unseen frozen frame at f3540 is not ruled out (the skeptics). Read off the
+  code too, not measured: a slot re-armed comes back with `x58` = `x4C`, no swept reach on that run.
+- *The Blaster's three late 3s* (main walks 1331 f12392, 1919 f1710, 2629 f3105). **Explained and checked against every
+  instance.** Each is the laser's staled 2 and the magnifying glass's point on the same frame: `Fighter_procAnim`
+  (`fighter.c` at 2f8eab8) counts `dmg.x1910` up while a fighter under `ftCommonData` `x7B0` (150%) is shown in the glass
+  and at `x7AC` (60) takes `x7B4` (1) with no hit; the three rises 2.94 (2 × 0.97 + 1), 3.00 and 3.00, each on a frame
+  `attachGlassCharges` marks (`post.glassCharge`). With the point off (`hitDamage`), 633 of 633 late hits are the
+  staled 2 and none of the 5,997 early hits falls on a glass charge (`.cache/debug/mnu/late3/all.mjs`, over every
+  doubles game with a Fox in both indexes, at b614a07). The Jigglypuffs were who was off-stage: a laser 16 frames old has
+  flown far from its Fox. The probe that counted them read the raw rise: `scripts/probe-laser-damage.mjs` reads
+  `hitDamage` since. Still open: why the 2 shows from the laser's 16th frame where its script (PlFx.dat article 0,
+  description 0) sets it at frame 18.
+- *A Falco laser's beam 1.5 past its reach* (main walk 1980 f9871). **Explained on this instance.** The victim, a
+  Ganondorf, stood in 356 (`ftCa_MS_SpecialHiThrow`, Dark Dive's leap out of its catch) at counter 13, his hurtboxes
+  2-16 units ahead of his recorded position and up to 20 above his feet, where the resolver's beam test reads a body as a
+  14-high segment at the feet. Posed off the disc (`scripts/lib/geometry.mjs`; the laser's four spheres, radius 1.17, at
+  z -200 to -2400 in 256ths on bone 0, stretched by the ray scale 3, PlFc.dat article 0, and swept from the frame before's
+  point), the game's own test on f9868, the freeze's first frame, meets hurtbox #1 at clearance -0.009 against
+  `ftCommonData` `x7A8`'s 0.00999999978 (read off PlCo.dat): a tip, the record's half, 176.90 to 177.90 at f9871; spawn 88
+  42 or more off on every frame; with his facing flipped, 12 off. Of the resolver's 11.53, about 1.4 is the victim read a
+  frame early and the rest the body model. `LASER_REACH`, 10, stays what its note says, a catch-all fitted over many hits;
+  11.6 would be fitted too, and the pick item-half-beam makes here already agrees with the game.
 
 ## 8. What the sources say that this project does not yet use
 

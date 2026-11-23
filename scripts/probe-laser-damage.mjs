@@ -24,10 +24,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const { calcDamageTaken } = await import("@slippi/slippi-js/node");
 const { resolveAttacker, attackerByInstance } = await import("../src/resolveAttacker.mjs");
 const { createStaleMoves } = await import("../src/staleMoves.mjs");
 const fc = await import("./lib/frame-cache.mjs");
+// The hit's own damage, the glass's point off it (23 Nov 2026): the three "late 3s" this probe counted were the
+// laser's staled 2 and the glass's 1 on the same frame (OUTSTANDING.md 7a, "The three measured, not understood, read").
+const { hitDamage } = await import("../src/magnifyingGlass.mjs");
 
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -83,7 +85,7 @@ for (const file of files) {
       const now = f.players[v]?.post;
       const was = prev.players[v]?.post;
       if (!now || !was) continue;
-      const dmg = calcDamageTaken(now, was);
+      const dmg = hitDamage(now, was);
       if (!(dmg > 0)) continue;
       const truth = scoreable ? attackerByInstance(F, k, v, idxs) : idxs.includes(now.lastHitBy) && now.lastHitBy !== v ? now.lastHitBy : null;
       if (truth === null) continue;

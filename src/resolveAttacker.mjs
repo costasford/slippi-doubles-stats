@@ -893,7 +893,9 @@ function reflections(frames, frameNumber, spawnId, owner) {
 // any powershield 0.5. A Fox laser's item script sets its hitboxes from 3 to 2 at its frame
 // 18, staled by whoever owns it then; over the replays the 2 lands from the sixteenth frame
 // after the laser first shows (scripts/probe-laser-damage.mjs: 204 of 208 such hits; the four
-// that are not include two 3s from lasers whose clock ran normally, not understood).
+// that are not include two 3s from lasers whose clock ran normally, not understood) *(read 23 Nov 2026: each 3 the 2 and
+// the magnifying glass's point on the same frame; with the point off, which the probe reads since, 633 of 633 late hits
+// over every game with a Fox are the 2; OUTSTANDING.md 7a, "The three measured, not understood, read")*.
 // Reproduced, a reflected hit at a time, by scripts/probe-reflections.mjs: 137 of 138 exact.
 //
 // Read in exact damage, for a projectile that changed hands and for a Fox Blaster laser from
