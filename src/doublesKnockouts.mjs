@@ -1826,6 +1826,46 @@ export function sameMoveLabel(a, b) {
   return (a?.kind ?? null) === (b?.kind ?? null) && (a?.kind !== "item" || a.itemType === b?.itemType);
 }
 /**
+ * A hit that would join an entry with no label and no thrown body behind it, read again (22 Nov 2026, join-reread): its
+ * reading where that names another move or label than the entry's, else null (it joins). An entry gathers every hit
+ * its attacker lands while his tracked slot stays in one state, and a projectile, a thrown body or the other climber
+ * lands apart from that state: a census of every hit an entry took in after its first (.cache/debug/grade/census4.mjs,
+ * net4.mjs), over all 5,620 doubles games with a record, found 115,159, of which 276 the hit's own reading and the
+ * record both name as another move than the entry's -- a Falco's laser landing as he winds up a forward smash, which
+ * then joins it; a Samus's bomb and her back aerial; a Ness's PK Fire pillar inside his up smash; a Peach's turnip; Nana's
+ * Ice Shot inside Popo's down throw (five read off their frames, each split right, by the workflow joined-hits-read, a
+ * reader and a refuter each; .cache/debug/grade/jread/). Four the reading alone names otherwise, the record agreeing
+ * with the entry; read, the reading there is the attacker's field as it stands, which says nothing of this landing
+ * (CLAUDE.md, "lastAttackLanded moves on a landing, but not on every one"): a Fox's up-throw shots, made and landed in a
+ * frame and pushing nothing, read as the back aerial his field kept from another fighter 66 frames before (the second
+ * set's walk 0, f887-f891); and a Blizzard puff Nana made on the frame she was hit, which the table books as move 1
+ * (madeByNana reading the frame, not the one before), read as Popo's field, 0 (sidecar walk 2948 f5406). So a reading
+ * that is only that standing field -- no label, no booking, neither climber's field turning on k, the move his field
+ * -- leaves the hit to join: Popo's, the field landingMoveOf's last step reads, either climber's turning on k telling it
+ * heard this landing. Doubles only, where the entry reads the landing; SDS_NO_JOIN_REREAD=1 turns it off. With it on, a
+ * thrown body's entry whose marker is off (SDS_NO_BODY_ENTRY_SPLIT=1 or SDS_NO_LANDING_THROWN_BODY=1) is re-read here
+ * instead, so those switches alone no longer give back the joins before 22 Nov (the review of the build, workflow
+ * join-reread-review). OUTSTANDING.md 7a, "Every joined hit read again — built".
+ */
+export function joinReadOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, entry) {
+  if (playerIndices.length <= 2 || process.env.SDS_NO_JOIN_REREAD === "1" || process.env.SDS_NO_PUNISH_MOVE_BOOKED === "1") return null;
+  const read = entryReadOf(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+  if (read.moveId === entry.moveId && sameMoveLabel(read.moveLabel, entry.moveLabel)) return null;
+  if (!read.moveLabel && standingFieldOnly(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, read.moveId)) return null;
+  return read;
+}
+function standingFieldOnly(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex, moveId) {
+  if (bookedMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex) !== null) return false;
+  let standsAt = false;
+  for (const group of ["players", "followers"]) {
+    const now = frames[k]?.[group]?.[attackerIndex]?.post, was = frames[k - 1]?.[group]?.[attackerIndex]?.post;
+    if (!now || !was) continue;
+    if (now.lastAttackLanded !== was.lastAttackLanded) return false;
+    if (group === "players" && now.lastAttackLanded === moveId) standsAt = true;
+  }
+  return standsAt;
+}
+/**
  * Whether an entry opened on frame k, reading `moveId`, was named by a thrown body's landing (thrownBodyThrow) -- the
  * one step that names a move over the attacker's own state -- so that the hits joining it are read again, as a labelled
  * entry's are (22 Nov 2026, body-entry-split). An entry gathers every hit its attacker lands while his tracked slot stays

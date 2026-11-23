@@ -40,8 +40,9 @@
 > names the down throw, which dealt the damage; the record names the catch, move 1. (b) The two known-bad-truth frames
 > (the second set's 86 f5800, main 2768 f6193): on these native replays the page follows the record and credits the
 > grabber, where the owner ruled the thrower; left so by the merge session's ruling of 11 Nov 2026, not the owner's.
-> And read, not built: an Ice Climbers entry taking in the other climber's hits while the tracked climber's slot stands,
-> and a thrown body landing after its thrower's own entry opened, neither counted.
+> And read, not built: ~~an Ice Climbers entry taking in the other climber's hits while the tracked climber's slot stands,
+> and a thrown body landing after its thrower's own entry opened, neither counted~~ *(counted and built the same day:
+> every joined hit read again, 257 entries split off, all right; 7a, "Every joined hit read again — built")*.
 >
 > *Read and not built, with the count each rests on.* A Ness's yo-yo: its 30-run timer read off the code and not built,
 > today's rule agreeing with it on all 11 of the 209 hurt frames it calls him spent (none the record credits to him;
@@ -26492,8 +26493,9 @@ attacker's field, a turn or a booking happened to say.
   And an entry that carries a label takes in only the hits that read as it does (`sameMoveLabel`): an entry gathers
   every hit landed while its attacker stays in one state, whatever landed them, so three bombs and the down aerial he
   threw them out of read "Bomb ×4: 23%" (the second set's walk 147 f4997-f5010). Such a hit now opens an entry of its
-  own. An entry with no label gathers as it always has, so which landed first still decides: the mirror case, a named
-  move's entry taking in a later bomb, is as it was.
+  own. ~~An entry with no label gathers as it always has, so which landed first still decides: the mirror case, a named
+  move's entry taking in a later bomb, is as it was.~~ *(Superseded 22 Nov 2026: every joined hit is read again since;
+  7a, "Every joined hit read again — built".)*
 - *The page* (`web/`): a labelled entry shows its label, in its chip and its tooltip, a powershield's as
   "Powershield"; the report carries each entry's `moveId` and `moveLabel` (`PunishMove`, `MoveLabel`); a Thunder
   Jolt's and a Samus's grapple beam's kinds are named (`itemNames.ts`, 89-92 and 96, the enum's identifiers beside
@@ -28550,7 +28552,70 @@ the 951 entries the record pass could not.)
     other climber's hits while the tracked climber's slot stands (the computers track `players[i]`, not `followers`). At
     2966 the same Nana forward smash landed on the thrown Fox too, for 14, and stays inside that victim's "down throw,
     19.70" entry (a release's 5.70 and the 14), base and build alike. The census grades an entry by its first hit, so
-    neither (ii) nor (iii) is counted.
+    neither (ii) nor (iii) is counted. *(Counted and built since, 22 Nov 2026: 7a, "Every joined hit read again — built".)*
+
+### Every joined hit read again — built
+
+(22 Nov 2026, the owner's "contibue" after the stats side's grade, whose open class this was: an Ice Climbers entry
+taking in the other climber's hits, and a thrown body's mirror case, neither counted.)
+
+- *Counted first* (`.cache/debug/grade/census4.mjs` on a scratch tree, `tree-hits`, main f49e041 with one line in each
+  computer recording an entry's hit frames, `move._hits`; graded by `net4.mjs` into `net4-out.txt`): every hit a
+  punish entry took in after its first, over all 5,620 doubles games with a record -- 115,159 -- read by the page's own
+  reading of that hit (`entryReadOf`, on the frames as the page sees them) and graded against the record (census2's
+  truth, at that hit). 114,877 named the entry's move both ways. 276 (class A) the hit's own reading and the record both
+  name another move, the two agreeing on all 276, 2,082% of damage among them: 153 an Ice Climbers' (109 carried on
+  Nana's posts), 123 others -- a projectile and a melee hit of one player in one entry (a Falco's laser landing as he
+  winds up a forward smash, which then joins it; a Samus's bomb and her back aerial; a Ness's PK Fire pillar inside his
+  up smash; a Link's boomerang or bomb), a Peach's turnip, a powershield's reflection. 4 (class C) the reading alone
+  names another move, the record agreeing with the entry; 1 (B) the release-beside-catch shape put to the owner; 1 (U)
+  unscored, a turnip.
+- *Read* (workflow joined-hits-read, a reader and a refuter a row, none refuted; `.cache/debug/grade/jread/`): five A
+  rows of five shapes, each split right (native walks 2741 f1781, a Falco's forward smash in his laser's entry; 1845
+  f5861, a Samus's back aerial in her bomb's; the second set's 33 f1848, Nana's Ice Shot in Popo's down throw's; native
+  2172 f5286, a Peach's turnip in her down aerial's; sidecar 4775 f203, a Ness's pillar in his up smash's), and the U row
+  (sidecar 3061 f3701, a turnip knocked from her hand, falling into her forward tilt's entry; unscored only because the
+  grader's carrier search reads no item). The four C rows, both shapes, are the reading's own misreadings, and in both
+  the answer is `landingMoveOf`'s last step, the attacker's field as it stands: a Fox's up-throw shots (the second set's
+  walk 0 f887, f889, f891), made and landed inside a frame on the throw's own instance, which the release already
+  pushed, so nothing is pushed and the field stands at the back aerial he landed on another fighter 66 frames before
+  (15; his last victim, `x2094`, still that fighter in hitstun, inferred); and a Blizzard puff Nana made on the frame she
+  was hit (sidecar walk 2948 f5406), which the table's `madeByNana` books as move 1, reading the frame and not the one
+  before, so the reading falls to Popo's field, 0, the game's initial `x208C`.
+- *Built* (`joinReadOf` and `standingFieldOnly` in `src/doublesKnockouts.mjs`, read by both computers;
+  `SDS_NO_JOIN_REREAD=1`). Every hit that would join an entry by the same attacker is read again, and opens an entry of
+  its own where it reads another move or label -- unless the reading is only the field standing: no label, no booking,
+  neither climber's `lastAttackLanded` turning on k, the move Popo's field (CLAUDE.md, "`lastAttackLanded` moves on a
+  landing, but not on every one": a field standing still says nothing of this landing). Labelled and body-named entries
+  keep their own re-read, as netted. Doubles only.
+- *Netted on two trees* over all 5,620 games (census2; `.cache/debug/grade/tree-f49` against `tree-rejoin`; rows
+  `.cache/debug/grade/rejoin/`, net `rejoin-net.txt`): 257 punish entries split off, each with its combo twin, 256 right
+  by the record and 1 unscored (the U turnip); 216 in sidecar games, 22 in the second set, 19 native; 111 carried on
+  Nana's posts. No other move id or label changed; wrong by the record 182 before and after; no KO changed. The build's
+  own joined hits counted again (`census4.mjs` on `tree-rejoin-hits`, `net4b-out.txt`): 114,902, of which 114,897 name
+  the entry's move both ways, no A or U left, the 4 C held (right by the record) and the B as it reads. (That count ran
+  before the guard was narrowed to Popo's field, below; all four held hits match Popo's field, so it holds.)
+- *Reviewed* (workflow join-reread-review, three lenses, each finding put to two refuters, none refuted): no defect in
+  the change. Its consequences, recorded: (i) the guard fired on 4 of 115,159 joined hits, the 4 C, and blocked none of
+  the 276 A; 9 of the 257 are split-backs, a hit that is the entry's move again after a split, all right by the record.
+  (ii) The opening conversion figure (`generateDoublesOverallStats`, `conversion.moves.length > 1`) counts about 45
+  more punishes as converted, 40 going from one entry to two and 5 to three, as the label split's 10 did. (iii) An Ice
+  Climbers punish's chips change the most ("down throw ×2" to "down throw | forward smash"); a chip still names the
+  player, not which climber. (iv) With it on, `SDS_NO_BODY_ENTRY_SPLIT=1` or `SDS_NO_LANDING_THROWN_BODY=1` alone no
+  longer gives back the joins before 22 Nov: a body's entry is re-read here instead. After it, the guard reads Popo's
+  field only, the one the fallback reads (no hit counted moves), and the new comment block moved off
+  `entryNamedByBody`'s; the stale "an entry with no label gathers as it always has" struck where it stood (both
+  computers' comment, CLAUDE.md's row, 7a).
+- *Cost.* The page timed (`.cache/debug/pagetime2/`: each tree's whole page built from its own `src`, `t-base` f49e041 against `t-head` the build, its worker run in node as the page runs it, the replays as bytes; per set a discarded warm-up round and three ABBA blocks, the load 0-15% before each pass, `run1.jsonl`): ten ordinary second-set games, wall clock 0.990 of the base by the blocks' sums and 1.009 by the per-game medians' geometric mean (0.998 with its top outlier dropped), CPU 0.954 and 0.998; the ten games with the most splits (sidecar walks 166, 2966, 1319, 1535, 2964, 2970, 3075; the second set's 276, 274, 33), wall clock 1.001 and 0.998 (0.989), CPU 0.977 and 0.909. No cost resolved, one run.
+- *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build's check on
+  the fixtures and on sidecar walks 166 and 2966 (`.cache/debug/grade/web-check2.txt`).
+- *Read, not built.* (a) The Fox's throw shots that push nothing, read as his standing field -- a step naming a
+  landing during the attacker's own throw, pushing nothing, as the throw (proposed by the reader, tried on these three
+  frames in scratch, `.cache/debug/grade/jread/c-fox-uthrow/`, never netted; it would move KOs too). (b) The Blizzard
+  puff made on the frame Nana is hit booked as move 1 (`madeByNana` reading the frame, not the one before): a stale-
+  table misreading, its count and its effect on any factor not read. (c) An attributed hit after an unattributed one, the
+  attacker still in one state, joins the nobody entry (a defect older than this build; the computers' unattributed
+  branch, read off the code by the review, not counted).
 
 ## 8. What the sources say that this project does not yet use
 

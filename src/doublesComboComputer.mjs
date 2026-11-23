@@ -11,7 +11,7 @@
 // @slippi/slippi-js's ComboComputer / handleComboCompute.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, isTeching, isDown, isDead, Timers } from "@slippi/slippi-js";
-import { didDie, lostStock, entryReadOf, sameMoveLabel, entryNamedByBody } from "./doublesKnockouts.mjs";
+import { didDie, lostStock, entryReadOf, sameMoveLabel, entryNamedByBody, joinReadOf } from "./doublesKnockouts.mjs";
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
@@ -155,8 +155,11 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
       // And an entry a thrown body named, likewise (entryNamedByBody, 22 Nov 2026; the marker kept on the computer's state,
       // off the entry, so the report is unchanged in shape).
       const joins = !!attributed && !opens && (!!state.move?.moveLabel || state.moveByBody === state.move) && state.move?.playerIndex === attributed.index;
-      const read = opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : null;
-      if (opens || (joins && (read.moveId !== state.move.moveId || !sameMoveLabel(read.moveLabel, state.move.moveLabel)))) {
+      // And every other hit that would join, read again, opening an entry where its reading names another move, unless
+      // that reading is only the attacker's field standing (joinReadOf, 22 Nov 2026; SDS_NO_JOIN_REREAD=1).
+      const rejoin = !!attributed && !opens && !joins && state.move?.playerIndex === attributed.index ? joinReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex, state.move) : null;
+      const read = opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : rejoin;
+      if (opens || rejoin || (joins && (read.moveId !== state.move.moveId || !sameMoveLabel(read.moveLabel, state.move.moveLabel)))) {
         state.move = {
           playerIndex: attributed.index,
           attackerMethod: attributed.method,
