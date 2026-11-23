@@ -28615,7 +28615,21 @@ taking in the other climber's hits, and a thrown body's mirror case, neither cou
   puff made on the frame Nana is hit booked as move 1 (`madeByNana` reading the frame, not the one before): a stale-
   table misreading, its count and its effect on any factor not read. (c) An attributed hit after an unattributed one, the
   attacker still in one state, joins the nobody entry (a defect older than this build; the computers' unattributed
-  branch, read off the code by the review, not counted).
+  branch, read off the code by the review, not counted). *(Built since, 23 Nov 2026: two entries, both right; 7a, "An attributed hit after nobody's opens its own entry — built".)*
+
+### An attributed hit after nobody's opens its own entry — built
+
+(23 Nov 2026, the owner's "continue as you see fit"; the defect read off the code by the review of join-reread, 7a,
+"Every joined hit read again — built", its "Read, not built" (c).) An unattributed hit -- a glass tick, a hit the
+resolver leaves open -- pushes a nobody entry and leaves `lastHitAnimation` standing where the last attacker's state has
+not changed, so his next hit in that state neither opened (`lastHitAnimation` set) nor joined his own entry (the
+current one being nobody's): it was added to the nobody entry. Built: an attributed hit whose entry is nobody's opens
+one of its own (`opens` in both computers; doubles only; `SDS_NO_NOBODY_REJOIN=1`). Netted on two trees over all 5,620
+games (census2; `.cache/debug/grade/tree-a83`, a830ab9, against `tree-nobody`; rows `.cache/debug/grade/nobody/`, net
+`nobody-net.txt`): two punish entries open, each with its combo twin, both right by the record -- native walk 2918 f6463
+(18, 3.00) and sidecar walk 5302 f3476 (20, 1.82); nothing else moved, wrong by the record 182 before and after, no KO
+changed. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing, the web build's
+check on the fixtures. Not reviewed by a workflow: a one-line change, netted over every game.
 
 ## 8. What the sources say that this project does not yet use
 

@@ -151,7 +151,12 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
       openWithFirstHit(state.combo, attributed, playerIndices);
       // The landing's move in doubles, and what hit where it names none, as a punish's entry reads them; and a labelled
       // entry taking in only the hits that read as it does (src/doublesConversionComputer.mjs, the same lines).
-      const opens = !!attributed && state.lastHitAnimation == null;
+      // An attributed hit whose entry is nobody's opens one of its own (23 Nov 2026, nobody-rejoin): an unattributed hit
+      // pushes a nobody entry and leaves lastHitAnimation standing where the last attacker's state has not changed, so
+      // his next hit in that state joined the nobody entry (read off the code by the review of join-reread, workflow
+      // join-reread-review; OUTSTANDING.md 7a, "An attributed hit after nobody's opens its own entry — built").
+      // Doubles only; SDS_NO_NOBODY_REJOIN=1 turns it off.
+      const opens = !!attributed && (state.lastHitAnimation == null || (playerIndices.length > 2 && state.move?.playerIndex === null && process.env.SDS_NO_NOBODY_REJOIN !== "1"));
       // And an entry a thrown body named, likewise (entryNamedByBody, 22 Nov 2026; the marker kept on the computer's state,
       // off the entry, so the report is unchanged in shape).
       const joins = !!attributed && !opens && (!!state.move?.moveLabel || state.moveByBody === state.move) && state.move?.playerIndex === attributed.index;
