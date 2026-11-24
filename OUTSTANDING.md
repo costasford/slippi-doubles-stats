@@ -15591,10 +15591,12 @@ have not been reconciled.
 
 ### A throw let go short of tumble lands no body — shipped
 
-> *Open beside it (24 Nov 2026)*: 10 thrown bodies whose flyer ends the release frame itself in DamageAir3 (86), short
+> ~~*Open beside it (24 Nov 2026)*: 10 thrown bodies whose flyer ends the release frame itself in DamageAir3 (86), short
 > of tumble, whose unstaled 6 still landed on a bystander on that frame (a Jigglypuff's forward throw; 7a, "The making-time leftovers read: a Jigglypuff's forward throw, and the Game & Watch tilts"). This
 > section reads the flyer's later frames; the release frame's own order, where the body's hitbox comes from there, is not
-> read. A hypothesis to check, not a contradiction yet.
+> read. A hypothesis to check, not a contradiction yet.~~ *Read the same day: no contradiction. Those releases launched
+> into tumble, made the DamageFly body, and the throw's own 7 relaunched the flyer under 80 into DamageAir3 later in the
+> frame; a release frame posts the last launch's state. 7a, "A throw's release frame: its body, its relaunch and its freeze, read".*
 
 *28 Oct 2026, from the older replays' residue* (its guessIdle class at ptxd, `.cache/ledger-older-ptxd.txt`).
 20230105T152805 f11817, over replays 600-1700: a Marth's forward throw let a Sheik go on f11792 for 4.00, and she went
@@ -28915,7 +28917,8 @@ reader and two skeptics an item, none refuting; `.cache/debug/making-left/`.) No
   third fighter's window landing too (main walks 2059 f2895, a Peach's dash attack; 2696 f7595, a Mr. Game & Watch's 66);
   35 a bystander hit by the thrown fighter's body, its unstaled 6, alone (24) or with the 7 (11). The freeze fits on 565.
   The entry factor equals the plain one on all 566, so these cannot tell the release's making-time factor apart. *Open*:
-  main walk 2791 f7808, the release alone on a Pikachu showing a freeze of 0 where 4 is due; and 10 of the 35 bodies
+  main walk 2791 f7808, the release alone on a Pikachu showing a freeze of 0 where 4 is due *(read: a release sets no
+  freeze of its own; 7a, "A throw's release frame: its body, its relaunch and its freeze, read")*; and 10 of the 35 bodies
   whose flyer ends the release frame in DamageAir3 (86), short of tumble, yet whose 6 landed -- beside "A throw let go
   short of tumble lands no body — shipped", which reads the flyer's later frames (no DamageAir script makes a hitbox) and
   not the release frame's own order; where the body's hitbox comes from on that frame is not read.
@@ -28927,6 +28930,37 @@ reader and two skeptics an item, none refuting; `.cache/debug/making-left/`.) No
   before the making frame (`windowMadeOn`'s walk stopping at the counter's fall; PlGw.dat 59 makes its 12 and 9 on frame
   6, no set-damage, not `animRewritten`). Made equals `beforeOwnAttack` on all 135 graded tilt landings. Closed by the
   walk's reading, with no hit of his to test it.
+
+### A throw's release frame: its body, its relaunch and its freeze, read
+
+(24 Nov 2026, the owner's "continue"; the two "Open" items of "The making-time leftovers read"; read by the workflow
+release-frame-body, a reader and two skeptics an item, none refuting; `.cache/debug/making-left/body/`.) Nothing in
+`src/` changes.
+- *The 10 bodies whose flyer ends the release frame in DamageAir3.* The release always launches into tumble and the
+  body is the DamageFly script's own: a Jigglypuff's forward throw's slot 0 (BKB 100, KBG 30) is 105.4 knockback or more
+  at any percent, 106.04 or more on all 2,483 releases over every Jigglypuff doubles game of both sets (`d86/`
+  `probe-all.mjs`, `tab-all.txt`), so `ftCo_800DE7C0` -> `ftCo_8008DCE0` enters a DamageFly state, whose script (178
+  and its kind, the flyers' own files: PlPr, PlPe, PlMs, PlSk, PlFx, PlPp alike) makes the 6, kept while `x1064` has an
+  owner (`ftAction_8007121C`); the body lands on the bystander. Later in the same frame the throw's own 7 hits the flyer
+  (her body skipped only against her thrower, `ftColl_80078C70`), and the resolve (`Fighter_procCollResolve` ->
+  `ftCo_8008EC90` -> `ftCo_8008E908` -> `ftCo_8008DCE0`) picks her state again from the 7's knockback, under 80:
+  DamageAir3. Over the 2,393 releases the 7 hit, every launch posted under 2.4 a frame ends in 86 (592) and every one at
+  2.4055 or more in DamageFly (1,801). So the state a release frame posts is the last `ftCo_8008DCE0`'s, not the
+  release's. That the body is detected before the relaunch resolves is inferred from the code's split of detection and
+  resolve, the data agreeing; the proc order not read. And, measured: the relaunch's `Fighter_ChangeMotionState` clears
+  `x1064` again while `x21EC`, run once, is NULL, so a relaunched flyer makes no body afterwards -- 1,801 such flyers, 86,088
+  DamageFly frames, no later body landing (3 signals, each another source's 6).
+- *Main walk 2791 f7808, a release with no freeze.* A release sets no freeze of its own: `ftCo_800DDDE4` adds its damage
+  (`ftColl_80076640`, raising `x183C_applied`) and sets `kb_applied`, but `ftCo_8008DCE0`'s `Fighter_ChangeMotionState`
+  zeroes `kb_applied` with no flag guarding it (`fighter.c` at 2f8eab8), so `Fighter_procCollResolve` finds no source of a
+  freeze and applies the damage alone. A freeze needs another landing on the frame -- a whole hit with knockback (from
+  `x183C`, the frame's largest, the release's included: CLAUDE.md's "a release of 10 and a hit of 1.72 froze 6"), a tip
+  (`x1840`), the flyer's own body landing or a clank. Main walk 2819 f1964's 4 is the 7 tipping the Falco, (int)(0.5 × 7)
+  = 3, floor(3/3 + 3) = 4; the 527 release-and-7 rows freeze 5, the 7's.
+- *Open.* The rule is checked on this item's rows. A skeptic's scan of every release in the main collection
+  (`release-freeze/scan.mjs`, `scan-all.json`) leaves about 369 frozen release frames with no other landing seen (214
+  of a victim whose slot is before her thrower's at counter 1, 132 after at counter 1, 23 more with a hit inside the
+  freeze); some sampled are frames the thrower was hit on, not read.
 
 ## 8. What the sources say that this project does not yet use
 
