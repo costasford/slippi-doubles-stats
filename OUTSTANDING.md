@@ -37,9 +37,12 @@
 >
 > *Put to the owner since (22 Nov 2026; 7a, "The stats side graded by the owner's rulings, and a thrown body's entry split — built").* (a) A Popo's down-throw release landing on the frame Nana's catch
 > connects on the freed victim (sidecar walks 157 f7069 and 1325 f7805, 2 punish entries and their combos): the page
-> names the down throw, which dealt the damage; the record names the catch, move 1. (b) The two known-bad-truth frames
+> names the down throw, which dealt the damage; the record names the catch, move 1. *(Decided 24 Nov 2026, the owner's word "Go ahead and implement your recommendations": the page names the down
+> throw, as it does -- nothing to build.)* (b) The two known-bad-truth frames
 > (the second set's 86 f5800, main 2768 f6193): on these native replays the page follows the record and credits the
 > grabber, where the owner ruled the thrower; left so by the merge session's ruling of 11 Nov 2026, not the owner's.
+> *(Decided 24 Nov 2026, the owner's word "Go ahead and implement your recommendations": the page follows the record there, as it does -- the corrections stay the harness's truth, never shipped
+> behaviour; nothing to build.)*
 > And read, not built: ~~an Ice Climbers entry taking in the other climber's hits while the tracked climber's slot stands,
 > and a thrown body landing after its thrower's own entry opened, neither counted~~ *(counted and built the same day:
 > every joined hit read again, 257 entries split off, all right; 7a, "Every joined hit read again — built")*.
@@ -21107,7 +21110,7 @@ tree, a comment apart), one class each.
 - *Read and ruled not to be built: 2*, the known-bad-truth frames (the second set's walk 86 f5800, 2768 f6193;
   `scripts/known-bad-truth.json`): a grab connecting as another fighter's throw lets go of the victim, the record naming
   the grabber, the owner's word the thrower. Not a move question: the page credits both by the record (method instance),
-  so the entry's player is the grabber. *No build, by the merge session's ruling (11 Nov 2026): on a 3.16+ replay the
+  so the entry's player is the grabber. *(Decided 24 Nov 2026, the owner's word "Go ahead and implement your recommendations": the page follows the record on these frames.)* *No build, by the merge session's ruling (11 Nov 2026): on a 3.16+ replay the
   record answers ahead of the rules, the owner ruled the record wrong on these frames alone, and `known-bad-truth.json`
   is the harness's truth, never shipped behaviour. The page follows the record there.*
 - *(c), decision-free and not read: 8.*
@@ -28541,6 +28544,7 @@ the 951 entries the record pass could not.)
     project read off the decomp before (`Fighter_procAnim` ahead of the collisions; 2e, "A throw's own hitbox, and its
     release, on the frame its thrower is hit"), not re-read here. On 9 Nov this shape was "the owner's call" (7a, "The KO
     reading's residue in the entries, read", Nana's), and it still is: the page left as it reads, put to the owner.
+    *(Decided 24 Nov 2026, the owner's word "Go ahead and implement your recommendations": the page names the down throw.)*
 - *Combo entries*: 798,553 scored of 806,354, the same 182 rows.
 - *KOs, 68,720*: 2,996 self-destructs, 188 past a boundary, 11 the record naming another. Of the 65,525 where the record
   names the killer, by the 8 Nov truth 65,389 scored and **65,389 right**; 134 name no move, every one labelled (93 an
