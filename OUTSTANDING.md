@@ -67,8 +67,10 @@
 > "What hit, where the game names no move — built"). Making-time's old plain-and-`beforeOwnAttack` pair, kept for the
 > figures it does not read -- one no window out carries but a throw's release, a hit made on the frame beside the
 > frame's Anim pushes, a frame-0 script hitbox in a state entered in the collision step, a set-damage later in a script
-> than its window's making, the Anim-rewritten hitboxes -- with 566 of a Jigglypuff's forward throw not read, and
-> whether it closes the Game & Watch tilts' `beforeOwnAttack` class not checked (7a, "A fighter's hit staled when the
+> than its window's making, the Anim-rewritten hitboxes -- with ~~566 of a Jigglypuff's forward throw not read, and
+> whether it closes the Game & Watch tilts' `beforeOwnAttack` class not checked~~ *(both read 24 Nov 2026: the 566 a
+> release and a hitbox, or a thrown body, the census grading each as one window; the tilts' class closed and empty;
+> 7a, "The making-time leftovers read: a Jigglypuff's forward throw, and the Game & Watch tilts")* (7a, "A fighter's hit staled when the
 > game wrote it — built", and "Mr. Game & Watch's tilts restarted as the game restarts them — built"). The charge loops'
 > two readers that ask no `makesNoHitbox`: exact damage on a held, thrown or carried victim, and the release guard's
 > `hitboxCouldBeOut` (7a, "The charge loops' vendored windows are no hitbox — built"). Main walk 2950's two hits in the
@@ -15589,6 +15591,11 @@ have not been reconciled.
 
 ### A throw let go short of tumble lands no body — shipped
 
+> *Open beside it (24 Nov 2026)*: 10 thrown bodies whose flyer ends the release frame itself in DamageAir3 (86), short
+> of tumble, whose unstaled 6 still landed on a bystander on that frame (a Jigglypuff's forward throw; 7a, "The making-time leftovers read: a Jigglypuff's forward throw, and the Game & Watch tilts"). This
+> section reads the flyer's later frames; the release frame's own order, where the body's hitbox comes from there, is not
+> read. A hypothesis to check, not a contradiction yet.
+
 *28 Oct 2026, from the older replays' residue* (its guessIdle class at ptxd, `.cache/ledger-older-ptxd.txt`).
 20230105T152805 f11817, over replays 600-1700: a Marth's forward throw let a Sheik go on f11792 for 4.00, and she went
 from ThrownF (239) straight into DamageAir3 (86) at a launch of 2.343 a frame, staying in it 25 frames, never in a
@@ -26684,7 +26691,7 @@ it stood when the game wrote that hit's damage.
   games, graded 123,040 fighter-window hits with one damage out, the attacker unhurt and no smash, at the plain factor
   of each window's making frame (no Nana fold, before held-throw-start): 105,288 every reading fits; 12,789 the plain
   factor and the made one, not `beforeOwnAttack`; 3,376 `beforeOwnAttack` and the made one, not the plain; 1,575 none
-  (566 a Jigglypuff's forward throw, not read; 303 a Captain Falcon's up throw -- of his and Ganondorf's 315, 288
+  (566 a Jigglypuff's forward throw, ~~not read~~ *(read 24 Nov 2026: 7a, "The making-time leftovers read: a Jigglypuff's forward throw, and the Game & Watch tilts")*; 303 a Captain Falcon's up throw -- of his and Ganondorf's 315, 288
   releases at three times the entry's factor and 27 thrown bodies' 6s, which the census graded as windows, the re-run
   check T9). The made factor missed where another fitted on 8: the 7 throw hits of
   held-throw-start's false push ("A throw's hitbox read from its window's start in heldShares — built", above), and
@@ -28892,6 +28899,34 @@ answered right by the rules already (exact damage 17, the projectile rule 8, fre
 - *Not built*: `x714` as a 0.5 victim multiplier wherever exact damage, `puffExactFits` and the item figures apply
   `HELD_DAMAGE_SCALE`, the victim in 325 on the frame before -- no answer to gain (all 28 right), and 2950 f6458 needs a
   Nana's specials in exact damage besides.
+
+### The making-time leftovers read: a Jigglypuff's forward throw, and the Game & Watch tilts
+
+(24 Nov 2026, the owner's "continue"; the head list's making-time row; read by the workflow making-time-leftovers, a
+reader and two skeptics an item, none refuting; `.cache/debug/making-left/`.) Nothing in `src/` changes.
+- *The 566 Jigglypuff forward-throw hits no reading fitted* (the making-time census, `.cache/debug/making-gen/`
+  `census2.mjs`): the census graded each against the throw's one disc window, a 7 at counter 10, and the frame is never
+  that window alone. Her ThrowF (PlPr.dat subaction 247, `scripts/dump-subaction.mjs`) writes slot 0's 5 and slot 1's 3 at
+  frame 0, then at frame 10 makes the 7 and lets go in the same Anim, no loop (`src/data/throw-release.json` 247: [10]);
+  `ftCo_ThrowF_Anim` reaches `ftCo_800DDDE4` through `ftCo_800DD724` and `ftCo_800DE2A8`, nulling the victim's
+  `victim_gobj` and logging slot 0's damage before the frame's hits (`ftCo_Throw.c` at 2f8eab8). Every one classified
+  (`jiggs-fthrow/check.mjs`, `check.txt`): 527 the thrown fighter taking the release's 5 at the entry factor and the 7
+  at the plain one, float32 (12.00 at 1.00, 11.04 at 0.92 ...), freezing 5, the 7's; 2 the release alone; 2 with a
+  third fighter's window landing too (main walks 2059 f2895, a Peach's dash attack; 2696 f7595, a Mr. Game & Watch's 66);
+  35 a bystander hit by the thrown fighter's body, its unstaled 6, alone (24) or with the 7 (11). The freeze fits on 565.
+  The entry factor equals the plain one on all 566, so these cannot tell the release's making-time factor apart. *Open*:
+  main walk 2791 f7808, the release alone on a Pikachu showing a freeze of 0 where 4 is due; and 10 of the 35 bodies
+  whose flyer ends the release frame in DamageAir3 (86), short of tumble, yet whose 6 landed -- beside "A throw let go
+  short of tumble lands no body — shipped", which reads the flyer's later frames (no DamageAir script makes a hitbox) and
+  not the release frame's own order; where the body's hitbox comes from on that frame is not read.
+- *The Game & Watch tilts' `beforeOwnAttack` class*: closed, and empty. The class is `beforeOwnAttack` misreading a hitbox
+  re-made after its kept instance's first push, on a down tilt (345) restarted at 26-28 since gw-down-tilt. Over all 32
+  Mr. Game & Watch games with a record (22 main, 10 second set): 13 restarts of 56 or 345, 7 of them kept 345 restarts
+  (the skeptics' count; the reader's 6), only main walk 2266 f2470 with its own instance landing in the run before, and
+  nothing landing in its run after -- where `beforeOwnAttack` reads 1.00 and making-time's made factor 0.91, the table
+  before the making frame (`windowMadeOn`'s walk stopping at the counter's fall; PlGw.dat 59 makes its 12 and 9 on frame
+  6, no set-damage, not `animRewritten`). Made equals `beforeOwnAttack` on all 135 graded tilt landings. Closed by the
+  walk's reading, with no hit of his to test it.
 
 ## 8. What the sources say that this project does not yet use
 
