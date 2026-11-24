@@ -73,7 +73,8 @@
 > two readers that ask no `makesNoHitbox`: exact damage on a held, thrown or carried victim, and the release guard's
 > `hitboxCouldBeOut` (7a, "The charge loops' vendored windows are no hitbox — built"). Main walk 2950's two hits in the
 > climber-made build, one needing DamageIce's `x714` in exact damage, not built (7a, "A climber's hit staled when its
-> hitbox was made — built").
+> hitbox was made — built") *(read 24 Nov 2026: every hit on a fighter in DamageIce is halved by `x714`, puffs and fighter
+> hits alike, all 28 of the population right already; still not built; 7a, "Every hit on a fighter in DamageIce is halved, read")*.
 >
 > *Not read.* One punish entry wrong by the record (reading 3, the record 19, its carrier first in 350), nobody's yet
 > *(read already, 11 Nov 2026: sidecar walk 1642 f497, a Link's boomerang behind him beside his jab; 7a, "Five reads of
@@ -9720,7 +9721,9 @@ throughout (`resolveViaExactDamage`).
 Nana's state too fixed f4695, f4032 and 20210223T020028 f6321, moved 32 right answers to itself, the same player each,
 and turned nothing wrong or open. Move timing counting Nana's hit frame fixed f2808 and turned 20210223T014610 f6462
 wrong — a Nana on a hit frame of her Ice Shot, her freeze running out *(read since, 13 Nov 2026, as her sliding block's
-4 x 0.83, not her hammer's: 7a, "A climber's hit staled when its hitbox was made — built", its main walk 2950 f6462)*;
+4 x 0.83, not her hammer's: 7a, "A climber's hit staled when its hitbox was made — built", its main walk 2950 f6462)*
+*(and that ~~4 x 0.83~~ a Fox's back aerial's 15 and her block's 4 x 0.83, both halved on the iced Jigglypuff, 9.16, read
+24 Nov 2026: 7a, "Every hit on a fighter in DamageIce is halved, read")*;
 counting it only where she froze afresh on the frame, as a hitbox that connects freezes its owner, f2808 alone changed.
 
 **Built** both. Measured (`SDS_EXPERIMENTS=nana-throw,nana-window`, `.cache/full-nan` against `.cache/full-rhb`, each
@@ -25265,6 +25268,9 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   making frame the census's on all 25 (`verify/adversarial/made-frames.txt`); 1294 f9092 and second-set 276 f2155 get
   none, Popo's release folded in and nothing else between, the landing table already their factor (0.93 and 0.99, the
   census's 0.92 and 0.98 without the fold); 2950's two fit nothing, as read.
+- *(2950 f6462 since, 24 Nov 2026: ~~the Fox's 3.320 ... 4 x 0.83 = 3.320~~ the iced Jigglypuff's 9.16 is the Fox's back
+  aerial 15 × 0.5 and the block's 4 × 0.83 × 0.5, both halved by `x714`; the 3.32 the Fox took is the block's own hit beside
+  it; 7a, "Every hit on a fighter in DamageIce is halved, read".)*
 - *Not built*: `x714` in exact damage, which 2950 f6458 needs (noRoomFor's and the stale table's notes list DamageIce as
   not read); a Nana's specials, which exact damage skips (`moveIdOf("Nana", s)` null for every s from 341 to 365,
   measured by the reviewer), and her special lookups under "Nana", which other readers pass (`FOLLOWER_NAME`) -- 341
@@ -28854,6 +28860,38 @@ rows; read by the workflow stale-residue-reads, a reader and two skeptics an ite
   Reviewed by the workflow half-readings-review (two lenses, each finding put to two refuters, none refuted): no defect;
   the comments' bounds attributed to the disc after it. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514
   comparisons, none differing.
+
+### Every hit on a fighter in DamageIce is halved, read
+
+(24 Nov 2026, the owner's "continue"; main walk 2950, the head list's last "Read and not built" row, read by the workflow
+damage-ice-halving, a reader and two skeptics, none refuting; the skeptics' corrected counts used; `.cache/debug/ice/`,
+`why/`.) Counted first (`.cache/debug/ice/count.mjs`, `count.txt`): every hit on a fighter in DamageIce (325) or
+DamageIceJump (326) on the frame before, over the 115 four-player Ice Climbers games of both collections -- 28, every one
+answered right by the rules already (exact damage 17, the projectile rule 8, freeze 2, move timing 1).
+- *The mechanism, read off the decomp at 2f8eab8.* `inlineB3` (`ft/ftcoll.c`), a fighter hit's one damage read in
+  `ftColl_80076ED8`, multiplies `hit->damage` by `x128` for a held victim, by `ftCommonData` `x714` where the victim's
+  `motion_id` is `ftCo_MS_DamageIce`, and by `dmg.x182c_behavior`; `ftColl_80077C60`'s item path applies the same three to
+  the item's staled damage, the scaled figure feeding the frame's sum, its largest hit and the item's `xC34_damageDealt`.
+  `x714` and `x128` read 0.5 off PlCo.dat (`why/x714.mjs`). DamageIce is 325 (`ftCommon/forward.h`'s enum, 0x145 in
+  `ftCo_Damage.c`); DamageIceJump, 326, is scaled by nothing. The ice is no item: `ftCo_DamageIce_Init` and
+  `HitWhileFrozen` make every hurtbox intangible and re-make her first at `co_attrs.damageice_ice_size`, so a puff on
+  the ice hits her; the hit that freezes her lands whole, resolved before the state is entered, and a hit while frozen
+  re-enters DamageIce.
+- *The 28.* 23 Blizzard-puff hits on 325, each the puff's figure (2 under age 3, else 1, as `puffExactFits` reads it) at
+  its owner's factor × 0.5: 8 fit only halved (main walks 43 f2119, 1310 f6915, 2944 f6601, 2949 f8439, 2961 f3615, a fresh
+  puff's 2; 1323 f8519 and f8526, 3071 f11259, an older puff's 1), 15 fit both ways (a fresh puff halved and an older one
+  whole give one float; which landed is read from the code, not pinned by the data), none only whole (candidates within 40;
+  at 25 one puff falls outside, 1310 f6925). Over the same games no hit on a free fighter fits only halved (321 rows).
+  One puff hit on 326, whole (2944 f6620). The four fighter hits match the float32 percent bit for bit: 2950 f6458 Nana's
+  hammer 9 × 1.00 × 0.5; 2950 f6462 two hits, both halved -- a Fox's back aerial's clean 15 × 0.5 = 7.5 and Nana's
+  sliding block's 4 × 0.83 × 0.5 = 1.66, 9.16, its freeze 5 an int of 7; 3071 f11219 a Jigglypuff's late neutral aerial
+  9 × 0.92 × 0.5; on 326, 3085 f3604 the same aerial 9 × 1.00, whole.
+- *What this corrects*: that "most Blizzard puffs on an iced fighter land whole" (this session's own premise, the
+  workflow's brief); 2950 f6462 as "her block's 4 × 0.83" alone (a block and a back aerial, halved); and any note reading
+  the ice as an item.
+- *Not built*: `x714` as a 0.5 victim multiplier wherever exact damage, `puffExactFits` and the item figures apply
+  `HELD_DAMAGE_SCALE`, the victim in 325 on the frame before -- no answer to gain (all 28 right), and 2950 f6458 needs a
+  Nana's specials in exact damage besides.
 
 ## 8. What the sources say that this project does not yet use
 
