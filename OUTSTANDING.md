@@ -52,11 +52,13 @@
 > lookback: 4 pairs, all past `SPENT_LOOKBACK`'s 20 frames, latent (7a, "A swing spent by its own hit list — built").
 > The Fox laser's sum: of the nine rows of its shape that fit neither way, six already pushed and three not -- main
 > walks 4048 f41 and 1013 f6778, an item the credited hit, the rule not widened at the merge session's word, and 4498
-> f1136, not explained -- and main walk 1735 f3365, unpushed, where the laser went not read; the credited figure read at
+> f1136, ~~not explained~~ *(read 23 Nov 2026: a Marth's throw release credited, the laser on a shield, which pushes
+> nothing)* -- and main walk 1735 f3365, unpushed, ~~where the laser went not read~~ *(read: into a respawn-invincible
+> body, no push; 7a, "Four stale-table rows read: two lasers that pushed nothing, two halves")*; the credited figure read at
 > the landing frame's factor, kept as it is (7a, "A Fox's laser beside another's hit, read by the sum — built"). The
 > phantom branch's `then` beside an item, wrong on two landings, main walks 664 f3589 and 3662 f4930, one of its shape
-> each, nothing built at the merge session's condition; whether the game wrote them as a half or as an item's whole hit
-> not read, and 24 landings no later hit tells apart (7a, "The phantom branch's two leftovers, read and counted — not
+> each, nothing built at the merge session's condition; ~~whether the game wrote them as a half or as an item's whole hit
+> not read~~ *(read 23 Nov 2026: both a tip's half; two readings of `halfStartOf` they suggest, not built; 7a, "Four stale-table rows read: two lasers that pushed nothing, two halves")*, and 24 landings no later hit tells apart (7a, "The phantom branch's two leftovers, read and counted — not
 > built"). The no-move labels' three "Not built": the stand-aside for an unhurt thrower whose freeze counts down
 > mid-attack, left as a choice; `standingMoveItemBeside` reading an item's spawn move and not its release move, shown on
 > a built frame; and arm C of `grabReleaseSlot`, which stands aside beside the other climber's own fresh landing (met at
@@ -28247,8 +28249,8 @@ and the game, its later factors said, pushed nothing. Read and counted in `.cach
   f3589, where it pushes an item's pair the game did not, the Illusion freed before the landing, and 3662 f4930, where
   it pushes nothing (`then` move 1) and the game pushed a standing laser's pair -- each one of its shape among those
   that can be graded, and is borne out on 17 (16 by `then`, 3655 against arm C). Both errors are landings no half by
-  `halfStartOf`'s test, a hit on a victim already frozen read as a half's landing; whether the game wrote them as a half
-  or as an item's whole hit is not read. A rule for either would rest on one landing each, so nothing is built (the
+  `halfStartOf`'s test, a hit on a victim already frozen read as a half's landing; ~~whether the game wrote them as a half
+  or as an item's whole hit is not read~~ *(both a half, read 23 Nov 2026: 7a, "Four stale-table rows read: two lasers that pushed nothing, two halves")*. A rule for either would rest on one landing each, so nothing is built (the
   merge session's condition). 24 landings stand untold by the later hits: 5 whose `then` is move 1 with no credited item
   beside, and 5090 f9089 and walk 11 f4263 above; the 5 moved queues with no telling hit; and 12 whose queue is the same
   either way, the pair already queued or pushed on the frame by the landing's own push.
@@ -28794,6 +28796,39 @@ here is the thrower's.
   exact damage and the stale probe offer the release-plus-whole-shot sum on the release frame (attribution is right
   without it); and the probe's pairing, which should name the laser made on the hit frame and take a thrown body's 6
   off first.
+
+### Four stale-table rows read: two lasers that pushed nothing, two halves
+
+(23 Nov 2026, the owner's "keep going"; the head list's "Read and not built", its Fox-laser-sum and phantom-`then`
+rows; read by the workflow stale-residue-reads, a reader and two skeptics an item, none refuting;
+`.cache/debug/mnu/stale/`.) No table reading is wrong on the first two; the second two are halves.
+- *Main walk 4498 f1136* (a sidecar game), "not explained": two contacts. The Jigglypuff's 4.00 is her thrower's
+  forward-throw release, a Marth's 219 (`getThrowReleaseDamage` 4 at 1.00, his field 13 to 53, the record his instance),
+  the laser some 28-32 from her by pose; the census's "neither" because it read the credited figure off hit windows
+  only. The Fox's laser met a Sheik's shield (Guard 179 to GuardSetOff 181, her percent and record standing, her body 6.04
+  from the laser's box by pose), and a shield hit pushes nothing: `plStale_UpdateStaleMovesFromItem` is reached only
+  through `ftColl_80078998`, from `ftColl_80077C60`'s whole-hit branch and `ftColl_8007BE3C`'s half (`ftcoll.c` at
+  2f8eab8). The Fox's later hits bear it out: his next laser 2 × 0.98 and his back aerial 9 × 0.86, the table as built.
+- *Main walk 1735 f3365*, "where the laser went not read": it hurt nobody (every other percent standing; the Marth's
+  12.00 a Jigglypuff's clean neutral aerial alone). Posed and swept, its boxes meet only a respawned Fox's body, by 0.12,
+  his hurtbox state 1 (invincible: Slippi writes it from `x1988`/`x198C`, `SendGamePostFrame.asm`), which the item loop
+  does not skip: the laser's `xC34` is written and it is destroyed, with no damage, no record and no push, all behind the
+  gate. The no-push rests on the code and the percents alone; the destination is inferred by the overlap.
+- *Main walk 664 f3589*, a Fox's Illusion on a Captain Falcon: a tip's half, not a whole hit. The tip at f3585 (a fresh
+  freeze of 4 with no damage, the record turning to the Illusion's instance), the landing at f3589 the freeze running out,
+  exactly 0.5 × 7. What `halfStartOf` reads as a launch written is the victim's DI as the tip's freeze ran out:
+  `ftCo_Damage_OnExitHitlag` (the post-hitlag callback a damage state sets) turning her remaining launch by the trajectory
+  DI `ftCo_8008E5A4` and moving her by ASDI, recomputed off her pre-frame stick to four places. The Illusion was gone by
+  the landing, so the game pushed nothing (the Fox's `lastAttackLanded` stood at 1); the branch should book it only.
+- *Main walk 3662 f4930*, a Falco's laser on a Sheik in her forward aerial: a tip's half. The tip at f4927 overwrote her
+  own attacker's freeze (6 to 3 in one frame, `CalcHitlag(1)` 3, where a countdown falls 1), the record turning to the
+  laser's instance; the landing at f4930 1.00, no freeze, no launch. Its pair, 18/1448, the game pushed (one later hit
+  fits with it and not without, as read before).
+- *Not built*: two readings the halves suggest, each read off the decomp and not one case's fit, to count and net before
+  either is believed -- `halfStartOf` reading a fall in hitlag of more than 1 as a fresh freeze (`Fighter_procHitlag`
+  takes 1 a frame), and not reading as a launch a change in `attackX`/`attackY` that is `ftCo_Damage_OnExitHitlag`'s DI of
+  the frame before's launch plus a frame's decay. The 24 landings no later hit tells apart were sorted by the readers
+  under an approximated `x2094`, not the code: 8 by a push, 3 by move only, 2 ambiguous, 11 not.
 
 ## 8. What the sources say that this project does not yet use
 
