@@ -29024,8 +29024,24 @@ release-frame-body, a reader and two skeptics an item, none refuting; `.cache/de
   and three needles whole; 712 f10585 and 1107 f7601 halved hits, no hand-off, 6 or more; 2964 f6467 a thrown-back body's
   clank and the slot 1; 2987 f3842 and 3270 f8754 the thrower's own forward-throw hitbox plus the slot 1, under 6; 3878
   f4778 paired with the wrong thrower, under its own a slot 1 and a body's 6 halved), and 6 explained with one inferred
-  step (three needles, a held bomb, two tips). Open: the 15 unfrozen thrower-hurt rows not checked one by one, and the
-  release-against-held timing, measured, not traced.
+  step (three needles, a held bomb, two tips). ~~Open: the 15 unfrozen thrower-hurt rows not checked one by one, and the
+  release-against-held timing, measured, not traced.~~ *Both read the same day* (the workflow release-timing, a reader and
+  two skeptics an item, none refuting; `.cache/debug/making-left/frozen/timing/`). *The timing, traced*: `Fighter_Create`
+  sets the fighter procs by link -- `Fighter_procHitlag` 0, `Fighter_procAnim` 1, the collisions 13, the resolve 14,
+  `Fighter_procCamera` 18 (`fighter.c` at 2f8eab8) -- so every fighter's freeze steps before any fighter's Anim; Slippi's
+  post-frame hook, which writes `x195C` as `hitlagRemaining`, sits inside `Fighter_procCamera` (slippi-ssbm-asm d0ce23a,
+  `SendGamePostFrame.asm` at 0x8006DA34), so the posted freeze is the end-of-frame one. A thrower posted at 2 or more on
+  the frame before is still frozen after the step, `x2219_b5` set, and his gated Anim -- the counter, the script and so a
+  throw's release -- does not run; at 1 or 0 it does. The exception the code allows is the hold's link, `x2219_b7`, set on
+  the pair as one is frozen, which lets the frozen partner hold his Anim shut. Over 325 games (`anim-gate/`): his counter
+  still on 2,516 of 2,516 throw frames posted 2 or more, moving on 35,422 of 35,422 with both at 1 or less, still on 154 of
+  171 with only the partner frozen; on the 56 rows confirmed on 55 and contradicted by none (main walk 4863 f4341 fitting
+  either reading; main 4254 f3193, first unfitted, a release). Which of a linked pair's freezes controls it is not traced.
+  *The 15 unfrozen rows*: 13 slot 1 alone (`ftCo_800DCFD4`) beside a hit with no knockback -- 10 a Sheik's throw window,
+  whose hitboxes have growth and base 0 so their knockback is exactly 0 and the hand-off is never reached (over main walks
+  1743-2099, 407 of 418 window-fitting zero-knockback holder hits post no freeze on her, the other 11 another fighter's hit
+  with his counter off the window), 3 a Fox's down-throw laser, which makes none -- and 2 releases (a Zelda's and a
+  Jigglypuff's back throw at rates over 1). None against the cut-throw rule.
 
 ## 8. What the sources say that this project does not yet use
 

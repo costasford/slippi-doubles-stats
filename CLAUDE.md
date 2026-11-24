@@ -272,6 +272,12 @@ documented it in forty lines.
   (read in scratch, 28 and 29 Oct 2026; `scripts/read-ftcommondata.mjs` does not print it; `HITLAG_CAP`, and
   `OUTSTANDING.md` 2e, "One hit freezes its lander and its victim alike"), so a freeze of 20 may be a longer one cut
   short: uncrouched, a plain hit of 54 or more, an electric one of 33 or more.
+  And a posted freeze is the end of its frame's: every fighter's freeze steps (`Fighter_procHitlag`, proc link 0) before
+  any fighter's Anim (link 1), and Slippi writes `hitlagRemaining` from inside `Fighter_procCamera` (18). So a fighter
+  posted at 2 or more on the frame before runs no Anim on the frame -- his counter, his script, a throw's release stand
+  still -- and one at 1 or 0 does, but for a held pair linked by `x2219_b7`, whose frozen partner can hold his Anim shut
+  (2,516 of 2,516 and 35,422 of 35,422 over 325 games; `OUTSTANDING.md` 7a, "A throw's release frame: its body, its
+  relaunch and its freeze, read").
 - **The launch the replay records is not the formula's.** `attackX`/`attackY` are the velocity
   `ftCo_8008DCE0` makes of the knockback: combined, a component at a time, with what is left of the
   victim's last launch once that hit is 10 or more frames old outside hitlag; laid along the floor
