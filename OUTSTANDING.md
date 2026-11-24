@@ -28980,8 +28980,28 @@ release-frame-body, a reader and two skeptics an item, none refuting; `.cache/de
   the release frame is no freeze source: `ftCo_800DCFD4`'s hand-off damage goes through `Fighter_UnkTakeDamage_8006CC30`,
   never raising `x183C_applied` (`ftCo_CaptureCut.c` at 2f8eab8), and the three sampled frames posted no freeze at all. So
   the freeze sources a release frame can take are the list above and two more of her own landings: a hit on an
-  invincible hurtbox and a hit on an item's hurtbox. Checked on the 440 only: the other 4,733 frozen release frames rest
-  on the old scan's looser tags (a fighter freezing afresh within 40, a body landing, half@end), not re-checked one by one.
+  invincible hurtbox and a hit on an item's hurtbox. ~~Checked on the 440 only: the other 4,733 frozen release frames rest
+  on the old scan's looser tags (a fighter freezing afresh within 40, a body landing, half@end), not re-checked one by one.~~
+  *All 5,173 classified since, 24 Nov 2026* (the workflow frozen-releases-all, a reader and two skeptics an item, one
+  refuting in part, the correction taken; `.cache/debug/making-left/frozen/all/strict1/`: `scan3.mjs`, `summary4.json`,
+  `coarse.txt`, `tiers.mjs`), by strict tests -- the landing shown (a record or `lastHitBy` for a whole hit; for her body,
+  her `lastAttackLanded` turning to 1 and its victim named), the damage fitted to a named hitbox at its factor, the freeze
+  predicted from the largest piece. Not all are releases: some 1,063 are frames the throw never let go, the thrower knocked
+  loose unhurt (584) or hurt (the rest), her damage then a striker's halved hit, with or without the hand-off's slot 1
+  (which of the two is not traced in the decomp); about 37 more first filed so are releases after all, the throw letting go
+  in the thrower's Anim and the thrower hit in the collisions after (his counter on the frame before one short of the
+  release frame; the skeptic's reading). The classes, exclusive: the thrower's own throw hitbox on her 2,117 (a Jigglypuff
+  forward throw's 7 nearly all), her body on a hurt fighter 1,069 (a 6 on 1,178 of 1,227 victim entries), another's hit in
+  a cut throw 1,014, her body on a shield 239, the Falco laser 205 (every one freezing 4), another's hit beside a release
+  156, ties of two landings giving one freeze 207, her body on an invincible fighter 79, on a Shy Guy 27, a freeze carried
+  from the frame before 21, a tip 11, her body caught by a Counter 3; and 16 no class takes (25 less the 9 the skeptic's
+  release-then-hit reading fits). Of the 4,733 loosely tagged, 4,714 confirmed. Read besides, measured on 5 rows: her body
+  on a held fighter freezes her 4, the halved 3's, not 5. The "strong" tier is looser than its wording for two classes
+  (the thrower's hitbox by `lastHitBy` and the window fit, the laser with no damage fit; the skeptic). And the three Falco-
+  laser rows freezing 2 (main walks 603 f3062, 2585 f7906, 2819 f5339): no freeze set on the frame -- the electric 4 of his
+  last down-throw laser two frames before, counting down, as a striker hit him before the throw let go and
+  `ftCo_800DCFD4`'s slot-1 hand-off (3 at the throw's entry factor: 3.00, 3.00, 2.91) wrote none (`ftCo_Damage.c` at
+  2f8eab8); 23 rows of that carried shape, these 3 and 2 more checked, 18 a hypothesis.
 
 ## 8. What the sources say that this project does not yet use
 
