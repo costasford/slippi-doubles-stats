@@ -28957,10 +28957,27 @@ release-frame-body, a reader and two skeptics an item, none refuting; `.cache/de
   `x183C`, the frame's largest, the release's included: CLAUDE.md's "a release of 10 and a hit of 1.72 froze 6"), a tip
   (`x1840`), the flyer's own body landing or a clank. Main walk 2819 f1964's 4 is the 7 tipping the Falco, (int)(0.5 × 7)
   = 3, floor(3/3 + 3) = 4; the 527 release-and-7 rows freeze 5, the 7's.
-- *Open.* The rule is checked on this item's rows. A skeptic's scan of every release in the main collection
+- ~~*Open.* The rule is checked on this item's rows. A skeptic's scan of every release in the main collection
   (`release-freeze/scan.mjs`, `scan-all.json`) leaves about 369 frozen release frames with no other landing seen (214
   of a victim whose slot is before her thrower's at counter 1, 132 after at counter 1, 23 more with a hit inside the
-  freeze); some sampled are frames the thrower was hit on, not read.
+  freeze); some sampled are frames the thrower was hit on, not read.~~ *Read the same day* (the workflow frozen-releases,
+  a reader and two skeptics, none refuting, their corrections taken; `.cache/debug/making-left/frozen/rf1/`: `scan2.mjs`,
+  `classified.json`, `final.json`, `old-unexplained-by-class.txt`). The scan re-run over the main collection in four
+  shards found 5,173 frozen release frames and reproduced the old classes; its 440 unexplained (the ~369 above and 71
+  more of a victim after her thrower at counter 2) each carry another landing that freezes: 199 the thrower's own Falco
+  down-throw laser on her, every one freezing 4, the electric (int)(3 × 1.5); 106 another player's whole hit on her
+  (`lastHitBy` naming him); 69 her body landing on a respawned fighter whose hurtbox reads invincible (state 1, off the raw
+  replays, which the frame cache does not keep) -- `ftColl_80076ED8` raising the lander's `x1914` with no test of the victim
+  while the victim's damage is guarded by `x1988`/`x198C`, so the body freezes 5 and deals nothing -- and 1 misfiled
+  (main walk 1007 f5913, a Shy Guy beside it); 37 her body landing on a shield already frozen (`x1924`, its freeze reset to
+  5; traced on main walk 241 f9764-9768); 24 her body on a Shy Guy, Yoshi's Story's item 210 (`it_802703E8` setting the
+  fighter's `x1914` as her hitbox meets an item's hurtbox); and 4 read one by one, partly inferred (main walks 550 f3497,
+  a turnip; 1636 f8901, a Link's bomb; 1699 f3941 and 5165 f7568, a needle lying near, the hit a guess). A thrower hit on
+  the release frame is no freeze source: `ftCo_800DCFD4`'s hand-off damage goes through `Fighter_UnkTakeDamage_8006CC30`,
+  never raising `x183C_applied` (`ftCo_CaptureCut.c` at 2f8eab8), and the three sampled frames posted no freeze at all. So
+  the freeze sources a release frame can take are the list above and two more of her own landings: a hit on an
+  invincible hurtbox and a hit on an item's hurtbox. Checked on the 440 only: the other 4,733 frozen release frames rest
+  on the old scan's looser tags (a fighter freezing afresh within 40, a body landing, half@end), not re-checked one by one.
 
 ## 8. What the sources say that this project does not yet use
 
