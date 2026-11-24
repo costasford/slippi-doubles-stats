@@ -29002,6 +29002,30 @@ release-frame-body, a reader and two skeptics an item, none refuting; `.cache/de
   last down-throw laser two frames before, counting down, as a striker hit him before the throw let go and
   `ftCo_800DCFD4`'s slot-1 hand-off (3 at the throw's entry factor: 3.00, 3.00, 2.91) wrote none (`ftCo_Damage.c` at
   2f8eab8); 23 rows of that carried shape, these 3 and 2 more checked, 18 a hypothesis.
+  *And the two left since, read 24 Nov 2026* (the workflow cut-throw-handoff, a reader and two skeptics an item, none
+  refuting, their corrections taken; `.cache/debug/making-left/frozen/cut/holder-path/`: `final2.mjs`, `final2.json`,
+  `edge.mjs`, `unfrozen.mjs`). *The hand-off in a cut throw*, read off `ftCo_8008EC90` (`ftCo_Damage.c` at 2f8eab8):
+  its holder branches run only for a fighter knocked back; with the thrower knocked back and the held fighter knocked
+  back too, `inlineB1(her)` -- her `x221C_b0` (her credited hit her holder's own fighter hitbox, set in `ftcoll.c`'s
+  best-knockback loop) or her frame's summed, halved damage under `ftCommonData` `x3C0`, the int 6 (read off the disc by
+  `scripts/read-ftcommondata.mjs`) -- decides: true, `ftCo_800DE854` puts his slot 1 on her, its damage, knockback and
+  credit; false, nothing added, both unlinked (`ftCo_800DCE34` -> `ftCo_800DC920`, so the two resolves' order does not
+  matter) and launched by their own; and with her not knocked back, `ftCo_800DCFD4`'s slot 1 alone, crediting him and
+  writing no freeze. Checked on the scan's thrower-hurt rows: 56 releases after all (the throw letting go in his Anim, the
+  hit after: at a counter one short of the release, his freeze on the frame before 0 or 1 on all 33 released and 2 or
+  more on all 22 still held -- measured, not traced); of the true cut throws (456, and 1, main walk 1347 f6778, paired
+  with the wrong thrower by the scan), 260 hand-offs by the damage test (shares 0.44-5.94), 4 by the credit test, 165 no
+  hand-off (sums 6.00-20, 26 at exactly 6.00, the strict "under 6"), 25 slot 1 alone with `lastHitBy` the holder, 2 fitting
+  no reading (main walks 2987 f3842 and 3270 f8754, read below), none against the rule. The project read the under-6
+  share before (`transferLanded`, the resolver's `transferFigures`); the credit test and the 6-or-more split are this
+  read's. *The rows no class took*, read one by one: all 25 now have a reading -- 10 a release and then a hit (the
+  skeptic's 9 and main walk 1687 f3804, the release run on the frame by the float32 timer), 9 checked off their frames
+  (216 f5495 a back-throw 5 and a needle halved; 1007 f5913 the release and her body on a Shy Guy; 2206 f8225 the release
+  and three needles whole; 712 f10585 and 1107 f7601 halved hits, no hand-off, 6 or more; 2964 f6467 a thrown-back body's
+  clank and the slot 1; 2987 f3842 and 3270 f8754 the thrower's own forward-throw hitbox plus the slot 1, under 6; 3878
+  f4778 paired with the wrong thrower, under its own a slot 1 and a body's 6 halved), and 6 explained with one inferred
+  step (three needles, a held bomb, two tips). Open: the 15 unfrozen thrower-hurt rows not checked one by one, and the
+  release-against-held timing, measured, not traced.
 
 ## 8. What the sources say that this project does not yet use
 
