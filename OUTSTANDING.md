@@ -28753,9 +28753,27 @@ here is the thrower's.
 - *The probe's other bases on free victims* (55 rows): 15 a thrown body's own 6 alone (the flyer's `lastAttackLanded`
   turning to 1 on 14), 10 the body's 6 and one whole laser, 26 two lasers on one frame (a Falco's two listed lasers gone
   on 12 of 13; a Fox's one listed and one made and landed inside the frame), 1 three lasers, and 3 leftovers.
-- *Open.* A 1.82 on a fighter still in ThrownLw at a Falco's throw counter 28, 7 of 7 in 150 Falco games, his combo
+- ~~*Open.* A 1.82 on a fighter still in ThrownLw at a Falco's throw counter 28, 7 of 7 in 150 Falco games, his combo
   count rising once and no listed laser gone: two halved landings or a whole laser on a held fighter, not read
-  (`sk2/seq.mjs`); and main walk 2576 f4643, 3.00 on a fighter mid-down-throw himself, freeze 6. *Not built*: whether
+  (`sk2/seq.mjs`); and main walk 2576 f4643, 3.00 on a fighter mid-down-throw himself, freeze 6.~~ *Read the same day*
+  (the workflow throw-laser-leftovers, a reader and two skeptics an item, none refuting; `.cache/debug/mnu/throwlaser/left/`):
+  the 1.82 is two halved lasers on one frame. Falco's down throw fires at its script's waits 23, 25, 28 and 31
+  (`src/data/throw-release.json`); at rate 5/3 the float32 timer is a hair above 0 at counter 25.000, so the 25 shot
+  fires an update late, at 26.667, the frame before the 28 shot -- `throwFiresNow` reads it so -- and the two land on
+  the held fighter together, 2 × 0.91 × 0.5 each. Neither vanishes: `ftColl_80077C60` sets the item's `xC34_damageDealt`
+  to (int)0.91 = 0, and `Item_8026A294` runs the laser's destroying `dmg_dealt` callback only where it is nonzero (so
+  the throw's first shot, a fresh 2 × 1.0 × 0.5 = 1.00, is destroyed on the frame it is made and never listed, the Fox
+  case). His combo count rises once for the two pushes of one move on one victim (`ftColl_800763C0`, `x2094` cleared
+  in `Fighter_procAnim` before the collisions). Over every Falco doubles game in both sets (1,785): 96 hits of 1.82 on a
+  fighter still in 242, every one on a frame where the throw fired that frame and the one before, and the same pair
+  frames at other factors 2 × the factor (1.78 ... 1.52). Left open by the reader: 7 of 107 pair frames whose shot made
+  on the frame is never listed (a spawn id gap shows it made; main walk 2592, #87), main walk 2591 f4537 (no laser
+  listed in the throw, one hitting a third fighter for a whole 1.82), and 3 of the 96 with no count rise (two inferred
+  to have `x2094` held by another fighter the first laser hit). And main walk 2576 f4643 is a reflected laser: the
+  Falco's second shot (#40, counter 25) first listed already the Fox's as the Fox enters 362, reflected at birth by his
+  Shine, rebuilt by `Item_80269F14` as (int)(2 × 0.90 × 1.5 + 0.99) = 3 at the Fox's factor for 56, 1.0, and landing
+  whole on the Falco himself -- the thrower, not held, so not halved -- for 3.00, the freeze 6 its electric 3; the
+  Sheik he held took the slot-1 hand-off on the same frame, the Falco knocked out of his throw. *Not built*: whether
   exact damage and the stale probe offer the release-plus-whole-shot sum on the release frame (attribution is right
   without it); and the probe's pairing, which should name the laser made on the hit frame and take a thrown body's 6
   off first.
