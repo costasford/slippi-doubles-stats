@@ -130,6 +130,7 @@
 import { characters } from "@slippi/slippi-js";
 import { selectIdOnFrame, settingsCharacters, flagByte, isLastAttackerSubFighter } from "./replayFlags.mjs";
 import { hitDamage } from "./magnifyingGlass.mjs";
+import { LAUNCH_DECAY } from "./knockback.mjs";
 
 // characters.getCharacterInfo throws on a null or undefined id -- "Cannot read
 // properties of undefined (reading 'toString')" -- so every call here that read
@@ -1391,6 +1392,8 @@ const ICE_SHOT_MADE_ON = 7;
 const BLIZZARD_ITEM = 107;
 const BLIZZARD_MOVE = 21;
 const blizzardHurtFrame = () => process.env.SDS_NO_BLIZZARD_HURT_FRAME !== "1";
+const halfHitlagOverwrite = () => process.env.SDS_NO_HALF_HITLAG_OVERWRITE !== "1";
+const halfDiTurn = () => process.env.SDS_NO_HALF_DI_TURN !== "1";
 // Whether a climbers slot's item, first showing on frame j, is Nana's (climberInstances, above).
 function madeByNana(game, frame, item, j, prev) {
   if (!climberInstances() || !game.sims.has(`followers${item.owner}`)) return false;
@@ -3062,7 +3065,15 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         const now = frame[vGroup]?.[vIdx]?.post;
         const was = prev[vGroup]?.[vIdx]?.post;
         if (!now || !was || !((was.hitlagRemaining ?? 0) > 0)) return null;
-        const freshOn = (n, w) => (n.hitlagRemaining ?? 0) > 0 && !((w.hitlagRemaining ?? 0) > 0 && n.hitlagRemaining < w.hitlagRemaining);
+        // A fall of more than 1 is a fresh freeze, an overwrite, not the countdown (23 Nov 2026, half-hitlag-overwrite;
+        // SDS_NO_HALF_HITLAG_OVERWRITE=1): Fighter_procHitlag takes 1 a frame, and a hit on a fighter already frozen
+        // writes its own freeze (CLAUDE.md, "Two hits on one frame show in the freeze") -- main walk 3662 f4927, a laser's
+        // tip on a Sheik frozen by her own forward aerial, 6 to 3 (OUTSTANDING.md 7a, "Four stale-table rows read: two
+        // lasers that pushed nothing, two halves", and "... built"). Any no-damage overwrite passes, not only a tip's: the
+        // victim's own landing (Fighter_procCollResolve) and a holder's shared freeze (ftCo_8008EC90) write lower ones too,
+        // a hole the higher overwrites already had (the review, workflow half-readings-review). A fractional fall, an
+        // electric or crouched freeze, is still read as the countdown: a missed overwrite, not a wrong one.
+        const freshOn = (n, w) => (n.hitlagRemaining ?? 0) > 0 && !((w.hitlagRemaining ?? 0) > 0 && n.hitlagRemaining < w.hitlagRemaining && !(halfHitlagOverwrite() && w.hitlagRemaining - n.hitlagRemaining > 1.0001));
         const ownLanding = now.lastAttackLanded !== was.lastAttackLanded || now.currentComboCount !== was.currentComboCount;
         if (freshOn(now, was) && !ownLanding) return null;
         const r = [now.selfInducedSpeeds?.attackX ?? 0, now.selfInducedSpeeds?.attackY ?? 0];
@@ -3071,7 +3082,21 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           Math.hypot(o[0], o[1]) < 0.001
             ? Math.hypot(r[0], r[1]) >= 0.001
             : ![0, 1].every((c) => (Math.abs(r[c]) < 0.002 || Math.sign(r[c]) === Math.sign(o[c])) && Math.abs(r[c]) <= Math.abs(o[c]) + 0.002);
-        if (launch || (inRange(now.actionStateId, DAMAGE_STATES) && !inRange(was.actionStateId, DAMAGE_STATES))) return null;
+        // A launch turned as the victim's freeze runs out is her DI, not a launch written (23 Nov 2026, half-di-turn;
+        // SDS_NO_HALF_DI_TURN=1): a damage state sets ftCo_Damage_OnExitHitlag as the post-hitlag callback, which turns
+        // the launch left by trajectory DI (ftCo_8008E5A4, at most ftCommonData x1A8 degrees, 18 off PlCo.dat, the stick at
+        // most 1; the L/R rescale by x1AC, 1.0, keeping it) and keeps its length, less the frame's decay (x204, 0.051, in
+        // the air; on the ground the victim's traction, so a grounded turn is missed, not misread) -- main walk 664 f3589, a Captain Falcon's (-1.3203, 1.2750) to (-1.0870, 1.4151), recomputed off her
+        // stick to four places (OUTSTANDING.md 7a, "Four stale-table rows read: two lasers that pushed nothing, two
+        // halves"). Read only on a victim in a damage state on both frames, her old launch not under 0.001.
+        const diTurn = () => {
+          if (!halfDiTurn() || !inRange(now.actionStateId, DAMAGE_STATES) || !inRange(was.actionStateId, DAMAGE_STATES)) return false;
+          const lo = Math.hypot(o[0], o[1]), lr = Math.hypot(r[0], r[1]);
+          if (lo < 0.001 || lr > lo + 0.002 || lr < lo - LAUNCH_DECAY - 0.002) return false;
+          const cos = (o[0] * r[0] + o[1] * r[1]) / (lo * lr);
+          return cos >= Math.cos((18.5 * Math.PI) / 180);
+        };
+        if ((launch && !diTurn()) || (inRange(now.actionStateId, DAMAGE_STATES) && !inRange(was.actionStateId, DAMAGE_STATES))) return null;
         for (let t = j - 1; t >= j - 25; t--) {
           const n = frames[t]?.[vGroup]?.[vIdx]?.post;
           const w = frames[t - 1]?.[vGroup]?.[vIdx]?.post;

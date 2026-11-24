@@ -58,7 +58,8 @@
 > the landing frame's factor, kept as it is (7a, "A Fox's laser beside another's hit, read by the sum — built"). The
 > phantom branch's `then` beside an item, wrong on two landings, main walks 664 f3589 and 3662 f4930, one of its shape
 > each, nothing built at the merge session's condition; ~~whether the game wrote them as a half or as an item's whole hit
-> not read~~ *(read 23 Nov 2026: both a tip's half; two readings of `halfStartOf` they suggest, not built; 7a, "Four stale-table rows read: two lasers that pushed nothing, two halves")*, and 24 landings no later hit tells apart (7a, "The phantom branch's two leftovers, read and counted — not
+> not read~~ *(read 23 Nov 2026: both a tip's half; two readings of `halfStartOf` they suggest, ~~not built~~ built the
+> same day, 8 hits in three games moving to exact damage, every answer right both ways; 7a, "Four stale-table rows read: two lasers that pushed nothing, two halves")*, and 24 landings no later hit tells apart (7a, "The phantom branch's two leftovers, read and counted — not
 > built"). The no-move labels' three "Not built": the stand-aside for an unhurt thrower whose freeze counts down
 > mid-attack, left as a choice; `standingMoveItemBeside` reading an item's spawn move and not its release move, shown on
 > a built frame; and arm C of `grabReleaseSlot`, which stands aside beside the other climber's own fresh landing (met at
@@ -28829,6 +28830,30 @@ rows; read by the workflow stale-residue-reads, a reader and two skeptics an ite
   takes 1 a frame), and not reading as a launch a change in `attackX`/`attackY` that is `ftCo_Damage_OnExitHitlag`'s DI of
   the frame before's launch plus a frame's decay. The 24 landings no later hit tells apart were sorted by the readers
   under an approximated `x2094`, not the code: 8 by a push, 3 by move only, 2 ambiguous, 11 not.
+- *Built since, the same day* (both in `halfStartOf`, `src/staleMoves.mjs`): half-hitlag-overwrite
+  (`SDS_NO_HALF_HITLAG_OVERWRITE=1`), a fall in hitlag of more than 1 read as a fresh freeze -- `Fighter_procHitlag`
+  takes exactly 1.0 a frame, and the only other writers of the freeze, `Fighter_procCollResolve` and `ftCo_8008EC90`'s
+  held fighter, overwrite it (the review, read at 2f8eab8) -- so any no-damage overwrite passes the tip's search, not only
+  a tip's, a hole the higher overwrites already had; a fractional fall is still read as the countdown, a miss and not a
+  misreading. And half-di-turn (`SDS_NO_HALF_DI_TURN=1`): on a victim in a damage state on both frames, a change of her
+  launch that keeps its length (less at most `ftCommonData` x204, 0.051, more by at most 0.002) and turns it by at most
+  18.5 degrees (x1A8, 18 off PlCo.dat; the L/R rescale x1AC, 1.0) is no launch written; on the ground the decay is her
+  traction, so a grounded turn is missed, not misread. *Netted* both off against both on, the main checkout's code
+  (`.cache/debug/half/`: `net.sh`, `net.log`, `diff-*.txt`, `net-*.txt`): the stale probe identical on both native-
+  record sets; the instance harness 0 changed of 208,513 on the main collection, 1 of 53,157 on the second set, 7 of
+  668,310 under `--records` and 7 of 652,708 on the older replays (19,639 off the gate, none), the `--records` and older
+  seven the same hits -- 8 distinct hits in three games, each right both ways, moving from move timing or the item rule to
+  exact damage because the table's factor there now gives the figure: main walk 664 (four hits after f3589; half-di-turn
+  alone, the push of the tipper's live move taken away, the half booked as the gone Illusion's), main walk 3662 (three,
+  among them f4999, the later hit that fitted only with the laser's pair pushed; half-hitlag-overwrite alone, the tip read
+  at f4927 and 18/1448 pushed), and the second set's walk 11 (one, f4314; half-di-turn, a Falco laser's tip at f4260 whose
+  half at f4263 shortened her launch by exactly 0.051 and turned it 10.9 degrees, the laser's pair pushed). The stale probe
+  could test none of the three: two are sidecar games, and walk 11's Falco has no graded hit between the push and his next
+  credited one. No wrong or open answer in any harness, before or after. The entries and KOs (census2, `.cache/debug/grade/
+  tree-154`, 1540368, against `tree-half`; `half-net.txt`): none changed, wrong by the record 182 before and after.
+  Reviewed by the workflow half-readings-review (two lenses, each finding put to two refuters, none refuted): no defect;
+  the comments' bounds attributed to the disc after it. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514
+  comparisons, none differing.
 
 ## 8. What the sources say that this project does not yet use
 
