@@ -28766,10 +28766,27 @@ here is the thrower's.
   case). His combo count rises once for the two pushes of one move on one victim (`ftColl_800763C0`, `x2094` cleared
   in `Fighter_procAnim` before the collisions). Over every Falco doubles game in both sets (1,785): 96 hits of 1.82 on a
   fighter still in 242, every one on a frame where the throw fired that frame and the one before, and the same pair
-  frames at other factors 2 × the factor (1.78 ... 1.52). Left open by the reader: 7 of 107 pair frames whose shot made
+  frames at other factors 2 × the factor (1.78 ... 1.52). Left open by the reader: ~~7 of 107 pair frames whose shot made
   on the frame is never listed (a spawn id gap shows it made; main walk 2592, #87), main walk 2591 f4537 (no laser
   listed in the throw, one hitting a third fighter for a whole 1.82), and 3 of the 96 with no count rise (two inferred
-  to have `x2094` held by another fighter the first laser hit). And main walk 2576 f4643 is a reflected laser: the
+  to have `x2094` held by another fighter the first laser hit)~~ *(read the same day, the workflow falco-throw-residue, a
+  reader and two skeptics an item, none refuting; `.cache/debug/mnu/throwlaser/res/`)*: the 7 unlisted shots each landed
+  on somebody else on their making frame, whole (an int of 1, written to the item's `xC34_damageDealt`, or `xC50` on a
+  shield, `ftColl_80077688`) and were destroyed at priority 14 (`Item_8026A294`, the laser's dmg-dealt and hit-shield
+  callbacks returning true) before Slippi lists items -- three a teammate hurt whole (main walks 2828 f7798, 2834 f492,
+  3326 f2255), three a shield frozen afresh, losing one int point of shield (2607 f5537, 2733 f7577, 3492 f259), and one,
+  2592 f6773, inferred: a respawned, invulnerable teammate (Slippi's hurtbox state 1, which the item loop does not skip,
+  only 2) reached by the shot's posed hitboxes, taking nothing; terrain ruled out (`itFoxlaser_UnkMotion1_Coll` only sets
+  the life to 1, the shot still listed once at 1.0); none of the 100 listed shots breaks it. Main walk 2591 f4537's four
+  shots were all made and destroyed unlisted (ids #18-#21): the first by the halved 1.00 on the held fighter, the 25 shot
+  by landing whole on a falling Peach, the 28 shot by landing on both (its `xC34` a maximum), the 31 shot the same way;
+  the shots' reach to the Peach not posed. The 3 with no count rise each had the throw's first shot hit another fighter
+  into hitstun as well, one of a lower slot than the one held, who took Falco's `x2094` and kept it through the pair
+  frame, so his pushes on the held fighter wrote nothing (`ftColl_800763C0`; every laser landing reaches it, through
+  `ftColl_80078998` and `ftColl_8007646C`); that fighters are processed in slot order is inferred from 7 landings (3
+  lower, none rising; 4 higher, all rising), not read off the code, and the 96-of-96 grade under it was applied by hand
+  to `res/x2094/all96.txt`'s rows, whose script grades without the slot test (two rows, main 1271 f2890 and 2601 f7630,
+  otherwise unmatched). And main walk 2576 f4643 is a reflected laser: the
   Falco's second shot (#40, counter 25) first listed already the Fox's as the Fox enters 362, reflected at birth by his
   Shine, rebuilt by `Item_80269F14` as (int)(2 × 0.90 × 1.5 + 0.99) = 3 at the Fox's factor for 56, 1.0, and landing
   whole on the Falco himself -- the thrower, not held, so not halved -- for 3.00, the freeze 6 its electric 3; the
