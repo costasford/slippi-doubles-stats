@@ -10052,7 +10052,8 @@ frame, where the queue from when it was fired gives 170; a Falco laser deals 3 o
 sixteenth frame where the script says the eighteenth~~ *(read 23 Nov 2026: the laser's script steps twice on the frame
 it is made, a command at walk frame N running at age N - 2; 7a, "The three measured, not understood, read", its last bullet)*, and a down-throw laser (move 56) deals 1
 on 138 of 162 hits where its script creates 2 — the halving on a fighter still in the throw
-would give exactly that, and has not been checked.
+would give exactly that, ~~and has not been checked~~ *(checked 23 Nov 2026: a Fox's, the halving on 231 of 245; a
+Falco's on its release frame the release and a whole laser, 217 of 231; 7a, "A throw's lasers on the fighter it throws, read")*.
 
 **The population** (`scripts/probe-reflections.mjs`, every replay,
 `.cache/probe-reflections.txt`). 386 hits had a projectile that changed hands in flight beside
@@ -28721,6 +28722,43 @@ measured-not-understood, a reader and two skeptics an item, none refuting; `.cac
   ground Blaster (342) and the air one (345) alike; 18 shots made on a frame Fox was frozen after firing, all first
   listed at 34 (the skeptics' count; the reader's 24 was wrong). Not met: a laser whose own script stood still landing a
   hit, which the code says would shift it. `FOX_LASER_LATE_AGE`, 16, is the game's own timing: nothing to build.
+
+### A throw's lasers on the fighter it throws, read
+
+(23 Nov 2026, the owner's "continue as you see fit"; the open line in "Reflected projectiles: rounded up, staled by the
+reflector — and a Fox laser's second damage", "a down-throw laser (move 56) deals 1 on 138 of 162 hits where its script
+creates 2 ... has not been checked".) Measured first (`.cache/debug/mnu/throwlaser/probe.mjs`, `out-0..3.txt`: every Fox
+and Falco back-, up- and down-throw laser hit by one vanished laser of the record's attacker within 25, over every
+doubles game with either, both indexes, at b614a07; the hit's own damage, `hitDamage`, over the thrower's factor at the
+laser's making), then read by the workflow throw-laser-on-thrown (a reader and two skeptics; the skeptics' corrected
+counts used here; `.cache/debug/mnu/throwlaser/` `fc/`, `sk1/`, `sk2/`). Nothing in the attribution moves: every hit
+here is the thrower's.
+- *A Fox's down-throw laser on the fighter he throws: the 2 halved.* 231 of 245 rows a 1 at the making factor, on a
+  fighter still in ThrownLw (242): `ftColl_80077C60` multiplies an item's hit by `ftCommonData` `x128` (0.5) while the
+  hurt fighter's `victim_gobj` is set (read at 2f8eab8). 13 more are the probe pairing the wrong laser -- the older
+  shot's, vanished on the frame, where the one that landed was made and landed inside it at shot 25 (main walk 2502
+  f7085-f7087, frame by frame) -- each the halved 2 at the factor one push later; 1 a thrower hit mid-throw, the slot-1
+  hand-off, 3 × 1.0 (main 2516 f3961, `ftCo_800DCFD4`, as read before). On free bystanders the whole 2.
+- *A Falco's: 2.82 is two hits on the release frame.* 217 of 231 rows are the throw's release, slot 0's 1 at the factor
+  of move 56 as the throw began (`throwSlotFactor`, this project's earlier reading), and the last laser, a whole 2 at
+  its own making factor, one push lower for the first laser's landing: 1.00 + 1.82 = 2.82, and 2.57, 2.63, 2.41 alike,
+  every one at the release frame (counter 33.33, `src/data/throw-release.json`), to 2e-4. Whole because the release
+  comes first: `ftCo_ThrowLw_Anim` runs the shot and then `ftCo_800DD724`, which on the release frame reaches
+  `ftCo_800DDDE4`, setting the thrown fighter's `victim_gobj` to NULL before the collisions (`ftCo_Throw.c` at
+  2f8eab8; the release's damage through `ftColl_8007891C`, the skeptic's correction). Its freeze of 4 is the laser's
+  1.82 truncated to 1, floor(1/3 + 3) = 3, times 1.5 for an electric credited hit (CLAUDE.md, "Two hits on one frame show
+  in the freeze"; this session's arithmetic, not separately measured). The other 14: 5 the release alone (1.00, the
+  paired laser hitting nobody), 8 a halved laser on a fighter still held, 1 a thrower hit mid-throw (main 2819 f5339,
+  slot 1, 3 × 0.97).
+- *The probe's other bases on free victims* (55 rows): 15 a thrown body's own 6 alone (the flyer's `lastAttackLanded`
+  turning to 1 on 14), 10 the body's 6 and one whole laser, 26 two lasers on one frame (a Falco's two listed lasers gone
+  on 12 of 13; a Fox's one listed and one made and landed inside the frame), 1 three lasers, and 3 leftovers.
+- *Open.* A 1.82 on a fighter still in ThrownLw at a Falco's throw counter 28, 7 of 7 in 150 Falco games, his combo
+  count rising once and no listed laser gone: two halved landings or a whole laser on a held fighter, not read
+  (`sk2/seq.mjs`); and main walk 2576 f4643, 3.00 on a fighter mid-down-throw himself, freeze 6. *Not built*: whether
+  exact damage and the stale probe offer the release-plus-whole-shot sum on the release frame (attribution is right
+  without it); and the probe's pairing, which should name the laser made on the hit frame and take a thrown body's 6
+  off first.
 
 ## 8. What the sources say that this project does not yet use
 
