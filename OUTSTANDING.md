@@ -10048,8 +10048,9 @@ over every scoreable replay (`scripts/probe-laser-damage.mjs`, 12,634 hits,
 2,534 of the 2,571 hits that land within 15 frames of its first frame in the item list, and 2
 on 204 of the 208 that land later — against the shooter's queue as it stood at that sixteenth
 frame, where the queue from when it was fired gives 170; a Falco laser deals 3 on 722 of its
-742 late hits. Two things are not accounted for: the change shows in the replays at the
-sixteenth frame where the script says the eighteenth, and a down-throw laser (move 56) deals 1
+742 late hits. Two things are not accounted for: ~~the change shows in the replays at the
+sixteenth frame where the script says the eighteenth~~ *(read 23 Nov 2026: the laser's script steps twice on the frame
+it is made, a command at walk frame N running at age N - 2; 7a, "The three measured, not understood, read", its last bullet)*, and a down-throw laser (move 56) deals 1
 on 138 of 162 hits where its script creates 2 — the halving on a fighter still in the throw
 would give exactly that, and has not been checked.
 
@@ -28688,8 +28689,8 @@ measured-not-understood, a reader and two skeptics an item, none refuting; `.cac
   staled 2 and none of the 5,997 early hits falls on a glass charge (`.cache/debug/mnu/late3/all.mjs`, over every
   doubles game with a Fox in both indexes, at b614a07). The Jigglypuffs were who was off-stage: a laser 16 frames old has
   flown far from its Fox. The probe that counted them read the raw rise: `scripts/probe-laser-damage.mjs` reads
-  `hitDamage` since. Still open: why the 2 shows from the laser's 16th frame where its script (PlFx.dat article 0,
-  description 0) sets it at frame 18.
+  `hitDamage` since. ~~Still open: why the 2 shows from the laser's 16th frame where its script (PlFx.dat article 0,
+  description 0) sets it at frame 18.~~ *(Read the same day: the last bullet.)*
 - *A Falco laser's beam 1.5 past its reach* (main walk 1980 f9871). **Explained on this instance.** The victim, a
   Ganondorf, stood in 356 (`ftCa_MS_SpecialHiThrow`, Dark Dive's leap out of its catch) at counter 13, his hurtboxes
   2-16 units ahead of his recorded position and up to 20 above his feet, where the resolver's beam test reads a body as a
@@ -28700,6 +28701,26 @@ measured-not-understood, a reader and two skeptics an item, none refuting; `.cac
   42 or more off on every frame; with his facing flipped, 12 off. Of the resolver's 11.53, about 1.4 is the victim read a
   frame early and the rest the body model. `LASER_REACH`, 10, stays what its note says, a catch-all fitted over many hits;
   11.6 would be fitted too, and the pick item-half-beam makes here already agrees with the game.
+- *The laser's 2 at its 16th frame, where its script says 18.* **Explained and checked against every instance** (the
+  workflow laser-two-at-16, a reader and two skeptics, none refuting; `.cache/debug/mnu/two16/`). A Blaster shot is made
+  inside its Fox's Anim callback (`ftFx_SpecialNLoop_Anim`, `ftFx_SpecialAirNLoop_Anim`, testing `cmd_vars[2]`, inside
+  `Fighter_procAnim` at priority 1; `ftfoxspecialn.c` at 2f8eab8), and its script steps twice on that frame: once as
+  it is made (`Item_80268E5C` with `ITEM_ANIM_UPDATE`, the timer set to 0 and `it_802799E4`, which subtracts before it
+  runs), and again in its own priority-1 callback (`Item_80269528` to `Item_802694CC`), which `Item_8026862C` queues
+  after every fighter's (`HSD_GObjProc_QueueProc`, items at link 9, fighters at 8) and the pass already running reaches
+  (a new proc's `flags_3` is 3, a tag `HSD_GObj_RunProcs` never skips) -- the "Anim and Phys run on the frame it is
+  made" this document already recorded (7a, "A Fox's Blaster shot reaches back on the frame it is made — built", its
+  "Its hitboxes on that frame"), not tied to this until now. So a command at the script walk's frame N runs at age N - 2
+  for such an item: the frame-18 set of the 2 (PlFx.dat article 0, description 0: four creates of 3, wait 1, clear 3,
+  wait 17, three sets to 2) runs at age 16, before the frame's hit tests (priority 13). The project's N - 1 (CLAUDE.md,
+  `scripts/read-item-scripts.mjs`'s row) holds for an item made after the item's priority-1 pass has gone by -- a Sheik's
+  Vanish, made in her `accessory4_cb` at priority 9 (`fn_80112ED8`), clears at walk 14 on age 13 as measured. The life
+  timer shows which: every Fox laser not cut short first listed at 34 of its 35 (`FoxLaserAttr` +0), 48,512 of them,
+  and a Vanish at 80 of `ItemCommonData` +0xF8's 80. On the replays (3,756 doubles games with a Fox, both indexes, the
+  damage read by `hitDamage`): 5,988 hits at 3 at ages 1-15 and 633 at 2 from age 16, none across the line; the
+  ground Blaster (342) and the air one (345) alike; 18 shots made on a frame Fox was frozen after firing, all first
+  listed at 34 (the skeptics' count; the reader's 24 was wrong). Not met: a laser whose own script stood still landing a
+  hit, which the code says would shift it. `FOX_LASER_LATE_AGE`, 16, is the game's own timing: nothing to build.
 
 ## 8. What the sources say that this project does not yet use
 
