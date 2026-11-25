@@ -25294,8 +25294,10 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   aerial 15 × 0.5 and the block's 4 × 0.83 × 0.5, both halved by `x714`; the 3.32 the Fox took is the block's own hit beside
   it; 7a, "Every hit on a fighter in DamageIce is halved, read".)*
 - *Not built*: `x714` in exact damage, which 2950 f6458 needs (noRoomFor's and the stale table's notes list DamageIce as
-  not read); a Nana's specials, which exact damage skips (`moveIdOf("Nana", s)` null for every s from 341 to 365,
-  measured by the reviewer), and her special lookups under "Nana", which other readers pass (`FOLLOWER_NAME`) -- 341
+  not read); ~~a Nana's specials, which exact damage skips (`moveIdOf("Nana", s)` null for every s from 341 to 365,
+  measured by the reviewer), and her special lookups under "Nana", which other readers pass (`FOLLOWER_NAME`)~~ *(built
+  24 Nov 2026, her specials read by the climbers' table: 7a, "A Nana's specials read by the climbers' table — built"; the "13 hits" below the read's skeptic's, 11 by that
+  build's own count)* -- 341
   reading null, 343-346 one subaction off (343 reading the Ice Shot's 15-20 for 9), 347 and 361 given windows the
   decomp's table has none for, 359 null and 360 reading 359's, 342 the same windows either way (the reviewer's list;
   `skeptic/win.mjs`): 13 hits over the 115 games fit only under the decomp's table, none of them in 343-347 (the
@@ -28914,7 +28916,7 @@ answered right by the rules already (exact damage 17, the projectile rule 8, fre
   the ice as an item.
 - *Not built*: `x714` as a 0.5 victim multiplier wherever exact damage, `puffExactFits` and the item figures apply
   `HELD_DAMAGE_SCALE`, the victim in 325 on the frame before -- no answer to gain (all 28 right), and 2950 f6458 needs a
-  Nana's specials in exact damage besides.
+  Nana's specials in exact damage besides *(built since, 24 Nov 2026: 7a, "A Nana's specials read by the climbers' table — built"; f6458 still needs `x714`)*.
 
 ### The making-time leftovers read: a Jigglypuff's forward throw, and the Game & Watch tilts
 
@@ -29069,6 +29071,47 @@ release-frame-body, a reader and two skeptics an item, none refuting; `.cache/de
   1743-2099, 407 of 418 window-fitting zero-knockback holder hits post no freeze on her, the other 11 another fighter's hit
   with his counter off the window), 3 a Fox's down-throw laser, which makes none -- and 2 releases (a Zelda's and a
   Jigglypuff's back throw at rates over 1). None against the cut-throw rule.
+
+### A Nana's specials read by the climbers' table — built
+
+(24 Nov 2026, the owner's "continue working on all open problems"; the head list's "Not built" row of "A climber's hit
+staled when its hitbox was made — built".)
+- *Read* (the workflow nana-specials-design, a reader and two skeptics, none refuting; `.cache/debug/nana/map/`:
+  `map.txt`, `hf.txt`, `map-fixed.txt`, `census.mjs`, `census.txt`). `ftNn_Init_MotionStateTable` (`ftNana/ftnana.c`)
+  matches `ftPp_Init_MotionStateTable` (`ftPopo/ftpopo.c`) entry for entry, and `ftPopo/forward.h`'s enums run in step
+  (`ftPp_MS_*` = `ftCo_MS_Count` + i, `ftPp_SM_*` = `ftCo_SM_Count` + i; all at doldecomp 2f8eab8): her state s plays
+  subaction 295 + (s - 341) and stales by Popo's move ids -- the tables this project keys as "Ice Climbers"
+  (`src/data/special-states.json`, `src/data/move-ids.json`), which keyed by "Nana" missed. Her lookups fell to
+  `SPECIAL_STATE_OFFSET` 47, one subaction off: 341 none, 343 the Ice Shot's 9 at 15-20, 344-346 a neighbour's, 347 and
+  361 windows the decomp gives no hitbox, 359 none, 360 reading 359's (342 right by coincidence); and `moveIdOf("Nana", s)`
+  was null for every special, so exact damage never fitted one. She enters 341, 342, 357-362 and 365 over the 115 games;
+  never 343-356.
+- *Built*: `nanaSpecialName` (`src/framedata.mjs`) reading "Nana" as "Ice Climbers" in `specialSubaction` and
+  `correctedSpecial`, and the same in `moveIdOf` (`src/staleMoves.mjs`); `SDS_NO_NANA_SPECIALS=1` turns it off. Her data
+  stays her own -- slippi-js's "Nana" entries and PlNn's in `framedata-disc.json`, which match Popo's at every special
+  subaction with a hitbox -- but for the climbers' one window correction, the aerial Squall Hammer's 299, which her 345 now
+  takes (the disc's frames for PlNn and PlPp alike). The hand-maps that already named a Nana "Ice Climbers" for
+  `moveIdOf` (the landing launch, the KO and entry readings) give the same answer and stay, so the switch leaves them where
+  they were.
+- *Measured.* The 115 Ice Climbers games first, blinded as the harness asks (the read's census): 37 answers change hands,
+  all right to right, the same player. The punish, combo and KO census over the 115 (census2, `.cache/debug/grade/tree-nb`
+  against `tree-nn`; `nana-net.txt`): none changed. Then every set, the build on a frozen copy
+  (`.cache/debug/fresh-nana/`) against the fresh run of the same day as the base (`.cache/debug/fresh/`, b24fdaa, the same
+  `src` but for this): 0 changed of 208,513 on the main collection and of 53,157 on the second set; 37 of 668,310 against
+  the regenerated records and the same 37 of 652,708 against `lastHitBy`, every one right both ways -- 24 move timing, 9
+  freeze, 1 contested signature and 1 paired onto exact damage, 2 move timing onto freeze (main walks 2965 f423 and 2968
+  f705, a 359 at counter 42); 19,639 off the gate, none; the stale probe identical; 0 wrong and 0 open on every set.
+- *Reviewed* (the workflow nana-specials-review, two lenses, each finding put to two refuters, none refuted): no defect --
+  the remap reaches only the special tables, its helper used only inside functions, every reader that passes "Nana"
+  checked, the switch restoring the old reading; the two hand-maps' comments, which said `moveIdOf("Nana")` reads null,
+  and `resolveAttacker.mjs`'s "her own rather than Popo's" annotated since; the 345 correction named in the comment. Gates:
+  `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing.
+- *Not built, recorded.* Her 362 and 365, Belay's 16 (subactions 316 and 319, right now), still read no window: the
+  script never closes that hitbox, and `discOnlyEntry` keeps only closed windows (40 Nana hits at 365, answered right by
+  the freeze rules). Her Squall Hammer's change between the ground and the air (359 and 360, `ftPp_MF_SpecialS_Coll`
+  with `Ft_MF_SkipHit`), its hitboxes carried, which no carry table here reads -- inferred from the flag, not measured;
+  the two 359 hits at counter 42 that fit neither reading are its likely shape. And main walk 2950 f6458, the iced
+  Jigglypuff, still needs DamageIce's `x714` in exact damage.
 
 ## 8. What the sources say that this project does not yet use
 

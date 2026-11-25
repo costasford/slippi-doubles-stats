@@ -1454,7 +1454,8 @@ const RENEWING_MOVES = {
 export function moveIdOf(characterName, state) {
   if (state < 341) return moveData.common[state] ?? null;
   if ((state === 352 || state === 360) && characterName === "Yoshi" && process.env.SDS_NO_YOSHI_MAP === "1") return null;
-  return moveData.characters[characterName]?.[state] ?? null;
+  // A Nana's specials stale by the climbers' own move ids (nana-specials; src/framedata.mjs, nanaSpecialName).
+  return moveData.characters[characterName === "Nana" && process.env.SDS_NO_NANA_SPECIALS !== "1" ? "Ice Climbers" : characterName]?.[state] ?? null;
 }
 
 // Whether a state whose counter starts over from prevCounter begins a new attack.

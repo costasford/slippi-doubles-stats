@@ -636,9 +636,25 @@ function correctedMove(characterName, key, move) {
   return { ...move, totalFrames: wiki.totalFrames, hitFrames: wiki.windows };
 }
 
+// A Nana's specials are the climbers' own: ftNn_Init_MotionStateTable (ftNana/ftnana.c) matches
+// ftPp_Init_MotionStateTable (ftPopo/ftpopo.c) entry for entry, ftPp_MS_* = ftCo_MS_Count + i and ftPp_SM_* =
+// ftCo_SM_Count + i (ftPopo/forward.h, all at doldecomp 2f8eab8), so her state s plays subaction 295 + (s - 341) and stales
+// by Popo's move ids, the tables this project keys as "Ice Climbers" (src/data/special-states.json,
+// src/data/move-ids.json). Keyed by "Nana" they missed: her lookups fell to SPECIAL_STATE_OFFSET, one subaction off
+// (343 reading the Ice Shot's 9, 360 reading 359's windows, 341 and 359 none, 347 and 361 windows the decomp has none for),
+// and moveIdOf gave null for every special, so exact damage never fitted one. Read by the workflow nana-specials-design
+// (a reader and two skeptics, none refuting; .cache/debug/nana/map/); over the 115 Ice Climbers games, blinded as the
+// harness asks, 37 answers change hands, all right to right, the same player. Her data stays her own
+// (slippi-js's "Nana" entries, PlNn's in framedata-disc.json, which match Popo's at every special subaction with a hitbox),
+// but for the climbers' one window correction, the aerial Squall Hammer's 299 (SPECIAL_WINDOW_CORRECTIONS, its frames the
+// disc's for PlNn and PlPp alike), which her 345 now takes. Her 362 and 365, Belay's 16, still read no window: their
+// subactions, 316 and 319, are right now, but the script never closes that hitbox (discOnlyEntry). OUTSTANDING.md 7a,
+// "A Nana's specials read by the climbers' table — built". SDS_NO_NANA_SPECIALS=1 turns it off.
+const nanaSpecialName = (n) => (n === "Nana" && process.env.SDS_NO_NANA_SPECIALS !== "1" ? "Ice Climbers" : n);
+
 /** A special move's entry, with its corrected windows where it has some. */
 function correctedSpecial(characterName, move) {
-  const fix = move ? SPECIAL_WINDOW_CORRECTIONS[characterName]?.[move.subactionIndex] : null;
+  const fix = move ? SPECIAL_WINDOW_CORRECTIONS[nanaSpecialName(characterName)]?.[move.subactionIndex] : null;
   return fix ? { ...move, ...fix } : move;
 }
 
@@ -718,7 +734,7 @@ const appealHitbox = () => process.env.SDS_NO_APPEAL_HITBOX !== "1";
 function specialSubaction(characterName, actionStateId) {
   const appeal = appealHitbox() ? APPEAL_SUBACTIONS[characterName]?.[actionStateId] : undefined;
   if (appeal != null) return appeal;
-  const table = specialStates.characters[characterName]?.states;
+  const table = specialStates.characters[nanaSpecialName(characterName)]?.states;
   if (table) return table[actionStateId] ?? null;
   // Without this guard the offset lookup was also reached by every
   // non-special state, and three of them landed on real entries: grab, dash

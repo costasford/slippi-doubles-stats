@@ -1628,7 +1628,8 @@ function landingLaunchMove(frames, k, victimIndex, attackerIndex, playerIndices,
     if ((fresh || clanked) && !guard) {
       const knocked = inStates(now.actionStateId, DAMAGE_STATES) && !inStates(was.actionStateId, DAMAGE_STATES);
       const state = hitDamage(now, was) > 0.001 || clanked || knocked ? was.actionStateId : now.actionStateId;
-      // Nana's move under the player's own character, as the stale table names it (move-ids.json has no "Nana").
+      // Nana's move under the player's own character, as the stale table names it (move-ids.json has no "Nana"; moveIdOf
+      // reads her by the climbers' table itself since 24 Nov 2026, nana-specials, the same answer).
       const move = moveIdOf(group === "followers" ? "Ice Climbers" : characterNameOn(now, characterByIndex.get(attackerIndex)), state);
       if (move != null) {
         moves.add(move);

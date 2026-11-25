@@ -5343,7 +5343,8 @@ function resolveViaMoveHitFrame(frames, frameNumber, victimIndex, playerIndices,
     // them Popo is in a state that cannot attack at all.
     //
     // She has her own framedata entry, so her windows, damages and reach are
-    // her own rather than Popo's.
+    // her own rather than Popo's *(her specials' subactions read off the climbers' state table since 24 Nov 2026,
+    // the data still hers: src/framedata.mjs, nanaSpecialName)*.
     const nanaNow = frame.followers?.[otherIdx]?.post;
     if (nanaNow) {
       const nanaDist = Math.hypot(nanaNow.positionX - victimPost.positionX, nanaNow.positionY - victimPost.positionY);
@@ -13811,7 +13812,9 @@ export function landingLaunchCandidates(frames, frameNumber, victimIndex, attack
     // OUTSTANDING.md 7a, "The landing launch". *(Built since: clanked-charge, above launchFits.)*
     ctx.charge = smashChargeMultiplier(frames, readBefore ? frameNumber - 1 : frameNumber, group, attackerIndex, name, state);
     // Nana's move named as the stale table names it, under the player's own character: move-ids.json has no "Nana", so
-    // her specials (341 on) would read null (the landing launch's own review, .cache/debug/review-h/, 10 Nov 2026).
+    // her specials (341 on) would read null (the landing launch's own review, .cache/debug/review-h/, 10 Nov 2026) *(and
+    // moveIdOf reads "Nana" by the climbers' table itself since 24 Nov 2026, nana-specials: this hand-map is the same
+    // answer, kept so that SDS_NO_NANA_SPECIALS=1 leaves this reader where it was)*.
     out.push({ group, state, move: moveIdOf(group === "followers" ? "Ice Climbers" : name, state), fits: boxes.length ? launchModelFits(boxes, vNow, vWas, weight, ctx) : null });
   }
   return out;
