@@ -996,6 +996,16 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 ## Where it stands
 
+> **Measured again, 24 Nov 2026** (the owner's "fresh measurement is fine"): every set re-run on a frozen copy of main at
+> b24fdaa (`.cache/debug/fresh/`: `net.sh`, `net.log`, `tree/`), the resolver blinded as the harnesses blind it, every
+> answer kept and diffed against the last full run before it (`.cache/debug/half/ans/half-on-*`, e975a78's code, the same
+> `src`): 0 answers changed of 208,513 on the main collection, 53,157 on the second set, 668,310 against the regenerated
+> records, 652,708 on the older replays and 19,639 off their gate (`.cache/debug/fresh/diff-*.txt`); the stale probe
+> identical on both native-record sets. Every figure 0 wrong and 0 open: the main collection labelled 197,525, broken 7,171,
+> flinchless 3,485 (`.cache/fresh-main.txt`); the second set 50,374, 1,802, 749 (`fresh-new.txt`); the regenerated records
+> 629,985, 25,527, 9,287 (`fresh-rec.txt`); the older replays every ALL row right (`.cache/fresh-old/`). The figures below
+> stand as measured.
+
 > **Where it stands, 21 Nov 2026** (the record pass; the dated trail is the head notes at the top, from "At the cap" on,
 > newest last). The last full run of every set is the charge-windows net's arms with the build in
 > (`.cache/cw-on-main.txt`, `cw-on-new.txt`, `cw-on-rec.txt`, `cw-on-old/precision-*.txt`; run by
