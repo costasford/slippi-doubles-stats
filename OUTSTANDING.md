@@ -50,7 +50,12 @@
 > *Read and not built, with the count each rests on.* A Ness's yo-yo: its 30-run timer read off the code and not built,
 > today's rule agreeing with it on all 11 of the 209 hurt frames it calls him spent (none the record credits to him;
 > standing aside would add 11 candidates and give back none), its exceptions -- a landing whose frame arms nothing, a
-> tip's own list -- not checked against the replays; nothing built at the merge session's word (7a, "A Sheik's chain
+> tip's own list -- ~~not checked against the replays~~ *(checked 25 Nov 2026 over the 95 Ness games with a record, the workflow small-open-reads, a reader and two skeptics an item, their corrections taken; `.cache/debug/small/`
+> `yoyo-ex/`: the unarmed landing met once, a trade (walk 4770 f6581, his damage-taken branch ahead of `x1914`), the tip's
+> list once (walk 1320 f7060, its next frame already read not spent, the half's `lastHitBy` 6); neither changes a call;
+> the timer and today's rule disagree on 2 frames, both answered right by the record -- sidecar walk 4776 f867, the rule's
+> 20-frame lookback, and main walk 4777 f8311, the rule taking a PK Fire pillar tick for the swing's earlier hit, a
+> misreading not built)*; nothing built at the merge session's word (7a, "A Sheik's chain
 > spent only while she is frozen — built"). A Link's or Young Link's down aerial re-armed by code, past the spent test's
 > lookback: 4 pairs, all past `SPENT_LOOKBACK`'s 20 frames, latent (7a, "A swing spent by its own hit list — built").
 > The Fox laser's sum: of the nine rows of its shape that fit neither way, six already pushed and three not -- main
@@ -76,7 +81,10 @@
 > 7a, "The making-time leftovers read: a Jigglypuff's forward throw, and the Game & Watch tilts")* (7a, "A fighter's hit staled when the
 > game wrote it — built", and "Mr. Game & Watch's tilts restarted as the game restarts them — built"). The charge loops'
 > two readers that ask no `makesNoHitbox`: exact damage on a held, thrown or carried victim, and the release guard's
-> `hitboxCouldBeOut` (7a, "The charge loops' vendored windows are no hitbox — built"). Main walk 2950's two hits in the
+> `hitboxCouldBeOut` (7a, "The charge loops' vendored windows are no hitbox — built") *(counted 25 Nov 2026, the workflow small-open-reads, a reader and two skeptics an item, their corrections taken; `.cache/debug/small/`
+> `cl2r/`: over 5,138 Marth, Roy and Jigglypuff games with a record, 2,247 hurt victims beside a charge loop, and neither
+> reader reaches such a state on its path once; asking it changes no answer, so not built -- the two-line patch kept in
+> `cl2r/patch.mjs`)*. Main walk 2950's two hits in the
 > climber-made build, one needing DamageIce's `x714` in exact damage, not built (7a, "A climber's hit staled when its
 > hitbox was made — built") *(read 24 Nov 2026: every hit on a fighter in DamageIce is halved by `x714`, puffs and fighter
 > hits alike, all 28 of the population right already; still not built; 7a, "Every hit on a fighter in DamageIce is halved, read")*.
@@ -29157,7 +29165,10 @@ item, none refuting; `.cache/debug/climber-build/`.)
   build's check.
 - *Not built, recorded.* `climberMadeFactors` asks `windowMadeOn` with no name, so its walk still stops at a change: after a
   run M -> N -> M a carried window's making frame reads late where the other climber pushed between (read off the code by
-  the review; not met). Belay's 362, the 16 carried from 365 on landing, reads no window (a carry, 362 <-> 365, would; no
+  the review; not met) *(counted 25 Nov 2026, the workflow small-open-reads, a reader and two skeptics an item, their corrections taken; `.cache/debug/small/` `climber-walk/`: of 193 Hammer hits, 11 after a change back into the
+  maker, 1 with a carried window across it -- main walk 2943 f6766, its frame read late, f6763 against f6759 -- and the
+  other climber pushing between on none, so no factor differs and no answer moves; passing the name would be the wrong
+  fix, the reason `foldName` exists)*. Belay's 362, the 16 carried from 365 on landing, reads no window (a carry, 362 <-> 365, would; no
   hit landed there). Popo's own Belay states have no animation length to run an open window to.
 
 ## 8. What the sources say that this project does not yet use
