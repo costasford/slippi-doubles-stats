@@ -28,6 +28,7 @@ import { State, characters } from "@slippi/slippi-js";
 // the documented null. This declines instead.
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import { windowCounter } from "./scriptClock.mjs";
+import { hammerCarry } from "./framedata.mjs";
 import { windowFrame, newHitListBetween, openWindowEnd, getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, makesNoHitbox, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
 import { flagByte, charactersOnFrame, selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
 import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED, KNOCKBACK_TO_SPEED, TUMBLE_THRESHOLD } from "./knockback.mjs";
@@ -13020,7 +13021,30 @@ function windowRunOf(frames, frameNumber, idx, characterName, state, group = "pl
     const i = run.findIndex((r) => r.counter >= start);
     return i < 0 ? state : run[Math.max(0, i - 1)].state;
   };
-  return { states: [...new Set(run.map((r) => r.state))], maker };
+  // hammer-carry (src/framedata.mjs, hammerCarry): a climber's window whose maker the run left inside it stays out until
+  // the script then running touches a slot -- its maker's own clear only while the run has not left the maker (a change
+  // back runs the maker again from the counter it re-entered at, its clear consumed by the catch-up), else any create or
+  // clear of the state then running, walked frame by frame (the script of frame j the state posted on j-1) and on past
+  // the run's end. Every Squall Hammer window is one frame, created at f and cleared at f + 1, both ids alike (PlPp.dat
+  // 297-300, PlNn.dat 313-314); so a 4 made in 346 at 35 and carried into 344 stays out to 40, and a 2 made in 346 at 42
+  // to 51. Fits the six hits after a change that no window fitted, all answered right before by the freeze rule.
+  const commandsOf = (s) => (getMoveDamageWindows(characterName, s)?.windows ?? []).flatMap((w) => [w.start, w.end + 1]);
+  const endOf = (w, made) => {
+    if (!hammerCarry(characterName)) return w.end;
+    const i = run.findIndex((r) => r.counter >= w.start);
+    if (i < 0) return w.end;
+    let left = run[i].state !== made;
+    const touch = (s, lo, hi) => (s === made && !left ? [w.end + 1] : commandsOf(s)).filter((f) => f > lo && f <= hi);
+    for (let j = i + 1; j < run.length; j++) {
+      const hit = touch(run[j - 1].state, run[j - 1].counter, run[j].counter);
+      if (hit.length) return Math.min(...hit) - 1;
+      if (run[j].state !== made) left = true;
+    }
+    const last = run[run.length - 1];
+    const next = touch(last.state, last.counter, Infinity);
+    return next.length ? Math.min(...next) - 1 : w.end;
+  };
+  return { states: [...new Set(run.map((r) => r.state))], maker, endOf };
 }
 // The hitboxes a fighter in `state` has as the launch rules read them, every window its maker's (windowRunOf): each
 // state of the run gives the hitboxes whose windows it made, with those windows; `state`'s own hitboxes otherwise.
@@ -13034,7 +13058,7 @@ function hitboxesMadeFor(frames, frameNumber, idx, characterName, state, group =
         if (made === state) out.push(box);
         continue;
       }
-      const windows = box.windows.filter((w) => run.maker(w.start) === made);
+      const windows = box.windows.filter((w) => run.maker(w.start) === made).map((w) => ({ ...w, end: run.endOf(w, made) }));
       if (windows.length) out.push({ ...box, windows });
     }
   }
@@ -13047,7 +13071,7 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
   const run = windowRunOf(frames, frameNumber, idx, characterName, state, group);
   const own = getMoveDamageWindows(characterName, state);
   if (!run || !own) return null;
-  const windows = run.states.flatMap((made) => (getMoveDamageWindows(characterName, made)?.windows ?? []).filter((w) => run.maker(w.start) === made));
+  const windows = run.states.flatMap((made) => (getMoveDamageWindows(characterName, made)?.windows ?? []).filter((w) => run.maker(w.start) === made).map((w) => ({ ...w, end: run.endOf(w, made) })));
   return { ...own, windows };
 }
 // climber-made (13 Nov 2026; src/staleMoves.mjs, at climberMade, has the reading; OUTSTANDING.md 7a, "A climber's hit
@@ -13061,7 +13085,10 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
 // between the two made it on the hit's frame. The walk stops at any state change: no Ice Climbers state is in
 // ENTRY_CARRIED_HITBOX_STATES, though the Squall Hammer's ground and air changes (0x0C4C528A) and Belay's carry their
 // hitboxes, Ft_MF_SkipHit with Ft_MF_UpdateCmd (ftpopospecials.c, ftpopospecialhi.c) -- not read: the Hammer's
-// windows last one frame and are re-made (the making-time read's skeptic). Nor, unmet (the build's review): a re-entry
+// windows last one frame and are re-made (the making-time read's skeptic). *(The Hammer's carry read since 24 Nov 2026 by
+// windowRunOf, hammer-carry, which puts its states in ENTRY_CARRIED_HITBOX_STATES; this walk, asked with no name by
+// climberMadeFactors, still stops at a change, so after a run M -> N -> M a carried window's making frame reads late
+// where the other climber pushed between -- read off the code by the build's review, not met.)* Nor, unmet (the build's review): a re-entry
 // of the same state at a counter no lower than the frame before's, which the restart test misses, the walk going on
 // into the instance before; and a set-damage command that re-stales a window without changing its figure, which
 // scripts/extract-hitboxes.mjs opens no new window for, the making read at the first. A fractional counter crosses

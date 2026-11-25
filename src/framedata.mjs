@@ -647,8 +647,8 @@ function correctedMove(characterName, key, move) {
 // harness asks, 37 answers change hands, all right to right, the same player. Her data stays her own
 // (slippi-js's "Nana" entries, PlNn's in framedata-disc.json, which match Popo's at every special subaction with a hitbox),
 // but for the climbers' one window correction, the aerial Squall Hammer's 299 (SPECIAL_WINDOW_CORRECTIONS, its frames the
-// disc's for PlNn and PlPp alike), which her 345 now takes. Her 362 and 365, Belay's 16, still read no window: their
-// subactions, 316 and 319, are right now, but the script never closes that hitbox (discOnlyEntry). OUTSTANDING.md 7a,
+// disc's for PlNn and PlPp alike), which her 345 now takes. Her 362, Belay's 16 on the ground, still reads no window: its
+// subaction, 316, is right now, but the script never closes that hitbox (discOnlyEntry); her 365 reads it since belay-open. OUTSTANDING.md 7a,
 // "A Nana's specials read by the climbers' table — built". SDS_NO_NANA_SPECIALS=1 turns it off.
 const nanaSpecialName = (n) => (n === "Nana" && process.env.SDS_NO_NANA_SPECIALS !== "1" ? "Ice Climbers" : n);
 
@@ -765,7 +765,7 @@ function getSpecialEntry(characterName, actionStateId) {
   }
   const vendored = index.get(subaction);
   if (vendored) return vendored;
-  return discOnlyEntry(characterName, subaction);
+  return discOnlyEntry(characterName, subaction, actionStateId);
 }
 
 // What isOnHitFrame wraps an action state counter by when nothing says the
@@ -803,13 +803,26 @@ const NO_KNOWN_LOOP = 1e6;
 // Wizard's Foot 14 at counters 15 to 23 inside 15-34, Ness's up smash inside
 // 14-31. The other 54 never appear in 799 games, mostly Kirby's copy abilities.
 const discOnlyEntries = new Map();
-function discOnlyEntry(characterName, subaction) {
-  const key = `${characterName}|${subaction}`;
+// belay-open (24 Nov 2026; SDS_NO_BELAY_OPEN=1): a listed state whose script opens a window and never closes it, admitted
+// as a disc-only entry where its animation's length is known and does not loop, the window then run to that length by
+// last-frame's openWindowEnd. A Nana's Belay throw, 365 (subaction 319, PlNn.dat: a 16 from frame 0, no clear): its
+// hitbox ends only with the state (ftNana/ftnanaspecialhi.c at doldecomp 2f8eab8; 83 of 89 runs end at counter 42 into
+// FallSpecial, 35, through ftCo_80096900, its length 43), and all 40 hits the record names her for there fit the 16 at their making factor. Listed, not a
+// rule: Kirby's 479 and 487 open a placeholder 10 for a Rollout whose damage is written as it runs, Popo's 362 and 365
+// have no length. 362, which she reaches by landing from 365 with the hitbox carried, is not listed: no hit landed in it
+// (3 runs into it over the 115 Ice Climbers games, .cache/debug/climber-build/belay-open/census.txt).
+// OUTSTANDING.md 7a, "Belay's open hitbox and the Squall Hammer's carry — built".
+const OPEN_DISC_ONLY_STATES = { Nana: [365] };
+const belayOpen = () => process.env.SDS_NO_BELAY_OPEN !== "1";
+function discOnlyEntry(characterName, subaction, actionStateId = null) {
+  const key = `${characterName}|${subaction}|${actionStateId}`;
   if (discOnlyEntries.has(key)) return discOnlyEntries.get(key);
   const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
   const hitboxes = character?.[subaction]?.hitboxes;
   const windows = (hitboxes ?? []).flatMap((hitbox) => hitbox.windows ?? []);
-  const entry = hitboxes?.length && windows.length && windows.every((window) => window.end != null) ? { subactionIndex: subaction, totalFrames: NO_KNOWN_LOOP } : null;
+  const anim = animationEntry(characterName, actionStateId);
+  const openOk = belayOpen() && lastFrame() && !!OPEN_DISC_ONLY_STATES[characterName]?.includes(actionStateId) && !!anim && !anim[1];
+  const entry = hitboxes?.length && windows.length && (openOk || windows.every((window) => window.end != null)) ? { subactionIndex: subaction, totalFrames: NO_KNOWN_LOOP } : null;
   discOnlyEntries.set(key, entry);
   return entry;
 }
@@ -1854,8 +1867,19 @@ const sheikChainCarry = () => process.env.SDS_NO_SHEIK_CHAIN !== "1";
 const ENTRY_CARRIED_HITBOX_STATES = {
   Jigglypuff: { 350: [358], 358: [350] },
   Luigi: { 357: [358], 358: [357] },
+  "Ice Climbers": { 343: [345], 345: [343], 344: [346], 346: [344] },
+  Nana: { 359: [360], 360: [359] },
 };
-const entryCarried = (characterName) => (characterName === "Luigi" && process.env.SDS_NO_CYCLONE_CARRY === "1" ? null : ENTRY_CARRIED_HITBOX_STATES[characterName]);
+// hammer-carry (24 Nov 2026; SDS_NO_HAMMER_CARRY=1): the Squall Hammer's changes between the ground and the air --
+// Popo's 343 and 345 (alone), 344 and 346 (with Nana), and Nana's 359 and 360 -- pass ftPp_MF_SpecialS_Coll, the flag word
+// 0x0C4C528A, whose Ft_MF_SkipHit keeps the hitboxes out and whose Ft_MF_UpdateCmd catches the new script up to the
+// counter (ftpopospecials.c, ftnanaspecials.c, ft/fighter.c's Fighter_ChangeMotionState, ftaction.c's ftAction_8007349C,
+// at doldecomp 2f8eab8), as Luigi's Cyclone's (cyclone-carry); and a window its maker made stays out until the script
+// then running next touches a slot (windowRunOf's endOf in src/resolveAttacker.mjs) -- fitting the six hits after a change
+// that no window fitted (.cache/debug/climber-build/hammer/census-B2.txt). A carried state also stands noRoomFor aside
+// (src/staleMoves.mjs, hasEntryCarriedHitboxes), so the second-hit no-room test no longer reads a Popo in the Hammer. OUTSTANDING.md 7a, "Belay's open hitbox and the Squall Hammer's carry — built".
+export const hammerCarry = (characterName) => (characterName === "Ice Climbers" || characterName === "Nana") && process.env.SDS_NO_HAMMER_CARRY !== "1";
+const entryCarried = (characterName) => (characterName === "Luigi" && process.env.SDS_NO_CYCLONE_CARRY === "1" ? null : (characterName === "Ice Climbers" || characterName === "Nana") && !hammerCarry(characterName) ? null : ENTRY_CARRIED_HITBOX_STATES[characterName]);
 /**
  * Whether an action state entered straight from `fromState` keeps that state's hitboxes and makes none of its own
  * (ENTRY_CARRIED_HITBOX_STATES): then getMoveHitboxes(fromState) is what is out, carried back through each such entry.

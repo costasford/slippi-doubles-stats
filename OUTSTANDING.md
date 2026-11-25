@@ -25305,7 +25305,7 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   him "Ice Climbers"); the carried runs the walk does not cross, a table incomplete outside the climbers too -- Marth's
   Counter hit, 370 and 372, changing between ground and air under `ftCommon_GroundAirColl_MF` with `Ft_MF_SkipHit`
   (ftmarsspeciallw.c, read by the skeptic; main walks 2215 f6443, 7 x 0.99, and 2874 f594, 7 x 0.93, made in 372 and
-  landing after the change), the Squall Hammer's (0x0C4C528A) and Belay's -- the Hammer's windows one frame long and
+  landing after the change), the Squall Hammer's (0x0C4C528A) *(read since 25 Nov 2026, hammer-carry: 7a, "Belay's open hitbox and the Squall Hammer's carry — built")* and Belay's -- the Hammer's windows one frame long and
   re-made; two gaps of the walk, unmet (the build's review) -- a re-entry of the same state at a counter no lower than
   the frame before's, which its restart test misses, and a set-damage that re-stales a window without changing its
   figure, which the extractor opens no new window for; the anim tag on a release keyed to Popo's throw where both
@@ -29106,12 +29106,59 @@ staled when its hitbox was made — built".)
   checked, the switch restoring the old reading; the two hand-maps' comments, which said `moveIdOf("Nana")` reads null,
   and `resolveAttacker.mjs`'s "her own rather than Popo's" annotated since; the 345 correction named in the comment. Gates:
   `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing.
-- *Not built, recorded.* Her 362 and 365, Belay's 16 (subactions 316 and 319, right now), still read no window: the
+- *Not built, recorded.* ~~Her 362 and 365, Belay's 16 (subactions 316 and 319, right now), still read no window: the
   script never closes that hitbox, and `discOnlyEntry` keeps only closed windows (40 Nana hits at 365, answered right by
   the freeze rules). Her Squall Hammer's change between the ground and the air (359 and 360, `ftPp_MF_SpecialS_Coll`
   with `Ft_MF_SkipHit`), its hitboxes carried, which no carry table here reads -- inferred from the flag, not measured;
-  the two 359 hits at counter 42 that fit neither reading are its likely shape. And main walk 2950 f6458, the iced
+  the two 359 hits at counter 42 that fit neither reading are its likely shape.~~ *(Both built 25 Nov 2026, her 365's
+  window and the Hammer's carry, the two counter-42 hits fitting it; her 362 still reads none: 7a, "Belay's open hitbox and the Squall Hammer's carry — built".)* And main walk 2950 f6458, the iced
   Jigglypuff, still needs DamageIce's `x714` in exact damage.
+
+### Belay's open hitbox and the Squall Hammer's carry — built
+
+(24-25 Nov 2026, the owner's "continue working on all open problems"; the two "Not built" items of "A Nana's specials
+read by the climbers' table — built"; designed by the workflow climber-carry-and-open-window, a reader and two skeptics an
+item, none refuting; `.cache/debug/climber-build/`.)
+- *Belay's open 16* (belay-open, `SDS_NO_BELAY_OPEN=1`; `OPEN_DISC_ONLY_STATES` in `src/framedata.mjs`). A Nana's 365
+  (subaction 319) makes a 16 at frame 0 that its script never clears (`scripts/dump-subaction.mjs`, PlNn.dat); the hitbox
+  ends only with the state, whose animation end leaves through `ftCo_80096900` into FallSpecial (35) (ftNana/
+  `ftnanaspecialhi.c` at doldecomp 2f8eab8; 83 of 89 runs end at counter 42 so, its length 43). `discOnlyEntry` kept only
+  closed windows; it now admits a listed state's open window where the animation length is known and does not loop, run
+  to it by last-frame's `openWindowEnd`: 16 at 0-43. All 40 hits the record names her for in 365 fit the 16 at their
+  making factor. Listed, not a rule, over the 9 disc-only states with an open window in the whole cast: Kirby's 479 and
+  487 open a placeholder 10 for a Rollout whose damage is written as it runs, and Popo's 362 and 365 have no length.
+  *(The design's other ground, that Ness's 343 refutes a general rule by landing only at counter 13, is withdrawn: the
+  charge enters at frame 12 with its rate set to 0, every frame of it at 13, so it says nothing of where the window ends
+  -- both skeptics, 87 runs and 1,790 frames.)* 362, which she reaches by landing from 365 with the hitbox carried, is not
+  listed: no hit landed in it (3 runs over the 115 games). A sweep of every framedata lookup for every character over
+  states 0-520, the switch on and off, differs only at Nana's 365 (the review, 14,067 rows each).
+- *The Squall Hammer's carry* (hammer-carry, `SDS_NO_HAMMER_CARRY=1`). Every change between its ground and air states --
+  Popo's 343 and 345 (alone), 344 and 346 (with Nana), Nana's 359 and 360 -- passes `ftPp_MF_SpecialS_Coll`, the word
+  0x0C4C528A, whose `Ft_MF_SkipHit` keeps the hitboxes out and `Ft_MF_UpdateCmd` catches the new script up to the counter
+  (`ftpopospecials.c`, `ftnanaspecials.c`, `Fighter_ChangeMotionState`, `ftAction_8007349C`); so those states join
+  `ENTRY_CARRIED_HITBOX_STATES`, and `windowRunOf`'s `endOf` keeps a carried window out until the script then running
+  touches a slot (every Hammer window is one frame, created at f and cleared at f + 1, both ids alike, PlPp.dat 297-300 and
+  PlNn.dat 313-314). Over the 115 Ice Climbers games, 50 Hammer hits land after a change; the 6 no window fitted (main
+  walks 2965 f423 and 2968 f705, Nana's 360's 4 at counter 42; 3069 f4070 and 2964 f1688, a 4 carried to 35; 2943 f6766
+  and 2953 f10533, 346's 2 made at 42 and carried to 51) all fit the carried windows (`hammer/census-B2.txt`), all
+  answered right by the freeze rule before and still. The review's own slot simulation from the disc scripts agrees with
+  the resolver's carried windows on every frame of 4 games. A carried state stands `noRoomFor` aside, so the second-hit
+  no-room test no longer reads a Popo in the Hammer; the stale probe shows nothing moved by it.
+- *Measured.* The punish, combo and KO census over the 115 Ice Climbers games (census2, `.cache/debug/grade/tree-nn9`,
+  9182b67, against `tree-cb`; `climb-net.txt`): none changed. Every set, the build on a frozen copy
+  (`.cache/debug/fresh-climb/`) against the Nana build's arm (`.cache/debug/fresh-nana/`, the same `src` but for these):
+  2 changed of 208,513 on the main collection and 2 of 53,157 on the second set, 20 of 668,310 against the regenerated
+  records and the same 20 of 652,708 against `lastHitBy` -- 24 distinct hits, every one Belay's, right both ways (19
+  freeze onto exact damage, 1 contested signature onto exact damage, 4 contested signature onto move timing); none off
+  the gate; the stale probe identical on both native-record sets; 0 wrong and 0 open on every set.
+- *Reviewed* (the workflow climber-builds-review, two lenses, each finding put to two refuters): no defect; the comments'
+  exit named FallSpecial, the 362 note given its census, the stale notes marked (`windowMadeOn`'s comment, this
+  document's two). Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing, the web
+  build's check.
+- *Not built, recorded.* `climberMadeFactors` asks `windowMadeOn` with no name, so its walk still stops at a change: after a
+  run M -> N -> M a carried window's making frame reads late where the other climber pushed between (read off the code by
+  the review; not met). Belay's 362, the 16 carried from 365 on landing, reads no window (a carry, 362 <-> 365, would; no
+  hit landed there). Popo's own Belay states have no animation length to run an open window to.
 
 ## 8. What the sources say that this project does not yet use
 
