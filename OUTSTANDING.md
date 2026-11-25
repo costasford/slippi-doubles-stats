@@ -29036,7 +29036,24 @@ release-frame-body, a reader and two skeptics an item, none refuting; `.cache/de
   the pair as one is frozen, which lets the frozen partner hold his Anim shut. Over 325 games (`anim-gate/`): his counter
   still on 2,516 of 2,516 throw frames posted 2 or more, moving on 35,422 of 35,422 with both at 1 or less, still on 154 of
   171 with only the partner frozen; on the 56 rows confirmed on 55 and contradicted by none (main walk 4863 f4341 fitting
-  either reading; main 4254 f3193, first unfitted, a release). Which of a linked pair's freezes controls it is not traced.
+  either reading; main 4254 f3193, first unfitted, a release). ~~Which of a linked pair's freezes controls it is not traced.~~
+  *Read 24 Nov 2026* (the workflow hold-link-freeze, a reader and two skeptics, none refuting, their counts used;
+  `.cache/debug/making-left/frozen/link/`): `Fighter_UnkRecursiveFunc_8006D044`, freezing one fighter of a held pair (its
+  one caller `Fighter_procCollResolve`), sets `b5` on him and, through `x1A5C` (set both ways in a hold: `ftcoll.c`'s
+  `updateFighterGrabTarget` and `ftCo_CapturePulled.c`'s `fn_800DA8E4`, cleared at the release), `b7` and `b5` on the
+  other, whatever her own freeze; when a freeze runs out, `Fighter_procHitlag` lets the fighter out only with his `b7`
+  clear, and his `Fighter_8006D10C` clears his partner's `b7`, her `b5` too only if her own freeze has run out. A held
+  fighter's shared freeze (`ftCo_8008EC90`'s captured branch, run in her resolve before her own `8006D044`) writes the
+  holder's freeze and `b5`, so her `8006D044` then links him. So a thrower posted at 1 or less whose partner is still
+  frozen moves only if her freeze came before the link (she was hit and then caught while frozen) or if he drove it, his
+  own hitbox landing and his slot resolving before hers; he stands while her freeze drove it -- a shared one (a Falco's
+  lasers, a striker's hit), her body landing on a third fighter, or her own landing resolving first, his slot the higher.
+  On the 171: still 154 = 81 Falco down throws, 55 thrown bodies on a third fighter (Mario 36, Dr. Mario 8, Mewtwo 7, Ice
+  Climbers 4), 6 striker-shared (Jigglypuff and Sheik), 12 a Pikachu forward throw from the higher slot; moved 17 = 5 frozen
+  before the link, 12 the thrower driving from the lower slot. A frame-by-frame simulation built after seeing the 17
+  reproduces all 171 and, out of sample, 114 holder and 36 held rows over the same 325 games. That fighters resolve in
+  ascending slot order (`GObj_Create(class, 8, 0)`, equal priorities appended in creation order, `gobjplink.c`) is inferred
+  from the data, 74 of 74 contested onsets, not traced; the `x1954`/`x1958` path not read.
   *The 15 unfrozen rows*: 13 slot 1 alone (`ftCo_800DCFD4`) beside a hit with no knockback -- 10 a Sheik's throw window,
   whose hitboxes have growth and base 0 so their knockback is exactly 0 and the hand-off is never reached (over main walks
   1743-2099, 407 of 418 window-fitting zero-knockback holder hits post no freeze on her, the other 11 another fighter's hit

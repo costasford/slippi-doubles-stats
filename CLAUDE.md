@@ -275,7 +275,8 @@ documented it in forty lines.
   And a posted freeze is the end of its frame's: every fighter's freeze steps (`Fighter_procHitlag`, proc link 0) before
   any fighter's Anim (link 1), and Slippi writes `hitlagRemaining` from inside `Fighter_procCamera` (18). So a fighter
   posted at 2 or more on the frame before runs no Anim on the frame -- his counter, his script, a throw's release stand
-  still -- and one at 1 or 0 does, but for a held pair linked by `x2219_b7`, whose frozen partner can hold his Anim shut
+  still -- and one at 1 or 0 does, but for a held pair linked by `x2219_b7`, whose frozen partner holds his Anim shut
+  where her freeze drove the link (a shared freeze, her body on a third fighter, her landing resolving first)
   (2,516 of 2,516 and 35,422 of 35,422 over 325 games; `OUTSTANDING.md` 7a, "A throw's release frame: its body, its
   relaunch and its freeze, read").
 - **The launch the replay records is not the formula's.** `attackX`/`attackY` are the velocity
