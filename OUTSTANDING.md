@@ -28683,6 +28683,35 @@ games (census2; `.cache/debug/grade/tree-a83`, a830ab9, against `tree-nobody`; r
 changed. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing, the web build's
 check on the fixtures. Not reviewed by a workflow: a one-line change, netted over every game.
 
+- *Measured again, by frames and damage* (26 Nov 2026, at a6a12d6, from a brief written on 1 Nov off 8h's flag of the
+  defect, "The glass's shape test refuses a tip's half, and 150% — shipped", its "Measured"). The scratch is in the
+  worktree keen-northcutt-cd1137's own `.cache/debug/nobody-hd/`, not the main checkout's. `probe.mjs` read every
+  four-player game of both collections off the frame cache and ran the two computers twice on each game's frames, the
+  switch off and on, the resolver's answers shared between the runs; for each run it counted every damage frame the
+  resolver credits to a player that sits inside a nobody entry, and diffed every entry, every punish's `openingType` and
+  every player's `generateDoublesOverallStats` figures (shards `m1`-`m5` and `s`, `.log` and `.jsonl`). 5,654 games
+  read: 5,357 of the main collection and 297 of the second set, the five main walks with no frames skipped (282, 3124,
+  3153, 3360, 4563; `nocache.txt`). With the switch off, exactly two punish frames, each with its combo twin, 4.82 in
+  all: main walk 2918 (20260810T203034) f6463, P0's 3.00 on P3 (`raw`) inside the nobody entry a glass point opened on
+  f6462, and main walk 5302 (20221122T182003) f3476, P1's 1.82 on his teammate P0 inside the one opened on f3473 -- the
+  census's two. With it on, none. Nothing else moved anywhere: no other entry, no `openingType`, and of the players'
+  figures only walk 2918 P0's, `totalDamage` 310.17 → 313.17 and `damagePerOpening` 278.52 → 281.52 over 19 openings;
+  walk 5302's hit is on a teammate, which no total counts. *End to end* (`e2e.mjs`, each game parsed afresh through
+  `computeDoublesStats` both ways, `e2e.txt`): the same moves, the glass's block unchanged. *The 1 Nov case*,
+  20220621T201431 f2160: with the glass's two guards on, the default since 1 Nov, f2160 is P2's (exact damage) and no
+  nobody entry forms there; with them off (`SDS_NO_GLASS_SHAPE_FREEZE_OUT=1 SDS_NO_GLASS_SHAPE_PERCENT=1`) the nobody
+  entry at f2160 holds 1.83 with the switch off and 1.00 with it on, P2's 0.83 at f2167 opening an entry of his own,
+  move 20 -- a hit on his teammate P3, so no total moves. *Against the game's record* (`scripts/check-damage-totals.mjs`
+  over walk 2918, the one recorded game that moves; walk 5302 is an older replay, which the check does not read;
+  `check-off.txt`, `check-on.txt`): P0 310.17 → 313.17 against the record's 307.17, +3.00 → +6.00, the other three
+  players matched both ways. Read frame by frame (`frames2918.mjs`, `frames2918.txt`): with the switch on, every damage
+  frame P0 is given matches the record's sum but f5953, P3 let go from P0's hold (226 into 88) as P1's hit knocks P0
+  into 79, her 6.00 under an instance, 1788, that no player's post carries, her `lastHitBy` 0 -- a hit `lastHitBy` names
+  its player for and the record names nobody, which the check leaves out (8h, "Off a hitter's figure in the stats too —
+  shipped", its "Against the game's own record": the +6.00 on a victim in state 88). f6463's 3.00 is P0's by the record
+  (`attackerByInstance`), so the build's 3.00 is right and the check's gap on that player is its own limit. The check was
+  not run over the other recorded games: the probe shows none of them moves.
+
 ### A Blizzard puff made as Nana is hit is hers — built
 
 (23 Nov 2026, the owner's "continue as you see fit"; found by the joined-hit census, 7a, "Every joined hit read again
@@ -30316,7 +30345,9 @@ and on (`.cache/debug/b6/stats-verify.mjs`, `stats-verify.txt`): the glass block
 added, `totalDamage` up 19.00 — the other six credits a teammate's, which no total counts — and f2160 into P2's
 conversion move, 0.91 → 2.74, which takes in a following 0.83 the resolver credits P2 that had sat in the no-player
 entry (a separate defect of the conversion computer's, an attacker's hit booked into a no-player entry that falls inside
-their move, flagged for its own session); and `scripts/check-damage-totals.mjs` over the three recorded games, 12 of 12
+their move, flagged for its own session *(built since, 23 Nov 2026, as nobody-rejoin, and this case read again on
+26 Nov 2026 at a6a12d6: with these guards off the 0.83 now opens P2's own entry; 7a, "An attributed hit after nobody's
+opens its own entry — built")*); and `scripts/check-damage-totals.mjs` over the three recorded games, 12 of 12
 players within 0.5 either way, 4,950 → 4,953 on both sides (`.cache/debug/b6/check-off.txt`, `check-on.txt`).
 - Made the default (1 Nov 2026), the two switches turned into `SDS_NO_GLASS_SHAPE_FREEZE_OUT=1` and
 `SDS_NO_GLASS_SHAPE_PERCENT=1`, which turn them off; npm test and the regression comparisons pass with the conversion
