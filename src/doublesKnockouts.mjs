@@ -1307,8 +1307,10 @@ export function blankLabelOf(frames, k, victimIndex, attackerIndex, playerIndice
   // decomp at 2f8eab8 by the reader and the skeptic: the capture entry fn_800DA8E4 runs ftCo_ReleaseItemAndVictim before
   // its motion change, which through ftCo_800DD168 calls ftCo_800DCFD4 on the held fighter where the holder's x221B_b5
   // is set -- the holder's slot-1 damage with no freeze, credited to him (ftColl_80078710), and knockback into a damage
-  // state. That his own catch resolved first inside the frame is inferred (all four holders in a lower slot than their
-  // catcher), not traced; unscored because the record's instance is his CatchPull, made inside the frame and on no
+  // state. That his own catch resolved first inside the frame is read since (27 Nov 2026): a catch takes hold in its
+  // catcher's own Fighter_procGrabColl, proc link 12, the fighters run in port order, so the lower slot's first -- all
+  // four holders in a lower slot than their catcher (OUTSTANDING.md 7a, "Port order where it was still called inferred,
+  // read"); unscored because the record's instance is his CatchPull, made inside the frame and on no
   // post. grabReleaseSlot's arm C asks a holder hurt on the frame; this asks him caught instead, narrowed as the skeptic
   // said, and only here, as a label, so that landingMoveOf's reading is untouched: on the frame before in 212 or 214,
   // on the frame in CapturePulledHi or CapturePulledLw (223, 226: the states fn_800DA8E4 enters; 226 on all four) and

@@ -6582,10 +6582,14 @@ and three needles, 11.00. The fifth is a turnip, which has no fixed figure and w
 (20250417T204527 f9715). On the three the damage is not that — a Jigglypuff's forward throw's own 5 and 7, releases
 alone. The projectile lands unhalved, so the fighter is no longer held when its hit resolves, and the credit is the
 projectile's — as though the release writes the thrower's credit and the projectile's hit, later in the frame, its
-own; that order is inferred from these, not traced through the frame loop. The freeze is the larger hit's: the
+own; ~~that order is inferred from these, not traced through the frame loop~~ *(traced since, 23 Oct 2026: the
+release runs in `Fighter_procAnim`, link 1, before every collision, link 13 -- 2e, "A throw's own hitbox, and its
+release, on the frame its thrower is hit"; annotated 27 Nov 2026)*. The freeze is the larger hit's: the
 projectile's on three, and on f4913 the release's — the laser 2.67 by the stale table against the release's 3.00,
 freezing 4 — so the release counts in the frame's freeze while the credit is the projectile's (one hit, under the
-stale table's factors; not traced in the decomp).
+stale table's factors; ~~not traced in the decomp~~ *read since, 24 Nov 2026: `ftCo_800DDDE4` raises `x183C_applied` by
+the release's damage and the freeze is the frame's largest -- 7a, "A throw's release frame: its body, its relaunch and
+its freeze, read"*).
 
 **Built:** `resolveViaReleaseProjectile`, on the general path after the one fresh freeze: on the frame the throw lets
 go, the release plus one owner's projectiles of one kind, exactly, the fighter's freeze the larger hit's. A Fox's or
@@ -14873,7 +14877,8 @@ differ).
   speak — shipped", below, C2): a census's forward rebuild of `x2094` agrees with the record far better stepping the
   fighters in port-ascending order — of about 562,000 credited melee landings the model called permitted and visible (of
   about 688,000), 188 false "permit" calls ascending against 1,157 descending — inferred from the counts,
-  `pl/player.c`'s slot loop not traced; it leaves the 11-and-11 split above unexplained, the turns going the same way
+  ~~`pl/player.c`'s slot loop not traced~~ *(the slot loop read since, 14 Nov 2026: port-ascending, a slot's Popo
+  before its Nana -- 7a, "A knocked tipper's half read by slot order — built")*; it leaves the 11-and-11 split above unexplained, the turns going the same way
   whichever port came first — not read.*
 - `ftCo_800DE2F0`'s caller, which the build did not read (its switch-1 note says so): this document has it,
   `ftCo_8008EC90` (2e, "A holder knocked into a damage state unhurt was not credited", read at 79b13a3), not re-read at
@@ -28491,8 +28496,10 @@ older reading named nothing, on a landing that already names no move: no entry's
   sidecar 442 f353 and 3372 f4495, a Jigglypuff's 6), read off the decomp at 2f8eab8 by both -- the capture entry
   fn_800DA8E4 runs ftCo_ReleaseItemAndVictim before its motion change, which through ftCo_800DD168 calls ftCo_800DCFD4 on
   the held fighter where the holder's x221B_b5 is set: his slot-1 damage, no freeze, credited to him, knockback into a
-  damage state; that his own catch resolved first inside the frame is inferred (4 of 4 holders in a lower slot than their
-  catcher), not traced; unscored because the record's instance is his CatchPull, made inside the frame and on no post.
+  damage state; that his own catch resolved first inside the frame is ~~inferred (4 of 4 holders in a lower slot than their
+  catcher), not traced~~ *read since, 27 Nov 2026: a catch takes hold in its catcher's own `Fighter_procGrabColl`, link
+  12, and the links run the fighters in port order, so the lower slot's catch takes hold first -- the 4 of 4 as that
+  predicts (7a, "Port order where it was still called inferred, read")*; unscored because the record's instance is his CatchPull, made inside the frame and on no post.
   Built as three label-only arms, each with the skeptic's corrections: the bomb's contact figure unfloored and above 1,
   its release his in move 1, within a bound of 40 (measured by the skeptic ungated over 11 Link games: 34 figure fits,
   every one the owner's in move 1 and credited to him by the record); the Saturn's or Beam Sword's thrown figure
@@ -28825,8 +28832,11 @@ here is the thrower's.
   the shots' reach to the Peach not posed. The 3 with no count rise each had the throw's first shot hit another fighter
   into hitstun as well, one of a lower slot than the one held, who took Falco's `x2094` and kept it through the pair
   frame, so his pushes on the held fighter wrote nothing (`ftColl_800763C0`; every laser landing reaches it, through
-  `ftColl_80078998` and `ftColl_8007646C`); that fighters are processed in slot order is inferred from 7 landings (3
-  lower, none rising; 4 higher, all rising), not read off the code, and the 96-of-96 grade under it was applied by hand
+  `ftColl_80078998` and `ftColl_8007646C`); that fighters are processed in slot order is ~~inferred from 7 landings (3
+  lower, none rising; 4 higher, all rising), not read off the code~~ *read since, 27 Nov 2026: a laser's hit on a fighter
+  is checked and pushed in that fighter's own `Fighter_procAttackColl`, link 13 (`ftColl_8007925C` ->
+  `ftColl_80077C60` -> `ftColl_80078998`), and the links run the fighters in port order -- the 7 landings as that
+  predicts (7a, "Port order where it was still called inferred, read")*, and the 96-of-96 grade under it was applied by hand
   to `res/x2094/all96.txt`'s rows, whose script grades without the slot test (two rows, main 1271 f2890 and 2601 f7630,
   otherwise unmatched). And main walk 2576 f4643 is a reflected laser: the
   Falco's second shot (#40, counter 25) first listed already the Fox's as the Fox enters 362, reflected at birth by his
@@ -29072,8 +29082,10 @@ release-frame-body, a reader and two skeptics an item, none refuting; `.cache/de
   Climbers 4), 6 striker-shared (Jigglypuff and Sheik), 12 a Pikachu forward throw from the higher slot; moved 17 = 5 frozen
   before the link, 12 the thrower driving from the lower slot. A frame-by-frame simulation built after seeing the 17
   reproduces all 171 and, out of sample, 114 holder and 36 held rows over the same 325 games. That fighters resolve in
-  ascending slot order (`GObj_Create(class, 8, 0)`, equal priorities appended in creation order, `gobjplink.c`) is inferred
-  from the data, 74 of 74 contested onsets, not traced; the `x1954`/`x1958` path not read.
+  ascending slot order (`GObj_Create(class, 8, 0)`, equal priorities appended in creation order, `gobjplink.c`) is ~~inferred
+  from the data, 74 of 74 contested onsets, not traced~~ *read in code ten days before this was written -- 7a, "A
+  knocked tipper's half read by slot order — built" (14 Nov 2026: `fn_8016E2BC` making slots 0 to 5 in turn); the 74 of
+  74 agree with it (annotated 27 Nov 2026, 7a, "Port order where it was still called inferred, read")*; the `x1954`/`x1958` path not read.
   *The 15 unfrozen rows*: 13 slot 1 alone (`ftCo_800DCFD4`) beside a hit with no knockback -- 10 a Sheik's throw window,
   whose hitboxes have growth and base 0 so their knockback is exactly 0 and the hand-off is never reached (over main walks
   1743-2099, 407 of 418 window-fitting zero-knockback holder hits post no freeze on her, the other 11 another fighter's hit
@@ -29170,6 +29182,31 @@ item, none refuting; `.cache/debug/climber-build/`.)
   other climber pushing between on none, so no factor differs and no answer moves; passing the name would be the wrong
   fix, the reason `foldName` exists)*. Belay's 362, the 16 carried from 365 on landing, reads no window (a carry, 362 <-> 365, would; no
   hit landed there). Popo's own Belay states have no animation length to run an open window to.
+
+### Port order where it was still called inferred, read
+
+(27 Nov 2026, the owner's "you know what port priority is right?" -- the community's name for this: on one frame, the
+lower port wins what only one can win. Nothing in `src/` changes.) The port order was read in code on 14 Nov 2026 (7a,
+"A knocked tipper's half read by slot order — built": `fn_8016E2BC` makes the slots 0 to 5 in turn, a slot's Popo before
+its Nana, every fighter at equal priority, appended in creation order; each proc link runs them in that order, and every
+fighter's link runs before any fighter's next link). Four later passages still called it inferred, not traced, each
+annotated where it stands: the census of 2 Nov in 2e, "A tip hidden inside its victim's own freeze, and the stale
+table's missed throw push — shipped", its "Still open" ("the slot loop not traced"), and three written after it -- "A
+throw's lasers on the fighter it throws, read" (7 landings), "A throw's release frame: its body, its relaunch and its
+freeze, read" (74 of 74 onsets), and the catch cut by another catch in "The blanks labelled, and the mash-out called
+DKCMO — built" (4 of 4) and its comment in `src/doublesKnockouts.mjs`. And one of another order, 2d's "A projectile on a
+thrown fighter as the throw lets go — shipped" ("that order is inferred from these, not traced through the frame loop"),
+traced since 23 Oct. With it, two more read off doldecomp/melee at 2f8eab8 the same day:
+- *A catch takes hold in its catcher's own step.* `Fighter_procGrabColl` (`ft/fighter.c`, set up at proc link 12 beside
+  `Fighter_procAttackColl` at 13 and `Fighter_procCollResolve` at 14) finds the catcher's victim (`ftColl_80078A2C`) and
+  runs his `grab_cb` and the victim's `grabbed_cb` there and then -- a Catch's `fn_800DAADC` into `fn_800DA8E4`, the
+  capture entry. So of two catches on one frame the lower slot's takes hold first, before any hit is checked; a holder
+  caught in turn by a higher slot lets go as `fn_800DA8E4` reads. That a mutual grab goes to the lower port by the same
+  order -- the higher port's grab box gone once he is captured -- is inferred, not read.
+- *A projectile's hit is checked in its victim's step.* `Fighter_procAttackColl` runs `ftColl_8007925C` on the fighter
+  as victim, which calls `ftColl_80077C60` for an item's hitbox on him and so `ftColl_80078998`, the owner's push and
+  `x2094` write; a laser landing on two fighters writes in their slot order.
+- *Measured:* nothing; the passages' own counts (7, 74, 4) agree with the order as read.
 
 ## 8. What the sources say that this project does not yet use
 
