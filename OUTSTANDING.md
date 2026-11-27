@@ -28684,12 +28684,15 @@ changed. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514 compariso
 check on the fixtures. Not reviewed by a workflow: a one-line change, netted over every game.
 
 - *Measured again, by frames and damage* (26 Nov 2026, at a6a12d6, from a brief written on 1 Nov off 8h's flag of the
-  defect, "The glass's shape test refuses a tip's half, and 150% — shipped", its "Measured"). The scratch is in the
-  worktree keen-northcutt-cd1137's own `.cache/debug/nobody-hd/`, not the main checkout's. `probe.mjs` read every
+  defect, "The glass's shape test refuses a tip's half, and 150% — shipped", its "Measured"). The scratch was made in the
+  worktree keen-northcutt-cd1137's own `.cache/debug/nobody-hd/` and copied, all 18 files byte for byte, into the main
+  checkout's `.cache/debug/nobody-hd/` on 27 Nov 2026; each script's `TREE` still names that worktree, whose `src` it
+  imports by absolute path, so a re-run points `TREE` at a tree that stands. `probe.mjs` read every
   four-player game of both collections off the frame cache and ran the two computers twice on each game's frames, the
   switch off and on, the resolver's answers shared between the runs; for each run it counted every damage frame the
   resolver credits to a player that sits inside a nobody entry, and diffed every entry, every punish's `openingType` and
-  every player's `generateDoublesOverallStats` figures (shards `m1`-`m5` and `s`, `.log` and `.jsonl`). 5,654 games
+  every player's `generateDoublesOverallStats` figures (shards `m1`-`m5` and `s`, each a `.log`, and a `.jsonl` only
+  where a game differed, the probe writing no other: `m3`, walk 2918, and `m5`, walk 5302). 5,654 games
   read: 5,357 of the main collection and 297 of the second set, the five main walks with no frames skipped (282, 3124,
   3153, 3360, 4563; `nocache.txt`). With the switch off, exactly two punish frames, each with its combo twin, 4.82 in
   all: main walk 2918 (20260810T203034) f6463, P0's 3.00 on P3 (`raw`) inside the nobody entry a glass point opened on
