@@ -148,6 +148,15 @@ documented it in forty lines.
   156 s first pass (`.cache/debug/hx/order/out-0-600/summary.txt`; `OUTSTANDING.md` 3, "The older replays' harness takes
   every hit"). At four workers on 21 Nov 2026 (`.cache/debug/cyc/net.log`, its done times): 0-600 in 181 s, 600-1700 in
   326 s, 1700-3000 in 62 s and 3000-5356 in 619 s, the four ranges about 1,190 s.
+- **Every set as one arm** (since 27 Nov 2026): `node scripts/every-set.mjs <arm> --baseline <arm>` runs the stale
+  probe on both native-record sets, `measure.mjs` on the main collection, the second set and `--records`, and
+  `validate-precision.mjs` on its four ranges, every answer kept, all of it under `.cache/arms/<arm>/` (an arm is never
+  overwritten), then compares every answers folder with the baseline's by `diff-answers.mjs` and each probe's output
+  line for line, exiting 1 on any change; `--tree <dir>` runs a frozen copy's code, making and removing the
+  `.cache/oracle-records` junction itself; `--compare <a> <b>` compares two kept arms; `--dry-run` prints the steps.
+  It replaces the scratch run scripts (`.cache/debug/fresh/net.sh` and its copies). Its compare step was checked on two
+  kept second-set arms (the Nana build's and the climbers' builds', 2 of 53,157 changed, as recorded) and on one arm
+  against itself (0); a full run of the script itself not yet made.
 - **Where a run's time goes** (measured 22 Oct 2026 with scratch profiles): about 70% loading the frame cache — a
   replay's entry is 15-17 MB, read off the disk in about 50 ms and rebuilt by `v8.deserialize` in 210-280 ms — and about
   30% the resolver, about 107 ms a replay with the record masked. About six loads at once saturate this 12-core, 16 GB
@@ -384,8 +393,8 @@ before). Both must pass.
   - Its names are the decompilers' inferences. A field named `unk_*` is one they could
     not identify, and a meaning read off a name is a guess until something checks it.
 - **The Slippi wiki** (`project-slippi/slippi-wiki`) specifies the replay format in
-  `SPEC.md`: every field a replay carries, with the version that added it. It has **no
-  licence**; read it like the decomp, nothing of it committed, and cite the commit.
+  `SPEC.md`: every field a replay carries, with the version that added it. ~~It has **no
+  licence**~~ *It is CC0-1.0 since 29 Oct 2026 (its commit 3a85ce8; read 27 Nov 2026)*; read it like the decomp, nothing of it committed, and cite the commit.
   slippi-js does not parse every field it lists — the five state-bit-flag bytes of the
   post-frame, for one — so check the parser (`slpReader.cjs`) before concluding a field is
   unavailable, and the frame cache's `POST_FIELDS` before concluding the code has it

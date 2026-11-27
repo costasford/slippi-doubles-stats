@@ -21,6 +21,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../src/computeDoublesStats.mjs";
+import { readStateFlags, readItemCopies } from "../src/replayFlags.mjs";
+
+// The stats as the page and the CLI compute them, the post-frame flags and a rollback's final item copies passed
+// (cli.mjs, web/src/worker.ts), since 27 Nov 2026; --bare calls computeDoublesStats(game) alone, as every run of this
+// check did before that day.
+const BARE = process.argv.includes("--bare");
+const shipped = (file) => (BARE ? {} : { flags: readStateFlags(file), itemCopies: readItemCopies(file) });
 import { didDie } from "../src/doublesKnockouts.mjs";
 
 const root = process.argv[2];
@@ -57,6 +64,14 @@ let selfDestructs = 0;
 // purpose, so they are reported rather than scored.
 let blankAtDeath = 0;
 let noCredit = 0;
+let koScored = 0;
+let koAgree = 0;
+let koDiffer = 0;
+let koBlank = 0;
+let koBlankNobody = 0;
+let koBlankNamed = 0;
+let totalsExplained = 0;
+const koSamples = [];
 const agree = { credited: 0, last: 0 };
 const disagree = { credited: 0, last: 0 };
 const missing = { credited: 0, last: 0 };
@@ -69,7 +84,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     settings = game.getSettings();
     if (!settings?.players || settings.players.length < 3) continue;
     frames = game.getFrames();
-    stats = computeDoublesStats(game);
+    stats = computeDoublesStats(game, shipped(file));
   } catch {
     continue;
   }
@@ -113,6 +128,30 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       prev = post;
     }
   }
+  // KO by KO (since 27 Nov 2026). The totals below can agree while two KOs are wrong in opposite directions, and they
+  // part on purpose where the slot is blank and the tool credits somebody, so a total alone cannot say which. Each of
+  // the stats' own knockouts is read against its victim's slot on its death frame, the game's rule: scored where the
+  // slot names another player, counted apart where it is blank or the victim's own. A player's total is then explained
+  // where it is the game's plus the blank-slot KOs on the other team the tool gave them.
+  const blankGiven = new Map(idxs.map((i) => [i, 0]));
+  for (const ko of stats.knockouts ?? []) {
+    const raw = frames[ko.frame]?.players[ko.victimIndex]?.post?.lastHitBy;
+    if (raw !== INVALID && raw !== null && raw !== undefined && idxs.includes(raw) && raw !== ko.victimIndex) {
+      koScored++;
+      if (ko.killerIndex === raw) koAgree++;
+      else {
+        koDiffer++;
+        if (koSamples.length < 12) koSamples.push(`${path.basename(file)} f${ko.frame}: ${nameOf(ko.victimIndex)} died; the slot names P${raw} ${nameOf(raw)}, the tool credits P${ko.killerIndex} ${nameOf(ko.killerIndex)}`);
+      }
+    } else {
+      koBlank++;
+      if (ko.killerIndex === null || ko.killerIndex === undefined) koBlankNobody++;
+      else {
+        koBlankNamed++;
+        if (teamOf.get(ko.killerIndex) !== teamOf.get(ko.victimIndex)) blankGiven.set(ko.killerIndex, (blankGiven.get(ko.killerIndex) ?? 0) + 1);
+      }
+    }
+  }
   for (const [i, overall] of Object.entries(stats.overall ?? {})) {
     const idx = overall.playerIndex ?? Number(i);
     if (!idxs.includes(idx)) continue;
@@ -121,6 +160,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     toolKills += ours;
     realKills += theirs;
     punishKills += overall.killCount ?? 0;
+    if (ours === theirs + (blankGiven.get(idx) ?? 0)) totalsExplained++;
     if (ours === theirs) totalsRight++;
     else {
       totalsWrong++;
@@ -182,5 +222,9 @@ console.log(`deaths where the game's own slot named nobody at the death (not sco
 console.log(`its punish-scoped killCount, for comparison: ${punishKills} (${realKills ? ((100 * punishKills) / realKills).toFixed(1) : 0}%)`);
 console.log(`per-player KO totals against the game's own: ${totalsRight} right, ${totalsWrong} wrong`);
 for (const t of totalSamples) console.log(`  ${t}`);
+console.log(`KO by KO against the slot at the death: the tool agrees on ${koAgree} of ${koScored} where it names a player (${koScored ? ((100 * koAgree) / koScored).toFixed(2) : 0}%), differs on ${koDiffer}`);
+console.log(`  blank or own slot at the death: ${koBlank}, the tool crediting nobody on ${koBlankNobody} and a player on ${koBlankNamed}`);
+console.log(`per-player KO totals that are the game's plus the blank-slot KOs the tool gave them: ${totalsExplained} of ${totalsRight + totalsWrong}`);
+for (const s of koSamples) console.log(`  ${s}`);
 console.log("");
 for (const s of samples) console.log(`  ${s}`);

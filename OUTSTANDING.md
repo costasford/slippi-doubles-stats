@@ -29240,6 +29240,94 @@ traced since 23 Oct. With it, two more read off doldecomp/melee at 2f8eab8 the s
   `x2094` write; a laser landing on two fighters writes in their slot order.
 - *Measured:* nothing; the passages' own counts (7, 74, 4) agree with the order as read.
 
+### The stats checks re-run the way the page runs them, and three yardsticks mended
+
+(27 Nov 2026, the owner's choice, attribution being at its cap: "Recheck the stats" -- re-run the September checks on
+today's code the way the page runs it, commit the every-set runner, guard the combo computer, bring the docs up to
+date. `src/` changes by one guard, below, which no figure here moves. The scratch is `.cache/debug/audits/`.)
+
+- *The regime.* Every stats check called `computeDoublesStats(game)` bare, without the post-frame flags and a rollback's
+  final item copies that `cli.mjs` and `web/src/worker.ts` pass. The seven -- `scripts/check-stocks.mjs`,
+  `check-inputs.mjs`, `check-actions.mjs`, `check-openings.mjs`, `check-damage-totals.mjs`, `check-kill-credit.mjs` and
+  `check-combos.mjs` -- pass them now, `--bare` giving the old call. The first patch (`patch-regime.mjs`) replaced the
+  text of the comment it had just inserted, which names the bare call, rather than the call itself, so every check stayed
+  bare under a comment saying otherwise; read off `check-kill-credit.mjs` before the page's run began and put right by
+  `fix-regime.mjs`, which asserts one call and one comment a file. The bare run is kept as `out-bare/`.
+- *Both regimes at 238fcc9*, seven lanes each (`make-lanes.mjs`; `out-bare/`, `out-shipped/`), over September's ranges
+  and the second set: every figure the same in both, line for line, but the lines the two scorings below added. Each
+  figure as the page's regime printed it:
+
+  | check | the main collection | the second set (297) |
+  |---|---|---|
+  | stocks (walks 0-400) | 4,747 of 4,747 deaths, 831 of 831 stocks open at the end, count, end frame, end percent and death animation on 4,162 of 4,162; no game disagreeing | 3,697 of 3,697; 588 of 588; 3,269 of 3,269; none |
+  | inputs (0-200) | 774,907 of 774,907, 800 of 800 players | 1,264,517 of 1,264,517, 1,188 of 1,188 |
+  | actions (0-200) | every count on 800 of 800 players: attacks 51,071, grabs 4,594, throws 1,580, L-cancels 10,932 and the rest | every count on 1,188 of 1,188: attacks 82,171 |
+  | openings (0-200) | neutral-win 8,656, counter-attack 5,044, trade 436, all 436 a real trade | 14,238, 7,741, 710, all 710 |
+  | damage totals (the 1,203 recorded games) | 4,755 of 4,812 player totals within 0.5 | 1,173 of 1,188 |
+  | kill credit (0-900) | below | below |
+  | combos (0-30) | below | below |
+
+  The damage totals are 1 Nov's, 5,928 of 6,000 over the 1,500 recorded games, the same 72 off: the +2.00, +4.00 and
+  +6.00 a hit `lastHitBy` names and the record does not, and walks 5356-5361's −1.00 and −2.00, glass points the count
+  does not mark (8h, "Off a hitter's figure in the stats too", its last two bullets).
+- *The kill-credit yardstick.* `README.md` carried "604 of 604" and "2,214 of 2,214" KOs, both measured by the check's
+  old reference, which ran the stats' own backward scan and so agreed by sharing their method (810cf26, 24 Sep 2026: read
+  the game's way it gave 587 where `koCount` gave 597, the tool crediting the last hit where the slot is blank, on
+  purpose). The totals the check prints since then part from the game's by exactly those deaths, which a total cannot
+  tell from two KOs wrong in opposite directions, so the check scores each of the stats' knockouts against its victim's
+  slot on the death frame, the game's own rule (`ft_0D31.c`), and counts the blank or own slot apart. Main 0-900: the tool
+  names the slot's player on 10,237 of 10,237 KOs where the slot names one; of 613 with the slot blank or the victim's
+  own it names nobody on 483 and a player on 130; and every player's `koCount` is the game's plus the blank-slot KOs the
+  tool gave them, 3,600 of 3,600 (3,491 equal to the game's alone). The second set: 3,425 of 3,425; 272, 204 and 68;
+  1,188 of 1,188 (1,128 alone). The punish's killer against the last valid slot in the 300 frames before the death:
+  10,233 of 10,249 (99.84%) and 3,433 of 3,435 -- the README's "99.6% of 9,168 kills" on 18 Sep, over the same 900
+  replays; the larger count of deaths not read.
+- *The combo check's yardsticks*, three, the check's and not the stats'. Each found and mended on the frames:
+  1. Its resolution test summed `resolvedHitCount` and `unresolvedHitCount` against the game's hits, and a hit the
+     resolver answers as nobody's -- the glass's point on a fighter in a damage state, which the glass's shape test
+     takes, or a breakout's 10 -- is in neither. 13 of main 0-30's games passed and 131 of the second set's; walking the
+     check's own hit frames through the resolver (`resolution-probe.mjs`), main 0-30 has 36 such hits, all
+     `magnifying-glass`, and they are each short game's whole gap, 17 of 17. Counted apart now: 30 of 30, 297 of 297
+     (243 on the second set).
+  2. A glass point charged on the frame a player's hit lands is off the hit's move by design (`hitDamage`,
+     `computeDoublesStats`'s note, "withHits"), and the check counted the whole rise as the hit's: second-set walk 148
+     f7149 (11.68 risen, the hit's 10.68) and walk 206 f7223 (3.76, 2.76), two combos and their two players' totals read
+     1.00 short (`combo-five.mjs`). Held out now as the glass is, two frames over the second set and none on main 0-30.
+  3. Its start-percent test read the percent before a combo's first move, where a grab opens the combo and something no
+     move carries can land before that move: second-set walk 51's combo at 314 read 12 where it starts at 6, the 6 a
+     Mario's down throw (222, his field turning to 56) letting a Game & Watch go straight into DownBoundU (183) on f327,
+     grounded, `lastHitBy` 6 -- the release 7a's "A release on a grounded victim, lastHitBy 6, is pushed — built" read
+     for the stale table -- which the stats keep as a flinchless hit. Held out now as the span test holds it.
+  After them, every combo figure on both sets: main 0-30 as the README has it (4,716 hits, 120 of 120, 2,777 of 2,777,
+  2,770 of 2,770), and the second set 52,651 hits each in one combo and one conversion, 1,188 of 1,188 players' moves
+  counting every hit and carrying every point, 29,477 of 29,477 start percents, 29,404 of 29,404 sums (`out-fixed/`).
+  The check prints the flinchless hits inside a combo's span now too: 15 on main 0-30, one a throw's release, and 122 on
+  the second set, 37 of them. Of the 754 frames its own test calls flinchless there, the stats' block holds 749, the
+  same in both regimes; the 5 are not read.
+- *A throw's release into a knockdown, counted* (`flinchless-in-punish.mjs`, both native-record sets, the page's regime;
+  `fl-census/`). Of the stats' flinchless hits, 159 are a victim let go by a throw -- in a Thrown state (239-242, 271-274)
+  on the frame before -- whose post-frame state on the release frame is no state of being hit: 122 of the main
+  collection's 3,485 and 37 of the second set's 749. Every one lands inside an open punish and combo of its victim and is
+  credited to a player, and 155 are a down throw (ThrownLw, 242) whose victim is already in DownBoundU (183) on 66,
+  PassiveStandF (200) on 30, DownBoundD (191) on 28, PassiveStandB (201) on 27 and Passive (199) on 4 -- a tech on the
+  release frame itself; the other four a back throw into DownBoundU and into Landing (42), an up throw into DownBoundU and
+  one into FlyReflectWall (247) (state names off doldecomp/melee 2f8eab8, `ft/kinds/ftCommon/forward.h`, by their
+  places in the enum). `lastHitBy` reads 6 on 158 of them. They come to 190.2 damage, under 1.2 a release on average.
+  So the punish's move list leaves the throw out while its span holds its damage: walk 51's combo, opened by the grab,
+  lists one move, a jab of 2.76, over 6 to 14.76. `src/doublesFlinchless.mjs` keeps a flinchless hit out of every punish because "the victim is
+  never out of control for it", which a throw's victim is. Whether a throw's release belongs on the punish's moves is a
+  stats definition, the owner's to settle; asked 27 Nov 2026, not built. The census's "held" class is mislabelled: its
+  range, 223-238, was meant as the Capture states and runs past them, 233-238 being the dodges and the rebounds, and its
+  samples are all 233-236; the rest of the census does not read it.
+- *The guard.* The combo computer read `prevFrame.players[attributed.index].post` without the `?.` the conversion
+  computer's same line has, for an attacker absent from the frame before (`src/doublesComboComputer.mjs`); it has it now.
+  Whether any replay credits a hit to a fighter absent the frame before was not measured; every check above counted every
+  game of its range, so no game's stats threw on them.
+- *The runner.* `scripts/every-set.mjs`, the every-set run as one committed script (CLAUDE.md, "Measuring"); its first
+  full run below.
+- `npm test` 12/12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing; the page built and
+  `web/scripts/check-build.mjs` passing on its four fixtures.
+
 ## 8. What the sources say that this project does not yet use
 
 A survey of the decompilation, the disc data already extracted, and the public frame
@@ -30493,7 +30581,7 @@ what they mean now is that nothing of those sources is committed.
 | libmelee | `src/data/framedata-libmelee.json`, `src/data/framedata-libmelee-states.json` | LGPL-3.0 | licensed; recorded in each file |
 | SSBWiki | `src/data/framedata-ssbwiki*.json`, `src/data/weights.json` | CC BY-SA | page and revision recorded per entry; what share-alike asks of these files has not been considered |
 | FightCore | nothing | GPL-3.0 | used in `.cache` to check figures, as intended |
-| the Slippi wiki (`project-slippi/slippi-wiki`) | nothing; facts about the replay format, cited with the commit they were read at (71c6a39, section 8h) | **no licence** (GitHub reports none) | read through `gh api` ~~, never stored,~~ (*nothing of it committed*, 29 Oct 2026) like the decomp (added 1 Oct 2026) |
+| the Slippi wiki (`project-slippi/slippi-wiki`) | nothing; facts about the replay format, cited with the commit they were read at (71c6a39, section 8h) | ~~**no licence** (GitHub reports none)~~ *CC0-1.0 since 29 Oct 2026, its commit 3a85ce8 "adds CC0 license" (`gh api repos/project-slippi/slippi-wiki/license`, read 27 Nov 2026); the reading below unchanged* | read through `gh api` ~~, never stored,~~ (*nothing of it committed*, 29 Oct 2026) like the decomp (added 1 Oct 2026) |
 | Slippi's recording code (`project-slippi/slippi-ssbm-asm`) | nothing; which fighter bytes the post-frame's five flag bytes are, cited with the commit read (fcf47f1, section 8h); and which fighter and item fields the replay's animation counter and an item's expiration timer are (3948055, 2d and 2e, 28-29 Oct 2026); and its Recording and Playback codes, as the playback build bundles them, run (not copied) to regenerate replays, `Playback/Core/RestoreGameFrame.asm` read at d0ce23a for what resync overwrites (section 3, "A truth for the older replays: Slippi's playback build regenerates them with the record — measured, not run"; 5 Nov 2026) | GPL-3.0 | read through `gh api` to check figures ~~, never stored,~~ (*none of its code committed*, 29 Oct 2026), as FightCore is used (added 2 Oct 2026) |
 | the decomp | `src/data/move-ids.json` (26 KB) and `src/data/special-states.json` (21 KB), extracted mechanically at pinned commits by `scripts/extract-decomp-move-ids.mjs` and `scripts/extract-decomp-special-states.mjs`; elsewhere, function and field names and short quoted excerpts in comments and in this document | **no licence** (GitHub reports none) | both data files record the commit they were read at, so they meet the standard. (Against fair use they had been marked "scraping", open — settled by the user's standard) |
 | the GameCube's format documentation (the homebrew and emulation community's: YAGCD among it) | nothing; the disc image's header and file table and the executable's DOL layout, which `scripts/lib/disc.mjs` and the other disc readers walk | public documentation; no one document is named as the source | acknowledged in `README.md`, "Sources and acknowledgements", at the user's agreement (30 Oct 2026); before that, `scripts/lib/disc.mjs` recorded no source for the layouts |

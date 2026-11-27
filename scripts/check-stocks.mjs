@@ -28,6 +28,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlippiGame, characters } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../src/computeDoublesStats.mjs";
+import { readStateFlags, readItemCopies } from "../src/replayFlags.mjs";
+
+// The stats as the page and the CLI compute them, the post-frame flags and a rollback's final item copies passed
+// (cli.mjs, web/src/worker.ts), since 27 Nov 2026; --bare calls computeDoublesStats(game) alone, as every run of this
+// check did before that day.
+const BARE = process.argv.includes("--bare");
+const shipped = (file) => (BARE ? {} : { flags: readStateFlags(file), itemCopies: readItemCopies(file) });
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -68,7 +75,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     settings = game.getSettings();
     if (!settings?.players || settings.players.length < 3) continue;
     frames = game.getFrames();
-    stats = computeDoublesStats(game);
+    stats = computeDoublesStats(game, shipped(file));
   } catch {
     continue;
   }

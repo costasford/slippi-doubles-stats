@@ -186,7 +186,10 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
         state.move.damage += attributed && playerIndices.length > 2 && dealtMoveDamage() ? hitDamage(victimFrame, prevVictimFrame) : damageTaken;
       }
       if (attributed) {
-        const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index].post : undefined;
+        // An attacker absent from the frame before -- waiting to respawn -- has no entry there to read, as the
+        // conversion computer's same line guards (27 Nov 2026: this one would have thrown on it; whether any replay
+        // credits a hit to a fighter absent the frame before was not measured).
+        const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index]?.post : undefined;
         state.lastHitAnimation = prevAttackerFrame ? prevAttackerFrame.actionStateId : undefined;
         state.lastAttackerIndex = attributed.index;
       }
