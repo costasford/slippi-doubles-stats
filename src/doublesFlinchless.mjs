@@ -62,10 +62,39 @@ function releaseInPunishOn() {
   return process.env.SDS_NO_RELEASE_IN_PUNISH !== "1";
 }
 
+// And a command throw's, the same shape (28 Nov 2026, the owner's "Count it too", asked of a Mewtwo's side special let
+// go into Fall, found by the review of release-in-punish): the victim held in a command throw on the frame before
+// (COMMAND_THROW_STATES, below) and let go into no state of being hit. Counted over every four-player game of both
+// collections first, with slippi-js's whole isCommandGrabbed range (266-304 and 327-338 but BarrelWait) in its place
+// (.cache/debug/release-punish/command/census.mjs, c1-c4.json), the frames this adds: 26, every one credited to the
+// fighter holding the victim -- 24 a Captain Falcon's or a Ganondorf's dive (CaptureCaptain, 275, the holder in his 355,
+// move 20) letting go into FlyReflectWall (247) on 23 and PassiveWallJump (203) on 1, and 2 a Mewtwo's side special out
+// of ThrownMewtwoAir (304; ThrownMewtwo, 303, not met), the holder in his 351 on one and 352 on the other, move 19, into
+// Fall (29); state names off doldecomp/melee 2f8eab8, ft/kinds/ftCommon/forward.h, the holders' move ids off
+// src/data/move-ids.json. The narrower set keeps all 26. SDS_NO_COMMAND_RELEASE_IN_PUNISH=1 turns this part off (and
+// SDS_NO_RELEASE_IN_PUNISH=1 the whole).
+function commandReleaseOn() {
+  return process.env.SDS_NO_COMMAND_RELEASE_IN_PUNISH !== "1";
+}
+// Of slippi-js's command-grabbed range, the states a command throw lets its victim go from, read off the decomp's enum
+// (ft/kinds/ftCommon/forward.h at 2f8eab8, by place): CaptureCaptain (275), ThrownKoopaF and ThrownKoopaB (281, 282),
+// ThrownKoopaAirF and ThrownKoopaAirB (286, 287), ThrownKirbyStar, ThrownCopyStar and ThrownKirby (290-292), ThrownMewtwo
+// and ThrownMewtwoAir (303, 304) -- and the cargo throws, 271-274, which isThrown takes. The rest of the range is no throw:
+// holds that end in an escape or a break (the Shouldered states, a Yoshi's egg, the Klaw's and Kirby's and Mewtwo's
+// holds), statuses (Bury, DamageSong, DamageBind, DownReflect) and the captures VS never makes (327-338); a hit landing
+// on a frame one of them ends would be no throw's release (the review of this build, workflow wf_57a8016b-dd9, which found
+// none of them on such a frame today). The 26 frames above are 275 and 304, both kept.
+const COMMAND_THROW_STATES = new Set([275, 281, 282, 286, 287, 290, 291, 292, 303, 304]);
+
+/** Whether a victim in this state is held in a throw that lets her go: a Thrown state, or a command throw's. */
+export function isReleaseHoldState(actionStateId) {
+  return isThrown(actionStateId) || COMMAND_THROW_STATES.has(actionStateId);
+}
+
 /**
  * A frame on which a throw let its victim go into no state of being hit, with damage nobody but a hitter dealt: in a
- * Thrown state the frame before, in none of isBeingHit's now, the percent risen, and the rise not the glass's point
- * nor the fighter's own move.
+ * Thrown state the frame before, or held in a command throw (COMMAND_THROW_STATES), in none of isBeingHit's now, the
+ * percent risen, and the rise not the glass's point nor the fighter's own move.
  *
  * @param {object} post the victim's post-frame now
  * @param {object} before the victim's post-frame on the frame before
@@ -73,7 +102,8 @@ function releaseInPunishOn() {
  */
 export function isThrowRelease(post, before, ctx) {
   if (!releaseInPunishOn() || !post || !before) return false;
-  if (!isThrown(before.actionStateId) || isBeingHit(post.actionStateId)) return false;
+  const held = isThrown(before.actionStateId) || (commandReleaseOn() && COMMAND_THROW_STATES.has(before.actionStateId));
+  if (!held || isBeingHit(post.actionStateId)) return false;
   if (!(calcDamageTaken(post, before) > 0)) return false;
   return !isMagnifyingGlassTick(post, before, ctx) && !isSelfDamage(post, before);
 }

@@ -553,7 +553,8 @@ above stands, and the second collection's are 3,697 of 3,697 deaths,
 (82,171 attacks), and every combo figure exact over 52,651 hits. Since a
 throw's release into a knockdown counts in its punish (below, under
 flinchless hits), the combo check counts it as a hit too, every figure still
-exact: 4,717 hits over the 30 games and 52,688 over the second collection. The openings check finds every punish called a trade really a
+exact: 4,717 hits over the 30 games and 52,688 over the second collection,
+52,689 since a command throw's release counts too. The openings check finds every punish called a trade really a
 trade, 436 of 436 and 710 of 710. Two of the combo check's own tests had gone
 wrong in the meantime, not the stats: hits the resolver answers as nobody's —
 the magnifying glass's point on a fighter already in a damage state — count
@@ -640,10 +641,13 @@ moves against them.
   here, 159 of them in the 1,500 recorded games, each inside an open punish of
   its victim; most of those punishes already listed the throw from its earlier
   hits and were short only the release's hit and damage, and a few listed no
-  entry for it at all. Against the
-  game's own attack-instance record, with both that record and `lastHitBy`
-  hidden from the resolver, it names an attacker on all 111 of them over one
-  slice and the rules answer 108 and get 108 right, with no new rule needed.
+  entry for it at all. Since the next day a command throw's release counts the
+  same way: a Captain Falcon's or Ganondorf's dive letting its victim go into
+  a wall bounce or a wall tech, or a Mewtwo's side special into a fall (26
+  over every doubles game), each opening an entry of its own under the
+  holder's special. Scored against the game's own attack-instance record,
+  with both that record and `lastHitBy` hidden from the resolver, the record
+  names an attacker on all 111 flinchless hits of one slice and the rules answer 108 and get 108 right, with no new rule needed.
 
 **Real-world coverage** — run against every real doubles replay in one
 user's own collection (5,362 files, `scripts/batch-test-real-replays.mjs`;
@@ -659,7 +663,8 @@ block and the magnifying glass by the resolution block, so neither moves this
 figure and it stays comparable with the sweeps before them. *(Since 27
 November 2026 a throw's release into a knockdown or a tech is a punish hit,
 above, and so counts here as resolved: 385 more damage frames over every
-doubles game, none newly unresolved; the sweep's figures above predate it.)* The file that once fell to 32.8% traced to a specific gap
+doubles game, none newly unresolved, and 26 more since a command throw's
+counts too; the sweep's figures above predate both.)* The file that once fell to 32.8% traced to a specific gap
 (missing item-thrown-projectile attribution) rather than a flaw in the core
 approach, and is now fully resolved; ongoing
 refinement is tracked by re-running `scripts/diagnose-unresolved-sample.mjs`

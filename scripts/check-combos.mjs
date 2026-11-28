@@ -31,10 +31,11 @@
 //
 // A flinchless hit can land while a combo of its victim is open; how many do is
 // printed on a line of its own, since the moves carry none of them. A throw
-// letting its victim go straight into a knockdown or a tech was one of them
-// until 27 November 2026 and is a punish hit since (isThrowRelease, at the
-// owner's word), read here as a hit as the computers read it, so the line's
-// count of such throws reads 0 unless SDS_NO_RELEASE_IN_PUNISH=1 is set.
+// letting its victim go straight into no state of being hit was one of them
+// until 27 November 2026, and a command throw's until 28 November, and is a
+// punish hit since (isThrowRelease, at the owner's word), read here as a hit as
+// the computers read it, so the line's count of such throws reads 0 unless
+// SDS_NO_RELEASE_IN_PUNISH=1 or SDS_NO_COMMAND_RELEASE_IN_PUNISH=1 is set.
 //
 // Usage: node scripts/check-combos.mjs <folder> [--from N] [--limit N]
 
@@ -50,7 +51,7 @@ import { readStateFlags, readItemCopies } from "../src/replayFlags.mjs";
 const BARE = process.argv.includes("--bare");
 const shipped = (file) => (BARE ? {} : { flags: readStateFlags(file), itemCopies: readItemCopies(file) });
 import { isMagnifyingGlassTick, isCargoBreakout, hitDamage } from "../src/magnifyingGlass.mjs";
-import { isBeingHit, isThrowRelease } from "../src/doublesFlinchless.mjs";
+import { isBeingHit, isThrowRelease, isReleaseHoldState } from "../src/doublesFlinchless.mjs";
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -60,9 +61,6 @@ const opt = (name, fallback) => {
 const FROM = opt("--from", 0);
 const LIMIT = opt("--limit", Infinity);
 const EPS = 0.01;
-// Thrown, and carried-then-thrown, as src/doublesFlinchless.mjs reads them: a fighter in one on the frame before a
-// flinchless hit was let go by a throw on it.
-const THROWN = (s) => (s >= 239 && s <= 242) || (s >= 271 && s <= 274);
 
 function walk(dir) {
   const out = [];
@@ -137,9 +135,9 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         const taken = (post.percent ?? 0) - (prev.percent ?? 0);
         if (taken > 0) {
           tally.glass.total += taken;
-          // A throw letting its victim go straight into a knockdown or a tech is a punish hit since 27 Nov 2026
-          // (isThrowRelease, at the owner's word), as the computers book it; SDS_NO_RELEASE_IN_PUNISH=1 reads it as
-          // flinchless again.
+          // A throw letting its victim go straight into no state of being hit is a punish hit since 27 Nov 2026, and a
+          // command throw's since 28 Nov (isThrowRelease, at the owner's word), as the computers book it;
+          // SDS_NO_RELEASE_IN_PUNISH=1 reads both as flinchless again.
           const hitNow = isBeingHit(post.actionStateId) || isThrowRelease(post, prev, { frames, frameNumber: k, playerIndex: i });
           if (!hitNow && isMagnifyingGlassTick(post, prev, { frames, frameNumber: k, playerIndex: i })) {
             glassByVictim.get(i).set(k, taken);
@@ -147,7 +145,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
             tally.glass.damage += taken;
           } else if (!hitNow) {
             glassByVictim.get(i).set(k, taken); // out of the punish spans too
-            flinchlessByVictim.get(i).set(k, { taken, release: THROWN(prev.actionStateId) });
+            flinchlessByVictim.get(i).set(k, { taken, release: isReleaseHoldState(prev.actionStateId) });
             tally.flinchless.hits++;
             tally.flinchless.damage += taken;
             const booked = stats.flinchlessHits.find((h) => h.frame === k && h.victimIndex === i);

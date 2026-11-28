@@ -29349,8 +29349,9 @@ date. `src/` changes by one guard, below, which no figure here moves. The scratc
 go straight into a state no hit puts her in -- lying down or teching on the release frame itself, nearly always -- had
 been booked as a flinchless hit, in no punish, so the punish it belongs to was short the release's hit and damage while
 its span held them. Built:
-- `isThrowRelease` in `src/doublesFlinchless.mjs`: the victim in a Thrown state (239-242, 271-274) on the frame before, in
-  none of `isBeingHit`'s now, her percent risen, the rise not the glass's point nor her own move's. Read by both punish
+- `isThrowRelease` in `src/doublesFlinchless.mjs`: the victim in a Thrown state (239-242, 271-274) on the frame before
+  *(or, since 28 Nov 2026, held in a command throw: "A command throw's release counted in its punish too — built",
+  below)*, in none of `isBeingHit`'s now, her percent risen, the rise not the glass's point nor her own move's. Read by both punish
   computers' resolve gate and move block (`victimLetGo`, doubles only, as the thrown gate is) and by
   `computeFlinchlessHits`, which leaves such a frame out, so its damage is counted once. A punish of the victim is open on
   such a frame by construction: a Thrown state on the frame before opens or continues one and resets its counter, and
@@ -29363,8 +29364,9 @@ its span held them. Built:
   field: a Nana's up throw letting its victim go into DownBoundU, her field standing at 55 since its hitbox landed (a
   repeat writes nothing) and Popo's state changing in between, opened an entry named by Popo's earlier throw -- main walk
   1321 f1234 (56) and second-set walk 275 f5430 (53), the two of 385 whose entry's move was not their own throw. Found by
-  the review below, all three refuters holding it. `null` where no slot stands in the pair -- a cargo throw, none met --
-  and the entry is read as any other hit's.
+  the review below, all three refuters holding it. `null` where no slot stands in the pair -- a cargo throw, none met
+  *(and since 28 Nov 2026 every command throw's release, 26 met, each named right by the reading: below)* -- and the
+  entry is read as any other hit's.
 - `SDS_NO_RELEASE_IN_PUNISH=1` turns both off. The attribution harnesses read `isBeingHit` alone, which is unchanged, so
   their flinchless kind still holds these frames, and no answer anywhere can move: the resolver and everything it imports
   are untouched.
@@ -29410,7 +29412,9 @@ this is the only gate that exercises the path.
 measurement -- each finding put to three refuters, kept where two held it; the reviewers' scratch in
 `release-punish/review/`). 22 findings, 19 held:
 - the defect above, the Nana releases' entries, found by all three lenses and held by every refuter; fixed;
-- *not built, the owner's call*: a Mewtwo's side special holds its victim in ThrownMewtwo or ThrownMewtwoAir (303, 304,
+- ~~*not built, the owner's call*~~ *(asked; the owner's "Count it too", built 28 Nov 2026 with every command throw of the
+  same shape: "A command throw's release counted in its punish too — built", below, which reads 26 such frames over
+  every game, main walks 3600-5362 among them)*: a Mewtwo's side special holds its victim in ThrownMewtwo or ThrownMewtwoAir (303, 304,
   entered by the decomp's `ftCo_CaptureMewtwo.c`, as the reviewer read it), inside slippi-js's command-grabbed range, so its punish opens on the
   capture, and its 10 can land as the victim goes into Fall (29), no state of being hit: a flinchless hit, outside the
   punish, the same shape. Two frames over main walks 0-3600 and the second set (main walk 1636 f2967 and walk 1641
@@ -29434,6 +29438,63 @@ for the every-set run (six, its default, as the run was made).
 
 `npm test` 12/12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing (singles, where the gate stays
 upstream's); the page built and `web/scripts/check-build.mjs` passing on its four fixtures and the three games above.
+
+### A command throw's release counted in its punish too — built
+
+(28 Nov 2026, the owner's "Count it too", asked of the Mewtwo frames the review above found: should a command throw
+like this count in its punish too.) `isThrowRelease` takes a victim held in a command throw on the frame before as it
+takes a thrown one: `COMMAND_THROW_STATES`, the states of slippi-js's command-grabbed range a throw lets its victim go
+from, read off the decomp's enum by place (doldecomp/melee 2f8eab8, `ft/kinds/ftCommon/forward.h`) -- CaptureCaptain
+(275), ThrownKoopaF and ThrownKoopaB (281, 282), ThrownKoopaAirF and ThrownKoopaAirB (286, 287), ThrownKirbyStar,
+ThrownCopyStar and ThrownKirby (290-292), ThrownMewtwo and ThrownMewtwoAir (303, 304) -- the cargo throws, 271-274,
+being thrown already (`commandReleaseOn`, `SDS_NO_COMMAND_RELEASE_IN_PUNISH=1`; `SDS_NO_RELEASE_IN_PUNISH=1` turning off
+both; `isReleaseHoldState` exported for the combo check's count). A punish of the victim is open on such a frame by
+construction, the command-grabbed gate having opened or continued one on the frame before. `releaseThrowOf` names only a
+throw paired with ThrownF to ThrownLw, so these entries are read as any hit's.
+- *Counted first* (`.cache/debug/release-punish/command/census.mjs`, `c1`-`c4.json`, every four-player game of both
+  collections off the frame cache, with the whole of slippi-js's `isCommandGrabbed` -- 266-304 and 327-338 but
+  BarrelWait, 293 -- where the build now has the throw states): 26 frames, every one credited to the fighter holding the
+  victim, by the raw `lastHitBy` on all 26 -- 24 a Captain Falcon's or a Ganondorf's dive (the victim in CaptureCaptain,
+  the holder in his 355, move 20) letting go into FlyReflectWall (247) on 23 and PassiveWallJump (203) on 1, over main
+  walks 576-4569 and the second set's walk 219; and 2 a Mewtwo's side special out of ThrownMewtwoAir (304; ThrownMewtwo
+  not met), the holder in his 351 on one and 352 on the other, move 19, into Fall (29), main walks 1636 f2967 and 1641
+  f11940, the two the review read. The holders' move ids off `src/data/move-ids.json`. The narrower set keeps all 26.
+- *Narrowed from the census's range* (the review below, its reach finding, refuted as a defect today and taken as a
+  reading): the rest of the command-grabbed range is no throw -- holds that end in an escape or a break (the Shouldered
+  states 266-270, a Yoshi's CaptureYoshi and YoshiEgg 276-277, the Klaw's holds 278-280 and 283-285, Kirby's 288-289,
+  Mewtwo's 301-302), statuses (Bury 294-296, DamageSong 297-299, DamageBind 300, DownReflect 335) and the captures VS never
+  makes (327-338) -- so a hit landing as one of them ends would be no throw's release; none lands so today (the census,
+  and the reviewer's sample of 250 main games with a Jigglypuff, Donkey Kong, Mewtwo, Yoshi, Kirby or Bowser,
+  `command/review/reach.mjs`: a sung victim's damage went into damage states all four times).
+- *Netted both ways* (`release-punish/probe2.mjs`, probe.mjs with the switch a parameter and each release's expected
+  move -- its credited player's state on the frame before, by `moveIdOf` -- recorded; `SWITCH=SDS_NO_COMMAND_RELEASE_IN_PUNISH`;
+  shards `command/m1`-`m5` and `s`, run on the census's range): the 26, each opening an entry of its own in the punish
+  and in the combo, credited to the holder, under his own move (20 on 24, 19 on 2), 289.52 damage in all; 26 flinchless
+  hits gone, none new; no entry gone or changed; no `openingType` or count of punishes moved; every `totalDamage` the
+  same; `flinchlessDamage` moved in 22 player-games, `damagePerOpening` in 18, `successfulConversions` in 5 -- four of the
+  dives were on the diver's teammate (main walks 1213 f2192, 2262 f9997, 2705 f11145 and 4403 f2754), which no player's
+  figure counts -- and `resolvedHitCount` in 25 games. Each opening its own entry, they can move a punish's own
+  `lastHitBy` and `killedBy`, which the probe does not diff: read by the review on the 25 games one arm a process
+  (`command/review/diff-fresh.txt`), nobody to the Mewtwo on 1 punish and 2 combos (main walk 1641's at 11913, walk
+  1636's combo at 2940), none a kill, every other field and the KOs the same. The narrowed build re-read on four of the
+  games (main walks 576, 1636, 1641, second-set walk 219; `command/narrow/smoke.jsonl`): the same entries.
+- *The checks*: `scripts/check-combos.mjs` reads the frames as hits (`hitNow`), its release count by `isReleaseHoldState`;
+  every figure exact over the second set, 52,689 hits (one more than yesterday's build, walk 219's dive), 716 flinchless
+  and 84 inside a combo, no throw among them; main 0-30 line for line yesterday's, its first command release being walk
+  576 (`command/narrow/combos-*.txt`).
+- *Reviewed* (workflow wf_57a8016b-dd9: two lenses, the predicate's correctness and reach and the documents, each
+  finding put to three refuters, kept where two held it; scratch in `command/review/`). 12 findings, 8 held, all
+  documents' or the combo check's: the check's release count still read Thrown states alone (it reads
+  `isReleaseHoldState` now); the README's combo figure for the second set one hit short; yesterday's definitions here of
+  `isThrowRelease` and `releaseThrowOf` narrower than the code (annotated where they stand); the comment naming both
+  Mewtwo states where both releases are 304's; the probe's blind spot on `lastHitBy` and `killedBy` (read, above); the
+  stats note naming throws into lying down alone; the 22 player-games unexplained (above); the README's "all 111 of
+  them" reading as about the releases. Each corrected. Refuted: that the README's coverage note over-counts; that the
+  Mewtwo note here is wrong; that the computers' comments need changing; and the reach finding as a defect (no frame
+  today), taken anyway as the narrowing above.
+- `npm test` 12/12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing; the page built and
+  `web/scripts/check-build.mjs` passing on its fixtures and five release games (second-set walks 51, 275 and 219, main
+  walks 1321 and 1636).
 
 ## 8. What the sources say that this project does not yet use
 
