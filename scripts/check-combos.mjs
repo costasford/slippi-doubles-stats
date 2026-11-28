@@ -29,9 +29,12 @@
 // the frame a player's hit lands (the glass's point, a breakout's 10), which
 // the hit's move does not carry (src/magnifyingGlass.mjs, hitDamage).
 //
-// A flinchless hit can land while a combo of its victim is open, a throw
-// letting its victim go straight into a knockdown among them; how many do is
-// printed on a line of its own, since the moves carry none of them.
+// A flinchless hit can land while a combo of its victim is open; how many do is
+// printed on a line of its own, since the moves carry none of them. A throw
+// letting its victim go straight into a knockdown or a tech was one of them
+// until 27 November 2026 and is a punish hit since (isThrowRelease, at the
+// owner's word), read here as a hit as the computers read it, so the line's
+// count of such throws reads 0 unless SDS_NO_RELEASE_IN_PUNISH=1 is set.
 //
 // Usage: node scripts/check-combos.mjs <folder> [--from N] [--limit N]
 
@@ -47,7 +50,7 @@ import { readStateFlags, readItemCopies } from "../src/replayFlags.mjs";
 const BARE = process.argv.includes("--bare");
 const shipped = (file) => (BARE ? {} : { flags: readStateFlags(file), itemCopies: readItemCopies(file) });
 import { isMagnifyingGlassTick, isCargoBreakout, hitDamage } from "../src/magnifyingGlass.mjs";
-import { isBeingHit } from "../src/doublesFlinchless.mjs";
+import { isBeingHit, isThrowRelease } from "../src/doublesFlinchless.mjs";
 
 const root = process.argv[2];
 const opt = (name, fallback) => {
@@ -134,11 +137,15 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         const taken = (post.percent ?? 0) - (prev.percent ?? 0);
         if (taken > 0) {
           tally.glass.total += taken;
-          if (!isBeingHit(post.actionStateId) && isMagnifyingGlassTick(post, prev, { frames, frameNumber: k, playerIndex: i })) {
+          // A throw letting its victim go straight into a knockdown or a tech is a punish hit since 27 Nov 2026
+          // (isThrowRelease, at the owner's word), as the computers book it; SDS_NO_RELEASE_IN_PUNISH=1 reads it as
+          // flinchless again.
+          const hitNow = isBeingHit(post.actionStateId) || isThrowRelease(post, prev, { frames, frameNumber: k, playerIndex: i });
+          if (!hitNow && isMagnifyingGlassTick(post, prev, { frames, frameNumber: k, playerIndex: i })) {
             glassByVictim.get(i).set(k, taken);
             tally.glass.ticks++;
             tally.glass.damage += taken;
-          } else if (!isBeingHit(post.actionStateId)) {
+          } else if (!hitNow) {
             glassByVictim.get(i).set(k, taken); // out of the punish spans too
             flinchlessByVictim.get(i).set(k, { taken, release: THROWN(prev.actionStateId) });
             tally.flinchless.hits++;
@@ -212,7 +219,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
     // carries -- the glass, a flinchless hit (since 27 Nov 2026). A combo opened by a grab starts at the percent before
     // the grab, and its first move can come later: this had read second-set walk 51's combo at 314 as starting at 12
     // where it starts at 6, the 6 a Mario's down throw letting a Game & Watch go straight into DownBoundU on f327, which
-    // the stats keep as a flinchless hit (its count inside a combo printed below).
+    // the stats kept as a flinchless hit that day (a punish hit since, isThrowRelease; with SDS_NO_RELEASE_IN_PUNISH=1
+    // this test still holds it out).
     const heldOut = (from, to) => [...glassByVictim.get(i).entries()].filter(([f]) => f >= from && f <= to).reduce((t, [, d]) => t + d, 0);
     for (const c of combos) {
       for (const [f, h] of flinchlessByVictim.get(i)) {

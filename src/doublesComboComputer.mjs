@@ -15,6 +15,7 @@ import { didDie, lostStock, entryReadOf, sameMoveLabel, entryNamedByBody, joinRe
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
+import { isThrowRelease, releaseThrowOf } from "./doublesFlinchless.mjs";
 
 export class DoublesComboComputer {
   playerIndices = [];
@@ -75,9 +76,12 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
   // hit because of it. Two players keep upstream's reading.
   const victimIsThrown = playerIndices.length > 2 && ((victimStateId >= 0xef && victimStateId <= 0xf2) || (victimStateId >= 271 && victimStateId <= 274));
   const damageTaken = prevVictimFrame ? calcDamageTaken(victimFrame, prevVictimFrame) : 0;
+  // A throw letting its victim go straight into no state of being hit, as in doublesConversionComputer (isThrowRelease;
+  // SDS_NO_RELEASE_IN_PUNISH=1).
+  const victimLetGo = playerIndices.length > 2 && isThrowRelease(victimFrame, prevVictimFrame, { frames, frameNumber: currentFrameNumber, playerIndex: victimIndex });
 
   let resolved = null;
-  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown)) {
+  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown || victimLetGo)) {
     resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, currentFrameNumber);
   }
   // See doublesConversionComputer.mjs for why self-damage (resolved.method
@@ -123,7 +127,7 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
     }
   }
 
-  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown) {
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown || victimLetGo) {
     if (!state.combo) {
       // Opened as a conversion is (src/punishOpener.mjs): a grab's catcher, else its first named hit.
       const opener = openerAtStart(frames, currentFrameNumber, victimIndex, playerIndices, settings, attributed, victimIsGrabbed || victimIsCommandGrabbed);
@@ -156,14 +160,18 @@ function handleDoublesComboCompute(frames, state, victimIndex, playerIndices, ch
       // his next hit in that state joined the nobody entry (read off the code by the review of join-reread, workflow
       // join-reread-review; OUTSTANDING.md 7a, "An attributed hit after nobody's opens its own entry — built").
       // Doubles only; SDS_NO_NOBODY_REJOIN=1 turns it off.
-      const opens = !!attributed && (state.lastHitAnimation == null || (playerIndices.length > 2 && state.move?.playerIndex === null && process.env.SDS_NO_NOBODY_REJOIN !== "1"));
+      // A throw's release named by its throw, joining that throw's open entry, as in doublesConversionComputer
+      // (releaseThrowOf).
+      const releaseMove = victimLetGo && attributed ? releaseThrowOf(frames, currentFrameNumber, victimIndex, attributed.index) : null;
+      const releaseJoins = releaseMove != null && state.move?.playerIndex === attributed.index && state.move.moveId === releaseMove && !state.move.moveLabel;
+      const opens = releaseMove != null ? !releaseJoins : !!attributed && (state.lastHitAnimation == null || (playerIndices.length > 2 && state.move?.playerIndex === null && process.env.SDS_NO_NOBODY_REJOIN !== "1"));
       // And an entry a thrown body named, likewise (entryNamedByBody, 22 Nov 2026; the marker kept on the computer's state,
       // off the entry, so the report is unchanged in shape).
-      const joins = !!attributed && !opens && (!!state.move?.moveLabel || state.moveByBody === state.move) && state.move?.playerIndex === attributed.index;
+      const joins = releaseMove == null && !!attributed && !opens && (!!state.move?.moveLabel || state.moveByBody === state.move) && state.move?.playerIndex === attributed.index;
       // And every other hit that would join, read again, opening an entry where its reading names another move, unless
       // that reading is only the attacker's field standing (joinReadOf, 22 Nov 2026; SDS_NO_JOIN_REREAD=1).
-      const rejoin = !!attributed && !opens && !joins && state.move?.playerIndex === attributed.index ? joinReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex, state.move) : null;
-      const read = opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : rejoin;
+      const rejoin = releaseMove == null && !!attributed && !opens && !joins && state.move?.playerIndex === attributed.index ? joinReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex, state.move) : null;
+      const read = releaseMove != null ? { moveId: releaseMove } : opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : rejoin;
       if (opens || rejoin || (joins && (read.moveId !== state.move.moveId || !sameMoveLabel(read.moveLabel, state.move.moveLabel)))) {
         state.move = {
           playerIndex: attributed.index,

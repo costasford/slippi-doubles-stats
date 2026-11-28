@@ -1004,6 +1004,16 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 ## Where it stands
 
+> **Measured again, 27 Nov 2026**, the first full run of `scripts/every-set.mjs` (CLAUDE.md, "Measuring"): arm
+> `base-bd0bf4a` on a frozen copy of bd0bf4a (`.cache/debug/every-set-bd0bf4a/tree`, `run.log`), compared with `climb`,
+> the run of 24-25 Nov on dab9b4a's code laid out as an arm (`.cache/arms/climb/TREE.txt`): 0 answers changed of 208,513
+> on the main collection, 53,157 on the second set, 668,310 against the regenerated records, 652,708 on the older replays
+> and 19,639 off their gate, and both stale probes the same line for line (`.cache/arms/base-bd0bf4a/compare-climb.txt`).
+> Every figure below stands, 0 wrong and 0 open. The same day the stats checks were re-run the way the page runs them and
+> a throw's release into a knockdown was counted in its punish, at the owner's word, neither touching the resolver (7a,
+> "The stats checks re-run the way the page runs them, and three yardsticks mended", and "A throw's release into a
+> knockdown counted in its punish — built").
+
 > **Measured again, 24 Nov 2026** (the owner's "fresh measurement is fine"): every set re-run on a frozen copy of main at
 > b24fdaa (`.cache/debug/fresh/`: `net.sh`, `net.log`, `tree/`), the resolver blinded as the harnesses blind it, every
 > answer kept and diffed against the last full run before it (`.cache/debug/half/ans/half-on-*`, e975a78's code, the same
@@ -29313,10 +29323,15 @@ date. `src/` changes by one guard, below, which no figure here moves. The scratc
   release frame itself; the other four a back throw into DownBoundU and into Landing (42), an up throw into DownBoundU and
   one into FlyReflectWall (247) (state names off doldecomp/melee 2f8eab8, `ft/kinds/ftCommon/forward.h`, by their
   places in the enum). `lastHitBy` reads 6 on 158 of them. They come to 190.2 damage, under 1.2 a release on average.
-  So the punish's move list leaves the throw out while its span holds its damage: walk 51's combo, opened by the grab,
+  ~~So the punish's move list leaves the throw out while its span holds its damage~~ *So the punish's moves are short the
+  release's hit and damage while its span holds them: of the 159, 152 sat in a punish whose entries already named the
+  throw from its earlier hits (mostly a Fox's or Falco's down-throw shots) and 7 in one with no entry for it; 90 of the
+  punishes a grab opened and 69 a hit (the review of the build, below, its README finding, read by
+  `.cache/debug/release-punish/review/grab-opened.mjs` over the 159)*: walk 51's combo, opened by the grab,
   lists one move, a jab of 2.76, over 6 to 14.76. `src/doublesFlinchless.mjs` keeps a flinchless hit out of every punish because "the victim is
   never out of control for it", which a throw's victim is. Whether a throw's release belongs on the punish's moves is a
-  stats definition, the owner's to settle; asked 27 Nov 2026, not built. The census's "held" class is mislabelled: its
+  stats definition, the owner's to settle; asked 27 Nov 2026, ~~not built~~ *answered "Count the throw" and built the
+  same day: "A throw's release into a knockdown counted in its punish — built", below*. The census's "held" class is mislabelled: its
   range, 223-238, was meant as the Capture states and runs past them, 233-238 being the dodges and the rebounds, and its
   samples are all 233-236; the rest of the census does not read it.
 - *The guard.* The combo computer read `prevFrame.players[attributed.index].post` without the `?.` the conversion
@@ -29327,6 +29342,98 @@ date. `src/` changes by one guard, below, which no figure here moves. The scratc
   full run below.
 - `npm test` 12/12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing; the page built and
   `web/scripts/check-build.mjs` passing on its four fixtures.
+
+### A throw's release into a knockdown counted in its punish — built
+
+(27 Nov 2026, the owner's answer to the question the recheck put, above: "Count the throw".) A throw letting its victim
+go straight into a state no hit puts her in -- lying down or teching on the release frame itself, nearly always -- had
+been booked as a flinchless hit, in no punish, so the punish it belongs to was short the release's hit and damage while
+its span held them. Built:
+- `isThrowRelease` in `src/doublesFlinchless.mjs`: the victim in a Thrown state (239-242, 271-274) on the frame before, in
+  none of `isBeingHit`'s now, her percent risen, the rise not the glass's point nor her own move's. Read by both punish
+  computers' resolve gate and move block (`victimLetGo`, doubles only, as the thrown gate is) and by
+  `computeFlinchlessHits`, which leaves such a frame out, so its damage is counted once. A punish of the victim is open on
+  such a frame by construction: a Thrown state on the frame before opens or continues one and resets its counter, and
+  nothing but her death ends a punish on a frame she is thrown on.
+- `releaseThrowOf`, same file: the entry such a frame goes to is named by the throw it lets go from -- the victim's
+  ThrownF to ThrownLw on the frame before paired with the ThrowF to ThrowLw one of the credited player's slots, Popo's or
+  Nana's, stood in then, by that state's move id off the decomp's table (`moveIdOf`, 53 to 56) -- and joins that
+  player's entry of the same throw where it is the open one, else opens one. Without it the first build named an entry
+  the release opened as every other hit is named, by `landingMoveOf`, whose last step is the players slot's standing
+  field: a Nana's up throw letting its victim go into DownBoundU, her field standing at 55 since its hitbox landed (a
+  repeat writes nothing) and Popo's state changing in between, opened an entry named by Popo's earlier throw -- main walk
+  1321 f1234 (56) and second-set walk 275 f5430 (53), the two of 385 whose entry's move was not their own throw. Found by
+  the review below, all three refuters holding it. `null` where no slot stands in the pair -- a cargo throw, none met --
+  and the entry is read as any other hit's.
+- `SDS_NO_RELEASE_IN_PUNISH=1` turns both off. The attribution harnesses read `isBeingHit` alone, which is unchanged, so
+  their flinchless kind still holds these frames, and no answer anywhere can move: the resolver and everything it imports
+  are untouched.
+
+*Netted both ways on one tree* (`.cache/debug/release-punish/probe.mjs`, nobody-hd's instrument with the flinchless
+block and the players' figures over it added: every four-player game of both collections off the frame cache, the two
+computers and `computeFlinchlessHits` run with the switch off and on, the resolver's answers shared; shards `m1`-`m5` and
+`s`, a `.jsonl` line a game that differs and a `.log` each; the first build's in `release-punish/`, the fixed build's in
+`release-punish/fix/`). 5,654 games read, the five main walks with no cached frames as before. With the fix:
+- 385 release frames -- 348 of the main collection's (122 in its native-record games, the census's 122) and 37 of the
+  second set's -- every one now inside a punish entry and a combo entry of the hit's credited player, that entry's move
+  the throw the victim was let go from: a down throw (56) on 377, an up throw (55) on 4, a back throw (54) on 4. 376 join
+  an entry already open, nearly all a Fox's or Falco's down throw whose shots were in it (4 hits for 3.73 become 5 for
+  4.73), the two Nana releases joining her up throw's (1 hit for 6.00 becomes 2 for 11.00); 9 open one of their own, as
+  walk 51's does (56, 6.00, the punish and the combo alike).
+- By the victim's states: 242 into DownBoundU 135, DownBoundD 102, PassiveStandF 65, PassiveStandB 63, Passive 12; 241
+  into DownBoundU 3 and FlyReflectWall 1; 240 into DownBoundU 3 and Landing 1. The credit's method: the record on 158, the
+  throw rule on 225, the raw `lastHitBy` on 2.
+- 385 flinchless hits gone, none new; no entry gone; no punish's `openingType`, no count of punishes or combos changed;
+  every player's `totalDamage` the same. What moves is what the owner's word moves: a player's `flinchlessDamage` (318
+  player-games), `damagePerOpening` (269) and `successfulConversions` (4: a punish of a grab, the throw and one hit now
+  has two entries); and the conversion computer's `resolvedHitCount`, by exactly the releases, one a frame (385 over 330
+  games; unresolved unchanged), so the page's "attacker found" line, the CLI's resolution line and the sweep of
+  `scripts/batch-test-real-replays.mjs` count them now.
+- Against the first build, the fix moves exactly the two Nana games and nothing else.
+- Not diffed by the probe: the punishes' and combos' own fields and the KOs. A joined release follows a hit of the same
+  player in the same entry, so only one that opens an entry can move them; read by the review on the 16 games holding the
+  entries the first build opened, one arm a process, through the computers, `computeKnockouts`, `computeFlinchlessHits`
+  and the players' figures with their KOs (`release-punish/review/fresh.mjs`, `diff-fresh.mjs`): `lastHitBy` and
+  `killedBy` move on 1 punish and 3 combos (main walks 2623, 5165 and 5174, nobody to the thrower, none a kill), and the
+  KOs, `openerIndex`, `endFrame`, `endPercent`, `didKill`, `openingType` and `tradedWith` are the same in all 16.
+
+*The checks*: `scripts/check-combos.mjs` reads such a frame as a hit too (`hitNow`); with the fix, every figure exact
+(`release-punish/fix/combos-*.txt`, line for line the first build's): over main 0-30 4,717 hits, 115 flinchless, 14 of
+them inside a combo and no throw among them; over the second set 52,688 hits, 717 flinchless and 85 inside a combo, no
+throw among them -- one hit more and one flinchless fewer on main 0-30 than at bd0bf4a, 37 and 37 on the second set. `scripts/check-damage-totals.mjs` compares every player's `totalDamage`, which the probe
+shows unchanged, and was not re-run; nor were the kill and openings checks, whose figures the probe shows untouched. The
+built page against `src/` (`web/scripts/check-build.mjs` with `SDS_CHECK_REPLAYS` naming second-set walks 51 and 275 and
+main walk 1321, every entry's move id and label compared): every check passed -- the fixtures hold no release frame, so
+this is the only gate that exercises the path.
+
+*Reviewed* (workflow wf_6b2cfe58-bfb: three lenses -- the predicate and the gates, every consumer and the documents, the
+measurement -- each finding put to three refuters, kept where two held it; the reviewers' scratch in
+`release-punish/review/`). 22 findings, 19 held:
+- the defect above, the Nana releases' entries, found by all three lenses and held by every refuter; fixed;
+- *not built, the owner's call*: a Mewtwo's side special holds its victim in ThrownMewtwo or ThrownMewtwoAir (303, 304,
+  entered by the decomp's `ftCo_CaptureMewtwo.c`, as the reviewer read it), inside slippi-js's command-grabbed range, so its punish opens on the
+  capture, and its 10 can land as the victim goes into Fall (29), no state of being hit: a flinchless hit, outside the
+  punish, the same shape. Two frames over main walks 0-3600 and the second set (main walk 1636 f2967 and walk 1641
+  f11940, both credited to the Mewtwo; the second's punish lists no entry at all), main walks 3600-5362 not read
+  (`release-punish/review/flinchless-prev.mjs`). Whether a command
+  throw falls under "Count the throw" was not asked when the build was, and is asked with it;
+- documents: this section's own predecessor above (struck where it stands), `README.md`'s new sentences (that every such
+  punish was grab-opened and listed no entry for the throw; that the release is "a knockdown or a tech", where twice it
+  is a Landing and a FlyReflectWall; the combo figures stated as standing under the build; the regime line's commit and
+  its qualification; the kill recheck's 1,081 more kills unexplained; the coverage paragraph's "neither moves this
+  figure"; and, there before, "about seven hits a game", unsourced), the comments' "the punish it ends" (it belongs to
+  the punish; the punish runs on), and `scripts/check-combos.mjs`'s comments describing the release as flinchless: each
+  corrected;
+- the summary's per-throw breakdown, which counted entries' move ids and so the two misnamed Nana entries as a down and
+  a forward throw; corrected above;
+- the probe's blind spot on `lastHitBy` and `killedBy`, read and recorded above;
+- no gate exercising the path: the build check above.
+Refuted: that the harnesses' printouts now misname a population (their kind is `isBeingHit`'s, as written); that the
+probe's shared resolver could hide a difference (the resolver is untouched); and a doubt about CLAUDE.md's worker count
+for the every-set run (six, its default, as the run was made).
+
+`npm test` 12/12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing (singles, where the gate stays
+upstream's); the page built and `web/scripts/check-build.mjs` passing on its four fixtures and the three games above.
 
 ## 8. What the sources say that this project does not yet use
 

@@ -28,6 +28,7 @@ import { didDie, lostStock, entryReadOf, sameMoveLabel, entryNamedByBody, joinRe
 import { resolveAttacker } from "./resolveAttacker.mjs";
 import { openerAtStart, openWithFirstHit } from "./punishOpener.mjs";
 import { hitDamage, dealtMoveDamage } from "./magnifyingGlass.mjs";
+import { isThrowRelease, releaseThrowOf } from "./doublesFlinchless.mjs";
 
 export class DoublesConversionComputer {
   playerIndices = [];
@@ -180,11 +181,15 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
   // Kong's shoulders.
   const victimIsThrown = playerIndices.length > 2 && ((victimStateId >= 0xef && victimStateId <= 0xf2) || (victimStateId >= 271 && victimStateId <= 274));
   const damageTaken = prevVictimFrame ? calcDamageTaken(victimFrame, prevVictimFrame) : 0;
+  // And a throw letting its victim go straight into no state of being hit, lying down or teching: the punish the throw
+  // belongs to carries its damage (src/doublesFlinchless.mjs, isThrowRelease; 27 Nov 2026, the owner's word). Doubles
+  // only, as the thrown gate is; SDS_NO_RELEASE_IN_PUNISH=1 turns it off.
+  const victimLetGo = playerIndices.length > 2 && isThrowRelease(victimFrame, prevVictimFrame, { frames, frameNumber: currentFrameNumber, playerIndex: victimIndex });
 
   // Resolve who (if anyone) hit this victim on this frame, before we touch
   // any per-attacker animation bookkeeping.
   let resolved = null;
-  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown)) {
+  if (damageTaken && (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown || victimLetGo)) {
     resolved = resolveAttacker(frame, victimIndex, playerIndices, characterByIndex, frames, currentFrameNumber);
     // Three outcomes, not two. A hit with an attacker is resolved; a hit
     // nobody dealt is neither resolved nor unresolved and is reported in the
@@ -240,7 +245,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
     }
   }
 
-  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown) {
+  if (victimIsDamaged || victimIsGrabbed || victimIsCommandGrabbed || victimIsThrown || victimLetGo) {
     if (!state.conversion) {
       // A punish that opens with a grab opens on a frame with no damage, where no attacker is
       // resolved, so in doubles it had no opener and counted in nobody's openings. Its catcher opens
@@ -280,7 +285,12 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
       // his next hit in that state joined the nobody entry (read off the code by the review of join-reread, workflow
       // join-reread-review; OUTSTANDING.md 7a, "An attributed hit after nobody's opens its own entry — built").
       // Doubles only; SDS_NO_NOBODY_REJOIN=1 turns it off.
-      const opens = !!attributed && (state.lastHitAnimation == null || (playerIndices.length > 2 && state.move?.playerIndex === null && process.env.SDS_NO_NOBODY_REJOIN !== "1"));
+      // A throw's release (victimLetGo) is named by the throw it lets go from and joins its attacker's entry of that
+      // throw where that is the open one, else opens one (releaseThrowOf in src/doublesFlinchless.mjs, 27 Nov 2026: a
+      // Nana's release read by Popo's field otherwise). null leaves it to the reading below.
+      const releaseMove = victimLetGo && attributed ? releaseThrowOf(frames, currentFrameNumber, victimIndex, attributed.index) : null;
+      const releaseJoins = releaseMove != null && state.move?.playerIndex === attributed.index && state.move.moveId === releaseMove && !state.move.moveLabel;
+      const opens = releaseMove != null ? !releaseJoins : !!attributed && (state.lastHitAnimation == null || (playerIndices.length > 2 && state.move?.playerIndex === null && process.env.SDS_NO_NOBODY_REJOIN !== "1"));
       // A labelled entry takes in only the hits that read as it does (19 Nov 2026): an entry gathers every hit landed
       // while its attacker stays in one state, whatever landed them, and a label names one thing -- three bombs and the
       // down aerial he threw them out of read "Bomb x4: 23%" (the second set's walk 147 f4997-f5010; the review of the
@@ -289,11 +299,11 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
       // 2026: every joined hit is read again, below; joinReadOf)*.
       // And an entry a thrown body named, likewise (entryNamedByBody, 22 Nov 2026; the marker kept on the computer's state,
       // off the entry, so the report is unchanged in shape).
-      const joins = !!attributed && !opens && (!!state.move?.moveLabel || state.moveByBody === state.move) && state.move?.playerIndex === attributed.index;
+      const joins = releaseMove == null && !!attributed && !opens && (!!state.move?.moveLabel || state.moveByBody === state.move) && state.move?.playerIndex === attributed.index;
       // And every other hit that would join, read again, opening an entry where its reading names another move, unless
       // that reading is only the attacker's field standing (joinReadOf, 22 Nov 2026; SDS_NO_JOIN_REREAD=1).
-      const rejoin = !!attributed && !opens && !joins && state.move?.playerIndex === attributed.index ? joinReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex, state.move) : null;
-      const read = opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : rejoin;
+      const rejoin = releaseMove == null && !!attributed && !opens && !joins && state.move?.playerIndex === attributed.index ? joinReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex, state.move) : null;
+      const read = releaseMove != null ? { moveId: releaseMove } : opens || joins ? entryReadOf(frames, currentFrameNumber, victimIndex, attributed.index, playerIndices, characterByIndex) : rejoin;
       if (opens || rejoin || (joins && (read.moveId !== state.move.moveId || !sameMoveLabel(read.moveLabel, state.move.moveLabel)))) {
         state.move = {
           playerIndex: attributed.index,
