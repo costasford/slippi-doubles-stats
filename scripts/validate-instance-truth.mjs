@@ -213,7 +213,7 @@ const flinchlessDiag = [];
 
 // An unrecorded broken hit's carrier, live on its frame: the record's one carrier (attackerByInstance), where every item
 // on the frame carrying the victim's instance is that carrier's, or where the carrier's own post or Nana's carries it. Over
-// ca1ddd8's unrecorded hits (the sidecars' 677, the native sets' 249 and 89) 1,014 were carried by a Fox's laser, type
+// c1c8796's unrecorded hits (the sidecars' 677, the native sets' 249 and 89) 1,014 were carried by a Fox's laser, type
 // 54, or his Blaster, 74, and one by the Fox's own post, 20261014T170010 f8457 (.cache/debug/every-hit/carrier.mjs).
 function liveCarrier(frames, k, v, idxs) {
   const f = frames[k];

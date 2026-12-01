@@ -8,7 +8,7 @@
 // recorded, or with one fall step on), whether its velocity turned across the hit, and whether the record names its
 // owner.
 //
-// Measured over replays 1700-3000 (16 Oct 2026, at 4f8b20d, on the final copy's items): of 302 such turnips the
+// Measured over replays 1700-3000 (16 Oct 2026, at 11fec76, on the final copy's items): of 302 such turnips the
 // formula fits one -- 20260714T205036 f1755, the record's, a dropped turnip (state 3) whose velocity turned, -0.459
 // to +1.453, for 3.13 -- and none that is not the record's. (Run on 15 Oct on the doubled lists, before the items
 // were cut to the final copy, the same one fitted of 403.)

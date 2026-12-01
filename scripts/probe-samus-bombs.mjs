@@ -16,7 +16,7 @@
 // touched can be hit again by its explosion; an item's hitbox is staled as it is made (it_80272460), after
 // the touch has pushed the bomb into its owner's queue.
 //
-// Measured over replays 1700-3000 (15 Oct 2026, at 635a3f4):
+// Measured over replays 1700-3000 (15 Oct 2026, at 219f710):
 //   a bomb's touch exploding it (1->3): 4 at the drop's factor 100 times, exactly 2 at it 11, neither 1;
 //   an explosion hitting a victim the same bomb hit the frame before: 4 at the hit frame's factor 120
 //     times -- the touch's push taken -- and 12 neither: one two sources (20260715T160319 f2267, 3.04 and a

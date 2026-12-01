@@ -10,7 +10,7 @@
 // cache's item list hold exactly the item updates of every copy in stream order (so that keeping the last
 // copy's means keeping the list's tail), and did the copies disagree on which items there were.
 //
-// Measured over replays 1700-3000 (15 Oct 2026, at 157649b), 1,300 replays read: 2,783,256 frames recorded more
+// Measured over replays 1700-3000 (15 Oct 2026, at ff26a75), 1,300 replays read: 2,783,256 frames recorded more
 // than once. On 794,783 of them more than one copy carried items, and on every one of those the cached list
 // names an item more than once; of them, an earlier copy holds an item the last copy does not on 61 (the
 // final timeline lost it), and the last copy holds one an earlier copy does not on 1,292. On 2,527 only one

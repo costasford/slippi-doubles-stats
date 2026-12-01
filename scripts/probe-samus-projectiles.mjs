@@ -12,7 +12,7 @@
 // 40 units of the victim; and asks whether the damage is the state's figure at the owner's stale factor
 // when the projectile appeared (or as the table stands now), halved on a held victim.
 //
-// Measured over replays 1700-3000, the scoreable ones (12 Oct 2026, at daef8a0): the state's damage at the
+// Measured over replays 1700-3000, the scoreable ones (12 Oct 2026, at 5ee3aa3): the state's damage at the
 // owner's stale factor on 114 of 120 charge shots (states 1-8), 44 of 45 homing missiles (0->2) and 366 of
 // 378 super ones (1->3). Of the 19 that do not fit, six are a super missile at 18.00, 12 x 1.5 -- reflected
 // (f591 among them, its reflector read off the disc by scripts/read-reflection-data.mjs); the rest read, off

@@ -1,5 +1,5 @@
 {
-  "source": "scripts/probe-swing-rehits.mjs over replays 601-1000 (--from 600 --limit 1000), replays 1001-1400 (--from 1000 --limit 1400) of D:/Slippi/doubles (past replay 600, outside the slices scored when the table was first built; every older replay scored since, against lastHitBy and its sidecar record); built by scripts/build-spent-span.mjs at 588df83 with uncommitted changes, 2026-11-20",
+  "source": "scripts/probe-swing-rehits.mjs over replays 601-1000 (--from 600 --limit 1000), replays 1001-1400 (--from 1000 --limit 1400) of D:/Slippi/doubles (past replay 600, outside the slices scored when the table was first built; every older replay scored since, against lastHitBy and its sidecar record); built by scripts/build-spent-span.mjs at ff149cb with uncommitted changes, 2026-11-20",
   "rule": "action states listed with 2+ hit windows running back to back as one span, with at least 20 clean hits and none that hit the same player twice in one swing",
   "characters": {
     "Mario": [

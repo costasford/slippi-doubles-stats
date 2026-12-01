@@ -11,12 +11,12 @@
 //
 //   holder      the victim was held or thrown the frame before, and somebody other than
 //               the named attacker held them and was launched on this one: the holder
-//               transfer (modelled since 553a13d, so anything here is its residue).
+//               transfer (modelled since 9c9df29, so anything here is its residue).
 //   commandGrab the victim was in a command grab's capture, on either frame: Donkey Kong's
 //               carry, the Falcon and Ganondorf dive, Yoshi's egg, Bowser's klaw, Kirby's
 //               inhale, Mewtwo's confusion (ftCommon/forward.h, 271-292 and 301-304).
 //   tick1       exactly 1.00 damage and no freeze: one signature, whatever it turns out
-//               to be -- 53 hits of it at 553a13d.
+//               to be -- 53 hits of it at 9c9df29.
 //   throw       the named attacker was mid-throw, or the victim was in their throw:
 //               a release, or a thrown body hitting a bystander.
 //   item        an item the named attacker owns is within ITEM_NEAR of the victim, and

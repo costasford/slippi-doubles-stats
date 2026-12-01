@@ -4,15 +4,18 @@
 > checked before publication — built"). The `.cache/` paths cited throughout -- scratch scripts, arms, logs, answers --
 > are the author's local working evidence, kept beside the repository and not published (`.cache/` is gitignored), and
 > so is the replay collection the figures were measured over (`D:/Slippi/...`). Each claim says what it was measured
-> over; the harnesses in `scripts/` measure it again on a collection of one's own.
+> over; the harnesses in `scripts/` measure it again on a collection of one's own. Commit hashes cited here are the
+> rewritten history's (below); an older one, cited in an older version of a file or in a `.cache/` folder's name, is
+> looked up in `docs/commit-map.txt`.
 
 > **Before the first push (30 Nov 2026; 7a, "The repository checked before publication — built").** Left to do, in
-> order: the author's email rewritten to GitHub's noreply address across the history, every commit's hash with it, and
-> the hashes the tree's files cite mapped to the new ones (the owner asked first, with the map); the repository created
+> order: ~~the author's email rewritten to GitHub's noreply address across the history, every commit's hash with it, and
+> the hashes the tree's files cite mapped to the new ones (the owner asked first, with the map)~~ *(done 1 Dec 2026, at
+> the owner's "Go ahead": the same section, its last bullet)*; the repository created
 > as `costasford/slippi-doubles-stats`, which the page's footer and `web/README.md` assume; `main` alone pushed; and in
 > the repository's Settings, Pages' source set to GitHub Actions.
 
-> **Open, and whose (21 Nov 2026, at aaf8679; the record pass, the merge session's order of 21 Nov 2026, item 5).** No
+> **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).** No
 > scored hit of any kind in any set is answered wrong or left open ("Where it stands", its 21 Nov 2026 summary). What is
 > open with a decision pending, a count, or a residue not understood is this, each item's section named; each 7a
 > section's own "Not built" and "Not read" bullets hold the readings never met besides.
@@ -123,7 +126,7 @@
 > 0-damage hitbox's landing pushes — built"), and no build since timed -- climber-made's cost read in code at the merge
 > session's word, the label build saying so of the page's and making-time of the resolver's, the rest saying nothing; to
 > be timed next at the merge session's order of 21 Nov 2026, item 6. *(Timed since, 22 Nov 2026: "The page timed: the
-> label build and everything since, 1cad5e2 against 55a6689 — measured")* The KO move's total since 9 Nov: 65,388 right
+> label build and everything since, df4029b against 48dd6fd — measured")* The KO move's total since 9 Nov: 65,388 right
 > and 1 wrong of the 65,389 scored on 8 Nov, that one right on 9 Nov, and no KO graded against the record since, so
 > 65,389 right is inferred and not counted *(Counted since, 22 Nov 2026: 65,389 right, and the two that name a move
 > where the record's is 1 thrown bodies named by their throw, right by the owner's word; 7a, "Five reads of the open
@@ -349,7 +352,7 @@
 > and 366 of 798,508 combo entries wrong — the seven targets right, and three of the (c) eight's boomerang landings, the
 > same misreading off a trade *(not on a trade: the Link unhurt and unfrozen in his side special, an item's landing not
 > freezing its owner — 7a, "The projectile pick's dead items and its ranking — built", its "Read since"; the merge's
-> review of 44b29f4, 11 Nov 2026)*; none broken, every KO the same.*
+> review of 0efc696, 11 Nov 2026)*; none broken, every KO the same.*
 >
 > *And a phantom's half read off the climber who tipped since (11 Nov 2026; 7a, "A phantom's half read off the climber
 > who tipped — built"): for an Ice Climbers player the stale table's phantom branch reads its tipper off the climber the
@@ -390,14 +393,14 @@
 >
 > *And the stale probe since (11 Nov 2026; 7a, "The stale probe reads the specials whose damage is written as they run —
 > built"): a special whose damage is written as it runs is asked at every figure, 137 → 86 no-factor hits; and its
-> residue classified (7a, "The stale table's own residue, classified — read, not built"): of the 423 misses at 6498afa,
+> residue classified (7a, "The stale table's own residue, classified — read, not built"): of the 423 misses at a40dab2,
 > 291 are the table's in 21 families (169 a grounded phantom's half the broken-hit gate drops, the game's own
 > `lastHitBy` 6) and 132 the probe's own reading; nothing built.*
 >
 > *And the grounded phantom half since (11 Nov 2026; 7a, "The grounded phantom half pushed — built"): the broken-hit
 > gate reads a grounded victim's half off the frame before's `lastHitBy` (`SDS_NO_GROUNDED_HALF=1`). 704 bookings moved,
 > 694 wrong to right and none right to wrong; 168 probe misses mended and none made; every arm's answers right either
-> way *(every scored answer, the merge session's review of e58934f)*; the entries and the KOs the same.*
+> way *(every scored answer, the merge session's review of e05292c)*; the entries and the KOs the same.*
 >
 > *And Luigi's Cyclone since (11 Nov 2026; 7a, "Luigi's Cyclone carried, read per window — built"): a carried state's
 > every window read by the state that ran its first frame (`windowRunOf`), the Cyclone's pair in
@@ -456,8 +459,8 @@
 > single factor gives, its victim frozen as two hits, graded against both, the credited share at the table's factor
 > (`SDS_NO_PROBE_TWO_HIT=1`); over every native game 21 no-factor hits now fit, 19 of P3's 29, and no miss moved.*
 >
-> *And the stale table's residue refreshed since (12 Nov 2026; 7a, "The stale table's residue, refreshed on fc3f94c —
-> read"): of 6498afa's 423 rows 90 stand and 333 are mended, by eight builds; nothing newly visible. The largest
+> *And the stale table's residue refreshed since (12 Nov 2026; 7a, "The stale table's residue, refreshed on eb9c85d —
+> read"): of a40dab2's 423 rows 90 stand and 333 are mended, by eight builds; nothing newly visible. The largest
 > families now: I2 12, P3 10, F3 8, I5 7, I1 6, R1 6.*
 >
 > *And the projectile pick since (12 Nov 2026; 7a, "The pick reads an item's own hitbox — built"): an item whose own
@@ -476,7 +479,7 @@
 > walk 4853 f12018 -- F3's one answer cost -- open to right with F3 on.*
 >
 > *And every build since b2a checked together since (12 Nov 2026; 7a, "Every build since b2a, checked together: arm fr1m
-> — measured"): the merge session's arm fr1m on 4479b29, every ALL row b2a's, every kind at 100.00%; 314 answers
+> — measured"): the merge session's arm fr1m on 7f487d2, every ALL row b2a's, every kind at 100.00%; 314 answers
 > changed, every one right to right with the same player, every one in a game the four attribution builds' nets had
 > moved.*
 >
@@ -500,13 +503,13 @@
 > refuses a push where the attacker's record wrote nothing and no fighter hurt beside him has room in her damage for his
 > hit ~~-- a clank, which pushes nothing~~ *-- no landing on anybody hurt, which pushes nothing: a clank, a shield hit,
 > a reflect, a hit on an intangible or invincible capsule or on an item's hurtbox (the merge session's review of
-> f4427f0, R1)* (`SDS_NO_SECOND_HIT_NO_ROOM=1`); F1's 5 rows mended, 29 tables one push lighter, every moved answer
+> 6973fd4, R1)* (`SDS_NO_SECOND_HIT_NO_ROOM=1`); F1's 5 rows mended, 29 tables one push lighter, every moved answer
 > right.*
 >
 > *And a release credited to nobody since (13 Nov 2026; 7a, "A release on a grounded victim, lastHitBy 6, is pushed —
 > built"): a throw's release on a victim who ends the frame grounded, whose lastHitBy the game writes 6
 > (`ftCommon_800804FC`) *-- or on any victim where another fighter's catch connects on the release frame, the catch
-> writing 6 too (`ftColl_80078754`), the victim airborne: 5 of the 11 tables (the merge session's review of fb25416,
+> writing 6 too (`ftColl_80078754`), the victim airborne: 5 of the 11 tables (the merge session's review of 05be832,
 > R1)* -- read as the thrower's where his call shows (`SDS_NO_RELEASE_SIX=1`); G2's 5 rows mended, 11 tables one push
 > heavier, every moved answer right.*
 >
@@ -515,7 +518,7 @@
 > fast path by its call or its launch's credit (`SDS_NO_ZERO_DAMAGE_LANDING=1`), and an attacker sung to sleep as his
 > own hit lands pushed at his swing (`SDS_NO_STALE_SUNG_ATTACKER=1`); V1's 4 rows mended, 89 tables moved and 7 bookings
 > wrong to right, every moved answer right -- ~~10~~ *11* of them Kirby's down throw's 1 on the fighter he held *(the 10
-> by the native record and older walk 4825 f7683 by its sidecar: the merge session's review of 43d6901, R3)*; and the 92
+> by the native record and older walk 4825 f7683 by its sidecar: the merge session's review of 32540ff, R3)*; and the 92
 > Peach and Samus games the trace could not see re-scored since, no answer, entry or KO moving.*
 >
 > *And a second landing of one attacker since (13 Nov 2026; 7a, "A second landing of one attacker on one victim, under
@@ -536,8 +539,8 @@
 > `ftColl_800763C0` and `plStale` have it. Over every four-player game the same 12 fires and the same calls; no table
 > moved.*
 >
-> *And the stale table's residue refreshed since (13 Nov 2026; 7a, "The stale table's residue, refreshed on e1dde7e —
-> read"): of be6dc64's 90 rows 21 stand, 63 mended by eleven builds and P3's six read by design; nothing newly visible,
+> *And the stale table's residue refreshed since (13 Nov 2026; 7a, "The stale table's residue, refreshed on fcc331f —
+> read"): of d24e1f8's 90 rows 21 stand, 63 mended by eleven builds and P3's six read by design; nothing newly visible,
 > no row changed direction. The largest families now: I4 3, S2 3, and I3, I6, P4, P5 and W1 2 each.* *(Since, 13 Nov
 > 2026: S2's 2194 f1611 and 2214 f6190, I4's three and the pairs' ten mended, G1's row moved to the probe's by-design
 > line, and S2's 2381 f371 read and not built; left, by each build's own net and not a refreshed census, 2381 f371, C1,
@@ -549,7 +552,7 @@
 > *(2381 f371 built since, 21 Nov 2026: 7a, "A Fox's laser beside another's hit, read by the sum — built".)*
 >
 > *And every build since fr1m checked together since (13 Nov 2026; 7a, "Every build since fr1m, checked together: arm
-> e1d — measured"): arm e1d on e1dde7e, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
+> e1d — measured"): arm e1d on fcc331f, every ALL row fr1m's, every kind at 100.00%; 420 answers changed, every one
 > right to right with the same player, every one a build's own -- 416 in the builds' traced moved games and 4 V1's
 > Kirby re-score, confirmed by its switch alone.*
 >
@@ -651,7 +654,7 @@
 > *And a renewal across states since (14 Nov 2026; 7a, "A renewal across states at an animation's end — built"): a
 > change between two states of one move renews the stale instance where the first's animation ran out into Wait or Fall
 > (or a Peach's Float, 341, the move-1 state her FloatAttackAir ends into; and a Donkey Kong's 383, whose Anim enters
-> 384 itself through the `x21EC` pair, 384 at counter 0, 178 of the 373 firings: the merge session's review of fe0523f)
+> 384 itself through the `x21EC` pair, 384 at counter 0, 178 of the 373 firings: the merge session's review of 091d0ed)
 > and its move was entered again on that frame -- every listed state's Anim cited, every length checked against every
 > run -- as the game's `ft_800890D0` renews it twice (`SDS_NO_CROSS_ANIM_END=1`); 28 tables moved, 62 answers right to
 > right onto exact damage, 69 later hits fitting only the renewal and none the table as it was.*
@@ -869,8 +872,8 @@
 > with their counts, what is not read, what is measured and not understood, and what is not measured. Reviewed with
 > skeptics (wf_5f47b964-009), its figures traced to their files.*
 >
-> *And the page timed since (22 Nov 2026; 7a, "The page timed: the label build and everything since, 1cad5e2 against
-> 55a6689 — measured"): each commit's page built from its own tree and its worker run in node as the page runs it, ABBA
+> *And the page timed since (22 Nov 2026; 7a, "The page timed: the label build and everything since, df4029b against
+> 48dd6fd — measured"): each commit's page built from its own tree and its worker run in node as the page runs it, ABBA
 > order, a warm-up round discarded, the load 0-7%: on ten ordinary second-set games no cost the runs resolve; on ten
 > label-heavy ones the wall clock 1-4% longer and the CPU over every thread 6-17% more, not compilation; the growth
 > named by profile -- the label readers in src/doublesKnockouts.mjs (about 8 ms a game) and the stale table's builds
@@ -898,7 +901,7 @@
 > so that every punish entry naming no move carries a label, 4,759 of 4,759; the mash-out "DKCMO" with a tooltip; the
 > mid-pummel release left the pummel's. Labels only: no move id changed, no entry split, wrong against the record 182
 > before and after. And CLAUDE.md's "Measuring" figures corrected at the owner's word to the coverage session's draft
-> (9c40344).*
+> (94cbc4c).*
 
 > **Superseded (21 Nov 2026, the record pass).** From here to "Where it stands" the figures are October's -- labelled
 > 197,307 / 81, the three populations' 207,946 / 82 -- stepped forward "at HEAD" to 197,522 / 2 and left there; each
@@ -1017,8 +1020,8 @@ fourth took one away again, and the fifth five more, with nothing traded.
 ## Where it stands
 
 > **Measured again, 27 Nov 2026**, the first full run of `scripts/every-set.mjs` (CLAUDE.md, "Measuring"): arm
-> `base-bd0bf4a` on a frozen copy of bd0bf4a (`.cache/debug/every-set-bd0bf4a/tree`, `run.log`), compared with `climb`,
-> the run of 24-25 Nov on dab9b4a's code laid out as an arm (`.cache/arms/climb/TREE.txt`): 0 answers changed of 208,513
+> `base-435d9c4` on a frozen copy of 435d9c4 (`.cache/debug/every-set-bd0bf4a/tree`, `run.log`), compared with `climb`,
+> the run of 24-25 Nov on a43a9cb's code laid out as an arm (`.cache/arms/climb/TREE.txt`): 0 answers changed of 208,513
 > on the main collection, 53,157 on the second set, 668,310 against the regenerated records, 652,708 on the older replays
 > and 19,639 off their gate, and both stale probes the same line for line (`.cache/arms/base-bd0bf4a/compare-climb.txt`).
 > Every figure below stands, 0 wrong and 0 open. The same day the stats checks were re-run the way the page runs them and
@@ -1027,8 +1030,8 @@ fourth took one away again, and the fifth five more, with nothing traded.
 > knockdown counted in its punish — built").
 
 > **Measured again, 24 Nov 2026** (the owner's "fresh measurement is fine"): every set re-run on a frozen copy of main at
-> b24fdaa (`.cache/debug/fresh/`: `net.sh`, `net.log`, `tree/`), the resolver blinded as the harnesses blind it, every
-> answer kept and diffed against the last full run before it (`.cache/debug/half/ans/half-on-*`, e975a78's code, the same
+> 2535b19 (`.cache/debug/fresh/`: `net.sh`, `net.log`, `tree/`), the resolver blinded as the harnesses blind it, every
+> answer kept and diffed against the last full run before it (`.cache/debug/half/ans/half-on-*`, 028f5a5's code, the same
 > `src`): 0 answers changed of 208,513 on the main collection, 53,157 on the second set, 668,310 against the regenerated
 > records, 652,708 on the older replays and 19,639 off their gate (`.cache/debug/fresh/diff-*.txt`); the stale probe
 > identical on both native-record sets. Every figure 0 wrong and 0 open: the main collection labelled 197,525, broken 7,171,
@@ -1039,10 +1042,10 @@ fourth took one away again, and the fifth five more, with nothing traded.
 > **Where it stands, 21 Nov 2026** (the record pass; the dated trail is the head notes at the top, from "At the cap" on,
 > newest last). The last full run of every set is the charge-windows net's arms with the build in
 > (`.cache/cw-on-main.txt`, `cw-on-new.txt`, `cw-on-rec.txt`, `cw-on-old/precision-*.txt`; run by
-> `.cache/debug/cyc/net.sh` on its `tree/`, the worktree at 35a0792 with charge-windows, main's code as 56a0c3d), the
+> `.cache/debug/cyc/net.sh` on its `tree/`, the worktree at 151f8b9 with charge-windows, main's code as 50bef18), the
 > resolver blinded to the record as the harnesses blind it. Main has moved twice since, on frameReads (proved over 40
 > games of each instance-harness set and 80 older games, no answer changed; 7a, "One function attaches what the cache
-> attaches — built") and on a record-only commit; no full run has been made of aaf8679 itself. Every figure is 0 wrong
+> attaches — built") and on a record-only commit; no full run has been made of 1c840b3 itself. Every figure is 0 wrong
 > and 0 open:
 > - **the main collection's 1,203 recorded games**: broken 7,171, labelled 197,525, flinchless 3,485 (`cw-on-main.txt`);
 > - **the second set's 297**: broken 1,802, labelled 50,374, flinchless 749 (`cw-on-new.txt`);
@@ -1057,7 +1060,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 >   sidecar's first difference 2,453 of 2,453 (2,443 labelled and 10 flinchless); and 134 hits there with no truth, 114
 >   broken and 20 flinchless.
 >
-> Every one of these equals arm e1d's, line for line (13 Nov 2026, e1dde7e: `.cache/full-e1d.txt`, `full-new-e1d.txt`,
+> Every one of these equals arm e1d's, line for line (13 Nov 2026, fcc331f: `.cache/full-e1d.txt`, `full-new-e1d.txt`,
 > `oracle-e1d-score.txt`, `precision-*-e1d.txt`), and the scored kinds' figures are the cap's of 7 Nov (arm f3, the head
 > note "At the cap"; the sidecars' broken hits f3kbt's) with the self kind's 282 of 8 Nov (arm bob1): no scored answer
 > has turned wrong or open since, the builds of 9-21 Nov moving answers right to right where they moved them at all
@@ -1083,7 +1086,7 @@ fourth took one away again, and the fifth five more, with nothing traded.
 > last-frame, charge-clock, phantom-item-half, fox-laser-sum and frameReads checked the games they moved, none
 > different, the Sheik's chain build ran no such check, and the rest recorded none. What is open is listed at the top
 > ("Open, and whose").
-> *(Since, 22 Nov 2026, measured on main 8fed13c over every game with a record: every KO graded against the record,
+> *(Since, 22 Nov 2026, measured on main 85bdb3a over every game with a record: every KO graded against the record,
 > 65,389 of 65,389 right, the 134 naming no move every one labelled; the entries netted, 182 wrong by the record of
 > ~~797,547~~ 798,543 -- 177 a thrown body, right by the owner's word, 2 the known-bad frames, 1642 f497, and the two
 > Nana rows, which are no thrown body and are put to the owner; the 951 a mis-copy. And a thrown body's entry no longer
@@ -1101,11 +1104,11 @@ fourth took one away again, and the fifth five more, with nothing traded.
 
 *At HEAD (30 Oct 2026, `.cache/full-rchd` and `.cache/full-new-rchd`) no hit of either scored set is wrong or left open: the
 last three answered by 2e, "The last three past the reach".* *The second set's row is its 297 games since 45 were added
-on 30 Oct 2026 (below), measured at 2eafd36 (`.cache/full-new-head30`); its 252 games stood at broken 1,389 / 0, labelled
-42,216 / 0 and flinchless 694 / 0, none open (`.cache/full-new-rchd`). The new games' one open hit at 2eafd36,
+on 30 Oct 2026 (below), measured at 00fbf2e (`.cache/full-new-head30`); its 252 games stood at broken 1,389 / 0, labelled
+42,216 / 0 and flinchless 694 / 0, none open (`.cache/full-new-rchd`). The new games' one open hit at 00fbf2e,
 20261029T224333 f6289, is answered since (30 Oct 2026; 2e, "The older replays' open hits, read"), the row measured
 at b1 (`.cache/full-new-b1`): flinchless 747 / 0, 1 open → 748 / 0, none open. The replays 1-600 row is at b1 as well
-(`.cache/precision-0-600-b1.txt`); it was 92,294 / 0, 16 open at 2eafd36.*
+(`.cache/precision-0-600-b1.txt`); it was 92,294 / 0, 16 open at 00fbf2e.*
 *The replays 1-600 row is at b2d since (31 Oct 2026; 2e, "The older replays' open hits, read — the other thirty-three
 shipped"; `.cache/precision-0-600-b2d.txt`): it was 92,298 / 0, 12 open at b1. The other rows stand at b2d as they stood
 (`.cache/full-b2d`, `.cache/full-new-b2d`).*
@@ -1118,7 +1121,7 @@ the older replays' harness took no flinchless hit, no landing on a thrown fighte
 1700-1742 and 2940-2999. The older replays' labelled figure is the four ranges' gate, the 103's five errors and one open
 hit among it, the first labelled residue of the older replays since b3; their 13 broken hits left open are every one the
 same Donkey Kong shape, his 10.00 taken unfrozen as he is launched out of his carry and his cargo let go (section 3, that
-section). The other rows stand as they stood, src as b3d's when b3h ran (cd4dcb1).*
+section). The other rows stand as they stood, src as b3d's when b3h ran (d0e7f58).*
 *Those 13 Donkey Kong broken hits are read since (31 Oct-1 Nov 2026; 2d, "A Donkey Kong's 10 as his cargo mashes free,
 dealt by nobody"): Kong Karry's breakout, the 10 the carried fighter's mash puts on him, for which the game names nobody
 in any field — answered at b4 as damage nobody dealt.*
@@ -1234,13 +1237,13 @@ The second set is 252 doubles games added on 24 Oct 2026 (with 32 singles, which
 Slippi 3.19.1 and so carrying the record, kept in `D:/Slippi/2026-10` apart from `D:/Slippi/doubles` — the user's
 choice — so that the main collection's walk order, and every range above and below, stays as it was. Thirty-three of them
 have a Young Link in them, against nineteen in the whole of the main collection. Measured before anything was built on it,
-with the rules at b3c8ed0 (`.cache/full-new-ftfsd`): labelled **42,171 / 5, 40 open**, broken 1,383 / 6, flinchless
+with the rules at c9cb065 (`.cache/full-new-ftfsd`): labelled **42,171 / 5, 40 open**, broken 1,383 / 6, flinchless
 694 / 0 — the figure the rules give replays they were never worked on: five errors where the main collection, with
 nearly five times the hits, has two. Of its 40 open labelled hits, 32 were a Young Link's (the census:
 `.cache/ledger-full-new-ftfsd.txt`). Its row above is at HEAD, and its residue there **0**
-(`.cache/ledger-full-new-ndvd.txt`), f7278 P3 below answered (2d, "A needle its victim's launch rules out"); at 3fdafa2
-it was 1 (`.cache/ledger-full-new-kbt.txt`), and at b94a9c7 2 (`.cache/ledger-full-new-rxd.txt`), both
-noFreeze; at 0c5f66f it was 11 (`.cache/ledger-full-new-ptxd.txt`): item 4, twoHits 2, noFreeze 2, dataGap 2, throw 1,
+(`.cache/ledger-full-new-ndvd.txt`), f7278 P3 below answered (2d, "A needle its victim's launch rules out"); at c2f5429
+it was 1 (`.cache/ledger-full-new-kbt.txt`), and at f35318d 2 (`.cache/ledger-full-new-rxd.txt`), both
+noFreeze; at 3f587f5 it was 11 (`.cache/ledger-full-new-ptxd.txt`): item 4, twoHits 2, noFreeze 2, dataGap 2, throw 1,
 the readings of the residue investigation of 28 Oct 2026 (2d and 2e) taking all but those two. One of them,
 20261007T185815 f5800, is a hit the record itself names wrongly, as f6193's (section 1, "Closed by a ground-truth
 exception, not a rule"), ~~and not entered as one~~ *entered as one since, at the repository owner's word (29 Oct 2026;
@@ -1258,7 +1261,7 @@ removed (29 Oct 2026; 2d, "A needle its victim's launch rules out").*
 
 Forty-five more doubles games were added to `D:/Slippi/2026-10` on 30 Oct 2026, every one recorded by Slippi 3.19.1 and
 carrying the record: 297 in all. Their names sort after the first 284 replays', so they are walk indices 284-328 and
-every index before them stands (`.cache/replay-index-2026-10.json`). Measured at 2eafd36, before anything was built on
+every index before them stands (`.cache/replay-index-2026-10.json`). Measured at 00fbf2e, before anything was built on
 them (`.cache/full-new-head30` against `.cache/full-new-rchd`): labelled 42,216 / 0 → **50,374 / 0**, broken 1,389 / 0 →
 **1,802 / 0**, flinchless 694 / 0 → **747 / 0, 1 open** — no hit of theirs wrong, and one left open, 20261029T224333
 f6289, a flinchless 1.00. *Answered since (30 Oct 2026; 2e, "The older replays' open hits, read"): the item tip's
@@ -1269,7 +1272,7 @@ The replays 1-600 row carries no attack-instance record, so its labelled hits ar
 against `lastHitBy` (`scripts/validate-precision.mjs --from 0 --limit 600`). Re-run with
 section 2e's smash charge (`.cache/precision-0-600-charge.txt`): broken unchanged at
 2,597 with none left open, labelled **92,171 / 39** with 114 left open — against
-92,169 / 39 and 116 at e3bbc13, just before it, and 92,091 / 34 at fbd88b1, before section
+92,169 / 39 and 116 at ca126a6, just before it, and 92,091 / 34 at 3cb82df, before section
 2c. Re-run again with 2e's holder transfer (`.cache/precision-0-600-transfer.txt`):
 labelled **92,192 / 35** with 97 left open, broken unchanged. Hit by hit, four errors fixed
 and none new, all four the transfer (the same arm with `SDS_NO_HOLD_TRANSFER=1`,
@@ -1330,7 +1333,7 @@ reach table: 92,254 / 13, 43 open (`.cache/precision-0-600-x4.txt`). The four af
 projectile on a thrown fighter as the throw let go: 92,255 / 13, 42 open (`.cache/precision-0-600-x5.txt`). The throw
 shot on the frame it is fired one more: 92,256 / 13, 41 open (`.cache/precision-0-600-pfd.txt`). The readings of the residue investigation of 28 Oct 2026 (2d and 2e) fixed both errors
 left there and answered five open hits, the defaults verified in the arm rxd: **92,294 / 0, 16 open**
-(`.cache/precision-0-600-rxd.txt`), broken unchanged at 2,597 with none left open. So it stood at 2eafd36
+(`.cache/precision-0-600-rxd.txt`), broken unchanged at 2,597 with none left open. So it stood at 00fbf2e
 (`.cache/precision-0-600-rchd.txt`). The first sixteen readings of the older replays' open hits (2e, "The older
 replays' open hits, read") answered four there, 20221203T004028 f5863, 20221203T011220 f10595 and f10600, and
 20221217T230039 f7639, and moved two broken hits to the held split, the same player: **92,298 / 0, 12 open**
@@ -1368,7 +1371,7 @@ figures measure is whether the rules can stand alone, which is the only thing
 that matters for the 4,159 replays too old to carry a record at all.
 *Since (1 Nov 2026; "The path to 100%", (a), its note): the instance rule does not answer first — the glass's check and
 the raw `lastHitBy` stand ahead of it, and between them a fighter's own move, a held fighter's own bomb and a Kong
-Karry breakout (`src/resolveAttacker.mjs` 14078 and 14127 against 14141 at ded737e, the rules reader's R11 in 8h, "The
+Karry breakout (`src/resolveAttacker.mjs` 14078 and 14127 against 14141 at f240145, the rules reader's R11 in 8h, "The
 glass's shape test refuses a tip's half, and 150% — shipped").*
 
 The flip side: on that hit, agreeing with the record is agreeing with something video
@@ -1631,8 +1634,8 @@ magnifying-glass classification, and that is where section 2's glass-radius chan
 *Since (1 Nov 2026; 8h, "The glass's shape test refuses a tip's half, and 150% — shipped"): the glass's check stands
 ahead of the record, and so does the raw `lastHitBy`, which takes every labelled hit ("Where it stands"), with a
 fighter's own move, a held fighter's own bomb and a Kong Karry breakout between them — `src/resolveAttacker.mjs`
-14078 and 14127 against 14141 at ded737e (the rules reader's R11) — so "whatever the game's own record says" is not
-the whole of it: as shipped at ded737e, the glass gave 20250416T202113 f8493, 20250420T223734 f9871 and
+14078 and 14127 against 14141 at f240145 (the rules reader's R11) — so "whatever the game's own record says" is not
+the whole of it: as shipped at f240145, the glass gave 20250416T202113 f8493, 20250420T223734 f9871 and
 20261007T184649 f4847, which the record names P2, P3 and P3, to nobody, each a tip's half by that reading. How often
 the raw `lastHitBy` and the record differ on these replays is not counted here.*
 
@@ -1769,7 +1772,7 @@ tool data model rather than with the resolver. Until then these are the shape of
 the remaining labelled error, and they are correctly counted as errors against a
 record that has the same limitation.
 
-> **Superseded** — by 0eaddcc, and checked against the decomp for this correction.
+> **Superseded** — by 1bbd644, and checked against the decomp for this correction.
 > "Neither is wrong about anything physical" and "nothing to discriminate" are both wrong:
 > Melee does decide between the two. `ftColl_8007A06C` (`src/melee/ft/ftcoll.c`, read
 > through `gh api`) computes the knockback of every hit logged against the victim that
@@ -1777,7 +1780,7 @@ record that has the same limitation.
 > the earlier entry — and the knockback, angle, direction, damage and `source` it writes
 > out are all that one entry's. The percent moves by the sum; the launch is one hit's.
 >
-> Measured against the 87 errors in 0eaddcc, the truth's predicted knockback is the larger
+> Measured against the 87 errors in 1bbd644, the truth's predicted knockback is the larger
 > on `sharedVictim` frames 6 times against 0. On `guessBusy` it runs backwards, 7 against
 > 13, which is what the code predicts: there the other hitbox landed on somebody else, so
 > the game never compared the two. That is an error-list measurement, so it shows the
@@ -1832,7 +1835,7 @@ candidate is frozen.
 > countdown only where that freeze is the countdown's next figure — 165 of 167 strict countdown landings by a
 > fighter's hitbox that froze their victim afresh, over every replay with a record, the lander's freeze equal to
 > hitlag(trunc d) (a tip leaves it alone); 21 of 21 falls of 2 or more to exactly that figure over the native-record
-> games at walks 1743-2939. The 361 reproduces at 5023a4d, 344 with the attacker
+> games at walks 1743-2939. The 361 reproduces at 77b95ff, 344 with the attacker
 > unhurt and 17 hurt (the cost skeptic, `.cache/debug/inv-5086/verify-cost/countdown-orig-1700-3000.txt`).*
 
 It is also exactly the shape of change this file has recorded failing twice: a
@@ -1962,15 +1965,15 @@ entered"): f5639 proven the record's own error and entered as a ground-truth exc
    it missed is that every one of those signals reads the **attacker's** side of a
    hit. The victim's side was sitting unread in `selfInducedSpeeds`, and Melee's
    knockback formula runs backwards through it. See section 2c: 162 more hits right,
-   six fewer wrong, 154 fewer open over the whole collection (7195c28; the commit that
-   shipped it, 2b17e56, measured 159 and five over the scoreable set of the time).
+   six fewer wrong, 154 fewer open over the whole collection (0d7461e; the commit that
+   shipped it, a1a86fe, measured 159 and five over the scoreable set of the time).
 
 Items 5 and 6 of the list above — character coverage, and the 4,159 replays with no
 ground truth at all — are not reachable by code.
 
 ### What remains: the residue ledger, and the plan built on it
 
-> **What remains, 21 Nov 2026** (the record pass). The ledger below is arm rchd's (2eafd36, 30 Oct 2026) and the plan
+> **What remains, 21 Nov 2026** (the record pass). The ledger below is arm rchd's (00fbf2e, 30 Oct 2026) and the plan
 > stops at its item 120 (29 Oct 2026); both are kept as they were measured, the trail of how the residue was worked
 > down, and neither has been refreshed since. Nothing scored remains: every kind of every set is 0 wrong and 0 open on
 > the last full run ("Where it stands", its 21 Nov 2026 summary). The work since 31 Oct is in 2e and, from 7 Nov, 7a,
@@ -1995,7 +1998,7 @@ to reach zero; every other row is understood at least well enough to name.
 The ledger at HEAD (`.cache/full-rchd`, `.cache/ledger-full-rchd.txt` per hit: empty; the classes
 are defined in the script's header, tested in this order), with the ones before it beside it:
 
-| class | errors | open | flinchless wrong / open | total | at ac62744 | at c14454d | at 23d667f | at 22846d7 | at 42ef36c | at d91b7a9 | at 84d300f | at b3c8ed0 | at 07c0ed7 | at c15b02f | at 38c05a9 | at afdac25 | at c79b3ef | at a391c1f | at 10195d7 | at 319a94f | at ce52239 | at 7c90789 | at c2116b4 | at 87bffce | at c568c92 | at e3e9feb | at 33073a0 | at 8702767 | at 28e6ca4 | at d96af13 | at a163c75 | at 8737348 | at a18d4e4 | at dcedf8d | at 76ecb3b | at 495475e | at a77a206 | at 4efebb1 | at 31cbbf7 | at 7d5985a | at a81af98 | at 960ab18 | at f663d79 | at 9187f53 | at 3859072 | at 34b023e | at 4f8b20d | at 6b69763 | at ad359d5 | at 4df8408 | at 157649b | at 635a3f4 | at daef8a0 | at 640aa9a | at aefda3a | at c9e4654 | at f1ec099 | at 2c23904 | at 3e14d42 | at c3a2ca3 | at d8f269a | at 3a23e1e | at 901df0f | at e8a40f8 | at 8848350 | at c7d724b | at 8caad66 | at a4796f3 | at 0f44aef | at 62cf1ac | at 1d496a7 | at 7793e5a | at 0090789 | at a482bfe | at 553a13d |
+| class | errors | open | flinchless wrong / open | total | at 0e04d3d | at 86d278a | at 9a7e6bd | at 6566c4d | at 165c9c1 | at d7cd0f8 | at 8205b41 | at c9cb065 | at 8396962 | at 49e7091 | at 5456f34 | at 3ca948f | at 9b80d78 | at b474f0b | at cef876d | at d659d41 | at e9a5188 | at 30a51f9 | at d43efc0 | at e375acb | at 65fdd62 | at 8ab31e2 | at 0ace23b | at d646228 | at 27e4db8 | at eae32ba | at b83c22a | at df8e03d | at 0131076 | at d06777e | at e5e95f3 | at 90511f4 | at 84b5754 | at eddd841 | at 14e7f4e | at 533accd | at 70b3a03 | at 8ac3567 | at bb3c709 | at d21ef71 | at 9f33ff2 | at 50b4a86 | at 11fec76 | at a7f60be | at e08d2d7 | at 099b01e | at ff26a75 | at 219f710 | at 5ee3aa3 | at 67b2fee | at f6075e8 | at 7137b4f | at 5c55da5 | at aee9754 | at 1b9c616 | at 63161ee | at d42b629 | at 4d6662e | at ff45cef | at 35efddd | at 5f7247a | at b5f7a80 | at d22fa37 | at a3a8381 | at 59d5ec3 | at deff29e | at b4ed1ad | at 6b98946 | at aa3b5ce | at f9352f4 | at 9c9df29 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | holder — a transfer frame, failing on something besides the transfer | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 12 | 12 | 12 |
 | commandGrab — the victim in a command grab's capture | – | – | – | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 23 | 23 |
@@ -2016,7 +2019,7 @@ move landing farther out than the reach the rules allow it, which only the hitbo
 (~~2d~~ *2e*, "The reach table rebuilt on five times the replays"; *read since by what the game wrote on each frame, no
 reach needed, 2e, "The last three past the reach"*), and one is not understood (f777, 2d). *(Read since, 28 Oct
 2026: a bomb's bounce, 2d.)* The replays too old to carry the record are the larger residue now: 33 labelled errors
-scored against `lastHitBy` at a391c1f — 7 over replays 1-600, 10 over 600-1700, 16 over 3000-5356 — each listed from the
+scored against `lastHitBy` at b474f0b — 7 over replays 1-600, 10 over 600-1700, 16 over 3000-5356 — each listed from the
 answers the precision harness wrote (`.cache/answers-sfld`, `.cache/answers-older-sfld`: every answer whose `lastHitBy`
 disagrees), put into a pseudo-arm by `scripts/older-residue.mjs sfld` (`.cache/older-sfld/instance-errors.json`) and
 classed by the same census (`.cache/ledger-older-sfld.txt`): item 10, twoHits 5, guessIdle 5, throw 4, guessBusy 3,
@@ -2045,7 +2048,7 @@ the older replays such a hit is always broken and never carries a stale name.*
 
 *The older replays' open hits, listed since (30 Oct 2026).* `scripts/older-residue.mjs` writes the labelled hits no rule
 answers beside the errors, as `instance-open-labelled.json`, so the census classes them too; a hit answered as nobody's
-(the glass) is neither, as `validate-precision.mjs` counts it. At 2eafd36 (`.cache/older-rchd`,
+(the glass) is neither, as `validate-precision.mjs` counts it. At 00fbf2e (`.cache/older-rchd`,
 `.cache/ledger-older-open-rchd.txt`) they are the 82 that the precision harness reports as "left unresolved", 16, 30 and 36
 over 0-600, 600-1700 and 3000-5356: item 40, notUnderstood 13, twoHits 11, throw 7, dataGap 7, and one each of holder,
 commandGrab, tick1 and noFreeze. Their truth is `lastHitBy`, which is stale wherever nobody dealt the damage, so the
@@ -2233,12 +2236,12 @@ Peach's forward-throw 2 beside a Shine (20260626T184639 f3906) — and two from 
 Shine and a Peach's 2 under an aerial's other hitbox (20250414T231945 f926, 20260629T215640 f1374). And 2e's knocked-loose
 holder took the guessBusy error, a Fox's jab beside a holder named before (20250416T211607 f2216). And the census reads
 356 as a throw only for Captain Falcon and Ganondorf, whose dive throw it is: two Samus bomb hits move from the throws to
-the items (20260715T154659 f412, 20260715T155526 f1030; at 87bffce they are in the throws' 5). And 2e's throw shot
+the items (20260715T154659 f412, 20260715T155526 f1030; at e375acb they are in the throws' 5). And 2e's throw shot
 beam took one of the throws (two Falco up-throw shots, 20250418T230259 f3134), and 2d's bomb explosion three of the items,
 both of those and another (20260715T160319 f2267). And 2e's dive caught as its diver is launched took the no-freeze
 class's Falcon (20250424T210542 f4749), and 8h's capture halving the command-grab class's last (20260730T162421 f2762).
 
-**The seventeen not understood, read one by one** (10 Oct 2026, at 3e14d42). The census files a hit
+**The seventeen not understood, read one by one** (10 Oct 2026, at 1b9c616). The census files a hit
 here when none of its classes tests for what happened on its frames, so the row says what the
 census can name, not what is known. Each of the seventeen was read on its frames — its damage,
 freeze and launch reproduced from the disc, the decomp (at 800752f, read through `gh api`) and the
@@ -2696,7 +2699,7 @@ or the rules learn them.
    over the older replays (f7856, and f395, the third Fox of 2e's "A Fox's throw shots on a bystander and on a
    release"); the older residue 22 → 20; the scoreable figures unmoved.
 84. **A second scored set, and Link's and Young Link's bombs by state** (24 Oct 2026; Where it stands, 2d). 252 doubles
-   games the rules were never worked on, 42,171 / 5 and 40 open at b3c8ed0; then the bombs read by state, thrown or
+   games the rules were never worked on, 42,171 / 5 and 40 open at c9cb065; then the bombs read by state, thrown or
    dropped: 26 of its open hits answered and a broken hit fixed, **42,197 / 5, 14 open**, and three open hits
    answered over the main collection's older replays.
 85. **A held item's throw speed, read off the disc** (24 Oct 2026; 2d). A Saturn thrown point-blank fixed (f7791), an
@@ -3321,7 +3324,7 @@ where one was cancelled, and the stale table pushes a phantom's half only where 
 *24 Oct 2026, from the second set.* 20261001T215052 f6368: a Sheik's down smash took a Falco for 13.00 and clanked on
 the frame it landed, and the tumbling Fox beside him froze 5 without damage, his record turning to the Sheik, and took
 6.50 — half the 13 — as the freeze ran out. Move timing gave it to another Fox 20 units off. `resolveViaPhantomHit`
-turned it down twice. **Its guard**, there since the rule was first written (f542304) and never measured on its own:
+turned it down twice. **Its guard**, there since the rule was first written (be84fd0) and never measured on its own:
 anybody beside the victim hit, or hit on their shield, as the freeze began, and the rule gives up — for the victim's
 damage-free freeze may be their own attack landing on them. A victim in a damage state the frame before had no attack
 out, so the guard has nothing to keep out there — a thrown body aside, which carries a hitbox of its own
@@ -3441,7 +3444,7 @@ residue and against the pairings the model *does* explain, because a condition c
 both explains nothing. Over 400 replays, 47,334 explained pairings and 107 in the
 residue, about 0.23%:
 
-> **Corrected.** This paragraph, and f2da549's message, opened by saying the table
+> **Corrected.** This paragraph, and 892ece0's message, opened by saying the table
 > "recorded 0.02% of clean pairings as unexplained: shorter than the attacker's freeze,
 > and not the crouch value". The table's 0.02% is its "anything else" row: 12 pairings
 > where the victim froze *longer* than the attacker, and not by the electric factor
@@ -3572,7 +3575,7 @@ the launch channel, and both two-hit rules — take it (`freezeCrouched`, `knock
 falling back to the frame before, over the two states, where a replay has no pre-frames.
 `SDS_NO_CROUCH_AT_HIT=1` restores the old reads, the knockback's through SquatRv included.
 
-**Measured** as `SDS_EXPERIMENTS=crouch-at-hit` (9 Oct 2026, at 901df0f; `.cache/full-cah`,
+**Measured** as `SDS_EXPERIMENTS=crouch-at-hit` (9 Oct 2026, at ff45cef; `.cache/full-cah`,
 `.cache/precision-*-cah.txt`), every answer compared (`.cache/answers-thd` and `-cah`,
 `.cache/answers-older-thf` and `-cah`):
 
@@ -3819,7 +3822,7 @@ victim against 99.41% without), so the cases it would be called on to arbitrate 
 the ones it is worst at.
 
 The number that mattered was elsewhere. The baseline leaves **389 labelled hits open
-against 92 wrong** over the whole collection (388 in the run 2b17e56 shipped on) -- more
+against 92 wrong** over the whole collection (388 in the run a1a86fe shipped on) -- more
 than four times as many gaps as errors. A method that
 only ever speaks where everything else returned nothing cannot turn a right answer
 into a wrong one, so that is where it went: last in the chain, after
@@ -3975,7 +3978,7 @@ throw,far,damage-ceiling    31 right, 2 wrong        355
 throw,far,throw-candidate  152 right, 2 wrong        234
 ```
 
-> **Superseded as the shipped set** (0eaddcc). Once the throw release was readable off the
+> **Superseded as the shipped set** (1bbd644). Once the throw release was readable off the
 > disc the table was re-run over the whole collection, and the default became
 > `far,throwbox-release`: the release offered to this method, and the `throw` guard
 > dropped. That guard silenced the method whenever somebody was throwing the victim, for
@@ -4035,7 +4038,7 @@ this channel is a Jigglypuff in ThrowForward whose 7-damage hitbox predicts a by
 Falco's launch to **0.3%** — better than any other prediction measured here. That 7 is the
 ordinary hitbox her ThrowF animation creates, not the release: the release is a separate
 command at 5 damage (section 8b; both are in `framedata-disc.json`). This paragraph and
-7195c28 called it the release before the two had been told apart.
+0d7461e called it the release before the two had been told apart.
 Excluding throw-state candidates wholesale trades that away and, measured, only
 shuffles which two hits the additive method gets wrong without changing how many.
 
@@ -4052,7 +4055,7 @@ is why the exclusion sits in one and not the other.
 > fixed f5895, which leaves two.
 
 The original three are each a frame with **two victims hurt and two attackers' hitboxes
-connecting** (7195c28) — `sharedVictim`, the shape item 4 of "The path to 100%" traced.
+connecting** (0d7461e) — `sharedVictim`, the shape item 4 of "The path to 100%" traced.
 What the launch adds is that it now says *which* of the two the game credited, most of
 the time; these are where it does not.
 
@@ -4061,7 +4064,7 @@ the time; these are where it does not.
 | `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, which is where "27.55 is two or three hits" came from; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off). **Not ruled out:** the truth is in state 60, a forward smash, and smashes charge — this project's own exact-damage rule allows up to ×1.4 (`SMASH_CHARGE_BOUND`), and 27.55 is 1.31 × 21. **Confirmed since, and fixed:** it was a charged forward smash, and with smash charge modelled (section 2e) the rules answer it right |
 | `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. **Unexplained**. *Open since* (10 Oct 2026): read at float precision ("What the game does to a launch after the formula") the Peach no longer fits, so the rule leaves it — 2e's "Transfer frames" has it as a transfer not settled |
 | `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default. *Open since* (10 Oct 2026): at float precision the forward aerial no longer fits. *Read since:* not the mapping — 354 is `SpecialHiHoldAir` by the decomp, the charge. The Fox was on the charge's last frame, 42, at f5646, and on f5647 his travel (356, 14 × 0.91 = 12.74) landed on the Falco on the very frame a Jigglypuff hit him, so every rule reads the hurt attacker's state off the frame before — the charge. Of the 53 labelled hits by a Fox or Falco hurt on the frame after a Firefox charge, 52 are right and this is the one open; not built. *Built since (15 Oct 2026; 2d, "A Firefox's travel, landing as its fighter is hit"): answered by exact damage* |
-| `Game_20250413T184635` f5895 (`launch`) | arrived with 8b's throw release (0eaddcc): 4.50 damage, the truth 31.6 units away in state 42, the guess 9.1 away. **Explained since, and fixed:** a holder transfer — the Fox was being down-thrown by a Captain Falcon when a hit landed on both; the Falcon took 3, and the Fox 1.50, halved, plus the throw's slot-1 3 (section 2e) |
+| `Game_20250413T184635` f5895 (`launch`) | arrived with 8b's throw release (1bbd644): 4.50 damage, the truth 31.6 units away in state 42, the guess 9.1 away. **Explained since, and fixed:** a holder transfer — the Fox was being down-thrown by a Captain Falcon when a hit landed on both; the Falcon took 3, and the Fox 1.50, halved, plus the throw's slot-1 3 (section 2e) |
 
 The explanation first written here for f5784 and f3906, kept for the record:
 
@@ -4212,7 +4215,7 @@ verifier standing it): `x2219_b5` is the freeze flag — `Fighter_UnkRecursiveFu
 still not traced.*
 
 **What is left** (291, by the move the record's attacker was in): Luigi's Cyclone (`SpecialLw`, 357), 34, a few percent
-over every hitbox of its own — not read; *(A lead since, not checked, the merge session's review of db2bdd7: 7a,
+over every hitbox of its own — not read; *(A lead since, not checked, the merge session's review of 14181f2: 7a,
 "Luigi's Cyclone carried, read per window — built" -- a 357 run entered from 358 at counter 6 or later carries 358's 9s;
 `scripts/probe-launch-residue.mjs` reads the state's own hitboxes.)* Fox's Firefox (354), 27, the
 frame-data gap "The errors the two rules make" records; Pikachu's Thunder Jolt, 18, a projectile the
@@ -4260,7 +4263,7 @@ so not that.
 would buy them is not measured, and a mechanism being right about Melee has not always paid as a
 rule here: the reach cap, the damage ceiling and the side veto were each right and each lost.
 
-> **Shipped since** (10 Oct 2026, at 326cefd measured, then made the default): `launchFits` and the two-hit
+> **Shipped since** (10 Oct 2026, at b37d2e5 measured, then made the default): `launchFits` and the two-hit
 > launch rule read the launch this way, at float precision (`launchModelFits`, `src/resolveAttacker.mjs`;
 > `recordedLaunchSpeeds` and `combinedLaunchRange`, `src/knockback.mjs`; `SDS_NO_LAUNCH_MODEL=1` turns it
 > off). Measured as `SDS_EXPERIMENTS=launch-model-exact`, every answer compared:
@@ -4433,7 +4436,7 @@ mechanisms are, which is what this section did not have before.
 
 ### A thrown body that lands while its thrower is still shooting it
 
-The residue ledger's throw class (37 at 7793e5a) is mostly one shape: a bystander hit for
+The residue ledger's throw class (37 at 6b98946) is mostly one shape: a bystander hit for
 6.00 and frozen 5, open, credited by the record to a Fox or Falco in their back or up throw.
 On the frame, the fighter they had thrown flies through the bystander — a thrown body is a
 hitbox of the thrower's (`resolveViaThrownCollision`) — and takes 1.52 to 1.82 from the
@@ -4512,7 +4515,7 @@ Counter, both frozen 11, which the freeze rule had given the Marth.
 *Not explained:* that Falco froze 5 on taking the 9.00, with nobody else touched — a hit of 9
 freezes 6.
 
-### What is left in the throw class (17 at 62cf1ac), looked at and not built
+### What is left in the throw class (17 at deff29e), looked at and not built
 
 - **Throw lasers the throw-laser rule turns down — nine.** Two are two and three Falco shots
   vanishing on the victim on one frame (3.64, 5.46), over the rule's cap of one Blaster's
@@ -4537,7 +4540,7 @@ freezes 6.
   > neutral aerial rode on both, unhalved — 4.55, 6.37 and 8.28. The Peach's and the Fox's were a frame short of
   > letting go (15 and 11): the throw's own hitbox, a striker's hit halved, and the transfer. The order the game runs a
   > frame in, read off `fighter.c`, explains all three, and the readings built on it answer them; the throw rule's
-  > test was not the lead. The fourth is not in the ledger at 33073a0; when it left is not recorded.
+  > test was not the lead. The fourth is not in the ledger at 0ace23b; when it left is not recorded.
 - **Two Samus hits** and **two Marth throws**, not looked at.
 - **A thrown body past the 30-frame edge** — the ledger's 20250420T221846 f4203 (from not
   understood). A thrown fighter's hitbox is switched off in the damage-flight physics once their
@@ -4556,7 +4559,7 @@ freezes 6.
 
 ### A laser's beam, read off the disc — shipped
 
-Phase 2's next item, the items (the ledger's largest class, 47 hits at 3a23e1e). `resolveViaItem`
+Phase 2's next item, the items (the ledger's largest class, 47 hits at 4d6662e). `resolveViaItem`
 credits a projectile that vanishes on the victim's hit frame within `ITEM_HIT_RADIUS` of where the
 victim stood — 23 units, raised from 15 for Fox's lasers (section 2, "every long-range flinchless hit
 was the same laser"). Five of the open item hits were Falco lasers that vanished on the hit frame
@@ -4589,7 +4592,7 @@ capsule does not.
 **Built:** a laser that vanished beyond the radius counts where its beam reached the victim
 (`inLaserBeam`, in `resolveViaItem`). `SDS_NO_LASER_BEAM=1` turns it off.
 
-**Measured** as `SDS_EXPERIMENTS=laser-beam` (9 Oct 2026, at 3a23e1e; `.cache/full-lb`,
+**Measured** as `SDS_EXPERIMENTS=laser-beam` (9 Oct 2026, at 4d6662e; `.cache/full-lb`,
 `.cache/precision-*-lb.txt`), every answer compared (`.cache/answers-cad` and `-lb`,
 `.cache/answers-older-cah` and `-lb`):
 
@@ -4630,7 +4633,7 @@ from.
 ### A turnip's hit: the state changes the decomp gives — shipped
 
 The items' largest group after the lasers: Peach's turnips, a dozen open hits and one error at
-d8f269a. A turnip does not vanish when it hits; it bounces, and `resolveViaItemSignature` reads that —
+d42b629. A turnip does not vanish when it hits; it bounces, and `resolveViaItemSignature` reads that —
 an item changing state on the victim's hit frame within 20 units, by a list of changes measured per
 item kind (`scripts/probe-item-hits.mjs`). A turnip's was 2 → 1 and 0 → 1. Of the open turnip hits,
 three went **3 → 1** and two **4 → 1**.
@@ -4654,7 +4657,7 @@ read in the decomp; the rule takes the nearer of the two frames' positions and p
 
 **Built:** the two changes join the turnip's list. `SDS_NO_TURNIP_SIGNATURES=1` takes them out.
 
-**Measured** as `SDS_EXPERIMENTS=turnip-signatures` (10 Oct 2026, at d8f269a; `.cache/full-ts`,
+**Measured** as `SDS_EXPERIMENTS=turnip-signatures` (10 Oct 2026, at d42b629; `.cache/full-ts`,
 `.cache/precision-*-ts.txt`), every answer compared:
 
 | | labelled | broken | flinchless |
@@ -4753,7 +4756,7 @@ those, so it is not built on.
 **Built:** under 8 units the facing check is left out (`FIRING_OVERLAP`). `SDS_NO_FIRING_OVERLAP=1`
 puts it back.
 
-**Measured** as `SDS_EXPERIMENTS=firing-overlap` (10 Oct 2026, at c3a2ca3), every answer compared:
+**Measured** as `SDS_EXPERIMENTS=firing-overlap` (10 Oct 2026, at 63161ee), every answer compared:
 labelled **197,414 / 34, 77 open → 197,415 / 33, 77 open**, flinchless **3,470 / 1, 14 open → 3,473 /
 1, 11 open**, broken unchanged; replays 1-600 and the older replays, no outcome changed. 55 answers
 changed, those that changed outcome checked on their frames: the three Blaster shots answered, and an
@@ -4787,7 +4790,7 @@ default (`.cache/full-sffd`); `SDS_NO_FIRING_FACING_HIT=1` turns it off.
 
 ### The items, read one by one: six more signatures, and a turnip's damage exactly — shipped
 
-The ledger's item class at 640aa9a — 34 hits where an item of the record's attacker was beside the
+The ledger's item class at 67b2fee — 34 hits where an item of the record's attacker was beside the
 victim and their own body was not on a hit frame — read hit by hit (`.cache/debug/item-class.mjs`: each
 item near the victim, its kind, owner, state change and distance, and the resolver's own answer). The item
 kinds are the decomp's `ItemKind` numbers (`it/forward.h` at 79b13a3), which are the replay's own ids. The
@@ -4885,7 +4888,7 @@ changing state, Sheik's Vanish with no hitstun, and a needle beside another Shei
 Illusion and the Thunder answered, and the Beam Sword — dropped as Peach was hit, not thrown — and Bowser's flames
 read, not built (2d, "An item's own hitbox, swept over the frame").*
 
-Every scoreable figure since 640aa9a's default (`.cache/full-stp7`): labelled 197,442 / 26, 57 open → **197,454 / 25,
+Every scoreable figure since 67b2fee's default (`.cache/full-stp7`): labelled 197,442 / 26, 57 open → **197,454 / 25,
 46 open**, flinchless and broken unchanged; replays 1-600 92,245 / 13, 52 open → **92,248 / 13, 49 open**; 600-1700
 171,057 / 38 → 171,060 / 38; 3000-5356 352,052 / 72 → 352,070 / 72.
 
@@ -4913,7 +4916,7 @@ and the rule reads the state.
 > description it plays as its first field: the same index for the charge shot (`it_803F7288`) and the missile
 > (`it_803F7340`), so the figures above stand, but not for the bomb, whose states 0-2 play description 0 and
 > whose explosion, state 3, plays description 1 (`it_803F7220`, `itsamusbomb.c` at 79b13a3). Nor does the disc
-> say how many descriptions an article has, so the reader as committed (635a3f4) printed entries past each
+> say how many descriptions an article has, so the reader as committed (219f710) printed entries past each
 > array as states with no hitbox. It now takes each article's count from the decomp's table (`0:2 1:9 2:4` for
 > Samus).
 
@@ -6240,7 +6243,7 @@ that frame; its ages here were frames since it first shows, not its steps*); the
 cannot give the launch either. ~~Not built here: the pillar's figure moves 105 PK Fire bolt hits that exact damage now
 gets right through the newborn pillar's 2, and the bolt's own figure is to be read beside it.~~ *Superseded (29 Oct
 2026; "A PK Fire pillar's figure, by its own clock", below): the 105 moved only where the newborn pillar was read without
-its 2 — as its 3 in eb894c8's scratch (`.cache/debug/wf-ndl-f398-make-ra.cjs`, its age 0 under 8), as nothing in the age
+its 2 — as its 3 in ad57637's scratch (`.cache/debug/wf-ndl-f398-make-ra.cjs`, its age 0 under 8), as nothing in the age
 investigator's (`.cache/debug/pkf-age-cost-A.txt`); read as its bolt's landing, its bolt's 2, they stay, and the
 pillar's clock fixes f398.*
 
@@ -6278,7 +6281,7 @@ bolt's life 20 at +0 and at +4 the 3 its pillar is raised by.
   (`it_802799E4`, `it/itanimlist.c`), which takes the frame speed, 1.0 (`it/item.c`), off the timer before frame 0's
   commands run, and `Command_01` adds the wait: the timer stands at 8 after the pillar is made, so the commands the disc
   reader prints at frame 9 run on its 8th step after that frame, at process 1, before that frame's collisions. (The
-  fighter throws' frame-late shot of c14454d has the same shape; whether it shares the cause was not checked.)
+  fighter throws' frame-late shot of 86d278a has the same shape; whether it shares the cause was not checked.)
 - **The 2s are made once.** Command 16 sub-op 0 is three words (`it_8027978C`), so the wait of 6 and the loop's close
   are taken as its arguments and the loop never closes. Measured: pillars whose bolt pushed nothing (a shield hit,
   inferred) go on dealing 2.00 at clocks 33-97 where the queue then reads 0.91 (the age investigator's; 20260708T174734
@@ -6326,7 +6329,7 @@ and the 58 at clock 8 2s; the six at clock 0 are 2 times a factor (`.cache/debug
 a two-hit frame, and six hits, two on each of three pillars whose 2s the rebuilt queue stales without a push it
 misses, all three traced (the age investigator's): a bolt fired and landed inside 20220630T004358 f4223, never listed, its push 8 frames late; another pillar's first push landed
 as the second of two hits at 20220630T003326 f8039; and the bolt's push at 20220522T214019 f5145 missing altogether. The
-switch at 8 had been measured before it was read — eb894c8's 636 credited hits, "ages 1-7, 2 from 8", its age the frames
+switch at 8 had been measured before it was read — ad57637's 636 credited hits, "ages 1-7, 2 from 8", its age the frames
 since the pillar first shows — and the timer's clock is decisive on four hits that age misses: 20230111T154653 f4685
 (2.73 at 17 frames shown, clock 6; 7 counting every fall, as the censuses here do) and 20220629T233614 f12150, f12166 and f12182 (a pillar frozen before clock 8, its 2s
 staled later than its first frame + 8).
@@ -6345,7 +6348,7 @@ fall of a multiple of 3 straight after a fall above 1 was seen: of the nine over
 hit, added on the review's reading after the arm below was measured with the exemption after a stand alone, changes no
 count over these pillars; `.cache/full-pkcd` measures the clock as built.
 
-**Counted first, in scratch** (`.cache/debug/pkf-critic-ra.mjs`, built from eb894c8 by `pkf-critic-make-ra.cjs`,
+**Counted first, in scratch** (`.cache/debug/pkf-critic-ra.mjs`, built from ad57637 by `pkf-critic-make-ra.cjs`,
 re-asking every row of `.cache/answers-ndvd` and `answers-older-ndvd` in the 89 Ness games, 15,846 hits, blinded as each
 harness blinds); the port in `src` reproduced it hit for hit (`.cache/debug/pkf-port-walk-both.txt` against
 `pkf-critic-walk-PBu.txt`).
@@ -6583,7 +6586,7 @@ answers — the run turning both halves on and off together. The yo-yo's 4% whil
 figures for item 102, was not read off the disc; no rule reads the entry while the yo-yo is a prop (the review's
 reading of its readers). The guard reads a bystander's state on the frame before, and a state the disc tables give no
 windows — a projectile special — still reads as a trade with nothing out. And read beside it: kind 103, which
-`ITEM_MAX_DAMAGE` had labelled Peach's Toad since bff0cd3 (26 Sep 2026), is `It_Kind_Peach_Parasol` (`it/forward.h` at
+`ITEM_MAX_DAMAGE` had labelled Peach's Toad since 029b8fa (26 Sep 2026), is `It_Kind_Peach_Parasol` (`it/forward.h` at
 79b13a3; the Toad is 104, above). The label is corrected where it stands; its cap of 5, measured off the replays, and
 `PROJECTILE_DAMAGES`' 1 and 5 for it, the parasol's, are unchanged.
 
@@ -7418,8 +7421,8 @@ off.
 nominal hitbox damage of a move an observed hit may go and still be credited to that
 move. Eleven checks in nine functions apply it, move timing's three among them. Staling
 cannot account for anything above 1.0 — `ft_80089118` only ever subtracts from it
-(`src/staleMoves.mjs`, c88dd5f) — and the constant had no justification anywhere, so it
-was measured over the whole collection (6d3283b; the run summaries are
+(`src/staleMoves.mjs`, 1eb6187) — and the constant had no justification anywhere, so it
+was measured over the whole collection (658aa93; the run summaries are
 `.cache/ceil-1.15.txt` and `.cache/ceil-1.01.txt`):
 
 ```
@@ -7455,8 +7458,8 @@ So the ceiling works in both directions — it lets wrong answers through at 1.1
 right ones away at 1.01 — and what puts observed damage more than 1% above a move's
 nominal maximum, on hundreds of hits, has not been identified.
 
-**A premise, corrected.** The comment at `MOVE_DAMAGE_CEILING` and the messages of c88dd5f
-and 6d3283b said a charged smash's scaling is "already inside range.max". It is not, for
+**A premise, corrected.** The comment at `MOVE_DAMAGE_CEILING` and the messages of 1eb6187
+and 658aa93 said a charged smash's scaling is "already inside range.max". It is not, for
 any rule that applies this ceiling. `getMoveDamageRange` (`src/framedata.mjs`) takes the
 min and max of the move's hitbox damages, and its only charge term, `chargedCeiling`,
 covers Marth's and Roy's Shield Breaker. Smash charge is modelled in one place, the
@@ -7467,7 +7470,7 @@ hypothesis — nobody has looked at what the ~450 are — and the sixteen hits t
 ceiling actually leaves open (below) already show it cannot be all of it.
 
 **The twelve, listed — and they are a net too.** The 1.15 arm's open list had been
-overwritten by the 1.01 arm's, so the default was re-run at e3bbc13 (identical to the 1.15
+overwritten by the 1.01 arm's, so the default was re-run at ca126a6 (identical to the 1.15
 arm hit for hit: 197,268 / 87 / 209, and 0 fixed, 0 broken by `diff-error-lists.mjs`), and
 the two arms' `instance-open-labelled.json` compared. Both arms' six files are kept, in
 `.cache/head-e3bbc13/` and `.cache/ceil-1.01/`. **16 labelled hits are open only at 1.01
@@ -7940,7 +7943,7 @@ own report of 29 Oct 2026 (its script not kept), on three exits to a fall over t
 `src/staleMoves.mjs` rebuilds each player's stale-move table from the hits it sees land, and exact
 damage — which answers nine labelled hits in ten — reads its factor. How often the table is right had
 been measured once, as hits dividing out to a whole hitbox damage (98.46% of 82,524 over 497 games,
-7b23c12), and what it missed had not been read at all. With the window out on the attacker's counter
+666e2c4), and what it missed had not been read at all. With the window out on the attacker's counter
 known (2e, "The damage on the frame the move is on"), a hit's hitbox is known, and its damage says what
 the factor was.
 
@@ -8026,7 +8029,7 @@ does not see — and the second-hit push's guards, which read an attacker frozen
 and so could misread a reflection, an item hit or a clank. The traces found two such misreads, the
 shield's and the phantom's, both guarded since; how many others the 433 hold is not counted. *(A clank among them,
 ~~counted and~~ guarded since, 13 Nov 2026 -- not counted among the 433: what was counted is 8 fighter clanks among the
-census's 21 plain no-room pushes over the 1,500 native-record games at 91c6ece (the merge session's review of f4427f0,
+census's 21 plain no-room pushes over the 1,500 native-record games at a6868c7 (the merge session's review of 6973fd4,
 R9): the second-hit push refused where no hurt fighter beside him has room for his hit; 7a, "A clank is no second hit:
 no room for his hit — built".)*
 
@@ -8290,7 +8293,7 @@ over the whole collection (`.cache/full-ht-115` against `.cache/full-charge`):
 
 | whole collection | labelled | broken | flinchless |
 |---|---|---|---|
-| without it (734216c) | 197,271 / 86, 207 open | 7,171 / 0 | 3,468 / 1, 42 open |
+| without it (f8638fa) | 197,271 / 86, 207 open | 7,171 / 0 | 3,468 / 1, 42 open |
 | **with it — shipped** | **197,307 / 81, 176 open** | 7,171 / 0 | 3,468 / 1, 42 open |
 
 **36 more right, five fewer wrong, 31 fewer open, and nothing broken** — no new error, no new
@@ -8375,10 +8378,10 @@ error was open before (`Game_20250413T191620` f5020, a victim teching; not under
 128 right and 2 wrong (`.cache/precision-0-600-thl`). The ledger's two-hit class went from 71
 to 51, its errors from 24 to 13. ~~**Not yet done:** the ceiling, re-measured with it on.~~
 
-**The ceiling, re-measured** (2 Oct 2026, at 0f44aef — the two-hit rule and everything
+**The ceiling, re-measured** (2 Oct 2026, at 59d5ec3 — the two-hit rule and everything
 since in place; `.cache/full-ceil105` against `.cache/full-gh`, and replays 1-600):
 
-| at 0f44aef | labelled | broken | flinchless | replays 1-600 |
+| at 59d5ec3 | labelled | broken | flinchless | replays 1-600 |
 |---|---|---|---|---|
 | ceiling 1.15 — kept | 197,376 / 45, 113 open | 7,171 / 0 | 3,468 / 1, 26 open | 92,217 / 24, 72 open |
 | ceiling 1.05 | 197,378 / 42, 114 open | 7,171 / 0 | 3,469 / 1, 25 open | 92,215 / 24, 74 open |
@@ -8393,10 +8396,10 @@ six errors to three, against two right answers lost on the replays the rules exi
 stays at 1.15, and the choice is still the user's.** The way to it on understanding is
 unchanged: a move held to the freeze's damage (`x183C_applied`) rather than the frame's sum.
 
-**And again with the split** ("Two sources on one frame, split", below), at 46efdeb, and down
+**And again with the split** ("Two sources on one frame, split", below), at e12ea07, and down
 to **1.01** — no slack beyond float rounding (`.cache/full-ceil101` against `.cache/full-split`):
 
-| at 46efdeb | labelled | broken | flinchless | replays 1-600 |
+| at e12ea07 | labelled | broken | flinchless | replays 1-600 |
 |---|---|---|---|---|
 | ceiling 1.15 — kept | 197,396 / 40, 98 open | 7,171 / 0 | 3,468 / 1, 26 open | 92,226 / 23, 64 open |
 | ceiling 1.01 | 197,399 / 37, 98 open | 7,171 / 0 | 3,468 / 1, 26 open | 92,224 / 23, 66 open |
@@ -8449,17 +8452,17 @@ named** rather than slack:
 With those three read, 1.01 would be better everywhere it was measured. **Still the user's
 choice.**
 
-**And again, at 7823135, all three read and built** (8 Oct 2026: `.cache/full-c101` against
+**And again, at c5a1fc2, all three read and built** (8 Oct 2026: `.cache/full-c101` against
 `.cache/full-gcd`; replays 1-600 in `.cache/precision-0-600-c101`; and, for the first time, the
 older replays past 600 scored whole against `lastHitBy`, every answer compared with the default's
 through `SDS_ANSWERS` and `scripts/diff-answers.mjs`):
 
-| at 7823135 | labelled | broken | flinchless | replays 1-600 | older, past 600 |
+| at c5a1fc2 | labelled | broken | flinchless | replays 1-600 | older, past 600 |
 |---|---|---|---|---|---|
 | ceiling 1.15 — kept | 197,399 / 39, 96 open | 7,171 / 0 | 3,470 / 1, 24 open | 92,226 / 23, 64 open | 523,019 / 149, 382 open |
 | ceiling 1.01 | 197,402 / 36, 96 open | 7,171 / 0 | 3,471 / 1, 23 open | 92,226 / 23, 64 open | 523,015 / 148, 387 open |
 
-Hit by hit. Where the record scores, 1.01 fixes the same three labelled errors as at 46efdeb
+Hit by hit. Where the record scores, 1.01 fixes the same three labelled errors as at e12ea07
 (13.00 and 20.30 to right, 5.67 to open), answers the deferred 5.63 and the flinchless 9.00, and
 loses nothing. On replays 1-600 it changes no outcome — the 4.60, the 3.43 and the 14.00 hold —
 and four answers change method only. The older replays are where it costs: three errors fixed
@@ -8504,7 +8507,7 @@ at 1.15. **Still the user's choice.**
 > victims, are answered by the split now, ahead of move timing; the other four stand. The ceiling
 > has not been re-measured since.
 
-> **Re-measured, 22 Nov 2026** (the owner's answer that day, "re-measure, then decide"). A frozen copy of e1de1e9's
+> **Re-measured, 22 Nov 2026** (the owner's answer that day, "re-measure, then decide"). A frozen copy of cab69f8's
 > `src` and `scripts` (`.cache/debug/ceil/tree`, its resolver's sha1 357e547adb21), run at
 > `SDS_MOVE_DAMAGE_CEILING` 1.15 and 1.01 over every set at six workers, every answer kept
 > (`.cache/debug/ceil/net.sh`, `rec.sh`; summaries `.cache/ceil115-*.txt` and `.cache/ceil101-*.txt`, the arms'
@@ -9314,10 +9317,10 @@ own on the frame — frozen afresh unhurt (`connectedThisFrame`), their `lastAtt
 a landing by `ftColl_800763C0`, `ft/ft_0763.c`), standing within the larger of `MOVE_HIT_FRAME_RADIUS` and their move's
 reach in either frame's state — the two-hit launch and the two-source split are asked first, and the owner stands where
 neither names anybody, as in `resolveViaItemSignature`'s deferral (`SDS_NO_ITEM_OWNER_DEFER=1` turns it off). It is
-not the rule measured and rejected beside 20261008T114756 f11344 ("Three hits on one frame", above; 5ba7bb4), that a
+not the rule measured and rejected beside 20261008T114756 f11344 ("Three hits on one frame", above; a167a97), that a
 Fox shot never takes the credit: the split's knockback comparison decides. And the split reads a thrown victim whose one
 thrower is unhurt and whose throw does not let go on the frame, every hit halved but the thrower's own fighter hitboxes,
-a shot halved whoever's it is — split-thrown, committed in c14454d as an experiment (`SDS_NO_SPLIT_THROWN=1` turns it
+a shot halved whoever's it is — split-thrown, committed in 86d278a as an experiment (`SDS_NO_SPLIT_THROWN=1` turns it
 off). On f5593 it pairs the aerial's 1.50 with the shot's 1.00, read off the Blaster on a frame the throw fires
 ("Projectiles among the split's sources", above), freezing 3, the aerial the larger knockback. The review of 29 Oct
 2026 found no defect in the deferral, nor in the split's gate for a thrown victim, which it read beside it; its one
@@ -9419,7 +9422,7 @@ electric-length freeze and no electric candidate number 34. The launch rule's te
 hits, the launch fitting one candidate on 7, the record's attacker on all 7, and its wrong picks
 stay the same ten.
 
-**Measured** as `SDS_EXPERIMENTS=two-hit-freeze` (9 Oct 2026, at e8a40f8; `.cache/full-thf`,
+**Measured** as `SDS_EXPERIMENTS=two-hit-freeze` (9 Oct 2026, at 35efddd; `.cache/full-thf`,
 `.cache/precision-*-thf.txt`), every answer compared (`scripts/diff-answers.mjs`, `.cache/answers-gl`
 and `-thf`, `.cache/answers-older-gl` and `-thf`):
 
@@ -9622,7 +9625,7 @@ precondition.* With the precondition (`.cache/full-tf2` against `.cache/full-cg`
 
 | whole collection | labelled | broken | flinchless |
 |---|---|---|---|
-| without it (0090789) | 197,348 / 58, 143 open | 7,171 / 0 | 3,468 / 1, 34 open |
+| without it (aa3b5ce) | 197,348 / 58, 143 open | 7,171 / 0 | 3,468 / 1, 34 open |
 | **with it — shipped** | **197,361 / 47, 141 open** | 7,171 / 0 | 3,468 / 1, 34 open |
 
 It answers 301, all right — the eleven and the two the probe predicted, and 288 that exact
@@ -10247,7 +10250,7 @@ either in the window of any of the 975 hits. Counted in scratch as it was built 
 in his guard states over the 81 Yoshi games of both sets, 376 were in GuardDamage; of 12 entries to ShieldBreakFly over
 the first 2,000 replays and the second set's Yoshi games, 8 froze afresh, unhurt, for 4 to 12 frames, and 4 froze
 nothing — a shield run down rather than hit, a guess. The review of 29 Oct 2026 found no defect in it: it read the
-decomp cited here at 79b13a3 again, found nothing that differs from c14454d with the reading off, and no other reading
+decomp cited here at 79b13a3 again, found nothing that differs from 86d278a with the reading off, and no other reading
 of the investigation changing `bodyLandedSomething` or `landedSomething`.
 
 **Measured** with the other readings of the residue investigation of 28 Oct 2026, all on together — the rx28 arm
@@ -10295,7 +10298,7 @@ land" preference would be wrong on those.
 landing does set the lander's freeze — to hitlag of the whole damage dealt, not the longer of that and the countdown (21
 of 21 falls of 2 or more over the native-record games at walks 1743-2939 fell to exactly hitlag((int) d)) — so a
 countdown landing is a landing whose own freeze is the countdown's next figure: 165 of the population reader's 167
-strict countdown landings by a fighter's hitbox that froze their victim afresh. The 361 reproduces at 5023a4d, 344 with
+strict countdown landings by a fighter's hitbox that froze their victim afresh. The 361 reproduces at 77b95ff, 344 with
 the attacker unhurt and 17 hurt (`.cache/debug/inv-5086/verify-cost/countdown-orig-1700-3000.txt`). That a countdown
 does not rule a fighter out stands.*
 
@@ -10435,7 +10438,7 @@ since before f7900, not read. The record names the teammate: friendly fire.
   included; no Kirby in his Stone (`KIRBY_STONE_STATES`, move 21 by `src/data/move-ids.json`); exactly one other fighter
   frozen afresh and unhurt, no body thrown nor a star, whose `lastAttackLanded` is a move past 1 and turned on the
   frame, or whose combo count rose; and nobody else frozen afresh. Counted first in scratch
-  (`.cache/debug/rch-channels-a-walk.mjs` over the rows held on both frames in the answers at ac62744): the condition
+  (`.cache/debug/rch-channels-a-walk.mjs` over the rows held on both frames in the answers at 0e04d3d): the condition
   held on 986, and it names the record's or `lastHitBy`'s attacker on all 351 that carry a truth.
 - **The exact-damage launch overrule** (`exactLaunchOverrule`, around the general path's exact damage;
   `SDS_NO_EXACT_LAUNCH_OVERRULE=1`): move timing's launch overrule asked of exact damage — the fit's move cannot have
@@ -10445,7 +10448,7 @@ since before f7900, not read. The record names the teammate: friendly fire.
   max(`LAUNCH_DECAY`, the largest traction) + 0.002, 0.102, whoever the victim); on a victim free on both frames (thrown
   read on the frame before, as exact damage's held flag reads it); and where the fit was a fighter's own move, not an
   item the fitted fighter owns listed on either frame, nor an Ice Climbers' port, whose fit can be Nana's. Counted first
-  in scratch over every exact-damage row of the answers at ac62744: without the first two guards it fired four times and
+  in scratch over every exact-damage row of the answers at 0e04d3d: without the first two guards it fired four times and
   was right once — 20221126T180959 f6221, a Fox's up-throw shot, which carries no knockback, on a Jigglypuff whose throw
   launch was decaying; 20250412T210830 f5222, a flinchless 8.28 whose victim's vector stood from an earlier hit;
   20230114T234425 f392, a Jigglypuff just let go of a hold, `launchFits` reading its stale floor against the halved
@@ -10592,7 +10595,7 @@ spline code, ported from the decomp, would be rewritten as this project's own be
 
 ### The older replays' open hits, read — the first sixteen shipped
 
-*30 Oct 2026, from the older replays' open hits.* At 2eafd36 the precision harness left 82 labelled hits of the older
+*30 Oct 2026, from the older replays' open hits.* At 00fbf2e the precision harness left 82 labelled hits of the older
 replays open — 16, 30 and 36 over replays 0-600, 600-1700 and 3000-5356, scored against `lastHitBy`
 (`.cache/precision-*-rchd.txt`) — which the census classed item 40, notUnderstood 13, twoHits 11, throw 7, dataGap 7,
 and one each of holder, commandGrab, tick1 and noFreeze (`.cache/ledger-older-open-rchd.txt`; "What remains", the older
@@ -10620,7 +10623,7 @@ read every reading against its source and against the ways another attacker coul
 each re-counted, before the harness ran — narrowings, beside one reading added at the review's ask (exact-tie-spent) and
 one widened (landing-crouch reading Nana). A count called "in scratch" below re-asked every answer row of the population
 it names, blinded as each harness blinds it, the reading switched on alone against the same rows with it off, each
-batch's control reproducing the answer files at 2eafd36 (`.cache/answers-rchd`, `answers-older-rchd`,
+batch's control reproducing the answer files at 00fbf2e (`.cache/answers-rchd`, `answers-older-rchd`,
 `answers-new-head30`): it says what the reading changes there, and is not the harness. Groups A, B and C and nine of E's
 hits are not among the sixteen ("What is left", at the end).
 
@@ -11143,7 +11146,7 @@ Build 2 took them in four batches: E, five readings, for group E's hits but f613
 20220407T000243 f5218; A, six, for group A's fourteen and f6132; B, nine, for group B's seventeen; and C, thirteen, for
 fourteen of group C's, its 20230110T204236 f3052 falling to batch E's push and its 20220607T182427 f5657 left unread
 (*read since: "The older replays' last two open hits, read — shipped"*).
-Each batch was built on 562016a, every reading behind its own switch and off, the batches each on the others' changes;
+Each batch was built on 29a18d4, every reading behind its own switch and off, the batches each on the others' changes;
 then reviewed on a snapshot of the tree, a reviewer reading every reading against its source and against the ways
 another attacker could meet it and classing each defect as one that changes answers, a guard, a provenance or a style
 defect; then fixed, every fix re-counted; then checked (`.cache/debug/build2-result.json`, its manifests, reviews and
@@ -11209,7 +11212,7 @@ over the older replays); nothing turned wrong or open.*
 `ENTRY_CARRIED_HITBOX_STATES`, `carriesHitboxesFrom`, read by the resolver's `hitboxStateOf`; *(since 11 Nov 2026 read
 by `windowRunOf`, each window by its maker -- the Rollout's answers the same, its windows all made on frame 0 -- and by
 exact damage and the phantom candidates too; `SDS_NO_ROLLOUT_CARRY=1` turns the Cyclone's reading off as well: 7a,
-"Luigi's Cyclone carried, read per window — built"; the merge session's review of db2bdd7)* `SDS_NO_ROLLOUT_CARRY=1`).
+"Luigi's Cyclone carried, read per window — built"; the merge session's review of 14181f2)* `SDS_NO_ROLLOUT_CARRY=1`).
 Rolling off a ledge, `ftPr_SpecialNRelease_Coll` takes Jigglypuff's SpecialNRelease (350) into SpecialAirNChargeRelease
 (358), and landing, `ftPr_SpecialAirNChargeRelease_Coll` takes 358 into 350, each with `Ft_MF_SkipHit`, which keeps
 `Fighter_ChangeMotionState` from clearing the hitboxes (`fighter.c`), and `Ft_MF_UpdateCmd`, which runs the new state's
@@ -11987,7 +11990,7 @@ and Falco walk, and the review's walk of 1700-5362): f5 alone changed.
 `SDS_EXPERIMENTS` unset, every answer row of the 49 games the targets sit in — all of `D:/Slippi/doubles`, none of the
 second set's — gave the b1 answer files' answer, 9,063 rows and none differing (`targets-control.txt`), as did eight
 more games of the main collection that the batches' checks or manifests named (1,518 rows) and five of the second set's
-(953 rows, against `.cache/answers-new-b1`); the code checked was 562016a with `.cache/debug/build-2-final.patch` over
+(953 rows, against `.cache/answers-new-b1`); the code checked was 29a18d4 with `.cache/debug/build-2-final.patch` over
 it, byte for byte before and after every run, and it reads exactly the thirty-three names. With all on
 (`targets-all.txt`), 96 rows of the 9,063 changed: **54 open → right**, the truth's player each, and 42 right answers
 moved between rules, the same player each; none turned wrong or open. 92 of the 96 are the union of the four batches'
@@ -12009,7 +12012,7 @@ So in scratch the readings answer 55 of the 57: 54 in the target games and f3052
 f11533, over replays 0-600, and 20220607T182427 f5657, over 3000-5356 (*both read since: "The older replays' last two
 open hits, read — shipped"*).
 
-**Measured** (`SDS_EXPERIMENTS` with all thirty-three, 31 Oct 2026, arm b2, run from a worktree holding 562016a with
+**Measured** (`SDS_EXPERIMENTS` with all thirty-three, 31 Oct 2026, arm b2, run from a worktree holding 29a18d4 with
 `.cache/debug/build-2-final.patch` over it: the main collection in `.cache/full-b2` against `.cache/full-b1d`, the
 second set in `.cache/full-new-b2` against `full-new-b1d`, the older replays in `.cache/precision-*-b2.txt` against
 `-b1d.txt`; every answer compared, `.cache/answers-b2`, `answers-older-b2` and `answers-new-b2` against their b1d
@@ -12511,7 +12514,7 @@ with neither the three are b2d's answers, with both b3's.
 **Made the default**, each with its switch: `SDS_NO_SPLIT_LAUNCH=1` and `SDS_NO_LINGERING_SLOT=1`. With no switch set,
 the defaults give b3's answer on every row of every game either reading can reach — the split's 20 games and every Ness
 game of both sets, 116 games and 21,237 rows, none differing — and with both switches set, b2d's on the same rows
-(`.cache/debug/b3-default/`). Verified with the defaults: b3d, run from a worktree holding these files (7809769 with
+(`.cache/debug/b3-default/`). Verified with the defaults: b3d, run from a worktree holding these files (3453a82 with
 `.cache/debug/build-3-final.patch` over it), gave b3's answer on every hit — 303,710, 540,798 and 52,924, none changed
 (`.cache/debug/compare-b3-b3d.txt`) — and its censuses are empty: nothing in the main collection or the second set
 (`.cache/ledger-full-b3d.txt`, `.cache/ledger-full-new-b3d.txt`), and none of the older replays' labelled hits wrong or
@@ -12615,12 +12618,12 @@ damage at arm b8, `.cache/answers-older-b8-offgate`.*
 **Batch W: the stale table's walk order, and the six hits on a sleeping Jigglypuff.** Four readings off two of the
 investigation's groups (`.cache/debug/inv4-result/stale-walk-order.json` and `sleeping-puff.json`): the walk order that
 section 3 found ("The older replays' harness takes every hit", its "Where the stale table's walk order lives"), taken by
-one angle, a prototype of the fix in a copy of src at c501215 (`.cache/debug/inv4-stale-walk-order-fix/proto/src`, its
+one angle, a prototype of the fix in a copy of src at 76b84c5 (`.cache/debug/inv4-stale-walk-order-fix/proto/src`, its
 `INV4_MODE` switch), and by a verifier who wrote the reading again independently
 (`.cache/debug/inv4-stale-walk-order-verify/`, `VERIFY_MODE`); and the six broken-flinchless hits on a resting
 Jigglypuff in that section's residue, taken off the frames (`.cache/debug/inv4-sleeping-puff-frames/`) and off the
 decomp (`.cache/debug/inv4-sleeping-puff-decomp/`), and a verifier re-reading both
-(`.cache/debug/inv4-sleeping-puff-verify/`). Built on c501215 behind four switches, off by default — the manifest
+(`.cache/debug/inv4-sleeping-puff-verify/`). Built on 76b84c5 behind four switches, off by default — the manifest
 `.cache/debug/build4-W.json`; the patch as reviewed `.cache/debug/build4-W.patch` (`git diff HEAD`, batch K's changes in
 it as well); the scratch in `.cache/debug/build4-W/`, run by `build4-W-run.sh`, `build4-W-order.sh`,
 `build4-W-withdraw.sh` and `build4-W-stale.sh` beside it. Reviewed (31 Oct 2026, "sound with fixes": eleven findings,
@@ -13016,7 +13019,7 @@ switch moved elsewhere. Made the default (1 Nov 2026); `SDS_NO_TWO_SHOTS_PUSH=1`
 (`.cache/debug/inv4-result/release-shots.json`, `throw-shot-freeze.json`; their scratch in
 `.cache/debug/inv4-release-shots-rules` and `-verify`, `inv4-throw-shot-freeze-rules` and `-verify`), batch S its groups
 shine-hit and item-flinchless (`shine-hit.json`, `item-flinchless.json`; `inv4-shine-hit-rules` and `-verify`,
-`inv4-item-flinchless-rules` and `-verify`). Each was built on c501215 behind its switches, off (the manifests,
+`inv4-item-flinchless-rules` and `-verify`). Each was built on 76b84c5 behind its switches, off (the manifests,
 `.cache/debug/build4-L.json` and `build4-S.json`, which carry each batch's checks, what it did not build and its review;
 scratch in `.cache/debug/build4-L/` and `build4-S/`; the patches as handed to review, `build4-L.patch` and
 `build4-S.patch`), and reviewed on 31 Oct 2026, each "sound with fixes", every finding applied on 1 Nov and none
@@ -13313,7 +13316,7 @@ Counted, over the same 121 games and 24,340 rows as the hookshot (`build4-S/link
 exact damage, the truth's, and 87 right answers moved to exact damage, the same player each (60 from move timing, 20 the
 item rule, 4 the needle rule, 2 the throw-laser rule, 1 the contested signature); nothing turned wrong or open. These are
 the investigation's figures for its form F1 exactly, and the verifier's re-run, and the reviewer's in a detached snapshot
-of c501215 with the batch's patch, reproduced them. With `hookshot-prop` and with all four of the batch's switches, the
+of 76b84c5 with the batch's patch, reproduced them. With `hookshot-prop` and with all four of the batch's switches, the
 same 88 rows, row for row (`link-shine-both.txt`, `link-all.txt`). Over the three target games, the switch alone changed
 f3163 and nothing else (`targets-spent-bomb-range.txt`, and `targets-rev-spent-bomb-range.txt` after the review). The
 stale-table probe as for the hookshot, identical to the unset arm's. Three of the 27 second-set rows sit in the
@@ -13490,7 +13493,7 @@ whose state-description pointer is 0 from address 0, a reader fix no batch named
 
 *Batch F, the phantom's half read on the frame its tip was logged (the residue investigation's group freeze-out,
 `.cache/debug/inv4-result/freeze-out.json`; its scratch in `.cache/debug/inv4-freeze-out-phantom/` and its verifier's
-in `inv4-freeze-out-verify/`). Built on c501215 (`.cache/debug/build4-F.json`, the patch as handed to review
+in `inv4-freeze-out-verify/`). Built on 76b84c5 (`.cache/debug/build4-F.json`, the patch as handed to review
 `.cache/debug/build4-F.patch`, the build's scratch in `.cache/debug/build4-F/`), reviewed (rev4-F, 31 Oct 2026, "sound
 with fixes", six findings: `.cache/debug/rev4-F-*`; the review's text in the build workflow's result, `.cache/debug/build4-workflow-result.json`), every finding
 applied but half of one, and checked again on the fixed code (`build4-F/rev-*`, 1 Nov 2026). Five off-gate hits of the
@@ -13756,7 +13759,7 @@ speak — shipped", below), answered P0 by exact damage at arm b8: none of the t
   on f8804-f8818); how it reached the hurtbox of a fighter in GuardOn rather than his shield; that it was spent within
   the frame; the tip path's `it_8026FC00`. The lead, a tip rule for an unlisted shot — the shooter's Blaster script at
   its shot frame (Falco's aerial loop frame 8, his ground loop's 16; ~~Fox's `PlFx.dat` not dumped~~ *stale as written
-  (the `BLASTER_SHOT_FRAMES` note and this bullet both entered in 71b7ecf, by `git log -S`): the sleeping-puff group had
+  (the `BLASTER_SHOT_FRAMES` note and this bullet both entered in 9f94cb7, by `git log -S`): the sleeping-puff group had
   read it, 31 Oct 2026, as `src/staleMoves.mjs`'s `BLASTER_SHOT_FRAMES` note records, and, re-read on 1 Nov 2026 by the
   decomp reader and the verifier (D11), its subactions 296 and 299 set `cmd_vars[2]` on script frame 5 — the verifier's
   own dumps `.cache/debug/f8818-verify/plfx-cmdvar.txt` and `plfc-cmdvar.txt`; "A Falco laser made, tipped and spent on
@@ -13852,7 +13855,7 @@ each, and nothing else (`.cache/debug/attr-b7/join.txt`). made the default (2 No
 *Batch R, a thrown-back body's let-go and a pummel on another's thrown fighter (the groups release-freeze,
 `.cache/debug/inv4-result/release-freeze.json`, scratch in `inv4-release-freeze-frames/`, `-decomp/` and
 `-verify/`; and pummel-half, `pummel-half.json`, scratch in `inv4-pummel-half-rules/` and `-verify/`).* Built on
-c501215 (`.cache/debug/build4-R.json`, `build4-R.patch`, scratch `.cache/debug/build4-R-*`), reviewed (31 Oct 2026,
+76b84c5 (`.cache/debug/build4-R.json`, `build4-R.patch`, scratch `.cache/debug/build4-R-*`), reviewed (31 Oct 2026,
 "sound with fixes", seven findings, every one applied; the review's scratch, `rev4-R-*`, written to the session's scratchpad and copied into `.cache/debug/rev4-R/` on 1 Nov
 2026),
 and checked again on the fixed code (1 Nov 2026, `build4-R-*-review.*`). Before any edit the five games read — the four
@@ -14210,7 +14213,7 @@ f8816, went on top, no item is listed on f8816-f8818, and the prop's spawn id, 8
 The stale table books nothing there either ("broken, no sign of a hit": `src/staleMoves.mjs`'s broken-hit gate asks no
 resolver, R8, traced by the review), *(Since 11 Nov 2026 the gate passes f8818 to the phantom branch as a grounded half,
 the Falco its tipper; his live move is 1, so it still books nothing: 7a, "The grounded phantom half pushed — built"; the
-merge session's review of e58934f.)* so it most likely agrees with the game; the rules reader's two stale-table changes
+merge session's review of e05292c.)* so it most likely agrees with the game; the rules reader's two stale-table changes
 (R9), the second pushing move 18 under the shot's instance, would add a push the game most likely did not make (the
 verifier's R9, weakened), and are not built.
 
@@ -14235,7 +14238,7 @@ reader's over all 5,659 games, the verifier's over the 4,618 with a Fox or Falco
 shapes are the census reader's: the verifier re-derived the totals from its shard files, recomputed A raw for 14 games,
 re-read `relax.txt` without recomputing it (C6) and did not re-run the re-ask (C5). The census reader's
 (`f8818-census/census.mjs`, six shards, `SDS_DISABLE_METHODS=instance`, the frame cache read with the resolver's own
-functions off a scratch copy of src at f78b248 that only adds an export line; joined by `summarize.mjs` into
+functions off a scratch copy of src at 6b3c4b9 that only adds an export line; joined by `summarize.mjs` into
 `summary.txt` and `shape.json`), over every doubles game of both collections — 5,362 and 297, 4,618 of them with a Fox or
 Falco, none older than Slippi 3.8.0, so all recording hitlag: 5,200 player victims' freezes ran out with damage, hitlag
 1 → 0; 3,512 had begun with damage and 1,688 without — population A, 1,595 of the main collection and 93 of the second
@@ -14570,7 +14573,7 @@ nothing testing teams; the half pushed nothing on f10936, the Sheik in a damage 
 `lastAttackLanded` stood at 53 through both, her last victim (`x2094`) the Captain Falcon since f10859 and he in hitstun
 (89) through f10938.
 
-**Why every rule missed it** (R2, R3, D14; read off src at 2c70a90 against the investigation's dump, and run by the
+**Why every rule missed it** (R2, R3, D14; read off src at 815d35a against the investigation's dump, and run by the
 verifier: the chain null, `phantomExactFits` [] at f10927 and at f10932, `f10936-verify/inject-none.txt`; the guards'
 reasons the rules reader's, not re-traced, and the distances off the investigation's
 `inv4-freeze-out-phantom/out-rules.txt`). The phantom
@@ -14587,7 +14590,7 @@ shipped rule credits the Sheik off f10927, a frame she did not tip him on: the r
 `hidden-census.txt`). Every doubles game of both collections read raw off its .slp with slippi-js's post-frame offsets,
 the airborne byte 0x2F among them, in six shards — 5,654 of 5,659, the main collection's walk 282, 3124, 3153, 3360 and
 4563 failing the raw reader's header test, not investigated — and the frame cache loaded, one game at a time, only for
-the 124 games with a frozen-shape turn, through a copy of src at 2c70a90 that only adds an export line; the shipped
+the 124 games with a frozen-shape turn, through a copy of src at 815d35a that only adds an export line; the shipped
 answers arm b6's. A turn: `lastHitBy` naming a new port on T. 590,260 turns came with damage and 3,561 without, no
 percent change on T — fresh 3,201, unfrozen 236, frozen-refreeze 105, hidden 18 (frozen on T − 1, the hitlag one below
 on T) and frozen-out 1 (C10). The 18, all on players, none on a Nana (C1; re-derived by the verifier on 73 games, the
@@ -14656,13 +14659,13 @@ hers, let him go and put her through `ftCo_800DE2F0` (`ftCo_8008EC90`) in the re
 (`Fighter_procCollResolve`, priority 14) — after her throw's hitbox had landed in the collision pass
 (`Fighter_procAttackColl`, 13). `ftColl_800763C0`, the only writer of `lastAttackLanded`, is reached only beside a push
 (`ftColl_8007891C` → `ftColl_80076444`; `ftColl_80078998` → `ftColl_8007646C`), and 53 was not in her table, so the game
-added an entry. Injected, that one push (a probe copy of src at 2c70a90 with the census's export line, pushing her sim
+added an entry. Injected, that one push (a probe copy of src at 815d35a with the census's export line, pushing her sim
 entry of f10858 under `F10936_INJECT=10859:0`, `f10936-verify/probe/src/staleMoves.mjs`) gives
 `[53,52,52,18,18,6,15,18,13]` from f10860, 0.99, and the half 4.455 bit-exact; and the shipped chain answers f10936 P0
 by exact damage, `phantomExactFits` [0] at f10927 and at f10932 (`inject-10859.txt`), where without it the chain answers
 nothing. The verifier's re-run of `stale-trace.mjs` from f9800 shows no throw push and 0.98 (R11).
 
-**Why the table missed it** (R9, refuted for f10859; the second-hit rule, `src/staleMoves.mjs` 1316-1369 at 2c70a90, and
+**Why the table missed it** (R9, refuted for f10859; the second-hit rule, `src/staleMoves.mjs` 1316-1369 at 815d35a, and
 2e, "Pushes the stale table did not see"). It was not a release, and the thrower did freeze. The second-hit rule reads
 exactly this shape — an attacker frozen fresh by a hit of their own that nobody's record names, beside a fighter frozen
 fresh with damage the record credits to somebody else — and the Sheik passes its first gate (`frozeFresh`, 0 → 5,
@@ -14728,14 +14731,14 @@ whose note in the code states its reading and what it measured; read off the dec
   this census's 419 frames — 28 of the 192 turns, both turns to 1 and 111 of the 225 that stood *(139 and 26 since
   captured-cut's holder test, 10 Nov 2026: walk 2144 f2895 and walk 4526 f1850, two of the 28 turns, went back to the
   phantom branch; both turns to 1, the 111 and the 22 pummel releases unchanged; `overlap.mjs` re-run without them by
-  the check of b7626b9)* — and on all 22 pummel releases behind the 11 and 11 port count below. The captured-release
+  the check of 1425a45)* — and on all 22 pummel releases behind the 11 and 11 port count below. The captured-release
   branch books those frames, and reads the holder at the frame before too. The figures stand as measured on 2 Nov, a
   reading of the game's record (the check of the one-offs' fixes, `.cache/debug/review-d/v/overlap.mjs`; 7a, "The
   residue's one-offs read")* *(That such a frame is the release and not a phantom's half holds where her countdown is an
   ordinary hit's freeze, as on all 22 *(inferred: 5 probed in `.cache/debug/oneoffs-review/decomp/pummel-coincide.txt`;
   all 22 a slot-1-only release damage on the frame their freeze ran out, `.cache/debug/review-c/ccr/all.txt`; the check
-  of b7626b9)*; where it is a tip's, a half due on the frame lands beside the release — read off the decomp at 2f8eab8
-  by the merge's review of 4b55e77, not measured; 7a, captured-cut's qualification *— and (b), a half not yet due
+  of 1425a45)*; where it is a tip's, a half due on the frame lands beside the release — read off the decomp at 2f8eab8
+  by the merge's review of 1dbb2b3, not measured; 7a, captured-cut's qualification *— and (b), a half not yet due
   landing later with `lastHitBy` naming the holder, read and not built*)* — and stood on 225, which says nothing (the
   review: `stale2-review/halves-hurt.mjs`, `countdown-hurt.mjs` and their `.txt`, over its `scan-all.json`). The procs
   of one priority run in the order of the object list (`HSD_GObj_RunProcs`; `HSD_GObjProc_QueueProc`, `gobjproc.c`);
@@ -14890,12 +14893,12 @@ differ).
   if the order is the object list's, is not read. *(Since 10 Nov 2026, captured-cut passes the phantom branch over on
   ~~28~~ 26 of the 192 turns *(28 as first built; its holder test, from the same review, sent walk 2144 f2895 and walk
   4526 f1850, a Sheik's Jab1 each, back to the phantom branch: `.cache/debug/review-f/cch/all.txt`, and `overlap.mjs`
-  re-run with those two frames dropped by the check of b7626b9, halves-hurt 25 → 25, countdown-hurt 3 → 1)*, these 22
+  re-run with those two frames dropped by the check of 1425a45, halves-hurt 25 → 25, countdown-hurt 3 → 1)*, these 22
   pummel releases all among them, and on both turns to 1. The captured-release branch books them as the release the hit
   on the holder made, reading him at the frame before. The figures stand as measured on 2 Nov, a reading of the game's
   record. Whether that reading bears on the 11-and-11 split is not read. See the census's note above (the
   `phantom-push-live-move` switch), and 7a, "The residue's one-offs read: six readings of the table built"; noted at the
-  merge's review of 4b55e77.)* *Counted since, not read (2 Nov 2026; "A phantom tie narrowed by the record that had to
+  merge's review of 1dbb2b3.)* *Counted since, not read (2 Nov 2026; "A phantom tie narrowed by the record that had to
   speak — shipped", below, C2): a census's forward rebuild of `x2094` agrees with the record far better stepping the
   fighters in port-ascending order — of about 562,000 credited melee landings the model called permitted and visible (of
   about 688,000), 188 false "permit" calls ascending against 1,157 descending — inferred from the counts,
@@ -14920,12 +14923,12 @@ differ).
   holder, the fighter her `lastHitBy` names, is hurt into a damage state, and the captured-release branch books her,
   reading his state on the frame before. Of `halves-hurt.txt`'s 238, 215 are among ~~captured-cut's 292 re-booked
   frames~~ *the 292 frames captured-cut re-booked as first built (290 since its holder test; the 215 the same — the
-  check of b7626b9)*,
+  check of 1425a45)*,
   matched on game and frame against `.cache/debug/review-d/cc/cc292.txt` and on victim and tipper by
   `.cache/debug/review-d/v/overlap.mjs`. f1118 (second-set walk 59) is among them, pushing 52 either way
   (`.cache/debug/review-c/ccr/check.txt`), and the 292's pushes*, as first built,* grade the same off and on. A holder knocked into a
   damage state unhurt is not captured-cut's case, and the other 23 are not read. 7a, "The residue's one-offs read: six
-  readings of the table built", captured-cut; noted at the merge's review of 4b55e77.)*
+  readings of the table built", captured-cut; noted at the merge's review of 1dbb2b3.)*
 - 20230107T212656 f1116 and 20220615T225336 f3249, two of the 32 missed pushes: the thrower hit afresh inside the freeze
   on the frame after, which the second-hit rule's look-ahead reads as a phantom's half; ~~not addressed~~ *pushed since,
   12 Nov 2026 (7a, "A second hit's landing read past the phantom look-ahead — built")*.
@@ -15073,7 +15076,7 @@ corroborates it.
 
 **The census: 1,746 halves, and where the record speaks** (C1-C10; `f7350-census/summary/summary.txt`, `extra.txt`,
 `multi-fit.json`; the verifier's recounts off `full-*.json`). Every doubles game of both collections off the frame
-cache, 5,654 (5 skipped, no hitlag field), through a copy of src at 86ee32c adding one export line: 1,746 phantom halves
+cache, 5,654 (5 skipped, no hitlag field), through a copy of src at 6ec3cf0 adding one export line: 1,746 phantom halves
 in 1,469 games, 1,688 where the freeze runs out and 58 of the phantom-timer shape; 1,183 with a known tipper, 498 from
 the record and 685 from a labelled `lastHitBy`, 1,177 of them not an Ice Climber and read. The census inferred `x2094`
 forward, in scratch, off the decomp: set on each landing, read off its victim (a fighter hurt whose `lastHitBy` names
@@ -15497,7 +15500,7 @@ shot read only on a frame it fires"): the back throw was not on a frame it fires
 ### A thrown body's own hitbox, read off the disc — shipped
 
 *23 Oct 2026, from the older replays' errors.* Five of the 44 wrong answers over the replays scored against `lastHitBy`
-at e3e9feb were one shape: a bystander hit for exactly 6.00, freezing 5, beside a fighter just thrown, on the frame the
+at 8ab31e2 were one shape: a bystander hit for exactly 6.00, freezing 5, beside a fighter just thrown, on the frame the
 throw let go or a few after, the record naming the thrower — 20230102T000305 f700, 20221217T213540 f1027,
 20220426T163120 f7440, 20220426T205326 f751 and 20220706T200738 f975. Move timing had named a bystander on four, and
 the contested signature on the fifth.
@@ -15749,7 +15752,7 @@ leaves the hand not being in the collection; `SDS_NO_IC_ITEM_THROW=1` turns it o
 
 > **Superseded (29 Oct 2026: 2e, "Nana's own attack instance, her throw read off her, and a Blizzard puff spent
 > unseen").** "Nana's, asked under her own name, were read" is wrong: no rule that asks whether a throw had let go
-> read a Nana's throw either. At c14454d every caller of `throwLetGo` passed the slot's character, "Ice Climbers",
+> read a Nana's throw either. At 86d278a every caller of `throwLetGo` passed the slot's character, "Ice Climbers",
 > never "Nana", and `throwLetGo` and `throwerAnimation` read only the slot's leader's posts (`frames[…].players`): the
 > throw rule asked a Nana throw's release of Popo — at 20261007T123616 f287 it found no release for his jump, state 25,
 > and left the hit open.
@@ -16400,7 +16403,7 @@ in `.cache/debug/oracle/full/workflow/`, `00`-`09` the readings and verdicts, `1
 `11` the synthesis; their scratch in `.cache/debug/oracle/full/`, under `g228`, `g226`, `g223`, `gthrown`, `gother`,
 `unscored` and `synth`), and the write-up audited before it went in (`.cache/debug/oracle/full/audit/findings.txt`).
 Light probes only, on the original's cached frames with the record grafted (`.cache/debug/oracle/full/dump-errors.mjs`,
-into `dump-errors.txt`), the resolver traced on blinded copies of it at 62454be with its internals exported; the decomp
+into `dump-errors.txt`), the resolver traced on blinded copies of it at 7bc1082 with its internals exported; the decomp
 read at 79b13a3 and 2f8eab8, its names the decompilers' inferences. No reading was refuted; the adversaries'
 corrections are taken in below. Every change named here was tried in scratch on its own game only, most over every
 damage frame of it, where nothing else moved but walk 3161's two other taunt hits (f7632 and f8268) and walk 2962's four
@@ -16750,7 +16753,7 @@ freezes 3 and re-enters CaptureDamageLw (228@0), the holder freezing 3 with her,
 CatchAttack 217@12, its window 10-11 over and its unhalved least 1.64. The record names the Sheik (P0), standing frozen
 at Attack12 (jab 2, 45@2, window 2-4) since f1935, when that jab took a free Captain Falcon for 3.00, both freezing 4. On
 f1936 her freeze counts 4 → 3 and her `lastAttackLanded` stays 3 — x2094 is the Falcon and a repeat of the move writes
-nothing. The rules gave it to P2 by the pairing (the rules reader's traced copy at 5023a4d, `rules/trace-f1936.txt`):
+nothing. The rules gave it to P2 by the pairing (the rules reader's traced copy at 77b95ff, `rules/trace-f1936.txt`):
 move timing refused the Sheik on reach alone, 32.5 units, past the 30 of a move with no `move-reach.json` entry (Sheik
 has none for 45); exact damage never weighed her, `connectedThisFrame` false; held-half wants the twice figure on the
 same frame; and the pairing's one candidate was the holder.
@@ -16850,7 +16853,7 @@ census's (int) d, and the victim's states to 223-228, both before arm f3 — nar
 read the settings' characters and the rule reads the frame's; they agree on all 19 rows of the census, and the arms run
 the real path. Its gates were chosen on that sample, and there is no holdout: its safety is that it fires nowhere else.
 
-**Measured.** Arm hhl (7 Nov 2026, `SDS_EXPERIMENTS=held-half-late` on 5023a4d's defaults, against arm f2;
+**Measured.** Arm hhl (7 Nov 2026, `SDS_EXPERIMENTS=held-half-late` on 77b95ff's defaults, against arm f2;
 `.cache/full-hhl`, `.cache/full-new-hhl`, `.cache/precision-*-hhl.txt`, `.cache/oracle-hhl-score.txt` with its six files
 in `.cache/oracle-hhl-score/`), every answer compared with `scripts/diff-answers.mjs`, the `-offgate` pairs too: f1936
 alone moved — the sidecars' wrong to right, P2 paired → P0 held-half-late, broken 25,525 / 2 → 25,526 / 1, flinchless
@@ -16886,7 +16889,7 @@ of 30,240.*
   20221216T175908 f2464, a third fighter's hit on a held fighter posed 1.759 clear; six held-damage frames whose
   holder's joint is off by exactly ±0.30 or ±0.20 in x (a guess, procUpdate's player nudge, `ft/fighter.c` line 2327);
   the overwrite census's 69 rises and stays that do not fit; and the population reader's 341 countdown hits beside the
-  361 of the 20 Oct note ("Third pass", above) — the cost skeptic reproduced the 361 at 5023a4d
+  361 of the 20 Oct note ("Third pass", above) — the cost skeptic reproduced the 361 at 77b95ff
   over walks 1700-3000 as 344 unhurt and 17 hurt (`verify-cost/countdown-orig-1700-3000.txt`), so the reader's unhurt
   count of 341 stands against 344, three apart.
 - *Established, not only supported, would want* a Dolphin read of P3's hurtbox on f1935 and f1936; Slippi's playback
@@ -17303,7 +17306,7 @@ above), the window is the explosion's lifetimer, and `bobombExplosionOut` reads 
   section 3's "`self-past` has 1, left open"), a count stated as all right when one was open (section 3's 2,454), and
   this section's thrown-speed fit cited to a probe that did not print it. Each is corrected where it stands.
 
-**The merge, measured** (arm mbob1, 11237dc, against main's sn1; `scripts/diff-answers.mjs` over every pair, the
+**The merge, measured** (arm mbob1, 1bdd00c, against main's sn1; `scripts/diff-answers.mjs` over every pair, the
 -offgate pair too): 1 answer changed of 668,310, the Bob-omb, as bob1. Not one of the 208,513, 53,157, 652,708 and
 19,639 others changed. The main collection's and the second set's seven files are byte-identical, as are the four
 `precision-flinchless-thrown` files, and every summary is the same line for line. On the four Bob-omb games, every
@@ -17340,7 +17343,7 @@ listed in state 1 is a drop `ftSk_SpecialN_80111FBC` makes in that state from Sh
 needles over walks 1800, 2098 and 2594 first listed so, none within the pick's 25 units of a fighter hurt on its first
 frame; `.cache/debug/needle-pick/review/mech-transitions.mjs` and its three `.txt` files), not measured further.
 
-**Measured by the harness** (arm sn1, main at a4d533d with the guard, against brl3, 7bab060's arm, over every set brl3
+**Measured by the harness** (arm sn1, main at 499d9bb with the guard, against brl3, 299b6ff's arm, over every set brl3
 was measured over — the regenerated sidecars, the main collection, the second set and the older replays;
 `.cache/debug/needle-pick/run-arms.sh`, every answer compared by `scripts/diff-answers.mjs`, `diff-answers.txt` and
 `changed-tagged.txt`): 708 answers changed over the five answer sets, 390 hits — the older replays' 318 each scored
@@ -17694,15 +17697,15 @@ this write-up against the files it cites, and their corrections are in it (`.cac
   rows, by the review).
 
 **Checked, each on its own evidence.**
-- *Nothing the harness printed or wrote before has moved.* Over 0-600, HEAD cd4dcb1's harness reproduced arm b3d's summary
+- *Nothing the harness printed or wrote before has moved.* Over 0-600, HEAD d0e7f58's harness reproduced arm b3d's summary
   and answers byte for byte, and the extended harness's summary began with that summary's 2,263 bytes, its gate answers
   and both files it writes in the working directory identical as whole files (`.cache/debug/hx/build/p2-checks.txt`; again
   with the review's fixes, `.cache/debug/hx/fix/p2-checks.txt`). In arm b3h — the four ranges under the extended harness,
-  src at cd4dcb1, 31 Oct 2026 (`.cache/precision-*-b3h.txt`; the answers in `.cache/answers-b3h` and
+  src at d0e7f58, 31 Oct 2026 (`.cache/precision-*-b3h.txt`; the answers in `.cache/answers-b3h` and
   `.cache/answers-older-b3h`, the second pass's beside them with `-offgate`) — each old range's gate answers are
   byte-identical to b3d's, and each summary begins with b3d's whole summary. The main collection and the second set were
   not run again: when b3h ran, `src/`, `scripts/measure.mjs` and `scripts/validate-instance-truth.mjs` were as b3d ran
-  them, at cd4dcb1.
+  them, at d0e7f58.
 - *`lastHitBy` is a truth for the new kinds, where it can be checked.* On the recorded replays, where the record can check
   it, a cross-walk run without the resolver (`.cache/debug/hx/probes/p1-run.txt`) first reproduced the instance harness's
   taxonomy hit by hit — its flinchless 9,348 hits as 5,863 glass, 2 own move and 3,483 scored, the second set's 2,091 as
@@ -18062,7 +18065,7 @@ recorded (seven 3.18.0, ten 3.19.1, three 3.17.0) and twenty older (three 3.9.0,
   charged alike in both games; what makes the bit differ is not read.
 - The Game End's method is the same on all 40. On the six that ended by LRAS the regenerated file names port 0 as the
   initiator, and five of the originals another port — read as playback ending a regenerated game itself.
-- Scored by `scripts/measure.mjs` at 78ea8de, b8's defaults, unchanged, every answer written (`SDS_ANSWERS`). On the
+- Scored by `scripts/measure.mjs` at e97203a, b8's defaults, unchanged, every answer written (`SDS_ANSWERS`). On the
   twenty regenerated recorded games, the control: labelled 3,356 / 0 (of 3,358, the record naming the attacker on 3,356),
   broken 133 / 0, flinchless 54 / 0, none open (`.cache/oracle-b40-recorded.txt`), and every one of their 3,543 answers —
   kind, truth, guess and method — identical to arm b8's on the original files, none on one side only
@@ -18179,7 +18182,7 @@ record as the truth. The instance harness takes it with `--records` (`scripts/va
   does not keep — before frame 0, or past the items' difference; and walk 3310 (3.12.0) at f9478, one post's
   `actionStateId`, with five `animationIndex` differences. Causes not read.
 - Scored with `SDS_ANSWERS=.cache/answers-oracle-sample node scripts/measure.mjs D:/Slippi/doubles --workers 6
-  --records` at a681f11 with this tooling, b8's defaults, over the 418 games then with a sidecar — the 414, and the four
+  --records` at 9d867f7 with this tooling, b8's defaults, over the 418 games then with a sidecar — the 414, and the four
   of the graft check, two of them (60 and 4460) tenth replays and two (165 and 3485) not, those two giving 272 of the
   answers, 7 of them broken — in 167 s (`.cache/oracle-sample-score.txt`, its six files in
   `.cache/oracle-sample-score/`): labelled 64,606 / 0 (of 64,634, the record naming the attacker on 64,606 and nobody on
@@ -18247,7 +18250,7 @@ record as the truth. The instance harness takes it with `--records` (`scripts/va
   still not tested.
 
 **The rest, regenerated and scored (6 Nov 2026).** At the repository owner's go-ahead of 5 Nov 2026, `node
-scripts/regenerate-replays.mjs D:/Slippi/doubles > .cache/oracle-full.txt`, the script as committed at d608975: 3,735
+scripts/regenerate-replays.mjs D:/Slippi/doubles > .cache/oracle-full.txt`, the script as committed at 75aad59: 3,735
 older doubles games without a sidecar, five of them passed over as ending before frame 0 (walks 282, 3124, 3153, 3360
 and 4563, each's last frame −123), so 3,730 games, 33,939,270 frames, in 379 queues over three Dolphins, from about
 23:52 UTC on 5 Nov to 15:37 on 6 Nov — 56,730 s, 598 frames a second, the machine shared at times with agents' light
@@ -18265,7 +18268,7 @@ check's four and the six of the end-to-end test, every older doubles game but th
   a post's `actionStateId` on 8 and `positionX` on 5. That the stages' moving parts cause them — Stadium's
   transformations, Dream Land's wind, Yoshi's Story's cloud — is inferred from the stages alone, not read.
 - Scored with `SDS_ANSWERS=.cache/answers-oracle-full node scripts/measure.mjs D:/Slippi/doubles --workers 6 --records`
-  at 62454be, b8's defaults, over all 4,154, in 1,067 s (`.cache/oracle-full-score.txt`, its six files in
+  at 7bc1082, b8's defaults, over all 4,154, in 1,067 s (`.cache/oracle-full-score.txt`, its six files in
   `.cache/oracle-full-score/`): labelled 629,985 / 0 (of 630,228, the record naming nobody on 243), broken 25,503 / 24
   (of 25,527), flinchless 9,286 / 1 (of 9,287), none open. Not scored: those 243; 137 hits `lastHitBy` records as the
   victim's own; 2 frames of a fighter's own move; 13 Kong Karry breakouts; 677 broken hits on which the record shows no
@@ -18389,14 +18392,14 @@ proven the record's own error and entered as a ground-truth exception, 30,240 of
 *And the hits the harness did not score since (7 Nov 2026; "Every hit scored", below): each scored in a kind of its
 own, or written down as having no truth.*
 
-**Every hit scored (7 Nov 2026).** At ca1ddd8 the instance harness's three kinds scored every hit the record names an
+**Every hit scored (7 Nov 2026).** At c1c8796 the instance harness's three kinds scored every hit the record names an
 attacker for, before a sidecar's first difference, and counted the rest apart, unscored: the labelled hits whose record
 names nobody, a `lastHitBy` naming its own victim, the broken hits the record shows no new hit on, and the damage frames
 past a sidecar's first difference — and five older games have no sidecar at all. Each of these is now scored in a kind
 of its own, its truth named, or written down as having none. The kinds are `scripts/lib/more-kinds.mjs`'s, gathered by
 `scripts/validate-instance-truth.mjs` (`liveCarrier`, `silentWhy`, `noteAside`, `askMore`) and merged by
 `scripts/measure.mjs`. They print after the three kinds' tables, and their errors, open hits and no-player answers go to
-a seventh file, `instance-more.json`, so that nothing the three kinds report moves. Arm e1 is ca1ddd8's rules with only
+a seventh file, `instance-more.json`, so that nothing the three kinds report moves. Arm e1 is c1c8796's rules with only
 the harness changed: the sidecars by the `--records` command (`.cache/oracle-e1-score.txt`, 1,646 s), the main
 collection (`.cache/full-e1.txt`, 1,971 s) and the second set (`.cache/full-new-e1.txt`, 194 s), one after another. Each
 has its seven files in the folder of its name and its answers in `.cache/answers-oracle-e1`, `answers-e1` and
@@ -18508,7 +18511,7 @@ broke Samus — was **invisible to every accuracy number this project reports**.
 Only the structural audit could have found it.
 
 **Ice Climbers are the one to worry about**: 2 games and 80 hits in the scored slices
-when this was written (cb5ddff, 27 Sep; not re-counted over the 1,203 scoreable games),
+when this was written (174ee9a, 27 Sep; not re-counted over the 1,203 scoreable games),
 and one slot holding two fighters with special-cased handling threaded through the whole
 resolver. They are not rare in the drive as a whole: `resolveAttacker.mjs` records 715
 hits credited to a climbers slot over replays 1-600 alone, which carry no attack-instance
@@ -18580,15 +18583,15 @@ disk is not the bottleneck and the 74.7 GB is not worth the churn.
 ## 7. Parked: the web tool
 
 *Un-parked (7 Nov 2026): accuracy is at its cap (the head of this file), and the web tool is the next work. Before
-it, the data layer's two checks below were run again at 00b04ea by the same command
+it, the data layer's two checks below were run again at 233366e by the same command
 (`.cache/kill-details-00b04ea.txt`): 80 games, 984 KOs, 947 credited, every direction defined, no unknown move ids,
 the only KOs at 0% the 10 self-destructs, and L-cancels 6,702 / 1,713, nonzero for 311 of 320 player-slots and zero
-for none that threw an aerial — every figure as below but the named moves, 894 where b79bfb0 named 896. The two were
-read KO by KO (b79bfb0's tree run beside HEAD's, `.cache/debug/kill-b79/per-ko.mjs`, `ko-b79.jsonl` and
+for none that threw an aerial — every figure as below but the named moves, 894 where b0f5660 named 896. The two were
+read KO by KO (b0f5660's tree run beside HEAD's, `.cache/debug/kill-b79/per-ko.mjs`, `ko-b79.jsonl` and
 `ko-head.jsonl`), and so was what they showed: `killingHitFrame` (`src/doublesKnockouts.mjs`) took the last rise in
 the victim's percent for the kill's last hit, and a fighter launched offscreen ticks under the magnifying glass on the
 way out, so the glass's 1.00 was the "last hit" of 24 of the 26 credited KOs with a hit and no named move (the frames
-read with the glass's charge and each hit's own damage, `.cache/debug/kill-b79/peek-ko.mjs`). b79bfb0's resolver
+read with the glass's charge and each hit's own damage, `.cache/debug/kill-b79/peek-ko.mjs`). b0f5660's resolver
 credited two of those ticks to the killer and named his `lastAttackLanded`, right only because it still showed the real
 hit; the glass rule since names nobody for a tick, and the move was withheld. Fixed since: the last hit is read off the
 hit's own damage, the glass's point, a fighter's own move and a breakout's 10 taken off (`hitDamage`, as conversions
@@ -18603,10 +18606,10 @@ changed and no named move changed or went, in either. The credited KOs with a hi
 20230425T224255 f6640) the killer's `lastAttackLanded` on the last hit is 1, `FtMoveId_Default`, which names no
 attack; the second set's seven not read one by one. The probe calls `computeDoublesStats(game)` bare, without the
 post-frame flags or the item copies; given both, over the 80 games, every KO is the same.*
-*What the page needs that the data layer does not yet give a browser (read off the code at 00b04ea): `src/replayFlags.mjs`
+*What the page needs that the data layer does not yet give a browser (read off the code at 233366e): `src/replayFlags.mjs`
 reads the `.slp` off the disk (`import fs from "node:fs"`, `fs.readFileSync` at its line 62) and walks it with Node's
 `Buffer` methods, so a page wants a variant that takes the file's bytes and reads them through a `DataView`; and 285
-lines of `src/` read `process.env` for the ablation switches (`grep -c`, at 0b7d24f) — 242 in `resolveAttacker.mjs`, 24
+lines of `src/` read `process.env` for the ablation switches (`grep -c`, at ee6fcf5) — 242 in `resolveAttacker.mjs`, 24
 in `staleMoves.mjs`, 9 in `magnifyingGlass.mjs`, 7 in `framedata.mjs`, and 1 each in `knockback.mjs`,
 `replayFlags.mjs` and `doublesKnockouts.mjs` — which a browser build needs shimmed or replaced by a configuration
 object. The data files are
@@ -18614,7 +18617,7 @@ imported as JSON modules (`with { type: "json" }`), which a bundler or a current
 *The first since (7 Nov 2026): every reader in `src/replayFlags.mjs` takes the replay's path or its bytes — a
 `Uint8Array`, a Node `Buffer` among them, or an `ArrayBuffer` — and reads every multi-byte field through a `DataView`;
 only a path is read through `node:fs`, which a browser build stubs out and never calls. Checked against HEAD's Buffer
-readers (ca1ddd8) over every replay of both collections, 5,691, each of the six readers called four ways — HEAD's on
+readers (c1c8796) over every replay of both collections, 5,691, each of the six readers called four ways — HEAD's on
 the path, the new on the path, on a plain `Uint8Array` copy and on an `ArrayBuffer` — and each output hashed bit for
 bit, typed arrays by their bytes: 34,146 calls, none different, none threw (`.cache/debug/web/flags/equivalence.mjs`,
 `eq-*.txt`); `npm test` 10 of 10 and the regression test's 225 comparisons unchanged. The `process.env` reads are
@@ -18656,7 +18659,7 @@ players' names and connect codes. Deployable on GitHub Pages.
 *7 Nov 2026, at the repository owner's word: the web tool begun, and three of the doubles stats' definitions settled for
 it — two censused against the record before they were made the default, the third checked arm against arm.*
 
-**The page** (d77f7ed; the data layer's bytes readers 7fd7734, the note above). `web/` is a client-side React +
+**The page** (a5e0456; the data layer's bytes readers 560c651, the note above). `web/` is a client-side React +
 TypeScript page built with Vite: a dropped `.slp` is parsed from its bytes in a module Web Worker by slippi-js's browser
 build, and this repository's `src/` runs on it unchanged, imported as `@sds`; nothing is uploaded.
 `web/src/buildReport.ts` turns `computeDoublesStats`'s output into a small display-ready report — names, the in-game
@@ -18714,7 +18717,7 @@ before they went in (`.cache/debug/audit-defs/findings.md`).
 - **The opening-type ratios count openings on opponents only** (`src/doublesOverall.mjs`; `_friendly` in
   `src/doublesConversionComputer.mjs`). With no team filter, a player's neutral wins took in their openings on their own
   partner — 237 of 2,260 neutral-win openings over walk 0-59 of the second set, 10.5%, in 138 of 208 player-games, at
-  ca1ddd8 (the readers' `.cache/debug/web/stats-table/sample.mjs`; 234 of 2,261 in 136 with the grab opener as shipped,
+  c1c8796 (the readers' `.cache/debug/web/stats-table/sample.mjs`; 234 of 2,261 in 136 with the grab opener as shipped,
   the audit's re-run) — and could outnumber their openings. A teammate-opened punish is left out of the ratios, and,
   since the review, no longer makes the opening that answers it a counter hit either: 35 of 491 counter-attacks over
   walk 0-17 had been typed so by one alone (`.cache/debug/refute-defs/ratio-opponents/`). Measured end to end,
@@ -18842,7 +18845,7 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
     its CPU time (`cpu-worker.mjs`, `cpu-page.txt`, three runs each way), 11.4-14.4 s against 14.2-15.6 s.
   - *Every answer the same.* An oracle walks a fresh table in order and records on every frame what each public method
     answers and every trace event (`oracle.mjs`). Its first copy read `moveAt`'s number as an object and so recorded no
-    factor; it was fixed before these runs. Against the tree before the pass (`base/`, the src of 1a6daa0), every frame's
+    factor; it was fixed before these runs. Against the tree before the pass (`base/`, the src of 3f3d0a1), every frame's
     hash is the same over 206 games and 1.87 million frames: every 40th game of the main set, every 10th of the second,
     and the 33 Bowser games and 10 Ice Climbers games the review added. `computeDoublesStats` over 47 doubles games of
     both sets, parsed from the replay, gives 205,023 leaves, none different (`same-stats.mjs`, `same-stats2-*.txt`).
@@ -18923,7 +18926,7 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
   ("The KO move's last cases, built", below): the reflector's move is named, the five right.*
 - *Seven KOs whose stock's last hit is older than the lookback and is not named*: the record names the killer on the
   hit's frame and the resolver another (`v3-*.txt`, "unnamed -> unnamed, ... record=killer"). Not read. *None is left
-  (8 Nov 2026): the census at 281b05c (`.cache/debug/ko-census/out-*.txt`) finds 132 unnamed KOs whose record names the
+  (8 Nov 2026): the census at 0f45596 (`.cache/debug/ko-census/out-*.txt`) finds 132 unnamed KOs whose record names the
   killer over every game with a record, and the resolver names the killer on all 132 — the v3 seven were not read one
   by one, so what took them is not known.*
 - *The page's figures beside Slippi Launcher's.* Inputs per minute divides by the whole game as upstream does, though a
@@ -18935,7 +18938,7 @@ table's push for this landing; else the field as it stands. Singles keeps upstre
 - *Not deployed*: the repository has no remote, and where the page is hosted is the owner's call. *(Decided 22 Nov 2026, the owner's answer: kept local until the repository is published, then served from GitHub Pages on it.)* A replay's names and
   connect codes stay in the browser that opened the file.
 
-**The KO move's last cases, read — not built** (8 Nov 2026). A census at 281b05c (`.cache/debug/ko-census/census.mjs`,
+**The KO move's last cases, read — not built** (8 Nov 2026). A census at 0f45596 (`.cache/debug/ko-census/census.mjs`,
 `out-*.txt`) listed every KO whose move is wrong against the record or not named. It covers the native-record games:
 walks 1743-2939 and 5356-5361 of the main collection, and every game of the second set. Its truth is the record's move,
 as `net.mjs` reads it. Over those games, 14,114 and 3,482 scored KOs are right and 2 wrong. The cases were read class
@@ -19033,7 +19036,7 @@ the tooltip corrected: "The KO move's last cases, built", below.*
   into his hands — a climber's reflection is a powershield, move 1, and Popo's post stood for Nana's
   (`SDS_NO_REFLECTOR_NANA_ASIDE=1`; inferred from the move list, no case seen in the class census; netted alone over the
   115 Ice Climbers games, nothing moved) — and a PK Fire pillar, made by another item, is never read as reflected at
-  birth (`ITEM_KIND_MADE_BY_ITEM`); the merge session's review of 15b2a74, 10 Nov 2026, its #4)*. The
+  birth (`ITEM_KIND_MADE_BY_ITEM`); the merge session's review of 417f238, 10 Nov 2026, its #4)*. The
   move named is his state's on the frame it did. A state of move id 1 there — a catch or a pickup — names
   nothing.
 - *A label where no move is named* (`killLabelOf`, `moveLabel` on each KO; `SDS_NO_KILL_LABELS=1`). It labels a grab
@@ -19102,7 +19105,7 @@ at the owner's word, for punishes and combos both), and measured on the built tr
 entries against the record, built", below.*
 
 **The census** (`.cache/debug/punish-move/census.mjs`, its five outputs `out-*.txt` and their sum `summary.txt`, by
-`summarize.mjs`; at b519877).
+`summarize.mjs`; at 40fff6a).
 - **Every doubles game with a record, 5,620:** 1,171 native-record games of the main collection, the second set's
   295, and 4,154 regenerated.
 - **The KO census's regime** (`.cache/debug/ko-census/net-labels.mjs`). A native-record game is read with its
@@ -19113,7 +19116,7 @@ entries against the record, built", below.*
   Popo's or Nana's, the character the one on that frame (`selectIdOnFrame`). It is taken at the first frame of that
   carrier's run. The KO census's latest frame differs on 4 entries, both kept.
 - **Beside the field, the KO's reading** taken at the entry's frame (`killMoveOf`, rebuilt in scratch as it stands at
-  b519877, since it is not exported): the reflector's own move; else the field where it turned on the frame; else the
+  40fff6a, since it is not exported): the reflector's own move; else the field where it turned on the frame; else the
   stale table's push for the landing (`bookedMove`); else the field.
 - **Scored: 798,562 entries.** Unscored: past a sidecar's first difference, 2,194; the record naming somebody else or
   nobody, 328; no carrier, 9. A punish's 5,270 entries of nobody's are not entries of a player's. *64 of the 798,562
@@ -19150,7 +19153,7 @@ either way. Per set, field then the KO's reading:
 **The KO's reading's 474:**
 - **The record naming move 1, 201.** The instance's only carrier on the hit frame is in a state that is no attack, a
   Wait (57) or a jump or fall (56) among them. Both readings name a move there, and what the entry should say is not
-  read. *(Read since, 11 Nov 2026 ("The 380, classified — read, not built", below): of the 380 at f19d3d7, 171 are a
+  read. *(Read since, 11 Nov 2026 ("The 380, classified — read, not built", below): of the 380 at 4672a4c, 171 are a
   thrown body's 6 landing on a bystander after its thrower has left the throw, the record naming his live instance; the
   record's other move-1 carriers there a Donkey Kong's cargo hit as he is hurt, bombs let go, a catcher's held fighter
   hit and Nana's catch; and four Yoshi entries graded wrong only because `move-ids.json` lacks his 352 and 360.)*
@@ -19170,11 +19173,11 @@ either way. Per set, field then the KO's reading:
   its reflector — built", its census): the 15 and the cape's one are all shots reflected at birth, in a Reflector or a
   cape; of the 22 the record names move 1 on, 21 were first listed under a reflector in GuardReflect (182), a
   powershield each, and the second set's walk 154 f5660 is no reflection at all, a Young Link's own arrow, first listed
-  his in 347, the record's move 1 his Landing's instance (the last two read by the merge session's check of 35abe78, 10
+  his in 347, the record's move 1 his Landing's instance (the last two read by the merge session's check of cdd7a0a, 10
   Nov 2026). So "38 such entries" counted one that is not a reflected shot, and "the 22 powershield entries" overclaimed
-  by one (the merge session's check of 35abe78, 10 Nov 2026, which read 7 of the 22 as powershields and left 14
-  unread).)* *(Superseded in part since 15b2a74, 10 Nov 2026 (7a, "A shot reflected at birth named by its reflector —
-  built"; the merge session's review of 15b2a74, its #3, and the clanked charge's review, 10 Nov 2026,
+  by one (the merge session's check of cdd7a0a, 10 Nov 2026, which read 7 of the 22 as powershields and left 14
+  unread).)* *(Superseded in part since 417f238, 10 Nov 2026 (7a, "A shot reflected at birth named by its reflector —
+  built"; the merge session's review of 417f238, its #3, and the clanked charge's review, 10 Nov 2026,
   `.cache/debug/review-cc/`): for a shot reflected at birth the reflector step reads the reflector's state at its first
   listing since, so "names nothing whatever his state" holds no longer — the 16 the record names 21 or 19 are named so,
   and the 22 in GuardReflect are read at 182, move 1, and pass: a move-1 pass now, as the bullet's own "reads the
@@ -19203,7 +19206,7 @@ by the landing launch: walks 1947 f795, 160 f4886 and 2966 f5945; the second set
 reached: "The landing launch", below.)* *(Built since, 11 Nov 2026, by arrow-floor: "The projectile pick's dead items
 and its ranking — built", below.)*
 
-**What a change would move** (by grep, at b519877):
+**What a change would move** (by grep, at 40fff6a):
 - **The page's punish chips** (`web/src/buildReport.ts`, `moveName(m.moveId)`).
 - **The stats JSON's `conversions[].moves[].moveId`.**
 - **Not `doublesOverall`:** it reads an entry's player and damage, never its move (`src/doublesOverall.mjs`, the
@@ -19221,7 +19224,7 @@ and its ranking — built", below.)*
   seven alternating rounds (`.cache/debug/punish-review/time-shape.mjs`, `.cache/debug/punish-merge/time-shape-w20.txt`).*
   *And since the five readings (9 Nov 2026; "The KO reading's residue in the entries, read", below), a KO whose single
   field turned asks the table too, for a killer with no Nana, wherever a fighter besides the victim and the killer was
-  hurt on the frame (`landedOnSeveral`, its precheck). Where both climbers turned it asked the table already at f36ac89
+  hurt on the frame (`landedOnSeveral`, its precheck). Where both climbers turned it asked the table already at 3d1ffba
   (`bookedMove` after the one-turn return), so "a KO whose field turned on its frame asks no table" was imprecise for
   the Ice Climbers from the start (the next merge's review).* *And since the landing launch (10 Nov 2026; "The landing
   launch", below), no doubles KO or entry skips the table: `landingLaunchMove` reads the table's bookings of the
@@ -19272,14 +19275,14 @@ above re-run, its regime, games and truth the same. The conversions and combos a
 
 - *Combos: 798,508 scored, the field wrong on 15,052 and the built entry on 474*, the same 20 broken. The combos carry
   10 more entries of a player's than the punishes, 801,039 against 801,029.
-- *Every KO the same.* 68,720 KOs, dumped before the change (`before/`, `ko-dump.mjs`, at 450dad7) and after: each
+- *Every KO the same.* 68,720 KOs, dumped before the change (`before/`, `ko-dump.mjs`, at 1ec0444) and after: each
   one's frame, victim, killer, move frame, move and label identical.
 - *No entry's attacker changed.* Over all 5,620 games, each game's punishes were computed with the reading on and off
   (`entries-diff.mjs`, its outputs `entries-diff-*.txt`). Every entry matched: its victim, its punish's start, its
   frame, player, hit count, damage and answering rule. The reading builds the resolver's stale table earlier in the walk
   than the KOs did, and no answer moved. The combos' entries were not compared this way. *Compared since, at the merge
   (9 Nov 2026; `.cache/debug/punish-merge/stats-kinds.mjs`, its outputs `off-*.txt` and `on-*.txt`):
-  `computeDoublesStats` from 450dad7's src and from 63b7610's, every leaf of its output, over 52 doubles games parsed
+  `computeDoublesStats` from 1ec0444's src and from a55e519's, every leaf of its output, over 52 doubles games parsed
   from the replay as the CLI and the page read one — every 200th four-player row of the main collection's index, 27,
   and every 12th of the second set's, 25. With `SDS_NO_PUNISH_MOVE_BOOKED=1` none of 231,438 leaves differs. Without
   it 252 differ, every one an entry's `moveId`: 126 of the conversions' and 126 of the combos'. No combo's attacker,
@@ -19311,7 +19314,7 @@ above re-run, its regime, games and truth the same. The conversions and combos a
     more, about 9 ms a game (`time-cost-20x9.txt`). A first run of three rounds over 10 games gave 1.155
     (`time-cost.txt`).
   - The page was not timed. *Timed since, at the merge (9 Nov 2026; `.cache/debug/punish-merge/`): the page's worker
-    built twice by `vite.src.config.ts`, `@sds` pointed at 450dad7's src and at 63b7610's (`dist-base`, `dist-cand`),
+    built twice by `vite.src.config.ts`, `@sds` pointed at 1ec0444's src and at a55e519's (`dist-base`, `dist-cand`),
     each run over the ten second-set games `.cache/debug/ko-speed/time-worker.mjs` takes, single process, no other
     session's processes running (the load 14% before the first runs, 1% before the later two blocks).*
     - *Every run is slower than the one before it on this machine, by 2-16% a run, most of it in the first few: eight
@@ -19456,15 +19459,15 @@ and the entries — so every KO was netted with them, below — each a hypothesi
    entries) and 0 of the hit beside a release's 9, ~~with the table as built and with T1-T6's six experiments on~~
    (`.cache/debug/punish-residue/stricter-r1.mjs`; `stricter-r1.txt`, `stricter-r1-experiments.txt`,
    `stricter-r3.txt`). 0/0; not built.* *(Labelled at the merge's review of T1-T6, 10 Nov 2026, which found the struck
-   clause wider than its runs. They ran on 9 Nov, 21:49-21:51, in the worktree at 2afc95c:
-   - the table at 2afc95c with the six off (`stricter-r1.txt`);
+   clause wider than its runs. They ran on 9 Nov, 21:49-21:51, in the worktree at 252062c:
+   - the table at 252062c with the six off (`stricter-r1.txt`);
    - with T1-T6's experiments named in their first forms (`stricter-r1-experiments.txt`). Those forms had T1 without
      its guard against Popo's own landing, T2 reading the field and count alone, and T3 passing over a turnip and reading
      the Vanish's age off the frame before. The script does not set `SDS_EXPERIMENTS` itself, so neither file records
      its setting;
    - the hit beside a release's 9 once (`stricter-r3.txt`), its setting not recorded.
 
-   Re-run since on the merged tree, 41d1f3d, the defaults as shipped: 0 of 39 and 0 of 9 again
+   Re-run since on the merged tree, 7c0cd2c, the defaults as shipped: 0 of 39 and 0 of 9 again
    (`stricter-r1-merged.txt`, `stricter-r3-merged.txt`). That asked the same 48 frames as before, the firings of the
    tree before T1-T6, which the script reads from fixed lists (`src1/summary.txt`, `final3/changes.txt`). Both outputs
    are byte-identical to the 9 Nov ones. Whether the shipped tree's readings fire on other frames, and whether the
@@ -19590,7 +19593,7 @@ record cannot score whose move changed counted apart, by why (the review's, afte
 - *Nothing else moved.* In every one of the 5,620 games each punish and combo entry's victim, start, frame, player, hit
   count, damage and answering rule, and each KO's frame, victim, killer and move frame, are the same with the readings
   off and on: no attribution answer changed. *Compared since, at the merge (9 Nov 2026): the whole of
-  `computeDoublesStats`' output, f36ac89's src against the merged tree's, every leaf, over doubles games parsed from the
+  `computeDoublesStats`' output, 3d1ffba's src against the merged tree's, every leaf, over doubles games parsed from the
   replay (`.cache/debug/punish-merge/stats-kinds.mjs`, every 200th doubles game of the main set's index and every 12th
   of the second set's; `.cache/debug/residue-review/stats-kinds.txt`). With all five `SDS_NO_LANDING_*=1`, 0 of 117,344
   leaves differ over 27 games. With the readings on, 4 differ there, two entries' `moveId` each in the conversions and
@@ -19834,7 +19837,7 @@ hit-frame age — run on 9 Nov 2026 over every scored set by the same `run-arm.s
 `.cache/answers-*-t1`. It moved answers in 523 game runs (`.cache/debug/table-fix/changed.json`), which the first
 per-switch re-runs below covered.
 
-*Measured* (10 Nov 2026), arm t2 — the six on, as built — against arm t0, the defaults at 2afc95c, whose answers are arm
+*Measured* (10 Nov 2026), arm t2 — the six on, as built — against arm t0, the defaults at 252062c, whose answers are arm
 pp1's hit for hit on all five answer sets. Every scored set was run: the sidecars with `--records`, the main scored set,
 the second set, and the older replays against `lastHitBy` with their hits off the gate (`.cache/oracle-t2-score`,
 `.cache/full-t2`, `.cache/full-new-t2`, `.cache/precision-*-t2.txt`, every answer under `.cache/answers-*-t2`; the
@@ -19928,7 +19931,7 @@ script `.cache/debug/table-fix/run-arm.sh`, the net `.cache/debug/table-fix/net-
   freeze, and its phantom-tip reading is refused, the tipper having held her on the frame before. With nothing booked it
   reads the field's 1; with `SDS_NO_PUMMEL_END_RELEASE=1` alone both games' punish and combo entries read 52, four
   entries, all unscored, the record's instance on no post. T6 still moves no answer, no factor and no scored entry.
-  Measured over those two games on 4a40b04 by the merge's review of 4b55e77,
+  Measured over those two games on b24d774 by the merge's review of 1dbb2b3,
   `.cache/debug/oneoffs-review/docs/t6-sheiks.txt`; "The residue's one-offs read", captured-cut, below.)*
 - *Not timed.* The six add a few comparisons on frames somebody was hurt on, and a lookup of the pummel's window only for
   a holder frozen in CatchAttack — inferred from the code, not measured.
@@ -19997,7 +20000,7 @@ asked that it be held as a hypothesis until a census of the record, by the hit f
   `.cache/debug/vanish13/run-v13.sh`). Arm t2 is ~~the six as first built~~ *the six as built — T2's window, T3
   without the turnip clause, not arm t1's first forms (corrected at the merge's check of the review's answers)* (10 Nov
   2026, 00:31-01:05), before the
-  review's T1 guard and T3 hit-frame age. Arm t3 ran on 41d1f3d's defaults, both included, with the three on. So its
+  review's T1 guard and T3 hit-frame age. Arm t3 ran on 7c0cd2c's defaults, both included, with the three on. So its
   answer net covers those two corrections as well as the Vanish windows; the probe and the entries' net below turned
   the Vanish switches alone. Nothing moved, so the two corrections moved no answer over every scored set either. Their
   traces had bounded them to three games, which `run-fix.mjs` netted against t2 (T1's guard and T3's age, above). The
@@ -20033,7 +20036,7 @@ asked that it be held as a hypothesis until a census of the record, by the hit f
     tests — the owner's field turning to 20, a nearer item or the swing — decided it instead is inferred from the nets,
     not read frame by frame. The tip test is not bounded by this count. It reads the Vanish on a freeze's first frame,
     where nobody need be hurt; its net is the arm's alone.
-- *Made the default* (the merge session's ruling, 10 Nov 2026). It measures equal over every set: arm t3 (41d1f3d's
+- *Made the default* (the merge session's ruling, 10 Nov 2026). It measures equal over every set: arm t3 (7c0cd2c's
   defaults with the three on) against t2 (the six before the review's two corrections) moved 0 of some 1.6 million
   answers, 1,602,327 over the five answer sets, a regenerated older replay's hit counted once in each harness that
   scores it. So the Vanish windows and the two corrections moved none, and the probe is identical. It is kept as the
@@ -20117,18 +20120,18 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   freezes the fighter whose hitbox landed, the thrown one, and calls `ftColl_8007891C` on him, so the push and the field
   write are his own, his attack id 1 in a thrown or damage state, nothing pushed; the damage log alone, so the record and
   `lastHitBy`, goes to the thrower, `x1064_thrownHitbox.x134.owner`; doldecomp/melee master 2f8eab8, read at the merge's
-  review of 4b55e77 and re-read for its answers; 2e, "A thrown body's own hitbox, read off the disc — shipped", its
+  review of 1dbb2b3 and re-read for its answers; 2e, "A thrown body's own hitbox, read off the disc — shipped", its
   "What the body is", reads the flyer's field turning to 1 the same way)* (`.cache/debug/residue12/check-ic.txt`;
   read frame by frame by the merge's review of this section, `.cache/debug/review-c/w158.mjs`, `popo8.txt`). A throw's
   own hitbox does freeze its thrower: Nana's froze her 4 or 5 on the nine frames under "Two lean on one another", below.
-  *(Added at the merge's review of 4b55e77: the first build's twenty were five the record's move either way, eight away
+  *(Added at the merge's review of 1dbb2b3: the first build's twenty were five the record's move either way, eight away
   from it and seven onto it (`check-ic.txt`). As shipped it changes ten: five onto the record's move and five the
   record's either way (`check-ic2.txt`). The narrowing gave up two of the seven. In both, Popo was in a throw and the
   hit was Nana's. At walk 2941 f7042 Popo was in his forward throw (state 219, the same throw instance as the eight's
   f7032 ten frames before) and Nana's down throw landed (the record names 56). At walk 3083 f3421 Popo was in his down
   throw (222) and Nana's ~~forward smash~~ down smash landed (the record names 12; state 64, `FtMoveId_AttackLw4` in
   `src/data/move-ids.json`, the on-reading in `.cache/debug/residue12/vt-ic.txt`; the move name corrected at the check
-  of b7626b9). The table again books Popo's throw on both, 53 and
+  of 1425a45). The table again books Popo's throw on both, 53 and
   56. The throw test cannot tell these from the eight: f7032 and f7042 show the same two throws, and the record names
   Popo's on one and Nana's on the other. So the narrowing nets eight pushes kept right against two left wrong
   (`check-ic.txt` against `check-ic2.txt`, by `variant-trace2.mjs` and `check-pushes.mjs`).)* *(Graded against the
@@ -20144,10 +20147,10 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   that the dropped push at f2691 repeated the release's stands: Popo's field turns to 54 at the release, f2684, the
   frame the table's 54 goes in, and stays 54 through f2691 (0 through f2683, Nana's pummel's 52 turning hers at f2683;
   read off the frame cache over f2676-f2691, `.cache/debug/review-br/br7-popo-field.txt`). Corrected at the merge
-  session's check of 35abe78, 10 Nov 2026)*. The reading does not reach 158 f7931 or 2941 f7032, the
+  session's check of cdd7a0a, 10 Nov 2026)*. The reading does not reach 158 f7931 or 2941 f7032, the
   flyer in a damage state below DamageFly on the frame (85, let go on it; 86, hurt on it), where the table still pushes
   Popo's forward throw, 53, under the release's throw state. Checked frame by frame by the merge session's review of
-  8092e0c, 10 Nov 2026, its #5, `.cache/debug/tb-review/skeptic-popo8/`.)*
+  457f26e, 10 Nov 2026, its #5, `.cache/debug/tb-review/skeptic-popo8/`.)*
 - *nana-holder-shared* (`nanaHolderFreeze`; `SDS_NO_NANA_HOLDER_SHARED=1`). T2 for Nana as the holder.
 - *holder-shared-throw* (`holderSharedThrow`; `SDS_NO_HOLDER_SHARED_THROW=1`). T2's test, for either climber, widened to
   a throw that has not let go: the victim Thrown on both frames, the thrower's state the same on both, and that state
@@ -20170,9 +20173,9 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   her `lastHitBy` names hurt into a damage state on the frame, the damage is the release the hit on him made, not an item
   of his and not a phantom's half: neither the pick nor the shot is asked, and the phantom branch is passed over for the
   captured fighter's release, which reads his state on the frame before and T6's move 1. *(Qualified at the merge's
-  review of 4b55e77. The release, `ftCo_800DCFD4`, is the frame's whole damage where her countdown is an ordinary hit's
+  review of 1dbb2b3. The release, `ftCo_800DCFD4`, is the frame's whole damage where her countdown is an ordinary hit's
   freeze, which sets no `x189C`: the measured cases, the 22 pummel releases and both Sheiks, ~~whose freezes began with a
-  pummel's damage~~ *(corrected at the check of b7626b9: both Sheiks' freezes began under their holder's pummel,
+  pummel's damage~~ *(corrected at the check of 1425a45: both Sheiks' freezes began under their holder's pummel,
   217/move 52, and so did 20 of the 22's. Walk 2280 f1763's freeze began under a holder in CatchDash (214, move 1), with
   another fighter's 13.00 (`.cache/debug/oneoffs-review/decomp/pummel-coincide.txt`). Walk 3718 f4925's began under a
   holder in Catch (212, move 1), a 7-frame freeze (`all.txt`; `halves-hurt.txt`'s "shipped start m1"). That all 22 were
@@ -20188,7 +20191,7 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   state with `lastHitBy` naming the holder: a latent gap in the phantom branch's tipper reading, read and not built. Read
   off doldecomp/melee master 2f8eab8 by that review's skeptic; inferred, not measured. No frame of (a) was seen among the
   292 rerouted frames, whose damages are 2.00 ×152 and 6.00 ×134, the six others under captors in states 351, 355, 374
-  ~~and 44, untraced~~ (`.cache/debug/review-c/ccr/all.txt`).)* *(Corrected at the check of b7626b9: state 44 is a
+  ~~and 44, untraced~~ (`.cache/debug/review-c/ccr/all.txt`).)* *(Corrected at the check of 1425a45: state 44 is a
   Sheik's Jab1 (move 2), no captor. Walk 2144 f2895's 4.00 was traced by the holder test below, the merge's review's
   finding 1, and there is no release there. The other Jab1, walk 4526 f1850, is one of the 2.00 ×152. The five under
   captors are 10.00 ×2 under 351/m53, 5.46 and 13.65 under 355/m20 and 4.65 under 374/m18, and they are untraced.)* The test reads the fighter
@@ -20196,7 +20199,7 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   ~~with no test that he held her,~~ and not a Nana holder. Over every Ice Climbers game and one main game in ten, each of
   the 191 frames where it holds had that fighter her captor on the frame before, 9 of them a command grab or a carry
   (this section's review, `.cache/debug/review-c/code/cut-scan.txt`). It reads every captured range, as `ftCo_800DCFD4`
-  sits in the generic `victim_gobj` branch, not a Catch-only one. *(Narrowed since, at the merge's review of 4b55e77,
+  sits in the generic `victim_gobj` branch, not a Catch-only one. *(Narrowed since, at the merge's review of 1dbb2b3,
   its finding 1: that fighter must have held somebody on the frame before — in a catch or hold, a throw, a Donkey Kong's
   cargo throw, or with the game's holding bit, the decomp's holder flag `x221B_b5` (flags byte 3, 0x04, as the
   resolver's `holdingSomebody` reads it), which any captor carries, a command grab's too (`heldSomebody`). As first
@@ -20206,7 +20209,7 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   grab. `ftCo_800DCFD4` runs only in `ftCo_8008EC90`'s holder branch (doldecomp/melee master 2f8eab8), so there is no
   release there *(and there only where the held fighter was not hit herself, her `kb_applied` zero. At 4526 the branch
   never ran, her holder unhurt. At 2144 it ran, but she was hit too, so it called `ftCo_800DE854`, the transfer,
-  instead: her holder's slot-1 2 on her, booked under his attack id; inferred from the figures. The check of b7626b9.)*
+  instead: her holder's slot-1 2 on her, booked under his attack id; inferred from the figures. The check of 1425a45.)*
   *(Superseded in part, the merge session's review of the landing launch, 10 Nov 2026, its #5: in that branch it runs
   only where the holder is launched, past `inlineB0`, and the held fighter was not hit (`ftCo_Damage.c` 815-821); but it
   also runs through `ftCo_800DD168` (`ftCo_Throw.c` 57-70) for any holder, hit or not — `ftCo_ReleaseItemAndVictim`
@@ -20223,11 +20226,11 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   159 and 5 against the regenerated record, `lastHitBy` and off the gate (`.cache/debug/review-f/cch/h2/`, this tree's
   harness by absolute path) — and no entry or KO (`final-net-one.mjs` *with `ONE_EXP=captured-cut-holder` over walk
   2144 and walk 4526 `--records`, printed only, not kept: 134 and 148 punish and combo entries scored each side, 12 and
-  13 KOs, none differing — the check of b7626b9*) *(per game, and not both under `--records` (the merge session's review
+  13 KOs, none differing — the check of 1425a45*) *(per game, and not both under `--records` (the merge session's review
   of the landing launch, 10 Nov 2026, its #4): walk 2144 was scored against its own native record, without `--records` —
   it has no sidecar, and `final-net-one.mjs` skips it under the flag — with 134 punish and 134 combo entries each side
   and 12 KOs; walk 4526 with `--records`, it having no native record, 148 and 148 and 13 KOs; none differing. The
-  per-game counts recounted by `.cache/debug/launch-review/figures/n2144.mjs` on badfaa8; the off/on net itself printed
+  per-game counts recounted by `.cache/debug/launch-review/figures/n2144.mjs` on 3bf4083; the off/on net itself printed
   only, not kept)*. Part of captured-cut since, under its switch,
   on T6's footing. And "every captured range" does not reach CAPTURED's 229-230 (CaptureCut, CaptureJump: let go
   already) or 293-300 (BarrelWait, Bury, DamageSong, DamageBind), which have no holder; the holder test leaves them to
@@ -20251,8 +20254,8 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   session's review of the landing launch, 10 Nov 2026)* — inferred from the figures, not traced. The transfer books
   under his attack id through `ftColl_8007891C` and writes no `lastHitBy`, so hers
   names the Sheik. The state counted among the 16 is the Sheik's at the freeze's start: 44 at 2144 f2894, 42 at 4526
-  f1847. The holder test, above, takes them back off since. The merge's review of 4b55e77; corrected at the check of
-  b7626b9.)* Their pushes grade the same either
+  f1847. The holder test, above, takes them back off since. The merge's review of 1dbb2b3; corrected at the check of
+  1425a45.)* Their pushes grade the same either
   way: 275 the record's move, 2 unscored (Nana victims), and 15 where the record's instance is on none of the holder's
   posts, so it names no move to grade against (`check-pushes.mjs` grades any push against that "none" as wrong; the two
   Sheiks among them). Their 595 victim readings, beside one second hit, all name the same move and instance either way,
@@ -20266,11 +20269,11 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   off and on, neither game moved an answer (204, 198 and 6, and 215 hits; `.cache/debug/review-c/ccr/h/`), and every
   other push being the same in move and instance, no factor elsewhere can move.~~ *(Superseded, 10 Nov 2026: that
   re-scoring measured nothing. It ran from a working directory under `.cache`, a junction into the main checkout, and
-  its relative path to the harness resolved to the main checkout's scripts, then at d2013cb, without the one-offs, so
+  its relative path to the harness resolved to the main checkout's scripts, then at 3f37a0c, without the one-offs, so
   both sides ran the same code; found while netting captured-cut's holder test, whose first two-game run did the same,
   `.cache/debug/review-f/cch/h/`, and was re-run by absolute path into `h2/`. What stands: every other push being the
   same in move and instance, no factor elsewhere can move — inferred from queue identity — and the merge session's arm
-  t5m measured it over every set: on merged main, 4a40b04, the shipped defaults with this routing, every answer the
+  t5m measured it over every set: on merged main, b24d774, the shipped defaults with this routing, every answer the
   same as arm t4's, 0 of 1,602,327 over the five answer sets — 668,310 sidecars, 208,513 main, 53,157 second set,
   652,708 older and 19,639 off the gate — and every ALL row of the sidecar, main and second-set summaries identical
   (`.cache/oracle-t5m-score.txt`, `full-t5m.txt`, `full-new-t5m.txt`, `precision-*-t5m.txt`, `.cache/answers-*-t5m`; the
@@ -20280,7 +20283,7 @@ residue's own dump, `.cache/debug/punish-residue/dump-broke.txt`. Nine are built
   entries move, 52 to 1, unscored, since the record's instance is on no post, as T6's 29 pummel releases are. It
   measures equal where anything can be scored, and is kept as the game's reading, on T6's footing; it is part of
   captured-cut, under its switch. *(The two Sheiks' entries' 52 to 1 needs captured-cut and T6 both on: either
-  `SDS_NO_CAPTURED_CUT=1` or `SDS_NO_PUMMEL_END_RELEASE=1` alone gives 52 — the merge's review of 4b55e77.)*
+  `SDS_NO_CAPTURED_CUT=1` or `SDS_NO_PUMMEL_END_RELEASE=1` alone gives 52 — the merge's review of 1dbb2b3.)*
 
 *Tried and dropped*: the pick passing over an item whose landing on this victim was booked the frame before (its hit
 list). At walk 446 it took another listed puff, which had not landed either; captured-cut was built in its place. The
@@ -20289,12 +20292,12 @@ record is in the comment where it would have lived.
 *Measured* (10 Nov 2026):
 - *Smoke* (`.cache/debug/residue12/smoke.mjs`, each case's raw pushes and the entries' reading, run with the six
   experiments named in its argument; its own default list is an earlier one, naming the dropped item-hit-list and not
-  captured-cut). With the six on, each built case goes to the record's move: 1325 f4997 18 → 2, 1325 f7837 nothing → 53, 166 f7489 12 → 21, 446 f54 21 → ~~1~~ *nothing (its reading 1, the record's move, which the queue never takes; the 1 was captured-cut as first built, before it passed the phantom branch over, a move-1 booking: `.cache/debug/review-c/smoke-switches.txt` against `.cache/debug/oneoffs/smoke-defaults.txt`; corrected at the merge's review of 4b55e77)*,
+  captured-cut). With the six on, each built case goes to the record's move: 1325 f4997 18 → 2, 1325 f7837 nothing → 53, 166 f7489 12 → 21, 446 f54 21 → ~~1~~ *nothing (its reading 1, the record's move, which the queue never takes; the 1 was captured-cut as first built, before it passed the phantom branch over, a move-1 booking: `.cache/debug/review-c/smoke-switches.txt` against `.cache/debug/oneoffs/smoke-defaults.txt`; corrected at the merge's review of 1dbb2b3)*,
   2956 f2669 52 → 54, 2965 f8534 56 → 10, 3066 f2007 14 → 13, 3069 f5946 56 → 12 and 3066 f6059 53 → 56. The four not
   built are unchanged. *(At 2956 f2669 and 3066 f6059 the landing is a thrown fighter's own hitbox — the Fox's swing, the
   Jigglypuff's body — which the game pushes under the thrown fighter's id 1, so nothing: the new booking is the record's
   move, right for the entries, but neither it nor the old one is the game's push. "A thrown fighter's own hitbox pushes
-  nothing", below; the merge's review of 4b55e77.)* *(Not pushed since, the booking kept: 7a, "A thrown fighter's own hitbox books and pushes nothing — built".)*
+  nothing", below; the merge's review of 1dbb2b3.)* *(Not pushed since, the booking kept: 7a, "A thrown fighter's own hitbox books and pushes nothing — built".)*
 - *The table's pushes over the 115 Ice Climbers games of the two collections* (`variant-trace2.mjs` into `vt-ic2.txt`,
   each changed push graded against the record's move by `check-pushes.mjs` into `check-ic2.txt`): 77 pushes changed, 55
   to the record's move (52 from another move, 3 from none), 18 the record's either way, 4 unscored and none away from the
@@ -20302,19 +20305,19 @@ record is in the comment where it would have lived.
   two of the 55, walk 2956 f2669 and walk 3066 f6059, are such landings, where the game pushed nothing, old and new
   alike — so 53 are queue pushes set to the game's *(graded against the record's move, not against the game's push:
   one of the 53 is walk 446 f54, `check-ic2.txt`'s "on 1", a booking of move 1, which is no push, where the change took
-  off a spurious 21; so 52 pushes set to the record's move and one spurious push taken off — the check of b7626b9)*, and those two a booking set right for the entries alone; none of
+  off a spurious 21; so 52 pushes set to the record's move and one spurious push taken off — the check of 1425a45)*, and those two a booking set right for the entries alone; none of
   the 77 else bears the thrown fighter's signature, its own `lastAttackLanded` turning to 1 (`.cache/debug/review-f/
   flyer77.mjs`, `flyer77.txt`; walk 446 f54, which the signature also takes, is Popo's release, not a body). "A thrown
-  fighter's own hitbox pushes nothing", below; the merge's review of 4b55e77.)* Over walks
+  fighter's own hitbox pushes nothing", below; the merge's review of 1dbb2b3.)* Over walks
   1743-2939, every character (`vt-native.txt`, `check-native.txt`), throw-not-let-go changed 15 pushes in 11 games and
   captured-cut 2, every one the record's move either way but one, which it fixed (walk 2684 f2396). The two general
   readings, throw-not-let-go and captured-cut, are the only ones that can act outside the Ice Climbers. Both counts are
   captured-cut as first built, passing the pick and the shot over and not the phantom branch. As shipped, passing that
   over too re-books 57 frames in walks 1743-2939 and 11 in 9 Ice Climbers games onto the release branch, each the same
   ~~push~~ *queue push* except walk 2407 f1309's 52 to nothing (the captured-cut bullet, above) *; walk 446 f54's move-1
-  booking, which the queue skips, goes 1 to nothing (corrected at the merge's review of 4b55e77)*.
-- *Attribution*, arm t4 (the six on, run on 8c8c107's defaults) against arm t3 (41d1f3d's defaults with the three Vanish
-  experiments on, which 8c8c107 made the defaults; that the two trees answer alike is read off t4's net, every one of its
+  booking, which the queue skips, goes 1 to nothing (corrected at the merge's review of 1dbb2b3)*.
+- *Attribution*, arm t4 (the six on, run on 14b1e0a's defaults) against arm t3 (7c0cd2c's defaults with the three Vanish
+  experiments on, which 14b1e0a made the defaults; that the two trees answer alike is read off t4's net, every one of its
   32 moved answers accounted for by a switch alone) over every scored set (`.cache/oracle-t4-score`,
   `.cache/full-t4`, `.cache/full-new-t4`, `.cache/precision-*-t4.txt`, `.cache/answers-*-t4`; the script
   `.cache/debug/oneoffs/run-t4.sh`): nothing turned wrong or open in any set. 32 answers moved, the same player each,
@@ -20353,7 +20356,7 @@ record is in the comment where it would have lived.
   nine.mjs`). T1 had booked each as her release, the right move by chance. With nana-own-freeze on as well, her own
   freeze books each as the landing it is, and the nine stand at the record's move (`check-ic2.txt`). So
   `SDS_NO_NANA_OWN_FREEZE=1` alone costs those nine pushes.
-- *A thrown fighter's own hitbox pushes nothing* (the merge's review of 4b55e77, its finding 5; read 10 Nov 2026).
+- *A thrown fighter's own hitbox pushes nothing* (the merge's review of 1dbb2b3, its finding 5; read 10 Nov 2026).
   `ftColl_80076ED8` (`ft/ftcoll.c`, doldecomp/melee master 2f8eab8, re-read for this answer) takes the fighter whose
   hitbox landed as `fp0`: it raises `fp0`'s freeze (`x1914`) and calls `ftColl_8007891C(fp0->gobj, ...)`, which pushes
   through `plStale_UpdateStaleMovesFromFighter` and writes the field through `ftColl_80076444`, both reading `fp0`'s own
@@ -20362,7 +20365,7 @@ record is in the comment where it would have lived.
   credited to the thrower and pushed under the thrown fighter's own id, 1 in a thrown or damage state: nothing pushed,
   his own field turned to 1 (2e, "A thrown body's own hitbox, read off the disc — shipped", reads that turn) *(where its
   last victim, `x2094`, is empty or this victim; where it names another fighter nothing is written and no turn shows:
-  `ftColl_800763C0`, corrected at the merge session's review of 8092e0c, 10 Nov 2026, its #7; 7a, "A thrown fighter's
+  `ftColl_800763C0`, corrected at the merge session's review of 457f26e, 10 Nov 2026, its #7; 7a, "A thrown fighter's
   own hitbox books and pushes nothing — built")*, the thrower
   neither frozen nor written. This is the stale push, kept apart from the thrown-body attribution rule, which credits
   the thrower for the hit through `lastHitBy`, rightly.
@@ -20386,15 +20389,15 @@ record is in the comment where it would have lived.
     victims that met census.mjs's signature (no shared-freeze pass) lie outside this census's population, 12 of them by
     the freeze sign, a flyer already at 1 freezing unhurt (`.cache/debug/review-tb/cross.mjs` into `cross-n.txt`);
     "4,247 bounded neither this population nor the signature", 7a, "A thrown fighter's own hitbox books and pushes
-    nothing — built"; annotated at the merge session's review of 8092e0c, 10 Nov 2026, its #4)*, a hit of the thrower's
-    own beside it not told apart *(not the confound that matters: corrected at the check of b7626b9, below)* — the table
+    nothing — built"; annotated at the merge session's review of 457f26e, 10 Nov 2026, its #4)*, a hit of the thrower's
+    own beside it not told apart *(not the confound that matters: corrected at the check of 1425a45, below)* — the table
     books the thrower's throw move on
     3,529, another move of the thrower's on 568, move 1 on 124 and nothing on 26. The throw-move bookings are the
     record's move for the entries *(an inference, not measured: this census never read the record. The build's census
     read it under the exact signature: the record names the throw on 2,568, and on 4 of the 2,581 throw-move bookings it
     names move 1 (shards m0, m1 and m4 twice; not located, and whether they are among these 3,529 not read) — it names
     the thrower's instance as it stands when the body lands, not his throw's. 7a, "A thrown fighter's own hitbox books
-    and pushes nothing — built"; the merge session's review of 8092e0c, 10 Nov 2026, its #4.)* and, where the push is
+    and pushes nothing — built"; the merge session's review of 457f26e, 10 Nov 2026, its #4.)* and, where the push is
     the release's own instance, a repeat the queue drops — the
     instance is not in the bookings, so not read. *(Not so for a back throw's swing, the build's trace found, 10 Nov
     2026: ThrownB's 8 lands from the frame the throw begins, before it lets go, so the table's push of the 54 came first
@@ -20403,7 +20406,7 @@ record is in the comment where it would have lived.
     game's last hurt frame; in five the throw is cut short before it lets go, so there is no release to repeat it and
     the game never pushes the 54 at all. 7a, "A thrown fighter's own hitbox books and pushes nothing — built", its trace. Since that build the push is not made.)* ~~The 568 are pushes into the thrower's queue the game did not make, each
     one entry too many until it ages out; how many touch a factor is not read.~~ *Not established, and not so in the
-    three read (the check of b7626b9, 10 Nov 2026). The signature takes any fighter in states 75-91 whose own field turns
+    three read (the check of 1425a45, 10 Nov 2026). The signature takes any fighter in states 75-91 whose own field turns
     to 1, and as "thrower" whoever that fighter's `lastHitBy` names, or a fighter throwing on k-1 or k. So it also takes
     (a) ~~a holder knocked loose, whose own field turns to 1 on the knock~~ *a holder hurt while he holds, whose own
     field turns to 1, his catch's attack id, through the push the game makes as it lets his captive go — at walk 446 f54
@@ -20431,7 +20434,7 @@ record is in the comment where it would have lived.
     walk 55 f230 and walk 194 f229. The trigger has to require that the flyer was thrown — in 239-242 or a Donkey
     Kong's 271-274 by a thrower whose release has run, through its DamageFly flight, as `resolveViaThrownBody` reads it,
     or the thrown-back swing — and must never drop a push whose lander's own field turns to that move on the frame. The
-    check of b7626b9; the merge session has since decided to build it, after the launch reading, on an exact signature,
+    check of 1425a45; the merge session has since decided to build it, after the launch reading, on an exact signature,
     re-censused first.)* *(Built since, 10 Nov 2026, on that exact signature, the booking kept as it is and the push dropped: 7a,
     "A thrown fighter's own hitbox books and pushes nothing — built". Under the exact signature the table books another move
     on six landings, each the thrower's next move, pushed where the game pushed nothing; the 568 were not read one by one. And in 124 games a throw-move
@@ -20607,11 +20610,11 @@ the entries and the KOs share (`landingMoveOf`).
   overwrote its lander's freeze with a shorter one, which a candidate counted (walk 160 f4105, a Nana's forward smash,
   her freeze 7 to 5 as her field turned to 10). Re-run below.)*
 - *Censused before it was built* (`.cache/debug/launch-census/census.mjs` over every doubles game with a record, on
-  b7626b9 with the helper, into `full/`; every row of the shape in `rows.jsonl`). Of 801,029 punish entries, 408 show
+  1425a45 with the helper, into `full/`; every row of the shape in `rows.jsonl`). Of 801,029 punish entries, 408 show
   the shape: 320 right today, 42 wrong, 46 unscored. On 146 the launch cannot speak and on 202 no candidate fits; on 60
   one fits, 56 the same move as today, right either way, and 4 wrong to right; none right to wrong, and never more than
   one fitting. The combos the same. Of the 65,724 KOs with a credited killer and a killing hit (of 68,720), 14 show it,
-  8 with one fit, each the same move as today. *Re-run on the reviewed build* (d79b0d3 with it, into `full2/`, every
+  8 with one fit, each the same move as today. *Re-run on the reviewed build* (3d14b52 with it, into `full2/`, every
   row in `rows2.jsonl`): 413 punish entries show the shape, the 408 and five more, each the attacker's slot frozen as
   he was hurt and read now as a landing by its freeze's fall of two or more (walk 1644 f2907, 2331 f9014, 4239 f3547,
   4261 f6690, the second set's 156 f8789), no candidate fitting on any and each right as the reading stood; no
@@ -20619,7 +20622,7 @@ the entries and the KOs share (`landingMoveOf`).
   the KOs the same 14. Its "today" column there reads the built rule, so the right-and-wrong split above is the
   first run's.
 - *Netted* (`final-net-launch.mjs`, `final-net-one.mjs` turning `SDS_NO_LANDING_LAUNCH`, off then on in one process,
-  over all 5,620 doubles games with a record, on d79b0d3 with the uncommitted build, loaded by absolute path; into
+  over all 5,620 doubles games with a record, on 3d14b52 with the uncommitted build, loaded by absolute path; into
   `net/`, and on the reviewed build into `net2/`, the same): wrong punish entries 400 → 396 of 798,498, wrong combo
   entries 400 → 396 of 798,508, none broken; every one of the 68,720 KOs the same. The four, punish and combo alike:
   - walk 1947 f795, 21 → 10: a Samus's forward smash and her bomb on the Fox, the smash's 4.4176627 the launch;
@@ -20653,7 +20656,7 @@ the entries and the KOs share (`landingMoveOf`).
   resolver's `reflectedAtBirth` does, might name the record's 21 or 19 on them; the ~~22 powershield entries (182, move
   1)~~ *22 the record names move 1 on — 21 powershields (182, move 1) and one no reflection, the second set's walk 154
   f5660, a Young Link's own arrow; the 21 measured since by the class census, 154 f5660 read by the merge session's
-  check of 35abe78* would still pass. Inferred from the six read, not built, not netted; its cost on right answers
+  check of cdd7a0a* would still pass. Inferred from the six read, not built, not netted; its cost on right answers
   unknown.)* *(Built since, 10 Nov 2026: 7a, "A shot reflected at birth named by its reflector — built". All 16 read the
   record's move; the 22 stand.)*
 - *Not measured*: the attribution answers, inferred unchanged — the resolver's only change is the helper no rule calls
@@ -20725,7 +20728,7 @@ the entries and the KOs share (`landingMoveOf`).
     first two runs (each file's header); the precheck run followed the second within a second, with no fresh check. Each
     block's load was sampled before it, some 8.3% being the timing process alone; three sampled a busier machine *(over
     15%; two at 14.4% — block 6 of `time-launch-cpu.txt` and block 3 of `time-launch-cpu2.txt` — are under the cut, an
-    unstated one until the merge session's check of 35abe78, 10 Nov 2026)* — block
+    unstated one until the merge session's check of cdd7a0a, 10 Nov 2026)* — block
     2 of `time-launch-cpu.txt` at 59.8% (on/off 1.000), and blocks 3 and 4 of `time-precheck-cpu.txt` at 15.3% and
     31.0%. As first built, the shape test asking the table on every doubles reading, `SDS_NO_LANDING_LAUNCH` on against
     off over 8 blocks: CPU means 0.987, medians 1.049, about 1.04 with each side's two highest runs dropped — at most
@@ -20745,7 +20748,7 @@ the entries and the KOs share (`landingMoveOf`).
   check on every fixture.
 
 **A thrown fighter's own hitbox books and pushes nothing — built** (10 Nov 2026, the merge session's call on the
-merge review of 4b55e77, its finding 5, "A thrown fighter's own hitbox pushes nothing", above: "build it ... Make the
+merge review of 1dbb2b3, its finding 5, "A thrown fighter's own hitbox pushes nothing", above: "build it ... Make the
 signature exact before building ... Re-census before building"). The decomp's reading, re-read for that review at
 doldecomp/melee master 2f8eab8: `ftColl_80076ED8` freezes the fighter whose hitbox landed, `fp0`, and calls
 `ftColl_8007891C(fp0->gobj, ...)`, so the push (`plStale_UpdateStaleMovesFromFighter`) and the field's write
@@ -20757,7 +20760,7 @@ under the thrower, and its half is pushed into his queue under his move and inst
 (`ftColl_8007AB80` into `dmg.x1894`, then `ftColl_8007BE3C` into `ftColl_8007891C`) — the stale table's phantom
 branch's reading (phantom-push-live-move). That is read off the decomp at 2f8eab8 by the build's review, not measured;
 the signature cannot take a half, which is 3 or 4 unheld and does not turn the flyer's field. The table had no case
-for the whole landing. *(Annotated since by the merge session's review of 8092e0c, 10 Nov 2026: seven findings standing
+for the whole landing. *(Annotated since by the merge session's review of 457f26e, 10 Nov 2026: seven findings standing
 and four refuted, in `.cache/debug/tb-review/review-findings.json`, "its #N" the Nth standing one, its scratch beside
 them.)*
 - *Built* (`src/staleMoves.mjs`, `thrownBodyLanding` and `thrownBy`, read in `landHits` once the attacker is settled
@@ -20766,7 +20769,7 @@ them.)*
   the victim took the body's or the swing's figure alone, 6 or 8, halved where held or thrown on the frame before; a
   flyer, not the victim and not the thrower's, in DamageFly (87-91), Thrown (239-242) or cargo-thrown (271-274) on the
   frame, whose own field turned to 1 on it, or, at 1 already, who froze afresh unhurt — a write of 1 over 1 shows no
-  turn (`ftColl_800763C0`) *(Corrected at the merge session's review of 8092e0c, 10 Nov 2026, its #7: `ftColl_800763C0`
+  turn (`ftColl_800763C0`) *(Corrected at the merge session's review of 457f26e, 10 Nov 2026, its #7: `ftColl_800763C0`
   (ft/ft_0763.c, 2f8eab8) writes the field and count only where the flyer's last victim (`x2094`) is empty or this
   victim — empty, the field 1 and the count 1; this victim, the field 1 and the count 0 — and writes nothing where it
   names any other fighter. So a flyer already at 1 shows no turn either way, and for most of the freeze-sign landings
@@ -20781,7 +20784,7 @@ them.)*
   *measured* over 192 of the census's 194 such landings (`.cache/debug/review-tb/
   r8-flight.mjs`), 161 follow an earlier landing of the same flight and 31 are a flight's first, the field at 1 since
   a landing 33 to 1,545 frames before (walk 12 f3757); holding nobody on the frame before (`heldSomebody`: never a
-  holder hit while he holds); within 30 of the victim (`THROWN_COLLISION_RADIUS` *— chosen, by 7d7b8a2, not read or
+  holder hit while he holds); within 30 of the victim (`THROWN_COLLISION_RADIUS` *— chosen, by a562672, not read or
   measured as a bound, and never binding here: all 3,645 at the figure were within it; the walk's 30 frames and its
   240-frame cap chosen too, its 2.3 a frame read off the disc, `ftCommonData` x1C8: noted at the merge session's
   question, 10 Nov 2026*); thrown by the attacker the table
@@ -20792,7 +20795,7 @@ them.)*
   switch says). *(The shared-freeze pass was added at the build's review, 10 Nov 2026: without it the last test read a
   climber's shared freeze as a landing of the thrower's own, and the build reached neither landing finding 5 was raised
   for, walk 2956 f2669 and 3066 f6059, nor walk 1301 f2949 and 2964 f3622.)* *(Only for the landings the test can see,
-  the merge session's review of 8092e0c, 10 Nov 2026, its #1. While the body flies, the release has made the flyer his
+  the merge session's review of 457f26e, 10 Nov 2026, its #1. While the body flies, the release has made the flyer his
   last victim (`x2094`: `ftCo_Thrown.c` 204, through `ftColl_80076444`), and `ftColl_800764DC` clears it only once the
   flyer has been out of hitstun for `x4CC` of its steps (`ftCo_Damage.c` 852) — the body's hitbox is usually gone by
   then, cleared below `x1C8`'s speed in `ftCo_DamageFly_Phys`; read off doldecomp/melee 2f8eab8. So his field and count
@@ -20850,7 +20853,7 @@ them.)*
   12 on the frame the thrower was hit, his field turning to 54 there — so the old table pushed the 54 at the swing and
   the release repeated it, where on the 54 goes in at the release, as the game does it; and 5 were cut short before
   they let go, the thrower knocked loose with his field standing, where the game never pushes the 54 at all *(Split,
-  with each one's basis, at the merge session's review of 8092e0c, 10 Nov 2026, its #6: the thrower's field standing in
+  with each one's basis, at the merge session's review of 457f26e, 10 Nov 2026, its #6: the thrower's field standing in
   all five, measured (`q54b.mjs`) — the field alone, which on its own says nothing. Four throwers were knocked loose
   unhurt into state 78 (walks 837, 2138, 3075, 4465); at walk 4963 the Mario was hit out of the throw into state 80 by
   the Falcon's knee (5.00 to 23.00). The game pushes no 54 in any of them, read off the decomp (`ftCo_8008EC90`,
@@ -20884,11 +20887,11 @@ them.)*
   had closed at f1980 (`tr/span-main.txt`). The pass adds 51 differing player-frames, tr2's 335 against tr's 284: 1301
   P2 on 27 hurt frames, f2949 to f3992; 2956 P2 on 23, f2669 to f3603; 2964 P2 on f1980 and f3622 only — all three equal
   again by the game's last hurt frame (measured on the final build by `trace2.mjs` over the three walks, its copy and
-  output in `.cache/debug/tb-review/figures-refute/`; corrected at the merge session's review of 8092e0c, 10 Nov 2026,
+  output in `.cache/debug/tb-review/figures-refute/`; corrected at the merge session's review of 457f26e, 10 Nov 2026,
   its #2)*, and 3066's push was a repeat of the release's at f6057). At 2956 the 54 now goes in at the release, f2684,
   after Nana's pummel's 52
   at f2683, the game's order (the build's review). No native-record game is newly touched.
-- *Re-scored*, every one of the 130 games off and on by absolute path from the worktree, on 2ec7337 with the build
+- *Re-scored*, every one of the 130 games off and on by absolute path from the worktree, on 450e5c4 with the build
   (`rescore.sh` into `rs/`): against the native record 2,750 hits, the `--records` run 20,983 (632 of them past a
   sidecar's first difference and scored against `lastHitBy`, counted by the build's review off `rs/on-rec`),
   `lastHitBy` 20,668 and off its gate 522, the second set's record 1,893. Nothing turned wrong or open. Nine hits
@@ -20896,21 +20899,21 @@ them.)*
   walks 352 f6035 and 4056 f1131 and f1477 (each against the sidecar and `lastHitBy` alike), and 4963 f7967 and f7972,
   past that game's sidecar's first difference, scored against `lastHitBy` in both harnesses; the second set's 53
   f3052 — all in games where the old table carried a push the game did not make. *(Confirmed independently on the merged
-  tree, 2b37fe7, by the merge session: the second set's harness against arm t5m changed 1 of 53,157 answers, walk 53
+  tree, 62da002, by the merge session: the second set's harness against arm t5m changed 1 of 53,157 answers, walk 53
   f3052, P1 move timing to P1 exact damage, every ALL row identical (`.cache/full-new-tb1.txt`,
   `.cache/answers-new-tb1`; 10 Nov 2026).)* The four games the shared-freeze pass
   reached, on the final build (`rescore2.sh` into `rs2/`): 690 hits against their sidecars, 685 against `lastHitBy`
   and 8 off its gate, none changed.
 - *The table against the game's damage* (the uncapped `psm-all.mjs` off and on over the native-record games, into
-  `psm-all/`, on 2ec7337 with the build before the shared-freeze pass, which touches no native-record game): the
+  `psm-all/`, on 450e5c4 with the build before the shared-freeze pass, which touches no native-record game): the
   factor gives the game's damage on 110,014 of 110,450 native-record hits, from 110,011 — three misses gone, none new:
   walk 1973 f4630 and f5346, a Ganondorf's forward aerial (state 66, move 14, a 17) at 0.94 and 0.93 where the old
   table, the 10 it pushed at the body's landing in its queue, held 0.96 and 0.94; and the second set's 53 f3052, a
   Mr. Game & Watch's 16 at 1 where it held 0.96.
 - *The entries and the KOs* (`final-net-tb.mjs`, off then on in one process, over all 5,620 doubles games with a
   record, into `net/`, on the build before the pass; and over the four games the pass reached on the final build *(no
-  file held that half until the merge session's review of 8092e0c, 10 Nov 2026, its #3: run since by
-  `final-net-tb-main.mjs`, a copy importing the main checkout, clean at 2b37fe7, over walks 1301, 2956, 2964 and 3066
+  file held that half until the merge session's review of 457f26e, 10 Nov 2026, its #3: run since by
+  `final-net-tb-main.mjs`, a copy importing the main checkout, clean at 62da002, over walks 1301, 2956, 2964 and 3066
   `--records` one at a time, into `.cache/debug/thrown-nopush/net2/`: 151, 177, 135 and 146 punish entries and as many
   combo entries, every one right on both sides, none changed; 13, 14, 13 and 12 KOs, none changed)*):
   nothing moved — wrong punish entries 396 of 798,498 and wrong combo entries 396 of 798,508 on both sides, no entry
@@ -20941,7 +20944,7 @@ launch", "What it does not reach").
   2899, 3042, 4507 and 4825; counted by that review's `.cache/debug/review-br/spit-star.mjs` over both indexes, its
   output not kept then, re-run by the clanked charge's review, 10 Nov 2026, `.cache/debug/review-cc/`, into
   `spit-star-out.txt` there), and 52 once, walk 2700, owner -1. The map checked by the merge session's review of
-  15b2a74, 10 Nov 2026, against doldecomp/melee 2f8eab8's It_Kind enum, entry by entry from 48 to 157, the Kirby range
+  417f238, 10 Nov 2026, against doldecomp/melee 2f8eab8's It_Kind enum, entry by entry from 48 to 157, the Kirby range
   ending at Kirby_YoshiEggLay, 157, with 52 and the boss kinds 125-129 unmapped, anchored on Fox_Laser = 54 as this
   project reads it: it matches; 53, Unk2, is the one mapped entry the enum does not name, and 52, Unk1, the other, is
   unmapped (the two side by side in `.cache/debug/review-cc/r7-map-vs-enum.txt`; not
@@ -20963,9 +20966,9 @@ launch", "What it does not reach").
   `bornAt` alone, so it names nothing and falls to the field or the table and the maker's move. Inferred from the code
   at the review, unmeasured; 0 such owner sequences over 18 native-record games with a Fox or Falco on each team
   (`.cache/debug/review-br/aba.mjs`, `aba2.mjs`) *(no walks and no output were kept for that figure, the merge session's
-  review of 15b2a74, 10 Nov 2026, its #2; measured since over every doubles game with a Fox or Falco on each team,
+  review of 417f238, 10 Nov 2026, its #2; measured since over every doubles game with a Fox or Falco on each team,
   1,399: the main collection's 410 with the record (walks 1746-2927, in `.cache/debug/born-reflect/aba-walks.txt`, the
-  review's `aba2.mjs` re-run on 15b2a74, its output in `aba2-out.txt`), and, by the clanked charge's review, 10 Nov
+  review's `aba2.mjs` re-run on 417f238, its output in `aba2-out.txt`), and, by the clanked charge's review, 10 Nov
   2026, the second set's 81 and the main collection's other 908, older (a copy reading either index,
   `.cache/debug/review-cc/mine/aba2-index.mjs`, its walks and output beside it, `aba-walks-2026-10.txt`,
   `aba2-2026-10-out.txt`, `aba-walks-older-*.txt`, `aba2-older-out.txt`): 163 hand-offs between players and one owner
@@ -20973,12 +20976,12 @@ launch", "What it does not reach").
   — so none that landed)*, and the record's instance at the last reflection inferred from
   `Item_80269F14`, not measured.
 - *Censused before it was built* (`.cache/debug/born-reflect/census.mjs` over every doubles game with a record, on
-  575a818, into `full/`, every row in `rows.jsonl`; its test looser than `bornListing`'s — the first listing's owner
+  9ee3cdf, into `full/`, every row in `rows.jsonl`; its test looser than `bornListing`'s — the first listing's owner
   alone, Kirby's copies taken to 160, a 2,000-frame walk — and every one of its 42 hits meets `bornListing`'s own
   conditions, by the review's probe, `.cache/debug/review-br/f6-probe.mjs` *(as built, 40 of the 42: walk 1752 f5166 and
   f5231, the pillar (67), are left out by `ITEM_KIND_MADE_BY_ITEM`; the probe tested `ITEM_KIND_MAKER` alone and its
   `f6-rest.jsonl` covers 34 rows, the other six re-run in `.cache/debug/rab-review/figures/`; the merge session's review
-  of 15b2a74, 10 Nov 2026, its #1)*): the whole class — every punish entry, combo
+  of 417f238, 10 Nov 2026, its #1)*): the whole class — every punish entry, combo
   entry and KO whose attacker had a shot land on the victim, by the table's booking (`landedItems`), first listed
   already his and of a kind his character does not make. 42 punish entries, the same 42 combos and no KO:
   - 18 in a reflector whose move names one — a Fox's or a Falco's Reflector (362, 367; 21) on 16, a Mario's cape (345,
@@ -20996,8 +20999,8 @@ launch", "What it does not reach").
     f5885 and 106 f770, `.cache/debug/rab-review/doc/handoff-ps*.txt`), the other 94 hand-offs by inference alone, 15 of
     the 99 no laser — one shaped as a Nana's hit, and walk 1752 f5153, its shape that pillar's (67), on the frame the
     pillar was first listed. All 123 are wrong today, punish and combo entries alike, graded as the net grades them on
-    15b2a74 with the clanked charge (`.cache/debug/review-cc/mine/stand123.mjs` into `stand123.txt`): the class is 123
-    of the 380. The merge session's review of 15b2a74, 10 Nov 2026, its #3, and the clanked charge's review, 10 Nov
+    417f238 with the clanked charge (`.cache/debug/review-cc/mine/stand123.mjs` into `stand123.txt`): the class is 123
+    of the 380. The merge session's review of 417f238, 10 Nov 2026, its #3, and the clanked charge's review, 10 Nov
     2026, `.cache/debug/review-cc/`)*. The
     shots 20 Falco lasers (55), 2 Sheik needles (79), and 2 landings of one PK Fire pillar (67), walk 1752 f5166 and
     f5231 (spawn 42), never itself reflected: first listed under the Fox at f5153, made where his bolt (66, spawn 41)
@@ -21009,7 +21012,7 @@ launch", "What it does not reach").
   Against the landing launch's 38 (`rows3.jsonl`, "none fits", "wrong"): the 15 the record names 21 and the one it names
   19 are 16 of the 18; of the 22 it names move 1, 21 are among the 24 powershields, and the second set's walk 154 f5660
   is none of these — a Young Link's own arrow, first listed his in 347 and never another's, the record's move 1 his
-  Landing's instance (read by the merge session's check of 35abe78, 10 Nov 2026; here, not a born-reflected shot by the
+  Landing's instance (read by the merge session's check of cdd7a0a, 10 Nov 2026; here, not a born-reflected shot by the
   census). The 24's other three are walk 1752 f5166 and f5231 and walk 4676 f5447, outside the launch's shape.
 - *Netted* (`final-net-born.mjs`, off then on in one process, over all 5,620 doubles games with a record, into `net/`):
   wrong punish entries 396 → 380 of 798,498 and wrong combo entries 396 → 380 of 798,508 — the 16 the census named, none
@@ -21056,7 +21059,7 @@ already read it where the state was.
   the rules read so: a two-player game never reaches them, the resolver answering it by elimination ahead of every rule
   (`trivial-singles`, `resolveAttackerUncachedBody`; read off the code — the clanked charge's review, 10 Nov 2026,
   `.cache/debug/review-cc/`, had taken the singles to reach them).
-- *Re-scored*, the 26 games off and on by absolute path from the worktree, on 15b2a74 with the build
+- *Re-scored*, the 26 games off and on by absolute path from the worktree, on 417f238 with the build
   (`.cache/debug/clank-charge/rescore.sh` into `rs/`): against the native record 280 hits, the sidecars 3,951,
   `lastHitBy` 3,864 and off its gate 108, the second set's record 173. Nothing turned wrong or open. Six answers moved,
   each from move timing onto the two-hit launch, the same player each, each a census frame whose clanked, charged smash
@@ -21078,7 +21081,7 @@ already read it where the state was.
   (`landingLaunchCandidates`) and never reach the changed code, read off the code (the clanked charge's review, 10 Nov
   2026, `.cache/debug/review-cc/`).
 - *Checked on the merged tree*, independently of the two nets (the merge session, 10 Nov 2026): the main collection's
-  harness on 25c93d0 (`.cache/full-cc1.txt`, every answer in `.cache/answers-cc1`) against its arm t5m
+  harness on 0132f36 (`.cache/full-cc1.txt`, every answer in `.cache/answers-cc1`) against its arm t5m
   (`.cache/answers-t5m`, `scripts/diff-answers.mjs`): 208,513 answers on each side and 4 changed, exactly the four the
   nets predicted, the same player each — walk 1973 (20250420T221846) f4630, f4977 and f5346, move timing onto exact
   damage, the thrown body's no-push (7a, "A thrown fighter's own hitbox books and pushes nothing — built"), and walk
@@ -21088,12 +21091,12 @@ already read it where the state was.
   check on every fixture.
 
 **The 380, classified — read, not built** (10-11 Nov 2026, the merge session's call: "classify the 380 as they stand at
-25c93d0. Every wrong punish entry goes into one class with its count, from the 474's census categories carried forward",
+0132f36. Every wrong punish entry goes into one class with its count, from the 474's census categories carried forward",
 each marked (a) waiting on the owner's no-move question, (b) decision-free with a mechanism already read but not built,
-or (c) decision-free and not read; its rulings the next day, below). Every wrong punish entry at f19d3d7 (25c93d0's
+or (c) decision-free and not read; its rulings the next day, below). Every wrong punish entry at 4672a4c (0132f36's
 tree, a comment apart), one class each.
 - *The census* (`.cache/debug/residue380/`: `census.mjs` over every doubles game with a record, 5,620, the clank net's
-  seven shards, `run.sh`, into `full/`; on f19d3d7, run 10 Nov 2026, 23:14-23:35): graded as the nets grade — 380 of
+  seven shards, `run.sh`, into `full/`; on 4672a4c, run 10 Nov 2026, 23:14-23:35): graded as the nets grade — 380 of
   798,498 punish entries wrong and 380 of 798,508 combo entries, each wrong punish row with a combo row alike. Joined to
   the 474 census's rows, the landing launch's `rows2.jsonl` and the reflected-at-birth census's `rows.jsonl` (`join.mjs`
   into `rows.json`, `join-out.txt`), shaped by `shapes.mjs` and `families.mjs` (`shapes.txt`, `families.txt`), the table
@@ -21133,7 +21136,7 @@ tree, a comment apart), one class each.
     trade beside an item of the attacker's lying with no hitbox"; T3's "Not built: the rest of T3's 13"). *(Built since,
     11 Nov 2026 ("The projectile pick's dead items and its ranking — built", below): the five right.)* *(And the turnips
     were not lying: 841's and 4516's fell in state 1 after their landing, 949's flew in state 2 or 3 with its hitbox,
-    showing no landing — the same section; the merge's review of 44b29f4, 11 Nov 2026.)*
+    showing no landing — the same section; the merge's review of 0efc696, 11 Nov 2026.)*
   - *1, a Blizzard puff's tip* (1323 f481): the phantom branch reads the tipper off Popo, in a Wait, where Nana was in
     her Blizzard (T1's "Not built"). *(Built since, 11 Nov 2026 ("A phantom's half read off the climber who tipped —
     built", below): the entry right, the 376 now 365 with the pick's ten.)*
@@ -21164,7 +21167,7 @@ tree, a comment apart), one class each.
     attribution is right (boomerang-made), the entries not recorded. *(Three built since, 11 Nov 2026, unaimed — 926,
     4088 and 4265, a spent bomb of his taken over the boomerang, off a trade *(not on a trade: the Link unhurt and
     unfrozen in his side special, an item's landing not freezing its owner — 7a, "The projectile pick's dead items and
-    its ranking — built", its "Read since"; the merge's review of 44b29f4, 11 Nov 2026)*: "The projectile pick's dead
+    its ranking — built", its "Read since"; the merge's review of 0efc696, 11 Nov 2026)*: "The projectile pick's dead
     items and its ranking — built", below. 1642 stands.)* *(1642 read since, 11 Nov 2026, not built: only its launch
     separates the boomerang from the jab, a reading right 3 times in 10 over its population — "The melee shot asked by
     the far victim's damage — built", below.)*
@@ -21211,7 +21214,7 @@ above).
   2 games, each by one push of 18 the off side did not make — walk 4321 (20220606T182656) P2's after f3825 and walk 4329
   (20220606T185006) P1's after f1756, a hit landing as the Yoshi stood in 352 — and no booking changed. 360, the aerial
   egg roll's start, pushes nothing either way: the roll's hits land in its later states, which read 19 already.
-- *Re-scored*, the 2 games off and on by absolute path from the worktree, on 6478780 with the build (`rescore.sh` into
+- *Re-scored*, the 2 games off and on by absolute path from the worktree, on 027bd70 with the build (`rescore.sh` into
   `rs/`): against their sidecars 339 hits, `lastHitBy` 327 and off its gate 13; none changed. *The probe*
   (`.cache/debug/table-fix/psm-all.mjs`, uncapped; `run-psm.sh` into `psm/`) over the 7 native-record Yoshi games (main
   walks 2680-2683 and 2775, the second set's 236 and 237), off and on: byte for byte the same, 572 hits read. Fewer than
@@ -21239,7 +21242,7 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   Guard, over his bomb's explosion, which the record names; at the second set's walk 154 f5660 Young Link's arrow, which
   landed on the Jigglypuff, over his bomb on Mario, who took 2.00, under the least any arrow deals.
 - *Read* by a reader and a skeptic for each misreading, off the decomp (doldecomp/melee 2f8eab8) and the disc, at the
-  25c13c1 tree (a workflow, 11 Nov 2026; `.cache/debug/pick-rank/``workflow-summary.txt`, the agents' scratch under
+  1f73da2 tree (a workflow, 11 Nov 2026; `.cache/debug/pick-rank/``workflow-summary.txt`, the agents' scratch under
   `agents/`). Five tests the pick asks of every candidate, the item as the pick has it (its listing on the frame before,
   or on the hit frame where first listed there), each with its switch, the skeptic's corrected form built where it gave
   one (`deadItemOf`, `deadItemReads`):
@@ -21303,9 +21306,9 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
 - *Measured before building* (the refute agents, `.cache/debug/pick-rank/``agents/refute-r/`, `refute-rank/`; the frames
   alone, the record native, or grafted where said): of 486 hits the record credits to a Peach turnip over the 199
   native-record Peach games *(at walks 1743-2939 and in the second set; the tail's three, walks 5356-5358, unread by it
-  — read since by the merge's review of 44b29f4, 11 Nov 2026: one turnip, no credited landing,
+  — read since by the merge's review of 0efc696, 11 Nov 2026: one turnip, no credited landing,
   `.cache/debug/pick-review/figures/landings-tail-turnip.txt` *(which holds the no credited landing; the one turnip, at
-  walk 5356 over 62 listings, is `tail-items.txt` beside it, saved since: the merge's review of 683857b, 11 Nov 2026)*;
+  walk 5356 over 62 listings, is `tail-items.txt` beside it, saved since: the merge's review of be93f50, 11 Nov 2026)*;
   no Link plays in the tail, so the bombs' 39 is whole)*, four are in state 1 on both listings, each a 1.00 with no
   freeze on a victim off stage — inferred to be the glass's ticks, the instance standing from the turnip's earlier hit
   (`check-fp.mjs`), which `hitDamage` takes off before the pick — and none of the other 482 had a state-1 listing the
@@ -21328,9 +21331,9 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   10.9 ahead of her feet: a body model is not the hurtboxes (`.cache/debug/pick-rank/``agents/rank/reach168.txt`).
   *(Behind her, not ahead: the arrow's swept end, its f6651 position and a frame of its velocity, lies 10.9 short of her
   position along its path and 3.3 high, on her back side; *(10.9 in x, dx -10.894, not along its path: along it the gap
-  is 9.45 and in a straight line 11.38; the merge's review of 683857b, 11 Nov 2026)* and `reach168.txt` holds the
+  is 9.45 and in a straight line 11.38; the merge's review of be93f50, 11 Nov 2026)* and `reach168.txt` holds the
   hurtbox's clearance, -0.921, not
-  the 10.9, which the merge's review of 44b29f4 (11 Nov 2026) measured:
+  the 10.9, which the merge's review of 0efc696 (11 Nov 2026) measured:
   `.cache/debug/pick-review/figures-skeptic/arrow168.txt`.)* *Not
   built*: the ranking itself. `VANISHED_PROJECTILE_RADIUS`, 60, has no measured provenance, and a vanished item's 0
   against a listed one's 1000 stands; both ranking entries are mended by passing over a dead candidate, not by
@@ -21339,7 +21342,7 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   listed last on f8036, coming back in state 3 about 3.6 from his catch point (his position raised by ext_attr +0x28,
   9.67), inside the 6.0 (its article's +0x2C) at which its Phys catches it or removes it; gone on f8037 and never listed
   again in the 3,000 frames after *(to the game's end at f10105, 2,069 frames: the script's 3,000 never reached; the
-  merge's review of 44b29f4, 11 Nov 2026, `.cache/debug/pick-review/figures-skeptic/len-1742.txt`)*, while he went on
+  merge's review of 0efc696, 11 Nov 2026, `.cache/debug/pick-review/figures-skeptic/len-1742.txt`)*, while he went on
   from GuardOn (178) to Guard (179), not into the catch that
   `ftLk_SpecialS2_Enter` would have put him in (the frames measured by
   `.cache/debug/pick-rank/build/``boomerang-1742.mjs`; the two paths read off the decomp by the workflow). It was
@@ -21353,7 +21356,7 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   test alone. Graded against the record (the census's truth, a sidecar grafted only after the table ran): 41 and 9
   changed bookings wrong to right, 4 and 2 right to right, none right to wrong.
 - *The full arm*, 53 games being over the merge session's 50: arms pk0 (this tree with the five switches set: the pick
-  as at 25c13c1) and pk1 (the build), by absolute path from the worktree, over every set
+  as at 1f73da2) and pk1 (the build), by absolute path from the worktree, over every set
   (`.cache/debug/table-fix/run-arm.sh`; summaries `.cache/oracle-pk0-score.txt` and so on, the seven files under
   `.cache/<set>-pk0/` and `-pk1/`). Every hit of every kind right on both arms in every set — the sidecars' 629,985
   labelled, 25,527 broken and 9,287 flinchless; the main collection's 197,525, 7,171 and 3,485; the second set's 50,374,
@@ -21403,7 +21406,7 @@ with 1742 f8037 and 154 f5660 (the pick's ranking)"; found by "The 380, classifi
   the same 970 games; into `trv2/`): every one of the 169,218 notes the table's trace hook gives — each victim's
   outcome, each pick and push — the same, and every player's queue and every fighter's bookings after every hurt frame
   the same. So the trace, the full arm, the probe and the net above, run on the first build, stand for the reviewed one.
-- *Checked on the merged tree* (the merge session, 11 Nov 2026, at 59e85ed, the build merged): the second set's harness
+- *Checked on the merged tree* (the merge session, 11 Nov 2026, at 5483243, the build merged): the second set's harness
   there, against arm tb1, moves exactly this build's pk0-to-pk1 list, the same 10 hits, its ALL rows the same as pk1's,
   and the web build and its check pass (`.cache/full-new-pkm.txt`, `.cache/answers-new-pkm`;
   `.cache/debug/pick-merge/expected.txt` against `actual.txt`, byte for byte the same). Read again by this session off
@@ -21437,7 +21440,7 @@ who made the tip, the game's own reading. That's T1's 'a Nana's landings unread'
 - *The game's own record of who tipped.* `ftColl_8007861C` writes the victim's `x221F_b5`
   (`ftLib_IsLastAttackerSubFighter`, 0x04 of the post-frame's fifth flag byte) from the tipper's `is_sub_fighter` — a
   tipping item's owner's — on the frame a hit or a tip lands, and nowhere else (the decomp lens, its refuter re-reading
-  it). *(Not only a hit or a tip — the merge's review of 683857b, 11 Nov 2026: a catch writes it too
+  it). *(Not only a hit or a tip — the merge's review of be93f50, 11 Nov 2026: a catch writes it too
   (`Fighter_procGrabColl`, `ftColl_80078754`), so do a throw's, a capture cut's and a shouldered fighter's release
   (`ftColl_80078710`) and a barrel (`ftColl_800787B4`); `Fighter_UnkInitReset_80067C98` clears it at a spawn and a
   Rebirth, `ftCommon_8007EFC8` copies it on a transform, and a hit with no fighter attacker leaves it standing. It is
@@ -21456,7 +21459,7 @@ who made the tip, the game's own reading. That's T1's 'a Nana's landings unread'
   item of the player's lies beside. Read there, not at the landing frame: at main walk 1292 f3661, a whole hit of Nana's
   landing on a victim already frozen, which the branch reads as a half, the bit turns to Nana only at the landing, where
   the live-move reading would push nothing over the right move the shipped reading names *(Wrong, the merge's review of
-  683857b, 11 Nov 2026 found: Nana was hurt on the landing frame, 44 to 76, so the branch reads her at f3660, and a
+  be93f50, 11 Nov 2026 found: Nana was hurt on the landing frame, 44 to 76, so the branch reads her at f3660, and a
   landing read pushes her jab, 2, under her own instance, the record's climber, where the start read pushes it under
   Popo's — which the queue drops as a repeat of his own jab at f3655. `census-bit.txt` printed her raw state at the
   landing, not the branch's reading of her. Measured since and built: the landing read, below.)*
@@ -21489,12 +21492,12 @@ who made the tip, the game's own reading. That's T1's 'a Nana's landings unread'
   games with a record; into `net/`): 366 punish and 366 combo entries wrong off, 365 and 365 on — 1323 f481, 18 to 21,
   punish and combo, fixed; none broken; every one of the 68,720 KOs the same. By row: 107 and 107; 30 and 30; 92 and 91;
   137 and 137.
-- *Also in this commit*, the merge session's review of 44b29f4 (59e85ed), its 7 standing items, each annotated where it
+- *Also in this commit*, the merge session's review of 0efc696 (5483243), its 7 standing items, each annotated where it
   stands: the 1742 boomerang's 2,069 frames; the 199 Peach games labelled and their tail read; the arrow-reach's 10.9,
   behind the Sheik, cited to the file that holds it; the three boomerang landings "not on a trade"; T3's "Not built" and
   the pick's description built since; the turnips not lying; and 154 f5660 and 1742 f8037 built since where they were
   first read (`w045j0dom.output`, the merge session's).
-- *The read moved to the landing frame* (the merge's review of 683857b, 11 Nov 2026, its second finding:
+- *The read moved to the landing frame* (the merge's review of be93f50, 11 Nov 2026, its second finding:
   "So the landing frame looks like the better read ... Keep whichever measures better, or the game's reading if they
   measure equal"). The half writes no bit (`ftColl_8007BE3C`), so on the landing frame the bit is the tip's unless a
   catch, a release or a barrel wrote it since, and a whole hit on a victim already frozen, which the branch takes for a
@@ -21571,7 +21574,7 @@ replaces a radius with no provenance by a test of what the attacker had out, whi
   landings on each frame, the melee move's and the item's own (`ftColl_80078998`): on 2843's later hits the factor is
   whole only with the laser's push (the 2843 refuter, `.cache/debug/c-five/``refute-2843/factor-2843.txt`). *2729 is no
   projectile-pick case*: T3's "the Shine over a laser gone on the frame (2729)" is annotated where it stands.
-- *The 40.* `SECOND_HIT_RADIUS` has no provenance: it came in bare with 640aa9a (11 Oct 2026, the stale table's
+- *The 40.* `SECOND_HIT_RADIUS` has no provenance: it came in bare with 67b2fee (11 Oct 2026, the stale table's
   second-hit pushes), no word on where 40 came from, and is described since only as "their swing's reach" (the
   shield-shot comment); it is read off nothing — not the disc's hitbox reach, not the replays (the 1642 refuter found
   none in the code, here, or that commit).
@@ -21648,7 +21651,7 @@ the branch, not in the entries"; read by the workflow wf_0bc63024-5a1's branch l
   hit, his freeze 4 to 3, exactly a 1-damage hit's; and 1313 f4741, Popo's Squall Hammer on a Luigi frozen by his own
   landing, 6 to 4, the hit's own freeze.
 - *Measured* over the native-record doubles games (main walks 1743-2939 and 5356-5361, the second set; 1,466 games, on
-  5d32079, two samples reproduced on d682db6): 467 phantom bookings, 111 of them whole events by the record, its
+  5400da1, two samples reproduced on d0c6811): 467 phantom bookings, 111 of them whole events by the record, its
   instance turning on the landing frame, which a half never writes — 71 trades, 25 catch releases (a catcher knocked
   into a damage state, the release's instance on no post), 4 thrown bodies, 4 Fox throw lasers, 3 beside an item, 1 in a
   throw, 3 others; graded 86 right, 0 wrong, 25 unscored. Of the 356 where the instance stood, 28 are Falcon and
@@ -21747,7 +21750,7 @@ counts"). A script change; nothing in `src/`.
   full charge (343, 347), 4 Donkey Kong Giant Punches (372) and 2 Roy Flare Blades (343). It asks every such hit at
   every figure the hitbox can carry (`runtimeFigures`).
 - *The figures.* Taken as the resolver's exact damage reads them (`computedSpecialDamages` in `src/resolveAttacker.mjs`
-  at 6498afa, read off the disc by `scripts/read-fighter-attributes.mjs`): the Giant Punch's base and 2 a swing up to 10
+  at a40dab2, read off the disc by `scripts/read-fighter-attributes.mjs`): the Giant Punch's base and 2 a swing up to 10
   swings; *(read since as the game caches it: 7a, "The Giant Punch's cached figure — built")* Marth's part-charged 7 and
   5 a step, four steps; Jigglypuff's Rollout; and the Green Missile in flight.
 - *And Roy's Flare Blade, which the resolver does not read*: 6 + 5k for k 0-6. It is Marth's function (Roy's motion
@@ -21765,7 +21768,7 @@ counts"). A script change; nothing in `src/`.
   probe: 7a, "Luigi's Cyclone carried, read per window — built", the 48 at the table's factor since.)* The census's
   first reading, sent to the merge session as "Luigi's Green Missile (357)", was wrong and was corrected the same day:
   357 is SpecialLw (PlLg.dat subaction 310); the Green Missile in flight is 351.
-- *Measured* (6498afa without and with it, `scripts/probe-stale-misses.mjs` itself over every native-record game of both
+- *Measured* (a40dab2 without and with it, `scripts/probe-stale-misses.mjs` itself over every native-record game of both
   collections, 1,500 games; `.cache/debug/stale-residue/run-probe.sh` into `probe-before/` and `probe-after/`, summed by
   `sum-probe.mjs`):
   - 110,450 hits read either way; 183 of them are such a special;
@@ -21780,16 +21783,16 @@ counts"). A script change; nothing in `src/`.
 
 **The stale table's own residue, classified — read, not built** (11 Nov 2026, the merge session's order: "The next item
 is the stale table's own residue, the probe's misses ... 1. Run the uncapped psm-all over every native-record game, both
-collections, on 6498afa. Keep the full miss list. 2. Classify every miss the way you did the 380: too stale, too fresh,
+collections, on a40dab2. Keep the full miss list. 2. Classify every miss the way you did the 380: too stale, too fresh,
 or no factor. Then by mechanism: a push missed, a push the game didn't make, a wrong instance, a wrong move, an item,
 Ice Climbers, or other ... Join it to every earlier read ... 3. Commit the classification record-only, with table.md and
 the miss list kept ... 596 f7763 goes in as one row"). Every family, its rows and its readings:
-`.cache/debug/stale-residue/table.md`. *(Refreshed on fc3f94c, 12 Nov 2026: 90 of the 423 rows stand, 333 mended by
-eight builds, none newly visible; 7a, "The stale table's residue, refreshed on fc3f94c — read".)* *(And on e1dde7e, 13
+`.cache/debug/stale-residue/table.md`. *(Refreshed on eb9c85d, 12 Nov 2026: 90 of the 423 rows stand, 333 mended by
+eight builds, none newly visible; 7a, "The stale table's residue, refreshed on eb9c85d — read".)* *(And on fcc331f, 13
 Nov 2026: 21 stand, 63 more mended by eleven builds and P3's six read by design, none newly visible; 7a, "The stale
-table's residue, refreshed on e1dde7e — read".)*
+table's residue, refreshed on fcc331f — read".)*
 - *The miss list.* `.cache/debug/stale-residue/psm-list.mjs`, a copy of the probe listing every miss, no-factor hits
-  too, as JSONL. It ran over every native-record game of both collections at 6498afa (1,500 games; `run-list.sh` into
+  too, as JSONL. It ran over every native-record game of both collections at a40dab2 (1,500 games; `run-list.sh` into
   `list/`). It read 110,450 hits; 110,028 are at the table's factor, 188 too stale, 97 too fresh, and 137 have no factor
   that gives the damage. With main walk 596 f7763 added by hand (`extra.json`), that makes 423 rows.
   `scripts/probe-stale-misses.mjs` itself gives the same counts on the same tree (the probe fix's before arm, the item
@@ -21988,7 +21991,7 @@ table's residue, refreshed on e1dde7e — read".)*
   `run-size.sh`, `size/summary.txt`; the shipped tree's own trace, every set). The shape is a fighter slot taking damage
   with no fresh freeze, its freeze running out, *(read as the victim frozen on the frame before and not frozen afresh;
   41 of the 748 land mid-freeze: 7a, "The grounded phantom half pushed — built", The change; the merge session's review
-  of db2bdd7)* its `lastHitBy` naming another player on the frame before and none on the frame.
+  of 14181f2)* its `lastHitBy` naming another player on the frame before and none on the frame.
   - It occurs on 800 frames in 730 of the 5,620 games with a record: the native-record main walks 185 frames, 5356-5361
     2, the second set 41, the 4,154 sidecar games 572.
   - The gate drops 748 of them, in 689 games: 166 + 2 + 39 + 541. The record stands at the tipper's instance on 745 of
@@ -22011,14 +22014,14 @@ table's residue, refreshed on e1dde7e — read".)*
     item's own — built".)*
     *(14 of them
       as built; 2 book move 1 and push
-  nothing, wrong by the record's 18: the merge session's review of e58934f, 7a "The grounded phantom half pushed —
+  nothing, wrong by the record's 18: the merge session's review of e05292c, 7a "The grounded phantom half pushed —
   built".)*
   - What the broken-hit rules do there now: on the 52 frames of the shape that `resolveBroken` already reaches (another
     fighter's fresh freeze, a firing shooter or a projectile beside), the table's notes name the tipper on 39, booked to
     him on 38, and another fighter on 13. A build that fires only where the gate drops the frame leaves those 52 as they
     are, so it cannot double-push; and `push` drops a repeat of a move and instance already in the table.
   - It moves the queue on 689 games: *(As built, its bookings moved in 651 games and the queue in 527, for 557 players:
-    the frames that push move 1 and the repeats move no queue. the merge session's review of e58934f; 7a "The grounded
+    the frames that push move 1 and the repeats move no queue. the merge session's review of e05292c; 7a "The grounded
     phantom half pushed — built", its trace.)* an arm, on a fresh baseline at the tree before it.
 - *The census's own limits, found by its readers.* It keys a record instance by the move of the state that first carried
   it, so a powershield-reflected shot carries GuardReflect's 1 there (second 104 f5885). It counts a catch's record
@@ -22032,7 +22035,7 @@ stands, and the 16 item pushes ... Read each class's effect on the probe separat
 stale table's own residue, classified — read, not built", above), built.
 - *The change* (`src/staleMoves.mjs`, the broken-hit gate in landHits; `groundedHalf`, `SDS_NO_GROUNDED_HALF=1`
   restoring the gate as it was). Where the gate would note "broken, no sign of a hit", the half's shape is read: the
-  victim's freeze running out with no fresh one, *(Narrower than the code, the merge session's review of e58934f: the
+  victim's freeze running out with no fresh one, *(Narrower than the code, the merge session's review of e05292c: the
   test is the victim frozen on the frame before and not frozen afresh, as the code reads it -- the half's own count,
   `x189C`, runs apart from the freeze (`x195c`; fighter.c 2844-2849 and 2982-2983 at 2f8eab8), so the half need not land
   as the freeze runs out, as 2's "A phantom's half lands on its own count" has it. Of the 748 frames, 41 land
@@ -22043,26 +22046,26 @@ stale table's own residue, classified — read, not built", above), built.
   airborne half's stands at him. The loop then runs as it does for an airborne half, and the phantom branch reads the
   tipper's move, Nana by the victim's `x221F_b5`, and an item of his beside, as it always has. The 52 frames of the
   shape that `resolveBroken` already reaches are left as they were, so no frame is read twice.
-- *Netted* (`.cache/debug/grounded-half/run-all.sh`; the baseline arm gh0 on 66fbbd2, src as at 6498afa, then the
+- *Netted* (`.cache/debug/grounded-half/run-all.sh`; the baseline arm gh0 on f787442, src as at a40dab2, then the
   build):
   - *The trace* (`trace.mjs`, every four-player game of both collections, the switch off and on). 704 bookings moved in
     651 of the 5,654 games, every one the switch's alone. By the record, 694 went wrong to right, 5 stayed wrong, 5 are
     unscored, and none went right to wrong. 704 is the sizing's 748 dropped frames less its 44 that push move 1,
-    nothing. *(And of the 704, the merge session's review of e58934f: 2 book move 1 and push nothing, walks 3721 f7258
+    nothing. *(And of the 704, the merge session's review of e05292c: 2 book move 1 and push nothing, walks 3721 f7258
     and second 82 f4847, an item of the tipper's beside, wrong by the record's 18 -- the tipper's field turns to 18 on
     both;
     both right since 21 Nov 2026, the laser's own 18 booked and pushed (phantom-item-half, 7a, "An item's half in the
     phantom branch pushes the item's own — built");
     the other 3 that stayed wrong, walks 1695 f3109, 2770 f8942 and 3017 f5152, book the tipper's live jab 2, move
     3, where the record's tip instance is jab 1, move 2, and the tipper's field turns to 3 on all three, so the game
-    most likely pushed what the build pushes. The queue moved in 527 games, for 557 players. e58934f's subject line says
+    most likely pushed what the build pushes. The queue moved in 527 games, for 557 players. e05292c's subject line says
     "704 bookings wrong to right": 694 of the 704 that moved went wrong to right, as here.)*
   - *The probe* (`scripts/probe-stale-misses.mjs` itself over the 184 native-record games the trace moved,
     `run-psm-parts.sh`, `sum-psm.mjs`): 168 misses mended and none made. Too stale went 121 → 18, too fresh 65 → 0, at
     the table's factor 14,109 → 14,277. Every one of the classification's G1 stale and fresh rows is mended. Over every
     native-record game that would be 110,246 at the table's factor, 86 too stale, 32 too fresh and 86 no factor. That
     figure is not run whole: it is the full count after the probe fix plus these games' changes, the others' tables not
-    moving. *(Run whole since, on e58934f, as order 4's first step: exactly these, 110,246, 86, 32 and 86 of 110,450,
+    moving. *(Run whole since, on e05292c, as order 4's first step: exactly these, 110,246, 86, 32 and 86 of 110,450,
     `.cache/debug/stale-residue/probe-e58934f/`.)*
   - *Graded apart*, at the merge session's word, by a measurement hook since removed (`SDS_GROUNDED_HALF_PART`: the
     tipper's field turning on the frame, standing, or an item of his beside as the phantom branch's `tipItemBeside`
@@ -22072,10 +22075,10 @@ stale table's own residue, classified — read, not built", above), built.
   - *The arms* (gh0 against gh1 over every set: the sidecars, the main collection, the second set and the older replays'
     four ranges). Every answer is right on both sides, none wrong and none open. The answers that moved all moved to
     exact damage, the same player each, mostly from move timing: 266 main, 64 second set, 768 sidecars, and 759 plus 9
-    off the gate in the older replays by `lastHitBy`. *(Not all by `lastHitBy`, the merge session's review of e58934f:
+    off the gate in the older replays by `lastHitBy`. *(Not all by `lastHitBy`, the merge session's review of e05292c:
     the 759 are, and of the 9 off the gate, 2 labelled flinchless, right by `lastHitBy`, and 7 broken thrown hits with
     no `lastHitBy` truth, answered by the same player each side and right by the sidecar record: "every answer right" is
-    every scored answer right.)* *(And the merge session's own check on merged main, fb384f0: the second set's harness
+    every scored answer right.)* *(And the merge session's own check on merged main, cd201a8: the second set's harness
     against gh1, 0 of 53,157 answers changed and every ALL row the same; the web build and its check pass,
     `.cache/full-new-ghm.txt`, `.cache/answers-new-ghm`.)* The sidecars and the older replays are the same games under
     two truths.
@@ -22095,7 +22098,7 @@ reader").
   But the Cyclone's hitboxes are made after the state is entered: its 8s or 9s on frame 6, its 12s on frame 43 (PlLg.dat
   310 and 311). The census (`.cache/debug/luigi-cyclone/census.mjs`, `census.txt`) read every four-player Luigi game of
   both collections, 332. *(332 in the index; main walk 3153, which ends before frame 0, has no frame, so 331 with
-  frames, as the trace below has it: the merge session's review of db2bdd7.)* 211 have a run that changed state, 523
+  frames, as the trace below has it: the merge session's review of 14181f2.)* 211 have a run that changed state, 523
   runs, and 244 hits landed in a state entered from the other. The figure follows the counter at the run's last change
   before the hit:
   - changed before counter 6: the own state's figure, 24 of 24;
@@ -22120,25 +22123,25 @@ reader").
   - Not read through it: move timing's damage range and the release guard, which take a state's own windows (the
     Cyclone's 8 and 9 both lie in 357's range); and the stale table's figure tests. *(Nor every other reader of a
     state's hitboxes but the launch rules, exact damage, the phantom candidates and the stale probe, the merge session's
-    review of db2bdd7: the two-source split, the transfer frame's striker hits, the caught-and-struck rule,
+    review of 14181f2: the two-source split, the transfer frame's striker hits, the caught-and-struck rule,
     `hitboxCouldBeOut`, `ownWindowNear`, `electricCandidate`, `ownHitOnLaunch` and `releaseAndHit` among them, read at
     the state's own figure; not measured. Routing them through the reader is the merge session's queued follow-up, a
     census first.)* *(Built since, 12 Nov 2026: every one of the eight reads through the run, the release guard's
     `hitboxCouldBeOut` among them, `SDS_NO_READER_RUN=1` turning it off; the census found the split alone reading a
     carried state, 41 times, all a Jigglypuff's Rollout. Move timing's damage range and the stale table's figure tests
     still read a state's own: 7a, "The readers of a carried run — built".)*
-- *Netted* (`.cache/debug/luigi-cyclone/run-all.sh`; arm cy1 against gh1, the same src as e58934f):
+- *Netted* (`.cache/debug/luigi-cyclone/run-all.sh`; arm cy1 against gh1, the same src as e05292c):
   - *The Rollout's regression.* Every answer that moved, in every set, is a Luigi's (`by-char.mjs`, over every changed
     row, not `diff-answers`' sample). No Jigglypuff answer moved, as by construction: the Rollout's windows all start at
     0, so every one is the run's first state's, `hitboxStateOf`'s answer.
   - *The arms.* Every answer right on both sides, none wrong or open. Every one that moved went from move timing to
     exact damage, the same Luigi each: 43 main, 9 second set, 65 sidecars, 65 the older replays by `lastHitBy`, none off
-    the gate. *(And the merge session's own check on merged main, 6708a78: the second set's harness against cy1, 0 of
+    the gate. *(And the merge session's own check on merged main, ec362a1: the second set's harness against cy1, 0 of
     53,157 answers changed and every ALL row the same; the web build and its check pass, `.cache/full-new-cym.txt`,
     `.cache/answers-new-cym`.)*
-  - *The probe*, whole, over every native-record game: e58934f 110,246 at the table's factor, 86 too stale, 32 too
+  - *The probe*, whole, over every native-record game: e05292c 110,246 at the table's factor, 86 too stale, 32 too
     fresh, 86 no factor. With this: 110,294, 86, 32 and 38. The 48 Cyclone rows all come out at the table's factor. The
-    e58934f run is order 3's measured total, its computed one confirmed.
+    e05292c run is order 3's measured total, its computed one confirmed.
   - *The stale table*, traced over every four-player Luigi game (331) *(the census's 332 less main walk 3153, which has
     no frame)* with the switch off and on: no booking and no queue moved.
   - *The entries and the KOs* over every doubles game with a record: 361 wrong either way, the 68,720 KOs the same.
@@ -22235,7 +22238,7 @@ classification's (b) families by size: S1, S2 and I1. Each with its own net"; th
 - *The defect.* The table's second-hit rule pushes an attacker who froze afresh, unhurt, beside a fighter hurt by
   somebody else. Before it pushes, its look-ahead scans his posts from j+1 to j+hitlag+1, and any damage on him there is
   taken for the half of somebody else's tip on him, his freeze at j its, so nothing is pushed. Traced over the 1,500
-  native-record four-player games (main walks 1743-2939 and 5356-5361, the second set; on efa02ec through a logging
+  native-record four-player games (main walks 1743-2939 and 5356-5361, the second set; on f96e09e through a logging
   copy, `.cache/debug/s1-lookahead/``trace.mjs`, `rows.jsonl`, `summary.txt`): 261 skips, 90 of them refusing a push of
   a move. The other 171 were an attacker in a state of move id 1, which pushes nothing either way -- a damage state on
   112, a hold (212-218) on 38, other states on 21; on 66 of them the later damage was a Fox's (59) or a Falco's (7),
@@ -22248,10 +22251,10 @@ classification's (b) families by size: S1, S2 and I1. Each with its own net"; th
   written for, whose 12.00 lands with a fresh freeze of 7 and whose aerial the factors say never pushed. *(Her 12.00 is
   no half: it froze her 7 afresh into DamageFlyLw (89), a whole hit with knockback, which cancels a half (section 2, "A
   full hit cancels a phantom's half"). The skip stands because her aerial never pushed by the factors and her
-  `lastAttackLanded` did not turn, not because of the later hit: the merge session's review of d6eabb5,
+  `lastAttackLanded` did not turn, not because of the later hit: the merge session's review of 4c22ff2,
   `.cache/debug/s1-lookahead/rows.jsonl`.)* What separates them is the attacker's own `lastAttackLanded` on frame j: of
   the 16 skips where it turned to the move refused, pushing mended 13 hits and broke none (six of the ~~eight~~ seven
-  skips that mended anything *-- corrected at the merge session's review of d6eabb5, net.txt's PUSH rows being seven;
+  skips that mended anything *-- corrected at the merge session's review of 4c22ff2, net.txt's PUSH rows being seven;
   the seventh, main walk 2771 f9095, shows its field at 21 already, the case left unbuilt below*), and none of the three
   shows the turn. The classification's "takes a later whole hit for a half" names the effect on S1's rows, not what
   tells them apart.
@@ -22292,7 +22295,7 @@ classification's (b) families by size: S1, S2 and I1. Each with its own net"; th
   (`net/`): punishes and combos 11,188 of 11,197 right both sides, 944 KOs the same, and walk 4528's two entries at
   f4364 changing only their method. The older tables, which the probe cannot read, by the verification's data lens
   (`verify/verify.mjs`, `older.txt`): 77 later hits fit the build's factor alone and none the old one's.
-- *The arm*: `la1`, the build on efa02ec, every set against `cy1` (db2bdd7; no commit between moved an answer on its own
+- *The arm*: `la1`, the build on f96e09e, every set against `cy1` (14181f2; no commit between moved an answer on its own
   games, and the difference here is the build's alone; `.cache/debug/s1-lookahead/build/arm/`, `net-*.txt`,
   `diff-*.txt`). Every answer as before but 203 rows, each right to right (the off-gate one answered to answered), the
   same player, onto exact damage: 17 in the main collection, 6 in the second set, 90 against the sidecars, 89 of the
@@ -22300,17 +22303,17 @@ classification's (b) families by size: S1, S2 and I1. Each with its own net"; th
   anywhere: the main collection 197,525 labelled, 7,171 broken and 3,485 flinchless, all right; the second set 50,374,
   1,802 and 749; the sidecars 629,985, 25,527 and 9,287. The arm ran before the verification's `shotOrState` read was
   folded in; re-traced after it over the 71 games, every queue the same (1,399 and 55 player-frames differing from the
-  switch off, as before; `build/tr2/`). *(And the merge session's own check on merged main, 57475b6: the second set's
+  switch off, as before; `build/tr2/`). *(And the merge session's own check on merged main, 4ca0b02: the second set's
   harness against `la1`, 0 of 53,157 answers changed and every ALL row the same; the web build and its check pass,
   `.cache/full-new-lam.txt`, `.cache/answers-new-lam`.)*
 - *Kept*: the game's reading, mending 13 measured hits at none broken.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
-**The readers of a carried run — built** (12 Nov 2026, the merge session's follow-up to its review of db2bdd7, its #2:
+**The readers of a carried run — built** (12 Nov 2026, the merge session's follow-up to its review of 14181f2, its #2:
 "route the readers #2 lists through damageWindowsMadeFor or hitboxesMadeFor where they read a figure or a window ...
 Census first ... If the census finds none, record it and don't build").
-- *The census* (`.cache/debug/carried-readers/`: `make-tree.cjs`'s logging copy of src at 982b749, efa02ec's src, and
+- *The census* (`.cache/debug/carried-readers/`: `make-tree.cjs`'s logging copy of src at 598192c, f96e09e's src, and
   `census.mjs`; `summary.txt`, `rows.jsonl`). Every four-player game of both collections with a Luigi or a Jigglypuff,
   4,669 -- 4,459 of the main collection, Jigglypuff in 4,299 of them, and 210 of the second set. A frame was asked where
   some fighter's percent rose and a Luigi stood in 357 or 358, or a Jigglypuff in 350 or 358, on the frame or either of
@@ -22454,13 +22457,13 @@ played no part in choosing it"; 7a, "A repeat's call read off the combo count �
   S2's 19 rows (2020's three, 2425's three, 2433, 2526, 2700's four, 2709 and second-set 287) and S1's leftover, 2771
   f9095's five. The entries and KOs the same (9,180 of 9,182 right, 780 KOs), walk 4752's two entries at f2622 changing
   only their method.
-- *The arm*: `b2a`, the build on 2edc0c4, every set against `la1` (`.cache/debug/s2-repeat/b2/arm/`, `net-*.txt`,
+- *The arm*: `b2a`, the build on b1abcae, every set against `la1` (`.cache/debug/s2-repeat/b2/arm/`, `net-*.txt`,
   `diff-*.txt`). Every answer as before but 205 rows, each right to right (the off-gate one answered to answered), the
   same player, onto exact damage: 27 in the main collection, 2 in the second set, 88 against the sidecars, 86 of the
   older replays by `lastHitBy` and 2 off its gate -- this build's 167 and the combo count's 19 and 19 (7a, "A repeat's
   call read off the combo count — built"), set for set. None wrong or open anywhere: the main collection 197,525
   labelled, 7,171 broken and 3,485 flinchless, all right; the second set 50,374, 1,802 and 749; the sidecars 629,985 and
-  25,527. *(And the merge session's own check on merged main, f24a4fe: the second set's harness against `b2a`, 0 of
+  25,527. *(And the merge session's own check on merged main, 89de17a: the second set's harness against `b2a`, 0 of
   53,157 answers changed and every ALL row the same; the web build and its check pass, `.cache/full-new-b2m.txt`,
   `.cache/answers-new-b2m`.)*
 - *Kept* as the default: every graded hit fits it, and the two false admissions it showed are excluded by mechanism.
@@ -22527,15 +22530,15 @@ approval: "the maker's (move, instance) into the reflector's queue, the owner st
   cut by the owner's character, it missed a reflection between two of one character (main walks 2733 and 2816, a Fox's
   Shine on another's laser); read by firing, it reaches them.
 - *The page left as it was* (the merge session's coupling check: "the entries and KOs name a reflected-at-birth shot by
-  the reflector's move ... Confirm the 16 entries 15b2a74 put right still read the reflector's 21 or 19, and that no
+  the reflector's move ... Confirm the 16 entries 417f238 put right still read the reflector's 21 or 19, and that no
   entry or KO falls through to the new booking"). The page names such a shot by its reflector (`reflectorMoveOf` through
-  `bornListing`, the owner's 8 Nov choice, applied to entries in 15b2a74), ahead of the table's bookings; where that
+  `bornListing`, the owner's 8 Nov choice, applied to entries in 417f238), ahead of the table's bookings; where that
   reading names nothing, a powershield's move 1, it reads the bookings. As first built, one entry fell through to the
   maker's booking: main walk 4676 f5447, a Sheik's needle a Falco powershielded at birth, its punish and combo 10 to 18,
   wrong both ways (the record names no move). The spawn record now keeps the reflector's own move as the table read it
   before (`bookAs`), the queue taking the maker's and the bookings the page reads taking `bookAs`: the game's queue and
   what the page shows are deliberately apart here. Re-netted (`.cache/debug/i1-born/net2/`, `tr2/`): the queues the same
-  as before, no entry's move and no KO changed; the 16 landings 15b2a74 put right (32 entries, punish and combo) all in
+  as before, no entry's move and no KO changed; the 16 landings 417f238 put right (32 entries, punish and combo) all in
   games I1 moves, each still reading its reflector's 21 or 19.
 - *Netted* (`.cache/debug/i1-born/`: `run-all.sh`, `tr/`, `rs/`, `psm/`, `net/`, `net2/`). The trace over every
   four-player game moved 43 tables, 38 of the main collection and 5 of the second set. Re-scored on them, 116 answer
@@ -22549,7 +22552,7 @@ approval: "the maker's (move, instance) into the reflector's queue, the owner st
   Sheiks in their needle move (states 341 and 344) on that frame: the move id does not tell the maker, and telling them
   apart wants the needle states read off the game, not a fit to the one game. *(Read and built since, 12 Nov 2026: only
   her End at a shoot step makes a ~~needle~~ *flying needle (79 in item state 0; the dump makes 79s in state 1 -- the
-  merge session's review of a70f65b, R3)*, and only P3 was at one; all six mended, none broken. 7a, "A shot reflected at
+  merge session's review of 1c30fc7, R3)*, and only P3 was at one; all six mended, none broken. 7a, "A shot reflected at
   birth: its maker by the shot's own frame — built".)*
 - *Kept*: the game's reading, every moved answer right, I1's 13 rows mended and none broken, the page unchanged.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
@@ -22572,7 +22575,7 @@ with before and after counts").
   f1774 by 6). The agreeing path is loose in the same way -- B is a whole hit at any stale factor -- and is kept because
   over every native game the 21 hits it admits are each a sum the classification read by hand.
 - *Counted* (`.cache/debug/probe-two-hit/`: `run-full.sh`, the listing copy off and on over every native-record game of
-  both collections, on fc3f94c; `off/`, `on/`). Of 110,450 hits read: at the table's factor 110,340 to 110,361, the 21
+  both collections, on eb9c85d; `off/`, `on/`). Of 110,450 hits read: at the table's factor 110,340 to 110,361, the 21
   two hits summed whose credited share the table's factor gives; too stale 53 and too fresh 20 both ways; no factor 37
   to 13, and 3 two hits unread (second-set 95 f11344, three hits -- a down aerial and two up-throw shots -- that a
   two-part split does not hold; 2127 f3312; second-set 147 f1774). Hit by hit, those 21 moved from no factor to agreeing
@@ -22582,40 +22585,40 @@ with before and after counts").
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
-**The stale table's residue, refreshed on fc3f94c — read** (12 Nov 2026, the merge session's order: "Refresh the residue
-ledger on fc3f94c: the uncapped probe over every native-record game, both collections, every miss re-classified against
+**The stale table's residue, refreshed on eb9c85d — read** (12 Nov 2026, the merge session's order: "Refresh the residue
+ledger on eb9c85d: the uncapped probe over every native-record game, both collections, every miss re-classified against
 the 27 families. Report the new table, family by family, with what's left and what's newly visible, as a record-only
 commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `now.json`, `gone.json`,
 `gone-status.json`, `make-table.mjs`, `table.md`).
-- *The miss list.* The probe's listing copy at a1889f9 (`.cache/debug/s1-lookahead/psm.mjs`, made by `make-psm.cjs`)
-  over every native-record game of both collections on fc3f94c's src, the "on" arm of the item above
+- *The miss list.* The probe's listing copy at 322816e (`.cache/debug/s1-lookahead/psm.mjs`, made by `make-psm.cjs`)
+  over every native-record game of both collections on eb9c85d's src, the "on" arm of the item above
   (`.cache/debug/probe-two-hit/on/`). Of 110,450 hits read, 110,361 are at the table's factor, 53 too stale, 20 too
   fresh, 13 no factor and 3 two hits unread: 89 misses. With main walk 596 f7763, F2's row, an older game added by hand
-  that the probe does not read, they make 90 rows, against 6498afa's 423.
-- *Matched* to 6498afa's classified rows (7a, "The stale table's own residue, classified — read, not built") by set,
+  that the probe does not read, they make 90 rows, against a40dab2's 423.
+- *Matched* to a40dab2's classified rows (7a, "The stale table's own residue, classified — read, not built") by set,
   walk, frame and victim (`match.mjs`). Every one of the 89 is among the 423: **nothing is newly visible**. 333 of the
   423 are gone, each at the table's factor in the listing now (`gone-status.json`); the probe's own count at the table's
   factor went 110,028 to 110,361, the same 333, so no hit outside the residue moved into or out of agreement. One
-  persisting row changed direction: second-set 104 f6087 (R1), no factor at 6498afa and too stale since the probe read
+  persisting row changed direction: second-set 104 f6087 (R1), no factor at a40dab2 and too stale since the probe read
   the computed specials (the item "The stale probe reads the specials whose damage is written as they run — built").
-  Each row keeps the family it was classified in; none was re-read here, so a row's family is 6498afa's reading of it,
+  Each row keeps the family it was classified in; none was re-read here, so a row's family is a40dab2's reading of it,
   not a fresh one.
 - *By family, largest now first* (main walks unless s, the second set; "by" the builds that mended the gone rows, each
   as its own 7a section records them):
 
-  | id | mechanism | at 6498afa | now | mended | by |
+  | id | mechanism | at a40dab2 | now | mended | by |
   |---|---|---|---|---|---|
   | I2 | an item | 12 | 12 (9 stale, 3 fresh) | 0 |  |
-  | P3 | the probe's own | 29 | 10 (8 no factor, 2 two hits unread) | 19 | a1889f9, the probe's two hits |
+  | P3 | the probe's own | 29 | 10 (8 no factor, 2 two hits unread) | 19 | 322816e, the probe's two hits |
   | F3 | a push not made | 8 | 8 fresh | 0 |  |
   | I5 | an item | 7 | 7 stale | 0 |  |
-  | I1 | an item | 19 | 6 stale | 13 | df9886b, reflected at birth |
+  | I1 | an item | 19 | 6 stale | 13 | feee333, reflected at birth |
   | R1 | a push missed | 6 | 6 stale | 0 |  |
   | F1 | a push not made | 5 | 5 (2 stale, 3 fresh) | 0 |  |
   | G2 | a push missed | 5 | 5 stale | 0 |  |
   | S3 | an item | 4 | 4 stale | 0 |  |
   | V1 | a push missed | 4 | 4 stale | 0 |  |
-  | S2 | a push missed | 19 | 3 (2 stale, 1 no factor) | 16 | e61dda4, B'', 14; a1889f9, the probe's two hits, 2 |
+  | S2 | a push missed | 19 | 3 (2 stale, 1 no factor) | 16 | de51eef, B'', 14; 322816e, the probe's two hits, 2 |
   | I4 | an item | 3 | 3 stale | 0 |  |
   | I3 | an item | 2 | 2 fresh | 0 |  |
   | I6 | an item | 2 | 2 fresh | 0 |  |
@@ -22623,19 +22626,19 @@ commit"). Its rows and scripts: `.cache/debug/residue-refresh/` (`match.mjs`, `n
   | P5 | the probe's own | 2 | 2 no factor | 0 |  |
   | R2 | a push missed | 2 | 2 stale | 0 |  |
   | W1 | a wrong instance | 2 | 2 stale | 0 |  |
-  | G1 | a push missed | 169 | 1 two hits unread | 168 | e58934f, the grounded half |
+  | G1 | a push missed | 169 | 1 two hits unread | 168 | e05292c, the grounded half |
   | C1 | Ice Climbers | 1 | 1 fresh | 0 |  |
   | F2 | a push not made | 1 | 1 fresh | 0 |  |
   | S4 | an item | 1 | 1 stale | 0 |  |
   | V2 | a push missed | 1 | 1 fresh | 0 |  |
-  | P1 | the probe's own | 50 | 0 | 50 | 5e4325d, the probe's computed specials |
-  | P2 | the probe's own | 48 | 0 | 48 | db2bdd7, the Cyclone carried |
-  | S1 | a push missed | 18 | 0 | 18 | d6eabb5, the look-ahead, 13; e61dda4, B'', walk 2771's 5 |
-  | P6 | the probe's own | 1 | 0 | 1 | f8703fe, the Egg Roll |
+  | P1 | the probe's own | 50 | 0 | 50 | b7a4e64, the probe's computed specials |
+  | P2 | the probe's own | 48 | 0 | 48 | 14181f2, the Cyclone carried |
+  | S1 | a push missed | 18 | 0 | 18 | 4c22ff2, the look-ahead, 13; de51eef, B'', walk 2771's 5 |
+  | P6 | the probe's own | 1 | 0 | 1 | a06e746, the Egg Roll |
 
-- *By mechanism and direction*, the probe's direction now, F2's row its own of 6498afa:
+- *By mechanism and direction*, the probe's direction now, F2's row its own of a40dab2:
 
-  | mechanism | too stale | too fresh | no factor | two hits unread | now | at 6498afa |
+  | mechanism | too stale | too fresh | no factor | two hits unread | now | at a40dab2 |
   |---|---|---|---|---|---|---|
   | a push missed | 19 | 1 | 1 | 1 | 22 | 224 |
   | a push not made | 2 | 12 | 0 | 0 | 14 | 14 |
@@ -22911,7 +22914,7 @@ releases, a decomp reader and a code reader, each reading checked by a skeptic; 
   before, as `throwRelease` pushes it, booked to the thrown fighter, and kept off the book-only mark a thrown body's
   landing puts on the iteration. As the code reader proposed it and its skeptic built and measured it in scratch
   (`refute/r1x-switch.diff`).
-- *Netted* (`.cache/debug/r1-release/build/`: on 9f64b9f, F3 on, the table traced off and on over every four-player game
+- *Netted* (`.cache/debug/r1-release/build/`: on f5fe97c, F3 on, the table traced off and on over every four-player game
   of both collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs).
   107 games' tables moved, 98 of the main collection and 9 of the second set: the rule fired on 108 frames, every one
   booking the thrower's throw beside the credited hit, and every changed booking graded right on both sides against the
@@ -22950,7 +22953,7 @@ releases, a decomp reader and a code reader, each reading checked by a skeptic; 
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
-**Every build since b2a, checked together: arm fr1m — measured** (12 Nov 2026; run by the merge session on 4479b29, its
+**Every build since b2a, checked together: arm fr1m — measured** (12 Nov 2026; run by the merge session on 7f487d2, its
 merge of F3 and R1, over every set, every answer diffed against its last full arm, b2a; recorded here at its word). The
 builds it covers, by the merge session's list: I1, the smash charge, the routing, the Egg Roll, I2, F3 and R1, the smash
 charge and the routing having moved no answer on their own nets.
@@ -23014,7 +23017,7 @@ and outputs in `.cache/debug/i5-shot/`.
   at his factor, within `TWO_SHOT_TOLERANCE`, as `blasterPairOn` reads an unseen shot. `FIRING_OVERLAP` moved beside
   `FIRING_RADIUS` in `src/staleMoves.mjs`, the resolver importing it.
 - *Netted* (`.cache/debug/i5-shot/build/`: the table traced off and on over every four-player game with a Fox of both
-  collections, on 4479b29 with F3 and R1 merged -- and before that, in one process on a tree copy of 9f64b9f and I5
+  collections, on 7f487d2 with F3 and R1 merged -- and before that, in one process on a tree copy of f5fe97c and I5
   (`tr/`), the same 26 grades line for line; the moved games' answers re-scored, the probe over the native-record ones,
   the entries and KOs). 26 games' tables moved, 24 of the main collection and 2 of the second set: on 26 frames the
   shooter's booking went from nothing to the record's own move 18, wrong to right, none right to wrong; 24 players'
@@ -23089,7 +23092,7 @@ native-record game, each reading checked by a skeptic; the scripts and outputs i
   of one hit; not T6's pummel at its last counter or a field turning to 1. Pushed under the sim's pair on the frame
   before, booked to nobody, as the second-hit rule's pushes are. As the code reader proposed it, with its skeptic's
   correction, the share above 0.
-- *Netted* (`.cache/debug/r2-transfer/build/`: on 884c0ef, the table traced off and on over every four-player game of
+- *Netted* (`.cache/debug/r2-transfer/build/`: on be5e1f6, the table traced off and on over every four-player game of
   both collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs). 42
   games' tables moved, 41 of the main collection and 1 of the second set, each by one push the holder had lacked -- a
   pummel's 52 on 39, a throw's 53, 54 and 55 on one each -- 42 players' queues and 783 player-frames, and no booking,
@@ -23139,7 +23142,7 @@ first listed under an owner who was not firing, each reading checked by a skepti
   `refute-needle-frames.mjs`) *(the 335 are the census's games with two Sheiks or Zeldas, 317 main and 18 second-set, 23
   of them with no needle, not every Sheik game; the 7,389 are the 7,707 needles first listed under their own Sheik less
   the 318 dumped in state 1; of the 16, 11 were first listed in state 0 and 5 in state 4, a shot bounced inside its
-  frame -- the merge session's review of a70f65b, R6)*.
+  frame -- the merge session's review of 1c30fc7, R6)*.
 - *Walk 2599 f324* (main, label 20260722T120451, a native-record game). The Sheik P3, in her End (344) moving to counter
   3, her first shoot step, made needle spawn 30, and her teammate the Falco P2, in GuardReflect (182), powershielded it
   inside that frame, so it is first listed already his: on P3's ground spawn point to the digit (her position plus
@@ -23158,7 +23161,7 @@ first listed under an owner who was not firing, each reading checked by a skepti
 - *The census* (~~the code reader's and its skeptic's, run apart,~~ *the skeptic's alone, `refute-census.jsonl` -- the
   code reader's, `maker-census.jsonl`, re-reading `firingRow` off the posts, covered the 426 native-record games only,
   15,216 first listed, 4 under an owner not firing, 3 with one maker and 1 with two, and agreed with the skeptic's
-  there; the merge session's review of a70f65b, R1 --* the table's own spawn loop over every doubles game with two of a
+  there; the merge session's review of 1c30fc7, R1 --* the table's own spawn loop over every doubles game with two of a
   kind -- two Sheiks or Zeldas by the frame's character, two Foxes, two Falcos -- 426 with a native record and 990
   older): 41,805 lasers and needles first listed, 20 under an owner in no move that fires them, 19 with one maker each,
   as shipped, and walk 2599 f324 the only one with two.
@@ -23172,17 +23175,17 @@ first listed under an owner who was not firing, each reading checked by a skepti
   the shot's callback, so that exit makes no needle. Over the review's 40 native Sheik games the frame before alone had
   admitted 26 Sheiks, 23 of them such landings, unhurt, with no needle; with the hit or capture asked, those 23 are out
   and all 16 of the skeptic's hurt shots still in (`.cache/debug/i1-2599/fix/check-c1.mjs`, `check-forty.txt`,
-  `check-sixteen.txt`); the merge session's review of a70f65b, C1*); a Fox or Falco by `blasterFiresOn` on the frame or
+  `check-sixteen.txt`); the merge session's review of 1c30fc7, C1*); a Fox or Falco by `blasterFiresOn` on the frame or
   one short of it on the frame before, ~~a thrower (53-56) kept~~ *a back, up or down thrower (54-56) kept -- a forward
   throw (53) fires no shot, no shot frame for its subaction, 247, in `src/data/throw-release.json`'s shotFrames; the
-  merge session's review of a70f65b, C2 --*, a throw's shot frames not read in the table *(the resolver's
+  merge session's review of 1c30fc7, C2 --*, a throw's shot frames not read in the table *(the resolver's
   `throwFiresNow` reads them; imported here it would close a cycle, the resolver importing the table, and a thrower kept
   only leaves a tie)*; and nobody with a shot of the kind of their own first listed on the frame (one a frame). The
   stored count is not read here (the resolver's `needlesStored`): a Sheik at a shoot step with none stored is kept,
   which leaves a tie. One left is the maker; none or two, as before. As the code reader proposed it, with its skeptic's
   risk 3 taken in, the frame before read.
-- *Netted* (`.cache/debug/i1-2599/build/`: on bfea79d, the table traced off and on over the ~~1,416~~ *1,415 (main walk
-  3124 is listed with no frames, and the trace passes over it; the merge session's review of a70f65b, R2)* games with
+- *Netted* (`.cache/debug/i1-2599/build/`: on 253b3d2, the table traced off and on over the ~~1,416~~ *1,415 (main walk
+  3124 is listed with no frames, and the trace passes over it; the merge session's review of 1c30fc7, R2)* games with
   two of a kind, where alone two makers can be found, the moved games' answers re-scored, the probe, the entries and
   KOs). The table moved in one game of the ~~1,416~~ *1,415*, main walk 2599: one player's queue, the Falco P2's, from
   f325 on, [17, 17] to [18, 17, 17], over 28 player-frames, and no booking, the page's bookings keeping the reflector's
@@ -23201,17 +23204,17 @@ first listed under an owner who was not firing, each reading checked by a skepti
   needle's -3.497e-7 needs `atan2f` to return fround(π), inferred of the library, and the sign of its x is enough alone;
   and the reflector takes the item only where its `xDCC_flag.b1` is 0 (set from the reflector's `x2218_b4`), ~~as
   measured here~~ *read off the decomp (`ftColl_80077464`, `Item_80269F14`, at 2f8eab8), not measured: what is measured
-  is the owner's change itself, P2 the needle's owner on its first listing (the merge session's review of a70f65b, R4)*.
-- *The review* (the merge session's, on e252a5b, wf_79efe6bc-32b: four lenses, decomp, code, record and net, and a
+  is the owner's change itself, P2 the needle's owner on its first listing (the merge session's review of 1c30fc7, R4)*.
+- *The review* (the merge session's, on bce8e29, wf_79efe6bc-32b: four lenses, decomp, code, record and net, and a
   skeptic on each finding). Nothing it found changes an answer: the second set came out identical with the switch on and
   off and the same as fr1m, 53,157 hits and none changed. The decomp lens held the core reading (the shoot steps into
   counters 3, 6, ..., 18, the air End alike, `accessory4_cb` cleared by `Fighter_ChangeMotionState`, `procCollPos` at
   priority 9 before the hits, the Blaster's shot made in the Loop's Anim at priority 1). Its skeptics confirmed three
   code points -- C1, the Sheik's frame before read too widely; C2, a forward throw kept as a maker; C3, the trace entry
   without the fields another script reads -- and six in this record, R1-R6, marked where they stand above and in the
-  build's comment in `src/staleMoves.mjs`, all made in one commit after a70f65b. One finding was refuted: the census's
+  build's comment in `src/staleMoves.mjs`, all made in one commit after 1c30fc7. One finding was refuted: the census's
   pick of games by the settings' characters is a superset of the frame-character test, so it missed no game. Re-traced
-  with the fixes (`.cache/debug/i1-2599/fix/`, on e252a5b): over the same 1,415 games the same one queue moved, walk
+  with the fixes (`.cache/debug/i1-2599/fix/`, on bce8e29): over the same 1,415 games the same one queue moved, walk
   2599's Falco from f325, every shard's output the same as the first trace's.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
@@ -23224,7 +23227,7 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
   called from the fighter-on-fighter loop (`ftColl_80078C70`) before any hurtbox test, where both fighters are grounded,
   both hitboxes carry the clank bit (`x40_b0`), the element is not Inert and the boxes overlap; each side clanks where
   its own damage less `ftCommonData` x3CC, 9, is under the other's *(x3CC's 9 read off PlCo.dat by a scratch reader,
-  `.cache/debug/inv4-release-freeze-frames/ftcd-read.mjs`, not off the decomp: the merge session's review of f4427f0,
+  `.cache/debug/inv4-release-freeze-frames/ftcd-read.mjs`, not off the decomp: the merge session's review of 6973fd4,
   R8)*. A clanking side gets `ftColl_80076808` (its hit list marks the other) and `updateClankDamage`, its freeze its
   own hitbox's damage (`getEnvDmg`), a rebound (`x191C`) only where its rebound bit is set; it reaches no
   `plStale_UpdateStaleMovesFromFighter`, no `ftColl_8007891C` and no `ftColl_800763C0`: no push, no field, no count and
@@ -23260,7 +23263,7 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
   2222 f1386, 2848 f7597, 2159 f66; second-set 4 f4621), five of them with the partner entering ReboundStop; 10 beside
   another owner's Sheik needle within 30; ~~a Marth's Counter (main 2864 f2457, F2's shape)~~ *main 2864 f2457, the push
   refused there a Fox's Firefox (P2, state 356, its 14) beside a Marth's Counter catch whose own push (369 to 370, no
-  hitbox out) still stands, the trace moving P2's queue alone (the merge session's review of f4427f0, R2)* *(removed
+  hitbox out) still stands, the trace moving P2's queue alone (the merge session's review of 6973fd4, R2)* *(removed
   since, 13 Nov 2026: 7a, "A Counter's catch is a shield's freeze, no landing — built")*; a Fox's down aerial beside a
   Shy Guy (item 210, main 2277 f5932); and main 2226 f3107. On every one the record names the credited instance on the
   victim, and his own call wrote nothing. Of the 98 plain pushes whose field or count moved and whose figure is read,
@@ -23278,7 +23281,7 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
   slot, hurt and frozen afresh within `SECOND_HIT_RADIUS` with lastHitBy not him, each taking no more than his figure,
   halved for one held or thrown, plus 0.005. As the reader proposed it and its skeptic rebuilt it from the text; the
   partner test (a fighter frozen beside him) was not taken, the credited attacker always looking like one.
-- *Netted* (`.cache/debug/f1-noroom/`: on 91c6ece, the table traced off and on over every four-player game of both
+- *Netted* (`.cache/debug/f1-noroom/`: on a6868c7, the table traced off and on over every four-player game of both
   collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs). 29
   tables moved, 27 of the main collection and 2 of the second set -- 9 of them native-record games (main 1789, 1827,
   1913, 2069, 2159, 2277, 2864; second-set 4 and 58), the census's, and 20 older ones (main 144, 582, 796, 846, 935,
@@ -23319,13 +23322,13 @@ skeptic's in its `refute/`), the build's net in `.cache/debug/f1-noroom/`.
   real victim's freeze reading as a countdown, which the room's victim test drops; in all 31 refusals every hurt fighter
   stood within 40 and froze afresh, `.cache/debug/f1-noroom-review/refusals.mjs` and `excluded.mjs`. And a Donkey Kong's
   Giant Punch, whose hitbox is rewritten as it runs (C1): not read since.)*
-- *The review* (the merge session's review of f4427f0, wf_2255687c-a9c: twenty agents, four lenses -- decomp, code,
+- *The review* (the merge session's review of 6973fd4, wf_2255687c-a9c: twenty agents, four lenses -- decomp, code,
   record, net -- and a skeptic on each finding). Nothing turns an answer wrong. One code point stood, C1: a Donkey
   Kong's Giant Punch (372, 377) -- `ftDk_SpecialN_Anim` (ftdonkeyspecialn.c at 2f8eab8) rewrites its hitbox as it runs
   to (s32)(12 x f) + 2 a swing, so that with no swing and a factor under 1 the game deals trunc(12f) x f, under the 12f
   the room read, and a true push beside a credited hit of 1 to 3 could be refused; none was seen. Not read since (the
   same-day fix commit; `GIANT_PUNCH_STATES`), re-traced over every four-player game with a Donkey Kong
-  (`.cache/debug/f1-review-fix/`), on HEAD's committed table (43d6901) the guard refusing 2 pushes over those 157 games,
+  (`.cache/debug/f1-review-fix/`), on HEAD's committed table (32540ff) the guard refusing 2 pushes over those 157 games,
   none by a Donkey Kong and none in 372 or 377 (`dk-fires.mjs`), so the change moves nothing. And ten record points,
   R1-R10, marked where they stand above, in the build's comments and in `CLAUDE.md`'s clause, which now names its
   subject. Refuted, so left: the "Not read" list missing runtime specials (Luigi's Missile is never in those states with
@@ -23353,7 +23356,7 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
   Game & Watch go into DownBoundU (183), grounded by the replay's own airborne byte, for its 6 at 1.00, nobody freezing;
   lastHitBy 6 before and after, the record turning to the Mario's instance, his field turning to 56 (2 to 56; 52 to 56),
   his count 1. The table noted "broken, no sign of a hit" and booked nothing; his later jabs and ~~Mario Tornado~~
-  *aerial Super Jump Punch (348, move 20, s52 f12238; the merge session's review of fb25416, R6)* read one slot too
+  *aerial Super Jump Punch (348, move 20, s52 f12238; the merge session's review of 05be832, R6)* read one slot too
   stale (s51 f346, f636, f1315; s52 f11696, f12238), each the game's factor with (56) pushed.
 - *What the table did.* Its victim loop is keyed on lastHitBy: a 6 is no player, so the attacker is null and the release
   branches (`throwRelease`, `cargoRelease`, `nanaThrew`), which need one, never ran; the broken-hit gate saw no freeze
@@ -23373,7 +23376,7 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
   throw's own 5), a laser at 2787 f1285 (his first down-throw laser, his field 13 to 56); and among the 151, the throw's
   own hitbox landing first at s219 f7199 (the Captain Falcon's back throw) and s275 f5420 (the Nana's up throw), the
   skeptic's reading -- re-counted off the reader's shape.txt and the frames (`.cache/debug/f1-review-fix/g2-r5.mjs`; the
-  merge session's review of fb25416, R5)* -- a pair already queued, which the game refuses; 6 with the call showing,
+  merge session's review of 05be832, R5)* -- a pair already queued, which the game refuses; 6 with the call showing,
   where this reads; and 1 with two throwers paired (second-set 325 f3377), not read.
 - *Built* (in `landHits`' victim loop beside R1's `releaseBesideHit`; release-six, `SDS_NO_RELEASE_SIX=1` turns it off):
   lastHitBy 6; the victim in a Thrown state on the frame before and out of it now; exactly one slot in the paired throw
@@ -23391,7 +23394,7 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
   f2308; and 1386 f373, where it fires and moves nothing, the broken-hit gate's resolver answering the thrower with it
   off and the same pair pushed (`.cache/debug/f1-review-fix/g2-1386.txt`) -- the release's push right there all the
   same, the game making it regardless.*
-- *Netted* (`.cache/debug/g2-releasesix/`: on f4427f0, the table traced off and on over every four-player game of both
+- *Netted* (`.cache/debug/g2-releasesix/`: on 6973fd4, the table traced off and on over every four-player game of both
   collections, the moved games' answers re-scored, the probe over the native-record ones, the entries and KOs). 11
   tables moved, 9 of the main collection and 2 of the second set, each by one push the thrower's release made, his queue
   and the thrown fighter's booking: the reading's 6 native-record fires but main 2592 f1315, whose laser the projectile
@@ -23413,7 +23416,7 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
   `ftColl_80078754` stamping the victim's x18ec through `pl_80038144` before writing x18c4 6 -- as section 1's "The
   record" reads it, which marks f6193's gloss; both frames are already in its "The precedent", the victim's record
   turning to Nana's Catch instance of the frame before (2426 at 157, 2647 at 1325; the merge session's review of
-  fb25416, R3)*. By damage the booking is the release's; no harness scores these two bookings, and the entries and KOs
+  05be832, R3)*. By damage the booking is the release's; no harness scores these two bookings, and the entries and KOs
   are unchanged.
 - *Answers*, re-scored on the moved games: every one that moved right before and after, the same player: by the native
   record 2, move timing to exact damage (main 2768 f6359 and f7120, the reading's skeptic's two ~~neutral aerials~~
@@ -23438,14 +23441,14 @@ its `refute/`); the build's net in `.cache/debug/g2-releasesix/`.
   grounded release (a Fox laser, a phantom's half), and a release dealing 0 on an invincible victim (`ftColl_8007B868`);
   in the second, release-six takes the frame from the broken-hit gate's resolver and the other hit's push is lost. None
   seen: every moved booking was off [].
-- *The review* (the merge session's review of fb25416, wf_be1ee390-928: nineteen agents, four lenses and a skeptic on
+- *The review* (the merge session's review of 05be832, wf_be1ee390-928: nineteen agents, four lenses and a skeptic on
   each finding). No code defect, and no answer wrong; the merge session's own run of the second set matched this build's
   net exactly -- the five at s51 f346, f636, f1315 and s52 f11696, f12238, right to right, move timing to exact damage,
   nothing else changed of 53,157. The decomp lens held the core: `ftCo_800DDDE4` calls `ftColl_8007891C`
   unconditionally; `Fighter_ChangeMotionState` zeroes `kb_applied`, so a release frame always takes the no-knockback
   branch; the release and the victim's state change come in one `ftCo_800DD724` call; and the two Popo and Nana frames
   are booked right by damage. Nine record points, R1-R9, marked where they stand above, in the build's comment and in
-  `CLAUDE.md` (R8: the `shotOrState` fragment put back after the shield clause, where 86ee32c wrote it). Two net
+  `CLAUDE.md` (R8: the `shotOrState` fragment put back after the shield clause, where 6ec3cf0 wrote it). Two net
   findings refuted.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
@@ -23466,7 +23469,7 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   on a frame nobody is hurt on. A tip of one pushes nothing and its half is 0 (read in code, not seen) *-- alone: beside
   another tip of half 1 or more on the same victim and frame, the 0 tip can win the tip log's credit by its larger
   knockback (`ftColl_8007AB80` to `ftColl_8007A06C`), and as that tip's freeze runs out `ftColl_8007BE3C` to
-  `ftColl_8007891C` pushes the 0 box's owner; read in code, not seen, not caught (the merge session's review of 43d6901,
+  `ftColl_8007891C` pushes the 0 box's owner; read in code, not seen, not caught (the merge session's review of 32540ff,
   R6)*.
 - *Off the disc*, the fighter hitboxes of damage 0 that are neither catch nor inert: Peach's down throw (222, PlPe.dat
   subaction 250, made at f34 and cleared at f43 with the release), Kirby's down throw (222, PlKb.dat subaction 250),
@@ -23508,7 +23511,7 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   swing's at the collisions, his state changing in his `Fighter_procCollResolve` after them; main walk 2351 f3529's Fox,
   whose field turned 11 to 9, had been booked as DamageSong's move 1. The resolver has read the same swing for exact
   damage since 24 Oct 2026 (`SDS_NO_SUNG_ATTACKER`, 2e above).
-- *Netted* (`.cache/debug/v1-zero/`: on fb25416, the table traced off and on, both switches together, over every
+- *Netted* (`.cache/debug/v1-zero/`: on 05be832, the table traced off and on, both switches together, over every
   four-player game of both collections, each booking change asked of each switch alone, the moved games' answers
   re-scored, the probe over the native-record ones, the entries and KOs). 89 tables moved, 88 of the main collection and
   1 of the second set (s14), each by the pushes the 0 boxes made -- a Sing's 20 on most, a Peach's or Kirby's 56 -- and
@@ -23548,8 +23551,8 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   *timed since (R7), by the merge session (`.cache/debug/v1-zero-time/`): the stale table's whole build over 12
   four-player main games (walks 7, 543, 1079, 1615, 2151, 2688, 3224, 3760, 4296, 4832, 2262, 2300), one process, ABBA
   after a warm-up, CPU medians 453 ms off and 672 ms on, 1.48 (its outlier dropped 407 and 657, about 1.6), every on
-  round slower, the machine at 18-39% (`time-zero.mjs`, `run1.txt`); the page, workers built from 1359c2d's src and
-  a51af5b's, ten second-set games, a warm-up discarded, ABBA four rounds, sums 12,156, 23,000, 14,108 and 15,812 ms
+  round slower, the machine at 18-39% (`time-zero.mjs`, `run1.txt`); the page, workers built from 35fa570's src and
+  a710f78's, ten second-set games, a warm-up discarded, ABBA four rounds, sums 12,156, 23,000, 14,108 and 15,812 ms
   against 12,953, 15,158, 12,407 and 13,047 -- not resolvable, about 1.5% estimated, some 20 ms a game against 1,300
   (`page-run1.txt`); and a CPU profile putting `zeroLandings` at 17-18% of the stale walk, the per-frame switch read
   1-2% of node's samples (the review, `.cache/debug/v1-zero-review/prof/`). An early exit follows, its own commit*.
@@ -23567,7 +23570,7 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   games where the same pair can be pushed again later are re-scored besides the trace's moved list -- here the 13 other
   four-player Kirby games *, and since the review (N1) every four-player main game with a Peach or a Samus scanned for
   such a 0 and the games with one re-scored (below)*.
-- *The review and its follow-up* (the merge session's review of 43d6901, wf_41ca924e-a23: sixteen agents, a skeptic on
+- *The review and its follow-up* (the merge session's review of 32540ff, wf_41ca924e-a23: sixteen agents, a skeptic on
   each finding). The decomp lens held the core -- a 0 box reaches `ftColl_80076ED8`, which calls `ftColl_8007891C` with
   no damage test; a 0 box on a shield or in a clank pushes nothing (`getEnvDmg`(0) is 0, and a 0 always loses the
   clank); the Sing's ordering and 2e's reading hold; the disc's live 0 boxes are Kirby's 222, Peach's 222, Samus's 221
@@ -23593,10 +23596,10 @@ their scripts and outputs in `.cache/debug/batch-fgsv/V1/` (the skeptic's in its
   the name on that frame's row -- the state the full test reads being one of the two, the skip is the full test's own --
   each sim off the player's slot (no template string), the 0 boxes memoised as name to state (no string key), the switch
   read once per walk; every answer the same, byte for byte -- every player's queue and every fighter's bookings on every
-  frame, against 64e0adf's table, over 17 games and 180,195 frames (the 0 boxes' roots, Kirby's, Peach's, Samus's and
+  frame, against 02a99bc's table, over 17 games and 180,195 frames (the 0 boxes' roots, Kirby's, Peach's, Samus's and
   the Sing's, and the merge session's twelve timing games; `.cache/debug/v1-speed/exit-check.mjs`, `exit-check.txt`).
   Its cost, the stale table's whole build over the merge session's twelve games, both trees in one process, ABBA after a
-  warm-up, twelve rounds on a quiet machine (5-8%; `time-exit.mjs`, `time-exit2.txt`): CPU medians, 64e0adf's 1,094 ms
+  warm-up, twelve rounds on a quiet machine (5-8%; `time-exit.mjs`, `time-exit2.txt`): CPU medians, 02a99bc's 1,094 ms
   with V1 on against 891 off, 1.228, and the exit's 938 against 812, 1.155 -- V1's own cost 203 ms to 126 over the
   twelve, about 38% less; the two trees' off arms, the same code, differ by 9% (891 against 812), the bias of two module
   copies in one process, so the exit against the base directly, 0.857, carries it. An earlier run at 45% load
@@ -23668,7 +23671,7 @@ skeptic's in its `refute/`, its variant V2 in `refute/src-v2`); the build's net 
   call from empty does); for one move on a stand, c + 2, or 2 where c is not 1 (one call gives c + 1 or 1, so c = 1 is
   the only overlap). The reader's prose had "c + 2 on a stand" alone; the prototype's test is the game's *-- but for its
   another-move branch, looser than the game (C2, above)* -- and is what was built.
-- *Netted* (`.cache/debug/s3-second/`: on a51af5b, the table traced off and on over every four-player game of both
+- *Netted* (`.cache/debug/s3-second/`: on a710f78, the table traced off and on over every four-player game of both
   collections, each fire logged with the call that showed it; the moved games' answers re-scored -- and every game it
   fires in, besides, a pair it pushes early being one the switched-off table may push later (V1's lesson, "A limit of
   the trace method" above) -- the probe over the native-record ones, the entries and KOs). It fires 12 times in 11
@@ -23726,13 +23729,13 @@ skeptic's in its `refute/`, its variant V2 in `refute/src-v2`); the build's net 
   (`sameKeyLanded`); C2, another move's call ending at a count of 0 (`secondCalls`); C3, no fighter but her hurt on the
   frame (`secondGate`) -- and the record's, R1 to R6, marked where they stand. The annotate helper that flattened the
   one-offs' two sub-bullets ("The residue's one-offs read: six readings of the table built", its *Not built*, "Two
-  landings on one fighter") stops at a nested list line now, and the bullets are restored as at a51af5b. *Netted*
+  landings on one fighter") stops at a nested list line now, and the bullets are restored as at a710f78. *Netted*
   (`run-trace.sh`, `run-trace.log`, `tr/`): the table traced with own-second-landing off and on over every four-player
-  game of both collections, 5,357 of the main collection's 5,362 read and the second set's 297, on 3f0347e with the
+  game of both collections, 5,357 of the main collection's 5,362 read and the second set's 297, on 52ff94f with the
   corrections: the same 12 fires, each with the same call (`second-now.txt` against `second-s3.txt`, identical), and the
   same 11 games' tables moved as in the net above. Each correction only refuses, so the fires are a subset of S3's, and
   none of the 12 is refused: no table, booking or answer moves, and nothing was re-scored. C1's refusal shown on the
-  review's own injection, an older storm's needle put beside main walk 1857 f1727: on 3f0347e's table S3 fires as "a
+  review's own injection, an older storm's needle put beside main walk 1857 f1727: on 52ff94f's table S3 fires as "a
   turn, 2" and books two pushes, with the follow-up one (`same-key-probe-committed.txt`, `same-key-probe.txt`).
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
@@ -23744,7 +23747,7 @@ the rows neither the game nor the table pushes, that they "stay visible: the pro
 with their reason, never folded into 'right' or dropped from the denominator"). Read by the P3 readers
 (`.cache/debug/p3-precision/`: the code reader's census in `code/`, the rows' arithmetic in `ga/` to `gd/`, their
 skeptics' in `check-*`); the build's net in `net/`, its rows in `build/rows4/`, its timing in `time/`.
-- *The question.* P3's ten rows (7a, "The stale table's residue, refreshed on fc3f94c — read") were hits the probe could
+- *The question.* P3's ten rows (7a, "The stale table's residue, refreshed on eb9c85d — read") were hits the probe could
   not grade: two hits on one frame, the credited one the record's attacker's, the other a shot, a needle or a bomb that
   nothing named. The table's own pushes after its victim loop -- its second-hit rule's and its second-shot block's,
   booked to nobody -- name the other hit on four. On the other six no push names it, because the game makes none.
@@ -23807,11 +23810,11 @@ skeptics' in `check-*`); the build's net in `net/`, its rows in `build/rows4/`, 
   resolver exports `plainItemFigures`, exact damage's plain reading of an item's figures and factors, which nothing in
   `src/` calls, and `throwFiresNow`; and the table's history keeps each slot's key beside its move only where its maker
   asks (`createStaleMoves`' `keepKeys`, which the probe alone sets), read by `slotsBefore` alone -- without it the
-  history is as e913f4f's. Shown output-identical on the second set, re-scored under `SDS_ANSWERS` against its run on
-  5e7490f three times -- after the trace fields and `plainItemFigures` (`build/diff-src-half.txt`), after the keys kept
+  history is as e065b7d's. Shown output-identical on the second set, re-scored under `SDS_ANSWERS` against its run on
+  9547948 three times -- after the trace fields and `plainItemFigures` (`build/diff-src-half.txt`), after the keys kept
   unconditionally (`build/diff-src2.txt`), and on the tree as committed (`build/diff-src3.txt`): 53,157 answers each, 0
   changed (`scripts/diff-answers.mjs`), and all seven of the harness's files byte-identical each time.
-- *What the keys cost* (the merge session's check, 13 Nov 2026: "time the table's build on e913f4f's src against P3's
+- *What the keys cost* (the merge session's check, 13 Nov 2026: "time the table's build on e065b7d's src against P3's
   ... and say how the history's size grows. If either is more than noise, keep the keys only where the probe asks for
   them, behind an option createStaleMoves takes"). The history holds 79 to 390 entries a game over the 12 four-player
   main games V1's timing used (walks 7, 543, 1079, 1615, 2151, 2688, 3224, 3760, 4296, 4832, 2262, 2300), 0.013 to 0.033
@@ -23822,15 +23825,15 @@ skeptics' in `check-*`); the build's net in `net/`, its rows in `build/rows4/`, 
   kept behind `keepKeys`, the merge session's fallback. ~~"A keys copy holds 36 B ... Neither is above noise, so the
   keys stay in the history unconditionally"~~: the first build's figure, measured on a spread array literal, whose copy
   V8 shares copy-on-write (`time/entry-bytes.mjs`, 40 B), found by the review. The table's whole build, timed in one
-  process on two copies of `src/` under `.cache` (e913f4f's and P3's, so that neither has the worktree's own module
-  path), ABBA after a discarded warm-up, 12 rounds, CPU medians: with the keys unconditional, e913f4f 1,001 ms and P3
-  922 ms, 0.92 (`time/run1.txt`, the machine at 4% load before, `run1-load-before.txt`); as committed, keys off, e913f4f
+  process on two copies of `src/` under `.cache` (e065b7d's and P3's, so that neither has the worktree's own module
+  path), ABBA after a discarded warm-up, 12 rounds, CPU medians: with the keys unconditional, e065b7d 1,001 ms and P3
+  922 ms, 0.92 (`time/run1.txt`, the machine at 4% load before, `run1-load-before.txt`); as committed, keys off, e065b7d
   922 ms and P3 875 ms, 0.95 (`run2.txt`, 9% before and 1% after). Both runs have long rounds in both trees, and P3's
   copy is no slower in either -- a gap in its favour that is noise or order, the keys adding work, not taking it away.
-  The heap after a forced gc with every game's table kept, reported beside, swings more than the keys: e913f4f 8.3 and
+  The heap after a forced gc with every game's table kept, reported beside, swings more than the keys: e065b7d 8.3 and
   7.8 MB, P3 8.0 and 7.8 MB (run1), 7.8 and 7.5 MB (run2).
 - *Netted* (`net/`: the listing copy as it ran, `psm-netted.mjs`, made by `make-psm.cjs` from the probe as committed,
-  writing every hit's tally keys, off and on over every native-record game of both collections, on 5e7490f with this
+  writing every hit's tally keys, off and on over every native-record game of both collections, on 9547948 with this
   change; `run-net.sh`, `net.mjs`, `net.txt`; the first build's net, before the review's fixes below, in `off-r1/`,
   `on-r1/` and `net-r1.txt`, the same 23 moves). Of 110,450 hits read, both arms:
   - at one hit's factor, 110,399 both ways;
@@ -23865,44 +23868,44 @@ skeptics' in `check-*`); the build's net in `net/`, its rows in `build/rows4/`, 
   and a bomb's own explosion among them -- the six reading as before, each for the same reason; the keys behind
   `keepKeys` (above); one reason a hit on the by-design line, and the sub-line the two no-factor lines shared dropped,
   its text true of every hit under either; and the record's own corrections -- the keys' cost, x1838_percentTemp's
-  summing functions, the census's tree (named in the probe's comment: e252a5b, before F1, G2, V1 and S3), the netted
+  summing functions, the census's tree (named in the probe's comment: bce8e29, before F1, G2, V1 and S3), the netted
   copy's name.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture.
 
-**The stale table's residue, refreshed on e1dde7e — read** (13 Nov 2026, the merge session's queue: "Refresh the residue
-ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debug/residue-refresh-2/` (`match.mjs`,
+**The stale table's residue, refreshed on fcc331f — read** (13 Nov 2026, the merge session's queue: "Refresh the residue
+ledger and report the table, as at d24e1f8"). Its rows and scripts: `.cache/debug/residue-refresh-2/` (`match.mjs`,
 `match.txt`, `now.json`, `gone.json`, `by-design.json`).
-- *The miss list.* The probe as committed at 19190b1, its listing copy (`.cache/debug/p3-precision/net/psm-netted.mjs`),
+- *The miss list.* The probe as committed at 6b8e086, its listing copy (`.cache/debug/p3-precision/net/psm-netted.mjs`),
   over every native-record game of both collections -- P3's net's "on" arm (`.cache/debug/p3-precision/net/on/`), on
-  5e7490f's src with P3's src half, whose tables are e1dde7e's: P3 changed no answer, and S3's follow-up no fire (7a, "A
+  9547948's src with P3's src half, whose tables are fcc331f's: P3 changed no answer, and S3's follow-up no fire (7a, "A
   second landing of one attacker on one victim, under another key, is pushed — built", its follow-up). Of 110,450 hits
   read, 110,424 are at the table's factor (110,399 one hit, 17 two hits named, 8 two hits by the freeze unnamed), 8 too
   stale, 6 too fresh, 5 no factor and 1 two hits unread: 20 misses. Beside them, 6 by design (7a, "The probe names a
   second hit by the table's own push — built"). With main walk 596 f7763, F2's row, an older game added by hand that the
-  probe does not read, 21 rows, against be6dc64's 90.
-- *Matched* to be6dc64's 89 rows by set, walk, frame and victim (`match.mjs`). Every one of the 20 is among them, each
+  probe does not read, 21 rows, against d24e1f8's 90.
+- *Matched* to d24e1f8's 89 rows by set, walk, frame and victim (`match.mjs`). Every one of the 20 is among them, each
   of the same kind as then: **nothing is newly visible, and no row changed direction**. 69 of the 89 are gone: 63 at the
   table's factor now, and P3's other six read by design. The probe's count at the table's factor went 110,361 to
   110,424, the same 63, so no hit outside the residue moved into or out of agreement. And main 2149 f1674, the miss F3's
-  rule exposed after be6dc64 (7a, "A holder's shared freeze is no second hit — built"), is at the table's factor too,
-  R2's transfer (f66dca6). Each row keeps the family 6498afa classified it in; none was re-read here.
+  rule exposed after d24e1f8 (7a, "A holder's shared freeze is no second hit — built"), is at the table's factor too,
+  R2's transfer (0c3d091). Each row keeps the family a40dab2 classified it in; none was re-read here.
 - *By family* (main walks unless s, the second set; "by" the builds that mended the gone rows, each as its own 7a
   section records them):
 
-  | id | mechanism | at 6498afa | at be6dc64 | now | mended since | by |
+  | id | mechanism | at a40dab2 | at d24e1f8 | now | mended since | by |
   |---|---|---|---|---|---|---|
-  | I2 | an item | 12 | 12 | 0 | 12 | b8e422c, the pick reads an item's own hitbox |
-  | P3 | the probe's own | 29 | 10 | 0, and 6 by design | 4 | 19190b1, a second hit named by the table's push |
-  | F3 | a push not made | 8 | 8 | 0 | 8 | 9f64b9f, a holder's shared freeze |
-  | I5 | an item | 7 | 7 | 0 | 7 | ffa131a, a Fox's shot reaches back |
-  | I1 | an item | 19 | 6 | 0 | 6 | a70f65b, a shot's maker by its own frame |
-  | R1 | a push missed | 6 | 6 | 0 | 6 | 0dc5c15, a release beside another's hit |
-  | F1 | a push not made | 5 | 5 | 0 | 5 | f4427f0, a clank is no second hit |
-  | G2 | a push missed | 5 | 5 | 0 | 5 | fb25416, a release on a grounded victim |
-  | S3 | an item | 4 | 4 | 0 | 4 | f5a29d7, a second landing under another key |
-  | V1 | a push missed | 4 | 4 | 0 | 4 | 43d6901, a 0-damage landing |
-  | R2 | a push missed | 2 | 2 | 0 | 2 | f66dca6, a holder's transfer |
+  | I2 | an item | 12 | 12 | 0 | 12 | 38af0fb, the pick reads an item's own hitbox |
+  | P3 | the probe's own | 29 | 10 | 0, and 6 by design | 4 | 6b8e086, a second hit named by the table's push |
+  | F3 | a push not made | 8 | 8 | 0 | 8 | f5fe97c, a holder's shared freeze |
+  | I5 | an item | 7 | 7 | 0 | 7 | 3af9a8f, a Fox's shot reaches back |
+  | I1 | an item | 19 | 6 | 0 | 6 | 1c30fc7, a shot's maker by its own frame |
+  | R1 | a push missed | 6 | 6 | 0 | 6 | 2947417, a release beside another's hit |
+  | F1 | a push not made | 5 | 5 | 0 | 5 | 6973fd4, a clank is no second hit |
+  | G2 | a push missed | 5 | 5 | 0 | 5 | 05be832, a release on a grounded victim |
+  | S3 | an item | 4 | 4 | 0 | 4 | 69fa7ad, a second landing under another key |
+  | V1 | a push missed | 4 | 4 | 0 | 4 | 32540ff, a 0-damage landing |
+  | R2 | a push missed | 2 | 2 | 0 | 2 | 0c3d091, a holder's transfer |
   | S2 | a push missed | 19 | 3 | 3 (2 stale, 1 no factor) | 0 |  |
   | I4 | an item | 3 | 3 | 3 stale | 0 |  |
   | I3 | an item | 2 | 2 | 2 fresh | 0 |  |
@@ -23916,10 +23919,10 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
   | S4 | an item | 1 | 1 | 1 stale | 0 |  |
   | V2 | a push missed | 1 | 1 | 1 fresh | 0 |  |
 
-  P1, P2, S1 and P6, mended before be6dc64, stand at 0.
-- *By mechanism and direction*, F2's row its own of 6498afa:
+  P1, P2, S1 and P6, mended before d24e1f8, stand at 0.
+- *By mechanism and direction*, F2's row its own of a40dab2:
 
-  | mechanism | too stale | too fresh | no factor | two hits unread | now | at be6dc64 | at 6498afa |
+  | mechanism | too stale | too fresh | no factor | two hits unread | now | at d24e1f8 | at a40dab2 |
   |---|---|---|---|---|---|---|---|
   | a push missed | 2 | 1 | 1 | 1 | 5 | 22 | 224 |
   | a push not made | 0 | 1 | 0 | 0 | 1 | 14 | 14 |
@@ -23929,11 +23932,11 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
   | the probe's own | 0 | 0 | 4 | 0 | 4 | 14 | 132 |
   | all | 8 | 7 | 5 | 1 | 21 | 90 | 423 |
 
-  And the 6 by design, the probe's own at 6498afa (P3), on a line of their own: the other hit pushed by neither the game
+  And the 6 by design, the probe's own at a40dab2 (P3), on a line of their own: the other hit pushed by neither the game
   nor the table, four a pair the queue holds (2017 f8840, 2200 f8215, s95 f11344, s145 f5034) and two attack id 1 (s147
   f1774, s165 f962).
-- *What is left, row by row* (as the probe reads each now; each family's reading at 6498afa, 7a, "The stale table's own
-  residue, classified — read, not built", and be6dc64's notes, "The stale table's residue, refreshed on fc3f94c — read",
+- *What is left, row by row* (as the probe reads each now; each family's reading at a40dab2, 7a, "The stale table's own
+  residue, classified — read, not built", and d24e1f8's notes, "The stale table's residue, refreshed on eb9c85d — read",
   hold):
   - **S2, 3**: 2194 f1611 stale, 2214 f6190 stale, 2381 f371 no factor. *(Since, 13 Nov 2026: 2194 f1611 and 2214 f6190
     mended, 2381 f371 read and not built. 7a, "S2's last roots: a shot the field could not name, and a needle that
@@ -23964,13 +23967,13 @@ ledger and report the table, as at be6dc64"). Its rows and scripts: `.cache/debu
 - *Record only*: nothing in `src/` or `scripts/` changed.
 
 **Every build since fr1m, checked together: arm e1d — measured** (13 Nov 2026, the merge session's order: "Run the full
-arm on e1dde7e alongside the refresh ... against fr1m, and net every answer that changed, as the fr1m check did ... The
+arm on fcc331f alongside the refresh ... against fr1m, and net every answer that changed, as the fr1m check did ... The
 answers that moved should be the union of the builds' own moved lists, each right to right with the same player. Report
-any answer outside that union, and any that changed outcome"). Run in this worktree on e1dde7e with
+any answer outside that union, and any that changed outcome"). Run in this worktree on fcc331f with
 `.cache/debug/table-fix/run-arm.sh`, every set (`.cache/debug/residue-refresh-2/arm-e1d.log`, 06:09 to 07:04); every
-answer diffed against fr1m (4479b29). The builds it covers: I5 (ffa131a), R2 (f66dca6), I1's walk 2599 (a70f65b) and its
-review (e57b1a6), F1 (f4427f0), G2 (fb25416), V1 (43d6901), the F1 and G2 reviews' fixes (9891fdf), S3 (f5a29d7), V1's
-follow-up and early exit (64e0adf, 5e7490f), P3 (19190b1) and S3's follow-up (a822ccd).
+answer diffed against fr1m (7f487d2). The builds it covers: I5 (3af9a8f), R2 (0c3d091), I1's walk 2599 (1c30fc7) and its
+review (cebd4d9), F1 (6973fd4), G2 (05be832), V1 (32540ff), the F1 and G2 reviews' fixes (d81e661), S3 (69fa7ad), V1's
+follow-up and early exit (02a99bc, 9547948), P3 (6b8e086) and S3's follow-up (6208c9a).
 - *The scores.* Every ALL row is fr1m's own, line for line, in all seven summaries -- the sidecars, the main collection,
   the second set and the older replays' four ranges, every kind at 100.00%, nothing wrong and nothing open: labelled
   hits 629,985 against the sidecars, 197,525 by the main collection's record, 50,374 in the second set, and against
@@ -23986,7 +23989,7 @@ follow-up and early exit (64e0adf, 5e7490f), P3 (19190b1) and S3's follow-up (a8
   2263 f10479 and 2264 f5062, and older 4825 f7683 against its sidecar and off the gate -- are V1's own: each is in V1's
   record ("A 0-damage hitbox's landing pushes — built", its *Answers*: Kirby's down throw's 1, paired to exact damage,
   the two native ones "found only by the Kirby re-score", 4825 f7683 by its sidecar), from the re-score of the other
-  Kirby games its review asked for (R3), whose games never went into V1's moved list. Re-scored on e1dde7e with one
+  Kirby games its review asked for (R3), whose games never went into V1's moved list. Re-scored on fcc331f with one
   switch set at a time (`whose.sh`, `whose/`), each returns to fr1m's `paired` with `SDS_NO_ZERO_DAMAGE_LANDING=1` alone
   and stays at exact damage under every other build's switch. 0 answers could not be mapped to a walk. So the builds'
   own nets account for the whole change. *(Since, at the merge session's word, 13 Nov 2026: V1's moved list holds its 13
@@ -24008,7 +24011,7 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
   `it_8027B330` -- read since, 14 Nov 2026: 7a, "An item's half in the melee branch pushes the item's own — built")* --
   into its owner's queue (`plStale_UpdateStaleMovesFromItem`, which refuses ~~only~~ attack id 1, a pair the queue holds
   and its owner as its victim *(and does nothing for an owner that is no fighter, its whole body under
-  `ftLib_IsFighter(owner) && owner != gobj_2`: the merge session's review of a49a380, wf_5ac1a068-646)*, and reads
+  `ftLib_IsFighter(owner) && owner != gobj_2`: the merge session's review of de061f6, wf_5ac1a068-646)*, and reads
   neither `x2094` nor the field), and then writes the owner's call (`ftColl_800763C0`), which writes nothing where his
   last victim `x2094` is another fighter. A shot reflected after it was listed keeps its maker's pair (`Item_80269F14`,
   it/item.c), which the game pushes into the reflector's queue; `it_8027236C`'s attack id 1 is a struck item changing
@@ -24096,8 +24099,8 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
     listed in state 0, 3 already bounced, and 4 with none, each of the 4 a fighter hurt credited to the owner -- 1792
     f5601, 1798 f10392, 1799 f2529, 1806 f4987; the 221 counted the bounced 3 as unlisted.
     `.cache/debug/s2-residue-review/refute-80/held-leave.mjs` for the 222, `held-end-none.mjs` for the 4, their outputs
-    `.cache/debug/i4-guard-review/held-leave-40.txt` and `held-end-none-40.txt`; the merge session's review of f861ffc,
-    wf_6083d942-8d1)*, which a filter on 80 would lose (the merge session's review of a49a380, wf_5ac1a068-646, its
+    `.cache/debug/i4-guard-review/held-leave-40.txt` and `held-end-none-40.txt`; the merge session's review of e64d0a7,
+    wf_6083d942-8d1)*, which a filter on 80 would lose (the merge session's review of de061f6, wf_5ac1a068-646, its
     skeptic, `refute-80/held-leave.mjs`).*
   - bounced-needle-shot (`SDS_NO_BOUNCED_NEEDLE_SHOT=1`): where no gone shot is beside and the call was written (his
     field turned or his count changed), a Sheik's needle of his of the move, flying on the frame before and in
@@ -24110,9 +24113,9 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
     `SDS_NO_REPEAT_LANDED=1`, so 14 of the 22 fires, main 2214 f5489 among them, go with that switch too ~~(the
     reviewer, `verify/adv/ablate.txt`)~~ *(inferred, not run: the 14 are the fires in `verify/adv/fires.txt` whose field
     stood at 18 with only the count changed, which `callShows` refuses under the switch; the switch was run on main 2214
-    f5489 alone, `verify/adv/ablate.txt` -- the merge session's review of a49a380, wf_5ac1a068-646)*.
+    f5489 alone, `verify/adv/ablate.txt` -- the merge session's review of de061f6, wf_5ac1a068-646)*.
   - Both trace as before, the `second` field the probe reads unchanged, the note naming the route.
-- *Netted* (`.cache/debug/s2-build/`, on 0b7d5e1, the build kept in a scratch tree, `tree/`, while the I4 read loaded
+- *Netted* (`.cache/debug/s2-build/`, on 718c620, the build kept in a scratch tree, `tree/`, while the I4 read loaded
   the worktree's `src`; both switches off against on). The trace over every four-player game of both collections
   (`trace.mjs`, `tr/`, `second.txt`; on the build as first built, whose unwritten-shot fires the narrowed one's are a
   part of, re-traced at 2194): 23 fires -- unwritten-shot once, main 2194 f1380; bounced-needle-shot 22 times, 13 of
@@ -24126,13 +24129,13 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
   two hits named by the table's push where the freeze had graded it before; nothing else (`psm-net.txt`). The entries
   and KOs (`final-net-tree.mjs`, `net/`): ~~1,786 punish and 1,786 combo entries~~ *1,786 scored punish and 1,786 scored
   combo entries, 1,785 of each right on both sides (the games hold more than are scored: main 2194, 4530 and 865 alone
-  172, 180 and 151 against 170, 178 and 150; the merge session's review of a49a380, wf_5ac1a068-646)* *(counted by
-  `.cache/debug/s2-residue-review/count-entries.mjs`; the merge session's review of f861ffc, wf_6083d942-8d1)* and 137
+  172, 180 and 151 against 170, 178 and 150; the merge session's review of de061f6, wf_5ac1a068-646)* *(counted by
+  `.cache/debug/s2-residue-review/count-entries.mjs`; the merge session's review of e64d0a7, wf_6083d942-8d1)* and 137
   KOs, each the same both sides. *(Every figure here and under Verified -- the trace, the re-score, the probe, the
   entries and KOs, and the graders -- was measured on the build as first built, and `tree/` holds the narrowed build
   since. They carry over: the two routes are exclusive by the written test, the narrowing touches unwritten-shot alone
   and keeps the field's key first, and its one fire and the queue it leaves are the same under both -- main walks 2194
-  and 2214 re-traced on the narrowed build, `retrace-narrowed.txt`; the merge session's review of a49a380,
+  and 2214 re-traced on the narrowed build, `retrace-narrowed.txt`; the merge session's review of de061f6,
   wf_5ac1a068-646.)*
 - *Verified* (wf_669c6699-0ee, `verify/g1`-`g4`: each fire's landing read off its frame, and every later hit whose
   factor differs between the two tables graded against its damage; the truth the native record, or the sidecar grafted
@@ -24200,7 +24203,7 @@ its verification (the workflow wf_e5287292-040, a grader and a reviewer) in `.ca
   freeze as one, since a guard-frozen tipper's half pushes his live `x2068`, the guard state's 1, which is nothing
   (`ftColl_8007BE3C`) *-- where his own hitbox tipped: `ftColl_8007BE3C` pushes by `x1894`'s classifier, a fighter's tip
   through `ftColl_8007891C`, his live `x2068`, an item's through `ftColl_80078998`, the item's own `xD88`/`xD8C`
-  whatever its owner's state (ft/ftcoll.c at 2f8eab8; the merge session's review of f861ffc, wf_6083d942-8d1)* -- the
+  whatever its owner's state (ft/ftcoll.c at 2f8eab8; the merge session's review of e64d0a7, wf_6083d942-8d1)* -- the
   scope the 2468 and 2380 skeptics advised, the readers' copies having set the freeze aside everywhere. Where the pick
   finds nothing, the melee branch books the guard state's move 1 as before. The state set is the resolver's
   `shieldHitState`, wider than the states a shield hit puts him in (GuardSetOff, ShieldBreakFly, a Yoshi's GuardDamage),
@@ -24217,7 +24220,7 @@ its verification (the workflow wf_e5287292-040, a grader and a reviewer) in `.ca
   shield beside his own bomb, walks 141, 148, 158, 163 and 165; older 1501 f3687, a thrown turnip); 10 main and 5
   second-set games moved, nothing else. At 2371 f2765 the push ~~evicts an 18 from a queue full of them~~ *writes its 18
   over the 18 in the oldest of ten full slots, three 18s among them ([15,21,15,18,21,17,21,13,18,18], its write index 9;
-  `.cache/debug/i4-guard-review/q2371/q.txt`, the merge session's review of f861ffc, wf_6083d942-8d1)*, which a
+  `.cache/debug/i4-guard-review/q2371/q.txt`, the merge session's review of e64d0a7, wf_6083d942-8d1)*, which a
   comparison of the slots' moves alone would hide, and the shooter's call does not show there -- the push rests on the
   victim's instanceHitBy (the 2380 skeptic). The answers re-scored off and on (`rs/`): by the native record 8 moved --
   2137 f10804, f11034 and f11533; 2380 f1025 and f2072; 2389 f318 and f371; 2468 f2964 -- against the sidecars 5 (983
@@ -24249,7 +24252,7 @@ its verification (the workflow wf_e5287292-040, a grader and a reviewer) in `.ca
     its pair, where the game pushes nothing -- the pick and the shot run ahead of the branch for a victim with no fresh
     freeze, as they already do for an unfrozen tipper; none of the 23 moved bookings has the half's shape, and closing
     the pick to a victim not frozen afresh would lose a Fox's lasers, which freeze nobody (3486 f7584, 5175 f8987; the
-    reviewer); *(Read three ways since, by `x1894`'s classifier, the merge session's review of f861ffc, wf_6083d942-8d1:
+    reviewer); *(Read three ways since, by `x1894`'s classifier, the merge session's review of e64d0a7, wf_6083d942-8d1:
     (a) his own hitbox tipped and the pick books an item of his in reach -- a wrong push; (b) his tipping item lies
     within the pick's reach -- booking it is what the game does; (c) his tipping item lies past the reach or is gone --
     the unchanged gate pushes nothing where the game pushes the item's pair, the phantom branch's move matching only
@@ -24507,7 +24510,7 @@ four rows: the probe read the hit's figure wrong.
     attacker, was in Catch or CatchDash on the frame before, or in a Captain Falcon's or Ganondorf's up special (353,
     354), and is in a damage state (75-91) unhurt on the frame, every figure is graded halved -- one figure-at-a-factor
     reader (`staled`) for the single fit, the factor search, the named sums, the two-hit share and the listing line.
-- *Netted* over every native-record game of both collections, the listing copy off and on, on 0dcd5d8's table
+- *Netted* over every native-record game of both collections, the listing copy off and on, on 4e0a7da's table
   (`.cache/debug/pairs-probe/`, `net.txt`): 110,450 hits read off and 110,462 on. The four rows mended, no factor to one
   hit at the table's factor; 12 hits read that were not before, every one at the table's factor -- the re-made down
   aerials the window had kept out (main 2793 f3394 and f5217; the second set's 140, 141, 146, 147, 148, 150, 157, 163,
@@ -24593,7 +24596,7 @@ wf_1671e94d-87f (`verify/grade/`, `verify/review/`).
   - second-hit-counter-shield (`SDS_NO_SECOND_HIT_COUNTER_SHIELD=1`): the rule's shield test counts such a fighter as a
     shield beside an attacker, as it counts a guard state, so the fighter whose hit was caught is pushed only where her
     landing shows past it (`landedPastShield`).
-- *Netted* (`.cache/debug/f2-build/`, on 56c9eec, the builds in scratch trees while the singles' read loaded `src`:
+- *Netted* (`.cache/debug/f2-build/`, on 3167ff3, the builds in scratch trees while the singles' read loaded `src`:
   `tree/` the catch switch alone, as first built, `tree2/` both and, since the review, the Toad; each switch off against
   on, traced over every four-player game that can hold such a catch -- a Marth or Roy, 2,347 main and 113 second-set
   (`mr-main.txt`, `mr-new.txt`), and a Peach, 849 and 7 (`pe-main.txt`, `pe-new.txt`); the trace files' headers name the
@@ -24694,7 +24697,7 @@ residue by family, "the singles (C1, S4, V2)"). Read by the workflow wf_636c9b0e
   Thunder, a Ness's PK Thunder, a Yoshi's down special), or for a pair the game refused (the skeptic). The victim and
   the reach only narrow: over the native records 445 frames had her call written to 20 beside a Vanish under 13, 443 of
   them a hit credited to her and the other two the fires (the review's `written-scan.mjs`).
-- *Netted* (`.cache/debug/singles-build/`, on df94895): traced off against on over every four-player game with a Sheik
+- *Netted* (`.cache/debug/singles-build/`, on 62c7881): traced off against on over every four-player game with a Sheik
   or a Zelda, 2,922 main read and 167 second-set (`s4/tr/`): 2 fires, the row's root and the second set's walk 304
   (label 20261029T212839) f11119 -- a Jigglypuff on the ledge took 28, her teammate Falco's Fire Bird's 16 and the
   Sheik's Vanish's 12, made ten frames before, freezing 8 -- 2 tables moved, no booking (the push is booked to nobody).
@@ -24774,7 +24777,7 @@ workflow's journal).
   is the skeptic's guard: it leaves every deal_dmg_cb change above to the frame before, its move the same. The read's
   launch test (no launch written, the game's own sign of no knockback) is not built: the state test alone separated
   every record-named landing over the native records (the reader), and the launch test is private to the resolver.
-- *Netted* (`.cache/debug/singles-build/`, on df94895): a prefilter over every four-player game, 5,362 main and 297
+- *Netted* (`.cache/debug/singles-build/`, on 62c7881): a prefilter over every four-player game, 5,362 main and 297
   second-set (`v2/prefilter.mjs`, `v2/pre-*.txt`) -- a fighter or a Nana hurt on the frame, in no damage state on it,
   his field and his state both changed on it, a superset of the frames the build reads -- found four frames, in four
   games, none in the second set: this row's f7887, walk 294 f9156, walk 1624 f-3 and walk 2701 f8378 (a field turning to
@@ -24889,7 +24892,7 @@ wf_74ae36ed-e7b (`verify/grade-c1/`, `verify/review-c1/`).
     Nana's jab added, as the game has it. At the row's own root his call is silent and his freeze is the shared freeze's
     too; only the sum, 3.73, shows his pummel landed. And a climber sung asleep on the frame is read at the frame
     before, as the victim loop reads him (`DAMAGE_SONG`); not met.
-- *Netted* (`.cache/debug/singles-build/`, on df94895, the build in `tree-c1/` while S4's trace loaded its own tree):
+- *Netted* (`.cache/debug/singles-build/`, on 62c7881, the build in `tree-c1/` while S4's trace loaded its own tree):
   traced off against on over every four-player game with an Ice Climbers, 106 main and 9 second-set (`c1/tr2/`; the
   first trace, before the release test, `c1/tr/`): 29 fires, every one adding Nana's pair, in 25 games -- the second
   set's 276, the row's own, and 24 older main games (walks 160 to 3080; none with a native record) -- 24 tables moved,
@@ -24996,7 +24999,7 @@ the workflow wf_a11bb9c4-6ad (`verify/grade/`, `verify/review/`).
   turns off W1's alone (the build's review found the extension nested under it, as I6-R1 had found the turnip's release,
   and it was taken out). And I6-R1: the release block and its two readers read a turnip's releases under turnip-release
   alone (`releaseRead`), where they stood under bomb-release for a turnip too.
-- *Netted* (`.cache/debug/pairs-followup/`, on 849b3c8): restart-anim-more traced off against on over every four-player
+- *Netted* (`.cache/debug/pairs-followup/`, on e2f35e8): restart-anim-more traced off against on over every four-player
   game with a Dr. Mario, a Pikachu, a Pichu, a Samus, a Ness or a Yoshi, 631 main read and 23 second-set (`tr/`): 4
   tables moved -- 820, 1036, 1281 and 4002 -- by queue alone, no booking; 1276's and 1277's renewals moving nothing, no
   pill made after them landing; and with Roy's 369 added, over every Roy game, 16 main and 2 second-set, none
@@ -25087,7 +25090,7 @@ their own commit after their skeptics"). The states the pairs follow-up's sweep 
 an Anim of their own, which no listed state runs (`.cache/debug/pairs-followup/w1c1/sweep/`), each group put to a
 skeptic of its own by the workflow wf_3d98560f-70e (`.cache/debug/pairs-followup/kind2/`); built, traced and netted in
 `.cache/debug/kind2-build/`; verified by ~~VERIFYWF~~ *the workflow wf_df037a0d-7d9 (its Verified line, below; a
-placeholder left unfilled in 1aa413e, found by the cross-anim-end follow-up's review, wf_c4c8e808-bc7)*.
+placeholder left unfilled in 954c8ae, found by the cross-anim-end follow-up's review, wf_c4c8e808-bc7)*.
 - *What the game does* (doldecomp/melee 2f8eab8, read by the skeptics). Each is an entry state whose IASA enters no
   other state (empty, but for Mr. Game & Watch's, which turns him and marks B's release for his loop) and whose Anim,
   its animation ended, enters Wait (`ft_8008A2BC`) or Fall (`ftCo_Fall_Enter`), so that the interrupt of the move-1
@@ -25114,7 +25117,7 @@ placeholder left unfilled in 1aa413e, found by the cross-anim-end follow-up's re
   sidecar trusted throughout and its record turning 3678 to 3711 (`kind2/ic-blizzard/runs.txt`, `runs.json`), the puffs
   of her second run carrying the new record and those of her first the old; the others never, listed off the decomp and
   the length check alone, as Luigi's 342 and Samus's 355 are.
-- *Netted* (`.cache/debug/kind2-build/`, on a9012ae): traced off against on over every four-player game with a Mewtwo, a
+- *Netted* (`.cache/debug/kind2-build/`, on f606fd0): traced off against on over every four-player game with a Mewtwo, a
   Mr. Game & Watch, an Ice Climbers, a Link or a Young Link, 232 main and 54 second-set (`tr/`, `run-trace.log`): no
   table moved and no booking, the list firing at 2947 all the same -- her later puffs keyed apart from her first run's,
   every later instance number one higher (the build's review, `verify/review/build2947.txt`). Re-scored off against on
@@ -25219,8 +25222,8 @@ netted in `.cache/debug/singles-fu/` (`tree/`); V2-1 read by the workflow wf_3d9
   3, her counter at 3 on f5214, the queue then [52, 19, 19, 17], 0.94, and Popo's release pushing 56 at f5216, after the
   making (the review); `ft_80089228` cited to ft/ft_0881.c where C1's and P4/P5's sections name it; and V2's branch note
   wrapped to 120 columns.
-- *Netted* (`.cache/debug/singles-fu/`, each switch off against on; traced and re-scored first on 849b3c8 with the
-  build, `tree/`, then re-traced on 272b930 with it, `tree2/`, the tree that lands, after the second review's fixes,
+- *Netted* (`.cache/debug/singles-fu/`, each switch off against on; traced and re-scored first on e2f35e8 with the
+  build, `tree/`, then re-traced on ea6b6d0 with it, `tree2/`, the tree that lands, after the second review's fixes,
   `c1/tr2-*/`, the same tables and fires; the second review's own re-traces on `tree2/` in `verify/review/tr2-*`):
   climbers-both-row over every Ice Climbers game, 106 main and 9 second-set (`c1/tr-SDS_NO_CLIMBERS_BOTH_ROW/`): 3
   tables moved, 1312, 2941 and 3071, no booking; re-scored (`net-C1ROW/`): against the sidecars 3 moved and by
@@ -25248,7 +25251,7 @@ netted in `.cache/debug/singles-fu/` (`tree/`); V2-1 read by the workflow wf_3d9
 read at the factor when its hitbox was made, where the other climber pushed between making and landing. Net it, and read
 the two 2950 hits"; its review of the singles, wf_00f77b15-21b, sized the gap). Read by the workflow wf_1bf49497-71a, a
 reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, checked and netted in
-`.cache/debug/making-time/build/` (`tree/`, from 01f8a50); verified by the workflow wf_e59b6e83-5a2 (`verify/`).
+`.cache/debug/making-time/build/` (`tree/`, from 62ba3bd); verified by the workflow wf_e59b6e83-5a2 (`verify/`).
 - *The reading* (doldecomp/melee 2f8eab8, in code, read by the reader, re-read by the skeptic and by the build's
   reviewer through `gh api`): a fighter hitbox's damage is staled each time its script writes it -- every create and
   set-damage command, `ftAction_8007121C` and `ftAction_8007162C` (and `ftAction_80071E04`), calling `ftColl_8007ABD0`,
@@ -25270,7 +25273,7 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   (`skeptic/census2.mjs`): 17,476 over the 1,191 main-set native-record games without a climber (`noic-a.txt` 9,332,
   `noic-b.txt` 8,144), 1,780 other fighters' over the 115 climber games (`ic-main.txt` 1,658, `ic-second.txt` 122) and
   126 the climbers' (Nana's 18, Popo's 100 and 8) -- the 17,594 a partial sum with no population named; the merge
-  session's review of a718f39, wf_da78148e-123*); a push between that neither the table before the frame nor
+  session's review of 2772b4f, wf_da78148e-123*); a push between that neither the table before the frame nor
   beforeOwnAttack reads was met only for the Ice Climbers, whose two climbers share one queue, and a fighter's own item
   landing between, the other way it could come, was not met.
 - *Measured* (the read's census, `read/census.mjs`, re-found by the skeptic's, `skeptic/census2.mjs`): over the 115
@@ -25298,7 +25301,7 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
   f6458: the Jigglypuff, in DamageIce (325) since f6457, when Popo's Ice Shot block took her for 5 x 1.00, took 4.500,
   the record naming Nana's instance; Nana in SpecialAirN (342) at counter 18, frozen afresh for 4, her field turning 14
   to 18. Her hammer's window (subaction 296, 15-20 for 9) was made on f6455, the table then ~~[14, 14, 17]~~ *[17, 14,
-  14], newest first as this document prints a queue (the merge session's review of a718f39)*, move 18 at 1.00: 9 x 1.00
+  14], newest first as this document prints a queue (the merge session's review of 2772b4f)*, move 18 at 1.00: 9 x 1.00
   x 0.5 = 4.500, the 0.5 `inlineB3`'s `x714` for a victim in DamageIce (ft/ftcoll.c, 2f8eab8; the value off PlCo.dat,
   `read/x714.mjs`). The table on the landing frame, 0.91, holds Popo's block's push between, 4.095; her own block gives
   2.5 or 2.0 on an iced victim. So it needs the made factor and `x714` both, and the build alone does not fit it -- nor
@@ -25413,7 +25416,7 @@ reader and a skeptic (`.cache/debug/making-time/read/`, `skeptic/`); built, chec
 "build it, as its own commit after the making-time build ... Give it its own switch, net it with the trace over every
 four-player game, and record 3089 f7118's two later aerials as the measured support"; the reading the singles follow-up
 recorded, 7a, "The singles follow-up: a rebounding climber, a shield's freeze, a gone Vanish and the review's points —
-built", its V2-1). Built, traced and netted in `.cache/debug/v2-1-build/` (`tree/`, from dc7d5ee); verified by the
+built", its V2-1). Built, traced and netted in `.cache/debug/v2-1-build/` (`tree/`, from 4041172); verified by the
 workflow wf_0742fb97-bdd (`verify/`).
 - *The reading* (doldecomp/melee 2f8eab8, in code, read by the singles review's reading, wf_3d98560f-70e, and re-read by
   the build's reviewer): a phantom's half is pushed in the victim's own `Fighter_procCollResolve` (proc link 14) as her
@@ -25449,7 +25452,7 @@ workflow wf_0742fb97-bdd (`verify/`).
   aerials of the tipping Jigglypuff (state 66), f7794 5.32 = 7 x 0.76 and f8450 8.16 = 12 x 0.68, fit only with the
   half's push of the frame before's move, 14, at f7118 -- without it 0.81 and 0.72, fitting no figure of 12, 10 or 7.
   The builder's `later-3089.txt` ran the reading's `later-hits.mjs`, whose push-dropped arm is the reading's own copy of
-  the table (`staleMoves-drop.mjs`, made at a9012ae), against the worktree's; the grader re-derived it on the build's
+  the table (`staleMoves-drop.mjs`, made at f606fd0), against the worktree's; the grader re-derived it on the build's
   tree alone, only that push dropped, the same figures (`verify/grader/out/later-3089.txt`). For the tipper-first side
   no later hit checks it, both tippers KO'd first (72's P0 at f8548, 4623's P1 at f4988, before either lands again; the
   reviewer, `ko-after.txt`).
@@ -25503,7 +25506,7 @@ workflow wf_0742fb97-bdd (`verify/`).
   review of V2-1, wf_0ca107f3-d2f*), below the table's floor of 0.55), each tipper knocked and first, the game's own
   evidence agreeing or unable to speak on all three (72's and 4623's fields turning to 1; 1986's silent, its last victim
   another fighter), the record's instance unchanged from the tip through the landing; the victim-first halves untouched,
-  their pushes and bookings the same in three arms (the build, the switch off, dc7d5ee's table); the two moved queues
+  their pushes and bookings the same in three arms (the build, the switch off, 4041172's table); the two moved queues
   the build's alone and inert after the frame, both tippers KO'd before they push again; the net re-done on the tree's
   own scripts, the same; `halfNow` the reading's test case for case. Its points taken: the phantom branch's path never
   firing, said; 3089's support cited to its one-tree re-run; the 18 games ending at frame 0 named. The reviewer
@@ -25553,13 +25556,13 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   a Fox's or Falco's 368 to 365 45 (`ftFx_SpecialAirLwEnd_Anim` to Fall), a Falcon's or Ganondorf's 356 to 354 31
   (`ftCa_SpecialHiThrow0_Anim` to Fall), a Luigi's 352 to 349 17, and the common forward tilt and forward smash angles
   18, among the kinds `read/classify.txt` lists; *(and a Peach's forward smash, 349-351 (move 10), `ftPe_AttackS4_Anim`
-  into Wait by `ft_8008A2BC`, read and measured by the merge session's review of fe0523f, its windows 1,000,000 and its
+  into Wait by `ft_8008A2BC`, read and measured by the merge session's review of 091d0ed, its windows 1,000,000 and its
   length not read here: 350 to 351 once at counter 47, main walk 2704 f7947, the record turning, and 349 to 350 twice,
   at 42 and 45, standing, short of its length; listed since, 7a, "The cross-anim-end follow-up: the siblings, a Peach's
   forward smash and the review's points — built")* and (B) the `ft_80089824` and `ft_800892A0` pair run through `x21EC`
   on a direct change -- a Donkey Kong's 383 to 384 178 times (383 makes no hitbox), a Jigglypuff's Rollout turn into its
   release 1,314 (351 to 350 1,272; 351 to 362 42, through a hidden 350 *(inferred, 351 making no hitbox: the merge
-  session's review of f22e40e, wf_3addba79-363)*), a Yoshi's Egg Roll 358 to 357 20. A Y entered straight by X's own
+  session's review of 92627d8, wf_3addba79-363)*), a Yoshi's Egg Roll 358 to 357 20. A Y entered straight by X's own
   Anim shows counter 0 and the record standing (a Fox's 360 to 361 2,382 times). The sweep's 48
   (`.cache/debug/pairs-followup/w1c1/sweep/`) left out Luigi's 352, whose windows read 1,000,000, and the common tilts
   and smashes; on the native games alone family A is 53. Not in either family: a Bowser's breath start to loop (19),
@@ -25584,7 +25587,7 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   Ganondorf dive releases at `getThrowReleaseDamage`'s 12 and 15 (`src/framedata.mjs`), whole at the renewing factor and
   at neither of the old's, and the seventh a two-needle sum fitting both (the skeptic's re-grade, `skeptic/regrade.txt`
   *(which has no line for the seventh, main walk 1008 f422: its re-grade is in `result.json.txt`, its two needles'
-  factors in the build's `../cross-build/verify/grader/needles-1008.mjs`; the merge session's review of fe0523f)*).
+  factors in the build's `../cross-build/verify/grader/needles-1008.mjs`; the merge session's review of 091d0ed)*).
   Blinded as the harness blinds it, over the 28 games' 5,496 hits, 62 answers move, all right to right with the same
   player, onto exact damage (`read/answers-*.txt`; not re-run by the skeptic, nor `measure.mjs`, the entries or the KOs,
   which move only through bookings, none moved). The probe on the moved native games (main 2585 and 2599, second-set 54,
@@ -25593,7 +25596,7 @@ reader and a skeptic (`.cache/debug/cross-renewal/read/`, `skeptic/`; the two ag
   and 4948, 1 later hit fitting only it (4948 f12263, 9 x 0.97) and 1 answer right to right -- but as built keyed by X
   alone, it renews where the game does not on 377 changes (a Jigglypuff's 351 to 352, 353, 361 or 360, a Yoshi's 358 to
   359 or 363), costing nothing, the End states making no hitbox *(the End and Landing states, a Yoshi's 363 being
-  SpecialAirSLanding: the merge session's review of f22e40e)*: ~~it is to be keyed on Y (350 or 362, 357; the skeptic,
+  SpecialAirSLanding: the merge session's review of 92627d8)*: ~~it is to be keyed on Y (350 or 362, 357; the skeptic,
   `agg-all.txt`)~~ *keyed on Y alone it would renew 2,991 more where the record stands (into 350 1,985, into 362 992, a
   Yoshi's into 357 14), so it is keyed on the pair of states (X, Y), built since, 14 Nov 2026: 7a, "A Rollout's and an
   Egg Roll's turn renew the instance — built" (its review, off `read/census.txt`)*.
@@ -25629,12 +25632,12 @@ read: "Yes, start with 1, cross-anim-end ... net it as you propose, measure.mjs 
 plus the moved games re-scored by lastHitBy and its off-gate pass, with the probe and entries/KOs. Keep the
 per-character X list and its lengths cited, as W1's are. Include the skeptic's re-grade of the six Falcon/Ganondorf dive
 releases at getThrowReleaseDamage's 12 and 15 in the record"; the read, 7a, "The cross-state renewals, read — not
-built"). Built, cited, length-checked and netted in `.cache/debug/cross-build/` (`tree/`, from a9a5425); verified by the
+built"). Built, cited, length-checked and netted in `.cache/debug/cross-build/` (`tree/`, from abf9549); verified by the
 workflow wf_97815188-703 (`verify/`).
 - *The reading* (the cross-state read's, doldecomp/melee 2f8eab8, in code): a change between two states of one move, X
   to Y, where X's Anim, its animation ended, entered a move-1 state -- Wait, Fall, or a landing-lag FallSpecial *(which
   enters no special, so no same-move Y follows it, as the list bullet says; or a Peach's Float, 341: the merge session's
-  review of fe0523f and its follow-up's)* -- in procAnim (link 1), Y entered on that frame by that state's own interrupt
+  review of 091d0ed and its follow-up's)* -- in procAnim (link 1), Y entered on that frame by that state's own interrupt
   in procInput (link 3): `Fighter_ChangeMotionState`'s `ft_800890D0`, ungated, renews `x206C` on the move-1 state and
   again on Y. And a Donkey Kong's 383, whose Anim enters 384 itself, setting `x21EC` to the `ft_80089824` and
   `ft_800892A0` pair first. On a same-move change the record's `instanceId` turning proves the renewal (the read's
@@ -25650,13 +25653,13 @@ workflow wf_97815188-703 (`verify/`).
   (FloatAttackAir, into Fall or Float, 341, move 1) and 366, 368; and every character's forward tilts, 51-55, and
   forward smashes, 58-62 (`ftCo_AttackS3_Anim`, `ftCo_AttackS4_Anim`) *(but a Peach's, a Ness's and a Mr. Game & Watch's
   forward smashes, which `ftCo_AttackS4`'s `decideFighter` sends to states of their own -- a Peach's 349-351 listed
-  since by the follow-up: the merge session's review of fe0523f)* -- each with its Anim function in
+  since by the follow-up: the merge session's review of 091d0ed)* -- each with its Anim function in
   `src/staleMoves.mjs`'s comment at `CROSS_ANIM_ENDS`. *(The list is the cross-state read's observed kinds and the
   siblings its readers named, not a sweep of every state whose Anim ends in Wait or Fall: a Samus's 351 was listed while
   her 349, 350 and 352, alike in code, each its own Anim of the same exit, were not, nor a Pichu's 351 beside a
   Pikachu's (nor, the follow-up's review found, her 346, 362 and 366 beside his), nor a Peach's forward smash -- each
   listed since by the follow-up, 7a, "The cross-anim-end follow-up: the siblings, a Peach's forward smash and the
-  review's points — built": the merge session's review of fe0523f.)* Where a FallSpecial is entered,
+  review's points — built": the merge session's review of 091d0ed.)* Where a FallSpecial is entered,
   `ftCo_FallSpecial_IASA` enters no special, so the renewal is made and no same-move Y shows it.
 - *The lengths, checked* (as W1's were: `len/lengths.mjs`, `lengths.txt`, every run of every listed state in the
   players' slots over every four-player game of both collections, 5,659; a Nana's runs of her listed common states, 51,
@@ -25664,7 +25667,7 @@ workflow wf_97815188-703 (`verify/`).
   `verify/adversarial/frac-*.txt`): X's length is its windows' totalFrames, else slippi-js's animation length (a Luigi's
   352, whose windows read 1,000,000, *(this project's own `MEASURED_NO_LOOP` in `src/framedata.mjs`'s `MEASURED_STATES`,
   not slippi-js's, whose data gives the state 29 frames and no windows; the length is the windows' totalFrames where it
-  is under 100,000, as `renewsAcross` reads it: the merge session's review of fe0523f)* at its animation's 29). No run
+  is under 100,000, as `renewsAcross` reads it: the merge session's review of 091d0ed)* at its animation's 29). No run
   passes its length but a Ganondorf's 358 and 360 (233 and 28 runs, to 29.6 against 29 and 44.8 against 44, his counters
   fractional there -- why, not read): cited alike but not listed for him, at the cost of his 358's 3 exits at the
   length, the record turning on each. The 373 same-move exits at a listed length show Y at counter 1 (0 for the Donkey
@@ -25684,7 +25687,7 @@ workflow wf_97815188-703 (`verify/`).
   178 show Y at 0, the `x21EC` pair run by 383's own Anim with no move-1 state between; and a same-move change short of
   X's length renews in neither -- the record standing on 2,962 of them, the grader's control, and turning on 1,652 more,
   every one a Marth's or a Roy's change into a `DANCING_BLADE_SWINGS` state, which the swing rule renews, not this one
-  (`verify/grader/agg.txt`). The merge session's review of fe0523f, wf_5ff3c458-150.)*
+  (`verify/grader/agg.txt`). The merge session's review of 091d0ed, wf_5ff3c458-150.)*
 - *Netted* (the switch off against on, both arms on `tree/`, `run-all.sh`): the stale table traced over every
   four-player game of both collections (`tr/`): 28 tables moved -- main walks 31, 212, 290, 298, 303, 304, 308, 334,
   1008, 1202, 1526, 2585, 2599, 2986, 3016, 3294, 3312, 3782, 4091, 4455, 4544, 4569, 4582, 4884 and 5035, second-set
@@ -25726,7 +25729,7 @@ workflow wf_97815188-703 (`verify/`).
   length census's sample re-checked. The reviewer (`verify/adversarial/`), holds with corrections: the mechanism read
   again at 2f8eab8, 18 Anim functions across 12 characters and the common table spot-checked, each into Wait, Fall or
   FallSpecial unconditionally *(and a Donkey Kong's 383 into 384 itself through the `x21EC` pair, and a Peach's
-  FloatAttackAir into her Float, 341: the merge session's review of fe0523f)*; no false renewal, in code or in the data;
+  FloatAttackAir into her Float, 341: the merge session's review of 091d0ed)*; no false renewal, in code or in the data;
   its place in advanceSims beside the restart, the swing, `breathInstance` and climber-made's log, sound; the net's
   figures held. Their points taken: the 373rd exit's missing record named; the never-reaching states listed in full and
   the Ganondorf's 58 told by his 60; "a rate slippi-js's length does not carry" withdrawn for "why, not read"; the
@@ -25738,7 +25741,7 @@ workflow wf_97815188-703 (`verify/`).
 
 **A Rollout's and an Egg Roll's turn renew the instance — built** (14 Nov 2026, the merge session's queue, build 2 of
 the cross-state read's five, "the turn renewal keyed on Y"; the read, 7a, "The cross-state renewals, read — not built",
-its family B). Built, traced and netted in `.cache/debug/turn-build/` (`tree/`, from 533ceb4); verified by the workflow
+its family B). Built, traced and netted in `.cache/debug/turn-build/` (`tree/`, from ca0f6c0); verified by the workflow
 wf_7055a89e-1bc (`verify/`).
 - *The reading* (doldecomp/melee 2f8eab8, in code, read for the build and re-read by its reviewer):
   `ftPr_SpecialNTurn_Phys` (ft/kinds/ftPurin/ftpurinspecialn.c) sets `x21EC` to `ftPr_SpecialS_8013D8B0` --
@@ -25778,7 +25781,7 @@ wf_7055a89e-1bc (`verify/`).
   where the queues part no further. The two landings on the turn frames (2775 f3500, 3.64 = 4 x 0.91; 4948 f10893, 9.10
   = 10 x 0.91) differ only in their beforeOwnAttack factor and fit both.
 - *Not built* (the reviewer, none met *but the rapid jab, which the census met, marked so at the list's end: the merge
-  session's review of f22e40e, wf_3addba79-363*): a Jigglypuff's 351 into 358, through a hidden 350 and
+  session's review of 92627d8, wf_3addba79-363*): a Jigglypuff's 351 into 358, through a hidden 350 and
   `ftPr_SpecialNRelease_Coll`'s airborne entry into 358, which the game renews, never in the census; a Yoshi's 358 into
   362 or 363, which 358's own Coll (no `x21EC`) or a hidden 357 and `SpecialAirSLoop_0_Coll` could make, the record
   standing on 358 into 363 twice and 358 into 362 never seen; Kirby's copied Rollout, the same pair in his own states;
@@ -25802,10 +25805,10 @@ wf_7055a89e-1bc (`verify/`).
   check on every fixture.
 
 **The cross-anim-end follow-up: the siblings, a Peach's forward smash and the review's points — built** (14 Nov 2026,
-the merge session's review of fe0523f, wf_5ff3c458-150: "no logic defect. A cross-anim-end follow-up commit after build
-2, netted where the list changes", its points X1-X3 and R1-R6, `TODO.txt` as it was sent; and its review of f22e40e,
+the merge session's review of 091d0ed, wf_5ff3c458-150: "no logic defect. A cross-anim-end follow-up commit after build
+2, netted where the list changes", its points X1-X3 and R1-R6, `TODO.txt` as it was sent; and its review of 92627d8,
 wf_3addba79-363, five record points of turn-renewal's, folded in here, `TODO-turn.txt`). Built, cited, length-checked
-and netted in `.cache/debug/cross-fu/` (`tree/`, from 97d9017); verified by the workflow wf_c4c8e808-bc7 (`verify/`),
+and netted in `.cache/debug/cross-fu/` (`tree/`, from 9e70dda); verified by the workflow wf_c4c8e808-bc7 (`verify/`),
 which added a Pichu's 346, 362 and 366.
 - *The list, cited state by state* (the workflow wf_e0a4a3a4-b63, doldecomp/melee 2f8eab8, every Anim callback and its
   re-entry read; `cite-rows.json`, 14 rows, 13 "list" and a Samus's 348 "list-with-condition", its condition met on this
@@ -25916,7 +25919,7 @@ which added a Pichu's 346, 362 and 366.
   Samus's 349, 350 and 352, not "the same callbacks"; the reading's FallSpecial marked in cross-anim-end's section;
   CLAUDE.md's framedata row marked for the figatrees; the gates re-run on the final code, and said to be blind here, no
   fixture holding a Samus, a Pikachu, a Pichu, a Mr. Game & Watch or a Peach; and the four states read and not listed
-  recorded under Not built. And beside them, the restart-anim-own section's unfilled "verified by VERIFYWF" (1aa413e)
+  recorded under Not built. And beside them, the restart-anim-own section's unfilled "verified by VERIFYWF" (954c8ae)
   marked with its workflow. Set aside: a Sheik's `x10` and a Fox's and a Falco's `x18` still not read off the disc.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build and its
   check on every fixture -- run on the final code, and blind to this change: no fixture holds a Samus, a Pikachu, a
@@ -25926,7 +25929,7 @@ which added a Pichu's 346, 362 and 366.
 **Dancing Blade's air-ground switches renew nothing — built** (14 Nov 2026, the merge session's queue, build 3 of the
 cross-state read's five: "The Dancing Blade switch removes a renewal the table makes today... build it, and net it the
 same way"; the read, 7a, "The cross-state renewals, read — not built", its "Read beside it, not built"). Built, counted,
-traced and netted in `.cache/debug/blade-build/` (`tree/`, from 7353498); verified by the workflow wf_152153a4-84c
+traced and netted in `.cache/debug/blade-build/` (`tree/`, from 1c58ec5); verified by the workflow wf_152153a4-84c
 (`verify/`).
 - *The reading* (doldecomp/melee 2f8eab8, in code, `ftmarsspecials.c`; Marth's motion-state enum in `ftMars/forward.h`,
   SpecialS1 349 to SpecialS4Lw 357 and SpecialAirS1 358 to SpecialAirS4Lw 366, Roy's table, `ftFe_Init_MotionStateTable`
@@ -26013,7 +26016,7 @@ traced and netted in `.cache/debug/blade-build/` (`tree/`, from 7353498); verifi
 4 of the cross-state read's five: "give G&W's up tilt its length fix (29, not the windows' 30) and drop the down tilt
 from RENEWING_COMMON_MOVES, citing the record standing 7 of 7", `QUEUE.txt`; the read, 7a, "The cross-state renewals,
 read — not built", its "Read beside it, not built"). Built, counted, traced and netted in `.cache/debug/gw-build/`
-(`tree/`, from f6a7ee7); verified by the workflow wf_baaec316-998 (`verify/`).
+(`tree/`, from dec643c); verified by the workflow wf_baaec316-998 (`verify/`).
 - *The reading* (doldecomp/melee 2f8eab8, in code): the common down tilt's `doEnter` (`ftCo_AttackLw3.c`) sets `x21EC`
   to `callUnk`, `ft_800892A0` and `ft_80089824`, so every entry of it renews both counters -- which is why
   `RENEWING_COMMON_MOVES` holds 9 -- but its `decideFighter` sends a Mr. Game & Watch to `ftGw_AttackLw3_Enter`
@@ -26107,7 +26110,7 @@ read — not built", its "Read beside it, not built"). Built, counted, traced an
 its builds after the cross-anim-end follow-up, the item's half found by its review of V2-1: "an item's half reaching the
 melee branch (320 f6289, 1608 f1946). Read whether the phantom branch's item reading (tipItemBeside) can take it, and
 net it", `QUEUE.txt`; 7a, "A knocked tipper's half read by slot order — built", its "Not built"). Read, counted, built,
-traced and netted in `.cache/debug/item-half/` (`tree/`, from 0cc0b72); verified by the workflow wf_ad06aa83-584
+traced and netted in `.cache/debug/item-half/` (`tree/`, from 25a9872); verified by the workflow wf_ad06aa83-584
 (`verify/`), whose corrections the build as committed carries.
 - *The reading* (doldecomp/melee 2f8eab8, read for the build's review, the phantom branch's comment in
   `src/staleMoves.mjs` having read it at 598987c): `ftColl_8007BE3C`, run from the victim's `Fighter_procCollResolve` as
@@ -26216,10 +26219,10 @@ traced and netted in `.cache/debug/item-half/` (`tree/`, from 0cc0b72); verified
   change: its one firing is in the second set, in no fixture; the census, the trace and the net are its own evidence.
 
 **A rapid jab ended on its loop's wrap renews the instance — built** (14 Nov 2026, the merge session's queue, its first
-item after melee-item-half: "the rapid jab's Attack100Loop wrap (read)", its message merging 2ee91bb, kept in
+item after melee-item-half: "the rapid jab's Attack100Loop wrap (read)", its message merging 8ba12fd, kept in
 `QUEUE.txt`; the cross-state read's Kirby's 48 into 49, the record turning on all 10, left open at turn-renewal's "Not
 built" -- 7a, "A Rollout's and an Egg Roll's turn renew the instance — built"). Read, counted, built, traced and netted
-in `.cache/debug/rapid-wrap/` (`tree/`, from 69efd84); verified by the workflow wf_41c0c0e4-537 (`verify/`), whose
+in `.cache/debug/rapid-wrap/` (`tree/`, from fc5f56c); verified by the workflow wf_41c0c0e4-537 (`verify/`), whose
 corrections the build as committed carries.
 - *The reading* (doldecomp/melee 2f8eab8, in code): `ftCo_Attack100Loop_Anim` (ft/kinds/ftCommon/ftCo_Attack100.c), the
   common 48's, runs `ft_800892A0` and `ft_80089824` where its animation's frame stands in `[0, frame_speed_mul)` -- the
@@ -26340,7 +26343,7 @@ corrections the build as committed carries.
 **A looping script's windows read by its own clock — built** (14 Nov 2026, the merge session's queue: "G&W's 343 windows
 as its own small item, and do it before the making-time read. It is a frame-data error the attribution rules read, not
 only the table", `QUEUE.txt`; found by the rapid-wrap review, 7a, "A rapid jab ended on its loop's wrap renews the
-instance — built", its "Not built"). Read, counted, built and netted in `.cache/debug/gw343/` (`tree/`, from 82a7a46);
+instance — built", its "Not built"). Read, counted, built and netted in `.cache/debug/gw343/` (`tree/`, from 7e4c38e);
 verified by the workflow wf_569a4136-c99 (`verify/`), whose corrections the build as committed carries.
 - *The reading*: the hit lookups (`getMoveHitFrameWindows`, `getMoveDamageWindows`, `getMoveHitboxes`) hold one run of a
   state's script off the disc -- `scripts/extract-hitboxes.mjs` starts it a frame before the animation and stops at a
@@ -26578,7 +26581,7 @@ attacker's field, a turn or a booking happened to say.
   (`SDS_CHECK_REPLAYS`), which hold no labelled hit: on six games of the collections with 46 labelled hits between
   them, every check passed.
 - *The net: two trees on the same frames* (`.cache/debug/labels/`: `census2.mjs`, `net.mjs`; the base `tree-base/`,
-  1cad5e2; every doubles game with a record, 5,620 -- 1,171 native, the second set's 295, 4,154 by their sidecars,
+  df4029b; every doubles game with a record, 5,620 -- 1,171 native, the second set's 295, 4,154 by their sidecars,
   graded before the graft's boundary; the truth the move of the first state of the attacker's run carrying the
   victim's recorded instance, as "The 380, classified" graded). Run twice: on the build as first written
   (`tree-built/`, into `net/`) and on the build with the first review's fixes (`tree-built2/`, into `net2/`), whose
@@ -26704,14 +26707,14 @@ never measured against its absence.
   holder's shared freeze is no second hit — built", and noted in the code comments of `heldShares` and
   `sharedFreezeIn`.
 - *Netted* (`.cache/debug/making-gen/netA/`: `run-A.sh`, `diff-*.txt`, `net-*.txt`; the switch set and unset on one
-  tree, 1cad5e2 with the switch): no answer changed on any set -- 208,513 hits of the main set, 53,157 of the second,
+  tree, df4029b with the switch): no answer changed on any set -- 208,513 hits of the main set, 53,157 of the second,
   668,310 of the sidecars (`--records`), 652,708 of the older replays and 19,639 off their gate -- every total and list
   the same. The stale probe (`scripts/probe-stale-misses.mjs --list` on the same tree, `netA/probe-off-main.txt` and
   its siblings) gives the same lines off and on: over the main set's walks 1700-2999 (1,300 games, the default range)
   86,955 hits read, 86,951 at the table's factor, 3 by design and 1 the probe's "no factor gives the damage (not one
   hit of the window)"; over its walks 5356-5361 (`probe-*-main-5356.txt`) 496 of 496; over the second set's 23,011
   hits 23,007, and 4 by design. No hit the probe grades reads a factor the four false pushes moved.
-- *Gates*, on the worktree, f4ab571 with this change (`netA/gates-A.txt`, `web-build-A.log`, `web-check-A.log`):
+- *Gates*, on the worktree, 9d80b33 with this change (`netA/gates-A.txt`, `web-build-A.log`, `web-check-A.log`):
   `npm test` 12 of 12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build
   and its check on every fixture.
 
@@ -26813,7 +26816,7 @@ it stood when the game wrote that hit's damage.
   census's 8 misses and its reading, the Shield Breaker End named apart from Dancing Blade, the release census's scope,
   the throw scripts' count, an item re-staled when written, the climber-made switch's standing, in the comments and
   here.
-- *Gates*, on the worktree, 2a9fbcc with this change (`.cache/debug/making-gen/netB4/gates-B.txt`, `web-*-B.log`):
+- *Gates*, on the worktree, 394279e with this change (`.cache/debug/making-gen/netB4/gates-B.txt`, `web-*-B.log`):
   `npm test` 12 of 12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build
   and its check on every fixture.
 
@@ -26877,12 +26880,12 @@ needles stored in her hand beside her.
   (two readers); the before figures and the gate frames, read first by scratch copies whose "base" arm loaded the
   changed tree, now read under the switch with their output kept; and the switch check, empty on the second set, run
   since over the moved games.
-- *Gates*, on the worktree, 96fa92a with this change (`.cache/debug/t10/net2/gates.txt`, `web-*.log`): `npm test` 12 of
+- *Gates*, on the worktree, 32cca6b with this change (`.cache/debug/t10/net2/gates.txt`, `web-*.log`): `npm test` 12 of
   12; `scripts/regression-test.mjs` 174, 67 and 273 comparisons, 514, none differing; the web build and its check on
   every fixture.
 
 **A Thunder Jolt's contact lands under its owner's identity — built** (20 Nov 2026, the coverage session, on
-stored-needle's merge 0553716; the merge session's queue, its second item: "the 2211 f4355-f4380 table off by one
+stored-needle's merge d903687; the merge session's queue, its second item: "the 2211 f4355-f4380 table off by one
 push"). The making-time read's completeness critic found a Pikachu's down smash at main walk 2211 f4350-f4380 reading
 0.92 and then 0.84, where the game's was 0.91 and then 0.83: the table was one push too many, its queue an entry longer
 than the game's, his 12s one slot older and so less staled. The extra push was at f4259. A jolt he made at f4197 met the
@@ -27097,15 +27100,15 @@ hitbox of the state's own, and one a frame early.
   three runs identical off and on but for their process ids (`probe-{off,on}-*.txt`). As expected: the dropped
   windows' states land nothing at them, and no Pichu frame in the census stood at counter 21. With the switch set the
   answers are the tree before's: against jolt-contact's net arms (`.cache/debug/t2211/net2/ans/jc2-on-*`, netted at
-  96fa92a, before stored-needle) the second set and the off-gate hits moved 0, and the other three sets only
-  stored-needle's own 7, right to right (its record, above). That tree was the worktree at 0553716 with jolt-contact as
-  it was netted, before the two code fixes its record check made before its commit e1adef0 -- a second article listed
+  32cca6b, before stored-needle) the second set and the off-gate hits moved 0, and the other three sets only
+  stored-needle's own 7, right to right (its record, above). That tree was the worktree at d903687 with jolt-contact as
+  it was netted, before the two code fixes its record check made before its commit 66aa459 -- a second article listed
   new on the frame leaves the pick's reading, and a hurt owner is read at the frame before only where his state
   changed (the netted tree also read him there where `hitDamage` was above 0) -- both latent on jolt-contact's own
   switch check (`.cache/debug/t2211/net2/sw1/`, `sw/`); its `src/framedata.mjs` was this commit's as first built, byte
-  for byte, and rebased on a16fc79 the second set was re-run off and on (`.cache/debug/srcfix/rebased/`): off to on 0
+  for byte, and rebased on 57aa4b2 the second set was re-run off and on (`.cache/debug/srcfix/rebased/`): off to on 0
   of 53,157 changed, each side the netted tree's answers again.
-- *Netted, with the readers' fix* (`.cache/debug/srcfix/fix/`, `run.sh`: the worktree as committed, on a16fc79, the
+- *Netted, with the readers' fix* (`.cache/debug/srcfix/fix/`, `run.sh`: the worktree as committed, on 57aa4b2, the
   switch unset, against both arms above): every answer the first build's, the switch off and on alike -- 0 changed of
   53,157, 208,513, 668,310, 652,708 and 19,639 against both arms (`diff-on-*.txt`, `diff-off-*.txt`), every total, error
   list and open list the same (`net-*.txt`), and the stale probe's three runs the first net's byte for byte
@@ -27201,7 +27204,7 @@ animation's last frame, a frame the game hit-checks, onto 0.
   — built", below)* -- and in the open windows run on (`diff-moves.txt`), none reaching the build's 20 clean hits and
   two windows in one span. So the file would not change by this fold. It does not rebuild as committed, though,
   whichever fold: the build gives 19 moves where the file holds 76, its windows since read as one where they were listed
-  back to back when it was built (16 Sep 2026, 6d9b5af; a Fox's 50 one window, [4,17], now), which
+  back to back when it was built (16 Sep 2026, 9b2d031; a Fox's 50 one window, [4,17], now), which
   `swingAlreadyHitVictim` reads as a single hitbox anyway (the cause read so, off the windows; its effect on answers not
   measured) -- older than this change, not rebuilt here, at the merge session's word, and taken as its own item next.
   Left on the old fold, diagnostic scripts no rule or harness reads and no data file is built from: `audit-held-labels`,
@@ -27216,7 +27219,7 @@ animation's last frame, a frame the game hit-checks, onto 0.
   that load; `.cache/debug/srcfix/nana-lengths.mjs`, `nana-lengths.txt`): of her 15,393 runs in a non-looping state,
   2,961 ended at Popo's L - 1, 11,967 before it and 462 stood at L in a stopped animation, as his own do (25,403 runs:
   3,165, 21,671 and 563); 3 ended above L, all in 240, ThrownB, as 4 of his do -- a thrown fighter's state, no window.
-- *Netted, as built* (`.cache/debug/srcfix/anet/`, `run.sh`: the scratch tree `atree`, a16fc79 with window-sources as
+- *Netted, as built* (`.cache/debug/srcfix/anet/`, `run.sh`: the scratch tree `atree`, 57aa4b2 with window-sources as
   first built and jolt-contact as netted, the switch set and unset): every hit that moved went right to right -- 3 of
   53,157 on the second set, 7 of 208,513 on the main set, 19 of 668,310 against the sidecars, 19 of 652,708 of the older
   replays against `lastHitBy`, 0 of 19,639 off their gate, each move timing to exact damage but one, exact damage to the
@@ -27228,10 +27231,10 @@ animation's last frame, a frame the game hit-checks, onto 0.
   their L as their hitbox landed and read a step on, at L where the fold read L + 1 outside `MEASURED_STATES`' window, 8
   and 3; and a Fox at counter 3 of his shine's start on the frame before (360 and 365, walks 2489 f4321 and 5159 f1766),
   no longer read out there, so that the rule answering had no second candidate -- the read's shine.
-- *Rebased* (`.cache/debug/srcfix/lfr/`, `run.sh`: the worktree on a99ade5, window-sources and its fix and
+- *Rebased* (`.cache/debug/srcfix/lfr/`, `run.sh`: the worktree on 104e799, window-sources and its fix and
   jolt-contact's two guards in, `atree`'s changes merged in three ways onto it, the base `atree`'s own,
   `.cache/debug/srcfix/tree/`, the three conflicts -- two import lines and the 0-damage fold -- taken as both sides'):
-  against the tree before (`fix/`'s arms, a99ade5's src) the same 29 hits and only they, right to right, 3, 7, 19, 19
+  against the tree before (`fix/`'s arms, 104e799's src) the same 29 hits and only they, right to right, 3, 7, 19, 19
   and 0 (`diff-before-*.txt`), every total, error list and open list the same (`net-*.txt`, and the older replays'
   precision summaries in `.cache/lfr-on-old/`); against `atree`'s arms 0 changed on every set (`diff-netted-*.txt`); and
   with the switch set, the second set the tree before's, 0 of 53,157 (`diff-off-identity-new.txt`). With the commit
@@ -27246,7 +27249,7 @@ animation's last frame, a frame the game hit-checks, onto 0.
   (`final/p-final-*.txt`), the `foldName` fix moving nothing the probe reads.
 - *The KOs and the entries* (the merge session's condition: "The page reads these lookups too", and its addition, the
   two-tree check whether or not the table moves, since `landingLaunchCandidates` asks the window readers directly;
-  `.cache/debug/srcfix/census/`, `run.sh`, `.cache/debug/labels/census2.mjs` with `TREE_A` the tree before, a99ade5's
+  `.cache/debug/srcfix/census/`, `run.sh`, `.cache/debug/labels/census2.mjs` with `TREE_A` the tree before, 104e799's
   src, and `TREE_B` this one, over the games holding the 29 moved hits): over those 28 games -- 7 native-record ones, 19
   older ones with a sidecar, 2 of the second set -- 0 of 9,460 punish and combo move entries and 0 of 374 KOs differ in
   move id, label, killer or the kill's hit frame (`native.jsonl`, `sidecar.jsonl`, `new.jsonl`, `ko-tally.txt`); no
@@ -27273,24 +27276,24 @@ for each say whether isOneHitListMove's answer is now given some other way ... o
 file against the committed one on all five sets from a scratch tree ...; (3) if nothing moves, or everything that moves
 is right to right and read, commit the rebuilt file"). `src/data/spent-span-moves.json`, which `isOneHitListMove` reads
 for `swingAlreadyHitVictim` -- a move whose windows run back to back read as one hitbox, spent once it has hit the
-victim -- was built on 16 Sep 2026 (6d9b5af) by `scripts/build-spent-span.mjs` from `scripts/probe-swing-rehits.mjs`, 76
+victim -- was built on 16 Sep 2026 (9b2d031) by `scripts/build-spent-span.mjs` from `scripts/probe-swing-rehits.mjs`, 76
 moves; from the lookups as they stand it rebuilds to 19 (last-frame's record, above).
 - *Why it shrinks* (`.cache/debug/srcfix/spent2/classify.mjs`, `classify.txt`: each move's windows read off the lookups
-  at 6d9b5af, a `git archive` of its src, and at 588df83). `swingAlreadyHitVictim` asks the list only of a state with
+  at 9b2d031, a `git archive` of its src, and at ff149cb). `swingAlreadyHitVictim` asks the list only of a state with
   two or more windows; a state with one is one hitbox without it. Of the 58 moves the rebuild drops (the merge session's
   57 is 76 less 19; one move is added), none is lost: 55 have one window now, the old back-to-back pair's span exactly
   (a Fox's 50 then 4-7 and 8-17, now 4-17; a Ganondorf's 68 then 6-10, 11-13 and 14-16, now 6-16), so their answer is
   given the other way; and 3 have one window now that is not quite the old span -- a Link's 65, then 4-5 and 6-39, one
-  window 4-38 since adbb7b6 and 4-40 since last-frame, its open end run to its L, a superset of the old span (the
-  review's archives of adbb7b6 and its parent, `review/sk1/`), and a Marth's 367 and 368, then 5 and 6-11, now 5-10.
+  window 4-38 since 2a5d6ce and 4-40 since last-frame, its open end run to its L, a superset of the old span (the
+  review's archives of 2a5d6ce and its parent, `review/sk1/`), and a Marth's 367 and 368, then 5 and 6-11, now 5-10.
   Kept: the 18 whose windows are still listed as several copies of one (a Mario's 60, 12-16 three times): states that
   `UNIVERSAL_MOVE_KEYS` maps to several angle entries -- 51-55 to the five forward tilts, 58-62 to the five forward
   smashes -- each giving the same disc windows, which the lookup concatenates unmerged; for them the list alone makes
   the window one hitbox, and an angled state not listed is read as several windows and never spent across them (the
-  review's reading of `hitFrameWindowsOf`). Added: a Captain Falcon's 60, 18-21 three times now, which at 6d9b5af
+  review's reading of `hitFrameWindowsOf`). Added: a Captain Falcon's 60, 18-21 three times now, which at 9b2d031
   carried a 63 as well and so was not one span.
-- *A Marth's 367 and 368, read* (the merge session's condition): the lookup changed at adbb7b6 (26 Sep 2026, "Take the
-  hit windows from the game's own scripts everywhere", a bisection over the 63 commits since 6d9b5af that touch
+- *A Marth's 367 and 368, read* (the merge session's condition): the lookup changed at 2a5d6ce (26 Sep 2026, "Take the
+  hit windows from the game's own scripts everywhere", a bisection over the 63 commits since 9b2d031 that touch
   `src/framedata.mjs` or `src/data/`, `.cache/debug/srcfix/spent2/bisect/`), from the vendored 5 and 6-11 to the disc's
   5-10. The game's ends at 10: the disc's scripts, subactions 321 (SpecialHi) and 322 (SpecialAirHi) in PlMs.dat, make
   their 13 and two 10s on frame 5 and their two 7s and a 6 on frame 6 and clear them on frame 11
@@ -27298,7 +27301,7 @@ moves; from the lookups as they stand it rebuilds to 19 (last-frame's record, ab
   and 368 fall at counters 5 to 10 and never at 11, 66 frames, 58 with a victim credited to him beside
   (`.cache/debug/srcfix/spent2/marth-up.mjs`, `marth-up.txt`).
 - *Rebuilt* over the file's own ranges -- "replays 601-1000, replays 1001-1400", which the build numbers from + 1 to the
-  limit, so `--from 600 --limit 1000` and `--from 1000 --limit 1400` -- from a scratch tree of 588df83
+  limit, so `--from 600 --limit 1000` and `--from 1000 --limit 1400` -- from a scratch tree of ff149cb
   (`.cache/debug/srcfix/spent2/probe.sh`, `rebuilt/`, `build.txt`): 19 moves, the dry build's, its clean hits by a
   game's shift a few apart. The build now writes each input's `--from` and `--limit` and the commit it runs at into the
   file's source line -- read only where the script's own tree is its git repository, a scratch tree under `.cache`
@@ -27306,11 +27309,11 @@ moves; from the lookups as they stand it rebuilds to 19 (last-frame's record, ab
   (the review's finding) -- and the phrase "outside both scored slices" is glossed where it stands, in the build's
   header and in `isOneHitListMove`'s comment, and replaced in the source line: at the first build, 16 Sep 2026, the
   scored slices were replays 1-400, where changes were built, and 401-600, held out, both against `lastHitBy`, the data
-  drawn only from replays past 600 (README.md at 6d9b5af, "Held-out accuracy"), and replays 601-1400 have been scored
-  since, against `lastHitBy` by 10 Oct 2026 (aefda3a's figures over 600-1700) and against their sidecar records from 6
+  drawn only from replays past 600 (README.md at 9b2d031, "Held-out accuracy"), and replays 601-1400 have been scored
+  since, against `lastHitBy` by 10 Oct 2026 (f6075e8's figures over 600-1700) and against their sidecar records from 6
   Nov 2026. README.md's "76 moves" and `swingAlreadyHitVictim`'s Sheik back aerial example ("4-7 then 8-19") are marked.
   The committed file is the worktree's own build of the same two probe outputs, its moves the scratch tree's.
-- *Netted* (`.cache/debug/srcfix/spent2/net.sh`, `rec.sh`: two scratch trees of 588df83, `base` with the committed file
+- *Netted* (`.cache/debug/srcfix/spent2/net.sh`, `rec.sh`: two scratch trees of ff149cb, `base` with the committed file
   and `rebuilt` with the rebuilt one, nothing else apart, the harness over all five sets, `diff-answers` on each pair):
   0 of 53,157 hits changed on the second set, 0 of 208,513 on the main set, 0 of 668,310 against the sidecars, 0 of
   652,708 of the older replays against `lastHitBy` and 0 of 19,639 off their gate (`diff-*.txt`; `net-*.txt`). So no hit
@@ -27318,7 +27321,7 @@ moves; from the lookups as they stand it rebuilds to 19 (last-frame's record, ab
   tree's first sidecar arm graded no game: a scratch tree reads the sidecars from its own `.cache/oracle-records`, which
   it lacked; both trees were given the junction (to the main checkout's `.cache/oracle-records`) and the arm run again.
 - *Not this change's, recorded* (the review's, its finding refuted as a defect of this change by both skeptics, the
-  measurement standing): states with one window now -- several at 6d9b5af, but a Sheik's 350, 351 and 353, then none,
+  measurement standing): states with one window now -- several at 9b2d031, but a Sheik's 350, 351 and 353, then none,
   now 0-999999 -- that the probe sees hitting the same player again inside that window, which `swingAlreadyHitVictim`
   reads as spent whatever the list holds -- ~~17~~ 16 and a Zelda's over the two ranges, re-hits over clean hits, among
   them ~~a Sheik's 65 (her neutral aerial, then 3-6 and 7-30, now 3-30; the move the list was built to keep out), 45 of
@@ -27401,7 +27404,7 @@ spent whatever the hit list held.
   lists at 15 to 23), moved four hits in the net; the screw attack's four common states, 154-157 (ItemScrew,
   ItemScrewAir, DamageScrew, DamageScrewAir, the ftCommon enum at 2f8eab8), stand in it for every fighter and play only
   with items on, an item's screw attack by their names -- inferred from the names, not measured over the sets.
-- *The readers* (the merge session's step 4; the read's census at 6b50521). `swingAlreadyHitVictim` has one caller, move
+- *The readers* (the merge session's step 4; the read's census at c64a111). `swingAlreadyHitVictim` has one caller, move
   timing (`resolveViaMoveHitFrame`), which builds its spent set from it and reads that set three ways -- a spent fighter
   dropped from the candidates, a spent recoiling fighter kept out of the clank block's ambiguity, a spent fighter kept
   from vetoing the chosen one by proximity -- in its held, captured and general branches: all change with it.
@@ -27423,7 +27426,7 @@ spent whatever the hit list held.
   makes one only on the ground (read off the code, not checked against the replays; the commit review's finding,
   correcting this record's first draft, which put 357 with (C)): nothing to build there. Her Catch and CatchDash, where
   the code can, carry no window.
-- *Netted* (`.cache/debug/rehit/net.sh`, `net.log`: a scratch tree, `rehit/tree`, of the worktree's src at 6b50521 with
+- *Netted* (`.cache/debug/rehit/net.sh`, `net.log`: a scratch tree, `rehit/tree`, of the worktree's src at c64a111 with
   the build, its code and table the committed files', its comments and the table's note alone apart (`diff -r`; a
   comment there gives the count as 7,352, the tally's 6,348 written wrong, corrected before commit), with
   `SDS_NO_HIT_LISTS=1` and without, the harness over all five sets, `diff-answers` and `net-arms`; `net/diff-*.txt`,
@@ -27436,7 +27439,7 @@ spent whatever the hit list held.
   each. The moved hits' attackers (`.cache/debug/rehit/moved.mjs`): a Mario's 348 at walks 2622, 726, 1018 and 181 and
   the second set's 172, a Peach's 363 at 2118, 3061 and 4182 and her 361 at 844, a Samus's 353 at 1947 and 354 at 330, a
   Ness's 66 at the second set's 312, a Roy's 63 at 3113, four hits, and at walk 191 f853 a Mario in a damage state, 88,
-  on the frame. The stale probe the same off and on (`net/probe-*`). census2 over the 14 games, base 6b50521 against the
+  on the frame. The stale probe the same off and on (`net/probe-*`). census2 over the 14 games, base c64a111 against the
   build (`.cache/debug/rehit/census.sh`, `census-*.jsonl`): 4,314 punish and combo entries, none different. With the
   build the swing probe's single-window re-hits over the spent-span table's own ranges are a Sheik's 350, 351 and 353
   and a Link's 69 alone, (C) and (D) (`.cache/debug/rehit/spent/both-600.txt`, `both-1000.txt`, against `char-*.txt`
@@ -27445,7 +27448,7 @@ spent whatever the hit list held.
   every hit's character off the settings until this commit, so a Zelda's hits counted as her Sheik's and the reverse.
   Its figures in this document: the spent-span item's open list, above, its Sheik's 65 a Zelda's (marked there);
   last-frame's off-and-on runs, a Sheik's 349 and 352 new in clean hits among them, which a transform could have touched
-  (marked there; its conclusion, the same table both ways, standing on the rebuild below); the first table, 6d9b5af's,
+  (marked there; its conclusion, the same table both ways, standing on the rebuild below); the first table, 9b2d031's,
   listing a Sheik's 50, 67 and 68 on clean hits that may have counted a Zelda's, none of the three in the file since the
   spent-span rebuild, each one window now; and `swingAlreadyHitVictim`'s 16 Sep 2026 comment, "Sheik's neutral aerial
   isn't one", a Zelda's (marked there). `src/data/spent-span-moves.json`, rebuilt dry by `scripts/build-spent-span.mjs`
@@ -27527,7 +27530,7 @@ SDS_NO_CHAIN_LISTS=1 ... and build nothing for the yo-yo: record it as read").
   give back none. The run-out also revives slot 0 after the release's clear, the glitch `src/lingeringHitbox.mjs`
   models; that module keeps no victim list.
 - *Counted before it was built* (`.cache/debug/chain/count-c.mjs`, `run.sh`, `tally-c.mjs`, `tally.txt`: the resolver's
-  own `swingAlreadyHitVictim`, exported from a scratch tree of 22f1394, `tree/`, asked of every other fighter on every
+  own `swingAlreadyHitVictim`, exported from a scratch tree of 3938d2b, `tree/`, asked of every other fighter on every
   hurt frame where he was a Sheik in 349-354 or a Ness in 342-347, the character read off the frame, over every game
   with a record and one of the three -- 543 native, 166 of the second set, 2,402 with a sidecar). In the chain's states,
   350, 351, 353 and 354, the rule called her spent on 117 frames: 107 the record credits to her (350 82, 351 24, 353 1,
@@ -27566,7 +27569,7 @@ SDS_NO_CHAIN_LISTS=1 ... and build nothing for the yo-yo: record it as read").
   way (the calls the record shows wrong, 107 to 0), and of the 10 another's the 2 with no run of hers since the earlier
   hit, main walk 2181 f2565 and the second set's walk 326 f12359, and, as committed, the 2 in an End past its counter
   27, main walk 2077 f5194 (351 at 31) and 2181 f2610 (351 at 36), each of them right by the record, the build calling
-  them as 22f1394 does. The other 6 another's after a run are no longer called spent: candidates the reading adds, each
+  them as 3938d2b does. The other 6 another's after a run are no longer called spent: candidates the reading adds, each
   answered as before (below). Her Starts' 1 frame and the yo-yo's 11 are called as before. By shard, the first build
   (`x-*.log`): main 1743-2400 19 to 2, 2400-5362 2 to 0; the second set 17 to 1; the sidecars' 0-1800 74 to 3, 1800-3600
   1 to 0, 3600-5362 16 to 8, every call left a Start's, a yo-yo's or one of the 2; as committed, main 1743-2400 19 to 4
@@ -27575,13 +27578,13 @@ SDS_NO_CHAIN_LISTS=1 ... and build nothing for the yo-yo: record it as read").
   commit review's fix (`y-*.json` and `y-*.log`): the same calls on every shard, event for event -- as they had to be,
   the count asking only frames she stands in 349-354, where that fix cannot answer otherwise (the fix's skeptics): no
   check of the fix; the net is.
-- *Netted* (`.cache/debug/chain/net.sh`, `net.log`: a scratch tree, `chain/nettree`, of the worktree's src at 22f1394
+- *Netted* (`.cache/debug/chain/net.sh`, `net.log`: a scratch tree, `chain/nettree`, of the worktree's src at 3938d2b
   with the first build, resolver 548106edd91a, with `SDS_NO_CHAIN_LISTS=1` and without, the harness over all five sets,
   `diff-answers` and `net-arms`; `net/diff-*.txt`, `net/net-*.txt`; and after the commit review's fix the on arms again
   on a tree of that second build, resolver 65a8d03faeb6, against the same off arms, `net2.sh`, `net2.log`,
   `net/diff2-*.txt`, `net/net2-*.txt`; and after the fix's skeptics a third time on the tree as committed, its comments
   alone apart, resolver fc5283202d07, `net3.sh`, `net3.log`, `net/diff3-*.txt`, `net/net3-*.txt`; the switch's off side
-  being 22f1394's in all three): no answer moved, any build -- 0 of 53,157 on the second set, 0 of 208,513 on the main
+  being 3938d2b's in all three): no answer moved, any build -- 0 of 53,157 on the second set, 0 of 208,513 on the main
   set, 0 of 668,310 against the sidecars, 0 of 652,708 of the older replays against `lastHitBy` and 0 of 19,639 off
   their gate -- and every net-arms table the same, 0 wrong and 0 open on each, no method's count moved. Why: the spent
   set's one reader is move timing (`spent`, beside the candidates' filter), and on every frame the build reads
@@ -27615,7 +27618,7 @@ SDS_NO_CHAIN_LISTS=1 ... and build nothing for the yo-yo: record it as read").
 - *The fix's skeptics* (a workflow, wf_cf4a7498-203: two skeptics on the fixed code and the corrected record). Two
   findings, both taken. The code: an End past its counter 27 on the frame asked, the chain destroyed, still read as not
   spent where her Anim had run at 27 or under, which put two of the 8 another's back among the candidates, main walk
-  2077 f5194 and 2181 f2610, where 22f1394 called her spent; fixed, the old path answering there (above), and asked
+  2077 f5194 and 2181 f2610, where 3938d2b called her spent; fixed, the old path answering there (above), and asked
   again over main 1743-2400, the one shard holding such a frame, and the net's on arms run a third time (above). The
   record: the predicate's second asking cited as a check of the commit review's fix, which it could not be (above).
 - *Gates* (on the worktree as committed, resolver 6b42c8b2f9a9, `.cache/debug/chain/gates.sh`, `gates.txt`): `npm test`
@@ -27658,7 +27661,7 @@ on"). The "Not built" of "A looping script's windows read by its own clock — b
   one, mod 8, on every one, 2 with his freeze at 1 on the frame before (main walk 1636 f8208 and 1643 f11654) and none
   while he was frozen; 285 entries from a Start, 341 to 342 128 and 346 to 347 157, c0 0 on each; and 1 across, main
   walk 1641 f5538, 346 at 17 into 342 at 0. The record's instance the same across the change or entry on all 382.
-- *Placed, on today's tree* (`.cache/debug/charge/phase.mjs`, `phase-main.txt`, on 41fb963 with last-frame and
+- *Placed, on today's tree* (`.cache/debug/charge/phase.mjs`, `phase-main.txt`, on c256d4d with last-frame and
   script-clock in; the D6 skeptic's phase probe of 14 Nov 2026 with a column added, "today", what today's readers place,
   `windowFrame` over `windowCounter`): of his 41 fresh freezes in the four and the 30 hits the record credits to his
   instance there, all sidecar games, this reading (c0 + u) places 41 and 30 inside a window; today's fold by the
@@ -27669,7 +27672,7 @@ on"). The "Not built" of "A looping script's windows read by its own clock — b
   and the build as a change at c0 0, the fresh window made and cleared inside the frame -- read off the code, not
   measured, and nothing lands on either frame. The 30 hits, today: every one right, 22 by exact damage and 8 by move
   timing, the 8 the ones today's fold puts outside a window (`lookup-hits.mjs`, `hits-today.txt`, off the chain net's
-  off arms, 22f1394 under `SDS_NO_CHAIN_LISTS=1`, the charge states untouched since; this net's off arm gives the same
+  off arms, 3938d2b under `SDS_NO_CHAIN_LISTS=1`, the charge states untouched since; this net's off arm gives the same
   22 and 8, its on arm 29 and 1, `review/skeptic2-today/hits.txt`).
 - *The readers* (the read's inventory, put to its skeptics, who corrected it): every reader that places a window by a
   counter folds through `windowFrame` over `windowCounter` -- in `src/resolveAttacker.mjs`, `isOnHitFrame`,
@@ -27706,7 +27709,7 @@ on"). The "Not built" of "A looping script's windows read by its own clock — b
   `SDS_NO_KIRBY_CHARGE_CLOCK=1` the Mewtwo's alone; with `SDS_NO_CHARGE_CLOCK=1` neither; a Mewtwo's 48 its pass rule
   under all three; under `SDS_NO_SCRIPT_CLOCK=1` the rules stand but neither `attachScriptClock` nor `windowFrame` reads
   them (the commit review's code reviewer, `review/code/`).
-- *Netted* (`.cache/debug/charge/net.sh`, `net.log`: a scratch tree, `charge/tree`, of the worktree's src at 41fb963
+- *Netted* (`.cache/debug/charge/net.sh`, `net.log`: a scratch tree, `charge/tree`, of the worktree's src at c256d4d
   with the build before a Kirby's switch, its copy then under `SDS_NO_CHARGE_CLOCK=1` alone -- no game holds it, so the
   switch's absence cannot move an answer -- the harness over all five sets with the switch and without, `diff-answers`
   and `net-arms`; `net/diff-*.txt`, `net/net-*.txt`): no player's answer moved. Run again on the final tree, a Kirby's
@@ -27756,7 +27759,7 @@ session's queue after the charge loops, "the phantom branch's item halves, the u
 building, switch, net, review, record"; the "Not built" of "An item's half in the melee branch pushes the item's own —
 built", above). Read, counted, built and netted in `.cache/debug/pih/`: `tree/`, the first build; `tree2/`, with the
 merge session's choice for walk 1980 (below); `tree3/`, the build as committed, the code review's fixes in; `base/`,
-90c3138's src -- each from 90c3138.
+1306648's src -- each from 1306648.
 - *Read* (a read workflow, wf_11da801b-1f3: three readers -- what the tip stores and how the half lands, the item's pair
   at the landing, an item gone before it -- each claim put to two skeptics, against doldecomp/melee at 2f8eab8;
   `.cache/debug/pih/read-result.json`, `read-summary.txt`, the skeptics' notes in `read/`, no decomp file kept).
@@ -27945,8 +27948,8 @@ merge session's choice for walk 1980 (below); `tree3/`, the build as committed, 
 order, its first item: "The stale probe's one open hit on the main native set ... read it first ... A read with its
 frames and the queue around it; build only if the read finds a mechanism, and count that mechanism over every game
 before building"; and on the read, "build it", its conditions below). Read, counted, built and netted in
-`.cache/debug/nf/`: `tree/`, 521176b with a listing copy of the probe; `btree/`, the first build; `btree2/` and
-`ftree/`, the build as committed, the code review's fixes in; `basetree/`, 521176b's src.
+`.cache/debug/nf/`: `tree/`, db62b13 with a listing copy of the probe; `btree/`, the first build; `btree2/` and
+`ftree/`, the build as committed, the code review's fixes in; `basetree/`, db62b13's src.
 - *The open hit* (`.cache/debug/nf/probe-main.txt`, the probe's listing copy, `nf-list.cjs`): the probe counted one hit
   of its main native range as "no factor gives the damage (not one hit of the window)" and listed it nowhere. It is main
   walk 2381 f371 (20260712T171825): a Ganondorf took 8.47, freezing 5, credited by the native record to a Jigglypuff in
@@ -27985,7 +27988,7 @@ before building"; and on the read, "build it", its conditions below). Read, coun
   owner not the fighter her `lastHitBy` names (those rows left out) -- 4,111 rows. 4,048 on a victim whose `lastHitBy`
   reads the game's 6 (4,043 pushed, 5 its pair queued). 63 the shape, credited to another fighter: her damage the
   credited hit's figure out at the table's factor plus the laser's at its making-time factor, 24 -- 20 pushed at
-  521176b, and the build's four; the credited hit alone, 30, one unpushed (main walk 1735 f3365: her 12 the Jigglypuff's
+  db62b13, and the build's four; the credited hit alone, 30, one unpushed (main walk 1735 f3365: her 12 the Jigglypuff's
   alone, so the laser did not land on her, where it went not read); and neither, 9, six of them pushed -- eight whose
   credited figure the reading cannot give, no window of his out, and 1510 f8397, its figures read with no fit. The
   census ran on the build's src, so its "pushed" holds the build's four. `ZERO_KNOCKBACK_ITEMS` holds a Fox's laser
@@ -28099,7 +28102,7 @@ Jigglypuff's 348/349/356/357): count hits and freezes first, then an override in
 no hitbox ("A looping script's windows read by its own clock — built", above, its census bullet), and they were queued
 beside the 49 first-loop disagreements; window-sources dropped the other states of that kind ("The lookups' windows
 against their sources — built", above) and left these. Read, counted, built and netted in `.cache/debug/cyc/`: `tree/`,
-35a0792 with the build in.
+151f8b9 with the build in.
 - *Read*, off the v1.02 disc (`scripts/dump-subaction.mjs`) and doldecomp/melee 2f8eab8 (through `gh api`, nothing
   kept). A Marth's and a Roy's Shield Breaker loops, SpecialNLoop (342, subaction 296) and SpecialAirNLoop (346, 300),
   vendored 19-20 and 11-12: their scripts make no hitbox (commands 52, 35, 43 and 10, a Roy's 40 too, every eight
@@ -28170,7 +28173,7 @@ item 3: "one function that attaches everything the cache attaches ..., called by
 path attached before and after; and the proof: diff-answers of a cached against an uncached run over a few dozen games
 of each harness, 0 changed, with the game count stated"; and, on the read below, its conditions: the frame cache on disk
 reading to exactly the frames it read to, computeDoublesStats's output identical, the order dependence commented). Read,
-built and proved in `.cache/debug/nocache/`: `base/`, 56a0c3d's src and scripts; `build/`, the build; `final/`, the
+built and proved in `.cache/debug/nocache/`: `base/`, 50bef18's src and scripts; `build/`, the build; `final/`, the
 build with the review's comment fixes, its code the build's in all 229 files.
 - *Read first: every difference but the attachments* (`compare.mjs`; `cmp-native.txt`, `cmp-older.txt`,
   `cmp-second.txt`). Each game's cached frames against slippi-js's raw frames with every attachment the cache makes put
@@ -28264,9 +28267,9 @@ posted): reads with counts, build nothing without a net"). The two are cases of 
 pushes the item's own — built", above, its "Not built, never met among the firings" bullet: a climber's tipper with a
 Nana posted on the landing frame, the tip's or the one before, or a Nana tipper, where `then` stands; and a phantom
 landing that is no half by `halfStartOf`'s test beside an item gone before it, main walk 664 f3589, where `then` pushes
-and the game, its later factors said, pushed nothing. Read and counted in `.cache/debug/phl/` on fce7a8d; nothing in
+and the game, its later factors said, pushed nothing. Read and counted in `.cache/debug/phl/` on 40eb7c8; nothing in
 `src/` changed.
-- *The census* (`logtree/`, fce7a8d's `src/staleMoves.mjs` with one logging insertion, `make-logtree.cjs`; `census.mjs`,
+- *The census* (`logtree/`, 40eb7c8's `src/staleMoves.mjs` with one logging insertion, `make-logtree.cjs`; `census.mjs`,
   `tally.mjs`, `tally.txt`; and `logtree2/`, `census-all.mjs`, `tally-all.mjs`, `tally-all.txt`, every phantom landing):
   the stale table walked over every four-player game of the main index and the second set, 5,654, each landing read
   against the record -- the victim's `instanceHitBy` on the landing frame against each item's record instance and the
@@ -28283,7 +28286,7 @@ and the game, its later factors said, pushed nothing. Read and counted in `.cach
   gate's Nana refusal nor a Nana tipper's `then` ever meets an item: the leftover is never met over every four-player
   game.
 - *664 f3589's shape, and the 43 that push `then`*: each graded by its later hits (`rows3.mjs`, `solo3.mjs`,
-  `grade3.sh`, `join3.mjs`, `join3.txt`; on `review/treeadd/`, fce7a8d with two switches: `SKIP_PUSH_AT` drops the
+  `grade3.sh`, `join3.mjs`, `join3.txt`; on `review/treeadd/`, 40eb7c8 with two switches: `SKIP_PUSH_AT` drops the
   `then` push at one landing, `ADD_PUSH_AT` with `ADD_PAIR` pushes another pair there; one arm a process, so the
   resolver's own table takes the switch too). Three tables -- A as built, B with `then` dropped, C with the credited
   item's pair in its place where the record credits an item whose pair `then` does not push -- and every later hit of
@@ -28329,15 +28332,15 @@ and the game, its later factors said, pushed nothing. Read and counted in `.cach
   after-loop rules. Refuted, or no error: the counts as worded, the tolerance, the trees' one-line switches, the gate
   order's effect on any count.
 
-**The page timed: the label build and everything since, 1cad5e2 against 55a6689 — measured** (22 Nov 2026, the coverage
-session; the merge session's order of 21 Nov 2026, item 6: "Build the worker for 1cad5e2 and for HEAD ..., a discarded
+**The page timed: the label build and everything since, df4029b against 48dd6fd — measured** (22 Nov 2026, the coverage
+session; the merge session's order of 21 Nov 2026, item 6: "Build the worker for df4029b and for HEAD ..., a discarded
 warm-up round, ABBA order, CPU time as well as wall clock, a quiet machine recorded, the figure surviving the drop of
 its outlier; over ten ordinary games and, apart, ten with many labelled entries ... Report the ratio; if it is above a
 few percent, name which step costs it before proposing anything"). The page was last timed on 13 Nov 2026, not
 resolvably (7a, "A 0-damage hitbox's landing pushes — built"), and every build since went in untimed. Measured in
 `.cache/debug/pagetime/`, the merge session asked beforehand to keep its runs off the machine; the load recorded before
 every pass is the check.
-- *How*: each commit's whole page built from its own tree (`t-1cad5e2/`, `t-55a6689/`: `git archive` of src, web and
+- *How*: each commit's whole page built from its own tree (`t-df4029b/`, `t-48dd6fd/`: `git archive` of src, web and
   package.json, `web/node_modules` a junction to the main checkout's, `npm run build`, so `web/`'s label display is
   timed with `src/`), each bundle checked to carry its own tree's code (HEAD's 148 KB larger, the charge-windows states
   in it). `time-run.mjs` loads one bundle's worker in node and hands it each replay as bytes, as the page does, every
@@ -28365,7 +28368,7 @@ every pass is the check.
   against slippi-js's own parse in the same profile (identical code in both trees, so the ratio cancels the machine's
   drift). `src/doublesKnockouts.mjs`, the label build's readers, 330 to 564 ms (1.52 against the parse): `landingMoveOf`
   +55 ms, `entryReadOf` +33, `reflectorReadOf` +32, `bornListing` +23, `thrownItemLanding` +11, `thrownItemLabel` +9.
-  `src/staleMoves.mjs` 1.03 against the parse, its builds since 1cad5e2: `advanceSims` +82, `landHits` +64, `ensure`
+  `src/staleMoves.mjs` 1.03 against the parse, its builds since df4029b: `advanceSims` +82, `landHits` +64, `ensure`
   +28, `bombPick` +26, `bombDropPush` +23, `bookedOn` +16, `foxLaserSum` +13, `releaseRead` +9. And `attachFrameReads`
   116 ms new beside `computeDoublesStats.mjs`'s 417 to 379, read as the attach calls moved into it, not new work (not
   checked function by function). Each profile covers 20 runs of a game (a warm-up pass and a timed one), so the main
@@ -28379,7 +28382,7 @@ every pass is the check.
 **Five reads of the open list: the KO move against the record, the unread entry, the 114 blanks, the jolt's late
 changes, the Blaster's late 3s — read and counted, nothing built** (22 Nov 2026, the coverage session; the merge
 session's order of 22 Nov 2026, five items from "Open, and whose", "All reads or counts; build only where I say"). On
-87e9733; nothing in `src/` changed.
+79ddd4e; nothing in `src/` changed.
 - *1. The KO move against the record* (`.cache/debug/ko-now/`: `grade.mjs`, a one-arm copy of the 8 Nov census
   `.cache/debug/ko-census/net-labels.mjs`, the defaults; `native-main.txt`, `native-tail.txt`, `second.txt`,
   `sidecar-0-1743.txt`, `sidecar-2940-5356.txt`, `totals.txt`): every doubles KO of every game with a record graded as
@@ -28470,7 +28473,7 @@ session's lead of 22 Nov 2026, "a hypothesis until you check it": "25 is the fig
 hitbox live on Ness in an ordinary state is what src/lingeringHitbox.mjs already models ... ask lingeringSlotOn ... If
 the simulation says the slot is live with a 25 in it, that row is the lingering slot"). The ten Ness entries of the 114
 blanks (above, "Five reads of the open list ...", its item 3), read in `.cache/debug/blanks/` (`linger.mjs`,
-`linger.txt`, `linger-methods.txt`) on 90987d8, each game as the page reads an older replay; nothing built.
+`linger.txt`, `linger-methods.txt`) on 7b7b310, each game as the page reads an older replay; nothing built.
 - *The simulation*: on every one of the ten hit frames `lingeringSlotOn` has his slot 0 live with x2219_b3 off --
   revived by the yo-yo's rehit timer in his up smash's release (344) -- and the figure last written into it deals the
   entry's damage exactly at the table's factor as it was made: PK Thunder 2's body (365, move 20) a 25 on six (sidecar
@@ -28531,7 +28534,7 @@ older reading named nothing, on a landing that already names no move: no entry's
   the catcher arm are measured on their own rows only; the other callers of ftCo_ReleaseItemAndVictim are not read.
   Not built: the skeptic's proposed 2d note that the same path explains a Donkey Kong's two cargo let go "as he was
   grabbed" -- the two frames were not re-read against it; a hypothesis only.
-- *The net*, two trees on the same cached frames (`.cache/debug/labels/census2.mjs`, `net.mjs`): the base (main 9c40344)
+- *The net*, two trees on the same cached frames (`.cache/debug/labels/census2.mjs`, `net.mjs`): the base (main 94cbc4c)
   against the first four and DKCMO over every doubles game with a record, 5,620 (1,171 native, 295 the second set's, 4,154
   sidecars; `.cache/debug/labels2/net/`, `net-out.txt`), then that tree against the final one on the eight blanks'
   eight games (`net8/`; no other no-move entry was unlabelled, so no other could change). Of 806,344 punish entries
@@ -28559,7 +28562,7 @@ older reading named nothing, on a landing that already names no move: no entry's
 punish entries the record calls wrong by the rulings already given, grade the KOs against the record again, and explain
 the 951 entries the record pass could not.)
 
-- *The census* (`.cache/debug/grade/census3.mjs`, on a frozen copy of main 8fed13c, `.cache/debug/grade/tree`; its rows
+- *The census* (`.cache/debug/grade/census3.mjs`, on a frozen copy of main 85bdb3a, `.cache/debug/grade/tree`; its rows
   `.cache/debug/grade/out/*.jsonl`, graded by `net3.mjs` into `net3-out.txt`): every punish and combo entry and every KO
   of the 5,620 doubles games with a record (1,171 native, the second set's 295, 4,154 by their sidecars), the entries'
   truth census2's (the move of the first state of the attacker's run carrying the victim's recorded instance), and for a
@@ -28639,7 +28642,7 @@ the 951 entries the record pass could not.)
 (22 Nov 2026, the owner's "contibue" after the stats side's grade, whose open class this was: an Ice Climbers entry
 taking in the other climber's hits, and a thrown body's mirror case, neither counted.)
 
-- *Counted first* (`.cache/debug/grade/census4.mjs` on a scratch tree, `tree-hits`, main f49e041 with one line in each
+- *Counted first* (`.cache/debug/grade/census4.mjs` on a scratch tree, `tree-hits`, main e7d16df with one line in each
   computer recording an entry's hit frames, `move._hits`; graded by `net4.mjs` into `net4-out.txt`): every hit a
   punish entry took in after its first, over all 5,620 doubles games with a record -- 115,159 -- read by the page's own
   reading of that hit (`entryReadOf`, on the frames as the page sees them) and graded against the record (census2's
@@ -28686,7 +28689,7 @@ taking in the other climber's hits, and a thrown body's mirror case, neither cou
   field only, the one the fallback reads (no hit counted moves), and the new comment block moved off
   `entryNamedByBody`'s; the stale "an entry with no label gathers as it always has" struck where it stood (both
   computers' comment, CLAUDE.md's row, 7a).
-- *Cost.* The page timed (`.cache/debug/pagetime2/`: each tree's whole page built from its own `src`, `t-base` f49e041 against `t-head` the build, its worker run in node as the page runs it, the replays as bytes; per set a discarded warm-up round and three ABBA blocks, the load 0-15% before each pass, `run1.jsonl`): ten ordinary second-set games, wall clock 0.990 of the base by the blocks' sums and 1.009 by the per-game medians' geometric mean (0.998 with its top outlier dropped), CPU 0.954 and 0.998; the ten games with the most splits (sidecar walks 166, 2966, 1319, 1535, 2964, 2970, 3075; the second set's 276, 274, 33), wall clock 1.001 and 0.998 (0.989), CPU 0.977 and 0.909. No cost resolved, one run.
+- *Cost.* The page timed (`.cache/debug/pagetime2/`: each tree's whole page built from its own `src`, `t-base` e7d16df against `t-head` the build, its worker run in node as the page runs it, the replays as bytes; per set a discarded warm-up round and three ABBA blocks, the load 0-15% before each pass, `run1.jsonl`): ten ordinary second-set games, wall clock 0.990 of the base by the blocks' sums and 1.009 by the per-game medians' geometric mean (0.998 with its top outlier dropped), CPU 0.954 and 0.998; the ten games with the most splits (sidecar walks 166, 2966, 1319, 1535, 2964, 2970, 3075; the second set's 276, 274, 33), wall clock 1.001 and 0.998 (0.989), CPU 0.977 and 0.909. No cost resolved, one run.
 - *Gates*: `npm test` 12 of 12; `scripts/regression-test.mjs` 514 comparisons, none differing; the web build's check on
   the fixtures and on sidecar walks 166 and 2966 (`.cache/debug/grade/web-check2.txt`).
 - *Read, not built.* (a) The Fox's throw shots that push nothing, read as his standing field -- a step naming a
@@ -28706,13 +28709,13 @@ resolver leaves open -- pushes a nobody entry and leaves `lastHitAnimation` stan
 not changed, so his next hit in that state neither opened (`lastHitAnimation` set) nor joined his own entry (the
 current one being nobody's): it was added to the nobody entry. Built: an attributed hit whose entry is nobody's opens
 one of its own (`opens` in both computers; doubles only; `SDS_NO_NOBODY_REJOIN=1`). Netted on two trees over all 5,620
-games (census2; `.cache/debug/grade/tree-a83`, a830ab9, against `tree-nobody`; rows `.cache/debug/grade/nobody/`, net
+games (census2; `.cache/debug/grade/tree-a83`, b6036d5, against `tree-nobody`; rows `.cache/debug/grade/nobody/`, net
 `nobody-net.txt`): two punish entries open, each with its combo twin, both right by the record -- native walk 2918 f6463
 (18, 3.00) and sidecar walk 5302 f3476 (20, 1.82); nothing else moved, wrong by the record 182 before and after, no KO
 changed. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514 comparisons, none differing, the web build's
 check on the fixtures. Not reviewed by a workflow: a one-line change, netted over every game.
 
-- *Measured again, by frames and damage* (26 Nov 2026, at a6a12d6, from a brief written on 1 Nov off 8h's flag of the
+- *Measured again, by frames and damage* (26 Nov 2026, at fe3b754, from a brief written on 1 Nov off 8h's flag of the
   defect, "The glass's shape test refuses a tip's half, and 150% — shipped", its "Measured"). The scratch was made in the
   worktree keen-northcutt-cd1137's own `.cache/debug/nobody-hd/` and copied, all 18 files byte for byte, into the main
   checkout's `.cache/debug/nobody-hd/` on 27 Nov 2026; each script's `TREE` still names that worktree, whose `src` it
@@ -28791,7 +28794,7 @@ measured-not-understood, a reader and two skeptics an item, none refuting; `.cac
   and at `x7AC` (60) takes `x7B4` (1) with no hit; the three rises 2.94 (2 × 0.97 + 1), 3.00 and 3.00, each on a frame
   `attachGlassCharges` marks (`post.glassCharge`). With the point off (`hitDamage`), 633 of 633 late hits are the
   staled 2 and none of the 5,997 early hits falls on a glass charge (`.cache/debug/mnu/late3/all.mjs`, over every
-  doubles game with a Fox in both indexes, at b614a07). The Jigglypuffs were who was off-stage: a laser 16 frames old has
+  doubles game with a Fox in both indexes, at 9edde44). The Jigglypuffs were who was off-stage: a laser 16 frames old has
   flown far from its Fox. The probe that counted them read the raw rise: `scripts/probe-laser-damage.mjs` reads
   `hitDamage` since. ~~Still open: why the 2 shows from the laser's 16th frame where its script (PlFx.dat article 0,
   description 0) sets it at frame 18.~~ *(Read the same day: the last bullet.)*
@@ -28832,7 +28835,7 @@ measured-not-understood, a reader and two skeptics an item, none refuting; `.cac
 reflector — and a Fox laser's second damage", "a down-throw laser (move 56) deals 1 on 138 of 162 hits where its script
 creates 2 ... has not been checked".) Measured first (`.cache/debug/mnu/throwlaser/probe.mjs`, `out-0..3.txt`: every Fox
 and Falco back-, up- and down-throw laser hit by one vanished laser of the record's attacker within 25, over every
-doubles game with either, both indexes, at b614a07; the hit's own damage, `hitDamage`, over the thrower's factor at the
+doubles game with either, both indexes, at 9edde44; the hit's own damage, `hitDamage`, over the thrower's factor at the
 laser's making), then read by the workflow throw-laser-on-thrown (a reader and two skeptics; the skeptics' corrected
 counts used here; `.cache/debug/mnu/throwlaser/` `fc/`, `sk1/`, `sk2/`). Nothing in the attribution moves: every hit
 here is the thrower's.
@@ -28953,7 +28956,7 @@ rows; read by the workflow stale-residue-reads, a reader and two skeptics an ite
   half at f4263 shortened her launch by exactly 0.051 and turned it 10.9 degrees, the laser's pair pushed). The stale probe
   could test none of the three: two are sidecar games, and walk 11's Falco has no graded hit between the push and his next
   credited one. No wrong or open answer in any harness, before or after. The entries and KOs (census2, `.cache/debug/grade/
-  tree-154`, 1540368, against `tree-half`; `half-net.txt`): none changed, wrong by the record 182 before and after.
+  tree-154`, 54a7f47, against `tree-half`; `half-net.txt`): none changed, wrong by the record 182 before and after.
   Reviewed by the workflow half-readings-review (two lenses, each finding put to two refuters, none refuted): no defect;
   the comments' bounds attributed to the disc after it. Gates: `npm test` 12 of 12, `scripts/regression-test.mjs` 514
   comparisons, none differing.
@@ -29170,7 +29173,7 @@ staled when its hitbox was made — built".)
 - *Measured.* The 115 Ice Climbers games first, blinded as the harness asks (the read's census): 37 answers change hands,
   all right to right, the same player. The punish, combo and KO census over the 115 (census2, `.cache/debug/grade/tree-nb`
   against `tree-nn`; `nana-net.txt`): none changed. Then every set, the build on a frozen copy
-  (`.cache/debug/fresh-nana/`) against the fresh run of the same day as the base (`.cache/debug/fresh/`, b24fdaa, the same
+  (`.cache/debug/fresh-nana/`) against the fresh run of the same day as the base (`.cache/debug/fresh/`, 2535b19, the same
   `src` but for this): 0 changed of 208,513 on the main collection and of 53,157 on the second set; 37 of 668,310 against
   the regenerated records and the same 37 of 652,708 against `lastHitBy`, every one right both ways -- 24 move timing, 9
   freeze, 1 contested signature and 1 paired onto exact damage, 2 move timing onto freeze (main walks 2965 f423 and 2968
@@ -29219,7 +29222,7 @@ item, none refuting; `.cache/debug/climber-build/`.)
   the resolver's carried windows on every frame of 4 games. A carried state stands `noRoomFor` aside, so the second-hit
   no-room test no longer reads a Popo in the Hammer; the stale probe shows nothing moved by it.
 - *Measured.* The punish, combo and KO census over the 115 Ice Climbers games (census2, `.cache/debug/grade/tree-nn9`,
-  9182b67, against `tree-cb`; `climb-net.txt`): none changed. Every set, the build on a frozen copy
+  f00fa3f, against `tree-cb`; `climb-net.txt`): none changed. Every set, the build on a frozen copy
   (`.cache/debug/fresh-climb/`) against the Nana build's arm (`.cache/debug/fresh-nana/`, the same `src` but for these):
   2 changed of 208,513 on the main collection and 2 of 53,157 on the second set, 20 of 668,310 against the regenerated
   records and the same 20 of 652,708 against `lastHitBy` -- 24 distinct hits, every one Belay's, right both ways (19
@@ -29275,7 +29278,7 @@ date. `src/` changes by one guard, below, which no figure here moves. The scratc
   text of the comment it had just inserted, which names the bare call, rather than the call itself, so every check stayed
   bare under a comment saying otherwise; read off `check-kill-credit.mjs` before the page's run began and put right by
   `fix-regime.mjs`, which asserts one call and one comment a file. The bare run is kept as `out-bare/`.
-- *Both regimes at 238fcc9*, seven lanes each (`make-lanes.mjs`; `out-bare/`, `out-shipped/`), over September's ranges
+- *Both regimes at 9d7b00d*, seven lanes each (`make-lanes.mjs`; `out-bare/`, `out-shipped/`), over September's ranges
   and the second set: every figure the same in both, line for line, but the lines the two scorings below added. Each
   figure as the page's regime printed it:
 
@@ -29293,7 +29296,7 @@ date. `src/` changes by one guard, below, which no figure here moves. The scratc
   +6.00 a hit `lastHitBy` names and the record does not, and walks 5356-5361's −1.00 and −2.00, glass points the count
   does not mark (8h, "Off a hitter's figure in the stats too", its last two bullets).
 - *The kill-credit yardstick.* `README.md` carried "604 of 604" and "2,214 of 2,214" KOs, both measured by the check's
-  old reference, which ran the stats' own backward scan and so agreed by sharing their method (810cf26, 24 Sep 2026: read
+  old reference, which ran the stats' own backward scan and so agreed by sharing their method (7e5f5e3, 24 Sep 2026: read
   the game's way it gave 587 where `koCount` gave 597, the tool crediting the last hit where the slot is blank, on
   purpose). The totals the check prints since then part from the game's by exactly those deaths, which a total cannot
   tell from two KOs wrong in opposite directions, so the check scores each of the stats' knockouts against its victim's
@@ -29414,7 +29417,7 @@ computers and `computeFlinchlessHits` run with the switch off and on, the resolv
 *The checks*: `scripts/check-combos.mjs` reads such a frame as a hit too (`hitNow`); with the fix, every figure exact
 (`release-punish/fix/combos-*.txt`, line for line the first build's): over main 0-30 4,717 hits, 115 flinchless, 14 of
 them inside a combo and no throw among them; over the second set 52,688 hits, 717 flinchless and 85 inside a combo, no
-throw among them -- one hit more and one flinchless fewer on main 0-30 than at bd0bf4a, 37 and 37 on the second set. `scripts/check-damage-totals.mjs` compares every player's `totalDamage`, which the probe
+throw among them -- one hit more and one flinchless fewer on main 0-30 than at 435d9c4, 37 and 37 on the second set. `scripts/check-damage-totals.mjs` compares every player's `totalDamage`, which the probe
 shows unchanged, and was not re-run; nor were the kill and openings checks, whose figures the probe shows untouched. The
 built page against `src/` (`web/scripts/check-build.mjs` with `SDS_CHECK_REPLAYS` naming second-set walks 51 and 275 and
 main walk 1321, every entry's move id and label compared): every check passed -- the fixtures hold no release frame, so
@@ -29567,7 +29570,7 @@ from its cache) ran, each held by all three; none a blocker.
   collection with no override, and the disc readers' two names for the dump's path (`SDS_ISO`, `SDS_MELEE_ISO`), both
   undocumented in `README.md`; SPDX headers on five `src/` files and none in `scripts/` or `web/`; the page's
   sourcemaps, which ship `src/`'s text (comments with `D:/Slippi` paths) as the repository does; the commit times'
-  US Pacific offsets; a two-line decompilation quotation in commit c033a8b's message, history-only; this document's
+  US Pacific offsets; a two-line decompilation quotation in commit de75feb's message, history-only; this document's
   3 MB, which GitHub may not render in the browser (unverified); and eight leftover branches, all merged into `main`,
   which a push of `main` alone leaves behind; and six result dumps in the root that scripts still read and rewrite
   (`attack-states.json`, `still-open.json`, `move-timing-errors.json`, `hit-window-diff.json`, `hitbox-diff.json`,
@@ -29581,6 +29584,17 @@ from its cache) ran, each held by all three; none a blocker.
   this name, not yet created: `web/src/App.tsx`, `package.json`'s `repository`, `web/README.md`), `CLAUDE.md`'s bare
   "CC BY-SA", and the plugin's handling of a second copy of a package and of other licence file names. Refuted: that
   the files' "CC BY-SA 4.0" misstates SmashWiki's terms (its copyright page offers all its text under 4.0).
+- *The history rewritten* (1 Dec 2026, at the owner's "Go ahead" and "Delete them"): the whole history first kept as a
+  bundle outside the repository (`slippi-doubles-stats-pre-rewrite.bundle` beside it, `git bundle verify` okay, every
+  ref); the eight leftover branches deleted (`git branch -d`, each merged); `git filter-repo`'s `--mailmap` (installed by pip; it reports its version as a40bce548d2c) turning
+  the author and committer email of all 611 commits to `6484496+costasford@users.noreply.github.com` (the id read off
+  `gh api user`), the name kept; the 229 hashes cited in commit messages rewritten by filter-repo itself (0 of the old
+  left, 229 of the new found, counted against its commit map); the 805 cited in the tree's files translated by a script
+  over that map (`remap-hashes.cjs` in the session's scratchpad: a 7-to-40-hex token, word-bounded, translated only where
+  it is the unique prefix of one old commit, at the same length, unique among the new; 9 left where they name a `.cache/`
+  folder; 42 lines naming another source read by hand, every one of them this repository's own commit beside a cited
+  decompilation commit, whose hashes match nothing here); and the map published as `docs/commit-map.txt`, old and new
+  hash, date and subject. The repository's own `user.email` set to the same address.
 
 ## 8. What the sources say that this project does not yet use
 
@@ -29694,7 +29708,7 @@ The same read hands over the rest of the structure, and four of them matter here
   majority is exactly `floor(attacker x 2/3)` — 7 to 4, 6 to 4, 5 to 3, 4 to 2, 8 to 5,
   3 to 2 — but **5 to 4 happens 28 times, 19 of them crouched**, and `floor(5 x 2/3)` is
   3. Something else is on those, so the loose test is the one that survives them.
-  **Explained since** (f2da549, section 2b): 5 → 4 is electric then crouch, two
+  **Explained since** (892ece0, section 2b): 5 → 4 is electric then crouch, two
   truncations, `(int)((int)(5 × 1.5) × 2/3)` = 4, and the loose test stands because it
   tolerates both. Measured both ways over the whole collection: identical, freeze
   593/2 and 197,253/86 on both arms. The rule keeps the loose form as a decision now
@@ -29708,7 +29722,7 @@ The same read hands over the rest of the structure, and four of them matter here
 - **And the knockback formula's own constants are on the disc, unread.** `ftColl_80079AB0`
   (`src/melee/ft/ftcoll.c`), which computes every hit's knockback, takes them from
   `ftCommonData` — `xF4`, `xF8`, `x108`, `x110`, `x114` and `x118` appear in its body, and
-  it caps the result at `x108` — and 0eaddcc's message places the formula's 1.4 at `+11C`
+  it caps the result at `x108` — and 1bbd644's message places the formula's 1.4 at `+11C`
   and its 18 at `+120`. `src/knockback.mjs` takes those constants from SSBWiki; reading
   them first-hand has not been done.
 
@@ -29788,7 +29802,7 @@ numbers, not something traced in the decomp.
 > throw hitbox's `slot` — 125 in slot 0, 204 in slot 1 — which `build-framedata-disc.mjs`
 > had been dropping; `scripts/probe-throw-slots.mjs` reads the same off the disc directly.
 
-**What it bought, netted over the whole collection** (0eaddcc; the table is kept above
+**What it bought, netted over the whole collection** (1bbd644; the table is kept above
 `LAUNCH_GUARDS` in `src/resolveAttacker.mjs`, and in section 2c). Only the release is
 offered to the launch channel, not the second throw hitbox: offering both
 (`far,throwbox`) answered 181 but made 13 errors, and the generic thrown-body box caused
@@ -29802,12 +29816,12 @@ far,throwbox-release   launch 179 / 3   every labelled hit 197,268 / 87   209 op
 
 **15 more right, one more wrong, 16 fewer open**, shipped as a trade rather than
 presented as free. The launch errors at HEAD are f3906, f5647 and `Game_20250413T184635`
-f5895; the first two were already this method's when 2c shipped (7195c28), so f5895 is the
+f5895; the first two were already this method's when 2c shipped (0d7461e), so f5895 is the
 likely newcomer. That is not confirmed hit by hit, and f5895 has not been examined.
 
 **Two things this corrects.** `getThrowReleaseDamage`'s own comment said subaction 310
 "creates no hitbox in the game's own files, so every rule that looks for one finds
-nothing" (corrected in 6d3283b; the comment now records the mistake). It creates a
+nothing" (corrected in 658aa93; the comment now records the mistake). It creates a
 *throw* hitbox: Falcon Dive's release is 12 damage at the Sakurai
 angle with the **fire** element, and Ganondorf's is 15. And section 2d filed those 4
 hits under "damage applied without a hitbox", which was the same mistake one level down.
@@ -30036,14 +30050,14 @@ ranges, rolls, jumps and hitbox frames. Its `in_range` does confirm that hitbox
 geometry is enough to decide whether an attack reaches, which is the case for 8f's
 `bone` and offsets, but there is nothing here for the launch channel.
 
-**meleeframedata.com** was unreachable when this survey checked it (503c7a4, 29 Sep
+**meleeframedata.com** was unreachable when this survey checked it (9f2d92f, 29 Sep
 2026): its certificate had expired and there was no `www` host. FightCore cites it as
 the origin of its own base frame data, so it is upstream of a source already checked.
 
 **The Melee Library** indexes two documents that would be worth reading — a "Knockback,
 Launch Speed, Hitstun, Hitlag & Shieldstun Calculation" spreadsheet and an "Angles in
 Melee" document — but its frame-data section URL returned 404 when this survey checked it
-(503c7a4, 29 Sep 2026) and the links were not recovered.
+(9f2d92f, 29 Sep 2026) and the links were not recovered.
 Worth one more attempt, though 8a now answers the question they were wanted for.
 
 ### 8h. What the replay records that nothing here reads
@@ -30265,7 +30279,7 @@ damage to whichever bystander's move fitted the number. The ledger's command-gra
   PlGn.dat subactions 307 and 308; 2e, "A grab caught as its grabber is launched").*
 - **Left in the class: two**, both with the victim freezing fresh, so outside the rule — a
   hit landing on a captured fighter, which is another shape.
-  *Read since (23 Oct 2026), for the one left at 7c90789:* a hit on a captured fighter is halved, as on a held one —
+  *Read since (23 Oct 2026), for the one left at 30a51f9:* a hit on a captured fighter is halved, as on a held one —
   `ftColl_800765F0` halves any hit on a fighter who has a holder (`victim_gobj`) by somebody else. 20260730T162421
   f2762: a Luigi in a Kirby's inhale (CaptureKirby) took a Bowser's down aerial, 3 at 0.91 (his stale table)
   halved, 1.36 — unhalved it needs 0.45, under any staling — and move timing, which halved only for ordinary holds,
@@ -30446,7 +30460,7 @@ dying fighters over replays 241-300 and the percent moved on none:
   the census reader's C12 inferred it without a match). And the record moved for both of
   them it can judge, on the freeze's first frame, which the probe did not read: 20250416T202113
   f8493, 2777 → 2819, and f9871, 3025 → 3041 (the rules reader's R9, the verifier's R9). So the
-  first reading here, struck on 9 Oct (e8a40f8), was right: the position tests took points that
+  first reading here, struck on 9 Oct (35efddd), was right: the position tests took points that
   are not the glass's. One of the 27 that follow, 20220630T003326 f10665, is a tip's half too
   (C6 there; listed at `.cache/glass-counter.txt` line 103, its nearest charge −2, the glass's own
   point two frames before);* 27 are out of phase
@@ -30709,7 +30723,7 @@ decomp reader's, C the census reader's, R the rules reader's.
   switch; `glass-verify/summary.txt`, every line): all 25 with both guards on, on a fresh copy of each game, blinded as
   each harness blinds — every answer a player, the one `lastHitBy` named on S on all 25, the record's on the 3 recorded
   and `lastHitBy`'s at L on the 15 the older replays' harness labels: by the phantom rule 6, exact damage 5, the item
-  tip 13 and `signature-contested` 1, f9871's P3. Only these 25 were re-asked. As shipped at ded737e, and with the
+  tip 13 and `signature-contested` 1, f9871's P3. Only these 25 were re-asked. As shipped at f240145, and with the
   guards off, the glass answers the three recorded ones on a 3.16+ replay too, its check standing ahead of the record
   (`src/resolveAttacker.mjs` 14078 against 14141, R11), so the tool's own output overruled the record's P2, P3 and P3
   there ("The path to 100%", (a), and its note).
@@ -30730,7 +30744,7 @@ added, `totalDamage` up 19.00 — the other six credits a teammate's, which no t
 conversion move, 0.91 → 2.74, which takes in a following 0.83 the resolver credits P2 that had sat in the no-player
 entry (a separate defect of the conversion computer's, an attacker's hit booked into a no-player entry that falls inside
 their move, flagged for its own session *(built since, 23 Nov 2026, as nobody-rejoin, and this case read again on
-26 Nov 2026 at a6a12d6: with these guards off the 0.83 now opens P2's own entry; 7a, "An attributed hit after nobody's
+26 Nov 2026 at fe3b754: with these guards off the 0.83 now opens P2's own entry; 7a, "An attributed hit after nobody's
 opens its own entry — built")*); and `scripts/check-damage-totals.mjs` over the three recorded games, 12 of 12
 players within 0.5 either way, 4,950 → 4,953 on both sides (`.cache/debug/b6/check-off.txt`, `check-on.txt`).
 - Made the default (1 Nov 2026), the two switches turned into `SDS_NO_GLASS_SHAPE_FREEZE_OUT=1` and
@@ -30761,7 +30775,7 @@ players within 0.5 either way, 4,950 → 4,953 on both sides (`.cache/debug/b6/c
   under "Not read, or not covered"). Reached at L through `ftColl_8007BE3C` → `ftColl_8007891C`,
   `plStale_UpdateStaleMovesFromFighter` reads the tipper's move and instance as they stand at L and skips move 1
   (`pl/plstale.c` 39-61 and 68-90, read off `.cache/debug/f8818-verify/decomp/`'s copy; `ft_800890D0`, `ft/ft_0881.c`
-  323-328, resets them on a motion change), where `src/staleMoves.mjs` (1231-1247 at ded737e) books the move as it
+  323-328, resets them on a motion change), where `src/staleMoves.mjs` (1231-1247 at f240145) books the move as it
   stood at the freeze's start, or the frame before where the attacker was hurt then (`hitThen`, 1242-1243). Now with
   data (`glass-verify/tipper-moves.txt`): on 4 Fox tips — 20230116T023030 f3237, 20250416T202113 f8493,
   20221226T153509 f4547 and 20230102T002046 f8174 — the Fox's `lastAttackLanded` turned to 1 on L, his move 1 there
@@ -30773,7 +30787,7 @@ players within 0.5 either way, 4,950 → 4,953 on both sides (`.cache/debug/b6/c
   weakened (R3): on 4 of the 17 points the third test took by nobody within 20, the nearest other fighter on L stood
   20.02-20.7 units off — f3237, 20230109T224106 f5467, f5174 and 20220609T163758 f537 — each a tip's half by the reading
   above, so real hits sit in the 20-to-22 band that sweep found empty; and the two rationales the reach's comment gives
-  in `src/magnifyingGlass.mjs` ("a hitbox that connects always gives its victim hitlag", 287 at ded737e, and the
+  in `src/magnifyingGlass.mjs` ("a hitbox that connects always gives its victim hitlag", 287 at f240145, and the
   removed item test's, a projectile with no hitlag cannot be one, 315), fail on exactly this frame (R8), both comments to
   be marked, as section 2's two claims are marked where they stand. The freeze guard, where it is on, refuses them
   before the reach is asked; whether the reach still takes anything real is not re-swept.

@@ -50,7 +50,7 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
   // the web page): the ratios counted every conversion by its opener, with no team filter, so with
   // friendly fire on a player's neutral wins took in the ones on their partner -- 237 of 2,260
   // neutral-win openings over walk 0-59 of the second set, 10.5%, in 138 of 208 player-games, at
-  // ca1ddd8 (the web tool's readers, .cache/debug/web/stats-table/sample.mjs; 234 of 2,261 in 136
+  // c1c8796 (the web tool's readers, .cache/debug/web/stats-table/sample.mjs; 234 of 2,261 in 136
   // with the grab opener as shipped, the audit's re-run, .cache/debug/audit-defs/writing/) -- and
   // could outnumber their openings, which conversionCount counts on opponents only (below). A
   // teammate-opened conversion no longer types the openings around it either

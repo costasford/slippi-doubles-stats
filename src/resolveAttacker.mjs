@@ -686,7 +686,7 @@ const ITEM_HIT_RADIUS = Number(process.env.SDS_ITEM_HIT_RADIUS ?? 23);
 // units are the record's attacker's 412 times in 413 (Falco's 351 / 1, Fox's 61 / 0); outside it,
 // half the time.
 //
-// Measured as SDS_EXPERIMENTS=laser-beam (9 Oct 2026, at 3a23e1e), every answer compared:
+// Measured as SDS_EXPERIMENTS=laser-beam (9 Oct 2026, at 4d6662e), every answer compared:
 //
 //   labelled hits     197403 right, 35 wrong, 87 open   ->  197408, 35, 82   broken, flinchless unchanged
 //   replays 1-600     92229, 21, 60 open                ->  92230, 20, 60
@@ -1812,7 +1812,7 @@ function needleOnBody(frames, frameNumber, needle, victimIndex, victimAt, player
   // (src/knockback.mjs; the residue investigation of 30 Oct 2026, group A, and its verifier). Counted by that
   // investigation in scratch (.cache/debug/opA-walk.mjs and opA-count.mjs, over every Sheik and Zelda game of the
   // second set, every second of the main collection's 1700-2999 and every third of the older replays, against the
-  // answers at 2eafd36): a needle bounced past 15 of the feet, within 15 of the body, its owner's record standing at
+  // answers at 00fbf2e): a needle bounced past 15 of the feet, within 15 of the body, its owner's record standing at
   // 18, one needle's damage -- the owner the truth on 27 of 27 scored and 51 of 51 older, the chain already right on
   // every one. OUTSTANDING.md 2d's "relaxing that alone answers neither" was of 20220506T223053 f261 and
   // 20220629T232706 f398, which other rules answer since. Narrowed by the review of 30 Oct 2026: a standing record is
@@ -1876,7 +1876,7 @@ function needleOnBody(frames, frameNumber, needle, victimIndex, victimAt, player
 // walk below -- and the needle's own hitbox, 1.95 where a laser's is 1.17, is not added. Counted by that investigation
 // in scratch (.cache/debug/opA-walk.mjs and opA-count.mjs, over every Sheik and
 // Zelda game of the second set, every second of the main collection's 1700-2999 and every third of the older replays,
-// against the answers at 2eafd36; that walk read the counter without its advance, and these guards were not in it):
+// against the answers at 00fbf2e; that walk read the counter without its advance, and these guards were not in it):
 // such a needle, one needle's damage, no new needle of hers flying on, its spawn within 10 of the body -- the owner the
 // truth on 155 of 155 scored and 256 of 258 older, the other two throws that had run out of needles (20220704T185156
 // f4966, 20230311T235156 f1681, the latter its owner's record at 7); more than one needle's damage, up to three, 2 of 2
@@ -2119,7 +2119,7 @@ function needleMadeNow(frames, frameNumber, owner, victimIndex, playerIndices, c
 // answers moved to exact damage, the same player each, nothing turning wrong or open; the side alone moved only f62
 // above, by a drifting needle, and refused a needle whose owner the record names on two hits more, each needle in state
 // 4 on both frames (20260716T180654 f4934, 20260815T181513 f2766), no answer changing. This form, against HEAD's copy at
-// 3fdafa2 (.cache/debug/ndb-ab.mjs, every damaged hit of the 130 Sheik and Zelda team games of the second set, 22,264,
+// c2f5429 (.cache/debug/ndb-ab.mjs, every damaged hit of the 130 Sheik and Zelda team games of the second set, 22,264,
 // blinded as the instance harness blinds; ndb-fix-ab-none.txt, ndb-fix-ab-three.txt and ndb-fix-ab-all4.txt): with no
 // switch set none changed; with needle-spent-exact, needle-side and needle-angle on, f7278 wrong to right, by move
 // timing, and two right answers moved to exact damage, the same player each (20261007T181701 f2329, 20261012T172602
@@ -2483,7 +2483,7 @@ function vanishLanded(frames, frameNumber, item, victimIndex, playerIndices, cha
 // unmoved four frames, 81 units from where it then bounced (20260624T192728 f10234; observed, not
 // read in the decomp), which the rule's nearer of the two positions passes over.
 //
-// Measured as SDS_EXPERIMENTS=turnip-signatures (10 Oct 2026, at d8f269a), every answer compared:
+// Measured as SDS_EXPERIMENTS=turnip-signatures (10 Oct 2026, at d42b629), every answer compared:
 //
 //   labelled hits     197408 right, 35 wrong, 82 open   ->  197414, 34, 77   broken, flinchless unchanged
 //   replays 1-600     92230, 20, 60 open                ->  92232, 20, 58
@@ -2622,7 +2622,7 @@ function resolveViaItemOwnerSignature(frames, frameNumber, victimIndex, playerIn
   // laser state 1: growth 0, base 0, not weight-set; scripts/read-reflection-data.mjs), the record names the aerial's
   // Fox, and this rule gave the thrower. Where neither two-hit rule names anybody the owner stands, as
   // resolveViaItemSignature's does. This is not the rule measured and rejected beside 20261008T114756 f11344
-  // (5ba7bb4), that a Fox shot never takes the credit: nothing here says the shot loses; the split's knockback
+  // (a167a97), that a Fox shot never takes the credit: nothing here says the shot loses; the split's knockback
   // comparison decides. On a thrown victim the split answers only by split-thrown's reading (resolveViaTwoSourceSplit),
   // and on a held one never from here: asked without a holder, it turns a held victim away. The two-hit launch, asked
   // first, has no such gate -- of the 4 frames below where the other fighter showed, it answered one, f3312, which
@@ -2735,7 +2735,7 @@ function turnipDamagesOf(was, throwSpeed = null) {
 // fit exactly.
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=turnip-bounce, 16 Oct 2026, .cache/full-tb against the
-// default at 4f8b20d), every answer compared: labelled 197,472 / 22, 31 open -> 197,473 / 22, 30 open, f1755
+// default at 11fec76), every answer compared: labelled 197,472 / 22, 31 open -> 197,473 / 22, 30 open, f1755
 // answered; 3000-5356 352,084 / 70 -> 352,089 / 69, four open hits answered and an error fixed (20220615T215145
 // f9285), each a bouncing turnip's owner; replays 1-600, 600-1700, broken and flinchless unchanged; one right answer
 // moved here, to the same player; nothing anywhere turned wrong or open. SDS_NO_TURNIP_BOUNCE=1 turns it off.
@@ -3378,7 +3378,7 @@ const MOVE_TIMING_LOOKBACK = 4;
 // largest hit of the frame, x183C_applied -- rather than the frame's sum, x1838_percentTemp
 // (both kept by ftColl_80076640).
 //
-// Re-measured 22 Nov 2026 at e1de1e9, 1.15 against 1.01 over every set (.cache/debug/ceil/): right and wrong on
+// Re-measured 22 Nov 2026 at cab69f8, 1.15 against 1.01 over every set (.cache/debug/ceil/): right and wrong on
 // exactly the same hits everywhere, 0 wrong and 0 open at both; only the rule answering 47 hits of the main collection
 // and --records moved. Kept at 1.15 at the owner's word (OUTSTANDING.md 2e, "Two hits on one frame, settled by the
 // launch — shipped", its note "Re-measured, 22 Nov 2026").
@@ -3758,7 +3758,7 @@ function resolveViaCommandGrabHolder(frames, frameNumber, victimIndex, playerInd
 // star beside the victim, both the star's damage exactly, the star frozen, the record naming the
 // Kirby -- one open and one answered wrongly, by the freeze, before it.
 //
-// Measured as SDS_EXPERIMENTS=kirby-star (10 Oct 2026, at 2c23904), every answer compared
+// Measured as SDS_EXPERIMENTS=kirby-star (10 Oct 2026, at aee9754), every answer compared
 // (.cache/full-ks, .cache/answers-ks, .cache/precision-*-ks.txt): labelled 197,429 / 31, 65 open ->
 // 197,431 / 30, 64 open, those two and nothing else; replays 1-600 and the older replays unchanged,
 // every answer the same. SDS_NO_KIRBY_STAR=1 turns it off.
@@ -4768,7 +4768,7 @@ function swingAlreadyHitVictim(frames, frameNumber, victimIndex, otherIdx, chara
   // (isOneHitListMove) — Sheik's neutral aerial isn't one *(a Zelda's, the probe naming the character off the game's
   // settings; a Sheik's makes one list: OUTSTANDING.md 7a, "A swing spent by its own hit list -- built")*. Sheik's
   // back aerial,
-  // 4-7 then 8-19 *(one window, 4-19, since adbb7b6, so read as one hitbox without the list, which holds 19 moves
+  // 4-7 then 8-19 *(one window, 4-19, since 2a5d6ce, so read as one hitbox without the list, which holds 19 moves
   // since 20 Nov 2026: OUTSTANDING.md 7a, "The spent-span table rebuilt -- built")*, already spent on a Falco,
   // stayed a suspect when Marth's forward smash hit him and took the credit. Measured: 5 labelled hits right
   // over the first 200 replays, one of them wrong before, and a wrong answer
@@ -4889,7 +4889,7 @@ const SQUAT_STATES = [0x27, 0x28]; // Squat, SquatWait
 // is what SDS_NO_CROUCH_AT_HIT=1 restores; the replays agree with the decomp on SquatRv, every
 // victim in it launched and froze in full (scripts/probe-crouch-at-hit.mjs).
 //
-// Measured as SDS_EXPERIMENTS=crouch-at-hit (9 Oct 2026, at 901df0f), every answer compared
+// Measured as SDS_EXPERIMENTS=crouch-at-hit (9 Oct 2026, at ff45cef), every answer compared
 // (scripts/diff-answers.mjs):
 //
 //   labelled hits     197399 right, 37 wrong, 89 open   ->  197403, 35, 87   broken, flinchless unchanged
@@ -7125,7 +7125,7 @@ function shotByOwnThrower(frames, frameNumber, flyerIdx, thrower) {
 // doldecomp master 598987c), and the shots on f8872 applied no knockback (her launch decaying 2.756 to 2.706, read by
 // the verification of 30 Oct 2026), so a third party's knockback hit beside them would name itself, by the review's
 // reading. The guard is the review's of 30 Oct 2026 (.cache/debug/rev-F-guards.mjs, REV_G3); the Blasters' reach and
-// allowance, as ba19a64 had them, are asked as before. 20221223T151329 f587: a Fox's back throw, firing on its script's frame 21 as
+// allowance, as 308e01b had them, are asked as before. 20221223T151329 f587: a Fox's back throw, firing on its script's frame 21 as
 // his counter went 20.0 to 21.11 at 10/9, took its flyer, a Sheik, for 1.82 -- no shot of the throw ever listed, each
 // landing on the frame it was fired -- as her body took her teammate for 6.00, freezing 5, lastHitBy turning to the
 // Fox; the Blaster, at the Fox, was 30.15 units off her on the frame before and 31.8 on it, past THROW_LASER_RADIUS.
@@ -7846,7 +7846,7 @@ function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) 
 // the 2 others froze, a real hit, and were somebody else's.
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=cargo-release, 15 Oct 2026, .cache/full-cr against the
-// default at ad359d5), every answer compared: labelled 197,460 / 23, 42 open -> 197,465 / 22, 38 open -- four open
+// default at e08d2d7), every answer compared: labelled 197,460 / 23, 42 open -> 197,465 / 22, 38 open -- four open
 // hits answered and an error fixed (20250418T222615 f6195, which move timing gave the Falco whose aerial hit the
 // carrier); 600-1700 171,060 / 38 -> 171,072 / 37 and 3000-5356 352,073 -> 352,079, seventeen open hits answered
 // and an error fixed there; replays 1-600, broken and flinchless unchanged. Two right answers moved here, each to
@@ -9025,7 +9025,7 @@ function itemHitboxReached(item, after, victim) {
 // For a Fox's or Falco's Blaster shot alone: 8 of 8 behind under 8, none at 8 to 15, 0 of 19
 // beyond, which is where the facing check earns its place; the bound is a choice inside that gap.
 //
-// Measured as SDS_EXPERIMENTS=firing-overlap (10 Oct 2026, at c3a2ca3), every answer compared:
+// Measured as SDS_EXPERIMENTS=firing-overlap (10 Oct 2026, at 63161ee), every answer compared:
 //
 //   labelled hits     197414 right, 34 wrong, 77 open   ->  197415, 33, 77
 //   flinchless        3470, 1, 14 open                  ->  3473, 1, 11      broken unchanged
@@ -9076,7 +9076,7 @@ const PK_THUNDER_FIRED_RADIUS = 40;
 // stale table a step off (10.92 = 12 x 0.91 where the table says 1.00) or two sources on one frame (36.00 =
 // 25 + 11) -- read off the figures, not checked hit by hit. Before this, a charge shot's damage was a
 // range (PROJECTILE_RANGES) and a missile's either figure, whatever its state. Measured over the whole
-// collection (12 Oct 2026, against the default at daef8a0): two hits open became right -- a level-1 charge
+// collection (12 Oct 2026, against the default at 5ee3aa3): two hits open became right -- a level-1 charge
 // shot's 3.00, and a reflected super missile's 18.00 -- and 290 right answers moved to exact damage from
 // item proximity (259), move timing (16), the contested signature (10), the item signature (4) and the
 // two-hit launch (1); on every replay, nothing
@@ -9183,7 +9183,7 @@ function samusBombBounced(frames, frameNumber, item, playerIndices, characterByI
 // home, is not measured and left out.
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=boomerang-exact, 16 Oct 2026, .cache/full-bx against the
-// default at 34b023e), every answer compared: labelled 197,473 / 22, 30 open -> 197,474 / 21, 30 open -- a Young
+// default at 50b4a86), every answer compared: labelled 197,473 / 22, 30 open -> 197,474 / 21, 30 open -- a Young
 // Link's boomerang that exact damage had given to a Pikachu whose Thunder Jolt is 7 too (20260708T171814 f7141),
 // left now to the boomerang's own signature; 600-1700 171,079 / 37 -> 171,082 / 36 and 3000-5356 352,089 ->
 // 352,100, thirteen open hits answered and an error fixed, a boomerang through a held fighter that the pairing
@@ -9726,7 +9726,7 @@ function bombHeldSince(frames, frameNumber, spawnId, hand) {
 // times a factor (pkf-critic-census.txt); the timers make 13,814 falls of 1 and 296 stands, and of the 47 falls above 1,
 // 35 are 1 + 3k, 5 are 3k straight after a stand and 7 end at 1 (pkf-critic-timer.txt); and 136 of 136 bolts gone
 // before their time beside a new pillar of their owner's show it at the bolt's position a frame's velocity on, + 3 in y
-// (pkf-critic-bolt-end.txt). The switch at 8 was measured before it was read: eb894c8's census over 636 credited pillar
+// (pkf-critic-bolt-end.txt). The switch at 8 was measured before it was read: ad57637's census over 636 credited pillar
 // hits gave 3 at ages 1-7 and 2 from 8, its age the frames since the pillar first shows
 // (.cache/debug/wf-ndl-f398-pillar-census.txt). Counting every fall of the timer in place of this clock changed no
 // answer (.cache/debug/pkf-critic-walk-PBuX.txt the same as -PBu.txt). 20220614T214339 f4451, unscored (lastHitBy 6):
@@ -9734,7 +9734,7 @@ function bombHeldSince(frames, frameNumber, spawnId, hand) {
 // on f4455 with 2 left on its timer, no pillar made and nobody hurt, what removed it not read -- his currentComboCount
 // rising 0 to 1, the Sheik's lastAttackLanded standing at 0 until her pummel landed at f4458: the Ness's by hand,
 // corroborated, not proven, for with that push in his queue his dash attack at f4611 (5 x 1.00) and PK Thunder at f5539
-// (8 x 0.98) fit exactly. Counted in scratch before it was built (.cache/debug/pkf-critic-ra.mjs, built from eb894c8 by
+// (8 x 0.98) fit exactly. Counted in scratch before it was built (.cache/debug/pkf-critic-ra.mjs, built from ad57637 by
 // pkf-critic-make-ra.cjs, re-asking every row of .cache/answers-ndvd and answers-older-ndvd in the 89 Ness games, 15,846
 // hits, blinded as each harness blinds), then measured (SDS_EXPERIMENTS=pkfire-pillar-clock,pkfire-bolt-under-one:
 // .cache/full-pkc, full-new-pkc and precision-*-pkc.txt against their ndvd arms, both scored sets and the older replays,
@@ -10085,7 +10085,7 @@ function carried(state) {
 // only; a Falco's had no length here, as above, and was never read.]
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=firefox-travel, 15 Oct 2026, .cache/full-ft against the
-// default at 4df8408), every answer compared: labelled 197,459 / 23, 43 open -> 197,460 / 23, 42 open, f5647
+// default at 099b01e), every answer compared: labelled 197,459 / 23, 43 open -> 197,460 / 23, 42 open, f5647
 // answered; replays 1-600 92,250 -> 92,252, two open hits answered; 3000-5356 352,070 / 72 -> 352,073 / 71, three
 // answered and an error left open (20220620T133843 f2720); 600-1700, broken and flinchless unchanged. 112 right
 // answers moved to exact damage from the trade rule, each to the same player; nothing anywhere turned wrong or
@@ -10462,7 +10462,7 @@ function resolveViaExactDamage(frames, frameNumber, victimIndex, playerIndices, 
       staleMoves.factor(frames, frameNumber, playerIndices, characterByIndex, otherIdx, moveId, { beforeOwnAttack: true, stateFrame, ...ownGroup }),
     ].filter((f) => f !== null);
     // And a climber's window at its made factor, where the other climber pushed between its making and the landing
-    // (climber-made, climberMadeFactors ~~above~~ *below, at windowMadeOn: the merge session's review of a718f39*):
+    // (climber-made, climberMadeFactors ~~above~~ *below, at windowMadeOn: the merge session's review of 2772b4f*):
     // every figure out is asked at it, as at the two above.
     if (!rearm && !travel && !makingTime()) {
       const counter = stateFrame === frameNumber ? windowCounter(at) : counterOneFrameOn(at);
@@ -11997,7 +11997,7 @@ function phantomFloorFits(damage, damages, factors, heldByAnother) {
 // later one in between, and its start read as resolveViaPhantomExactDamage reads one (phantomExactFits).
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=phantom-timer, 20 Oct 2026, .cache/full-pt against the default
-// at 9187f53), every answer compared: flinchless 3,478 / 1, 4 open -> 3,481 / 0, 2 open -- section 2's last flinchless
+// at d21ef71), every answer compared: flinchless 3,478 / 1, 4 open -> 3,481 / 0, 2 open -- section 2's last flinchless
 // error fixed (20260805T214917 f11031, a Fox up smash's half on a shielding Falco, which move timing gave a Falco)
 // and two open hits answered (f3516 above; 20260713T120109 f2321, the Marth forward aerial whose countdown-wide fix
 // was measured and rejected, section 2); labelled, broken and every older range unchanged; 13 right answers moved
@@ -12044,7 +12044,7 @@ function resolveViaPhantomTimer(frames, frameNumber, victimIndex, playerIndices,
 // 1.00, 20260626T183554 f6724). The probe left lasers out; the rule takes them, at projectileDamages' figure.
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=item-tip, 15 Oct 2026, .cache/full-it against the default
-// at 15a231b), every answer compared: flinchless 3,475 / 2, 8 open -> 3,478 / 1, 6 open -- the super missile
+// at 741876b), every answer compared: flinchless 3,475 / 2, 8 open -> 3,478 / 1, 6 open -- the super missile
 // over a Jigglypuff (20250420T135401 f6315) and the Sheik's Vanish (20250416T202436 f8720) answered, and an error
 // fixed, a Falco laser fired 7.7 units from a Sheik who froze without damage and took 1.00 as the freeze ran
 // out, which the contested signature had given another player (20250420T133604 f8297); labelled and broken
@@ -12834,7 +12834,7 @@ function launchFitsBoxes(boxes, victim, victimWas, weight, measured) {
 // return here is, that makes "your move cannot have produced this launch" wrong about one time in
 // 550 rather than one in 11.
 //
-// Measured as SDS_EXPERIMENTS=launch-model-exact (10 Oct 2026, at 326cefd), every answer compared
+// Measured as SDS_EXPERIMENTS=launch-model-exact (10 Oct 2026, at b37d2e5), every answer compared
 // (scripts/diff-answers.mjs; .cache/full-lme, .cache/answers-full-lme, .cache/precision-*-lme.txt):
 //
 //   every scoreable replay       labelled 197,415 / 33, 77 open  ->  197,429 / 31, 65 open
@@ -13095,7 +13095,7 @@ export function damageWindowsMadeFor(frames, frameNumber, idx, characterName, st
 // its start between frames, the script's timer less the rate each update (ftAction_80073240), so the frame may be
 // one off at a float's edge; the read's 25 rows had whole counters ~~(the climbers' aerials and tilts run at rate
 // 1)~~ *(their states the up and down aerials, 68 and 69, the forward and down smashes, 60 and 64, the Ice Shot,
-// 342, and the Squall Hammer, 346 -- no tilts; the rate not read. The merge session's review of a718f39,
+// 342, and the Squall Hammer, 346 -- no tilts; the rate not read. The merge session's review of 2772b4f,
 // wf_da78148e-123, found no fractional crossing over 4,121 window-frames)* *-- over six climber games, main walks
 // 1294, 1295, 2949, 2950, 2966 and 3083, Popo's 2,863 crossings and Nana's 1,258, and one entry at a state change,
 // 2950 f6046, Popo's 343 entered at its window's 23 from 345 (.cache/debug/climber-made-review/made-walk.mjs, its
@@ -13331,7 +13331,7 @@ export function madeFigures(sm, frames, frameNumber, stateFrame, idx, group, cha
   });
 }
 // The other readers of a fighter's hitboxes or windows in a state read them through the same run since (reader-run, 12
-// Nov 2026, the merge session's follow-up to its review of db2bdd7, its #2; SDS_NO_READER_RUN=1 restores each state's
+// Nov 2026, the merge session's follow-up to its review of 14181f2, its #2; SDS_NO_READER_RUN=1 restores each state's
 // own): the two-source split, the transfer frame's striker hits (strikerHits), the caught-and-struck rule,
 // electricCandidate, the release guard's hitboxCouldBeOut, the lingering slot's ownWindowNear, ownHitOnLaunch and
 // releaseAndHit. The last three read a state no entry carries into -- a Ness's (the lingering slot is his alone) and a
@@ -13471,7 +13471,7 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
 // fighter on 169 hits rather than 157, the record's attacker on 168 against 156 -- on every new
 // one; this rule's test (scripts/probe-two-hits.mjs --strict) asks 12 more hits, the launch fitting
 // one candidate on 7, the record's attacker on all 7. Measured as SDS_EXPERIMENTS=two-hit-freeze
-// (9 Oct 2026, at e8a40f8), every answer compared (scripts/diff-answers.mjs):
+// (9 Oct 2026, at 35efddd), every answer compared (scripts/diff-answers.mjs):
 //
 //   labelled hits     197397 right, 39 wrong, 89 open   ->  197399, 37, 89   broken, flinchless unchanged
 //   replays 1-600     92226, 23, 61 open                ->  92228, 22, 60
@@ -13708,7 +13708,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   // (20261020T173607 f2789), neither understood. On the 94 tied frames both checks listed it fires on 33 of the
   // sketch's 34, the scored attacker each time; the 34th, 20260727T125254 f585 (a 170 hitbox against a 45-degree launch
   // below tumble), the floor keeps tied, and exact damage answers it right either way. Over the whole of 20230107T213315,
-  // 20230406T154039 and 20260727T125254, every hit answered, with the switch off, as c14454d's resolver does, and with
+  // 20230406T154039 and 20260727T125254, every hit answered, with the switch off, as 86d278a's resolver does, and with
   // it on only f7823 and f6480 changed.
   //
   // Measured with the other readings of the residue investigation of 28 Oct 2026, all on together (arm rx28 against
@@ -13902,7 +13902,7 @@ const KNOCKBACK_TIE = 0.5;
 // open as before.
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=split-tie-lower, 15 Oct 2026, .cache/full-stx against the
-// default at 6b69763), every answer compared: labelled 197,465 / 22, 38 open -> 197,472 / 22, 31 open, seven open
+// default at a7f60be), every answer compared: labelled 197,465 / 22, 38 open -> 197,472 / 22, 31 open, seven open
 // hits answered; 600-1700 171,072 -> 171,079 and 3000-5356 352,079 / 71 -> 352,084 / 70, eleven open hits answered
 // and an error fixed (20220426T134859 f822); replays 1-600, broken and flinchless unchanged; two right answers moved
 // here, each to the same player, and nothing anywhere turned wrong or open. Allowing every tie within
@@ -15451,7 +15451,7 @@ function resolveViaHiddenPuffTip(frames, frameNumber, victimIndex, playerIndices
 // inferred, not measured (decomp.json's D12, verdict.txt's R9); the stale table books nothing there ("broken, no sign
 // of a hit"), and agrees. *(Since 11 Nov 2026 the stale table's gate passes f8818 to the phantom branch as a grounded
 // half, the Falco its tipper; his live move is 1, so it still books nothing: groundedHalf in src/staleMoves.mjs,
-// OUTSTANDING.md 7a, "The grounded phantom half pushed -- built"; the merge session's review of e58934f.)*
+// OUTSTANDING.md 7a, "The grounded phantom half pushed -- built"; the merge session's review of e05292c.)*
 // In scratch, not by the harness (1 Nov 2026, .cache/debug/f8818-build): re-asked in order, blinded as each harness
 // blinds, over every answer row of 20221212T160831 and of the other 36 games of the census's 33 loosened-shape frames
 // and of the B frames .cache/debug/f8818-census/relax.txt names (check-run.sh, with .cache/debug/rch-check3.mjs,

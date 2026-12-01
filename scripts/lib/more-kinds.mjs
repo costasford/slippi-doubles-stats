@@ -14,9 +14,9 @@
 //                      instance that did not change was written again by the one thing carrying it live.
 //   labelled-silent    a hit with a valid lastHitBy, not its victim, whose record names nobody; scored against lastHitBy,
 //   flinchless-silent  which names the record's player on every hit where both name one (bothNamed, and
-//                      instanceDisagreesWithLastHitBy beside it, 0 at ca1ddd8 on every set).
+//                      instanceDisagreesWithLastHitBy beside it, 0 at c1c8796 on every set).
 //   self               lastHitBy naming the victim; scored against the record where it names someone (never anybody but
-//                      the victim at ca1ddd8, selfDisagrees 0 on every set), and lastHitBy where it names nobody.
+//                      the victim at c1c8796, selfDisagrees 0 on every set), and lastHitBy where it names nobody.
 //   labelled-past      past a grafted record's first difference (--records): the record there is another game's and is
 //   flinchless-past    grafted as 0, and lastHitBy, the original's own field, is the truth, where it is valid.
 //   self-past

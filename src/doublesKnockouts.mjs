@@ -194,10 +194,10 @@ export function computeKnockouts(frames, frameKeys, settings) {
 // read it). It read calcDamageTaken until 7 Nov 2026, so a fighter launched
 // offscreen and ticking under the glass on the way out had the glass's tick
 // taken for the kill's last hit: re-running scripts/probe-kill-details.mjs at
-// 00b04ea over its 80 games found two such KOs that b79bfb0 had named a move
+// 233366e over its 80 games found two such KOs that b0f5660 had named a move
 // for, 20230419T233517 f5441 (the glass at f5281, the Jigglypuff's 12.00 at
 // f5278) and 20250413T183431 f2245 (the glass at f2200, the 11.16 at f2195).
-// b79bfb0's resolver credited the glass tick to the killer and so named the
+// b0f5660's resolver credited the glass tick to the killer and so named the
 // killer's lastAttackLanded, right only because it still showed the real hit;
 // the glass rule since names nobody for the tick, and the move was withheld
 // (OUTSTANDING.md 7). SDS_NO_KILL_HIT_OWN_DAMAGE=1 reads calcDamageTaken again.
@@ -442,13 +442,13 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 // *(no output kept; measured since over every such doubles game, 1,399 -- the main collection's 410 with the record,
 // .cache/debug/born-reflect/aba2-out.txt, and the second set's 81 and the main collection's older 908,
 // .cache/debug/review-cc/mine/aba2-2026-10-out.txt and aba2-older-out.txt: one sequence, a Peach's turnip retaken,
-// landing on nobody after; the merge session's review of 15b2a74, 10 Nov 2026, its #2, and the clanked charge's review,
+// landing on nobody after; the merge session's review of 417f238, 10 Nov 2026, its #2, and the clanked charge's review,
 // 10 Nov 2026)*.
 // Censused before it was built, over every doubles game with a record (.cache/debug/born-reflect/census.mjs into full/,
 // rows.jsonl; its test looser than bornListing's -- the first listing's owner alone, Kirby taken to 160, a 2,000-frame
 // walk -- and every one of its 42 hits meets bornListing's own conditions, by the review's probe,
 // .cache/debug/review-br/f6-probe.mjs *(as built, 40 of the 42: the pillar's two, walk 1752 f5166 and f5231, are left
-// out by ITEM_KIND_MADE_BY_ITEM; the merge session's review of 15b2a74, 10 Nov 2026, its #1)*): 42 punish entries, the
+// out by ITEM_KIND_MADE_BY_ITEM; the merge session's review of 417f238, 10 Nov 2026, its #1)*): 42 punish entries, the
 // same 42 combos and no KO had such a shot land -- 18 in a
 // reflector whose move names one, 16 a Fox's or Falco's Reflector (21) and 2 a Mario's cape (19), named so by the
 // reflector's state at the first listing: 16 wrong to right (15 Reflector, 1 cape, the second set's walk 239 f104) and
@@ -458,7 +458,7 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 // the shielder's; of the 474's 123 wrong entries whose record carrier was first in 182, 99 lie outside this census,
 // five traced as shots handed to the shield after they were made, which handOff reads at 182, move 1, and passes, the
 // rest inferred; all 123 wrong today, 123 of the 380, .cache/debug/review-cc/mine/stand123.txt; OUTSTANDING.md 7a, "A
-// shot reflected at birth named by its reflector -- built", its note on the 24; the merge session's review of 15b2a74,
+// shot reflected at birth named by its reflector -- built", its note on the 24; the merge session's review of 417f238,
 // its #3)* -- 22 of them shots reflected at birth and 2 landings of one PK Fire pillar, walk
 // 1752 f5166 and f5231, made by a bolt the powershield sent back 3 frames before. Of the landing launch's 38 wrong
 // entries where no candidate fits (OUTSTANDING.md 7a, "The landing launch", "What it does not reach"), the 15 the
@@ -604,7 +604,7 @@ function reflectorReadOf(frames, k, victimIndex, killerIndex, playerIndices, cha
   // landing and his slots and fields name fewer than two moves -- a turned melee landing whose freeze is fresh among
   // them -- so the entries build the table as far as their last such reading too, and an unturned entry whose slots
   // name two moves and whose launch fits one returns without it; the merge session's review of the landing launch,
-  // its #2, marked here at the merge session's check of 35abe78, 10 Nov 2026)*, so in doubles this saves little there;
+  // its #2, marked here at the merge session's check of cdd7a0a, 10 Nov 2026)*, so in doubles this saves little there;
   // and the hand-off walk runs once per
   // entry (OUTSTANDING.md 7a, "A punish's move entries against the record, built", its cost).
   const handedAt = new Map();
@@ -694,7 +694,7 @@ const CATCH_HOLD_STATES = new Set([212, 213, 214, 215, 216, 217]);
 // booking), a thrown item (40 of the 41; 1 by a single turn, main 4261 f7977), a Donkey Kong's cargo (16) and a catch
 // hold (5); and for a powershield by the field's turn to the maker's move (113 of the 123), the table's booking (8) or
 // the field as it stood (2). That is 356 of the 358 class-(a) rows among the 380 wrong entries classified 10-11 Nov
-// 2026 (the census run 10 Nov on f19d3d7, .cache/debug/residue380/; OUTSTANDING.md 7a, "The 380, classified"); the
+// 2026 (the census run 10 Nov on 4672a4c, .cache/debug/residue380/; OUTSTANDING.md 7a, "The 380, classified"); the
 // other 2, Nana's catch as Popo's throw lets go (walks 157 f7069 and 1325 f7805), read 56, Popo's down throw, by his
 // field's turn, the throw, and are left so. Each was read first by a reader and
 // then by a skeptic told to break it, on frames the reader had not used (workflow no-move-labels-read, 19 Nov 2026;
@@ -1597,7 +1597,7 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
 // Read off the four one-offs the geometry reader could not settle (walks 1947 f795, 160 f4886, 2966 f5945, the second
 // set's 154 f5660: OUTSTANDING.md 7a, "Put to the geometry reader"), each settled by its launch to float precision.
 // Censused before it was built, over every doubles game with a record (.cache/debug/launch-census/census.mjs, on
-// b7626b9 with the candidates' helper, into full/): of 801,029 punish entries, 408 have the shape -- 320 right today,
+// 1425a45 with the candidates' helper, into full/): of 801,029 punish entries, 408 have the shape -- 320 right today,
 // 42 wrong, 46 unscored. On 146 the launch cannot speak and on 202 no candidate fits, where it stands aside; on 60 one
 // fits: 56 the same move as today, right either way, and 4 wrong to right -- walks 1947 f795 (21 to 10), 160 f4886 (3
 // to 51), 2966 f5945 (53 to 10) and 4793 f10318 (19 to 13) -- none right to wrong; never more than one. The combos the

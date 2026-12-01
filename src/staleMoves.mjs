@@ -369,7 +369,7 @@ const ARROW_FLYING_STATE = 1;
 //   through Item_80268E5C without ITEM_HIT_PRESERVE, clearing its hitboxes. In it the turnip has no Coll and falls at
 //   its fall speed (it_80272860) until it is picked up, its lifetimer runs out or it passes a blast zone. Over the 199
 //   native-record Peach games at walks 1743-2939 and in the second set (the tail's three, walks 5356-5358, read since
-//   by the merge's review of 44b29f4: one turnip, .cache/debug/pick-review/figures/tail-items.txt, and no credited
+//   by the merge's review of 0efc696: one turnip, .cache/debug/pick-review/figures/tail-items.txt, and no credited
 //   landing, landings-tail-turnip.txt), 486 hits the record credits to a turnip: four of them in state 1 on both
 //   listings, each a 1.00 with no freeze on a victim off stage, inferred to be the glass's ticks (the instance standing
 //   from the turnip's earlier hit), which hitDamage takes off before the pick; none of the other 482 had a state-1
@@ -428,11 +428,11 @@ const ARROW_FLYING_STATE = 1;
 //   second set's walk 168 f6652, where a Sheik's forward smash puts a hurtbox inside the arrow, whose swept end lies
 //   10.9 short of her on her back side, 3.3 high -- a body model is not the hurtboxes (the clearance in
 //   .cache/debug/pick-rank/agents/rank/reach168.txt; the 10.9, first written "ahead of her feet", measured by the
-//   merge's review of 44b29f4, .cache/debug/pick-review/figures-skeptic/arrow168.txt).
+//   merge's review of 0efc696, .cache/debug/pick-review/figures-skeptic/arrow168.txt).
 // Where they are asked: by the pick and by the broken path's sign of a hit, projectileOf(null), alike -- a dead item
 // that was a broken hit's only sign leaves it "broken, no sign of a hit", nothing pushed or booked (the skeptic's
 // question, decided) *-- unless it is a grounded phantom's half, which the gate reads off the frame before's lastHitBy
-// since 11 Nov 2026 (groundedHalf, in landHits; the merge session's review of e58934f)*. The first three are not asked
+// since 11 Nov 2026 (groundedHalf, in landHits; the merge session's review of e05292c)*. The first three are not asked
 // where the attacker is unfrozen in a pull (`inPull`, PULLING_MOVES
 // on this frame or the one before, whatever pull-pick's switch): a pull makes no hitbox, so a dead item passed over
 // there would leave the melee branch to book the pull's 21; the workflow's sentinel, main walk 4512 f10010, is a turnip
@@ -499,7 +499,7 @@ const arrowFloor = () => process.env.SDS_NO_ARROW_FLOOR !== "1";
 // 3334 f9070 and 4160 f7421, down smashes (state 64, move 12) traded with a back and a forward aerial, the needles in
 // state 2 11.5 and 9.8 off; walk 601 f9395, a neutral aerial (state 65, move 13) traded with a back aerial, in state 2
 // 24.6 off -- each still listed on the hit's frame. With the guard each books the record's move.
-// Measured by the harness (arm sn1, main at a4d533d with the guard, against arm brl3, 7bab060, over every scored set:
+// Measured by the harness (arm sn1, main at 499d9bb with the guard, against arm brl3, 299b6ff, over every scored set:
 // .cache/debug/needle-pick/run-arms.sh, diff-answers.txt, changed-tagged.txt): 708 answers changed over the five
 // answer sets, 390 hits (the older replays' 318 each scored against the regenerated record and against lastHitBy),
 // every one the same player, only its method moving -- 699 right to right, 696 of them to exact damage (from move
@@ -993,7 +993,7 @@ const BORN_MAKER = { [54]: "Fox", [55]: "Falco", [79]: "Sheik" };
 // callback's dump, ftSk_SpecialN_80111FBC, puts its needles in state 1, which makes no hitbox, description 1 off the
 // disc) *(that such a needle cannot be reflected is inferred, from a reflection being an item hitbox meeting the
 // reflector's bubble, ftColl_80077464, not read further; the four needles reflected at birth in the skeptic's census,
-// refute-census.jsonl, were all in state 0 -- the merge session's review of a70f65b, R5)*. procCollPos runs at priority
+// refute-census.jsonl, were all in state 0 -- the merge session's review of 1c30fc7, R5)*. procCollPos runs at priority
 // 9, before the frame's hits, so a Sheik hurt on her shot frame shows a damage state on it: the frame before is read
 // too, one short of a shoot step, ~~as blasterFiresOn reads a Blaster~~ *(not as a Blaster's: its shot is made in
 // procAnim, at priority 1, ahead of the Coll, where the needle is made after it, so the frame before is read only where
@@ -1001,21 +1001,21 @@ const BORN_MAKER = { [54]: "Fox", [55]: "Falco", [79]: "Sheik" };
 // same counter. Her End's own Coll (procMap, priority 6) clears the needle state and her count and enters Landing or
 // Fall where she lands or falls off, and ChangeMotionState nulls accessory4_cb, so that exit makes no needle: of 26
 // Sheiks the frame before alone admitted over 40 native Sheik games, 23 were such landings, unhurt, with no needle
-// (.cache/debug/i1-2599-review/fallback-probe.txt). The merge session's review of a70f65b, C1)*. A Fox's or Falco's
+// (.cache/debug/i1-2599-review/fallback-probe.txt). The merge session's review of 1c30fc7, C1)*. A Fox's or Falco's
 // laser: blasterFiresOn on the frame or one short on the frame before, ~~a throw (53-56) kept~~ *(a back, up or down
 // throw, 54-56, kept, its shot frames not read here -- the resolver's throwFiresNow reads them, and an import of it
 // here would close a cycle, the resolver importing this file; a thrower kept only leaves a tie. A forward throw, 53,
 // fires no shot: src/data/throw-release.json's shotFrames has none for its subaction, 247, and the resolver's own
-// comment names only the back, up and down throws. The merge session's review of a70f65b, C2)*. A fighter with a shot
+// comment names only the back, up and down throws. The merge session's review of 1c30fc7, C2)*. A fighter with a shot
 // of the kind of her own first listed on the frame made no other (one a frame). Her stored count is not read (the
 // resolver's needlesStored): a Sheik at a shoot step with none stored is kept, which leaves a tie. Where one is left,
 // she is the maker; none or two, as before. Asked by the census over every native-record and older doubles game with
 // two of a kind (1,416; ~~the reading's code reader and a skeptic, .cache/debug/i1-2599/maker-census.jsonl and
 // refute-census.jsonl~~ *(the skeptic's census alone, refute-census.jsonl, the table's own loop, covered the 1,416; the
 // code reader's, maker-census.jsonl, re-reading firingRow off the posts, covered the 426 native-record games and agreed
-// there -- the merge session's review of a70f65b, R1)*): two makers on one item only, main walk 2599 f324, a Sheik's
+// there -- the merge session's review of 1c30fc7, R1)*): two makers on one item only, main walk 2599 f324, a Sheik's
 // End at its first shoot step and the other Sheik's Start, the Falco's powershield taking the needle. Measured
-// (.cache/debug/i1-2599/build/, on bfea79d, the table traced over 1,415 of the 1,416, main walk 3124 having no frames):
+// (.cache/debug/i1-2599/build/, on 253b3d2, the table traced over 1,415 of the 1,416, main walk 3124 having no frames):
 // the table moved in walk 2599 alone, the Falco's queue from f325 and no booking; six answers right to right, the same
 // player, move timing to exact damage; the probe 89 to 95 of 95 there, I1's six rows mended; the entries and KOs the
 // same.
@@ -1071,7 +1071,7 @@ const stalePhantom = stalePushes;
 // skeptic (.cache/debug/tipper-nana/agents/). The half itself writes no bit (ftColl_8007BE3C), so on the landing frame
 // it is the tip's, unless a catch, a release or a barrel wrote it since (isLastAttackerSubFighter, its writers); and a
 // whole hit landing on a victim already frozen, which the branch takes for a half, names its own climber there. Read at
-// the freeze's first frame as first built (683857b), measured against the landing frame by the merge's review of it
+// the freeze's first frame as first built (be93f50), measured against the landing frame by the merge's review of it
 // (.cache/debug/tipper-nana/at/: SDS_TIPPER_BIT_AT_START=1, since deleted): over the 115 Ice Climbers games the landing
 // read moved one game's queue, main walk 1292, whose f3661 is such a whole hit -- Nana's jab, the start read pushing it
 // under Popo's instance, which the queue dropped as a repeat of his own jab, the landing read under hers, the record's
@@ -1086,7 +1086,7 @@ const SECOND_HIT_RADIUS = 40;
 // melee-shot-figure (11 Nov 2026, the (c) five's 4775 f196, 2729 f5832 and 2843 f5157; OUTSTANDING.md 7a, "The melee
 // shot asked by the far victim's damage -- built"; SDS_NO_MELEE_SHOT_FIGURE=1 turns it off): stale-melee-shot, below,
 // asks the projectile pick for a victim past SECOND_HIT_RADIUS of the shooter frozen by his melee hit on another, a
-// bound that came in bare with 640aa9a (11 Oct 2026, the second-hit pushes) and is described since only as "their
+// bound that came in bare with 67b2fee (11 Oct 2026, the second-hit pushes) and is described since only as "their
 // swing's reach" (shield-shot's comment), read off nothing. Inside it, the victim's own damage now speaks: where it is
 // no figure the shooter's hitboxes out on the frame could deal at his move's factor -- the disc windows at his counter,
 // and at the frame before's state one frame on, and a Ness's live slots as src/lingeringHitbox.mjs runs them -- his
@@ -1321,7 +1321,7 @@ const SAMUS_MISSILE_EXPLODED_STATES = new Set([2, 3]);
 // f6787, 20220327T015120 f3168, 20221206T153531 f6064, 20230111T133338 f7549, 20230111T140341 f2008 and the second
 // set's 20261022T193546 f4972 *-- f3168, f7549 and f4972 back on exact damage since, 13 Nov 2026, each a climber's
 // window made before the other climber's push and read at its made factor: climber-made, ~~above~~ below (the merge
-// session's review of a718f39)*); three older broken hits, which nothing scores, answered by the same player; nothing
+// session's review of 2772b4f)*); three older broken hits, which nothing scores, answered by the same player; nothing
 // anywhere turned wrong or open. With resolveViaHiddenPuff, nine open hits more, which neither answers alone. The three
 // guards the review of 29 Oct 2026 put on the hit reading (above) were made after that measurement; with them, the
 // defaults (.cache/full-rxd against .cache/full-rx28, every answer compared) moved five right answers more onto exact
@@ -1494,7 +1494,7 @@ const staleFlameLife = () => process.env.SDS_NO_STALE_FLAME_LIFE !== "1";
 // The table's misreadings the punish entries met (read 9 Nov 2026, OUTSTANDING.md 7a, "The KO reading's residue in the
 // entries, read", T1-T6; built 10 Nov 2026, 7a, "The stale table's misreadings the entries met, built: T1-T6"), each at
 // its site below, each the default with its SDS_NO_* switch. Measured as experiments, arm t2 (the six on) against t0 (the
-// defaults at 2afc95c) over every scored set: nothing turned wrong or open anywhere; 1,474 answers moved between rules,
+// defaults at 252062c) over every scored set: nothing turned wrong or open anywhere; 1,474 answers moved between rules,
 // the same player each, ~~all but three onto exact damage~~ *1,468 onto exact damage and six off it, three hits each
 // counted in the sidecars and the older replays (corrected at the merge's review, 10 Nov 2026: 1,474 counts answers)*
 // (those three read in 7a: a fixed push exposing a table error it
@@ -1510,8 +1510,8 @@ const joltSpawnIdentity = () => process.env.SDS_NO_JOLT_SPAWN_IDENTITY !== "1";
 const pummelEndRelease = () => process.env.SDS_NO_PUMMEL_END_RELEASE !== "1";
 // The residue's one-offs (read and built 10 Nov 2026, OUTSTANDING.md 7a, "The residue's one-offs read: six readings
 // of the table built"), each at its site below, each the default with its SDS_NO_* switch. Measured as
-// experiments, arm t4 (the six on) against arm t3 (41d1f3d's defaults with the three Vanish experiments on, which
-// 8c8c107 made the defaults) over every scored set: nothing turned wrong or open
+// experiments, arm t4 (the six on) against arm t3 (7c0cd2c's defaults with the three Vanish experiments on, which
+// 14b1e0a made the defaults) over every scored set: nothing turned wrong or open
 // anywhere; 32 answers moved between rules, the same player each, every one onto exact damage -- 15 over the sidecars of
 // 668,310, 2 over the main set of 208,513, none over the second set of 53,157, 14 over the older replays of 652,708 and 1
 // off their gate of 19,639 (scripts/diff-answers.mjs) -- throw-not-let-go 26 of them alone, nana-own-freeze 4,
@@ -1529,7 +1529,7 @@ const nanaHolderFreeze = () => process.env.SDS_NO_NANA_HOLDER_SHARED !== "1";
 const holderSharedThrow = () => process.env.SDS_NO_HOLDER_SHARED_THROW !== "1";
 const throwNotLetGo = () => process.env.SDS_NO_THROW_NOT_LET_GO !== "1";
 const capturedCutRelease = () => process.env.SDS_NO_CAPTURED_CUT !== "1";
-// captured-cut's holder test (the merge's review of 4b55e77, its finding 1; part of captured-cut since 10 Nov 2026,
+// captured-cut's holder test (the merge's review of 1dbb2b3, its finding 1; part of captured-cut since 10 Nov 2026,
 // under its switch): captured-cut only where the fighter her lastHitBy names held somebody on the frame before -- in a
 // catch or hold (212-217), a throw (219-222), a Donkey Kong's cargo throw (361-368), or with the game's holding bit, the
 // decomp's holder flag x221B_b5 (the post-frame's third flag byte, 0x04, as resolveAttacker's holdingSomebody reads it),
@@ -1537,7 +1537,7 @@ const capturedCutRelease = () => process.env.SDS_NO_CAPTURED_CUT !== "1";
 // (doldecomp/melee master 2f8eab8) *(and there only where the held fighter was not hit herself, her kb_applied zero: at
 // 4526 the branch never ran, her holder unhurt; at 2144 it ran, but she was hit too, so it called ftCo_800DE854, the
 // transfer, instead -- her holder's slot-1 2 on her, booked under his attack id; inferred from the figures, the check of
-// b7626b9)* *(superseded in part, the merge session's review of the landing launch, 10 Nov 2026, its #5: it runs too
+// 1425a45)* *(superseded in part, the merge session's review of the landing launch, 10 Nov 2026, its #5: it runs too
 // through ftCo_800DD168 (ftCo_Throw.c) for any holder, hit or not -- ftCo_ReleaseItemAndVictim, DamageIce, a Disable or
 // Screw Attack hit, DamageSong, Bury, a Barrel, a capture -- which neither holder at 2144 or 4526 entered; and
 // ftCo_800DE854 runs only where inlineB1 holds for her, her frame's damage (x1838) under ftCommonData x3C0's 6 or her
@@ -1565,7 +1565,7 @@ const heldSomebody = (post) =>
     inRange(post.actionStateId, CARGO_THROWING) ||
     (post.stateFlags != null && (flagByte(post.stateFlags, 3) & 0x04) !== 0));
 // thrown-body-no-push (thrownBodyNoPush; SDS_NO_THROWN_BODY_NO_PUSH=1 turns it off; the merge session's call on the
-// merge review of 4b55e77, its finding 5, 10 Nov 2026): a thrown fighter's own hitbox -- a thrown body, DamageFly's
+// merge review of 1dbb2b3, its finding 5, 10 Nov 2026): a thrown fighter's own hitbox -- a thrown body, DamageFly's
 // hitbox 0 of 6, or a back throw's swing, ThrownB's 8 (subaction 263, six throwers; resolveAttacker's swungFromHold) --
 // landing whole on a fighter is booked as the table books it and pushes nothing. ftColl_80076ED8 freezes the fighter
 // whose hitbox landed and calls ftColl_8007891C(fp0->gobj, ...), fp0 that thrown fighter, so the push and the field's
@@ -1583,7 +1583,7 @@ const heldSomebody = (post) =>
 // 6 or 8, halved where held or thrown on the frame before (resolveViaThrownBody's held); a flyer -- not the victim, not
 // the thrower's -- in DamageFly (87-91), Thrown (239-242) or cargo-thrown (271-274) on the frame, whose own
 // lastAttackLanded turned to 1 on it, or, standing at 1 already, who froze afresh unhurt (a write of 1 over 1 shows no
-// turn: ftColl_800763C0 -- see the note below, the merge session's review of 8092e0c, its #7. Measured over 192 of the
+// turn: ftColl_800763C0 -- see the note below, the merge session's review of 457f26e, its #7. Measured over 192 of the
 // census's 194 such landings, .cache/debug/review-tb/r8-flight.mjs: 161
 // follow an earlier landing of the same flight, and 31 are a flight's first, the field at 1 since a landing 33 to
 // 1,545 frames before, walk 12 f3757 one); holding nobody on the frame before (never a holder hit while he holds:
@@ -1594,7 +1594,7 @@ const heldSomebody = (post) =>
 // own on the frame -- neither slot's field nor count moving, neither frozen afresh unhurt outside a holder's shared
 // freeze with the fighter it holds or throws (sharedFreezeIn, in landHits) -- so a landing of his own beside the body
 // keeps its push.
-// *(Only for the landings the test can see, the merge session's review of 8092e0c, 10 Nov 2026, its #1. While the body
+// *(Only for the landings the test can see, the merge session's review of 457f26e, 10 Nov 2026, its #1. While the body
 // flies, the release has made the flyer his last victim (x2094: ftCo_Thrown.c 204, through ftColl_80076444), and
 // ftColl_800764DC clears it only once the flyer has been out of hitstun for x4CC of its steps (ftCo_Damage.c 852) — the
 // body's hitbox is usually gone by then, cleared below x1C8's speed in ftCo_DamageFly_Phys; read off doldecomp/melee
@@ -1608,7 +1608,7 @@ const heldSomebody = (post) =>
 // Peach plucking, 21; 1973's frames backed by psm-all), so what could still hide is an item spawned under his live
 // move, a half, or a release. A narrowing would start by matching the figure to the flyer's kind on k-1 — 6 for a
 // DamageFly body, 8 for a ThrownB swing — netted over every game before it is believed.)* *(Corrected at the merge
-// session's review of 8092e0c, 10 Nov 2026, its #7: ftColl_800763C0 (ft/ft_0763.c, 2f8eab8) writes the field and count
+// session's review of 457f26e, 10 Nov 2026, its #7: ftColl_800763C0 (ft/ft_0763.c, 2f8eab8) writes the field and count
 // only where the flyer's last victim (x2094) is empty or this victim — empty, the field 1 and the count 1; this victim,
 // the field 1 and the count 0 — and writes nothing where it names any other fighter. So a flyer already at 1 shows no
 // turn either way, and for most of the freeze-sign landings because nothing is written: 151 of the 161 that follow an
@@ -1646,7 +1646,7 @@ const heldSomebody = (post) =>
 // release repeated -- 107 let go from the throw, 12 on the frame the thrower was hit, his field turning to 54 there --
 // and 5 were cut short before they let go, the thrower knocked loose with his field standing, where the game never
 // pushes the 54 at all: walks 837, 2138, 3075, 4465 and 4963 (review-tb/q54b.mjs). *(Split, with each one's basis, at
-// the merge session's review of 8092e0c, 10 Nov 2026, its #6: the thrower's field standing in all five, measured
+// the merge session's review of 457f26e, 10 Nov 2026, its #6: the thrower's field standing in all five, measured
 // (q54b.mjs) — the field alone, which on its own says nothing. Four throwers were knocked loose unhurt into state 78
 // (walks 837, 2138, 3075, 4465); at walk 4963 the Mario was hit out of the throw into state 80 by the Falcon's knee
 // (5.00 to 23.00). The game pushes no 54 in any of them, read off the decomp (ftCo_8008EC90, 2f8eab8): the thrown
@@ -1661,7 +1661,7 @@ const heldSomebody = (post) =>
 // reading fires on 2,750 frames, four more -- walks 1301 f2949, 2956 f2669, 2964 f3622, 3066 f6059 -- and two more
 // players' queues move, in 1301 and 2956 (tr2/; 2964's lies inside a span its thrower had already, 3066's is a repeat)
 // *(not inside: 2964's P2 moves again at f3622 alone, its first span closed at f1980; the pass adds 51 differing
-// player-frames, 1301 P2 27, 2956 P2 23, 2964 P2 one; the merge session's review of 8092e0c, its #2)*.
+// player-frames, 1301 P2 27, 2956 P2 23, 2964 P2 one; the merge session's review of 457f26e, its #2)*.
 // Re-scored, the 130 games off and on (rescore.sh into rs/), and the four on the final build (rescore2.sh into rs2/):
 // nothing turned wrong or open; nine hits moved from move timing onto exact damage, the same player each. The table
 // against the game's damage (the uncapped psm-all.mjs off and on): 110,011 to 110,014 of 110,450 native-record hits,
@@ -1671,16 +1671,16 @@ const thrownBodyNoPush = () => process.env.SDS_NO_THROWN_BODY_NO_PUSH !== "1";
 // The body's 6 and the swing's 8, unstaled (attack id 1): resolveAttacker's THROWN_BODY_DAMAGE and swungFromHold's.
 const THROWN_BODY_FIGURES = [6, 8];
 // Copies of resolveAttacker's THROWN_COLLISION_RADIUS, THROWN_HITBOX_SPEED, THROWN_COLLISION_LOOKBACK and
-// THROWN_SPEED_LOOKBACK, kept in step by hand. Their provenance, each (read off 7d7b8a2 and c9e4654, which made them,
+// THROWN_SPEED_LOOKBACK, kept in step by hand. Their provenance, each (read off a562672 and 7137b4f, which made them,
 // at the merge session's question, 10 Nov 2026):
-// - the reach, 30 units: *chosen*, not read or measured as a bound -- 7d7b8a2 took a flyer "in reach" at 30 and
+// - the reach, 30 units: *chosen*, not read or measured as a bound -- a562672 took a flyer "in reach" at 30 and
 //   measured the rule built on it, not the value; here it never binds: all 3,645 of the census's victims at the figure
 //   were within it (census.mjs, out/);
 // - the speed, 2.3 a frame: *read off the disc*, ftCommonData x1C8, under which the damage flight clears the thrown
-//   hitbox (|x8c_kb_vel| < x1C8 calls ftColl_8007AFF8, ftCo_Damage.c; c9e4654);
-// - the lookback, 30 frames: *chosen*, 7d7b8a2's "thrown within the last 30 frames", which the speed's walk (c9e4654)
+//   hitbox (|x8c_kb_vel| < x1C8 calls ftColl_8007AFF8, ftCo_Damage.c; 7137b4f);
+// - the lookback, 30 frames: *chosen*, a562672's "thrown within the last 30 frames", which the speed's walk (7137b4f)
 //   carries past while the flyer is at 2.3 or more;
-// - the speed walk's cap, 240 frames: *chosen*, a bound c9e4654 set and did not derive. The one flight OUTSTANDING.md
+// - the speed walk's cap, 240 frames: *chosen*, a bound 7137b4f set and did not derive. The one flight OUTSTANDING.md
 //   2d reads ("What is left in the throw class", a thrown body past the 30-frame edge, 20250420T221846 f4203), a
 //   launch of 4.13 a frame, stayed over 2.3 for about 36 frames at 0.051 a frame; at that decay only a launch of about
 //   14.5 a frame would stay over 2.3 for 240 (inferred from the arithmetic, not measured).
@@ -1782,7 +1782,7 @@ const VANISH_HITBOX_FRAMES = 13;
 // Measured as three experiments (vanish-hitbox-13 here, vanish-reach-13 and vanish-tip-13 in resolveAttacker), arm t3
 // (all three on) against arm t2 over every scored set -- t2 ~~the six as first built~~ *the six as built (T2's window,
 // T3 without the turnip clause; not arm t1's first forms)*, before the review's T1 guard and
-// T3 hit-frame age; t3 41d1f3d's defaults, both included, with the three on, so the answer net covers those two
+// T3 hit-frame age; t3 7c0cd2c's defaults, both included, with the three on, so the answer net covers those two
 // corrections as well -- not one answer moved: 668,310 over the sidecars, 208,513 over the main set, 53,157 over the
 // second set, 652,708 over the older replays and 19,639 off their gate (scripts/diff-answers.mjs). The table's factor
 // gave the game's damage on the same 110,011 of 110,450 native-record hits, miss for miss
@@ -2020,7 +2020,7 @@ const itemHalfBeam = () => process.env.SDS_NO_ITEM_HALF_BEAM !== "1";
 const itemHalfFoxLaser = () => process.env.SDS_NO_ITEM_HALF_FOX_LASER !== "1";
 // Held, thrown or command-grabbed (the sleep states 297-299 aside): a fighter in one of these the frame before is no
 // free victim of a 0 box's launch (zeroLandings' second signal). *(Wider than that gloss (the merge session's review of
-// 43d6901, R5): its 266-304 takes BarrelWait, Bury, BuryWait and BuryJump (293-296) and DamageBind (300) too, and its
+// 32540ff, R5): its 266-304 takes BarrelWait, Bury, BuryWait and BuryJump (293-296) and DamageBind (300) too, and its
 // 223-232 CaptureCut and CaptureJump (229-230), already let go. Measured: none of the census's 57 victims was in any of
 // them on the frame before (.cache/debug/batch-fgsv/V1/census-rows.txt); a 0 box's launch of such a victim with no call
 // showing goes unpushed, none seen.)*
@@ -2250,7 +2250,7 @@ const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 // rows.json): each listed X's Anim, its animation ended (!ftAnim_IsFramesRemaining), enters a move-1 state -- Wait
 // through ft_8008A2BC and ft_8008A348, Fall through ftCo_Fall_Enter, ftCommon_8007D92C (Fall in the air, Wait on the
 // ground), or a landing-lag FallSpecial through ftCo_80096900 *(or a Peach's Float, 341, through ftPe_8011BB6C, below:
-// the merge session's review of fe0523f)* -- in procAnim (link 1), and Fighter_ChangeMotionState
+// the merge session's review of 091d0ed)* -- in procAnim (link 1), and Fighter_ChangeMotionState
 // replaces the input callback with that state's, so its interrupt in procInput (link 3) can enter Y on the same frame
 // (ftCo_Wait_IASA's ftCo_SpecialS_CheckInput, ftCo_800D6824 for a neutral special, ftCo_800D68C0 for a down special,
 // the attack checks; ftCo_Fall_IASA_Inner's ftCo_SpecialAir_CheckInput, the aerials); ft_800890D0, called from
@@ -2265,7 +2265,7 @@ const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 //   348 (SpecialAirNCancel, SpecialAirNEnd: into Fall, or FallSpecial by her x10); Zelda 345 (SpecialSEnd,
 //   ftZd_SpecialSEnd_Anim into Wait) and 358 (SpecialAirLw2, into Fall);
 // - Fox and Falco 343 (SpecialNEnd, ~~ftFox_SpecialN_RemoveBlaster then Wait~~ ftFox_SpecialN_RemoveBlasterNULL, a
-//   static inline in ftfoxspecialn.c, then ft_8008A2BC into Wait: the merge session's review of fe0523f), 346
+//   static inline in ftfoxspecialn.c, then ft_8008A2BC into Wait: the merge session's review of 091d0ed), 346
 //   (SpecialAirNEnd, Fall or FallSpecial by x18), 363 and 368 (SpecialLwEnd, SpecialAirLwEnd: ftCommon_8007DB24 then
 //   ftCommon_8007D92C);
 // - Captain Falcon and Ganondorf 350 (SpecialS, into Wait), 356 (SpecialHiThrow, ftCa_SpecialHiThrow0_Anim into Fall),
@@ -2273,8 +2273,8 @@ const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 //   Ganondorf's 358 and 360 cited alike but not listed, their lengths not his (the length check, below);
 // - Luigi 346 (SpecialSEnd, into Wait) and 352 (SpecialAirSEnd, into Fall; ~~slippi-js gives it windows of 1,000,000~~
 //   this project's framedata gives it the 1,000,000 of MEASURED_NO_LOOP, MEASURED_STATES' window 0-0, slippi-js's own
-//   entry 29 frames and no windows -- the review of fe0523f -- so it is read at its animation's length); Samus 346
-//   (SpecialN, into Wait) and 351 (SpecialAirS, into Fall), and since the review of fe0523f her 345 (SpecialNCancel,
+//   entry 29 frames and no windows -- the review of 091d0ed -- so it is read at its animation's length); Samus 346
+//   (SpecialN, into Wait) and 351 (SpecialAirS, into Fall), and since the review of 091d0ed her 345 (SpecialNCancel,
 //   ftSs_SpecialNCancel_Anim into Wait), 348 (SpecialAirN, ftSs_SpecialAirN_Anim into Fall where her x24 is 0, else
 //   FallSpecial -- and it reads 0 off PlSs.dat, ftDataSamus's ext_attr +0x24, so always Fall: the follow-up's review,
 //   .cache/debug/cross-fu/verify/decomp-samus/samus-attrs.mjs, verify/skeptic-decomp-samus-0/x24.mjs), 349 and 350
@@ -2285,7 +2285,7 @@ const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 //   ftPc_Init_MotionStateTable, re-entered through ftData_SpecialS, ftData_SpecialAirS, ftData_SpecialLw and
 //   ftData_SpecialAirLw, whose Pichu entries are Pikachu's); Ness 360 (SpecialHiEnd, into Wait);
 // - Mr. Game & Watch 355-363 (the ground Judges, ftGw_SpecialS_Anim into Wait) and 364-372 (the air Judges,
-//   ftGw_SpecialAirS_Anim into Fall), all move 19, and since the review of fe0523f his 377 and 380 (SpecialLwShoot,
+//   ftGw_SpecialAirS_Anim into Fall), all move 19, and since the review of 091d0ed his 377 and 380 (SpecialLwShoot,
 //   SpecialAirLwShoot: ftGw_SpecialLwShoot_Anim into Wait, ftGw_SpecialAirLwShoot_Anim into Fall), move 21, Oil Panic
 //   re-entered through 375 by Wait and 378 by Fall, never 377 or 380 again: ReleaseOil empties the bucket as the shoot
 //   begins, and no absorb can fill it there, x2218_b6 cleared by every state change and set only in or on the way into
@@ -2298,20 +2298,20 @@ const restartAnimOwn = () => process.env.SDS_NO_RESTART_ANIM_OWN !== "1";
 //   and 385 (SpecialLwEnd0, into Wait);
 // - Peach 344-348 (FloatAttackAirN to Lw: Fall, or Float, 341, move 1, through ftPe_8011BB6C, whose interrupt enters
 //   the aerial) and 366 and 368 (SpecialNHit, SpecialAirNHit: doHitAnim into Wait and Fall), and since the review of
-//   fe0523f her forward smash, 349-351 (AttackS4Club, Pan, Racket: ftPe_AttackS4_Anim into Wait, another of the three
+//   091d0ed her forward smash, 349-351 (AttackS4Club, Pan, Racket: ftPe_AttackS4_Anim into Wait, another of the three
 //   entered by Wait's attack check through decideFighter and ftPe_AttackS4_Enter, whose random pick leaves out the one
 //   just run), move 10, its length read off the disc (CROSS_LENGTHS, below);
 // - and every character's forward tilts, 51-55 (ftCo_AttackS3_Anim), and forward smashes, 58-62 (ftCo_AttackS4_Anim),
 //   into Wait -- the forward smashes but a Peach's, a Ness's and a Mr. Game & Watch's, whom decideFighter
-//   (ftCo_AttackS4.c) sends to their own states (the review of fe0523f).
+//   (ftCo_AttackS4.c) sends to their own states (the review of 091d0ed).
 // The list is the cross-state read's observed kinds, the siblings its reader named, those the merge session's review
-// of fe0523f named (wf_5ff3c458-150; the follow-up's citing, wf_e0a4a3a4-b63, .cache/debug/cross-fu/cite-rows.json),
+// of 091d0ed named (wf_5ff3c458-150; the follow-up's citing, wf_e0a4a3a4-b63, .cache/debug/cross-fu/cite-rows.json),
 // and a Pichu's three the follow-up's own review named (wf_c4c8e808-bc7), each cited row by row -- not a sweep of every
 // state whose Anim ends in Wait or Fall: a Samus's 351 was listed while her 349, 350 and 352, alike in code, were not
 // until that review. X's length is its windows' totalFrames, or slippi-js's animation length where it has none or a
 // window's end is ~~the 1,000,000 slippi-js writes for "to the end" -- the length renewsOnRestart reads --~~ 100,000 or
 // more (getMoveAnimationLength), the 1,000,000 being this project's framedata's where it knows no loop (NO_KNOWN_LOOP,
-// MEASURED_NO_LOOP), and renewsOnRestart reading windows[0].totalFrames with no such cutoff (the review of fe0523f) --
+// MEASURED_NO_LOOP), and renewsOnRestart reading windows[0].totalFrames with no such cutoff (the review of 091d0ed) --
 // or, for a Peach's forward smash, whose windows read 1,000,000 and which has no animation length, its figatree's
 // frames less one (CROSS_LENGTHS: the 48 frames of its one figatree, PlyPeach5K_Share_ACTION_AttackS4_figatree in
 // PlPeAJ.dat, which 349, 350 and 351 all play, as the common 60 does, read through scripts/lib/geometry.mjs; the
@@ -2364,7 +2364,7 @@ const CROSS_ANIM_ENDS = {
   "Donkey Kong": [383, 385],
   Peach: [344, 345, 346, 347, 348, 366, 368],
 };
-// The states the merge session's review of fe0523f named, and a Pichu's 346, 362 and 366 the follow-up's review named
+// The states the merge session's review of 091d0ed named, and a Pichu's 346, 362 and 366 the follow-up's review named
 // beside her 351 (all cited above), under a switch of their own, cross-anim-more (SDS_NO_CROSS_ANIM_MORE=1 turns them
 // off), as the restart lists are. Their lengths: a Samus's, a Pikachu's and a Pichu's their animation's, a Mr. Game &
 // Watch's his windows' 49, a Peach's 47 (CROSS_LENGTHS), each its figatree's frames less one (figlen.txt). Their runs
@@ -2425,7 +2425,7 @@ const crossAnimEnd = () => process.env.SDS_NO_CROSS_ANIM_END !== "1";
 // 350, 362 or 357 from another state of the move, standing. The read's third member of the family, a Donkey Kong's
 // 383 into 384, is renewed by cross-anim-end, 383 in CROSS_ANIM_ENDS, its pair run from ftDk_SpecialLwStart_Anim at
 // its end. Not built (the build's review, none met *but the rapid jab, which the census met, marked so at the list's
-// end: the merge session's review of f22e40e*): a Jigglypuff's 351 into 358, through a hidden 350 and
+// end: the merge session's review of 92627d8*): a Jigglypuff's 351 into 358, through a hidden 350 and
 // ftPr_SpecialNRelease_Coll's airborne entry into 358, which the game renews, never in the census; a Yoshi's 358 into
 // 362 or 363, which 358's own Coll (no x21EC) or a hidden 357 and SpecialAirSLoop_0_Coll could make, the record
 // standing on 358 into 363 twice; Kirby's copied Rollout, the same pair in his own states; and *(met, and open)* the
@@ -2713,7 +2713,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         if (earlier && earlier.moveId !== 1) owner = earlier;
       }
       // The page names a shot reflected at birth by its reflector (doublesKnockouts' reflectorMoveOf, through
-      // bornListing -- the owner's 8 Nov 2026 choice, applied to entries in 15b2a74), and where that reading names
+      // bornListing -- the owner's 8 Nov 2026 choice, applied to entries in 417f238), and where that reading names
       // nothing, a powershield's move 1, it reads the bookings: they keep the reflector's own move as the table read it
       // before (bookAs), the queue taking the maker's. The game's queue and what the page shows are deliberately apart
       // here (the merge session's coupling check; main walk 4676 f5447, a Sheik's needle a Falco powershielded at
@@ -2909,7 +2909,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
 
   // Whether any fighter, Popo's or Nana's slot, took damage of a hit on this frame (hitDamage above 0), which every
   // push landHits makes needs (its fast path) *(but a 0 box's landing, which hurts nobody: read ahead of the fast path
-  // since 13 Nov 2026, zeroLandings below -- the merge session's review of 43d6901, R2)*.
+  // since 13 Nov 2026, zeroLandings below -- the merge session's review of 32540ff, R2)*.
   function hurtOn(game, frame, prev) {
     for (const p of game.playerIndices) {
       for (const group of GROUPS) {
@@ -2955,8 +2955,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
   // which pushes nothing (its half is 0; read in code, not seen) *(alone: beside another tip of half 1 or more on the
   // same victim and frame, the 0 tip can win the tip log's credit by its larger knockback (ftColl_8007AB80 to
   // ftColl_8007A06C), and as that tip's freeze runs out ftColl_8007BE3C to ftColl_8007891C pushes the 0 box's owner --
-  // read in code, not seen, not caught: the merge session's review of 43d6901, R6)*. Measured (.cache/debug/v1-zero/,
-  // on fb25416): 89 tables moved over both collections, 7 bookings wrong to right (the sibling's), and the 13 other
+  // read in code, not seen, not caught: the merge session's review of 32540ff, R6)*. Measured (.cache/debug/v1-zero/,
+  // on 05be832): 89 tables moved over both collections, 7 bookings wrong to right (the sibling's), and the 13 other
   // four-player Kirby games re-scored, ~~the trace blind to a completed down throw~~ *the trace blind to a down throw
   // with nobody hurt between its 0 and the hit that reads the factor -- a Kirby's, a Peach's or a Samus's; the 92 Peach
   // and Samus games with such a 0 re-scored since (R1; no answer, entry or KO moving)*; every moved answer right to
@@ -2972,10 +2972,10 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       const an = frame.players[a]?.post;
       const aw = prev.players[a]?.post;
       if (!an || !aw || frame.followers?.[a]?.post || prev.followers?.[a]?.post) continue;
-      // The early exit (the merge session's review of 43d6901, C2: zeroLandings was 17-18% of the walk): the state read
+      // The early exit (the merge session's review of 32540ff, C2: zeroLandings was 17-18% of the walk): the state read
       // below is the frame's or the frame before's, by its row's name, so where neither holds a 0 box the test cannot
       // pass -- passed over before anything else is read. Each sim off the player's slot, as advanceSims keeps it.
-      // Measured (.cache/debug/v1-speed/): every queue and booking on every frame the same as 64e0adf's over 17 games,
+      // Measured (.cache/debug/v1-speed/): every queue and booking on every frame the same as 02a99bc's over 17 games,
       // 180,195 frames; V1's own cost over twelve games 203 ms to 126 of CPU, on a quiet machine (OUTSTANDING.md 7a, "A
       // 0-damage hitbox's landing pushes — built", its early exit).
       const sim = slotsFor(game, a)[0].sim;
@@ -3319,7 +3319,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // players or followers slot in the paired throw on the frame before (throwPairHolds), a players slot -- ~~a
           // Nana's left to nanaThrew, below~~ *a Nana's not read: nanaThrew needs lastHitBy's attacker and is computed
           // before the broken-hit gate, so it never runs on a 6, and a Nana's release reading 6 ends at that gate
-          // unbooked (the merge session's review of fb25416, R4)* (the reading's skeptic: three Nana releases read 6,
+          // unbooked (the merge session's review of 05be832, R4)* (the reading's skeptic: three Nana releases read 6,
           // her call standing on each; no push lost on them -- at second-set 275 f5430 her up throw's own hitbox had
           // queued the pair at f5420); his sim's move on the frame before above 1 and his call showing it (callShows:
           // his field turned to it, or standing at it with his count changed -- the write made only beside a push); he
@@ -3328,11 +3328,11 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // Falco's down throw, whose lasers pushed the same pair first, 154 of the 161 with damage~~ *154 of the 161
           // with damage: 150 Fox's or Falco's down throws, whose lasers land first, a Sheik's back and down throw, a
           // Captain Falcon's back throw and a Nana's up throw, the pair already queued by an earlier landing of the
-          // throw, its own hitbox or a laser (the merge session's review of fb25416, R5)* -- is left as it was, the
+          // throw, its own hitbox or a laser (the merge session's review of 05be832, R5)* -- is left as it was, the
           // game refusing that pair. It reads no grounded test, and catches a release on which another fighter's grab
           // connects too *(5 of the 11 tables it moved, the victim ending airborne: R1)* (main walk 2768 f6193, the
           // known-bad-truth frame), the 6 the catch's (ftColl_80078754), the release having run first. Measured
-          // (.cache/debug/g2-releasesix/, on f4427f0): 11 tables one push heavier over both collections, each booking
+          // (.cache/debug/g2-releasesix/, on 6973fd4): 11 tables one push heavier over both collections, each booking
           // the release; every moved answer right to right, the same player (2 by the native record, 5 in the second
           // set, 6 by the older games' sidecars and the same 6 by lastHitBy); the probe 441 to 446 of 446, G2's five
           // rows mended; the entries and KOs the same. Two older bookings grade wrong against a record naming the
@@ -3689,7 +3689,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // where an airborne victim's lastHitBy stands at the tipper and the phantom branch below reads it, a
               // grounded one's reads nobody and this gate dropped the push. Read here as the airborne half reads: the
               // tipper is the frame before's lastHitBy, where the victim's freeze runs out with no fresh one and the
-              // frame's names no player *(narrower than the code, the merge session's review of e58934f: the test is
+              // frame's names no player *(narrower than the code, the merge session's review of e05292c: the test is
               // the victim frozen on the frame before and not frozen afresh -- the half's own count, x189C, runs apart
               // from the freeze, x195c (fighter.c 2844-2849 and 2982-2983 at 2f8eab8), and of the 748 frames 41 land
               // mid-freeze, the frame before's hitlag 2-5, all at the tipper's instance, walk 1814 f1664 a shield hit
@@ -3698,7 +3698,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // takes him, and Nana by the victim's x221F_b5, which ftCommon_800804FC leaves alone. Only frames this
               // gate drops are read so: the 52 of the shape that resolveBroken reaches stay as they were, so nothing
               // pushes twice. OUTSTANDING.md 7a, "The stale table's own residue, classified -- read, not built", G1
-              // (169 of the probe's 423 misses at 6498afa; on its 78 pushes the tip names the tipper, the half lands
+              // (169 of the probe's 423 misses at a40dab2; on its 78 pushes the tip names the tipper, the half lands
               // its freeze on, lastHitBy 6 on its frame, the victim grounded, 78 of 78), and its sizing (748 frames
               // this gate dropped in 689 of the 5,620 games with a record; on the 496 where the tipper's
               // lastAttackLanded turns, it turns to the move this pushes on every one). Measured as built
@@ -3706,7 +3706,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // four-player games, 694 wrong to right by the record and none right to wrong; the probe over the
               // native-record games it moves, 168 misses mended and none made; arms gh0 and gh1 over every set, every
               // answer right either way *(every scored answer: of the 9 off the gate, 7 broken thrown hits have no
-              // lastHitBy truth, the same player each side and right by the sidecar record; the review of e58934f)*,
+              // lastHitBy truth, the same player each side and right by the sidecar record; the review of e05292c)*,
               // those that moved moving to exact damage, the same player each (266 main, 64 second set, 768 sidecars,
               // 759 by lastHitBy and 9 off the gate the older replays -- the sidecars and the older replays the same
               // games under two truths); the entries and the KOs as they were. Graded apart by a measurement hook since
@@ -3753,7 +3753,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // the shot run ahead of that branch, so a guard-frozen tipper's half landing beside an item of his within the
           // pick's reach books the item and pushes its pair, as it already does for an unfrozen tipper; none of the 23
           // bookings this moved has the half's shape (the I4 build's review, wf_e5287292-040).~~ *(Corrected 13 Nov
-          // 2026, the merge session's review of f861ffc, wf_6083d942-8d1:) a guard-frozen tipper's half pushes his live
+          // 2026, the merge session's review of e64d0a7, wf_6083d942-8d1:) a guard-frozen tipper's half pushes his live
           // x2068, the guard state's 1, which is nothing, only where his own hitbox tipped: ftColl_8007BE3C pushes by
           // x1894's classifier, a fighter's tip through ftColl_8007891C, his live x2068, an item's through
           // ftColl_80078998, the item's own xD88/xD8C whatever its owner's state (ft/ftcoll.c at 2f8eab8). Not caught:
@@ -3832,7 +3832,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // fighter's id 1, so nothing (ftColl_80076ED8 -> ftColl_8007891C(fp0->gobj, ...), doldecomp/melee master
           // 2f8eab8): the booking this gives, Popo's 54 and 56, is right for the entries, but the push is not the game's,
           // nor was the pummel's before it. At 2956 it reverses the queue's order of 52 and 54 and moves no factor
-          // (the merge's review of 4b55e77, its finding 5; OUTSTANDING.md 7a, "A thrown fighter's own hitbox pushes
+          // (the merge's review of 1dbb2b3, its finding 5; OUTSTANDING.md 7a, "A thrown fighter's own hitbox pushes
           // nothing").* *(Neither is pushed since, 10 Nov 2026: thrown-body-no-push, below, reads Nana's shared freeze on
           // both frames as no landing of the thrower's own and keeps the landing off the queue, the booking as it was --
           // at 2956 the 54 goes in at the release, f2684, as the game puts it, after her pummel's 52 at f2683.)*
@@ -4032,10 +4032,10 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // the same branch 2e reads at 79b13a3, "Transfer frames", "The branch, read in full"). So the damage is that
           // release, not an item of his and not a phantom's half: the pick and the shot are not asked, and the phantom
           // branch below is passed over for the captured fighter's release, which reads his state on the frame before and
-          // T6's move 1. *(Qualified at the merge's review of 4b55e77: the release is the whole damage where her countdown
+          // T6's move 1. *(Qualified at the merge's review of 1dbb2b3: the release is the whole damage where her countdown
           // is an ordinary hit's freeze, which sets no x189C -- the measured cases, the 22 pummel releases and both Sheiks
           // (inferred: 5 probed in .cache/debug/oneoffs-review/decomp/pummel-coincide.txt; all 22 a slot-1-only release
-          // damage on the frame their freeze ran out, .cache/debug/review-c/ccr/all.txt; the check of b7626b9).
+          // damage on the frame their freeze ran out, .cache/debug/review-c/ccr/all.txt; the check of 1425a45).
           // Where it is a tip's, ftCo_800DCFD4's ftCo_8008E908 -> ftCo_8008DCE0 -> Fighter_ChangeMotionState zeroes her
           // kb_applied (fighter.c 1045) before her own resolve reads it, whichever procs run first, so a half due on the
           // frame lands beside the release -- for a holder-tipper his same move and instance, deduped, or nothing once his
@@ -4043,12 +4043,12 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // branch's, read and not built. Read off doldecomp/melee master 2f8eab8 by that review's skeptic, not measured;
           // no frame of it among the 292 below.)* The test reads the fighter her lastHitBy names -- the release writes her holder there -- in his
           // players slot, read before resolveBroken may name one, ~~with no test that he held her,~~ *(he must have held
-          // somebody on the frame before since, heldSomebody above, the merge's review of 4b55e77)* and not a Nana holder;
+          // somebody on the frame before since, heldSomebody above, the merge's review of 1dbb2b3)* and not a Nana holder;
           // over every Ice Climbers game and one main game in ten, each of the 191 frames where it holds had that fighter
           // her captor on the frame before, 9 of them a command grab or a carry (the one-offs' review,
           // .cache/debug/review-c/code/cut-scan.txt). Over every CAPTURED range, as ftCo_800DCFD4 sits in the generic
           // victim_gobj branch, not a Catch-only one *(not CAPTURED's 229-230 or 293-300, which have no holder:
-          // heldSomebody above; the check of b7626b9)*. 20221218T135349 (walk 446) f54: a Jigglypuff's forward aerial took
+          // heldSomebody above; the check of 1425a45)*. 20221218T135349 (walk 446) f54: a Jigglypuff's forward aerial took
           // Popo as he held a Falcon in CatchWait (move 1); she went 1.45 to 7.45, his grab's slot-1 6 (getHoldTransfer,
           // off the disc, unstaled at move id 1), her freeze counting down from Nana's puff the frame before, the record
           // naming his CatchWait's instance, his field turning to 1; the pick took a puff of Nana's beside her. Tried first
@@ -4064,7 +4064,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // earlier freeze as her holder is hurt (her holder in CatchAttack as it began on 125, CatchWait on 91, Catch or
           // CatchPull on 60, another state on 16) *(two of the 292, walks 2144 f2895 and 4526 f1850, are a Sheik's direct
           // Jab1, the fighter her lastHitBy names, his state counted among the 16; at 4526 her holder was not hurt;
-          // heldSomebody above, the merge's review of 4b55e77)*; their pushes grade the same against the record either way (275 the
+          // heldSomebody above, the merge's review of 1dbb2b3)*; their pushes grade the same against the record either way (275 the
           // record's move, 2 unscored, and 15 the record's instance on none of the holder's posts, no move to grade
           // against, the two Sheiks among them; check.txt); their 595 victim readings name the same move and instance
           // either way and 593 put the same push into the queue, the bookings differing on four more move-1 pushes the
@@ -4073,7 +4073,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // T6 had left unread (20221223T142815 f8014, 20260713T141413 f1309), the pummel's 52 to nothing, as their
           // fields' turn to 1 says. ~~Those two games
           // re-scored moved no answer (ccr/h/)~~ *(that re-scoring ran the main checkout's scripts through the .cache
-          // junction, so measured nothing; the merge session's arm t5m on merged main, 4a40b04, gave every answer as t4
+          // junction, so measured nothing; the merge session's arm t5m on merged main, b24d774, gave every answer as t4
           // did, 0 of 1,602,327 over the five answer sets: 7a)*, and the entries and KOs over all 5,620 games stood at 400 and 400 wrong,
           // every KO the same, the two Sheiks' entries alone moving, 52 to 1, unscored (ccr/entries/). Kept as the game's
           // reading, on T6's footing.
@@ -4133,7 +4133,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // reboundNow), no holder's shared freeze (holderShared), no throw's release (throwRelease), no Nana of his.
           // Pushed under the second's own record (its release, drop or spawn, as the item branch reads it), booked to
           // the same victim, its item's landings and a Samus bomb's credits kept as the first's are. Measured
-          // (.cache/debug/s3-second/, on a51af5b, every game it fires in re-scored): 12 fires in 11 games, 7 tables
+          // (.cache/debug/s3-second/, on a710f78, every game it fires in re-scored): 12 fires in 11 games, 7 tables
           // moved by 8 pushes -- 2278 taking two, f7468 and f10410, where this said each by one (the review's R1) --
           // and 11 of the 12 bookings graded right before and after, the twelfth unscored (1323 f741, a Nana's slot;
           // this said "every booking right", the review's R2); every moved answer right to right, the same player (9 by
@@ -4141,7 +4141,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // 433, S3's four rows mended; the entries and KOs the same. Two fires (2278 f7468, 3161 f2499) need the stand
           // from an empty last victim, each moving a later answer. The review's C1-C3 netted since
           // (.cache/debug/s3-followup/): the table traced with own-second-landing off and on over every four-player
-          // game of both collections (5,357 of the main collection's 5,362 read, and the second set's 297), on 3f0347e
+          // game of both collections (5,357 of the main collection's 5,362 read, and the second set's 297), on 52ff94f
           // with them: the same 12 fires, each with the same call, and the same 11 games' tables moved as in S3's own
           // net -- none of the 12 refused, so no table, booking or answer moves (run-trace.log).
           // A Thunder Jolt's first article meeting the stage on this frame: its second article's pair, its owner's
@@ -4429,13 +4429,13 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // and the captured-release branch books these two, T6 pushing nothing, as the field's turn to 1 says. It
               // passes over 141 of this census's 419 frames -- 28 of the 192 turns, both turns to 1 and 111 of the 225
               // that stood *(139 and 26 since its holder test, heldSomebody above: walks 2144 f2895 and 4526 f1850 back to
-              // the phantom branch; the check of b7626b9)* -- and all 22 pummel releases behind the port count below; the release branch reads the
+              // the phantom branch; the check of 1425a45)* -- and all 22 pummel releases behind the port count below; the release branch reads the
               // holder at the frame before too. The figures stand as measured on 2 Nov (the check of the one-offs'
               // fixes, .cache/debug/review-d/v/overlap.mjs).* *(The release and not a half where her countdown is an
               // ordinary hit's freeze, as on all 22 (inferred: 5 probed in .cache/debug/oneoffs-review/decomp/
               // pummel-coincide.txt; all 22 a slot-1-only release damage on the frame their freeze ran out,
               // .cache/debug/review-c/ccr/all.txt); where a tip's, a half due on the frame lands beside it --
-              // captured-cut's qualification, above; the merge's review of 4b55e77.)*
+              // captured-cut's qualification, above; the merge's review of 1dbb2b3.)*
               // The procs of one priority run in the order of the object list (HSD_GObj_RunProcs, sysdolphin/baselib/gobj.c;
               // HSD_GObjProc_QueueProc, gobjproc.c, at 598987c, read 2 Nov 2026); ~~which fighter comes first in it is
               // not read, and the port does not say~~ *(read since, 14 Nov 2026: the slots in port order, a slot's Popo
@@ -4589,7 +4589,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // 2407 f1309) here, where the reader cannot read ahead of the booking -- its turn to move 1 refused, the
               // victim's damage reading as a phantom's half, and its phantom tip refused, the tipper having held her -- so
               // with SDS_NO_PUMMEL_END_RELEASE=1 alone their punish and combo entries read 52 where they read 1. Still no
-              // answer, factor or scored entry (the merge's review of 4b55e77, .cache/debug/oneoffs-review/docs/
+              // answer, factor or scored entry (the merge's review of 1dbb2b3, .cache/debug/oneoffs-review/docs/
               // t6-sheiks.txt).*
               const holdNow = frame.players[attacker]?.post;
               const holdWas = prev.players[attacker]?.post;
@@ -4711,7 +4711,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // whose thrown body or back throw's swing lands without freezing him or~~, on a repeat,~~ turning his field
           // *(repeat or not: ftColl_80076ED8 freezes the thrown fighter whose hitbox landed and pushes and writes under
           // his own attack id, 1, so nothing; only the damage log, the record and lastHitBy, goes to the thrower;
-          // doldecomp/melee master 2f8eab8, the merge's review of 4b55e77)*: first
+          // doldecomp/melee master 2f8eab8, the merge's review of 1dbb2b3)*: first
           // built without that, eight of its twenty changed pushes over the 115 Ice Climbers games went from the record's
           // move to Nana's, every one such a landing of a throw of Popo's, none its own hitbox (20221206T153531 f7931,
           // the body his forward throw let go on its release frame, 28, its field turning 14 to 1, on a bystander for 6;
@@ -4723,14 +4723,14 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // either way, eight away from it and seven onto it (check-ic.txt); the narrowing gave up two of the seven, both
           // Nana's hit as Popo stood in a throw -- walk 2941 f7042, his forward throw (the record names her down throw, 56),
           // and walk 3083 f3421, his down throw (the record names her ~~forward smash~~ down smash, 12, state 64; corrected
-          // at the check of b7626b9) -- which the table again books as
+          // at the check of 1425a45) -- which the table again books as
           // his throw, 53 and 56. The throw test cannot tell them from the eight (f7032 and f7042 show the same two throws,
           // the record naming Popo's on one and Nana's on the other): eight kept right against two left wrong (the merge's
-          // review of 4b55e77).* *(Graded against the record's move, which at a thrown fighter's own hitbox is not the
+          // review of 1dbb2b3).* *(Graded against the record's move, which at a thrown fighter's own hitbox is not the
           // game's push: what is kept right there is the booking; since 10 Nov 2026 thrown-body-no-push keeps the
           // booking and drops the push on six of the eight -- walks 446 f1921, 1294 f2267, 2956 f2691, 2961 f8920, 2966
           // f5322, 3075 f2319 -- and does not reach 158 f7931 or 2941 f7032, the flyer below DamageFly; the merge's
-          // review of 8092e0c, its #5, OUTSTANDING.md 7a.)*
+          // review of 457f26e, its #5, OUTSTANDING.md 7a.)*
           const popoNoLanding =
             popoLandedNothing() &&
             !!nana &&
@@ -5147,7 +5147,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         // inside it -- the rule rests on no landing on anybody hurt, not on a clank: 18 of the 29 tables it moved
         // refuse an airborne attacker, who cannot clank with a fighter (ftColl_80078C70 asks both grounded), beside Shy
         // Guys, a shield, fighters just off their Rebirth platform (respawn invincibility, inferred), needles, a Vanish
-        // and PK Thunder; the merge session's review of f4427f0, R1.)* The second-hit rule's plain path took any fresh,
+        // and PK Thunder; the merge session's review of 6973fd4, R1.)* The second-hit rule's plain path took any fresh,
         // unhurt freeze beside a fighter hurt and credited to another as his landing: the stale table's residue's F1,
         // five probe rows too fresh or too stale -- main walk 1827 f706, a Fox's Shine clanking with his opponent's
         // Shine, which landed on the Sheik for 5.00, and main walk 1913 f7643, a Jigglypuff's dash attack clanking with
@@ -5159,19 +5159,19 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
         // its counter wrapped; not where a run can carry another state's hitboxes, hasEntryCarriedHitboxes -- the
         // skeptic's correction), his figure the smallest out at the smaller of the table's factor before the frame and
         // ~~before his instance's own first push~~ *at his instance's latest record before the frame, unless a reset
-        // falls between (the merge session's review of f4427f0, R5)*; and at least one fighter, either slot, hurt and
+        // falls between (the merge session's review of 6973fd4, R5)*; and at least one fighter, either slot, hurt and
         // frozen afresh within SECOND_HIT_RADIUS with lastHitBy not him, every one of them taking no more than his
         // figure, halved for one held or thrown, plus NO_ROOM. Read where he is neither hurt nor knocked loose and his
         // move is above 1, and not for a Donkey Kong in his Giant Punch (372, 377), whose hitbox ftDk_SpecialN_Anim
         // rewrites as it runs to (s32)(12 x f) + 2 a swing (ftdonkeyspecialn.c at 2f8eab8), so that with no swing and a
-        // factor under 1 it deals trunc(12f) x f, under the 12f this would read (the merge session's review of f4427f0,
+        // factor under 1 it deals trunc(12f) x f, under the 12f this would read (the merge session's review of 6973fd4,
         // C1; none was seen). Not read: a victim in DamageIce (x714), in a Yoshi's egg (x182c) or a Kirby's Stone
         // (x221C_b4), each of which cuts the damage a landing adds, so each could refuse a true push; none was seen.
         // *(Nor, the review's R4: his real victim standing past SECOND_HIT_RADIUS, 40, a bound with no provenance here,
         // or his real victim's freeze reading as a countdown, which the room's victim test drops -- either could refuse
         // a true push; in all 31 refusals every hurt fighter stood within 40 and froze afresh,
         // .cache/debug/f1-noroom-review/refusals.mjs and excluded.mjs.)* Measured (.cache/debug/f1-noroom/, on
-        // 91c6ece): 29 tables one push lighter over both collections, no booking; every moved answer right to right,
+        // a6868c7): 29 tables one push lighter over both collections, no booking; every moved answer right to right,
         // the same player (9 by the native record, 19 by the older games' sidecars, 18 by lastHitBy ~~and one off the
         // gate~~ *-- and one off the gate answered to answered, paired to exact damage, which lastHitBy cannot score
         // and its sidecar scores right; the review's R6*); the probe 653 to 658 of 658, F1's five rows mended; the
@@ -5322,7 +5322,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           // knockback, which cancels a half, not the half itself (.cache/debug/s1-lookahead/rows.jsonl). The skip
           // stands because her aerial never pushed by the factors and her lastAttackLanded did not turn, not because of
           // the later hit: OUTSTANDING.md 7a, "A second hit's landing read past the phantom look-ahead -- built"; the
-          // merge session's review of d6eabb5.)*
+          // merge session's review of 4c22ff2.)*
           // Not where the attacker's own lastAttackLanded turned on the frame to the move pushed (lookahead-landed;
           // SDS_NO_LOOKAHEAD_LANDED=1 turns it off). x208C is written to a move only in ftColl_800763C0 (ft/ft_0763.c),
           // and to 0 at a spawn or a transform (Fighter_UnkInitReset_80067C98, ft/fighter.c); ftColl_800763C0 is
@@ -5474,7 +5474,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
       if (staleSecondShot()) {
         for (const a of game.playerIndices) {
           // A 0 box's landing (zeroLandings, marked zero) is no landing of a shot's, and does not stand in the way of
-          // one: the merge session's review of 43d6901, C1 -- with it counted, a Samus's missile or a Peach's turnip
+          // one: the merge session's review of 32540ff, C1 -- with it counted, a Samus's missile or a Peach's turnip
           // landing in the 0's frames went unpushed, and on a repeat of the 0's pair, which push() refuses, nothing at
           // all was pushed for him. Read in code, not seen.
           if (pushes.some((p) => p.player === a && !p.zero)) continue;

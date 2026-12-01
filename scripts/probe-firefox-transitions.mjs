@@ -4,7 +4,7 @@
 // charge's animation is 42 frames on the disc (getMoveDamageWindows' totalFrames), and its only hitboxes deal 2
 // on its even frames 20-32; the travel's one hitbox runs its whole animation, 14 for Fox and 16 for Falco.
 //
-// Measured over replays 1700-2300 (15 Oct 2026, at 4df8408): a Fox's air charge left on its frame 42 for the
+// Measured over replays 1700-2300 (15 Oct 2026, at 099b01e): a Fox's air charge left on its frame 42 for the
 // travel 2,305 times, a Falco's 532, and every other exit from frame 42 but one was into a damage state -- 36 and
 // 5, the fighter hit on that very frame, where the travel's hitbox can still land (20260803T164917 f5647; exact
 // damage's firefoxTravelAfter in src/resolveAttacker.mjs); the one, a Falco KO'd (state 0). A ground charge left

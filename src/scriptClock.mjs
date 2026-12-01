@@ -75,7 +75,7 @@
 // .cache/debug/charge/review/completeness/unclocked-count.txt). Counted over the 23 four-player Mewtwo games
 // (.cache/debug/charge/census.mjs, census-main.txt): 96 changes among the four, c0 the frame before's counter plus one
 // mod 8 on every one, none while he was frozen; 285 Start entries, 1 across; the record's instance the same across all
-// 382. Placed (.cache/debug/charge/phase.mjs, phase-main.txt, on 41fb963): this reading puts 41 of his 41 fresh freezes
+// 382. Placed (.cache/debug/charge/phase.mjs, phase-main.txt, on c256d4d): this reading puts 41 of his 41 fresh freezes
 // in the four and 30 of the 30 hits the record credits to his instance there inside a window, where today's fold by the
 // animation's 8 puts 31 and 22; a phase a frame later places them too, so the phase rests on the decomp. Kirby's copy
 // has a switch of its own, SDS_NO_KIRBY_CHARGE_CLOCK=1 (the merge session's word), and stands on the code and the disc

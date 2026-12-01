@@ -13,10 +13,10 @@
 // appeared or as the table stood when the freeze began, a Sheik needle at rest (stuck in the floor, its hitbox
 // gone) left out. The record (attackerByInstance) names the attacker.
 //
-// An item's damage: resolveAttacker.mjs's PROJECTILE_DAMAGES (copied here at 15a231b), Samus's charge shot
+// An item's damage: resolveAttacker.mjs's PROJECTILE_DAMAGES (copied here at 741876b), Samus's charge shot
 // and missile by their state (samusProjectileDamage); lasers, turnips and the items with a range are left out.
 //
-// Measured over replays 1700-3000 (15 Oct 2026, at 15a231b): 409 hits land as a freeze that began without
+// Measured over replays 1700-3000 (15 Oct 2026, at 741876b): 409 hits land as a freeze that began without
 // damage runs out (972 more after a freeze that began with damage of its own). On 396 no item with a figure
 // was beside the victim; on 8 one was and the formula fits none; on 5 it fits an item of one owner, the
 // record's every time -- three super missiles (5.00, 6.00, 5.50), a Sheik's Vanish (5.00) and a needle

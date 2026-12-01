@@ -20,7 +20,7 @@
 // (src/staleMoves.mjs), a smash left out (its charge is not known); the frame counts where an
 // option equals the damage to within 1e-4, the percent's float noise being ~3e-5 under 512%.
 //
-// Measured over every scoreable replay (9 Oct 2026, at e8a40f8 with the two-hit-freeze work
+// Measured over every scoreable replay (9 Oct 2026, at 35efddd with the two-hit-freeze work
 // uncommitted, which this does not read): of 126,815 one-hit frames whose matching options agree
 // on one freeze, trunc of the exact float gives it on 126,349. 463 of the 466 others froze two
 // thirds of it, each victim the frame before in a state a crouch can begin from -- standing,

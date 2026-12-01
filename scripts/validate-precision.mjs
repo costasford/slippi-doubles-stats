@@ -91,7 +91,7 @@
 // replay has no record the rule never answers anyway -- attackerByInstance returns null on a falsy instanceHitBy before
 // it reads anything else (src/resolveAttacker.mjs) -- so switching it off changes nothing there. Read off the code, and
 // checked over walk 0-600 on 31 Oct 2026, with every other change here: the summary above the new section, the answers
-// file and both files in the working directory came out byte for byte as HEAD cd4dcb1's harness wrote them
+// file and both files in the working directory came out byte for byte as HEAD d0e7f58's harness wrote them
 // (.cache/debug/hx/build/p2-checks.txt), and again with the fixes of the build's review (.cache/debug/hx/fix/p2-checks.txt).
 //
 // Where lastHitBy may only be carried over. A labelled kind's truth is lastHitBy, and on these frames it can be a name

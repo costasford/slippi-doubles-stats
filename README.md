@@ -225,7 +225,7 @@ players, hence the hard gate.
 
 **Where it stands, 27 November 2026.** Every hit this project can score is
 answered, and answered right. Run as one arm by `scripts/every-set.mjs` on
-commit bd0bf4a, with the resolver blinded to the record it is scored against
+commit 435d9c4, with the resolver blinded to the record it is scored against
 (every figure below is right of all scored, none wrong and none left open):
 
 | set | labelled hits | broken hits | flinchless hits |
@@ -522,7 +522,7 @@ node scripts/check-damage-totals.mjs D:\Slippi\doubles
 Each computes the stats the way the page and the CLI do, the post-frame
 flags and a rollback's final item copies passed, since 27 November 2026;
 `--bare` gives the call every run before that day made, and on that day the
-two gave the same figures, line for line, on every check (at 238fcc9, the
+two gave the same figures, line for line, on every check (at 9d7b00d, the
 lines the day's two new scorings added aside, which only the run after them
 printed).
 
@@ -546,8 +546,8 @@ printed).
   to the percent they span, and the `resolution` block accounting for every
   hit in every game.
 
-Rechecked on 27 November 2026 at 238fcc9's code (its `src/` one guard short
-of bd0bf4a's), and on the 297 games of a second collection: every figure
+Rechecked on 27 November 2026 at 9d7b00d's code (its `src/` one guard short
+of 435d9c4's), and on the 297 games of a second collection: every figure
 above stands, and the second collection's are 3,697 of 3,697 deaths,
 1,264,517 of 1,264,517 inputs, every action count on 1,188 of 1,188 players
 (82,171 attacks), and every combo figure exact over 52,651 hits. Since a
@@ -588,7 +588,7 @@ players and breaks with a third.
   every one of the 240 per-player totals — the earlier check of that figure
   read stock falls on both sides, so it would have agreed even if both were
   wrong. *(That re-check had the same fault, found on 24 September 2026
-  (810cf26): its reference ran the stats' own backward scan for the last
+  (7e5f5e3): its reference ran the stats' own backward scan for the last
   attacker, so the two agreed by sharing a method. Read the game's way, one
   slot at the death, it gave 587 KOs where `koCount` gave 597, the ten being
   deaths whose slot is blank, where `koCount` credits the last hit on
@@ -725,7 +725,7 @@ teammate KOs included.
 Over the first 200 replays of one real collection it counts **2,214 of the
 game's 2,214 KOs**, and every player's KO total matches — 800 of 800. *(Not
 the game's count: that check's reference ran the stats' own backward scan,
-so it agreed by sharing their method (810cf26, 24 September 2026). Scored KO
+so it agreed by sharing their method (7e5f5e3, 24 September 2026). Scored KO
 by KO against the game's own rule on 27 November 2026 — the victim's slot,
 read once at the death — `koCount` names the slot's player on every KO where
 the slot names one, 10,237 of 10,237 over the first 900 replays and 3,425 of
@@ -768,7 +768,7 @@ named. Over all 1,500 recorded doubles games, HEAD's check matched 4,902 of
 6,000 player totals and the new one matches 5,928, the rest the record's own
 gaps and glass points the glass's count misses (`OUTSTANDING.md` 8h, "Off a
 hitter's figure in the stats too"). Rechecked on 27 November 2026 at
-bd0bf4a's code, the way the page computes the stats: the same 5,928 of
+435d9c4's code, the way the page computes the stats: the same 5,928 of
 6,000, the same 72 off.
 
 ## Setup

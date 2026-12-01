@@ -646,7 +646,7 @@ export function hitDamage(now, was) {
 // two Judge 1s and a Roy's neutral special twice.
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=self-damage, 20 Oct 2026, .cache/full-sd2 against the default
-// at 3859072), every answer compared: flinchless 3,478 / 1, 6 open -> 3,478 / 1, 4 open, the two Judge 1s taken out
+// at 9f33ff2), every answer compared: flinchless 3,478 / 1, 6 open -> 3,478 / 1, 4 open, the two Judge 1s taken out
 // of the scored population as no hit; every other answer anywhere the same. SDS_NO_SELF_DAMAGE=1 turns it off.
 function selfDamageOn() {
   return process.env.SDS_NO_SELF_DAMAGE !== "1";

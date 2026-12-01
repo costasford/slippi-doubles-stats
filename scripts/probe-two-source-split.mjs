@@ -38,7 +38,7 @@
 //   --electric asks also where the freeze is longer than one plain hit of the frame's damage gives
 //     -- which no plain hits can do -- but not what one electric hit of it gives, and a candidate
 //     has an electric hitbox: an electric credited hit, which the test above cannot see (OUTSTANDING.md
-//     2e, the ceiling at 7823135). Those frames are counted under "electric freeze".
+//     2e, the ceiling at c5a1fc2). Those frames are counted under "electric freeze".
 //   --credited-element takes each split's freeze multiplier from the hit it credits rather than from
 //     its larger hit.
 //   --truth lastHitBy scores against the victim's lastHitBy instead of the record, for the replays

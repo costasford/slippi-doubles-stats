@@ -79,7 +79,7 @@ const staleMoves = createStaleMoves(resolveAttacker, {
 
 const SMASH_MOVE_IDS = [10, 11, 12];
 // The specials whose hitbox's damage the game writes as they run, so that the window's figure is not what lands, read
-// as the resolver's exact damage reads them (computedSpecialDamages in src/resolveAttacker.mjs at 6498afa, its figures
+// as the resolver's exact damage reads them (computedSpecialDamages in src/resolveAttacker.mjs at a40dab2, its figures
 // read off the disc by scripts/read-fighter-attributes.mjs): the hit is asked at every figure the hitbox can carry.
 // Donkey Kong's Giant Punch, its base and 2 a swing up to 10 swings (ext_attr +0x2C, +0x30) *(read since 11 Nov 2026 as
 // the game writes it, the frame-17 12 staled and cut to an integer plus 2 a swing, asked at the factor tested, the full
@@ -101,7 +101,7 @@ const SMASH_MOVE_IDS = [10, 11, 12];
 // here (OUTSTANDING.md 7a, "The stale table's own residue, classified").~~ *Read since (11 Nov 2026): the Cyclone in
 // ENTRY_CARRIED_HITBOX_STATES, and a carried run's windows read here, each its maker's, as exact damage reads them
 // (damageWindowsMadeFor; OUTSTANDING.md 7a, "Luigi's Cyclone carried, read per window -- built").*
-// Measured (11 Nov 2026, at 6498afa without and with this, over every native-record game of both collections, 1,500
+// Measured (11 Nov 2026, at a40dab2 without and with this, over every native-record game of both collections, 1,500
 // games: .cache/debug/stale-residue/run-probe.sh into probe-before/ and probe-after/): of the 110,450 hits read, 183 are
 // such a special; the hits no factor gives the damage of went 137 to 86 -- 45 Marth Shield Breakers, 4 Giant Punches and
 // 2 Flare Blades -- those at the table's factor 110,028 to 110,078, and the too-stale misses 188 to 189, the 51st a
@@ -188,7 +188,7 @@ const probeTwoHit = process.env.SDS_NO_PROBE_TWO_HIT !== "1";
 // named sum that fits by the damage but not the freeze, or does not fit, stays a miss on a line of its own, and is not
 // handed to the two-hit grading's unnamed share (which fits at most factors) -- unless every named sum falls short of
 // her damage, no single factor gives it, and a hit the game refuses to push stands beside her (below). The reading's
-// census over every native-record game (.cache/debug/p3-precision/code/code-sum.txt, on e252a5b, 12 Nov 2026, before
+// census over every native-record game (.cache/debug/p3-precision/code/code-sum.txt, on bce8e29, 12 Nov 2026, before
 // F1, G2, V1 and S3) found the victim's bookings on a graded hit's frame one on every one of 110,450, so they name
 // nothing -- inferred, not measured, to hold on the trees since. And those hits, ungraded by design (the merge
 // session's rule of 13 Nov 2026: on a line of their own with their reason, never counted as the table's being right
@@ -196,7 +196,7 @@ const probeTwoHit = process.env.SDS_NO_PROBE_TWO_HIT !== "1";
 // and no (move, instance) pair already among its owner's ten slots, so no push names them. A hit no single factor
 // gives, beside one, is counted under "by design" with its path and its reason, and its sum at the refused hit's own
 // figure, where it has a plain one, printed beside and never graded into it. Netted over every native-record game of
-// both collections (.cache/debug/p3-precision/net/, the listing copy psm-netted.mjs off and on, on 5e7490f with this
+// both collections (.cache/debug/p3-precision/net/, the listing copy psm-netted.mjs off and on, on 9547948 with this
 // change): of 110,450 hits 18 had a named push, 17 fitting, the sum and the freeze -- 13 the unnamed share had passed
 // and 4 no factor -- and the 18th, second-set 95 f11344, short by a second up-throw shot the game refuses to push, by
 // design; none fits by the sum and not the freeze; 6 by design, P3's six (4 a pair the queue holds, 2 attack id 1); 4

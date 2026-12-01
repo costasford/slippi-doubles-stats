@@ -1,0 +1,619 @@
+# Commit map: the history before and after its author email was rewritten (30 Nov 2026)
+#
+# Before publication every commit's author email was rewritten to GitHub's noreply address with git-filter-repo,
+# which gave every commit a new hash (OUTSTANDING.md 7a, "The repository checked before publication — built").
+# The hashes cited in commit messages were rewritten with it, and those cited in the files of the newest commit
+# were translated by a commit of their own; the files of older commits, and the names of the author's local .cache/
+# folders, still cite the old ones. This map resolves them: old hash, new hash, date, subject. Prefixes resolve too.
+#
+66e642bbd108 a416fddd6e0a 2026-09-08 Initial commit: doubles stats reconstruction for Slippi replays
+1c19744dee9a 40e302e446aa 2026-09-10 Reject the sustained-move guard; one cape error is cheaper than the cure
+25b82fc1032e 080508b3cd0f 2026-09-10 Classify move-timing errors; they have four mechanisms, not a scatter
+2940119344f1 9d60ce1b5ae3 2026-09-10 Attribute projectile hits from item ownership
+2dd8be7ea40c 3af487d5e3a8 2026-09-10 Fix special-move frame data lookup; resolve 100% of real broken hits
+3c1aedb8c628 226a75efa8b5 2026-09-10 Prefer a landed hit over proximity when move timing ties
+5ba8485eb3bf 01a9a006e1cc 2026-09-10 Record why widening the fresh-hit window fails, as a fallback too
+b498455ce4ed 8c11bc46cfdf 2026-09-10 Retire the laser rule; stop grabbers vetoing real strikers
+ca64fe9f9f05 66d1490fa8c2 2026-09-10 Gate the Shine on its own frame data; drop three states that never had any
+e4b283bdf1ed ec61a0fa3206 2026-09-10 Rework attacker resolution around measured accuracy
+f25823bb068d 0ff22e4ec82a 2026-09-10 Fix Ice Climbers name mismatch that blanked their entire moveset
+1fef5e37800c a195ff92a100 2026-09-11 Audit held-state labels: Melee's grab release explains them
+2c0201f97d60 149ba91cbbcd 2026-09-11 Fill the rest of the getup/ledge data: libmelee timing, SSBWiki table damage
+2ca94d930c4d 63034636651b 2026-09-11 Credit needles by their "just hit" state; fill getup/ledge data from SSBWiki
+3410b6e57209 415c2b5128ee 2026-09-11 Resolve three-hit exchanges and stuck needles; 23% fewer errors
+34cf0d5b5c93 5093768d720e 2026-09-11 Credit grab-release damage to the holder
+3796d52bdd03 fe8320835aa6 2026-09-11 Add diff-variants: see which hits a change flips, not just the totals
+3c65c360df38 f280ce00b0a6 2026-09-11 Map special states to their animations through the decomp's tables
+3f2215659ac7 4bbfcde6f9cf 2026-09-11 Fetch SSBWiki floor and edge attack frame data; add far-projectile probe
+44d4d9b46e45 88ca008c01e8 2026-09-11 Show new wrong answers in diff-variants, not just lost right ones
+53770a28a257 1d33ce34ac03 2026-09-11 Add needle-motion probe: the replay tells stuck needles from flying ones
+6673d124c20d 755290cdfff0 2026-09-11 Read common-animation states' ordinary move data
+6af6c8185a87 581f2cb9a808 2026-09-11 Let diff-variants load a side from another copy of src/
+785f142cac07 fa052f284ae9 2026-09-11 Allow a grab release while the held player's hitlag counts down
+7d7b8a22a968 a562672b243e 2026-09-11 Credit a thrown fighter's collision with a bystander to the thrower
+7f4a220d9b38 960e6e378440 2026-09-11 README: throws, the decomp's special-move tables, new accuracy figures
+7fe95c250659 33362fdbd284 2026-09-11 Add hitstun-exchange diagnostics; correct the Fox-laser notable find
+818fb7b55e06 4768bf35af3f 2026-09-11 Check SSBWiki getup/ledge windows against real hits: 589 of 589 line up
+87953d585ef5 b6bb53e636fe 2026-09-11 Add scripts that audit hit windows and classify unresolved hits
+9743bf834a16 c2db4372c294 2026-09-11 Correct Samus's back floor attack damage from replays outside both slices
+a53d082b4ec9 3f017a79f15c 2026-09-11 Keep the specials lookup off non-special states (Kirby inhale leak)
+ab38756c4220 bab8df79a42f 2026-09-11 Credit a throw's damage to the thrower on the frame it lets go
+b7896c5bc45a e2c85bd53401 2026-09-11 Rewrite the README's resolver description; drop a false needle claim
+bd89e921a66f 77559fa2f15b 2026-09-11 Let diff-variants run a slice of replays on its own
+d1c8b1c48f30 2fa73b8c3e80 2026-09-11 Fetch SSBWiki's hit windows for every standard attack
+f561f5a80546 734885b6a7b4 2026-09-11 Probe needle state changes: a needle's switch to its bounce state marks the hit
+005b04707537 081db6cf66c5 2026-09-12 Add probes for freezes, held-back damage and item hits
+062e1984c7a6 48700cd892e7 2026-09-12 README: the attacker's freeze, and new accuracy figures
+3a5a22cdbf4a deadf26dcda8 2026-09-12 README: projectiles, and new figures
+42b48d0335cb 110521cbb17a 2026-09-12 Credit a throw release even when the thrown player's body froze them
+93ebb3ae832e 3225b4cfa947 2026-09-12 validate-precision: --from, and errors you can trace
+9b34d63bf2bd 8a32d585f4b9 2026-09-12 Landing hitboxes, from SSBWiki
+aa22a03b782b 86ba6da0ffec 2026-09-12 Credit hits by the attacker's own freeze
+d69c1f2f3f57 33c93665b4dd 2026-09-12 Items: damage caps, projectiles that don't vanish, and throw lasers
+f485d3a1287d 7ad7e9cd01bc 2026-09-12 Move reach from the replays, and thrown fighters that trade
+f542304e387d be84fd03641b 2026-09-12 Phantom hits, a 55% staling floor, and tighter move timing
+f9bf5e3458b1 d86b31b46201 2026-09-12 README: phantom hits, the staling floor, landing hitboxes, new figures
+33d721821db5 f8a964e74a58 2026-09-16 Clanks, pummel damage and trade partners; Melee sources for every citation
+6d9b5aff898f 9b2d03117ae7 2026-09-16 The game's own attack record, and swings that can't hit twice
+7b23c124dd06 666e2c480b0b 2026-09-16 Melee's stale-move table, replayed from the replays
+ef63b2c1ec45 2936e1da311e 2026-09-16 Hits on a held player: projectiles' own records, and pummels that landed
+1a9b9fbf5db2 bcb2b614e8e2 2026-09-17 Refresh the checked-in error list
+2b6c73b6fc2e ac846e1fbd6c 2026-09-17 The moves the frame data never had, and Kong Karry
+3c9703c533cf 9f53aa5def17 2026-09-17 Exact damage: the stale-move table rebuilt, and hits on held players read by it
+7147eadbc9a6 fdc9092f3615 2026-09-17 Exact damage answers the hits the rules declined
+8967e557251e a43c96173b10 2026-09-17 lastHitBy goes blank, not stale: Melee's KO credit, cleared by a grab
+95ee1e52968f 4bfefcfcabb0 2026-09-17 Coverage over the whole collection, measured again
+c9a7f941e6e2 4d7d6b3765da 2026-09-17 Exact damage for projectiles, and shots the item list never shows
+074dff8f2dc0 59722b472f39 2026-09-18 Combos count the hits on a thrown player too
+20fcc7620ba5 17dcee190f22 2026-09-18 Refresh the checked-in error list again
+9cb04b996d68 3b49e36e1bef 2026-09-18 Keep the frames where somebody is waiting to respawn
+a8e9ef24aa65 70cf9a7feebc 2026-09-18 Ask exact damage before the item rules too
+bbc9c5cfc01b 8fe7aaca1da8 2026-09-18 Credit a kill to whoever landed it, and report the game's own KOs
+c5a71c25b6b1 d141b0828f8f 2026-09-18 What the remaining errors actually are
+d54d604472ab 88dbd39e4ed6 2026-09-18 Say how many games the tuning slices really are
+d7d8fbf9dda9 fdaf59f75c52 2026-09-18 Read every projectile its page gives a figure for
+ef4c9bbc5283 737362cc2178 2026-09-18 Ask exact damage before move timing
+f54b05c3c01a ac4ebfb62392 2026-09-18 Count the hits landed on a player being thrown
+f80c8a3e49f5 69789d7c4263 2026-09-18 A trade is two players hitting each other
+0414774e3397 aff82560e5c3 2026-09-19 Correct why the check cannot choose
+08833ac2172d ee62add5dd62 2026-09-19 A stock changing hands is not a death
+117f88512027 f84a49089792 2026-09-19 Check the attribution against the frame's own bookkeeping
+1e6187be8ffc 0c503f78fb5e 2026-09-19 Combos carry the finisher too, and what the record cannot say
+2c5d84b705a0 82edc7444cbb 2026-09-19 The decomp names the blind spot
+2e3f25c5c8dc 62b82bceb37f 2026-09-19 Record what the check cannot do
+37e588696307 6aa3c247d498 2026-09-19 The harness had the same blind spot it was measuring
+4d5d74661b7a 22e3210e5681 2026-09-19 Damage nobody dealt: the magnifying glass
+62c6ba3d2455 a33eb39a32db 2026-09-19 Confirm the check on the held-out games
+8ab68dd73b49 6b1393efb3b1 2026-09-19 Hits that don't make the victim flinch
+8eb213f3b0d5 81b815bcb6cc 2026-09-19 Write down the route to first-hand hitbox data
+917e40e29c73 cdecaf1820f0 2026-09-19 Say what landed outside every punish
+9ccada94e042 047fe0720f4e 2026-09-19 Damage per opening means damage from your own openings
+9cf86028f9d5 597ac624d04c 2026-09-19 Every computer sees every frame
+a514dcec8250 3f761a8ce03b 2026-09-19 The three errors the wider measurement turned up
+af4a91c9e8a2 feb7a087a12e 2026-09-19 Name the flinchless block in the resolution note
+b27198fb3a77 3821907e7bd2 2026-09-19 Why the magnifying glass test keeps the victim's state
+ba29b3a484c7 66ce75d5f760 2026-09-19 Recount the rest of the action block too
+ba710dd821c3 d40ad37cacc5 2026-09-19 Re-measure the held-out games on everything the tool sees
+bb63ba267a3b 527ce82ee74f 2026-09-19 An opening belongs to whoever opened it
+c3952a7ae1a9 d5909ad5ffcc 2026-09-19 Recount the attacks off the raw frames
+ccc77e3a31c2 07240ee4d7b9 2026-09-19 Write down what the audit found
+cf74aca88bc2 c58b10026788 2026-09-19 A trade knows which punish it traded with
+d1c255d08024 d5a43dcae885 2026-09-19 Answer the declined hits, in two tiers
+d46ad67a684a fe64b5ee7b90 2026-09-19 Count the magnifying glass with the test that ships, and unblock the probes
+d72fc23b54cf bffc463e94d3 2026-09-19 The whole collection again, after the frame fix
+d7687b973377 b7d2353e1fe1 2026-09-19 Don't assume the attacker was there a frame ago
+e95133359f65 77e396590bb3 2026-09-19 Tech away from an opponent, not from your partner
+f47beb5dadbd f49c5150ff8c 2026-09-19 The inventories after the fallback
+fead6b5f264d ffc4e96a87ac 2026-09-19 Sweep the whole collection again, after the audit
+174f58294364 72ffd91be6e6 2026-09-24 Settle Game & Watch, Marth and Roy: the vendored data is wrong
+1bb0aa4a82e9 c8ac902af0ed 2026-09-24 Offer the damage a hitbox changes to, and let exact damage fit it
+31e9a9c9f3dd fd4f799988f0 2026-09-24 Name the one hit the disc damages get wrong, and why
+3f0cbad79aae f12221bc50fd 2026-09-24 Read the whole animation array, not the part before the first gap
+5f7e65633259 971d6935f742 2026-09-24 All 26 characters, against the data we have been fitting to
+668855c62fe5 aaa1bc02aa00 2026-09-24 The script starts before the animation's first frame, not on it
+810cf265a495 7e5f5e35c40b 2026-09-24 Merge the external review, and fix the yardstick it exposed
+8bb8427cb817 4be8f85169dd 2026-09-24 Read the damage a hitbox changes to, not just the damage it starts with
+99b279e428b4 052afdb290b7 2026-09-24 Bound the windows a single create-hitbox command can contribute
+a020b0d726e7 a76fb9640581 2026-09-24 Offer only the damage a hitbox actually carries while it is out
+ab11be7e5472 4564bd50a686 2026-09-24 Measure the over-run windows, and leave every one of them alone
+aec1ac5c4094 d981e294637d 2026-09-24 Write down what the windows have settled and what they have not
+c033a8b6e0f1 de75feb32b87 2026-09-24 A charge move's declared damage is where its range starts, not where it ends
+cfa963d86171 6b6c19fe0552 2026-09-24 Fit damage against the game's own numbers where it has them
+d61b116c1caa 7b65561fd7dd 2026-09-24 Read the hitboxes out of the game's own files
+d847db6d8daf 46bea4efb8ad 2026-09-24 Take the Falcon Dive and Flame Choke grab windows from the script
+e01e745e044d be350c394848 2026-09-24 Take the rapid jab loop's windows from the script, for the six that are confirmed
+f8ab0a87808b 5b50f04aa56e 2026-09-24 Read hit windows out of the game's scripts
+0a80c46656b1 4fdd7cecbece 2026-09-25 Restate the electric multiplier from a 799-game sample
+0a9b08981c18 c8979136ebf0 2026-09-25 Put the veto widening back: the probe that condemned it could only see half
+0c088cdd846c 03f337404ea2 2026-09-25 Measure the attacker-credit timer, and correct what the README claims
+10173237331a 21413bfc45d7 2026-09-25 Teach the other harness about answers with no player, and measure the floor
+123428073f83 bdca7b40a6ce 2026-09-25 Follow a thrown body through the rest of its flight
+1ee5eeb9e95e c81112ad7fe6 2026-09-25 Write down the last broken hit the rules get wrong, and why it stays
+34cd40f97e28 1c6d194632c6 2026-09-25 Teach freeze matching that electric hits freeze the victim longer
+35fa88c97218 95e4df9e8421 2026-09-25 Stop naming somebody for damage nobody dealt
+5bdb71b4e4af 14ce8d22dd81 2026-09-25 Let the general lookups see a pummel
+6c106c9616e2 904314d66966 2026-09-25 Out past the camera, being in hitstun does not stop the glass
+75563cfefaeb c356b7a7cc3f 2026-09-25 Stop tracking a harness output file that every run rewrites
+77b436107a41 34579d8214cd 2026-09-25 A throw the game just recorded as landing outranks somebody else's timing
+7fcf5e23ed18 eaaac3e91b03 2026-09-25 The thrower is not the only person who can hurt the player being thrown
+867f716bb8bf 9ccb64eceff7 2026-09-25 Re-baseline the README against what the resolver actually scores now
+8a17ce36faa3 3658f9bd83a1 2026-09-25 A thrower is as certainly the nearest player as a holder
+a478cc72f00c 28cae19a8b03 2026-09-25 Name the characters in the CLI, and verify the package actually installs
+af8424d4cb92 1645385350a2 2026-09-25 A cleared attack record is not a landed hit, for trades
+b4cb4a714bd2 888aaea7a0ca 2026-09-25 Damage with a cause is not damage with no cause, and where the rest of it is
+bb14284ec95b 674fea370eb9 2026-09-25 Make the rules say why they had no answer
+bed4c4e0db01 f501863ece42 2026-09-25 Re-state what the contested signature is actually worth
+d1f0137e3c5d b5ec167c6c1b 2026-09-25 A thrown body is not the one who threw it
+de452c09da11 b0f1941a6b8f 2026-09-25 Re-measure the README's held-out figures
+e177e8ff42fc ed1abbfcb244 2026-09-25 Take back the veto widening: one right where it was built, five wrong elsewhere
+e1b377ae9cf9 30cd41fd7d47 2026-09-25 Answer what the rules know, and say when nobody dealt the damage
+f2bf473e8aba 7f6d810e4eb0 2026-09-25 Re-baseline the README after the thrown-body and magnifying-glass fixes
+06af0cf731b0 bab14ed7c836 2026-09-26 Carry the README figures forward past the bystander lasers
+0dd08cf74979 463d341a7939 2026-09-26 Bring the README's held-out figures up to tonight's measurements
+21feaa26ed3d 0dba846774b7 2026-09-26 Read the shooter's own record, and ask about a Shine before the items
+344d412c8b28 227da7b5d993 2026-09-26 Carry the README figures forward past tonight's broken-hit work
+3604a2540707 b3f321ca5b26 2026-09-26 Audit every character's frame data against the traps the tested ones fell into
+3fcbf869ad58 a2ea75724e17 2026-09-26 Bring the README up to where the broken hits actually are
+427646bd3a63 758d49d3bccd 2026-09-26 A hitbox out now beats one that was out three frames ago
+4d954f31ce4b 4f81a6124eba 2026-09-26 Find where the glass isolation test stops being free, and stop there
+563ec0addcb6 885d3329854b 2026-09-26 Leave the phantom rule on the freeze's last frame, and say why
+60b2e07a6d02 d6ae9977ba7d 2026-09-26 Keep the parsed replays, so a measurement does not pay for them twice
+6125332b7c3d d574a274b58e 2026-09-26 The glass also takes players it has left behind below the stage
+622dadcf6d5c 13328af10b96 2026-09-26 Record two ways of improving the contested signature that both fail
+64fc9161d8e9 c5d3bfcfa07d 2026-09-26 Let the disc's hit windows stand in where the vendored data has none
+6f280f872e3c 48894efef422 2026-09-26 Let the disc answer for a special state the vendored file has no entry for
+74c97f135680 1b0c3f778099 2026-09-26 Ask about a Shine before crediting whoever has hold of the victim
+7f1a411a34f7 6e47e0fc7d34 2026-09-26 A Falcon Dive is a grab, and everything that follows from that
+7fbbf12c1e8a 454126de10e9 2026-09-26 Try the last three rules in the grab branches; none of them earns a place
+8f9d85c4999c 2b133b64c604 2026-09-26 Place Ness's up smash, and close out the windows that cannot be placed
+95cf850861e6 84b94b938644 2026-09-26 A thrown body is a hitbox even when somebody has hold of who it hits
+a07780eef634 732cd4aec397 2026-09-26 Carry the README past the broken-hit work
+adbb7b63776d 2a5d6ce07872 2026-09-26 Take the hit windows from the game's own scripts everywhere
+b01ce4809d16 8cddcb36eed1 2026-09-26 Sweep the move-timing lookback and leave it where it was
+b9d14027fbd9 1edaa5728c20 2026-09-26 Run the accuracy harness on every core instead of one
+bb57454f8803 cae41bb0b5d0 2026-09-26 Keep each hitbox's bone and offsets when reading the disc
+bdc9bd7918a9 d2a6ca96c912 2026-09-26 Measure Luigi's Green Missile off the replays, since no source has it
+bff0cd312ec6 029b8fa2ef2e 2026-09-26 Give three item kinds a damage figure, so the rules stop skipping them
+cdfd8f449cbe dc3847c6c0e8 2026-09-26 Name the one remaining broken hit where the record is wrong, not the rules
+e292552a59e0 3648e278cdc5 2026-09-26 Measure the 290 open labelled hits, and find they are not worth closing
+ed7ef429dd54 ab30b316c7aa 2026-09-26 Write down the throw that swings its victim into a bystander
+f367eb87442c fa7dc35cb8d2 2026-09-26 Let a throw's lasers answer for the bystander they caught
+f38d953945bc 65bd9185886e 2026-09-26 Only a player who could have hit somebody gets to veto on closeness
+f8872974b17c 4e1032b02efe 2026-09-26 Give Samus's grapple the reach the footage confirms, and take games 1700-1999 to 100% on broken hits
+49a8370eb517 3e130c2fc46a 2026-09-27 Let the precision harness read the cache too, now that its replays are in it
+600873309f0a a19a486aef25 2026-09-27 Measure the 17 audit findings instead of assuming they are inert
+643488e3880e 82aee6d9df65 2026-09-27 Settle the electric freeze on a full-corpus A/B: it stays
+a549dcd8dc30 e1451981a3f8 2026-09-27 Place three more windows the script opens and never closes
+acf594556e46 642d961bcadb 2026-09-27 Give Link's tether the reach the replays measure, found by the audit
+b79bfb06f0d4 b0f5660d211c 2026-09-27 Give the Kills table its move, direction and percent
+bdf959bf8397 1de1be3db9f2 2026-09-27 Give the halving exemption to the victim's holder, not to anyone holding anyone
+cb5ddffe83b1 174ee9a4d7d3 2026-09-27 Write down what is left, before the break
+fa35d607b297 5bb6ea208a1d 2026-09-27 Cache every replay, not just the ones a harness happens to score
+1173305d30a6 a4132f8e32d1 2026-09-28 Make fox-special ask whether the Shine actually froze anybody
+1fbd710b9ab3 83d598a35676 2026-09-28 Explain the labelled errors: two attackers, one damage event
+228b7b6294ec 5fd7d0b17d98 2026-09-28 Broken hits reach 100%: the ground-truth exception, and the laser behind every long-range flinchless hit
+3874de00cf64 08a01f6081f4 2026-09-28 Measure the 96 labelled errors, and withdraw them as work
+3ca93da04469 ded4173e1ce6 2026-09-28 Let src/ run in a browser: import the build-agnostic slippi-js entry
+45fbf47c9a5f eab25890ba58 2026-09-28 Predict the launch, not just its direction: 29 against 2 on the errors
+650ed336c280 579aaa00e796 2026-09-28 Third pass on the 92: every one now has a mechanism
+8930e85fe82f 8605788d5ade 2026-09-28 Stop the status table quoting index ranges that have drifted
+91abab4da002 e54bf854f06d 2026-09-28 Resolve the Sakurai angle, and find the first signal that favours the truth
+93ae7d0c004c c1681d031162 2026-09-28 Fix six reporting bugs the code review found, and widen the check that missed them
+b59b26e388c1 08ad87507786 2026-09-28 Say exactly what 100% would take, instead of listing what is left
+c00cc0c24e0a 3b1fd7cd9fe8 2026-09-28 Re-measure the glass radii: drop the item test, take the fighter radius to 20
+d4f432519aa3 b13ef9423cea 2026-09-28 Measure freezing instead of reasoning about it: the mechanic is fine, its silence is not
+fbd88b17245f 3cb82dfc8172 2026-09-28 Review the five figure-producing scripts: one latent bug, four proven sound
+fc314341f63a b40572b6ccd5 2026-09-28 Find a fourth channel: the angle the victim was actually launched at
+0eaddccf2c7e 1bbd64419b0f 2026-09-29 Extract the throw release hitbox, and find how Melee picks between two hits
+1d499ff024aa 68f8a4292b0d 2026-09-29 Stop two functions reading one table with different coverage
+1e75667bbc49 0bbbdf338bbc 2026-09-29 Measure the Sakurai constants, and correct two things this doc had wrong
+27b6e402a153 8dc6f41a6572 2026-09-29 Connect five attacks whose hitboxes were on the disc and unreachable
+282b0aecac6c 9c07de95da7a 2026-09-29 Keep what this session learned where the next one will find it
+2b17e56ad233 a1a86fe5a0b4 2026-09-29 Ship the launch channel: 159 more hits answered, 5 fewer wrong
+4e4e3051d560 7690f3c68214 2026-09-29 What the damage ceiling absorbs is mostly charged smashes
+503c7a475f46 9f2d92f1f53d 2026-09-29 Survey the decomp and the frame data projects: five leads, two closed questions
+6d3283ba94d7 658aa93b8167 2026-09-29 Audit the durable artifacts for wrong claims, and find one by measuring
+7195c28e5892 0d7461eb0cc5 2026-09-29 A throw release's hitbox is real, and it hits bystanders
+8ca84d599e0b c8b261647fb5 2026-09-29 Read the common fighter constants off the disc: the Sakurai four, and four more
+c88dd5f25ec7 1eb6187af5d8 2026-09-29 The stale-move queue is completely known, and add a CLAUDE.md
+d8f5fc8677ed 78232b907c14 2026-09-29 Write down the 235 labelled hits nobody answers, and map them
+e3bbc138b863 ca126a6093bc 2026-09-29 Audit OUTSTANDING.md against its sources, and correct some forty claims
+eaa92dbf8151 fb7f146290e5 2026-09-29 Record a no-op: the launch does not break move-timing's ties either
+f2da54912059 892ece08122b 2026-09-29 The freeze residue is two mechanics, and both are now explained
+fbc7642fd91b 7682f57f4708 2026-09-29 The sixteen hits the ceiling decides are three things Melee does
+734216cd2e49 f8638fa984d5 2026-09-30 Read the smash charge off the disc, and model it in move timing
+2fe6bdfc1ed3 382c22dcdb71 2026-10-01 Organise the remaining work by the residue, and measure it
+553a13d684ef 9c9df29e249b 2026-10-01 Model the holder transfer, and read what the damage ceiling still decides
+5fbf527ee208 ab934a2bcb96 2026-10-01 Read the game's offscreen bit, and let it name the magnifying glass
+9a7e1f873c31 4079b3b65fef 2026-10-01 Read the replay's state bit flags: one is redundant, one finds the ticks
+a482bfe4bc3e f9352f411ae6 2026-10-01 The 86 glass calls the offscreen bit does not confirm are the glass, not lasers
+e188dc8900c7 9ecc6c29bb2d 2026-10-01 Settle two hits on one frame by the launch the victim took
+00907898d354 aa3b5cefff7b 2026-10-02 Name a command grab's captor by the game's holding bit
+0f44aefb8ca6 59d5ec361645 2026-10-02 Let the magnifying glass charge a fighter who is still frozen
+1d496a739f4e b4ed1adb0f5d 2026-10-02 Let a thrown body land while its own thrower is shooting it
+46efdebd91cd e12ea070a92b 2026-10-02 Split a two-source frame into its hits, and credit the larger knockback
+62cf1accfc33 deff29e70a23 2026-10-02 Stale a throw's release as the throw wrote it
+7793e5a630f2 6b98946ef9f5 2026-10-02 Credit the hit on a transfer frame, not the transfer that rode along
+9b44adc443ba 21a2c1703785 2026-10-02 Correct what currentComboCount is; record what is left in the throw class
+a4796f35ad94 a3a838157ecc 2026-10-02 Keep a swing spent through a clank's recoil
+e8e8736e4ca4 329d736ce9df 2026-10-02 Record the ceiling at 1.01 with the split, and what still needs its slack
+8caad6622f83 d22fa375382b 2026-10-03 Read the character byte: Zelda and Sheik transform, and the settings miss it
+ba36e5409344 53eadb3478ca 2026-10-03 Read each player's character from the frame, so a transformed Zelda or Sheik is weighed as herself
+fd8d0d712084 3d3355c7b364 2026-10-03 Correct 2e: the 14.00 was a transformed Sheik's Zelda forward aerial, not a missing hitbox
+8a711c03867d 76fb4ea88eb7 2026-10-04 Read a reflected projectile and a late Fox laser the game's way
+c7d724b477c2 b5f7a8025ed1 2026-10-04 Read how a reflection deals damage, and a Fox laser's second damage
+700424de78ab 10005a0fc17c 2026-10-05 Read where the magnifying glass counts: the stage's camera bounds, off the disc
+782313534ad3 c5a1fc261e5e 2026-10-05 Take the magnifying glass's point off a hit's damage, where the glass charges
+88483505be54 5f7247a13455 2026-10-08 Re-measure the ceiling at 1.01 with all three gaps built, and name what still needs its slack
+3a23e1ed6832 4d6662e77b7a 2026-10-09 Read the crouch a hit resolves in off the hit's own frame
+901df0fbab6e ff45cef52b1d 2026-10-09 Read the freeze on a two-hit frame as the game builds it
+e8a40f8601df 35efddd67f32 2026-10-09 Let the glass rule take the points the glass's count charges
+25e04e3517a9 71eaaafc8dc1 2026-10-10 Record two counted leads: the Firefox's travel on a hurt frame, and per-hitbox damage windows
+2c239043963a aee9754d2330 2026-10-10 Read the launch the way the game builds it, at float precision
+326cefd34ff9 b37d2e5d48ec 2026-10-10 Build the launch read the game's way behind a switch, not yet measured
+3e14d42aa28c 1b9c6166211a 2026-10-10 Credit a point-blank shot whose shooter has their back to the victim
+62f64faf8203 b41fbd4dae89 2026-10-10 Read a turnip's hit by the state changes the decomp gives
+aefda3a57636 f6075e809913 2026-10-10 Read a move's damage off the window out on its frame, not the whole move
+b9009ddac23f c61a4ccf184a 2026-10-10 Read the ledger's seventeen, and what the game does to a launch after the formula
+c3a2ca36400a 63161ee53628 2026-10-10 Measure the needle rule's reach from the body, and record it as not built
+c9e4654e90dd 7137b4f34839 2026-10-10 Switch a thrown body off by its speed, and land a phantom's half on a refreeze
+d8f269aeab27 d42b6290918c 2026-10-10 Read a laser's beam off the disc, where the item rule had a radius
+f1ec09908252 5c55da5c8311 2026-10-10 Credit a Kirby's spat star, and a holder transfer on the grab's own frame
+640aa9a8b256 67b2feebd616 2026-10-11 Push what the game pushes: seven things the stale table did not see
+daef8a08fb44 5ee3aa36a8a4 2026-10-11 Read the items one by one: six more signatures, a turnip's damage exactly, several needles at once
+635a3f4d5556 219f710c9777 2026-10-12 Read Samus's charge shot and missile by their state, off the disc
+157649b6796d ff26a75af2ed 2026-10-15 Read an item's tip hit: half its damage, landing as the freeze runs out
+15a231b9e8c3 741876b14de1 2026-10-15 Read Samus's three open hits on their frames; fix the item-script reader
+4df840810663 099b01edf4fb 2026-10-15 Keep a rolled-back frame's final copy of its items, not every copy
+6b69763f9c74 a7f60befe7b7 2026-10-15 Read a Donkey Kong's carry released: the forward throw's 10, no hitlag
+ad359d536a5e e08d2d7a0558 2026-10-15 Read a Firefox's travel landing on the frame its fighter is hit
+34b023ef293b 50b4a86b3869 2026-10-16 Read a turnip that bounces off its victim without changing state
+3859072264ef 9f33ff29e66e 2026-10-16 Read a Link's or Young Link's boomerang by its state, off the disc
+4f8b20dcffcf 11fec767fa75 2026-10-16 Give an exact knockback tie in a two-source split to the lower index
+7d5985a555c4 533accd9e613 2026-10-20 Read a throw's shot frames and a phantom's floor of 1 off the disc and decomp
+9187f53a9388 d21ef71cff2d 2026-10-20 Read a fighter's own move hurting them off the disc: no hit, theirs
+960ab18d9f5b 8ac3567e1119 2026-10-20 Four narrow readings: a prop, a short freeze, the one fresh freeze, a held phantom
+a81af98491b7 70b3a033b518 2026-10-20 Read when a throw lets go off the disc, and three more two-hit readings
+f663d79f9c2c bb3c7098318c 2026-10-20 Land a phantom's half on its own freeze's count: no flinchless error left
+31cbbf7948f5 14e7f4eaaebd 2026-10-21 Read the hitboxes out on the frame in the two-source split
+495475e080bd 90511f474f0d 2026-10-21 Carry the hitbox into the state a move's own hit enters, and renew Bowser's breath by its flames
+4efebb16fe73 eddd841b109e 2026-10-21 Push a shot that lands as its shooter freezes on a shield, not the swing
+76ecb3b0d2a2 e5e95f33c5fb 2026-10-21 Give a near knockback tie to the larger, and split where the attackers' freezes show two hits
+a77a206b8cb9 84b5754bb294 2026-10-21 Carry the Green Missile's hitbox into its flight, and sweep three items' own hitboxes
+28e6ca471d18 27e4db8f2ada 2026-10-22 Let the launch overrule a move-timing pick it has no verdict on, and read the Ice Climbers' Ice Shot by its speed
+33073a0b6b82 0ace23ba0c4b 2026-10-22 Record a move-timing filter counted and not built: a pick whose freeze contradicts landing the hit
+8694f5594b00 4a439d979379 2026-10-22 Let exact damage read Nana's moves
+870276767bc6 d646228b4f2e 2026-10-22 Let the needle rule stand aside for a fighter frozen beside the victim for exactly the damage
+87373482c5a9 df8e03d857b7 2026-10-22 Read a cape's launch, let the launch overrule move timing, and read Young Link's bomb, a pummel's freeze and an unfrozen Fox laser
+a163c7561c0d b83c22a05d3a 2026-10-22 Read the grab release's holder by the game's bit, and Nana's own throws and hits
+a18d4e4a6f06 0131076c4299 2026-10-22 Read a boomerang flying home, and a grab caught on the frame its grabber is launched
+d96af135a448 eae32ba75304 2026-10-22 Read Nana as a flying body's thrower, and Mewtwo's Shadow Ball by its state
+dcedf8daa0b7 d06777e32b97 2026-10-22 Read a hit's freeze its victim's countdown hides, and Pikachu's Thunder Jolt by its kind and state
+e9689bf2e882 11234054a82f 2026-10-22 Shard the precision harness, and index the collection's players for probes
+10195d7d7dcf cef876ddbe12 2026-10-23 Split a frame's hits with projectiles among the sources, read a thrown body's tip, and carry Sheik's chain
+319a94ffce5f d659d415bc70 2026-10-23 Push a shot that lands as the second of two hits on one frame, and read a needle off its victim's body
+7c90789743ba 30a51f9698c4 2026-10-23 Read a throw shot's beam by its own hitboxes, and a Samus bomb's explosion over the 18 frames it is out
+87bffceb98eb e375acb93e01 2026-10-23 Read a thrown body with its thrower's own hitbox, and name no holder knocked into a damage state unhurt
+a391c1fdd14c b474f0b19547 2026-10-23 Read a thrown Beam Sword's hit exactly, and a Bowser's flame only while its hitbox lives
+add68352134f a86f062d02f6 2026-10-23 Read a holder's own pummel with a striker's half, as a throw's own hitbox is read
+c2116b429bad d43efc079d72 2026-10-23 Read the lasers' knockback and element off the disc: a throw's shots are electric, Fox's shot freezes nobody
+c568c929ff41 65fdd62a6210 2026-10-23 Count a throw's own hitbox once, read the release with its thrower unhurt, and read a thrown body by its own 6
+c79b3ef4e462 9b80d78a823b 2026-10-23 Read a Fox's unseen throw shots on a bystander and on a release, and list the older replays' residue
+ce5223948258 e9a51883fc6f 2026-10-23 Read a dive caught as its diver is launched, and halve hits on a command grab's captured fighter
+e3e9febcdd1f 8ab31e2926e7 2026-10-23 Read a thrown fighter's frame in the order the game runs it: the throw's own hitbox and release first
+07c0ed7b5c15 83969625678a 2026-10-24 Read a Link's dropped bomb, Din's Fire's explosion, and an item's expiry from a timer of 1
+0c5f66f8c7ac 3f587f51bf38 2026-10-24 Read a bomb's hitboxes and its hits beside another, a phantom beside a hit, and a tip off a laser's beam
+22846d750161 6566c4d86b01 2026-10-24 Name hitbox elements by HitElement
+23d667f656a9 9a7e6bdcb342 2026-10-24 Read a bomb's explosion as a hitbox only on its own frames
+38c05a94433e 5456f3497ea4 2026-10-24 Read a swing landing as its attacker is sung to sleep, and a shot fired as a hit turns its shooter round
+42ef36c13607 165c9c1f4082 2026-10-24 Measure a held bomb from where it shows as it goes, and read the climbers' throws under their disc name
+5ba7bb4589a0 a167a974b97e 2026-10-24 Record f11344's three hits, and the Fox-shot credit rule measured and rejected
+64064d65fba7 434c644f0ba1 2026-10-24 Read a held fighter hit by their own bomb as theirs, and the climbers' item throws under Popo
+84d300fa8aaf 8205b41d9bb8 2026-10-24 Add a second scored set, and read Link's and Young Link's bombs by state, a thrown one unstaled
+afdac256fbf1 3ca948feb3e2 2026-10-24 Read Peach's Toad as a prop and its spore's 3, and record two freeze readings measured worse
+b3c8ed0e0271 c9cb06577b47 2026-10-24 Read a throw's shot only on a frame it fires, and read that frame strictly
+c15b02f28d11 49e7091372d0 2026-10-24 Rule a turnip in by its figure where exact damage stands aside, and keep a reflected jolt companion's 7
+d91b7a977568 d7cd0f8edb1b 2026-10-24 Read a held item's throw speed off the disc, and Mr. Saturn among the thrown items
+0cdaa1716843 dbc40a3903b6 2026-10-29 Say what the project draws on, not that it is all MIT/LGPL source
+3fdafa2301a6 c2f5429f2324 2026-10-29 Enter the second set's f5800 as a ground-truth exception
+ac6274478334 0e04d3dce639 2026-10-29 Read a PK Fire pillar's figure by its own clock
+b94a9c7f0b24 f35318d6ab8f 2026-10-29 Ship the residue investigation's readings, measured and reviewed
+c14454d6701a 86d278a9bf35 2026-10-29 Fire a throw's shots by its script's own timer
+eb894c89e906 ad576378f703 2026-10-29 Rule a needle out where its victim's launch is another hit's
+fb302fb9c4f7 cba3cf1a2bd1 2026-10-29 Acknowledge every source, and restate the standard for using them
+1fc33406df91 f335c108d73a 2026-10-30 Score the second set's 45 new games and list the older replays' open hits
+2eafd36a38d3 00fbf2e166ba 2026-10-30 Read the last three past the reach by what the game wrote
+4424b7c704c2 015a33a1da18 2026-10-30 Read sixteen of the older replays' open hits: 82 to 57, nothing lost
+562016ab6e52 29a18d4851db 2026-10-30 Acknowledge the GameCube's format documentation as a source
+ba19a64bbf34 308e01b70334 2026-10-30 Rewrite the geometry reader as the project's own, in scripts/lib
+7809769c76de 3453a8279520 2026-10-31 Read the other thirty-three of the older replays' open hits: 57 to 2, nothing lost
+c5012151b10d 76b84c5de8ef 2026-10-31 Score every hit of the older replays, and the 103 replays neither harness took
+cd4dcb108371 d0e7f58b7584 2026-10-31 Read the older replays' last two open hits: 2 to 0, nothing lost
+2c70a9030bc9 815d35ae215c 2026-11-01 Refuse a tip's half in the glass's shape test, and 150%: 25 hits back from the glass
+71b7ecfedc9b 9f94cb79efd6 2026-11-01 Read the older replays' new residue: sixteen readings shipped, 33 hits to 3
+ded737e7fbec f2401457a298 2026-11-01 Read 20221212T160831 f8818: a Falco laser made, tipped and spent on a shield inside one frame
+f78b248eeb0e 6b3c4b9383fa 2026-11-01 Take damage nobody dealt off a hitter's figure in the stats too
+78ea8dee813d e97203a78506 2026-11-02 Read 20220616T152757 f7350: a phantom tie narrowed by the record that had to speak -- no scored hit wrong or open
+86ee32c1de9e 6ec3cf03cc32 2026-11-02 Read 20230104T213129 f10936: a tip hidden in its victim's own freeze, and the stale table's missed throw push
+5a703ecb081e b7fa50c67ed4 2026-11-05 Acknowledge Slippi's playback Dolphin in the README's sources
+61c8886ea7f3 d4bc6bc873d8 2026-11-05 Check the Dolphin truth: Slippi's playback build regenerates older replays with the record
+62454bea4402 7bc1082dac71 2026-11-05 Add the held-fighter census probe; the stale table books a holder's shared freeze
+a681f115ff51 9d867f7572d1 2026-11-05 Run the Dolphin truth fast-forwarding: about 18.5 hours for the older replays, not 93
+d6089751dfa3 75aad59c937d 2026-11-05 Score a tenth of the older replays against a regenerated record: 3,226 of 3,232 broken hits right
+d761ec046362 491e4ccb9b81 2026-11-05 Read the six held-fighter hits the regenerated record scores wrong -- read, not built
+184f455caa6f 40d703890fb0 2026-11-06 Regenerate and score every older replay: 30,218 of 30,240 broken hits right; read all 25 wrong
+5023a4d1f540 77b95ff305e0 2026-11-06 Build the sidecars' 21 wrong: fourteen readings made the default, 30,238 of 30,240 broken hits right
+00b04ea9124f 233366e19d29 2026-11-07 Read and build the sidecars' 21st wrong: a held fighter's half a frame late, 30,239 of 30,240
+0b7d24f47bd8 ee6fcf501733 2026-11-07 Cap before the web tool: the kill's last hit read off its own damage; the 677 scored; section 7 un-parked
+0ef59cf03442 543f3ef66cec 2026-11-07 Settle three doubles stats for the web page: grab openers, opponents-only ratios, a KO's move off the stock's last hit
+58df6fe232db d64097be4c4d 2026-11-07 A free fighter hit by their own bomb: own-bomb, the default; the self kind 0 -> 276 of 282 right
+722f690b37d7 01d66ec4e763 2026-11-07 Score every hit: the classes the instance harness set apart, each in a kind of its own
+7fd773467b6c 560c6511d9f1 2026-11-07 replayFlags: every reader takes the replay's path or its bytes, for the web page
+ca1ddd80cf83 c1c8796ca61a 2026-11-07 Answer walk 4019 f5639: the record's own error, proven, entered; the sidecars 30,240 of 30,240
+d4db2b194220 c44c5c3303d9 2026-11-07 Section 7: the env-read count at ee6fcf5, 285 lines, the knockouts' switch among them
+d77f7ed95703 a5e04563b38a 2026-11-07 Web page: drop .slp replays, read each game's stats, kills and punishes, computed in the browser
+0a649c38ada6 bd7f27349314 2026-11-08 A landing booked to a fighter in a pull is their item's: pull-pick, the default
+11237dc9b869 1bdd00c6ecd0 2026-11-08 Merge main into the own-bobomb branch: the web tool, a KO's move off the stale push, still-needle
+12c0f95ada8a 6202b833d163 2026-11-08 A Bob-omb's explosion read off its own clock: the review of the merge, and its five findings
+18c2307b142f 7d1ebad947d8 2026-11-08 Merge the coverage session: every hit scored, and the own-bomb rule
+268ee9936c5a fa8d40d81684 2026-11-08 The page answers slippi-js's version comparisons from a cache: about 14% faster
+281b05c20a05 0f45596f3579 2026-11-08 Merge the coverage session: a fighter hit by their own Bob-omb, the self kind 282 of 282
+2cfec94d2149 b3e8b8ddadd9 2026-11-08 A Sheik's needle lying still is no projectile to the stale table: still-needle, the default; the KO move 65,286 of 65,293
+2d61e3668a13 8461137b061b 2026-11-08 Merge the coverage session: a bomb's explosion window read off its clock, and pull-pick
+47c5a5725533 4475ee692dd1 2026-11-08 A Link's and Young Link's bomb's explosion window, read off its clock: checked, not built
+73c44350a2d3 2b03f15f8a94 2026-11-08 A KO's move off the stale table's push: 1,082 wrong against the record to 11
+7bab0608b027 299b6ffcfa8b 2026-11-08 A bomb staled by the move it last left the hand in: bomb-release, the default; the self kind 281 of 282
+8d56dfb2b069 ba6f577d6646 2026-11-08 A fighter hit by their own Bob-omb: own-bobomb, the default; the self kind 282 of 282
+a4d533dafe0e 499d9bb16d38 2026-11-08 Merge the coverage session: a bomb staled by the move it last left the hand in
+c276ad1c80b3 5728ae502c24 2026-11-08 The KO move's last cases, built: no-hitstun landings, reflectors, item and grab-release labels
+dfa48a21b8eb 644419d60bc2 2026-11-08 The KO move's last cases, read: every wrong or unnamed KO traced to what the game does
+1a6daa0868ed 3f3d0a1f3c2f 2026-11-09 Merge the coverage session: PK Flash's explosion window read off its clock, checked, not built
+229b3e256859 b80388cf3ee8 2026-11-09 Merge the coverage session: the PK Fire pillar's waits are relative, pillarClock's reading checked, it stands
+2afc95cb2b7a 252062c5ee38 2026-11-09 The landing readings' merge review: twelve record findings corrected
+314dc023654d 4ef441e4226d 2026-11-09 Merge the coverage session: Din's Fire's explosion window read off its clock, checked, not built
+34912d54981f a3e3446f7ec8 2026-11-09 A punish's move entries against the record, read: not built
+450dad7af7ed 1ec0444b7cb0 2026-11-09 Merge the coverage session: a punish's move entries against the record, read, not built
+63b761010be2 a55e5193b437 2026-11-09 A punish's and a combo's move entries off the landing, as the KO reads it: built
+6f5d60fb90c1 ca558ec9423d 2026-11-09 Merge the coverage session: a punish's and a combo's move entries off the landing, as the KO reads it
+b5198779e482 40fff6a240f8 2026-11-09 The stale table's walk, about a tenth of the page's time less: every answer the same
+baa6bcf23cec ccf6aaee6a2b 2026-11-09 The PK Fire pillar's waits are relative: pillarClock's reading checked, it stands
+c7817801e897 5e031912c67b 2026-11-09 PK Flash's explosion window, read off its clock: checked, not built
+daf8f79d61cc af17da7f7f01 2026-11-09 The KO reading's residue in the entries, read: five readings of the landing built
+e3b3b06887c1 76824186f798 2026-11-09 Merge the coverage session: five readings of the landing for the punish entries' residue
+f36ac89ceb98 3d1ffbade69e 2026-11-09 The punish-move build's merge review: four claims narrowed or corrected, and the page timed
+f6367ab2e3b9 52ff4e899802 2026-11-09 Din's Fire's explosion window, read off its clock: checked, not built
+066364fed5c6 c7886ac79907 2026-11-10 Merge the coverage session: the one-offs read against geometry, and the one-offs review's answers
+15b2a74b328d 417f23884660 2026-11-10 A shot reflected at birth is named by its reflector: 16 entries put right
+194dffc9a8a8 1c2c45a9c837 2026-11-10 A clanked smash's charge is read where its state was: six answers onto the launch
+22efd7e40731 996ad6e34d7c 2026-11-10 Merge the coverage session: a shot reflected at birth named by its reflector's move
+25c93d0ddbe3 0132f3689f84 2026-11-10 Merge the coverage session: a clanked smash's charge read where its state was
+2b37fe7c59e5 62da002b015b 2026-11-10 Merge the coverage session: a thrown body's or a swing's landing pushes nothing
+2ec73377b1d0 450e5c458693 2026-11-10 The landing launch: one player's landings on a frame told apart by the launch the frame wrote
+35abe7813134 cdd7a0ae5ff6 2026-11-10 The landing launch's review answered: three guards, a precheck, and two reviews' corrections
+417d9c33da25 525c4e9a29bf 2026-11-10 CLAUDE.md: a run from under a worktree's .cache measures main's code
+41b09a8a8047 64603ffcd77c 2026-11-10 The stale table's misreadings the entries met, built: T1-T6
+41d1f3d80753 7c0cd2cd1553 2026-11-10 Merge the coverage session: the stale table's misreadings the entries met, T1-T6
+4a40b04c5e91 b24d7744f5d5 2026-11-10 Merge the coverage session: the residue's one-offs, six readings of the stale table built
+4b55e77c9160 1dbb2b366396 2026-11-10 The residue's one-offs read: six readings of the stale table built, four cases read and not built
+575a818084a6 9ee3cdfd63e6 2026-11-10 Merge the coverage session: the landing launch's review answered, and the thrown-body review's corrections
+722190beb654 115be9e0f4eb 2026-11-10 The four one-offs not built, put to the geometry reader: it settles none, each launch settles its case exactly
+8092e0c1eb2d 457f26ef596a 2026-11-10 A thrown fighter's own hitbox books as before and pushes nothing into the thrower's queue
+8c8c1075c481 14b1e0afd0cd 2026-11-10 The T1-T6 merge review, answered: its record corrections, T1's blind spot read, the Vanish's window a frame narrower
+b7626b926ab3 1425a45fd399 2026-11-10 The one-offs' merge review answered: captured-cut needs a holder, a thrown body pushes nothing, eleven corrections
+badfaa802adf 3bf40839727e 2026-11-10 Merge the coverage session: the landing's launch names one of a player's landings, and the check of 1425a45's answers
+cda7c6c4c9a0 459f9f67a997 2026-11-10 Merge the coverage session: the T1-T6 review's answers, the Vanish's window a frame narrower
+d2013cb58f29 3f37a0cf6968 2026-11-10 The T1-T6 review's answers checked: two left gaps annotated
+d79b0d301bde 3d14b529b4e0 2026-11-10 The check of 1425a45 answered: five gaps, each annotated where it stands
+f19d3d7e845a 4672a4ca46bd 2026-11-10 The clanked charge's merge review: one comment had the frames the wrong way round
+04233863dc7c 4a69c5df11ca 2026-11-11 Roy's Flare Blade in the computed specials: no answer, entry or KO moved over the 18 Roy games
+25c13c143680 1f73da222155 2026-11-11 Merge the coverage session: Yoshi's states 352 and 360 read off the decomp
+2e03b2fd7919 6d94957a0eed 2026-11-11 Merge the coverage session: a Samus bomb's explosion lands again sixteen frames on
+3cdc167481f3 8fde753c9d48 2026-11-11 Merge the coverage session: the resolver's Samus bomb window at 17, as the table's
+3d3729982654 dab556fdc44e 2026-11-11 Merge the coverage session: Roy's Flare Blade in computedSpecialDamages
+4411870d3492 397ae37142f4 2026-11-11 Merge the coverage session: the Giant Punch's cached figure, and the Cyclone review's corrections
+44b29f4c43e8 0efc6969f1f0 2026-11-11 The projectile pick's dead items: ten entries right, 376 to 366, none broken
+46b0f430be0e 4364f61b6df9 2026-11-11 Merge the coverage session: the merged-tree check of the pick fix recorded
+4c4d1f02a377 0b0694067ae8 2026-11-11 Merge the coverage session: shield-shot asks the pick by the far victim's figure
+54daacb82a89 aa82aaf38107 2026-11-11 Merge the coverage session: the 380 classified, read, not built
+59e85ed7449c 548324361615 2026-11-11 Merge the coverage session: the projectile pick passes over a dead item
+5d32079e2a28 5400da1c2ec4 2026-11-11 Merge the coverage session: a phantom's tipper read off the climber the victim's own bit names
+5e4325dbce83 b7a4e64b44af 2026-11-11 The stale probe reads the specials whose damage is written as they run: 137 to 86 no-factor hits
+6478780c63de 027bd707bae2 2026-11-11 The 380 classified: 358 wait on the owner, 12 read and not built, 8 not read
+6498afab1bfc a40dab2c8083 2026-11-11 Merge the coverage session: a smash's figure read as its charge's range
+66fbbd2fd291 f787442c0e8d 2026-11-11 The stale table's own residue, classified: 291 of the 423 misses the table's, 169 one grounded half
+6708a78fcb81 ec362a14d84c 2026-11-11 Merge the coverage session: Luigi's Cyclone carried, each window read off the state that made it
+683857bbbb0a be93f50125c1 2026-11-11 A phantom's half read off the climber who tipped: 1323 f481 right, 366 to 365
+7a7b1d39e822 739d65007bc6 2026-11-11 The tipper bit read at the landing frame: 1292's queue gains Nana's jab, four fits
+7aa855152e56 db6ce9d85d7b 2026-11-11 The melee shot asked by the far victim's damage: three (c) entries right, 364 to 361
+7f21003fb1c2 ef1233817f31 2026-11-11 Merge the coverage session: a far victim's damage that no hitbox of the shooter's figures asks the pick
+8303ac4e6f6c 47ac1a27c1c1 2026-11-11 The shield shot asked by the far victim's damage: one booking right, the queue mended
+8c77584b26a1 ec0fd1c7a07e 2026-11-11 The resolver's Samus bomb window, 17: the game's reading, no answer moving
+8d6d0173585d 10884fb48566 2026-11-11 The pick build checked on the merged tree: the second set's 10 moved hits, the same
+9392e7a4406b cc563998fa60 2026-11-11 Merge the coverage session: Yoshi's Egg Roll's figure, written as it rolls
+982b749ceb2d 598192c490f7 2026-11-11 The Egg Roll's speed read by the state: 362's the air's, 357's the ground's, no answer moved
+9fafa233dd38 35e2ac9a4572 2026-11-11 The Giant Punch's cached figure: the four measured hits at their counted swings, no answer moved
+ad3e1a2f72d6 e9d4f10a6b6a 2026-11-11 A Samus bomb's explosion lands again sixteen frames on: 1157 f3116 right, 365 to 364
+b0386996485b 50123f59b6ce 2026-11-11 Merge the coverage session: the stale table's own residue classified, read, not built
+b2a0a88990d6 4208687d9539 2026-11-11 A smash read as a range by the figure test: 11 of the 19 read, no outcome moving
+d682db6854ff d0c681172058 2026-11-11 Merge the coverage session: the tipper's bit read at the landing, and the Nana-tipper review's corrections
+db2bdd750e83 14181f2057b8 2026-11-11 Luigi's Cyclone carried, read per window: 182 right answers to exact damage, all Luigi's, 48 probe misses mended
+e58934f59c47 e05292ccd1c4 2026-11-11 The grounded phantom half pushed: 704 bookings wrong to right, 168 probe misses mended, none made
+e8d5475212ff db55da04597c 2026-11-11 Merge the coverage session: the stale probe reads the specials whose damage is written as they run
+eba01b315784 8067fc5c6892 2026-11-11 Yoshi's states 352 and 360 read off the decomp: four entries graded right
+efa02ec8b76a f96e09e50bc1 2026-11-11 Merge the coverage session: the Egg Roll's speed read by its state
+f8703fe14e9d a06e7463b139 2026-11-11 Yoshi's Egg Roll in the computed specials: the probe's P6 row mended, no answer, entry or KO moved
+fb384f01c733 cd201a8f4501 2026-11-11 Merge the coverage session: the grounded phantom half pushed
+0b463f484233 e5b4dd655221 2026-11-12 The readers of a carried run: every reader of a state's hitboxes or windows reads through the run, no answer moved
+0dc5c1513bd6 294741751fb9 2026-11-12 A throw's release beside another's hit is pushed: R1's 6 rows mended, and F3's 4853 open closed
+16553482c383 1ee16faa3721 2026-11-12 Merge the coverage session: a repeat's push call read off the combo count
+2edc0c44852a b1abcae0be7d 2026-11-12 A repeat's call read off the combo count: eight tables moved, every graded hit fitting it; S2's roots read past it
+36b238c19185 9d20b1f10cc6 2026-11-12 Merge the coverage session: the pick admits an item whose own hitbox, swept, reaches the body
+4479b295ff02 7f487d27e1be 2026-11-12 Merge the coverage session: a holder's shared freeze is no second hit (F3), and a throw's release beside another's credited hit (R1)
+462c42a72e63 43fcdd87ae72 2026-11-12 Merge the coverage session: the game's smash charge multiplier, 0.003906f a step
+4b924b2b1356 1cfbb2412b0f 2026-11-12 Merge the coverage session: the readers of a carried run routed through it
+57475b6c74ed 4ca0b02db191 2026-11-12 Merge the coverage session: the look-ahead stands aside for an attacker's own turn to the refused move
+7741c6683aea ab2c641b1e81 2026-11-12 The smash charge's own arithmetic: the game's 0.003906f multiplier in float32, one launch's d 29 to 28, fitting the record
+884c0eff80fb be5e1f6820c3 2026-11-12 Merge the coverage session: a Fox's Blaster shot swept back from the gun on the frame it is made (I5), and fr1m recorded
+914cc07a10ef a2cc546383b6 2026-11-12 Merge the coverage session: the probe grades two hits by the victim's freeze, and the residue refreshed
+91c6ece23c7a a6868c7212a0 2026-11-12 Merge the coverage session: born-maker-shot, the review's nine fixes
+9f64b9f812c9 f5fe97ce286c 2026-11-12 A holder's shared freeze is no second hit: F3's 8 rows mended, its two costs R1's and R2's hidden misses
+a1889f920474 322816e78fed 2026-11-12 The probe grades two hits by the victim's freeze: 21 no-factor hits fit, 19 of P3's 29, no miss moved
+a70f65b79853 1c30fc78631a 2026-11-12 A shot reflected at birth: its maker by the shot's own frame, I1's walk 2599 mended
+b8e422cc5e95 38af0fb7ba4a 2026-11-12 The pick reads an item's own hitbox: I2's 12 rows mended, 11 bookings wrong to right, none wrong
+be6dc64ad85d d24e1f86334e 2026-11-12 The stale table's residue refreshed on eb9c85d: 90 of 423 rows stand, 333 mended by eight builds, none newly visible
+bfea79d96e8a 253b3d2f2d35 2026-11-12 Merge the coverage session: a holder's transfer beside a striker's hit is pushed (R2)
+d6eabb548a9b 4c22ff29c017 2026-11-12 The second hit's landing read past the phantom look-ahead: S1's 13 misses mended, every moved answer right
+df9886b97cfa feee333f8a12 2026-11-12 A shot reflected at birth staled by its maker: I1's 13 rows mended, none broken, the page's naming kept apart
+e252a5b03f01 bce8e29ea14b 2026-11-12 Merge the coverage session: a shot reflected at birth, its maker by the shot's own frame (I1's walk 2599)
+e57b1a65b402 cebd4d9412ac 2026-11-12 born-maker-shot, the review's nine: a Sheik's frame before read only past a hit, a forward throw no maker
+e61dda428d50 de51eef37c4c 2026-11-12 S2's roots read by the victim's two-hit freeze: graded on held-out games, 19 probe misses mended, none broken
+f24a4fe9bd50 89de17a3c796 2026-11-12 Merge the coverage session: S2's roots read by the victim's two-hit freeze
+f66dca60a1b3 0c3d091b7bc2 2026-11-12 A holder's transfer beside a striker's hit is pushed: R2's 2 rows and F3's probe cost mended
+fc3f94cfa069 eb9c85d09a91 2026-11-12 Merge the coverage session: a shot reflected at birth pushes its maker's move into the reflector's queue
+ffa131a0db8f 3af9a8fe1073 2026-11-12 A Fox's Blaster shot reaches back on the frame it is made: I5's 7 rows mended; fr1m recorded
+01f8a5064f0f 62ba3bdb4b84 2026-11-13 Merge the coverage session: the singles follow-up (a rebounding climber read as T4 reads him, the shield test widened, a gone Vanish skipped, the record marked)
+0b0ca30be84d 698aa6ad7d69 2026-11-13 The pairs follow-up: the restart's callbacks extended (W1-C1), the turnip's release decoupled, the review's marks
+0b7d5e190d50 718c620c1ba2 2026-11-13 Merge the coverage session: V1's moved list holds its Kirby re-score (record)
+0daca116a0f8 2bff4208d1fe 2026-11-13 Merge the coverage session: S2's residue rows, an unwritten shot and a bounced needle pushed
+0dcd5d866d10 4e0a7da7c568 2026-11-13 Merge the coverage session: I4, a shooter frozen on his own shield landed nothing; the pick and the shot asked for him (and the S2 review's marks)
+1359c2dc0d6b 35fa57024b1a 2026-11-13 Merge the coverage session: a release on a grounded victim, lastHitBy 6, is pushed (G2)
+19190b1a4962 6b8e08663a50 2026-11-13 The probe names a second hit by the table's own push; the hits neither the game nor the table pushes printed by design
+1aa413e01364 954c8ae93937 2026-11-13 The restart's exit through a state's own function: the sweep's kind-2 states, each put to a skeptic first
+272b930e5dc8 ea6b6d08d17e 2026-11-13 Merge the coverage session: the restart's own-function states (Mewtwo, G&W, IC 357, the Links' 350/353) under their own switch
+32175061c68f fc26623c15d1 2026-11-13 The singles follow-up: a rebounding climber, a shield's freeze, a gone Vanish, and the review's points
+3f0347ee6282 52ff94fe8158 2026-11-13 Merge the coverage session: the probe names a second hit by the table's own push; the hits neither the game nor the table pushes printed by design (P3)
+43d6901678c3 32540ff34bc6 2026-11-13 A 0-damage hitbox's landing pushes: V1's four rows mended, and a sung attacker's swing
+4a177a4455de 229bd18d3cb9 2026-11-13 V2: an attacker hurt with no reaction lands from the state he entered
+4a47af1a7ca4 933f820c57bb 2026-11-13 The stale table's residue refreshed on fcc331f (21 rows stand, none newly visible); every build since fr1m checked together, arm e1d
+56c9eec5689a 3167ff3a22ae 2026-11-13 Merge the coverage session: the residue pairs (I3 held item and Kirby's still needle, I6 turnip release, W1 restart's new instance, P4+P5 probe fixes)
+5e7490fd1798 954794812c18 2026-11-13 V1's early exit: zeroLandings passes over a player whose states hold no 0 box, every answer the same
+64d47b6d73d1 fc037e9dbdb3 2026-11-13 Merge the coverage session: a 0-damage hitbox's landing pushes, and a sung attacker's swing (V1)
+64e0adfba534 02a99bcd7fd1 2026-11-13 V1's follow-up: its net completed over the Peach and Samus games, a 0 landing no longer blocks a shot, the record marked
+7a9cdb631575 92d6b35b3f0a 2026-11-13 W1: a fireball restarted from its last frame is a new attack instance, its length read off its animation
+7b8bab84de4b e35b770ce142 2026-11-13 Merge the coverage session: V1's follow-up (its net completed over the Peach and Samus games; a 0 landing no longer blocks a shot; the record marked)
+7ef841c8b9f4 ab013b794adc 2026-11-13 V1's moved-game list holds its 13 re-scored Kirby games: arm e1d's check, 0 answers outside the union
+849b3c840589 e2f35e8b9c54 2026-11-13 Merge the coverage session: the residue singles (S4 a listed Vanish as the second hit, V2 a hurt attacker read in place, C1 both climbers' landings)
+867a9ece9102 77c3faff301c 2026-11-13 S4: a Vanish landing as the second hit of a frame, still listed, is pushed
+9891fdfa5dcb d81e661f887c 2026-11-13 The F1 and G2 reviews' fixes: a Giant Punch not read by the room, and the record marked
+9b89f8e88a81 801ffbd55527 2026-11-13 C1: both climbers' landings on one frame pushed, Popo's first
+a49a3803ee78 de061f6604b8 2026-11-13 S2's last roots: the second-shot block reads a shot the field could not name, and a needle that bounced off its landing
+a51af5b76836 a710f78644b9 2026-11-13 Merge the coverage session: the F1 and G2 reviews' fixes (a Giant Punch not read by the room; the record marked)
+a822ccd129a0 6208c9aad20f 2026-11-13 S3's follow-up: a second landing's gate as the game has it (a call, not a key), netted; the record marked
+a9012ae6000e f606fd0ac702 2026-11-13 Merge the coverage session: the pairs follow-up (W1's restart list extended under its own switch, the turnip release decoupled, the reviews' record marks)
+aa51e9f88aa9 8704e65ae100 2026-11-13 P4, P5: the probe reads a re-made down aerial and a hit on a fighter caught on its frame
+af3d064624a5 2a0eb9208155 2026-11-13 I6: a turnip knocked from the hand carries the holder's move, as the bombs' releases do
+bb52d426e18d a28340c37562 2026-11-13 I3: the pick passes over an item held in the hand and a Kirby's copied needle not flying
+df948950f2d4 62c788112d14 2026-11-13 Merge the coverage session: F2, a Counter's or a Toad's catch is a shield's freeze, no landing
+e0277ff95072 5b70fb28a81d 2026-11-13 Merge the coverage session: a second landing of one attacker on one victim, under another key, is pushed (S3)
+e1dde7e38832 fcc331f00231 2026-11-13 Merge the coverage session: S3's follow-up (a second landing's gate as the game has it, a call not a key; the record marked)
+e252dc6a2d99 b792b9caed9f 2026-11-13 Merge the coverage session: the stale table's residue refreshed on fcc331f (21 rows), and every build since fr1m checked together (arm e1d)
+e913f4f99072 e065b7de2000 2026-11-13 Merge the coverage session: V1's early exit, every answer the same
+f4427f0109e6 6973fd41c449 2026-11-13 A clank is no second hit: no room for his hit, F1's five rows mended
+f5a29d7390a2 69fa7ad79cb7 2026-11-13 A second landing of one attacker on one victim, under another key, is pushed: S3's four rows mended
+f7d13a65d082 326f56bdf88e 2026-11-13 Merge the coverage session: a clank is no second hit, no room for his hit (F1)
+f861ffc05ef0 e64d0a70c949 2026-11-13 I4: a shooter frozen on his own shield landed nothing, his shot did -- the pick and the shot asked for him
+fb25416abd33 05be832e5baa 2026-11-13 A release on a grounded victim, lastHitBy 6, is pushed: G2's five rows mended
+fd6c19f92f37 cbbe2f4490b1 2026-11-13 F2: a Counter's catch is a shield's freeze, no landing -- and a Peach's Toad the same
+020125fa3306 ff82a88462d0 2026-11-14 The cross-state renewals, read; and the review of V2-1's six record points, marked
+0cc0b72c0003 25a987270cf1 2026-11-14 Merge the coverage session: G&W's tilts (his down tilt renews only through SquatWait, his up tilt's length 29)
+1cad5e234926 df4029ba7eef 2026-11-14 Merge the coverage session: a looping script's own clock for the window readers (script-clock: G&W 343, Mewtwo 48)
+213c694fede4 57d7a90f7a5e 2026-11-14 A knocked tipper's half read by slot order: knocked-tipper-half
+2ee91bbad0b4 8ba12fde73ce 2026-11-14 An item's half in the melee branch pushes the item's own: melee-item-half
+533ceb40fe60 ca0f6c0c5216 2026-11-14 Merge the coverage session: a renewal across states at an animation's end (cross-anim-end)
+602266eaf7d5 a81c00cf412e 2026-11-14 Dancing Blade's air-ground switches renew nothing: blade-air-ground
+670ef02bba68 e9a6bd9d0bcd 2026-11-14 Mr. Game & Watch's tilts restarted as the game restarts them: gw-down-tilt, gw-up-tilt
+67e3e15ba3c4 f62105b13d63 2026-11-14 Merge the coverage session: climber-made's cost, read in code (record)
+693829717484 4466315f700a 2026-11-14 The cross-anim-end follow-up: the siblings, a Peach's forward smash and the review's points (cross-anim-more)
+69efd84d26e2 fc5f56c25ad7 2026-11-14 Merge the coverage session: an item's half in the melee branch booked as the item's (melee-item-half)
+7353498388b4 1c58ec516ba0 2026-11-14 Merge the coverage session: cross-anim-end's follow-up (cross-anim-more: the review's siblings and Peach's forward smash, the record marked)
+82a7a4690a1c 7e4c38edd12b 2026-11-14 Merge the coverage session: the rapid jab's wrap renews the instance (rapid-wrap)
+856ddb2e519a d2075f34b65a 2026-11-14 Merge the coverage session: a climber's window read at the factor it was made at, where the other climber pushed between (climber-made)
+97d90172a17d 9e70ddacf0e1 2026-11-14 Merge the coverage session: a Rollout's and an Egg Roll's turn renew the instance (turn-renewal)
+9ca753bc5702 8199915774a3 2026-11-14 A looping script's windows read by its own clock: script-clock
+a718f39269a0 2772b4fa8c0c 2026-11-14 A climber's hit staled when its hitbox was made: climber-made
+a9a54255ec57 abf95491cd76 2026-11-14 Merge the coverage session: the cross-state renewals, read (record), and V2-1's review marks
+ac252e5a06e8 08ba23bd6dbb 2026-11-14 Merge the coverage session: V2-1, a knocked tipper's half read by slot order (knocked-tipper-half), and climber-made's review marks
+ce7d8d81c766 c60a8565ebae 2026-11-14 A rapid jab ended on its loop's wrap renews the instance: rapid-wrap
+dc7d5ee6dc67 40411727d598 2026-11-14 Record climber-made's cost, read in code: a compare for every other fighter, the push log at the history's rate
+f22e40e17ffa 92627d8face6 2026-11-14 A Rollout's and an Egg Roll's turn renew the instance: turn-renewal
+f6a7ee73c353 dec643cfc53f 2026-11-14 Merge the coverage session: Dancing Blade's air-ground switches renew nothing (blade-air-ground)
+fe0523f49b94 091d0ed065c1 2026-11-14 A renewal across states at an animation's end: cross-anim-end
+2a9fbccc9fa4 394279e0a2e6 2026-11-19 Merge the coverage session: a throw's hitbox read from its window's start in heldShares (held-throw-start)
+96fa92aad1df 32cca6bb6835 2026-11-19 Merge the coverage session: a fighter's hit staled when the game wrote it (making-time)
+e95c57fc3ae9 70f7a512d616 2026-11-19 A fighter's hit staled when the game wrote it: making-time
+f4ab5713ae97 9d80b33e742e 2026-11-19 What hit, where the game names no move: labels for entries and KOs alike
+f832f992aa87 c326b4399750 2026-11-19 A throw's hitbox read from its window's start in heldShares: held-throw-start
+0553716e7ca5 d903687b31d3 2026-11-20 Merge the coverage session: a Sheik's stored needles are no projectile (stored-needle)
+22f1394d582c 3938d2be91f8 2026-11-20 Merge the coverage session: a swing spent by its own hit list (hit-lists)
+2bafe088e26b 2fe2429383bb 2026-11-20 A window read on its animation's last frame: last-frame
+37f81e68bf98 485dae038176 2026-11-20 A Sheik's stored needles are no projectile: stored-needle
+588df832750b ff149cb89121 2026-11-20 Merge the coverage session: a window read on its animation's last frame (last-frame)
+6a89528d1692 454823b38340 2026-11-20 The spent-span table rebuilt by its own scripts
+6b5052189da0 c64a111f8a0a 2026-11-20 Merge the coverage session: the spent-span table rebuilt by its own scripts
+6d48db06efe9 f5cdbca4bf37 2026-11-20 The lookups' windows against their sources: window-sources
+86fbc1b260f3 fbcbe09ab87c 2026-11-20 A swing spent by its own hit list: hit-lists
+a16fc79d40c8 57aa4b2d39ce 2026-11-20 Merge the coverage session: the 49 first-loop window disagreements, read (record only)
+a99ade520526 104e799b4fd8 2026-11-20 Merge the coverage session: the lookups' windows against their sources (window-sources)
+e1adef0b8705 66aa459e06ab 2026-11-20 A Thunder Jolt's contact lands under its owner's identity: jolt-contact
+e4268162e36f caa12ce17ab3 2026-11-20 The 49 first-loop window disagreements, read
+ebea5d5b3d58 88e491b5e3dd 2026-11-20 Merge the coverage session: a Thunder Jolt's contact lands under its owner's identity (jolt-contact)
+0cdc32e7263b 08948572b71e 2026-11-21 The Shadow Ball's charge loops read by their own clock: charge-clock
+19c012f96924 541ed6d74339 2026-11-21 An item's half in the phantom branch pushes the item's own: phantom-item-half
+293f6149d285 386f11422d7c 2026-11-21 One function attaches what the cache attaches: src/frameReads.mjs
+35a0792dbbe0 151f8b9ef830 2026-11-21 Merge the coverage session: a Fox's laser landed beside another's hit, pushed by the damage's sum (fox-laser-sum)
+3aee55838152 ac4f0e224869 2026-11-21 A Fox's laser beside another's hit, read by the sum: fox-laser-sum
+41fb96309ed5 c256d4d3c5e0 2026-11-21 Merge the coverage session: a Sheik's chain spent only while she is frozen (chain-lists)
+521176b2c347 db62b1384686 2026-11-21 Merge the coverage session: an item's half in the phantom branch pushes the item's own (phantom-item-half, the laser's beam)
+56a0c3d41498 50bef1816c98 2026-11-21 Merge the coverage session: the charge loops' vendored windows are no hitbox (charge-windows)
+90c31382ed03 1306648b597b 2026-11-21 Merge the coverage session: the Shadow Ball's charge loops read by their own clock (charge-clock)
+9c7b926e6734 9c81d1a2ff83 2026-11-21 The charge loops' vendored windows are no hitbox: charge-windows
+aaf86792e720 1c840b38f8cd 2026-11-21 Merge the coverage session: the phantom branch's two leftovers, read and counted (record only)
+d21da41b1f25 ffe272a8751d 2026-11-21 The phantom branch's two leftovers, read and counted: not built
+f063e46677e3 500e678e97f6 2026-11-21 A Sheik's chain spent only while she is frozen: chain-lists
+fce7a8d6a5b1 40eb7c80521f 2026-11-21 Merge the coverage session: one function attaches what the cache attaches (frameReads; --no-cache paths)
+44cfa7bf90b5 783450343689 2026-11-22 MOVE_DAMAGE_CEILING re-measured: 1.15 and 1.01 right on the same hits on every set
+4b8f83977dd0 83be39f69f99 2026-11-22 The owner's answers to the four older open questions, recorded
+4ff061d37496 cdc4bc0e1505 2026-11-22 Ness's 25 in an ordinary state is his lingering slot 0: read
+55a66891a6f2 48dd6fd114af 2026-11-22 The record pass: "Where it stands" and "What remains" brought to 21 Nov 2026
+6916f46c219a 08e7d5396871 2026-11-22 Repair the "At the cap" head note, merged into the open list by c49c873
+87e9733ca83b 79ddd4ef7322 2026-11-22 Merge the coverage session: the page timed, df4029b against 48dd6fd (record only)
+8fed13c1bacb 85bdb3aeb4cb 2026-11-22 MOVE_DAMAGE_CEILING kept at 1.15, at the owner's word
+90987d8db8f5 7b7b31088a3c 2026-11-22 Merge the coverage session: five reads of the open list, and a repaired head note (record only)
+93515629a385 1a25daff8588 2026-11-22 Merge the coverage session: Ness's 25 in an ordinary state is his lingering slot 0, read (record only)
+96031726f287 11e0d0a16fed 2026-11-22 Five reads of the open list, read and counted: nothing built
+9c403442c9d9 94cbc4c9dcef 2026-11-22 CLAUDE.md "Measuring": the run times as of 21 Nov 2026, and the second set's seven files
+a830ab9aec36 b6036d557cd4 2026-11-22 Every joined hit read again: an entry takes in only the hits that read as it does
+cd6539cae4ab c49c87362a29 2026-11-22 The page timed: the label build and everything since, df4029b against 48dd6fd
+cdd3c6602882 9c9922856712 2026-11-22 Merge the coverage session: the record pass (Where it stands, What remains, the open list)
+e1de1e9da5e8 cab69f86c117 2026-11-22 The blanks labelled, and a Kong Karry mash-out called DKCMO with a tooltip
+f49e041aaf7f e7d16df412a4 2026-11-22 The stats side graded by the owner's rulings, and a thrown body's entry split
+082a7f94c46f 2f01377d415b 2026-11-23 A Fox laser's 2 at its 16th frame, read: its script steps twice on its making frame
+0c9d3f258a43 66ac8b335056 2026-11-23 An attributed hit after nobody's opens its own entry
+154036834a66 54a7f47494bf 2026-11-23 Four stale-table rows read: two lasers that pushed nothing, two halves
+4e1eae4bf272 57e9e4fc8102 2026-11-23 The Falco down-throw residue, read
+7566583e802f d7cad7dcccc2 2026-11-23 A throw's lasers on the fighter it throws, read
+9eda7ab4ef9a 5bad8a39f14d 2026-11-23 The three measured, not understood, read
+b614a07eae2a 9edde44b217c 2026-11-23 A Blizzard puff made as Nana is hit is hers
+ca7ebd1dc712 8af6a135690b 2026-11-23 The throw-laser read's two leftovers, read
+e975a7855baa 028f5a57a8f6 2026-11-23 A tip's half read by an overwritten freeze and through DI's turn of the launch
+2a436a7c0c60 425cb3be5b4e 2026-11-24 Every frozen release frame classified by mechanism
+59923e771377 0ce7c942bf3e 2026-11-24 The making-time leftovers read: a Jigglypuff's forward throw, and the Game & Watch tilts
+85449538cf52 955a6f0571c0 2026-11-24 Measured again: every set re-run, every answer the same, 0 wrong and 0 open
+9182b6739627 f00fa3fdfd26 2026-11-24 A Nana's specials read by the climbers' table
+95c7e51e7031 e61bac4012ca 2026-11-24 Every hit on a fighter in DamageIce is halved, read
+9f25c86c264c f46dbf01d11c 2026-11-24 The owner's two decisions recorded: the down throw beside Nana's catch, and the known-bad frames
+9f3b1105bf70 353c49d8905d 2026-11-24 The hold's x2219_b7 link read: whose freeze holds the thrower's Anim shut
+a610f0ac3e68 b274ec88c6dd 2026-11-24 The frozen release frames, read: every one of the 440 has a landing that freezes
+abd854ac7c1c 6075b6f48b7b 2026-11-24 A throw's release frame: its body, its relaunch and its freeze, read
+b24fdaaac979 2535b19ca3f3 2026-11-24 A posted freeze of 2 or more stops the next frame's Anim: the release timing traced
+beddacc059c5 25e035818044 2026-11-24 A cut throw's hand-off read off the decomp, and every frozen release frame now read
+a6a12d611680 fe3b754f3743 2026-11-25 Three small open items counted: none changes an answer
+dab9b4ae4d02 a43a9cb1e88e 2026-11-25 Belay's open hitbox and the Squall Hammer's carry
+4553427affa2 1b61c95d63bd 2026-11-26 nobody-rejoin measured again by frames and damage: the two, and the check's own gap
+238fcc93d98c 9d7b00d748ce 2026-11-27 Merge the nobody-rejoin re-measurement (record only)
+5970a6e0d748 36ba83d94617 2026-11-27 A throw's release into a knockdown counted in its punish; the docs brought to date
+ace30d98c933 8ce124df3f9d 2026-11-27 Port order where it was still called inferred, read
+bd0bf4a6a2fa 435d9c498c3a 2026-11-27 The stats checks re-run the way the page runs them, and three yardsticks mended
+bea5f50b61fa 180e4c4346e2 2026-11-27 nobody-rejoin's measurement: the scratch copied into the main checkout's .cache
+b58b2c2ecd7d 4d552774a8e8 2026-11-28 A command throw's release counted in its punish too
+72af7e9249ca 1a9ef9ff7b56 2026-12-01 The repository checked before publication, and what the check found mended

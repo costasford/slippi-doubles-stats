@@ -3,7 +3,7 @@
 // resolveViaItemSignature credits an item that changes state on the victim's hit frame within
 // ITEM_SIGNATURE_RADIUS (20 units) of them, by a list of changes measured per item kind
 // (ITEM_HIT_SIGNATURES; scripts/probe-item-hits.mjs measured it, parsing every replay). Of the
-// residue ledger's item class (34 hits at 640aa9a), some are kinds the list does not hold and some are
+// residue ledger's item class (34 hits at 67b2fee), some are kinds the list does not hold and some are
 // listed changes a little beyond the radius. This tallies, for every labelled hit on the scoreable
 // replays where the victim froze fresh, each item within 40 units of the victim (on the hit frame or
 // the one before) owned by somebody else: its kind, its state change across the hit frame, how far it

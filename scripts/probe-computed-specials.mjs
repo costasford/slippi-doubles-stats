@@ -4,7 +4,7 @@
 // (7 + 5 a step), Jigglypuff's Rollout (trunc(3 x (2 + its speed))) and Kirby's spit star (the
 // swallowed fighter's kirby_b_star_damage) deal damage no hitbox table carries (OUTSTANDING.md 2e,
 // "Damage the hitbox tables do not carry"), so exact damage, move timing and the split cannot match
-// them, while the launch rules read them since 2c23904. This takes the answers a harness run wrote
+// them, while the launch rules read them since aee9754. This takes the answers a harness run wrote
 // (SDS_ANSWERS) and, for every labelled hit whose record's attacker was in one of those states -- or
 // whose victim took a star, a fighter beside them in ThrownKirbyStar or ThrownCopyStar -- tallies
 // the chain's answer, by move: right, wrong or open, and by which method.

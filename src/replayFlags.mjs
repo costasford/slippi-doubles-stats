@@ -139,7 +139,7 @@ export function isOffscreen(packed) {
  * capture cut's and a shouldered fighter's release (ftColl_80078710) and a barrel (ftColl_800787B4); it is cleared at a
  * spawn and a Rebirth (Fighter_UnkInitReset_80067C98) and copied on a transform (ftCommon_8007EFC8). It is the last
  * fighter that hit, tipped, caught or released this one since its last reset (doldecomp/melee 2f8eab8, ft/ftcoll.c and
- * ft/fighter.c; read 11 Nov 2026, the other writers by the merge's review of 683857b, measured at main walk 2943 f940, a
+ * ft/fighter.c; read 11 Nov 2026, the other writers by the merge's review of be93f50, measured at main walk 2943 f940, a
  * catch, 1 to 0, and at Rebirth, 1323 f7280 and 907 f2074 and f6592: .cache/debug/nana-tip-review/code/bit-writers.txt). Measured over the 115 four-player Ice Climbers games of both collections, on every frame a victim's recorded
  * instance turned: set on 1,633 of 1,633 where Nana carried the instance, clear on 3,440 of 3,440 where Popo did and on
  * 13,416 of 13,416 for every other character; on the tips among them, 6 of 6, 8 of 8 and 64 of 64
@@ -339,7 +339,7 @@ export function attachItemMisc(frames, misc) {
 // the list held every copy's updates in the stream's order, so the final copy's are its tail. Kept: only those.
 //
 // Measured over the whole collection (SDS_EXPERIMENTS=item-final, 15 Oct 2026, .cache/full-if against the
-// default at 157649b), every answer compared: labelled 197,456 / 25, 44 open -> 197,459 / 23, 43 open -- a
+// default at ff26a75), every answer compared: labelled 197,456 / 25, 44 open -> 197,459 / 23, 43 open -- a
 // Falco's Phantasm afterimage listed twice, its damage cap counted twice (20260805T201522 f6051); a Falco laser
 // through a Jigglypuff a Peach held, which "paired" gave the Peach -- the doubled lists had cost the rebuilt
 // stale table one of the Falco's pushes, 0.69 where the game had 0.65 (20250425T153941 f3398); and a laser the
