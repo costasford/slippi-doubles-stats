@@ -781,12 +781,21 @@ Test fixtures are already checked into `slp/` (pulled from
 `project-slippi/slippi-js`'s own test suite). To add more, drop any `.slp`
 file into that folder or point the CLI at a path elsewhere on disk.
 
+The CLI, the page, `npm test` and `scripts/regression-test.mjs` need nothing else. The
+validation harnesses and most probes in `scripts/` take a replay folder as an argument,
+defaulting to the author's (`D:/Slippi/doubles`); a few one-off probes name it with no
+override. The scripts that read the game's own data off a disc take a Melee v1.02 dump
+of one's own, named by `SDS_ISO` (`scripts/lib/disc.mjs`), or by `SDS_MELEE_ISO` for
+`scripts/regenerate-replays.mjs`.
+
 ## Sources and acknowledgements
 
 This project's reading of Melee is built on the work of others, acknowledged here as what
 it drew on. The repository holds its own code and its own reading of the game; beyond the
-licensed data files listed under License, nothing of these sources is copied into it, and
-each figure in the code or in `OUTSTANDING.md` names what it was read off.
+files listed under License, nothing of these sources is copied into it but short
+quotations — a line or two of the decompilation, each cited by its file (and its function
+where one is named), where a reading rests on it — and each figure in the code or in `OUTSTANDING.md` names what it was
+read off.
 
 - **Super Smash Bros. Melee** (HAL Laboratory and Nintendo), v1.02: the game's own data —
   hitboxes, subaction scripts, fighter and item attributes, `ftCommonData`, and the
@@ -803,8 +812,8 @@ each figure in the code or in `OUTSTANDING.md` names what it was read off.
   as the console's homebrew and emulation community has documented them publicly (YAGCD,
   "Yet Another GameCube Documentation", among them). No one document is named as the
   source, and nothing of any is copied.
-- **Project Slippi**: slippi-js, the replay parser this builds on and whose move data is
-  vendored; the Slippi wiki's replay specification (`SPEC.md`); slippi-ssbm-asm, Slippi's
+- **Project Slippi**: slippi-js, the replay parser this builds on, whose move data is
+  vendored and whose test-suite replays are the fixtures in `slp/`; the Slippi wiki's replay specification (`SPEC.md`); slippi-ssbm-asm, Slippi's
   recording and playback code, read to learn which game field each replay field records
   and what playback restores each frame; and Slippi's playback Dolphin, the Ishiiruka fork
   (github.com/project-slippi/Ishiiruka) at v3.5.2 as Slippi Launcher installs it, run as a
@@ -820,24 +829,48 @@ each figure in the code or in `OUTSTANDING.md` names what it was read off.
 LGPL-3.0-or-later, matching `@slippi/slippi-js`. Several files in `src/` are
 directly adapted from that project's source (see the license header at the
 top of each) and are derivative works under the same license; original files
-in this project are licensed the same way for consistency. See `LICENSE`.
+in this project are licensed the same way for consistency. See `LICENSE` (the
+LGPL-3.0) and `COPYING` (the GPL-3.0, whose terms the LGPL supplements).
 
-`src/data/framedata-ssbwiki.json`, `src/data/framedata-ssbwiki-moves.json`,
-`src/data/framedata-ssbwiki-landing.json` and
-`src/data/framedata-ssbwiki-pummels.json` record frame data from SmashWiki
-(ssbwiki.com), whose content is licensed CC BY-SA; every entry names the
-Melee page revision it was read from.
+The files below are other people's work, each under its own licence:
 
-`src/data/framedata-libmelee.json` is extracted from libmelee's
-`melee/framedata.csv` (github.com/altf4/libmelee), licensed LGPL-3.0; the
-file records the commit it was read from.
+- `src/data/framedata-ssbwiki.json`, `src/data/framedata-ssbwiki-moves.json`,
+  `src/data/framedata-ssbwiki-landing.json`, `src/data/framedata-ssbwiki-pummels.json`,
+  `src/data/framedata-ssbwiki-states.json` and `src/data/weights.json` hold frame data
+  and weights from SmashWiki (ssbwiki.com), whose content is licensed
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (its footer, read
+  30 November 2026). The values were read off the wiki's pages and restructured into
+  JSON; these six files are under CC BY-SA 4.0, not the LGPL, and every entry names the
+  page revision it was read from.
+- `src/data/framedata-libmelee.json` and `src/data/framedata-libmelee-states.json` are
+  extracted from libmelee's `melee/framedata.csv` (github.com/altf4/libmelee), licensed
+  LGPL-3.0; each file records the commit it was read from.
+- `src/data/framedata.json` is a byte-for-byte copy of the move data bundled in
+  `@slippi/slippi-js`, LGPL-3.0-or-later (`src/framedata.mjs` says why it is vendored).
+- `slp/doubles.slp`, `slp/pummel.slp`, `slp/sheik_vs_ics_yoshis.slp` and
+  `slp/throwGrab.slp` are unmodified copies of the replays in slippi-js's own test suite
+  (github.com/project-slippi/slippi-js, `slp/`), LGPL-3.0. Two of them carry the netplay
+  names, and one also the connect codes, of the players in them, as upstream published
+  them.
+- `src/data/special-states.json` and `src/data/move-ids.json` are read from the
+  motion-state tables of the Melee decompilation project (github.com/doldecomp/melee),
+  under its terms, which are none; each file records the commit it was read from.
 
-`src/data/special-states.json` and `src/data/move-ids.json` are read from the
-motion-state tables of the Melee decompilation project
-(github.com/doldecomp/melee); each file records the commit it was read from.
+Super Smash Bros. Melee, its characters and its data belong to Nintendo and HAL
+Laboratory. Most of the other files in `src/data/` hold figures read off a copy of the
+game the author owns — damage, angles, sizes, frame counts, attributes, the frames of
+its scripts' commands and the names of its own animation files — for analysing replays
+of it (`move-reach.json` and `spent-span-moves.json` were measured over the author's
+replays instead). No file of the game (model, texture, sound, animation or script) is in
+this repository, only figures decoded from them, and nothing here lets one play it.
 
 None of this is affiliated with, endorsed by, or submitted to Project
-Slippi, the Melee decompilation project, HAL Laboratory or Nintendo. It's
-independent analysis built on the sources acknowledged above, whose licenses
+Slippi, the Melee decompilation project, SmashWiki, HAL Laboratory or Nintendo.
+It's independent analysis built on the sources acknowledged above, whose licenses
 differ — the decompilation carries none, and Slippi's recording code is
-GPL-3.0 — and of them only the data files listed here are copied in.
+GPL-3.0 — and of them only the files listed here, and the short quotations named under
+Sources and acknowledgements, are copied in.
+
+The page in `web/` links this repository as its source, at
+github.com/costasford/slippi-doubles-stats, and is served from it on GitHub Pages
+(`web/README.md`, "Deploy it").

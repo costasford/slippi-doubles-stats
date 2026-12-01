@@ -387,3 +387,11 @@ details.more summary {
   margin-top: 32px;
   text-align: center;
 }
+
+.app-footer p {
+  margin: 4px 0;
+}
+
+.app-footer a {
+  color: var(--accent);
+}

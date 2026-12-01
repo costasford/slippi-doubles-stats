@@ -1,5 +1,17 @@
 # Outstanding work
 
+> **Read in the published repository** (30 Nov 2026, the owner's word at the publication check, 7a, "The repository
+> checked before publication — built"). The `.cache/` paths cited throughout -- scratch scripts, arms, logs, answers --
+> are the author's local working evidence, kept beside the repository and not published (`.cache/` is gitignored), and
+> so is the replay collection the figures were measured over (`D:/Slippi/...`). Each claim says what it was measured
+> over; the harnesses in `scripts/` measure it again on a collection of one's own.
+
+> **Before the first push (30 Nov 2026; 7a, "The repository checked before publication — built").** Left to do, in
+> order: the author's email rewritten to GitHub's noreply address across the history, every commit's hash with it, and
+> the hashes the tree's files cite mapped to the new ones (the owner asked first, with the map); the repository created
+> as `costasford/slippi-doubles-stats`, which the page's footer and `web/README.md` assume; `main` alone pushed; and in
+> the repository's Settings, Pages' source set to GitHub Actions.
+
 > **Open, and whose (21 Nov 2026, at aaf8679; the record pass, the merge session's order of 21 Nov 2026, item 5).** No
 > scored hit of any kind in any set is answered wrong or left open ("Where it stands", its 21 Nov 2026 summary). What is
 > open with a decision pending, a count, or a residue not understood is this, each item's section named; each 7a
@@ -29496,6 +29508,80 @@ throw paired with ThrownF to ThrownLw, so these entries are read as any hit's.
   `web/scripts/check-build.mjs` passing on its fixtures and five release games (second-set walks 51, 275 and 219, main
   walks 1321 and 1636).
 
+### The repository checked before publication — built
+
+(29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on
+GitHub Pages would publish, before either is done.) Read by a workflow (wf_f0d35684-1bb: six lenses -- third-party
+personal data in today's files, the same and secrets in every blob and message of the 610 commits on every ref, copied
+sources, licences and credits, secrets and the repository's hygiene, the page as built -- each finding put to three
+refuters, then a completeness critic and its findings refuted the same way; 151 agents, scratch in
+`.cache/debug/publish-check/`). 48 findings -- 42 of the six lenses', held by two or three of their three refuters, and
+the critic's 6, whose refuters a usage limit stopped and the run's resume (the same run id, every earlier answer served
+from its cache) ran, each held by all three; none a blocker.
+- *Clean* (each lens's own reading): no third-party name, nametag or connect code in any tracked file or any blob or
+  message of the history -- read against a dictionary of the 658 distinct names, codes and nametags in the author's
+  own collection, not a pattern alone -- but the fixtures' below; no secret, key or token; no `C:\Users` path or
+  username; no GPL source (no slippi-ssbm-asm assembly, no FightCore data), no game asset, no file over 3.4 MB; the
+  page makes no request off its own origin and its build carries no username or email.
+- *The owner's, answered 30 Nov 2026* ("Rewrite to noreply", "Keep, credit them", "Publish, add a note", "Yes, all of
+  it"): the author's email on every commit, to be rewritten to GitHub's noreply address before the first push (not done
+  here) -- which changes every commit's hash: `git filter-repo` mends the hashes cited in commit messages (229 citations
+  of this repository's own commits) but not the 802 in the files of the tree (637 in this document, 79 in
+  `src/staleMoves.mjs`, the rest in `src/`, `scripts/`, `CLAUDE.md` and `README.md`, counted 30 Nov 2026 against
+  `git rev-list --all`, a `.cache/` folder's name left out), nor any in the files of older commits, so the rewrite is to
+  be followed by a commit mapping each cited hash to its new one, off filter-repo's commit map, and the map itself
+  published, which the owner is asked before it runs; the four fixtures in `slp/`, unmodified copies of slippi-js's test replays (each blob's hash equal to
+  upstream's), two carrying their players' netplay names and one their connect codes as upstream published them --
+  kept and credited (section 9's row, `README.md`'s License); this document and `CLAUDE.md`, with their local paths and
+  their 1,941 lines citing `.cache/` (1,907 and 34, of the 3,213 such lines in 53 tracked files the critic counted, the
+  rest mostly `src/`'s 1,149, which also ship in the page's sourcemaps) -- published, with the note at the top.
+- *Built* (each a forward change, no history rewritten):
+  - the GPL-3.0's text as `COPYING`, which the LGPL-3.0 in `LICENSE` supplements and asks to travel with it (read
+    through `gh api licenses/gpl-3.0`, its LGPL equal to `LICENSE` line for line, gnu.org not answering);
+  - `"private": true` in `package.json`, which no `npm publish` can now send to the registry;
+  - SmashWiki's data: its licence read off its footer on 30 Nov 2026, CC BY-SA 4.0, and each of the six files' own
+    statement (and the five fetch scripts' that write it) naming it, its link, that the values were restructured into
+    JSON and that the file is under it and not the LGPL; `README.md`'s License listing all six -- `weights.json` and
+    `framedata-ssbwiki-states.json` had been missing -- with `framedata-libmelee-states.json`, `framedata.json` and the
+    fixtures, a sentence that the game and its data are Nintendo's and HAL's and that no asset of it is held, and
+    SmashWiki in the line on affiliation;
+  - the decompilation's hitbox command (`spawn_hitbox_0` to `_4`, some 25 lines of its `lb/types.h`) and
+    `Fighter_WaitAnimData` in `docs/hitbox-data-from-the-disc.md`, near-verbatim, rewritten as a table and a sentence of
+    the project's own, laid out as `lb/types.h` lays it and checked against the bits `scripts/extract-hitboxes.mjs`
+    reads (all but the six it does not: the common-bone bit, two of word 3's flags, shield damage and the sound's two
+    fields), the decompilation's names marked as names; `README.md`'s claim that nothing is copied
+    made true to the one- and two-line quotations that remain, each cited;
+  - the page: a footer linking the source (LGPL-3.0-or-later), the bundled packages' licences and the credits, and
+    naming SmashWiki's CC BY-SA 4.0 and libmelee; `third-party-licenses.txt` written beside it by a plugin in
+    `web/vite.config.ts` (`thirdPartyLicences`) over the page's and the worker's bundles alike -- Vite's own
+    `build.license`, tried first, covered the page's bundle alone, not the worker's slippi-js, date-fns, iconv-cp932
+    and semver; an icon of its own, so the browser does not ask the Pages host root for one;
+  - `.github/workflows/pages.yml`: the page built, `web/scripts/check-build.mjs` run, and `web/dist` published by
+    GitHub Actions (the actions' majors read off their latest releases, 30 Nov 2026); "Deploy from a branch" cannot
+    serve the page, and its `docs/` choice would have published the docs file above as the site;
+  - the 15 result dumps in the root that nothing read removed, `realworld-unresolved.json` (which
+    `scripts/validate-precision.mjs` rewrites on every run) untracked and ignored beside `precision-errors.json`, and
+    `.gitignore` taking `.claude/worktrees/`, `.claude/settings.local.json`, `.env*` and editor and OS files;
+  - section 8h's "it has no licence" for the Slippi wiki struck, as section 9's row was on 27 Nov.
+- *Not built, each an owner's judgement or cosmetic*: eleven probes in `scripts/` that hard-code the author's
+  collection with no override, and the disc readers' two names for the dump's path (`SDS_ISO`, `SDS_MELEE_ISO`), both
+  undocumented in `README.md`; SPDX headers on five `src/` files and none in `scripts/` or `web/`; the page's
+  sourcemaps, which ship `src/`'s text (comments with `D:/Slippi` paths) as the repository does; the commit times'
+  US Pacific offsets; a two-line decompilation quotation in commit c033a8b's message, history-only; this document's
+  3 MB, which GitHub may not render in the browser (unverified); and eight leftover branches, all merged into `main`,
+  which a push of `main` alone leaves behind; and six result dumps in the root that scripts still read and rewrite
+  (`attack-states.json`, `still-open.json`, `move-timing-errors.json`, `hit-window-diff.json`, `hitbox-diff.json`,
+  `paired-errors.json`), kept tracked, holding replay timestamps and no player's name.
+- *Reviewed* (workflow wf_5db747c6-fda: three lenses -- the new text's claims, the code, completeness against the
+  audit -- each finding put to three refuters): 17 findings, 16 held, all medium or low, each corrected -- among them
+  this section's own first count of the refuters and of the `.cache/` lines, the bit-12 row of the docs' new table
+  naming a meaning the project had found wrong (and that file's two older passages saying the same, struck), the
+  README's "Like any replay" of the fixtures and two overclaims of what is copied and what `src/data/` holds, the hash
+  cost above, `unresolved-sample*.json` not ignored, the footer's repository URL unflagged (the owner's account under
+  this name, not yet created: `web/src/App.tsx`, `package.json`'s `repository`, `web/README.md`), `CLAUDE.md`'s bare
+  "CC BY-SA", and the plugin's handling of a second copy of a package and of other licence file names. Refuted: that
+  the files' "CC BY-SA 4.0" misstates SmashWiki's terms (its copyright page offers all its text under 4.0).
+
 ## 8. What the sources say that this project does not yet use
 
 A survey of the decompilation, the disc data already extracted, and the public frame
@@ -29963,7 +30049,9 @@ Worth one more attempt, though 8a now answers the question they were wanted for.
 ### 8h. What the replay records that nothing here reads
 
 The replay format is specified in the Slippi wiki (`project-slippi/slippi-wiki`, `SPEC.md`,
-read at 71c6a39 of 6 Dec 2025 through `gh api`; it has no licence and is not stored).
+read at 71c6a39 of 6 Dec 2025 through `gh api`; ~~it has no licence and is not stored~~ *it is CC0-1.0
+since 29 Oct 2026, its commit 3a85ce8, read 27 Nov 2026 (section 9's row), and nothing of it is committed*; struck 30 Nov
+2026 by the publication check).
 Checked field by field against what slippi-js 9.1.3 parses
 (`node_modules/@slippi/slippi-js/dist/common/utils/slpReader.cjs`) and what
 `scripts/lib/frame-cache.mjs` keeps, on 1 Oct 2026:
@@ -30745,9 +30833,9 @@ what they mean now is that nothing of those sources is committed.
 | source | what the repository holds from it | terms | standing |
 |---|---|---|---|
 | the user's disc | `src/data/framedata-disc.json` (2.3 MB), built by `scripts/build-framedata-disc.mjs`; the `ftCommonData` constants, read by `scripts/read-ftcommondata.mjs` | Nintendo's game data, extracted first-hand | the project's authoritative source |
-| slippi-js | `src/data/framedata.json` (1 MB), byte-for-byte | LGPL-3.0-or-later, as this repository | licensed; the header of `src/framedata.mjs` says why it is vendored |
+| slippi-js | `src/data/framedata.json` (1 MB), byte-for-byte; *and the four replays in `slp/`, its test suite's, unmodified (each blob's hash equal to upstream's `slp/`, read through `gh api` by the publication check, 29 Nov 2026), two carrying the netplay names, and one the connect codes, of their players as upstream published them -- kept at the owner's word of 30 Nov 2026* | LGPL-3.0-or-later, as this repository | licensed; the header of `src/framedata.mjs` says why it is vendored; *the fixtures credited in `README.md`'s License since 30 Nov 2026* |
 | libmelee | `src/data/framedata-libmelee.json`, `src/data/framedata-libmelee-states.json` | LGPL-3.0 | licensed; recorded in each file |
-| SSBWiki | `src/data/framedata-ssbwiki*.json`, `src/data/weights.json` | CC BY-SA | page and revision recorded per entry; what share-alike asks of these files has not been considered |
+| SSBWiki | `src/data/framedata-ssbwiki*.json`, `src/data/weights.json` | CC BY-SA *4.0, its footer read 30 Nov 2026* | page and revision recorded per entry; ~~what share-alike asks of these files has not been considered~~ *since 30 Nov 2026 each of the six files says, and `README.md`'s License lists, that it is under CC BY-SA 4.0 and not the LGPL, with the licence's link and that its values were restructured into JSON (the publication check)* |
 | FightCore | nothing | GPL-3.0 | used in `.cache` to check figures, as intended |
 | the Slippi wiki (`project-slippi/slippi-wiki`) | nothing; facts about the replay format, cited with the commit they were read at (71c6a39, section 8h) | ~~**no licence** (GitHub reports none)~~ *CC0-1.0 since 29 Oct 2026, its commit 3a85ce8 "adds CC0 license" (`gh api repos/project-slippi/slippi-wiki/license`, read 27 Nov 2026); the reading below unchanged* | read through `gh api` ~~, never stored,~~ (*nothing of it committed*, 29 Oct 2026) like the decomp (added 1 Oct 2026) |
 | Slippi's recording code (`project-slippi/slippi-ssbm-asm`) | nothing; which fighter bytes the post-frame's five flag bytes are, cited with the commit read (fcf47f1, section 8h); and which fighter and item fields the replay's animation counter and an item's expiration timer are (3948055, 2d and 2e, 28-29 Oct 2026); and its Recording and Playback codes, as the playback build bundles them, run (not copied) to regenerate replays, `Playback/Core/RestoreGameFrame.asm` read at d0ce23a for what resync overwrites (section 3, "A truth for the older replays: Slippi's playback build regenerates them with the record — measured, not run"; 5 Nov 2026) | GPL-3.0 | read through `gh api` to check figures ~~, never stored,~~ (*none of its code committed*, 29 Oct 2026), as FightCore is used (added 2 Oct 2026) |

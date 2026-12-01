@@ -6,6 +6,21 @@ results.json
 instance-*.json
 declines.json
 precision-errors.json
+realworld-unresolved.json
+# scripts/diagnose-unresolved-sample.mjs's default output; the one dump a script reads stays tracked
+unresolved-sample*.json
+!unresolved-sample-quick-v5.json
 precision-flinchless-thrown.json
 web/dist/
 *.tsbuildinfo
+
+# Local tooling and editor/OS files, never published
+.claude/worktrees/
+.claude/settings.local.json
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

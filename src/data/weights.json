@@ -1,5 +1,6 @@
 {
   "source": "https://www.ssbwiki.com/Weight",
+  "license": "SmashWiki content, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/; SmashWiki's footer, read 30 Nov 2026); the weights read off the page's table and restructured into this JSON; this file is under that licence, not the repository's LGPL.",
   "revision": 2050613,
   "permalink": "https://www.ssbwiki.com/index.php?oldid=2050613",
   "fetched": "2026-09-28",

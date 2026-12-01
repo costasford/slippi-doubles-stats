@@ -49,27 +49,34 @@ the current animation frame". `src/melee/ft/ftaction.c` holds the interpreter:
 index 1 (`ftAction_8007121C`) is the handler that creates a hitbox. It reads its
 arguments through a union whose members the decompilation has named.
 
-**The command.** From `src/melee/lb/types.h`, six words, exact bit widths:
+**The command.** Its layout is the bitfield unions `spawn_hitbox_0` to
+`spawn_hitbox_4` in the decompilation's `src/melee/lb/types.h`; the table lays it
+out as there, bits counted from the most significant, and where
+`scripts/extract-hitboxes.mjs` reads a field (every one but bit 21 of word 0, bits
+27 and 29 of word 3 and bits 14-29 of word 4) it reads it at these bits:
 
-```c
-struct spawn_hitbox_0 {                struct spawn_hitbox_3 {
-    u32 opcode : 6;                        u32 angle : 9;
-    u32 id : 3;                            u32 knockback_growth : 9;
-    u32 hit_group : 3;                     u32 weight_set_knockback : 9;
-    u32 only_hit_grabbed : 1;              u32 item_hit_interaction : 1;
-    u32 bone : 8;                          u32 ignore_thrown_fighters : 1;
-    u32 use_common_bone_ids : 1;           u32 ignore_fighter_scale : 1;
-    u32 damage : 10;                       u32 clank : 1;
-};                                         u32 rebound : 1;
-struct spawn_hitbox_1 {                };
-    u32 size : 16;                     struct spawn_hitbox_4 {
-    s32 z_offset : 16;                     u32 base_knockback : 9;
-};                                         u32 element : 5;
-struct spawn_hitbox_2 {                    ...
-    s32 y_offset : 16;                 };
-    s32 x_offset : 16;
-};
-```
+| word | bits | field |
+|---|---|---|
+| 0 | 0-5 | the command's id (11) |
+| 0 | 6-8 | the hitbox's slot |
+| 0 | 9-11 | its hit group |
+| 0 | 12 | `only_hit_grabbed`, in the decompilation's name; the game never reads it, and holds a hitbox to the fighter held by the next word's bit 12 instead (the extractor's comment at bit 12) |
+| 0 | 13-20 | the bone it follows |
+| 0 | 21 | the bone is a common bone id |
+| 0 | 22-31 | damage |
+| 1 | 0-15 | size, unsigned, in 1/256 units |
+| 1 | 16-31 | z offset, signed, in 1/256 units |
+| 2 | 0-15 | y offset, the same |
+| 2 | 16-31 | x offset, the same |
+| 3 | 0-8 | angle |
+| 3 | 9-17 | knockback growth |
+| 3 | 18-26 | weight-set knockback |
+| 3 | 27-31 | five flags, in the decompilation's names: item hit interaction, ignore thrown fighters (in fact the box is made only on a fighter being thrown; the extractor's comment at bit 28), ignore fighter scale, clank, rebound |
+| 4 | 0-8 | base knockback |
+| 4 | 9-13 | element |
+| 4 | 14-21 | shield damage |
+| 4 | 22-24, 25-29 | the hit sound's severity and kind |
+| 4 | 30, 31 | hits grounded fighters, hits aerial ones |
 
 That is damage, size, the three offsets, angle, knockback growth, weight-set
 knockback, base knockback and element — every number the wiki tables
@@ -79,20 +86,10 @@ approximate, at the bit position the game reads it from.
 
 `ftdata.c` finds it. At line 1717 it walks `fp->ft_data->x14[i]`, and at 1743
 it indexes the same table by `msid` — the motion state. The entries are
-`Fighter_WaitAnimData` (`src/melee/ft/types.h`), 24 bytes each:
-
-```c
-typedef struct Fighter_WaitAnimData {
-    char* x0;         // archive symbol name
-    s32 x4;           // offset into the animation file
-    s32 x8;           // its size
-    CmdUnion* xC;     // the subaction script
-    s32 x10_animCurrFlags;
-    uintptr_t x14;    // the resolved animation pointer
-} Fighter_WaitAnimData;
-```
-
-`CmdUnion` is the union above. `ftData+0xC` holds the shared motion states and
+`Fighter_WaitAnimData` (`src/melee/ft/types.h`), 24 bytes each: at 0x0 a pointer
+to the animation's archive symbol name, at 0x4 its offset into the animation file
+and at 0x8 its size, at 0xC a pointer to the subaction script, at 0x10 the
+animation's flags, and at 0x14 the animation pointer once it is resolved. `ftData+0xC` holds the shared motion states and
 `ftData+0x14` the character's own; for Sheik that is 333 entries with a script
 and 16 respectively.
 
@@ -116,8 +113,10 @@ for at all.
 
 The flags check the bit offsets, which nothing else would. Exactly one hitbox
 in the whole file has `only_hit_grabbed` set, and it is `CatchAttack` — the
-pummel, 3%, weight-set knockback 30. A hitbox that can only touch somebody you
-are already holding is the one place that bit belongs, and a wrong offset
+pummel, 3%, weight-set knockback 30. ~~A hitbox that can only touch somebody you
+are already holding is the one place that bit belongs~~ *(the game never reads
+this bit, which is set on 25 of the 26 pummels; the extractor's comment at bit 12,
+and `OUTSTANDING.md` 8f; marked 30 Nov 2026)*, and a wrong offset
 would have scattered it across unrelated moves instead of landing on that one.
 
 ## How long the array is, and what it cost to guess
@@ -574,9 +573,13 @@ tables underpin `resolveViaExactDamage`, which answers 85% of every hit this
 tool resolves, and they are currently a transcription.
 
 And there are fields in that command we have never modelled at all.
-`only_hit_grabbed` marks a hitbox that only connects with a fighter somebody is
+~~`only_hit_grabbed` marks a hitbox that only connects with a fighter somebody is
 holding; `ignore_thrown_fighters` marks one that passes through a fighter in
-mid-throw. The largest single class of error left is a hit on a held or thrown
+mid-throw.~~ *(Superseded, both read off the names: the game never reads
+`only_hit_grabbed`, holding a hitbox to the fighter held by the next word's bit 12,
+and the box `ignore_thrown_fighters` marks is made only on a fighter being thrown --
+the extractor's comments at bits 12 and 28, and `OUTSTANDING.md` 8f; marked 30 Nov
+2026.)* The largest single class of error left is a hit on a held or thrown
 victim credited to whoever had hold of them — 45 of 102. Those two flags decide
 which hitboxes could have caused those hits at all, and nothing in this project
 knows they exist.

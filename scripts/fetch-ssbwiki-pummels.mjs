@@ -83,7 +83,7 @@ const shiftedByOne = (v, windows, totalFrames) =>
   totalFrames === v.totalFrames + 1 && activeFrames(v.windows).map((f) => f + 1).join(",") === activeFrames(windows).join(",");
 
 const out = {
-  source: "SmashWiki (https://www.ssbwiki.com), content licensed CC BY-SA. Each entry records the page and revision it was read from.",
+  source: "SmashWiki (https://www.ssbwiki.com), licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/; SmashWiki's footer, read 30 Nov 2026). The values were read off the pages' tables and restructured into this JSON; this file is under that licence, not the repository's LGPL. Each entry records the page and revision it was read from.",
   fetched: new Date().toISOString(),
   move: PAGE,
   characters: {},

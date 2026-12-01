@@ -3,6 +3,11 @@ import type { AnalyzeRequest, AnalyzeResponse, GameReport } from "./report";
 import { DropZone } from "./components/DropZone";
 import { GameView } from "./components/GameView";
 
+// Where the page's source is to be published -- the owner's account, under this name, chosen 30 Nov 2026 and not yet
+// created (OUTSTANDING.md 7a, "The repository checked before publication — built"); package.json's "repository" says
+// the same. The footer links it, which is how the page offers its source.
+const SOURCE_URL = "https://github.com/costasford/slippi-doubles-stats";
+
 interface Entry {
   id: number;
   fileName: string;
@@ -76,7 +81,16 @@ export function App() {
       )}
       {current?.report && <GameView key={current.id} report={current.report} />}
       <footer className="app-footer muted small">
-        Computed in your browser by slippi-doubles-stats, on top of slippi-js. Replays are read locally and never uploaded.
+        <p>Computed in your browser by slippi-doubles-stats, on top of slippi-js. Replays are read locally and never uploaded.</p>
+        <p>
+          <a href={SOURCE_URL}>Source code</a> (LGPL-3.0-or-later) · <a href="./third-party-licenses.txt">Third-party licences</a> ·{" "}
+          <a href={`${SOURCE_URL}#sources-and-acknowledgements`}>Sources and credits</a>
+        </p>
+        <p>
+          Frame data in part from <a href="https://www.ssbwiki.com">SmashWiki</a> (
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and libmelee (LGPL-3.0). Not affiliated with Project Slippi,
+          Nintendo or HAL Laboratory.
+        </p>
       </footer>
     </div>
   );

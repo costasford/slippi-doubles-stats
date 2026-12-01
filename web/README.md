@@ -27,8 +27,24 @@ npm run preview        # serve web/dist locally
 ```
 
 `web/dist` is a static site with relative URLs, so it can be served from any
-folder or host path. The worker bundle is about 4.1 MB (about 320 kB
-compressed), most of it the frame data `src/` reads; serve it with compression.
+folder or host path. The worker bundle is about 4.3 MB (about 360 kB by
+`gzip -9`; measured 30 Nov 2026), most of it the frame data `src/` reads; serve
+it with compression. Beside the page the build writes `third-party-licenses.txt`,
+the licences of every package bundled into the page and the worker, which the
+footer links (`vite.config.ts`, `thirdPartyLicences`).
+
+## Deploy it
+
+`.github/workflows/pages.yml` builds the page on every push to `main`, runs
+`npm run check`, and publishes `web/dist` with GitHub Pages. In the repository's
+Settings, under Pages, set the source to **GitHub Actions**: "Deploy from a
+branch" can serve only the repository root or `docs/`, and neither is the page.
+The footer's source link (`src/App.tsx`, `SOURCE_URL`) and the path below assume
+the repository is published as `costasford/slippi-doubles-stats`, the owner's
+choice, not yet created (30 Nov 2026); a repository by another name changes both.
+To see the page as Pages will serve it, under the repository's name,
+`npm run preview -- --base /slippi-doubles-stats/` and open
+`http://localhost:4173/slippi-doubles-stats/`.
 
 `npm run check` runs the built worker in Node on each fixture and compares its
 report with `computeDoublesStats` run directly on the same file, as the CLI

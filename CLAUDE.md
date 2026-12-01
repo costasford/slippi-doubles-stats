@@ -3,6 +3,9 @@
 `OUTSTANDING.md` is the state of the work: what stands, what is left, what has been
 measured and rejected. Read it before proposing anything. This file is the *method*.
 
+*(Published: the `.cache/` paths cited below are the author's local working evidence and the `D:/Slippi` collections
+the author's replays, neither in the repository; `OUTSTANDING.md`'s first note.)*
+
 ## Start here
 
 1. This file.
@@ -409,7 +412,8 @@ before). Both must pass.
 - **slippi-js**: `src/data/framedata.json` is a byte-for-byte copy of the move data
   bundled in `@slippi/slippi-js`, LGPL-3.0-or-later like this repository; the header of
   `src/framedata.mjs` says why it is vendored.
-- **SSBWiki** content is licensed CC BY-SA, and every entry taken from it records its
+- **SSBWiki** content is licensed CC BY-SA 4.0 (its footer, read 30 Nov 2026; `README.md`, License, which says
+  the six files taken from it are under it and not the LGPL), and every entry taken from it records its
   page and revision.
 - **libmelee** is vendored with its LGPL-3.0 status recorded in the data file.
 - **FightCore** (`FightCore/frame-data`) is **GPL-3.0** and this repository is headed for
