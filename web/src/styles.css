@@ -14,6 +14,7 @@
   --port-yellow: #d9a520;
   --kill: #b42318;
   --warn: #9a6700;
+  --win: #1f7a45;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.45;
@@ -31,6 +32,7 @@
     --highlight: #3a3216;
     --kill: #ff8a80;
     --warn: #e3b341;
+    --win: #5fd08f;
   }
 }
 
@@ -394,4 +396,57 @@ details.more summary {
 
 .app-footer a {
   color: var(--accent);
+}
+
+/* The game's result, stocks left and the scope notice (src/gameResult.mjs). */
+.result {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.matchup-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stocks {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
+
+.stocks.out {
+  letter-spacing: normal;
+  font-style: italic;
+}
+
+.tag.win {
+  color: var(--win);
+  border-color: var(--win);
+  font-weight: 700;
+  margin-left: 0;
+}
+
+.scope-notice {
+  border-left: 4px solid var(--warn);
+  padding: 4px 0 4px 10px;
+  margin-top: 8px;
+}
+
+.scope-notice ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

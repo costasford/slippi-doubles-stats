@@ -29512,6 +29512,23 @@ throw paired with ThrownF to ThrownLw, so these entries are read as any hit's.
   `web/scripts/check-build.mjs` passing on its fixtures and five release games (second-set walks 51, 275 and 219, main
   walks 1321 and 1636).
 
+### The game result, stocks left and an out-of-scope notice — built
+
+(3 Dec 2026, the first batch of the improvements plan, `.cache/debug/improvements/plan-2026-12-03.md`, worked under the
+owner's "Work as you wish ... keep moving along at a steady pace": where the plan left a call to the owner, its
+recommendation was taken and is recorded here as taken so, not as the owner's word.)
+
+- `src/gameResult.mjs`: `gameResult(game)` gives the ending (stocks, time, no-contest, no-end, unclear), the winners and
+  each player's stocks left, read off the last posted `stocksRemaining` (slippi-js's `getWinners` reads the last frame's
+  posts, which a dead doubles player has none of); `gameScope(settings)` notes where a game lies outside what the rules
+  were checked on. The census behind both is in the file's header, by `.cache/debug/improvements/gameend-census*.mjs` and
+  `settings-census.mjs` over 5,659 games. Both returned by `computeDoublesStats` as `result` and `scope`; the page shows
+  them (a result line, a Won tag, stock pips, a scope note) and `web/scripts/check-build.mjs` compares both with `src/`.
+- Taken on the plan's recommendation: a quit-out (L+R+A+Start) is a no contest naming who quit, never a win; a game
+  outside scope is computed and warned of, never refused.
+- README: a first screen linking the page, a quick start and contents. Checked: npm test 12/12, regression 273 MATCH,
+  check-build every check passed, and the four fixtures seen in the dev server.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

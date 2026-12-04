@@ -148,6 +148,19 @@ export interface Punish {
   friendly: boolean;
 }
 
+/**
+ * src/gameResult.mjs's result: "stocks", won by the one side left with stocks; "time", the side the game placed first,
+ * where it says; "no-contest", ended with L+R+A+Start (by `lrasBy`, where the replay says); "no-end", the replay stops
+ * before the game did; "unclear", none of these. `winners` holds player indices, empty where nobody won.
+ */
+export interface GameResult {
+  ending: "stocks" | "time" | "no-contest" | "no-end" | "unclear";
+  winners: number[];
+  /** Each player's stocks left, Melee's own count off their last frame; null where never posted. */
+  stocksLeft: { playerIndex: number; stocks: number | null }[];
+  lrasBy: number | null;
+}
+
 export interface GameReport {
   fileName: string;
   stage: string;
@@ -163,6 +176,10 @@ export interface GameReport {
   punishes: Punish[];
   /** Older replays carry no L-cancel record; their L-cancel row is then "not recorded", not 0%. */
   lCancelRecorded: boolean;
+  /** How the game ended and who won, as src/gameResult.mjs reads it. */
+  result: GameResult;
+  /** Where the game lies outside what the rules were checked on (src/gameResult.mjs, gameScope); empty for a game like those. */
+  scope: { code: string; note: string }[];
   attribution: { resolved: number; open: number; glassDamage: number; glassTicks: number };
   computeMs: number;
 }

@@ -1,22 +1,40 @@
 # slippi-doubles-stats
 
-Reads any `.slp` replay — singles or doubles — and computes real conversion/
-combo/kill/damage stats, including for doubles, which upstream
-`@slippi/slippi-js` refuses to compute at all today (`getStats()` returns
-empty conversions/combos for anything but exactly 2 players).
+**Use it in your browser: <https://costasford.github.io/slippi-doubles-stats/>**
+— drop your Slippi replays (`.slp`) and read each game's stats, KOs and
+punishes. Everything is computed on your own computer; the replays are never
+uploaded.
 
-This implements "Option A" from a root-cause writeup on why `lastHitBy`
-(the field this whole problem traces back to) goes blank in doubles:
-reconstruct the attacker downstream, from fields already in every replay,
-without touching the game or the replay format. `lastHitBy` is Melee's KO
-credit, not a record of hits: the game clears it when a grab connects
-(`ftColl_80078754` in the decomp) and nothing that hits the held or thrown
-player sets it again until the throw or release, so a pummel, or a partner's
-attack on the player being held, lands with no attacker named. Where it does
-name one it's right, so it's trusted as is; this fills in the blanks.
+Melee doubles stats from Slippi replays: who hit whom on every hit, and the
+punishes, combos, KOs and damage built on that. Upstream `@slippi/slippi-js`
+computes none of these for doubles (`getStats()` returns empty conversions and
+combos for anything but exactly 2 players). Singles replays work too, with
+slippi-js's own figures.
 
-**Status: independent research / prototype.** Not affiliated with or
-endorsed by Project Slippi. Not yet submitted anywhere.
+```
+npm install
+node cli.mjs path/to/replay.slp          # a readable summary
+node cli.mjs path/to/folder --json       # every game's stats as JSON
+```
+
+**Contents:** [why upstream can't](#why-upstream-cant-do-this-today) ·
+[what this does differently](#what-this-does-differently) ·
+[validation](#validation) · [CLI](#cli) · [web page](#web-page) ·
+[two kill figures](#two-kill-figures-and-why) · [setup](#setup) ·
+[sources and acknowledgements](#sources-and-acknowledgements) ·
+[license](#license)
+
+The hard part is knowing who hit whom. The replay's `lastHitBy` field is
+Melee's KO credit, not a record of hits: the game clears it when a grab
+connects (`ftColl_80078754` in the decomp) and nothing that hits the held or
+thrown player sets it again until the throw or release, so a pummel, or a
+partner's attack on the player being held, lands with no attacker named. Where
+it does name one it's right, so it's trusted as is; this project works out the
+blanks from fields already in every replay, without touching the game or the
+replay format.
+
+**Status: an independent project.** Not affiliated with or endorsed by
+Project Slippi.
 
 ## Why upstream can't do this today
 
@@ -247,7 +265,8 @@ same day, the way the page computes them: "Every other number", below.
 
 **Ground truth match** — `slp/doubles.slp` (upstream's own doubles test
 fixture, pulled from the `slippi-js` repo) contains 6 frames independently
-hand-verified against the writeup. This tool resolves all 6 to the identical
+hand-verified, frame by frame, in the author's notes that began this project
+(not published). This tool resolves all 6 to the identical
 attacker, at the exact frame, matching the exact percent deltas:
 
 ```
@@ -404,8 +423,8 @@ on labelled and broken hits apart:
 node scripts/validate-instance-truth.mjs D:\Slippi\doubles --from 2100 --limit 2800
 ```
 
-Over 700 held-out online games recorded by Slippi 3.18 and 3.19 in 2025 and
-2026 — years after the replays the rules were built on — the rules are
+Over 700 online games recorded by Slippi 3.18 and 3.19 in 2025 and 2026,
+held out when this was measured and read since (above) — years after the replays the rules were built on — the rules are
 right on **99.95%** of labelled hits (114,623 correct, 61 wrong), in line
 with the older replays. On the broken hits — the ones the tool exists for,
 where the replay names nobody — they answer every single one and score
@@ -691,7 +710,8 @@ and how many of those found an attacker.
 
 ## Web page
 
-`web/` is a client-side page over the same code: drop one or more `.slp`
+`web/` is a client-side page over the same code, served at
+<https://costasford.github.io/slippi-doubles-stats/>: drop one or more `.slp`
 files and read each game's stats table, kills and punishes. Everything runs in
 the browser, in a Web Worker that imports this repository's `src/` unchanged;
 replays are never uploaded, which matters because they carry players' names and

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyzeRequest, AnalyzeResponse, GameReport } from "./report";
 import { DropZone } from "./components/DropZone";
 import { GameView } from "./components/GameView";
+import { resultText } from "./lib/result";
 
 // Where the page's source is published -- the owner's account, under this name, chosen 30 Nov 2026 and created
 // 3 Dec 2026 (OUTSTANDING.md 7a, "The repository checked before publication — built", "Published"); package.json's
@@ -73,7 +74,7 @@ export function App() {
             >
               <span className="file">{e.fileName}</span>
               <span className="status">
-                {e.status === "pending" ? (e.id === firstPending ? "reading…" : "queued") : e.status === "error" ? "couldn't read" : e.report?.stage}
+                {e.status === "pending" ? (e.id === firstPending ? "reading…" : "queued") : e.status === "error" ? "couldn't read" : e.report ? [e.report.stage, resultText(e.report).short].filter(Boolean).join(" · ") : null}
               </span>
             </button>
           ))}

@@ -68,6 +68,9 @@ for (const { name, file } of replays) {
     ])
       check(mine.count === theirs.count && mine.total === theirs.total && (mine.ratio ?? null) === (theirs.ratio ?? null), `${name} P${o.playerIndex}: a ratio`);
   }
+  // The game's result and its scope notes (src/gameResult.mjs), as src/ gives them.
+  check(JSON.stringify(report.result) === JSON.stringify(stats.result), `${name}: the game's result`);
+  check(JSON.stringify(report.scope) === JSON.stringify(stats.scope), `${name}: the scope notes`);
   check(report.kills.length === stats.knockouts.length, `${name}: kill count`);
   stats.knockouts.forEach((k, i) => check(report.kills[i]?.victim === k.victimIndex && report.kills[i]?.killer === k.killerIndex && report.kills[i]?.frame === k.frame && report.kills[i]?.moveId === (k.moveId ?? null) && JSON.stringify(report.kills[i]?.moveLabel ?? null) === JSON.stringify(k.moveLabel ?? null), `${name}: kill ${i}`));
   check(report.punishes.length === stats.conversions.length, `${name}: punish count`);
