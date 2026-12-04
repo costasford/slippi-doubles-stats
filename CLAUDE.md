@@ -416,8 +416,8 @@ before). Both must pass.
   the six files taken from it are under it and not the LGPL), and every entry taken from it records its
   page and revision.
 - **libmelee** is vendored with its LGPL-3.0 status recorded in the data file.
-- **FightCore** (`FightCore/frame-data`) is **GPL-3.0** and this repository is headed for
-  publication. Use it in `.cache` to check a figure; vendor nothing; re-derive anything
+- **FightCore** (`FightCore/frame-data`) is **GPL-3.0** and this repository is public
+  (since 3 Dec 2026). Use it in `.cache` to check a figure; vendor nothing; re-derive anything
   worth keeping from the disc.
 - `build-framedata-disc.mjs` serialises `framedata-disc.json` **by hand**, not through
   `JSON.stringify`. A new key has to be added in two places or the file silently omits
@@ -426,8 +426,11 @@ before). Both must pass.
 
 ## Constraints
 
-- **Never push, open an issue or open a PR without being told to.** The repository has no
-  remote; every commit is local.
+- **Never push, open an issue or open a PR without being told to.** The repository is
+  public since 3 Dec 2026 (`origin`, github.com/costasford/slippi-doubles-stats), and every
+  push to `main` redeploys the page on GitHub Pages
+  (https://costasford.github.io/slippi-doubles-stats/, `.github/workflows/pages.yml`), so a
+  push publishes: commit locally and push only at the owner's word. Push `main` alone.
 - Replays carry other players' names and connect codes. Analyse locally, publish nothing.
 - **No detached background jobs** (`nohup … &`). Use the Bash tool's `run_in_background`
   so the user can see what is running.
