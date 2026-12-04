@@ -29598,9 +29598,10 @@ from its cache) ran, each held by all three; none a blocker.
   hash, date and subject. The repository's own `user.email` set to the same address.
 - *Published* (3 Dec 2026, at the owner's "PUSH", after weighing a private repository with ads and choosing to keep it
   public): `costasford/slippi-doubles-stats` created public by `gh repo create`; Pages set to build from Actions
-  (`POST repos/.../pages`, `build_type` `workflow`) before the first push; `main` alone pushed at 0bffeb7. The push
-  registered the workflow but started no run (`gh run list` empty), so the first deploy was started by its
-  `workflow_dispatch` (run 47261560494): build 19 s -- both `npm ci`, the build and `check-build.mjs` passing -- and
+  (`POST repos/.../pages`, `build_type` `workflow`) before the first push; `main` alone pushed at 0bffeb7. ~~The push
+  registered the workflow but started no run (`gh run list` empty)~~ *the push's run was only slow to be listed: empty
+  some 30 s after the push, it showed later as run 47261588493, a success; the next push's showed within 20 s*, so the
+  first deploy was started by its `workflow_dispatch` as well (run 47261560494): build 19 s -- both `npm ci`, the build and `check-build.mjs` passing -- and
   deploy 16 s. The live page read in the browser pane: its footer's three links, `third-party-licenses.txt` served 200 as
   `text/plain`, no console error, and the same bundle names as the local build (`index-DlSNGNmf.js`,
   `worker-Br8eg8eV.js`). Not checked there: a replay dropped on the live page (the build check ran the built worker on
