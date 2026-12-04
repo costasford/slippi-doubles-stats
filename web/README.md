@@ -40,8 +40,9 @@ footer links (`vite.config.ts`, `thirdPartyLicences`).
 Settings, under Pages, set the source to **GitHub Actions**: "Deploy from a
 branch" can serve only the repository root or `docs/`, and neither is the page.
 The footer's source link (`src/App.tsx`, `SOURCE_URL`) and the path below assume
-the repository is published as `costasford/slippi-doubles-stats`, the owner's
-choice, not yet created (30 Nov 2026); a repository by another name changes both.
+the repository is published as `costasford/slippi-doubles-stats`, where it
+lives since 3 Dec 2026, the page at https://costasford.github.io/slippi-doubles-stats/;
+a fork by another name changes both.
 To see the page as Pages will serve it, under the repository's name,
 `npm run preview -- --base /slippi-doubles-stats/` and open
 `http://localhost:4173/slippi-doubles-stats/`.

@@ -3,9 +3,9 @@ import type { AnalyzeRequest, AnalyzeResponse, GameReport } from "./report";
 import { DropZone } from "./components/DropZone";
 import { GameView } from "./components/GameView";
 
-// Where the page's source is to be published -- the owner's account, under this name, chosen 30 Nov 2026 and not yet
-// created (OUTSTANDING.md 7a, "The repository checked before publication — built"); package.json's "repository" says
-// the same. The footer links it, which is how the page offers its source.
+// Where the page's source is published -- the owner's account, under this name, chosen 30 Nov 2026 and created
+// 3 Dec 2026 (OUTSTANDING.md 7a, "The repository checked before publication — built", "Published"); package.json's
+// "repository" says the same. The footer links it, which is how the page offers its source.
 const SOURCE_URL = "https://github.com/costasford/slippi-doubles-stats";
 
 interface Entry {

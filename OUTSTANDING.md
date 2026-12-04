@@ -11,9 +11,10 @@
 > **Before the first push (30 Nov 2026; 7a, "The repository checked before publication — built").** Left to do, in
 > order: ~~the author's email rewritten to GitHub's noreply address across the history, every commit's hash with it, and
 > the hashes the tree's files cite mapped to the new ones (the owner asked first, with the map)~~ *(done 1 Dec 2026, at
-> the owner's "Go ahead": the same section, its last bullet)*; the repository created
+> the owner's "Go ahead": the same section, its last bullet)*; ~~the repository created
 > as `costasford/slippi-doubles-stats`, which the page's footer and `web/README.md` assume; `main` alone pushed; and in
-> the repository's Settings, Pages' source set to GitHub Actions.
+> the repository's Settings, Pages' source set to GitHub Actions~~ *(done 3 Dec 2026, at the owner's "PUSH": the same
+> section, "Published"; the page at https://costasford.github.io/slippi-doubles-stats/)*.
 
 > **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).** No
 > scored hit of any kind in any set is answered wrong or left open ("Where it stands", its 21 Nov 2026 summary). What is
@@ -29528,7 +29529,7 @@ from its cache) ran, each held by all three; none a blocker.
   page makes no request off its own origin and its build carries no username or email.
 - *The owner's, answered 30 Nov 2026* ("Rewrite to noreply", "Keep, credit them", "Publish, add a note", "Yes, all of
   it"): the author's email on every commit, to be rewritten to GitHub's noreply address before the first push (not done
-  here) -- which changes every commit's hash: `git filter-repo` mends the hashes cited in commit messages (229 citations
+  here; done 1 Dec 2026, "The history rewritten" below) -- which changes every commit's hash: `git filter-repo` mends the hashes cited in commit messages (229 citations
   of this repository's own commits) but not the 802 in the files of the tree (637 in this document, 79 in
   `src/staleMoves.mjs`, the rest in `src/`, `scripts/`, `CLAUDE.md` and `README.md`, counted 30 Nov 2026 against
   `git rev-list --all`, a `.cache/` folder's name left out), nor any in the files of older commits, so the rewrite is to
@@ -29595,6 +29596,15 @@ from its cache) ran, each held by all three; none a blocker.
   folder; 42 lines naming another source read by hand, every one of them this repository's own commit beside a cited
   decompilation commit, whose hashes match nothing here); and the map published as `docs/commit-map.txt`, old and new
   hash, date and subject. The repository's own `user.email` set to the same address.
+- *Published* (3 Dec 2026, at the owner's "PUSH", after weighing a private repository with ads and choosing to keep it
+  public): `costasford/slippi-doubles-stats` created public by `gh repo create`; Pages set to build from Actions
+  (`POST repos/.../pages`, `build_type` `workflow`) before the first push; `main` alone pushed at 0bffeb7. The push
+  registered the workflow but started no run (`gh run list` empty), so the first deploy was started by its
+  `workflow_dispatch` (run 47261560494): build 19 s -- both `npm ci`, the build and `check-build.mjs` passing -- and
+  deploy 16 s. The live page read in the browser pane: its footer's three links, `third-party-licenses.txt` served 200 as
+  `text/plain`, no console error, and the same bundle names as the local build (`index-DlSNGNmf.js`,
+  `worker-Br8eg8eV.js`). Not checked there: a replay dropped on the live page (the build check ran the built worker on
+  every fixture in the run).
 
 ## 8. What the sources say that this project does not yet use
 
