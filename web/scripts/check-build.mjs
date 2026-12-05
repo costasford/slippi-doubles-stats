@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { SlippiGame } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../../src/computeDoublesStats.mjs";
 import { readStateFlags, readItemCopies } from "../../src/replayFlags.mjs";
+import { sessionGame } from "../../src/session.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const assets = path.join(here, "../dist/assets");
@@ -49,7 +50,8 @@ for (const { name, file } of replays) {
     continue;
   }
   const report = reply.report;
-  const stats = computeDoublesStats(new SlippiGame(file), { flags: readStateFlags(file), itemCopies: readItemCopies(file) });
+  const slippiGame = new SlippiGame(file);
+  const stats = computeDoublesStats(slippiGame, { flags: readStateFlags(file), itemCopies: readItemCopies(file) });
   for (const o of stats.overall) {
     const r = report.stats.find((s) => s.index === o.playerIndex);
     check(r != null, `${name} P${o.playerIndex}: no stats row`);
@@ -71,6 +73,8 @@ for (const { name, file } of replays) {
   // The game's result and its scope notes (src/gameResult.mjs), as src/ gives them.
   check(JSON.stringify(report.result) === JSON.stringify(stats.result), `${name}: the game's result`);
   check(JSON.stringify(report.scope) === JSON.stringify(stats.scope), `${name}: the scope notes`);
+  // What the session view pools of the game (src/session.mjs), as src/ gives it.
+  check(JSON.stringify(report.session) === JSON.stringify(sessionGame(stats, slippiGame.getSettings(), slippiGame.getMetadata() ?? null)), `${name}: the session row`);
   check(report.kills.length === stats.knockouts.length, `${name}: kill count`);
   stats.knockouts.forEach((k, i) => check(report.kills[i]?.victim === k.victimIndex && report.kills[i]?.killer === k.killerIndex && report.kills[i]?.frame === k.frame && report.kills[i]?.moveId === (k.moveId ?? null) && JSON.stringify(report.kills[i]?.moveLabel ?? null) === JSON.stringify(k.moveLabel ?? null), `${name}: kill ${i}`));
   check(report.punishes.length === stats.conversions.length, `${name}: punish count`);

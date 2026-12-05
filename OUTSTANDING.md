@@ -29580,6 +29580,23 @@ base path (`web-pages-preview`, `/slippi-doubles-stats/`): the worker loaded fro
 123 of 123 hits, no console error -- a hand check, the first of "a replay dropped on the page" under the base path.
 **Not built:** the plan's Playwright smoke test in CI, which would add a dev dependency and a browser download.
 
+### The session view — built
+
+(4 Dec 2026, item 1 of the plan's "Bigger features", under the owner's "keep building the plan out"; two of the
+plan's owner decisions taken on its recommendation, revisable: the cross-game figures are computed in `src/`, so that
+every number the page shows stays `src/`'s, and a player is matched across games by connect code alone, a code-less
+player counted apart and never merged by name or tag.) Once two games are read the page shows a Session tab: per coded
+player the games, wins, kills, deaths and damage summed, and openings per kill, damage per opening, opening conversion,
+neutral wins and the L-cancel rate pooled by summing each ratio's count and total (`src/session.mjs`, `sessionGame` and
+`sessionTotals`); a team of two coded players' games and wins; a game read twice counted once (its key the start time,
+the random seed and the codes). `sessionGame` runs in the worker and goes out with the report, and `check-build.mjs`
+compares it with `src/`; `test/session.test.mjs` checks the pooling (a game counted twice under two keys sums to twice
+each figure, each ratio by count and total) and the matching (a repeat skipped, a code-less player never merged).
+Checked in the dev server on four teams games of the second set (one dropped twice) and `slp/doubles.slp`: four players
+in four games each, wins summing to eight, four team pairings, the repeat counted once, the fixture's four code-less
+players noted apart. **Not built:** the plan's set highlights (most common kill move, earliest kill, highest punish)
+and a "this is me" choice, which the plan ties to the owner's storage decision.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

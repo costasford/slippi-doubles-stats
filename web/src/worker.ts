@@ -4,8 +4,9 @@
 import { SlippiGame, type FramesType } from "@slippi/slippi-js";
 import { computeDoublesStats } from "@sds/computeDoublesStats.mjs";
 import { readStateFlags, readItemCopies } from "@sds/replayFlags.mjs";
+import { sessionGame } from "@sds/session.mjs";
 import { buildReport, type RawStats } from "./buildReport";
-import type { AnalyzeRequest, AnalyzeResponse } from "./report";
+import type { AnalyzeRequest, AnalyzeResponse, GameReport } from "./report";
 
 const post = (message: AnalyzeResponse) => (self as unknown as { postMessage(message: AnalyzeResponse): void }).postMessage(message);
 
@@ -27,6 +28,8 @@ self.onmessage = (event: MessageEvent<AnalyzeRequest>) => {
     if (!stats) throw new Error("This replay could not be read.");
     const lCancelRecorded = lCancelStatusRecorded(game.getFrames());
     const report = buildReport(fileName, settings as never, (game.getMetadata() ?? null) as never, stats, lCancelRecorded, performance.now() - started);
+    // What a session pools of this game (src/session.mjs), sent with the report: the game itself is dropped here.
+    report.session = sessionGame(stats, settings, game.getMetadata() ?? null) as GameReport["session"];
     post({ id, ok: true, report });
   } catch (error) {
     post({ id, ok: false, error: error instanceof Error ? error.message : String(error) });

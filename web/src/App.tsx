@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { AnalyzeResponse, GameReport } from "./report";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { AnalyzeResponse, GameReport, SessionGame, SessionTotals } from "./report";
+import { sessionTotals } from "@sds/session.mjs";
+import { SessionView } from "./components/SessionView";
 import { AnalysisQueue } from "./lib/queue";
 import { DropZone } from "./components/DropZone";
 import { GameView } from "./components/GameView";
@@ -21,7 +23,8 @@ interface Entry {
 export function App() {
   const nextId = useRef(1);
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
+  // A game's entry id, or the session view.
+  const [selected, setSelected] = useState<number | "session" | null>(null);
   const [skipped, setSkipped] = useState<string[]>([]);
   const queue = useRef<AnalysisQueue | null>(null);
 
@@ -59,6 +62,9 @@ export function App() {
   };
 
   const current = entries.find((e) => e.id === selected && e.report);
+  // Every game read, in the order of its tab, pooled by src/session.mjs once there are two.
+  const doneReports = useMemo(() => entries.filter((e) => e.status === "done" && e.report?.session).map((e) => e.report!), [entries]);
+  const session = useMemo(() => (doneReports.length >= 2 ? (sessionTotals(doneReports.map((r) => r.session as SessionGame)) as SessionTotals) : null), [doneReports]);
   const settled = entries.filter((e) => e.status === "done" || e.status === "error").length;
   const busy = settled < entries.length;
   const failed = entries.filter((e) => e.status === "error");
@@ -98,6 +104,12 @@ export function App() {
       )}
       {entries.length > 0 && (
         <nav className="games" aria-label="Games">
+          {session && (
+            <button type="button" className={`game-tab session-tab${selected === "session" ? " selected" : ""}`} onClick={() => setSelected("session")} aria-current={selected === "session" ? "true" : undefined}>
+              <span className="file">Session</span>
+              <span className="status">{session.games} games added up</span>
+            </button>
+          )}
           {entries.map((e) => (
             <button
               key={e.id}
@@ -146,6 +158,7 @@ export function App() {
           </ul>
         </details>
       )}
+      {selected === "session" && session && <SessionView totals={session} reports={doneReports} />}
       {current?.report && <GameView key={current.id} report={current.report} />}
       <footer className="app-footer muted small">
         <p>Computed in your browser by slippi-doubles-stats, on top of slippi-js. Replays are read locally and never uploaded.</p>

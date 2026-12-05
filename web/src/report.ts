@@ -162,6 +162,8 @@ export interface GameResult {
 }
 
 export interface GameReport {
+  /** What a session pools of this game, set by the worker from src/session.mjs (not by buildReport). */
+  session?: SessionGame;
   fileName: string;
   stage: string;
   /** ISO time the game started, from the replay's metadata. */
@@ -182,6 +184,51 @@ export interface GameReport {
   scope: { code: string; note: string }[];
   attribution: { resolved: number; open: number; glassDamage: number; glassTicks: number };
   computeMs: number;
+}
+
+/** One game as a session pools it, src/session.mjs's sessionGame(). */
+export interface SessionRatio {
+  count: number;
+  total: number;
+}
+export interface SessionGame {
+  key: string;
+  startAt: string | null;
+  isTeams: boolean;
+  ending: string;
+  players: {
+    playerIndex: number;
+    code: string | null;
+    teamId: number | null;
+    won: boolean;
+    kos: number;
+    deaths: number;
+    damage: number;
+    openings: number;
+    ratios: Record<SessionRatioKey, SessionRatio>;
+    lCancel: { success: number; fail: number } | null;
+  }[];
+}
+export type SessionRatioKey = "openingConversion" | "openingsPerKill" | "damagePerOpening" | "neutralWins" | "counterHits" | "beneficialTrades";
+
+/** sessionTotals()'s answer over the games read. */
+export interface SessionTotals {
+  games: number;
+  duplicates: number;
+  players: {
+    code: string;
+    games: number;
+    wins: number;
+    kos: number;
+    deaths: number;
+    damage: number;
+    openings: number;
+    ratios: Record<SessionRatioKey, SessionRatio & { ratio: number | null }>;
+    lCancel: { success: number; fail: number; games: number; ratio: number | null } | null;
+    appearances: { gameIndex: number; playerIndex: number }[];
+  }[];
+  pairings: { codes: string[]; games: number; wins: number }[];
+  uncoded: { gameIndex: number; playerIndex: number }[];
 }
 
 export interface AnalyzeRequest {
