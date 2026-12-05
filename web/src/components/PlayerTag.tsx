@@ -14,7 +14,9 @@ export function PlayerTag({ player, compact = false }: Props) {
     <span className="player-tag" title={title}>
       <span className="swatch" style={{ background: colourOf(player) }} aria-hidden="true" />
       <span className="character">{player.characterShort}</span>
-      {!compact && <span className="name">{player.name}</span>}
+      {/* The port tells teammates apart, who share their team's colour, and two players of one character. */}
+      <span className="port">P{player.port}</span>
+      {compact ? <span className="visually-hidden">{player.name}</span> : <span className="name">{player.name}</span>}
     </span>
   );
 }

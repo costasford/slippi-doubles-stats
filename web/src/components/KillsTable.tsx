@@ -93,7 +93,16 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
                     <KillMove kill={kill} doubles={report.players.length > 2} />
                   </td>
                   <td className="num">{truncPercent(kill.percent)}</td>
-                  <td>{kill.direction ? <span title={kill.direction}>{ARROWS[kill.direction]}</span> : DASH}</td>
+                  <td>
+                    {kill.direction ? (
+                      <span title={kill.direction}>
+                        <span aria-hidden="true">{ARROWS[kill.direction]}</span>
+                        <span className="visually-hidden">{kill.direction}</span>
+                      </span>
+                    ) : (
+                      DASH
+                    )}
+                  </td>
                   <td>
                     {kill.punishKey ? (
                       <button type="button" className="link" onClick={() => onShowPunish(kill.punishKey!)}>

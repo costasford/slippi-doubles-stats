@@ -18666,7 +18666,7 @@ build, and this repository's `src/` runs on it unchanged, imported as `@sds`; no
 `web/src/buildReport.ts` turns `computeDoublesStats`'s output into a small display-ready report — names, the in-game
 clock, joins by player, every number `src/`'s — and the page shows three views a game: a stats table in Slippi's
 sections (its Kills row the game's own KO credit, a footnote where the punish-based count differs), a kills table, and
-the punishes grouped by attacking team, each move coloured by who landed it, friendly fire apart. The build was tried
+the punishes grouped by attacking team, ~~each move coloured by who landed it~~ each move coloured by its lander's team in a teams game, so teammates shared a colour (found 3 Dec 2026 by the improvements plan; a port badge on every chip and tag since 4 Dec 2026, "The page tells teammates apart" below), friendly fire apart. The build was tried
 first in a scratch project (`.cache/debug/web/browser-build/`, the readers' `.cache/debug/web/understand.md`):
 `process.env` defined empty — Vite's build does it alone, its dev server does not, and without it the worker dies on
 `src/framedata.mjs`'s first read — `node:fs` stubbed, a relative base. `web/scripts/check-build.mjs` runs the built
@@ -29541,6 +29541,16 @@ replay it was reading is failed and a fresh worker takes the rest: checked again
 second of three replays (`.cache/debug/improvements/queue-test.mts`: the second failed, the third read, two workers
 made), since the page cannot provoke the fault. Stop, Clear mid-read, the failure list and the order were checked in
 the dev server with the four fixtures, a corrupt `.slp` and a text file.
+
+### The page tells teammates apart, and reads to a keyboard and a screen reader — built
+
+(4 Dec 2026, items 4 and the rest of 7 of the improvements plan, under the owner's "keep building the plan out".) In a
+teams game a move chip and a player tag took the team's colour, so two teammates -- or two players of one character, as
+the Falcons of `slp/doubles.slp` -- read alike. Every tag and chip now carries its player's port ("P3"), a compact
+tag the name hidden for screen readers, a chip its damage and lander. Also: a best cell says "(best)" and a KO's
+direction its word to a screen reader; "show" moves focus to the punish row; a tab that cannot open stays focusable
+(`aria-disabled`), its reason in the failure list; skipped non-`.slp` files are named, not counted (the first 200).
+Checked in the dev server on `slp/doubles.slp`, a corrupt `.slp` and a text file.
 
 ### The repository checked before publication — built
 

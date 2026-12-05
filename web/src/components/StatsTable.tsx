@@ -139,6 +139,7 @@ export function StatsTable({ report }: { report: GameReport }) {
           return (
             <td key={player.index} className={best.has(player.index) && value !== DASH ? "best" : undefined}>
               {value}
+              {best.has(player.index) && value !== DASH && <span className="visually-hidden"> (best)</span>}
               {footnote && <sup title={`${s.punishKills} of these ended a punish this player finished`}>*</sup>}
             </td>
           );

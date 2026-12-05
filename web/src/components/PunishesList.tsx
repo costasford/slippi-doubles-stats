@@ -24,6 +24,8 @@ function MoveChips({ punish, players }: { punish: Punish; players: Map<number, P
           >
             {m.move}
             {m.hits > 1 && <span className="hits">×{m.hits}</span>}
+            {player && <span className="chip-port"> P{player.port}</span>}
+            <span className="visually-hidden">{`, ${m.damage.toFixed(1)}%${player ? ` by ${player.name}` : ", attacker not found"}`}</span>
           </span>
         );
       })}
@@ -35,7 +37,7 @@ function PunishRow({ punish, players, highlighted }: { punish: Punish; players: 
   const damage = punish.endPercent - punish.startPercent;
   const shared = punish.contribution.filter((c) => c.player != null).length > 1;
   return (
-    <tr id={`punish-${punish.key}`} className={highlighted ? "highlight" : undefined}>
+    <tr id={`punish-${punish.key}`} className={highlighted ? "highlight" : undefined} tabIndex={-1}>
       <td className="time">
         {punish.startClock}
         <span className="muted"> – {punish.endClock ?? "end"}</span>
@@ -121,7 +123,10 @@ export function PunishesList({ report, highlight }: { report: GameReport; highli
 
   useEffect(() => {
     if (!highlight) return;
-    document.getElementById(`punish-${highlight}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const row = document.getElementById(`punish-${highlight}`);
+    row?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // Focus follows the "show" link to the row, so a keyboard or screen-reader user lands on it too.
+    row?.focus({ preventScroll: true });
   }, [highlight]);
 
   const sideTitle = (side: number | null) => {

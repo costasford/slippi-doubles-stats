@@ -22,7 +22,7 @@ export function App() {
   const nextId = useRef(1);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [skipped, setSkipped] = useState(0);
+  const [skipped, setSkipped] = useState<string[]>([]);
   const queue = useRef<AnalysisQueue | null>(null);
 
   useEffect(() => {
@@ -40,7 +40,8 @@ export function App() {
 
   const addFiles = useCallback((files: File[]) => {
     const replays = files.filter((f) => f.name.toLowerCase().endsWith(".slp"));
-    setSkipped((n) => n + files.length - replays.length);
+    const others = files.filter((f) => !replays.includes(f)).map((f) => f.webkitRelativePath || f.name);
+    if (others.length) setSkipped((list) => [...list, ...others]);
     const added = replays.map((file) => ({ id: nextId.current++, file }));
     setEntries((list) => [...list, ...added.map(({ id, file }): Entry => ({ id, fileName: file.name, status: "queued" }))]);
     queue.current?.add(added);
@@ -54,7 +55,7 @@ export function App() {
     queue.current?.clear();
     setEntries([]);
     setSelected(null);
-    setSkipped(0);
+    setSkipped([]);
   };
 
   const current = entries.find((e) => e.id === selected && e.report);
@@ -69,12 +70,12 @@ export function App() {
         <p className="muted">Post-game stats for Melee doubles, with every hit traced to the player who landed it.</p>
       </header>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />
-      {(entries.length > 0 || skipped > 0) && (
+      {(entries.length > 0 || skipped.length > 0) && (
         <div className="queue-bar small" role="status" aria-live="polite">
           <span>
             {busy ? `Reading ${settled + 1} of ${entries.length}…` : `Read ${settled - failed.length} replay${settled - failed.length === 1 ? "" : "s"}`}
             {failed.length > 0 && ` · ${failed.length} couldn't be read`}
-            {skipped > 0 && ` · ${skipped} other file${skipped === 1 ? "" : "s"} skipped (not .slp)`}
+            {skipped.length > 0 && ` · ${skipped.length} other file${skipped.length === 1 ? "" : "s"} skipped (not .slp)`}
           </span>
           {busy && entries.some((e) => e.status === "queued") && (
             <button type="button" onClick={stop}>
@@ -93,8 +94,9 @@ export function App() {
               key={e.id}
               type="button"
               className={`game-tab ${e.status}${e.id === selected ? " selected" : ""}`}
-              disabled={e.status !== "done"}
-              onClick={() => setSelected(e.id)}
+              // Focusable even when it cannot open, so its status (and a failure's reason, below) reaches the keyboard too.
+              aria-disabled={e.status !== "done" || undefined}
+              onClick={() => e.status === "done" && setSelected(e.id)}
               title={e.error ?? e.fileName}
               aria-current={e.id === selected ? "true" : undefined}
             >
@@ -117,6 +119,21 @@ export function App() {
                 <span className="file">{e.fileName}</span>: {e.error}
               </li>
             ))}
+          </ul>
+        </details>
+      )}
+      {skipped.length > 0 && (
+        <details className="failures skipped small">
+          <summary>
+            {skipped.length} other file{skipped.length === 1 ? "" : "s"} skipped: not .slp replays
+          </summary>
+          <ul>
+            {skipped.slice(0, 200).map((name, i) => (
+              <li key={i} className="file">
+                {name}
+              </li>
+            ))}
+            {skipped.length > 200 && <li>and {skipped.length - 200} more</li>}
           </ul>
         </details>
       )}
