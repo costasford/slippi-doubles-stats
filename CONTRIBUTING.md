@@ -33,6 +33,8 @@ off or measured over. `README.md`, "Sources and acknowledgements", lists what th
 
 ## How the work is done
 
+`docs/ARCHITECTURE.md` maps how a replay becomes stats, file by file; `scripts/README.md` groups the scripts.
+
 `CLAUDE.md` is the working method this project has been built with -- an AI-assisted one, written for the assistant
 -- and `OUTSTANDING.md` is the state of the work, with every measurement and every idea tried and rejected. Read
 "Where it stands" in `OUTSTANDING.md` before proposing a rule; the same idea may already have been measured.

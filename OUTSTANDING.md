@@ -16,7 +16,33 @@
 > the repository's Settings, Pages' source set to GitHub Actions~~ *(done 3 Dec 2026, at the owner's "PUSH": the same
 > section, "Published"; the page at https://costasford.github.io/slippi-doubles-stats/)*.
 
-> **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).** No
+> **What is open (4 Dec 2026, at d331f68).** Every scored hit of every kind in every set is answered right ("Where
+> it stands"; the last full run, 27 Nov 2026, arm `base-435d9c4`, its folder `.cache/arms/base-bd0bf4a` by the hash before the
+> rewrite; CLAUDE.md's "Measuring"). What is left is residue
+> read and not built, readings built and never met, and decisions that are the owner's. Each row names its section.
+>
+> | item | what it rests on | why it is not built | what would reopen it |
+> |---|---|---|---|
+> | A Ness's yo-yo's 30-run timer | 209 hurt frames it calls him spent; it and today's rule disagree on 2, both answered right by the record | nothing to gain | a scored hit the two read differently, the record siding with the timer (7a, "A Sheik's chain spent only while she is frozen — built"; the note below) |
+> | A Link's or Young Link's down aerial re-armed by code past the spent test's 20-frame lookback | 4 pairs, none scored wrong | latent | a scored hit inside such a pair (7a, "A swing spent by its own hit list — built") |
+> | The phantom branch's landings beside an item | 24 landings no later hit tells apart | no evidence picks either reading | a later hit that tells them apart (7a, "The phantom branch's two leftovers, read and counted — not built") |
+> | The no-move labels' three "Not built" | none met on a replay | latent | a replay that meets one (7a, "What hit, where the game names no move — built") |
+> | The charge loops' two readers that ask no `makesNoHitbox` | 2,247 hurt victims beside a loop over 5,138 games; neither reader reaches one | would change no answer | a path that reaches one (7a, "The charge loops' vendored windows are no hitbox — built") |
+> | DamageIce's `x714` in exact damage | 28 hits, all right already | would change no answer | a hit it would change (7a, "Every hit on a fighter in DamageIce is halved, read") |
+> | Built and never met: a Kirby's copy of the Shadow Ball charge; the laser beam's first clause in the phantom branch | no game holds either case | -- | a game that does (7a, "The Shadow Ball's charge loops read by their own clock — built"; "An item's half in the phantom branch pushes the item's own — built") |
+> | GitHub's private vulnerability reporting | off, read 4 Dec 2026 | a repository setting | the owner turning it on, and `SECURITY.md` updated (7a, "Issue forms, SECURITY.md and CONTRIBUTING.md — built") |
+> | A browser smoke test in CI (Playwright) | -- | adds a dev dependency and a browser download | the owner's word (7a, "The tests gate the deploy, and the page names its build — built") |
+> | Set highlights and "this is me" in the session view | the page stores nothing | "this is me" needs it remembered: the owner's storage decision | the owner's decision (7a, "The session view — built") |
+> | Whole-stock assists and a per-player Assists row | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
+> | A player fighting two alone while the partner respawns (2v1 situations) | nothing computes it | whether a respawning partner's invincible frames count as alone is a definition | the owner's definition |
+> | A held-out set, a modern public fixture, a sample replay on the page | every figure is in-sample; the one doubles fixture is Slippi 1.2.0 | each needs games recorded with players who agree to it | the owner's games |
+> | Publishing to npm | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
+> | Checks only a push or a phone can make | the issue forms' rendering; the phone layout on a real phone and with a screen reader | not pushed; no device here | the next push, a phone (7a, "Issue forms ..."; "The page on a phone — built") |
+> | The improvements plan's research items | the stale table graded on 110,462 of 247,899 labelled hits (smashes and two-figure windows skipped); no pre-3.9 doubles game scored; peels not censused | not started | next in the plan |
+
+> **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).**
+> *(Superseded as the summary by "What is open", above, 4 Dec 2026: every decision it lists has been taken, the dates
+> beside each; kept as the record of them.)* No
 > scored hit of any kind in any set is answered wrong or left open ("Where it stands", its 21 Nov 2026 summary). What is
 > open with a decision pending, a count, or a residue not understood is this, each item's section named; each 7a
 > section's own "Not built" and "Not read" bullets hold the readings never met besides.
@@ -29721,6 +29747,21 @@ CLI's `--json` over every fixture in `slp/` byte-identical before and after (`.c
 to `computeDoublesStats` given both readings (`test/entry.test.mjs`, two fixtures). The CLI gained `--help` (it
 printed "Unknown option '--help'"), and README.md, "CLI", lists the JSON's top-level fields, read off that output.
 Publishing to npm stays the owner's decision (the plan's section 5 recommends not yet).
+
+### Maps for newcomers — built
+
+(4 Dec 2026, item 5 of the plan's "Project health", under the owner's "keep building the plan out".) Three things for
+a reader who is not the author. `docs/ARCHITECTURE.md`, one page: the path from a `.slp` to the stats -- slippi-js,
+`src/replayFlags.mjs`, `src/statsFromReplay.mjs`, `attachFrameReads`, the computers, `resolveAttacker` and its order
+(damage nobody dealt, `lastHitBy`, the record, the rules), the outputs -- with the `SDS_*` convention, every file
+named checked to exist and every caller of the resolver read off a grep. `scripts/README.md`: the 181 scripts by
+purpose, from each one's header comment (the gates, the harnesses, the arm comparisons, the readers of the disc, the
+decompilation and the wikis, the checks, the residue readers, the 99 probes with the few asked again and again); what
+it says of `measure.mjs` running `validate-instance-truth.mjs` and of each `lib/` file was read off the scripts. And at
+the top of this document, "What is open", 16 rows -- item, what it rests on, why not built, what would reopen it --
+in place of the 120 lines of "Open, and whose" as the summary, which stays below it as the record of the decisions it
+lists, marked superseded; its rows' counts are that section's own, the improvements plan's decisions added. Both new
+files are linked from `CONTRIBUTING.md`, and the architecture page from the README.
 
 ### The repository checked before publication — built
 

@@ -37,7 +37,8 @@ replay format.
 Project Slippi. Found a wrong credit or a replay it cannot read? See
 [CONTRIBUTING.md](CONTRIBUTING.md) -- and please never attach a replay to an
 issue: it carries every player's name and connect code
-([SECURITY.md](SECURITY.md) says what the page does with one).
+([SECURITY.md](SECURITY.md) says what the page does with one). How the code
+fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Why upstream can't do this today
 
