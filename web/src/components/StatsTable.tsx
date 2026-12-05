@@ -12,6 +12,8 @@ interface Row {
   /** A number to rank by, higher better unless `lowerIsBetter`; null leaves the cell out of the ranking. */
   score?: (s: PlayerStats) => number | null;
   lowerIsBetter?: boolean;
+  /** Shown only where this holds of the game; every row where absent. */
+  show?: (report: GameReport) => boolean;
 }
 
 const slash = (...values: number[]) => values.join(" / ");
@@ -29,6 +31,12 @@ const SECTIONS: { title: string; rows: Row[]; teamsOnly?: boolean }[] = [
         hint: "Every hit on an opponent, inside a punish or not.",
         value: (s) => `${s.totalDamage.toFixed(1)}%`,
         score: (s) => s.totalDamage,
+      },
+      {
+        label: "of it, with no hitstun",
+        hint: "The part of Damage done from hits that put nobody in hitstun, such as a laser in neutral. They sit in no punish, and so in no opening.",
+        value: (s) => `${s.flinchlessDamage.toFixed(1)}%`,
+        show: (report) => report.stats.some((s) => s.flinchlessDamage > 0),
       },
       {
         label: "Opening conversion rate",
@@ -211,7 +219,7 @@ export function StatsTable({ report }: { report: GameReport }) {
                   {section.title}
                 </th>
               </tr>
-              {section.rows.map((row) => renderRow(row, row.label))}
+              {section.rows.filter((row) => !row.show || row.show(report)).map((row) => renderRow(row, row.label))}
             </tbody>
           ))}
         </table>

@@ -39,6 +39,8 @@ export class DoublesConversionComputer {
   settings;
   unresolvedHitCount = 0;
   resolvedHitCount = 0;
+  // Every answer by the rule that gave it, a hit nobody dealt included (src/provenance.mjs reads it).
+  methodCounts = {};
 
   setup(settings) {
     this.settings = settings;
@@ -49,6 +51,7 @@ export class DoublesConversionComputer {
     this.metadata = { lastEndFrameByOppIdx: {} };
     this.unresolvedHitCount = 0;
     this.resolvedHitCount = 0;
+    this.methodCounts = {};
     this.playerIndices.forEach((victimIndex) => {
       this.state.set(victimIndex, {
         conversion: undefined,
@@ -197,6 +200,7 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
     // once there and once as a hit this could not explain.
     if (resolved?.index != null) computer.resolvedHitCount++;
     else if (!resolved) computer.unresolvedHitCount++;
+    if (resolved) computer.methodCounts[resolved.method] = (computer.methodCounts[resolved.method] ?? 0) + 1;
   }
   // Self-damage (resolved.method === "self") is a real, known cause — it
   // counts toward resolvedHitCount above — but it isn't a valid "attacker"

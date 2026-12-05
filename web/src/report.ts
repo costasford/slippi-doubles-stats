@@ -186,8 +186,18 @@ export interface GameReport {
   hitMatrix: HitMatrix;
   /** Two-player punishes and each player's part in their partner's (src/teamwork.mjs); null outside a teams game. */
   teamwork: Teamwork | null;
-  attribution: { resolved: number; open: number; glassDamage: number; glassTicks: number };
+  attribution: { resolved: number; open: number; glassDamage: number; glassTicks: number; provenance: Provenance | null };
   computeMs: number;
+}
+
+/** Every hit's attacker by where it came from (src/provenance.mjs). */
+export interface Provenance {
+  game: number;
+  record: number;
+  rules: number;
+  singles: number;
+  nobody: number;
+  open: number;
 }
 
 export interface TeamworkKind {

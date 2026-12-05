@@ -6,8 +6,10 @@
 // outside one (src/doublesFlinchless.mjs's hits, which put nobody in hitstun). This only adds them up by pair, so a
 // player's row over their opponents is their "Damage done" exactly (src/doublesOverall.mjs sums the same two sources
 // the same way; test/hit-matrix.test.mjs checks the two agree), and their row over their teammate is friendly fire.
-// A hit no rule could credit is the attacker null's ("nobody"); a KO the game credits to nobody, a self-destruct
-// among them, likewise. The magnifying glass's damage, which the game deals and no player does, is kept apart by
+// A hit no rule could credit is the attacker null's ("nobody"); so is a hit inside a punish credited to its own victim
+// (an own bomb), which the conversion computer books under no attacker (src/doublesConversionComputer.mjs,
+// `attributed`), where a flinchless one stays its owner's and fills their own cell. A KO the game credits to nobody,
+// a self-destruct among them, is nobody's too. The magnifying glass's damage, which the game deals and no player does, is kept apart by
 // victim, as src/magnifyingGlass.mjs counts it.
 
 /**

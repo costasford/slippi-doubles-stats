@@ -21,6 +21,22 @@ function Stocks({ count }: { count: number | null }) {
   );
 }
 
+/** Where each hit's attacker came from, in words: src/provenance.mjs's buckets, the empty ones left out. */
+function provenanceText(report: GameReport): string | null {
+  const p = report.attribution.provenance;
+  if (!p) return null;
+  const total = p.game + p.record + p.rules + p.singles + p.nobody + p.open;
+  const parts = [
+    [p.game, "named by the game"],
+    [p.record, "by the game's attack record"],
+    [p.rules, "worked out from the replay"],
+    [p.singles, "the only other player"],
+    [p.nobody, "dealt by nobody"],
+    [p.open, "attacker not found"],
+  ].filter(([n]) => (n as number) > 0).map(([n, what]) => `${n} ${what}`);
+  return `${total} hits: ${parts.join(", ")}`;
+}
+
 export function GameView({ report }: { report: GameReport }) {
   const [highlight, setHighlight] = useState<string | null>(null);
   const players = orderedPlayers(report);
@@ -70,14 +86,14 @@ export function GameView({ report }: { report: GameReport }) {
           </div>
         )}
         <p className="muted small">
-          {report.fileName} · attacker found for {resolved} of {resolved + open} hits · computed in {Math.round(report.computeMs)} ms
+          {report.fileName} · {provenanceText(report) ?? `attacker found for ${resolved} of ${resolved + open} hits`} · computed in {Math.round(report.computeMs)} ms
         </p>
       </header>
       <StatsTable report={report} />
       <HitMatrix report={report} />
       <TeamworkTable report={report} />
       <KillsTable report={report} onShowPunish={setHighlight} />
-      <PunishesList report={report} highlight={highlight} />
+      <PunishesList report={report} highlight={highlight} onShow={setHighlight} />
     </article>
   );
 }

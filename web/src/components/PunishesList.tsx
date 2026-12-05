@@ -30,7 +30,7 @@ function MoveChips({ punish, players }: { punish: Punish; players: Map<number, P
   );
 }
 
-function PunishRow({ punish, players, highlighted }: { punish: Punish; players: Map<number, Player>; highlighted: boolean }) {
+function PunishRow({ punish, players, highlighted, onShow }: { punish: Punish; players: Map<number, Player>; highlighted: boolean; onShow: (key: string) => void }) {
   const damage = punish.endPercent - punish.startPercent;
   const shared = punish.contribution.filter((c) => c.player != null).length > 1;
   return (
@@ -70,7 +70,15 @@ function PunishRow({ punish, players, highlighted }: { punish: Punish; players: 
         {truncPercent(punish.startPercent)} → {truncPercent(punish.endPercent)}
         <div className="muted">+{damage.toFixed(1)}%</div>
       </td>
-      <td>{OPENING_LABELS[punish.openingType]}</td>
+      <td>
+        {punish.openingType === "trade" && punish.tradedWith ? (
+          <button type="button" className="link" onClick={() => onShow(punish.tradedWith!)} title="Show the punish it traded with">
+            {OPENING_LABELS.trade}
+          </button>
+        ) : (
+          OPENING_LABELS[punish.openingType]
+        )}
+      </td>
       <td>
         {punish.didKill ? (
           <span className="tag kill" title={punish.killedBy != null ? `KO by ${players.get(punish.killedBy)?.characterShort ?? "unknown"}` : "KO"}>
@@ -84,7 +92,7 @@ function PunishRow({ punish, players, highlighted }: { punish: Punish; players: 
   );
 }
 
-function PunishTable({ punishes, players, highlight }: { punishes: Punish[]; players: Map<number, Player>; highlight: string | null }) {
+function PunishTable({ punishes, players, highlight, onShow }: { punishes: Punish[]; players: Map<number, Player>; highlight: string | null; onShow: (key: string) => void }) {
   return (
     <div className="table-scroll">
       <table className="data-table punishes">
@@ -106,7 +114,7 @@ function PunishTable({ punishes, players, highlight }: { punishes: Punish[]; pla
         </thead>
         <tbody>
           {punishes.map((p) => (
-            <PunishRow key={p.key} punish={p} players={players} highlighted={p.key === highlight} />
+            <PunishRow key={p.key} punish={p} players={players} highlighted={p.key === highlight} onShow={onShow} />
           ))}
         </tbody>
       </table>
@@ -114,7 +122,7 @@ function PunishTable({ punishes, players, highlight }: { punishes: Punish[]; pla
   );
 }
 
-export function PunishesList({ report, highlight }: { report: GameReport; highlight: string | null }) {
+export function PunishesList({ report, highlight, onShow }: { report: GameReport; highlight: string | null; onShow: (key: string) => void }) {
   const players = playerMap(report);
   const onOpponents = report.punishes.filter((p) => !p.friendly);
   const friendly = report.punishes.filter((p) => p.friendly);
@@ -148,14 +156,14 @@ export function PunishesList({ report, highlight }: { report: GameReport; highli
             <h3 style={{ borderLeftColor: colour }}>
               {title} <span className="muted">({list.length})</span>
             </h3>
-            <PunishTable punishes={list} players={players} highlight={highlight} />
+            <PunishTable punishes={list} players={players} highlight={highlight} onShow={onShow} />
           </div>
         );
       })}
       {friendly.length > 0 && (
         <details className="more" open={highlightedFriendly || undefined}>
           <summary>Friendly fire: punishes opened on a teammate ({friendly.length})</summary>
-          <PunishTable punishes={friendly} players={players} highlight={highlight} />
+          <PunishTable punishes={friendly} players={players} highlight={highlight} onShow={onShow} />
         </details>
       )}
     </section>

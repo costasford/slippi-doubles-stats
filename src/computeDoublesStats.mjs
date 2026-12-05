@@ -14,6 +14,7 @@ import { attachFrameReads } from "./frameReads.mjs";
 import { gameResult, gameScope } from "./gameResult.mjs";
 import { hitMatrix } from "./hitMatrix.mjs";
 import { teamwork } from "./teamwork.mjs";
+import { hitProvenance } from "./provenance.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -146,6 +147,8 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
     resolution: {
       resolvedHitCount: conversionComputer.resolvedHitCount,
       unresolvedHitCount: conversionComputer.unresolvedHitCount,
+      // Every hit's attacker by where it came from: the game's field, the record, the rules, nobody (src/provenance.mjs).
+      provenance: hitProvenance(conversionComputer.methodCounts, conversionComputer.unresolvedHitCount, flinchlessHits),
       magnifyingGlass,
       cargoBreakouts,
       flinchlessHitCount: flinchlessHits.length,

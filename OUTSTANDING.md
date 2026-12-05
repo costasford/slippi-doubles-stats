@@ -29609,7 +29609,10 @@ attacker, a column per victim, teammates' cells shaded, each player's total on o
 "Taken from players" footer, and the off-camera points in a note. A player's cells on opponents equal their Damage
 done and their KOs on opponents their Kills (`test/hit-matrix.test.mjs`, on `slp/doubles.slp`, where the four totals
 read 211.9, 181.7, 343.1 and 297.5 in both); `check-build.mjs` compares the page's with `src/`'s. A player's own cell
-is not friendly fire: it holds only a hit by their own bomb, credited to its owner (`own-bomb`).
+is not friendly fire: ~~it holds only a hit by their own bomb, credited to its owner (`own-bomb`)~~ it holds only a
+flinchless hit by their own bomb; inside a punish the same hit is in Nobody's row, the conversion computer booking no
+attacker equal to the victim (`attributed`, `src/doublesConversionComputer.mjs`; found 4 Dec 2026 reading it for the
+provenance counts).
 
 ### A KO's set-up share — built
 
@@ -29631,6 +29634,20 @@ joined and their damage in them; a punish with no opener is counted apart. `comp
 `test/teamwork.test.mjs` checks, on `slp/doubles.slp`, that a team's punishes are its players' openings (red 21, blue
 24, as the punish list heads them) and a player's partner openings their partner's (10, 11, 10, 14). On it 5 of red's
 21 punishes are two-player (23.2% a punish against 16.0% solo) and 6 of blue's 24 (40.9% against 17.5%).
+
+### What the page computes and dropped, shown — built
+
+(4 Dec 2026, item 6 of the plan's "Bigger features", under the owner's "keep building the plan out".) Three things
+`src/` already had and the page threw away. (1) Where each hit's attacker came from: the conversion computer now counts
+its answers by method (`methodCounts`), and `src/provenance.mjs` sorts them with the flinchless hits' into the game's
+field (`raw`), the attack record (`instance`), the rules, singles' only other player (`trivial-singles`), nobody (the
+glass, a breakout, a fighter's own move) and open; the header reads "123 hits: 117 named by the game, 6 worked out
+from the replay" on `slp/doubles.slp`. Every hit is in one bucket (`test/hit-matrix.test.mjs`). On a 3.19 game of the
+second set it read 199 of 201 by the game and 2 by nobody: the raw `lastHitBy` answers ahead of the record, as
+"What the harness measures" in CLAUDE.md says. (2) The flinchless part of Damage done, a row shown only where a game
+has any. (3) A trade's opening links to the punish it traded with (`tradedWith`), checked in the dev server on a
+second-set game with two. The plan's per-player "damage from nobody" row was left out: the glass's points are
+already in the who-hit-whom note.
 
 ### The repository checked before publication — built
 

@@ -15,9 +15,10 @@ export function HitMatrix({ report }: { report: GameReport }) {
   if (cells.length === 0) return null;
   const cellOf = (attacker: number | null, victim: number) => cells.find((c) => c.attacker === attacker && c.victim === victim);
   const teamOf = new Map(players.map((p) => [p.index, p.teamId]));
-  // A teammate, not oneself. A player's own cell holds only a hit by their own item -- a bomb of theirs that hit them,
-  // credited to its owner (src/resolveAttacker.mjs, own-bomb); a fighter's own move is no hit at all
-  // (src/magnifyingGlass.mjs, attachSelfDamage) -- and is shown plain.
+  // A teammate, not oneself. A player's own cell holds only a flinchless hit by their own item -- a bomb of theirs,
+  // credited to its owner (src/resolveAttacker.mjs, own-bomb), which src/doublesFlinchless.mjs keeps under its owner;
+  // inside a punish the same hit is nobody's, since the conversion computer books no attacker equal to the victim
+  // (src/doublesConversionComputer.mjs, `attributed`). A fighter's own move is no hit at all (attachSelfDamage).
   const friendly = (attacker: number, victim: number) => attacker !== victim && report.isTeams && teamOf.get(attacker) === teamOf.get(victim);
   const nobody = cells.some((c) => c.attacker == null);
   const rows: (number | null)[] = [...players.map((p) => p.index), ...(nobody ? [null] : [])];
