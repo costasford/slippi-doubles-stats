@@ -29663,6 +29663,29 @@ file name was left anywhere in the page's HTML, title attributes included, and t
 Nothing is stored: the toggle resets on reload. The plan's saved-report file and image export were left out as it
 recommended -- a saved file would carry the names, and an image needs a renderer the page does not have.
 
+### The page on a phone — built
+
+(4 Dec 2026, item 8 of the plan, under the owner's "keep building the plan out".) Checked first at 375 px in the
+built-in browser's phone emulation, as the plan asked, before any rule was written. That check found the page laid
+out 955 px wide and zoomed out to fit, for two reasons that held at every width, not only on a phone, each fixed for
+every width: (1) `.game` is a grid, and a grid item's minimum width is its content's, so the widest table widened the
+whole column and no `.table-scroll` ever scrolled (`grid-template-columns: minmax(0, 1fr)`); (2) with that fixed the
+page still laid out 630 px wide, because the screen-reader text inside the tables (`.visually-hidden`, absolutely
+placed) had no positioned ancestor, so a span far right in a wide table was placed against the page, outside the
+scroll's clip (`.table-scroll { position: relative }`). After both the page lays out at 375 px. Then, under
+`@media (max-width: 640px)` (`web/src/styles.css`): the stats-style tables hold their first column in place (sticky,
+8.5-10.5rem in place of 220 px, separate borders so that the held cell covers what scrolls under it, a section's
+title held inside its row-wide cell, and a shadow covering a one-pixel seam that showed scrolled text at the panel's
+fractional offset); the punishes are cards -- time and percents, victim and opener, moves, opening and result, by
+grid areas over the same table, `data-label` naming the cells; the game tabs are one row that scrolls; padding is
+tighter. On a touch screen (`(hover: none) and (pointer: coarse)`) the drop zone says "Choose Slippi replays", has no
+folder button, and gives the file picker no `accept=".slp"` -- the plan's report that phone pickers grey out a file
+type they do not know is inferred, not tested, and the page already keeps the .slp files and lists the rest. Checked
+in emulation on `slp/doubles.slp`: no element past 375 px, the held column clean when scrolled, a KO's "show"
+highlighting, focusing and scrolling to its card; at desktop width the punishes are a table again, no column held,
+nothing scrolls. **Not checked**: a real phone (iOS Safari or Android Chrome), its file picker, and a screen reader
+on the cards (a table restyled as blocks may lose its table semantics in some browsers).
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

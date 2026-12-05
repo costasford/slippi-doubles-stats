@@ -15,6 +15,10 @@ and if the worker dies on one (out of memory on a very long game), a fresh worke
 names and codes" shows every player by port and every game by number (`src/lib/privacy.ts`), for a
 screenshot or a paste. Neither stores or sends anything.
 
+Under 640 px wide the tables hold their first column while they scroll, the punishes become cards and
+the game tabs one scrolling row; on a touch screen the picker takes any file and the .slp ones are kept
+(`src/styles.css`, its last `@media` rule; checked in a browser's phone emulation, not on a real phone).
+
 ## Run it
 
 The page imports `@slippi/slippi-js` from the repository root, so install there

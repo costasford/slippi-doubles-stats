@@ -216,7 +216,7 @@ export function StatsTable({ report }: { report: GameReport }) {
             <tbody key={section.title}>
               <tr className="section">
                 <th scope="rowgroup" colSpan={columns.length + 1}>
-                  {section.title}
+                  <span className="section-title">{section.title}</span>
                 </th>
               </tr>
               {section.rows.filter((row) => !row.show || row.show(report)).map((row) => renderRow(row, row.label))}

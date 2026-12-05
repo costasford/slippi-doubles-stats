@@ -35,14 +35,14 @@ function PunishRow({ punish, players, highlighted, onShow }: { punish: Punish; p
   const shared = punish.contribution.filter((c) => c.player != null).length > 1;
   return (
     <tr id={`punish-${punish.key}`} className={highlighted ? "highlight" : undefined} tabIndex={-1}>
-      <td className="time">
+      <td className="time p-time">
         {punish.startClock}
         <span className="muted"> – {punish.endClock ?? "end"}</span>
       </td>
-      <td>
+      <td className="p-victim" data-label="Victim">
         <PlayerTag player={players.get(punish.victim)} compact />
       </td>
-      <td>
+      <td className="p-opener" data-label="Opened by">
         {punish.opener != null ? (
           <PlayerTag player={players.get(punish.opener)} compact />
         ) : punish.firstAttacker != null ? (
@@ -54,7 +54,7 @@ function PunishRow({ punish, players, highlighted, onShow }: { punish: Punish; p
           DASH
         )}
       </td>
-      <td>
+      <td className="p-moves">
         <MoveChips punish={punish} players={players} />
         {shared && (
           <div className="contribution">
@@ -66,11 +66,11 @@ function PunishRow({ punish, players, highlighted, onShow }: { punish: Punish; p
           </div>
         )}
       </td>
-      <td className="num" title="The victim's percent at the punish's start and end.">
+      <td className="num p-damage" title="The victim's percent at the punish's start and end.">
         {truncPercent(punish.startPercent)} → {truncPercent(punish.endPercent)}
         <div className="muted">+{damage.toFixed(1)}%</div>
       </td>
-      <td>
+      <td className="p-opening" data-label="Opening">
         {punish.openingType === "trade" && punish.tradedWith ? (
           <button type="button" className="link" onClick={() => onShow(punish.tradedWith!)} title="Show the punish it traded with">
             {OPENING_LABELS.trade}
@@ -79,7 +79,7 @@ function PunishRow({ punish, players, highlighted, onShow }: { punish: Punish; p
           OPENING_LABELS[punish.openingType]
         )}
       </td>
-      <td>
+      <td className="p-result">
         {punish.didKill ? (
           <span className="tag kill" title={punish.killedBy != null ? `KO by ${players.get(punish.killedBy)?.characterShort ?? "unknown"}` : "KO"}>
             KO

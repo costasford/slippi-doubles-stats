@@ -29,6 +29,10 @@ export function DropZone({ onFiles, compact }: { onFiles: (files: File[]) => voi
   const input = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  // A phone or tablet: nothing to drag from, and no folder picker to speak of. Its picker is also said to grey out a
+  // file whose type it does not know when given accept=".slp" (the improvements plan, item 8: inferred, not tested on
+  // a phone), so there it takes any file; addFiles keeps the .slp ones and lists the rest as skipped.
+  const [touch] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true);
 
   // React passes no webkitdirectory prop through its types; set it on the element.
   useEffect(() => folder.current?.setAttribute("webkitdirectory", ""), []);
@@ -55,20 +59,22 @@ export function DropZone({ onFiles, compact }: { onFiles: (files: File[]) => voi
       onDrop={onDrop}
     >
       <p>
-        <strong>Drop Slippi replays or a folder here</strong> <span className="muted">(.slp, as many as you like)</span>
+        <strong>{touch ? "Choose Slippi replays" : "Drop Slippi replays or a folder here"}</strong> <span className="muted">(.slp, as many as you like)</span>
       </p>
       <div className="dropzone-buttons">
         <button type="button" onClick={() => input.current?.click()}>
           Choose files
         </button>
-        <button type="button" onClick={() => folder.current?.click()}>
-          Choose folder
-        </button>
+        {!touch && (
+          <button type="button" onClick={() => folder.current?.click()}>
+            Choose folder
+          </button>
+        )}
       </div>
       <input
         ref={input}
         type="file"
-        accept=".slp"
+        accept={touch ? undefined : ".slp"}
         multiple
         hidden
         onChange={(e) => {
