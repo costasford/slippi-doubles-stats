@@ -38,7 +38,8 @@
 > | A held-out set, a modern public fixture, a sample replay on the page | every figure is in-sample; the one doubles fixture is Slippi 1.2.0 | each needs games recorded with players who agree to it | the owner's games |
 > | Publishing to npm | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a push or a phone can make | the issue forms' rendering; the phone layout on a real phone and with a screen reader | not pushed; no device here | the next push, a phone (7a, "Issue forms ..."; "The page on a phone — built") |
-> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, 7 rows off and not read (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels not censused | the probe's and the older replays' items done | next in the plan, the peels |
+> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, 7 rows off and not read (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
+> | A peel stat | nothing computes it; the census says a per-event "peel" claiming the escape would over-credit about sevenfold | a new definition | the owner's definition (7a, "Peels, censused ...") |
 
 > **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).**
 > *(Superseded as the summary by "What is open", above, 4 Dec 2026: every decision it lists has been taken, the dates
@@ -29939,6 +29940,49 @@ What the losses are, read off the transitions:
 (`oldSlippiCost`). **Not built:** nothing in the rules was changed for older replays; the losses above are each a rule
 that reads a field the replay lacks, and a reading of them without it is the next step if old replays matter. **Not
 measured:** anything below 3.0; and the stats past attribution, the glass's charges among them, beyond the 25 and 11.
+
+### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
+
+(5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan
+out".) A peel would be a punish on a player cut short by that player's teammate hitting the punisher. Nothing computes
+it, and the plan's only evidence was a co-occurrence count on the fixtures, 13 of 45, a guess. Censused over every
+native-record doubles game (`.cache/debug/improvements/peels/census.mjs`; `out-main.txt` over main walks 1743-2939,
+1,165 games, `out-tail.txt` over 5356-5361, 6, `out-new.txt` over the second set, 295): the hits are the record's
+(`attackerByInstance`), the punishes the shipped `DoublesConversionComputer`'s, which ends one when its victim dies or
+has been in control for more than 45 frames (`Timers.PUNISH_RESET_FRAMES`), so its escape frame is the end less 45.
+
+Counting "a teammate hit a punisher, and the punish ended" cannot tell a peel from an escape that came anyway: a
+punish's last gap runs at least 45 frames and its other gaps a few, so a last gap holds more of everything. So the
+census reads every gap of every punish -- one punish hit to the next, to the escape, or to the kill -- at each offset d
+into it while it is still open, and asks what came next: another punish hit, the escape or a kill; the first hit in a
+gap by the victim's teammate on an opponent who has hit in the punish so far, against the baseline over every gap open
+at the same d (reweighted to those offsets).
+
+Measured, the three runs together (102,387 punishes with an opponent's hit, 85,334 ended by the escape, 17,053 by a
+kill):
+
+| after the teammate's first hit in a gap | gaps | next a punish hit | next the escape | next a kill |
+|---|---|---|---|---|
+| on a punisher | 27,324 | 9,596 (35.1%) | 15,208 (55.7%) | 2,520 (9.2%) |
+| baseline at the same offsets | | 12,422 (45.5%) | 12,465 (45.6%) | 2,437 (8.9%) |
+| on any opponent | 46,208 | 18,069 (39.1%) | 24,319 (52.6%) | 3,820 (8.3%) |
+| baseline at the same offsets | | 21,207 (45.9%) | 20,863 (45.2%) | 4,138 (9.0%) |
+
+Each set alone gives the same shape (main +10.2 points of escape on a punisher, the second set +9.8, the tail's 114
+gaps +7.9). So a teammate's hit on a punisher is followed by the escape about ten points more often than the same
+moment of any punish, and by another punish hit about ten points less often: some 2,740 escapes more than the baseline
+would give, over 27,324 such hits. The kill is not moved. Of the 85,334 escapes, 18,618 had a teammate's hit on a
+punisher after the punish's last hit, the naive count; the excess is about a seventh of that, so a stat crediting
+every such hit with the escape would credit some seven for each the census can attribute.
+
+What it does not settle: the offset is the only thing controlled for -- where the fighters stand, their percents and
+whether the punisher had already turned to the teammate are not -- so the ten points are an association read at
+matched moments, not a measured cause.
+
+**Not built.** A peel stat is a new definition, the owner's (the plan: "a wrong definition misleads more than having
+none"). The census's reading for it: a per-event "peel" that claims the escape would over-credit about sevenfold; a
+neutral count -- the teammate's hits on a punisher during a punish, or on any opponent -- claims nothing the data does
+not show; and the ten points are a fact a page could state beside it.
 
 ### The repository checked before publication — built
 
