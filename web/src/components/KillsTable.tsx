@@ -2,6 +2,7 @@ import type { Direction, GameReport, Kill } from "../report";
 import { DASH, truncPercent } from "../lib/format";
 import { playerMap } from "../lib/players";
 import { PlayerTag } from "./PlayerTag";
+import { Hint } from "./Hint";
 
 const ARROWS: Record<Direction, string> = { up: "↑", down: "↓", left: "←", right: "→" };
 
@@ -47,6 +48,21 @@ function KillMove({ kill, doubles }: { kill: Kill; doubles: boolean }) {
 
 export function KillsTable({ report, onShowPunish }: { report: GameReport; onShowPunish: (key: string) => void }) {
   const players = playerMap(report);
+  // The killer's teammates' share of the damage in the punish that ended in the KO: the game credits the KO to the last
+  // hit alone, and in doubles the player who owned the punish did not land the kill on one kill in three (README.md,
+  // killCount, over 900 replays, 18 Sep 2026). A join of the punish's own contribution, no new figure; a share, never a verdict.
+  const doubles = report.isTeams && report.players.length > 2;
+  const teamOf = new Map(report.players.map((p) => [p.index, p.teamId]));
+  const assistsOf = (kill: Kill) => {
+    if (kill.killer == null || !kill.punishKey) return [];
+    const punish = report.punishes.find((p) => p.key === kill.punishKey);
+    if (!punish) return [];
+    const total = punish.contribution.reduce((s, c) => s + c.damage, 0);
+    return total > 0
+      ? punish.contribution.filter((c) => c.player != null && c.player !== kill.killer && teamOf.get(c.player) === teamOf.get(kill.killer!)).map((c) => ({ player: c.player!, share: c.damage / total }))
+      : [];
+  };
+
   return (
     <section className="panel" aria-labelledby="kills-heading">
       <h2 id="kills-heading">Kills</h2>
@@ -65,6 +81,12 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
                   Percent
                 </th>
                 <th scope="col">Direction</th>
+                {doubles && (
+                  <th scope="col">
+                    Set up by
+                    <Hint label="Set up by" text="The killer's teammate's share of the damage in the punish that ended in the KO. The game credits a KO to the last hit alone." />
+                  </th>
+                )}
                 <th scope="col">Punish</th>
               </tr>
             </thead>
@@ -103,6 +125,17 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
                       DASH
                     )}
                   </td>
+                  {doubles && (
+                    <td>
+                      {assistsOf(kill).length === 0
+                        ? DASH
+                        : assistsOf(kill).map((a) => (
+                            <span key={a.player} className="assist">
+                              <PlayerTag player={players.get(a.player)} compact /> {Math.round(a.share * 100)}%
+                            </span>
+                          ))}
+                    </td>
+                  )}
                   <td>
                     {kill.punishKey ? (
                       <button type="button" className="link" onClick={() => onShowPunish(kill.punishKey!)}>

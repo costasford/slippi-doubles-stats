@@ -29611,6 +29611,14 @@ done and their KOs on opponents their Kills (`test/hit-matrix.test.mjs`, on `slp
 read 211.9, 181.7, 343.1 and 297.5 in both); `check-build.mjs` compares the page's with `src/`'s. A player's own cell
 is not friendly fire: it holds only a hit by their own bomb, credited to its owner (`own-bomb`).
 
+### A KO's set-up share — built
+
+(4 Dec 2026, item 3 of the plan's "Bigger features", its small version, under the owner's "keep building the plan
+out"; the plan's recommendation taken: a share, never a "kill steal" verdict.) The kills table of a teams game shows, per
+KO, the killer's teammate's share of the damage in the punish that ended in it -- that punish's own `contribution`,
+joined through the KO's `punishKey`, so no new figure. On `slp/doubles.slp` 4 of the 15 KOs show one (74%, 36%, 59%,
+35%). **Not built:** the whole-stock share and a per-player Assists row, which are new definitions and the owner's.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on
