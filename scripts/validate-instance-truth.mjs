@@ -71,6 +71,18 @@ process.env.SDS_DISABLE_METHODS = [process.env.SDS_DISABLE_METHODS, "instance"].
 const NO_CACHE = process.argv.includes("--no-cache");
 const frameCache = await import("./lib/frame-cache.mjs");
 const { attachFrameReads, readFrameReads } = await import("../src/frameReads.mjs");
+// SDS_STRIP_TO=<version>: the resolver reads a copy of each game's frames with every field Slippi added after that
+// version taken off, the truth still read off the original (scripts/lib/strip-fields.mjs; the improvements plan, item 4
+// of "Research and accuracy"). Unset, the resolver reads the frames the harness reads, as before.
+const STRIP_TO = process.env.SDS_STRIP_TO || null;
+const { strippedFrames, strippedSet } = await import("./lib/strip-fields.mjs");
+const { readStageId } = await import("../src/replayFlags.mjs");
+// SDS_KEEP_LAST_HIT_BY=1: the victim's lastHitBy left as recorded on the asked frame, only the record hidden -- the
+// shipped path, which answers with a valid lastHitBy ahead of every rule (resolveAttacker's "raw" step), as a replay
+// older than the record is read. Unset, both are hidden, the rules measured standing alone, as every harness here does.
+const KEEP_LAST_HIT_BY = process.env.SDS_KEEP_LAST_HIT_BY === "1";
+if (STRIP_TO) console.log(`stripped to Slippi ${STRIP_TO}: ${Object.entries(strippedSet(STRIP_TO)).filter(([, on]) => on).map(([k]) => k).join(", ")}`);
+if (KEEP_LAST_HIT_BY) console.log("lastHitBy kept on the asked frame (SDS_KEEP_LAST_HIT_BY=1): the shipped path, not the rules alone");
 const CACHE_DIR = frameCache.cacheDir(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const { SlippiGame, calcDamageTaken, characters } = await import("@slippi/slippi-js/node");
 const { getMoveHitboxes, getMoveHitFrameWindows, windowFrame } = await import("../src/framedata.mjs");
@@ -260,23 +272,28 @@ function noteAside(name, c) {
   if (froze) a.freshFreeze++;
   if ((moved || froze) && M.asideSamples.filter((s) => s.kind === name).length < 25) M.asideSamples.push({ kind: name, file: c.base, frame: c.k, victim: c.v, dmg: Number(c.dmg.toFixed(2)), victimSt: c.st, moved, froze, hitlag: hl, hitlagBefore: prevHl });
 }
+// The resolver's answer for victim v on frame k with both answers hidden on that one frame, everything else as
+// recorded -- on the frames given, the stripped copy where SDS_STRIP_TO is set.
+function askBlind(F, k, v, idxs, charByIdx) {
+  const post = F[k].players[v].post;
+  const originalRaw = post.lastHitBy;
+  const originalInstance = post.instanceHitBy;
+  if (!KEEP_LAST_HIT_BY) post.lastHitBy = INVALID_SENTINEL;
+  post.instanceHitBy = 0;
+  try {
+    return resolveAttacker(F[k], v, idxs, charByIdx, F, k);
+  } finally {
+    post.lastHitBy = originalRaw;
+    post.instanceHitBy = originalInstance;
+  }
+}
 // Ask the rules about one of these hits, blinded as the three kinds' hits are, and score them against `truth`.
 function askMore(name, truth, from, c) {
   const kind = more.kindOf(M, name);
   kind.hits++;
   more.bump(kind.truthFrom, from);
   const { post } = c;
-  const originalRaw = post.lastHitBy;
-  const originalInstance = post.instanceHitBy;
-  post.lastHitBy = INVALID_SENTINEL;
-  post.instanceHitBy = 0;
-  let guess = null;
-  try {
-    guess = resolveAttacker(c.f, c.v, c.idxs, c.charByIdx, c.frames, c.k);
-  } finally {
-    post.lastHitBy = originalRaw;
-    post.instanceHitBy = originalInstance;
-  }
+  const guess = askBlind(c.rframes, c.k, c.v, c.idxs, c.charByIdx);
   if (ANSWERS_DIR) answers.push([replayLabel(c.file), c.k, c.v, name, truth, guess?.index ?? null, guess?.method ?? null]);
   const tp = c.f.players[truth]?.post;
   const dist = (p) => (p ? Number(Math.hypot(p.positionX - post.positionX, p.positionY - post.positionY).toFixed(1)) : null);
@@ -357,6 +374,8 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
   const base = path.basename(file);
   const idxs = settings.players.map((p) => p.playerIndex);
   const charByIdx = new Map(settings.players.map((p) => [p.playerIndex, p.characterId]));
+  // What the resolver reads: the frames themselves, or the copy stripped to SDS_STRIP_TO (above).
+  const rframes = STRIP_TO ? strippedFrames(frames, settings.players, readStageId(file), STRIP_TO) : frames;
   for (const k of Object.keys(frames).map(Number).sort((a, b) => a - b)) {
     const f = frames[k];
     const prev = frames[k - 1];
@@ -378,7 +397,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
       // read as a frame with a hundred-odd points of "damage" on it.
       if (!(dmg > 0)) continue;
       // what askMore and noteAside read (scripts/lib/more-kinds.mjs)
-      const c = { file, base, f, prev, k, v, idxs, charByIdx, frames, post, prevPost, dmg, st: post.actionStateId };
+      const c = { file, base, f, prev, k, v, idxs, charByIdx, frames, rframes, post, prevPost, dmg, st: post.actionStateId };
       if (k >= trustBefore) {
         pastFirstDifference++;
         const was = post.lastHitBy;
@@ -535,17 +554,7 @@ for (const file of walk(root).slice(FROM, LIMIT)) {
         if (disagreementSamples.length < 100) disagreementSamples.push(`${base} f${k} victim P${v} lastHitBy=${raw} instance=${truth} dmg=${dmg.toFixed(2)}`);
       }
       // Hide both answers on this one frame; everything else stays as recorded.
-      const originalRaw = post.lastHitBy;
-      const originalInstance = post.instanceHitBy;
-      post.lastHitBy = INVALID_SENTINEL;
-      post.instanceHitBy = 0;
-      let guess = null;
-      try {
-        guess = resolveAttacker(f, v, idxs, charByIdx, frames, k);
-      } finally {
-        post.lastHitBy = originalRaw;
-        post.instanceHitBy = originalInstance;
-      }
+      const guess = askBlind(rframes, k, v, idxs, charByIdx);
       if (ANSWERS_DIR) answers.push([replayLabel(file), k, v, flinchless ? "flinchless" : labelled ? "labelled" : "broken", truth, guess?.index ?? null, guess?.method ?? null]);
       if (!guess) {
         kind.unresolved++;

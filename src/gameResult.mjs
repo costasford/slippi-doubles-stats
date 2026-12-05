@@ -77,6 +77,18 @@ export function gameResult(game) {
   return { ending: "unclear", winners: [], stocksLeft, lrasBy: null };
 }
 
+// What an older replay costs, measured by taking the fields an older Slippi did not record off every newer doubles game
+// of both collections (scripts/lib/strip-fields.mjs, SDS_STRIP_TO and SDS_KEEP_LAST_HIT_BY in
+// scripts/validate-instance-truth.mjs; OUTSTANDING.md 7a, "Replays older than the freeze, measured by stripping newer
+// ones — built", 5 Dec 2026): answers that turned wrong, open or nobody's, as the page answers them, 126 of 261,670
+// hits without the freeze and 833 without the item owner too; nothing below 3.0, which records no items, measured.
+function oldSlippiCost(before) {
+  if (before(3, 0)) return " Replays before 3.0 record no items, and the rules were not measured on them: hits by items and projectiles may go to the wrong player or none.";
+  if (before(3, 6)) return " Replays before 3.6 record neither a fighter's freeze nor an item's owner: measured by taking both off newer replays, about 1 hit in 300 went to the wrong player or none.";
+  if (before(3, 8)) return " Replays before 3.8 do not record a fighter's freeze: measured by taking it off newer replays, about 1 hit in 2,000 went to the wrong player or none.";
+  return "";
+}
+
 /**
  * Where a game lies outside what the rules were checked on (the header above), as short codes with a sentence each.
  * Empty for a game like those.
@@ -98,7 +110,7 @@ export function gameScope(settings) {
     if (before(3, 9)) {
       notes.push({
         code: "old-slippi",
-        note: `Recorded by Slippi ${version}: the rules were checked on replays from Slippi 3.9 on.${before(3, 8) ? " Replays before 3.8 do not record a fighter's freeze, which several rules read, so more hits may go without an attacker." : ""}`,
+        note: `Recorded by Slippi ${version}: the rules were checked on replays from Slippi 3.9 on.${oldSlippiCost(before)}`,
       });
     }
     if (settings.friendlyFireEnabled === false) notes.push({ code: "friendly-fire-off", note: "Friendly fire is off: every game the rules were checked on had it on, and they take a teammate as a possible attacker." });

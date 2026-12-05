@@ -38,7 +38,7 @@
 > | A held-out set, a modern public fixture, a sample replay on the page | every figure is in-sample; the one doubles fixture is Slippi 1.2.0 | each needs games recorded with players who agree to it | the owner's games |
 > | Publishing to npm | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a push or a phone can make | the issue forms' rendering; the phone layout on a real phone and with a screen reader | not pushed; no device here | the next push, a phone (7a, "Issue forms ..."; "The page on a phone — built") |
-> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, 7 rows off and not read (7a, "The stale probe grades smashes and two-figure windows — built"); no pre-3.9 doubles game scored; peels not censused | the probe's item done; the pre-3.9 sweep begun | next in the plan |
+> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, 7 rows off and not read (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels not censused | the probe's and the older replays' items done | next in the plan, the peels |
 
 > **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).**
 > *(Superseded as the summary by "What is open", above, 4 Dec 2026: every decision it lists has been taken, the dates
@@ -29884,6 +29884,61 @@ Samus's up tilts at f4208 and f6153 above, her factor now the game's, and 9 by t
 replays' (older walk 3061, a Peach's: the table's one changed push, at f6038, her state 369's move booked where the pick
 had named her item of type 103, made at f5989 under move 20, `.cache/debug/improvements/hfm/w3061.mjs`, `on.txt`
 against `off.txt`); the second set and the older replays' off-gate hits unchanged. The probe's three Samus rows agree.
+
+### Replays older than the freeze, measured by stripping newer ones — built
+
+(5 Dec 2026, item 4 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan
+out".) No doubles game older than Slippi 3.9 has been scored: the collections hold none (by the replay index, the
+oldest 67 are 3.9.0), and `gameScope` (`src/gameResult.mjs`) only warned that before 3.8 "more hits may go without an
+attacker", a guess. Measured now by taking off every scored game what an older Slippi does not record and asking the
+resolver again, the truth still read off the original.
+
+- **The strip** (`scripts/lib/strip-fields.mjs`, `SDS_STRIP_TO=<version>` in `scripts/validate-instance-truth.mjs`): a
+  copy of the frames with each field set to `undefined` -- as slippi-js reads a field a short event lacks -- that the
+  replay format added after the version, by project-slippi/slippi-wiki SPEC.md at 3c3a0b6, its "Added" column: the
+  record's three fields 3.16.0, the freeze (`hitlagRemaining`) 3.8.0, an item's owner 3.6.0, the five speeds 3.5.0, an
+  item's misc bytes 3.2.0. The readings the frame cache attaches off a stripped field -- the glass's charges,
+  self-damage, the breakout mark -- are attached again on the copy. Below 3.0, which has no item event at all, it
+  refuses: not modelled. The animation index (3.11.0) and the UCF stick bytes (3.15.0, 3.17.0) are read by nothing in
+  `src/` (grep, 5 Dec 2026); a player's display name and connect code (3.9.0) are not attribution's, and the session
+  view already counts a player with no code apart (`src/session.mjs`).
+- **Two readings of it.** Blind, as every harness here asks -- the victim's `lastHitBy` and the record both hidden on the
+  asked frame -- the rules standing alone. And as the page asks (`SDS_KEEP_LAST_HIT_BY=1`, new): the record hidden,
+  `lastHitBy` left, which `resolveAttacker`'s "raw" step answers with ahead of every rule where it names a player, so
+  that on an old replay the rules decide only what `lastHitBy` does not.
+
+Measured, every scored hit of both native-record sets -- 208,513 on the main collection and 53,157 on the second -- each
+version's answers netted against arm hurt-field-melee's (`scripts/diff-answers.mjs`; `.cache/debug/strip/main-<v>`,
+`new-<v>`, `main-keep-<v>`, `new-keep-<v>`, each with its `out.txt` and `ans`):
+
+| stripped to | what goes | answers changed | blind: wrong / open / nobody's | as the page: wrong / open / nobody's |
+|---|---|---|---|---|
+| 3.15.0 | the record | 0 and 0 | 0 | 0 (second set) |
+| 3.7.0 | and the freeze | 189,687 and 47,848 | main 1,023 / 1,459 / 25; second 243 / 496 / 11 | main 31 / 37 / 25; second 10 / 12 / 11 |
+| 3.5.0 | and an item's owner | 201,291 and 51,341 | main 1,289 / 5,111 / 25; second 303 / 1,952 / 11 | main 133 / 522 / 25; second 25 / 117 / 11 |
+| 3.4.0, 3.1.0 | and the speeds, the misc bytes | the second set's as 3.5.0's, 0 changed between them | | |
+
+Every other changed answer stayed right, moving between rules (at 3.7.0 on the second set, 41,067 from exact damage
+to move timing). As the page answers, 126 of 261,670 hits turn wrong, open or nobody's without the freeze -- about 1 in
+2,000 -- and 833 without the owner too, about 1 in 300; blind, 3,257 and 8,691.
+
+What the losses are, read off the transitions:
+- *Without the freeze*: the rules that read it fall silent -- launch, two-hit-launch, phantom and own-bomb answer nothing
+  at 3.7.0 (the second set's method table) -- and their hits go to others. Blind, the largest wrong group is 105 thrown
+  bodies on the second set read by signature-contested; as the page, flinchless phantoms left open (22 on the main
+  collection) and broken hits given to the paired rule. The 25 and 11 nobody's are real hits the glass's tick test
+  (`isMagnifyingGlassTick`) took for ticks without the freeze, ahead of `lastHitBy`: the same on both readings.
+- *Without an item's owner*: flinchless hits exact damage answered go open (476 on the main collection as the page) and
+  broken item hits go to the paired rule (55).
+- *The speeds* change nothing below the freeze: stripped alone, every other field kept, they changed 5 of 4,047 answers
+  over the second set's first 20 doubles games, all by the launch rules (`.cache/debug/strip/speeds/iso.mjs`), which
+  the freeze's going has already silenced. The misc bytes changed nothing measured.
+
+**Built:** the notice says it. `gameScope`'s "old-slippi" note now gives the measured rate -- before 3.8 about 1 hit in
+2,000 to the wrong player or none, before 3.6 about 1 in 300 -- and before 3.0 says the rules were not measured
+(`oldSlippiCost`). **Not built:** nothing in the rules was changed for older replays; the losses above are each a rule
+that reads a field the replay lacks, and a reading of them without it is the next step if old replays matter. **Not
+measured:** anything below 3.0; and the stats past attribution, the glass's charges among them, beyond the 25 and 11.
 
 ### The repository checked before publication — built
 
