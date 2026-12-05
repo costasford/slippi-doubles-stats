@@ -68,6 +68,15 @@ export function App() {
       <header className="app-header">
         <h1>Slippi Doubles Stats</h1>
         <p className="muted">Post-game stats for Melee doubles, with every hit traced to the player who landed it.</p>
+        {entries.length === 0 && (
+          <p className="muted small intro">
+            {/* Slippi Launcher shows no stats for a game of more than two players (its replay_file_stats.tsx, fc9ddb1); its
+                default replay folder is Documents\Slippi on Windows and ~/Slippi elsewhere (default_settings.ts, fc9ddb1). */}
+            Slippi Launcher's own stats cover 1v1 games only; this page reads doubles. Slippi saves replays in{" "}
+            <code>{"Documents\\Slippi"}</code> on Windows and <code>~/Slippi</code> on macOS and Linux unless you changed it: drop the
+            folder, or choose it below.
+          </p>
+        )}
       </header>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />
       {(entries.length > 0 || skipped.length > 0) && (

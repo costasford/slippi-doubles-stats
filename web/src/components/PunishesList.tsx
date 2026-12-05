@@ -3,12 +3,9 @@ import type { GameReport, Player, Punish } from "../report";
 import { DASH, truncPercent } from "../lib/format";
 import { colourOf, playerMap, teamColour, teamName } from "../lib/players";
 import { PlayerTag } from "./PlayerTag";
+import { OPENING_HINTS, OPENING_LABELS } from "../lib/glossary";
+import { Hint } from "./Hint";
 
-const OPENING_LABELS: Record<Punish["openingType"], string> = {
-  "neutral-win": "Neutral win",
-  "counter-attack": "Counter hit",
-  trade: "Trade",
-};
 
 function MoveChips({ punish, players }: { punish: Punish; players: Map<number, Player> }) {
   return (
@@ -100,7 +97,10 @@ function PunishTable({ punishes, players, highlight }: { punishes: Punish[]; pla
             <th scope="col" className="num">
               Damage
             </th>
-            <th scope="col">Opening</th>
+            <th scope="col">
+              Opening
+              <Hint label="the opening types" text={(Object.keys(OPENING_LABELS) as Punish["openingType"][]).map((k) => `${OPENING_LABELS[k]}: ${OPENING_HINTS[k]}`).join(" ")} />
+            </th>
             <th scope="col">Result</th>
           </tr>
         </thead>

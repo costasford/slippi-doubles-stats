@@ -29552,6 +29552,20 @@ direction its word to a screen reader; "show" moves focus to the punish row; a t
 (`aria-disabled`), its reason in the failure list; skipped non-`.slp` files are named, not counted (the first 200).
 Checked in the dev server on `slp/doubles.slp`, a corrupt `.slp` and a text file.
 
+### The page explains itself on touch, and says what it is for — built
+
+(4 Dec 2026, item 8 of the improvements plan, under the owner's "keep building the plan out".) A row's hint lived in a
+`title`, which only a mouse hover shows; it is now a "?" button opening the text in place (`web/src/components/Hint.tsx`),
+and every row has one. The new hints were worded off the code that counts each figure, not from memory: the rolls,
+dodges, wavedashes, L-cancels, grabs, taunts, edge cancels and wall techs off slippi-js's `ActionsComputer`, the inputs
+off its `InputComputer` (a button press, a stick or C-stick move into a new region, a trigger past 0.3), the L-cancel
+field from Slippi 2.0.0 (the replay spec, `SPEC.md` 0x33), the opening types off `_populateConversionTypes` in
+`src/doublesConversionComputer.mjs`, and a punish's end off its reset counter (45 frames, slippi-js `PUNISH_RESET_FRAMES`).
+A "What these mean" list sits under the stats table. Above the drop zone, before any replay: Slippi Launcher shows no
+stats for a game of more than two players (its `replay_file_stats.tsx`, 173-174, at fc9ddb1), and its default replay
+folder is `DocumentsSlippi` on Windows and `~/Slippi` elsewhere (its `default_settings.ts`, at fc9ddb1). Checked in
+the dev server on `slp/doubles.slp`.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

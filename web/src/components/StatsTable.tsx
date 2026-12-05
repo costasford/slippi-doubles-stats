@@ -2,6 +2,8 @@ import type { GameReport, PlayerStats } from "../report";
 import { DASH, countWithShare, fixed, ratioPercent, successRate } from "../lib/format";
 import { orderedPlayers, teamColour, teamName } from "../lib/players";
 import { PlayerTag } from "./PlayerTag";
+import { Hint } from "./Hint";
+import { OPENING_HINTS, OPENING_LABELS } from "../lib/glossary";
 
 interface Row {
   label: string;
@@ -49,8 +51,8 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
   {
     title: "Defense",
     rows: [
-      { label: "Roll / Air dodge / Spot dodge", value: (s) => slash(s.rolls, s.airDodges, s.spotDodges) },
-      { label: "Techs: In / Away / Neutral / Missed", hint: "In and away are relative to the nearest opponent.", value: (s) => slash(s.techs.in, s.techs.away, s.techs.neutral, s.techs.fail) },
+      { label: "Roll / Air dodge / Spot dodge", hint: "How many times this player rolled, air dodged and spot dodged.", value: (s) => slash(s.rolls, s.airDodges, s.spotDodges) },
+      { label: "Techs: In / Away / Neutral / Missed", hint: "Techs on hitting the ground: rolling toward the nearest opponent, away from them, in place, and missed.", value: (s) => slash(s.techs.in, s.techs.away, s.techs.neutral, s.techs.fail) },
     ],
   },
   {
@@ -59,25 +61,27 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
       { label: "Neutral wins", hint: "Openings on an opponent from neutral, and their share of all such openings by this player and the opponents.", value: (s) => countWithShare(s.neutralWins), score: (s) => s.neutralWins.count },
       { label: "Counter hits", hint: "Openings on an opponent that answered one of theirs.", value: (s) => countWithShare(s.counterHits), score: (s) => s.counterHits.count },
       { label: "Beneficial trades", hint: "Trades this player came out of ahead.", value: (s) => countWithShare(s.beneficialTrades), score: (s) => s.beneficialTrades.count },
-      { label: "Wavedash / Waveland / Dash dance / Ledgegrab", value: (s) => slash(s.wavedashes, s.wavelands, s.dashDances, s.ledgegrabs) },
+      { label: "Wavedash / Waveland / Dash dance / Ledgegrab", hint: "How many times this player wavedashed, wavelanded, dash danced and grabbed the ledge.", value: (s) => slash(s.wavedashes, s.wavelands, s.dashDances, s.ledgegrabs) },
     ],
   },
   {
     title: "General",
     rows: [
-      { label: "Inputs / minute", value: (s) => fixed(s.inputsPerMinute.ratio), score: (s) => s.inputsPerMinute.ratio },
-      { label: "Digital inputs / minute", value: (s) => fixed(s.digitalInputsPerMinute.ratio), score: (s) => s.digitalInputsPerMinute.ratio },
+      { label: "Inputs / minute", hint: "Button presses, moves of the stick or C-stick into a new direction, and trigger presses past 30%, per minute of play.", value: (s) => fixed(s.inputsPerMinute.ratio), score: (s) => s.inputsPerMinute.ratio },
+      { label: "Digital inputs / minute", hint: "Button presses alone, per minute of play.", value: (s) => fixed(s.digitalInputsPerMinute.ratio), score: (s) => s.digitalInputsPerMinute.ratio },
       {
         label: "L-cancel success rate",
+        hint: "Aerials landed with an L-cancel, out of all aerials landed. Not recorded on replays from before Slippi 2.0.",
         value: (s, report) => (report.lCancelRecorded ? successRate(s.lCancel.success, s.lCancel.fail) : "not recorded"),
         score: (s) => (s.lCancel.success + s.lCancel.fail > 0 ? s.lCancel.success / (s.lCancel.success + s.lCancel.fail) : null),
       },
       {
         label: "Grab success rate",
+        hint: "Grabs, standing or from a dash, that caught somebody, out of all grabs.",
         value: (s) => successRate(s.grabs.success, s.grabs.fail),
         score: (s) => (s.grabs.success + s.grabs.fail > 0 ? s.grabs.success / (s.grabs.success + s.grabs.fail) : null),
       },
-      { label: "Throws: Up / Forward / Back / Down", value: (s) => slash(s.throws.up, s.throws.forward, s.throws.back, s.throws.down) },
+      { label: "Throws: Up / Forward / Back / Down", hint: "Throws made, by direction.", value: (s) => slash(s.throws.up, s.throws.forward, s.throws.back, s.throws.down) },
     ],
   },
 ];
@@ -102,10 +106,10 @@ const ATTACKS: [string, string][] = [
 ];
 
 const DETAILS: Row[] = [
-  ...ATTACKS.map(([key, label]): Row => ({ label, value: (s) => String(s.attacks[key] ?? 0) })),
-  { label: "Taunts", value: (s) => String(s.taunts) },
-  { label: "Edge cancels: Success / Slow", value: (s) => slash(s.edgeCancels.success, s.edgeCancels.slow) },
-  { label: "Wall techs: Success / Missed", value: (s) => slash(s.wallTechs.success, s.wallTechs.fail) },
+  ...ATTACKS.map(([key, label]): Row => ({ label, hint: `Times this player started a ${label.toLowerCase()}.`, value: (s) => String(s.attacks[key] ?? 0) })),
+  { label: "Taunts", hint: "Times this player taunted.", value: (s) => String(s.taunts) },
+  { label: "Edge cancels: Success / Slow", hint: "Aerials landed near an edge and slid off it out of landing lag: sooner than an L-cancel would end it (Success), or later than that but before the full lag (Slow).", value: (s) => slash(s.edgeCancels.success, s.edgeCancels.slow) },
+  { label: "Wall techs: Success / Missed", hint: "Techs off a wall, and missed ones.", value: (s) => slash(s.wallTechs.success, s.wallTechs.fail) },
 ];
 
 function bestIn(row: Row, stats: PlayerStats[]): Set<number> {
@@ -129,9 +133,10 @@ export function StatsTable({ report }: { report: GameReport }) {
     const best = bestIn(row, stats);
     return (
       <tr key={key}>
-        <th scope="row" title={row.hint}>
+        <th scope="row">
           {row.label}
           {row.label === "Kills" && killsDiffer && <sup>*</sup>}
+          {row.hint && <Hint text={row.hint} label={row.label} />}
         </th>
         {columns.map(({ player, stats: s }) => {
           const value = row.value(s, report);
@@ -191,6 +196,36 @@ export function StatsTable({ report }: { report: GameReport }) {
           * Kills counts every KO the game credits to the player. Openings / kill divides by the kills that ended a punish the player finished, which is the smaller number marked on each cell.
         </p>
       )}
+      <details className="more glossary">
+        <summary>What these mean</summary>
+        <dl>
+          {SECTIONS.flatMap((section) => section.rows)
+            .filter((row) => row.hint)
+            .map((row) => (
+              <div key={row.label}>
+                <dt>{row.label}</dt>
+                <dd>{row.hint}</dd>
+              </div>
+            ))}
+          <div>
+            <dt>Opening</dt>
+            <dd>
+              Each punish starts with an opening, typed by what was going on when it began:
+              <ul>
+                {(Object.keys(OPENING_LABELS) as (keyof typeof OPENING_LABELS)[]).map((k) => (
+                  <li key={k}>
+                    <strong>{OPENING_LABELS[k]}</strong>: {OPENING_HINTS[k]}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt>Punish</dt>
+            <dd>A run of hits on one player, by one attacker or by a team together. It ends once the victim has been back in control for three quarters of a second (45 frames) without being hit, grabbed or thrown, or with a KO.</dd>
+          </div>
+        </dl>
+      </details>
       <details className="more">
         <summary>Attacks, taunts and edge cancels</summary>
         <div className="table-scroll">
