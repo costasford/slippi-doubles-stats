@@ -29763,6 +29763,17 @@ in place of the 120 lines of "Open, and whose" as the summary, which stays below
 lists, marked superseded; its rows' counts are that section's own, the improvements plan's decisions added. Both new
 files are linked from `CONTRIBUTING.md`, and the architecture page from the README.
 
+### The README's validation history folded — built
+
+(4 Dec 2026, the plan's section 5, "The README's 450 lines of dated validation history", its recommendation taken
+under the owner's "keep building the plan out".) README.md's "Validation" keeps open what stands -- the 27 Nov 2026
+table, the ground-truth frames and the singles regression -- and folds everything from "Held-out accuracy" to the
+section's end into a `<details>` titled as the dated history it is, moved nowhere: the section has no subheading, so
+no anchor changes, and every passage cited by name elsewhere is still where it was. The plan's alternative, moving it
+to `docs/`, would have needed a citation pass over this document and CLAUDE.md. Rendering on GitHub **not checked**
+until pushed. Also corrected the same day: CLAUDE.md's table gave `src/resolveAttacker.mjs` as 4,000 lines, struck,
+16,984 beside it.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

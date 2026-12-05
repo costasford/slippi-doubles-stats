@@ -265,7 +265,7 @@ No replay is held out any more. Every collection here has been read while
 building the rules, so the "held-out" figures further down are a record of how
 the rules got here, each as it was measured on its date, and not a claim about
 games no rule was built on. The stats around attribution were rechecked the
-same day, the way the page computes them: "Every other number", below.
+same day, the way the page computes them: "Every other number", in the history below.
 
 **Ground truth match** — `slp/doubles.slp` (upstream's own doubles test
 fixture, pulled from the `slippi-js` repo) contains 6 frames independently
@@ -287,6 +287,9 @@ kill count, and total damage dealt.
 ```
 npm run regression-test
 ```
+
+<details>
+<summary><b>How the figures got here</b>: the dated validation history, each figure as it was measured on its date</summary>
 
 **Held-out accuracy** — the important one. Resolving a lot of hits is
 easy; resolving them *correctly* is the whole point, and "it produced an
@@ -695,6 +698,8 @@ against real data and fixing what it finds, not by assuming coverage.
 `doubles.slp` (the curated ground-truth fixture above) resolves 100% of
 hits because it was built to hit exactly the cases this technique covers —
 it's the real replay collection that stress-tests the long tail.
+
+</details>
 
 ## CLI
 
