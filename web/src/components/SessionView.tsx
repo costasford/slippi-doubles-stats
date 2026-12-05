@@ -6,14 +6,15 @@ import { Hint } from "./Hint";
  * Every game read, pooled per player by src/session.mjs's sessionTotals(): the page only joins its rows to names and
  * characters. `reports` is the list sessionTotals was given, in the same order, so a row's appearances index into it.
  */
-export function SessionView({ totals, reports }: { totals: SessionTotals; reports: GameReport[] }) {
+export function SessionView({ totals, reports, hideNames = false }: { totals: SessionTotals; reports: GameReport[]; hideNames?: boolean }) {
   // A code's name and characters, read off the games it played in: the latest game's name, every character played.
   const who = new Map<string, { name: string; characters: string[] }>();
   for (const row of totals.players) {
     const seen = row.appearances.map(({ gameIndex, playerIndex }) => reports[gameIndex]?.players.find((p) => p.index === playerIndex)).filter((p) => p != null);
     who.set(row.code, { name: seen[seen.length - 1]?.name ?? row.code, characters: [...new Set(seen.map((p) => p.characterShort))] });
   }
-  const nameOf = (code: string) => who.get(code)?.name ?? code;
+  // With names hidden a player is their row's number, the code not shown.
+  const nameOf = (code: string) => (hideNames ? `Player ${totals.players.findIndex((p) => p.code === code) + 1}` : (who.get(code)?.name ?? code));
   const uncodedGames = new Set(totals.uncoded.map((u) => u.gameIndex)).size;
 
   return (
@@ -63,7 +64,7 @@ export function SessionView({ totals, reports }: { totals: SessionTotals; report
                 {totals.players.map((p) => (
                   <tr key={p.code}>
                     <th scope="row">
-                      <span className="character">{nameOf(p.code)}</span> <span className="muted small">{p.code}</span>
+                      <span className="character">{nameOf(p.code)}</span> {!hideNames && <span className="muted small">{p.code}</span>}
                       <div className="muted small">{who.get(p.code)?.characters.join(", ")}</div>
                     </th>
                     <td className="num">{p.games}</td>

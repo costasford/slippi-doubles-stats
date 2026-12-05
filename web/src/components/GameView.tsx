@@ -9,6 +9,7 @@ import { TeamworkTable } from "./TeamworkTable";
 import { KillsTable } from "./KillsTable";
 import { PunishesList } from "./PunishesList";
 import { resultText, stocksLeft } from "../lib/result";
+import { shareText } from "../lib/shareText";
 
 /** Stocks left as pips, the count beside them for screen readers. */
 function Stocks({ count }: { count: number | null }) {
@@ -37,6 +38,25 @@ function provenanceText(report: GameReport): string | null {
   return `${total} hits: ${parts.join(", ")}`;
 }
 
+/** Copies the game as a fixed-width table; says so for a moment, or says it could not. */
+function CopyButton({ text }: { text: () => string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text());
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+    setTimeout(() => setState("idle"), 2000);
+  };
+  return (
+    <button type="button" className="copy" onClick={copy} aria-live="polite">
+      {state === "copied" ? "Copied" : state === "failed" ? "Couldn't copy" : "Copy as text"}
+    </button>
+  );
+}
+
 export function GameView({ report }: { report: GameReport }) {
   const [highlight, setHighlight] = useState<string | null>(null);
   const players = orderedPlayers(report);
@@ -57,7 +77,10 @@ export function GameView({ report }: { report: GameReport }) {
             {date ? ` · ${date}` : ""}
           </span>
         </h2>
-        <p className="result">{outcome.line}</p>
+        <p className="result">
+          {outcome.line}
+          <CopyButton text={() => shareText(report)} />
+        </p>
         <div className="matchup">
           {teams.map((teamId, i) => (
             <div key={teamId ?? i} className="team" style={teamId != null ? { borderLeftColor: teamColour(teamId) } : undefined}>

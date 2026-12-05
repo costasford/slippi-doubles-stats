@@ -29649,6 +29649,20 @@ has any. (3) A trade's opening links to the punish it traded with (`tradedWith`)
 second-set game with two. The plan's per-player "damage from nobody" row was left out: the glass's points are
 already in the who-hit-whom note.
 
+### Copy as text, and names hidden — built
+
+(4 Dec 2026, item 7 of the plan, "share without uploading", under the owner's "keep building the plan out".) Two
+ways to share a game without the page sending anything anywhere. (1) "Copy as text" beside the result line puts the
+game on the clipboard as a fixed-width table in a Markdown code fence -- stage, duration and result, then per player
+kills, damage done, openings per kill, damage per opening and neutral wins (`web/src/lib/shareText.ts`, reading the
+report's own figures, computing none). (2) "Hide names and codes" in the queue bar shows every game as "Game n" and
+every player as "Port n" with no code, and the session view's players as "Player n" (`web/src/lib/privacy.ts`,
+`anonymise`, applied to the report before it renders, so the copied text, the tabs, the failure list and the tooltips
+follow it). Checked in the dev server on `slp/doubles.slp`: with the toggle on, neither display name, no code and no
+file name was left anywhere in the page's HTML, title attributes included, and the copied table read "Port 1".."Port 4".
+Nothing is stored: the toggle resets on reload. The plan's saved-report file and image export were left out as it
+recommended -- a saved file would carry the names, and an image needs a renderer the page does not have.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

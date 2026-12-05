@@ -6,6 +6,7 @@ import { AnalysisQueue } from "./lib/queue";
 import { DropZone } from "./components/DropZone";
 import { GameView } from "./components/GameView";
 import { resultText } from "./lib/result";
+import { anonymise } from "./lib/privacy";
 
 // Where the page's source is published -- the owner's account, under this name, chosen 30 Nov 2026 and created
 // 3 Dec 2026 (OUTSTANDING.md 7a, "The repository checked before publication — built", "Published"); package.json's
@@ -26,6 +27,8 @@ export function App() {
   // A game's entry id, or the session view.
   const [selected, setSelected] = useState<number | "session" | null>(null);
   const [skipped, setSkipped] = useState<string[]>([]);
+  // Names, codes and file names hidden, for a screenshot or a paste: nothing is stored, so it resets on reload.
+  const [hideNames, setHideNames] = useState(false);
   const queue = useRef<AnalysisQueue | null>(null);
 
   useEffect(() => {
@@ -62,6 +65,9 @@ export function App() {
   };
 
   const current = entries.find((e) => e.id === selected && e.report);
+  // The report as the page shows it: with names hidden, each game numbered by its place in the list.
+  const shown = (e: Entry): GameReport | undefined => (e.report && hideNames ? anonymise(e.report, entries.indexOf(e) + 1) : e.report);
+  const label = (e: Entry) => (hideNames ? `Game ${entries.indexOf(e) + 1}` : e.fileName);
   // Every game read, in the order of its tab, pooled by src/session.mjs once there are two.
   const doneReports = useMemo(() => entries.filter((e) => e.status === "done" && e.report?.session).map((e) => e.report!), [entries]);
   const session = useMemo(() => (doneReports.length >= 2 ? (sessionTotals(doneReports.map((r) => r.session as SessionGame)) as SessionTotals) : null), [doneReports]);
@@ -97,6 +103,9 @@ export function App() {
               Stop
             </button>
           )}
+          <label className="hide-names">
+            <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} /> Hide names and codes
+          </label>
           <button type="button" onClick={clear}>
             Clear
           </button>
@@ -118,12 +127,12 @@ export function App() {
               // Focusable even when it cannot open, so its status (and a failure's reason, below) reaches the keyboard too.
               aria-disabled={e.status !== "done" || undefined}
               onClick={() => e.status === "done" && setSelected(e.id)}
-              title={e.error ?? e.fileName}
+              title={e.error ?? label(e)}
               aria-current={e.id === selected ? "true" : undefined}
             >
-              <span className="file">{e.fileName}</span>
+              <span className="file">{label(e)}</span>
               <span className="status">
-                {e.status === "reading" ? "reading…" : e.status === "queued" ? "queued" : e.status === "error" ? "couldn't read" : e.report ? [e.report.stage, resultText(e.report).short].filter(Boolean).join(" · ") : null}
+                {e.status === "reading" ? "reading…" : e.status === "queued" ? "queued" : e.status === "error" ? "couldn't read" : e.report ? [e.report.stage, resultText(shown(e)!).short].filter(Boolean).join(" · ") : null}
               </span>
             </button>
           ))}
@@ -137,7 +146,7 @@ export function App() {
           <ul>
             {failed.map((e) => (
               <li key={e.id}>
-                <span className="file">{e.fileName}</span>: {e.error}
+                <span className="file">{label(e)}</span>: {e.error}
               </li>
             ))}
           </ul>
@@ -158,8 +167,8 @@ export function App() {
           </ul>
         </details>
       )}
-      {selected === "session" && session && <SessionView totals={session} reports={doneReports} />}
-      {current?.report && <GameView key={current.id} report={current.report} />}
+      {selected === "session" && session && <SessionView totals={session} reports={doneReports} hideNames={hideNames} />}
+      {current?.report && <GameView key={current.id} report={shown(current)!} />}
       <footer className="app-footer muted small">
         <p>Computed in your browser by slippi-doubles-stats, on top of slippi-js. Replays are read locally and never uploaded.</p>
         <p>

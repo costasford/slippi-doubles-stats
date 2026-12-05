@@ -243,6 +243,19 @@ button.link {
   border-radius: 50%;
 }
 
+.hide-names {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.result .copy {
+  margin-left: 12px;
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+
 .games {
   display: flex;
   flex-wrap: wrap;

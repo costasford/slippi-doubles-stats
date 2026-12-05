@@ -11,6 +11,10 @@ file's bytes are read only when its turn comes, so a folder of hundreds holds on
 the replays not yet started; Clear drops everything. A replay that cannot be read is listed with the reason,
 and if the worker dies on one (out of memory on a very long game), a fresh worker takes the rest.
 
+"Copy as text" puts a game on the clipboard as a fixed-width table (`src/lib/shareText.ts`), and "Hide
+names and codes" shows every player by port and every game by number (`src/lib/privacy.ts`), for a
+screenshot or a paste. Neither stores or sends anything.
+
 ## Run it
 
 The page imports `@slippi/slippi-js` from the repository root, so install there
