@@ -6,9 +6,21 @@ import fs from "node:fs";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..");
+
+// The commit the page is built from, shown in its footer so that a report can name the build: GitHub's own on a
+// workflow run, else the checkout's; empty where neither is there (a copy of the files with no .git).
+function buildCommit(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
+  try {
+    return execSync("git rev-parse HEAD", { cwd: repo, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return "";
+  }
+}
 
 // The bundled packages' licences, written beside the page as plain text (third-party-licenses.txt, which the footer
 // links): minifying strips their notices from the bundles. Vite's own build.license covers the page's bundle but not the
@@ -67,7 +79,11 @@ export default defineConfig({
   // src/ reads its ablation switches off process.env (SDS_*), and a page always runs the defaults.
   // Vite's build replaces process.env with {} by itself; its dev server does not, and without this
   // the worker dies on its first read ("process is not defined", src/framedata.mjs).
-  define: { "process.env": "{}" },
+  define: {
+    "process.env": "{}",
+    __BUILD_COMMIT__: JSON.stringify(buildCommit()),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   resolve: {
     alias: [
       { find: "@sds", replacement: path.join(repo, "src") },

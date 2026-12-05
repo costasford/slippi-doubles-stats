@@ -154,6 +154,15 @@ export function App() {
           <a href={`${SOURCE_URL}#sources-and-acknowledgements`}>Sources and credits</a>
         </p>
         <p>
+          {__BUILD_COMMIT__ ? (
+            <>
+              Built from <a href={`${SOURCE_URL}/commit/${__BUILD_COMMIT__}`}>{__BUILD_COMMIT__.slice(0, 7)}</a> on {__BUILD_DATE__}
+            </>
+          ) : (
+            <>Built on {__BUILD_DATE__}</>
+          )}
+        </p>
+        <p>
           Frame data in part from <a href="https://www.ssbwiki.com">SmashWiki</a> (
           <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and libmelee (LGPL-3.0). Not affiliated with Project Slippi,
           Nintendo or HAL Laboratory.

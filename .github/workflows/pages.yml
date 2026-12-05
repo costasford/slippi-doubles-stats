@@ -1,10 +1,13 @@
 # Builds web/ and publishes it with GitHub Pages. In the repository's Settings > Pages, set Source to
 # "GitHub Actions": "Deploy from a branch" can serve only the repository root or docs/, and neither
-# holds the page, which exists only as a build of web/.
+# holds the page, which exists only as a build of web/. A pull request runs the tests and the build and
+# deploys nothing.
 name: Pages
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -13,9 +16,10 @@ permissions:
   pages: write
   id-token: write
 
+# Deploys queue one behind another; a pull request's runs replace each other and never wait on a deploy.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -33,15 +37,23 @@ jobs:
       # root's node_modules, so both installs are needed.
       - run: npm ci
       - run: npm ci --prefix web
+      # The tests read only the fixtures in slp/ (test/*.test.mjs, the singles regression against slippi-js, the six
+      # hand-verified frames of doubles.slp), so a broken change stops here and is never deployed.
+      - run: npm test
+      - run: npm run regression-test
+      - run: npm run verify-ground-truth
       - run: npm --prefix web run build
       # The built worker against src/ on the fixtures in slp/: the page must answer as the CLI does.
       - run: node web/scripts/check-build.mjs
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

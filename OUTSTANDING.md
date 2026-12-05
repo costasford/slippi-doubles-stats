@@ -29566,6 +29566,20 @@ stats for a game of more than two players (its `replay_file_stats.tsx`, 173-174,
 folder is `DocumentsSlippi` on Windows and `~/Slippi` elsewhere (its `default_settings.ts`, at fc9ddb1). Checked in
 the dev server on `slp/doubles.slp`.
 
+### The tests gate the deploy, and the page names its build — built
+
+(4 Dec 2026, items 1 and 2 of the plan's "Project health", under the owner's "keep building the plan out".)
+`.github/workflows/pages.yml` runs `npm test`, the singles regression and the six hand-verified frames before the build,
+so a failing change is never deployed, and a pull request to `main` runs the tests and the build and deploys nothing
+(its runs replace each other and never queue behind a deploy). The tests had only run on Windows: every relative import
+of the files CI runs matches its file's case on disk (143 checked, `.cache/debug/improvements/import-case.mjs`), but the
+first Linux run is GitHub's -- this machine's WSL has Node 12, below the project's 20.10, and was left as it was.
+The footer shows "Built from <commit> on <date>" (`__BUILD_COMMIT__`, `GITHUB_SHA` on a workflow run, else the
+checkout's HEAD; `__BUILD_DATE__`, the UTC day), linked to the commit. The built page was checked under the Pages
+base path (`web-pages-preview`, `/slippi-doubles-stats/`): the worker loaded from its assets, `slp/doubles.slp` read
+123 of 123 hits, no console error -- a hand check, the first of "a replay dropped on the page" under the base path.
+**Not built:** the plan's Playwright smoke test in CI, which would add a dev dependency and a browser download.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on
