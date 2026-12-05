@@ -13,6 +13,7 @@ import { packPreFrames } from "./replayFlags.mjs";
 import { attachFrameReads } from "./frameReads.mjs";
 import { gameResult, gameScope } from "./gameResult.mjs";
 import { hitMatrix } from "./hitMatrix.mjs";
+import { teamwork } from "./teamwork.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -140,6 +141,8 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
     scope: gameScope(settings),
     // Damage, hits and KOs by attacker and victim (src/hitMatrix.mjs).
     hitMatrix: hitMatrix({ conversions, flinchlessHits, knockouts, resolution: { magnifyingGlass } }),
+    // Two-player punishes and each player's part in their partner's, in a teams game (src/teamwork.mjs); null outside one.
+    teamwork: teamwork(conversions, settings),
     resolution: {
       resolvedHitCount: conversionComputer.resolvedHitCount,
       unresolvedHitCount: conversionComputer.unresolvedHitCount,

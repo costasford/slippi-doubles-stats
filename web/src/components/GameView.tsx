@@ -5,6 +5,7 @@ import { orderedPlayers, teamColour, teamName } from "../lib/players";
 import { PlayerTag } from "./PlayerTag";
 import { StatsTable } from "./StatsTable";
 import { HitMatrix } from "./HitMatrix";
+import { TeamworkTable } from "./TeamworkTable";
 import { KillsTable } from "./KillsTable";
 import { PunishesList } from "./PunishesList";
 import { resultText, stocksLeft } from "../lib/result";
@@ -74,6 +75,7 @@ export function GameView({ report }: { report: GameReport }) {
       </header>
       <StatsTable report={report} />
       <HitMatrix report={report} />
+      <TeamworkTable report={report} />
       <KillsTable report={report} onShowPunish={setHighlight} />
       <PunishesList report={report} highlight={highlight} />
     </article>

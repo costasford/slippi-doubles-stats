@@ -16,7 +16,10 @@ interface Row {
 
 const slash = (...values: number[]) => values.join(" / ");
 
-const SECTIONS: { title: string; rows: Row[] }[] = [
+// A player's row of src/teamwork.mjs, in a teams game.
+const teamworkOf = (s: PlayerStats, report: GameReport) => report.teamwork?.players.find((p) => p.playerIndex === s.index);
+
+const SECTIONS: { title: string; rows: Row[]; teamsOnly?: boolean }[] = [
   {
     title: "Offense",
     rows: [
@@ -62,6 +65,28 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
       { label: "Counter hits", hint: "Openings on an opponent that answered one of theirs.", value: (s) => countWithShare(s.counterHits), score: (s) => s.counterHits.count },
       { label: "Beneficial trades", hint: "Trades this player came out of ahead.", value: (s) => countWithShare(s.beneficialTrades), score: (s) => s.beneficialTrades.count },
       { label: "Wavedash / Waveland / Dash dance / Ledgegrab", hint: "How many times this player wavedashed, wavelanded, dash danced and grabbed the ledge.", value: (s) => slash(s.wavedashes, s.wavelands, s.dashDances, s.ledgegrabs) },
+    ],
+  },
+  {
+    title: "Teamwork",
+    teamsOnly: true,
+    rows: [
+      {
+        label: "Partner's openings joined",
+        hint: "The punishes this player's partner opened on an opponent, and how many of them this player landed a hit in.",
+        value: (s, report) => {
+          const t = teamworkOf(s, report);
+          return t ? `${t.partnerOpeningsJoined} / ${t.partnerOpenings}` : DASH;
+        },
+      },
+      {
+        label: "Damage on partner's openings",
+        hint: "This player's own damage inside the punishes their partner opened on an opponent.",
+        value: (s, report) => {
+          const t = teamworkOf(s, report);
+          return t ? `${t.damageOnPartnerOpenings.toFixed(1)}%` : DASH;
+        },
+      },
     ],
   },
   {
@@ -179,7 +204,7 @@ export function StatsTable({ report }: { report: GameReport }) {
               ))}
             </tr>
           </thead>
-          {SECTIONS.map((section) => (
+          {SECTIONS.filter((section) => !section.teamsOnly || report.teamwork).map((section) => (
             <tbody key={section.title}>
               <tr className="section">
                 <th scope="rowgroup" colSpan={columns.length + 1}>

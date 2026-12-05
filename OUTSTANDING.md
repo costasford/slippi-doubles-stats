@@ -29619,6 +29619,19 @@ KO, the killer's teammate's share of the damage in the punish that ended in it -
 joined through the KO's `punishKey`, so no new figure. On `slp/doubles.slp` 4 of the 15 KOs show one (74%, 36%, 59%,
 35%). **Not built:** the whole-stock share and a per-player Assists row, which are new definitions and the owner's.
 
+### Teamwork in the punishes — built
+
+(4 Dec 2026, item 4 of the plan's "Bigger features", under the owner's "keep building the plan out"; the plan's
+definitions taken on its recommendation, revisable: a punish is two-player where both teammates landed any hit in it,
+and belongs to its opener's team.) `src/teamwork.mjs` types each punish on an opponent by its opener's team -- the
+opener `src/doublesOverall.mjs` counts an opening by, `openerIndexOf`, now exported -- and gives per team the punishes,
+two-player and solo, with their own damage and KOs, and per player the punishes their partner opened, how many they
+joined and their damage in them; a punish with no opener is counted apart. `computeDoublesStats` returns it as
+`teamwork` (null outside teams); the page adds a Teamwork section to the stats table and a per-team table.
+`test/teamwork.test.mjs` checks, on `slp/doubles.slp`, that a team's punishes are its players' openings (red 21, blue
+24, as the punish list heads them) and a player's partner openings their partner's (10, 11, 10, 14). On it 5 of red's
+21 punishes are two-player (23.2% a punish against 16.0% solo) and 6 of blue's 24 (40.9% against 17.5%).
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

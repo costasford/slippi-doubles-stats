@@ -236,6 +236,13 @@ button.link {
   margin-left: 6px;
 }
 
+.swatch-inline {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
 .games {
   display: flex;
   flex-wrap: wrap;

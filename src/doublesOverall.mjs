@@ -178,7 +178,8 @@ export function generateDoublesOverallStats({ settings, inputs, conversions, pla
   });
 }
 
-function openerIndexOf(conversion) {
+// Exported for src/teamwork.mjs, which types a punish's side by the same opener.
+export function openerIndexOf(conversion) {
   return Object.hasOwn(conversion, "openerIndex") ? conversion.openerIndex : (conversion.moves[0]?.playerIndex ?? conversion.lastHitBy ?? null);
 }
 

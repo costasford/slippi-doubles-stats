@@ -184,8 +184,21 @@ export interface GameReport {
   scope: { code: string; note: string }[];
   /** Damage, hits and KOs by attacker (null: nobody) and victim, src/hitMatrix.mjs's, as src/ gives it. */
   hitMatrix: HitMatrix;
+  /** Two-player punishes and each player's part in their partner's (src/teamwork.mjs); null outside a teams game. */
+  teamwork: Teamwork | null;
   attribution: { resolved: number; open: number; glassDamage: number; glassTicks: number };
   computeMs: number;
+}
+
+export interface TeamworkKind {
+  count: number;
+  damage: number;
+  kills: number;
+}
+export interface Teamwork {
+  teams: { teamId: number; punishes: number; shared: TeamworkKind; solo: TeamworkKind }[];
+  unopened: number;
+  players: { playerIndex: number; partnerOpenings: number; partnerOpeningsJoined: number; damageOnPartnerOpenings: number }[];
 }
 
 export interface HitMatrix {
