@@ -15,9 +15,11 @@ export function colourOf(player: Player | undefined): string {
 export const teamName = (teamId: number): string => TEAM_NAMES[teamId] ?? `Team ${teamId + 1}`;
 export const teamColour = (teamId: number): string => TEAM_COLOURS[teamId] ?? "var(--muted)";
 
-/** Players in display order: by team, then port. */
+/** Players in display order: by team, then port; a player marked "this is me" first, with their team. */
 export function orderedPlayers(report: GameReport): Player[] {
-  return [...report.players].sort((a, b) => (a.teamId ?? 0) - (b.teamId ?? 0) || a.port - b.port);
+  const mine = report.players.find((p) => p.isMe);
+  const teamKey = (p: Player) => (mine && p.teamId != null && p.teamId === mine.teamId ? -1 : (p.teamId ?? 0));
+  return [...report.players].sort((a, b) => teamKey(a) - teamKey(b) || Number(Boolean(b.isMe)) - Number(Boolean(a.isMe)) || a.port - b.port);
 }
 
 export function playerMap(report: GameReport): Map<number, Player> {

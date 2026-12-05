@@ -63,9 +63,18 @@ export function sessionGame(stats, settings, metadata) {
         openings: o?.conversionCount ?? 0,
         ratios,
         lCancel: lCancelRecorded && actions ? { success: actions.lCancelCount.success, fail: actions.lCancelCount.fail } : null,
+        // The player's 2v1s (src/outnumbered.mjs), null outside a teams game of two teams of two.
+        twoVOne: twoVOneOf(stats, p.playerIndex),
       };
     }),
   };
+}
+
+const TWO_V_ONE_KEYS = ["count", "frames", "damageDealt", "damageTaken", "tookStock", "partnerBack", "lostStock"];
+
+function twoVOneOf(stats, playerIndex) {
+  const row = stats.outnumbered?.players.find((o) => o.playerIndex === playerIndex);
+  return row ? Object.fromEntries(TWO_V_ONE_KEYS.map((k) => [k, row[k]])) : null;
 }
 
 const ratioOf = ({ count, total }) => ({ count, total, ratio: total ? count / total : null });
@@ -96,7 +105,7 @@ export function sessionTotals(games) {
       }
       let row = byCode.get(p.code);
       if (!row) {
-        row = { code: p.code, games: 0, wins: 0, kos: 0, deaths: 0, damage: 0, openings: 0, ratios: {}, lCancel: { success: 0, fail: 0, games: 0 }, appearances: [] };
+        row = { code: p.code, games: 0, wins: 0, kos: 0, deaths: 0, damage: 0, openings: 0, ratios: {}, lCancel: { success: 0, fail: 0, games: 0 }, twoVOne: null, appearances: [] };
         for (const key of Object.keys(RATIO_KEYS)) row.ratios[key] = { count: 0, total: 0 };
         byCode.set(p.code, row);
       }
@@ -114,6 +123,11 @@ export function sessionTotals(games) {
         row.lCancel.success += p.lCancel.success;
         row.lCancel.fail += p.lCancel.fail;
         row.lCancel.games++;
+      }
+      if (p.twoVOne) {
+        row.twoVOne ??= { ...Object.fromEntries(TWO_V_ONE_KEYS.map((k) => [k, 0])), games: 0 };
+        for (const k of TWO_V_ONE_KEYS) row.twoVOne[k] += p.twoVOne[k];
+        row.twoVOne.games++;
       }
       row.appearances.push({ gameIndex, playerIndex: p.playerIndex });
     }

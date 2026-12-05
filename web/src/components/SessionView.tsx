@@ -6,7 +6,7 @@ import { Hint } from "./Hint";
  * Every game read, pooled per player by src/session.mjs's sessionTotals(): the page only joins its rows to names and
  * characters. `reports` is the list sessionTotals was given, in the same order, so a row's appearances index into it.
  */
-export function SessionView({ totals, reports, hideNames = false }: { totals: SessionTotals; reports: GameReport[]; hideNames?: boolean }) {
+export function SessionView({ totals, reports, hideNames = false, me = new Set() }: { totals: SessionTotals; reports: GameReport[]; hideNames?: boolean; me?: ReadonlySet<string> }) {
   // A code's name and characters, read off the games it played in: the latest game's name, every character played.
   const who = new Map<string, { name: string; characters: string[] }>();
   for (const row of totals.players) {
@@ -15,6 +15,9 @@ export function SessionView({ totals, reports, hideNames = false }: { totals: Se
   }
   // With names hidden a player is their row's number, the code not shown.
   const nameOf = (code: string) => (hideNames ? `Player ${totals.players.findIndex((p) => p.code === code) + 1}` : (who.get(code)?.name ?? code));
+  // The players marked "this is me" (web/src/lib/me.ts) first; the rest as sessionTotals ordered them.
+  const rows = [...totals.players].sort((a, b) => Number(me.has(b.code)) - Number(me.has(a.code)));
+  const anyTwoVOne = totals.players.some((p) => (p.twoVOne?.count ?? 0) > 0);
   const uncodedGames = new Set(totals.uncoded.map((u) => u.gameIndex)).size;
 
   return (
@@ -58,13 +61,23 @@ export function SessionView({ totals, reports, hideNames = false }: { totals: Se
                   <th scope="col" className="num">
                     L-cancel <Hint label="L-cancel" text="Over the games whose replays record it (Slippi 2.0 and later)." />
                   </th>
+                  {anyTwoVOne && (
+                    <th scope="col" className="num">
+                      2v1: took / back / lost{" "}
+                      <Hint
+                        label="2v1"
+                        text="Times this player fought both opponents alone while their partner was out, by how each ended: an opponent lost a stock, the partner came back, or this player lost a stock. Over the teams games of two teams of two."
+                      />
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
-                {totals.players.map((p) => (
-                  <tr key={p.code}>
+                {rows.map((p) => (
+                  <tr key={p.code} className={me.has(p.code) ? "me" : undefined}>
                     <th scope="row">
                       <span className="character">{nameOf(p.code)}</span> {!hideNames && <span className="muted small">{p.code}</span>}
+                      {me.has(p.code) && <span className="you">You</span>}
                       <div className="muted small">{who.get(p.code)?.characters.join(", ")}</div>
                     </th>
                     <td className="num">{p.games}</td>
@@ -77,6 +90,7 @@ export function SessionView({ totals, reports, hideNames = false }: { totals: Se
                     <td className="num">{ratioPercent(p.ratios.openingConversion)}</td>
                     <td className="num">{countWithShare(p.ratios.neutralWins)}</td>
                     <td className="num">{p.lCancel?.ratio != null ? `${Math.round(p.lCancel.ratio * 100)}% (${p.lCancel.success} / ${p.lCancel.success + p.lCancel.fail})` : DASH}</td>
+                    {anyTwoVOne && <td className="num">{p.twoVOne ? `${p.twoVOne.tookStock} / ${p.twoVOne.partnerBack} / ${p.twoVOne.lostStock}` : DASH}</td>}
                   </tr>
                 ))}
               </tbody>

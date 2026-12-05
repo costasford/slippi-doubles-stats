@@ -12,6 +12,9 @@ unresolved-sample*.json
 !unresolved-sample-quick-v5.json
 precision-flinchless-thrown.json
 web/dist/
+# Playwright's output (web/playwright.config.ts)
+web/test-results/
+web/playwright-report/
 *.tsbuildinfo
 
 # Local tooling and editor/OS files, never published

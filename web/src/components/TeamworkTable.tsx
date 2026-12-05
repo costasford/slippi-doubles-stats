@@ -9,6 +9,8 @@ const average = (k: TeamworkKind) => (k.count > 0 ? `${(k.damage / k.count).toFi
 export function TeamworkTable({ report }: { report: GameReport }) {
   const teamwork = report.teamwork;
   if (!teamwork || teamwork.teams.every((t) => t.punishes === 0)) return null;
+  // The team of a player marked "this is me" (web/src/lib/me.ts) first.
+  const myTeam = report.players.find((p) => p.isMe)?.teamId;
   return (
     <section className="panel" aria-labelledby="teamwork-heading">
       <h2 id="teamwork-heading">
@@ -32,7 +34,7 @@ export function TeamworkTable({ report }: { report: GameReport }) {
             </tr>
           </thead>
           <tbody>
-            {teamwork.teams.map((t) => (
+            {[...teamwork.teams].sort((a, b) => Number(b.teamId === myTeam) - Number(a.teamId === myTeam)).map((t) => (
               <tr key={t.teamId}>
                 <th scope="row">
                   <span className="swatch-inline" style={{ background: teamColour(t.teamId) }} aria-hidden="true" /> {teamName(t.teamId)}

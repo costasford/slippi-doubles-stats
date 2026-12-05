@@ -24,6 +24,8 @@ export interface Player {
   name: string;
   /** Connect code, or "" where the replay has none. */
   code: string;
+  /** Marked "this is me" by the visitor (web/src/lib/me.ts); set by the page, never by src/. */
+  isMe?: boolean;
 }
 
 export interface PlayerStats {
@@ -186,6 +188,8 @@ export interface GameReport {
   hitMatrix: HitMatrix;
   /** Two-player punishes and each player's part in their partner's (src/teamwork.mjs); null outside a teams game. */
   teamwork: Teamwork | null;
+  /** Each player's 2v1s, fighting both opponents while their partner is out (src/outnumbered.mjs); null outside a teams game of two teams of two. */
+  outnumbered: Outnumbered | null;
   attribution: { resolved: number; open: number; glassDamage: number; glassTicks: number; provenance: Provenance | null };
   computeMs: number;
 }
@@ -209,6 +213,22 @@ export interface Teamwork {
   teams: { teamId: number; punishes: number; shared: TeamworkKind; solo: TeamworkKind }[];
   unopened: number;
   players: { playerIndex: number; partnerOpenings: number; partnerOpeningsJoined: number; damageOnPartnerOpenings: number }[];
+}
+
+export interface OutnumberedRow {
+  playerIndex: number;
+  count: number;
+  frames: number;
+  damageDealt: number;
+  damageTaken: number;
+  lostStock: number;
+  tookStock: number;
+  partnerBack: number;
+  gameEnded: number;
+}
+export interface Outnumbered {
+  situations: { playerIndex: number; startFrame: number; endFrame: number; frames: number; damageDealt: number; damageTaken: number; end: "lost-stock" | "took-stock" | "partner-back" | "game-ended" }[];
+  players: OutnumberedRow[];
 }
 
 export interface HitMatrix {
@@ -237,7 +257,19 @@ export interface SessionGame {
     openings: number;
     ratios: Record<SessionRatioKey, SessionRatio>;
     lCancel: { success: number; fail: number } | null;
+    twoVOne: SessionTwoVOne | null;
   }[];
+}
+/** A player's 2v1s in one game, or pooled (with `games`): src/outnumbered.mjs's row, the counts that add up. */
+export interface SessionTwoVOne {
+  count: number;
+  frames: number;
+  damageDealt: number;
+  damageTaken: number;
+  tookStock: number;
+  partnerBack: number;
+  lostStock: number;
+  games?: number;
 }
 export type SessionRatioKey = "openingConversion" | "openingsPerKill" | "damagePerOpening" | "neutralWins" | "counterHits" | "beneficialTrades";
 
@@ -255,6 +287,7 @@ export interface SessionTotals {
     openings: number;
     ratios: Record<SessionRatioKey, SessionRatio & { ratio: number | null }>;
     lCancel: { success: number; fail: number; games: number; ratio: number | null } | null;
+    twoVOne: SessionTwoVOne | null;
     appearances: { gameIndex: number; playerIndex: number }[];
   }[];
   pairings: { codes: string[]; games: number; wins: number }[];

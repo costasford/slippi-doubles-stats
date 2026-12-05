@@ -15,6 +15,15 @@ and if the worker dies on one (out of memory on a very long game), a fresh worke
 names and codes" shows every player by port and every game by number (`src/lib/privacy.ts`), for a
 screenshot or a paste. Neither stores or sends anything.
 
+"This is me", under a player's connect code in the stats table, marks them as you: you come first, with your team,
+and are tagged "You" in every game and in the session view (`src/lib/me.ts`). It is the one thing the page stores,
+the codes you mark, in this browser's local storage, until "Forget". A player with no code cannot be marked: a
+session matches players by code alone.
+
+In a teams game of two teams of two, the stats table's "2v1" rows give each player's stretches fighting both
+opponents alone while their partner was out -- from the partner's stock loss until they can act again on the
+respawn platform -- with the damage dealt and taken in them and how each ended (`../src/outnumbered.mjs`).
+
 Under 640 px wide the tables hold their first column while they scroll, the punishes become cards and
 the game tabs one scrolling row; on a touch screen the picker takes any file and the .slp ones are kept
 (`src/styles.css`, its last `@media` rule; checked in a browser's phone emulation, not on a real phone).
@@ -37,6 +46,8 @@ npm run dev            # http://localhost:5173
 npm run build          # typecheck, then a static site in web/dist
 npm run check          # the built worker against src/, on every fixture in ../slp
 npm run preview        # serve web/dist locally
+npm run smoke          # the built page in Chromium: a fixture read and its report shown (e2e/smoke.spec.ts;
+                       # once, npx playwright install chromium)
 ```
 
 `web/dist` is a static site with relative URLs, so it can be served from any

@@ -16,7 +16,7 @@
 > the repository's Settings, Pages' source set to GitHub Actions~~ *(done 3 Dec 2026, at the owner's "PUSH": the same
 > section, "Published"; the page at https://costasford.github.io/slippi-doubles-stats/)*.
 
-> **What is open (4 Dec 2026, at d331f68).** Every scored hit of every kind in every set is answered right ("Where
+> **What is open (4 Dec 2026, at d331f68; its rows brought up to date 5 Dec 2026).** Every scored hit of every kind in every set is answered right ("Where
 > it stands"; the last full run, 27 Nov 2026, arm `base-435d9c4`, its folder `.cache/arms/base-bd0bf4a` by the hash before the
 > rewrite; CLAUDE.md's "Measuring"). What is left is residue
 > read and not built, readings built and never met, and decisions that are the owner's. Each row names its section.
@@ -30,11 +30,11 @@
 > | The charge loops' two readers that ask no `makesNoHitbox` | 2,247 hurt victims beside a loop over 5,138 games; neither reader reaches one | would change no answer | a path that reaches one (7a, "The charge loops' vendored windows are no hitbox — built") |
 > | DamageIce's `x714` in exact damage | 28 hits, all right already | would change no answer | a hit it would change (7a, "Every hit on a fighter in DamageIce is halved, read") |
 > | Built and never met: a Kirby's copy of the Shadow Ball charge; the laser beam's first clause in the phantom branch | no game holds either case | -- | a game that does (7a, "The Shadow Ball's charge loops read by their own clock — built"; "An item's half in the phantom branch pushes the item's own — built") |
-> | GitHub's private vulnerability reporting | off, read 4 Dec 2026 | a repository setting | the owner turning it on, and `SECURITY.md` updated (7a, "Issue forms, SECURITY.md and CONTRIBUTING.md — built") |
-> | A browser smoke test in CI (Playwright) | -- | adds a dev dependency and a browser download | the owner's word (7a, "The tests gate the deploy, and the page names its build — built") |
-> | Set highlights and "this is me" in the session view | the page stores nothing | "this is me" needs it remembered: the owner's storage decision | the owner's decision (7a, "The session view — built") |
+> | GitHub's private vulnerability reporting | on since 5 Dec 2026, `SECURITY.md` pointing there | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
+> | A browser smoke test in CI (Playwright) | `web/e2e/smoke.spec.ts`, run before every deploy since 5 Dec 2026 | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
+> | Set highlights in the session view | "this is me" built 5 Dec 2026, the page storing the marked codes alone (7a, "The owner's yeses of 5 Dec 2026 — built") | the 5 Dec review called it a maybe; the owner's word took the definite yeses | the owner's word (7a, "The session view — built") |
 > | Whole-stock assists and a per-player Assists row | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
-> | A player fighting two alone while the partner respawns (2v1 situations) | nothing computes it | whether a respawning partner's invincible frames count as alone is a definition | the owner's definition |
+> | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | A held-out set, a modern public fixture, a sample replay on the page | every figure is in-sample; the one doubles fixture is Slippi 1.2.0 | each needs games recorded with players who agree to it | the owner's games |
 > | Publishing to npm | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a push or a phone can make | the issue forms' rendering; the phone layout on a real phone and with a screen reader | not pushed; no device here | the next push, a phone (7a, "Issue forms ..."; "The page on a phone — built") |
@@ -29729,7 +29729,9 @@ uploaded or stored, `web/src` making no network request of its own (grepped the 
 cookies or `innerHTML` in `web/src`, no network call in `src/`, the page's only outside URLs links) -- and how to
 report: GitHub's private vulnerability reporting is **off** (`gh api .../private-vulnerability-reporting`, 4 Dec
 2026, `{"enabled":false}`), so it asks for an issue saying only that there is a report. Turning it on is a repository
-setting, left to the owner (Settings, "Code security"). `CONTRIBUTING.md` (about 40 lines): reports first, the
+setting, left to the owner (Settings, "Code security"). *(Turned on 5 Dec 2026 at the owner's word, `gh api -X PUT
+.../private-vulnerability-reporting`, read back `{"enabled":true}`; `SECURITY.md` now points there: "The owner's yeses of 5 Dec
+2026 — built", below.)* `CONTRIBUTING.md` (about 40 lines): reports first, the
 privacy rules (the harness files' `file` field is the replay's file name, read off `validate-instance-truth.mjs` and
 `validate-precision.mjs`), the gates, the sources policy, and the method's two documents. On outside code pull
 requests it takes the plan's recommendation (its section 5) under the owner's instruction: issues welcome now, code
@@ -29983,6 +29985,61 @@ matched moments, not a measured cause.
 none"). The census's reading for it: a per-event "peel" that claims the escape would over-credit about sevenfold; a
 neutral count -- the teammate's hits on a punisher during a punish, or on any opponent -- claims nothing the data does
 not show; and the ten points are a fact a page could state beside it.
+
+### The owner's yeses of 5 Dec 2026 — built
+
+(5 Dec 2026.) The owner went through "What is open" and said which were worth having: "work on all the definitive
+yes", and of 2v1s, "that is a good base level definition". Four items, each its own row there.
+
+#### Private vulnerability reporting — on
+
+Turned on (`gh api -X PUT repos/.../private-vulnerability-reporting`, 204,
+read back `{"enabled":true}`); `SECURITY.md` points a reporter at the Security tab's "Report a vulnerability".
+
+#### 2v1 situations — built
+
+(`src/outnumbered.mjs`, returned by `computeDoublesStats` as `outnumbered`; the page's stats
+table, section "2v1", and the session view's "2v1: took / back / lost"; pooled by `src/session.mjs`'s `twoVOne`).
+The owner's definition: the partner is out from the stock loss until they can act again after respawning. Read off
+the posts as a fighter in play where they have a post and a state of RebirthWait (13) or later -- 0-10 the dead
+states, entered as the stock is lost, 11 Sleep, 12 Rebirth, the platform coming down; one out of stocks has no post
+at all (read off `slp/doubles.slp` and a 3.19 game of `D:/Slippi/2026-10`, `.cache/debug/dead-probe.mjs`: each
+death 60 frames dead, 176 for a star KO, then 60 in Rebirth). A 2v1 is a run of frames with the player in play,
+the partner out and **both opponents in play** -- an added condition, not the owner's words: with an opponent out
+too it is a 1v1, so an opponent's stock loss ends one, and their return while the partner is still out starts
+another. It ends, read on the frame after the run in this order: the player lost a stock, an opponent lost one,
+the partner came back, or the game ended. Its damage is the credited hits, `src/hitMatrix.mjs`'s two sources: a
+punish's move entry keeps only its first hit's frame, so a move repeating across a run's edge counts where it
+began. Null outside a teams game of two teams of two. `test/outnumbered.test.mjs` checks every frame of every run
+on the fixture and every end against the KOs and the posts.
+
+Measured over the second set's first 150 replays, 142 of them teams games of two teams of two (5 Dec 2026,
+`.cache/debug/outnumbered/census.mjs`, `out-new150.txt`; counts only): 1,585 2v1s, a median of 120 frames (the 10th
+and 90th percentiles 55 and 236), ended 1,202 by the partner's return, 208 by the player's stock loss, 172 by an
+opponent's and 3 by the game's end; every one of the 172 within 2 frames of an opponent's KO. The player alone dealt
+7.6% a 2v1 on average and took 9.6%. 40 lasted under 10 frames -- by the definition, a moment between one fighter's
+return and another's -- **not read** one by one, and kept: a floor on the length would be a new definition.
+
+#### This is me — built
+
+(`web/src/lib/me.ts`): a toggle under each connect code in the stats table marks that player as
+the visitor; the page then puts them first, with their team, tags them "You" in every game, the session view and
+its tables, and tints their column. The codes are kept in the browser's local storage (`sds.me`), written only
+on the click and removed by "Forget" beside "You:" in the queue bar -- the one thing the page stores, so
+`SECURITY.md` and `web/README.md` say so where they said it stores nothing. Marked before names are hidden, so
+"You" survives a screenshot without the code. A player with no code cannot be marked, a session matching by code
+alone. Set highlights, the row's other half, the review of 5 Dec 2026 called a maybe and the owner's word took the definite
+yeses only: not built. Checked in the dev page (5 Dec
+2026): a marked player first, the session row first, the mark surviving a reload, "Forget" clearing storage and tags,
+no console error.
+
+#### A browser smoke test gates the deploy — built
+
+(`web/e2e/smoke.spec.ts`, `web/playwright.config.ts`, `npm run smoke`;
+`@playwright/test` 1.65.2, a dev dependency of `web/`): against `web/dist` as `vite preview` serves it, the page
+loads, reads `slp/doubles.slp` and `slp/pummel.slp`, shows the doubles report's panels and its 2v1 section,
+makes a session, hides the file names, and logs no error. `.github/workflows/pages.yml` runs it after
+`check-build.mjs`, before the upload, so a page that does not work is not deployed. Locally 4.4 s (5 Dec 2026).
 
 ### The repository checked before publication — built
 

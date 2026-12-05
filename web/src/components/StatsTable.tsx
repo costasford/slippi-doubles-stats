@@ -4,6 +4,18 @@ import { orderedPlayers, teamColour, teamName } from "../lib/players";
 import { PlayerTag } from "./PlayerTag";
 import { Hint } from "./Hint";
 import { OPENING_HINTS, OPENING_LABELS } from "../lib/glossary";
+import { useMe } from "../lib/me";
+
+/** Marks a connect code as the visitor's own, or unmarks it (web/src/lib/me.ts). */
+function MeToggle({ code }: { code: string }) {
+  const { me, toggle } = useMe();
+  const mine = me.has(code);
+  return (
+    <button type="button" className={`me-toggle${mine ? " on" : ""}`} aria-pressed={mine} onClick={() => toggle(code)} title={mine ? "Unmark: not me" : "Mark this player as you, in every game: remembered in this browser"}>
+      {mine ? "✓ Me" : "This is me"}
+    </button>
+  );
+}
 
 interface Row {
   label: string;
@@ -21,7 +33,11 @@ const slash = (...values: number[]) => values.join(" / ");
 // A player's row of src/teamwork.mjs, in a teams game.
 const teamworkOf = (s: PlayerStats, report: GameReport) => report.teamwork?.players.find((p) => p.playerIndex === s.index);
 
-const SECTIONS: { title: string; rows: Row[]; teamsOnly?: boolean }[] = [
+// A player's row of src/outnumbered.mjs, in a teams game of two teams of two.
+const outnumberedOf = (s: PlayerStats, report: GameReport) => report.outnumbered?.players.find((p) => p.playerIndex === s.index);
+const seconds = (frames: number) => `${(frames / 60).toFixed(1)} s`;
+
+const SECTIONS: { title: string; rows: Row[]; teamsOnly?: boolean; when?: (report: GameReport) => boolean }[] = [
   {
     title: "Offense",
     rows: [
@@ -93,6 +109,36 @@ const SECTIONS: { title: string; rows: Row[]; teamsOnly?: boolean }[] = [
         value: (s, report) => {
           const t = teamworkOf(s, report);
           return t ? `${t.damageOnPartnerOpenings.toFixed(1)}%` : DASH;
+        },
+      },
+    ],
+  },
+  {
+    title: "2v1",
+    when: (report) => Boolean(report.outnumbered?.players.some((p) => p.count > 0)),
+    rows: [
+      {
+        label: "2v1s / time",
+        hint: "Stretches where this player fought both opponents alone: their partner out, from the stock loss until they can act again on the respawn platform, and both opponents in play.",
+        value: (s, report) => {
+          const o = outnumberedOf(s, report);
+          return o ? `${o.count} / ${seconds(o.frames)}` : DASH;
+        },
+      },
+      {
+        label: "Damage dealt / taken in a 2v1",
+        hint: "This player's hits on the opponents, and the opponents' hits on this player, while this player was alone.",
+        value: (s, report) => {
+          const o = outnumberedOf(s, report);
+          return o ? `${o.damageDealt.toFixed(1)}% / ${o.damageTaken.toFixed(1)}%` : DASH;
+        },
+      },
+      {
+        label: "2v1 ended: Took / Back / Lost",
+        hint: "How each 2v1 ended: Took, an opponent lost a stock; Back, the partner came back; Lost, this player lost a stock. One the game's end cut short is in none of them.",
+        value: (s, report) => {
+          const o = outnumberedOf(s, report);
+          return o ? slash(o.tookStock, o.partnerBack, o.lostStock) : DASH;
         },
       },
     ],
@@ -175,7 +221,7 @@ export function StatsTable({ report }: { report: GameReport }) {
           const value = row.value(s, report);
           const footnote = row.label === "Kills" && s.kos !== s.punishKills;
           return (
-            <td key={player.index} className={best.has(player.index) && value !== DASH ? "best" : undefined}>
+            <td key={player.index} className={[best.has(player.index) && value !== DASH ? "best" : "", player.isMe ? "me" : ""].filter(Boolean).join(" ") || undefined}>
               {value}
               {best.has(player.index) && value !== DASH && <span className="visually-hidden"> (best)</span>}
               {footnote && <sup title={`${s.punishKills} of these ended a punish this player finished`}>*</sup>}
@@ -205,14 +251,15 @@ export function StatsTable({ report }: { report: GameReport }) {
             <tr>
               <td />
               {columns.map(({ player }) => (
-                <th key={player.index} scope="col">
+                <th key={player.index} scope="col" className={player.isMe ? "me" : undefined}>
                   <PlayerTag player={player} />
                   {player.code && <div className="code">{player.code}</div>}
+                  {player.code && <MeToggle code={player.code} />}
                 </th>
               ))}
             </tr>
           </thead>
-          {SECTIONS.filter((section) => !section.teamsOnly || report.teamwork).map((section) => (
+          {SECTIONS.filter((section) => (!section.teamsOnly || report.teamwork) && (!section.when || section.when(report))).map((section) => (
             <tbody key={section.title}>
               <tr className="section">
                 <th scope="rowgroup" colSpan={columns.length + 1}>

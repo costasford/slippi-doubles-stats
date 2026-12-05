@@ -21,6 +21,10 @@ test("a session pools each figure by summing, a ratio by its count and total", (
     assert.equal(pooled.deaths, 2 * p.deaths);
     assert.equal(pooled.damage, 2 * p.damage);
     assert.equal(pooled.wins, p.won ? 2 : 0);
+    // The 2v1s (src/outnumbered.mjs) summed the same way.
+    assert.ok(p.twoVOne);
+    for (const k of ["count", "frames", "tookStock", "partnerBack", "lostStock"]) assert.equal(pooled.twoVOne[k], 2 * p.twoVOne[k]);
+    assert.equal(pooled.twoVOne.games, 2);
     for (const [key, r] of Object.entries(p.ratios)) {
       assert.equal(pooled.ratios[key].count, 2 * r.count);
       assert.equal(pooled.ratios[key].total, 2 * r.total);

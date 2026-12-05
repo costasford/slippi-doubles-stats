@@ -14,6 +14,7 @@ import { attachFrameReads } from "./frameReads.mjs";
 import { gameResult, gameScope } from "./gameResult.mjs";
 import { hitMatrix } from "./hitMatrix.mjs";
 import { teamwork } from "./teamwork.mjs";
+import { outnumbered } from "./outnumbered.mjs";
 import { hitProvenance } from "./provenance.mjs";
 
 /**
@@ -144,6 +145,8 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
     hitMatrix: hitMatrix({ conversions, flinchlessHits, knockouts, resolution: { magnifyingGlass } }),
     // Two-player punishes and each player's part in their partner's, in a teams game (src/teamwork.mjs); null outside one.
     teamwork: teamwork(conversions, settings),
+    // Each player's stretches fighting both opponents while their partner is out, in a teams game of two teams of two (src/outnumbered.mjs); null otherwise.
+    outnumbered: outnumbered({ frames, frameKeys, settings, conversions, flinchlessHits }),
     resolution: {
       resolvedHitCount: conversionComputer.resolvedHitCount,
       unresolvedHitCount: conversionComputer.unresolvedHitCount,

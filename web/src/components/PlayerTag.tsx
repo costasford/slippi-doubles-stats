@@ -17,6 +17,7 @@ export function PlayerTag({ player, compact = false }: Props) {
       {/* The port tells teammates apart, who share their team's colour, and two players of one character. */}
       <span className="port">P{player.port}</span>
       {compact ? <span className="visually-hidden">{player.name}</span> : <span className="name">{player.name}</span>}
+      {player.isMe && <span className="you">You</span>}
     </span>
   );
 }

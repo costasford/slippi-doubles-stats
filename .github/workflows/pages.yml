@@ -45,6 +45,12 @@ jobs:
       - run: npm --prefix web run build
       # The built worker against src/ on the fixtures in slp/: the page must answer as the CLI does.
       - run: node web/scripts/check-build.mjs
+      # The built page in a browser (web/e2e/smoke.spec.ts): it loads, reads a fixture replay and shows the report with no
+      # error. Run against web/dist as vite preview serves it, the files about to be published.
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run smoke
+        working-directory: web
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
       - if: github.event_name != 'pull_request'

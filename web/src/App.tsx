@@ -7,6 +7,7 @@ import { DropZone } from "./components/DropZone";
 import { GameView } from "./components/GameView";
 import { resultText } from "./lib/result";
 import { anonymise } from "./lib/privacy";
+import { MeContext, loadMe, markMe, saveMe } from "./lib/me";
 
 // Where the page's source is published -- the owner's account, under this name, chosen 30 Nov 2026 and created
 // 3 Dec 2026 (OUTSTANDING.md 7a, "The repository checked before publication — built", "Published"); package.json's
@@ -30,6 +31,14 @@ export function App() {
   // Names, codes and file names hidden, for a screenshot or a paste: nothing is stored, so it resets on reload.
   const [hideNames, setHideNames] = useState(false);
   const queue = useRef<AnalysisQueue | null>(null);
+  // The connect codes marked "this is me", remembered in this browser (web/src/lib/me.ts).
+  const [meCodes, setMeCodes] = useState<string[]>(loadMe);
+  const me = useMemo(() => new Set(meCodes), [meCodes]);
+  const setMe = (codes: string[]) => {
+    saveMe(codes);
+    setMeCodes(codes);
+  };
+  const meContext = useMemo(() => ({ me, toggle: (code: string) => setMe(me.has(code) ? meCodes.filter((c) => c !== code) : [...meCodes, code]) }), [me, meCodes]);
 
   useEffect(() => {
     const q = new AnalysisQueue(
@@ -65,8 +74,12 @@ export function App() {
   };
 
   const current = entries.find((e) => e.id === selected && e.report);
-  // The report as the page shows it: with names hidden, each game numbered by its place in the list.
-  const shown = (e: Entry): GameReport | undefined => (e.report && hideNames ? anonymise(e.report, entries.indexOf(e) + 1) : e.report);
+  // The report as the page shows it: "this is me" marked, then with names hidden, each game numbered by its place in the list.
+  const shown = (e: Entry): GameReport | undefined => {
+    if (!e.report) return undefined;
+    const marked = markMe(e.report, me);
+    return hideNames ? anonymise(marked, entries.indexOf(e) + 1) : marked;
+  };
   const label = (e: Entry) => (hideNames ? `Game ${entries.indexOf(e) + 1}` : e.fileName);
   // Every game read, in the order of its tab, pooled by src/session.mjs once there are two.
   const doneReports = useMemo(() => entries.filter((e) => e.status === "done" && e.report?.session).map((e) => e.report!), [entries]);
@@ -76,6 +89,7 @@ export function App() {
   const failed = entries.filter((e) => e.status === "error");
 
   return (
+    <MeContext.Provider value={meContext}>
     <div className="app">
       <header className="app-header">
         <h1>Slippi Doubles Stats</h1>
@@ -102,6 +116,14 @@ export function App() {
             <button type="button" onClick={stop}>
               Stop
             </button>
+          )}
+          {meCodes.length > 0 && (
+            <span className="me-note" title="Remembered in this browser only, so that you come first in every game. Nothing is sent anywhere.">
+              You: {hideNames ? `${meCodes.length} code${meCodes.length === 1 ? "" : "s"}` : meCodes.join(", ")}{" "}
+              <button type="button" className="linkish" onClick={() => setMe([])}>
+                Forget
+              </button>
+            </span>
           )}
           <label className="hide-names">
             <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} /> Hide names and codes
@@ -167,7 +189,7 @@ export function App() {
           </ul>
         </details>
       )}
-      {selected === "session" && session && <SessionView totals={session} reports={doneReports} hideNames={hideNames} />}
+      {selected === "session" && session && <SessionView totals={session} reports={doneReports} hideNames={hideNames} me={me} />}
       {current?.report && <GameView key={current.id} report={shown(current)!} />}
       <footer className="app-footer muted small">
         <p>Computed in your browser by slippi-doubles-stats, on top of slippi-js. Replays are read locally and never uploaded.</p>
@@ -191,5 +213,6 @@ export function App() {
         </p>
       </footer>
     </div>
+    </MeContext.Provider>
   );
 }
