@@ -702,7 +702,31 @@ node cli.mjs path/to/replay.slp               # human-readable summary
 node cli.mjs path/to/folder                    # batch, one summary per file
 node cli.mjs path/to/replay.slp --json         # full stats as JSON to stdout
 node cli.mjs path/to/replay.slp --out out.json
+node cli.mjs --help
 ```
+
+The JSON is a list with one entry per replay, `{ file, settings, stats }` (or
+`{ file, error }`): `settings` is slippi-js's `getSettings()`, and `stats` has
+these fields, the first ten in `getStats()`'s shape:
+
+| field | what it holds |
+|---|---|
+| `lastFrame`, `playableFrameCount` | the last frame kept, and the frames since Melee's first playable one |
+| `stocks` | each stock: player, start and end frame, how it ended |
+| `conversions`, `combos` | punishes and combos, each with its victim (`playerIndex`), opener, moves (each move's attacker in its own `playerIndex`), percents, and whether it killed |
+| `knockouts` | each KO: victim, killer, direction, percent, the killing move (`moveId`) or what hit where the game names none (`moveLabel`) |
+| `flinchlessHits` | hits that put nobody in hitstun, outside every punish, with their attacker |
+| `actionCounts`, `overall` | per player: rolls, techs, L-cancels and the like; openings, damage, kills and the ratios |
+| `gameComplete`, `result` | whether the game ended normally; who won, how it ended, and each player's stocks left |
+| `scope` | where the game lies outside what the rules were checked on -- not 2v2 teams, an old Slippi version, items or a CPU in it, friendly fire off, PAL, another damage ratio (`src/gameResult.mjs`); empty otherwise |
+| `hitMatrix` | damage, hits and KOs by attacker and victim |
+| `teamwork` | two-player punishes and each player's part in their partner's; null outside teams |
+| `resolution` | how many hits found an attacker and where each answer came from (`provenance`), and the damage nobody dealt |
+
+From code, `statsFromReplay(pathOrBytes)` in `index.mjs` computes a replay the
+way the CLI and the web page both do, with the file's own flag bytes and item
+copies (`src/statsFromReplay.mjs`), and returns `{ game, settings, stats }`, or
+null for a file with no game settings. The package is not on npm.
 
 Output includes a `resolution` block: how many damage frames resolved to a
 real attacker vs. stayed genuinely open, so you can see the actual coverage

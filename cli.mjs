@@ -11,9 +11,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { SlippiGame, characters } from "@slippi/slippi-js/node";
-import { computeDoublesStats } from "./src/computeDoublesStats.mjs";
-import { readStateFlags, readItemCopies } from "./src/replayFlags.mjs";
+import { characters } from "@slippi/slippi-js/node";
+import { statsFromReplay } from "./index.mjs";
+
+const USAGE = `usage: node cli.mjs <replay.slp | folder> [--json] [--out file.json]
+
+  <replay.slp | folder>  one replay, or a folder searched for .slp files in its subfolders too
+  --json                 every game's stats as JSON on stdout, in place of the summary
+  --out, -o <file>       the same JSON written to a file
+  --help, -h             this help
+
+The JSON is a list, one entry per replay: { file, settings, stats } or { file, error }.
+README.md, "CLI", lists the stats' fields.`;
 
 let parsed;
 try {
@@ -24,12 +33,17 @@ try {
     options: {
       json: { type: "boolean", default: false },
       out: { type: "string", short: "o" },
+      help: { type: "boolean", short: "h", default: false },
     },
   });
 } catch (error) {
   fail(error.message);
 }
 
+if (parsed.values.help) {
+  console.log(USAGE);
+  process.exit(0);
+}
 if (parsed.positionals.length !== 1) fail("Provide exactly one replay or folder path.");
 const [target] = parsed.positionals;
 const asJson = parsed.values.json;
@@ -65,14 +79,13 @@ if (files.length === 0) {
 const results = [];
 for (const file of files) {
   try {
-    const game = new SlippiGame(file);
-    const settings = game.getSettings();
-    if (!settings) {
+    // The same computation as the web page's (src/statsFromReplay.mjs), the flag bytes and the final item copies read off the file.
+    const read = statsFromReplay(file);
+    if (!read) {
       results.push({ file, error: "no settings (corrupt or empty replay)" });
       continue;
     }
-    const stats = computeDoublesStats(game, { flags: readStateFlags(file), itemCopies: readItemCopies(file) });
-    results.push({ file, settings, stats });
+    results.push({ file, settings: read.settings, stats: read.stats });
   } catch (err) {
     results.push({ file, error: err.message });
     if (process.env.DEBUG) console.error(err.stack);
@@ -94,7 +107,7 @@ if (results.some((result) => result.error)) process.exitCode = 1;
 
 function fail(message) {
   console.error(`error: ${message}`);
-  console.error("usage: node cli.mjs <replay.slp | folder> [--json] [--out file.json]");
+  console.error(USAGE.split(/\r?\n/)[0]);
   process.exit(1);
 }
 

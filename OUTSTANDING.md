@@ -29707,6 +29707,21 @@ PRs by arrangement, since a change to crediting is checked on replay sets that c
 `CLAUDE.md` tells people it is the assistant's method and points them to `CONTRIBUTING.md`; the README links both
 files.
 
+### One entry point for the CLI, the page and a library user — built
+
+(4 Dec 2026, item 6 of the plan's "Project health", under the owner's "keep building the plan out".) `cli.mjs` and
+`web/src/worker.ts` each passed `computeDoublesStats` the two readings off the file slippi-js does not parse -- the
+flag bytes and a rollback's final item copies -- while `index.mjs` exported `readStateFlags` but not `readItemCopies`,
+so a library user could not compute what either computes. That their answers would differ on a rolled-back frame is
+inferred from what `computeDoublesStats` says the copies change, not measured. Now `src/statsFromReplay.mjs` does it
+once, given the `SlippiGame` class of whichever slippi-js build reads the source (Node a path, the browser bytes);
+`index.mjs` exports a Node `statsFromReplay(pathOrBytes)` and `readItemCopies`, and both callers use it. Checked: the
+CLI's `--json` over every fixture in `slp/` byte-identical before and after (`.cache/debug/improvements/entry/`,
+`before.json` and `after.json`), `check-build` clean, and a test that a path and its bytes give the same stats, equal
+to `computeDoublesStats` given both readings (`test/entry.test.mjs`, two fixtures). The CLI gained `--help` (it
+printed "Unknown option '--help'"), and README.md, "CLI", lists the JSON's top-level fields, read off that output.
+Publishing to npm stays the owner's decision (the plan's section 5 recommends not yet).
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on
