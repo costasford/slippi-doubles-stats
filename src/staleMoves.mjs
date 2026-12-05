@@ -1148,7 +1148,10 @@ const foxLaserSum = () => process.env.SDS_NO_FOX_LASER_SUM !== "1";
 // animation counter held still outside hitlag in the state, less one, capped at the charge's frames -- kept here by
 // hand for fox-laser-sum, the table importing nothing of the resolver's.
 const FOX_SUM_CHARGE_LOOKBACK = 240;
-function heldChargeScale(frames, t, group, p, name, state) {
+// Exported for scripts/probe-stale-misses.mjs, which grades a smash at the same charge (probe-smash). The walk stops
+// where the counter fell, a smash entered again out of its own end, as the resolver's does (smash-restart,
+// SDS_NO_SMASH_RESTART=1 turning it off in both).
+export function heldChargeScale(frames, t, group, p, name, state) {
   const charge = getSmashCharge(name, state);
   if (!charge) return 1;
   const post = (f) => frames[f]?.[group]?.[p]?.post;
@@ -1159,6 +1162,7 @@ function heldChargeScale(frames, t, group, p, name, state) {
   for (let f = t - 1; f > t - FOX_SUM_CHARGE_LOOKBACK; f--) {
     const q = post(f);
     if (!q || q.actionStateId !== state) break;
+    if (process.env.SDS_NO_SMASH_RESTART !== "1" && q.actionStateCounter > prev.actionStateCounter) break;
     const still = q.actionStateCounter === prev.actionStateCounter && !(q.hitlagRemaining > 0) && !(prev.hitlagRemaining > 0);
     run = still ? run + 1 : 1;
     if (run > longest) longest = run;
@@ -1879,6 +1883,17 @@ const zeroDamageLanding = () => process.env.SDS_NO_ZERO_DAMAGE_LANDING !== "1";
 // own hit lands, read as knocked, his swing of the frame before pushed (knockedNow, in landHits).
 const staleSungAttacker = () => process.env.SDS_NO_STALE_SUNG_ATTACKER !== "1";
 const DAMAGE_SONG = 297;
+// hurt-field-melee (4 Dec 2026; OUTSTANDING.md 7a, "An attacker's field turned to his swing as he is hurt names the
+// swing over his item -- built"; SDS_NO_HURT_FIELD_MELEE=1 turns it off): an attacker hurt on the frame his hit lands freezes for
+// the hit on him, so the projectile pick is asked; where his field turned on the frame to the move of his state the
+// frame before, a move no item the pick names was made under, and nobody else he is credited with was hurt on it, the
+// landing is that move's, read by the melee branch at the frame before (knockedNow), not the item's. ftColl_800763C0 writes
+// the field beside a push of the landing's own move id, so a turn to his swing's move says the swing landed. Main walk
+// 2679 f4111: a Samus knocked out of her up tilt (56, move 8) as it took P2 for 12.00, her field turning 18 to 8; the
+// table booked her missile spawned at f4079 (move 19), and her up tilt read 1.00 at f4208 and 0.92 at f6153 and f6160
+// where the game's were 0.91, 0.85 and 0.85 -- the up tilt in the missile's place gives all three (the probe's
+// smash grading's run, .cache/debug/improvements/stale-probe/samus.mjs).
+const hurtFieldMelee = () => process.env.SDS_NO_HURT_FIELD_MELEE !== "1";
 // stale-hurt-in-place (13 Nov 2026; OUTSTANDING.md 7a, "An attacker hurt with no reaction lands from the state he
 // entered -- built"; SDS_NO_HURT_IN_PLACE=1 turns it off): an attacker hurt on the frame but not knocked, whose field
 // turned on it to the move of a state he entered on it, read at that state rather than the frame before's (inPlace, in
@@ -4236,7 +4251,26 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             return c2 === 2 && c !== 1 ? "a stand from an empty last victim, 2" : false;
           };
           const secondNote = (where, first, it, made, call) => note(`a second landing of his own, ${where}: first move ${first.moveId} key ${first.key}; second type ${it.typeId} spawn ${it.spawnId} move ${made.moveId} key ${made.key}; call ${call}`);
-          const item = (attackerFroze && !guardFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull);
+          const picked = (attackerFroze && !guardFroze && !shieldShot && !meleeShot) || nanaFrozeOwn || capturedCut ? null : projectileOf(attacker, pulling ? VANISHED_PROJECTILE_RADIUS : PROJECTILE_RADIUS, inPull);
+          // hurt-field-melee (above): his field turned to his swing's move as he was hurt, the item of another move.
+          const fieldMelee = (() => {
+            if (!picked || !hurtFieldMelee() || group !== "players") return false;
+            if (frame.followers?.[attacker] || prev.followers?.[attacker]) return false;
+            const an = frame.players[attacker]?.post;
+            const aw = prev.players[attacker]?.post;
+            if (!an || !aw || !(hitDamage(an, aw) > 0) || an.lastAttackLanded === aw.lastAttackLanded) return false;
+            const swing = game.sims.get(`players${attacker}`)?.byFrame.get(j - 1)?.moveId;
+            if (swing == null || swing === 1 || an.lastAttackLanded !== swing) return false;
+            if (game.spawns.get(picked.spawnId)?.moveId === swing) return false;
+            return !game.playerIndices.some((q) => {
+              if (q === v || q === attacker) return false;
+              const qn = frame.players[q]?.post;
+              const qw = prev.players[q]?.post;
+              return !!qn && !!qw && hitDamage(qn, qw) > 0 && qn.lastHitBy === attacker;
+            });
+          })();
+          if (fieldMelee) note(`hurt-field-melee: his field turned to his swing's move ${frame.players[attacker].post.lastAttackLanded}, the pick's item (type ${picked.typeId}, spawn ${picked.spawnId}) passed over`);
+          const item = fieldMelee ? null : picked;
           // Beside an item: the runner-up among his items of another instance (secondOwnLanding, above), pushed after
           // the first's own bookkeeping below.
           let secondOwnLanding = null;

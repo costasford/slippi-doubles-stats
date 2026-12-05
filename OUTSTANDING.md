@@ -38,7 +38,7 @@
 > | A held-out set, a modern public fixture, a sample replay on the page | every figure is in-sample; the one doubles fixture is Slippi 1.2.0 | each needs games recorded with players who agree to it | the owner's games |
 > | Publishing to npm | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a push or a phone can make | the issue forms' rendering; the phone layout on a real phone and with a screen reader | not pushed; no device here | the next push, a phone (7a, "Issue forms ..."; "The page on a phone — built") |
-> | The improvements plan's research items | the stale table graded on 110,462 of 247,899 labelled hits (smashes and two-figure windows skipped); no pre-3.9 doubles game scored; peels not censused | not started | next in the plan |
+> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, 7 rows off and not read (7a, "The stale probe grades smashes and two-figure windows — built"); no pre-3.9 doubles game scored; peels not censused | the probe's item done; the pre-3.9 sweep begun | next in the plan |
 
 > **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).**
 > *(Superseded as the summary by "What is open", above, 4 Dec 2026: every decision it lists has been taken, the dates
@@ -1093,7 +1093,9 @@ fourth took one away again, and the fifth five more, with nothing traded.
 > has turned wrong or open since, the builds of 9-21 Nov moving answers right to right where they moved them at all
 > (each build's own net, in 7a). The stale table, which the harness does not score: the probe over every native-record
 > game, 110,455 of the 110,462 hits it reads at the table's factor and 7 ungraded by design, no row too stale, too fresh
-> or given by no factor (`.cache/debug/cyc/net/probe-on-main.txt`, `probe-on-main-5356.txt`, `probe-on-new.txt`) -- the
+> or given by no factor (`.cache/debug/cyc/net/probe-on-main.txt`, `probe-on-main-5356.txt`, `probe-on-new.txt`)
+> *(not so since 5 Dec 2026: grading smashes and two-figure windows too, the probe reads 182,405 hits, 7 of them off and
+> not read; 7a, "The stale probe grades smashes and two-figure windows — built")* -- the
 > last such row, main walk 2381 f371, built on 21 Nov (7a, "A Fox's laser beside another's hit, read by the sum —
 > built"). Its 13 Nov census read 110,450 and 6 by design: the 12 hits since are probe-dair-rearm's re-made down aerials
 > (7a, "The probe reads a re-made down aerial and a hit on a fighter caught on its frame — built", its net), and the
@@ -2011,7 +2013,8 @@ ground truth at all — are not reachable by code.
 > not measured: the page's cost since 13 Nov, timed next at the merge session's order of 21 Nov 2026, item 6, the KO
 > move's total since 9 Nov, a Kirby's charge copy and a beam clause. Each 7a section's "Not built" and "Not read"
 > bullets hold the readings never met besides. And the stale probe reads only the hits whose figure it can place
-> (above), so its "no row unexplained" covers the 110,462 hits it reads and not every hit; and character coverage bounds
+> (above), so its "no row unexplained" covers the 110,462 hits it reads and not every hit *(since 5 Dec 2026 it reads 182,405,
+> and 7 rows are off and not read: 7a, "The stale probe grades smashes and two-figure windows — built")*; and character coverage bounds
 > every claim (section 4, "The real gap: character coverage").
 
 **How the work is organised, from 1 Oct 2026.** By the residue, not by leads. The goal is
@@ -29773,6 +29776,114 @@ no anchor changes, and every passage cited by name elsewhere is still where it w
 to `docs/`, would have needed a citation pass over this document and CLAUDE.md. Rendering on GitHub **not checked**
 until pushed. Also corrected the same day: CLAUDE.md's table gave `src/resolveAttacker.mjs` as 4,000 lines, struck,
 16,984 beside it.
+
+### The stale probe grades smashes and two-figure windows — built
+
+(4-5 Dec 2026, item 3 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan
+out".) `scripts/probe-stale-misses.mjs` graded 110,462 hits on 27 Nov 2026 -- 87,451 on the main collection's
+native-record games and 23,011 on the second set (arm base-bd0bf4a, `.cache/arms/base-bd0bf4a/probe-main.txt` and
+`probe-new.txt`) -- and passed over every smash, "its charge unknown", and every window with two or more damages out
+on the counter. Three readings now take them:
+
+- **probe-smash** (`SDS_NO_PROBE_SMASH=1` passes smashes over again): a smash graded at the charge the stale table's
+  `heldChargeScale` counts off the replay, exported for it -- the resolver's `smashChargeMultiplier`'s count, the
+  longest run of the counter held still outside hitlag, kept in the table by hand -- its window's damage scaled in
+  float32 as `ftColl_8007ABD0` does (game-charge), then staled.
+- **probe-two-figure** (`SDS_NO_PROBE_TWO_FIGURE=1`): every figure out on the counter asked, the hit one of its
+  hitboxes, as a runtime special's figures are; a special whose damage is written as it runs, with two windows out,
+  still passed over and counted.
+- **probe-yoyo** (`SDS_NO_PROBE_YOYO=1`): a Ness's charged yo-yo release, 344 and 347, re-figures its slot as it begins,
+  its damage staled, scaled by the charge, made a whole number and staled again (`YoyoApplyDamage`, read off the
+  decomp for the lingering-slot rule; that rule's 4.55 is 5 x 0.91). The charge is not counted here, so every whole
+  number from trunc(D x f) to trunc(D x f x 1.3671) is asked, and the window's own figure for a release not re-figured.
+  Before it, the main collection's six Ness releases read "no factor gives the damage" (each a 4.55 or 4.35, 5 at
+  0.91 or 0.87); with it all six agree.
+
+**What the new grading found**, read row by row on the probe's first runs (`.cache/debug/improvements/stale-probe/`,
+`main-on.txt`, `new-on2.txt`), and what came of each:
+
+- *Five up smashes read at a charge they did not have* -- a Sheik's at main walk 2267 f11733 among them: a smash begun
+  out of the last one's end, the counter falling as the state is entered again, and both charge counters walked back
+  past the fall into the earlier swing's stall. **Built, smash-restart** (next section).
+- *Three Samus up tilts read too fresh* (main walk 2679 f4208, f6153, f6160): the table booked her missile where her
+  up tilt had landed. **Built, hurt-field-melee** (below).
+- *Six Ness yo-yo releases:* the probe's own reading, probe-yoyo, above.
+- *Two Jigglypuff forward aerials read too fresh* (second-set walk 309, Game_20261029T220453 f9237 and f9581, 0.71 and
+  0.67 where the table has 0.76 and 0.72): at f8694 the table's second-hit rule pushed her back aerial (state 67, move
+  15) as a fighter beside her took 12.00 credited to a Sheik, whose Vanish (item 85) is first listed on that frame;
+  she froze afresh and unhurt for 6 in her back aerial at counter 10, her `lastAttackLanded` (14) and combo count (1)
+  standing. Measured: without that push her queue gives the game's 0.71 and 0.67 (the push displaces an older
+  forward aerial). What her freeze was -- a clank with the Vanish's hitbox is the guess -- **not read; nothing built**.
+- *A Young Link forward aerial with no factor* (second-set Game_20261014T152647 f3679, 14.00 where the window has
+  12/11/9 at 1.00): two hits by the damage -- his 12 at 1.00 and a 2 from his own Young Link bomb (item 59), listed 6
+  from her, which hit her for 2.00 at f3676 -- her freeze of 7 fitting the larger; the probe sums no unpushed item
+  here. **Not built.**
+- *A Marth up tilt with no factor* (main Game_20260709T194119 f3908, 3.72 where the window has 10/9/13 and the table
+  0.93; 3.72 is 4 x 0.93, and no window of his up tilt holds a 4). **Not read.**
+- *Three rows too stale by 0.01 or 0.02* on the second set -- a Sheik's back aerial at Game_20261001T213841 f803, a
+  Young Link's down aerial at Game_20261014T155447 f10089, an Ice Climbers down smash at Game_20261022T193936 f1637:
+  the table one push short or one too many in each, which push **not read**.
+
+The October census's "60 and 3" (the plan asked them re-read; "The whole population: charged smashes, above all",
+above): a test of the charge reading against the unstaled largest hitbox times 1.01, over 1700-2999. The probe now
+asks the sharper question -- each smash at its counted charge times the table's factor -- and after smash-restart no
+smash it grades on the main collection is off -- 958 charged and 13,867 uncharged -- and on the second set, of 259
+charged and 3,253 uncharged, one is, the Ice Climbers down smash read too stale above, which by its charge or by a
+push not read (arm hurt-field-melee's lines). The 60 and 3 were
+not re-listed hit by hit; the census's population takes two-source and holder frames the probe grades apart or
+passes over.
+
+Measured, the probe over every native-record game, arm hurt-field-melee (5 Dec 2026, `.cache/arms/hurt-field-melee/probe-main.txt`,
+`probe-new.txt`, its run `.cache/debug/hurt-field-melee/run.log`): **182,405 hits read** where 110,462 were, 145,660 on
+the main collection and 36,745 on the second set; 145,656 and 36,735 at the table's factor, 3 and 4 ungraded by design,
+and 1 and 6 off -- the Marth up tilt on the main collection, and on the second set the two Jigglypuff forward aerials, the
+three rows too stale and the Young Link forward aerial, all above, none built. Of the hits read, 48,275 and 11,330 had
+two or more damages out on the counter, and 14,825 and 3,512 were smashes; 7 were Ness yo-yo releases. The plan counted
+247,899 labelled hits; the probe still passes over the rest, a hit it cannot place a figure for (its own count lines).
+
+### A smash restarted into its own state is charged afresh — built
+
+(4 Dec 2026, found by the probe's smash grading, above.) Both charge counters -- the resolver's
+`smashChargeMultiplier` (`src/resolveAttacker.mjs`) and the stale table's `heldChargeScale` (`src/staleMoves.mjs`),
+kept alike by hand -- walk back up to 240 frames from the hit while the attacker stands in the smash's state, taking
+the longest run of the counter held still outside hitlag. A smash entered again out of the end of the last keeps the
+state id, so the walk ran on past the restart into the earlier swing and read its stall as this one's charge. Now it
+stops where the counter, walked back, rises -- where it fell going forward, the state entered again (smash-restart,
+`SDS_NO_SMASH_RESTART=1` turning it off in both). The five rows, read with both walks
+(`.cache/debug/improvements/stale-probe/`, `usmash.mjs` and the counters printed back from each hit):
+
+| main walk, frame | up smash | damage | old charge | new | the hit |
+|---|---|---|---|---|---|
+| 2267 f11746 | Sheik | 11.96 | x1.0122 | x1 | 13 x 0.92 |
+| 2660 f3710, f3718 | Jigglypuff | 12.74 | x1.0184 | x1 | 14 x 0.91 |
+| 2786 f6413, f6420 | Sheik | 11.12 | x1.0979 | x1.0306 | 13 x 1.0306 x 0.83 |
+
+Each swing began on the frame its counter fell from 41 (Sheik) or 45 (Jigglypuff) to 1, the last swing's end; the
+old charges are runs of the earlier swing's held counter. Measured, every set (arm smash-restart against base-bd0bf4a,
+`.cache/debug/smash-restart/run.log`): **every answer the same** -- 208,513 main, 53,157 second set, 668,310 by the
+sidecars, 652,708 older and 19,639 off their gate, 0 changed -- the resolver's charge, read by its launch and damage
+rules, moving no attribution; the probe's "no factor gives the damage" on the main collection 12 to 7, the five rows
+above, and the second set's unchanged.
+
+### An attacker's field turned to his swing as he is hurt names the swing over his item — built
+
+(4 Dec 2026, found by the probe's two-figure grading, above.) Main walk 2679: a Samus knocked out of her up tilt (56,
+move 8) at f4111 as it took a fighter for 12.00, her `lastAttackLanded` turning from 18 to 8 on the frame. She was
+hurt, so her freeze is the hit on her and the projectile pick was asked; it named her missile, spawned at f4079 under
+move 19, and the table pushed that. Her up tilt then read 1.00 at f4208 and 0.92 at f6153 and f6160 where the game's
+were 0.91, 0.85 and 0.85; the up tilt pushed in the missile's place gives all three (`samus.mjs`, her queue at f4208
+"8 18 19 20 12 21 12 12 12", the up tilt 0.91). `ftColl_800763C0` writes the field beside a push of the landing's own
+move id, so the turn to her swing's move says the swing landed. **Built, hurt-field-melee** (`SDS_NO_HURT_FIELD_MELEE=1`
+turns it off; the pick's call in `landHits`, `src/staleMoves.mjs`): where the attacker -- a players slot, no Nana on
+either frame -- is hurt on the frame, his field turned on it to the move of his state on the frame before (not 1), the
+item the pick names was made under another move, and no other fighter he is credited with was hurt on the frame, the
+pick's item is passed over and the melee branch books his swing, read at the frame before (`knockedNow`).
+Measured, every set (arm hurt-field-melee against smash-restart, 5 Dec 2026, `.cache/debug/hurt-field-melee/run.log`):
+every answer right as before, 11 moved right to right, move timing to exact damage -- 2 on the main collection, the
+Samus's up tilts at f4208 and f6153 above, her factor now the game's, and 9 by the sidecars, the same 9 among the older
+replays' (older walk 3061, a Peach's: the table's one changed push, at f6038, her state 369's move booked where the pick
+had named her item of type 103, made at f5989 under move 20, `.cache/debug/improvements/hfm/w3061.mjs`, `on.txt`
+against `off.txt`); the second set and the older replays' off-gate hits unchanged. The probe's three Samus rows agree.
 
 ### The repository checked before publication — built
 

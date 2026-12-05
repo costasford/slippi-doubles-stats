@@ -44,7 +44,7 @@ import { charactersOnFrame } from "../src/replayFlags.mjs";
 import { animRewritten, attackerByInstance, climberMadeFactors, dairRearm, damageWindowsMadeFor, plainItemFigures, resolveAttacker, throwFiresNow, windowMadeFactor } from "../src/resolveAttacker.mjs";
 // making-time, as the resolver reads it (SDS_NO_MAKING_TIME=1 turns it off in both).
 const makingTimeProbe = process.env.SDS_NO_MAKING_TIME !== "1";
-import { createStaleMoves, moveIdOf, releaseOn, WEAPON_ITEM_TYPES } from "../src/staleMoves.mjs";
+import { createStaleMoves, heldChargeScale, moveIdOf, releaseOn, WEAPON_ITEM_TYPES } from "../src/staleMoves.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 import { replayLabel } from "./lib/replay-label.mjs";
 import { windowCounter } from "../src/scriptClock.mjs";
@@ -110,6 +110,14 @@ const SMASH_MOVE_IDS = [10, 11, 12];
 const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363];
 const GREEN_MISSILE_DAMAGES = [...new Set([...Array(92).keys()].map((n) => Math.trunc(Math.fround(5 + Math.fround(n * Math.fround(0.23333333432674408))))))];
 const PUNCH_FIRST_FIGURE = { 372: 12, 377: 12 };
+// A Ness's charged yo-yo release, 344 and 347 (src/lingeringHitbox.mjs's YOYO_RELEASES), re-figures its slot as it
+// begins: its damage staled, scaled by its charge, passed on as a whole number and staled again (YoyoApplyDamage, read
+// there off the decomp; the resolver's lingering-slot rule's 4.55 = 5 x 0.91). The charge is not counted here: every whole
+// number from uncharged to fully charged (yoyoDamageMul x CHARGE_UNIT, 1.3671) is a figure, and the window's own for a release not re-figured (probe-yoyo, 4 Dec 2026;
+// SDS_NO_PROBE_YOYO=1 reads the window's figure alone again).
+const YOYO_RELEASES = [344, 347];
+const YOYO_FULL = Math.fround(Math.fround(350 * Math.fround(0.0039059999398887157)));
+const yoyoAt = (D, f) => { const lo = Math.trunc(Math.fround(D * f)); const hi = Math.trunc(Math.fround(Math.fround(D * f) * YOYO_FULL)); return [...new Set([D, ...[...Array(hi - lo + 1).keys()].map((n) => lo + n)])]; };
 const punchAt = (state, f) => [...Array(11).keys()].map((n) => Math.trunc(Math.fround(PUNCH_FIRST_FIGURE[state] * f)) + 2 * n);
 // Whether the victim was caught on the hit's frame by a fighter the hit knocked loose (probeCaughtHalf, below): exactly
 // one fighter, neither her nor the attacker, in Catch or CatchDash on the frame before (or a Captain Falcon's or
@@ -126,6 +134,7 @@ function caughtOnFrame(F, k, idxs, v, truth, name) {
   return catchers.length === 1;
 }
 function runtimeFigures(who, state, moveId, D, posts) {
+  if (who === "Ness" && YOYO_RELEASES.includes(state) && process.env.SDS_NO_PROBE_YOYO !== "1") return { yoyo: D };
   if (who === "Luigi" && (state === 351 || state === 352) && D === 10) return GREEN_MISSILE_DAMAGES;
   // Yoshi's Egg Roll, as the resolver reads it since 11 Nov 2026 (computedSpecialDamages' EGG_ROLL_STATES).
   if (who === "Yoshi" && (state === 357 || state === 362) && process.env.SDS_NO_EGG_ROLL !== "1" && (posts[1]?.actionStateId === 357 || posts[1]?.actionStateId === 362)) {
@@ -236,6 +245,18 @@ const probeDairRearm = process.env.SDS_NO_PROBE_DAIR_REARM !== "1" && process.en
 // crouch a caught victim does not resolve in -- latent, the two caught hits the probe reads agreeing at the single fit
 // (the review). The command grabs halve the same way and are not read (none in the residue).
 const probeCaughtHalf = process.env.SDS_NO_PROBE_CAUGHT_HALF !== "1";
+// A smash graded at its charge (probe-smash; SDS_NO_PROBE_SMASH=1 passes smashes over again, as the probe did until
+// 4 Dec 2026, "its charge unknown"): its window's damage scaled by the charge the stale table's heldChargeScale counts
+// off the replay -- the longest run of the attacker's counter held still outside hitlag in the state, less one, capped
+// at the charge's frames, as the resolver's smashChargeMultiplier counts it -- then staled, each step in float32 as
+// ftColl_8007ABD0 does it (game-charge, src/framedata.mjs). A miss here is the factor or the charge read wrong; the
+// list says which charge was read. The improvements plan, item 3 of "Research and accuracy".
+const probeSmash = process.env.SDS_NO_PROBE_SMASH !== "1";
+// A window of two or more damages out on the counter graded at every one (probe-two-figure; SDS_NO_PROBE_TWO_FIGURE=1
+// passes it over again): the hit is one of its hitboxes, so the factor agrees where some figure at it gives the damage,
+// as a special's runtime figures are graded. A special whose figures are written as it runs, with two windows out, is
+// still passed over (counted). The same item of the plan.
+const probeTwoFigure = process.env.SDS_NO_PROBE_TWO_FIGURE !== "1";
 const CATCH_STATES = [212, 214];
 const DIVE_CATCHERS = { "Captain Falcon": [353, 354], Ganondorf: [353, 354] };
 const DAMAGE_STATES = [75, 91];
@@ -314,7 +335,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const who = name(F[k], truth);
       const state = aNow.actionStateId;
       const moveId = moveIdOf(who, state);
-      if (moveId == null || moveId === 1 || SMASH_MOVE_IDS.includes(moveId)) continue;
+      const smash = SMASH_MOVE_IDS.includes(moveId);
+      if (moveId == null || moveId === 1 || (smash && !probeSmash)) continue;
       // A down aerial re-made after its bounce (probeDairRearm, above): its figures, or null where it is no such dair.
       const rearm = probeDairRearm ? dairRearm(F, k, k, truth, who, aNow.actionStateCounter) : null;
       if (rearm && !rearm.length) continue;
@@ -324,12 +346,20 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // The script's own clock where one is put on the post (script-clock, src/scriptClock.mjs), as the rules read it.
       const wc = windowCounter(aNow) ?? 0;
       const out = rearm ? [] : [...new Set(windows.windows.filter((w) => windowFrame(who, state, wc, windows.totalFrames) >= w.start && windowFrame(who, state, wc, windows.totalFrames) <= w.end).map((w) => w.damage))];
-      if (!rearm && out.length !== 1) continue;
+      if (!rearm && (out.length === 0 || (out.length > 1 && !probeTwoFigure))) continue;
       const D = rearm ? rearm[0] : out[0];
       const runtime = rearm ? null : runtimeFigures(who, state, moveId, D, [aNow, aWas]);
+      if (runtime && out.length > 1) {
+        bump("passed over: a special whose damage is written as it runs, with two or more windows out");
+        continue;
+      }
+      // The window's figures (every one where two or more are out, probe-two-figure), a smash's scaled by its charge
+      // (probe-smash), each in float32.
+      const scale = smash && !rearm ? heldChargeScale(F, k, "players", truth, who, state) : 1;
+      const base = (rearm ? [] : out).map((d) => (scale === 1 ? d : Math.fround(d * scale)));
       // A Giant Punch's figures depend on the factor itself (punchAt); the rest are fixed.
-      const figuresAt = (f) => rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, f) : runtime ?? [D]);
-      const figures = rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, 1) : runtime ?? [D]);
+      const figuresAt = (f) => rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, f) : runtime?.yoyo != null ? yoyoAt(runtime.yoyo, f) : runtime ?? base);
+      const figures = rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, 1) : runtime?.yoyo != null ? yoyoAt(runtime.yoyo, 1) : runtime ?? base);
       // A figure at a factor as it landed: halved on a fighter caught on the hit's frame (probeCaughtHalf, above).
       const caught = probeCaughtHalf && caughtOnFrame(F, k, idxs, v, truth, name);
       const staled = (d, f) => (caught ? Math.fround(Math.fround(d * f) * 0.5) : Math.fround(d * f));
@@ -349,7 +379,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // in the pair's place, climber-made's among them (windowMadeFactor); a figure written as the move runs
       // (runtimeFigures), a hitbox an Anim rewrites (animRewritten) or a re-made down aerial's on the pair still (not
       // read), as the resolver reads them.
-      const madeFs = makingTimeProbe && !rearm && !runtime && !animRewritten(who, state) ? windows.windows.filter((w) => windowFrame(who, state, wc, windows.totalFrames) >= w.start && windowFrame(who, state, wc, windows.totalFrames) <= w.end && w.damage === D).map((w) => windowMadeFactor(staleMoves, F, k, k, truth, "players", who, state, wc, w, windows.totalFrames, idxs, chars, moveId)) : null;
+      const madeFs = makingTimeProbe && !rearm && !runtime && !animRewritten(who, state) ? windows.windows.filter((w) => windowFrame(who, state, wc, windows.totalFrames) >= w.start && windowFrame(who, state, wc, windows.totalFrames) <= w.end && out.includes(w.damage)).map((w) => windowMadeFactor(staleMoves, F, k, k, truth, "players", who, state, wc, w, windows.totalFrames, idxs, chars, moveId)) : null;
       if (madeFs?.length && madeFs.every((f) => f != null)) factors.splice(0, factors.length, ...new Set(madeFs));
       const made = rearm || (madeFs?.length && madeFs.every((f) => f != null)) ? [] : climberMadeFactors(staleMoves, F, k, k, truth, "players", who, state, aNow.actionStateCounter, null, idxs, chars, moveId).filter((f) => !factors.includes(f));
       factors.push(...made);
@@ -357,8 +387,11 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       bump(`by attacker | ${who} | read`);
       if (made.length) bump("of them, a climber's window asked at its made factor too, the other climber having pushed between");
       if (rearm) bump("of them, a down aerial re-made after its bounce, asked at its re-made figures");
-      else if (figures.length > 1) bump("of them, a special whose damage is written as it runs, asked at every figure");
+      else if (runtime?.yoyo != null) bump("of them, a Ness's yo-yo release, asked at its figures staled twice");
+      else if (runtime && figures.length > 1) bump("of them, a special whose damage is written as it runs, asked at every figure");
       if (caught) bump("of them, a fighter caught on the hit's frame, every figure halved");
+      if (smash) bump(`of them, a smash, graded at its charge (${scale === 1 ? "uncharged" : "charged"})`);
+      if (out.length > 1) bump("of them, two or more damages out on the counter, graded at every one");
       let shieldBefore = false;
       for (let t = k - 1; t > k - 600 && !shieldBefore; t--) {
         const p = P(F[t], truth);
@@ -575,12 +608,12 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (!real.length && twoHit) {
         bump("no factor gives the damage (two hits by the victim's freeze, no share at the table's factor; unread)");
         // Listed by game and frame since 21 Nov 2026, as the misses are.
-        if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${D}${caught ? " halved" : ""} where the table has ${factors.map((x) => x.toFixed(2)).join("/")}; no factor gives the damage (two hits by the victim's freeze, unread)`);
+        if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${D}${scale !== 1 ? ` x${scale}` : ""}${out.length > 1 ? ` (of ${out.join("/")})` : ""}${caught ? " halved" : ""} where the table has ${factors.map((x) => x.toFixed(2)).join("/")}; no factor gives the damage (two hits by the victim's freeze, unread)`);
         continue;
       }
       if (!real.length) {
         bump("no factor gives the damage (not one hit of the window)");
-        if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${D}${caught ? " halved" : ""} where the table has ${factors.map((x) => x.toFixed(2)).join("/")}; no factor gives the damage (not one hit of the window)`);
+        if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${D}${scale !== 1 ? ` x${scale}` : ""}${out.length > 1 ? ` (of ${out.join("/")})` : ""}${caught ? " halved" : ""} where the table has ${factors.map((x) => x.toFixed(2)).join("/")}; no factor gives the damage (not one hit of the window)`);
         continue;
       }
       // The factor nearest the table's own, and how far off the table is.
@@ -621,7 +654,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const unpushed = kinds.filter((w) => w !== "hurt");
       const key = unpushed.length ? `earlier freezes not pushed: ${[...new Set(unpushed)].sort().join(", ")}` : "every earlier freeze of the move hurt somebody";
       bump(`  ${gap > 0 ? "too fresh" : "too stale"} by ${Math.abs(gap).toFixed(2)} | ${key}`);
-      if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${figuresAt(best).find((d) => Math.abs(staled(d, best) - dealt) <= TIGHT) ?? D}${caught ? " halved" : ""} at ${best} where the table has ${factors.map((f) => f.toFixed(2)).join("/")}; earlier: ${seen.slice(0, 6).map((s) => `${k - s.t} back ${s.what}`).join("; ")}`);
+      if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} ${figuresAt(best).find((d) => Math.abs(staled(d, best) - dealt) <= TIGHT) ?? D}${scale !== 1 ? ` x${scale}` : ""}${out.length > 1 ? ` (of ${out.join("/")})` : ""}${caught ? " halved" : ""} at ${best} where the table has ${factors.map((f) => f.toFixed(2)).join("/")}; earlier: ${seen.slice(0, 6).map((s) => `${k - s.t} back ${s.what}`).join("; ")}`);
     }
   }
 }

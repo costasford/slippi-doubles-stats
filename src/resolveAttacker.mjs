@@ -3396,6 +3396,11 @@ const MOVE_DAMAGE_CEILING = Number(process.env.SDS_MOVE_DAMAGE_CEILING ?? 1.15);
 // exceed the charge this allows, and of 17,469 whose counter never did, 0.3% exceed the
 // uncharged figure (scripts/probe-ceiling-population.mjs, OUTSTANDING.md 2e).
 const SMASH_CHARGE_LOOKBACK = 240;
+// smash-restart (4 Dec 2026; OUTSTANDING.md 7a, "A smash restarted into its own state is charged afresh -- built";
+// SDS_NO_SMASH_RESTART=1 turns it off): the walk back stops where the counter fell -- the state entered again, a smash
+// begun out of the last one's end, as Sheik's up smash at main walk 2267's f11733 was -- so the earlier swing's charge is
+// not read as this one's. Read by smashChargeMultiplier, and by the stale table's heldChargeScale beside it.
+const smashRestart = () => process.env.SDS_NO_SMASH_RESTART !== "1";
 function smashChargeMultiplier(frames, t, group, playerIdx, characterName, state) {
   const charge = getSmashCharge(characterName, state);
   if (!charge) return 1;
@@ -3407,6 +3412,7 @@ function smashChargeMultiplier(frames, t, group, playerIdx, characterName, state
   for (let f = t - 1; f > t - SMASH_CHARGE_LOOKBACK; f--) {
     const p = post(f);
     if (!p || p.actionStateId !== state) break;
+    if (smashRestart() && p.actionStateCounter > prev.actionStateCounter) break;
     const still = p.actionStateCounter === prev.actionStateCounter && !(p.hitlagRemaining > 0) && !(prev.hitlagRemaining > 0);
     run = still ? run + 1 : 1;
     if (run > longest) longest = run;
