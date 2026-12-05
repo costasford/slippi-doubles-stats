@@ -136,6 +136,48 @@ button.link {
   background: var(--best-bg);
 }
 
+.dropzone-buttons {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.queue-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.queue-bar span {
+  margin-right: auto;
+}
+
+.failures {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--kill);
+  background: var(--panel);
+  border-radius: 6px;
+}
+
+.failures summary {
+  cursor: pointer;
+}
+
+.failures ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.failures .file {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
 .games {
   display: flex;
   flex-wrap: wrap;

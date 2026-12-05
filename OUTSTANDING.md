@@ -29529,6 +29529,19 @@ recommendation was taken and is recorded here as taken so, not as the owner's wo
 - README: a first screen linking the page, a quick start and contents. Checked: npm test 12/12, regression 273 MATCH,
   check-build every check passed, and the four fixtures seen in the dev server.
 
+### The page reads a folder, one replay at a time — built
+
+(4 Dec 2026, items 5-7 of the improvements plan, `.cache/debug/improvements/plan-2026-12-03.md`, under the owner's
+"keep building the plan out I'll say when to push".) The page posted every dropped file's bytes to the worker at
+once; it now hands them over one at a time (`web/src/lib/queue.ts`, `AnalysisQueue`), reading a file only when its turn
+comes. A folder can be dropped or chosen (`webkitGetAsEntry`, walked; a `webkitdirectory` input), its replays in path
+order. Progress reads "Reading N of M"; Stop drops the replays not yet started, Clear everything; a replay that cannot
+be read is listed with its reason, and non-`.slp` files are counted, not listed as failures. If the worker dies, the
+replay it was reading is failed and a fresh worker takes the rest: checked against a fake worker that dies on the
+second of three replays (`.cache/debug/improvements/queue-test.mts`: the second failed, the third read, two workers
+made), since the page cannot provoke the fault. Stop, Clear mid-read, the failure list and the order were checked in
+the dev server with the four fixtures, a corrupt `.slp` and a text file.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

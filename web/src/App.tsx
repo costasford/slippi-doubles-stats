@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AnalyzeRequest, AnalyzeResponse, GameReport } from "./report";
+import type { AnalyzeResponse, GameReport } from "./report";
+import { AnalysisQueue } from "./lib/queue";
 import { DropZone } from "./components/DropZone";
 import { GameView } from "./components/GameView";
 import { resultText } from "./lib/result";
@@ -12,46 +13,54 @@ const SOURCE_URL = "https://github.com/costasford/slippi-doubles-stats";
 interface Entry {
   id: number;
   fileName: string;
-  status: "pending" | "done" | "error";
+  status: "queued" | "reading" | "done" | "error";
   report?: GameReport;
   error?: string;
 }
 
 export function App() {
-  const worker = useRef<Worker | null>(null);
   const nextId = useRef(1);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
+  const [skipped, setSkipped] = useState(0);
+  const queue = useRef<AnalysisQueue | null>(null);
 
   useEffect(() => {
-    const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-    w.onmessage = (event: MessageEvent<AnalyzeResponse>) => {
-      const reply = event.data;
-      setEntries((list) => list.map((e) => (e.id !== reply.id ? e : reply.ok ? { ...e, status: "done", report: reply.report } : { ...e, status: "error", error: reply.error })));
-      if (reply.ok) setSelected((current) => current ?? reply.id);
-    };
-    w.onerror = (event) => {
-      setEntries((list) => list.map((e) => (e.status === "pending" ? { ...e, status: "error", error: event.message || "The analysis worker stopped." } : e)));
-    };
-    worker.current = w;
-    return () => w.terminate();
+    const q = new AnalysisQueue(
+      () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
+      (id) => setEntries((list) => list.map((e) => (e.id === id ? { ...e, status: "reading" } : e))),
+      (reply: AnalyzeResponse) => {
+        setEntries((list) => list.map((e) => (e.id !== reply.id ? e : reply.ok ? { ...e, status: "done", report: reply.report } : { ...e, status: "error", error: reply.error })));
+        if (reply.ok) setSelected((current) => current ?? reply.id);
+      },
+    );
+    queue.current = q;
+    return () => q.clear();
   }, []);
 
-  const addFiles = useCallback(async (files: File[]) => {
+  const addFiles = useCallback((files: File[]) => {
     const replays = files.filter((f) => f.name.toLowerCase().endsWith(".slp"));
-    const skipped = files.length - replays.length;
-    const added: Entry[] = replays.map((f) => ({ id: nextId.current++, fileName: f.name, status: "pending" }));
-    if (skipped > 0) added.push({ id: nextId.current++, fileName: `${skipped} file${skipped === 1 ? "" : "s"}`, status: "error", error: "Not .slp replays, so not read." });
-    setEntries((list) => [...list, ...added]);
-    for (let i = 0; i < replays.length; i++) {
-      const bytes = await replays[i].arrayBuffer();
-      const request: AnalyzeRequest = { id: added[i].id, fileName: replays[i].name, bytes };
-      worker.current?.postMessage(request, [bytes]);
-    }
+    setSkipped((n) => n + files.length - replays.length);
+    const added = replays.map((file) => ({ id: nextId.current++, file }));
+    setEntries((list) => [...list, ...added.map(({ id, file }): Entry => ({ id, fileName: file.name, status: "queued" }))]);
+    queue.current?.add(added);
   }, []);
+
+  const stop = () => {
+    const dropped = new Set(queue.current?.stop() ?? []);
+    setEntries((list) => list.filter((e) => !dropped.has(e.id)));
+  };
+  const clear = () => {
+    queue.current?.clear();
+    setEntries([]);
+    setSelected(null);
+    setSkipped(0);
+  };
 
   const current = entries.find((e) => e.id === selected && e.report);
-  const firstPending = entries.find((e) => e.status === "pending")?.id;
+  const settled = entries.filter((e) => e.status === "done" || e.status === "error").length;
+  const busy = settled < entries.length;
+  const failed = entries.filter((e) => e.status === "error");
 
   return (
     <div className="app">
@@ -60,6 +69,23 @@ export function App() {
         <p className="muted">Post-game stats for Melee doubles, with every hit traced to the player who landed it.</p>
       </header>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />
+      {(entries.length > 0 || skipped > 0) && (
+        <div className="queue-bar small" role="status" aria-live="polite">
+          <span>
+            {busy ? `Reading ${settled + 1} of ${entries.length}…` : `Read ${settled - failed.length} replay${settled - failed.length === 1 ? "" : "s"}`}
+            {failed.length > 0 && ` · ${failed.length} couldn't be read`}
+            {skipped > 0 && ` · ${skipped} other file${skipped === 1 ? "" : "s"} skipped (not .slp)`}
+          </span>
+          {busy && entries.some((e) => e.status === "queued") && (
+            <button type="button" onClick={stop}>
+              Stop
+            </button>
+          )}
+          <button type="button" onClick={clear}>
+            Clear
+          </button>
+        </div>
+      )}
       {entries.length > 0 && (
         <nav className="games" aria-label="Games">
           {entries.map((e) => (
@@ -74,11 +100,25 @@ export function App() {
             >
               <span className="file">{e.fileName}</span>
               <span className="status">
-                {e.status === "pending" ? (e.id === firstPending ? "reading…" : "queued") : e.status === "error" ? "couldn't read" : e.report ? [e.report.stage, resultText(e.report).short].filter(Boolean).join(" · ") : null}
+                {e.status === "reading" ? "reading…" : e.status === "queued" ? "queued" : e.status === "error" ? "couldn't read" : e.report ? [e.report.stage, resultText(e.report).short].filter(Boolean).join(" · ") : null}
               </span>
             </button>
           ))}
         </nav>
+      )}
+      {failed.length > 0 && (
+        <details className="failures small">
+          <summary>
+            {failed.length} replay{failed.length === 1 ? "" : "s"} couldn't be read
+          </summary>
+          <ul>
+            {failed.map((e) => (
+              <li key={e.id}>
+                <span className="file">{e.fileName}</span>: {e.error}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {current?.report && <GameView key={current.id} report={current.report} />}
       <footer className="app-footer muted small">

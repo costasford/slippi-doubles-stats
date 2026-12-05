@@ -6,6 +6,11 @@ replays are parsed and every stat computed in your browser, in a Web Worker, by
 the repository's own `src/` — nothing is uploaded, and no copy of the stats code
 lives here.
 
+Replays, or whole folders of them, are read one at a time in path order (`src/lib/queue.ts`): a
+file's bytes are read only when its turn comes, so a folder of hundreds holds one in memory. Stop drops
+the replays not yet started; Clear drops everything. A replay that cannot be read is listed with the reason,
+and if the worker dies on one (out of memory on a very long game), a fresh worker takes the rest.
+
 ## Run it
 
 The page imports `@slippi/slippi-js` from the repository root, so install there

@@ -1,16 +1,47 @@
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
+
+// A dropped folder arrives as a directory entry, not as files: walk it (readEntries hands a directory over in batches,
+// so it is called until it returns none). A browser without entries falls back to the files the drop lists.
+async function filesOfDrop(data: DataTransfer): Promise<File[]> {
+  const entries = [...data.items].map((item) => item.webkitGetAsEntry?.()).filter((e): e is FileSystemEntry => e != null);
+  if (entries.length === 0) return [...data.files].sort((a, b) => a.name.localeCompare(b.name));
+  const files: File[] = [];
+  const walk = async (entry: FileSystemEntry): Promise<void> => {
+    if (entry.isFile) {
+      const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
+      files.push(file);
+      pathOf.set(file, entry.fullPath);
+    } else if (entry.isDirectory) {
+      const reader = (entry as FileSystemDirectoryEntry).createReader();
+      for (;;) {
+        const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
+        if (batch.length === 0) break;
+        for (const child of batch) await walk(child);
+      }
+    }
+  };
+  const pathOf = new Map<File, string>();
+  for (const entry of entries) await walk(entry);
+  return files.sort((a, b) => (pathOf.get(a) ?? a.name).localeCompare(pathOf.get(b) ?? b.name));
+}
 
 export function DropZone({ onFiles, compact }: { onFiles: (files: File[]) => void; compact: boolean }) {
   const input = useRef<HTMLInputElement>(null);
+  const folder = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
+  // React passes no webkitdirectory prop through its types; set it on the element.
+  useEffect(() => folder.current?.setAttribute("webkitdirectory", ""), []);
+
+  // A folder's replays in path order, which for Slippi's own names (Game_YYYYMMDDTHHMMSS.slp) is the order they were played.
   const take = (list: FileList | null) => {
-    if (list && list.length) onFiles([...list]);
+    const pathOf = (f: File) => f.webkitRelativePath || f.name;
+    if (list && list.length) onFiles([...list].sort((a, b) => pathOf(a).localeCompare(pathOf(b))));
   };
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setOver(false);
-    take(event.dataTransfer.files);
+    void filesOfDrop(event.dataTransfer).then((files) => files.length && onFiles(files));
   };
 
   return (
@@ -24,15 +55,30 @@ export function DropZone({ onFiles, compact }: { onFiles: (files: File[]) => voi
       onDrop={onDrop}
     >
       <p>
-        <strong>Drop Slippi replays here</strong> <span className="muted">(.slp, as many as you like)</span>
+        <strong>Drop Slippi replays or a folder here</strong> <span className="muted">(.slp, as many as you like)</span>
       </p>
-      <button type="button" onClick={() => input.current?.click()}>
-        Choose files
-      </button>
+      <div className="dropzone-buttons">
+        <button type="button" onClick={() => input.current?.click()}>
+          Choose files
+        </button>
+        <button type="button" onClick={() => folder.current?.click()}>
+          Choose folder
+        </button>
+      </div>
       <input
         ref={input}
         type="file"
         accept=".slp"
+        multiple
+        hidden
+        onChange={(e) => {
+          take(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      <input
+        ref={folder}
+        type="file"
         multiple
         hidden
         onChange={(e) => {
