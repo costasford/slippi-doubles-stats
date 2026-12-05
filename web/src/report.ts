@@ -182,8 +182,15 @@ export interface GameReport {
   result: GameResult;
   /** Where the game lies outside what the rules were checked on (src/gameResult.mjs, gameScope); empty for a game like those. */
   scope: { code: string; note: string }[];
+  /** Damage, hits and KOs by attacker (null: nobody) and victim, src/hitMatrix.mjs's, as src/ gives it. */
+  hitMatrix: HitMatrix;
   attribution: { resolved: number; open: number; glassDamage: number; glassTicks: number };
   computeMs: number;
+}
+
+export interface HitMatrix {
+  cells: { attacker: number | null; victim: number; damage: number; hits: number; kos: number }[];
+  glass: { victim: number; damage: number }[];
 }
 
 /** One game as a session pools it, src/session.mjs's sessionGame(). */

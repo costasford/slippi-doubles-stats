@@ -4,6 +4,7 @@ import { formatDate } from "../lib/format";
 import { orderedPlayers, teamColour, teamName } from "../lib/players";
 import { PlayerTag } from "./PlayerTag";
 import { StatsTable } from "./StatsTable";
+import { HitMatrix } from "./HitMatrix";
 import { KillsTable } from "./KillsTable";
 import { PunishesList } from "./PunishesList";
 import { resultText, stocksLeft } from "../lib/result";
@@ -72,6 +73,7 @@ export function GameView({ report }: { report: GameReport }) {
         </p>
       </header>
       <StatsTable report={report} />
+      <HitMatrix report={report} />
       <KillsTable report={report} onShowPunish={setHighlight} />
       <PunishesList report={report} highlight={highlight} />
     </article>

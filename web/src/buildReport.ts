@@ -3,7 +3,7 @@
 // carries no stats code. Every stat is src/'s; this only selects, joins by player and labels.
 import { characters, moves, stages, frameToGameTimer, TimerType } from "@slippi/slippi-js";
 import moveIdData from "@sds/data/move-ids.json";
-import type { Direction, GameReport, GameResult, Kill, Player, PlayerStats, Punish, PunishMove, Ratio } from "./report";
+import type { Direction, GameReport, GameResult, HitMatrix, Kill, Player, PlayerStats, Punish, PunishMove, Ratio } from "./report";
 import { itemName } from "./lib/itemNames";
 
 // The parts of slippi-js's and src/'s shapes read here. src/ is plain JS, so these are written out
@@ -112,6 +112,7 @@ export interface RawStats {
   resolution: { resolvedHitCount: number; unresolvedHitCount: number; magnifyingGlass?: { damage: number; ticks: number } };
   result: GameResult;
   scope: { code: string; note: string }[];
+  hitMatrix?: HitMatrix;
 }
 
 const UNKNOWN_MOVE = moves.UnknownMove.id;
@@ -326,6 +327,7 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
     lCancelRecorded,
     result: stats.result,
     scope: stats.scope ?? [],
+    hitMatrix: stats.hitMatrix ?? { cells: [], glass: [] },
     attribution: {
       resolved: stats.resolution.resolvedHitCount,
       open: stats.resolution.unresolvedHitCount,

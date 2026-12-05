@@ -12,6 +12,7 @@ import { Frames } from "@slippi/slippi-js";
 import { packPreFrames } from "./replayFlags.mjs";
 import { attachFrameReads } from "./frameReads.mjs";
 import { gameResult, gameScope } from "./gameResult.mjs";
+import { hitMatrix } from "./hitMatrix.mjs";
 
 /**
  * Compute full stats for a replay of any player count, doubles included.
@@ -137,6 +138,8 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
     // Who won and each player's stocks left, and where the game lies outside what the rules were checked on (src/gameResult.mjs).
     result: gameResult(game),
     scope: gameScope(settings),
+    // Damage, hits and KOs by attacker and victim (src/hitMatrix.mjs).
+    hitMatrix: hitMatrix({ conversions, flinchlessHits, knockouts, resolution: { magnifyingGlass } }),
     resolution: {
       resolvedHitCount: conversionComputer.resolvedHitCount,
       unresolvedHitCount: conversionComputer.unresolvedHitCount,

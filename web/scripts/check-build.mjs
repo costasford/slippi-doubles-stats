@@ -73,6 +73,7 @@ for (const { name, file } of replays) {
   // The game's result and its scope notes (src/gameResult.mjs), as src/ gives them.
   check(JSON.stringify(report.result) === JSON.stringify(stats.result), `${name}: the game's result`);
   check(JSON.stringify(report.scope) === JSON.stringify(stats.scope), `${name}: the scope notes`);
+  check(JSON.stringify(report.hitMatrix) === JSON.stringify(stats.hitMatrix), `${name}: who hit whom`);
   // What the session view pools of the game (src/session.mjs), as src/ gives it.
   check(JSON.stringify(report.session) === JSON.stringify(sessionGame(stats, slippiGame.getSettings(), slippiGame.getMetadata() ?? null)), `${name}: the session row`);
   check(report.kills.length === stats.knockouts.length, `${name}: kill count`);

@@ -29597,6 +29597,20 @@ in four games each, wins summing to eight, four team pairings, the repeat counte
 players noted apart. **Not built:** the plan's set highlights (most common kill move, earliest kill, highest punish)
 and a "this is me" choice, which the plan ties to the owner's storage decision.
 
+### Who hit whom — built
+
+(4 Dec 2026, item 2 of the plan's "Bigger features", under the owner's "keep building the plan out"; the plan's reading
+of damage taken -- dealt by players, a teammate's included and shaded, the glass apart -- taken on its recommendation,
+revisable.) `src/hitMatrix.mjs` sums every credited hit by attacker and victim -- a punish's moves, its victim the
+conversion's `playerIndex`, and the flinchless hits -- with the KOs by killer and victim, a hit or KO credited to nobody
+in a row of its own, and the glass's points by victim (`countMagnifyingGlass`'s `byPlayer`). `computeDoublesStats`
+returns it as `hitMatrix`, so the CLI's JSON carries it too; the page lays it out (`HitMatrix.tsx`): a row per
+attacker, a column per victim, teammates' cells shaded, each player's total on opponents and share of their team's, a
+"Taken from players" footer, and the off-camera points in a note. A player's cells on opponents equal their Damage
+done and their KOs on opponents their Kills (`test/hit-matrix.test.mjs`, on `slp/doubles.slp`, where the four totals
+read 211.9, 181.7, 343.1 and 297.5 in both); `check-build.mjs` compares the page's with `src/`'s. A player's own cell
+is not friendly fire: it holds only a hit by their own bomb, credited to its owner (`own-bomb`).
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

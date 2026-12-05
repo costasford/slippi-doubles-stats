@@ -228,6 +228,14 @@ button.link {
   max-width: 70ch;
 }
 
+.matrix td.friendly {
+  background: var(--highlight);
+}
+
+.matrix .tag.kill {
+  margin-left: 6px;
+}
+
 .games {
   display: flex;
   flex-wrap: wrap;
